@@ -6576,7 +6576,33 @@ impl Plugin for SchedulerRuntimePlugin {
                 stop_cast_effects_when_cast_ends
                     .after(crate::ffxi_actor_render::tick_live_ffxi_actors),
             );
+            app.add_systems(Last, trace_actor_yaw);
         }
+    }
+}
+
+/// Read-only readback: with `KULUU_TRACE_YAW=<server id>` set, logs that actor's drawn yaw each frame.
+#[cfg(not(target_arch = "wasm32"))]
+fn trace_actor_yaw(
+    tracked: Res<crate::scene::TrackedEntities>,
+    q: Query<&Transform, With<WorldEntity>>,
+    mut want: Local<Option<Option<u32>>>,
+    mut last: Local<Option<f32>>,
+) {
+    let id = *want.get_or_insert_with(|| {
+        std::env::var("KULUU_TRACE_YAW")
+            .ok()
+            .and_then(|v| v.parse().ok())
+    });
+    let Some(id) = id else { return };
+    let Some(&entity) = tracked.by_id.get(&id) else {
+        return;
+    };
+    let Ok(t) = q.get(entity) else { return };
+    let (yaw, _, _) = t.rotation.to_euler(EulerRot::YXZ);
+    if *last != Some(yaw) {
+        *last = Some(yaw);
+        tracing::info!(target: "yaw_trace", id, yaw, x = t.translation.x, z = t.translation.z, "actor yaw");
     }
 }
 

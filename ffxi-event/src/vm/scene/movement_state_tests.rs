@@ -668,3 +668,31 @@ fn npc_walk_starts_from_a_named_actor_placement() {
         [(ActorLookup(ACTOR), 6000, 3000)]
     );
 }
+
+fn turn_cues_of(program: Vec<u8>) -> Vec<EventCue> {
+    let mut vm = controller(block(ACTOR, program, vec![0], vec![]), vec![]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.take_cues()
+}
+
+#[test]
+fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not() {
+    let mut look_and_talk = vec![OP_LOOK_AND_TALK];
+    look_and_talk.extend(OTHER.to_le_bytes());
+    look_and_talk.push(OP_YIELD_FOREVER);
+    assert!(turn_cues_of(look_and_talk)
+        .iter()
+        .any(|cue| matches!(cue, EventCue::ActorLookAt { .. })));
+
+    let mut lookat = vec![OP_LOOKAT, 0];
+    lookat.extend(ACTOR.to_le_bytes());
+    lookat.extend(OTHER.to_le_bytes());
+    lookat.push(OP_YIELD_FOREVER);
+    let cues = turn_cues_of(lookat);
+    assert!(cues
+        .iter()
+        .any(|cue| matches!(cue, EventCue::ActorFlag { .. })));
+    assert!(!cues
+        .iter()
+        .any(|cue| matches!(cue, EventCue::ActorLookAt { .. })));
+}
