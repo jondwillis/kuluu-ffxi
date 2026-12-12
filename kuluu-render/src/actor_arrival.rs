@@ -127,6 +127,7 @@ impl Plugin for BaselineActorFadePlugin {
                 // composite alpha.
                 (
                     tick_whole_actor_fade,
+                    withhold_arriving_self,
                     start_whole_actor_fade,
                     start_routine_colour_fade,
                 )
@@ -325,6 +326,44 @@ fn start_whole_actor_fade(
                 elapsed: 0.0,
                 actor_root: look.actor_root,
                 kind,
+            });
+        }
+    }
+}
+
+/// Withholds the own character whose draw did not start withheld. A look published before the
+/// wire entity was tagged as self starts an ordinary arrival, and a model kept across the zone
+/// change has no fade. Both would show in the first world frames. During Loading a kept model
+/// stays until Streaming, so it does not vanish while the overlay is still fading out.
+fn withhold_arriving_self(
+    mut commands: Commands,
+    owners: Option<Res<EnhancedGraphicsOwners>>,
+    settings: Option<Res<GraphicsSettings>>,
+    arrival: Option<Res<ZoneArrivalState>>,
+    selves: Query<(Entity, &FfxiRenderRoot, Option<&WholeActorFade>), With<IsSelf>>,
+    children: Query<&Children>,
+    parts: Query<(), (With<FfxiActorMeshChild>, With<FfxiInstanceSlot>)>,
+) {
+    let Some(arrival) = arrival.filter(|state| state.withholds_self()) else {
+        return;
+    };
+    if enhanced_selected(owners.as_deref(), settings.as_deref()) {
+        return;
+    }
+    for (wire, root, fade) in &selves {
+        let replace = match fade.map(|fade| fade.kind) {
+            Some(WholeActorFadeKind::Arrival | WholeActorFadeKind::Routine) => true,
+            None => arrival.is_streaming(),
+            Some(WholeActorFadeKind::Withheld | WholeActorFadeKind::Departure) => false,
+        };
+        let has_parts = children
+            .get(root.0)
+            .is_ok_and(|kids| kids.iter().any(|kid| parts.contains(kid)));
+        if replace && has_parts {
+            commands.entity(wire).insert(WholeActorFade {
+                elapsed: 0.0,
+                actor_root: root.0,
+                kind: WholeActorFadeKind::Withheld,
             });
         }
     }
@@ -938,6 +977,94 @@ mod tests {
         }
         assert!(app.world().get::<WholeActorFade>(wire).is_none());
         assert_opaque(&mut app, &parts);
+    }
+
+    fn fade_kind(app: &App, wire: Entity) -> Option<WholeActorFadeKind> {
+        app.world()
+            .get::<WholeActorFade>(wire)
+            .map(|fade| fade.kind)
+    }
+
+    /// Moves the zone arrival into Streaming, then past the self delay. Returns the fade kind of
+    /// `wire` on the first world frame and after the release.
+    fn stream_past_self_delay(
+        app: &mut App,
+        wire: Entity,
+    ) -> (Option<WholeActorFadeKind>, Option<WholeActorFadeKind>) {
+        use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState, SELF_ARRIVAL_DELAY};
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .publish(ZoneArrivalPhase::Streaming);
+        next_frame(app);
+        let first = fade_kind(app, wire);
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .advance_streaming(SELF_ARRIVAL_DELAY);
+        next_frame(app);
+        (first, fade_kind(app, wire))
+    }
+
+    /// The walked zone line: the own look is published before its wire entity is tagged as
+    /// self. The own model still stays undrawn into Streaming.
+    #[test]
+    fn a_self_tagged_after_its_publication_is_still_withheld() {
+        use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        app.init_resource::<ZoneArrivalState>();
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .publish(ZoneArrivalPhase::Loading);
+        let (root, parts) = spawn_actor(&mut app);
+        let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+        publish(&mut app, wire, root);
+        assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Arrival));
+
+        app.world_mut().entity_mut(wire).insert(IsSelf);
+        next_frame(&mut app);
+        assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Withheld));
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), DEPARTED_GAIN);
+        }
+        let (first, released) = stream_past_self_delay(&mut app, wire);
+        assert_eq!(first, Some(WholeActorFadeKind::Withheld));
+        assert_eq!(released, Some(WholeActorFadeKind::Arrival));
+    }
+
+    /// An own model kept across the zone change stays drawn under the Loading overlay, is
+    /// withheld when the world shows, and ramps in after the self delay.
+    #[test]
+    fn a_kept_self_model_is_withheld_when_the_world_shows() {
+        use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+        for enhanced in [false, true] {
+            let mut app = arrival_app(ActorArrivalPlugins, enhanced);
+            app.init_resource::<ZoneArrivalState>();
+            let (root, mut parts) = spawn_actor(&mut app);
+            parts.sort();
+            let wire = app.world_mut().spawn((IsSelf, FfxiRenderRoot(root))).id();
+            app.world_mut()
+                .resource_mut::<ZoneArrivalState>()
+                .publish(ZoneArrivalPhase::Loading);
+            next_frame(&mut app);
+            assert_eq!(fade_kind(&app, wire), None);
+            assert_opaque(&mut app, &parts);
+
+            let (first, released) = stream_past_self_delay(&mut app, wire);
+            if enhanced {
+                assert_eq!(
+                    (first, released),
+                    (None, None),
+                    "enhanced keeps its own arrival"
+                );
+                continue;
+            }
+            assert_eq!(first, Some(WholeActorFadeKind::Withheld));
+            assert_eq!(released, Some(WholeActorFadeKind::Arrival));
+            for _ in 0..20 {
+                next_frame(&mut app);
+            }
+            assert_eq!(fade_kind(&app, wire), None);
+            assert_opaque(&mut app, &parts);
+        }
     }
 
     #[test]
