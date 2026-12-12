@@ -810,6 +810,8 @@ pub struct CataloguePresentationAvailable {
 pub struct CatalogueCursorReady(pub bool);
 #[derive(Resource, Default)]
 pub(super) struct CursorArt {
+    /// `Owned` draws the vector hand and loads no installed frames.
+    pub(super) provider: super::HudCursorArt,
     source: Option<Arc<DatRoot>>,
     pub(super) epoch: u64,
     pub(super) frames: Option<Vec<Vec<UiElementQuad>>>,
@@ -867,12 +869,28 @@ impl Plugin for CataloguePresentationCorePlugin {
     }
 }
 fn load_cursor(
+    selection: Option<Res<super::HudCursorArt>>,
     root: Option<Res<UiElementDatRoot>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     images: Option<ResMut<Assets<Image>>>,
     mut art: ResMut<CursorArt>,
     mut ready: ResMut<CatalogueCursorReady>,
 ) {
+    let selection = selection.as_deref().copied().unwrap_or_default();
+    if art.provider != selection {
+        art.provider = selection;
+        art.source = None;
+        art.frames = None;
+        art.epoch = art
+            .epoch
+            .checked_add(1)
+            .expect("catalogue cursor epoch exhausted");
+    }
+    if selection == super::HudCursorArt::Owned {
+        // The vector hand needs no installed art, so readiness ignores the DAT source.
+        ready.0 = true;
+        return;
+    }
     let source = root.as_ref().and_then(|root| root.0.as_ref());
     let same = match (&art.source, source) {
         (None, None) => true,
@@ -1076,10 +1094,26 @@ pub(super) fn pointer_first_corner(quads: &[UiElementQuad]) -> Option<Vec2> {
 }
 pub(super) fn spawn_cursor_frames(
     parent: &mut ChildSpawnerCommands,
-    frames: &[Vec<UiElementQuad>],
+    art: &CursorArt,
     target_first_corner: Vec2,
     subtrees: &mut Vec<Entity>,
 ) {
+    if art.provider == super::HudCursorArt::Owned {
+        // The installed hand spans 32 points left of its tip; the owned hand ends just short of it.
+        use style::Length;
+        parent
+            .spawn(Node {
+                position_type: PositionType::Absolute,
+                left: Length::points(target_first_corner.x + 6.0).val(),
+                top: Length::points(target_first_corner.y + 2.0).val(),
+                width: Length::points(24.0).val(),
+                height: Length::points(14.0).val(),
+                ..default()
+            })
+            .with_children(super::menu_cell_art::spawn_owned_pointer_graphic);
+        return;
+    }
+    let frames = art.frames.as_ref().expect("ready cursor");
     for (index, quads) in frames.iter().enumerate() {
         // Cursor assets have negative local offsets. Callers supply the final first corner under the layout parent.
         let origin =
@@ -1624,7 +1658,7 @@ fn paint(
                                         {
                                             spawn_cursor_frames(
                                                 r,
-                                                art.frames.as_ref().expect("ready cursor"),
+                                                &art,
                                                 Vec2::new(-16.0, -2.0),
                                                 &mut cursor_subtrees,
                                             );
@@ -2027,7 +2061,9 @@ pub(super) mod tests {
                 rotation: Rot2::radians(0.2),
             }]);
         }
-        app.world_mut().resource_mut::<CursorArt>().frames = Some(frames);
+        let mut art = app.world_mut().resource_mut::<CursorArt>();
+        art.provider = super::super::HudCursorArt::ClientDat;
+        art.frames = Some(frames);
     }
     struct SyntheticProvider;
     #[derive(Resource, Default)]
@@ -3695,7 +3731,8 @@ pub(super) mod tests {
     #[test]
     fn selectable_presenters_do_not_imply_cursor_or_chat_readiness() {
         let mut app = App::new();
-        app.init_resource::<Time>();
+        app.init_resource::<Time>()
+            .insert_resource(super::super::HudCursorArt::ClientDat);
         app.add_plugins(MagicMenuPresentationPlugin);
         app.update();
         let available = app.world().resource::<CataloguePresentationAvailable>();
@@ -4054,5 +4091,23 @@ pub(super) mod tests {
         let container = world.get::<Node>(parent).unwrap();
         assert_eq!(container.flex_grow, 1.0);
         assert_eq!(container.justify_content, JustifyContent::FlexEnd);
+    }
+
+    #[test]
+    fn owned_cursor_is_ready_without_installed_art_and_swaps_with_the_selection() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<super::super::HudCursorArt>();
+        app.add_plugins(MagicMenuPresentationPlugin);
+        app.update();
+        assert!(app.world().resource::<CatalogueCursorReady>().0);
+        let art = app.world().resource::<CursorArt>();
+        assert!(art.frames.is_none(), "owned loads no retail frames");
+        let epoch = art.epoch;
+        *app.world_mut().resource_mut::<super::super::HudCursorArt>() =
+            super::super::HudCursorArt::ClientDat;
+        app.update();
+        assert!(!app.world().resource::<CatalogueCursorReady>().0);
+        assert!(app.world().resource::<CursorArt>().epoch > epoch);
     }
 }
