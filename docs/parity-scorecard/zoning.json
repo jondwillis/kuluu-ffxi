@@ -12,10 +12,10 @@
    "family": "zoning",
    "scenario": "Ferry arrival: docking lines and automatic zone to the port",
    "status": "different",
-   "bead": "kuluu-next-0qi7",
-   "evidence": "ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
+   "bead": "kuluu-next-yxn4.111",
+   "evidence": "docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, implement-6da8-w20 2026-12-11); ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
    "reason_class": "needs-fix",
-   "reason": "Automatic zone to the port matches; reference prints 'We are now docking in Selbina.' once, Kuluu prints it twice.",
+   "reason": "Automatic zone to the port matches and docking line counts match per route. On the scheduled route the reference shows 'We are now docking in Selbina.' only in the help bar (raw modes 151, 190, 190) and not in the log box; Kuluu draws it in the log box (mode 9).",
    "identity": "november"
   },
   {

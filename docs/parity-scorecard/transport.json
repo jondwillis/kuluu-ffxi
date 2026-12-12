@@ -216,12 +216,11 @@
   {
    "family": "transport",
    "scenario": "Scheduled ferry arrival in Selbina: docking announcement line count",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0qi7",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "evidence": "docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, implement-6da8-w20 2026-12-11, routes scheduled and direct !zone 220); earlier: artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the Selbina docking announcement once before the Area line. Kuluu prints it twice. The Mhaura reference arrival log is missing. A direct-zone Selbina trial has separate evidence."
+   "reason": "Paired re-trial: the scheduled Mhaura-to-Selbina crossing sends one docking announcement and both clients hold one; the direct !zone 220 route sends two and both hold two. The old 'Kuluu twice' came from comparing different entry routes. Where the line shows (help bar vs log box) is the zoning row, owned by kuluu-next-yxn4.111."
   },
   {
    "family": "transport",
