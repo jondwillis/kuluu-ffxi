@@ -69,6 +69,9 @@ pub struct NetRecvArrow;
 pub struct NetPercentLabel;
 
 #[derive(Component)]
+pub struct NetworkTitle;
+
+#[derive(Component)]
 pub(super) struct NetRatePrefix;
 
 #[derive(Component)]
@@ -400,7 +403,8 @@ fn spawn_network_status(mut commands: Commands) {
                 width: style::space::PANEL_WIDTH.val(),
                 flex_shrink: 0.0,
                 padding: UiRect::axes(Val::Px(2.0), Val::Px(0.0)),
-                overflow: Overflow::clip(),
+                // The title above the top rule stays outside the clip.
+                overflow: Overflow::clip_x(),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
@@ -413,6 +417,10 @@ fn spawn_network_status(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|p| {
+            // Panel chrome shows the title only while the panel is framed.
+            crate::hud::chrome::spawn_title_row(p, |row| {
+                style::spawn_title(row, NetworkTitle, "Network")
+            });
             p.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
