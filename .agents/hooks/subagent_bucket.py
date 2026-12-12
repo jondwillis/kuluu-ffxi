@@ -26,6 +26,7 @@ BUCKETS = {
     "deep": ("opus", "high"),
     "frontier": ("fable", "high"),
 }
+MAPPING = ", ".join(f"[{name}] {model} {effort}" for name, (model, effort) in BUCKETS.items())
 BUCKET_TAG = re.compile(r"^\s*\[(" + "|".join(BUCKETS) + r")\]", re.IGNORECASE)
 
 
@@ -43,9 +44,10 @@ def problem(tool_input: dict) -> str | None:
     match = BUCKET_TAG.search(tool_input.get("description", ""))
     if not match:
         return (
-            "Start the Agent description with a difficulty bucket: [light], [standard], "
-            "[deep] or [frontier] (bead-cycle skill, Worker capability). Default to [standard] "
-            "with model sonnet and effort medium."
+            "Start the Agent description with a difficulty bucket and pass its `model` and "
+            f"`effort` parameters in the same call: {MAPPING} (bead-cycle skill, Worker "
+            "capability). The hook refuses a spawn that leaves either parameter unset. "
+            'Default: description "[standard] ...", model "sonnet", effort "medium".'
         )
     bucket = match.group(1).lower()
     model, effort = BUCKETS[bucket]
@@ -55,7 +57,7 @@ def problem(tool_input: dict) -> str | None:
         return (
             f"[{bucket}] spawns use model {model} and effort {effort}; this one passed "
             f"model {passed_model or 'unset'} and effort {passed_effort or 'unset'}. "
-            "Spawn again with the matching values, or retag the task."
+            "Spawn again with both parameters set to the matching values, or retag the task."
         )
     return None
 
