@@ -526,6 +526,10 @@ pub enum CommandFeedback {
     /// A fixed line the reference printed in one chat mode, with no install
     /// table entry known to supply it.
     ModeLine { log_mode: u8, text: String },
+    /// A command Kuluu has not built, or builds in part, whose reference
+    /// output is unknown. The player sees nothing; the log names `feature`
+    /// once.
+    Unimplemented { feature: String },
 }
 
 impl CommandFeedback {

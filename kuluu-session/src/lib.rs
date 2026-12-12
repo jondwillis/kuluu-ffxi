@@ -37,6 +37,7 @@ pub mod session;
 pub mod state;
 pub mod supervisor;
 pub mod tls;
+pub mod unimplemented;
 
 pub mod wire_translate;
 

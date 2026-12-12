@@ -231,6 +231,10 @@ pub fn chat_lines(
 ) -> Vec<ChatLine> {
     match feedback {
         CommandFeedback::Silent => Vec::new(),
+        CommandFeedback::Unimplemented { feature } => {
+            kuluu_session::unimplemented::note(&feature);
+            Vec::new()
+        }
         CommandFeedback::CommandError { echo } => command_error_lines(&echo),
         CommandFeedback::CommandErrorWithCause { cause, echo } => {
             let line = root.and_then(|root| {
@@ -338,6 +342,22 @@ mod tests {
                 (mode, line.text.as_str())
             })
             .collect()
+    }
+
+    /// A command or menu row Kuluu lacks reads as nothing to the player and
+    /// is named in the log exactly once.
+    #[test]
+    fn an_unimplemented_feature_prints_nothing_and_is_named_once() {
+        let feature = "command-feedback-test-feature";
+        let first = || CommandFeedback::Unimplemented {
+            feature: feature.into(),
+        };
+        assert!(chat_lines(first(), &mut FeedbackTables::default(), None).is_empty());
+        assert!(
+            !kuluu_session::unimplemented::note(feature),
+            "the first feedback already logged the feature"
+        );
+        assert!(chat_lines(first(), &mut FeedbackTables::default(), None).is_empty());
     }
 
     #[test]
