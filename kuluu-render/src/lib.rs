@@ -85,6 +85,8 @@ pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
 pub use graphics::settings as graphics_settings;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod camera_shake;
 pub mod elevators;
 pub mod entity_typography;
 pub mod hud;
@@ -338,6 +340,7 @@ impl PluginGroup for ViewerFeaturePlugins {
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(rumble::RumblePlugin)
+            .add(camera_shake::CameraShakePlugin)
             .add(celestial_particles::CelestialParticlesPlugin)
             .add(weather_particles::WeatherParticlesPlugin)
             .add(zone_clouds::ZoneCloudsPlugin)

@@ -63,6 +63,11 @@ pub const TITLE_NAME_FILE_ID: u32 = 55704;
 /// (docs/action-shorthand-observations.json).
 pub const MOUNT_NAME_FILE_ID: u32 = 55681;
 
+/// VTABLE/FTABLE file id of the mount help lines (`ROM/351/85.DAT`), indexed by
+/// mount number like [`MOUNT_NAME_FILE_ID`]: entry 0 reads
+/// "Calls forth your personal chocobo." (docs/mount-provider-observations.json).
+pub const MOUNT_HELP_FILE_ID: u32 = 55682;
+
 /// VTABLE/FTABLE file id of the chocobo naming words (`ROM/202/48.DAT`),
 /// indexed from zero: entry 0 reads "G", 12 "Ace", 830 "Firecracker". The
 /// reference binds this id as a constant, not through the client language

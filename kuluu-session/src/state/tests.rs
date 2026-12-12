@@ -269,6 +269,37 @@ fn job_info_and_2f_unlock_fold() {
 }
 
 #[test]
+fn monstrosity_state_folds_and_clears_when_main_job_changes() {
+    use ffxi_proto::monstrosity::{MonstrosityMisc, MonstrosityRecord};
+    let mut body = [0u8; 160];
+    body[0] = 23;
+    body[4] = 1;
+    let record = MonstrosityRecord::decode(&body).unwrap().unwrap();
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::MonstrosityRecordReceived { record }));
+    assert!(!s.apply_event(&AgentEvent::MonstrosityRecordReceived { record }));
+    let mut misc = [0u8; 216];
+    misc[0] = 3;
+    let misc = MonstrosityMisc::decode(&misc).unwrap().unwrap();
+    assert!(s.apply_event(&AgentEvent::MonstrosityMiscReceived {
+        misc: Box::new(misc)
+    }));
+    assert_eq!(s.monstrosity.main().map(|r| r.species), Some(1));
+    let info = |mjob_no| JobInfoState {
+        mjob_no,
+        sjob_no: 0,
+        unlocked: 0,
+        sub_job_unlocked: false,
+        job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+        equip_lock_slots: 0,
+    };
+    s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
+    assert!(s.monstrosity.main().is_some());
+    s.apply_event(&AgentEvent::JobInfoUpdated { info: info(1) });
+    assert_eq!(s.monstrosity, Default::default());
+}
+
+#[test]
 fn equip_updated_index_zero_clears_slot() {
     let mut s = SessionState::default();
     // Equip something in the waist slot (10).
@@ -2928,6 +2959,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestCharacterStatus { .. } => (),
         AgentCommand::EditAutomatonSet { .. } => (),
         AgentCommand::EditBlueMagicSet { .. } => (),
+        AgentCommand::EditMonstrosity { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
@@ -3119,6 +3151,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::StatusIconsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
+        AgentEvent::MonstrosityRecordReceived { .. } => (),
+        AgentEvent::MonstrosityMiscReceived { .. } => (),
         AgentEvent::MogHouse2fUnlockUpdated { .. } => (),
         AgentEvent::MogHouseGuestUpdated { .. } => (),
         AgentEvent::StorageAccessUpdated { .. } => (),

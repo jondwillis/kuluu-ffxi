@@ -1997,6 +1997,54 @@ fn trust_release_encodes_as_the_reference_request() {
     );
 }
 
+/// Observed from the reference's outgoing 0x01A on Enter at the Chocobo row of
+/// the Mount list (docs/mount-petcommand-observation-implement-0013-w32-20261212.json):
+/// the player as target, action 0x1A, the mount number in the first buffer word.
+#[test]
+fn mount_encodes_as_the_reference_request() {
+    let hex = |mount_id: u32| {
+        let packet = build_subpacket_action(
+            0x00F2,
+            0x11,
+            0x0400,
+            &crate::state::ActionKind::Mount { mount_id },
+            false,
+        )
+        .expect("mount encodes");
+        packet
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    };
+    assert_eq!(
+        hex(0),
+        "1a0ef2001100000000041a0000000000000000000000000000000000"
+    );
+    assert_eq!(
+        hex(9),
+        "1a0ef2001100000000041a0009000000000000000000000000000000"
+    );
+}
+
+/// Observed on Enter at Stay of a charmed pet's Pet Command list: a job
+/// ability, id 73, to the player.
+#[test]
+fn pet_command_stay_encodes_as_the_reference_request() {
+    let packet = build_subpacket_action(
+        0x00F8,
+        0x11,
+        0x0400,
+        &crate::state::ActionKind::JobAbility { ability_id: 73 },
+        false,
+    )
+    .expect("stay encodes");
+    let hex: String = packet.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(
+        hex,
+        "1a0ef800110000000004090049000000000000000000000000000000"
+    );
+}
+
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
     battle2_actor(0xCAFE, action_kind, cmd_arg)
 }

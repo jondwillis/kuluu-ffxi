@@ -400,10 +400,15 @@ pub(super) fn update_compass(
     }
 }
 
-// Palette categories and enemy-job eligibility: Square Enix manual and moderator;
-// .agents/skills/retail-observe/references/2026-09-09-compass-radar.md.
-const PC_DOT_COLOR: Color = Color::srgb(0.3, 0.5, 1.0);
-const NPC_DOT_COLOR: Color = Color::srgb(0.2, 1.0, 0.3);
+// The PC and NPC dots are translucent pale tints. On the reference compass over a neutral
+// grey of 110, the PC dot peaks at (121, 151, 227) and the NPC dot at (120, 204, 148).
+// Alpha 0.85 is the round value near the lowest alpha (0.81) that keeps the blue source
+// in gamut; the sources below reproduce both peaks on that background. Party, pet and
+// mob tints and enemy-job eligibility are not yet observed on the reference; they keep
+// unverified legacy values from community descriptions of the radar.
+const DOT_ALPHA: f32 = 0.85;
+const PC_DOT_COLOR: Color = Color::srgba(0.48, 0.62, 0.97, DOT_ALPHA);
+const NPC_DOT_COLOR: Color = Color::srgba(0.48, 0.86, 0.61, DOT_ALPHA);
 const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
 const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
 const MOB_DOT_COLOR: Color = Color::srgb(1.0, 0.2, 0.2);
@@ -478,7 +483,10 @@ pub(super) fn update_compass_dots(
             ) else {
                 continue;
             };
-            pending.insert(entity.id, (offset, color.with_alpha(opacity)));
+            pending.insert(
+                entity.id,
+                (offset, color.with_alpha(color.alpha() * opacity)),
+            );
         }
     }
     for (entity, dot, mut node, mut color) in &mut dots {
