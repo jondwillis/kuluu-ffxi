@@ -20,6 +20,7 @@ use crate::state::{
 };
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
+mod ballista;
 mod battle_log_mode;
 pub(crate) use battle_log_mode::PartyRoster;
 mod codec;
@@ -2947,6 +2948,17 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::BALLISTA => match decode::BallistaPacket::decode(sub.data) {
+            Ok(Some(decode::BallistaPacket::Scout(scout))) => {
+                let player = (*self_pos_seeded).then_some((self_pos.pos.x, self_pos.pos.z));
+                if let Some(line) = sysmes.ballista_line(&scout, player) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
+            Ok(Some(other)) => tracing::debug!(?other, "0x0E6 BALLISTA (stored by the HUD Bead)"),
+            Ok(None) => {}
+            Err(e) => warn_decode_err(sub.opcode, &e),
+        },
         s2c::GROUP_LIST => {
             if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

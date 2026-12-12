@@ -84,6 +84,16 @@ pub mod synthesis_result {
     pub const EXECUTING_AUTO_DISCONNECT: usize = 73;
 }
 
+/// DAT file id of the string table that holds the Ballista Scout line
+/// (`ROM/97/38.DAT` on game 30261102_0).
+pub const BALLISTA_TEXT_FILE_ID: u32 = 50;
+
+/// Entries of [`BALLISTA_TEXT_FILE_ID`] on game 30261102_0.
+pub mod ballista_text {
+    /// `The nearest Rook is %d[Ym], dir: %s.`: the Scout answer's line.
+    pub const NEAREST_ROOK: usize = 57;
+}
+
 /// KNOWN_CLIENTS rows whose [`FORMAT_TEXT_FILE_ID`] entries
 /// [`format_text`] describes. The table is byte-identical on these installs
 /// (docs/november-game-data-diff.json).

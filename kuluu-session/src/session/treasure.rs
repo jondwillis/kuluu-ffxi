@@ -22,6 +22,7 @@ pub(super) struct SysMesResolver {
     table: Option<Option<SysMesDat>>,
     items: Option<Option<ffxi_dat::item_dat::ItemTable>>,
     titles: Option<Option<TitleText>>,
+    ballista: Option<Option<super::ballista::BallistaText>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
 }
@@ -65,6 +66,7 @@ impl SysMesResolver {
             table: None,
             items: None,
             titles: None,
+            ballista: None,
             held: Vec::new(),
         }
     }
@@ -80,6 +82,14 @@ impl SysMesResolver {
             .get_or_insert_with(|| root.and_then(|r| TitleText::open(r)))
             .as_ref()?
             .line(name, title)
+    }
+
+    /// The Ballista Scout strings, opened once; a miss is remembered.
+    pub(super) fn ballista_text(&mut self) -> Option<&super::ballista::BallistaText> {
+        let root = self.root.as_ref();
+        self.ballista
+            .get_or_insert_with(|| root.and_then(|r| super::ballista::BallistaText::open(r)))
+            .as_ref()
     }
 
     pub(super) fn table(&mut self) -> Option<&SysMesDat> {
