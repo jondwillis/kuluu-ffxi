@@ -17,6 +17,7 @@ use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
 
 #[derive(Component)]
+#[require(crate::hud::chrome::HelpRowSurface)]
 pub struct MenuHelpBar;
 
 #[derive(Component)]
@@ -100,14 +101,9 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             crate::hud::chrome::PanelChrome::HELP_BAR,
             HudPlace::at(HudRegion::TopBar),
             Node {
-                // The bar takes the row that the network panel leaves.
-                flex_grow: 1.0,
-                min_width: Val::ZERO,
-                border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Stretch,
-                display: Display::None,
-                ..default()
+                ..help_row_node()
             },
             BackgroundColor(theme::FRAME_BG),
             BorderColor::all(theme::FRAME_EDGE),
@@ -201,17 +197,35 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     TextColor(theme::MUTED),
                 ));
             });
-            // Captions share the panel-title outline, including over transparent scenes.
-            p.spawn(Node {
-                position_type: PositionType::Absolute,
-                top: (-style::space::TITLE_RULE_OFFSET).val(),
-                right: Val::Px(0.0),
-                width: style::space::PANEL_WIDTH.val(),
-                justify_content: JustifyContent::Center,
-                ..default()
-            })
-            .with_children(|caption| style::spawn_title(caption, MenuHelpCaption, "Help"));
+            spawn_help_caption(p);
         });
+}
+
+/// The hidden root node of a help-row surface. The surface takes the row that the network
+/// panel leaves. The 1 px border is the geometry that the panel chrome draws over.
+pub fn help_row_node() -> Node {
+    Node {
+        flex_grow: 1.0,
+        min_width: Val::ZERO,
+        border: UiRect::all(Val::Px(1.0)),
+        display: Display::None,
+        ..default()
+    }
+}
+
+/// Spawns the "Help" caption on the top rule of a help-row surface, over its right end.
+/// Captions share the panel-title outline, including over transparent scenes.
+pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
+    surface
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            top: (-style::space::TITLE_RULE_OFFSET).val(),
+            right: Val::Px(0.0),
+            width: style::space::PANEL_WIDTH.val(),
+            justify_content: JustifyContent::Center,
+            ..default()
+        })
+        .with_children(|caption| style::spawn_title(caption, MenuHelpCaption, "Help"));
 }
 
 /// One-line help for the highlighted entry. "Use an item." / "Select an item."

@@ -4,7 +4,15 @@
 //! banner, the compass and the actor arrival fade read it. None of them infers the phase from
 //! its own timer. Without a publisher the phase stays [`ZoneArrivalPhase::Ready`].
 
+use std::time::Duration;
+
 use bevy::prelude::*;
+
+/// How long the own character stays undrawn after the world first shows. The reference draws
+/// the own nameplate first and the own model about 1.3 s (GM zone change,
+/// `docs/trial-goldens/zone-arrival-gm-zone-100-implement-3b15-w1-20261212.json`) to 1.4 s
+/// (walked zone line, kuluu-next-faa5 notes) after the first world frame.
+pub const SELF_ARRIVAL_DELAY: Duration = Duration::from_millis(1350);
 
 /// Where a zone arrival stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -24,6 +32,9 @@ pub enum ZoneArrivalPhase {
 pub struct ZoneArrivalState {
     pub generation: u32,
     pub phase: ZoneArrivalPhase,
+    /// Time spent in [`ZoneArrivalPhase::Streaming`] by this arrival. The publisher advances it
+    /// with [`Self::advance_streaming`]; it is zero in the other phases.
+    pub streamed: Duration,
 }
 
 impl ZoneArrivalState {
@@ -37,6 +48,14 @@ impl ZoneArrivalState {
             self.generation = self.generation.wrapping_add(1);
         }
         self.phase = phase;
+        self.streamed = Duration::ZERO;
+    }
+
+    /// Adds `delta` to the Streaming time. Outside Streaming it does nothing.
+    pub fn advance_streaming(&mut self, delta: Duration) {
+        if self.is_streaming() {
+            self.streamed += delta;
+        }
     }
 
     pub fn is_streaming(&self) -> bool {
@@ -45,6 +64,16 @@ impl ZoneArrivalState {
 
     pub fn is_loading(&self) -> bool {
         self.phase == ZoneArrivalPhase::Loading
+    }
+
+    /// Whether the own character must stay undrawn: during Loading, and during the first
+    /// [`SELF_ARRIVAL_DELAY`] of Streaming.
+    pub fn withholds_self(&self) -> bool {
+        match self.phase {
+            ZoneArrivalPhase::Loading => true,
+            ZoneArrivalPhase::Streaming => self.streamed < SELF_ARRIVAL_DELAY,
+            ZoneArrivalPhase::Ready => false,
+        }
     }
 }
 
@@ -65,5 +94,32 @@ mod tests {
         state.publish(ZoneArrivalPhase::Loading);
         assert_eq!(state.generation, 2);
         assert!(state.is_loading());
+    }
+
+    #[test]
+    fn the_self_stays_withheld_until_the_delay_into_streaming() {
+        let mut state = ZoneArrivalState::default();
+        assert!(!state.withholds_self());
+        state.publish(ZoneArrivalPhase::Loading);
+        state.advance_streaming(Duration::from_secs(5));
+        assert_eq!(
+            state.streamed,
+            Duration::ZERO,
+            "Loading time is not streamed"
+        );
+        assert!(state.withholds_self());
+        state.publish(ZoneArrivalPhase::Streaming);
+        assert!(state.withholds_self());
+        state.advance_streaming(SELF_ARRIVAL_DELAY - Duration::from_millis(10));
+        assert!(state.withholds_self());
+        state.advance_streaming(Duration::from_millis(10));
+        assert!(!state.withholds_self());
+        // A second zone change restarts the wait.
+        state.publish(ZoneArrivalPhase::Loading);
+        state.publish(ZoneArrivalPhase::Streaming);
+        assert_eq!(state.streamed, Duration::ZERO);
+        assert!(state.withholds_self());
+        state.publish(ZoneArrivalPhase::Ready);
+        assert!(!state.withholds_self());
     }
 }
