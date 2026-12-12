@@ -845,6 +845,9 @@ pub mod s2c {
     // GP_SERV_COMMAND_GROUP_CHECKID: the party id, [`crate::decode::GroupCheckId`].
     pub const GROUP_CHECKID: u16 = 0x0E1;
 
+    // GP_SERV_COMMAND_BALLISTA, [`crate::decode::BallistaPacket`].
+    pub const BALLISTA: u16 = 0x0E6;
+
     pub const GROUP_ATTR: u16 = 0x0DF;
 
     // GP_SERV_COMMAND_EQUIP_INSPECT, vendor/server/src/map/enums/packet_s2c.h.
