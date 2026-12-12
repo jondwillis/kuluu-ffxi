@@ -1,0 +1,23 @@
+{
+ "name": "despawn-akbaba-17195021-early-0x20-w-pair-4",
+ "specs": [
+  "s2c_0x00E_mask_after_spawn",
+  "entity_list_after_mask_0x30",
+  "bird_drawn_3.9_yalms"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "La Theine 102, Akbaba 17195021 via !spawnmob then NO_MOVE/setUnkillable/setStatus(0), clearPath, one setPos (w177 order), local slot 1 (synthetic provider). Server sends a spawn 0x00E mask 0x0f then, 3.7 s later, a second 0x00E with mask 0x30 (bit 0x20, the despawn bit Kuluu decodes in ffxi-proto is_entity_despawn) and no kill. Kuluu removes the entity 3-5 s after dispatch (relay EntityRemoved is absent for it; entity list empties); KULUU_TRACE_NPC_ACTOR trace shows the 0x30 packet at 03:27:59.8Z. The reference received the identical pair (reference_packet_tap, 2 records for 17195021) and its entity list keeps the record at (-830.9,477.8) for 10+ minutes, but frames artifacts/w-pair-4/akbaba_hold_ref.png and akbaba_rot64_ref.png show no bird at 3.9 yalms (one frame faced south, bird to the south-east). So the visible result matches (not drawn) and only the entity-list record differs. A re-zone of Kuluu sends no 0x00E for the held bird, so the fixture cannot be recovered without a new spawn. Verdict: not a Kuluu removal bug by the visible evidence; the La Theine Akbaba kill row stays unpaired because neither client draws the bird. Open: the reference table keeping a record with the despawn bit set (entity-list visible only, unobserved on screen) needs a reference draw-state check. Substitute used: synmob model 444 (golden despawn-synmob444-corpse-w-pair-4).",
+ "recorded_at": 1797047062,
+ "ref": {
+  "s2c_0x00E_mask_after_spawn": "0x0f then 0x30 at +3.8 s",
+  "entity_list_after_mask_0x30": "kept",
+  "bird_drawn_3.9_yalms": false
+ },
+ "kuluu": {
+  "s2c_0x00E_mask_after_spawn": "0x0f then 0x30 at +3.7 s",
+  "entity_list_after_mask_0x30": "removed within 5 s",
+  "bird_drawn_3.9_yalms": false
+ },
+ "ref_missing": []
+}
