@@ -6809,14 +6809,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family receptacle (Memory Receptacle model 1102): death reaction and glow removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
-   "reason": "The reference ends the glow with the death. Kuluu fades the glow in and out and floods the frame cyan again to about 30 s after the death line, and keeps the grey Synmob nameplate.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.20",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06 | Kuluu frames build/implement-0013-w34/f/m1102/sheet_kuluu.jpg (git-ignored) vs stored reference sheet; Kuluu main 9c9c87de6 + local slot 3 synmob, implement-0013-w34 2026-12-12",
+   "reason": "Re-trial on main with fix 5f98ba63b: Kuluu draws the cyan glow in all 6 idle frames and none from the first frame after setHP 0 through 15 death frames, same as the stored reference (glow to the death line, none after). The grey Synmob plate shows only in the first 2 frames after death and is gone before the 8-10 s reference window (kuluu-next-w7r7.18 closed).",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -7449,26 +7445,20 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family shadow_lord (Shadow_Lord_1 model 789): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
-   "reason": "Same dark armoured body and sword in both clients, but Kuluu draws a pulsing pink and white glow blob beside the weapon that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.26"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06 | Kuluu frames build/implement-0013-w34/f/m789/sheet_kuluu.jpg (git-ignored) vs stored reference sheet; Kuluu main 9c9c87de6 + local slot 3 synmob, implement-0013-w34 2026-12-12",
+   "reason": "Re-trial on main with fix 5f98ba63b (Kuluu in Abyssea-Vunkherl 217 via synmob, reference frames from Throne Room w196; the model effect is zone independent): Kuluu draws the dark armoured body and sword with no pink or white glow at idle or melee and nothing at the corpse spot through 15 death frames. Matches the stored reference.",
+   "reason_class": null
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family shadow_lord (Shadow_Lord_1 model 789): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
-   "reason": "Same fall and body removal, but Kuluu keeps the pulsing glow at the corpse spot to the end of the 30 s capture; the reference shows nothing after the body.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.26"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06 | Kuluu frames build/implement-0013-w34/f/m789/sheet_kuluu.jpg (git-ignored) vs stored reference sheet; Kuluu main 9c9c87de6 + local slot 3 synmob, implement-0013-w34 2026-12-12",
+   "reason": "Re-trial on main with fix 5f98ba63b (Kuluu in Abyssea-Vunkherl 217 via synmob, reference frames from Throne Room w196; the model effect is zone independent): Kuluu draws the dark armoured body and sword with no pink or white glow at idle or melee and nothing at the corpse spot through 15 death frames. Matches the stored reference.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -18502,16 +18492,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 329) (group 134): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same dark-grey lizard in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.43 s against 2.39 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
