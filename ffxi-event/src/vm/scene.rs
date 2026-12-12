@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
 use crate::cue::EventCue;
+use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
@@ -60,6 +61,12 @@ const REQSET_ACTOR_OFS: usize = 2;
 const REQSET_TAG_OFS: usize = 6;
 /// Priority operand (research/XiEvents/OpCodes/0x002A.md).
 const REQWAIT_PRIORITY_OFS: usize = 1;
+/// Opcode 0x7A case 4 operands: priority @2, actor selector @3, tag @7.
+/// See deferred_opcode_7a_case_four in docs/event-lifecycle-mapping-observations.json.
+const DEFER_SUB: u8 = 4;
+const DEFER_PRIORITY_OFS: usize = 2;
+const DEFER_ACTOR_OFS: usize = 3;
+const DEFER_TAG_OFS: usize = 7;
 /// Case 0 goal: x @2, z @4, y @6 (research/XiEvents/OpCodes/0x001F.md).
 const MOVE_GOAL_OFS: usize = 2;
 /// x @1, z @3, y @5, heading @7 (research/XiEvents/OpCodes/0x0037.md).
@@ -208,8 +215,8 @@ impl EventVm {
         }
     }
 
-    /// Store policy input only after the host validates live identities and active context admission.
-    /// Opcode-provider binding remains separate from this request policy.
+    /// Store a deferred request in the destination context, which owns the record.
+    /// Both identities need a current publication, a context and dispatch readiness.
     pub fn defer_task_request(&mut self, request: DeferredTaskRequest) -> DeferredTaskResult {
         let Some(scene) = &self.scene else {
             return DeferredTaskResult::Unavailable;
@@ -222,7 +229,7 @@ impl EventVm {
             let require_current = queue.require_current;
             if ![request.actor, request.peer].iter().all(|actor| {
                 queue.actors.get(actor).is_some_and(|record| {
-                    (!require_current || queue.identity_is_current(*actor)) && record.dispatch.ready
+                    (!require_current || queue.publication_matches(*actor)) && record.dispatch.ready
                 })
             }) {
                 return DeferredTaskResult::Unavailable;
@@ -231,12 +238,40 @@ impl EventVm {
         let Some(block) = scene.dat.block_for_actor(request.actor) else {
             return DeferredTaskResult::Unavailable;
         };
+        // The original reads the entry table without a bounds check. Kuluu rejects a
+        // tag outside the table because no recorded contract covers the value read past it.
         let Some(&entry) = block.event_offsets.get(usize::from(request.tag)) else {
             return DeferredTaskResult::Unavailable;
         };
+        let vm = self.task_vm(&scheduler, block, request.actor, usize::from(entry));
+        let result = scheduler.lock().unwrap().defer(
+            request.actor,
+            request.peer,
+            request.priority,
+            request.tag,
+            Box::new(vm),
+        );
+        result
+    }
+
+    /// Build a task interpreter bound to `actor`'s context in this event's scheduler.
+    /// The caller must not hold the scheduler lock.
+    fn task_vm(
+        &self,
+        scheduler: &Arc<Mutex<Scheduler>>,
+        block: &EventBlock,
+        actor: u32,
+        entry: usize,
+    ) -> EventVm {
+        let scene = self.scene.as_ref().unwrap();
+        let player = if actor == ZONE_PLAYER_ACTOR {
+            self.shared_player_position().unwrap_or_default()
+        } else {
+            EventPosition::default()
+        };
         let mut vm = EventVm::start_at_shared(
             block,
-            usize::from(entry),
+            entry,
             self.speaker_index,
             self.params(),
             self.work_zone.clone(),
@@ -252,23 +287,16 @@ impl EventVm {
         vm.identity_provider_attached = self.identity_provider_attached;
         vm.attach_task_scene(
             scene.dat.clone(),
-            request.actor,
-            EventPosition::default(),
-            SchedulerLink::Task(Arc::downgrade(&scheduler)),
+            actor,
+            player,
+            SchedulerLink::Task(Arc::downgrade(scheduler)),
             TaskKey {
-                actor: request.actor,
+                actor,
                 slot: 0,
                 generation: 0,
             },
         );
-        let result = scheduler.lock().unwrap().defer(
-            request.actor,
-            request.peer,
-            request.priority,
-            request.tag,
-            Box::new(vm),
-        );
-        result
+        vm
     }
 
     pub fn progress_stamp(&self) -> u64 {
@@ -1075,13 +1103,8 @@ impl EventVm {
         let Some(scheduler) = scene.scheduler.get() else {
             return false;
         };
-        let scheduler = scheduler.lock().unwrap();
-        let Some(table_position) = scheduler.publications.get(&actor) else {
-            return false;
-        };
-        ActorLookup(actor)
-            .target_index()
-            .is_none_or(|index| *table_position == index)
+        let matches = scheduler.lock().unwrap().publication_matches(actor);
+        matches
     }
 
     fn enqueue_request(
@@ -1116,38 +1139,7 @@ impl EventVm {
         }) else {
             return Err(RequestRejection::Missing);
         };
-        let player = if actor == ZONE_PLAYER_ACTOR {
-            self.shared_player_position().unwrap_or_default()
-        } else {
-            EventPosition::default()
-        };
-        let mut child = EventVm::start_at_shared(
-            block,
-            entry,
-            self.speaker_index,
-            self.params(),
-            self.work_zone.clone(),
-        );
-        child.actor_types = self.actor_types.clone();
-        child.entity_positions = self.entity_positions.clone();
-        child.weather_forecast = self.weather_forecast.clone();
-        child.game_clock = self.game_clock;
-        child.zone_rects = self.zone_rects.clone();
-        child.current_zone = self.current_zone;
-        child.dat_root = self.dat_root.clone();
-        child.shared_player = self.shared_player.clone();
-        child.identity_provider_attached = self.identity_provider_attached;
-        child.attach_task_scene(
-            scene.dat.clone(),
-            actor,
-            player,
-            SchedulerLink::Task(Arc::downgrade(&scheduler)),
-            TaskKey {
-                actor,
-                slot: 0,
-                generation: 0,
-            },
-        );
+        let child = self.task_vm(&scheduler, block, actor, entry);
         let result =
             scheduler
                 .lock()
@@ -1318,6 +1310,7 @@ impl EventVm {
                 }
                 self.advance(op);
             }
+            OP_REQRESET => return self.deferred_request_opcode(op),
             OP_REQWAIT => {
                 let priority = self.byte_at(REQWAIT_PRIORITY_OFS);
                 let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
@@ -1551,6 +1544,27 @@ impl EventVm {
         None
     }
 
+    /// A miss advances, an occupied record yields for a retry next update,
+    /// and a stored request advances without yielding.
+    fn deferred_request_opcode(&mut self, op: u8) -> Option<StepResult> {
+        let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(DEFER_ACTOR_OFS)));
+        let peer = self.scene.as_ref().unwrap().actor;
+        let result = actor.map(|actor| {
+            self.defer_task_request(DeferredTaskRequest {
+                actor,
+                peer,
+                priority: self.byte_at(DEFER_PRIORITY_OFS),
+                tag: self.byte_at(DEFER_TAG_OFS),
+            })
+        });
+        if result == Some(DeferredTaskResult::Occupied) {
+            self.update_yielded = true;
+            return Some(StepResult::Waiting);
+        }
+        self.advance(op);
+        None
+    }
+
     pub(super) fn position_operands(&self, start: usize, heading: bool) -> EventPosition {
         EventPosition {
             x: self.getworkofs(start, 0),
@@ -1586,6 +1600,7 @@ impl EventVm {
                     | OP_LOOK_AND_TALK
                     | OP_POSITION_UPDATE
             )
+            || (self.scene.is_some() && op == OP_REQRESET && self.byte_at(1) == DEFER_SUB)
     }
 }
 
@@ -2089,3 +2104,6 @@ mod forecast_tests;
 
 #[cfg(test)]
 mod initial_speed_tests;
+
+#[cfg(test)]
+mod deferred_opcode_tests;
