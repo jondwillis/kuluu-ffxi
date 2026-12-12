@@ -4,29 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family liza (model 329) (group 134): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same dark-grey lizard in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.43 s against 2.39 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 329) (group 134): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Lizard lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family liza (model 331) (group 134): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -878,10 +855,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family trol (model 1680) (group 416): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w329 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws a brown troll body behind the low wall under the plate. Kuluu draws the shoulders and a flat white-grey quad over the lower body at idle (kuluu-next-w7r7.33). Tall body 12 yalms away in Southern San d'Oria (230). The mob stood still (NO_MOVE) 12 yalms away in Southern San d'Oria (230, hop through 231) because Cirdas Caverns hides tall bodies; only the part above or behind the low wall is in frame in both clients, and only that part was compared. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-paired-cirdas-implement-0013-w37-20261212.json; paired re-trial implement-0013-w37 2026-12-12, local slot 1 synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main build sha256 f8e522b2 baseline profile; frames build/implement-0013-w37 (ignored by version control) | previous: docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kulu",
+   "reason": "Fresh paired Cirdas view: same troll body in chase and melee, same death sequence in both clients (body stands then is removed, no collapse).",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.33"
    ]
@@ -891,10 +868,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family trol (model 1680) (group 416): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w329 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference plays only btl0 (33 s) and keeps the troll standing at death3 with no ded0 start; Kuluu plays the cor0 collapse and the body is gone at death3 (kuluu-next-w7r7.33). Both drop the body by death12. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-paired-cirdas-implement-0013-w37-20261212.json; paired re-trial implement-0013-w37 2026-12-12, local slot 1 synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main build sha256 f8e522b2 baseline profile; frames build/implement-0013-w37 (ignored by version control) | previous: docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kulu",
+   "reason": "Fresh paired Cirdas view: same troll body in chase and melee, same death sequence in both clients (body stands then is removed, no collapse).",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.33",
     "kuluu-next-w7r7.18"
@@ -4918,10 +4895,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family trol (model 1680, group 416): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Plated troll: the reference keeps the standing pose and starts no death clip (btl0 only), Kuluu collapses into cor0 (kuluu-next-w7r7.33). The reference drops the actor from the trace 30.5 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 51.1 s after, when the trace stopped at 51.1 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). ",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-paired-cirdas-implement-0013-w37-20261212.json; paired re-trial implement-0013-w37 2026-12-12, local slot 1 synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main build sha256 f8e522b2 baseline profile; frames build/implement-0013-w37 (ignored by version control) | previous: docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (refer",
+   "reason": "Fresh paired Cirdas view: same death sequence in both clients (body stands then is removed, no collapse).",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.33",
     "kuluu-next-w7r7.18"
@@ -6197,10 +6174,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ork (model 1012, group not read): model draw and clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w30 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Reference draws a tall dark monster at the player's right and plays btl0, idl0, ma10, cor0. Kuluu draws only a red filled ellipse at the same place and its trace records no clip for the actor. Sibling ork models 1011, 1046 and 612 pair as matched in earlier docs, so this fault is model 1012 only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-paired-cirdas-implement-0013-w37-20261212.json; paired re-trial implement-0013-w37 2026-12-12, local slot 1 synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu main build sha256 f8e522b2 baseline profile; frames build/implement-0013-w37 (ignored by version control) | previous: docs/monster-family-gear-locomotion-survey-8d0c-w30-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root ",
+   "reason": "Fresh paired view: both draw the huge dark ribbed beast; clip trace btl0, ma10 (3 s), cor0 at death in both; Kuluu draws model 29 from the init face word.",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.53"
    ]

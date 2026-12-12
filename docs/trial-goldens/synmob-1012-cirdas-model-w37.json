@@ -1,0 +1,14 @@
+{
+ "name": "synmob-1012-cirdas-model-w37",
+ "specs": [
+  "entities[name=Synmob].model.look[0]"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Cirdas 270 synmob model 1012, recorded after chase/melee/death, implement-0013-w37",
+ "recorded_at": 1797080726,
+ "ref": {
+  "entities[name=Synmob].model.look[0]": 1012
+ },
+ "ref_missing": []
+}
