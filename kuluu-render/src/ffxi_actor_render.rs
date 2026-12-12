@@ -1761,6 +1761,12 @@ pub struct FfxiRenderActor {
 
     death_phase: actor_state::DeathPhase,
 
+    /// The idle a dead actor holds ([`actor_state::corpse_idle`]). The `dead` routine's final
+    /// Motion stage sets it, and any later routine motion clears it. On a model with no `dead`
+    /// routine, the pose pass writes the living idle here on every living frame, so a death
+    /// keeps the last one.
+    corpse_hold: Option<DatId>,
+
     engage: EngageMachine,
 
     knockback: Option<KnockbackPlayback>,
@@ -1941,6 +1947,7 @@ impl FfxiRenderActor {
         self.event_idle = None;
         self.rest_phase = RestPlayback::Inactive;
         self.death_phase = actor_state::DeathPhase::Unobserved;
+        self.corpse_hold = None;
         self.engage = EngageMachine::NotEngaged;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
@@ -2200,6 +2207,14 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
     }
 
+    /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
+    /// idle after the stage ends, until another routine motion replaces it
+    /// ([`actor_state::corpse_idle`]).
+    pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.corpse_hold = Some(clip_id);
+    }
+
     /// Starts a Motion stage of a routine an event cue started. A loop count of 0 repeats the
     /// clip without limit and the stage does not wait for it; the hold ends when another motion
     /// replaces it or [`Self::release_unlimited_motion`] ends it. Other counts play as
@@ -2261,6 +2276,8 @@ impl FfxiRenderActor {
         motion: CompletionMotion,
         timing: MotionTiming,
     ) {
+        // A new motion replaces whatever the `dead` routine left on the actor.
+        self.corpse_hold = None;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -3145,6 +3162,7 @@ pub fn make_render_actor(
         pending_idle_registrations: [None; 8],
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
+        corpse_hold: None,
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
@@ -4024,6 +4042,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
         name,
     );
     actor.death_phase = actor_state::DeathPhase::Unobserved;
+    actor.corpse_hold = None;
 }
 
 /// The standing pose (`idl?`) from the actor's own sets, the pose that faces the target when a crossfade turns
@@ -4072,6 +4091,7 @@ fn advance_actor_pose(
         pending_idle_registrations,
         rest_phase,
         death_phase,
+        corpse_hold,
         engage,
         action,
         event_idle,
@@ -4101,6 +4121,15 @@ fn advance_actor_pose(
     }
     let animations: &[SkeletonAnimation] = animations;
     let battle_clips: &[SkeletonAnimation] = battle_clips;
+
+    // A model without a `dead` routine has nothing to replace its pose at death, so it keeps
+    // the idle of its last living frame (actor_state::corpse_idle). The update that reports the
+    // death can also drop the engage state, so the hold is taken before that update applies.
+    inputs.ships_death_routine = routines.contains_key(&actor_state::death_routine_id());
+    if !inputs.ships_death_routine && !inputs.dead {
+        *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
+    }
+    inputs.corpse_hold = *corpse_hold;
 
     let action_pre = action.is_some();
     // Moving ends an item preparation at once, before the server's interruption arrives. The
@@ -4316,6 +4345,15 @@ fn advance_actor_pose(
     // The layer that has played out restarts, and replays the fall under the corpse pose.
     if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
         if held == collapse {
+            use_battle = held_battle;
+        }
+    }
+    // A held corpse pose keeps its clip set too. A model without a `dead` routine holds `btl?`
+    // after the death drops the engage state, and its battle set is what draws it.
+    if let (Some(hold), Some((held, held_battle))) =
+        (inputs.corpse_hold.filter(|_| dead), *current_clip)
+    {
+        if held == hold {
             use_battle = held_battle;
         }
     }
@@ -13544,6 +13582,100 @@ mod pose_resolution_tests {
         assert!(actor
             .last_clip
             .is_some_and(|c| c.parameterized_match(&actor_state::corpse_pose_id())));
+    }
+
+    // Iron giant model 2138 in mode 0 runs `dead` -> `dse0` -> `de00`, whose only Motion stage is
+    // a 2-frame `1cr?` with no loops. `1cr0` scales joint 3 to zero, so the corpse stays hidden,
+    // and the reference showed no body through the death window. The generic `cor0` draws one.
+    #[test]
+    fn a_mode_zero_iron_giant_corpse_keeps_the_dead_routine_pose() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2138)).expect("model 2138");
+        let mode_corpse = DatId::from_str("1cr?");
+        let hidden_joint = 3;
+        let corpse_clips: Vec<_> = loaded
+            .all_animations()
+            .iter()
+            .filter(|a| a.id.parameterized_match(&mode_corpse))
+            .cloned()
+            .collect();
+        assert!(!corpse_clips.is_empty(), "model 2138 ships 1cr?");
+        assert!(corpse_clips.iter().all(|clip| clip
+            .key_frame_sets
+            .get(&hidden_joint)
+            .is_some_and(|keys| keys.iter().all(|k| k.scale == [0.0; 3]))));
+
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        actor.inputs.dead = true;
+        actor.begin_corpse_motion(
+            mode_corpse,
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 2.0,
+                max_loops: 0,
+                transition_in: HalfFrames::from_dat(0),
+                transition_out: HalfFrames::from_dat(0),
+            },
+        );
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&mode_corpse)),
+                "frame {frame}: the corpse holds 1cr?, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
+    }
+
+    // Plated troll model 1680 ships a `cor0` clip but no `dead` routine. The reference kept it
+    // in `btl0` for the whole death window and never played `cor0`
+    // (docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json).
+    #[test]
+    fn a_model_without_a_dead_routine_keeps_its_battle_pose_at_death() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(1680)).expect("model 1680");
+        assert!(!loaded
+            .all_routines()
+            .contains_key(&actor_state::death_routine_id()));
+        let battle = DatId::from_str("btl?");
+
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(actor
+            .last_clip
+            .is_some_and(|c| c.parameterized_match(&battle)));
+
+        // The death also drops the engage state; the pose must not follow it to idle.
+        actor.inputs = inputs_for_pose(PoseState::Dead, false);
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&battle)),
+                "frame {frame}: the troll holds btl?, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
+
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(
+            actor
+                .last_clip
+                .is_some_and(|c| c.parameterized_match(&DatId::from_str("idl?"))),
+            "revival releases the held pose"
+        );
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns
