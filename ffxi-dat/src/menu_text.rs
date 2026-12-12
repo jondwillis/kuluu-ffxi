@@ -47,7 +47,7 @@ pub const NOTICE_NO_ROOKS_NEARBY: u16 = 223;
 
 /// VTABLE/FTABLE file id of the compass words (`ROM/165/81.DAT` on game
 /// 30261102_0). Entries 8 to 23 are the sixteen points, N first, clockwise.
-pub const COMPASS_WORD_FILE_ID: u32 = 55657;
+pub const COMPASS_WORD_FILE_ID: u32 = 55659;
 
 /// First compass point entry of [`COMPASS_WORD_FILE_ID`].
 pub const COMPASS_FIRST_ENTRY: u16 = 8;
