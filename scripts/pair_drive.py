@@ -1294,6 +1294,8 @@ class Pair:
             if not path.exists():
                 raise DriveError(f"no golden {path}; record it on a paired run first")
             data = json.loads(path.read_text())
+            if "specs" not in data or "ref" not in data:
+                raise DriveError(f"{path} is an evidence record, not a pair_drive golden (no specs/ref); record one on a paired run")
             specs, loose = data["specs"], data.get("loose", loose) or loose
             tol = max(tol, data.get("tol", 0.0))
             values = {k: (MISSING if k in data.get("ref_missing", []) else v) for k, v in data["ref"].items()}
