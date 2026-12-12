@@ -19,4 +19,5 @@ pub mod zlib;
 pub mod self_chat;
 
 pub mod current_job_sources;
+pub mod monstrosity;
 pub mod self_blue_magic;

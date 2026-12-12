@@ -1110,6 +1110,14 @@ pub fn build_subpacket_slot_edit(
     build_subpacket_set_edit(sync, edit.body())
 }
 
+/// c2s 0x102 for a Monstrosity customization.
+pub fn build_subpacket_monstrosity_edit(
+    sync: u16,
+    edit: &ffxi_proto::monstrosity::MonstrosityEditRequest,
+) -> Vec<u8> {
+    build_subpacket_set_edit(sync, edit.body())
+}
+
 fn build_subpacket_set_edit(sync: u16, body: &[u8; 160]) -> Vec<u8> {
     let mut buf = vec![0u8; 4 + body.len()];
     let size_words = (buf.len() / 4) as u16;
@@ -1768,6 +1776,24 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// The captured Rabbit to Lapinion request: 164 bytes, header 02 53, job 0x17 at
+    /// offset 8, mask 1 at 0x0A and species 0x0102 at 0x0C.
+    #[test]
+    fn monstrosity_species_edit_matches_the_captured_packet() {
+        let edit = ffxi_proto::monstrosity::MonstrosityEdit {
+            species: 0x0102,
+            change_species: true,
+            ..Default::default()
+        };
+        let packet = super::build_subpacket_monstrosity_edit(0x002a, &edit.encode().unwrap());
+        let mut want = vec![0u8; 164];
+        want[..4].copy_from_slice(&[0x02, 0x53, 0x2a, 0x00]);
+        want[8] = 0x17;
+        want[0x0A] = 1;
+        want[0x0C..0x0E].copy_from_slice(&[0x02, 0x01]);
+        assert_eq!(packet, want);
+    }
 
     /// The observed reference packet for Venom Shell (relative index 1) set into slot 3:
     /// 164 bytes, id and size word 02 53, command at offset 4, job 16 at offset 8 and

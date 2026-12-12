@@ -767,6 +767,10 @@ pub struct SessionState {
     /// zone or session changes.
     #[serde(default)]
     pub self_automaton: Option<kuluu_snapshot::SelfAutomaton>,
+    /// The own Monstrosity record and MISCDATA blocks; empty until received, and cleared
+    /// when the main job is not Monstrosity, on logout and on disconnect.
+    #[serde(default)]
+    pub monstrosity: ffxi_proto::monstrosity::MonstrosityState,
     #[serde(skip)]
     pub blue_magic_receipts: crate::blue_magic_sources::BlueMagicReceiptState,
     #[serde(skip)]
@@ -2336,7 +2340,9 @@ impl SessionState {
 
     fn clear_learned_receipts(&mut self) -> bool {
         let automaton_cleared = self.self_automaton.take().is_some();
+        let monstrosity_cleared = self.monstrosity.clear();
         let changed = automaton_cleared
+            || monstrosity_cleared
             || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()
@@ -3787,7 +3793,16 @@ impl SessionState {
                 if info.mjob_no != ffxi_proto::automaton::PUP_JOB {
                     changed |= self.self_automaton.take().is_some();
                 }
+                if info.mjob_no != ffxi_proto::monstrosity::MONSTROSITY_JOB {
+                    changed |= self.monstrosity.clear();
+                }
                 changed
+            }
+            AgentEvent::MonstrosityRecordReceived { record } => {
+                self.monstrosity.apply_record(*record)
+            }
+            AgentEvent::MonstrosityMiscReceived { misc } => {
+                self.monstrosity.apply_misc((**misc).clone())
             }
             AgentEvent::SelfAutomatonUpdated { automaton } => {
                 let changed = self.self_automaton.as_ref() != Some(&**automaton);
@@ -4354,6 +4369,14 @@ pub enum AgentEvent {
     /// The own Puppetmaster automaton set from an s2c 0x044 record.
     SelfAutomatonUpdated {
         automaton: Box<kuluu_snapshot::SelfAutomaton>,
+    },
+    /// The own Monstrosity record from an s2c 0x044 record of job 23.
+    MonstrosityRecordReceived {
+        record: ffxi_proto::monstrosity::MonstrosityRecord,
+    },
+    /// An s2c 0x063 MISCDATA block of type 3 or 4.
+    MonstrosityMiscReceived {
+        misc: Box<ffxi_proto::monstrosity::MonstrosityMisc>,
     },
     BlueMagicContextStarted {
         context: u64,
@@ -5591,6 +5614,12 @@ pub enum AgentCommand {
         selected: [u8; 20],
         slot: Option<u8>,
         command: u8,
+    },
+
+    /// Send a Monstrosity customization request (c2s 0x102, job 23). The edit carries the
+    /// current species and tier from the received record plus the changed fields.
+    EditMonstrosity {
+        edit: ffxi_proto::monstrosity::MonstrosityEdit,
     },
 
     /// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input
