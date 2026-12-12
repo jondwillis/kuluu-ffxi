@@ -8711,9 +8711,9 @@ fn event_load_does_not_request_present_participants() {
     assert_eq!(requests, [0x400, 142, 143, 144, 145]);
 }
 
-/// An event with every participant present needs no request and no hold.
+/// An event with every participant present needs no request.
 #[test]
-fn event_load_with_everyone_present_is_ready_at_once() {
+fn event_load_with_everyone_present_needs_no_request() {
     let load = EventActorLoad::new(
         load_trigger(),
         vec![Some(141), Some(142)],
@@ -8721,6 +8721,27 @@ fn event_load_with_everyone_present_is_ready_at_once() {
     );
     assert!(load.all_present(0x400, |index| index == 141 || index == 142));
     assert!(!load.all_present(0x400, |index| index == 141));
+}
+
+/// With every participant present, the event still waits for the start pass:
+/// three participants begin on the fourth event frame, as `!cs 205` did.
+#[test]
+fn event_load_start_pass_runs_when_all_present() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(141), Some(142)], start);
+    load.schedule_start_pass(start);
+    let present = |_| true;
+    for frame in 0..4 {
+        assert_eq!(
+            load.step(start + EVENT_TICK_PERIOD * frame, 0x400, present),
+            EventLoadStep::Waiting,
+            "frame {frame}"
+        );
+    }
+    assert_eq!(
+        load.step(start + EVENT_TICK_PERIOD * 4, 0x400, present),
+        EventLoadStep::Ready
+    );
 }
 
 /// A participant that stays absent is requested again at the next step, and
