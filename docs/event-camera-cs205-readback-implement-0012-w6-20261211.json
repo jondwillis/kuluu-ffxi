@@ -1,0 +1,55 @@
+{
+  "id": "event-camera-cs205-readback-implement-0012-w6-20261211",
+  "bead": "kuluu-next-f6s0.67.51",
+  "author": "implement-0012-w6",
+  "date": "2026-12-11",
+  "outcome": "framing-matches; start-offset-differs; white-flash-missing",
+  "fixture": "Local synthetic slot 0, zone 102 (La Theine Plateau). Reference Shadecheck (charid 7) on the reference-november build, baseline profile (--fps-divisor 2, about 29 to 30 fps), control port 54310, FFXI_MOTIONLOG on. Kuluu Shadenative (charid 8), debug build of d093eeb3a with --features relay, baseline menu profile, hidden window. Both characters start at (-559, 0, 680) before each '!cs 205'. One side runs at a time.",
+  "clocks": "Reference times are relative to the 0x032 packet_in stamp from scripts/reference_packet_tap.py. The camera cut comes from the FFXI_MOTIONLOG eye position; its ns column is the xi.clock that the tap reports. Kuluu times are relative to the 0x032 'recv' log line, and the cut comes from the 'cutscene camera route started' log line. Both sides use the wall-clock UTC log.",
+  "camera": {
+    "shot_c000": {
+      "reference_eye_native": [-180.892, 3.448, 244.704],
+      "reference_look_native": [-178.953, 9.352, 253.175],
+      "kuluu_eye_bevy": [-180.89, -3.45, -244.72],
+      "note": "Kuluu Bevy space is native with y and z negated. The eye is identical. Both drift in +z (native) during the shot. The shot shows the listener from behind and above on the dirt patch at the event position."
+    },
+    "shot_c001": {
+      "reference_eye_native": [-180.467, 2.878, 251.615],
+      "reference_look_native": [-182.534, 12.252, 236.231],
+      "kuluu_eye_bevy": [-180.47, -2.90, -251.61],
+      "note": "Carbuncle close-up. Paired frames now1 (first dialogue line) frame Carbuncle centred on both sides."
+    }
+  },
+  "timeline_seconds_after_0x032": {
+    "reference": {
+      "fade_out_start": "about 0.25 (luma 98 at +0.11..0.36, 65 at +0.52..0.72, 31 at +0.89..1.13)",
+      "cut_to_c000": [1.273, 1.270],
+      "cut_frames_after_packet": 38,
+      "white_flash": "luma 225 (full-screen white) at +3.66..4.06; earlier run: white frame at cut+2.6, haze at cut+3.1, Carbuncle fully visible beside the listener at cut+4.1",
+      "cut_to_c001": [5.450, 5.444],
+      "c000_duration": 4.177
+    },
+    "kuluu": {
+      "fade_out_start": "about 0.0 to 0.1 (luma 107 at +0.03..0.23, 87 at +0.36..0.56, 47 at +0.76..1.03, 3 at +0.96..1.30)",
+      "cut_to_c000": [1.052, 1.065, 1.112],
+      "speaker_look_at_and_sfx_8159": 3.28,
+      "speaker_show_actor_644": 3.58,
+      "white_flash": "none: no full-screen white frame between cut+2.0 and cut+3.5; Carbuncle fades in translucent beside the listener from cut+2.5",
+      "cut_to_c001": 5.235,
+      "c000_duration": 4.18
+    }
+  },
+  "framing_finding": "The c000 and c001 eye and look positions match to 0.01 yalm, and c000 lasts 4.18 s on both sides. Carbuncle appears beside the listener inside c000 on both sides (Kuluu from cut+2.5 s, reference after the white flash at about cut+3 s). Kuluu draws actor index 644 (submitted, 20 visible meshes) and not 660. The reported 'Carbuncle out of frame 0.7 to 7 s after the cut' does not reproduce on d093eeb3a.",
+  "start_latency_finding": "The 4.0 to 4.5 s 'start latency' in docs/event-head-look-retrial-survey-8d0c-w124-20261209.json is the white flash, not the camera cut. The cut comes 1.27 s after the 0x032 packet on the reference and 1.05 to 1.11 s after it on Kuluu. Kuluu starts the 'fdo1' fade-out at the packet. The reference starts it about 0.2 s later, and the whole later timeline keeps that offset.",
+  "event_ops": "Zone 102 event 205 (master block 0x7ffffff0, entry 7866) begins: 0x46 sub 1 (DEFCAMERA), 0x45 'fdo1' then 0x55 wait on it, 0x45 'fdi2', 0x45 's000' (camera route c000). Before the speaker appears it runs 0x45 'who0' then 0x55 wait on it, then 0x45 'whi1'. Kuluu logs 'who0' as a LocalPlayer motion completion and draws no white screen colour. Op names and operands were read from the event DAT as evidence only.",
+  "golden": "Not recorded: scripts/pair_drive.py golden has no camera spec path.",
+  "kuluu_other_differences": [
+    "Kuluu draws the other PC (Shadecheck) during the event; the reference hides it (kuluu-next-f6s0.67.50).",
+    "After the event the Kuluu player stays at the event position (-179.2, 252.8); the reference player is at (-559, 680). Not investigated."
+  ],
+  "next": [
+    "Reference: stamp the event VM exec pointer on each frame between the 0x032 packet and the c000 cut. This shows which instruction takes the extra 0.2 s (6 to 7 frames): VM start, or the 'fdo1' 0x45/0x55 load and wait.",
+    "Kuluu: render the 'who0'/'whi1' white screen colour fade on event 205 (a separate needs-fix difference)."
+  ],
+  "scratch": "build/implement-0012-w6/ (run2, run3, run7 frames; ref-run*.jsonl, kuluu-run*.jsonl, tap4.json, tap7.json, kburst6/)"
+}
