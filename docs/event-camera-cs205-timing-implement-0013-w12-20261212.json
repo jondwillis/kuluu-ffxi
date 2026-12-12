@@ -1,0 +1,24 @@
+{
+ "id": "event-camera-cs205-timing-implement-0013-w12-20261212",
+ "beads": ["kuluu-next-f6s0.67.51", "kuluu-next-f6s0.67.46", "kuluu-next-f6s0.67.58"],
+ "author": "implement-0013-w12",
+ "date": "2026-12-12",
+ "fixture": "Local server slot 2, zone 102 (La Theine Plateau), GM `!cs 205`. Kuluu Surveythrn (charid 14), debug build of main dc8b3d92f with --features relay, baseline menu profile, 30 fps. Reference Surveythrr (charid 13), pinned baseline build, placed at (-176, 8.9, 252). One side ran at a time.",
+ "clocks": "Kuluu times are seconds after the 0x032 'recv' log line; the cut is the 'cutscene camera route started' log line for s000/c000. Frame offsets are seconds after the chat send on each side.",
+ "reference_timing": "Taken from docs/event-vm-trace-cs205-implement-0013-w2-20261212.json: warm cut 1.273 s and 1.270 s after 0x032; cold cut 2.33 s.",
+ "kuluu_timing": {
+  "cold_from_559_680": {"vm_start": 1.303, "c000_cut": 2.347, "c001_cut": 6.501},
+  "warm_runs": [
+   {"vm_start": 0.155, "c000_cut": 1.163, "c001_cut": 5.359},
+   {"vm_start": 0.165, "c000_cut": 1.205, "c001_cut": 5.406},
+   {"vm_start": 0.148, "c000_cut": 1.169, "c001_cut": 5.331},
+   {"vm_start": 0.164, "c000_cut": 1.178, "c001_cut": 5.339}
+  ],
+  "finding": "Warm c000 cut 1.163 to 1.205 s against the reference 1.27 s: 0.065 to 0.107 s early, inside the 0.13 s tolerance. Cold cut 2.347 s against 2.33 s. c000 lasts 4.16 to 4.20 s, as in the reference (4.18 s). The remaining lead is in VM start to cut: Kuluu 1.01 to 1.04 s, reference 34 frames (1.165 s)."
+ },
+ "framing": "Kuluu frames: c000 shows the listener from behind and above; Carbuncle fades in translucent beside the listener (to its left) from cut+2.7 s until c001. Reference frames (cold run): c000 shows the listener; the who0 white flash fills the screen at about cut+2.1 to cut+2.9 s; Carbuncle then drops in from the top of the frame and floats beside the listener (to its left) before c001. Both clients keep the speaker beside the listener in c000.",
+ "c000_to_c001": "The reference dissolves from c000 to c001 over about 0.5 s (both shots overlap in frames at c001-0.25 to c001+0.25). Kuluu cuts in one frame.",
+ "head_look_c001": "Reference: in the first 1 s of c001 Carbuncle is still descending into place; its head is low and pitched down toward the camera. From about c001+2 s it stands upright, face to the camera. Kuluu: Carbuncle stands in place from the first c001 frame, head upright, face to the camera. From c001+2 s the two poses agree. The 0 to 1 s difference comes from the missing entrance descent, not from the head look ramp.",
+ "post_event_position": "Kuluu trace (event_trace): OP_SET_EVENT_POS snaps the drawn player to (-178.51, 250.49), then a player walk emits PlayerPosition steps to (-179.16, 252.83). Each step moved the real position and sent c2s POS, so the server saved (-179.16, 252.83). The reference player stayed at its start (-176, 252) in this run and at (-559, 680) in the w2 run.",
+ "scratch": "build/implement-0013-w12/ in the worktree (kshots, rshots, k1.log, k2.log); not in Git."
+}

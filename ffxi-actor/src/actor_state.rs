@@ -238,6 +238,13 @@ pub struct ActorAnimInputs {
     /// the last-triggered routine name. The pose pass resolves that name against this model's
     /// DAT; models without the routine get plain locomotion.
     pub special: SpecialPose,
+
+    /// The pose a dead actor holds instead of the generic `cor?`, see [`corpse_idle`].
+    pub corpse_hold: Option<DatId>,
+
+    /// Whether this model ships a `dead` routine. A dead actor whose model has none, and no
+    /// [`Self::corpse_hold`], keeps its living idle selection; see [`corpse_idle`].
+    pub ships_death_routine: bool,
 }
 
 impl Default for ActorAnimInputs {
@@ -263,6 +270,8 @@ impl Default for ActorAnimInputs {
             running_mode: 0,
             fishing_phase: None,
             special: SpecialPose::default(),
+            corpse_hold: None,
+            ships_death_routine: true,
         }
     }
 }
@@ -331,8 +340,8 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
         return vec![DatId::from_str("dft?")];
     }
 
-    if inputs.dead && inputs.owner_is_none {
-        return animation_mode_variant(corpse_pose_id(), inputs.idle_mode, "cr");
+    if let Some(corpse) = corpse_idle(inputs) {
+        return corpse;
     }
 
     if inputs.engage_state.is_battle_idle() {
@@ -516,10 +525,34 @@ pub fn corpse_pose_id() -> DatId {
     DatId::from_str("cor?")
 }
 
+/// The idle a dead actor holds, or `None` when it keeps its living idle selection.
+///
+/// The reference client has no generic corpse idle. Its locomotion slots are `idl?`, `wlk?`,
+/// `run?` and `btl?`, and `cor?` reaches the pose only as a Motion stage of the model's `dead`
+/// routine. So the corpse pose is that routine's final Motion stage ([`ActorAnimInputs::corpse_hold`]):
+/// `cor?` for a PC, but the mode-0 iron giant's `dead` settles on `1cr?`, which keeps its body
+/// hidden. A model with no `dead` routine (plated troll 1680) has nothing to replace its last
+/// pose, and the reference holds `btl0` through the whole death window
+/// (docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json).
+/// Before the routine's final Motion has started, or for a corpse the client never watched
+/// die, a model with a `dead` routine falls back to `cor?`. The reference pose for that
+/// unwatched case is not yet observed.
+pub fn corpse_idle(inputs: &ActorAnimInputs) -> Option<Vec<DatId>> {
+    if !(inputs.dead && inputs.owner_is_none) {
+        return None;
+    }
+    if let Some(hold) = inputs.corpse_hold {
+        return Some(vec![hold]);
+    }
+    inputs
+        .ships_death_routine
+        .then(|| animation_mode_variant(corpse_pose_id(), inputs.idle_mode, "cr"))
+}
+
 /// Mount, pose-type and static-NPC idles outrank `dead` in [`idle_animation_id`],
 /// so the collapse asks that resolution rather than re-testing `dead` on its own.
 pub fn corpse_pose_selected(inputs: &ActorAnimInputs) -> bool {
-    inputs.dead && idle_animation_id(inputs).last() == Some(&corpse_pose_id())
+    corpse_idle(inputs).is_some_and(|corpse| idle_animation_id(inputs) == corpse)
 }
 
 pub fn corpse_routine_id() -> DatId {
@@ -1096,6 +1129,43 @@ mod tests {
 
         i.dead = false;
         assert!(!corpse_pose_selected(&i));
+    }
+
+    #[test]
+    fn a_dead_routine_hold_replaces_the_generic_corpse_pose() {
+        let mut i = ActorAnimInputs {
+            dead: true,
+            corpse_hold: Some(DatId::from_str("1cr?")),
+            ..Default::default()
+        };
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "1cr?");
+        assert!(corpse_pose_selected(&i));
+
+        i.corpse_hold = Some(corpse_pose_id());
+        i.idle_mode = 1;
+        assert_eq!(idle_animation_id(&i), vec![corpse_pose_id()]);
+        assert!(corpse_pose_selected(&i));
+
+        i.dead = false;
+        i.idle_mode = 0;
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "idl?");
+    }
+
+    #[test]
+    fn a_model_without_a_dead_routine_keeps_its_living_idle() {
+        let mut i = ActorAnimInputs {
+            dead: true,
+            ships_death_routine: false,
+            engage_state: EngageAnimationState::Engaged,
+            ..Default::default()
+        };
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "btl?");
+        assert!(!corpse_pose_selected(&i));
+
+        i.engage_state = EngageAnimationState::NotEngaged;
+        i.corpse_hold = Some(DatId::from_str("btl?"));
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "btl?");
+        assert!(corpse_pose_selected(&i));
     }
 
     #[test]

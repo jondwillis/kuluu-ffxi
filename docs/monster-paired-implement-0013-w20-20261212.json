@@ -1,0 +1,34 @@
+{
+  "actor": "implement-0013-w20",
+  "recorded": "2026-12-12",
+  "label": "synthetic provider (local slot 3, seeded baseline; not LSB-produced behaviour). Paired: reference pin 4cb22de1 (build 30261102_0) and Kuluu main 03d5aa6a8, debug build with relay, baseline menu profile, same server, same position and heading.",
+  "frames": "build/implement-0013-w20/f in the main checkout (git-ignored). Sheets: sheetc.png, sheetk.png (1012), sheetq.png, sheetr.png (641), sheetjr.png, sheetjk.png, sheetm.png (ice).",
+  "rows_moved_to_matched": [],
+  "scenarios": {
+    "kuluu-next-w7r7.53": {
+      "model": 1012,
+      "route": "local slot 3: synmob --zone 270 --model 1012, !zone 270, !synmob from the reference player; both clients at !pos -180 -314 30 270, heading equal",
+      "reference": "A huge dark ribbed, spiked beast with horn-like claws, much taller than a Hume. Frame c4_ref.png shows it filling the left of the view beside the player; in other frames only part of it enters the edge (a2_ref.png, b2_ref.png, b5_ref.png) and it comes and goes with the camera. Its nameplate floats at the very top of the frame at death (k2_ref.png). At death the body is not drawn. Motion trace: btl0, ma10 (Acid Mist), cor0. No humanoid and no katana. pair_drive entities reads the actor model as look [29] on the reference and [1012] in Kuluu.",
+      "kuluu": "A Hume-sized dark-armoured humanoid with a katana (main weapon 8547 shows). It stands 2 yalms east of the player and plays btl0, btl1, btl2, at00..at22 (PC race clips) and falls with a PC death pose (a1_kuluu.png, d1-d3_kuluu.png, k1-k3_kuluu.png). Trace has ded0, ded1, ded2, cor0 and no ma10.",
+      "verdict": "different, needs-fix. Body size, silhouette and weapon differ: the reference model is a large beast, not a Hume-male look. Kuluu's PC-look build (race-1 look from the init routine) does not match the reference drawing. Row stays different.",
+      "next_check": "Find what the reference actually draws for model 1012: read the reference actor's look and DAT path at runtime (the entity reads look [29], the init routine's face value, so the reference rewrites the model word) and find the skeleton and mesh DAT of the beast. The scheduler-opcode reading in docs/scheduler-look-opcodes-20261212.json produced a Hume look and is contradicted by the frames. Idle-before-engage was not capturable: the synmob fixture adds enmity at spawn, so the mob attacks at once (no delay option).",
+      "motion_trace": "build/implement-0013-w20/m1012_ref.json and m1012_kuluu.json"
+    },
+    "kuluu-next-w7r7.9": {
+      "model": 9,
+      "zone": 105,
+      "route": "!addtime 1980, !zone 105, !pos -720 -17 113 105; reference player issued !spawnmob 17207475 and set the mob with setPos at 20, 10, 6 and 10 yalms, NO_MOVE on and off, updateEnmity",
+      "result": "unpaired. At 12:40 to 14:30 clock the Ice Elemental body drew in neither client at 6 to 20 yalms in any placement that I tried (both sides listed the entity at the placed position in the end). The mob did not chase or melee the player in 6 captures after updateEnmity. The reference showed one small white four-point star near the top left once at about 21 yalms (j1_ref.png to j6_ref.png); Kuluu drew nothing there. The nearby Goblin Gambler drew in both.",
+      "verdict": "undecided. No chase or melee frame pair. Row stays different.",
+      "next_check": "Fix the fixture before the next try: take the mob from its real spawn pose, not setPos (Kuluu only listed the entity after a second setPos, so setPos may skip the spawn packet), and confirm it fights with an addEnmity call as synmob does. Then capture at 10 yalms with the camera facing the mob."
+    },
+    "kuluu-next-w7r7.30": {
+      "model": 641,
+      "route": "local slot 3: synmob --zone 270 --model 641, !synmob from the reference player, 90 s settle, then !exec setHP(0)",
+      "reference": "Idle and chase: the nameplate Synmob and a target arrow, no body (q0_ref, q1_ref, q3_ref). Death: still no body (r1_ref, r2_ref).",
+      "kuluu": "Idle and chase: the nameplate only, no body (q0_kuluu, q1_kuluu, q3_kuluu). Death: an orc corpse with a weapon lies on the ground beside the player (r3_kuluu.png).",
+      "verdict": "idle and chase match; death differs (Kuluu reveals the body, the reference draws nothing). Row stays different, needs-fix for the death frame.",
+      "next_check": "Find why Kuluu shows the orc body at death: the death motion (animationsub or routine colour alpha) in Kuluu restores the body while the reference keeps it hidden. Compare the cor0 clip handling for model 641 against the reference cor0, which draws nothing."
+    }
+  }
+}

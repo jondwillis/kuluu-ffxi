@@ -1,0 +1,34 @@
+{
+  "beads": ["kuluu-next-w7r7.4"],
+  "actor": "implement-0013-w23",
+  "date": "2026-12-12",
+  "kind": "static DAT survey, headless, no client",
+  "identity": {
+    "game": "build/game-installs/30261102_0 (default install)",
+    "zone": "182 Walk of Echoes, MZB file 282 (ROM5/0/29.DAT)",
+    "kuluu": "main 9b80de0f3, kuluu-render load_mzb_placed and build_collision_geometry",
+    "tool": "scratch probe build/implement-0013-w23/probe (git-ignored), ffxi-dat parsers"
+  },
+  "axes": "Native MZB space: x, y vertical and down-positive, z. Wire !pos X Z Y maps to native (X, Z, Y), so the stand is native x -200, z 227, y 12. Kuluu Bevy is (x, -y, -z).",
+  "header": "version 27, 50x50 blocks of 40, contact grid 500x500 cells of 4 yalms, collision_flags 0 (cell reach 1). Column cell (200,306).",
+  "contact_cells": "Cells 199-201 x 305-307 around the column: only cell (201,306) has entries. Each cell list is one section (count in bits 0-10, skip bit 0x2000) with a zero terminator. The reference cell walk (FFXiMain 0x1016a4a1 to 0x1016a92f) follows a non-zero dword after the pairs as a link to another section. No cell near the column has a link, so the Kuluu flattened reader loses nothing here.",
+  "collision_column": {
+    "faces_crossing": [
+      {"wire_z": 56.0, "facing": "up", "object": 1525, "mmb": "atm02c", "cell": [201, 306], "vertical_bounds": [20.0, 56.0], "contact_flags": "0x1"},
+      {"wire_z": 56.0, "facing": "up", "object": 1531, "mmb": "atm02a", "cell": [198, 306], "vertical_bounds": [2.0, 56.0], "contact_flags": "0x0"}
+    ],
+    "neighbourhood": "Sampled every 3 yalms from x -215 to -185 and z 212 to 242: every column has one up-facing face at wire z 56 (38 at z 242). Only x -215 adds a second surface: the bridge ramp, wire z 18.5 at z 212 down to 5.5 at z 242 (11 at z 227).",
+    "unplaced": "The collision mesh table has 6081 meshes and the grid places 3710 distinct offsets. Of the 51 collision objects within 60 yalms, 13 have no cell reference; all 13 have vertical bounds [0,0] and are visual chunks (atm_u02, atm_u03, atm02b, atm_u05, lamps, plants). None adds a face."
+  },
+  "drawn_column": "No drawn or undrawn MMB triangle crosses the column, sampled every 5 yalms from x -215 to -185. The nearest drawn surfaces are the bridge chunks atm02a and atm_u05 at x -215 (wire z 11 at z 227). No drawn triangle lies at wire z 56, so that collision plane is an invisible catch floor.",
+  "result": {
+    "platform_hypothesis": "Refuted. No source holds a surface near wire z 12 to 16 or 32 to 53 at (-200,227): not the collision grid, the unreferenced objects, or the drawn or undrawn MMB chunks. The reference player at z 12 is in open air, 15 yalms east of the bridge.",
+    "kuluu_collision": "Kuluu's collision for the column matches the DAT. No parser, transform, flag, or cell-bound defect applies here.",
+    "seam": "x -200 is the seam between tile objects 1531 (west, x -240 to -200, registered only in cell 198) and 1525 (east, x -200 to -160, cell 201). The column cell 200 reaches cells 199 to 201, so only the east tile is a candidate. Its z 56 triangle has vertices at x -199.99997, -200.0 and -189.99995 after the authored transform, so the line x -200 z 227 lies 3e-5 outside it. Kuluu's frame-commit probe (terrain_ground_probe: 0.5 over the feet to 40 under them, any face, contact cells) finds no face at x -200 to within 2e-5, at any seed. At 1e-4 or more off the seam, east or west, it finds the z 56 face for seeds 17 and lower.",
+    "gate_fit": "Off the seam, the probe boundary is seed 16 (hold) to 17 (face). The reference first sweep held 12 to 16 and snapped 17 to 31. On the seam the probe finds nothing, so every seed holds; the reference held 32 to 53 and, in other visits, 18 and 30. A float seam fits the history dependence: the result turns on x differences under 1e-4.",
+    "unexplained": "Why the reference snapped 17 to 31 in the first sweep but held 32 to 53, if x was the same. The Zeruhn scan (docs/zeruhn-far-below-limit-reference-impl-zer-w69-20261206.json) snapped seeds 40 to 64.7 above the floor where the 40 probe finds no face, so the seed snap is a separate query from the frame-commit probe. Kuluu's ground_seed_resolution casts against its own cell index, which holds both tiles, so it finds z 56 on the seam and snaps every seed."
+  },
+  "kuluu_test": "kuluu-render dat_mzb real_dat_walk_of_echoes_column_tests: one up-facing face at 56; no probe face on the seam; 0.1 yalms east, the probe finds the face from seed 17 but not from seed 16.",
+  "candidate_fix": "Not applied, because the reference seed-snap query is not decoded. If it reads the contact cells with the vertical-line crossing (as the frame-commit probe does), ground_seed_resolution should use those cells, and a seam column with no crossing face should hold the seed (SeedResolution::Floorless). That would give 12, 50 and 56 on the three w17 goldens.",
+  "next_check": "Reference, paired with Kuluu: !pos -199.9 SEED 227 182 and !pos -200 SEED 227 182 for seeds 30 and 50, 3 fresh arrivals each. Seam theory predicts that -199.9 snaps to 56 every time and -200 mostly holds. Then decode the reference seed-snap query (segment, cell reach, object filter). Then re-run docs/trial-goldens/woe-182-seed-z12-w17.json and z50 with pair_drive.py golden --require-match on Kuluu."
+}

@@ -1761,6 +1761,12 @@ pub struct FfxiRenderActor {
 
     death_phase: actor_state::DeathPhase,
 
+    /// The idle a dead actor holds ([`actor_state::corpse_idle`]). The `dead` routine's final
+    /// Motion stage sets it, and any later routine motion clears it. On a model with no `dead`
+    /// routine, the pose pass writes the living idle here on every living frame, so a death
+    /// keeps the last one.
+    corpse_hold: Option<DatId>,
+
     engage: EngageMachine,
 
     knockback: Option<KnockbackPlayback>,
@@ -1941,6 +1947,7 @@ impl FfxiRenderActor {
         self.event_idle = None;
         self.rest_phase = RestPlayback::Inactive;
         self.death_phase = actor_state::DeathPhase::Unobserved;
+        self.corpse_hold = None;
         self.engage = EngageMachine::NotEngaged;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
@@ -2200,6 +2207,14 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
     }
 
+    /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
+    /// idle after the stage ends, until another routine motion replaces it
+    /// ([`actor_state::corpse_idle`]).
+    pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.corpse_hold = Some(clip_id);
+    }
+
     /// Starts a Motion stage of a routine an event cue started. A loop count of 0 repeats the
     /// clip without limit and the stage does not wait for it; the hold ends when another motion
     /// replaces it or [`Self::release_unlimited_motion`] ends it. Other counts play as
@@ -2261,6 +2276,8 @@ impl FfxiRenderActor {
         motion: CompletionMotion,
         timing: MotionTiming,
     ) {
+        // A new motion replaces whatever the `dead` routine left on the actor.
+        self.corpse_hold = None;
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -3145,6 +3162,7 @@ pub fn make_render_actor(
         pending_idle_registrations: [None; 8],
         rest_phase: RestPlayback::Inactive,
         death_phase: actor_state::DeathPhase::Unobserved,
+        corpse_hold: None,
         engage: EngageMachine::NotEngaged,
         knockback: None,
         action: None,
@@ -3627,6 +3645,20 @@ fn routine_motion_lookup(
     }
 }
 
+/// Whether `routine` names no Motion stage after its first one, so its lead motion is the pose
+/// it ends in. A routine this model does not ship counts as ending on its lead motion.
+fn routine_ends_on_lead_motion(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> bool {
+    routines.get(&routine).is_none_or(|sched| {
+        let mut motions = sched
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Motion)
+            .map(|t| t.stage.id);
+        let lead = motions.next();
+        motions.all(|id| Some(id) == lead)
+    })
+}
+
 /// Whether `clip` is named by a Motion stage of one of the fishing routines `fsh0` to `fsh9`.
 fn is_fishing_routine_motion(routines: &HashMap<DatId, Scheduler>, clip: DatId) -> bool {
     (b'0'..=b'9').any(|digit| {
@@ -4024,6 +4056,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
         name,
     );
     actor.death_phase = actor_state::DeathPhase::Unobserved;
+    actor.corpse_hold = None;
 }
 
 /// The standing pose (`idl?`) from the actor's own sets, the pose that faces the target when a crossfade turns
@@ -4072,6 +4105,7 @@ fn advance_actor_pose(
         pending_idle_registrations,
         rest_phase,
         death_phase,
+        corpse_hold,
         engage,
         action,
         event_idle,
@@ -4101,6 +4135,15 @@ fn advance_actor_pose(
     }
     let animations: &[SkeletonAnimation] = animations;
     let battle_clips: &[SkeletonAnimation] = battle_clips;
+
+    // A model without a `dead` routine has nothing to replace its pose at death, so it keeps
+    // the idle of its last living frame (actor_state::corpse_idle). The update that reports the
+    // death can also drop the engage state, so the hold is taken before that update applies.
+    inputs.ships_death_routine = routines.contains_key(&actor_state::death_routine_id());
+    if !inputs.ships_death_routine && !inputs.dead {
+        *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
+    }
+    inputs.corpse_hold = *corpse_hold;
 
     let action_pre = action.is_some();
     // Moving ends an item preparation at once, before the server's interruption arrives. The
@@ -4260,11 +4303,20 @@ fn advance_actor_pose(
     // routine's own AnimationLock (the resurface's 'init' on retail's slot-less fresh actor).
     // Once both lapse the pose falls to idle even if the server keeps the sub set: the wire
     // carries no stop-animation signal, so nothing here waits for one.
-    let special_held = inputs.special.slot_held || animation_locked;
+    //
+    // The wire slot holds only a routine whose lead motion is also its last one. In a routine
+    // with a later Motion stage, that later stage is the settled pose: Om'yovra's
+    // `ini2` follows `dwn?` with the down idle `1dl?` and sets idle and battle mode 1. Its pose
+    // falls to locomotion when the lock lapses, which resolves the same down family. The
+    // reference's hand-over frame between the two motions is not yet observed.
+    let special_held = |routine: DatId| {
+        animation_locked
+            || (inputs.special.slot_held && routine_ends_on_lead_motion(routines, routine))
+    };
     let special_clip_id = inputs
         .special
         .active_routine
-        .filter(|_| special_held)
+        .filter(|&routine_name| special_held(DatId::from_name(&routine_name)))
         .and_then(|routine_name| {
             let routine = DatId::from_name(&routine_name);
             match routine_motion_lookup(routines, rejected_routines, routine, false) {
@@ -4316,6 +4368,15 @@ fn advance_actor_pose(
     // The layer that has played out restarts, and replays the fall under the corpse pose.
     if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
         if held == collapse {
+            use_battle = held_battle;
+        }
+    }
+    // A held corpse pose keeps its clip set too. A model without a `dead` routine holds `btl?`
+    // after the death drops the engage state, and its battle set is what draws it.
+    if let (Some(hold), Some((held, held_battle))) =
+        (inputs.corpse_hold.filter(|_| dead), *current_clip)
+    {
+        if held == hold {
             use_battle = held_battle;
         }
     }
@@ -9736,9 +9797,6 @@ mod pose_resolution_tests {
         );
     }
 
-    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
-    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
-    /// the routines selected, the root joint's height, and the routines seen running.
     #[derive(Resource, Default)]
     struct StageSchedulers(Vec<[u8; 4]>);
 
@@ -9753,7 +9811,44 @@ mod pose_resolution_tests {
         }
     }
 
+    /// The state one model run ends in: the idle animation mode, the root joint's height, the
+    /// body joint's height off the root, the routines seen running and the clips the pose pass
+    /// selected, in order, and the routine colour task the wire entity ends with.
+    struct ModelRun {
+        idle: u8,
+        root_y: f32,
+        body_height: f32,
+        fired: Vec<[u8; 4]>,
+        clips: Vec<DatId>,
+        colour: Option<crate::scheduler_runtime::RoutineActorColour>,
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
+    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
+    /// the routines selected, the root joint's height, and the routines seen running.
     fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
+        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
+        Some((run.idle, run.root_y, run.fired))
+    }
+
+    /// As [`first_sight_model_run`], plus the routine colour task the wire entity ends with.
+    fn first_sight_model_colour_run(
+        file_id: u32,
+        animationsub: u8,
+    ) -> Option<(
+        u8,
+        f32,
+        Vec<[u8; 4]>,
+        Option<crate::scheduler_runtime::RoutineActorColour>,
+    )> {
+        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
+        Some((run.idle, run.root_y, run.fired, run.colour))
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob.
+    /// Each step sets the wire animation and sub, then ticks that many frames.
+    fn model_wire_run(file_id: u32, steps: &[(u8, u8, u32)]) -> Option<ModelRun> {
+        let &(animation, animationsub, _) = steps.first()?;
         let root = ffxi_dat::archive::open_test_install()?;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
@@ -9825,7 +9920,7 @@ mod pose_resolution_tests {
                 speed: 0,
                 speed_base: 0,
                 look: None,
-                animation: 0,
+                animation,
                 animationsub,
                 mount: None,
                 status: 1,
@@ -9833,25 +9928,88 @@ mod pose_resolution_tests {
                 monstrosity: false,
                 name_vis: None,
             });
-        for _ in 0..600 {
-            app.world_mut()
-                .resource_mut::<Time>()
-                .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
-            app.update();
+        let mut clips = Vec::new();
+        for &(animation, animationsub, frames) in steps {
+            {
+                let mut state = app
+                    .world_mut()
+                    .resource_mut::<crate::snapshot::SceneState>();
+                let entity = &mut state.snapshot.entities[0];
+                entity.animation = animation;
+                entity.animationsub = animationsub;
+            }
+            for _ in 0..frames {
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
+                app.update();
+                let clip = app
+                    .world()
+                    .get::<FfxiRenderActor>(visual)
+                    .unwrap()
+                    .last_clip;
+                if let Some(clip) = clip.filter(|c| clips.last() != Some(c)) {
+                    clips.push(clip);
+                }
+            }
         }
         let fired = app.world().resource::<StageSchedulers>().0.clone();
         let actor = app.world().get::<FfxiRenderActor>(visual).unwrap();
-        let idle = actor.anim_modes().idle;
-        let y = actor.world_pose()[0].w_axis.y;
+        let pose = actor.world_pose();
+        let run = ModelRun {
+            idle: actor.anim_modes().idle,
+            root_y: pose[0].w_axis.y,
+            body_height: (pose[1].w_axis.y - pose[0].w_axis.y).abs(),
+            fired,
+            clips,
+            colour: app
+                .world()
+                .get::<crate::scheduler_runtime::RoutineActorColour>(wire)
+                .copied(),
+        };
         println!(
-            "sub {animationsub}: idle mode {idle}, root y {y}, fired {:?}, clip {:?}",
-            fired
+            "steps {steps:?}: idle mode {}, root y {}, body height {}, fired {:?}, clips {:?}",
+            run.idle,
+            run.root_y,
+            run.body_height,
+            run.fired
                 .iter()
                 .map(|n| String::from_utf8_lossy(n).into_owned())
                 .collect::<Vec<_>>(),
-            actor.last_clip
+            run.clips
         );
-        Some((idle, y, fired))
+        Some(run)
+    }
+
+    #[test]
+    fn model_641_first_seen_at_animationsub_zero_ends_with_alpha_zero_colour() {
+        let id = crate::look_resolver::npc_dat_id(641);
+        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 0) else {
+            return;
+        };
+        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
+        assert_eq!(colour.to[3], 0, "{colour:?}");
+        assert!(colour.hides_body(), "{colour:?}");
+    }
+
+    #[test]
+    fn model_641_first_seen_at_animationsub_one_ends_opaque() {
+        let id = crate::look_resolver::npc_dat_id(641);
+        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 1) else {
+            return;
+        };
+        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
+        assert_eq!(colour.to[3], 0x80, "{colour:?}");
+        assert!(!colour.hides_body(), "{colour:?}");
+    }
+
+    #[test]
+    fn model_612_first_seen_stays_opaque() {
+        let id = crate::look_resolver::npc_dat_id(612);
+        let Some((_, _, _, colour)) = first_sight_model_colour_run(id, 0) else {
+            return;
+        };
+        assert!(colour.is_none_or(|c| !c.hides_body()), "{colour:?}");
     }
 
     #[test]
@@ -9879,6 +10037,68 @@ mod pose_resolution_tests {
         };
         assert_eq!(idle, 0);
         assert!(!fired.contains(b"ini2"), "{fired:?}");
+    }
+
+    /// Om'yovra's real spawn: first seen unengaged with spawn sub 5, then engaged with sub 6.
+    /// The live change plays ini2: the descent `dwn?`, then the down idle and battle mode 1.
+    /// The wire keeps sub 6 while engaged, so the descent must not stay pinned over the body.
+    #[test]
+    fn om_yovra_engaged_live_with_sub_six_comes_down() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 5, 150), (1, 6, 150)],
+        ) else {
+            return;
+        };
+        assert!(run.fired.contains(b"ini2"), "{:?}", run.fired);
+        assert_eq!(run.idle, 1, "ini2 selects the down mode");
+        assert!(
+            run.clips.contains(&DatId::from_name(b"dwn5")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"1tl0")));
+        assert!(run.body_height < 8.0, "body height {}", run.body_height);
+    }
+
+    /// The disengage that follows: sub 6 back to 5 plays ini1, which sets the up mode at its
+    /// first frame and names no motion, so no rise clip plays.
+    #[test]
+    fn om_yovra_disengaged_live_with_sub_five_goes_back_up() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 5, 150), (1, 6, 150), (0, 5, 150)],
+        ) else {
+            return;
+        };
+        assert_eq!(run.idle, 0, "ini1 selects the up mode");
+        assert!(
+            !run.clips.contains(&DatId::from_name(b"up05")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
+        assert!(run.body_height > 20.0, "body height {}", run.body_height);
+    }
+
+    /// A live change to sub 7 plays ini3: the rise `up0?`, then the up idle and mode 0.
+    #[test]
+    fn om_yovra_live_sub_seven_rises_back_up() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 6, 150), (0, 7, 200)],
+        ) else {
+            return;
+        };
+        assert!(run.fired.contains(b"ini3"), "{:?}", run.fired);
+        assert_eq!(run.idle, 0, "ini3 selects the up mode");
+        assert!(
+            run.clips.contains(&DatId::from_name(b"up05")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
+        assert!(run.body_height > 20.0, "body height {}", run.body_height);
     }
 
     #[test]
@@ -13496,6 +13716,100 @@ mod pose_resolution_tests {
         assert!(actor
             .last_clip
             .is_some_and(|c| c.parameterized_match(&actor_state::corpse_pose_id())));
+    }
+
+    // Iron giant model 2138 in mode 0 runs `dead` -> `dse0` -> `de00`, whose only Motion stage is
+    // a 2-frame `1cr?` with no loops. `1cr0` scales joint 3 to zero, so the corpse stays hidden,
+    // and the reference showed no body through the death window. The generic `cor0` draws one.
+    #[test]
+    fn a_mode_zero_iron_giant_corpse_keeps_the_dead_routine_pose() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2138)).expect("model 2138");
+        let mode_corpse = DatId::from_str("1cr?");
+        let hidden_joint = 3;
+        let corpse_clips: Vec<_> = loaded
+            .all_animations()
+            .iter()
+            .filter(|a| a.id.parameterized_match(&mode_corpse))
+            .cloned()
+            .collect();
+        assert!(!corpse_clips.is_empty(), "model 2138 ships 1cr?");
+        assert!(corpse_clips.iter().all(|clip| clip
+            .key_frame_sets
+            .get(&hidden_joint)
+            .is_some_and(|keys| keys.iter().all(|k| k.scale == [0.0; 3]))));
+
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        actor.inputs.dead = true;
+        actor.begin_corpse_motion(
+            mode_corpse,
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 2.0,
+                max_loops: 0,
+                transition_in: HalfFrames::from_dat(0),
+                transition_out: HalfFrames::from_dat(0),
+            },
+        );
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&mode_corpse)),
+                "frame {frame}: the corpse holds 1cr?, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
+    }
+
+    // Plated troll model 1680 ships a `cor0` clip but no `dead` routine. The reference kept it
+    // in `btl0` for the whole death window and never played `cor0`
+    // (docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json).
+    #[test]
+    fn a_model_without_a_dead_routine_keeps_its_battle_pose_at_death() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(1680)).expect("model 1680");
+        assert!(!loaded
+            .all_routines()
+            .contains_key(&actor_state::death_routine_id()));
+        let battle = DatId::from_str("btl?");
+
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs = inputs_for_pose(PoseState::Idle, true);
+        for _ in 0..10 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(actor
+            .last_clip
+            .is_some_and(|c| c.parameterized_match(&battle)));
+
+        // The death also drops the engage state; the pose must not follow it to idle.
+        actor.inputs = inputs_for_pose(PoseState::Dead, false);
+        for frame in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(
+                actor
+                    .last_clip
+                    .is_some_and(|c| c.parameterized_match(&battle)),
+                "frame {frame}: the troll holds btl?, got {:?}",
+                actor.last_clip.map(|c| c.as_str())
+            );
+        }
+
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(
+            actor
+                .last_clip
+                .is_some_and(|c| c.parameterized_match(&DatId::from_str("idl?"))),
+            "revival releases the held pose"
+        );
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns

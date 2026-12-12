@@ -1,0 +1,14 @@
+{
+ "name": "woe-182-seed-z50-w17",
+ "specs": [
+  "player.position.z=published_self_pose.pos.z"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Reference player.position.z (height) in Walk of Echoes 182 on a fresh zone arrival (hop 234 then 182, spawn -420 -49 14), then !pos -200 SEED 227 182 sent twice 3 s apart, 8 s wait. Sequential seeds in one visit vary with the prior seed, so only fresh-arrival values are recorded. implement-0013-w17, kuluu-next-w7r7.4.",
+ "recorded_at": 1797073161,
+ "ref": {
+  "player.position.z": 50
+ },
+ "ref_missing": []
+}

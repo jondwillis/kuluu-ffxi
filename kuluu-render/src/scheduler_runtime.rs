@@ -717,6 +717,24 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.fitted_motion)
     }
 
+    /// Whether the stage at `slot` is the last Motion stage routine instance `instance` will
+    /// play: no later Motion stage remains that its branches have not ruled out.
+    pub fn plays_final_motion(&self, instance: u64, slot: usize) -> bool {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .is_some_and(|r| {
+                r.stages
+                    .iter()
+                    .enumerate()
+                    .skip(slot + 1)
+                    .all(|(index, t)| {
+                        t.stage.kind != StageKind::Motion
+                            || r.branches.stage_admitted(index) == Some(false)
+                    })
+            })
+    }
+
     /// Whether the routine instance `instance` was started by an event cue.
     pub fn runs_event_cue(&self, instance: u64) -> bool {
         self.routines
@@ -3077,6 +3095,12 @@ pub fn dispatch_motion_stages(
             .get(ev.actor)
             .is_ok_and(|s| s.runs_fitted_motion(ev.identity.routine_instance));
         let event_motion = event_routine();
+        // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
+        // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
+        let corpse_motion = ev.scheduler == actor_state::death_routine_id().0
+            && q_scheds.get(ev.actor).is_ok_and(|s| {
+                s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
+            });
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against the skill DAT's own clips first, then the caster's animation
         // directories. The skill DAT's clips ride on the routine (or on the tracked entity's
@@ -3117,6 +3141,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_fitted_motion(clip, motion);
                 } else if event_motion {
                     actor.begin_event_motion(clip, motion);
+                } else if corpse_motion {
+                    actor.begin_corpse_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }
@@ -13227,6 +13253,10 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
+        // Routine shm3 exists on retail; the HorizonXI ROM/352/59.DAT is a 48-byte stub.
+        if !ffxi_dat::archive::is_retail_test_install(&root) {
+            return;
+        }
         const ANCESTRY_ROUTES_DAT: u32 = 71168;
         if root.resolve(ANCESTRY_ROUTES_DAT).is_err() {
             return;
@@ -13779,6 +13809,53 @@ mod tests {
         decide_model(&mut replay, 7, 1);
         assert_eq!(admitted_ids(&replay), vec![*b"old?"]);
         assert_eq!(replay.end_frame(), 7);
+    }
+
+    // Iron giant models 2138 and 2395 branch `dead` on the displayed mode. Mode 0 plays only
+    // `1cr?`, so that 2-frame motion is the pose the corpse keeps. Mode 1 collapses with `ded?`
+    // and keeps the `cor?` that follows it.
+    #[test]
+    fn the_iron_giant_dead_routine_ends_on_the_pose_its_corpse_keeps() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for model in [2138, 2395] {
+            let loaded =
+                crate::ffxi_actor_render::load_npc(&root, crate::look_resolver::npc_dat_id(model))
+                    .expect("iron giant model");
+            let routines = loaded.all_routines();
+            let lookup = RoutineLookup::new().with_actor(&routines);
+            for (mode, motions, held) in [
+                (0, vec![*b"1cr?"], *b"1cr?"),
+                (1, vec![*b"ded?", *b"cor?"], *b"cor?"),
+            ] {
+                let mut routine = ActiveScheduler::from_routine(&lookup, b"dead").unwrap();
+                for frame in 0..=routine.end_frame() {
+                    decide_model(&mut routine, frame, mode);
+                }
+                let motion_slots: Vec<_> = routine
+                    .stages
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, t)| {
+                        t.stage.kind == StageKind::Motion
+                            && routine.branches.stage_admitted(*index) == Some(true)
+                    })
+                    .map(|(index, t)| (index, t.stage.id))
+                    .collect();
+                let ids: Vec<_> = motion_slots.iter().map(|(_, id)| *id).collect();
+                assert_eq!(ids, motions, "model {model} mode {mode}");
+                let schedulers = ActiveSchedulers::one(routine);
+                let instance = schedulers.routines[0].instance;
+                for (slot, id) in motion_slots {
+                    assert_eq!(
+                        schedulers.plays_final_motion(instance, slot),
+                        id == held,
+                        "model {model} mode {mode} slot {slot}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

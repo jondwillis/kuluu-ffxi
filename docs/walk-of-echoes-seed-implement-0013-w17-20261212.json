@@ -1,0 +1,41 @@
+{
+  "beads": ["kuluu-next-w7r7.4"],
+  "actor": "implement-0013-w17",
+  "date": "2026-12-12",
+  "identity": {
+    "reference": "reference pin 4cb22de (build/reference-november), baseline, --skip-agreement, char Surveyref, control port 54317",
+    "kuluu": "target/debug/kuluu of main dc8b3d92f (2026-12-12 01:45 build), baseline, char Surveynat; ground_seed_resolution unchanged",
+    "server": "local lock server slot 1 (ports 57441/57440/57011/57012)",
+    "game": "build/game-installs/30261102_0"
+  },
+  "method": "!zone 182 (spawn -420 -49 14), then !pos -200 SEED 227 182 sent twice 3 s apart, 8 s wait, read final height. Reference player.position.z (labels y/z swap), Kuluu published_self_pose.pos.z. Sequential seeds in one visit, plus fresh arrivals by hopping to zone 234 then 182. A zone hop replaced the fresh login per seed (about 50 s instead of several minutes).",
+  "kuluu_column": "kuluu-render ground_raycast_all at (-200,227) and 5 neighbours up to 3 yalms away: one up-facing surface only, wire z 56. Every seed resolves to 56.",
+  "kuluu_final_z": {"12": 56, "16": 56, "17": 56, "30": 56, "31": 56, "32": 56, "50": 56, "56": 56},
+  "reference_first_sweep_single_visit": {
+    "-80": -80, "-30": -30, "-10": -10, "2": 2, "8": 8, "12": 12, "14": 14, "16": 16,
+    "17": 56, "18": 56, "20": 56, "22": 56, "25": 56, "30": 56, "31": 56,
+    "32": 32, "33": 33, "34": 34, "35": 35, "40": 40, "45": 45, "50": 50, "53": 53, "56": 56, "60": 60, "70": 70
+  },
+  "reference_repeat_sweep_same_visit": {
+    "note": "Same login, order 12 18 30 34 50 56. Seeds 18 and 30 held where the first sweep snapped them to 56.",
+    "12": 12, "18": 18, "30": 30, "34": 34, "50": 50, "56": 56
+  },
+  "reference_fresh_arrival": {
+    "12": [12, 12],
+    "30": [56, 30],
+    "50": [50, 50],
+    "56": [56],
+    "note": "Two fresh arrivals for seed 30 gave 56 once and 30 once. In a visit, seed 30 held after a prior seed of 12, snapped to 56 after 18, and held after 56."
+  },
+  "result": {
+    "stable_in_reference": "Seed 12 (44 above the floor), seeds 32 to 53 (24 to 3 above), and every seed above 12 hold their height. Seed 56 reads 56.",
+    "unstable_in_reference": "Seeds 17 to 31 (39 to 25 above the floor) snap to the z 56 floor in some visits and hold in others. Same seed and column, different outcome, so the reference result there is not a function of the seed alone.",
+    "kuluu": "Snaps every seed to 56 (far-fall reach 64.85 and the down reach cover all of them).",
+    "rule": "Not derivable. A nearest-below, within-reach or first-above rule does not fit: seeds 3 to 24 above the floor hold in the reference, while the Zeruhn scan (docs/zeruhn-far-below-limit-reference-impl-zer-w69-20261206.json) snapped every gap from 14 to 64.7. The reference may gate the snap on state (the prior position or collision loading around it) rather than on seed height.",
+    "reason_class": "needs-fix stays. The Kuluu column holds one surface, so a platform collision near z 12 to 16 may still be missing."
+  },
+  "goldens": ["docs/trial-goldens/woe-182-seed-z12-w17.json", "docs/trial-goldens/woe-182-seed-z50-w17.json", "docs/trial-goldens/woe-182-seed-z56-w17.json"],
+  "golden_check": "Kuluu reads 56 for seeds 12 and 50 against reference 12 and 50 (differs); seed 56 matches. Seed 30 has no golden because the reference is not repeatable there.",
+  "scorecard": "no row moved; the Walk of Echoes (182) stand row stays different",
+  "next_check": "Find what gates the reference snap. From a fresh arrival wait 60 s, then send seed 30; repeat with seed 30 straight after zone-in. Read reference actors[index=N].floor_snap_hold in pair_drive around each seed. Separately compare the MZB platform meshes near wire z 12 to 16 at (-200,227) against the drawn platform, since the avatar stands on a drawn platform there in the reference."
+}

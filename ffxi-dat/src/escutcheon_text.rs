@@ -52,6 +52,10 @@ mod tests {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
+        // The summary and objective tables exist on retail only; the HorizonXI install has no entry for these ids.
+        if !crate::archive::is_retail_test_install(&root) {
+            return;
+        }
         let table = EscutcheonText::open(&root);
         assert_eq!(
             table.summary(8333).as_deref(),
