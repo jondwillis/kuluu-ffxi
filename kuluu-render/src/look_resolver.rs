@@ -267,9 +267,32 @@ pub(crate) fn equipped_subject(
     Some(subject)
 }
 
+/// The model a standard look (wire look type 0) draws when its model has no skeleton and builds a look in `init`.
+///
+/// The `init` face stage writes the entity's first look word. A standard actor keeps its model id in that same
+/// word and reads nothing else of the look, so the actor then draws the face value as an NPC model. The race and
+/// equipment slots that `init` also sets do not change what it draws. The pinned reference shows this for model
+/// 1012: its look word reads 29 after spawn, and it draws the model 29 beast with that DAT's `btl0`, `ma10` and
+/// `cor0` clips, not a Hume look (docs/monster-paired-implement-0013-w20-20261212.json).
+///
+/// `global` holds the file-0 routines that `init` may call. `None` when the model has a skeleton, builds no look,
+/// or sets face 0.
+pub(crate) fn standard_init_model(
+    root: &ffxi_dat::DatRoot,
+    modelid: u16,
+    global: &[ffxi_dat::scheduler::Scheduler],
+) -> Option<u16> {
+    let look = crate::ffxi_actor_render::load_npc_init_look(root, npc_dat_id(modelid), global)?;
+    let face = look.slots[usize::from(EQUIP_SLOT_FACE)];
+    (face != 0).then_some(face)
+}
+
 /// The look an NPC model builds in `init` when it has no skeleton of its own
 /// ([`crate::ffxi_actor_render::load_npc_init_look`]), as the equipped look the PC path loads. `global` holds the
 /// file-0 routines that `init` may call. `None` when the model DAT is unreadable or builds no look.
+///
+/// The dispatch uses this only for the appearance look kinds. A standard look draws [`standard_init_model`]
+/// instead. How the reference draws an appearance kind whose model builds a look has not been observed.
 pub(crate) fn npc_built_look(
     root: &ffxi_dat::DatRoot,
     modelid: u16,
@@ -439,19 +462,31 @@ pub fn dispatch_look_driven_models(
             in_flight.cancel(we.id);
         }
 
-        let npc = resolve_npc_appearance(look.0, graph_size);
         // Monster/beastmen models nest the skinned mesh under a "mode" subdir
         // (research/xim NpcModel.getMeshResources), so the gate must recurse
         // like load_npc's collect_skel_meshes — not just scan top-level chunks.
-        let skinned = npc.as_ref().is_some_and(|(modelid, _)| {
-            crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(*modelid))
-        });
-        // A model with no skinned mesh can still build a PC look in its `init`; it then loads as that look.
+        let has_skinned_mesh = |npc: &Option<(u16, _)>| {
+            npc.as_ref().is_some_and(|(modelid, _)| {
+                crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(*modelid))
+            })
+        };
+        let mut drawn_look = look.0;
+        let mut npc = resolve_npc_appearance(drawn_look, graph_size);
+        let mut skinned = has_skinned_mesh(&npc);
+        if let (false, EntityLook::Standard { modelid }) = (skinned, drawn_look) {
+            if let Some(modelid) = standard_init_model(root, modelid, global_schedulers) {
+                drawn_look = EntityLook::Standard { modelid };
+                npc = resolve_npc_appearance(drawn_look, graph_size);
+                skinned = has_skinned_mesh(&npc);
+            }
+        }
+        // An appearance-kind model with no skinned mesh can still build a PC look in its `init`; it then loads as
+        // that look. A standard look never reaches the PC path this way.
         let built = npc
             .as_ref()
-            .filter(|_| !skinned)
+            .filter(|_| !skinned && !matches!(drawn_look, EntityLook::Standard { .. }))
             .and_then(|(modelid, _)| npc_built_look(root, *modelid, global_schedulers));
-        let pc_look = built.unwrap_or(look.0);
+        let pc_look = built.unwrap_or(drawn_look);
 
         if let EntityLook::Equipped { race, .. } = pc_look {
             let Some(dll) = dll else {

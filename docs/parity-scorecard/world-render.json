@@ -8815,14 +8815,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family unclassified (Avian_Roost model 2805): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09",
-   "reason": "Zone 266 synmob 2805, paired burst. The reference removes the mound with a brown puff at about 0.5 to 1 s; Kuluu leaves the twig nest to about 16.5 s then removes it. The nameplate now matches (gone 18.0 to 19.0 s in the reference, 18.0 to 19.0 s in Kuluu), so kuluu-next-w7r7.18 no longer applies. The mob is mostly hidden behind the player in both frames; the removal difference is still clear.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.37"
-   ]
+   "status": "matched",
+   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09 | docs/despawn-retrial-implement-0013-w29-20261212.json (Kuluu-only re-run on main ad7e0ea27 against the recorded w522 reference frames), local slot 2, implement-0013-w29 2026-12-12",
+   "reason": "Re-run 2026-12-12 on main ad7e0ea27, Kuluu only, mob placed clear of the player. Kuluu now removes the twig nest at the death effect (puff at 0.8 s, body gone by 1.5 s) as the reference mound is removed with a brown puff at about 0.5 to 1 s. Plate grey from 0.8 s and gone between 17.5 and 19.0 s, against 18.0 to 19.0 s in the reference. The earlier 16.5 s nest hold is gone. Caveat: the recorded reference mound was mostly hidden behind the player, so the match rests on the removal time and puff, not on a clear body frame.",
+   "reason_class": null
   },
   {
    "family": "world-render",

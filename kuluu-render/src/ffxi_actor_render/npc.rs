@@ -55,9 +55,9 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
 }
 
 /// The PC look an NPC model with no skeleton of its own builds in its `init` routine
-/// (docs/scheduler-look-opcodes-20261212.json). The reference then draws the actor like a PC: race skeleton,
-/// race motions and the equipment-table parts of the look's slots. `None` when the model has a skeleton or its
-/// `init` sets no race.
+/// (docs/scheduler-look-opcodes-20261212.json). The stages write the actor's race and look words. A standard look
+/// then draws only its face word as a new model ([`crate::look_resolver::standard_init_model`]). `None` when the
+/// model has a skeleton or its `init` sets no race.
 ///
 /// `init` is read statically, before the actor's first draw, with its sub-routine calls inlined. A call the model
 /// DAT does not define resolves in `global`, the file-0 routines: every such model calls the file-0 `hwpc`, which
@@ -769,9 +769,9 @@ mod tests {
         assert_eq!(npc_init_look(&model, &[]), Some(look));
     }
 
-    /// Model 1012 has no skeleton, so its own DAT cannot load and it used to keep the placeholder disc. Its `init`
-    /// look loads as a Hume male PC: the race-1 skeleton and motions with the parts the reference loads
-    /// (docs/scheduler-look-opcodes-20261212.json `model_1012.resolved_file_ids`).
+    /// Model 1012 has no skeleton, so its own DAT cannot load. Its `init` look resolves through the PC path, which
+    /// the dispatch uses only for the appearance look kinds: the race-1 skeleton and motions with the equipment-table
+    /// parts of the look's slots (docs/scheduler-look-opcodes-20261212.json `model_1012.resolved_file_ids`).
     #[test]
     fn model_1012_loads_as_its_race_1_init_look() {
         const RESOLVED_FILE_IDS: [u32; 9] = [7109, 7113, 7385, 7674, 7903, 8153, 8547, 41199, 9416];
