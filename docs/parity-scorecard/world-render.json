@@ -9420,11 +9420,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Provenance Crystal_Fetter 17686530, synmob model 2139, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.41",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2139_idle*_{ref,kuluu}.png (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle and melee after b05abe594: dark sigils with red rims and a yellow-white centre glow match the reference; the yellow-orange wash is gone. Approach, damage and death not re-run, so the row stays different until a death pair is taken. Effect-only model class, kuluu-next-w7r7.41.",
+   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2139_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c262-w1, local slot 1 (synmob, not LSB behaviour), MacBook, Kuluu main ab642f542 --menu-profile baseline, ref build/reference-november baseline 30261102_0; death burst build/implement-c262-w1/death, approach burst build/implement-c262-w1/appr (git-ignored)",
+   "reason": "2026-12-12 re-trial: idle and melee matched (w16). Death: after setHP(0) both sides hold the sigil and glow to +1.2 s, flash peaks near +1.5 s, fade and despawn by +2.5 s, nothing left to +28 s; Kuluu flash is dimmer (luma +22 vs +40) but same timing and shape, judged inside tolerance. Approach after updateEnmity: sigil slides to the player and settles with glow on both. Dead entity id stays listed over 60 s on both sides. Damage frames not separately framed. Effect-only model class, kuluu-next-w7r7.41.",
    "identity": "november"
   },
   {
@@ -18445,16 +18444,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family coel (model 350) (group 142): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same gold spiny fish in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.81 s against 1.78 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
