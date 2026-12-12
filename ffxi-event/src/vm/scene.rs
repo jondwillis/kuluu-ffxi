@@ -73,10 +73,6 @@ const DTURA_TARGET_OFS: usize = 5;
 const STOP_ACTION_KEY_OFS: usize = 1;
 /// Named actor operand (research/XiEvents/OpCodes/0x006B.md).
 const STOP_NAMED_ACTOR_OFS: usize = 5;
-/// Case operand (research/XiEvents/OpCodes/0x0079.md).
-const LOOKAT_CASE_OFS: usize = 1;
-const LOOKAT_ACTOR_OFS: usize = 2;
-const LOOKAT_TARGET_OFS: usize = 6;
 /// Target operand (research/XiEvents/OpCodes/0x001E.md).
 const LOOK_AND_TALK_TARGET_OFS: usize = 1;
 
@@ -1511,17 +1507,11 @@ impl EventVm {
                 self.cues.push(EventCue::ActorStopAction { actor, key });
                 self.advance(op);
             }
-            // `OP_LOOKAT` case 0: turn the first named actor toward the second
-            // (research/XiEvents/OpCodes/0x0079.md).
-            OP_LOOKAT if self.byte_at(LOOKAT_CASE_OFS) == 0 => {
-                let actor = ActorLookup(self.eventgetcode2(LOOKAT_ACTOR_OFS));
-                let target = ActorLookup(self.eventgetcode2(LOOKAT_TARGET_OFS));
-                self.cues.push(EventCue::ActorLookAt { actor, target });
-                self.advance(op);
-            }
             // `OP_LOOK_AND_TALK`: the motion half turns the event entity
             // toward the named actor (research/XiEvents/OpCodes/0x001E.md); the
-            // talk half is a separate message path.
+            // talk half is a separate message path. `OP_LOOKAT` sub 0 starts a talk
+            // and turns no body: the reference event heading of zone 53 event 300's
+            // actor stays at its last 0x39 value across the sub 0 at 587.
             OP_LOOK_AND_TALK => {
                 let target = ActorLookup(self.eventgetcode2(LOOK_AND_TALK_TARGET_OFS));
                 self.cues.push(EventCue::ActorLookAt {

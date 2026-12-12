@@ -1,0 +1,17 @@
+{
+ "id": "event-actor-turn-0x79-sub0-w-pair-turn-20261211",
+ "bead": "kuluu-next-f6s0.67.49",
+ "author": "w-pair-turn",
+ "date": "2026-12-11",
+ "fixture": "Local synthetic slot 0 on the Mac mini host, accounts sv5ref1114 (Surveyfivr, reference) and sv5nat1114 (Surveyfivn, Kuluu). Reference reference/xi-on-anything pin 4cb22de1 (control port 54340). Kuluu release build of main 657b58de5 plus the fix and a read-only KULUU_TRACE_YAW readback, baseline menu profile. Zone 53 Nashmau, both at setPos(25.9,-6,-83.9,27); Halshaob index 123 id 16994427 event 300 via addDefaultHandlers.",
+ "readback": "Reference: reference_readback.py --event-d8 --index 123 sampled every 0.4 s, field operand[1] (heading units, 4096 per turn). Kuluu: KULUU_TRACE_YAW logged on each yaw change (heading = -yaw*4096/2pi).",
+ "reference_sequence": "1984 (E1 to E9 start), -1267 at the 1E at 484 (E10 talk), 1984 at the 0x39 after the 0x79 sub 2 look (E11), 1384, -1267, then 1984 and held through E12 (0x79 sub 0 at 587), E13, E14 (7B at 620) and p10. The 0x79 sub 0 at 587 does not move the heading.",
+ "kuluu_before": "Same sequence to E11, then -1267 (look-at the listener) at the E12 0x79 sub 0, held to p10: frontal to the event camera (first run of this session).",
+ "kuluu_after": "1984, -1267, 1984, 1384, -1267, 1984 at the same steps as the reference, then no change through p10.",
+ "frames": "build/w-pair-turn/shots e12, r3, p10 (scratch). After the fix r3 and p10 show Halshaob in profile on both clients, same placement within a few pixels.",
+ "unverified": "Whether the reference turns the body at a 0x79 sub 0 whose actor stands somewhere other than at its last 0x39 heading. The one reference case here (event 300) holds the heading. The E0 79.0 at 150 was consistent (reference stayed at 1984 at the first message).",
+ "score": {
+  "npc: Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123": "matched (frames r3 and p10 in profile on both, heading sequence equal)"
+ },
+ "golden": "docs/trial-goldens/event-actor-turn-0x79-sub0-zone53-event300.json (talk word +0x148 after E14; heading has no pair_drive state path yet)"
+}
