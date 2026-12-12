@@ -729,6 +729,7 @@ enum ChildPayload {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
         near: f32,
         far: f32,
+        camera_factor: f32,
         life_frames: f32,
     },
 }
@@ -2014,6 +2015,7 @@ fn arm_rumble_effect(
     envelope: ffxi_dat::particle_gen::KeyFrameTrack,
     near: f32,
     far: f32,
+    camera_factor: f32,
     life_frames: f32,
     origin: Vec3,
     commands: &mut Commands,
@@ -2028,7 +2030,7 @@ fn arm_rumble_effect(
     commands.spawn((
         InGameEntity,
         Transform::from_translation(origin),
-        crate::rumble::RumbleSource::new(envelope, near, far, life_frames),
+        crate::rumble::RumbleSource::new(envelope, near, far, camera_factor, life_frames),
     ));
 }
 
@@ -2282,7 +2284,9 @@ pub fn spawn_particle_generators(
         }
         // sec2 0x82 + sec3 0x5F: a rumble generator never draws — it drives gamepad
         // vibration (kuluu-render/src/rumble.rs). Skip the mesh path entirely.
-        if let (Some(track_id), Some([near, far, _])) = (def.rumble_track, def.rumble_falloff) {
+        if let (Some(track_id), Some([near, far, camera_factor])) =
+            (def.rumble_track, def.rumble_falloff)
+        {
             let Ok(Some(envelope)) = authored_envelope(
                 assets,
                 global.as_ref().map(|g| &g.assets),
@@ -2306,6 +2310,7 @@ pub fn spawn_particle_generators(
                 envelope.clone(),
                 near,
                 far,
+                camera_factor,
                 def.max_life_frames,
                 origin,
                 &mut commands,
@@ -3570,6 +3575,7 @@ fn instantiate_child_generators(
                 envelope,
                 near,
                 far,
+                camera_factor,
                 life_frames,
             } => {
                 if tracing {
@@ -3583,7 +3589,15 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
-                arm_rumble_effect(envelope.clone(), *near, *far, *life_frames, r.pos, commands);
+                arm_rumble_effect(
+                    envelope.clone(),
+                    *near,
+                    *far,
+                    *camera_factor,
+                    *life_frames,
+                    r.pos,
+                    commands,
+                );
             }
             ChildPayload::Draw(d) => {
                 let d = ChildDraw::clone(d);
@@ -3742,7 +3756,7 @@ fn resolve_child_bindings(
             continue;
         }
         // sec2 0x82 + sec3 0x5F: a rumble child never draws — same dispatch as the routine path.
-        if let (Some(track_id), Some([near, far, _])) =
+        if let (Some(track_id), Some([near, far, camera_factor])) =
             (child_def.rumble_track, child_def.rumble_falloff)
         {
             let Ok(Some(envelope)) = authored_envelope(tier, global, Some(track_id), id, child_dir)
@@ -3756,6 +3770,7 @@ fn resolve_child_bindings(
                     envelope,
                     near,
                     far,
+                    camera_factor,
                     life_frames: child_def.max_life_frames,
                 },
                 children: Vec::new(),
