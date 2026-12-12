@@ -892,7 +892,9 @@ fn handle_chat_key(
         return if buffer.text.is_empty() {
             ChatAction::Exit
         } else {
+            let under_link_menu = buffer.under_link_menu;
             *buffer = ChatBuffer::empty();
+            buffer.under_link_menu = under_link_menu;
             ChatAction::Stay
         };
     }
@@ -1050,6 +1052,56 @@ fn refuse_map_without_area(
 }
 
 fn apply_chat_action(
+    action: ChatAction,
+    mode: &mut InputMode,
+    entities: &[kuluu_snapshot::Entity],
+    self_pos: kuluu_snapshot::Vec3,
+    current_target: Option<u32>,
+    target: &mut Target,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+    navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
+    navmesh_state: &super::navmesh::NavmeshState,
+    bindings: &mut Bindings,
+    keybinds_state: &mut KeybindsStateRes,
+    #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
+    session_event_tx: Option<&super::SessionEventTx>,
+    fishing_gate: kuluu_render::fishing_spot::FishingGate,
+    slash_writers: &mut SlashWriters,
+    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+) {
+    // A line opened from the Link menu leaves with the menu still under it,
+    // whether the line was sent or given up, as the reference does.
+    let under = match mode {
+        InputMode::Chat(buffer) => buffer.under_link_menu,
+        _ => None,
+    };
+    apply_chat_action_in(
+        action,
+        mode,
+        entities,
+        self_pos,
+        current_target,
+        target,
+        cmd_tx,
+        scene_state,
+        navmesh_visible,
+        navmesh_state,
+        bindings,
+        keybinds_state,
+        #[cfg(unix)]
+        agent_paused,
+        session_event_tx,
+        fishing_gate,
+        slash_writers,
+        draw_distance,
+    );
+    if let (Some(under), InputMode::World) = (under, &*mode) {
+        *mode = InputMode::PassiveCursor(under);
+    }
+}
+
+fn apply_chat_action_in(
     action: ChatAction,
     mode: &mut InputMode,
     entities: &[kuluu_snapshot::Entity],
@@ -2680,6 +2732,15 @@ fn handle_passive_cursor_key(
                 )
                 .is_some()
                 {
+                    state.link_speaker = kuluu_render::hud::link_menu::speaker_for(
+                        state,
+                        scene_state,
+                        chat_log,
+                        active_chat_tab.0,
+                        layout,
+                        debug_chat,
+                    )
+                    .and_then(|name| kuluu_render::input_mode::SpeakerName::new(&name));
                     state.link_menu = Some(state.link_row);
                 }
                 return None;
@@ -2732,6 +2793,7 @@ fn handle_link_menu_key(
         state.link_menu = Some(state.link_row);
     } else if bindings.matches_logical(Action::NavCancel, key) {
         state.link_menu = None;
+        state.link_speaker = None;
     } else if bindings.matches_logical(Action::NavConfirm, key) {
         match cursor {
             ROW_TELL => {
@@ -3411,6 +3473,20 @@ mod chat_history_tests {
             handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
             ChatAction::Exit
         ));
+    }
+
+    #[test]
+    fn clearing_a_tell_draft_keeps_the_link_menu_under_the_line() {
+        let bindings = Bindings::default();
+        let history = ChatHistory::default();
+        let mut buffer = ChatBuffer::with_prefix("/tell Surveynat ");
+        buffer.under_link_menu = Some(kuluu_render::input_mode::PassiveCursorState::fresh_chat());
+        assert!(matches!(
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            ChatAction::Stay
+        ));
+        assert!(buffer.text.is_empty());
+        assert!(buffer.under_link_menu.is_some());
     }
 
     #[test]

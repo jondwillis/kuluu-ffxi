@@ -849,18 +849,14 @@ pub fn update_menu_help_bar(
             true,
         ),
         // The reference titles the F-selected log window and points at the full log.
-        InputMode::PassiveCursor(s)
-            if s.focus == PassiveCursorFocus::Chat && !s.chat_expanded =>
-        {
-            (
-                Some(BarContent {
-                    title: crate::hud::log_view::LOG_WINDOW_TITLE.to_string(),
-                    counter: None,
-                    hint: crate::hud::log_view::LOG_WINDOW_HELP.to_string(),
-                }),
-                false,
-            )
-        }
+        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::Chat && !s.chat_expanded => (
+            Some(BarContent {
+                title: crate::hud::log_view::LOG_WINDOW_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::log_view::LOG_WINDOW_HELP.to_string(),
+            }),
+            false,
+        ),
         InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::StatusIcons => {
             (buff_bar_content(&scene.snapshot, s.status_cursor), false)
         }
@@ -1982,6 +1978,7 @@ mod tests {
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
+            link_speaker: None,
             link_action: None,
         }));
 

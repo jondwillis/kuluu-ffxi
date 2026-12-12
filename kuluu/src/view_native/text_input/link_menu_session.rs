@@ -4,9 +4,9 @@
 //! Search query.
 //!
 //! The reference sends c2s 0x11C for Cancel Request. Its Search runs on the
-//! search connection, which the packet tap does not show, so the name
-//! condition of that query is unobserved. Search sends the world query that
-//! `/sea all` sends and opens the results window as a command does.
+//! search connection, which the packet tap does not show. The Winsock trace
+//! showed a name query for the speaker; Search sends it and opens the results
+//! window as a command does.
 
 use super::*;
 
@@ -51,12 +51,13 @@ fn start_searches(
     mut searches: MessageReader<LinkSearchRequest>,
     mut submits: MessageWriter<PlayerSearchSubmit>,
 ) {
-    for _ in searches.read() {
+    for search in searches.read() {
         submits.write(PlayerSearchSubmit {
             scope: PlayerSearchScope::World,
             origin: SearchOrigin::Command,
             filter: SearchFilter::default(),
             zone: None,
+            name: Some(search.name.clone()),
         });
     }
 }
@@ -88,6 +89,7 @@ mod tests {
         let sent: Vec<_> = submits.iter_current_update_messages().collect();
         assert_eq!(sent.len(), 1);
         assert_eq!(sent[0].scope, PlayerSearchScope::World);
+        assert_eq!(sent[0].name.as_deref(), Some("Surveynat"));
         assert_eq!(sent[0].origin, SearchOrigin::Command);
     }
 }

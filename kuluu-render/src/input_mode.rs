@@ -1029,11 +1029,41 @@ pub struct PassiveCursorState {
     /// `full_log_cursor`. Escape closes it and keeps the line cursor.
     pub link_menu: Option<usize>,
 
+    /// The speaker the open Link menu took from its line. New lines move the
+    /// line cursor, so the menu keeps the name it opened with.
+    pub link_speaker: Option<SpeakerName>,
+
     /// The Link menu's last cursor row. The reference reopens the menu on it.
     pub link_row: usize,
 
     /// A Link row the key handler chose that the Link menu owner carries out.
     pub link_action: Option<LinkAction>,
+}
+
+/// A player name held by value, so the passive cursor state stays `Copy`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpeakerName {
+    len: u8,
+    bytes: [u8; Self::CAPACITY],
+}
+
+impl SpeakerName {
+    const CAPACITY: usize = 32;
+
+    /// `None` for a name longer than a character name can be.
+    pub fn new(name: &str) -> Option<Self> {
+        let bytes = name.as_bytes();
+        let mut held = [0; Self::CAPACITY];
+        held.get_mut(..bytes.len())?.copy_from_slice(bytes);
+        Some(Self {
+            len: bytes.len() as u8,
+            bytes: held,
+        })
+    }
+
+    pub fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.bytes[..usize::from(self.len)]).unwrap_or_default()
+    }
 }
 
 /// A Link menu row whose effect needs resources the key handler lacks.
@@ -1057,6 +1087,7 @@ impl PassiveCursorState {
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
+            link_speaker: None,
             link_action: None,
         }
     }
@@ -1070,6 +1101,7 @@ impl PassiveCursorState {
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
+            link_speaker: None,
             link_action: None,
         }
     }

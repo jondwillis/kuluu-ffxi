@@ -1,0 +1,20 @@
+{
+ "name": "link-menu-row-memory",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference reopens the Link menu on the last row used (Cancel Request, row 2) after Escape to the log and a move to another speaker line. 2026-12-12 implement-6da8-w7, pin 4cb22de baseline, Mhaura.",
+ "recorded_at": 1797042933,
+ "ref": {
+  "menu_stack.depth": 2,
+  "menu_stack.top.title": "charlnk",
+  "menu_stack.top.row": 2,
+  "menu_stack.top.length": 9
+ },
+ "ref_missing": []
+}

@@ -640,6 +640,7 @@ fn parse_search(c: &SlashCtx) -> SlashOutcome {
         origin: SearchOrigin::Command,
         filter,
         zone: None,
+        name: None,
     })
 }
 
@@ -5987,9 +5988,10 @@ pub(crate) mod tests {
                 origin: SearchOrigin::Command,
                 filter: SearchFilter::default(),
                 zone: None,
+                name: None,
             };
             assert!(
-                matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
+                matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
                 "{line}: {out:?}"
             );
         }
@@ -6047,9 +6049,10 @@ pub(crate) mod tests {
                 origin: SearchOrigin::Command,
                 filter: SearchFilter { job, levels },
                 zone: None,
+                name: None,
             };
             assert!(
-                matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
+                matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
                 "{line}: {out:?}"
             );
         }
