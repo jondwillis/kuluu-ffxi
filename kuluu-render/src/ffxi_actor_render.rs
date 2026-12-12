@@ -9937,6 +9937,8 @@ mod pose_resolution_tests {
                 let entity = &mut state.snapshot.entities[0];
                 entity.animation = animation;
                 entity.animationsub = animationsub;
+                // Wire animation 3 stands for a mob killed: its hp reads 0, which latches `dead`.
+                entity.hp_pct = Some(if animation == 3 { 0 } else { 100 });
             }
             for _ in 0..frames {
                 app.world_mut()
@@ -10001,6 +10003,26 @@ mod pose_resolution_tests {
         let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
         assert_eq!(colour.to[3], 0x80, "{colour:?}");
         assert!(!colour.hides_body(), "{colour:?}");
+    }
+
+    /// The death of a model 641 mob keeps the alpha 0 routine colour: the corpse stays hidden.
+    #[test]
+    fn model_641_death_keeps_the_alpha_zero_colour() {
+        let id = crate::look_resolver::npc_dat_id(641);
+        {
+            let death = 3u8;
+            let Some(run) = model_wire_run(id, &[(0, 0, 600), (1, 0, 150), (death, 0, 600)]) else {
+                return;
+            };
+            let colour = run
+                .colour
+                .unwrap_or_else(|| panic!("no colour task, fired {:?}", run.fired));
+            assert!(
+                colour.hides_body(),
+                "death {death}: {colour:?} {:?}",
+                run.fired
+            );
+        }
     }
 
     #[test]
