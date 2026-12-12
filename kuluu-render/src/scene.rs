@@ -839,7 +839,7 @@ pub fn apply_invis_flag_system(
         Entity,
         &WorldEntity,
         Option<&mut MeshMaterial3d<StandardMaterial>>,
-        Option<&crate::corpse_fade::ActorDespawnSequence>,
+        Option<&crate::despawn_sequence::ActorDespawnSequence>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] model_roots: Query<
         &crate::ffxi_actor_render::FfxiRenderRoot,

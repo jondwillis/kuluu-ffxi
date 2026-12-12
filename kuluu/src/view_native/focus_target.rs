@@ -14,7 +14,6 @@
 //! as the target, and `<focust>` as an action target.
 
 use bevy::prelude::*;
-use kuluu_render::components::InGameEntity;
 use kuluu_render::hud::style::{self, space, theme};
 use kuluu_render::hud::ChatTools;
 use kuluu_render::{SceneState, Target};

@@ -478,7 +478,7 @@ mod tests {
             return;
         };
         let (p0, p5, depth) = (1.0814_f32, 1.8229_f32, 8.81_f32);
-        let clip = Mat4::perspective_rh(2.0 * (1.0 / p5).atan(), p5 / p0, 0.1, 500.0);
+        let clip = bevy::math::proj::perspective(2.0 * (1.0 / p5).atan(), p5 / p0, 0.1, 500.0);
         let field = LiveField {
             center: Vec3::new(1.3600, 1.1214, -depth),
             ..night.haze_fields(Instant::now())[0].clone()

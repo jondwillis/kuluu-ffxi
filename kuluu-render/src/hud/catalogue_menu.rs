@@ -2847,11 +2847,11 @@ pub(super) mod tests {
             let art = params.get(app.world()).unwrap();
             let categories = CataloguePage::new(CataloguePhase::Categories);
             assert!(art.page_ready(MenuRoute::Magic, &categories, &[]));
-            assert_eq!(art.page_ready(MenuRoute::Abilities, &categories, &[]), true);
+            assert!(art.page_ready(MenuRoute::Abilities, &categories, &[]));
             let mut retained = CataloguePage::new(CataloguePhase::Browse);
             retained.icons = Some(BTreeMap::new());
             retained.retain_categories = true;
-            assert_eq!(art.page_ready(MenuRoute::Abilities, &retained, &[]), true);
+            assert!(art.page_ready(MenuRoute::Abilities, &retained, &[]));
             retained.retain_categories = false;
             assert!(art.page_ready(MenuRoute::Abilities, &retained, &[]));
         }
@@ -3293,7 +3293,7 @@ pub(super) mod tests {
         let mut app = App::new();
         synthetic_art(&mut app);
         let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
-        let mut page_for = |phase| {
+        let page_for = |phase| {
             let mut page = CataloguePage::new(phase);
             page.icons = Some(BTreeMap::new());
             page.counters = vec![CatalogueCounter::Magic {

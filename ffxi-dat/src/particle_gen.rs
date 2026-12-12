@@ -3870,9 +3870,11 @@ mod tests {
         assert_eq!(ElementClass::Kind5C.outcome(), ElementOutcome::CombatText);
     }
 
+    type ShippedGenerator = (&'static str, usize, &'static [u8; 4], u8, &'static [u8; 4]);
+
     /// Every shipped generator of kinds 0x23, 0x2C, 0x5A and 0x5C in game 30261102_0, as
     /// (DAT path, chunk offset, generator id, kind byte, linked name).
-    const SHIPPED_ELEMENT_GENERATORS: [(&str, usize, &[u8; 4], u8, &[u8; 4]); 23] = [
+    const SHIPPED_ELEMENT_GENERATORS: [ShippedGenerator; 23] = [
         ("ROM/16/86.DAT", 0xde0, b"g012", 0x23, b"vlin"),
         ("ROM/0/28.DAT", 0x20, b"wat1", 0x2C, b"wate"),
         ("ROM/0/32.DAT", 0x720, b"wat1", 0x2C, b"wate"),

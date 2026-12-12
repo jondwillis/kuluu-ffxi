@@ -103,7 +103,7 @@ fn tp_layers_follow_the_tier_arithmetic() {
         let bar = TpBar::new(value, 64);
         assert_eq!(bar.base.tier, layers[0].tier, "{tp}");
         assert_eq!(bar.base.percent, layers[0].fraction() * 100.0, "{tp}");
-        let steady = tp < 1000 || tp == 1000 || tp == 2000;
+        let steady = tp <= 1000 || tp == 2000;
         assert_eq!(bar.base.opacity, if steady { 1.0 } else { 0.5 }, "{tp}");
         assert_eq!(
             bar.overlay.map(|layer| (layer.tier, layer.percent)),

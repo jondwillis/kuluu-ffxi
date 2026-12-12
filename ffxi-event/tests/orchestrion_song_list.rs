@@ -46,7 +46,7 @@ fn next_selection(
     let mut step = next(runner, choice, strings);
     loop {
         match step {
-            DialogStep::Frame(f) if !f.choices.is_empty() => return f,
+            DialogStep::Frame(f) if !f.choices.is_empty() => return *f,
             DialogStep::Frame(_) => step = next(runner, None, strings),
             other => panic!("expected a selection, got {other:?}"),
         }

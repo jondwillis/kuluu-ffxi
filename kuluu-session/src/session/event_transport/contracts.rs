@@ -2356,7 +2356,7 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
         &names,
         &crate::event_dialog::ItemWording::default(),
     );
-    let _ = host.events.send(AgentEvent::EventDialog { dialog: last });
+    let _ = host.events.send(AgentEvent::EventDialog { dialog: *last });
     let mut frames = 0;
     while let Ok(event) = host.receiver.try_recv() {
         if let AgentEvent::EventDialog { .. } = event {

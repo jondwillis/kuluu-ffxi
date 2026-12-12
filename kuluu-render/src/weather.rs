@@ -703,7 +703,7 @@ pub fn apply_zone_weather(
     mut ambient: ResMut<GlobalAmbientLight>,
     vana_clock: Res<crate::vana_time::VanaClock>,
     settings: Res<GraphicsSettings>,
-    clipping: Option<Res<crate::dat_mzb::ClippingPlane>>,
+    #[cfg(not(target_arch = "wasm32"))] clipping: Option<Res<crate::dat_mzb::ClippingPlane>>,
     panels: Res<crate::hud::HudPanels>,
     mut cam_q: Query<
         (
@@ -816,10 +816,11 @@ pub fn apply_zone_weather(
     // adds the lit ground haze on top.
     if !panels.fog_off {
         if let Ok((cam_entity, dist_slot, vol_slot)) = cam_q.single_mut() {
-            let want = zone_distance_fog(
-                &area_rec,
-                settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
-            );
+            #[cfg(not(target_arch = "wasm32"))]
+            let clip_scale = clipping.map_or(1.0, |c| c.world);
+            #[cfg(target_arch = "wasm32")]
+            let clip_scale = 1.0;
+            let want = zone_distance_fog(&area_rec, settings.draw_distance_scale * clip_scale);
             match dist_slot {
                 Some(mut existing) => *existing = want,
                 None => {

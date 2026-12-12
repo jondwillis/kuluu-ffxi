@@ -3968,9 +3968,9 @@ mod tests {
         use ffxi_proto::map::container as c;
         // Potions before the Antidote in the publication, as an id sort would also place them.
         let mut snap = slot_snapshot(c::LOC_INVENTORY, 4112, false);
-        let mut potion = only_slot(&snap).clone();
+        let mut potion = *only_slot(&snap);
         potion.index = 9;
-        let mut antidote = potion.clone();
+        let mut antidote = potion;
         antidote.index = 6;
         antidote.item_no = 4148;
         snap.containers[0].items = vec![potion, antidote];

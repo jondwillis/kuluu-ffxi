@@ -67,7 +67,7 @@ pub struct DialogFrame {
 pub enum DialogStep {
     /// Show this frame and wait for the player; pass their response to the next
     /// [`DialogRunner::advance`].
-    Frame(DialogFrame),
+    Frame(Box<DialogFrame>),
     /// The event finished — the session sends EVENT_END with `end_para`, the
     /// value the client returns in the 0x05B `EndPara`: `Work_Zone[1]` for a
     /// normal end, [`EVENT_CANCELLED_END_PARA`] for a cancel
@@ -506,13 +506,13 @@ impl DialogRunner {
                         | StepResult::AwaitServerAck(_)
                         | StepResult::AwaitMessageAck
                 ) {
-                    return DialogStep::Frame(self.published_frames.pop().unwrap());
+                    return DialogStep::Frame(Box::new(self.published_frames.pop().unwrap()));
                 }
             }
             match result {
                 StepResult::AwaitMessage(m) => {
                     self.pending = Pending::Message;
-                    return DialogStep::Frame(DialogFrame {
+                    return DialogStep::Frame(Box::new(DialogFrame {
                         speaker_index: m.speaker_index,
                         text: message_text(strings, m.message_id, &m.params),
                         choices: Vec::new(),
@@ -526,7 +526,7 @@ impl DialogRunner {
                         item_rows: Vec::new(),
                         query_serial: 0,
                         string_slots,
-                    });
+                    }));
                 }
                 StepResult::AwaitMessageAck
                     if self.pending == Pending::Message && self.vm.frame_displayed() =>
@@ -590,7 +590,7 @@ impl DialogRunner {
                         string_slots,
                     };
                     self.shown_choice = Some(frame.clone());
-                    return DialogStep::Frame(frame);
+                    return DialogStep::Frame(Box::new(frame));
                 }
                 // Any task can open the window; the reference keeps one per
                 // client, so the runner reports it whichever task polls.

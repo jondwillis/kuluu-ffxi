@@ -4,7 +4,7 @@ use super::{chat_log, clock_hold, config, entities, event_state, recasts};
 
 /// One of the reads answered from the scene snapshot or the Config values.
 #[derive(Debug)]
-pub(super) enum Read {
+pub enum Read {
     Recasts,
     Entities,
     EventState,

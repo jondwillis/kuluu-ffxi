@@ -699,6 +699,33 @@ fn apply_local_credentials(args: &mut Args) -> Result<()> {
     Ok(())
 }
 
+/// Where log lines go. A terminal gets stderr. Steam Game Mode starts the
+/// client with no terminal, so on Linux the lines would vanish; they go to
+/// `kuluu.log` beside the executable instead. On the Steam Deck that folder is
+/// the Syncthing share, which returns the file to the machine that built the
+/// client. `KULUU_LOG_FILE` picks another path on any platform. The file is
+/// replaced at each start.
+#[cfg(not(feature = "trace"))]
+fn log_writer() -> tracing_subscriber::fmt::writer::BoxMakeWriter {
+    use tracing_subscriber::fmt::writer::BoxMakeWriter;
+    let explicit = std::env::var_os("KULUU_LOG_FILE").map(std::path::PathBuf::from);
+    let beside_exe = || {
+        let no_terminal = !std::io::IsTerminal::is_terminal(&std::io::stderr());
+        (cfg!(target_os = "linux") && no_terminal)
+            .then(|| {
+                std::env::current_exe()
+                    .ok()?
+                    .parent()
+                    .map(|d| d.join("kuluu.log"))
+            })
+            .flatten()
+    };
+    match explicit.or_else(beside_exe).map(std::fs::File::create) {
+        Some(Ok(file)) => BoxMakeWriter::new(std::sync::Mutex::new(file)),
+        _ => BoxMakeWriter::new(std::io::stderr),
+    }
+}
+
 #[cfg(test)]
 mod character_launch_tests {
     use super::*;
@@ -756,32 +783,5 @@ mod character_launch_tests {
         };
         assert_eq!(char_name.as_deref(), Some("Environment"));
         assert!(user.is_none() && password.is_none());
-    }
-}
-
-/// Where log lines go. A terminal gets stderr. Steam Game Mode starts the
-/// client with no terminal, so on Linux the lines would vanish; they go to
-/// `kuluu.log` beside the executable instead. On the Steam Deck that folder is
-/// the Syncthing share, which returns the file to the machine that built the
-/// client. `KULUU_LOG_FILE` picks another path on any platform. The file is
-/// replaced at each start.
-#[cfg(not(feature = "trace"))]
-fn log_writer() -> tracing_subscriber::fmt::writer::BoxMakeWriter {
-    use tracing_subscriber::fmt::writer::BoxMakeWriter;
-    let explicit = std::env::var_os("KULUU_LOG_FILE").map(std::path::PathBuf::from);
-    let beside_exe = || {
-        let no_terminal = !std::io::IsTerminal::is_terminal(&std::io::stderr());
-        (cfg!(target_os = "linux") && no_terminal)
-            .then(|| {
-                std::env::current_exe()
-                    .ok()?
-                    .parent()
-                    .map(|d| d.join("kuluu.log"))
-            })
-            .flatten()
-    };
-    match explicit.or_else(beside_exe).map(std::fs::File::create) {
-        Some(Ok(file)) => BoxMakeWriter::new(std::sync::Mutex::new(file)),
-        _ => BoxMakeWriter::new(std::io::stderr),
     }
 }
