@@ -69,10 +69,37 @@
    "scenario": "Compass dots for nearby mobs and players",
    "status": "different",
    "bead": "kuluu-next-d9g",
-   "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png",
-   "reason_class": "needs-fix",
-   "reason": "In the West Ronfaure capture, the reference compass shows red dots for nearby actors. Kuluu shows one blue dot. This frame does not establish the distance fade rule.",
+   "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
+   "reason_class": "undecided",
+   "reason": "Zone 231 pair at 463643dac: the reference draws a small translucent pale-blue PC dot and green NPC dots; Kuluu draws saturated blue and green dots of the same size. Range, fade and rose size now match (separate rows). Colour intensity is undecided between needs-fix and remaster-presentation. Job-gated mob dots, vertical gate and party or target tint are not observed.",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot range cutoff (about 22 yalm)",
+   "status": "matched",
+   "bead": "kuluu-next-d9g",
+   "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
+   "identity": "november",
+   "reason": "Two PCs in zone 231 at 10, 16, 20, 21.5 and 22.5 yalm. Reference dot present to 21.5 and gone at 22.5. Kuluu dot present to 21.5 and gone at 22.5. Offsets about 2.0 px per yalm on the long axis in both."
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot fade from 16 yalm to the cutoff",
+   "status": "matched",
+   "bead": "kuluu-next-d9g",
+   "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
+   "identity": "november",
+   "reason": "Same sweep. Reference dot blue excess steady near 90 to 16 yalm, about 0.6 at 20, about 0.55 at 21.5. Kuluu keeps full alpha to 16 and drops to about 0.7 at 20 and 0.57 at 21.5 against the same background. Within the 0.9 tolerance; the tint difference is the dots row."
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass rose size and offset above the clock",
+   "status": "matched",
+   "bead": "kuluu-next-d9g",
+   "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
+   "identity": "november",
+   "reason": "Reference rose half-width about 38-39 px, half-height about 16-17 px, centre about 31 px above the clock at 1280x720. Kuluu half 38.8 by 16.5, centre about 30 px above the clock and 3 px lower. Outlined rose against filled grey ellipse is remaster-presentation inside tolerance."
   },
   {
    "family": "hud",
