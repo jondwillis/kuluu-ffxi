@@ -1,0 +1,16 @@
+{
+ "name": "event-end-cs205-player-pos-102",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.5,
+ "note": "zone 102 from (-559,680), !cs 205 run to the end, player position after the event closes; recorded by implement-0013-w22 (kuluu-next-f6s0.67.58). Reference values recorded as player.position.x/y; specs remapped by hand to the Kuluu path published_self_pose.pos.x/y (the Kuluu state has no player.position).",
+ "recorded_at": 1797073553,
+ "ref": {
+  "player.position.x": -559,
+  "player.position.y": 680
+ },
+ "ref_missing": []
+}
