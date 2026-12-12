@@ -110,6 +110,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/reap_on_limit.py\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/worker_stop_reap.py\"",
+            "timeout": 30
           }
         ]
       }

@@ -173,19 +173,25 @@ A reservation holds client slots for one worker actor, so its later launches do 
 - Claude Code: `.agents/hooks/reap_on_limit.py` runs the reaper on `StopFailure` (`billing_error`, or `rate_limit` with a
   usage-limit text) and on `SubagentStop` when the worker transcript ends in a limit message.
   Whether `StopFailure` fires for a subagent turn is unconfirmed; `SubagentStop` covers it.
-  Codex and pi: run the reaper by hand on resume, as above.
+  `.agents/hooks/worker_stop_reap.py` also runs on `SubagentStop`: it reaps the stopped worker's own actor with `--grace 0s --terminate-clients`.
+  `worker_actor.py` records `agent_id -> actor` in `build/flow/worker-actors.json`; an agent without an entry, and a coordinator, are never reaped.
+  It logs to `build/flow/worker-reap.jsonl`. Whether `SubagentStop` fires on TaskStop is unconfirmed; read that log.
+- All harnesses: the lease loop of `scripts/goal` runs `lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients` every 15 min at the normal grace.
+  Codex and pi rely on this loop, or run the reaper by hand on resume, as above.
 
 ## Harnesses
 
 Bucket mapping and enforcement:
 
 - Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
-  PreToolUse hooks enforce four rules:
+  PreToolUse hooks enforce four rules, and a SubagentStop hook reaps stopped workers:
   - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree.
   - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. The message points at `watch`. `queue-ok` in the description overrides.
   - `.agents/hooks/worker_actor.py` denies a subagent's lease, lock, or claim command that names no actor of its own.
+  - `.agents/hooks/worker_stop_reap.py` (SubagentStop) reaps the stopped worker's leases, server, and clients; see Pacing and limits.
   - `scripts/memory_check.py hook` denies a `bd remember` that reads as a per-run log or exceeds the memory budget.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Ordinary workers inherit loaded project instructions.
+- Codex and pi have no SubagentStop event. The `scripts/goal` lease loop reaps dead workers of its session instead.
 - Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Run `host_capacity.py` before dispatch, and `host_capacity.py watch` in a background shell at 0 slots.
   Check worker commands for an actor, and check a new memory against `.beads/PRIME.md` yourself.
