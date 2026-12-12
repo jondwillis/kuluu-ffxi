@@ -1,0 +1,24 @@
+{
+  "bead": "kuluu-next-yxn4.37",
+  "actor": "implement-6da8-w20",
+  "date": "2026-12-11",
+  "host": "MacBookPro.lan",
+  "identities": "same clients as ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json (reference pin 4cb22de baseline, Kuluu main d36c5b308 saved graphics, shared xi-trial natural clock)",
+  "routes": {
+    "scheduled_mhaura_to_selbina": {
+      "entry": "boarded at the (unix-1009810800) mod 1152 == 0 departure from Mhaura, key item 101, both conscious",
+      "docking_line_entries": {"kuluu": "1 (mode 9)", "reference": "1 batch of 3 raw entries (mode 151, 190, 190)"},
+      "visible_log": {"kuluu": "one 'We are now docking in Selbina.' before the Area line", "reference": "no docking line in the log box before '=== Area: Selbina ===' (the line shows once in the help bar)"},
+      "area_line_after_docking_s": {"kuluu": 4.2, "reference": 6.2}
+    },
+    "direct_zone_220": {
+      "entry": "!zone 220 from Selbina, no boarding, ride about 910 s to the docking announcement",
+      "docking_line_entries": {"kuluu": "2 (mode 9), seen 2 s apart in the poll", "reference": "2 batches of (151, 190, 190), 6 raw entries"},
+      "area_line": "'=== Area: Selbina ===' follows in both clients about 6 s after the first docking line",
+      "visible_log": "not captured for the direct route"
+    }
+  },
+  "conclusion": "The line count depends on entry route. The scheduled crossing sends one docking announcement and both clients agree (Kuluu one entry). The direct-zone entry sends two announcements and both clients print two (reference two batches, Kuluu two lines). The old 'Kuluu prints twice, reference once' difference was a route comparison error or is fixed at this build; the remaining difference is the reference showing the line in the help bar and not the log box on the scheduled route.",
+  "limits": "Visible reference log on the direct route not captured; whether the reference visible log shows the line on the direct route is unobserved. One run per route. Server packet order not tapped.",
+  "reason_class": "undecided for the help-bar versus log presentation; the count itself matches"
+}

@@ -1,0 +1,30 @@
+{
+  "bead": "kuluu-next-yxn4.40",
+  "actor": "implement-6da8-w20",
+  "date": "2026-12-11",
+  "host": "MacBookPro.lan (load high from concurrent builds; screen locked, so Kuluu was captured with key-drive screenshots and the reference with ScreenCaptureKit)",
+  "identities": "reference pin 4cb22de baseline profile, game 30261102_0, Surveyref char 9; Kuluu target/debug/kuluu built 2026-12-11 18:38 saved graphics, Surveynat char 10; shared xi-trial; both characters occupied slots in Selbina 248, launched with --character",
+  "inputs": "run-reference.py / run-client.py with --character, launched together; frames from launch+6 s; t=0 is the launcher start (unix 1797048687.38)",
+  "reference_timeline_s": {
+    "title_to_server_select": "0-9 (Connecting dialog 9 s)",
+    "black_then_character_select": "12 black, 15 character select",
+    "black_load": "18 to 24.7, Downloading data text lower right only at the end (about 24 s)",
+    "first_world_frame": 25.0,
+    "top_streaming_bar": "visible 25 to about 31.5 s (about 6.5 s): help bar across the top, Downloading data between animated dots; gone by 32 s",
+    "own_character": "translucent at 25 to 26 s, solid from about 27 s",
+    "compass": "hidden while the bar shows, clock line only; log box large with Area line and server messages",
+    "first_world_frame_to_banner_end_s": 6.5
+  },
+  "kuluu_timeline_s": {
+    "character_select_visible": 6,
+    "black_load": "about 9 s, Downloading data. lower right",
+    "first_world_frame": "by 12 s (at most 3 s after the load frame)",
+    "top_streaming_bar": "never drawn",
+    "own_character": "solid from the first frame",
+    "compass": "drawn at once"
+  },
+  "comparison": "Lower-right Downloading data on black matches in information and placement. The reference then shows a top streaming bar for about 6.5 s and a translucent-to-solid self; Kuluu shows neither.",
+  "limits": "Kuluu and reference character-select timing differ because the launchers differ, so absolute times are not paired; compare phase order and the banner interval after the first world frame. Banner animation phase per dot not measured. Earlier retained frames from the zone-change trial agree with this login result.",
+  "reason_class": "needs-fix (top streaming bar and self fade-in absent)",
+  "evidence": "artifacts/implement-6da8-w20/login2/{ref,kul}, l2_ref.png, l2_kul.png, l2_refz.png (local)"
+}

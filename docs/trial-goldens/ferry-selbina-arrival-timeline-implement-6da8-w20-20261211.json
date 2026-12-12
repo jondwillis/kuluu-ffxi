@@ -1,0 +1,41 @@
+{
+  "bead": "kuluu-next-yxn4.38",
+  "actor": "implement-6da8-w20",
+  "date": "2026-12-11",
+  "host": "MacBookPro.lan",
+  "identities": {
+    "reference": "pin 4cb22de, game 30261102_0, baseline profile, control port 54420, Surveyref charid 9 (account 1006)",
+    "kuluu": "target/debug/kuluu built 2026-12-11 18:38, repo main d36c5b308, saved graphics profile, key-drive 59420, Surveynat charid 10 (account 1007)",
+    "server": "shared xi-trial, natural clock, no lock; both conscious, key item 101 added, staged by !pos 0 -3.43 -8 249"
+  },
+  "route": "Mhaura (249) -> Ship bound for Selbina (220) -> Selbina (248), scheduled departure at (unix-1009810800) mod 1152 == 0 (Mhaura Selbina-ferry). First staging at mod ~330-580 boarded the Whitegate-route ship and got 'You do not possess a boarding permit.'; restaged for the mod-0 departure.",
+  "capture": "capture_windows.py both windows, 0.5 scale (640x376), departure 2 fps from -20 s, arrival 4.9 fps; times below are seconds from arrival-capture start T0=unix 1797047022.23 unless noted. Chat times from a 2 s state poll.",
+  "departure_unix": 1797046128,
+  "zone_220_entry_s_after_departure": {"kuluu": 58.6, "reference": 62.6},
+  "arrival_timeline_s": {
+    "docking_line_in_chat": {"kuluu": 51.0, "reference": 51.0},
+    "docking_line_on_screen": {"kuluu": "popup message box with a continue hint at 52.3 s over the cabin", "reference": "single help-bar line at the bottom at 52.1 s; no popup"},
+    "cabin_fade_to_black": {"kuluu": "hard cut about 54 s", "reference": "fades dark 52.9, black 53.8"},
+    "black_load": {"kuluu": "54 to 57 s, Downloading data lower right, about 3 s", "reference": "54 to about 70 s: Downloading data lower right 54 to 58, then top streaming bar with dots and log box shown 58.6 to 69, about 16 s"},
+    "first_world_frame": {"kuluu": "57.2 s beach frame with the player (one frame) then cutscene", "reference": "70.0 s directly into cutscene"},
+    "cutscene_start": {"kuluu": 58.0, "reference": 70.0},
+    "cutscene_end_control_return": {"kuluu": 72.6, "reference": "84.6 cut to beach; self translucent 85.6, solid 86.6"},
+    "cutscene_length_s": {"kuluu": 14.6, "reference": 14.6},
+    "area_line_chat": {"kuluu": "55.2 (zone 248 published)", "reference": "57.2"},
+    "docking_to_control_s": {"kuluu": 21.6, "reference": 35.6}
+  },
+  "cutscene_visual": {
+    "reference": "water-level shots, wide, green sea, ship moving to the pier, log box 5 lines visible at bottom, compass and top clock hidden during shots, no nameplates, final cut to beach then self fade-in (translucent about 1 s, solid after 2 s)",
+    "kuluu": "first shots close to the hull from near the water, then a wide pose held on the ship at the pier, log box 9 lines visible, compass drawn on the beach, player solid at first frame, no fade-in"
+  },
+  "docking_line_count": {
+    "scheduled_selbina": {"kuluu": "1 chat entry mode 9", "reference": "3 raw entries (mode 151, 190, 190); the visible log shows none of them, Area line follows the Aquaveil lines directly"}
+  },
+  "departure_observations": {
+    "time_base": "seconds from departure-capture start; the Ferry departing line is at 18.6 s",
+    "reference": "frames 30-46 (15-23 s) player on dock with nameplate, fade to blue-black 25 s, ship shots 27-65 s close sails open, black 69-80 s, cabin load bar 81 s, cabin 83 s",
+    "kuluu": "same dock start, black 27 s, ship far at cave arch 29-69 s, dock view with two characters visible and nameplates 71-73 s (reference has black here), Downloading data 75-77 s, cabin 79 s"
+  },
+  "evidence": "artifacts/implement-6da8-w20/{dep,arr}/{ref,kul}, state-log-mhaura-selbina.jsonl, contact sheets *.png (local, not published)",
+  "reason_class": "needs-fix (load/streaming phases and camera shots) ; docking line count undecided pending the direct-zone control"
+}
