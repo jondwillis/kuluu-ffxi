@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-12",
+  "bead": "kuluu-next-w7r7.72",
+  "observer": "implement-c5c6-w9",
+  "scope": "Element spawn offset of generator section-2 opcode 0x1F (spherical position variance, full form). Behaviour descriptions only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "static_sources": [
+      "reference/xi-on-anything/generated/all/funcs_005.c (disassembly comments of the element-generate opcode switch)",
+      "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (switch table at VA 0x1005247C, index = opcode - 1)"
+    ],
+    "live": "Paired idle frames of models 2175 and 2825 in zone 270 by implement-3b15-w16 on 2026-12-12 (paths on Bead kuluu-next-w7r7.72)."
+  },
+  "payload": "Payload words in order: radius variance, base radius, axis scale x/y/z, outer rotation z, outer rotation y, tilt, tilt variance, flags (bit 0 camera frame), u16 step count (raw 0 = random azimuth, raw n = n + 1 steps).",
+  "rules": [
+    "Tilt is the authored tilt plus a signed random draw of the tilt variance, wrapped into -PI..PI.",
+    "With steps, the step index is the generator's element counter modulo the step count, and the azimuth is 2*PI*(index/steps - 0.5). Without steps, the azimuth is a signed random draw of PI.",
+    "The radius is the base radius plus an unsigned random draw of the radius variance. A block with radius variance 0 places every element at exactly the base radius.",
+    "The offset is the row vector (r, 0, 0) times a rotation built from (0, azimuth, tilt), times the axis-scale matrix, times a rotation built from (0, outer rotation y, outer rotation z) with the same builder. Kuluu models the builder as Rz(second angle) then Ry(first angle), which matches its earlier ring tests.",
+    "With the camera flag set, the camera rotation (translation cleared) is applied after these matrices."
+  ],
+  "provenance": {
+    "handler": "VA 0x10052081 (switch entry for opcode 0x1F)",
+    "radius_draw": "VA 0x10052265-0x10052272: unsigned draw of the variance word, then the base word is added",
+    "step_counter": "VA 0x10052AB0 returns the generator field at +0x9C",
+    "outer_rotation": "VA 0x10052187-0x100521C2: rotation from the outer y and z words, multiplied after the scale matrix, then into the element matrix"
+  },
+  "data": {
+    "model_2175": "File 52470 gln2 (red column) and ghp4 (yellow orb): base radius 1.6, radius variance 0, 4 steps, outer rotation y 0.785, tilt 0. The four elements sit on the diagonals at radius 1.6, which matches the four corner columns and orbs in the reference frames.",
+    "census_note": "Several model-2825 and model-2175 blocks carry outer rotation z or y of PI/2 with the camera flag, so the outer rotation is not identity in shipped data."
+  },
+  "kuluu_before": "Kuluu drew the radius as (base + variance) * draw and ignored the outer rotation and the y/z axis scales. Model 2175 placed its columns and orbs at random distances along the x and z axes, so they bunched near the centre.",
+  "uncertainty": [
+    "The rotation builder's axis order is inferred from Kuluu's prior ring model, not traced. It is exact for blocks whose tilt and outer rotation z are 0.",
+    "A division of one element-matrix entry by a generator field (VA 0x10052248) was not traced; it applies only when that field is nonzero."
+  ]
+}

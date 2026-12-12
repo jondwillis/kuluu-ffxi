@@ -291,21 +291,14 @@ impl ParticleSimulator {
     /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
     /// later stage of the same update started keep running.
     ///
-    /// An unbounded singleton element has no lifetime to play out, so the stop ends it.
+    /// An element with life 0 has no lifetime to play out, so the stop ends it.
     /// No reference observation covers a stop on such an element yet; ending it keeps a
     /// dur=0 cast aura from standing after its `stbk` stop.
     pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
         for g in &mut self.generators {
             if g.addressed_by(owner, gen_id) && g.started_before(stage) {
                 g.stopped = true;
-                let orphaned: Vec<usize> = g
-                    .particles
-                    .iter()
-                    .filter(|p| !p.life_frames.is_finite())
-                    .flat_map(|p| p.child_gens.iter().copied())
-                    .collect();
-                g.dead_child_gens.extend(orphaned);
-                g.particles.retain(|p| p.life_frames.is_finite());
+                g.drop_endless_elements(false);
             }
         }
     }
@@ -367,8 +360,11 @@ impl ParticleSimulator {
         }
     }
 
+    /// Ends a cast routine that Kuluu tears down without a DAT stage (cast end or interrupt).
+    /// Emission stops and finite elements play out. Elements without a life limit go with
+    /// it, as they do at owner despawn, because no later stage of that routine can dampen them.
     pub fn stop_routine(&mut self, owner: Entity, routine: [u8; 4]) {
-        self.stop_where(|o| o.owner == owner && o.routine == routine);
+        self.end_where(|o| o.owner == owner && o.routine == routine);
     }
 
     // A caster that despawns mid-cast (zone-out, death, out of range) never ends its cast pose,
@@ -376,27 +372,17 @@ impl ParticleSimulator {
     // Elements without a life limit (a stage 0x3F replacement with life 0) would never expire,
     // so they go with their owner.
     pub fn stop_generators_of_dead_owners(&mut self, alive: impl Fn(Entity) -> bool) {
-        self.stop_where(|o| !alive(o.owner));
+        self.end_where(|o| !alive(o.owner));
+    }
+
+    /// Stops every routine generator `pred` selects and drops its elements that would never
+    /// expire on their own, relife elements included. Without that an endless child would
+    /// outlive the owner as a drawn quad.
+    fn end_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
+        self.stop_where(&pred);
         for g in &mut self.generators {
-            if g.origin_routine.is_some_and(|o| !alive(o.owner)) {
-                // Children live on their parent particle and die with it, so the dropped
-                // particles hand their child generators to the reaper. Without that an
-                // endless child outlives the owner as a drawn quad.
-                // A relife generator renews every expiring element, so its particles never
-                // run out either and go with the owner too.
-                let endless = |p: &Particle| !p.life_frames.is_finite() || g.def.relife_on_expiry;
-                let orphaned: Vec<usize> = g
-                    .particles
-                    .iter()
-                    .filter(|p| endless(p))
-                    .flat_map(|p| p.child_gens.iter().copied())
-                    .collect();
-                g.dead_child_gens.extend(orphaned);
-                if g.def.relife_on_expiry {
-                    g.particles.clear();
-                } else {
-                    g.particles.retain(|p| p.life_frames.is_finite());
-                }
+            if g.origin_routine.is_some_and(|o| pred(&o)) {
+                g.drop_endless_elements(true);
             }
         }
     }
@@ -1148,6 +1134,23 @@ impl LiveGenerator {
 
     fn started_before(&self, stage: usize) -> bool {
         self.start_stage.is_none_or(|start| start < stage)
+    }
+
+    /// Drops the elements that would never expire on their own: those with element life 0.
+    /// With `relife_too`, a relife generator's elements count as well, because it renews
+    /// each one that expires. Children live on their parent element, so the dropped
+    /// elements hand their child generators to the reaper.
+    fn drop_endless_elements(&mut self, relife_too: bool) {
+        let all = relife_too && self.def.relife_on_expiry;
+        let endless = |p: &Particle| all || !p.life_frames.is_finite();
+        let orphaned: Vec<usize> = self
+            .particles
+            .iter()
+            .filter(|p| endless(p))
+            .flat_map(|p| p.child_gens.iter().copied())
+            .collect();
+        self.dead_child_gens.extend(orphaned);
+        self.particles.retain(|p| !endless(p));
     }
 
     fn place_in(&mut self, frame: &AttachFrame) {
@@ -2442,7 +2445,7 @@ pub fn spawn_particle_generators(
             emit_window_frames: if ordinary.is_some() {
                 OrdinaryEmission::window(duration)
             } else {
-                f32::from(duration)
+                routine_emit_window(&def, duration)
             },
             emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
@@ -2544,6 +2547,19 @@ pub fn spawn_particle_generators(
             linked.emit_rng = emit_seed(linked.entity);
             sim.generators.push(linked);
         }
+    }
+}
+
+/// The emit window a routine Particle stage gives a generator that is not on an item clock.
+/// A template whose elements have no life limit keeps its own source window instead of the
+/// stage duration (docs/routine-auto-run-generator-observations-20261129.json rule 1). With
+/// the shipped source window of 0, its one element stands until a dampen or stop stage, or
+/// the owner's removal, ends it.
+fn routine_emit_window(def: &ParticleGeneratorDef, duration: u16) -> f32 {
+    if def.max_life_frames == 0.0 {
+        f32::from(def.source_clock.window.max(0))
+    } else {
+        f32::from(duration)
     }
 }
 
@@ -3924,12 +3940,15 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
         // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
         if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
-            // research/xim ParticleInitializers.kt read — a maxLifeSpan of 0 is rewritten
-            // to POSITIVE_INFINITY, "used for 'singleton' particles, like the sea and such".
-            // A dur=0 Particle stage has the same unbounded life: the reference census of
-            // model 2941 idle shows the `efon` singletons tm00/tm02 live with age 0 and no
-            // remaining frames, until `efof` dampens them. A stop also ends it
-            // (see `ParticleSimulator::stop_generator_before`).
+            // An element life of 0 has no time limit, for the auto-run zone billboards (the
+            // sun, the moon, the sea) and for a routine stage alike. A routine template with
+            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
+            // gives the same unbounded life. The element stands until a dampen ends it, as
+            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
+            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
+            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
+            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
+            // docs/routine-auto-run-generator-observations-20261129.json.
             let bounded = g.emit_window_frames.max(g.def.max_life_frames);
             let life = if bounded <= 0.0 {
                 f32::INFINITY
@@ -7456,6 +7475,41 @@ mod tests {
         }
     }
 
+    // Model 2175's gln2 and ghp4 put four elements at radius 1.6 with rotation_y PI/4: one
+    // on each diagonal, at exactly the base radius because the block has no radius variance.
+    #[test]
+    fn spherical_full_outer_rotation_turns_the_ring_onto_the_diagonals() {
+        const STEPS: u32 = 4;
+        const RADIUS: f32 = 1.6;
+        let mut d = def(60.0, 1.0, STEPS - 1);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: RADIUS,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: std::f32::consts::FRAC_PI_4,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: STEPS,
+        });
+        let mut g = live(d, f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), STEPS as usize);
+        for p in &g.particles {
+            let (x, z) = (p.pos.x, p.pos.z);
+            assert!(
+                (x.hypot(z) - RADIUS).abs() < 1e-4,
+                "every element sits on the base radius: {x} {z}"
+            );
+            assert!(
+                (x.abs() - z.abs()).abs() < 1e-4,
+                "every element sits on a diagonal: {x} {z}"
+            );
+        }
+    }
+
     /// The camera flag authors the ring in the camera's frame: the same flat ring that a
     /// non-oriented block puts on the x/z axes rides the camera's rotation instead.
     #[test]
@@ -9392,7 +9446,8 @@ mod tests {
         );
 
         advance(&mut g, LONG_FRAME);
-        assert_eq!(g.particles.len(), 1, "it stays live and is not re-emitted");
+        assert_eq!(g.particles.len(), 1, "it stands and is not re-emitted");
+        assert_eq!(g.elements_emitted, 1);
     }
 
     // Reference census, model 2941 idle: the `efon` dur=0 singletons tm00/tm02 hold one
@@ -9427,6 +9482,63 @@ mod tests {
             }
             assert!(sim.generators[0].particles.is_empty());
         }
+    }
+
+    // Model 2825's cst1 starts its orb (cba1, cbl1, ey01, ura1) on dur=0 stages; the elements
+    // have life 0 and stand through the whole idle until kil1 or efkl dampens them.
+    #[test]
+    fn routine_life_zero_singleton_stands_until_dampened() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut orb = def(0.0, 1.0, 1);
+        orb.source_clock.window = 0;
+        const STAGE_DURATION: u16 = 60;
+        assert_eq!(routine_emit_window(&orb, STAGE_DURATION), 0.0);
+        let mut timed = def(30.0, 1.0, 1);
+        timed.source_clock.window = 0;
+        assert_eq!(
+            routine_emit_window(&timed, STAGE_DURATION),
+            f32::from(STAGE_DURATION),
+            "a template with an element life keeps the stage duration"
+        );
+
+        let mut g = live(orb, routine_emit_window(&orb, 0));
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"cba1",
+            routine: *b"cst1",
+        });
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        for _ in 0..600 {
+            advance(&mut sim.generators[0], 2.0);
+        }
+        assert_eq!(sim.generators[0].particles.len(), 1, "the orb stands");
+
+        sim.dampen_generator(owner, *b"cba1");
+        assert!(sim.generators[0].particles.is_empty());
+    }
+
+    // Kuluu ends a cast without a DAT stage, so a life-0 aura element would never expire.
+    #[test]
+    fn stop_routine_drops_elements_without_a_life_limit() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut sim = ParticleSimulator::default();
+        for life in [0.0, 30.0] {
+            let mut g = live(def(life, 1.0, 1), 0.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                gen_id: *b"gn1s",
+                routine: *b"ner1",
+            });
+            advance(&mut g, 1.0);
+            assert!(!g.particles.is_empty());
+            sim.generators.push(g);
+        }
+        let finite = sim.generators[1].particles.len();
+        sim.stop_routine(owner, *b"ner1");
+        let left: Vec<usize> = sim.generators.iter().map(|g| g.particles.len()).collect();
+        assert_eq!(left, vec![0, finite], "the finite elements play out");
+        assert!(sim.generators.iter().all(|g| g.stopped));
     }
 
     // research/xim ParticleInitializers.kt read — maxLifeSpan 0 means POSITIVE_INFINITY
