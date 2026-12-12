@@ -1375,6 +1375,11 @@ fn handle_sub_packet(
             }
         }
     }
+    if sub.opcode == ffxi_proto::monstrosity::RECORD_OPCODE {
+        if let Ok(Some(record)) = ffxi_proto::monstrosity::MonstrosityRecord::decode(sub.data) {
+            let _ = event_tx.send(AgentEvent::MonstrosityRecordReceived { record });
+        }
+    }
     let config = match sub.opcode {
         s2c::LOGIN => sub.data.get(decode::ServerLogin::CONF_DATA_OFFSET..),
         s2c::CONFIG_FLAGS => Some(sub.data),
@@ -2564,6 +2569,11 @@ fn handle_sub_packet(
             }
         }
         s2c::MISCDATA => {
+            if let Ok(Some(misc)) = ffxi_proto::monstrosity::MonstrosityMisc::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::MonstrosityMiscReceived {
+                    misc: Box::new(misc),
+                });
+            }
             if self_char_id != 0 {
                 if let Some(operands) = decode::MiscDataJobOperands::decode(sub.data) {
                     let _ = event_tx.send(AgentEvent::SelfJobSupplementReceived {
@@ -5653,6 +5663,26 @@ async fn keepalive_loop(
                             Err(e) => tracing::warn!(error = %e, "blue magic set edit refused"),
                         }
                     }
+                    Some(AgentCommand::EditMonstrosity { edit }) => match edit.encode() {
+                        Ok(request) => {
+                            let payload = build_subpacket_monstrosity_edit(sub_seq, &request);
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(sub_seq),
+                                    server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(error = %e, "monstrosity edit failed");
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: format!("monstrosity edit: {e}"),
+                                });
+                            }
+                        }
+                        Err(e) => tracing::warn!(error = %e, "monstrosity edit refused"),
+                    },
                     Some(AgentCommand::RequestCharacterStatus) => {
                         let payload = build_subpacket_clistatus(sub_seq);
                         sub_seq = sub_seq.wrapping_add(1);
