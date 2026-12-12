@@ -4086,6 +4086,22 @@ fn emit_hand_off(g: &mut LiveGenerator) {
     g.stopped = true;
 }
 
+/// An actor auto-run generator whose period outlasts its element life never emits a second
+/// burst in the reference. It ends once its first burst has expired
+/// (kuluu-next-w7r7.57, .20 and .26: 2745 w*3, 1102 pp11 and 789 kpk0 and kpk1 each end
+/// after one burst). A singleton keeps its one element, and an overlapping generator keeps
+/// a live element between emissions, so neither matches.
+fn actor_auto_run_burnt_out(g: &LiveGenerator) -> bool {
+    g.auto_run
+        && (g.auto_owner.is_some() || g.origin_routine.is_some())
+        && !g.def.is_singleton()
+        && !g.hidden
+        && !g.emit_culled
+        && g.elements_emitted > 0
+        && g.particles.is_empty()
+        && g.def.frames_per_emission > g.def.max_life_frames
+}
+
 // research/xim ParticleGenerator.kt isDoneEmitting — a scheduled generator stops once its
 // emit window has elapsed AND it has emitted at least one burst; the primed accumulator gives
 // that first burst on the generator's first tick whatever that frame's length (a 30 fps tick
@@ -4799,7 +4815,9 @@ pub fn sync_particle_meshes(
         let window_over = if let Some(parent) = g.immediate_parent {
             !parents.contains(&parent)
         } else {
-            g.stopped || (!g.auto_run && g.age_frames > g.emit_window_frames.max(1.0))
+            g.stopped
+                || (!g.auto_run && g.age_frames > g.emit_window_frames.max(1.0))
+                || actor_auto_run_burnt_out(g)
         };
         let done = window_over && g.particles.is_empty();
         if done {
@@ -9818,6 +9836,26 @@ mod tests {
             !g.particles.is_empty(),
             "auto-run generators never stop emitting"
         );
+    }
+
+    // Reference census of synmob 2745, 789 and 1102 (kuluu-next-w7r7.57, .26 and .20): an actor
+    // auto-run generator whose period outlasts its element life ends with its first burst.
+    #[test]
+    fn actor_auto_run_ends_after_one_burst_when_period_outlasts_life() {
+        let owner = Entity::from_raw_u32(1).unwrap();
+        let burnt_out = |life: f32, period: f32| {
+            let mut g = live(def(life, period, 1), 0.0);
+            g.auto_run = true;
+            g.auto_owner = Some((owner, *b"w1r3"));
+            // The first burst lands at one period; stop midway between its expiry and the next.
+            for _ in 0..((period + life + (period - life) / 2.0) as u32) {
+                advance(&mut g, 1.0);
+            }
+            actor_auto_run_burnt_out(&g)
+        };
+        assert!(burnt_out(40.0, 80.0), "period 80 over life 40 ends");
+        assert!(!burnt_out(80.0, 40.0), "overlapping bursts keep it alive");
+        assert!(!burnt_out(0.0, 49.0), "a singleton keeps its element");
     }
 
     // A celestial billboard: continuous singleton, additive, one live particle whose colour
