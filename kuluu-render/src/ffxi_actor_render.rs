@@ -9754,6 +9754,19 @@ mod pose_resolution_tests {
     }
 
     fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
+        first_sight_model_colour_run(file_id, animationsub).map(|(a, b, c, _)| (a, b, c))
+    }
+
+    /// As [`first_sight_model_run`], plus the routine colour task the wire entity ends with.
+    fn first_sight_model_colour_run(
+        file_id: u32,
+        animationsub: u8,
+    ) -> Option<(
+        u8,
+        f32,
+        Vec<[u8; 4]>,
+        Option<crate::scheduler_runtime::RoutineActorColour>,
+    )> {
         let root = ffxi_dat::archive::open_test_install()?;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
@@ -9851,7 +9864,42 @@ mod pose_resolution_tests {
                 .collect::<Vec<_>>(),
             actor.last_clip
         );
-        Some((idle, y, fired))
+        let colour = app
+            .world()
+            .get::<crate::scheduler_runtime::RoutineActorColour>(wire)
+            .copied();
+        Some((idle, y, fired, colour))
+    }
+
+    #[test]
+    fn model_641_first_seen_at_animationsub_zero_ends_with_alpha_zero_colour() {
+        let id = crate::look_resolver::npc_dat_id(641);
+        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 0) else {
+            return;
+        };
+        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
+        assert_eq!(colour.to[3], 0, "{colour:?}");
+        assert!(colour.hides_body(), "{colour:?}");
+    }
+
+    #[test]
+    fn model_641_first_seen_at_animationsub_one_ends_opaque() {
+        let id = crate::look_resolver::npc_dat_id(641);
+        let Some((_, _, fired, colour)) = first_sight_model_colour_run(id, 1) else {
+            return;
+        };
+        let colour = colour.unwrap_or_else(|| panic!("no colour task, fired {fired:?}"));
+        assert_eq!(colour.to[3], 0x80, "{colour:?}");
+        assert!(!colour.hides_body(), "{colour:?}");
+    }
+
+    #[test]
+    fn model_612_first_seen_stays_opaque() {
+        let id = crate::look_resolver::npc_dat_id(612);
+        let Some((_, _, _, colour)) = first_sight_model_colour_run(id, 0) else {
+            return;
+        };
+        assert!(colour.is_none_or(|c| !c.hides_body()), "{colour:?}");
     }
 
     #[test]
