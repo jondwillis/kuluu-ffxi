@@ -5639,3 +5639,59 @@ mod real_dat_remote_ground_tests {
         }
     }
 }
+
+/// Walk of Echoes collision under the `!pos -200 12 227 182` stand, against
+/// `docs/walk-of-echoes-column-182-implement-0013-w23-20261212.json`.
+#[cfg(test)]
+mod real_dat_walk_of_echoes_column_tests {
+    use super::*;
+
+    /// The column holds one up-facing face, at wire z 56. No drawn chunk crosses
+    /// the column, so the reference player at wire z 12 stands in open air.
+    ///
+    /// x -200 lies on the seam between two collision tiles. Only the east tile is
+    /// in the contact cells of that column, and the column touches only its edge.
+    /// So the frame-commit probe finds no face there at any seed.
+    /// 0.1 yalms east, the probe finds the z 56 face from seed 17 down, but not from seed 16 up.
+    #[test]
+    fn real_dat_the_stand_column_is_a_tile_seam_over_the_catch_plane_at_56() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(182), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file),
+        ));
+        let (x, y) = (-200.0, 227.0);
+        let up_facing: Vec<f32> = geom
+            .ground_raycast_all(Vec2::new(x, -y))
+            .into_iter()
+            .filter(|(_, normal)| normal.y > 0.0)
+            .map(|(height, _)| -height)
+            .collect();
+        assert_eq!(up_facing.len(), 1, "up-facing wire z {up_facing:?}");
+        assert!((up_facing[0] - 56.0).abs() < 0.01, "{up_facing:?}");
+
+        let gate = |x: f32, seed: f32| {
+            geom.terrain_ground_probe(Vec3::new(x, -seed, -y), 0.5, 40.0)
+                .map(|height| -height)
+        };
+        for seed in [12.0, 17.0, 30.0, 50.0] {
+            assert_eq!(gate(x, seed), None, "seam, seed {seed}");
+        }
+        let inside = x + 0.1;
+        for seed in [12.0, 14.0, 16.0] {
+            assert_eq!(gate(inside, seed), None, "seed {seed}");
+        }
+        for seed in [17.0, 30.0, 50.0] {
+            assert!(
+                gate(inside, seed).is_some_and(|z| (z - 56.0).abs() < 0.01),
+                "seed {seed}"
+            );
+        }
+    }
+}
