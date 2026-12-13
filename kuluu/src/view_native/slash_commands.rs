@@ -2961,7 +2961,7 @@ fn resolve_position_needle(
         }
     }
     let ent = resolve_name(needle, entities, self_pos)?;
-    let kind = kind_tag(ent.kind);
+    let kind = ent.kind.tag();
     let name = ent.name.as_deref().unwrap_or("?");
     Some((ent.pos, format!("{kind} {name}")))
 }
@@ -3807,17 +3807,6 @@ fn look_tag(look: Option<&kuluu_snapshot::EntityLook>) -> &'static str {
     }
 }
 
-fn kind_tag(kind: kuluu_snapshot::EntityKind) -> &'static str {
-    use kuluu_snapshot::EntityKind;
-    match kind {
-        EntityKind::Pc => "pc",
-        EntityKind::Npc => "npc",
-        EntityKind::Mob => "mob",
-        EntityKind::Pet => "pet",
-        EntityKind::Other => "?",
-    }
-}
-
 fn render_debug_nearby(
     entities: &[WireEntity],
     self_pos: WireVec3,
@@ -3837,7 +3826,7 @@ fn render_debug_nearby(
                 "target: id={} idx={} {} {} dist={:.1}y hp={} look={}",
                 t.id,
                 t.act_index,
-                kind_tag(t.kind),
+                t.kind.tag(),
                 name,
                 d,
                 hp,
@@ -3867,7 +3856,7 @@ fn render_debug_nearby(
             "  id={} idx={} {} dist={:.1}y hp={} look={} {}{}",
             e.id,
             e.act_index,
-            kind_tag(e.kind),
+            e.kind.tag(),
             d,
             hp,
             look_tag(e.look.as_ref()),
@@ -3904,7 +3893,7 @@ fn render_debug_entity(arg: &str, entities: &[WireEntity], self_pos: WireVec3) -
     s.push('\n');
     s.push_str(&format!(
         "  kind={} hp={} dist={:.2}y heading={} speed={}/{}",
-        kind_tag(e.kind),
+        e.kind.tag(),
         hp,
         d,
         e.heading,

@@ -260,7 +260,7 @@ pub struct CommandRow {
     pub note: Option<&'static str>,
 }
 
-const OUT_OF_RANGE: &str = "Target out of range.";
+const OUT_OF_RANGE: &str = kuluu_snapshot::prompt_text::TARGET_OUT_OF_RANGE;
 
 /// The Commands rows for `context`, in list order. An NPC has none: confirm
 /// talks to it.

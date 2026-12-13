@@ -1000,8 +1000,8 @@ pub fn update_target_panel_system(
     if let Ok((mut text, _tc)) = hp_text_q.single_mut() {
         let want = match ent.hp_pct {
             _ if !details => String::new(),
-            Some(p) => format!("[{}] {p}%", kind_tag(ent.kind)),
-            None => format!("[{}] —", kind_tag(ent.kind)),
+            Some(p) => format!("[{}] {p}%", ent.kind.tag()),
+            None => format!("[{}] —", ent.kind.tag()),
         };
         if **text != want {
             **text = want;
@@ -1090,16 +1090,6 @@ fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) ->
         .iter()
         .find(|e| e.act_index == master)
         .and_then(|e| e.name.as_deref())
-}
-
-fn kind_tag(kind: EntityKind) -> &'static str {
-    match kind {
-        EntityKind::Pc => "pc",
-        EntityKind::Npc => "npc",
-        EntityKind::Mob => "mob",
-        EntityKind::Pet => "pet",
-        EntityKind::Other => "obj",
-    }
 }
 
 fn hp_color(pct: u8) -> Color {
@@ -1704,7 +1694,7 @@ mod tests {
             format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None),
             "Mandy"
         );
-        assert_eq!(kind_tag(EntityKind::Npc), "npc");
+        assert_eq!(EntityKind::Npc.tag(), "npc");
     }
 
     #[test]

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod ability_charges;
 pub mod movement_lock;
+pub mod prompt_text;
 
 pub mod self_automaton;
 pub use self_automaton::*;
@@ -364,6 +365,19 @@ pub enum EntityKind {
     Mob,
     Pet,
     Other,
+}
+
+impl EntityKind {
+    /// Short bracket tag shown beside a name in target and hover text.
+    pub const fn tag(self) -> &'static str {
+        match self {
+            EntityKind::Pc => "pc",
+            EntityKind::Npc => "npc",
+            EntityKind::Mob => "mob",
+            EntityKind::Pet => "pet",
+            EntityKind::Other => "obj",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
