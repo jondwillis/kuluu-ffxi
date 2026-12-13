@@ -47,11 +47,15 @@ Trials:
   The storage sweep archives `build/<actor>/` to the Kuluu tier after 24 idle hours; `artifact_store.py fetch build-<actor>` restores it.
 - Edit scorecard rows with `scripts/scorecard_store.py`.
   Move a row to matched only when fresh Kuluu frames match the recorded reference within the 0.9 tolerance.
+  Closing a Bead never moves a row.
 
 Hand-back:
 - Commit only your own files, on your branch. End the message with the co-author line in your brief.
-- Do not merge, push, run `hub_push.py`, or close Beads. The coordinator does those steps.
-- On each Bead, record the commit, the checks that passed, and the exact next check.
+- Do not merge, push, or run `hub_push.py`. Close a Bead only after you ran its Kuluu check and scored its rows. Otherwise the coordinator closes it.
+- Keep your build and run the Kuluu check in the same launch when the stored reference half covers the scenario. Score each row from the paired comparison.
+- Leave a row to the re-trial pass only when it needs a live reference or no client slot was free. Record which on the Bead.
+- Never commit and leave without the check. Otherwise record `Build: <path>` and `Next check: <exact command>` on the Bead.
+- On each Bead, record the commit, the checks that passed, and the rows scored.
 - Clean up: send `/shutdown` to your clients and confirm that their PIDs exited. Never use `pkill -f`.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.

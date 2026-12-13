@@ -19,6 +19,13 @@ def bead(name, priority=2, **extra):
 
 
 class NextBatch(unittest.TestCase):
+    def test_recorded_check_reads_the_newest_build_and_next_check_lines(self):
+        notes = 'Build: build/old\nfoo\nBuild: build/a/target\nNext check: python3 scripts/pair_drive.py x'
+        self.assertEqual(next_batch.recorded_check({'notes': notes}),
+                         ['Build: build/a/target', 'Next check: python3 scripts/pair_drive.py x'])
+        self.assertEqual(next_batch.recorded_check({'notes': 'none'}), [])
+        self.assertEqual(next_batch.recorded_check(None), [])
+
     def test_parent_comes_from_the_dependency_before_the_dotted_id(self):
         linked = bead('k-abc', dependencies=[
             {'issue_id': 'k-abc', 'depends_on_id': 'k-epic', 'type': 'parent-child'},

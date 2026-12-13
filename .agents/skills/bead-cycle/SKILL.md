@@ -127,7 +127,9 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
    End the commit message with a `Bead: <id>` trailer for each Bead the commit serves.
    Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
-6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
+6. Keep your build. Run the Kuluu check and score the Bead's rows in the same launch, then close the Bead. Closing alone never matches a row.
+   Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot was free. Record which.
+   Never leave after a commit without the check. Else record `Build: <path>` and `Next check: <command>` on the Bead.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
 Launch it when the observation is missing, stale against the pin, or too thin to implement from.
@@ -146,7 +148,7 @@ Use one build, fixture, and launch for compatible scenarios. Take rows of anothe
 3. Run a live reference trial for uncovered scenarios, timing, motion, audio, and packet order.
 4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
 
-Either mode can run this pass. Batch queued rows by family and release each Bead lease when done.
+This pass is the fallback for rows that step 6 could not score. Either mode can run it. Batch queued rows by family and release each Bead lease when done.
 
 ## Handoff contract
 
@@ -156,7 +158,7 @@ A Bead is ready to implement when it records:
 - Record settings, starting fixture, ordered inputs, and expected output. Identify which cases still require a fresh trial.
 - Reason class and intended enhancements, if any.
 - Architecture in `design`: current owner, target plugin, contracts, system ordering, cleanup, and profile selection.
-- Acceptance checks for closure, and the paired scenario that the re-trial pass will use to score the row.
+- Acceptance checks for closure, and the paired scenario that scores the row.
 - Parent epic and dependencies.
 
 ## Subagents
