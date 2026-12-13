@@ -45,6 +45,16 @@ The comparison provider loads the installed arrow sprites. The presenter replace
 The engaged HP, MP and TP panel (`hud/combat_vitals_presentation.rs`) no longer reads client art.
 It draws HUD text and the shared `hud::gauge` widget, so it left the lettering and gauge rows below.
 
+## Baseline chrome audit (`kuluu-next-zqlo.3.14`)
+
+`hud/chrome_audit.rs` runs the composed HUD under `HudArtPlugins` with a DAT root present.
+It opens Commands, Status, Equipment, Items and Mog House, and records every `UiElementAtlas` lookup.
+The only allowed lookups are retained content: the `menu    frames  ` day and element icons.
+The audit found one leftover chrome consumer: the gil field cell (`MenuCellArt::GilField`, `numctrl`) in Trade and Delivery.
+`load_menu_cell_art` now skips roles the owned provider does not draw unless `ClientDatArtPlugin` is selected.
+Those cells keep their Bevy fill and border. The register rows above name `kuluu-next-zqlo.3` for the remaining chrome work.
+Lettering lookups belong to `kuluu-next-zqlo.4`; none occurred in these windows.
+
 ## Size and source notation
 
 `U` means static UI DAT IDs `13`, `39542`, `39551`, and `39560`, resolved through the selected `DatRoot`.

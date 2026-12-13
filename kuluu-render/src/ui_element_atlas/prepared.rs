@@ -68,6 +68,8 @@ impl UiElementAtlas {
         root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<PreparedUiQuad>> {
+        #[cfg(test)]
+        self.record_access(group, None);
         self.sync_source(root);
         let key = (group.to_owned(), index);
         if let Some(cached) = self.prepared.get(&key) {

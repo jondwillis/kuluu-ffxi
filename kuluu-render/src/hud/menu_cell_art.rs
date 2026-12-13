@@ -217,6 +217,7 @@ fn load_menu_cell_art(
     dat_root: Option<Res<UiElementDatRoot>>,
     images: Option<ResMut<Assets<Image>>>,
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
+    client_art: Option<Res<ClientDatCellArt>>,
     layers: Query<(Entity, &MenuCellArt, &ChildOf), Without<MenuCellArtLoaded>>,
 ) {
     if layers.is_empty() {
@@ -231,6 +232,11 @@ fn load_menu_cell_art(
         return;
     }
     for (layer, art, parent) in &layers {
+        // The baseline draws every supported face itself. A role the owned provider does not
+        // draw, such as the gil field, keeps its Bevy fallback instead of reading client art.
+        if client_art.is_none() && !owned::supports(*art) {
+            continue;
+        }
         let (list, resting, focused) = art.groups();
         let Some(rest_quads) = atlas.ensure_element(list, resting, &dat_root, &mut images) else {
             continue;

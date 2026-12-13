@@ -74,6 +74,8 @@ impl UiElementAtlas {
         root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
+        #[cfg(test)]
+        self.record_access(group, textures.first().copied());
         self.sync_source(root);
         let key = (format!("{group}/emission/{}", textures.join("|")), index);
         if let Some(slot) = self.elements.get(&key) {
