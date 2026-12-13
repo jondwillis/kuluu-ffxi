@@ -729,6 +729,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference leaves the right end of the help bar empty. Kuluu shows '- : page' on the item list and on the Examine prompt."
+  },
+  {
+   "scenario": "Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release",
+   "status": "matched",
+   "evidence": "build/survey-7861-w1/f (c2 reference list with card, c1 Kuluu list with card, c3 both after !cs 324, c4 reference after !release); local LSB slot 2, West Ronfaure, Surveyfour/Surveyfoun, 2026-12-13, kuluu-next-f6s0.72.33. pair_drive state: menu stack depth 0 on both after the event starts, still 0 after the menu key during the lock and after release.",
+   "reason": "Both close the Items list, its Options box and the item information card at event start and keep them closed through the lock and after it ends. The card cannot be open while the lock holds, so the lock-end close has no separate observable. Chat line echo at the bottom shows on the reference only; that is chat auto-hide timing, outside this row.",
+   "family": "items",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
   }
  ]
 }

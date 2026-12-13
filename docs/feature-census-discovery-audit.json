@@ -17969,7 +17969,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
        "status": "missing"
       },
       {
@@ -28109,7 +28109,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -28160,7 +28160,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -28202,7 +28202,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -28272,7 +28272,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -28318,7 +28318,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -28358,7 +28358,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -30017,7 +30017,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -30042,7 +30042,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -30136,7 +30136,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       },
       {
@@ -31965,7 +31965,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -32526,7 +32526,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -33239,7 +33239,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -35230,7 +35230,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -35255,7 +35255,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -37703,12 +37703,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37748,7 +37748,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -37763,12 +37763,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37828,7 +37828,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -38311,7 +38311,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -38677,7 +38677,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -38978,7 +38978,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -39158,7 +39158,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -42807,16 +42807,25 @@
     {
      "id": "pair.ref.lock-begin.map",
      "label": "Event, K.O. or engagement begins with the Full Map open",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "map: Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
-       "owner_bead": "kuluu-next-f6s0.72.33",
-       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+       "kind": "scorecard_row",
+       "ref": "map: Full Map open when the player is K.O. (!hp 0): the map closes",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "map: Full Map open when the player engages a mob: the map closes and the engaged command menu opens",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "map: Full Map open when a playable event starts (!cs 324): the map closes",
+       "status": "matched"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class persistent (map windows): table: stay; observed at event start: close. Table and observation disagree for event start; K.O. and engage branches unobserved.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class persistent (map windows): table: stay; observed at event start: close. Paired 2026-12-12 and re-read 2026-12-13 (survey-7861-w1): the reference closes the map at K.O., engage and event start, so the table reading for persistent windows is wrong for map0. All three branches are scored.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },
@@ -42874,20 +42883,19 @@
     {
      "id": "pair.ref.lock-end.item-info",
      "label": "Event or fishing ends with an item information window open: the window closes",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "items: Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
-       "owner_bead": "kuluu-next-f6s0.72.33",
-       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+       "kind": "scorecard_row",
+       "ref": "items: Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release",
+       "status": "matched"
       },
       {
        "kind": "census_gap",
        "ref": "items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0"
       }
      ],
-     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_end, class item-info: close. The scored 0x93 gap covers open and value-0 close, not the close at event end.",
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_end, class item-info: close. Paired 2026-12-13 (survey-7861-w1): the card closes with the Items list at event start and nothing reopens at lock end; a card cannot be open during the lock, so the lock-end close has no separate observable. Fishing lock not run.",
      "category": "reference matrix",
      "owner_bead": "kuluu-next-f6s0.72.33"
     },

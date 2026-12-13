@@ -118,6 +118,34 @@ impl WindowType {
         }
     }
 
+    /// The frame edge drawn around windows of this type, from the colours
+    /// measured at the window border in each type's reference frame. Types 1
+    /// and 8 take their edge from the chrome and [`Self::rule_colour`].
+    pub(crate) fn frame_edge(self) -> Option<FrameEdge> {
+        let rgb = |r, g, b| Color::srgb_u8(r, g, b);
+        Some(match self {
+            Self::BrushedMetal => FrameEdge::Bevel {
+                light: rgb(178, 176, 215),
+                shade: rgb(13, 12, 30),
+            },
+            Self::LightBlueStripes => FrameEdge::Bevel {
+                light: rgb(174, 172, 208),
+                shade: rgb(15, 15, 35),
+            },
+            Self::GreenGrey => FrameEdge::Bevel {
+                light: rgb(205, 218, 225),
+                shade: rgb(24, 30, 30),
+            },
+            Self::Lavender => FrameEdge::Bevel {
+                light: rgb(210, 211, 226),
+                shade: rgb(32, 32, 41),
+            },
+            Self::BlueMarble => FrameEdge::Dotted(rgb(93, 125, 155)),
+            Self::Parchment => FrameEdge::Dotted(rgb(190, 175, 125)),
+            Self::BlueStripes | Self::TealMarble => return None,
+        })
+    }
+
     /// The overlay tile drawn over the fill, or `None` for a plain fill. Type
     /// 1 uses the chrome's scanline tile, so it has no entry here.
     fn overlay(self) -> Option<Overlay> {
@@ -140,6 +168,47 @@ impl WindowType {
             },
         })
     }
+}
+
+/// The border a window type draws around its fill.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum FrameEdge {
+    /// A bright outer line and a dark inner line.
+    Bevel { light: Color, shade: Color },
+    /// A line of dots, four on and four off.
+    Dotted(Color),
+}
+
+/// Length of one dash of a dotted frame edge, in pixels.
+pub(crate) const DOT_RUN: u32 = 4;
+
+/// One dotted period as an image: `DOT_RUN` lit pixels then as many clear,
+/// laid along x when `horizontal` and along y otherwise.
+pub(crate) fn dotted_edge_image(colour: Color, horizontal: bool) -> Image {
+    let c = colour.to_srgba();
+    let lit = [c.red, c.green, c.blue, 1.0].map(|v| (v * 255.0).round() as u8);
+    let mut data = Vec::new();
+    for i in 0..DOT_RUN * 2 {
+        data.extend_from_slice(&if i < DOT_RUN { lit } else { [0; 4] });
+    }
+    let (width, height) = if horizontal {
+        (DOT_RUN * 2, 1)
+    } else {
+        (1, DOT_RUN * 2)
+    };
+    let mut image = Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    image.sampler = bevy::image::ImageSampler::nearest();
+    image
 }
 
 /// How a chrome fill is translucent: set by the window kind.
@@ -380,6 +449,34 @@ mod tests {
         for s in &sd[1..] {
             assert!((15.0..=34.0).contains(s), "stddev {sd:?}");
         }
+    }
+
+    #[test]
+    fn frame_edges_cover_types_two_to_seven_only() {
+        let edges: Vec<bool> = WindowType::ALL
+            .iter()
+            .map(|k| k.frame_edge().is_some())
+            .collect();
+        assert_eq!(edges, [false, true, true, true, true, true, true, false]);
+        assert!(matches!(
+            WindowType::BlueMarble.frame_edge(),
+            Some(FrameEdge::Dotted(_))
+        ));
+        assert!(matches!(
+            WindowType::Lavender.frame_edge(),
+            Some(FrameEdge::Bevel { .. })
+        ));
+    }
+
+    #[test]
+    fn dotted_tile_is_half_lit_along_its_axis() {
+        let image = dotted_edge_image(Color::srgb_u8(200, 100, 50), true);
+        assert_eq!((image.width(), image.height()), (DOT_RUN * 2, 1));
+        let data = image.data.unwrap();
+        let alphas: Vec<u8> = data.chunks_exact(4).map(|p| p[3]).collect();
+        assert_eq!(alphas, [255, 255, 255, 255, 0, 0, 0, 0]);
+        let tall = dotted_edge_image(Color::WHITE, false);
+        assert_eq!((tall.width(), tall.height()), (1, DOT_RUN * 2));
     }
 
     #[test]

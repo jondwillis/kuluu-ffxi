@@ -19,7 +19,9 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use crate::hud::party_frame::PartyFrameSettings;
 use crate::hud::style::{space, theme, Length};
-use crate::hud::window_pattern::{overlay_image, ChromeShape, WindowPattern, WindowType};
+use crate::hud::window_pattern::{
+    dotted_edge_image, overlay_image, ChromeShape, FrameEdge, WindowPattern, WindowType,
+};
 use crate::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
 /// Measured reference fill: about half opaque under the top rule, near
@@ -183,6 +185,8 @@ pub struct ChromeLayer;
 pub struct ScanlineTexture {
     scanlines: Handle<Image>,
     overlays: [Option<Handle<Image>>; 8],
+    /// Dotted edge tiles per type, laid along x and along y.
+    dotted: [Option<(Handle<Image>, Handle<Image>)>; 8],
 }
 
 impl ScanlineTexture {
@@ -191,6 +195,10 @@ impl ScanlineTexture {
             WindowType::BlueStripes => Some(self.scanlines.clone()),
             _ => self.overlays[kind.index()].clone(),
         }
+    }
+
+    fn dotted(&self, kind: WindowType) -> Option<(Handle<Image>, Handle<Image>)> {
+        self.dotted[kind.index()].clone()
     }
 }
 
@@ -216,9 +224,17 @@ impl FromWorld for ScanlineTexture {
         let mut images = world.resource_mut::<Assets<Image>>();
         let scanlines = images.add(image);
         let overlays = WindowType::ALL.map(|kind| overlay_image(kind).map(|i| images.add(i)));
+        let dotted = WindowType::ALL.map(|kind| match kind.frame_edge() {
+            Some(FrameEdge::Dotted(colour)) => Some((
+                images.add(dotted_edge_image(colour, true)),
+                images.add(dotted_edge_image(colour, false)),
+            )),
+            _ => None,
+        });
         Self {
             scanlines,
             overlays,
+            dotted,
         }
     }
 }
@@ -324,8 +340,8 @@ pub fn spawn_title_row(
                 top: (-space::TITLE_RULE_OFFSET).val(),
                 // The rule covers the panel's 1 px border, as the chrome
                 // layers do.
-                left: Val::Px(-1.0),
-                right: Val::Px(-1.0),
+                left: px(-1),
+                right: px(-1),
                 align_items: AlignItems::Center,
                 ..default()
             },
@@ -424,10 +440,10 @@ pub(crate) fn sync_alpha_body(
 fn covering_layer() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(-1.0),
-        right: Val::Px(-1.0),
-        top: Val::Px(-1.0),
-        bottom: Val::Px(-1.0),
+        left: px(-1),
+        right: px(-1),
+        top: px(-1),
+        bottom: px(-1),
         ..default()
     }
 }
@@ -532,10 +548,10 @@ pub fn apply_panel_chrome(
                         wrapper.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(0.0),
-                                right: Val::Px(0.0),
+                                left: px(0),
+                                right: px(0),
                                 top: Val::Px(-chrome.scanline_shift),
-                                bottom: Val::Px(0.0),
+                                bottom: px(0),
                                 ..default()
                             },
                             ImageNode {
@@ -554,9 +570,9 @@ pub fn apply_panel_chrome(
                     .spawn((
                         layer(Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(-1.0),
-                            right: Val::Px(-1.0),
-                            bottom: Val::Px(-1.0),
+                            left: px(-1),
+                            right: px(-1),
+                            bottom: px(-1),
                             height: Val::Px(RULE_HEIGHT),
                             ..default()
                         }),
@@ -577,6 +593,106 @@ pub fn apply_panel_chrome(
                             ))
                             .id(),
                     );
+                }
+                match kind.frame_edge() {
+                    Some(FrameEdge::Bevel { light, shade }) => {
+                        added.push(
+                            commands
+                                .spawn((
+                                    layer(Node {
+                                        border: UiRect::all(px(1)),
+                                        ..covering_layer()
+                                    }),
+                                    BorderColor::all(light),
+                                ))
+                                .id(),
+                        );
+                        added.push(
+                            commands
+                                .spawn((
+                                    layer(Node {
+                                        border: UiRect::all(px(1)),
+                                        position_type: PositionType::Absolute,
+                                        left: px(0),
+                                        right: px(0),
+                                        top: px(0),
+                                        bottom: px(0),
+                                        ..default()
+                                    }),
+                                    BorderColor::all(shade),
+                                ))
+                                .id(),
+                        );
+                    }
+                    Some(FrameEdge::Dotted(_)) => {
+                        if let Some((across, down)) = scanlines.dotted(kind) {
+                            let abs = Node {
+                                position_type: PositionType::Absolute,
+                                ..default()
+                            };
+                            let strips = [
+                                (
+                                    across.clone(),
+                                    Node {
+                                        left: px(-1),
+                                        right: px(-1),
+                                        top: px(-1),
+                                        height: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    across,
+                                    Node {
+                                        left: px(-1),
+                                        right: px(-1),
+                                        bottom: px(-1),
+                                        height: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    down.clone(),
+                                    Node {
+                                        top: px(-1),
+                                        bottom: px(-1),
+                                        left: px(-1),
+                                        width: px(1),
+                                        ..abs.clone()
+                                    },
+                                ),
+                                (
+                                    down,
+                                    Node {
+                                        top: px(-1),
+                                        bottom: px(-1),
+                                        right: px(-1),
+                                        width: px(1),
+                                        ..abs
+                                    },
+                                ),
+                            ];
+                            for (image, node) in strips {
+                                added.push(
+                                    commands
+                                        .spawn((
+                                            layer(node),
+                                            ImageNode {
+                                                image,
+                                                image_mode: NodeImageMode::Tiled {
+                                                    tile_x: true,
+                                                    tile_y: true,
+                                                    stretch_value: 1.0,
+                                                },
+                                                ..default()
+                                            },
+                                        ))
+                                        .id(),
+                                );
+                            }
+                        }
+                    }
+                    None => {}
                 }
                 // A title row draws the top rule around its title.
                 if !titled {
@@ -883,13 +999,29 @@ mod tests {
         assert_ne!(type_one, parchment);
         assert_eq!(
             layer_count(&mut app, panel),
-            4,
+            // Backing, scanlines, rules, and four dotted edge strips.
+            8,
             "the old layers are replaced, not stacked"
         );
         app.insert_resource(WindowPattern::default());
         app.update();
         app.update();
         assert_eq!(first_fill_stop(&mut app, panel), type_one);
+    }
+
+    #[test]
+    fn bevelled_types_add_two_edge_layers_and_type_one_none() {
+        for (kind, layers) in [
+            (WindowType::BlueStripes, 4),
+            (WindowType::Lavender, 6),
+            (WindowType::BlueMarble, 8),
+        ] {
+            let mut app = app(PartyFrameSettings::default());
+            app.insert_resource(WindowPattern { kind, effect: true });
+            let panel = app.world_mut().spawn(menu_frame()).id();
+            app.update();
+            assert_eq!(layer_count(&mut app, panel), layers, "{kind:?}");
+        }
     }
 
     #[test]

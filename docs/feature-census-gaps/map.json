@@ -334,19 +334,23 @@
   {
    "family": "map",
    "scenario": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
-   "basis": "Desk trace (kuluu-next-f6s0.66, implement-c262-w18, 2026-12-12): each Full Map open sends c2s 0x114; the s2c 0x063 type 6 reply holds 64 bytes of registration bitsets; the map lists marker records 0xF600+group from file 55504 for the shown zone and sub-map, by category, and marks each as registered or not. No scorecard row or gap names these markers. Packets: c2s 0x114, s2c 0x063 type 6.",
+   "basis": "Desk trace (kuluu-next-f6s0.66, implement-c262-w18, 2026-12-12): each Full Map open sends c2s 0x114; the s2c 0x063 type 6 reply holds 64 bytes of registration bitsets; the map lists marker records 0xF600+group from file 55504 for the shown zone and sub-map, by category, and marks each as registered or not. No scorecard row or gap names these markers. Packets: c2s 0x114, s2c 0x063 type 6. Split 2026-12-13: this gap now covers Home Point and Survival Guide; the other categories moved to a residual gap.",
    "reachability": "LSB answers c2s 0x114 with GP_SERV_COMMAND_MISCDATA::HOMEPOINTS (s2c 0x063). Open the Full Map in a zone with one registered and one unregistered Home Point or Survival Guide on a leased character; xi.packets shows the request and reply.",
    "owner_bead": "kuluu-next-rvly.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-12 (implement-c262-w18 desk filing for kuluu-next-f6s0.66)",
+   "state": "scored 2026-12-13",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb",
     "kuluu_state": "missing: Kuluu sends no 0x114, does not decode s2c 0x063 type 6, and reads 0xF6xx marker records only for the event map preview (ffxi-dat/src/map_marker.rs)",
     "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
    },
-   "evidence": "docs/census/packet-handlers.json (c2s 0x114 row); docs/census/packet-handlers.md"
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; docs/census/packet-handlers.md",
+   "scorecard_rows": [
+    "map: Full Map open sends one c2s 0x114 and applies the s2c 0x063 type 6 registration block",
+    "map: Full Map draws Home Point crystal and Survival Guide icons in Northern San d'Oria"
+   ]
   },
   {
    "family": "map",
@@ -356,14 +360,37 @@
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "state": "scored 2026-12-13 (survey-7861-w1; rows from implement-c262-w23, engage fixed by 182ced211)",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
     "kuluu_state": "different by code: death.rs close_windows_on_ko closes every window except chat at K.O.; dialog.rs keeps the map only when it is the event view",
     "client_contract": "The table rule keeps the map at K.O. and engage. Observation decides; the event-start closure path is untraced."
    },
-   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
+   "scorecard_rows": [
+    "map: Full Map open when the player is K.O. (!hp 0): the map closes",
+    "map: Full Map open when the player engages a mob: the map closes and the engaged command menu opens",
+    "map: Full Map open when a playable event starts (!cs 324): the map closes"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: Waypoint, Telepoint, Atmos, Atmos(S), Eschan Portal and Ethereal Ingress markers with registered state (c2s 0x114, s2c 0x063 type 6)",
+   "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38.",
+   "reachability": "Set char_unlocks waypoints, eschan_portals or the 0x063 bitset bytes on a local lock slot (the 0x063 block mirrors the char_unlocks blobs), then open the Full Map in a zone whose records 0xF600+group (file 55504) hold those categories. Compare registered and unregistered icons.",
+   "owner_bead": "kuluu-next-rvly.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-13 (split from the Home Point and Survival Guide gap by survey-7861-w2)",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb",
+    "kuluu_state": "missing: Kuluu sends no 0x114, does not decode s2c 0x063 type 6, and reads 0xF6xx marker records only for the event map preview (ffxi-dat/src/map_marker.rs)",
+    "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
+   },
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (not_observed list); docs/census/packet-handlers.md",
+   "residual_of": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)"
   }
  ]
 }

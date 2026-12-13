@@ -1,0 +1,37 @@
+{
+ "title": "Full Map teleport-point markers: paired observation (kuluu-next-rvly.39)",
+ "actor": "survey-7861-w2",
+ "date": "2026-12-13",
+ "identity": {
+  "reference": "pin 4cb22de baseline, game 30261102_0, build/reference-november, control port 54350, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 6565fb06591e4913..., built 2026-12-12 13:59 (survey: no source edits), baseline menu profile",
+  "server": "ephemeral local LSB lock slot 1, no synthetic packets",
+  "pair": "xssv3ref1114 Surveythrr (charid 13) and xssv3nat1114 Surveythrn (charid 14), zone 231 Northern San d'Oria, key item 385 (!addkeyitem 385)",
+  "scratch": "build/survey-7861-w2/ (not in git)"
+ },
+ "reference": {
+  "c2s_0x114": "One 4-byte packet, hex 14030901 (header only), sent when Commands > Map > Enter opens the Full Map. Tap read after one open: total 1.",
+  "s2c_0x063": "One 72-byte reply per open: header, +4 u16 = 6 (type), +6 u16 = 0x44, +8 a 64-byte block. The block mirrors char_unlocks: homepoints blob at +0x00 and survivals blob at +0x10 byte for byte.",
+  "payloads": {
+   "default_char": "block +0x00 = 0x13, +0x1c = 0x01 (char_unlocks defaults)",
+   "all_registered": "homepoints and survivals set to 16 bytes of 0xFF: block bytes +0x00..+0x1f all 0xFF",
+   "none_registered": "homepoints and survivals set to 16 bytes of 0x00: block all zero"
+  },
+  "icons_northern_sandoria": "Three blue crystal icons (Home Point) at the Full Map positions roughly west of the Parade Ground, north of the Parade Ground and between the Parade Ground and the Residential Area, and one open-book icon (Survival Guide) beside the western crystal. They fade in over a few seconds after the open.",
+  "registered_vs_unregistered": "Frames with none registered and all registered, taken 5 to 8 s after the open, differ by at most 19 of 255 at the four marker positions. No change in icon, tint or visibility was seen for these two categories. The effect of the registered parameter is therefore not visible for Home Point and Survival Guide in this zone. Waypoint, Telepoint, Atmos(S) and Eschan Portal were not observed (no such markers in this zone)."
+ },
+ "kuluu": {
+  "c2s_0x114": "Not sent (no code path; desk trace and source search agree).",
+  "s2c_0x063_type_6": "Not decoded.",
+  "icons": "No crystal or book icon on the Full Map in the region between the Parade Ground and the Residential Area, where the reference draws a crystal. Kuluu opens at a larger magnification than the reference in this zone, so the western icons were off screen."
+ },
+ "frames": "build/survey-7861-w2/c: m2 and r1 and u2 (reference), r1_kuluu (Kuluu), crops u1_crop.png u2_crop.png r1_crop.png m3_crop.png",
+ "scorecard_rows": [
+  "Full Map open sends one c2s 0x114 and receives s2c 0x063 type 6 (64-byte registration block)",
+  "Full Map draws Home Point crystal and Survival Guide icons at their positions in Northern San d'Oria"
+ ],
+ "not_observed": [
+  "Waypoint, Telepoint, Atmos(S), Eschan Portal, Ethereal Ingress marker art and registered state (need a zone that has them)",
+  "Which draw parameter the registered bit changes, if any visible effect exists"
+ ]
+}
