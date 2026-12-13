@@ -134,5 +134,11 @@
       "a real user-cancel path in the reference",
       "exact Kuluu pane removal timing from a continuous capture"
     ]
+  },
+  "refusal_retrial_w-m1812": {
+    "correction": "The earlier note that the 'Unable to cast spells at this time.' line was missing from Kuluu came from slow driver timing: that run's mid-cast /ma arrived after the cast ended.",
+    "reference": "Paired timed run on a fresh local server: /ma Cure at t0, second /ma at +1.3 s gives 'Unable to cast spells at this time.' immediately after 'starts casting'; recast readback (reference_recast.py) spell 1 = 5 s at +3.9 s; empty at +8.3 s; later casts start normally.",
+    "kuluu": "Same sequence (driver latency about 1 s slower): the mid-cast /ma gives the same line, recast readback spell 1 = 3 s at +5.8 s, empty by +11 s, later casts start normally.",
+    "result": "Refusal line matches. The existing combat.json row for the immediate-repeat Cure refusal is already matched; no row changed. The earlier silent mid-cast reference observation was not reproduced and is attributed to the second command being sent too early or late; unexplained, not a Kuluu defect."
   }
 }
