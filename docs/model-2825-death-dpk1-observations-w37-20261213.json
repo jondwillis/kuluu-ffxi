@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-w7r7.71",
+ "actor": "implement-c5c6-w37",
+ "date": "2026-12-13 (UTC)",
+ "setup": "Local slot 1, synmob --zone 270 --model 2825, mob 17885184 pinned with NO_MOVE and setUnkillable(true) 3 s after spawn, player at setPos(-181,30,-312,64), Kuluu camera_view look-rot 0 pitch -0.3 distance 4 (mob in view). Kuluu target/debug/kuluu on main b1cfb2052 plus a debug trace, baseline menu profile, 15 fps cap. Kuluu only; reference numbers are the recorded w30 values.",
+ "a_death_flash": {
+  "method": "scripts/burst_capture.py 8 fps, kill line m:setUnkillable(false) m:setHP(0). hp=0 time taken from the se 44202 line in kuluu.log (04:29:43.511Z); frames matched by t_wall. Orange count: w30 definition (r>150, r>1.3 g, g>b, r-b>60) on a 400x300 crop around the mob resized to 240x180.",
+  "kuluu_orange_by_seconds_after_hp0": {"0.0": 1703, "0.3": 6850, "0.6": 9165, "0.9": 7369, "1.0": 11930, "1.1": 12066, "1.2": 6368, "1.3": 5402, "1.4": 1672, "1.5": 141, "1.6": 1, "1.8": 0},
+  "w30_reference_peak": "16003 at +1.25 s (a re-count of the w30 ref frames with the same definition gives 19214 at the peak frame)",
+  "w30_kuluu_before_94de0a6e1_peak": 3249,
+  "result": "Kuluu peak 12066 at +1.1 s, about 0.63 to 0.75 of the reference peak (was 0.2). The flash is now a round radial glow with scattered embers. Timing matches the reference: rise from +0.25 s, peak +1.0 to +1.25 s, gone by +1.5 s. Residual: the Kuluu glow radius is about two thirds of the reference glow and has fewer embers. Row not scored: camera and view differ from the recorded reference, and the dpk1 wash is unpaired."
+ },
+ "b_dpk1_heading": {
+  "method": "A debug trace (target entity_heading) logs send_flag and the dir byte of each 0x00E for the mob. setRotation 0/64/128/192 sent one at a time; the server applies each at the mob's next tick, 4 to 9 s later.",
+  "packet_dir_bytes": "0x00E send_flag 0x09 with dir 0, 64, 192, 128 in the order sent (first loop) and 0, 64, 128, 192 (second loop). The server sends the rotation.",
+  "kuluu_decode": "Entity.heading follows the packet (0, 64, 128, 192) and the dpk1 census frame_yaw follows it: 0 -> 0, 64 -> -pi/2, 128 -> pi, 192 -> +pi/2.",
+  "cause_of_earlier_reports": "The w30 'identical at all four headings' and the w33 'heading stays 128' readings were taken before the server tick applied the rotation, so they read the previous heading.",
+  "kuluu_band_by_heading": "Camera look-rot 0 (east). Headings 0 and 128 show a V/wedge (the diamond profile seen from the side); 64 and 192 show a vertical rectangle. So the band is heading dependent. The reference showed a wedge at 0 and 192 and none at 64 and 128, from a different camera heading (203), so the two are not yet paired.",
+  "next": "Pair dpk1 at the same camera heading on both clients; check the dpk1 additive intensity (init alpha 0.039, dpa1 alpha track). Kuluu band reads stronger than the faint reference wash."
+ }
+}

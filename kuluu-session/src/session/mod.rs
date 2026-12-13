@@ -1739,6 +1739,14 @@ fn handle_sub_packet(
                         "self_pos seeded from CHAR_PC for self"
                     );
                 }
+                tracing::debug!(
+                    target: "entity_heading",
+                    opcode = format!("0x{:03x}", sub.opcode),
+                    id = head.unique_no,
+                    send_flag = format!("0x{:02x}", head.send_flag),
+                    dir = head.dir,
+                    "entity update heading byte"
+                );
                 let wire_name = decode::PosHead::try_extract_name(op, sub.data);
                 if wire_name.is_none() {
                     record_name_miss(
