@@ -851,10 +851,10 @@
    "family": "combat",
    "scenario": "Revival prompt placement above the chat log",
    "status": "different",
-   "bead": "kuluu-next-2okx",
+   "bead": "kuluu-next-f6s0.93",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh60 vs nat-sh60, Kuluu build 29e27e452c081f50; Kuluu draws it over the first log line",
    "reason_class": "needs-fix",
-   "reason": "Reference places the Revival prompt above the chat log and keeps the log; Kuluu puts the prompt in the log's place (same defect as the event choice menu).",
+   "reason": "Re-trial incomplete: Kuluu prompt is a small lower-left box overlapping the log (artifacts/retrial-2okx-c5c6/revival/a_kuluu.png); the reference never raised its prompt because a stale event window was open. Restage on a clean character.",
    "identity": "november"
   },
   {

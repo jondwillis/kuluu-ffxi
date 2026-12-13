@@ -353,7 +353,7 @@
    "family": "npc",
    "scenario": "Add-on scenario prompt on zone-in: placement and log line",
    "status": "different",
-   "bead": "kuluu-next-2okx",
+   "bead": "kuluu-next-f6s0.93",
    "evidence": "ref-sh103/nat-sh102 pairs/lj-c.png, lj-d.jpg",
    "reason_class": "needs-fix",
    "reason": "Kuluu hides the log and puts the prompt at the bottom; tracked as a defect in kuluu-next-2okx.",
@@ -655,7 +655,7 @@
    "family": "npc",
    "scenario": "Reisenjima Ingress and Zi’Tah Portal destination and fare panel placement",
    "status": "different",
-   "bead": "kuluu-next-2okx",
+   "bead": "kuluu-next-f6s0.93",
    "evidence": "artifacts/portal-568a/r3/{reopen-continued,selection}.png and k4/{choices,confirm}.png; artifacts/portal-survey-portal/branches-zitah/{ref-choices,kuluu-choices,ref-low-silt,kuluu-low-silt}.png",
    "identity": "november",
    "reason": "The reference anchors portal choice panels above the log at left. Kuluu centers them over the character and adds an actor title.",
@@ -956,11 +956,11 @@
    "family": "npc",
    "scenario": "Smithy Moogle synthetic reforge preview: item detail follows selection",
    "status": "different",
-   "bead": "kuluu-next-2okx",
-   "evidence": "artifacts/ancestry-retrial94/smithy/1058-preview.png and 1058-preview-down.png; smithy-k/preview.png and preview-down2.png. Reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.31.",
+   "bead": "kuluu-next-f6s0.91",
+   "evidence": "artifacts/retrial-2okx-c5c6/smithy/{r,s}_{ref,kuluu}.png; !cs 1058 Metalworks",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows an item detail card above the list and updates it when selection moves; Kuluu shows no card. This uses synthetic event 1058 with zero parameters; it does not establish ordinary eligibility or trade."
+   "reason": "List placement and follow-selection now match (card moves Ice brand to Flametongue). Kuluu card omits the weapon stat rows, Lv/jobs and Item Level that the reference shows. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour)."
   },
   {
    "family": "npc",
@@ -975,12 +975,11 @@
   {
    "family": "npc",
    "scenario": "Curator Moogle synthetic item selector: focused item detail",
-   "status": "different",
-   "bead": "kuluu-next-2okx",
-   "evidence": "artifacts/curator-retrial94/{ref,kuluu}/; synthetic event 1061, zero arguments; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and limits: kuluu-next-f6s0.28.19.",
+   "status": "matched",
+   "bead": "",
+   "evidence": "artifacts/retrial-2okx-c5c6/curator/{c,d}_{ref,kuluu}.png; !cs 1061 Metalworks",
    "identity": "november",
-   "reason": "Reference shows the focused item detail card; Kuluu shows no card. The forced event does not establish ordinary eligibility, trade or rewards.",
-   "reason_class": "needs-fix"
+   "reason": "Both show a lower-left 3-row list above the log with a focused item card (icon, name, description, Rare badge) that updates on Down. Description wrap differs slightly, inside tolerance. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour)."
   },
   {
    "family": "npc",
@@ -1161,11 +1160,11 @@
   {
    "family": "npc",
    "scenario": "Festive Moogle ochre Pell: selected Zeid cipher detail",
-   "status": "missing",
-   "bead": "kuluu-next-2okx",
-   "evidence": "artifacts/pell94/{ref,kuluu}/{zeid,award}.png; reference pin 4cb22de, game 30261102_0, live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.27.28.",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.92",
+   "evidence": "artifacts/retrial-2okx-c5c6/pell/{d,e,f}_{ref,kuluu}.png; Port San d'Oria trade of ochre mog pell",
    "identity": "november",
-   "reason": "Reference shows the selected cipher detail card; Kuluu does not. Full-bag refusal and other awards remain untested.",
+   "reason": "After the Zeid selection the reference shows the cipher item card with rows green; Kuluu shows no card and white rows and keeps a tall log. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour).",
    "reason_class": "needs-fix"
   },
   {
