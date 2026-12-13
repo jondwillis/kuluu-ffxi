@@ -1417,6 +1417,15 @@
    "evidence": "docs/transport-airship-hours-boundary-paired-survey-131d-w412-20261208.json; goldens docs/trial-goldens/transport-louis-airship-hours-boundary-w412.json and transport-majjih-airship-hours-boundary-w412.json; local lock slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu main 3951b0da5, survey-131d-w412 2026-12-08",
    "reason_class": null,
    "reason": "Natural clock, both clients sampled from b-6 to b+6 s at each boundary b (401, 545, 689, 833, 977). Both flip at clock b+1: 5 to 4 at 402 (reference 400|401 five, 401|402 four; Kuluu 401 five, 402 four), 4 to 3 at 546 or 547, 3 to 2 at 690 (reference 689 three, 690|691 two; Kuluu 689 three, 690 two), 2 to 1 at 834 (reference 831|832 two, 833|834 one; Kuluu 833 two, 834 one), 1 to 0 at 114 (reference 112|113 one, 114 less; Kuluu 113 one, 114 less)."
+  },
+  {
+   "family": "transport",
+   "scenario": "Home Point paid cross-region warp (Southern San d'Oria #2 to Bastok Markets #1): zone change, arrival and 500-gil deduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case paid-cross-region-warp; artifacts/home-point-travel-c262-w48/frames w01-w14, w_sheet; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Both log the area line, arrive at zone 235 (-342,-10.004,-154) and drop from 1499 to 999 gil. Coarse 3.6 s sampling only; the arrival body fade-in residual stays with kuluu-next-zdd.68.",
+   "identity": "november"
   }
  ]
 }
