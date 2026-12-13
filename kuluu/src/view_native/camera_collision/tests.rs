@@ -349,7 +349,7 @@ fn rendered_free_eye_keeps_distance_slack_with_each_spring_setting() {
     }
 }
 
-/// The reference's held tilt key (Selbina, 2026-11-07): the eye rises 0.2133 yalm per 30 FPS
+/// The reference's held tilt key: the eye rises 0.2133 yalm per 30 FPS
 /// frame at its standoff, here 3.0 rather than the resting 4.0. Held on past the 6.0 band, it
 /// climbs ever slower against the band's pull and closes in, then settles.
 #[test]
@@ -401,8 +401,7 @@ fn rendered_tilt_lifts_the_eye_at_the_reference_rate_and_keeps_its_standoff() {
     );
 }
 
-/// The reference's eye held up past the band for 1.8 s and released (Selbina, 2026-11-07,
-/// `artifacts/camera-tilt-20261107/tiltcurve-fix-down.txt` "hold 1.8"): height above the feet and
+/// The reference's eye held up past the band for 1.8 s and released: height above the feet and
 /// horizontal standoff per 30 FPS frame, with its anchor 1.14 above the feet.
 #[test]
 fn a_tilt_held_past_the_band_climbs_against_its_pull_and_eases_back() {
@@ -442,8 +441,8 @@ fn a_tilt_held_past_the_band_climbs_against_its_pull_and_eases_back() {
     }
 }
 
-/// Reference: Selbina, the eye's tilt held toward the ground for 1.8 s, then released (2026-11-07,
-/// 30 FPS frames). The eye stops 0.17 over the ground, closes in along it and springs back out.
+/// Reference: the eye's tilt held toward the ground for 1.8 s, then released, in
+/// 30 FPS frames. The eye stops 0.17 over the ground, closes in along it and springs back out.
 #[test]
 fn a_tilt_held_past_the_floor_closes_in_along_the_ground_and_springs_back() {
     const ANCHOR: f32 = 1.14;

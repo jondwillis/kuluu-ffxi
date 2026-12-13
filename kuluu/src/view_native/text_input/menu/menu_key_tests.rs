@@ -609,7 +609,7 @@ fn marker_world() -> World {
     world
 }
 
-/// zdd19-items frames 12-18: Manual move picks with Enter, drops at the
+/// Manual move picks with Enter, drops at the
 /// cursor row with Enter, stays in move mode and sends nothing.
 #[test]
 fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
@@ -920,7 +920,7 @@ fn search_opens_the_observed_rows_and_sends_nothing() {
     assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
 }
 
-/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): in the Currencies
+/// In the Currencies
 /// lists Up and Down wrap and Escape returns to Status on the opened row.
 /// StatusMenuPlugin opens the lists and keeps Enter inert there
 /// (status_menu::tests).

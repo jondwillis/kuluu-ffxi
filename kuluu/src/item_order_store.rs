@@ -11,7 +11,7 @@ pub const ITEM_ORDER_FILE_VERSION: u32 = 1;
 
 /// On-disk Items display orders (inventory slot indices), keyed by character
 /// id. The reference keeps this order client-side and per character across
-/// relogs (artifacts/zdd19-items-20261031, kuluu-next-zdd.19).
+/// relogs.
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ItemOrderFile {

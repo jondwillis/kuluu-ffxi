@@ -192,8 +192,8 @@ impl WorldInputClaim {
 #[derive(Resource, Default)]
 pub struct MenuTextFocus(pub bool);
 
-// Matches the retail first-person A/D view-rotate rate (HorizonXI video
-// 2026-07-20: ~71 heading-units over a 2s hold ≈ 0.87 rad/s).
+// Matches the retail first-person A/D view-rotate rate (about 71 heading
+// units over a 2 s hold, or 0.87 rad/s).
 pub const HEADING_TURN_RATE: f32 = 0.86;
 
 // First-person Q/E (and A/D) view-rotate rate: retail's character-yaw rate of
@@ -352,7 +352,7 @@ pub struct ResolvedMoveInputs {
     pub rotate_dir: i32,
 }
 
-/// Retail 3rd-person movement is camera-relative (HorizonXI video, 2026-07-20):
+/// Retail 3rd-person movement is camera-relative:
 /// W/A/S/D pick a run direction in the camera frame and the character turns
 /// into it at full speed — S runs toward the camera, A/D never rotate in place
 /// (that's Q/E, and A/D only in first person), and there is no unlocked
@@ -1715,7 +1715,7 @@ pub fn dispatch_movement_system(
     // ControllableActor::HandleThirdPersonControl, is_auto_running branch).
     // A/D keeps the camera-relative carve instead: it reproduces the observed
     // retail behavior — the body turn plus the lazy camera swing — as measured
-    // from video (HorizonXI 2026-07-20), and the stored-vector steer would
+    // from retail video, and the stored-vector steer would
     // retune the carve circle and the camera follow, which need in-game
     // verification and the numpad-character key layout before they are worth
     // taking.

@@ -110,9 +110,8 @@ fn status_menu_key(
         && std::mem::take(page) != StatusPageOpen::None
 }
 
-/// Currency rows are read-only (zdd92 frames c000-c105). A dim Status row
-/// does nothing and logs nothing; the cursor stays (kuluu-next-zdd.9,
-/// artifacts/zdd9-status-20261030 frames 29-31).
+/// Currency rows are read-only. A dim Status row
+/// does nothing and logs nothing; the cursor stays.
 ///
 /// `unity_open` says whether the Unity owner publishes its menu. Without it
 /// the Unity row falls back to the undecoded stub line.
@@ -133,16 +132,14 @@ fn confirm_status_row(
     }
     match entry.kind {
         StatusEntryKind::Profile => *page = StatusPageOpen::Profile,
-        // The panel opens beside the list; Status keeps the cursor
-        // (kuluu-next-vgn, artifacts/vgn-status-20261030 frames 07-11).
+        // The panel opens beside the list; Status keeps the cursor.
         StatusEntryKind::JobLevels => *page = StatusPageOpen::JobLevels,
-        // zdd9 frames 02-03, 12-13: the skill panels open like Job Levels.
+        // The skill panels open like Job Levels.
         StatusEntryKind::CombatSkill => *page = StatusPageOpen::CombatSkills,
         StatusEntryKind::CraftSkill => *page = StatusPageOpen::CraftSkills,
         // Opens like Job Levels once 0x061 unlocks it (kuluu-next-f6s0.64).
         StatusEntryKind::MasterLevels => *page = StatusPageOpen::MasterLevels,
-        // zdd92 frames c000, d000: the lists open over the left panel; any
-        // Status page closes (zdd9 frame 15).
+        // The lists open over the left panel; any Status page closes.
         StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
             let list = if entry.kind == StatusEntryKind::Currencies2 {
                 2
@@ -195,7 +192,7 @@ mod tests {
         status_menu_key(&key, &bindings, stack, page, scene, false)
     }
 
-    /// kuluu-next-vgn, zdd9 02-03 and 12-13: the panel rows open their page
+    /// The panel rows open their page
     /// beside the list with the cursor kept; Escape closes only the page and
     /// leaves the pop to the shared menu.
     #[test]
@@ -224,7 +221,7 @@ mod tests {
         }
     }
 
-    /// zdd92 c000, d000: the currency rows open their lists and close any
+    /// The currency rows open their lists and close any
     /// page; Enter in a list is inert.
     #[test]
     fn currency_rows_open_their_lists_and_enter_there_is_inert() {
@@ -249,7 +246,7 @@ mod tests {
         }
     }
 
-    /// zdd9 29-31: Enter on a dim row does nothing, with no chat line.
+    /// Enter on a dim row does nothing, with no chat line.
     #[test]
     fn dim_rows_are_inert_on_enter() {
         for kind in [

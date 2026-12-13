@@ -1,6 +1,5 @@
-//! Retail macro files (kuluu-next-zdd.8.1). The reference reads and writes
-//! them in `<install>/USER/<char id>/` (artifacts/zdd8-macros-20261031
-//! findings): `mcr{n}.dat` per set (n = book * 10 + set, `mcr.dat` for 0),
+//! Retail macro files. The reference reads and writes
+//! them in `<install>/USER/<char id>/`: `mcr{n}.dat` per set (n = book * 10 + set, `mcr.dat` for 0),
 //! `mcr.ttl`/`mcr_2.ttl` for the book names. Each file starts with a u32
 //! version, a u32, and the MD5 of the rest. Text bytes map to Latin-1 chars so
 //! a later save writes the same bytes back (Shift-JIS and auto-translate are
@@ -55,7 +54,7 @@ pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
 }
 
 /// Header bytes 4..8 differ between files the reference writes, even in one
-/// save (artifacts/zdd83-ref-20261031). The reference loaded a set with this
+/// save. The reference loaded a set with this
 /// value; their meaning is unobserved.
 const HEADER_TAG: [u8; 4] = [0x5b, 0x84, 0xa8, 0xc4];
 

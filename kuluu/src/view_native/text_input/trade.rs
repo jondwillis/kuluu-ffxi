@@ -107,7 +107,7 @@ fn entity_name(entities: &[kuluu_snapshot::Entity], id: u32) -> Option<String> {
         .and_then(|e| e.name.clone())
 }
 
-/// Trade on a player (zdd10 findings): accept a pending request from them
+/// Trade on a player: accept a pending request from them
 /// with Start, otherwise send a request and post the offer line. Neither opens
 /// the pane; the server's trade start does.
 fn request_player_trade(
@@ -365,7 +365,7 @@ fn release_trade(mut trade: ResMut<TradeState>) {
 
 /// Root Command menu "Trade" (17f): with a current target, in range opens the pane
 /// directly and out of range keeps the root open with the refusal line. Without a
-/// target it opens sub-target selection on the nearest NPC (zdd12-subtarget).
+/// target it opens sub-target selection on the nearest NPC.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn answer_root_trade(
     stack: &MenuStack,
@@ -395,7 +395,7 @@ pub(super) fn answer_root_trade(
         push_system_chat_line(scene_state, TRADE_OUT_OF_RANGE.into());
         return Some(InputMode::Menu(stack.clone()));
     }
-    // A player request keeps the root open on Trade (zdd10 a/04-05).
+    // A player request keeps the root open on Trade.
     if target.kind == EntityKind::Pc {
         let target = target.clone();
         request_player_trade(&target, return_root_cursor, scene_state, cmd_tx, flow);
@@ -408,7 +408,7 @@ pub(super) fn answer_root_trade(
     Some(InputMode::Trade)
 }
 
-/// Root Trade's target pick (zdd12-subtarget-20261030): Tab cycles while the
+/// Root Trade's target pick: Tab cycles while the
 /// arrows stay with the camera; Enter makes the pick the current target and opens
 /// the pane in range, or refuses with the root back on Trade; Escape returns there.
 #[allow(clippy::too_many_arguments)]
@@ -513,7 +513,7 @@ pub(super) const TRADE_SUBMIT_NOT_QUEUED: &str =
     "[trade] The offer could not be sent; nothing was traded";
 
 /// Cancel confirmed, by Enter or a pointer release. A player trade sends the
-/// cancel and closes to root Trade with no line (zdd10 b/17-19); an NPC pane
+/// cancel and closes to root Trade with no line; an NPC pane
 /// just closes. `None` keeps the pane when the cancel cannot be queued.
 fn confirm_cancel(
     trade_state: &mut kuluu_render::hud::trade::TradeState,
@@ -667,7 +667,7 @@ pub(super) fn handle_trade_key(
         return None;
     }
 
-    // OK holds the cursor until a slot change unlocks it (zdd10 a/14-16).
+    // OK holds the cursor until a slot change unlocks it.
     let locked = trade_state.player && trade_state.self_locked;
     let moving = [
         Action::NavUp,
@@ -703,7 +703,7 @@ pub(super) fn handle_trade_key(
                 trade::begin_gil_entry(trade_state, snapshot_gil);
                 None
             }
-            // Enter on a filled player cell removes it at once (zdd10 b/72).
+            // Enter on a filled player cell removes it at once.
             TradeFocus::Slot(slot) if trade_state.player && trade_state.slots[slot].is_some() => {
                 let item = trade_state.slots[slot].expect("checked filled");
                 if send(
@@ -1372,7 +1372,7 @@ mod tests {
         assert_eq!(toasts, vec![TRADE_OUT_OF_RANGE.to_string()]);
     }
 
-    /// zdd12 frame 02: root Trade without a target picks the nearest NPC.
+    /// Root Trade without a target picks the nearest NPC.
     #[test]
     fn root_trade_without_a_target_enters_sub_target_selection() {
         let dynamic = kuluu_render::hud::menu::DynamicMenu::default();
@@ -1444,7 +1444,7 @@ mod tests {
         (next, target, trade, toasts)
     }
 
-    /// zdd12 frames 03-04: an in-range pick becomes the target and opens the pane.
+    /// An in-range pick becomes the target and opens the pane.
     #[test]
     fn in_range_pick_targets_and_opens_the_pane() {
         let mut st = pick_state(9);
@@ -1472,7 +1472,7 @@ mod tests {
         assert_eq!(toasts, vec![TRADE_OUT_OF_RANGE.to_string()]);
     }
 
-    /// zdd12 frames 10-12: arrows leave the candidate; Tab cycles; Escape returns.
+    /// Arrows leave the candidate; Tab cycles; Escape returns.
     #[test]
     fn tab_cycles_arrows_do_not_and_escape_returns() {
         let ents = vec![npc_at(9, 3.8), npc_at(8, 20.0)];

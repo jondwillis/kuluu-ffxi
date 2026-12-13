@@ -216,7 +216,7 @@ pub(super) fn inventory_key(
                         }
                     }
                 }
-                // Move mode starts on row 1 (zdd16-sort frame 36).
+                // Move mode starts on row 1.
                 Some(SortOptionId::Manual) => {
                     if let Some(level) = stack.current_mut() {
                         level.cursor = 0;
@@ -238,7 +238,7 @@ pub(super) fn inventory_key(
             }
             return InventoryKey::Claimed(None);
         }
-        // Manual move mode (zdd19-items frames 12-18): Enter picks the
+        // Manual move mode: Enter picks the
         // row's item, Enter again inserts it at the cursor row and keeps
         // move mode. Escape returns to Options on Manual; with an item
         // picked that is unobserved and drops the pick too.

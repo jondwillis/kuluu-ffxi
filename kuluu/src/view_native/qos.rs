@@ -108,7 +108,7 @@ pub use imp::classify_current_thread;
 /// Default ceiling for compute pool workers. With [`ScheduleExecutor::Single`]
 /// they serve the render world's systems and `par_iter` work.
 ///
-/// Measured 2026-11-28 on a 10-core Apple laptop in Bastok Mines: two workers
+/// Measured on a 10-core laptop in a busy town scene: two workers
 /// held 30 and 60 FPS like six, at 87% against 102% and 149% against 190%
 /// process CPU. Most systems are short, so extra workers mostly park and wake.
 /// `KULUU_COMPUTE_THREADS` overrides it for comparison and for heavier machines.
@@ -126,7 +126,7 @@ pub enum ScheduleExecutor {
 impl ScheduleExecutor {
     /// The default, or `KULUU_SCHEDULE_EXECUTOR=multi` for Bevy's own choice.
     ///
-    /// Measured 2026-11-29 on a 10-core Apple laptop in Bastok Mines with two
+    /// Measured on a 10-core laptop in a busy town scene with two
     /// compute workers. The main world runs about 1,100 short systems a frame.
     /// The multi-threaded executor spends more on task wakeups than it gains,
     /// and it takes the workers from the render world. Single-threaded

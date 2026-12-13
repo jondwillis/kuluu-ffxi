@@ -1,7 +1,7 @@
 //! Status > Currencies ownership (kuluu-next-zdd.9.2): the install's menu text
 //! behind [`CurrencyText`], and the c2s 0x10F / 0x115 request each time a list
 //! opens. On clients whose menu-table indices are unobserved the list does not
-//! open; a chat line says so (artifacts/zdd92-currencies-20261030).
+//! open; a chat line says so.
 
 use bevy::prelude::*;
 use kuluu_render::hud::currencies::CurrencyText;

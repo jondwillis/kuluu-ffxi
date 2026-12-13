@@ -11,7 +11,6 @@ use kuluu_render::hud::macro_editor::{
 };
 
 /// The macro input owners: execution of the Ctrl/Alt bar
-/// (kuluu-next-zdd.8.1, artifacts/zdd8-macros-20261031 frames 58-60, 69-74)
 /// and editing of books, sets and slots. Holding Ctrl or Alt in world input
 /// shows the bar; a digit runs that macro of the active set; Ctrl+Up/Down
 /// change the set; Left/Right move the bar cursor. Lines run in order
@@ -112,8 +111,7 @@ fn owns_macro_list(kind: MenuKind) -> bool {
 
 /// Confirm on the macro book and set lists, by key or by a row click. A
 /// book or set row opens its Options; Book Options Confirm replaces Options
-/// with the editor grid, so Escape returns to the book list (zdd8-macros
-/// frames 07, 57). Other Options rows and every Equip. Set option stay
+/// with the editor grid, so Escape returns to the book list. Other Options rows and every Equip. Set option stay
 /// unavailable (kuluu-next-awa).
 fn macro_list_confirm_system(
     mut events: KeyEventStreams,
@@ -424,8 +422,7 @@ fn macro_edit_input_system(
         .into_iter()
         .find(|(action, _)| bindings.matches_logical(*action, &key));
         if bindings.matches_logical(Action::SelectActiveWindow, &key) {
-            // Only a line opens Line Edit; the name and arrows ignore it
-            // (zdd84 frame 32).
+            // Only a line opens Line Edit; the name and arrows ignore it.
             if field >= FIELD_LINE1 {
                 focus.line = Some(focus.line_last);
             }
@@ -454,8 +451,7 @@ fn macro_edit_input_system(
     }
 }
 
-/// Owns the grid's "+ : Button Edit" Options (kuluu-next-zdd.8.4,
-/// artifacts/zdd84-ref-20261031). The Select active window key (Numpad +)
+/// Owns the grid's "+ : Button Edit" Options. The Select active window key (Numpad +)
 /// focuses the box on its reopen row; Enter runs the option and returns to
 /// the grid. Keys are claimed while the box has the cursor.
 fn macro_grid_options_system(
@@ -502,7 +498,7 @@ fn macro_grid_options_system(
     }
 }
 
-/// One key on the editor grid (zdd8-macros frames 09-22): arrows move the
+/// One key on the editor grid arrows move the
 /// slot and page sets, Enter opens the slot's edit window. Escape and the
 /// page keys stay with the shared menu, which pops the grid or ignores them.
 /// Returns whether the key was used.
@@ -547,7 +543,7 @@ fn grid_key_step(
 }
 
 /// One key while an Options box has the cursor; returns the option Enter
-/// ran. Escape returns focus with no change (zdd84 frame 35); the Select
+/// ran. Escape returns focus with no change; the Select
 /// active window key does the same (unobserved).
 fn option_key(
     key: &Key,
@@ -606,7 +602,7 @@ fn run_button_option(
 }
 
 /// Copy Line keeps the cursor line; Paste Line writes it there; Delete Line
-/// blanks it in place (zdd84 frames 20-30). The window saves on exit.
+/// blanks it in place. The window saves on exit.
 fn run_line_option(
     option: usize,
     field: usize,
@@ -849,7 +845,7 @@ mod tests {
         assert_eq!(library.dirty, vec![9]);
     }
 
-    /// zdd8-macros frames 09-22: on the grid, arrows move the slot and page
+    /// On the grid, arrows move the slot and page
     /// sets, PageDown does nothing and Enter opens the slot's edit window.
     /// The macro plugin owns these keys, so the shared menu moves nothing
     /// a second time.
@@ -908,7 +904,7 @@ mod tests {
         }
     }
 
-    /// kuluu-next-awa, zdd8-macros 07: a book row opens its Options, other
+    /// A book row opens its Options, other
     /// Options rows stay put, and Options Confirm replaces Options with the
     /// editor grid. The shared menu does not open anything a second time.
     #[test]
@@ -1035,7 +1031,7 @@ mod tests {
         }
     }
 
-    /// zdd84 frames 07-16, 38-41: Copy, Paste twice, Delete; each returns to
+    /// Copy, Paste twice, Delete; each returns to
     /// the grid, and the box reopens on the last option.
     #[test]
     fn button_options_copy_paste_and_delete() {
@@ -1077,7 +1073,7 @@ mod tests {
         assert_eq!(top_kind(&app), MenuKind::MacroEditor { book: 0, set: 0 });
     }
 
-    /// zdd84 frames 20-30: Copy Line, Paste Line onto another line, and
+    /// Copy Line, Paste Line onto another line, and
     /// Delete Line blanking in place.
     #[test]
     fn line_options_copy_paste_and_delete_in_place() {

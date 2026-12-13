@@ -509,7 +509,7 @@ mod tests {
             .world_mut()
             .spawn((
                 Window {
-                    // A Retina scale exposes a capture that names the image at 1.0.
+                    // A 2x display scale exposes a capture that names the image at 1.0.
                     resolution: bevy::window::WindowResolution::new(640, 400)
                         .with_scale_factor_override(2.0),
                     ..default()

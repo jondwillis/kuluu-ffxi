@@ -267,7 +267,7 @@ fn corridor(gap: f32) -> MzbCollisionGeometry {
     MzbCollisionGeometry::from_block(b)
 }
 
-/// The Bastok Mines stair as measured 2026-08-23: a level-0 terrace slab that
+/// The Bastok Mines stair as measured: a level-0 terrace slab that
 /// continues UNDER the treads — the geometry the free-move + column-snap stub
 /// clipped through.
 fn stair_with_ground_under(steps: usize, d: f32, r: f32) -> MzbCollisionGeometry {
