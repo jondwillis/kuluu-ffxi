@@ -105,7 +105,7 @@
    "family": "craft",
    "scenario": "Fishing bite: stamina gauge and direction cue presentation",
    "status": "different",
-   "bead": "kuluu-next-f6s0.29.3",
+   "bead": "kuluu-next-f6s0.94",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
    "reason": "Both clients reached a real bite. The reference placed the Fish stamina gauge and alternating silver direction cues over the actor. Kuluu showed Small Fish in a separate panel with a green gauge and key hints. The older reference capture also shows gold cues.",
