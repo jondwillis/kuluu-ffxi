@@ -51,7 +51,7 @@ from dataclasses import dataclass
 import re
 
 SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors",
-            "event_actors", "actor_pos")
+            "event_actors", "actor_pos", "unity_info")
 PARTICLE_PATH = re.compile(r"^!?particles\.([A-Za-z0-9_]{4})\.([A-Za-z0-9_]{4})(?=\.|\s|$)")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
@@ -512,7 +512,12 @@ def ref_event_actors(call, pin=None):
         raise SceneUnavailable(f"reference event 0xAE readback failed: {err}") from err
 
 
-REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
+def ref_unity_info(call):
+    """The reference Unity Info values have no control-port reader; read them from frames."""
+    raise SceneUnavailable("unity_info has no reference scene reader; compare the reference frame")
+
+
+REF_READERS = {"unity_info": ref_unity_info, "entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
                "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen, "clock_hold": ref_clock_hold,
                "env": ref_env, "actors": ref_actors, "actor_pos": ref_actor_pos,
@@ -602,6 +607,15 @@ def kuluu_effect_draws(query):
     elements = sorted(reply.get("elements") or [],
                       key=lambda e: (e.get("class") or "", e.get("effect_id") or "", e.get("age_secs") or 0))
     return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "elements": elements}
+
+
+def kuluu_unity_info(query):
+    """The key-drive unity_info reply: cursor, its label and the label/value rows of the open page."""
+    reply = query("unity_info")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu unity_info query status {reply.get('status')!r}")
+    return {"cursor": reply.get("cursor"), "cursor_label": reply.get("cursor_label"),
+            "rows": list(reply.get("rows") or [])}
 
 
 def kuluu_particles(query, section):
@@ -775,7 +789,7 @@ def kuluu_event_actors(query):
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 
-KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
+KULUU_READERS = {"unity_info": kuluu_unity_info, "entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
                  "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen, "clock_hold": kuluu_clock_hold,
                  "env": kuluu_env, "actors": kuluu_actors, "actor_pos": kuluu_actor_pos,
