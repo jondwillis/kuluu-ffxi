@@ -15,6 +15,28 @@ sys.path.insert(0, str(Path(__file__).parent))
 import pair_drive as pd
 
 
+_TIMING_SAVED = {}
+_TIMING_TMP = None
+
+
+def setUpModule():
+    """Keep every test out of the real trial timing log."""
+    global _TIMING_TMP
+    _TIMING_TMP = tempfile.TemporaryDirectory()
+    for name in ("KULUU_TRIAL_TIMING_DIR", "KULUU_TRIAL_TIMING"):
+        _TIMING_SAVED[name] = os.environ.pop(name, None)
+    os.environ["KULUU_TRIAL_TIMING_DIR"] = _TIMING_TMP.name
+
+
+def tearDownModule():
+    for name, value in _TIMING_SAVED.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
+    _TIMING_TMP.cleanup()
+
+
 def make_png(width=16, height=16, pixel=lambda x, y: (40 + x * 10, 120, 40 + y * 5, 255), filter_kind=0):
     """Return a small RGBA PNG. filter_kind 1 stores each row with the Sub filter."""
     rows = b""
@@ -515,6 +537,12 @@ class CliTest(unittest.TestCase):
             self.assertEqual(pd.main(["state"]), pd.EXIT_ERROR)
         finally:
             os.environ.update(env)
+
+    def test_a_single_verb_call_records_trial_time_even_when_it_fails(self):
+        with mock.patch.object(pd.trial_timing, "record") as record, mock.patch.object(pd, "build_pair", side_effect=pd.DriveError("x")):
+            self.assertEqual(pd.main(["state"]), pd.EXIT_ERROR)
+        self.assertEqual(record.call_args.args[0], "call")
+        self.assertEqual(record.call_args.kwargs["verb"], "state")
 
     def test_connection_flags_work_before_or_after_the_verb(self):
         parser = pd.build_parser()

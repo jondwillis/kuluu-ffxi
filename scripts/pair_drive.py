@@ -1609,6 +1609,16 @@ def main(argv=None):
         for name in args.keys:
             print(json.dumps(normalise(name)))
         return EXIT_OK
+    started = time.monotonic()
+    try:
+        return _run_verb(args)
+    finally:
+        # A single-verb call is the usual worker path. Script mode records its own steps and total.
+        if args.verb != "script":
+            trial_timing.record("call", time.monotonic() - started, verb=args.verb)
+
+
+def _run_verb(args):
     try:
         pair = build_pair(args)
         if args.verb == "key":
