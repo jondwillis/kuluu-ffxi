@@ -1,4 +1,4 @@
-use bevy::input::mouse::MouseWheel;
+use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -107,6 +107,7 @@ impl Plugin for ChatPanelPlugin {
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatActivityTracker>()
+            .add_message::<crate::audio::SfxEvent>()
             .init_resource::<ChatScroll>()
             .init_resource::<BattleScroll>()
             .init_resource::<DebugScroll>()
@@ -1461,8 +1462,141 @@ pub fn channel_color(c: ChatChannel) -> Color {
     }
 }
 
+/// Wheel steps one Line-unit notch sends to the active menu.
+const WHEEL_STEPS_PER_NOTCH: f32 = 2.0;
+
+/// Trackpad pixels that count as one notch. The reference has no pixel stream;
+/// this is a Kuluu choice that keeps half a notch at one row.
+const WHEEL_PIXELS_PER_NOTCH: f32 = 32.0;
+
+/// Whole wheel steps in a frame's events, and the fraction to carry on.
+/// Positive steps scroll toward older lines. A Line unit is exactly 2 steps;
+/// a Pixel unit is the same rate with the fraction carried across frames.
+fn wheel_steps(carry: f32, events: impl IntoIterator<Item = (MouseScrollUnit, f32)>) -> (i32, f32) {
+    let mut total = carry;
+    for (unit, y) in events {
+        total += match unit {
+            MouseScrollUnit::Line => y * WHEEL_STEPS_PER_NOTCH,
+            MouseScrollUnit::Pixel => y / WHEEL_PIXELS_PER_NOTCH * WHEEL_STEPS_PER_NOTCH,
+        };
+    }
+    let whole = total.trunc();
+    (whole as i32, total - whole)
+}
+
+/// Walks the full log's view one row per step, up toward older lines. Returns
+/// the new offset and how many steps moved it. A step past either end is a
+/// no-op, and a step at a limit drops the carry so it cannot bank travel.
+fn full_log_wheel_walk(scroll: usize, steps: i32, lines: usize) -> (usize, usize) {
+    let oldest = lines.saturating_sub(EXPANDED_ROWS);
+    let mut at = scroll.min(oldest);
+    let mut moved = 0;
+    for _ in 0..steps.unsigned_abs() {
+        let next = if steps > 0 {
+            (at < oldest).then(|| at + 1)
+        } else {
+            at.checked_sub(1)
+        };
+        match next {
+            Some(n) => {
+                at = n;
+                moved += 1;
+            }
+            None => break,
+        }
+    }
+    (at, moved)
+}
+
+/// The wheel scrolls the open full-screen log, two rows a notch. The reference
+/// sends each wheel step to the active menu, not the window under the pointer,
+/// and its compact log windows ignore the step. So outside the full log this
+/// system leaves the wheel alone for the camera zoom.
 pub fn chat_wheel_scroll_system(
     mut wheel: MessageReader<MouseWheel>,
+    mode: Res<InputMode>,
+    active: Res<ActiveChatTab>,
+    state: Res<SceneState>,
+    (mut scroll, mut battle_scroll, mut debug_scroll): (
+        ResMut<ChatScroll>,
+        ResMut<BattleScroll>,
+        ResMut<DebugScroll>,
+    ),
+    (mut accum, mut battle_accum, mut debug_accum): (
+        ResMut<ChatScrollAccum>,
+        ResMut<BattleScrollAccum>,
+        ResMut<DebugScrollAccum>,
+    ),
+    mut pointer: ResMut<MousePointer>,
+    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    (table, mut sfx): (
+        Option<Res<crate::audio::SystemSfxTable>>,
+        MessageWriter<crate::audio::SfxEvent>,
+    ),
+) {
+    let events: Vec<(MouseScrollUnit, f32)> = wheel.read().map(|ev| (ev.unit, ev.y)).collect();
+    let Some(open) = mode
+        .passive_cursor()
+        .filter(|s| s.focus == PassiveCursorFocus::Chat && s.chat_expanded)
+    else {
+        return;
+    };
+    if events.is_empty() {
+        return;
+    }
+    let kind = active.0;
+    let tab = open.full_log_tab;
+    let lines = rendered_chat(&state)
+        .iter()
+        .filter(|l| {
+            log.as_deref().copied().unwrap_or_default().panel_accepts(
+                kind,
+                l.channel,
+                graphics.chat_layout,
+            ) && super::log_view::full_log_tab_shows(tab, l.channel)
+                && crate::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+        })
+        .count();
+    let (rows, frac) = match kind {
+        ChatKind::Social => (&mut scroll.rows, &mut accum.frac),
+        ChatKind::Battle => (&mut battle_scroll.rows, &mut battle_accum.frac),
+        ChatKind::Debug => (&mut debug_scroll.rows, &mut debug_accum.frac),
+    };
+    let (steps, carry) = wheel_steps(*frac, events);
+    let (next, moved) = full_log_wheel_walk(*rows, steps, lines);
+    *rows = next;
+    *frac = if moved < steps.unsigned_abs() as usize {
+        0.0
+    } else {
+        carry
+    };
+    if let Some(se_id) = table.as_deref().and_then(|t| t.ui_menu_move) {
+        for _ in 0..moved {
+            sfx.write(crate::audio::SfxEvent::new(se_id));
+        }
+    }
+    pointer.wheel = 0.0;
+}
+
+/// Optional compact-log wheel scrolling under the pointer. The reference
+/// compact log ignores the wheel, so the baseline omits this plugin. Intent:
+/// `port-addition`.
+pub struct EnhancedChatHoverScrollPlugin;
+
+impl Plugin for EnhancedChatHoverScrollPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            bevy::app::PreUpdate,
+            chat_hover_wheel_scroll_system
+                .after(chat_wheel_scroll_system)
+                .before(crate::mouse::wheel_zoom_accumulate_system),
+        );
+    }
+}
+
+fn chat_hover_wheel_scroll_system(
+    mut wheel: MessageReader<MouseWheel>,
+    mode: Res<InputMode>,
     panel_q: Query<(&ChatPanel, &Node, &RelativeCursorPosition)>,
     state: Res<SceneState>,
     mut scroll: ResMut<ChatScroll>,
@@ -1474,6 +1608,11 @@ pub fn chat_wheel_scroll_system(
     mut pointer: ResMut<MousePointer>,
     (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
 ) {
+    // The open full log owns the wheel; its own system consumed it.
+    if matches!(mode.passive_cursor(), Some(s) if s.chat_expanded) {
+        wheel.clear();
+        return;
+    }
     let mut delta: f32 = 0.0;
     for ev in wheel.read() {
         delta += ev.y;
@@ -3443,6 +3582,118 @@ mod tests {
         let (rows, accum) = apply_wheel_delta(4, 0.0, 100.0, 5);
         assert_eq!(rows, 4);
         assert_eq!(accum, 0.0);
+    }
+
+    fn wheel_app(lines: usize, expanded: bool) -> App {
+        let mut app = App::new();
+        app.add_message::<MouseWheel>()
+            .add_message::<crate::audio::SfxEvent>()
+            .init_resource::<SceneState>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<ActiveChatTab>()
+            .init_resource::<ChatScroll>()
+            .init_resource::<BattleScroll>()
+            .init_resource::<DebugScroll>()
+            .init_resource::<ChatScrollAccum>()
+            .init_resource::<BattleScrollAccum>()
+            .init_resource::<DebugScrollAccum>()
+            .init_resource::<MousePointer>()
+            .insert_resource(crate::audio::SystemSfxTable::reference_baseline())
+            .insert_resource(InputMode::PassiveCursor(
+                crate::input_mode::PassiveCursorState {
+                    chat_expanded: expanded,
+                    ..crate::input_mode::PassiveCursorState::fresh_chat()
+                },
+            ))
+            .add_systems(Update, chat_wheel_scroll_system);
+        for i in 0..lines {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .chat
+                .push(ChatLine {
+                    channel: ChatChannel::Say,
+                    text: format!("line {i}"),
+                    ..default()
+                });
+        }
+        app
+    }
+
+    fn notch(app: &mut App, unit: MouseScrollUnit, y: f32) -> usize {
+        app.world_mut().write_message(MouseWheel {
+            unit,
+            x: 0.0,
+            y,
+            window: Entity::PLACEHOLDER,
+            phase: bevy::input::touch::TouchPhase::Moved,
+        });
+        app.update();
+        app.world().resource::<ChatScroll>().rows
+    }
+
+    fn sounds(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<crate::audio::SfxEvent>>()
+            .drain()
+            .count()
+    }
+
+    #[test]
+    fn one_line_notch_moves_the_full_log_two_rows_and_three_move_six() {
+        let mut app = wheel_app(60, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 2);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -1.0), 0);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 3.0), 6);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -3.0), 0);
+    }
+
+    #[test]
+    fn each_successful_step_plays_the_cursor_sound() {
+        let mut app = wheel_app(60, true);
+        notch(&mut app, MouseScrollUnit::Line, 1.0);
+        assert_eq!(sounds(&mut app), 2);
+    }
+
+    #[test]
+    fn a_down_notch_at_the_newest_row_is_silent() {
+        let mut app = wheel_app(60, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, -1.0), 0);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn an_up_notch_at_the_oldest_row_is_a_silent_no_op() {
+        let mut app = wheel_app(EXPANDED_ROWS + 1, true);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 1);
+        sounds(&mut app);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 1.0), 1);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn the_baseline_compact_log_ignores_the_wheel() {
+        let mut app = wheel_app(60, false);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Line, 5.0), 0);
+        assert_eq!(sounds(&mut app), 0);
+    }
+
+    #[test]
+    fn a_pixel_stream_gives_one_row_per_half_notch_and_carries_fractions() {
+        let step = WHEEL_PIXELS_PER_NOTCH / 2.0;
+        let mut app = wheel_app(60, true);
+        for _ in 0..4 {
+            notch(&mut app, MouseScrollUnit::Pixel, step / 4.0);
+        }
+        assert_eq!(app.world().resource::<ChatScroll>().rows, 1);
+        assert_eq!(notch(&mut app, MouseScrollUnit::Pixel, step * 3.0), 4);
+    }
+
+    #[test]
+    fn the_walk_never_leaves_the_log() {
+        assert_eq!(full_log_wheel_walk(0, 2, 100), (2, 2));
+        assert_eq!(full_log_wheel_walk(1, -5, 100), (0, 1));
+        assert_eq!(full_log_wheel_walk(0, 3, EXPANDED_ROWS), (0, 0));
     }
 
     #[test]
