@@ -3838,6 +3838,52 @@
    "evidence": "docs/event-op-94-actor-operand-survey-8d0c-w138-20261210.json (paired 2026-12-10, survey-8d0c-w138, local slot 1, pin 4cb22de1, Kuluu release build of main)",
    "scenario": "Event opcode 0x94 sets and clears +0x12C bit 0x20000 on a spawned actor operand, set mid-event and cleared two boxes later: zone 53 event 291, Elisabeth index 111",
    "reason": "Both read the bit clear before the event, set it at the same step after Enter 34 (reference 0x20230100, Kuluu 0x30100) and clear it at the same step after Enter 37, with 46 gated Enters on the same boxes and the event still running."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point region list with several registered regions: page rows, no wrap at the bottom, Next page and Previous page reset the cursor",
+   "status": "matched",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case region-list-several-registrations; artifacts/home-point-travel-c262-w48/frames h03-h18, h04-09_sheet, h10-14_sheet, h15-18_sheet; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Same rows and order (On second thought, none. / Select from favorites. / Current region. / San d'Oria. / Bastok. / Windurst. / Jeuno. / Next page.), three visible rows with scroll bar, no wrap, page 2 rows and cursor resets in both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point cross-region fee: 'It costs 500 gil...' line and 'Teleport? (Current gil: N)' prompt with the cursor on No",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json cases cross-region-fee-prompt and fee-prompt-no; artifacts/home-point-travel-c262-w48/frames h26, h27; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Same log line, question, three rows and default cursor; No returns to the crystal list with the cursor on the chosen crystal.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point insufficient gil: 'You do not have enough gil.' after Yes at 499 gil, event ends with no warp or charge",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case insufficient-gil-refusal; artifacts/home-point-travel-c262-w48/frames r18-r21; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Same fee line, 'Current gil: 499', refusal line with the more-text marker, event end, gil and position unchanged (DB check).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point cancel paths: Escape and 'On second thought, none.' / 'Never mind.' / 'Nowhere.' return levels and cursor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case cancel-paths; artifacts/home-point-travel-c262-w48/frames c11, c12, c14-16_sheet, c17, c20-22_sheet, c25-27_sheet; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Escape in the region or zone list ends the event; On second thought returns to the root on Travel; Never mind returns to the region list on the chosen region; Nowhere returns to the zone list on the chosen zone. Same in both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point: destination preview without the zone map key item prints the missing-map line and shows no sheet",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.20",
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case preview-without-map-key-item; artifacts/home-point-travel-c262-w48/frames h24, h25, h29, r17-r19; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
+   "reason": "Reference prints 'You do not possess a map of Bastok Markets.' (and Windurst Woods) in yellow and draws no sheet; Kuluu draws the full zone map sheet and prints nothing.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
