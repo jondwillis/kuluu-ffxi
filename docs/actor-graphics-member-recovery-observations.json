@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.7",
+  "scope": "Recovery of missing actor graphics members after shared resource availability changes: refresh paths, later creation, cache release, replacement and shutdown. Guest addresses stay in the private recipes.",
+  "identity": {
+    "static_builds": [
+      {
+        "build": "October",
+        "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+        "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+      },
+      {
+        "build": "November",
+        "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+        "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28"
+      }
+    ],
+    "controlled_execution": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d"
+    },
+    "live": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_build": "30261102_0",
+      "profile": "baseline",
+      "server": "local lock-server copy, slot 0",
+      "character": "Surveythrr",
+      "date": "2026-12-13"
+    }
+  },
+  "provenance": {
+    "authority": "Identified original images and the pinned executable reference. No community implementation or reconstructed source is used.",
+    "predecessors": [
+      "docs/actor-shared-graphics-members-observations.json",
+      "docs/actor-initialization-reachability-observations.json",
+      "docs/actor-model-failure-recovery-observations.json"
+    ],
+    "method_reused_from": "kuluu-next-2z6w.9.14.2.2 and .2.1: static reading of both images, a controlled original-path recipe, and a read-only live control-port census on a local server.",
+    "local_reference_changes": "none",
+    "writes_to_guest": false
+  },
+  "static_findings": {
+    "build_agreement": "Every function named below has the same entry and the same masked instruction shape in the October and November images. Only data addresses differ.",
+    "shared_caches": "Two process-wide cache slots hold the two shared resources: a storage render target and an optional render target. Each slot has a secondary companion slot.",
+    "cache_writers": [
+      "Init, once per process: each slot is set to empty without a release. The secondary is copied from a process-wide value and retained.",
+      "Member constructor: on an empty slot it creates the resource and stores it in the slot. It then retains the slot value into the new member.",
+      "Release, once per process: each slot is released and set to empty."
+    ],
+    "cache_lifecycle_reachability": [
+      "The two init functions run only from the device-object creation routine. That routine runs only from startup state 1 in the startup loop of the main function.",
+      "The two release functions run only from the device-object release routine. That routine runs only from final teardown, at main-loop exit and in the application destructor.",
+      "No zone change, logout, window change or device event calls either pair."
+    ],
+    "secondary_value": "The creation helper clears its third out-parameter at entry and reuses that slot for the created texture. The process-wide value the init functions copy is therefore always empty, and member secondaries are always null.",
+    "member_layout": "One graphics component per actor holds one storage member and one optional member. Each member holds its own retained reference and a secondary. The member classes have only a deleting destructor in their virtual table.",
+    "member_writers": "Member resource fields are written only by the member constructor and destructor. A single other store at the same offset belongs to an unrelated user-interface class.",
+    "member_readers": [
+      "The optional-member draw returns early when its resource is null. The effect is skipped and nothing faults.",
+      "The storage-member method returns 0 when its resource is null. Its caller ignores the result."
+    ],
+    "device_loss": [
+      "The frame routine calls TestCooperativeLevel. On failure it records exit code 3 or 10 and returns false, so the main loop leaves to final teardown.",
+      "The present wrapper logs a device-lost line and retries Present up to 100 times.",
+      "No device Reset call exists in game code. All 41 call sites of that virtual-table slot were checked, and none is a device."
+    ],
+    "reference_platform": "The portable D3D8 layer in the pinned reference always returns success from TestCooperativeLevel. The device-loss route therefore cannot be reached in the reference.",
+    "windows_backend_log": "specs/FFXiMain.2026-08-22.d3d8-surface.txt in the reference records a 789 s Windows run. Reset is not called by the game. TestCooperativeLevel was called 41808 times, once per Present. The first render-target format candidate was accepted on all 11 creations.",
+    "refresh_paths": "None. No callback, frame update, zone change or device event writes an existing member. A member that was empty at construction stays empty for the actor's lifetime."
+  },
+  "controlled_execution": {
+    "method": "The parent recipe of docs/actor-shared-graphics-members-observations.json runs the original constructor and destructor paths with QUERY, CREATE, RETAIN and RELEASE providers. This recipe adds the original init and release functions of both caches as executed regions.",
+    "scenarios": [
+      {
+        "name": "failure, later creation, release",
+        "observation": "Actor A is built while both creations fail, so both members are null. Actor B is then built, and both creations succeed with references 2 and 2. A stays null: no refresh. The cache release drops both references to 1, and B keeps its own. Deleting A releases nothing. Deleting B brings both references to 0. Both deletion orders agree."
+      },
+      {
+        "name": "release, then replacement",
+        "observation": "A holds the first resources. After the cache release, B creates new and disjoint resources. A keeps the old ones. After both deletions the old references are 0 and the new are 1, held by the slot. A second cache release brings them to 0. Both deletion orders agree."
+      },
+      {
+        "name": "partial failure, release, replacement",
+        "observation": "A holds the storage resource and a null optional member. After the release, B receives new resources. A stays unchanged. All references balance after both deletions, in both orders."
+      }
+    ],
+    "positive_cases": 6,
+    "unique_executed_instructions": 1600,
+    "mutation_controls_killed": [
+      "storage release does not clear the slot",
+      "optional release does not clear the slot",
+      "storage release call removed",
+      "optional release call removed",
+      "storage init does not clear the slot",
+      "optional init does not clear the slot"
+    ],
+    "harness_limit": "The harness forbids reuse of retired actor storage, so each scenario uses two actors. A third construction at a retired address is not tested."
+  },
+  "live_census": {
+    "method": "A read-only control-port Lua template reads both cache slots, both secondaries and the copied process-wide value about four times a second. It walks the scheduler list and selects actors by component and member virtual tables. It classifies each member as null, equal to the current slot, or other. Two code signature words are checked first.",
+    "scenarios": [
+      {
+        "name": "four consecutive zone changes: town, open field, open field, town",
+        "samples": 453,
+        "actor_samples": 1887,
+        "max_actors": 9
+      },
+      {
+        "name": "logout to the lobby",
+        "samples": 354,
+        "actor_samples": 126,
+        "max_actors": 9
+      },
+      {
+        "name": "character selection and login again in the same process",
+        "samples": 478,
+        "actor_samples": 3543,
+        "max_actors": 9
+      }
+    ],
+    "results": [
+      "Both cache slots kept one non-null value each through every zone change, logout and login again.",
+      "Every live actor's two members equaled the current slots. No null or other value was seen.",
+      "The secondaries, the copied process-wide value and every member secondary were empty in every sample."
+    ],
+    "limits": [
+      "Sampling is about four times a second. A shorter state would not be seen.",
+      "Creation failure, a device loss and process start cannot be reached from the control port. Startup and failure are qualified by the static reading and the controlled recipe."
+    ]
+  },
+  "qualification": {
+    "refresh_or_absence": "Proven absence. The original has no path that refreshes an existing member after a later creation succeeds.",
+    "failure_then_later_creation": "A failed member stays null for its actor. A later actor fills the shared slot and receives the resource. The earlier actor still skips the effect.",
+    "replacement": "Reachable only in final teardown in the original. No actor is built after it in the same process. The controlled replacement cases show that members keep their old references and that every reference balances.",
+    "shutdown": "Final teardown releases the slot reference. Each actor releases its own reference in its destructor. The order does not change the final counts.",
+    "ownership": "Per-actor ownership is one retained reference per member, released only by the member destructor. Shared ownership is one slot reference, taken on first creation and released only at final teardown. The two are independent.",
+    "device_loss": "The original does not recover a lost device. It leaves the main loop and exits. No member refresh follows a device event.",
+    "live_bug_claim": "None. Creation failure was not reached live, and the constructor-only sequence makes no claim."
+  },
+  "policy": {
+    "baseline": [
+      "Kuluu keeps graphics-member availability separate from animation-source availability.",
+      "Kuluu creates each shared graphics resource once per renderer lifetime and shares it among actors.",
+      "If a shared resource is missing, Kuluu skips only the dependent effect for that actor. It does not fault.",
+      "Kuluu may retry creation for later actors. A retry that also fills earlier actors is a port addition with no reference counterpart, because the original never refreshes them."
+    ],
+    "backend": "Kuluu's renderer may recreate resources after its own device or surface loss. That recovery is backend-owned and has no original counterpart, because the original exits on device loss.",
+    "native_status": "Actual backend acceptance and matched rendered acceptance stay open. A paired actor arrival trial must match before any scorecard row moves."
+  },
+  "receipts": {
+    "artifact_dir": "artifacts/w-z27-member-recovery (git-ignored)",
+    "member_recovery_recipe_sha256": "8d54e3a584f3e0f555110c1a6f00e4b2245f1be286fcf000e43a8a07b73d1616",
+    "parent_recipe_sha256": "f9d814c0e0c2f24370d91925b1a33c567b2cc74839eaae11de6246822d3273b0",
+    "member_recovery_report_sha256": "4c98b7a8247c02ca294162f590be02b4d6256c4f3cb2236d63034c372b7a00b5",
+    "census_template_sha256": "d8da1dc842c818ce284dea9dd5478e0bd83142d3925e94b36eb4295930d78156",
+    "census_summary_script_sha256": "70dbc9f52f6c216d1e15524d50ad68d258b27989b7e73cc5ec15154d1bb01898",
+    "zone_samples_sha256": "5ededdc025e886b382b36f8692a7bebd9e7510521467c30034bec4769b1bccc3",
+    "logout_samples_sha256": "578d725c393d6d316889c5fe77cb21ed22a533cfbfc753ffc36e04822a97afb8",
+    "login_again_samples_sha256": "35feec229b3c7d0d792117097b68f7723c79416fb57f7a18b37fea850c737ad7"
+  }
+}
