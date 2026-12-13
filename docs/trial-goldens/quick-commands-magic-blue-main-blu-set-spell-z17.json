@@ -1,0 +1,16 @@
+{
+ "name": "quick-commands-magic-blue-main-blu-set-spell-z17",
+ "specs": [
+  "menu_stack.top.label",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Quick Commands > Magic > Blue Magic with BLU main 49, WHM sub 24, set slot0 = Metallic Body. Reference lists Metallic Body (w-impl-l r7, BLU main control). Reference side hand-entered from that recorded observation; length 1 is one set slot.",
+ "recorded_at": 1797200100,
+ "ref": {
+  "menu_stack.top.label": "Metallic Body",
+  "menu_stack.top.length": 1
+ },
+ "ref_missing": []
+}
