@@ -174,6 +174,21 @@ class SunScreenTest(unittest.TestCase):
             ps.ref_sun_screen(lambda name, args: {"sig": []}, pin={"sun": None})
 
 
+class UnityInfoTest(unittest.TestCase):
+    def test_kuluu_reader_keeps_cursor_and_rows(self):
+        rows = [{"label": "Current Unity", "value": "None", "current": False},
+                {"label": "Inactive", "value": None, "current": True}]
+        reply = {"query": "unity_info", "status": "ok", "cursor": 1, "cursor_label": "Inactive", "rows": rows}
+        out = ps.kuluu_unity_info(lambda name: reply)
+        self.assertEqual(out, {"cursor": 1, "cursor_label": "Inactive", "rows": rows})
+        for status in ("no_page", "resources_unavailable"):
+            with self.assertRaises(ps.SceneUnavailable):
+                ps.kuluu_unity_info(lambda name: {"status": status})
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_unity_info(None)
+        self.assertEqual(ps.sections_for(["unity_info.rows[label=Current Unity].value"]), ["unity_info"])
+
+
 class ClockHoldTest(unittest.TestCase):
     def test_kuluu_reader_keeps_the_hold_fields(self):
         reply = {"status": "ok", "active": True, "origin": "cutscene", "hour": 18, "minute": 30,

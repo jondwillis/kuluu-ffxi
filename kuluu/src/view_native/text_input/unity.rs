@@ -38,6 +38,7 @@ const UNITY_COUNT: u8 = 11;
 const NO_UNITY_PAGE_NAME: &str = "None";
 /// What the ranking rows show with no Unity.
 const NO_RANKING: &str = "--";
+const PREPARING_LINES: [&str; 2] = ["Preparing data.", "Please wait a moment."];
 
 /// The Unity Information rows. The cursor moves only between the two
 /// setting rows.
@@ -123,7 +124,7 @@ struct Pending {
 }
 
 /// Whether the Unity Information page was open last frame, so that a new
-/// open places the cursor on the current setting.
+/// open places the cursor on the first setting row.
 #[derive(Resource, Default)]
 struct InfoCursor {
     open: bool,
@@ -189,7 +190,12 @@ fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPa
 /// orb. Without it the generic list marks the current setting in its label.
 ///
 /// The rows show their values through [`UnityInfoView`].
-fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPageContent); 2] {
+fn pages(
+    name: &str,
+    active: Option<bool>,
+    owned: bool,
+    preparing: bool,
+) -> [(MenuPageId, MenuPageContent); 2] {
     let surface = if owned {
         MenuSurface::FeatureOwned
     } else {
@@ -219,15 +225,35 @@ fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPag
         };
         row(id, label, "", true, MenuRowAction::Domain(action))
     };
-    let info_page = page(
-        "Information",
-        vec![
+    // Until the ranking arrays arrive the reference draws two notice lines
+    // and three blank lines in place of the five information rows.
+    let information = if preparing {
+        [
+            info(10, PREPARING_LINES[0]),
+            info(11, PREPARING_LINES[1]),
+            info(12, ""),
+            info(13, ""),
+            info(14, ""),
+        ]
+    } else {
+        [
             info(10, &format!("Current Unity:  {name}")),
             info(11, "Ranking Results:"),
             info(12, "Partial Ranking Results:"),
             info(13, "Personal Evaluation:"),
             // The reference draws this label without a colon.
             info(14, "Partial Personal Evaluation"),
+        ]
+    };
+    let [first, second, third, fourth, fifth] = information;
+    let info_page = page(
+        "Information",
+        vec![
+            first,
+            second,
+            third,
+            fourth,
+            fifth,
             info(15, "Unity chat settings:"),
             setting(ACTIVE_ID.0, "Active", active == Some(true), ACTIVE),
             setting(INACTIVE_ID.0, "Inactive", active == Some(false), INACTIVE),
@@ -261,6 +287,12 @@ fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRo
     .collect()
 }
 
+/// Whether the four ranking arrays of s2c 0x063 type 7 have arrived. The
+/// reference shows its preparing notice until they have.
+fn ranking_received(info: &kuluu_snapshot::UnityInfoValues) -> bool {
+    info.members.iter().chain(&info.points).all(Option::is_some)
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -288,12 +320,16 @@ fn publish(
     } else {
         NO_UNITY_PAGE_NAME
     };
+    let preparing = !scene
+        .as_deref()
+        .is_some_and(|scene| ranking_received(&scene.snapshot.unity_info));
     if let Some(mut view) = view {
         let current = preference
             .0
             .map(|active| if active { ACTIVE_ID } else { INACTIVE_ID });
         let values = scene
             .as_deref()
+            .filter(|_| !preparing)
             .map(|scene| info_values(&scene.snapshot.unity_info, affiliation))
             .unwrap_or_default();
         view.set_if_neq(UnityInfoView {
@@ -301,7 +337,7 @@ fn publish(
             values,
         });
     }
-    for (page, content) in pages(name, preference.0, presenter.is_some()) {
+    for (page, content) in pages(name, preference.0, presenter.is_some(), preparing) {
         providers
             .publish_presented(MenuRoute::Unity, OWNER, page, content)
             .expect("Unity owns its pages");
@@ -379,12 +415,8 @@ fn resend(
 }
 
 /// Keeps the Unity Information cursor on the setting rows. A new open puts
-/// it on the current setting.
-fn settle_cursor(
-    mode: Option<ResMut<InputMode>>,
-    preference: Res<UnityChatPreference>,
-    mut cursor: ResMut<InfoCursor>,
-) {
+/// it on Active whatever the current setting is, as the reference does.
+fn settle_cursor(mode: Option<ResMut<InputMode>>, mut cursor: ResMut<InfoCursor>) {
     let Some(mut mode) = mode else {
         return;
     };
@@ -403,11 +435,7 @@ fn settle_cursor(
         return;
     };
     let want = if !cursor.open {
-        if preference.0 == Some(false) {
-            INACTIVE_ROW
-        } else {
-            ACTIVE_ROW
-        }
+        ACTIVE_ROW
     } else {
         level.cursor.clamp(ACTIVE_ROW, INACTIVE_ROW)
     };
@@ -544,7 +572,15 @@ mod tests {
 
     #[test]
     fn the_unity_pages_show_the_current_unity_and_setting() {
-        let (app, _rx) = app();
+        let (mut app, _rx) = app();
+        let mut values = kuluu_snapshot::UnityInfoValues::default();
+        values.members = [Some([1; 12]); 2];
+        values.points = [Some([1; 12]); 2];
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info = values;
+        app.update();
         let providers = app.world().resource::<MenuProviders>();
         let menu = providers
             .projection(MenuRoute::Unity, MenuPageId::ROOT)
@@ -617,9 +653,48 @@ mod tests {
     }
 
     #[test]
+    fn the_page_prepares_data_until_the_ranking_arrays_arrive() {
+        let (mut app, _rx) = app();
+        app.insert_resource(UnityInfoPresentationAvailable);
+        app.update();
+        let page = info(&app);
+        let labels: Vec<_> = page.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                "Preparing data.",
+                "Please wait a moment.",
+                "",
+                "",
+                "",
+                "Unity chat settings:",
+                "Active",
+                "Inactive"
+            ]
+        );
+        assert!(app.world().resource::<UnityInfoView>().values.is_empty());
+        let mut values = kuluu_snapshot::UnityInfoValues::default();
+        values.members = [Some([1; 12]); 2];
+        values.points = [Some([1; 12]); 2];
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info = values;
+        app.update();
+        assert!(info(&app).rows[0].label.starts_with("Current Unity:"));
+    }
+
+    #[test]
     fn no_unity_shows_none_and_dashes_on_the_ranking_rows() {
         let (mut app, _rx) = app();
         app.insert_resource(UnityInfoPresentationAvailable);
+        let mut values = kuluu_snapshot::UnityInfoValues::default();
+        values.members = [Some([0; 12]); 2];
+        values.points = [Some([0; 12]); 2];
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info = values;
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -637,12 +712,12 @@ mod tests {
     }
 
     #[test]
-    fn an_open_starts_on_the_current_setting_and_the_cursor_stays_on_the_settings() {
+    fn an_open_starts_on_active_whatever_the_setting_and_the_cursor_stays_on_the_settings() {
         let (mut app, _rx) = app();
         set_preference(&mut app, 0);
         app.update();
         open_info(&mut app, 0);
-        assert_eq!(cursor(&app), INACTIVE_ROW);
+        assert_eq!(cursor(&app), ACTIVE_ROW);
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.current_mut().unwrap().cursor = 2;
         }

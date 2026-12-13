@@ -1196,11 +1196,10 @@
   {
    "family": "status",
    "scenario": "Status > Unity > Unity Info window: placeholders and initial cursor",
-   "status": "different",
-   "bead": "kuluu-next-0a68",
-   "evidence": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv7 pair; build/survey-8d0c-w64/shots/un1_*.png, un2_*.png (ut_menu, ut_point) | Kuluu w-impl-u 2026-12-13: build/w-impl-u/cap/unity_g2_kuluu.png vs docs/unity-info-observations-20261213-w-res-q.json run G",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-13 (w-impl-u, Kuluu branch w-impl-u, local server run G fixture, 1280x720 minimal-ui, build/w-impl-u/cap/unity_g2_kuluu.png) against the recorded reference run G (docs/unity-info-observations-20261213-w-res-q.json): Ranking Results 10  3pt, Partial Ranking Results 1  41pt, Personal Evaluation 2pt, Partial Personal Evaluation 1pt match the reference, and the chat-setting cursor opened on Active (the current setting). The ranking value is the points of the previous Unity, as the reference shows. Still not re-trialled: 'No Unity' versus the reference 'None' with no Unity set, and the cursor start when the setting is Inactive.",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.32.42",
+   "evidence": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv7 pair; build/survey-8d0c-w64/shots/un1_*.png, un2_*.png (ut_menu, ut_point) | Kuluu w-impl-u 2026-12-13: build/w-impl-u/cap/unity_g2_kuluu.png vs docs/unity-info-observations-20261213-w-res-q.json run G | w-impl-y2 2026-12-13 paired run G on one local server: reference build/w-impl-y2/shots/un2_ref.png, r2b_ref.png, r2d_ref.png vs Kuluu build/w-impl-y2-wt/build/w-impl-y2/shots/k6_kuluu.png, k7_kuluu.png; golden docs/trial-goldens/unity-info-run-g-w-impl-y2-20261213.json",
+   "reason": "Paired 2026-12-13 (w-impl-y2, local server, run G staged by UPDATE). Values match the reference: Ayame, Ranking 10 3pt, Partial 1 41pt, Personal 2pt, Partial Personal 1pt. The reference opens the cursor on Active in every open, also when Inactive is current and its orb is on Inactive; Kuluu now does the same (it opened on the current setting before). None and '--' with no Unity matched earlier (w-impl-y, un1_ref.png). The reference shows 'Preparing data. Please wait a moment.' with three blank lines until its c2s 0x116 reply (0x110 and the 0x063 burst) arrives; Kuluu now draws that page until the four ranking arrays have arrived. The Preparing page is covered by a unit test only, not a Kuluu frame.",
    "identity": "november"
   }
  ]
