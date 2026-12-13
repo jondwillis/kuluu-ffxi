@@ -3882,7 +3882,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.12",
    "evidence": "docs/proto-waypoint-paired-observations-q16-20261213.json (synthetic provider overlay proto-waypoint-selbina-10012) cases.menu_rows_order_default_cursor",
-   "identity": "baseline",
+   "identity": "november",
    "reason": "Same title, 27 rows in the same order with the same unit costs, cursor on Nowhere, thanks., no wrap. Event parameters are provider-supplied."
   },
   {
@@ -3891,7 +3891,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.12",
    "evidence": "docs/proto-waypoint-paired-observations-q16-20261213.json (synthetic provider overlay proto-waypoint-selbina-10012) cases.confirm_yes_warp, insufficient_units",
-   "identity": "baseline",
+   "identity": "november",
    "reason": "Warp prompt default No; No returns to the list; Yes charges once and zones with the same dissolve and arrival; balance 10 gives option 99, no charge or warp in both."
   },
   {

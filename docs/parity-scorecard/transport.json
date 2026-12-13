@@ -70,7 +70,7 @@
    "status": "matched",
    "bead": "kuluu-next-faa5",
    "evidence": "docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json",
-   "identity": "current-main-f0572e0bd",
+   "identity": "november",
    "reason": "Matched 2026-12-13 (impl-cc-w-n4, GM !zone 220 from Selbina, paired pair_drive capture): both clients draw the top 'Downloading data' bar between animated dots over the visible cabin on the first cabin frames and the lower-right indicator on black. Earlier difference: Kuluu lacked the top bar. The cabin camera angle still differs (kuluu-next-f6s0.30.1). Both clients show a lower-right download indicator during the black phase. The reference also shows a top download bar on the first visible cabin frame. Kuluu lacks that bar. Frame sampling does not establish the duration."
   },
   {
@@ -1432,7 +1432,7 @@
    "status": "matched",
    "bead": "kuluu-next-z9r9",
    "evidence": "docs/trial-goldens/zone-arrival-ferry-selbina-hold-impl-cc-w-n5-20261213.json",
-   "identity": "branch-impl-cc-w-n5-on-main-139ee51d9",
+   "identity": "november",
    "reason": "Matched 2026-12-13 (impl-cc-w-n5): Kuluu frames after GM !zone 220 and the voyage show black with the top bar and chat log for about 5 s, then the docking cutscene, then the beach, as in the reference record (kuluu-next-faa5 golden). Cause fixed: the LOGIN zone-in event started at once in Kuluu while the reference starts it after streaming."
   }
  ]
