@@ -27,9 +27,9 @@ pub const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
 pub const SNOW_GENERATOR: [u8; 4] = *b"fmrk";
 const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fbib";
 
-/// Frames a puff generator may emit before it stops. Its emission interval is longer than one
-/// update, so one update emits one burst.
-const EMIT_UPDATES: u8 = 2;
+/// Updates a puff generator may wait for its first particle before it stops. Its emission
+/// interval is many frames, so a generator stopped on its first update would emit nothing.
+const EMIT_UPDATES: u8 = 120;
 
 /// A foot of the local player landed on terrain at a world position.
 #[derive(Message, Debug, Clone, Copy)]
@@ -67,6 +67,9 @@ fn place_footmarks(
 ) {
     live.emitting.retain_mut(|(mesh, left)| {
         *left = left.saturating_sub(1);
+        if sim.generator_drawn_by_has_particles(*mesh) {
+            *left = 0;
+        }
         if *left == 0 {
             sim.stop_generator_drawn_by(*mesh);
         }
