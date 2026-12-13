@@ -307,6 +307,15 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(rows[0]["pos"], {"x": -169.905, "north": -23.151, "height": 4.98})
         self.assertIn("actor_pos", ps.sections_for(["actor_pos[index=13].pos.height"]))
 
+    def test_kuluu_actor_pos_keys_a_pc_by_its_act_index_not_its_character_id(self):
+        # Character id 18 masks to 18, the target index of an NPC in the same zone.
+        draws = {"status": "ok", "actors": [
+            {"id": 0x0110_8012, "act_index": 18, "pos": {"x": -35.764, "y": 0.0, "z": 81.999}},
+            {"id": 18, "act_index": 0x400, "pos": {"x": -50.76, "y": 0.0, "z": -22.82}}]}
+        rows = ps.kuluu_actor_pos(lambda name, **kw: {"model_draws": draws}[name])
+        self.assertEqual([r["index"] for r in rows], [18, 0x400])
+        self.assertEqual(rows[0]["pos"], {"x": -35.764, "north": -81.999, "height": 0.0})
+
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
         actors = [{"id": 644, "floor_snap_hold": True, "words": {"0x120": 0x200000, "0x128": 0, "0x12c": 0}},
