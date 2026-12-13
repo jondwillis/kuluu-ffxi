@@ -625,9 +625,9 @@
    "scenario": "Footstep Effects: ripple rings trail a running character in shallow water",
    "status": "different",
    "bead": "kuluu-next-vdua",
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case water-walk; artifacts/survey-8409-o/cases/wwater/r.png, k.png",
+   "evidence": "build/impl-cc-w-p6/c1 (ON, standing), k5 (OFF); reference census i900 2 instances idle and running",
    "identity": "november",
-   "reason": "Reference draws concentric ripple rings spreading behind the running character's feet in Selbina shallow water; Kuluu draws none while running (the standing ring is already scored).",
+   "reason": "impl-cc-w-p6 2026-12-13: reference ring is the standing i900 ring (census idle == running, no per-step generator); Selbina pier ON frames of both match standing. Kuluu ring ignored Footstep Effects OFF; fixed on branch impl-cc-w-p6 (OFF: no ring in either, ref census i900 0). Kuluu running-with-ON frame pair still to capture.",
    "reason_class": "needs-fix"
   },
   {
