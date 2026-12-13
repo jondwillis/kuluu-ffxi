@@ -350,8 +350,8 @@
    "scenario": "Target panel frame and Locked label while engaged",
    "status": "different",
    "bead": "kuluu-next-zqlo.3.11",
-   "evidence": "build/implement-c5c6-w16/f/r_tp_lock_ref.png + k_tp_lock_1x_kuluu.png + k_tp_lock_2x_kuluu.png (JonathaMini8044 2026-12-12, main f2d0cc172, ref pin 4cb22de1, game 30261102_0, baseline Owned art)",
-   "reason": "Paired re-trial implement-c5c6-w16 2026-12-12 on the Owned baseline: reference draws an orange-red pointed frame round the Target panel and red Locked text between dark-red arrow heads; Kuluu draws a rounded red-bordered tag with tiny arrows, no panel frame, slightly overlapping the Solo caption. The 2026-11-16 match was on DAT art.",
+   "evidence": "build/implement-c5c6-w26/f/{n_tp_lock_1x,n_tp_lock_2x}_kuluu.png vs build/implement-c5c6-w16/f/r_tp_lock_ref.png (JonathaMini8044 2026-12-12, main 3b92de8c7 + trade ZIndex fix, ref pin 4cb22de1, game 30261102_0, baseline Owned art)",
+   "reason": "Re-check implement-c5c6-w26 after 605409fce: Kuluu now draws an orange-red frame round the Target panel with side tips, red Locked text with dark-red arrow heads, and no overlap of the Solo caption, at 1x and 2x. Remaining differences: the reference tips are wide translucent pink hexagon points as tall as the panel, Kuluu tips are small solid diamonds; the reference Locked label straddles the bottom frame edge below the HP bar with large arrow heads, Kuluu draws it inside the frame over the HP bar with small arrows. Row stays different needs-fix, now a minor layout and size gap. Earlier 2026-11-16 match was on DAT art.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
