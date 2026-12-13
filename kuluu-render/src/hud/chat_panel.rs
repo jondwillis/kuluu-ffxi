@@ -207,7 +207,10 @@ impl ChatPanelDecay {
     }
 
     /// New lines show one more row each, up to `cap`, and restart the timer.
-    pub fn lines_arrived(&mut self, lines: usize, cap: usize, now: f32) {
+    /// A line of a Hold channel doubles the time to the first removal: the
+    /// reference kept a Hold line 10 s against 5 s, and 60 s against 30 s at
+    /// the maximum Resize Time (docs/emote-yell-chat-filters-paired-observations-20261202.json B3).
+    pub fn lines_arrived(&mut self, lines: usize, held: bool, cap: usize, now: f32) {
         if lines == 0 {
             return;
         }
@@ -216,7 +219,8 @@ impl ChatPanelDecay {
             self.hidden_lines = 0;
         }
         self.shown_rows = (self.shown_rows + lines).min(cap);
-        self.next_drop_secs = now + self.first_secs();
+        let scale = if held { 2.0 } else { 1.0 };
+        self.next_drop_secs = now + self.first_secs() * scale;
     }
 
     /// Interaction shows every row that fits and restarts the timer.
@@ -874,10 +878,11 @@ pub fn update_chat_panel(
         With<ChatRowBody>,
     >,
     mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
-    (graphics, palette, log_settings): (
+    (graphics, palette, log_settings, holds): (
         Res<GraphicsSettings>,
         Option<Res<ChatPalette>>,
         Option<Res<ChatLogSettings>>,
+        Option<Res<super::speaker_panel::SpeakerHolds>>,
     ),
     area: Query<&ChatArea>,
     (prompt, input_bar): (
@@ -992,10 +997,15 @@ pub fn update_chat_panel(
         }
         decay.view(view, cap, now);
         if refill {
-            let arrived = new_panel_lines(&state, &decay, accepts);
+            let (arrived, arrived_held) = new_panel_lines(
+                &state,
+                &decay,
+                holds.as_deref().unwrap_or(&Default::default()),
+                accepts,
+            );
             decay.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
             decay.seen_toasts = state.local_toasts_pushed;
-            decay.lines_arrived(arrived, cap, now);
+            decay.lines_arrived(arrived, arrived_held, cap, now);
         }
         let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, graphics.chat_layout);
         if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
@@ -1195,8 +1205,9 @@ fn drawn_extent(row_px: &[f32], drawn_lines: f32) -> (f32, usize) {
 fn new_panel_lines(
     state: &SceneState,
     decay: &ChatPanelDecay,
+    holds: &super::speaker_panel::SpeakerHolds,
     accepts: impl Fn(&ChatLine) -> bool,
-) -> usize {
+) -> (usize, bool) {
     let chat = &state.snapshot.chat;
     let server_total = state.snapshot.chat_base_seq + chat.len() as u64;
     let new_server = server_total
@@ -1209,14 +1220,16 @@ fn new_panel_lines(
         .min(toasts.len() as u64) as usize;
     let first_new = chat.len() - new_server;
     let base = state.snapshot.chat_base_seq;
-    chat[first_new..]
+    let accepted: Vec<&ChatLine> = chat[first_new..]
         .iter()
         .enumerate()
         .filter(|(i, _)| !state.chat_hidden.contains(&(base + (first_new + i) as u64)))
         .map(|(_, line)| line)
         .chain(&toasts[toasts.len() - new_toasts..])
         .filter(|l| accepts(l))
-        .count()
+        .collect();
+    let held = accepted.iter().any(|l| holds.holds(l.channel));
+    (accepted.len(), held)
 }
 
 pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> String {
@@ -3718,7 +3731,7 @@ mod tests {
     #[test]
     fn idle_log_drops_one_row_per_interval_until_hidden() {
         let mut decay = ChatPanelDecay::default();
-        decay.lines_arrived(3, 8, 0.0);
+        decay.lines_arrived(3, false, 8, 0.0);
         run(&mut decay, 8, 0.0, 5.0);
         assert_eq!((decay.shown_rows, decay.drawn_lines), (3, 3.0));
         run(&mut decay, 8, 5.0, 5.25);
@@ -3755,12 +3768,23 @@ mod tests {
         assert_eq!(decay.shown_rows, 10);
     }
 
+    /// A Hold line stays twice as long: the reference showed 10 s against 5 s.
+    #[test]
+    fn a_hold_line_waits_twice_as_long_for_its_first_drop() {
+        let mut decay = ChatPanelDecay::default();
+        decay.lines_arrived(1, true, 8, 0.0);
+        run(&mut decay, 8, 0.0, 9.5);
+        assert_eq!(decay.shown_rows, 1);
+        run(&mut decay, 8, 9.5, 10.5);
+        assert_eq!(decay.shown_rows, 0);
+    }
+
     #[test]
     fn a_new_line_restarts_the_timer_and_adds_a_row() {
         let mut decay = ChatPanelDecay::default();
-        decay.lines_arrived(1, 8, 0.0);
+        decay.lines_arrived(1, false, 8, 0.0);
         run(&mut decay, 8, 0.0, 4.0);
-        decay.lines_arrived(1, 8, 4.0);
+        decay.lines_arrived(1, false, 8, 4.0);
         run(&mut decay, 8, 4.0, 9.0);
         assert_eq!(
             decay.shown_rows, 2,
@@ -3774,7 +3798,7 @@ mod tests {
     fn a_wrapped_row_hides_one_text_line_per_interval() {
         let mut decay = ChatPanelDecay::default();
         let two_lines = |slot: usize| if slot == 0 { 2 } else { 1 };
-        decay.lines_arrived(1, 8, 0.0);
+        decay.lines_arrived(1, false, 8, 0.0);
         let at = |decay: &mut ChatPanelDecay, from: f32, to: f32| {
             let mut now = from;
             while now < to {
@@ -3796,10 +3820,10 @@ mod tests {
     #[test]
     fn a_line_while_hidden_shows_one_row_and_a_burst_fills_to_the_cap() {
         let mut decay = ChatPanelDecay::default();
-        decay.lines_arrived(1, 8, 0.0);
+        decay.lines_arrived(1, false, 8, 0.0);
         run(&mut decay, 8, 0.0, 0.1);
         assert_eq!(decay.drawn_lines, 1.0);
-        decay.lines_arrived(20, 8, 0.1);
+        decay.lines_arrived(20, false, 8, 0.1);
         run(&mut decay, 8, 0.1, 0.2);
         assert_eq!(decay.drawn_lines, 8.0, "growth is immediate and capped");
     }
@@ -3818,6 +3842,7 @@ mod tests {
     /// (oldest lines evicted as new ones arrive) still reports new lines.
     #[test]
     fn new_lines_count_after_the_history_cap_evicts() {
+        let no_holds = super::super::speaker_panel::SpeakerHolds::default();
         let mut state = SceneState::default();
         state.snapshot.chat = vec![drop_line(); 4];
         state.snapshot.chat_base_seq = 100;
@@ -3825,15 +3850,18 @@ mod tests {
             seen_server: 102,
             ..default()
         };
-        assert_eq!(new_panel_lines(&state, &decay, |_| true), 2);
-        assert_eq!(new_panel_lines(&state, &decay, |_| false), 0);
+        assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| true).0, 2);
+        assert_eq!(new_panel_lines(&state, &decay, &no_holds, |_| false).0, 0);
 
         state.push_local_toast(drop_line());
         let caught_up = ChatPanelDecay {
             seen_server: 104,
             ..default()
         };
-        assert_eq!(new_panel_lines(&state, &caught_up, |_| true), 1);
+        assert_eq!(
+            new_panel_lines(&state, &caught_up, &no_holds, |_| true).0,
+            1
+        );
 
         // A reset history (reconnect) counts nothing.
         let ahead = ChatPanelDecay {
@@ -3841,7 +3869,7 @@ mod tests {
             seen_toasts: 1,
             ..default()
         };
-        assert_eq!(new_panel_lines(&state, &ahead, |_| true), 0);
+        assert_eq!(new_panel_lines(&state, &ahead, &no_holds, |_| true).0, 0);
     }
 
     /// Rightmost drawn edge of the first text line of every chat row body,
