@@ -15,6 +15,11 @@
 //! lerp. When the session publishes a new self pose, that pose owns the player
 //! again and the placement is dropped.
 //!
+//! A look-at cue (0x4A) turns the player even when the event did not place it.
+//! Event 175 in Southern San d'Oria walks the player through the session's
+//! scene lerp and then turns it toward Mayakov with 0x4A. Such a turn holds
+//! only the facing, until the session publishes a new self pose.
+//!
 //! An event that draws its own scene map places the player inside that map.
 //! Its scene map restore (0x35) drops the placement, so the zone map fades in
 //! around the player at its server pose.
@@ -37,7 +42,8 @@ pub struct CutsceneSelfPlacement {
 
 #[derive(Debug, Clone, Copy)]
 struct HeldPlacement {
-    translation: Vec3,
+    /// `None` when a look-at turned the player without a placement.
+    translation: Option<Vec3>,
     rotation: Quat,
     server_pose: kuluu_snapshot::Position,
 }
@@ -45,7 +51,8 @@ struct HeldPlacement {
 impl CutsceneSelfPlacement {
     /// The held transform, if an event placed the local player.
     pub fn held(&self) -> Option<(Vec3, Quat)> {
-        self.held.map(|h| (h.translation, h.rotation))
+        self.held
+            .and_then(|h| h.translation.map(|translation| (translation, h.rotation)))
     }
 
     /// The held transform while `pose` is still the server pose the event
@@ -54,12 +61,12 @@ impl CutsceneSelfPlacement {
     pub fn held_for_pose(&self, pose: &kuluu_snapshot::Position) -> Option<(Vec3, Quat)> {
         self.held
             .filter(|held| same_pose(&held.server_pose, pose))
-            .map(|h| (h.translation, h.rotation))
+            .and_then(|h| h.translation.map(|translation| (translation, h.rotation)))
     }
 
     fn place(&mut self, translation: Vec3, rotation: Quat, server_pose: kuluu_snapshot::Position) {
         self.held = Some(HeldPlacement {
-            translation,
+            translation: Some(translation),
             rotation,
             server_pose,
         });
@@ -71,6 +78,26 @@ impl CutsceneSelfPlacement {
         if let Some(held) = self.held.as_mut() {
             held.rotation = rotation;
         }
+    }
+
+    /// Turns the player, placed or not. Without a placement the turn holds
+    /// only the facing, from `server_pose` on.
+    fn turn(&mut self, rotation: Quat, server_pose: kuluu_snapshot::Position) {
+        match self.held.as_mut() {
+            Some(held) => held.rotation = rotation,
+            None => {
+                self.held = Some(HeldPlacement {
+                    translation: None,
+                    rotation,
+                    server_pose,
+                })
+            }
+        }
+    }
+
+    /// The held facing, placed or not.
+    fn rotation(&self) -> Option<Quat> {
+        self.held.map(|h| h.rotation)
     }
 
     /// Drops the placement once the session publishes a different self pose.
@@ -180,7 +207,8 @@ pub fn hold_cutscene_self_placement(
                 CutsceneCue::ActorLookAt { actor, target }
                     if names_local_player(actor, self_id) =>
                 {
-                    let Some((from, _)) = placement.held() else {
+                    let drawn = q_self.iter().next().map(|t| t.translation);
+                    let Some(from) = placement.held().map(|(at, _)| at).or(drawn) else {
                         continue;
                     };
                     let target_id = match target {
@@ -197,7 +225,7 @@ pub fn hold_cutscene_self_placement(
                     let dx = to.translation.x - from.x;
                     let dz = to.translation.z - from.z;
                     if dx.abs() > f32::EPSILON || dz.abs() > f32::EPSILON {
-                        placement.face(crate::scheduler_runtime::look_at_rotation(dx, dz));
+                        placement.turn(crate::scheduler_runtime::look_at_rotation(dx, dz), pose);
                     }
                 }
                 _ => {}
@@ -207,11 +235,14 @@ pub fn hold_cutscene_self_placement(
     }
     *cursor = total;
 
-    let Some((translation, rotation)) = placement.held() else {
+    let Some(rotation) = placement.rotation() else {
         return;
     };
+    let translation = placement.held().map(|(at, _)| at);
     for mut t in &mut q_self {
-        t.translation = translation;
+        if let Some(translation) = translation {
+            t.translation = translation;
+        }
         t.rotation = rotation;
     }
 }
@@ -391,14 +422,9 @@ mod tests {
         );
     }
 
-    /// Without a placement the session's heading keeps the facing.
-    #[test]
-    fn a_look_at_without_a_placement_leaves_the_player_alone() {
-        let mut app = app();
-        let me = spawn_self(&mut app);
-        spawn_moogle(&mut app, Vec3::new(0.0, 0.0, 3.0));
+    fn look_at_moogle(app: &mut App) {
         push(
-            &mut app,
+            app,
             ViewerEvent::Cutscene {
                 cue: CutsceneCue::ActorLookAt {
                     actor: CutsceneActor::LocalPlayer,
@@ -406,16 +432,63 @@ mod tests {
                 },
             },
         );
+    }
+
+    /// Event 175 walks the player by the session's scene lerp, then turns it
+    /// toward Mayakov. The turn holds the facing over the session's heading
+    /// and leaves the drawn position to the session.
+    #[test]
+    fn a_look_at_turns_an_unplaced_player_and_keeps_its_position() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        let at = Vec3::new(1.0, 0.0, 0.0);
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = at;
+        let moogle_at = Vec3::new(1.0, 0.0, 3.0);
+        spawn_moogle(&mut app, moogle_at);
+        look_at_moogle(&mut app);
         app.update();
-        assert_eq!(
-            app.world().get::<Transform>(me).unwrap().rotation,
-            Quat::IDENTITY
-        );
+        let want = (moogle_at - at).normalize();
+        let forward = app.world().get::<Transform>(me).unwrap().rotation * Vec3::X;
+        assert!((forward - want).length() < 1e-4, "forward {forward:?}");
         assert!(app
             .world()
             .resource::<CutsceneSelfPlacement>()
             .held()
             .is_none());
+
+        // The facing write from the session heading runs each frame; the turn wins.
+        let mut t = app.world_mut().get_mut::<Transform>(me).unwrap();
+        t.rotation = Quat::IDENTITY;
+        t.translation = Vec3::new(1.5, 0.0, 0.0);
+        app.update();
+        let t = app.world().get::<Transform>(me).unwrap();
+        assert!((t.rotation * Vec3::X - want).length() < 1e-4);
+        assert_eq!(t.translation, Vec3::new(1.5, 0.0, 0.0));
+    }
+
+    /// A new self pose from the session, such as a later walk, owns the
+    /// facing again.
+    #[test]
+    fn a_new_self_pose_releases_an_unplaced_turn() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        spawn_moogle(&mut app, Vec3::new(0.0, 0.0, 3.0));
+        look_at_moogle(&mut app);
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+        app.world_mut().get_mut::<Transform>(me).unwrap().rotation = Quat::IDENTITY;
+        app.update();
+        assert_eq!(
+            app.world().get::<Transform>(me).unwrap().rotation,
+            Quat::IDENTITY
+        );
     }
 
     /// Another actor's place cue does not move the local player.

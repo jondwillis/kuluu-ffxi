@@ -9,7 +9,7 @@
 use ffxi_dat::dmsg::StringDat;
 use ffxi_dat::event_dat::EventDat;
 use ffxi_event::vm::scene::{EventPosition, SceneAction};
-use ffxi_event::{DialogRunner, DialogStep, EventCue, EventVm};
+use ffxi_event::{ActorLookup, DialogRunner, DialogStep, EventCue, EventVm};
 use std::sync::Arc;
 
 const ZONE: u16 = 80;
@@ -149,4 +149,38 @@ fn the_scene_is_the_inn_interior_of_the_present_day_town_and_the_zone_comes_back
             &EventCue::SceneMapRestore
         ]
     );
+}
+
+const MAYAKOV: u32 = 17_105_547;
+const GINDAFF: u32 = 17_105_548;
+
+/// The renderer hides the zone's spawns while a scene map is drawn, so the
+/// event must show its actors. It also turns the player toward Mayakov after
+/// the walk, with no placement of its own.
+#[test]
+fn the_event_shows_its_actors_and_turns_the_player_toward_mayakov() {
+    let Some((dat, strings)) = load() else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    let Some((_, cues)) = run_scene(&dat, &strings) else {
+        eprintln!("skipped: the install has no zone {ZONE} event {EVENT}");
+        return;
+    };
+    let index_of = |want: &EventCue| cues.iter().position(|cue| cue == want);
+    let map = index_of(&EventCue::SceneMapLoad { map: SCENE_MAP }).expect("scene map load");
+    for npc in [MAYAKOV, GINDAFF] {
+        let show = index_of(&EventCue::ActorHide {
+            target: ActorLookup(npc),
+            hide: false,
+        });
+        assert!(
+            show.is_some_and(|show| show > map),
+            "{npc} is shown after the scene map loads"
+        );
+    }
+    assert!(cues.contains(&EventCue::ActorLookAt {
+        actor: ActorLookup::LOCAL_PLAYER,
+        target: ActorLookup(MAYAKOV),
+    }));
 }

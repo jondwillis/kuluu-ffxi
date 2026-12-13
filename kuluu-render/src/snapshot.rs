@@ -349,6 +349,8 @@ pub struct EventLog {
     receipt_context: Option<(u64, u64)>,
     receipt_scope: Option<ReceiptScope>,
     receipt_revision: u64,
+    /// Source updates that wait for a later frame. See [`EventLog::admit_source_updates`].
+    pending: std::collections::VecDeque<SourceEventUpdate>,
 }
 
 pub const EVENT_LOG_CAP: usize = 64;
@@ -394,6 +396,7 @@ impl EventLog {
     /// Clears retained events and facts without reusing global event indices.
     pub fn clear(&mut self) {
         self.recent.clear();
+        self.pending.clear();
         self.invalidate_receipts();
         self.receipt_context = None;
     }
@@ -401,6 +404,34 @@ impl EventLog {
     pub fn invalidate_receipts(&mut self) {
         self.retire_receipt_facts();
         self.receipt_scope = None;
+    }
+
+    /// Queues the source's updates and pushes at most [`EVENT_LOG_CAP`] events of them.
+    ///
+    /// Each consumer reads the ring once per frame, so a frame that pushes more events
+    /// than the ring holds loses the oldest ones for every consumer. A long frame, such
+    /// as an event scene map load, can let the session queue more cues than that, and a
+    /// lost show cue leaves an event actor hidden. The rest wait for the next frames, in
+    /// their order.
+    fn admit_source_updates(&mut self, updates: Vec<SourceEventUpdate>) {
+        self.pending.extend(updates);
+        let mut admitted = 0;
+        while let Some(update) = self.pending.pop_front() {
+            let is_event = matches!(update, SourceEventUpdate::Event(_));
+            if is_event && admitted == EVENT_LOG_CAP {
+                self.pending.push_front(update);
+                break;
+            }
+            admitted += usize::from(is_event);
+            self.push_source_update(update);
+        }
+        if !self.pending.is_empty() {
+            tracing::debug!(
+                target: "kuluu_render::snapshot",
+                deferred = self.pending.len(),
+                "event log defers source events to the next frame"
+            );
+        }
     }
 
     fn push_source_update(&mut self, update: SourceEventUpdate) {
@@ -525,9 +556,7 @@ pub fn ingest_system<
         table.apply_delta(&delta);
     }
 
-    for update in source.drain_event_updates() {
-        events.push_source_update(update);
-    }
+    events.admit_source_updates(source.drain_event_updates());
 }
 
 /// Interleave the two chat producers — session lines carried in the snapshot and
@@ -1356,5 +1385,64 @@ mod tests {
     fn resolve_self_returns_none_for_empty_party() {
         let party: Vec<PartyMember> = vec![];
         assert!(resolve_self(&party, Some(42)).is_none());
+    }
+
+    fn show_cue(server_id: u32) -> SourceEventUpdate {
+        SourceEventUpdate::Event(crate::source::SourceEvent {
+            event: ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::ActorHide {
+                    target: kuluu_snapshot::CutsceneActor::Entity { server_id },
+                    hide: false,
+                },
+            },
+            action_receipt: None,
+        })
+    }
+
+    /// A consumer that reads the ring once per frame sees every event of a burst
+    /// larger than the ring, in order.
+    #[test]
+    fn a_burst_larger_than_the_ring_reaches_a_once_per_frame_reader_whole() {
+        let mut log = EventLog::default();
+        let burst = EVENT_LOG_CAP * 2 + 5;
+        log.admit_source_updates((0..burst as u32).map(show_cue).collect());
+        let mut seen = Vec::new();
+        let mut cursor = 0u64;
+        for _ in 0..4 {
+            for (index, event) in log.recent_with_index() {
+                if index < cursor {
+                    continue;
+                }
+                let ViewerEvent::Cutscene {
+                    cue:
+                        kuluu_snapshot::CutsceneCue::ActorHide {
+                            target: kuluu_snapshot::CutsceneActor::Entity { server_id },
+                            ..
+                        },
+                } = event
+                else {
+                    panic!("unexpected event {event:?}");
+                };
+                seen.push(*server_id);
+            }
+            cursor = log.pushed_total;
+            log.admit_source_updates(Vec::new());
+        }
+        assert_eq!(seen, (0..burst as u32).collect::<Vec<_>>());
+    }
+
+    /// A scope change after a deferred event waits for that event.
+    #[test]
+    fn a_deferred_event_keeps_its_place_before_a_later_invalidate() {
+        let mut log = EventLog::default();
+        let mut updates: Vec<_> = (0..EVENT_LOG_CAP as u32 + 1).map(show_cue).collect();
+        updates.push(SourceEventUpdate::Invalidate);
+        let revision = log.receipt_revision();
+        log.admit_source_updates(updates);
+        assert_eq!(log.pushed_total, EVENT_LOG_CAP as u64);
+        assert_eq!(log.receipt_revision(), revision);
+        log.admit_source_updates(Vec::new());
+        assert_eq!(log.pushed_total, EVENT_LOG_CAP as u64 + 1);
+        assert_eq!(log.receipt_revision(), revision + 1);
     }
 }
