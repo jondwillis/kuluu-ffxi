@@ -1,0 +1,16 @@
+{
+ "name": "blue-magic-options-sub-blu-set-spells-row",
+ "specs": [
+  "menu_stack.top.label",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Blue Magic Options with WHM main, BLU sub: reference shows Set Spells with 3 rows (implement-cc-w5 2026-12-11, reference_menu.py blusortw length 3). Reference side hand-entered from that recorded observation.",
+ "recorded_at": 1797200000,
+ "ref": {
+  "menu_stack.top.label": "Set Spells",
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}
