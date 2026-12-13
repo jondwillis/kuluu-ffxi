@@ -92,6 +92,7 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 </header>
 
 <div class="tiles" id="tiles"></div>
+<div class="tiles" id="tiles-wait" style="margin-top:10px"></div>
 
 <section id="flow-section">
   <h2>Flow and trial</h2>
@@ -115,6 +116,19 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
   <div class="legend" id="legend"></div>
   <h3>Remaining work</h3>
   <div id="remaining"></div>
+</section>
+
+<section id="wait-section">
+  <h2>Waiting for Kuluu, or waiting for a paired trial</h2>
+  <p class="sub">An open row waits for one of two things. Either Kuluu must change first, or Kuluu may already be right and only a paired trial against the reference can tell. A landed commit or a closed Bead moves a row from the left to the right; only a paired trial moves it to matched.</p>
+  <div class="grid2" id="wait-split" style="gap:16px"></div>
+</section>
+
+<section id="decisions-section">
+  <h2>Decisions and questions</h2>
+  <p class="sub">Record with <span class="mono">python3 scripts/decisions.py decide|ask|answer</span>. Workflow changes come from <span class="mono">.agents/goals/trial.json</span>. Undecided rows are questions too: they need a ruling on their reason class.</p>
+  <div class="tiles" id="decision-tiles" style="margin-top:0"></div>
+  <div class="scroll" style="max-height:380px"><table id="decision-log"></table></div>
 </section>
 
 <section>
@@ -251,6 +265,14 @@ const isOpenRow = (r) => r.status !== 'matched' && r.status !== 'intentional' &&
 // The owning Bead closed on its own checks; the row waits for a paired re-trial to be scored.
 const awaitingRetrial = (r) => isOpenRow(r) && (r.beadStatus === 'closed' || r.beadStatus === 'unknown');
 const openGaps = DATA.gaps.filter((g) => g.open);
+const landedIds = new Set((DATA.landed || []).map((b) => b.id));
+// The owning Bead is open, but a recent client commit cites it: check the fix on a Kuluu build, then re-trial.
+const awaitingCheck = (r) => isOpenRow(r) && landedIds.has(r.bead);
+// A needs-fix row whose owning Bead is still open and has no landed commit: Kuluu must change before a trial can match it.
+const waitingKuluu = (r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !landedIds.has(r.bead) && ['ready', 'in_progress', 'blocked', 'deferred'].includes(r.beadStatus);
+// No trial yet, or the fix landed and the row still holds the old observation.
+const waitingTrial = (r) => r.status === 'unverified' || awaitingRetrial(r) || awaitingCheck(r);
+const OWNER_VIEWS = { 'awaiting a Kuluu check': awaitingCheck, 'awaiting re-trial': awaitingRetrial, 'waiting for Kuluu': waitingKuluu, 'waiting for a trial': waitingTrial };
 
 // Known-scope counts for a snapshot: status counts plus open census gaps as "uncharted".
 const scopeOf = (h) => ({ ...h.counts, uncharted: h.open_gaps || 0 });
@@ -344,9 +366,17 @@ function renderHeader() {
     ['unverified', 'no paired trial yet'],
     ['uncharted', 'census gaps still to survey'],
   ].map(([s, d]) => `<button class="tile" ${s === 'uncharted' ? 'data-jump="gaps"' : `data-status="${s}"`}><div class="l">${sw(s)}${LABEL[s]}</div><div class="n">${current[s] || 0}</div><div class="d">${d}</div>${delta(s)}</button>`);
+  $('tiles').innerHTML = tiles.join('');
+  tiles.length = 0;
+  const landed = DATA.landed || [];
+  tiles.push(`<button class="tile" data-owner="awaiting a Kuluu check"><div class="l">Awaiting a Kuluu check</div><div class="n">${DATA.landed ? landed.length : '—'}</div><div class="d">${DATA.landed ? `open Beads with landed commits; ${landed.reduce((n, b) => n + b.rows, 0)} rows` : 'landed queue unavailable'}</div></button>`);
   tiles.push(`<button class="tile" data-owner="awaiting re-trial"><div class="l">Awaiting re-trial</div><div class="n">${stale}</div><div class="d">Bead closed, row not yet scored</div></button>`);
   tiles.push(`<button class="tile" data-reason="undecided"><div class="l">Undecided</div><div class="n">${undecided}</div><div class="d">needs a human ruling</div></button>`);
-  $('tiles').innerHTML = tiles.join('');
+  const log = (DATA.flow && DATA.flow.decisions) || [];
+  const asked = log.filter((e) => e.kind === 'question' && !e.answer).length;
+  const latest = log.find((e) => e.kind !== 'question');
+  tiles.push(`<button class="tile" data-jump="decisions"><div class="l">Open questions</div><div class="n">${asked}</div><div class="d">${log.length} logged${latest ? `; latest ${esc(latest.date.slice(5))}` : ''}</div></button>`);
+  $('tiles-wait').innerHTML = tiles.join('');
 }
 
 // Token counts span six orders of magnitude; one decimal of the largest unit keeps the columns comparable.
@@ -399,6 +429,58 @@ function renderFlow() {
     Object.entries(latest.models).map(([name, n]) => `<tr><td class="mono">${esc(name)}</td><td class="num">${big(n)}</td>
       <td><div style="display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center"><span style="text-align:right">${share(n, latest.weighted_total)}</span>
         <div class="meter" data-tip="${esc(name)}: ${big(n)}"><i style="width:${100 * n / top}%"></i></div></div></td></tr>`).join('');
+}
+
+function renderWaits() {
+  const kuluu = rows.filter(waitingKuluu), trial = rows.filter(waitingTrial);
+  const noOwner = rows.filter((r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !r.beadStatus).length;
+  const implGaps = openGaps.filter((g) => g.wait === 'implementation').length;
+  const line = (label, n, owner, s, tip) => `<div class="work"${owner ? ` data-owner="${esc(owner)}"` : ' data-jump="gaps"'}><div><div>${label}</div><div class="what">${tip}</div></div>
+    <div class="tot" style="grid-column:span 2">${n}</div></div>`;
+  const byState = count(kuluu, (r) => r.beadStatus);
+  const card = (title, n, what, body) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
+    <div class="headline"><span class="n">${n}</span><span>${title}</span></div><p class="sub">${what}</p>${body}</div>`;
+  $('wait-split').innerHTML = card('waiting for Kuluu', kuluu.length + implGaps,
+    'Kuluu behaviour must change first. Work: implement sessions. A trial now would only re-observe the difference.',
+    line('Rows to fix', kuluu.length, 'waiting for Kuluu', 'different', 'needs-fix, owning Bead open, no landed commit: ' +
+      (Object.entries(byState).map(([k, v]) => `${v} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ') || 'none')) +
+    line('Census gaps blocked on Kuluu', implGaps, '', 'uncharted', 'cannot be surveyed until an implementation Bead closes') +
+    (noOwner ? `<p class="warn">${noOwner} needs-fix rows name no owning Bead, so nothing tracks their fix.</p>` : '')) +
+  card('waiting for a paired trial', trial.length,
+    'Nothing to build. Kuluu may already be right; a paired comparison with the reference decides. Work: trial workers and re-trial queues.',
+    line('Never trialled', current.unverified || 0, '', 'unverified', 'unverified rows').replace(' data-jump="gaps"', ' data-status="unverified"') +
+    line('Fix landed, Bead still open', rows.filter(awaitingCheck).length, 'awaiting a Kuluu check', 'different', `${landedIds.size} Beads cited by a recent client commit; check the build, then re-trial`) +
+    line('Fix landed, re-trial due', rows.filter(awaitingRetrial).length, 'awaiting re-trial', 'intentional', 'owning Bead closed, row still holds the old observation'));
+  $('wait-split').onclick = (e) => {
+    const w = e.target.closest('.work'); if (!w) return;
+    if (w.dataset.status) apply({ status: w.dataset.status, owner: '', reason: '' }, true);
+    else if (w.dataset.owner) apply({ owner: w.dataset.owner, status: '', reason: '' }, true);
+    else { gapApply({ wait: 'implementation', state: NEEDS_SURVEY }); $('gaps-section').scrollIntoView({ behavior: 'smooth' }); }
+  };
+}
+
+function renderDecisions() {
+  const log = (DATA.flow && DATA.flow.decisions) || [];
+  const open = log.filter((e) => e.kind === 'question' && !e.answer);
+  const undecided = rows.filter((r) => isOpenRow(r) && r.reason_class === 'undecided').length;
+  const tile = (label, n, detail, attr = 'style="cursor:default"') => `<div class="tile" ${attr}><div class="l">${label}</div><div class="n">${n}</div><div class="d">${detail}</div></div>`;
+  $('decision-tiles').innerHTML = [
+    tile('Open questions', open.length, 'logged, not answered'),
+    tile('Undecided rows', undecided, 'need a reason-class ruling; select to filter', 'data-reason="undecided"'),
+    tile('Decisions', log.filter((e) => e.kind === 'decision').length, 'choices with a reason'),
+    tile('Workflow changes', log.filter((e) => e.kind === 'workflow change').length, 'from trial.json'),
+  ].join('');
+  $('decision-tiles').onclick = (e) => { if (e.target.closest('[data-reason]')) apply({ reason: 'undecided', status: '', owner: '' }, true); };
+  const order = (e) => e.kind === 'question' && !e.answer ? 0 : 1;
+  $('decision-log').innerHTML = !log.length ? '<tr><td class="sub">Nothing logged yet.</td></tr>' :
+    '<tr><th>Date</th><th>Kind</th><th>Entry</th><th>Bead</th><th>By</th></tr>' +
+    [...log].sort((a, b) => order(a) - order(b)).map((e) => {
+      const state = e.kind !== 'question' ? '' : e.answer ? ' answered' : ' open';
+      const extra = [e.why && `why: ${esc(e.why)}`, e.answer && `answer (${esc(e.answered || '')}): ${esc(e.answer)}`].filter(Boolean).join('<br>');
+      return `<tr><td style="white-space:nowrap">${esc(e.date)}</td><td><span class="pill">${esc(e.kind)}${state}</span></td>
+        <td>${esc(e.text)}${extra ? `<div class="muted">${extra}</div>` : ''}${e.n ? `<div class="muted mono">#${e.n}</div>` : ''}</td>
+        <td class="mono">${esc(e.bead || '')}</td><td class="muted">${esc(e.by || '')}</td></tr>`;
+    }).join('');
 }
 
 function renderStanding() {
@@ -540,8 +622,8 @@ function matches(r) {
   if (filter.status && r.status !== filter.status) return false;
   if (filter.family && r.family !== filter.family) return false;
   if (filter.reason && (r.reason_class || 'none') !== filter.reason) return false;
-  if (filter.owner === 'awaiting re-trial' && !awaitingRetrial(r)) return false;
-  if (filter.owner && filter.owner !== 'awaiting re-trial' && r.beadStatus !== filter.owner) return false;
+  if (OWNER_VIEWS[filter.owner] && !OWNER_VIEWS[filter.owner](r)) return false;
+  if (filter.owner && !OWNER_VIEWS[filter.owner] && r.beadStatus !== filter.owner) return false;
   if (filter.bead && r.bead !== filter.bead) return false;
   if (filter.root && r.root !== filter.root) return false;
   if (filter.q) {
@@ -555,7 +637,7 @@ function renderRows() {
   options($('f-status'), 'Any status', STATUSES, filter.status);
   options($('f-family'), 'Any family', [...new Set(rows.map((r) => r.family))].sort(), filter.family);
   options($('f-reason'), 'Any reason class', ['needs-fix', 'intentional', 'undecided', 'none'], filter.reason);
-  options($('f-owner'), 'Any owner state', [...BEAD_STATES, 'awaiting re-trial'], filter.owner);
+  options($('f-owner'), 'Any owner state', [...BEAD_STATES, ...Object.keys(OWNER_VIEWS)], filter.owner);
   const hit = rows.filter(matches);
   const scope = [filter.bead && `Bead ${filter.bead}`, filter.root && `tree ${filter.root}`].filter(Boolean).join(', ');
   $('f-count').textContent = `${hit.length} of ${rows.length} rows${scope ? ' in ' + scope : ''}`;
@@ -692,9 +774,9 @@ function apply(patch, scroll) {
 }
 const toggle = (key, value) => apply({ [key]: filter[key] === value ? '' : value }, key !== 'status' && key !== 'family');
 
-$('tiles').addEventListener('click', (e) => {
+for (const id of ['tiles', 'tiles-wait']) $(id).addEventListener('click', (e) => {
   const t = e.target.closest('.tile'); if (!t) return;
-  if (t.dataset.jump) $('gaps-section').scrollIntoView({ behavior: 'smooth' });
+  if (t.dataset.jump) $(`${t.dataset.jump}-section`).scrollIntoView({ behavior: 'smooth' });
   else if (t.dataset.status) toggle('status', t.dataset.status);
   else if (t.dataset.reason) toggle('reason', t.dataset.reason);
   else toggle('owner', t.dataset.owner);
@@ -717,7 +799,7 @@ $('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest(
 $('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
-renderHeader(); renderFlow(); renderStanding(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
+renderHeader(); renderFlow(); renderStanding(); renderWaits(); renderDecisions(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
 renderEpics(); renderOwners(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
 
 // scripts/goal rebuilds this file every 15 minutes. Reload only while nobody reads below the summary, so filters and scroll survive.

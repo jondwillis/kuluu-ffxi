@@ -23,6 +23,7 @@ later worker of the same session has a higher bucket and a Bead id in common (fu
 Each `--update` also times one bd read (20 s limit). The flags bd-latency (day median above 3 s) and bd-timeout
 (a timeout within 6 h) report a slow Dolt server.
 Flags also count the friction notes that sessions record with scripts/friction.py.
+The JSON report carries `decisions`: scripts/decisions.py entries and the trial's workflow changes.
 
 `--update` reads the bytes that each transcript gained since the last update, then writes
 build/flow/<host>.json in the main checkout. scripts/goal runs it from its lease loop.
@@ -1014,7 +1015,18 @@ def collect(since, now=None):
               'bd_probe': {name.split('.')[0]: probe_stats(host.get('probes'), now) for name, host in hosts.items()
                            if host.get('probes')}}
     report['trial'] = trial_status(report, now)
+    report['decisions'] = decision_log(report['trial'])
     return report
+
+
+def decision_log(trial):
+    """Return the decisions and questions from scripts/decisions.py, with the trial's workflow changes, newest first."""
+    import decisions
+    entries = [{**entry, 'source': 'decisions.jsonl'} for entry in decisions.load()]
+    for change in (trial_file() or {}).get('changes') or []:
+        entries.append({'date': change.get('date'), 'kind': 'workflow change', 'text': change.get('change', ''),
+                        'source': 'trial.json'})
+    return sorted(entries, key=lambda entry: (entry.get('date') or '', entry.get('n') or 0), reverse=True)
 
 
 # --- trial ---------------------------------------------------------------------------------------
