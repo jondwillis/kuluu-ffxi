@@ -145,6 +145,52 @@ impl DialogRunner {
         elapsed: Duration,
         configure: impl FnOnce(&mut Self),
     ) -> Option<Self> {
+        Self::start_inner(
+            block,
+            event_id,
+            speaker_index,
+            params,
+            elapsed,
+            configure,
+            false,
+        )
+    }
+
+    /// Like [`Self::start_configured`], but entry zero waits for [`Self::finish_bootstrap`].
+    /// Call it after every admitted participant is spawned.
+    pub fn start_staged(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+        configure: impl FnOnce(&mut Self),
+    ) -> Option<Self> {
+        Self::start_inner(
+            block,
+            event_id,
+            speaker_index,
+            params,
+            elapsed,
+            configure,
+            true,
+        )
+    }
+
+    /// Run every staged entry zero in actor-table order.
+    pub fn finish_bootstrap(&mut self) {
+        self.vm.finish_bootstrap();
+    }
+
+    fn start_inner(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+        configure: impl FnOnce(&mut Self),
+        staged: bool,
+    ) -> Option<Self> {
         let mut runner = Self {
             vm: EventVm::prepare(block, event_id, speaker_index, params, elapsed)?,
             pending: Pending::Start,
@@ -153,7 +199,11 @@ impl DialogRunner {
             queries: 0,
         };
         configure(&mut runner);
-        runner.vm.run_initial_entry(block);
+        if staged {
+            runner.vm.stage_bootstrap(block);
+        } else {
+            runner.vm.run_initial_entry(block);
+        }
         Some(runner)
     }
 

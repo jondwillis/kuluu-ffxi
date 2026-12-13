@@ -117,6 +117,20 @@ pub enum SceneAction {
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;
 
+/// One participant whose entry zero waits for the staged bootstrap pass.
+pub(crate) enum StagedInit {
+    Root(EventBlock),
+    Owner(TaskKey, EventBlock),
+}
+
+impl StagedInit {
+    fn actor(&self) -> u32 {
+        match self {
+            Self::Root(block) | Self::Owner(_, block) => block.actor,
+        }
+    }
+}
+
 pub(super) struct Scene {
     dat: Arc<EventDat>,
     pub(super) actor: u32,
@@ -1179,6 +1193,7 @@ impl EventVm {
 
     /// Publish the admitted participant's initial effects before selected tasks dispatch.
     /// The directory ordinal selects the program, while its low byte identifies the record.
+    /// While bootstrap is staged, entry zero waits for [`Self::finish_bootstrap`].
     pub fn spawn_owner(&mut self, block: &EventBlock, ordinal: usize) {
         let Some(&entry) = block.event_offsets.get(ordinal) else {
             return;
@@ -1191,6 +1206,48 @@ impl EventVm {
         ) else {
             return;
         };
+        if let Some(staged) = self.staged_bootstrap.as_mut() {
+            staged.push(StagedInit::Owner(key, block.clone()));
+            return;
+        }
+        self.run_owner_initial(key, block);
+    }
+
+    /// Defer every participant's entry zero until all admitted contexts exist.
+    pub(crate) fn stage_bootstrap(&mut self, root: &EventBlock) {
+        self.staged_bootstrap = Some(vec![StagedInit::Root(root.clone())]);
+    }
+
+    /// Run the staged entry-zero passes in actor-table order, then allow selected dispatch.
+    pub(crate) fn finish_bootstrap(&mut self) {
+        let Some(mut staged) = self.staged_bootstrap.take() else {
+            return;
+        };
+        if let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) {
+            let scheduler = scheduler.lock().unwrap();
+            staged.sort_by_key(|init| {
+                let actor = init.actor();
+                scheduler
+                    .publications
+                    .get(&actor)
+                    .copied()
+                    .unwrap_or_else(|| {
+                        scheduler
+                            .actors
+                            .get(&actor)
+                            .map_or(u16::MAX, |queue| queue.dispatch.table_position)
+                    })
+            });
+        }
+        for init in staged {
+            match init {
+                StagedInit::Root(block) => self.run_initial_entry(&block),
+                StagedInit::Owner(key, block) => self.run_owner_initial(key, &block),
+            }
+        }
+    }
+
+    fn run_owner_initial(&mut self, key: TaskKey, block: &EventBlock) {
         let elapsed_secs = self.bootstrap_elapsed_secs;
         if let Some((messages, actions, cues)) = self.with_task_vm(key, |participant| {
             participant.bootstrap_elapsed_secs = elapsed_secs;

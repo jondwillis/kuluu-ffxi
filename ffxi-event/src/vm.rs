@@ -958,6 +958,8 @@ pub struct EventVm {
     initial_tag: u8,
     /// The startup clock sample shared by all participants before ordinary dispatch.
     bootstrap_elapsed_secs: f32,
+    /// Entry-zero passes held until every admitted participant context exists.
+    staged_bootstrap: Option<Vec<scene::StagedInit>>,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
@@ -1309,6 +1311,7 @@ impl EventVm {
             wait: None,
             initial_tag: 0,
             bootstrap_elapsed_secs: 0.0,
+            staged_bootstrap: None,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             update_yielded: false,
@@ -4480,6 +4483,51 @@ mod tests {
             [hide_owner],
             "owner A's cue bubbles up with owner A as the event entity"
         );
+    }
+
+    #[test]
+    fn staged_bootstrap_runs_entry_zero_in_actor_table_order() {
+        let hide_program = |actor: u32| {
+            let mut program = vec![OP_EVENTHIDE, 1];
+            program.extend_from_slice(&actor.to_le_bytes());
+            program.push(OP_END);
+            program
+        };
+        let mut owner_a = block(hide_program(NPC_SERVER_ID), vec![]);
+        owner_a.actor = NPC_SERVER_ID;
+        let mut owner_b = block(hide_program(NPC_SERVER_ID + 1), vec![]);
+        owner_b.actor = NPC_SERVER_ID + 1;
+        let dat = std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+            blocks: vec![block(vec![OP_END], vec![]), owner_a, owner_b],
+        });
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(
+            dat.clone(),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            crate::vm::scene::EventPosition::default(),
+        );
+        e.set_actor_presence(NPC_SERVER_ID, Some(9));
+        e.set_actor_presence(NPC_SERVER_ID + 1, Some(3));
+        e.stage_bootstrap(&dat.blocks[0]);
+        for (owner, entry) in EventVm::owner_blocks(&dat, 7) {
+            if owner.actor != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR {
+                e.spawn_owner(owner, entry);
+            }
+        }
+        assert!(
+            e.take_cues().is_empty(),
+            "entry zero waits for the staged pass"
+        );
+        e.finish_bootstrap();
+        let hidden: Vec<_> = e
+            .take_cues()
+            .into_iter()
+            .filter_map(|cue| match cue {
+                EventCue::ActorHide { target, .. } => Some(target.0),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(hidden, [NPC_SERVER_ID + 1, NPC_SERVER_ID]);
     }
 
     /// The onEventUpdate round trip on an owner child: the child holds the

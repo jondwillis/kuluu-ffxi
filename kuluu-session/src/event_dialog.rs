@@ -494,7 +494,7 @@ impl DialogSession {
                 "event program resolved on another participating actor"
             );
         }
-        let Some(mut runner) = DialogRunner::start_configured(
+        let Some(mut runner) = DialogRunner::start_staged(
             block,
             event_id,
             act_index,
@@ -535,6 +535,7 @@ impl DialogSession {
                 }
             }
         }
+        runner.finish_bootstrap();
         let step = runner.advance(None, strings);
         let auto = match &step {
             DialogStep::Frame(frame) => frame.prompt.auto_seconds(),
