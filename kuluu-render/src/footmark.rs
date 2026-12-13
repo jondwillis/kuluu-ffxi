@@ -4,10 +4,12 @@
 //! Beaucedine Glacier, 4.5 s run east): with Config > Misc. 2 Footstep Effects ON, small white
 //! puffs appear on the snow behind the runner and fade. With it OFF there are none.
 //!
-//! The reference census shows generator `fmrk` of directory `fbib` live while the runner
+//! The reference census shows the dark footprint decal as generator `fmrk` of directory `fbib` live while the runner
 //! moves, one element every 20 ticks that lives 180 ticks. That generator is in the global
 //! effect file (ROM/0/0.DAT), not in the zone DAT. The puff stays where the foot landed, so
 //! Kuluu places it in the world rather than on the actor.
+//!
+//! The white puff is generator `0400` of directory `fefs`, one element every 20 ticks living 60.
 //!
 //! Not reproduced: terrains other than snow, the wet directory, steps of other actors, and
 //! whether OFF removes marks already placed (Kuluu lets them fade). The step cadence is the
@@ -26,6 +28,17 @@ pub const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
 /// The footprint generator in the global effect file's `fbib` directory.
 pub const SNOW_GENERATOR: [u8; 4] = *b"fmrk";
 const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fbib";
+
+/// The soft white puff generator in the `fefs` directory. The reference runs it on the walking
+/// actor beside the footprint: one element every 20 ticks, living 60 ticks.
+pub const SNOW_PUFF_GENERATOR: [u8; 4] = *b"0400";
+const SNOW_PUFF_DIR: [u8; 4] = *b"fefs";
+
+/// The generators one snow landing starts: directory and name.
+const SNOW_LANDING_GENERATORS: [([u8; 4], [u8; 4]); 2] = [
+    (FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
+    (SNOW_PUFF_DIR, SNOW_PUFF_GENERATOR),
+];
 
 /// Updates a puff generator may wait for its first particle before it stops. Its emission
 /// interval is many frames, so a generator stopped on its first update would emit nothing.
@@ -82,27 +95,29 @@ fn place_footmarks(
             continue;
         }
         let Some(assets) = assets else { continue };
-        let Some(def) = assets.particle_def(FOOTSTEP_EFFECT_DIR, &SNOW_GENERATOR) else {
-            continue;
-        };
-        let spawned = spawn_zone_particle_generator(
-            *def,
-            assets,
-            None,
-            step.position,
-            ZoneGeneratorOptions {
-                directory: FOOTSTEP_EFFECT_DIR,
-                name: Some(SNOW_GENERATOR),
-                ..default()
-            },
-            &mut meshes,
-            &mut mats,
-            &mut images,
-            &mut sim,
-            &mut commands,
-        );
-        if let Some(mesh) = spawned {
-            live.emitting.push((mesh, EMIT_UPDATES));
+        for (directory, name) in SNOW_LANDING_GENERATORS {
+            let Some(def) = assets.particle_def(directory, &name) else {
+                continue;
+            };
+            let spawned = spawn_zone_particle_generator(
+                *def,
+                assets,
+                None,
+                step.position,
+                ZoneGeneratorOptions {
+                    directory,
+                    name: Some(name),
+                    ..default()
+                },
+                &mut meshes,
+                &mut mats,
+                &mut images,
+                &mut sim,
+                &mut commands,
+            );
+            if let Some(mesh) = spawned {
+                live.emitting.push((mesh, EMIT_UPDATES));
+            }
         }
     }
 }
@@ -144,6 +159,12 @@ mod tests {
         assert!(!footstep_effects_on(Some(&v)));
         v.set(FOOTSTEP_EFFECTS, 1);
         assert!(footstep_effects_on(Some(&v)));
+    }
+
+    #[test]
+    fn a_snow_landing_starts_the_footprint_and_the_white_puff() {
+        let names: Vec<_> = SNOW_LANDING_GENERATORS.iter().map(|(_, n)| *n).collect();
+        assert_eq!(names, vec![*b"fmrk", *b"0400"]);
     }
 
     #[test]
