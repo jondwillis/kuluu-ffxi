@@ -423,8 +423,8 @@ def main(argv):
         done = counts['matched'] + counts['intentional']
         ratio = done / scope if scope else 0.0
         out(f"{family:16} settled {done:4} / {scope:4} = {ratio:.2f}   "
-            f"matched {counts['matched']:3} intentional {counts['intentional']:3} different {counts['different']:3} "
-            f"missing {counts['missing']:3} unverified {counts['unverified']:3} undecided {counts['undecided']:3}")
+            f"matched {counts['matched']:<5}intentional {counts['intentional']:<4}different {counts['different']:<5}"
+            f"missing {counts['missing']:<4}unverified {counts['unverified']:<4}undecided {counts['undecided']}")
     if check_beads:
         out(f're-trial queue: {len(queue)} rows whose owning Bead is closed')
         by_family = collections.Counter(row['family'] for row in queue)
