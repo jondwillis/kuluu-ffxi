@@ -170,12 +170,13 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 178,
-    "kuluu-render": 89
+    "kuluu-render": 90
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
     "kuluu-render/src/cutscene.rs": 2,
     "kuluu-render/src/hud/map_screen/marker_menu.rs": 1,
+    "kuluu-render/src/hud/pet_gauge.rs": 1,
     "kuluu-render/src/hud/style.rs": 11,
     "kuluu-render/src/hud/view_house.rs": 2,
     "kuluu-render/src/minimap/mod.rs": 11,

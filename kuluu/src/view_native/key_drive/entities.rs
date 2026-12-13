@@ -41,6 +41,8 @@ fn entity_json(entity: &Entity) -> serde_json::Value {
         "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
         "anim": entity.animation,
         "heading": entity.heading,
+        "act_index": entity.act_index,
+        "claim_id": entity.claim_id,
     })
 }
 
