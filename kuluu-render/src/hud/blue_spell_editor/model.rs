@@ -37,7 +37,33 @@ pub fn relative_index(spell_id: u16) -> Option<u8> {
 pub struct Choice {
     pub id: u16,
     pub cost: Option<u8>,
+    /// One-based position in [`FAMILIES`], or `None` while the cost resource is unavailable.
+    pub family: Option<u8>,
 }
+
+/// Monster families in the order of the Type window. The set-cost resource's family byte is
+/// the one-based position in this list; this reading was checked against the reference
+/// for the spells named in the Bead's notes and is not otherwise qualified.
+pub const FAMILIES: [&str; 18] = [
+    "Aquans",
+    "Amorphs",
+    "Arcana",
+    "Undead",
+    "Vermin",
+    "Demons",
+    "Dragons",
+    "Birds",
+    "Beasts",
+    "Plantoids",
+    "Lizards",
+    "Luminians",
+    "Luminions",
+    "Beastmen",
+    "Empty",
+    "Vorageans",
+    "Archaics",
+    "Elementals",
+];
 
 /// The facts the editor reads: the received selection and the capacity of the bound job.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,6 +73,8 @@ pub struct Data {
     pub selected: [u8; SLOT_MAX],
     /// Learned spells in ascending id order.
     pub learned: Vec<Choice>,
+    /// The applied Type filter: only spells of this family are listed.
+    pub filter: Option<u8>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,11 +111,17 @@ impl Data {
             .sum()
     }
 
-    /// The choice list: the Type header, Remove All, then every learned spell.
+    /// The choice list: the Type header, Remove All, then every learned spell of the
+    /// applied family.
     pub fn rows(&self) -> Vec<Row> {
         [Row::Type, Row::RemoveAll]
             .into_iter()
-            .chain(self.learned.iter().map(|choice| Row::Spell(choice.id)))
+            .chain(
+                self.learned
+                    .iter()
+                    .filter(|choice| self.filter.is_none() || choice.family == self.filter)
+                    .map(|choice| Row::Spell(choice.id)),
+            )
             .collect()
     }
 
@@ -160,6 +194,15 @@ pub fn help(choices_open: bool, row: Option<Row>) -> &'static str {
     }
 }
 
+/// Title-bar text: the Type window renames the bar to "Type Refine".
+pub fn title(families_open: bool) -> &'static str {
+    if families_open {
+        "Type Refine"
+    } else {
+        "Blue Magic"
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Focus {
     #[default]
@@ -175,6 +218,12 @@ pub struct Cursor {
     pub slot_offset: usize,
     pub row: usize,
     pub row_offset: usize,
+    /// The Type window: `Some(row)` while it is open, with its highlighted family.
+    pub families: Option<usize>,
+    /// The family the Type window highlights when it next opens.
+    pub family_row: usize,
+    /// The applied Type filter, a one-based position in [`FAMILIES`].
+    pub filter: Option<u8>,
     /// The Remove All confirmation: `Some(true)` while Yes is highlighted. It opens on No.
     pub prompt: Option<bool>,
 }
@@ -226,6 +275,30 @@ impl Cursor {
     pub fn close_choices(&mut self) {
         self.focus = Focus::Slots;
         self.prompt = None;
+        self.families = None;
+    }
+
+    /// Opens the Type window on the family it last highlighted.
+    pub fn open_families(&mut self) {
+        self.families = Some(self.family_row.min(FAMILIES.len() - 1));
+    }
+
+    pub fn move_family(&mut self, dy: i32) {
+        if let Some(row) = &mut self.families {
+            *row = row
+                .saturating_add_signed(dy as isize)
+                .min(FAMILIES.len() - 1);
+            self.family_row = *row;
+        }
+    }
+
+    /// Applies the highlighted family as the filter and returns to the top of the choices.
+    pub fn apply_family(&mut self) {
+        if let Some(row) = self.families.take() {
+            self.filter = u8::try_from(row + 1).ok();
+            self.row = 0;
+            self.row_offset = 0;
+        }
     }
 
     pub fn move_row(&mut self, dy: i32, rows: usize) {
@@ -288,8 +361,10 @@ mod tests {
                 .map(|index| Choice {
                     id: SPELL_ID_BASE + index,
                     cost: Some(if index == 1 { 3 } else { 1 }),
+                    family: Some(if index % 2 == 0 { 2 } else { 1 }),
                 })
                 .collect(),
+            filter: None,
         }
     }
 
@@ -404,6 +479,34 @@ mod tests {
     }
 
     #[test]
+    fn the_applied_family_narrows_the_spell_rows_and_resets_the_cursor() {
+        let mut data = data(20, 55, &[]);
+        let mut cursor = Cursor::default();
+        cursor.open_choices(&data);
+        cursor.move_row(5, data.rows().len());
+        cursor.open_families();
+        assert_eq!(cursor.families, Some(0));
+        cursor.move_family(1);
+        cursor.apply_family();
+        assert_eq!(
+            (cursor.filter, cursor.row, cursor.row_offset),
+            (Some(2), 0, 0)
+        );
+        assert_eq!(cursor.families, None);
+        data.filter = cursor.filter;
+        let rows = data.rows();
+        assert_eq!(rows.len(), 2 + 15);
+        assert!(rows[2..]
+            .iter()
+            .all(|row| matches!(row, Row::Spell(id) if relative_index(*id).unwrap() % 2 == 0)));
+        // The window reopens on the family it last highlighted.
+        cursor.open_families();
+        assert_eq!(cursor.families, Some(1));
+        cursor.move_family(100);
+        assert_eq!(cursor.families, Some(17));
+    }
+
+    #[test]
     fn remove_all_needs_a_set_spell() {
         assert_eq!(data(20, 55, &[]).remove_all(), None);
         assert_eq!(data(20, 55, &[(3, 4)]).remove_all(), Some(Edit::RemoveAll));
@@ -418,6 +521,9 @@ mod tests {
             row: 4,
             row_offset: 2,
             prompt: Some(true),
+            families: Some(3),
+            family_row: 3,
+            filter: Some(2),
         };
         assert_eq!(
             cursor.closed(),

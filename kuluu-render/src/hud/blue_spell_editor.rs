@@ -7,12 +7,17 @@
 //! Without the UI plugin the editor opens blank; without the menu plugin it never opens.
 //!
 //! The status panel is the status sidebar's model, drawn at the left of the slots. The
-//! monster-family Type filter window is not drawn yet.
+//! Type window lists the monster families at the top right while it is open.
+//! Spell icons come from the catalogue art when it is loaded and are left out otherwise.
 
 mod model;
 
 use bevy::prelude::*;
 
+use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
+
+use crate::catalogue_art::CatalogueArt;
+use crate::hud::catalogue_menu::spawn_prepared;
 use crate::hud::chrome::menu_frame;
 use crate::hud::style::{space, text_font, theme, Length};
 use crate::input_mode::{InputMode, MenuKind};
@@ -27,6 +32,7 @@ pub struct ChoiceLine {
     pub set: bool,
     /// Choosing it can change the set; a refused row is drawn faint.
     pub enabled: bool,
+    pub icon: Option<CatalogueIconSelectors>,
 }
 
 /// The detail pane for the highlighted spell.
@@ -49,6 +55,8 @@ pub struct ViewData {
     pub status: Option<crate::hud::status_sidebar::StatusSidebarModel>,
     /// One entry per visible slot: the set spell's name, or `None` when empty.
     pub slots: Vec<Option<String>>,
+    /// The icon of each slot's spell, in step with `slots`.
+    pub slot_icons: Vec<Option<CatalogueIconSelectors>>,
     pub used: u16,
     pub max: u16,
     pub choices: Vec<ChoiceLine>,
@@ -60,6 +68,15 @@ pub struct ViewData {
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
 pub struct BlueSpellView(pub Option<ViewData>);
 
+/// The help-bar title: "Type Refine" while the Type window is open, else "Blue Magic".
+pub fn title_text(view: &BlueSpellView) -> &'static str {
+    title(
+        view.0
+            .as_ref()
+            .is_some_and(|view| view.cursor.families.is_some()),
+    )
+}
+
 /// The help-bar text while the editor is the open menu level.
 pub fn help_text(view: &BlueSpellView) -> String {
     view.0
@@ -70,6 +87,9 @@ pub fn help_text(view: &BlueSpellView) -> String {
 
 #[derive(Component)]
 struct EditorRoot;
+
+#[derive(Component)]
+struct FamilyRoot;
 
 pub struct BlueSpellEditorUiPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
@@ -86,7 +106,7 @@ impl BlueSpellEditorUiPlugin {
 impl Plugin for BlueSpellEditorUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<BlueSpellView>()
-            .add_systems(self.spawn_schedule, spawn_root)
+            .add_systems(self.spawn_schedule, (spawn_root, spawn_family_root))
             .add_systems(Update, draw);
     }
 }
@@ -111,12 +131,38 @@ fn spawn_root(mut commands: Commands) {
     ));
 }
 
+fn spawn_family_root(mut commands: Commands) {
+    commands.spawn((
+        crate::components::InGameEntity,
+        FamilyRoot,
+        GlobalZIndex(crate::hud::style::WINDOW_Z),
+        crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::RightMenus),
+        Node {
+            flex_direction: FlexDirection::Column,
+            display: Display::None,
+            ..default()
+        },
+    ));
+}
+
+/// Icon option the catalogue art qualifies; the editor draws the same icons as the lists.
+const ICON_OPTION: CatalogueIconOption = CatalogueIconOption::Alternate;
+
+#[derive(Default)]
+struct Shown {
+    data: Option<ViewData>,
+    icons_ready: bool,
+}
+
 fn draw(
     mode: Res<InputMode>,
     view: Res<BlueSpellView>,
+    art: Option<Res<CatalogueArt>>,
+    images: Option<Res<Assets<Image>>>,
     mut root_q: Query<(Entity, &mut Node), With<EditorRoot>>,
+    mut family_q: Query<(Entity, &mut Node), (With<FamilyRoot>, Without<EditorRoot>)>,
     mut commands: Commands,
-    mut shown: Local<Option<ViewData>>,
+    mut shown: Local<Shown>,
 ) {
     let Ok((root, mut node)) = root_q.single_mut() else {
         return;
@@ -127,18 +173,124 @@ fn draw(
             node.display = Display::None;
             commands.entity(root).despawn_children();
         }
-        *shown = None;
+        if let Ok((family, mut family_node)) = family_q.single_mut() {
+            if family_node.display != Display::None {
+                family_node.display = Display::None;
+                commands.entity(family).despawn_children();
+            }
+        }
+        *shown = Shown::default();
         return;
     };
-    if shown.as_ref() == Some(data) {
+    let icons = Icons::new(art.as_deref(), images.as_deref());
+    let ready = icons.ready_for(data);
+    if shown.data.as_ref() == Some(data) && shown.icons_ready == ready {
         return;
     }
     node.display = Display::Flex;
     commands.entity(root).despawn_children();
     commands
         .entity(root)
-        .with_children(|root| build(root, data));
-    *shown = Some(data.clone());
+        .with_children(|root| build(root, data, &icons));
+    if let Ok((family, mut family_node)) = family_q.single_mut() {
+        commands.entity(family).despawn_children();
+        match data.cursor.families {
+            Some(row) => {
+                family_node.display = Display::Flex;
+                commands
+                    .entity(family)
+                    .with_children(|window| family_window(window, row));
+            }
+            None => family_node.display = Display::None,
+        }
+    }
+    shown.data = Some(data.clone());
+    shown.icons_ready = ready;
+}
+
+/// The catalogue art and images that draw spell icons. Rows draw no icon until both exist.
+struct Icons<'a> {
+    art: Option<&'a CatalogueArt>,
+    images: Option<&'a Assets<Image>>,
+}
+
+impl<'a> Icons<'a> {
+    fn new(art: Option<&'a CatalogueArt>, images: Option<&'a Assets<Image>>) -> Self {
+        Self { art, images }
+    }
+
+    fn element(
+        &self,
+        selectors: CatalogueIconSelectors,
+    ) -> Option<&'a crate::catalogue_art::PreparedCatalogueElement> {
+        let element = self.art?.icon(selectors, Some(ICON_OPTION)).ok()?;
+        let images = self.images?;
+        (!element.parts().is_empty()
+            && element
+                .parts()
+                .iter()
+                .all(|part| images.contains(part.prepared.image.id())))
+        .then_some(element)
+    }
+
+    /// How many of the view's icons can be drawn now; a change redraws the editor.
+    fn ready_for(&self, data: &ViewData) -> bool {
+        data.slot_icons
+            .iter()
+            .flatten()
+            .chain(data.choices.iter().filter_map(|line| line.icon.as_ref()))
+            .all(|&selectors| self.element(selectors).is_some())
+    }
+
+    fn spawn(&self, parent: &mut ChildSpawnerCommands, icon: Option<CatalogueIconSelectors>) {
+        parent
+            .spawn(Node {
+                width: Length::points(ICON_BOX).val(),
+                height: Length::points(ICON_BOX).val(),
+                flex_shrink: 0.0,
+                ..default()
+            })
+            .with_children(|slot| {
+                if let Some(element) = icon.and_then(|icon| self.element(icon)) {
+                    spawn_prepared(slot, element, Vec2::ZERO, ICON_TINT, &mut Vec::new());
+                }
+            });
+    }
+}
+
+const ICON_BOX: f32 = 16.0;
+const ICON_TINT: u32 = 0x8080_8080;
+
+/// The Type window: the family names, the highlighted one drawn as the cursor row.
+fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
+    window
+        .spawn(frame(COLUMN_WIDTH * 0.6))
+        .with_children(|panel| {
+            label(panel, "Magic Spells", 10.0, theme::MUTED);
+            for (row, name) in FAMILIES.iter().enumerate() {
+                let selected = row == highlighted;
+                panel
+                    .spawn((
+                        Node {
+                            width: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(if selected {
+                            theme::CURSOR_BG
+                        } else {
+                            Color::NONE
+                        }),
+                    ))
+                    .with_children(|entry| {
+                        label(
+                            entry,
+                            *name,
+                            11.0,
+                            if selected { theme::CURSOR } else { theme::TEXT },
+                        );
+                    });
+            }
+        });
 }
 
 const COLUMN_WIDTH: f32 = 152.0;
@@ -171,7 +323,7 @@ fn frame_parts(
     (node, background, border)
 }
 
-fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
+fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     root.spawn(Node {
         flex_direction: FlexDirection::Column,
         row_gap: space::GUTTER.val(),
@@ -211,10 +363,10 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
             .with_children(|lists| {
                 lists
                     .spawn(frame(COLUMN_WIDTH))
-                    .with_children(|slots| slot_column(slots, data));
+                    .with_children(|slots| slot_column(slots, data, icons));
                 lists
                     .spawn(frame(COLUMN_WIDTH))
-                    .with_children(|choices| choice_column(choices, data));
+                    .with_children(|choices| choice_column(choices, data, icons));
             });
         if data.detail.is_some() {
             let mut detail = frame_parts(COLUMN_WIDTH);
@@ -234,7 +386,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
     }
 }
 
-fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
+fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Slots;
     for (slot, name) in data
@@ -277,13 +429,14 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
                 label(tile, format!("{:02}", slot + 1), 11.0, color);
             });
             if let Some(name) = name {
+                icons.spawn(line, data.slot_icons.get(slot).copied().flatten());
                 label(line, name.clone(), 11.0, theme::TEXT);
             }
         });
     }
 }
 
-fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
+fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     let cursor = &data.cursor;
     let active = cursor.focus == Focus::Choices;
     for (row, line) in data
@@ -297,6 +450,7 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
         p.spawn((
             Node {
                 width: Val::Percent(100.0),
+                column_gap: space::GUTTER.val(),
                 ..default()
             },
             BackgroundColor(if selected {
@@ -306,6 +460,7 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
             }),
         ))
         .with_children(|entry| {
+            icons.spawn(entry, line.icon);
             let color = if line.set {
                 theme::GOOD
             } else if !line.enabled {
