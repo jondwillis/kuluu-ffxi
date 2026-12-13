@@ -1,0 +1,18 @@
+{
+ "name": "zone-arrival-gm-zone-100-entities-w-impl-a-20261213",
+ "specs": [
+  "entities[name=Laillera].name",
+  "entities[name=Colmaie].name",
+  "entities[name=Field Manual].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "GM !zone 100 from 231 (w-impl-a): zone NPCs present after arrival",
+ "recorded_at": 1797144185,
+ "ref": {
+  "entities[name=Laillera].name": "Laillera",
+  "entities[name=Colmaie].name": "Colmaie",
+  "entities[name=Field Manual].name": "Field Manual"
+ },
+ "ref_missing": []
+}

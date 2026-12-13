@@ -65,11 +65,9 @@
   {
    "family": "zone",
    "scenario": "Zone arrival: other players and NPCs fade in",
-   "status": "different",
-   "bead": "kuluu-next-faa5",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
-   "reason_class": "needs-fix",
-   "reason": "Reference fades other players and NPCs in after arrival; Kuluu shows them at once in the first world frame.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/trial-goldens/zone-arrival-gm-zone-100-entities-w-impl-a-20261213.json; paired GM !zone 100 from 231 to West Ronfaure (w-impl-a, main 0109fcf5e, baseline profile): NPCs Laillera and Colmaie drawn translucent for about 0.5 s then solid in both clients (Kuluu 8.19-8.49 s, reference 15.26-15.5 s after the command; frames in build/w-impl-a/gm2, local)",
    "identity": "november"
   },
   {
