@@ -1,0 +1,41 @@
+{
+ "schema": "terrain-corner-packet-cadence/1",
+ "actor": "impl-cc-w-z",
+ "date": "2026-12-13",
+ "beads": ["kuluu-next-0cy.24", "kuluu-next-0cy.6"],
+ "identity": {
+  "reference": "run-reference.py --reference-profile baseline, game 30261102_0, Shadecheck, control port 54320, c2s packet tap (reference_packet_tap.py install --direction c2s --ids 0x015 --payload)",
+  "kuluu": "branch impl-cc-w-z-24 on main 0acbc259b, debug native-window build, --menu-profile baseline, --fps-cap 60, Shadenative, map_packet trace of out 0x015, KULUU_WALKER_BRANCH",
+  "server": "local server slot 0 (synthetic provider, not LSB-produced behaviour)",
+  "scenario": "zone 231 !pos, camera aimed with camera_view.py and numpad8 held 3 s on each client; reference aim open loop (--start-rot 14.3, --look-rot 228.8 for the corner, 208 for open ground)"
+ },
+ "corner_end_point": {
+  "start": "142.849, 140.075 (reference-terrain-20261031 interior-corner start)",
+  "stored_reference_end": [144.895, 142.919],
+  "reference_live_ends": [[144.997, 143.054], [144.929, 142.886], [145.046, 143.016], [145.028, 143.025]],
+  "kuluu_live_ends": [[145.008, 143.043], [145.063, 143.106], [145.008, 143.043], [145.063, 143.106]],
+  "max_distance_between_clients": 0.15,
+  "tolerance": 0.25,
+  "verdict": "matched",
+  "golden": "docs/trial-goldens/terrain-cathedral-corner-end-impl-cc-w-z.json (2 paths, tol 0.25, recorded from the live reference, match true)",
+  "note": "The earlier 0.25 yalm end gap came from an older Kuluu build; the reference itself spreads 0.17 between runs. Corner jitter shape and heading remain on kuluu-next-0cy.11."
+ },
+ "c2s_0x015_cadence": {
+  "reference": {"interval_s": "0.408-0.415 in 6 runs", "frames_between": 12, "idle_and_moving": "same", "step_per_packet_running": "2.04-2.06 yalm, then 1.5-1.7 at the stop"},
+  "kuluu": {"interval_s": "0.099-0.102 while moving, 0.2 when two steps stand still, sometimes 0.5 after a stall", "step_per_packet_running": "0.5 yalm (0.33-0.9)"},
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-0cy.25"
+ },
+ "heading_byte": {
+  "reference_corner": "jitters 212-226 while in contact (0, 221, 217, 222, 218, 225, 226, 223, 213), later settles on one value of 213, 26 or 226 per run",
+  "reference_straight": "195 on the run, 207-225 on the stop turn",
+  "kuluu": "221 constant at the corner, 192 constant straight (the request byte)",
+  "verdict": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-0cy.11",
+  "note": "Matches the earlier published-heading rows: the reference sends the filtered heading."
+ },
+ "not_covered": ["queued partial-frame input", "variable render cadence", "correction-failure runs"],
+ "scratch": "build/impl-cc-w-z (not in Git): corner.py open.py aim.py, ref_tap_*.json, kul_log_*.txt"
+}

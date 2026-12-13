@@ -1,0 +1,16 @@
+{
+ "name": "terrain-cathedral-corner-end-impl-cc-w-z",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.25,
+ "note": "kuluu-next-0cy.24: 231 cathedral interior corner, !pos 142.849 0 140.075, camera aimed along the corner path, numpad8 3 s, end point after release; local server slot 0",
+ "recorded_at": 1797163264,
+ "ref": {
+  "player.position.x": 145.028,
+  "player.position.y": 143.025
+ },
+ "ref_missing": []
+}
