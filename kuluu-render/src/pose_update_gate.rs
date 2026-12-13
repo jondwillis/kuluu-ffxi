@@ -63,6 +63,8 @@ pub struct ActorPoseSchedule {
     skipped_last: bool,
     published: bool,
     hold: bool,
+    published_total: u64,
+    held_total: u64,
 }
 
 impl ActorPoseSchedule {
@@ -75,10 +77,18 @@ impl ActorPoseSchedule {
         };
         self.hold = candidate && !self.skipped_last;
         self.skipped_last = self.hold;
-        if !self.hold {
+        if self.hold {
+            self.held_total += 1;
+        } else {
             self.published = true;
+            self.published_total += 1;
         }
         self.hold
+    }
+
+    /// Frames that published a pose, and frames that held the previous one.
+    pub fn totals(&self) -> (u64, u64) {
+        (self.published_total, self.held_total)
     }
 
     /// Whether this frame's decision holds the previous pose.

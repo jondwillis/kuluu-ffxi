@@ -1727,7 +1727,7 @@ pub struct FfxiRenderActor {
     skin_slot: u32,
     instance_slots: Vec<u32>,
     /// Config Animation Frame Rate schedule: whether this frame's pose is published.
-    pub(crate) pose_schedule: crate::pose_update_gate::ActorPoseSchedule,
+    pub pose_schedule: crate::pose_update_gate::ActorPoseSchedule,
 
     pub inputs: ActorAnimInputs,
 
