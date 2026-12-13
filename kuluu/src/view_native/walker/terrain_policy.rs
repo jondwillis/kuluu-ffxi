@@ -23,6 +23,15 @@ fn install(app: &mut App, policy: TerrainPolicy) {
     );
     app.insert_resource(policy);
 }
+/// Reject a composition that omits both terrain policy plugins. Dispatch reads `TerrainPolicy`
+/// every fixed tick, so the app stops at startup and names the plugins it needs.
+pub(crate) fn require_owner(app: &App) {
+    assert!(
+        app.world().contains_resource::<TerrainPolicy>(),
+        "terrain collision requires exactly one policy owner: add \
+         ReferenceTerrainCollisionPlugin or SmoothedTerrainCollisionPlugin"
+    );
+}
 impl Plugin for ReferenceTerrainCollisionPlugin {
     fn build(&self, app: &mut App) {
         install(app, TerrainPolicy::Reference);

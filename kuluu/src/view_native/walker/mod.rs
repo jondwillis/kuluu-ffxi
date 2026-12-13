@@ -269,4 +269,7 @@ impl Plugin for WalkerPlugin {
             debug::update_stair_debug_snapshot_system.run_if(in_state(super::AppPhase::InGame)),
         );
     }
+    fn finish(&self, app: &mut App) {
+        terrain_policy::require_owner(app);
+    }
 }
