@@ -222,6 +222,12 @@ fn set_jobs_raw(world: &mut World, main: &str, sub: u8, sub_lv: u8) {
     member.main_job = job_id(main);
     member.sub_job = sub;
     member.sub_job_lv = sub_lv;
+    scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+        main_job: job_id(main),
+        main_level: 99,
+        sub_job: sub,
+        sub_level: sub_lv,
+    });
 }
 
 fn set_jobs(world: &mut World, code: &str, support: bool) {
@@ -248,6 +254,23 @@ fn support_job_counts_only_with_a_support_level() {
     set_jobs_raw(&mut world, "WAR", job_id("THF"), 49);
     relatch(&mut world);
     assert!(dot(&mut world, MOB_ID).is_some());
+}
+
+#[test]
+fn gate_waits_for_the_support_job_before_latching() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    // Party row and job levels name only the main job: no latch yet.
+    world.run_system_once(update_compass_dots).unwrap();
+    world
+        .resource_mut::<SceneState>()
+        .snapshot
+        .received_clistatus_jobs = None;
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_none());
+    set_jobs_raw(&mut world, "WHM", job_id("THF"), 49);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_some(), "CLISTATUS then latches");
 }
 
 #[test]

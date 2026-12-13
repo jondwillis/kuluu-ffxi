@@ -633,7 +633,14 @@ const MONEY_PLUS: (f32, f32) = (75.0, 2.0);
 const MONEY_MINUS: (f32, f32) = (75.0, 40.0);
 const MONEY_CAP: (f32, f32) = (128.0, 34.0);
 /// The place being stepped: orange text, no cell fill.
-const MONEY_ACTIVE: Color = Color::srgb(230.0 / 255.0, 159.0 / 255.0, 116.0 / 255.0);
+const MONEY_ACTIVE: Color = Color::Srgba(bevy::color::palettes::css::DARK_ORANGE);
+/// The active amount well's focus fill, a salmon red.
+const COUNTER_WELL_FOCUS: Color = Color::Srgba(bevy::color::palettes::css::INDIAN_RED);
+/// The spin arrows' pink.
+const COUNTER_ARROW: Color = Color::Srgba(bevy::color::palettes::css::HOT_PINK);
+/// Spin arrow box and glyph sizes, near the reference's triangle size.
+const COUNTER_ARROW_BOX: f32 = 18.0;
+const COUNTER_ARROW_GLYPH: f32 = 15.0;
 
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     use crate::hud::chrome::{menu_frame, unfocused_menu_frame};
@@ -1033,15 +1040,14 @@ pub(crate) struct TradeCounterDat;
 #[derive(Component)]
 pub(crate) struct TradeCounterArrow;
 
-/// Owned counter chrome in the moneyctr layout: gil coin, digit well and four
-/// spin arrows, placed from the same button origins as the retail groups.
+/// Owned counter chrome in the moneyctr layout: a focus-filled digit well and
+/// four spin arrows, placed from the same button origins as the retail groups.
 const COUNTER_ARROWS: [(&str, f32, f32); 4] = [
     ("\u{25c4}", 20.0, 22.0),
     ("\u{25ba}", 137.0, 22.0),
     ("\u{25bc}", 60.0, 41.0),
     ("\u{25b2}", 60.0, 6.0),
 ];
-const COUNTER_COIN: (f32, f32) = (36.0, 3.0);
 
 fn spawn_owned_counter(layer: &mut ChildSpawnerCommands) {
     let at = |x: f32, y: f32| Node {
@@ -1067,35 +1073,30 @@ fn spawn_owned_counter(layer: &mut ChildSpawnerCommands) {
                 Node {
                     width: style::Length::points(w + 4.0).val(),
                     height: style::Length::points(h + 4.0).val(),
-                    border: UiRect::all(style::Length::points(1.0).val()),
-                    border_radius: BorderRadius::all(style::Length::points(3.0).val()),
                     ..at(x - 2.0, y - 2.0)
                 },
-                BackgroundColor(theme::CELL_BG),
-                BorderColor::all(theme::CELL_EDGE),
+                BackgroundColor(COUNTER_WELL_FOCUS),
             ));
-            owned
-                .spawn(at(COUNTER_COIN.0, COUNTER_COIN.1))
-                .with_children(|coin| {
-                    coin.spawn(crate::hud::gil_panel::gil_coin());
-                });
             for (glyph, x, y) in COUNTER_ARROWS {
                 owned
                     .spawn((
                         TradeCounterArrow,
                         Node {
-                            width: style::Length::points(12.0).val(),
-                            height: style::Length::points(12.0).val(),
+                            width: style::Length::points(COUNTER_ARROW_BOX).val(),
+                            height: style::Length::points(COUNTER_ARROW_BOX).val(),
                             align_items: AlignItems::Center,
                             justify_content: JustifyContent::Center,
-                            ..at(x, y)
+                            ..at(
+                                x - (COUNTER_ARROW_BOX - 12.0) / 2.0,
+                                y - (COUNTER_ARROW_BOX - 12.0) / 2.0,
+                            )
                         },
                     ))
                     .with_children(|arrow| {
                         arrow.spawn((
                             Text::new(glyph),
-                            style::text_font(9.0),
-                            TextColor(theme::TITLE),
+                            style::text_font(COUNTER_ARROW_GLYPH),
+                            TextColor(COUNTER_ARROW),
                         ));
                     });
             }
@@ -1665,7 +1666,7 @@ mod tests {
     }
 
     #[test]
-    fn owned_counter_draws_coin_well_and_arrows_without_an_atlas() {
+    fn owned_counter_draws_well_and_arrows_without_a_coin_or_atlas() {
         use bevy::ecs::system::RunSystemOnce;
         // No atlas, DAT root or image resources exist: Owned must not need them.
         let (mut world, layer) = counter_world(crate::hud::HudCursorArt::Owned);
@@ -1678,7 +1679,7 @@ mod tests {
                 .query::<&crate::hud::gil_panel::GilCoin>()
                 .iter(&world)
                 .count(),
-            1
+            0
         );
         let arrows = world.query::<&TradeCounterArrow>().iter(&world).count();
         assert_eq!(arrows, 4);

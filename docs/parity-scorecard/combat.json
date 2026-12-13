@@ -2085,10 +2085,9 @@
   {
    "family": "combat",
    "scenario": "Main menu open when the player engages a mob: the menu is replaced by the engaged command menu",
-   "status": "different",
-   "evidence": "build/implement-c262-w23/f (ui-menu, ui-cs, cmb-menu); local LSB slot 0, 2026-12-12, kuluu-next-f6s0.72.33. Reference: menuwind replaced by playermo, status 1. Kuluu: Commands menu stays open, status 1.",
-   "reason": "Kuluu does not close the main menu at engage. Filed kuluu-next-ptu4.30.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "build/implement-c262-w23/f (ui-menu, ui-cs, cmb-menu); local LSB slot 0, 2026-12-12, kuluu-next-f6s0.72.33. Reference: menuwind replaced by playermo, status 1. Kuluu: Commands menu stays open, status 1. Re-trial 2026-12-12 Kuluu commit b7db00528 (implement-c262-w26, local LSB slot 0, synmob 268): frames build/implement-c262-w26/menu-after/pair_kuluu.png show status 1 with the engaged Commands list (Switch Target first) and the main menu closed.",
+   "reason": "Kuluu closes the main menu at engage and opens the engaged command menu, as the reference does.",
    "identity": "november",
    "bead": "kuluu-next-ptu4.30"
   }

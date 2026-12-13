@@ -233,4 +233,18 @@ Ten open census gaps now own the unmapped items. Items that an existing gap alre
 Covered by existing gaps, not filed: Area Display and Target Expressions effects; Effects: 12 relation pairs and Screen shaking; Auto-disconnect values 20 to 60; Macro Palette Size and Position effects; Chat Filters lot results and synthesis/fishing results.
 Pad remapping (FFXiPadConfig.exe) and pad hotplug (platform behaviour) are scope exclusions.
 
-The [discovery audit](../feature-census-discovery-audit.json) surface `settings-and-bindings` has 112 candidates: 81 observed, 7 alias, 3 shared mechanism, 16 gap and 5 excluded.
+## Status (2026-12-13, kuluu-next-f6s0.68)
+
+All ten gaps above are now scored by paired trials. The Part 3 lists describe the state at the first pass.
+The Gamma, Window 2 and Reactive OFF gaps are scored too (see the Bead notes).
+
+The [discovery audit](../feature-census-discovery-audit.json) surface `settings-and-bindings` has 112 candidates.
+Dispositions: 97 observed, 7 alias, 3 shared mechanism, 5 excluded, 0 gap.
+Each candidate links scorecard rows or census gaps. The audit totals script reports the same counts.
+
+Differences found stay with their own Beads as `needs-fix` children of kuluu-next-f6s0.68:
+Key Assignment digit, slash and backtick keys (.6, .1, .12), the Commands list second page (.7), Tab cycling (.8),
+sub-target cursor (.2), Attack key (.3), pad defaults (.4) and per-character key storage (.10, undecided).
+Camera Home return, Ctrl+Up/Down, Alt+Up and PageUp, and Ctrl+D step belong to implement.
+
+Not covered here: launcher-level settings (excluded) and title-screen Config beyond the lobby row.
