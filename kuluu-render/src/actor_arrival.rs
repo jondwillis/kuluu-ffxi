@@ -168,8 +168,8 @@ pub enum WholeActorFadeKind {
     Departure,
     /// No ramp of its own. It carries a [`RoutineActorColour`] to the draw and ends with it.
     Routine,
-    /// The own character's arrival while the zone arrival withholds it
-    /// ([`ZoneArrivalState::withholds_self`]). The actor draws nothing; on release the fade
+    /// An arrival while the zone arrival withholds it
+    /// ([`ZoneArrivalState::withholds_self`], [`ZoneArrivalState::withholds_others`]). The actor draws nothing; on release the fade
     /// restarts as [`Self::Arrival`].
     Withheld,
 }
@@ -306,7 +306,10 @@ fn start_whole_actor_fade(
     selves: Query<(), With<IsSelf>>,
 ) {
     let baseline = !enhanced_selected(owners.as_deref(), settings.as_deref());
-    let withhold_self = arrival.is_some_and(|state| state.withholds_self());
+    let withhold_self = arrival.as_ref().is_some_and(|state| state.withholds_self());
+    let withhold_others = arrival
+        .as_ref()
+        .is_some_and(|state| state.withholds_others());
     for look in published.read() {
         // A rider that only mounts or dismounts stays opaque. A fade already
         // in progress restarts, because its parts belonged to the old root.
@@ -316,7 +319,8 @@ fn start_whole_actor_fade(
         let mut wire = commands.entity(look.wire_entity);
         wire.try_remove::<WholeActorFade>();
         if baseline {
-            let kind = if withhold_self && selves.contains(look.wire_entity) {
+            let is_self = selves.contains(look.wire_entity);
+            let kind = if (is_self && withhold_self) || (!is_self && withhold_others) {
                 WholeActorFadeKind::Withheld
             } else {
                 WholeActorFadeKind::Arrival
@@ -466,6 +470,7 @@ fn tick_whole_actor_fade(
     parts: Query<(&FfxiInstanceSlot, Option<&RenderLayers>), With<WholeActorFadePart>>,
     depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
     mut registry: ResMut<FfxiSkinRegistry>,
+    selves: Query<(), With<IsSelf>>,
 ) {
     for (wire, mut fade, colour) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
@@ -474,9 +479,14 @@ fn tick_whole_actor_fade(
         };
         // A released self restarts as an ordinary arrival. The replacement restores the parts
         // and gives them their depth siblings again.
-        if fade.kind == WholeActorFadeKind::Withheld
-            && !arrival.as_ref().is_some_and(|state| state.withholds_self())
-        {
+        let still_withheld = arrival.as_ref().is_some_and(|state| {
+            if selves.contains(wire) {
+                state.withholds_self()
+            } else {
+                state.withholds_others()
+            }
+        });
+        if fade.kind == WholeActorFadeKind::Withheld && !still_withheld {
             commands.entity(wire).insert(WholeActorFade {
                 elapsed: 0.0,
                 actor_root: fade.actor_root,
@@ -915,14 +925,20 @@ mod tests {
         for _ in 0..40 {
             next_frame(&mut app);
         }
-        assert!(app.world().get::<WholeActorFade>(wire).is_some());
-        for &(_, slot) in &parts {
-            assert_eq!(gain(&mut app, slot), composite_gain(8));
-        }
+        assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Withheld));
         app.world_mut()
             .resource_mut::<ZoneArrivalState>()
             .publish(ZoneArrivalPhase::Streaming);
-        for _ in 0..20 {
+        next_frame(&mut app);
+        assert_eq!(
+            fade_kind(&app, wire),
+            Some(WholeActorFadeKind::Withheld),
+            "the world shows before the other actors"
+        );
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .advance_streaming(crate::zone_arrival::OTHERS_ARRIVAL_DELAY);
+        for _ in 0..21 {
             next_frame(&mut app);
         }
         assert!(app.world().get::<WholeActorFade>(wire).is_none());
@@ -1016,7 +1032,7 @@ mod tests {
         let (root, parts) = spawn_actor(&mut app);
         let wire = app.world_mut().spawn(FfxiRenderRoot(root)).id();
         publish(&mut app, wire, root);
-        assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Arrival));
+        assert_eq!(fade_kind(&app, wire), Some(WholeActorFadeKind::Withheld));
 
         app.world_mut().entity_mut(wire).insert(IsSelf);
         next_frame(&mut app);
@@ -1067,7 +1083,7 @@ mod tests {
     }
 
     #[test]
-    fn other_actors_and_a_settled_self_are_not_withheld() {
+    fn other_actors_appear_after_the_delay_and_a_settled_self_is_not_withheld() {
         use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
         let mut app = arrival_app(ActorArrivalPlugins, false);
         app.init_resource::<ZoneArrivalState>();
@@ -1078,6 +1094,11 @@ mod tests {
         let (npc_root, _) = spawn_actor(&mut app);
         publish(&mut app, npc, npc_root);
         let kind = |app: &App, wire| app.world().get::<WholeActorFade>(wire).map(|f| f.kind);
+        assert_eq!(kind(&app, npc), Some(WholeActorFadeKind::Withheld));
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .advance_streaming(crate::zone_arrival::OTHERS_ARRIVAL_DELAY);
+        next_frame(&mut app);
         assert_eq!(kind(&app, npc), Some(WholeActorFadeKind::Arrival));
 
         // A look change in normal play fades the self in at once.

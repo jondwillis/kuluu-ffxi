@@ -14,6 +14,12 @@ use bevy::prelude::*;
 /// (walked zone line, kuluu-next-faa5 notes) after the first world frame.
 pub const SELF_ARRIVAL_DELAY: Duration = Duration::from_millis(1350);
 
+/// How long other actors stay undrawn after the world first shows. In the paired GM zone change
+/// (kuluu-next-faa5, West Ronfaure gate) the reference NPCs began their fade-in 7.3 to 7.5 s
+/// after the first world frame and were solid by 7.9 s. The Streaming minimum
+/// (`STREAMING_MIN_SECS` in the zone transition owner) ends the withhold when it comes first.
+pub const OTHERS_ARRIVAL_DELAY: Duration = Duration::from_millis(7200);
+
 /// Where a zone arrival stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ZoneArrivalPhase {
@@ -75,11 +81,34 @@ impl ZoneArrivalState {
             ZoneArrivalPhase::Ready => false,
         }
     }
+
+    /// Whether other actors must stay undrawn: during Loading, and during the first
+    /// [`OTHERS_ARRIVAL_DELAY`] of Streaming.
+    pub fn withholds_others(&self) -> bool {
+        match self.phase {
+            ZoneArrivalPhase::Loading => true,
+            ZoneArrivalPhase::Streaming => self.streamed < OTHERS_ARRIVAL_DELAY,
+            ZoneArrivalPhase::Ready => false,
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_actors_wait_longer_than_the_own_character() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.advance_streaming(SELF_ARRIVAL_DELAY);
+        assert!(!state.withholds_self());
+        assert!(state.withholds_others());
+        state.advance_streaming(OTHERS_ARRIVAL_DELAY);
+        assert!(!state.withholds_others());
+        state.publish(ZoneArrivalPhase::Loading);
+        assert!(state.withholds_others());
+    }
 
     #[test]
     fn a_new_loading_phase_starts_a_new_generation() {
