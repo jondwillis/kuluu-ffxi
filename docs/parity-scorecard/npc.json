@@ -3915,12 +3915,11 @@
   {
    "family": "npc",
    "scenario": "Survival Guide: destination map sheet markers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.22",
-   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json",
+   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json; Kuluu frame artifacts/build-implement-d933-w16/f/w3_kuluu.png at commit 09acec915 vs stored reference e1_ref.png",
    "identity": "november",
-   "reason": "Needs-fix: reference draws guide label, ticks and name watermark; Kuluu draws one tick.",
-   "reason_class": "needs-fix"
+   "reason": "Fresh Kuluu frame draws the Survival Guide label at the guide, four ticks at the reference offsets and the faint name watermark; the map sits about 20 px lower and the ticks are smaller than the reference arrows, within tolerance."
   }
  ]
 }
