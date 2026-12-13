@@ -1967,11 +1967,11 @@
   {
    "family": "content",
    "scenario": "Limbus Temenos Coffer improved tally: zone text 7296 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.99",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'in 28 days (Earth time).' Kuluu prints 'in 28 {Choice:1} [days/hours/hour or less] (Earth time).' with the choice token and list unresolved. Seen on Coffer #3 and #4.",
+   "reason_class": null,
+   "reason": "Matched 2026-12-13: Kuluu main f88af83c3 on local slot 1 (synthetic provider, synTally 2, Coffer #3) prints 'Notorious monster vanquishing information will affect Temenos Coffers in 28 days (Earth time).', as the reference did.",
    "identity": "november"
   },
   {
