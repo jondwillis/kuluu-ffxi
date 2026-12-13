@@ -319,6 +319,7 @@ pub(super) fn receive(
     player: u32,
     position: Position,
 ) {
+    use crate::event_dialog::group_roster;
     use ffxi_proto::{decode, map};
     dialog.note_player_id(player);
     match sub.opcode {
@@ -390,6 +391,32 @@ pub(super) fn receive(
                 if let Some(t) = decode::LookData::retail_type(sub.opcode, sub.data) {
                     dialog.note_entity_type(head.unique_no, head.act_index, t);
                 }
+            }
+        }
+        map::s2c::GROUP_TBL => {
+            if let Ok(table) = decode::GroupTbl::decode(sub.data) {
+                let entries: Vec<_> = table
+                    .members
+                    .iter()
+                    .map(|entry| group_roster::GroupTableEntry {
+                        identity: entry.unique_no,
+                        table_position: entry.act_index,
+                        party_no: entry.party_no,
+                        zone: entry.zone_no,
+                    })
+                    .collect();
+                dialog.note_group_table(sub.data[0], &entries);
+            }
+        }
+        map::s2c::GROUP_LIST => {
+            if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data) {
+                dialog.note_group_list(group_roster::GroupListRecord {
+                    kind: attrs.kind,
+                    identity: attrs.unique_no,
+                    table_position: attrs.act_index,
+                    member_number: extra.member_number,
+                    party_no: extra.party_no,
+                });
             }
         }
         map::s2c::EVENTUCOFF => match super::eventucoff_mode_of(sub.data) {
@@ -709,6 +736,63 @@ mod tests {
         receive_identity(&mut first, actor, 1, false);
         let second = crate::event_dialog::DialogSession::new(None, "test".into());
         assert_eq!(second.published_actor_table_position(actor), None);
+    }
+
+    fn receive_group(session: &mut crate::event_dialog::DialogSession, opcode: u16, data: &[u8]) {
+        receive(
+            session,
+            &mut Default::default(),
+            &ffxi_proto::framing::SubPacket {
+                opcode,
+                sequence: 0,
+                data,
+            },
+            7,
+            Position::default(),
+        );
+    }
+
+    #[test]
+    fn group_packets_feed_member_numbers_and_party_bits_to_the_roster() {
+        let mate = 0x0001_0002;
+        let mut session = crate::event_dialog::DialogSession::new(None, "test".into());
+        let mut table = vec![0; 4 + 24];
+        table[0] = 5;
+        for (entry, (identity, act_index, flags)) in
+            [(7u32, 1u16, 1u8), (mate, 2, 1)].iter().enumerate()
+        {
+            let at = 4 + entry * 12;
+            table[at..at + 4].copy_from_slice(&identity.to_le_bytes());
+            table[at + 4..at + 6].copy_from_slice(&act_index.to_le_bytes());
+            table[at + 6] = *flags;
+            table[at + 8..at + 10].copy_from_slice(&238u16.to_le_bytes());
+        }
+        receive_group(&mut session, ffxi_proto::map::s2c::GROUP_TBL, &table);
+        let mut list = vec![0; 40];
+        for (identity, member_number) in [(mate, 11u8), (7, 10)] {
+            list[..4].copy_from_slice(&identity.to_le_bytes());
+            list[16] = 1;
+            list[20..22].copy_from_slice(&0x41u16.to_le_bytes());
+            list[22] = member_number;
+            receive_group(&mut session, ffxi_proto::map::s2c::GROUP_LIST, &list);
+        }
+        let group = session.group_roster();
+        assert_eq!(group.local_identity, 7);
+        assert_eq!(group.local_party_no, 1);
+        let members: Vec<_> = group
+            .members
+            .iter()
+            .map(|m| {
+                (
+                    m.identity,
+                    m.table_position,
+                    m.member_number,
+                    m.party_no,
+                    m.zone,
+                )
+            })
+            .collect();
+        assert_eq!(members, [(7, 0x41, 10, 1, 238), (mate, 0x41, 11, 1, 238)]);
     }
 
     #[test]

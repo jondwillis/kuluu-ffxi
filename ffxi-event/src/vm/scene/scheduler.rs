@@ -130,6 +130,8 @@ pub(super) struct Scheduler {
     pub publications: BTreeMap<u32, u16>,
     /// Session providers require identity currency; raw standalone fixtures retain their setup mode.
     pub require_current: bool,
+    /// Group-zero roster that member selectors read. Empty until a session provider attaches.
+    pub group: super::GroupRoster,
     generation: u64,
     pub elapsed: Option<f32>,
     pub event_signals: Arc<Mutex<EventSignals>>,
@@ -147,6 +149,7 @@ impl Scheduler {
             actors: BTreeMap::new(),
             publications: BTreeMap::new(),
             require_current: false,
+            group: Default::default(),
             generation: 1,
             elapsed: None,
             event_signals,
@@ -338,6 +341,11 @@ impl Scheduler {
                 self.publications.remove(&actor);
             }
         }
+    }
+
+    /// True when the entity table currently holds `actor` at `table_position`.
+    pub fn published_at(&self, actor: u32, table_position: u16) -> bool {
+        self.publications.get(&actor) == Some(&table_position)
     }
 
     /// True when `actor` has a current publication. A literal identity also needs

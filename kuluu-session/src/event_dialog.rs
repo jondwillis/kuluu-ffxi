@@ -243,6 +243,8 @@ pub struct DialogSession {
     /// research/XiEvents/OpCodes/0x005B.md
     entity_types: std::collections::HashMap<u32, u8>,
     actor_table_positions: std::collections::HashMap<u32, u16>,
+    /// Party and alliance records that event member selectors resolve through.
+    group: ffxi_event::vm::scene::GroupRoster,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -324,6 +326,7 @@ impl DialogSession {
             entity_positions: std::collections::HashMap::new(),
             entity_types: std::collections::HashMap::new(),
             actor_table_positions: std::collections::HashMap::new(),
+            group: Default::default(),
             weather_forecast: None,
             game_clock: None,
             pending_motion_holds: std::collections::HashMap::new(),
@@ -523,6 +526,7 @@ impl DialogSession {
                     for (&actor, &table_position) in &self.actor_table_positions {
                         runner.set_actor_presence(actor, Some(table_position));
                     }
+                    runner.set_group_roster(self.group.clone());
                 }
             },
         ) else {
@@ -1087,6 +1091,7 @@ impl DialogSession {
     /// resolves to.
     pub fn note_player_id(&mut self, id: u32) {
         self.player_id = id;
+        self.group.local_identity = id;
         if let Some(&index) = self.actor_table_positions.get(&id) {
             self.note_actor_table_position(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, index);
         }
@@ -1117,6 +1122,31 @@ impl DialogSession {
                     Some(table_position),
                 );
             }
+        }
+    }
+
+    /// Apply a GROUP_TBL to the member-selector roster.
+    pub(crate) fn note_group_table(&mut self, kind: u8, entries: &[group_roster::GroupTableEntry]) {
+        if group_roster::apply_table(&mut self.group, kind, entries) {
+            self.publish_group();
+        }
+    }
+
+    /// Apply a GROUP_LIST to the member-selector roster.
+    pub(crate) fn note_group_list(&mut self, record: group_roster::GroupListRecord) {
+        if group_roster::apply_list(&mut self.group, record) {
+            self.publish_group();
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn group_roster(&self) -> &ffxi_event::vm::scene::GroupRoster {
+        &self.group
+    }
+
+    fn publish_group(&mut self) {
+        if let Some(runner) = &mut self.runner {
+            runner.set_group_roster(self.group.clone());
         }
     }
 
@@ -1990,6 +2020,7 @@ pub struct CutsceneScope {
 }
 
 mod event_actors;
+pub(crate) mod group_roster;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {

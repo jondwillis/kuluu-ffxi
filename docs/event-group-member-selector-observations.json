@@ -1,0 +1,63 @@
+{
+ "id": "event-group-member-selector",
+ "actor": "w-f7",
+ "date": "2026-12-13",
+ "beads": [
+  "kuluu-next-f6s0.18.11.7"
+ ],
+ "method": "Static research of the original unpacked FFXiMain.dll: jump tables, getter and group packet handler control flow. Behavior is stated as an observable contract; no code was transcribed.",
+ "binaries": {
+  "october": {
+   "game": "30261006_0",
+   "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+   "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+  },
+  "november": {
+   "game": "30261102_0",
+   "reference_pin": "4cb22de",
+   "path": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll",
+   "sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde"
+  },
+  "comparison": "Bytes at every address below are identical in both builds (build/w-f7/cmp.py, scratch)."
+ },
+ "addresses": {
+  "actor_lookup": "0x100afb00, shared by 93 call sites including the event request selector path",
+  "selector_case_bytes": "0x100afc34 (58 bytes, lookup 0x7FFFFFC0 + i)",
+  "selector_jump_table": "0x100afc08 (11 entries)",
+  "mapped_member_getter": "0x100e8df0",
+  "enumerated_member_getter": "0x100ae9e0",
+  "group_table_handler": "0x100e9ee0 (S2C 0x0C8)",
+  "group_list_handler": "0x100ea390 (S2C 0x0DD)"
+ },
+ "selectors": {
+  "0x7FFFFFC0, 0x7FFFFFF0, 0x7FFFFFF9": "local player",
+  "0x7FFFFFF8": "event owner",
+  "0x7FFFFFC1..0x7FFFFFC5": "mapped member numbers 1..5",
+  "0x7FFFFFC6..0x7FFFFFCB": "mapped member numbers 10..15",
+  "0x7FFFFFCC..0x7FFFFFD1": "mapped member numbers 20..25",
+  "0x7FFFFFF1..0x7FFFFFF5": "enumerated own-party ordinals 1..5",
+  "0x7FFFFFD2..0x7FFFFFEF, 0x7FFFFFF6, 0x7FFFFFF7": "literal identity (no special case)"
+ },
+ "getters": {
+  "mapped": "First group-zero record in display order with a nonzero identity and a member number equal to the selector value. No zone or party filter.",
+  "enumerated": "The local player is ordinal 0. Ordinals count group-zero records in display order whose party bits (group attribute & 3) equal the local player's party bits, in any zone. The n-th such record resolves only when its zone equals the current zone; otherwise the lookup misses.",
+  "validation": "After either getter, the lookup resolves only if the entity table position recorded for the member holds that same full identity. Otherwise it misses. A miss never falls back to the event owner."
+ },
+ "group_packets": {
+  "0x0C8 GROUP_TBL": "Kind 5 addresses group zero, as does kind 0. Each listed identity updates its record or creates one; a new record has member number 0. The local identity's record leads the display order. Records not listed are cleared. Sets entity table position, party bits and zone.",
+  "0x0DD GROUP_LIST": "Updates an existing record only; an unknown non-local identity is ignored. The local identity always maps to record 0. Sets member number (packet byte 0x1A), entity table position and party bits; the local record's party bits become the local party bits used by enumeration."
+ },
+ "kuluu": {
+  "vm": "ffxi-event/src/vm/scene/group.rs and Scene::member_actor in ffxi-event/src/vm/scene.rs",
+  "session": "kuluu-session/src/event_dialog/group_roster.rs, fed from kuluu-session/src/session/event_transport.rs"
+ },
+ "limits": [
+  "S2C 0x0E2 also creates a missing record in the original; Kuluu does not handle it yet.",
+  "The original check at state offset 0x3c35a >= 1000 is not modelled.",
+  "GROUP_LIST stores its zone in a separate field; Kuluu takes the member zone from GROUP_TBL only.",
+  "Kuluu keeps one roster per map session; a zone change drops it until the server resends group packets.",
+  "Cue actor resolution in the dialog layer still uses its own owner fallback for member selectors; tracked separately.",
+  "Player members have no event DAT block, so a request that reaches one still misses block lookup. Placement, cancel and request-wait now resolve the identity.",
+  "No live party scenario was paired; this is static binary research plus Kuluu unit tests."
+ ]
+}
