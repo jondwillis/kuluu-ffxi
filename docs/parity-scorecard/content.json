@@ -2181,11 +2181,11 @@
   {
    "family": "content",
    "scenario": "Limbus Apollyon Coffer improved tally: zone text 7304 days/hours word (28 days) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.99",
    "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Notorious monster vanquishing information will affect Apollyon Coffers in 28 days (Earth time).' Kuluu prints '... in 28 {Choice:1} [days/hours/hour or less] (Earth time).' Same defect as Temenos 7296.",
+   "reason_class": null,
+   "reason": "Matched 2026-12-13: Kuluu main f88af83c3 on local slot 0 (synthetic provider, synTally 2, Apollyon Coffer #1) prints 'Notorious monster vanquishing information will affect Apollyon Coffers in 28 days (Earth time).', as the reference did.",
    "identity": "november"
   },
   {
