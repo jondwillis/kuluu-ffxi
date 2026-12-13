@@ -7877,8 +7877,8 @@ fn decode_battle_message_lines(
 
     let cas_name = name_for_id(cas_id, name_cache);
     let tar_name = name_for_id(tar_id, name_cache);
-    let cas_articleless = battle_name_is_articleless(cas_id, kind_cache);
-    let tar_articleless = battle_name_is_articleless(tar_id, kind_cache);
+    let cas_articleless = battle_name_is_articleless(cas_id, &cas_name, kind_cache);
+    let tar_articleless = battle_name_is_articleless(tar_id, &tar_name, kind_cache);
     let sender = if subject_is_tar(message_num) {
         tar_name.clone()
     } else {
@@ -8158,7 +8158,7 @@ fn decode_battle2_action(
     let _info = br.read(32);
 
     let cas_name = name_for_id(actor_id, name_cache);
-    let cas_articleless = battle_name_is_articleless(actor_id, kind_cache);
+    let cas_articleless = battle_name_is_articleless(actor_id, &cas_name, kind_cache);
 
     for _t in 0..trg_sum.min(15) {
         let Some(target_id) = br.read(32) else {
@@ -8166,7 +8166,7 @@ fn decode_battle2_action(
         };
         let result_sum = br.read(4).unwrap_or(0) as usize;
         let tar_name = name_for_id(target_id as u32, name_cache);
-        let tar_articleless = battle_name_is_articleless(target_id as u32, kind_cache);
+        let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
 
         for _r in 0..result_sum.min(8) {
             let _miss = br.read(3);
@@ -9130,13 +9130,37 @@ fn is_pc(id: u32, kind_cache: &std::collections::HashMap<u32, CachedEntityKind>)
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
+/// Summoned pets whose names retail prints without an article. A jug pet keeps
+/// its "the" (reference: "The HareFamiliar readies ..."), and the spawn data
+/// carries nothing that tells the two apart, so the names decide.
+const ARTICLELESS_PET_NAMES: &[&str] = &[
+    "Wyvern",
+    "Carbuncle",
+    "Ifrit",
+    "Shiva",
+    "Garuda",
+    "Titan",
+    "Ramuh",
+    "Leviathan",
+    "Fenrir",
+    "Diabolos",
+    "Siren",
+    "Cait Sith",
+    "Alexander",
+    "Odin",
+];
+
 fn battle_name_is_articleless(
     id: u32,
+    name: &str,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> bool {
-    kind_cache
-        .get(&id)
-        .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc || cached.trust)
+    kind_cache.get(&id).is_some_and(|cached| {
+        cached.kind == crate::state::EntityKind::Pc
+            || cached.trust
+            || (cached.kind == crate::state::EntityKind::Pet
+                && ARTICLELESS_PET_NAMES.contains(&name))
+    })
 }
 
 /// Compose the chat line for a 0x05A MOTIONMES from the client-side emote
