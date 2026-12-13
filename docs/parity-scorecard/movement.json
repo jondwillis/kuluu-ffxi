@@ -764,11 +764,10 @@
   {
    "family": "movement",
    "scenario": "Movement position packet (c2s 0x015) spacing while running and idle (231)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.25",
-   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (live pair: reference baseline game 30261102_0 control port 54320 with c2s tap, Kuluu debug native-window build on main 0acbc259b, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13)",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends one every 12 frames (0.41 s, about 2.05 yalm apart when running), idle or moving. Kuluu sends every 0.10 s while moving (0.5 yalm apart).",
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (Kuluu: branch impl-cc-w-z2 commit c53880afa, debug native-window build, --menu-profile baseline, --fps-cap 60, local server slot 0, synthetic provider, map_packet trace of out 0x015; reference: recorded c2s tap in the cited file, not relaunched; impl-cc-w-z2 2026-12-13)",
+   "reason": "Kuluu sends c2s 0x015 every 0.398-0.402 s moving and still (2 runs, 10 gaps each; 0.40 s send base) against the reference 0.408-0.415 s, inside 0.41 +-0.02. First run step 2.00 yalm against the reference 2.05, inside 0.2. The next row covers the heading byte.",
    "identity": "november"
   },
   {
