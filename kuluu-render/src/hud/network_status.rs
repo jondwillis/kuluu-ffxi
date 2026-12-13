@@ -588,7 +588,7 @@ fn apply_net_status_visibility(
 }
 
 /// The reference draws the percentage in one grey at every health; only the arrows change.
-const PERCENT_TEXT_COLOR: Color = Color::srgb(0.8, 0.8, 0.8);
+const PERCENT_TEXT_COLOR: Color = Color::Srgba(Srgba::new(0.8, 0.8, 0.8, 1.0));
 
 pub fn health_color(pct: u8) -> Color {
     let good = Color::srgb(0.0, 0.85, 0.0);
