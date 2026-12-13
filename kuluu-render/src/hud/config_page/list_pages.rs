@@ -5,7 +5,7 @@
 use super::list::{ListPage, ListRow, ListStates};
 use super::{ConfigKey, ConfigPage, HelpEntry};
 
-/// Config > Chat Filters: 55 rows; Assist J, Assist E and Yell start ON.
+/// Config > Chat Filters: 55 rows; Tell, Party and Linkshell start Hold, which the server never stores.
 pub static CHAT_FILTERS_PAGE: ConfigPage = ConfigPage {
     category: "Chat Filters",
     title: "Chat Filters",
@@ -19,11 +19,11 @@ pub static CHAT_FILTERS: ListPage = ListPage {
         ListRow::new(ConfigKey::new("chat_filter_say"), "Say", 0)
             .states(ListStates::Tri)
             .low_filter_bit(0),
-        ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 0)
+        ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 2)
             .states(ListStates::OffHold)
             .sound(),
-        ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 0).states(ListStates::OffHold),
-        ListRow::new(ConfigKey::new("chat_filter_linkshell"), "Linkshell", 0)
+        ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 2).states(ListStates::OffHold),
+        ListRow::new(ConfigKey::new("chat_filter_linkshell"), "Linkshell", 2)
             .states(ListStates::OffHold),
         ListRow::new(ConfigKey::new("chat_filter_linkshell_2"), "Linkshell 2", 0)
             .states(ListStates::OffHold),
