@@ -938,7 +938,7 @@ pub struct CharSync {
     /// `None` when the packet does not carry the flag.
     pub mh_2f_unlocked: Option<bool>,
     /// Whether the Mog House the player stands in belongs to another
-    /// character. The trial server sent 1 there and 0 in the player's own
+    /// character. The server sends 1 there and 0 in the player's own
     /// (docs/storage-command-observations.json). `None` when the packet
     /// does not carry the byte.
     pub mog_house_guest: Option<bool>,
@@ -1943,8 +1943,8 @@ mod char_sync_tests {
         );
     }
 
-    /// The two bodies the trial server sent Shadecheck at entry: inside
-    /// another character's Mog House, then inside its own.
+    /// Two server bodies: one sent inside another character's Mog House,
+    /// one inside the player's own.
     #[test]
     fn char_sync_reads_the_mog_house_guest_byte() {
         let decode = |hex: &str| {
