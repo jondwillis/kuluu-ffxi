@@ -53,7 +53,12 @@ impl Plugin for EngagedActionMenuPlugin {
                     .after(crate::view_native::input::dispatch_target_change_system)
                     .before(MenuHelpContentSet),
             )
-            .add_systems(Update, reconcile.in_set(EngagedActionMenuSet::Reconcile))
+            .add_systems(
+                Update,
+                (engage_interrupt, reconcile)
+                    .chain()
+                    .in_set(EngagedActionMenuSet::Reconcile),
+            )
             .add_systems(
                 Update,
                 revoke_pending_for_editor
@@ -431,6 +436,41 @@ impl Lifecycle<'_> {
                 .accepted = true;
         }
     }
+}
+
+/// Engaging closes the Full Map and every general menu and opens the engaged
+/// Commands list, as the reference does when its status turns to fighting
+/// (census: 259 general menus close at engage). Acts once per engage, so the
+/// player can open a menu again afterwards. A list the owner already keeps
+/// is left alone.
+fn engage_interrupt(
+    mut owner: Option<ResMut<EngagedActionMenuOwner>>,
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<SceneState>>,
+    target: Option<Res<Target>>,
+    mut was_engaged: Local<bool>,
+) {
+    let (Some(mode), Some(scene)) = (mode, scene) else {
+        return;
+    };
+    let engaged = scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    let rising = engaged && !*was_engaged;
+    *was_engaged = engaged;
+    let mode = mode.into_inner();
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    if !rising || token_of(stack).is_some() {
+        return;
+    }
+    let target_id = match scene.snapshot.current_goal {
+        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
+        _ => target.as_ref().and_then(|target| target.id),
+    };
+    let reopened = owner
+        .as_deref_mut()
+        .and_then(|owner| owner.typed_switch_menu(&scene, target_id, false));
+    *mode = reopened.unwrap_or(InputMode::World);
 }
 
 fn reconcile(mut lifecycle: Lifecycle) {
@@ -903,11 +943,13 @@ mod tests {
             if invalidation != "scene" {
                 accept(&mut app);
             }
-            assert!(
-                !matches!(
+            // An open general menu gives way to the engaged list on engage.
+            assert_eq!(
+                matches!(
                     app.world().resource::<InputMode>(),
                     InputMode::Menu(stack) if stack.commands.is_some()
                 ),
+                invalidation == "menu",
                 "{invalidation}"
             );
             if invalidation == "chat" {
@@ -1073,6 +1115,39 @@ mod tests {
             1,
             "acceptance must not reset the cursor every frame"
         );
+    }
+
+    /// The reference closes the Full Map and the main menu when the player
+    /// engages and shows the engaged list in their place.
+    #[test]
+    fn engaging_closes_the_map_and_main_menu_for_the_engaged_list() {
+        for open_map in [false, true] {
+            let (mut app, _rx) = commands_app();
+            app.world_mut().resource_mut::<Target>().id = Some(MOB);
+            app.insert_resource(InputMode::Menu(MenuStack::root()));
+            if open_map {
+                if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+                    stack.push(MenuKind::Map);
+                }
+            }
+            app.update();
+            assert!(stack(&app).is_some(), "the menu stays open until engage");
+            accept(&mut app);
+            assert!(context(&app).engaged, "map={open_map}");
+            assert_eq!(listed(&app), ENGAGED_ROWS);
+            assert!(
+                !stack(&app)
+                    .unwrap()
+                    .levels
+                    .iter()
+                    .any(|l| l.kind == MenuKind::Map),
+                "the Full Map closes"
+            );
+            // A menu opened after the engage stays open.
+            app.insert_resource(InputMode::Menu(MenuStack::root()));
+            app.update();
+            assert!(stack(&app).is_some());
+        }
     }
 
     #[test]
