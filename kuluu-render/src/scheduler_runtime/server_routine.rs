@@ -191,7 +191,9 @@ pub fn dispatch_server_actor_routines(
                 };
                 if queue_active_scheduler(
                     actor_entity,
-                    active.with_target(Some(target_entity)),
+                    active
+                        .with_target(Some(target_entity))
+                        .relation_exempt(&key != b"hov1"),
                     &mut q_scheds,
                     &mut pending_inserts,
                 ) {
