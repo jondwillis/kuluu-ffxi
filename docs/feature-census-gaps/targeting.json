@@ -367,10 +367,10 @@
    "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the NPC trade window is open (window closes)",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Target lost (the target cursor actor is gone, has status 2 or 3, or is over 50.0 distance) closes handover (NPC trade, opened with the inventory and money windows), chatctrl, abiselec, mp_abisc and magselec. Other lists stay open. The death branch is scored (targeting pair rows); despawn and distance branches have no row.",
    "reachability": "Local LSB: trade an NPC and move the NPC away with GM commands (setPos, over 50 yalms); repeat for the ability target prompt on a mob.",
-   "owner_bead": "kuluu-next-f6s0.72.34",
+   "owner_bead": "kuluu-next-f6s0.72.36",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: survey-7861-w9 2026-12-13 split from the spell prompt branch; NPC trade window not paired (reference handover window closes on target loss per desk trace). The ability prompt (abiselec, mp_abisc) is not paired either",
+   "state": "scored 2026-12-13 (survey-7861-w11, kuluu-next-f6s0.72.34): NPC trade window at NPC move beyond 50 yalms paired, different needs-fix kuluu-next-f6s0.72.36 (reference returns to Commands menu, Kuluu to world). NPC despawn variant not run.",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
@@ -378,6 +378,27 @@
     "client_contract": "Distance threshold 50.0 is a client check, independent of the server range lines. magselec also closes at disengage."
    },
    "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
+   "residual_of": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt is open (prompt closes)",
+   "scorecard_rows": [
+    "targeting: Interaction pair: NPC trade window open when the NPC moves beyond 50 yalms: the window closes to the Commands menu"
+   ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the ability target prompt (Abilities > job ability with a target) is open (prompt closes)",
+   "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20): target lost closes abiselec and mp_abisc as well as magselec. The spell branch is scored.",
+   "reachability": "Local LSB slot, zone 231 or 100: !changejob WAR 99 on both, hold a mob (NO_DESPAWN plus setUnkillable), Tab it, Abilities > Provoke, then !despawnmob or setPos 80 yalms.",
+   "owner_bead": "kuluu-next-f6s0.72.34",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: survey-7861-w11 2026-12-13 not run (session ended near the context limit after the trade and shop cases). Next check: the reachability line, one session.",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "kuluu_state": "same SubTarget pick as the spell prompt (kuluu-next-f6s0.72.35), not checked for abilities",
+    "client_contract": "Distance threshold 50.0 is a client check."
+   },
+   "evidence": "docs/census/interaction-pairs.json",
    "residual_of": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt is open (prompt closes)"
   }
  ]

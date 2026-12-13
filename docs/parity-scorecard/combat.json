@@ -2108,6 +2108,16 @@
    "reason": "End state after the event start is the same on both sides.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: NPC shop window open when the player engages a mob: the shop closes and the engaged command menu opens",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.37",
+   "evidence": "build/survey-7861-w10/f (e1_ref, v0_kuluu); local LSB slot 0, West Ronfaure, Forest Hare held, shop opened with exec xi.shop.general, 2026-12-13, kuluu-next-f6s0.72.34. A real Arlenne shop (survey-7861-w11, zone 231) blocks mob targeting on both clients, so engage from a real NPC shop is not drivable by input. Reference: shop closes, engaged command menu and Locked target window open. Kuluu: Buy/Sell stays open, no engaged menu.",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the shop at engage and opens the engaged command menu. Kuluu keeps the shop and shows no engaged menu.",
+   "identity": "november"
   }
  ]
 }
