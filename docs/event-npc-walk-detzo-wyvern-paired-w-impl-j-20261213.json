@@ -1,0 +1,46 @@
+{
+ "schema": "event-npc-walk-detzo-wyvern-paired/1",
+ "actor": "w-impl-j",
+ "date": "2026-12-13",
+ "beads": ["kuluu-next-f6s0.18.11.8.2.1.5"],
+ "identity": {
+  "server": "local server slot 1 (baseline database, synthetic provider; not LSB-produced behaviour)",
+  "reference": "scripts/run-reference.py --reference-profile baseline (fps divisor 2), Surveyfour, control port 54381, pinned build game 30261102_0",
+  "kuluu": "build/w-impl-j/bin/kuluu-cadence1 (2dea15e45; event and session code equal to main aa03cfdf1), --menu-profile baseline, Surveyfivn",
+  "scenario": "both clients !zone 234, then !exec player:startEvent(1) on each about 3 s apart"
+ },
+ "method": "A 0.25 s sampler read the drawn actor position (index 6, 8, 9, 18, 22) on both sides through pair_state actor_pos. Walk speed is a least-squares fit of path distance against time over the moving samples. The reference c2s packet tap gave frame counters and wall time, so the reference frame rate before the walks.",
+ "findings": [
+  "The recorded difference no longer reproduces on main: Detzo (22) gets a non-zero speed and walks to (-68.09, 10.38); Wyvern Tail (9) stays present and walks to (-43.25, -4.38) on both clients.",
+  "Trial 2 Detzo walk lasts 5.40 s on the reference and 4.93 s on Kuluu; the survey-67d9-r6 reference took 5.35 s. Kuluu is inside the 0.5 s acceptance window.",
+  "Kuluu walks at the nominal operand / 10 yalm per second. The reference walks 7-11 % slower on the wall clock, and its event waits stretch by a similar ratio (walk start 41.1 s after placement against 36.1 s).",
+  "Cause of the residual gap: the reference move step is frame delay x speed / 60, and the pinned pacer truncates the averaged frame time to whole sixtieths with the fps divisor 2 as its floor. Below 30 fps the delay stays 2 for frames that last longer than 2/60 s, so the reference game clock runs at about fps/30 of wall time. Tap frame rate before the walks was 17-24 fps. This is a reference pacing effect, so Kuluu keeps wall-clock speed and needs no change.",
+  "Side finding, not this Bead: after the walks end, Kuluu index 18 (Amar) was later drawn at (-50.76, 22.82) while the reference kept it at its goal (-35.76, -82.00). The ev3 sampler saw Kuluu reach (-36, -82) first. Recorded on the Bead for follow-up.",
+  "Side finding for kuluu-next-f6s0.18.11.8.2.1.7: in trial 2 Kuluu placed the event actors about 78.8 s after its command against 57.5 s on the reference, under heavy host load."
+ ],
+ "evidence_locators": {
+  "move_step": "recomp funcs_012.c f_100b2ea0 (event move poll) multiplies frame_dt by speed by the float at 0x1032c160 (1/60); funcs_001.c f_10014cf0 returns max(1.0, frame delay); read as evidence only",
+  "pacer": "reference/xi-on-anything/host/frame.c header: original pacer averages four frames, truncates to whole sixtieths, clamps between the fps divisor and 20",
+  "speed_operand": "docs/event-actor-initial-speed-observations.json"
+ },
+ "trials": {
+  "trial1_0951Z": {
+   "source": "after-fix run of kuluu-next-f6s0.18.11.8.2.1.6 (docs/event-send-cadence-paired-w-impl-j-20261213.json)",
+   "detzo": {"ref_speed": 4.707, "kuluu_speed": 5.268, "ref_duration_s": 5.19, "kuluu_duration_s": 4.64},
+   "wyvern_tail": {"ref_speed": 1.174, "kuluu_speed": 1.290, "present_to_goal": true},
+   "walk_start_after_placement_s": {"ref": 38.7, "kuluu": 36.4}
+  },
+  "trial2_1052Z": {
+   "detzo": {"ref_speed": 4.530, "kuluu_speed": 4.961, "ref_duration_s": 5.40, "kuluu_duration_s": 4.93, "ref_start_after_placement_s": 41.12, "kuluu_start_after_placement_s": 36.14},
+   "wyvern_tail": {"ref_speed": 1.180, "kuluu_speed": 1.265, "ref_duration_s": 30.28, "kuluu_duration_s": 28.25, "ref_start_after_placement_s": 41.04, "kuluu_start_after_placement_s": 36.07, "present_to_goal": true},
+   "reference_fps_before_walk": [23.7, 24.1, 21.5, 21.2, 19.8, 17.4, 20.7]
+  }
+ },
+ "golden": {
+  "path": "docs/trial-goldens/npc-walk-bastok-mines-ev1-end-detzo-wyvern-w-impl-j.json",
+  "paths": 6,
+  "tol": 0.5,
+  "record_match": true,
+  "kuluu_check_match": true
+ }
+}

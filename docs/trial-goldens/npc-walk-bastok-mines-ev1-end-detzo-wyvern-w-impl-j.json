@@ -1,0 +1,24 @@
+{
+ "name": "npc-walk-bastok-mines-ev1-end-detzo-wyvern-w-impl-j",
+ "specs": [
+  "actor_pos[index=9].pos.x",
+  "actor_pos[index=9].pos.north",
+  "actor_pos[index=9].pos.height",
+  "actor_pos[index=22].pos.x",
+  "actor_pos[index=22].pos.north",
+  "actor_pos[index=22].pos.height"
+ ],
+ "loose": false,
+ "tol": 0.5,
+ "note": "kuluu-next-f6s0.18.11.8.2.1.5: Bastok Mines event 1 (!zone 234, !exec player:startEvent(1)) after every walk ends; Wyvern Tail (9) present at its goal, Detzo (22) at its goal; drawn position, height up, yalms; local server slot 1; reference Surveyfour, Kuluu Surveyfivn (event and session code of main aa03cfdf1)",
+ "recorded_at": 1797159569,
+ "ref": {
+  "actor_pos[index=9].pos.x": -43.252,
+  "actor_pos[index=9].pos.north": -4.376,
+  "actor_pos[index=9].pos.height": 0.0,
+  "actor_pos[index=22].pos.x": -68.09,
+  "actor_pos[index=22].pos.north": 10.384,
+  "actor_pos[index=22].pos.height": 0.0
+ },
+ "ref_missing": []
+}
