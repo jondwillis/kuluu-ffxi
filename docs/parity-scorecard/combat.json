@@ -1596,12 +1596,11 @@
   {
    "family": "combat",
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.5",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md lines 38-39; pairs/s4.png, s5.png",
+   "evidence": "build/impl-cc-w-t/f/m_kuluu.png (Kuluu main b1be4c696, Switch Target to a second Wild Rabbit, menu_stack still Commands/Switch Target) against recorded reference artifacts/parity-survey-61fc/g2/pairs/s4.png, s5.png; 2026-12-13 impl-cc-w-t",
    "identity": "november",
-   "reason": "Reference keeps the engaged command menu open after Switch Target, Tab, Enter; the November Kuluu build showed no menu. Split from the switch-target row by survey-485f on 2026-12-02 (A-C1 audit flag). kuluu-next-l7o5 later added the menu; re-trial needed."
+   "reason": "Kuluu keeps the engaged command menu open after Switch Target moves the lock (target 17186848 to 17186850), as recorded for the reference."
   },
   {
    "family": "combat",
@@ -1799,11 +1798,10 @@
   {
    "family": "combat",
    "scenario": "Mob-skill area damage (Forest Funguar Whirlwind) in a party of two: colour of the self-target and other-member result lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.2",
-   "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y1 (survey-yzry-w29; local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu 3c9eb242 saved profile; Surveyfour vs Surveyfoun in one party, zone 100; synthetic provider, lock server GM command)",
-   "reason_class": "needs-fix",
-   "reason": "Line text and order match (readies yellow, uses line, self damage, other-member damage). Mode per role now matches (self 28, other 32). Reference draws the other-member line (mode 32) white (255,252,255); Kuluu draws it pink (242,218,250), the same pink as the self lines (2 of 2 shots).",
+   "evidence": "docs/lock-bundle-yzry-paired-observations-w29-20261204.json Y1 (survey-yzry-w29; local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu 3c9eb242 saved profile; Surveyfour vs Surveyfoun in one party, zone 100; synthetic provider, lock server GM command); re-trial 2026-12-13 impl-cc-w-t build/impl-cc-w-t/f/j_ref.png vs j_kuluu.png (Tunnel Worm Whirlwind, party of two, Kuluu main b1be4c696): self line pink, other-member line white in both.",
+   "reason": "Other-member line now white in Kuluu, as in the reference. Order and text match. Caveat: reference actor was the first target; the first-target-other case was seen only in Kuluu.",
    "identity": "november"
   },
   {
@@ -2116,6 +2114,24 @@
    "evidence": "build/survey-7861-w10/f (e1_ref, v0_kuluu); local LSB slot 0, West Ronfaure, Forest Hare held, shop opened with exec xi.shop.general, 2026-12-13, kuluu-next-f6s0.72.34. A real Arlenne shop (survey-7861-w11, zone 231) blocks mob targeting on both clients, so engage from a real NPC shop is not drivable by input. Reference: shop closes, engaged command menu and Locked target window open. Kuluu: Buy/Sell stays open, no engaged menu.",
    "reason_class": "needs-fix",
    "reason": "Reference closes the shop at engage and opens the engaged command menu. Kuluu keeps the shop and shows no engaged menu.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own defeat line 'was defeated by' colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.19.7",
+   "evidence": "build/impl-cc-w-t/f/c_ref.png (pink, mode 38) vs a_kuluu.png (yellow); 2026-12-13 impl-cc-w-t, local slot 0",
+   "identity": "november",
+   "reason": "Reference draws the own defeat line pink; Kuluu draws it yellow."
+  },
+  {
+   "family": "combat",
+   "scenario": "Own defeat: K.O. bar, help text, Time Left, Back to Home Point and Revival prompt after a mob kill",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "build/impl-cc-w-t/f c_ref.png/d_ref.png vs a_kuluu.png/d_kuluu.png, 2026-12-13 impl-cc-w-t, WAR5 killed by Wild Rabbit/Sheep",
    "identity": "november"
   }
  ]
