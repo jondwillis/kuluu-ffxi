@@ -36,7 +36,7 @@ impl Plugin for ZoneStreamingBarPlugin {
     }
 }
 
-fn spawn_streaming_bar(mut commands: Commands) {
+pub(super) fn spawn_streaming_bar(mut commands: Commands) {
     commands
         .spawn((
             super::InGameEntity,

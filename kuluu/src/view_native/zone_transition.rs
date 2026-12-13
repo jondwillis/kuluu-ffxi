@@ -390,23 +390,26 @@ fn drive_zone_overlay_fade(
 
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
-    mut root_q: Query<(&mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
-    mut indicator_q: Query<&mut DownloadingIndicator>,
+    mut root_q: Query<(Entity, &mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
+    mut indicator_q: Query<(&ChildOf, &mut DownloadingIndicator)>,
 ) {
     let alpha = fade.alpha();
     let idle = matches!(*fade, ZoneOverlayFade::Idle);
     let want_display = if idle { Display::None } else { Display::Flex };
-    if let Ok((mut bg, mut node)) = root_q.single_mut() {
-        if node.display != want_display {
-            node.display = want_display;
-        }
-        if (bg.0.alpha() - alpha).abs() > 0.001 {
-            bg.0 = Color::BLACK.with_alpha(alpha);
-        }
+    let Ok((root, mut bg, mut node)) = root_q.single_mut() else {
+        return;
+    };
+    if node.display != want_display {
+        node.display = want_display;
+    }
+    if (bg.0.alpha() - alpha).abs() > 0.001 {
+        bg.0 = Color::BLACK.with_alpha(alpha);
     }
 
-    for mut indicator in &mut indicator_q {
-        if (indicator.opacity - alpha).abs() > 0.001 {
+    // Only the overlay's own indicator fades. The streaming bar's indicator is shown after the
+    // overlay goes idle at alpha 0.
+    for (parent, mut indicator) in &mut indicator_q {
+        if parent.parent() == root && (indicator.opacity - alpha).abs() > 0.001 {
             indicator.opacity = alpha;
         }
     }
@@ -615,5 +618,54 @@ mod tests {
             false,
         );
         assert_eq!(s, ZoneOverlayFade::Idle);
+    }
+
+    /// The streaming bar shows after the overlay has gone idle at alpha 0, so the overlay's fade
+    /// must leave the bar's indicator opaque.
+    #[test]
+    fn the_overlay_fade_leaves_the_streaming_bar_indicator_opaque() {
+        use super::super::zone_streaming_bar::{spawn_streaming_bar, ZoneStreamingBarRoot};
+        use kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, DownloadingIndicatorPlugin))
+            .init_resource::<ZoneOverlayFade>()
+            .init_resource::<HudVisibilityStash>()
+            .init_resource::<PositionTimeoutFired>()
+            .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
+            .add_systems(Update, apply_zone_overlay_alpha);
+        app.update();
+        *app.world_mut().resource_mut::<ZoneOverlayFade>() = ZoneOverlayFade::Idle;
+        app.update();
+        app.update();
+
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<Entity, With<ZoneStreamingBarRoot>>()
+            .single(world)
+            .unwrap();
+        let mut labels =
+            world.query_filtered::<(&ChildOf, &TextColor), With<DownloadingIndicator>>();
+        let alphas: Vec<(bool, f32)> = labels
+            .iter(world)
+            .map(|(parent, color)| (parent.parent() == bar, color.0.alpha()))
+            .collect();
+        assert_eq!(alphas.len(), 2, "one label on each surface");
+        for (on_bar, alpha) in alphas {
+            if on_bar {
+                assert_eq!(alpha, 1.0, "bar label stays opaque");
+            } else {
+                assert_eq!(alpha, 0.0, "idle overlay label is transparent");
+            }
+        }
+        let mut dots = world
+            .query_filtered::<(&ChildOf, &BackgroundColor), (With<DownloadingIndicator>, Without<TextColor>)>();
+        let bar_dots: Vec<f32> = dots
+            .iter(world)
+            .filter(|(parent, _)| parent.parent() == bar)
+            .map(|(_, bg)| bg.0.alpha())
+            .collect();
+        assert_eq!(bar_dots.len(), 8, "four circles on each side");
+        assert!(bar_dots.iter().all(|alpha| *alpha > 0.0), "{bar_dots:?}");
     }
 }
