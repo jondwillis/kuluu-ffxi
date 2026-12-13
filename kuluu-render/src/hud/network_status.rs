@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::art::HudCursorArt;
@@ -130,8 +131,8 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
         .spawn((
             ArrowArtSlot { send },
             Node {
-                width: Val::Px(21.0),
-                height: Val::Px(8.0),
+                width: pt(21.0),
+                height: pt(8.0),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 flex_shrink: 0.0,
@@ -316,10 +317,10 @@ fn load_network_arrow_art(
                             ArrowProviderChild,
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(dx),
-                                top: Val::Px(dy),
-                                width: Val::Px(21.0),
-                                height: Val::Px(8.0),
+                                left: pt(dx),
+                                top: pt(dy),
+                                width: pt(21.0),
+                                height: pt(8.0),
                                 ..default()
                             },
                         ))
@@ -331,10 +332,10 @@ fn load_network_arrow_art(
                                 arrow.spawn((
                                     Node {
                                         position_type: PositionType::Absolute,
-                                        left: Val::Px(quad.rect.min.x),
-                                        top: Val::Px(quad.rect.min.y - y),
-                                        width: Val::Px(quad.rect.width()),
-                                        height: Val::Px(quad.rect.height()),
+                                        left: pt(quad.rect.min.x),
+                                        top: pt(quad.rect.min.y - y),
+                                        width: pt(quad.rect.width()),
+                                        height: pt(quad.rect.height()),
                                         ..default()
                                     },
                                     quad.transform(),
@@ -402,14 +403,14 @@ fn spawn_network_status(mut commands: Commands) {
             Node {
                 width: style::space::PANEL_WIDTH.val(),
                 flex_shrink: 0.0,
-                padding: UiRect::axes(Val::Px(2.0), Val::Px(0.0)),
+                padding: UiRect::axes(pt(2.0), pt(0.0)),
                 // The title above the top rule stays outside the clip.
                 overflow: Overflow::clip_x(),
-                border: UiRect::all(Val::Px(1.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
-                column_gap: Val::Px(1.0),
+                column_gap: pt(1.0),
                 ..default()
             },
             BackgroundColor(theme::FRAME_BG),
@@ -424,7 +425,7 @@ fn spawn_network_status(mut commands: Commands) {
             p.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
-                row_gap: Val::Px(1.0),
+                row_gap: pt(1.0),
                 ..default()
             })
             .with_children(|col| {
@@ -433,7 +434,7 @@ fn spawn_network_status(mut commands: Commands) {
             });
 
             p.spawn(Node {
-                width: Val::Px(PERCENT_BOX_W),
+                width: pt(PERCENT_BOX_W),
                 justify_content: JustifyContent::FlexEnd,
                 ..default()
             })
@@ -467,7 +468,7 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
     col.spawn(Node {
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
-        column_gap: Val::Px(3.0),
+        column_gap: pt(3.0),
         ..default()
     })
     .with_children(|row| {
@@ -480,7 +481,7 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
             theme::MUTED,
         );
         row.spawn(Node {
-            width: Val::Px(BAUD_BOX_W),
+            width: pt(BAUD_BOX_W),
             justify_content: JustifyContent::FlexStart,
             ..default()
         })

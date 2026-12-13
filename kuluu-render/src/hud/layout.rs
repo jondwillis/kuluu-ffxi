@@ -312,6 +312,7 @@ fn order_surfaces(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::style::pt;
 
     fn app() -> App {
         let mut app = App::new();
@@ -647,8 +648,8 @@ mod tests {
             .spawn((
                 place,
                 Node {
-                    width: Val::Px(width),
-                    height: Val::Px(height),
+                    width: pt(width),
+                    height: pt(height),
                     flex_shrink: 0.0,
                     ..default()
                 },

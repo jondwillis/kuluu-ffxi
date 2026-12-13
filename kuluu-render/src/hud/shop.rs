@@ -13,6 +13,7 @@
 //! src/XIClient/source/UI/Windows/PrimMng.cpp) — which is the Buy/Sell picker
 //! parented over a ware list and a per-side confirm box modelled here.
 
+use crate::hud::style::pt;
 use bevy::input::mouse::MouseWheel;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -630,7 +631,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
-                row_gap: Val::Px(FRAME_GAP_PX),
+                row_gap: pt(FRAME_GAP_PX),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -640,15 +641,15 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         ))
         .with_children(|root| {
             let (mut n, bg, bd) = menu_frame();
-            n.width = Val::Px(LIST_WIDTH_PX);
+            n.width = pt(LIST_WIDTH_PX);
             n.flex_direction = FlexDirection::Row;
-            n.column_gap = Val::Px(4.0);
+            n.column_gap = pt(4.0);
             root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
                 .with_children(|p| {
                     p.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         flex_grow: 1.0,
-                        min_width: Val::Px(0.0),
+                        min_width: pt(0.0),
                         ..default()
                     })
                     .with_children(|list| {
@@ -678,13 +679,13 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(FRAME_GAP_PX),
+                column_gap: pt(FRAME_GAP_PX),
                 ..default()
             })
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
-                    Val::Px(GIL_BOX_PX),
+                    pt(GIL_BOX_PX),
                     GIL_BOX_MIN_HEIGHT_PX,
                     ShopGilBox,
                     (),
@@ -707,15 +708,15 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 );
 
                 let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(DETAIL_WIDTH_PX);
+                n.width = pt(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
-                n.column_gap = Val::Px(6.0);
+                n.column_gap = pt(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((
                         ShopDetailIcon,
                         Node {
-                            width: Val::Px(32.0),
-                            height: Val::Px(32.0),
+                            width: pt(32.0),
+                            height: pt(32.0),
                             ..default()
                         },
                         ImageNode::new(placeholder.clone()),

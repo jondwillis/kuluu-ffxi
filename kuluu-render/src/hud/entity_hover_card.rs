@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::EntityKind;
 
@@ -65,13 +66,13 @@ pub fn spawn_entity_hover_card(mut commands: Commands) {
             bevy::picking::Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(-1000.0),
-                top: Val::Px(-1000.0),
-                min_width: Val::Px(CARD_MIN_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(6.0), Val::Px(3.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                left: pt(-1000.0),
+                top: pt(-1000.0),
+                min_width: pt(CARD_MIN_WIDTH_PX),
+                padding: UiRect::axes(pt(6.0), pt(3.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(2.0),
+                row_gap: pt(2.0),
                 display: Display::None,
                 ..default()
             },
@@ -147,8 +148,8 @@ pub fn update_entity_hover_card_system(
     }
     if let Some(pos) = pointer.cursor_pos {
         let ui_pos = (pos + CARD_OFFSET_PX) / ui_scale.0;
-        let want_left = Val::Px(ui_pos.x);
-        let want_top = Val::Px(ui_pos.y);
+        let want_left = pt(ui_pos.x);
+        let want_top = pt(ui_pos.y);
         if card.left != want_left {
             card.left = want_left;
         }
@@ -361,8 +362,8 @@ mod tests {
                 .run_system_once(update_entity_hover_card_system)
                 .unwrap();
             let card = app.world().get::<Node>(card).unwrap();
-            assert_eq!(card.left, Val::Px(618.0 / scale));
-            assert_eq!(card.top, Val::Px(318.0 / scale));
+            assert_eq!(card.left, pt(618.0 / scale));
+            assert_eq!(card.top, pt(318.0 / scale));
         }
     }
 

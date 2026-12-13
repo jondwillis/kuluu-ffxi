@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -197,7 +198,7 @@ pub fn spawn_fishing_hud(mut commands: Commands, mut images: ResMut<Assets<Image
                 Node {
                     width: Val::Percent(100.0),
                     height: Val::Vh(GAUGE_HEIGHT_VH),
-                    border: UiRect::all(Val::Px(1.0)),
+                    border: UiRect::all(pt(1.0)),
                     ..default()
                 },
                 BackgroundColor(GAUGE_TRACK),
@@ -339,8 +340,8 @@ pub fn update_fishing_hud(
     };
     gauge.display = Display::Flex;
     let half_width = place.viewport_height() * GAUGE_WIDTH_VH / 200.0;
-    gauge.left = Val::Px(top_centre.x - half_width);
-    gauge.top = Val::Px(top_centre.y);
+    gauge.left = pt(top_centre.x - half_width);
+    gauge.top = pt(top_centre.y);
     if let Ok(mut text) = label_q.single_mut() {
         if **text != model.status {
             **text = model.status.to_string();

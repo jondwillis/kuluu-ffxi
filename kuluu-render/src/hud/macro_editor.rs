@@ -9,6 +9,7 @@
 //! list. The help names the cursor macro ("Edit Macros" when empty) and the
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
 //! right; the edit window has "+ : Line Edit" (artifacts/zdd84-ref-20261031).
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::item_ui::{cursor_prefix, framed_box, text_font, theme};
@@ -308,10 +309,10 @@ fn spawn_macro_grid(mut commands: Commands) {
             MacroGridRoot,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: Val::Px(8.0),
+                top: pt(48.0),
+                left: pt(8.0),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(2.0),
+                row_gap: pt(2.0),
                 display: Display::None,
                 ..default()
             },
@@ -321,15 +322,15 @@ fn spawn_macro_grid(mut commands: Commands) {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
                 grid.spawn(Node {
                     flex_direction: FlexDirection::Row,
-                    column_gap: Val::Px(2.0),
+                    column_gap: pt(2.0),
                     ..default()
                 })
                 .with_children(|cells| {
                     for col in 0..SLOTS_PER_ROW {
                         let slot = row.base() + usize::from(col);
                         let (mut node, bg, border) = framed_box();
-                        node.width = Val::Px(CELL_W);
-                        node.height = Val::Px(CELL_H);
+                        node.width = pt(CELL_W);
+                        node.height = pt(CELL_H);
                         node.flex_direction = FlexDirection::Column;
                         node.justify_content = JustifyContent::SpaceBetween;
                         cells
@@ -360,8 +361,8 @@ fn spawn_macro_grid(mut commands: Commands) {
 
     let (mut node, bg, border) = framed_box();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(120.0);
-    node.right = Val::Px(8.0);
+    node.top = pt(120.0);
+    node.right = pt(8.0);
     node.flex_direction = FlexDirection::Column;
     node.display = Display::None;
     commands
@@ -464,17 +465,17 @@ fn option_row(label: &str, row: usize, focused: Option<usize>, last: usize) -> (
 fn spawn_edit_window(mut commands: Commands) {
     let (mut node, bg, border) = framed_box();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(48.0);
-    node.left = Val::Px(8.0);
-    node.width = Val::Px(360.0);
+    node.top = pt(48.0);
+    node.left = pt(8.0);
+    node.width = pt(360.0);
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Px(4.0);
+    node.row_gap = pt(4.0);
     node.display = Display::None;
     let field_box = |width: Val| {
         let (mut node, bg, border) = framed_box();
         node.width = width;
-        node.height = Val::Px(24.0);
-        node.padding = UiRect::horizontal(Val::Px(4.0));
+        node.height = pt(24.0);
+        node.padding = UiRect::horizontal(pt(4.0));
         // The frame stacks in a column: text sits left, centered vertically.
         node.justify_content = JustifyContent::Center;
         (node, bg, border)
@@ -515,12 +516,12 @@ fn spawn_edit_window(mut commands: Commands) {
                 }
             });
             w.spawn(Node {
-                column_gap: Val::Px(8.0),
+                column_gap: pt(8.0),
                 ..default()
             })
             .with_children(|row| {
                 // The key label has its own centered box (frame 22).
-                let (mut node, bg, border) = field_box(Val::Px(64.0));
+                let (mut node, bg, border) = field_box(pt(64.0));
                 node.align_items = AlignItems::Center;
                 row.spawn((node, bg, border)).with_children(|b| {
                     b.spawn((
@@ -530,7 +531,7 @@ fn spawn_edit_window(mut commands: Commands) {
                         TextColor(theme::TITLE),
                     ));
                 });
-                row.spawn((EditField(FIELD_NAME), field_box(Val::Px(120.0))))
+                row.spawn((EditField(FIELD_NAME), field_box(pt(120.0))))
                     .with_children(|f| {
                         f.spawn(text(FIELD_NAME));
                     });
@@ -545,8 +546,8 @@ fn spawn_edit_window(mut commands: Commands) {
 
     let (mut node, bg, border) = framed_box();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(48.0);
-    node.right = Val::Px(8.0);
+    node.top = pt(48.0);
+    node.right = pt(8.0);
     node.flex_direction = FlexDirection::Column;
     node.display = Display::None;
     commands

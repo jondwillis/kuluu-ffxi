@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::Weather;
 
@@ -74,11 +75,11 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
         WeatherIconPanel,
         Node {
             flex_shrink: 0.0,
-            padding: UiRect::axes(Val::Px(6.0), Val::Px(2.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            padding: UiRect::axes(pt(6.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
-            column_gap: Val::Px(3.0),
+            column_gap: pt(3.0),
             display: Display::None,
             ..default()
         },
@@ -90,8 +91,8 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
             p.spawn((
                 WeatherIconSlot(slot),
                 Node {
-                    width: Val::Px(ICON_SIZE_PX),
-                    height: Val::Px(ICON_SIZE_PX),
+                    width: pt(ICON_SIZE_PX),
+                    height: pt(ICON_SIZE_PX),
                     display: Display::None,
                     ..default()
                 },

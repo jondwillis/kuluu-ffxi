@@ -2,6 +2,7 @@
 //! HUD, plus the rolling panel-position capture (panelpositions.txt) behind
 //! its own Debug-menu toggle so the game does not spam a log unasked.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -48,10 +49,10 @@ pub fn spawn_graphics_debug_hud(mut commands: Commands) {
             GraphicsDebugHud,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(10.0),
-                left: Val::Px(540.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(6.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                top: pt(10.0),
+                left: pt(540.0),
+                padding: UiRect::axes(pt(8.0), pt(6.0)),
+                border: UiRect::all(pt(1.0)),
                 ..default()
             },
             BackgroundColor(crate::hud::style::theme::FRAME_BG),
@@ -264,10 +265,10 @@ pub fn spawn_nameplate_debug_hud(mut commands: Commands) {
             NameplateDebugHud,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(240.0),
-                left: Val::Px(540.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(6.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                top: pt(240.0),
+                left: pt(540.0),
+                padding: UiRect::axes(pt(8.0), pt(6.0)),
+                border: UiRect::all(pt(1.0)),
                 ..default()
             },
             BackgroundColor(crate::hud::style::theme::FRAME_BG),

@@ -13,6 +13,7 @@
 //! edge from [`panel_edge`], so they never restore a box frame under the
 //! reference chrome.
 
+use crate::hud::style::pt;
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -34,20 +35,20 @@ const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
 /// dark navy that brightens toward the bottom. It is translucent only in the
 /// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
 const MENU_FILL_TOP: Color = Color::srgba(22.0 / 255.0, 22.0 / 255.0, 52.0 / 255.0, 0.73);
-const MENU_FILL_OPAQUE: Color = Color::srgb(25.0 / 255.0, 24.0 / 255.0, 60.0 / 255.0);
-const MENU_FILL_BOTTOM: Color = Color::srgb(37.0 / 255.0, 36.0 / 255.0, 89.0 / 255.0);
+const MENU_FILL_OPAQUE: Color = Color::srgb_u8(25, 24, 60);
+const MENU_FILL_BOTTOM: Color = Color::srgb_u8(37, 36, 89);
 /// Unfocused menu windows (the trade partner box): the same texture under a
 /// gray vertex gradient, 0x31414141 to 0x91808080 against the focused
 /// 0x61313141 to 0xC0616180. The stops scale the menu fill by that ratio.
 const UNFOCUSED_FILL_TOP: Color = Color::srgba(29.0 / 255.0, 29.0 / 255.0, 52.0 / 255.0, 0.37);
 const UNFOCUSED_FILL_MID: Color = Color::srgba(33.0 / 255.0, 32.0 / 255.0, 60.0 / 255.0, 0.59);
-const UNFOCUSED_FILL_OPAQUE: Color = Color::srgb(46.0 / 255.0, 45.0 / 255.0, 84.0 / 255.0);
-const UNFOCUSED_FILL_BOTTOM: Color = Color::srgb(49.0 / 255.0, 48.0 / 255.0, 89.0 / 255.0);
+const UNFOCUSED_FILL_OPAQUE: Color = Color::srgb_u8(46, 45, 84);
+const UNFOCUSED_FILL_BOTTOM: Color = Color::srgb_u8(49, 48, 89);
 /// Dark scanline row overlay; over the bright row it gives the measured
 /// (31, 22, 68) of the reference Solo frame.
 const SCANLINE: [u8; 4] = [17, 0, 53, 128];
-const TOP_RULE: Color = Color::srgb(196.0 / 255.0, 196.0 / 255.0, 200.0 / 255.0);
-const BOTTOM_RULE: Color = Color::srgb(206.0 / 255.0, 206.0 / 255.0, 247.0 / 255.0);
+const TOP_RULE: Color = Color::srgb_u8(196, 196, 200);
+const BOTTOM_RULE: Color = Color::srgb_u8(206, 206, 247);
 /// Room between a title and the top rule on each side. The reference Solo
 /// rule breaks for 34 of 112 px; this room gives the native Solo title about
 /// the same break.
@@ -323,7 +324,7 @@ pub fn spawn_title_row(
             Node {
                 flex_grow: 1.0,
                 flex_basis: Val::ZERO,
-                height: Val::Px(RULE_HEIGHT),
+                height: pt(RULE_HEIGHT),
                 margin,
                 ..default()
             },
@@ -550,7 +551,7 @@ pub fn apply_panel_chrome(
                                 position_type: PositionType::Absolute,
                                 left: px(0),
                                 right: px(0),
-                                top: Val::Px(-chrome.scanline_shift),
+                                top: pt(-chrome.scanline_shift),
                                 bottom: px(0),
                                 ..default()
                             },
@@ -573,7 +574,7 @@ pub fn apply_panel_chrome(
                             left: px(-1),
                             right: px(-1),
                             bottom: px(-1),
-                            height: Val::Px(RULE_HEIGHT),
+                            height: pt(RULE_HEIGHT),
                             ..default()
                         }),
                         rule(kind.rule_colour().unwrap_or(BOTTOM_RULE)),
@@ -700,10 +701,10 @@ pub fn apply_panel_chrome(
                         .spawn((
                             layer(Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(-1.0),
-                                right: Val::Px(-1.0),
-                                top: Val::Px(-1.0),
-                                height: Val::Px(RULE_HEIGHT),
+                                left: pt(-1.0),
+                                right: pt(-1.0),
+                                top: pt(-1.0),
+                                height: pt(RULE_HEIGHT),
                                 ..default()
                             }),
                             rule(kind.rule_colour().unwrap_or(TOP_RULE)),

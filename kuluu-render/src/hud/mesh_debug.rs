@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::events::{PointerMove, PointerOut, PointerOver};
 use bevy::picking::pointer::PointerId;
 use bevy::prelude::*;
@@ -25,12 +26,12 @@ pub fn spawn_mesh_debug_hud(mut commands: Commands) {
             MeshDebugHud,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(60.0),
+                top: pt(60.0),
 
                 left: Val::Percent(30.0),
                 right: Val::Percent(30.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                padding: UiRect::axes(pt(8.0), pt(4.0)),
+                border: UiRect::all(pt(1.0)),
                 justify_content: JustifyContent::Center,
                 ..default()
             },

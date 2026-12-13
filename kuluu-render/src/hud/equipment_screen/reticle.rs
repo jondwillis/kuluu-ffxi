@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
@@ -61,10 +62,10 @@ fn frame_at(seconds: f64) -> usize {
 fn quad_node(quad: &UiElementQuad) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(quad.rect.min.x),
-        top: Val::Px(quad.rect.min.y),
-        width: Val::Px(quad.rect.width()),
-        height: Val::Px(quad.rect.height()),
+        left: pt(quad.rect.min.x),
+        top: pt(quad.rect.min.y),
+        width: pt(quad.rect.width()),
+        height: pt(quad.rect.height()),
         ..default()
     }
 }
@@ -130,8 +131,8 @@ fn load_reticle(
             // Cell content excludes its border; DAT coordinates include that pixel.
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(-1.0),
-                top: Val::Px(-1.0),
+                left: pt(-1.0),
+                top: pt(-1.0),
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
                 ..default()
@@ -372,7 +373,7 @@ mod tests {
         let border = world.get::<Node>(children[0]).unwrap();
         assert_eq!(
             (border.left, border.top, border.width, border.height),
-            (Val::Px(-1.0), Val::Px(-1.0), Val::Px(34.0), Val::Px(34.0))
+            (pt(-1.0), pt(-1.0), pt(34.0), pt(34.0))
         );
         for child in children {
             assert_eq!(world.get::<Pickable>(child), Some(&Pickable::IGNORE));

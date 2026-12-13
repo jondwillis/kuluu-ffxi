@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -1932,7 +1933,7 @@ pub(super) fn update_main_menu(
     if node.display != Display::Flex {
         node.display = Display::Flex;
     }
-    let want_width = Val::Px(pane_width_for(view.kind));
+    let want_width = pt(pane_width_for(view.kind));
     for (mut pane_node, _) in &mut pane_q {
         if pane_node.min_width != want_width {
             pane_node.min_width = want_width;
@@ -2874,7 +2875,7 @@ mod tests {
                 .next()
                 .expect("pane exists")
         };
-        let column = Val::Px(style::space::PANEL_WIDTH.pt());
+        let column = pt(style::space::PANEL_WIDTH.pt());
         // The width stays automatic, so the content can widen the pane.
         assert_eq!(pane(&mut app), (column, Val::Auto));
 
@@ -2883,7 +2884,7 @@ mod tests {
         stack.push(MenuKind::Graphics);
         app.insert_resource(InputMode::Menu(stack));
         app.update();
-        assert_eq!(pane(&mut app), (Val::Px(GRAPHICS_PANE_WIDTH), Val::Auto));
+        assert_eq!(pane(&mut app), (pt(GRAPHICS_PANE_WIDTH), Val::Auto));
 
         app.insert_resource(InputMode::Menu(MenuStack::root()));
         app.update();

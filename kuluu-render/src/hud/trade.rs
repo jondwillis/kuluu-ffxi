@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
@@ -702,10 +703,10 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                                     TradeRowIcon(i),
                                     Node {
                                         position_type: PositionType::Absolute,
-                                        left: Val::Px(-1.0),
-                                        top: Val::Px(-2.0),
-                                        width: Val::Px(ROW_ICON_PX),
-                                        height: Val::Px(ROW_ICON_PX),
+                                        left: pt(-1.0),
+                                        top: pt(-2.0),
+                                        width: pt(ROW_ICON_PX),
+                                        height: pt(ROW_ICON_PX),
                                         ..default()
                                     },
                                     ImageNode::new(placeholder.clone()),
@@ -746,24 +747,24 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     TradeDetailCard,
                     Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: Val::Px(6.0),
+                        column_gap: pt(6.0),
                         ..default()
                     },
                 ))
                 .with_children(|card| {
                     // The reference draws the plate with or without an item.
                     let (slot, mut node, face, edge) = list_view::slot_plate();
-                    node.width = Val::Px(CELL_PX);
-                    node.height = Val::Px(CELL_PX);
+                    node.width = pt(CELL_PX);
+                    node.height = pt(CELL_PX);
                     card.spawn((slot, node, face, edge)).with_children(|plate| {
                         plate.spawn((
                             TradeDetailIcon,
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(-1.0),
-                                top: Val::Px(-2.0),
-                                width: Val::Px(CELL_PX),
-                                height: Val::Px(CELL_PX),
+                                left: pt(-1.0),
+                                top: pt(-2.0),
+                                width: pt(CELL_PX),
+                                height: pt(CELL_PX),
                                 ..default()
                             },
                             ImageNode::new(placeholder.clone()),
@@ -777,7 +778,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         t.spawn(Node {
                             flex_direction: FlexDirection::Row,
                             align_items: AlignItems::Center,
-                            column_gap: Val::Px(6.0),
+                            column_gap: pt(6.0),
                             ..default()
                         })
                         .with_children(|head| {
@@ -802,8 +803,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 let mark = |s| TradeText(TradeRole::Spinner(s));
                 let at = |x: f32, y: f32| Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(x),
-                    top: Val::Px(y),
+                    left: pt(x),
+                    top: pt(y),
                     ..default()
                 };
                 let label = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), text| {
@@ -830,10 +831,10 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         display: Display::None,
                         position_type: PositionType::Absolute,
                         // Inside the 1 px border; the def counts from its outer edge.
-                        left: Val::Px(-1.0),
-                        top: Val::Px(-1.0),
-                        width: Val::Px(MONEY_FRAME.x),
-                        height: Val::Px(MONEY_FRAME.y),
+                        left: pt(-1.0),
+                        top: pt(-1.0),
+                        width: pt(MONEY_FRAME.x),
+                        height: pt(MONEY_FRAME.y),
                         ..default()
                     },
                 ))
@@ -842,8 +843,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     let (x, y, w, h) = MONEY_DIGITS;
                     layer
                         .spawn(Node {
-                            width: Val::Px(w),
-                            height: Val::Px(h),
+                            width: pt(w),
+                            height: pt(h),
                             justify_content: JustifyContent::FlexEnd,
                             align_items: AlignItems::Center,
                             ..at(x, y)
@@ -921,8 +922,8 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
                             TradePartnerIcon(i),
                             Node {
                                 position_type: PositionType::Absolute,
-                                width: Val::Px(CELL_PX - 4.0),
-                                height: Val::Px(CELL_PX - 4.0),
+                                width: pt(CELL_PX - 4.0),
+                                height: pt(CELL_PX - 4.0),
                                 ..default()
                             },
                             ImageNode::new(placeholder.clone()),
@@ -994,8 +995,8 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
                 TradeCellIcon(slot),
                 Node {
                     position_type: PositionType::Absolute,
-                    width: Val::Px(CELL_PX - 4.0),
-                    height: Val::Px(CELL_PX - 4.0),
+                    width: pt(CELL_PX - 4.0),
+                    height: pt(CELL_PX - 4.0),
                     ..default()
                 },
                 ImageNode::new(handle),
@@ -1022,8 +1023,8 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
 fn count_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        right: Val::Px(-1.0),
-        bottom: Val::Px(-3.0),
+        right: pt(-1.0),
+        bottom: pt(-3.0),
         ..default()
     }
 }
@@ -1191,8 +1192,8 @@ pub(crate) fn load_trade_art(
                             TradeCounterDat,
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(x),
-                                top: Val::Px(y),
+                                left: pt(x),
+                                top: pt(y),
                                 ..default()
                             },
                         ))

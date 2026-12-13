@@ -8,6 +8,7 @@
 //! Rendering reads the snapshot + [`DeliveryScreenState`]; the native input
 //! layer drives focus and emits the delivery `AgentCommand`s.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnapshot};
 
@@ -848,12 +849,12 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     DeliveryFrame(FrameId::RecipientField),
                                     MenuCellCursor::Hidden,
                                     Node {
-                                        height: Val::Px(RECIPIENT_FIELD_HEIGHT_PX),
-                                        border: UiRect::all(Val::Px(1.0)),
+                                        height: pt(RECIPIENT_FIELD_HEIGHT_PX),
+                                        border: UiRect::all(pt(1.0)),
                                         align_items: AlignItems::Center,
-                                        padding: UiRect::left(Val::Px(4.0)),
+                                        padding: UiRect::left(pt(4.0)),
                                         // Room at the left for the pointer.
-                                        margin: UiRect::horizontal(Val::Px(12.0)),
+                                        margin: UiRect::horizontal(pt(12.0)),
                                         ..default()
                                     },
                                     BorderColor::all(theme::CELL_EDGE),
@@ -898,13 +899,13 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 detail
                     .spawn(Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: Val::Px(6.0),
+                        column_gap: pt(6.0),
                         ..default()
                     })
                     .with_children(|detail| {
                         let (slot, mut node, face, edge) = list_view::slot_plate();
-                        node.width = Val::Px(CELL_PX);
-                        node.height = Val::Px(CELL_PX);
+                        node.width = pt(CELL_PX);
+                        node.height = pt(CELL_PX);
                         detail
                             .spawn((slot, node, face, edge))
                             .with_children(|plate| {
@@ -912,10 +913,10 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     DeliveryIcon(IconId::Detail),
                                     Node {
                                         position_type: PositionType::Absolute,
-                                        left: Val::Px(-1.0),
-                                        top: Val::Px(-2.0),
-                                        width: Val::Px(CELL_PX),
-                                        height: Val::Px(CELL_PX),
+                                        left: pt(-1.0),
+                                        top: pt(-2.0),
+                                        width: pt(CELL_PX),
+                                        height: pt(CELL_PX),
                                         display: Display::None,
                                         ..default()
                                     },
@@ -931,7 +932,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                 card.spawn(Node {
                                     flex_direction: FlexDirection::Row,
                                     align_items: AlignItems::Center,
-                                    column_gap: Val::Px(6.0),
+                                    column_gap: pt(6.0),
                                     ..default()
                                 })
                                 .with_children(|head| {
@@ -1001,8 +1002,8 @@ fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handl
         cell.spawn((
             DeliveryIcon(IconId::Cell(slot)),
             Node {
-                width: Val::Px(CELL_PX - 4.0),
-                height: Val::Px(CELL_PX - 4.0),
+                width: pt(CELL_PX - 4.0),
+                height: pt(CELL_PX - 4.0),
                 flex_shrink: 0.0,
                 display: Display::None,
                 ..default()
@@ -1014,8 +1015,8 @@ fn spawn_slot_cell(p: &mut ChildSpawnerCommands, slot: usize, placeholder: Handl
             DeliveryText(Role::CellQty(slot)),
             Node {
                 position_type: PositionType::Absolute,
-                right: Val::Px(-1.0),
-                bottom: Val::Px(-3.0),
+                right: pt(-1.0),
+                bottom: pt(-3.0),
                 ..default()
             },
         );

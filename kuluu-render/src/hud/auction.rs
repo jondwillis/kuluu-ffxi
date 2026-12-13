@@ -6,6 +6,7 @@
 //! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
 
+use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -1531,7 +1532,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             Node {
                 width: LEFT_COL_W.val(),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
+                row_gap: pt(6.0),
                 display: Display::None,
                 ..default()
             },
@@ -1570,7 +1571,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     p.spawn(Node {
                         flex_direction: FlexDirection::Row,
                         justify_content: JustifyContent::SpaceBetween,
-                        column_gap: Val::Px(8.0),
+                        column_gap: pt(8.0),
                         ..default()
                     })
                     .with_children(|h| {
@@ -1581,7 +1582,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                         p.spawn(Node {
                             flex_direction: FlexDirection::Row,
                             justify_content: JustifyContent::SpaceBetween,
-                            column_gap: Val::Px(8.0),
+                            column_gap: pt(8.0),
                             ..default()
                         })
                         .with_children(|row| {
@@ -1599,7 +1600,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             // Price entry bar: Current Gil box + digit spinner box.
             col.spawn(Node {
                 flex_direction: FlexDirection::Row,
-                column_gap: Val::Px(6.0),
+                column_gap: pt(6.0),
                 ..default()
             })
             .with_children(|bar| {
@@ -1694,7 +1695,7 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     p.spawn(Node {
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
-        column_gap: Val::Px(6.0),
+        column_gap: pt(6.0),
         ..default()
     })
     .with_children(|h| {
@@ -1816,7 +1817,7 @@ struct ConfirmModel {
 
 /// The name colour of a Bid list stack row. The reference draws it pink with
 /// and without the cursor.
-const STACK_ROW_NAME: Color = Color::srgb(1.0, 181.0 / 255.0, 211.0 / 255.0);
+const STACK_ROW_NAME: Color = Color::srgb_u8(255, 181, 211);
 
 const YES_NO_LABELS: [&str; 2] = [CONFIRM_YES, CONFIRM_NO];
 

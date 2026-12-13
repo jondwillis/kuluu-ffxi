@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
@@ -15,12 +16,12 @@ pub fn spawn_stair_debug_hud(mut commands: Commands) {
             StairDebugHud,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(10.0),
-                left: Val::Px(10.0),
-                width: Val::Px(520.0),
+                top: pt(10.0),
+                left: pt(10.0),
+                width: pt(520.0),
                 max_height: Val::Percent(90.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(6.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                padding: UiRect::axes(pt(8.0), pt(6.0)),
+                border: UiRect::all(pt(1.0)),
                 overflow: Overflow::clip(),
                 ..default()
             },

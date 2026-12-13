@@ -145,6 +145,7 @@ pub mod window_pattern;
 pub mod world_commands;
 pub mod zone_flash;
 
+use crate::hud::style::pt;
 use bevy::picking::{events::PointerPress, pointer::PointerButton};
 use bevy::prelude::*;
 
@@ -260,7 +261,7 @@ pub fn spawn_bottom_left_stack(
                 flex_direction: FlexDirection::ColumnReverse,
 
                 align_items: AlignItems::FlexStart,
-                row_gap: Val::Px(BOTTOM_LEFT_ROW_GAP_PX),
+                row_gap: pt(BOTTOM_LEFT_ROW_GAP_PX),
                 ..default()
             },
         ))
@@ -281,8 +282,8 @@ pub fn spawn_bottom_left_stack(
             Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(4.0),
-                margin: UiRect::bottom(Val::Px(BOTTOM_LEFT_ROW_GAP_PX)),
+                column_gap: pt(4.0),
+                margin: UiRect::bottom(pt(BOTTOM_LEFT_ROW_GAP_PX)),
                 ..default()
             },
         ))
@@ -290,7 +291,7 @@ pub fn spawn_bottom_left_stack(
             row.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
-                row_gap: Val::Px(4.0),
+                row_gap: pt(4.0),
                 ..default()
             })
             .with_children(|col| {
@@ -308,7 +309,7 @@ pub fn spawn_bottom_left_stack(
                     Node {
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::FlexStart,
-                        row_gap: Val::Px(4.0),
+                        row_gap: pt(4.0),
                         ..default()
                     },
                 ));

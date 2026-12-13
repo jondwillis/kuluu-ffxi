@@ -126,7 +126,10 @@ fn dot(world: &mut World, id: u32) -> Option<(Entity, Node, Color)> {
 }
 
 fn dot_offset(node: &Node) -> Vec2 {
-    let (Val::Px(left), Val::Px(top)) = (node.left, node.top) else {
+    let (Some(left), Some(top)) = (
+        crate::hud::style::points_of(node.left),
+        crate::hud::style::points_of(node.top),
+    ) else {
         panic!("pixel position")
     };
     Vec2::new(
@@ -162,11 +165,17 @@ fn camera_rotation_moves_cardinals_and_dots_together_without_turning_glyphs() {
                     north_screen * CARDINAL_RADIUS_PX,
                     Vec2::splat(CARDINAL_SIZE_PX),
                 );
-                let (Val::Px(actual), Val::Px(expected)) = (node.left, position.left) else {
+                let (Some(actual), Some(expected)) = (
+                    crate::hud::style::points_of(node.left),
+                    crate::hud::style::points_of(position.left),
+                ) else {
                     panic!()
                 };
                 assert!((actual - expected).abs() < EPSILON);
-                let (Val::Px(actual), Val::Px(expected)) = (node.top, position.top) else {
+                let (Some(actual), Some(expected)) = (
+                    crate::hud::style::points_of(node.top),
+                    crate::hud::style::points_of(position.top),
+                ) else {
                     panic!()
                 };
                 assert!((actual - expected).abs() < EPSILON);

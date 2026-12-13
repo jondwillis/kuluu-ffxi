@@ -16,6 +16,7 @@
 mod button;
 mod owned;
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::{art::ClientDatCellArt, HudCursorArt};
@@ -179,8 +180,8 @@ pub(crate) fn spawn_list_pointer_anchor(cell: &mut ChildSpawnerCommands) {
 fn outer_origin() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(-1.0),
-        top: Val::Px(-1.0),
+        left: pt(-1.0),
+        top: pt(-1.0),
         ..default()
     }
 }

@@ -14,6 +14,7 @@
 //! owner; this module reads the snapshot frame and the `InputMode::Dialog`
 //! cursor and writes presentation only.
 
+use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -215,8 +216,8 @@ pub(crate) fn presented<'a>(
 fn at(offset: Vec2) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(offset.x),
-        top: Val::Px(offset.y),
+        left: pt(offset.x),
+        top: pt(offset.y),
         ..default()
     }
 }
@@ -234,9 +235,9 @@ fn line_text(text_px: f32) -> impl Bundle {
 pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
     let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
-    node.width = Val::Px(WINDOW_SIZE.x);
-    node.height = Val::Px(WINDOW_SIZE.y);
-    node.margin = UiRect::bottom(Val::Px(CHAT_GAP_PX));
+    node.width = pt(WINDOW_SIZE.x);
+    node.height = pt(WINDOW_SIZE.y);
+    node.margin = UiRect::bottom(pt(CHAT_GAP_PX));
     node.padding = UiRect::ZERO;
     node.flex_direction = FlexDirection::Row;
     node.justify_content = JustifyContent::FlexEnd;
@@ -269,8 +270,8 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                         Button,
                         Hovered::default(),
                         Node {
-                            width: Val::Px(ROW_WIDTH_PX),
-                            height: Val::Px(LINE_PX),
+                            width: pt(ROW_WIDTH_PX),
+                            height: pt(LINE_PX),
                             overflow: Overflow::clip(),
                             ..at(Vec2::new(ROW_LEFT_PX, top) - BORDER_PX)
                         },
@@ -602,7 +603,7 @@ fn update_event_query_window(
             continue;
         };
         let corner = Vec2::new(ROW_LEFT_PX, ROW_TOPS_PX[slot]) + POINTER_AT - BORDER_PX;
-        let (left, top) = (Val::Px(corner.x), Val::Px(corner.y));
+        let (left, top) = (pt(corner.x), pt(corner.y));
         if (node.left, node.top) != (left, top) {
             node.left = left;
             node.top = top;
@@ -743,9 +744,9 @@ mod tests {
             .query_filtered::<(&Node, &Visibility), With<EventQueryPointer>>()
             .single(world)
             .unwrap();
-        match (visibility, node.top) {
+        match (visibility, crate::hud::style::points_of(node.top)) {
             (Visibility::Hidden, _) => None,
-            (_, Val::Px(top)) => Some(top),
+            (_, Some(top)) => Some(top),
             _ => panic!("the hand is placed in pixels"),
         }
     }
@@ -1017,7 +1018,7 @@ mod tests {
             .query_filtered::<&Node, With<EventQueryWindow>>()
             .single(world)
             .unwrap();
-        assert_eq!(window.height, Val::Px(WINDOW_SIZE.y));
+        assert_eq!(window.height, pt(WINDOW_SIZE.y));
     }
 
     #[test]

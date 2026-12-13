@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::overlay::ActiveOverlay;
@@ -289,7 +290,7 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
                     StatusPageRow(row),
                     Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: Val::Px(12.0),
+                        column_gap: pt(12.0),
                         ..default()
                     },
                 ))
@@ -576,8 +577,8 @@ pub fn update_status_page_panel(
         if node.display != display {
             node.display = display;
         }
-        if node.width != Val::Px(width) {
-            node.width = Val::Px(width);
+        if node.width != pt(width) {
+            node.width = pt(width);
         }
         let (want_text, highlight) = grid
             .rows

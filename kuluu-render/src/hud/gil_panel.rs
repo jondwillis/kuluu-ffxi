@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::{chrome::menu_frame, style};
@@ -58,7 +59,7 @@ pub(crate) fn spawn_current_gil_with(
     height: f32,
     overlay: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
-    spawn_current_gil_marked(parent, Val::Px(width), height, (), (), overlay);
+    spawn_current_gil_marked(parent, pt(width), height, (), (), overlay);
 }
 
 /// A pending amount that replaces the balance in the box, such as the total of
@@ -79,10 +80,10 @@ pub(crate) fn spawn_current_gil_marked(
 ) {
     let (mut node, background, border) = menu_frame();
     node.width = width;
-    node.min_height = Val::Px(height);
+    node.min_height = pt(height);
     node.flex_direction = FlexDirection::Column;
     node.justify_content = JustifyContent::SpaceBetween;
-    node.padding = UiRect::all(Val::Px(4.0));
+    node.padding = UiRect::all(pt(4.0));
     parent
         .spawn((box_marker, node, background, border))
         .with_children(|panel| {
@@ -90,7 +91,7 @@ pub(crate) fn spawn_current_gil_marked(
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
-                    column_gap: Val::Px(2.0),
+                    column_gap: pt(2.0),
                     ..default()
                 })
                 .with_children(|row| {

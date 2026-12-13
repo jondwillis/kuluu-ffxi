@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use std::collections::HashMap;
 
 use bevy::color::palettes::css;
@@ -87,10 +88,10 @@ const TRACK_POINTER_GAP_PX: f32 = 4.0;
 fn centered_node(offset: Vec2, size: Vec2) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(CENTER_X_PX + offset.x - size.x * 0.5),
-        top: Val::Px(CENTER_Y_PX + offset.y - size.y * 0.5),
-        width: Val::Px(size.x),
-        height: Val::Px(size.y),
+        left: pt(CENTER_X_PX + offset.x - size.x * 0.5),
+        top: pt(CENTER_Y_PX + offset.y - size.y * 0.5),
+        width: pt(size.x),
+        height: pt(size.y),
         ..default()
     }
 }
@@ -235,8 +236,8 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
         CompassPanel,
         Node {
             flex_shrink: 0.0,
-            width: Val::Px(PANEL_WIDTH_PX),
-            height: Val::Px(PANEL_HEIGHT_PX),
+            width: pt(PANEL_WIDTH_PX),
+            height: pt(PANEL_HEIGHT_PX),
             ..default()
         },
         bevy::picking::Pickable::IGNORE,
@@ -252,7 +253,7 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
                 Node {
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
-                    border: UiRect::all(Val::Px(1.0)),
+                    border: UiRect::all(pt(1.0)),
                     border_radius: BorderRadius::MAX,
                     ..default()
                 },

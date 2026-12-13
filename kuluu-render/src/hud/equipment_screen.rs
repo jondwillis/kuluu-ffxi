@@ -6,6 +6,7 @@ mod reticle;
 mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
+use crate::hud::style::pt;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -280,12 +281,12 @@ fn equipment_frame(
     (BorderColor, super::chrome::PanelChrome),
 ) {
     let (mut node, background, border) = menu_frame();
-    node.width = Val::Px(width);
+    node.width = pt(width);
     node.flex_shrink = 0.0;
-    node.padding = UiRect::all(Val::Px(3.0));
-    node.row_gap = Val::Px(0.0);
+    node.padding = UiRect::all(pt(3.0));
+    node.row_gap = pt(0.0);
     if let Some(height) = height {
-        node.height = Val::Px(height);
+        node.height = pt(height);
     }
     (node, background, border)
 }
@@ -299,7 +300,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             GlobalZIndex(super::style::WINDOW_Z),
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
             Node {
-                max_width: Val::Px(STATUS_WIDTH + PANE_WIDTH * 2.0),
+                max_width: pt(STATUS_WIDTH + PANE_WIDTH * 2.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -330,7 +331,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             root.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
-                min_width: Val::Px(0.0),
+                min_width: pt(0.0),
                 ..default()
             })
             .with_children(|right| {
@@ -348,12 +349,12 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     .spawn(Node {
                                         flex_direction: FlexDirection::Column,
                                         align_items: AlignItems::Center,
-                                        row_gap: Val::Px(2.0),
+                                        row_gap: pt(2.0),
                                         padding: UiRect {
-                                            left: Val::Px(0.0),
-                                            right: Val::Px(2.0),
-                                            top: Val::Px(6.0),
-                                            bottom: Val::Px(2.0),
+                                            left: pt(0.0),
+                                            right: pt(2.0),
+                                            top: pt(6.0),
+                                            bottom: pt(2.0),
                                         },
                                         ..default()
                                     })
@@ -361,7 +362,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         for row in EQUIP_GRID {
                                             grid.spawn(Node {
                                                 flex_direction: FlexDirection::Row,
-                                                column_gap: Val::Px(2.0),
+                                                column_gap: pt(2.0),
                                                 ..default()
                                             })
                                             .with_children(|line| {
@@ -390,8 +391,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                     value.spawn((
                                                         EquipResistanceIcon(element),
                                                         Node {
-                                                            width: Val::Px(10.0),
-                                                            height: Val::Px(10.0),
+                                                            width: pt(10.0),
+                                                            height: pt(10.0),
                                                             display: Display::None,
                                                             ..default()
                                                         },
@@ -413,7 +414,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 let (mut node, background, border) =
                                     equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT));
                                 node.flex_shrink = 1.0;
-                                node.min_width = Val::Px(0.0);
+                                node.min_width = pt(0.0);
                                 (node, background, border)
                             }))
                             .with_children(|storage| {
@@ -423,7 +424,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         Hovered::default(),
                                         EquipmentHeader,
                                         Node {
-                                            height: Val::Px(super::list_view::ROW_HEIGHT_PX),
+                                            height: pt(super::list_view::ROW_HEIGHT_PX),
                                             flex_shrink: 0.0,
                                             align_items: AlignItems::Center,
                                             ..default()
@@ -437,8 +438,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         let (compact, slot, mut node, background, border) =
                                             super::list_view::compact_slot_plate();
                                         node.position_type = PositionType::Absolute;
-                                        node.left = Val::Px(-1.0);
-                                        node.top = Val::Px(-1.0);
+                                        node.left = pt(-1.0);
+                                        node.top = pt(-1.0);
                                         header.spawn((
                                             compact,
                                             slot,
@@ -455,8 +456,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             TextColor(theme::TEXT),
                                             Node {
                                                 position_type: PositionType::Absolute,
-                                                left: Val::Px(2.0),
-                                                top: Val::Px(0.0),
+                                                left: pt(2.0),
+                                                top: pt(0.0),
                                                 ..default()
                                             },
                                         ));
@@ -487,10 +488,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                         EquipIcon(IconSlot::Storage(i)),
                                                         Node {
                                                             position_type: PositionType::Absolute,
-                                                            left: Val::Px(-1.0),
-                                                            top: Val::Px(-2.0),
-                                                            width: Val::Px(16.0),
-                                                            height: Val::Px(16.0),
+                                                            left: pt(-1.0),
+                                                            top: pt(-2.0),
+                                                            width: pt(16.0),
+                                                            height: pt(16.0),
                                                             display: Display::None,
                                                             ..default()
                                                         },
@@ -524,10 +525,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 storage
                                     .spawn(Node {
                                         position_type: PositionType::Absolute,
-                                        right: Val::Px(0.0),
-                                        top: Val::Px(3.0),
-                                        bottom: Val::Px(3.0),
-                                        width: Val::Px(4.0),
+                                        right: pt(0.0),
+                                        top: pt(3.0),
+                                        bottom: pt(3.0),
+                                        width: pt(4.0),
                                         ..default()
                                     })
                                     .with_children(|dock| {
@@ -544,8 +545,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         let (mut node, background, border) =
                             equipment_frame(PANE_WIDTH * 2.0, None);
                         node.width = Val::Percent(100.0);
-                        node.padding = UiRect::axes(Val::Px(8.0), Val::Px(3.0));
-                        node.min_height = Val::Px(56.0);
+                        node.padding = UiRect::axes(pt(8.0), pt(3.0));
+                        node.min_height = pt(56.0);
                         (node, background, border)
                     })
                     .with_children(|detail| {
@@ -553,7 +554,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,
                                 align_items: AlignItems::FlexStart,
-                                column_gap: Val::Px(8.0),
+                                column_gap: pt(8.0),
                                 ..default()
                             })
                             .with_children(|row| {
@@ -563,10 +564,10 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         origin: Vec2::ZERO,
                                     },
                                     Node {
-                                        width: Val::Px(32.0),
-                                        height: Val::Px(32.0),
+                                        width: pt(32.0),
+                                        height: pt(32.0),
                                         flex_shrink: 0.0,
-                                        margin: UiRect::top(Val::Px(8.0)),
+                                        margin: UiRect::top(pt(8.0)),
                                         ..default()
                                     },
                                 ))
@@ -574,8 +575,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     plate.spawn((
                                         EquipIcon(IconSlot::Detail),
                                         Node {
-                                            width: Val::Px(32.0),
-                                            height: Val::Px(32.0),
+                                            width: pt(32.0),
+                                            height: pt(32.0),
                                             display: Display::None,
                                             ..default()
                                         },
@@ -585,7 +586,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 row.spawn(Node {
                                     flex_direction: FlexDirection::Column,
                                     flex_grow: 1.0,
-                                    min_width: Val::Px(0.0),
+                                    min_width: pt(0.0),
                                     ..default()
                                 })
                                 .with_children(|body| {
@@ -666,10 +667,10 @@ fn load_grid_cell_art(
                         },
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(quad.rect.min.x + request.origin.x),
-                            top: Val::Px(quad.rect.min.y + request.origin.y),
-                            width: Val::Px(quad.rect.width()),
-                            height: Val::Px(quad.rect.height()),
+                            left: pt(quad.rect.min.x + request.origin.x),
+                            top: pt(quad.rect.min.y + request.origin.y),
+                            width: pt(quad.rect.width()),
+                            height: pt(quad.rect.height()),
                             ..default()
                         },
                         quad.transform(),

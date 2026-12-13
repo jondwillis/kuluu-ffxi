@@ -2,6 +2,7 @@
 //! Rare and Ex support owned scalable marks and an explicit client-art selection.
 //! Alt and Tmp retain DAT art with a text fallback.
 
+use crate::hud::style::pt;
 use bevy::color::palettes::css;
 use bevy::prelude::*;
 
@@ -111,8 +112,8 @@ impl DetailBadges {
             DetailBadges::default(),
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(TOP_PX),
-                right: Val::Px(RIGHT_PX),
+                top: pt(TOP_PX),
+                right: pt(RIGHT_PX),
                 flex_direction: FlexDirection::Row,
                 ..default()
             },
@@ -128,7 +129,7 @@ impl DetailBadges {
             DetailBadges::default(),
             Node {
                 flex_direction: FlexDirection::Row,
-                margin: UiRect::left(Val::Px(4.0)),
+                margin: UiRect::left(pt(4.0)),
                 ..default()
             },
         )
@@ -187,8 +188,8 @@ fn draw_detail_badges(
                 _ => None,
             };
             let cell = Node {
-                width: Val::Px(BADGE_PX),
-                height: Val::Px(BADGE_PX),
+                width: pt(BADGE_PX),
+                height: pt(BADGE_PX),
                 ..default()
             };
             commands.entity(row).with_children(|r| match art {

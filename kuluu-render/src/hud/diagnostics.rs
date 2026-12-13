@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::diagnostic::{
     Diagnostic, DiagnosticPath, Diagnostics, DiagnosticsStore, FrameTimeDiagnosticsPlugin,
     RegisterDiagnostic,
@@ -114,15 +115,15 @@ pub fn spawn_diagnostics(mut commands: Commands) {
             DiagnosticsBar,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(0.0),
-                left: Val::Px(0.0),
-                right: Val::Px(0.0),
-                height: Val::Px(28.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(2.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                bottom: pt(0.0),
+                left: pt(0.0),
+                right: pt(0.0),
+                height: pt(28.0),
+                padding: UiRect::axes(pt(8.0), pt(2.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
-                column_gap: Val::Px(0.0),
+                column_gap: pt(0.0),
                 ..default()
             },
             BackgroundColor(theme::FRAME_BG),

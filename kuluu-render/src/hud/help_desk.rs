@@ -1,5 +1,6 @@
 //! The observed Help Desk entry surface shares provider navigation, skin, and cursor assets.
 
+use crate::hud::style::pt;
 use std::sync::Arc;
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
@@ -196,10 +197,10 @@ fn text_layout() -> TextLayout {
 fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
     let (mut node, background, border) = chrome::menu_frame();
     node.position_type = PositionType::Absolute;
-    node.left = Val::Px(16.0);
-    node.top = Val::Px(48.0);
-    node.width = Val::Px(366.0);
-    node.height = Val::Px(248.0);
+    node.left = pt(16.0);
+    node.top = pt(48.0);
+    node.width = pt(366.0);
+    node.height = pt(248.0);
     node.padding = UiRect::ZERO;
     commands
         .spawn((
@@ -222,10 +223,10 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                         Hovered::default(),
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(0.0),
-                            top: Val::Px(row_top(index)),
-                            width: Val::Px(350.0),
-                            height: Val::Px(24.0),
+                            left: pt(0.0),
+                            top: pt(row_top(index)),
+                            width: pt(350.0),
+                            height: pt(24.0),
                             ..default()
                         },
                     ))
@@ -233,10 +234,10 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                         row.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(12.0),
-                                top: Val::Px(6.0),
-                                width: Val::Px(7.0),
-                                height: Val::Px(7.0),
+                                left: pt(12.0),
+                                top: pt(6.0),
+                                width: pt(7.0),
+                                height: pt(7.0),
                                 border_radius: BorderRadius::all(Val::Percent(50.0)),
                                 ..default()
                             },
@@ -254,11 +255,11 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                             }),
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(28.0),
+                                left: pt(28.0),
                                 // Q&A has a lower text baseline without moving its cursor or bullet.
-                                top: Val::Px(if index == 0 { 3.0 } else { 0.0 }),
-                                width: Val::Px(310.0),
-                                height: Val::Px(24.0),
+                                top: pt(if index == 0 { 3.0 } else { 0.0 }),
+                                width: pt(310.0),
+                                height: pt(24.0),
                                 overflow: Overflow::clip(),
                                 ..default()
                             },
@@ -273,10 +274,10 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                 TextColor(style::theme::MUTED),
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(48.0),
-                    top: Val::Px(44.0),
-                    width: Val::Px(302.0),
-                    height: Val::Px(24.0),
+                    left: pt(48.0),
+                    top: pt(44.0),
+                    width: pt(302.0),
+                    height: pt(24.0),
                     overflow: Overflow::clip(),
                     ..default()
                 },
@@ -286,7 +287,7 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                     Hand,
                     Node {
                         position_type: PositionType::Absolute,
-                        left: Val::Px(16.0),
+                        left: pt(16.0),
                         ..default()
                     },
                 ))
@@ -373,7 +374,7 @@ fn update_surface(
     }
     let cursor = selected.expect("active selection").1;
     for mut hand in &mut hands {
-        hand.top = Val::Px(row_top(cursor) + 4.0);
+        hand.top = pt(row_top(cursor) + 4.0);
     }
     let frame_index = time.map_or(0, |time| {
         (time.elapsed_secs() / list_view::POINTER_FRAME_SECS) as usize % list_view::POINTER_FRAMES

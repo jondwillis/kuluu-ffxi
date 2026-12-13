@@ -1,5 +1,6 @@
 use super::*;
 use crate::hud::gauge::{GaugeFill, GaugeTrack};
+use crate::hud::style::pt;
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
 /// Gated on a retail install (self-skips): the marker shows on the main
@@ -211,9 +212,9 @@ fn the_solo_frame_carries_one_invite_icon_on_its_corner() {
     let (node, parent) = icons[0];
     let root = app.world().get::<PartyFrameRoot>(parent.parent()).unwrap();
     assert_eq!(root.party_no, 0);
-    assert_eq!(node.left, Val::Px(-7.0));
-    assert_eq!(node.top, Val::Px(-7.0));
-    assert_eq!(node.width, Val::Px(INVITE_ICON_PX));
+    assert_eq!(node.left, pt(-7.0));
+    assert_eq!(node.top, pt(-7.0));
+    assert_eq!(node.width, pt(INVITE_ICON_PX));
 }
 
 #[test]
@@ -419,10 +420,10 @@ fn l1_name_line_sits_above_the_bar_and_reserves_its_rise() {
         let (row, line) = spawn_l1_row("Launchtwo", scale);
         let name_px = NAME_PX * scale.max(0.75);
         let top = -name_px * L1_NAME_LINE_RISE_EM;
-        assert_eq!(line.top, Val::Px(top), "scale {scale}");
+        assert_eq!(line.top, pt(top), "scale {scale}");
         assert_eq!(
             row.margin.top,
-            Val::Px(-(L1_ROW_BORDER_PX + top)),
+            pt(-(L1_ROW_BORDER_PX + top)),
             "the row reserves the name rise at scale {scale}"
         );
         assert_eq!(line.overflow.x, OverflowAxis::Clip);
@@ -739,7 +740,7 @@ fn reference_row_spawns_name_value_and_bars() {
     for kind in [GaugeKind::Hp, GaugeKind::Mp] {
         let art = kind.art();
         let margin = match kind {
-            GaugeKind::Hp => UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX)),
+            GaugeKind::Hp => UiRect::right(pt(REF_HP_GAUGE_RIGHT_PX)),
             GaugeKind::Mp => UiRect::px(0.0, REF_MP_GAUGE_RIGHT_PX, REF_MP_GAUGE_DROP_PX, 0.0),
         };
         assert!(
@@ -882,8 +883,8 @@ fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
                     assert_eq!(text.0, mp.to_string());
                     assert_eq!(color.0, theme::TEXT);
                     assert_eq!(node.position_type, PositionType::Absolute);
-                    assert_eq!(node.right, Val::Px(REF_HP_GAUGE_RIGHT_PX));
-                    assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
+                    assert_eq!(node.right, pt(REF_HP_GAUGE_RIGHT_PX));
+                    assert_eq!(node.bottom, pt(-REF_MP_DROP_PX));
                 }
                 RefRowText::Tp => {
                     tp_seen = true;
@@ -891,8 +892,8 @@ fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
                     assert_eq!(text.0, tp.to_string());
                     assert_eq!(color.0, tp_numeral_color(tp));
                     assert_eq!(node.position_type, PositionType::Absolute);
-                    assert_eq!(node.right, Val::Px(REF_TP_RIGHT_PX));
-                    assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
+                    assert_eq!(node.right, pt(REF_TP_RIGHT_PX));
+                    assert_eq!(node.bottom, pt(-REF_MP_DROP_PX));
                 }
                 RefRowText::Zone => panic!("local row must not show a zone label"),
             }

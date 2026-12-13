@@ -8,6 +8,7 @@ pub(crate) use plates::{
     set_slot_icon, spawn_compact_item_row,
 };
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::art::ClientDatCellArt;
@@ -29,11 +30,11 @@ const ROW_GAP_PX: f32 = 5.0;
 
 /// The list cursor's plum bar, pink at the left edge (17f frame 68; Items in
 /// artifacts/kuluu-swr-alpha-20261101/c1.png).
-const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 255.0);
-const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
-const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
+const ROW_BAR_EDGE: Color = Color::srgb_u8(171, 131, 175);
+const ROW_BAR_BODY: Color = Color::srgb_u8(90, 55, 100);
+const ROW_BAR_TAIL: Color = Color::srgb_u8(55, 38, 80);
 
-const SCROLLBAR_WIDTH: Val = Val::Px(4.0);
+const SCROLLBAR_WIDTH: Val = pt(4.0);
 
 /// First visible row of a list. Retail scrolls one row when the cursor leaves
 /// the page and shifts the page along with the cursor on Left/Right, so the
@@ -93,8 +94,8 @@ pub fn row_node() -> Node {
     Node {
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
-        column_gap: Val::Px(ROW_GAP_PX),
-        height: Val::Px(ROW_HEIGHT_PX),
+        column_gap: pt(ROW_GAP_PX),
+        height: pt(ROW_HEIGHT_PX),
         flex_shrink: 0.0,
         overflow: Overflow::clip(),
         ..default()
@@ -103,19 +104,19 @@ pub fn row_node() -> Node {
 
 /// The grey bevelled slot under each row icon, measured from the reference
 /// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png).
-const SLOT_FACE: Color = Color::srgb(107.0 / 255.0, 106.0 / 255.0, 117.0 / 255.0);
-const SLOT_TOP: Color = Color::srgb(57.0 / 255.0, 56.0 / 255.0, 66.0 / 255.0);
-const SLOT_LEFT: Color = Color::srgb(62.0 / 255.0, 60.0 / 255.0, 71.0 / 255.0);
-const SLOT_RIGHT: Color = Color::srgb(144.0 / 255.0, 143.0 / 255.0, 154.0 / 255.0);
-const SLOT_BOTTOM: Color = Color::srgb(120.0 / 255.0, 121.0 / 255.0, 131.0 / 255.0);
+const SLOT_FACE: Color = Color::srgb_u8(107, 106, 117);
+const SLOT_TOP: Color = Color::srgb_u8(57, 56, 66);
+const SLOT_LEFT: Color = Color::srgb_u8(62, 60, 71);
+const SLOT_RIGHT: Color = Color::srgb_u8(144, 143, 154);
+const SLOT_BOTTOM: Color = Color::srgb_u8(120, 121, 131);
 
 /// The cursor row's slot: an orange frame on the plate edges, and the face and
 /// icon brightened by (1.89, 1.44, 1.36) in gamma, measured from the same capture.
-const SLOT_FOCUS_FACE: Color = Color::srgb(202.0 / 255.0, 153.0 / 255.0, 159.0 / 255.0);
-const SLOT_FOCUS_TOP: Color = Color::srgb(196.0 / 255.0, 94.0 / 255.0, 58.0 / 255.0);
-const SLOT_FOCUS_LEFT: Color = Color::srgb(1.0, 177.0 / 255.0, 128.0 / 255.0);
-const SLOT_FOCUS_RIGHT: Color = Color::srgb(1.0, 130.0 / 255.0, 104.0 / 255.0);
-const SLOT_FOCUS_BOTTOM: Color = Color::srgb(192.0 / 255.0, 94.0 / 255.0, 64.0 / 255.0);
+const SLOT_FOCUS_FACE: Color = Color::srgb_u8(202, 153, 159);
+const SLOT_FOCUS_TOP: Color = Color::srgb_u8(196, 94, 58);
+const SLOT_FOCUS_LEFT: Color = Color::srgb_u8(255, 177, 128);
+const SLOT_FOCUS_RIGHT: Color = Color::srgb_u8(255, 130, 104);
+const SLOT_FOCUS_BOTTOM: Color = Color::srgb_u8(192, 94, 64);
 /// The face gain as a linear multiplier, for the icon's vertex colour.
 const SLOT_FOCUS_ICON_GAIN: LinearRgba = LinearRgba::rgb(4.01, 2.21, 1.95);
 
@@ -176,14 +177,14 @@ pub fn slot_plate() -> (ListSlot, Node, BackgroundColor, BorderColor) {
     (
         ListSlot,
         Node {
-            width: Val::Px(ROW_ICON_PX),
-            height: Val::Px(ROW_ICON_PX),
+            width: pt(ROW_ICON_PX),
+            height: pt(ROW_ICON_PX),
             flex_shrink: 0.0,
             border: UiRect {
-                left: Val::Px(1.0),
-                right: Val::Px(1.0),
-                top: Val::Px(2.0),
-                bottom: Val::Px(1.0),
+                left: pt(1.0),
+                right: pt(1.0),
+                top: pt(2.0),
+                bottom: pt(1.0),
             },
             ..default()
         },
@@ -388,7 +389,7 @@ fn sync_list_cursor(
     for (mut node, mut visibility) in &mut pointers {
         let want = match target {
             Some(at) => {
-                let (left, top) = (Val::Px(at.x), Val::Px(at.y));
+                let (left, top) = (pt(at.x), pt(at.y));
                 if (node.left, node.top) != (left, top) {
                     node.left = left;
                     node.top = top;
@@ -421,10 +422,10 @@ pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
         ListRowBar,
         Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(0.0),
-            right: Val::Px(0.0),
-            top: Val::Px(0.0),
-            bottom: Val::Px(0.0),
+            left: pt(0.0),
+            right: pt(0.0),
+            top: pt(0.0),
+            bottom: pt(0.0),
             ..default()
         },
         BackgroundGradient::from(LinearGradient::to_right(vec![
@@ -445,8 +446,8 @@ pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
 pub fn row_label_clip() -> Node {
     Node {
         flex_grow: 1.0,
-        flex_basis: Val::Px(0.0),
-        min_width: Val::Px(0.0),
+        flex_basis: pt(0.0),
+        min_width: pt(0.0),
         overflow: Overflow::clip(),
         ..default()
     }
@@ -514,10 +515,10 @@ pub fn scrollbar_dock() -> (Pickable, Node) {
         Pickable::IGNORE,
         Node {
             position_type: PositionType::Absolute,
-            right: Val::Px(-2.0),
-            top: Val::Px(-1.0),
-            bottom: Val::Px(-1.0),
-            width: Val::Px(8.0),
+            right: pt(-2.0),
+            top: pt(-1.0),
+            bottom: pt(-1.0),
+            width: pt(8.0),
             justify_content: JustifyContent::Center,
             ..default()
         },
@@ -544,7 +545,7 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
                 thumb,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(0.0),
+                    left: pt(0.0),
                     width: Val::Percent(100.0),
                     top: Val::Percent(0.0),
                     height: Val::Percent(100.0),
@@ -724,13 +725,13 @@ mod tests {
     /// and pushing the rows below it down.
     #[test]
     fn a_row_is_a_fixed_height_and_its_label_does_not_wrap() {
-        assert_eq!(row_node().height, Val::Px(ROW_HEIGHT_PX));
+        assert_eq!(row_node().height, pt(ROW_HEIGHT_PX));
         assert_eq!(row_node().overflow, Overflow::clip());
         assert_eq!(row_label_layout().linebreak, LineBreak::NoWrap);
         assert_eq!(row_label_clip().overflow, Overflow::clip());
         assert_eq!(
             row_label_clip().flex_basis,
-            Val::Px(0.0),
+            pt(0.0),
             "a long label may not take the fixed columns' space"
         );
     }

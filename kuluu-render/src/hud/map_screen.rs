@@ -5,6 +5,7 @@ mod event_view_tests;
 mod marker_menu;
 mod placed_marker;
 mod self_marker;
+use crate::hud::style::pt;
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
@@ -1130,14 +1131,14 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                     MapTrackedMarker,
                     Node {
                         position_type: PositionType::Absolute,
-                        width: Val::Px(TRACKED_MARKER_PX),
-                        height: Val::Px(TRACKED_MARKER_PX),
+                        width: pt(TRACKED_MARKER_PX),
+                        height: pt(TRACKED_MARKER_PX),
                         margin: UiRect {
-                            left: Val::Px(-half),
-                            top: Val::Px(-half),
+                            left: pt(-half),
+                            top: pt(-half),
                             ..default()
                         },
-                        border: UiRect::all(Val::Px(TRACKED_MARKER_RING_PX)),
+                        border: UiRect::all(pt(TRACKED_MARKER_RING_PX)),
                         display: Display::None,
                         border_radius: BorderRadius::MAX,
                         ..default()
@@ -1152,11 +1153,11 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         MapWidescanCursorMarker,
                         Node {
                             position_type: PositionType::Absolute,
-                            width: Val::Px(WIDESCAN_CURSOR_CROSS_SPAN_PX),
-                            height: Val::Px(WIDESCAN_CURSOR_CROSS_SPAN_PX),
+                            width: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
+                            height: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
                             margin: UiRect {
-                                left: Val::Px(-whalf),
-                                top: Val::Px(-whalf),
+                                left: pt(-whalf),
+                                top: pt(-whalf),
                                 ..default()
                             },
                             display: Display::None,
@@ -1170,9 +1171,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                                 left: Val::ZERO,
                                 top: Val::Percent(50.0),
                                 width: Val::Percent(100.0),
-                                height: Val::Px(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
+                                height: pt(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
                                 margin: UiRect {
-                                    top: Val::Px(-thalf),
+                                    top: pt(-thalf),
                                     ..default()
                                 },
                                 ..default()
@@ -1185,9 +1186,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                                 top: Val::ZERO,
                                 left: Val::Percent(50.0),
                                 height: Val::Percent(100.0),
-                                width: Val::Px(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
+                                width: pt(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
                                 margin: UiRect {
-                                    left: Val::Px(-thalf),
+                                    left: pt(-thalf),
                                     ..default()
                                 },
                                 ..default()
@@ -1697,11 +1698,11 @@ pub(crate) fn update_map_widescan_dots(
                             position_type: PositionType::Absolute,
                             left: Val::Percent(uv.x * 100.0),
                             top: Val::Percent(uv.y * 100.0),
-                            width: Val::Px(WIDESCAN_DOT_PX),
-                            height: Val::Px(WIDESCAN_DOT_PX),
+                            width: pt(WIDESCAN_DOT_PX),
+                            height: pt(WIDESCAN_DOT_PX),
                             margin: UiRect {
-                                left: Val::Px(-half),
-                                top: Val::Px(-half),
+                                left: pt(-half),
+                                top: pt(-half),
                                 ..default()
                             },
                             border_radius: BorderRadius::MAX,
