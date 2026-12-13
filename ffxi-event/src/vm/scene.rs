@@ -7,7 +7,10 @@ use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
+mod group;
 mod scheduler;
+use group::MemberSelector;
+pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
 pub(super) use scheduler::RequestPhase;
 use scheduler::{RequestRejection, Scheduler, SchedulerLink, TagStatus, TaskBody, TaskKey};
@@ -472,6 +475,15 @@ impl EventVm {
                 queue.dispatch.table_position = table_position;
             }
         }
+    }
+
+    /// Replace the group roster that party and alliance member selectors read.
+    /// Entity presence stays with [`Self::set_actor_presence`].
+    pub fn set_group_roster(&mut self, roster: GroupRoster) {
+        let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
+            return;
+        };
+        scheduler.lock().unwrap().group = roster;
     }
 
     /// Apply host table order and readiness independently of identity currency.
@@ -1099,13 +1111,34 @@ impl EventVm {
     /// Special-selector gaps retain their literal identity.
     fn reqset_actor(&self, target: ActorLookup) -> Option<u32> {
         let scene = self.scene.as_ref().unwrap();
+        if let Some(selector) = MemberSelector::from_lookup(target.0) {
+            return self.member_actor(selector);
+        }
         match target.0 {
-            // Member providers are not connected to this controller; admission must fail until they supply an identity.
-            0x7FFF_FFC1..=0x7FFF_FFD1 | 0x7FFF_FFF1..=0x7FFF_FFF5 => None,
             _ if target.is_local_player() => Some(ZONE_PLAYER_ACTOR),
             _ if target.is_event_entity() => Some(scene.actor),
             _ => Some(target.0),
         }
+    }
+
+    /// A member resolves only while the entity table holds its full identity at
+    /// the roster's table position. A missing or replaced entity yields no actor.
+    fn member_actor(&self, selector: MemberSelector) -> Option<u32> {
+        let scheduler = self.scene.as_ref()?.scheduler.get()?;
+        let scheduler = scheduler.lock().unwrap();
+        let zone = u16::try_from(self.current_zone).ok()?;
+        let member = scheduler.group.select(selector, zone)?;
+        if self.identity_provider_attached
+            && !scheduler.published_at(member.identity, member.table_position)
+        {
+            return None;
+        }
+        // The local player's context is keyed by the zone master block, as for the local-player selectors.
+        Some(if member.identity == scheduler.group.local_identity {
+            ZONE_PLAYER_ACTOR
+        } else {
+            member.identity
+        })
     }
 
     #[cfg(test)]

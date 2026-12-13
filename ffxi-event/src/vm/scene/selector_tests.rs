@@ -143,3 +143,94 @@ fn priority_poll_with_an_unresolved_member_does_not_wait_on_its_owner() {
         assert!(!vm.parked_on_request);
     }
 }
+
+const MEMBER: u32 = 0x0100_0005;
+const MEMBER_POSITION: u16 = 5;
+const ZONE: u16 = 238;
+
+fn roster(member_number: u8, party_no: u8, zone: u16) -> GroupRoster {
+    let member = |identity, table_position, member_number| GroupMember {
+        identity,
+        table_position,
+        member_number,
+        party_no,
+        zone,
+    };
+    GroupRoster {
+        members: vec![
+            member(ZONE_PLAYER_ACTOR, 0, 0),
+            member(MEMBER, MEMBER_POSITION, member_number),
+        ],
+        local_identity: ZONE_PLAYER_ACTOR,
+        local_party_no: 0,
+    }
+}
+
+fn member_controller(op: u8, target: u32, group: GroupRoster) -> EventVm {
+    let destination = block(MEMBER, vec![OP_YIELD_FOREVER], vec![0, 0]);
+    let mut vm = controller(op, target, vec![destination]);
+    vm.set_current_zone(i32::from(ZONE));
+    vm.set_actor_presence(OWNER, Some(1));
+    vm.set_actor_presence(MEMBER, Some(MEMBER_POSITION));
+    vm.set_group_roster(group);
+    vm
+}
+
+#[test]
+fn mapped_and_enumerated_members_resolve_through_the_roster() {
+    for (target, member_number) in [
+        (0x7FFF_FFC1, 1),
+        (0x7FFF_FFC5, 5),
+        (0x7FFF_FFC6, 10),
+        (0x7FFF_FFCB, 15),
+        (0x7FFF_FFCC, 20),
+        (0x7FFF_FFD1, 25),
+        (0x7FFF_FFF1, 0),
+    ] {
+        let mut vm = member_controller(OP_REQSET, target, roster(member_number, 0, ZONE));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.active_requests(MEMBER), vec![(8, 1)], "{target:08x}");
+        assert_eq!(vm.active_requests(OWNER), vec![(16, 0)]);
+    }
+}
+
+#[test]
+fn roster_misses_never_fall_back_to_the_owner() {
+    for (target, group) in [
+        (0x7FFF_FFC2, roster(1, 0, ZONE)),
+        (0x7FFF_FFF2, roster(0, 0, ZONE)),
+        (0x7FFF_FFF1, roster(0, 1, ZONE)),
+        (0x7FFF_FFF1, roster(0, 0, ZONE + 1)),
+    ] {
+        let mut vm = member_controller(OP_REQSET, target, group);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer(), 7, "{target:08x}");
+        assert_eq!(vm.active_requests(MEMBER), vec![]);
+        assert_eq!(vm.active_requests(OWNER), vec![(16, 0)]);
+    }
+}
+
+#[test]
+fn a_member_resolves_only_at_its_roster_table_position() {
+    for presence in [None, Some(MEMBER_POSITION + 1)] {
+        let mut vm = member_controller(OP_REQSET_CHECKED, 0x7FFF_FFC1, roster(1, 0, ZONE));
+        vm.set_actor_presence(MEMBER, presence);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer(), 7);
+        assert_eq!(vm.request_phase(), RequestPhase::New);
+        assert_eq!(vm.active_requests(MEMBER), vec![]);
+    }
+}
+
+#[test]
+fn a_departed_member_clears_a_checked_request_poll() {
+    let mut vm = member_controller(OP_REQSET_CHECKED, 0x7FFF_FFC1, roster(1, 0, ZONE));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.exec_pointer(), 0);
+    assert_eq!(vm.request_phase(), RequestPhase::AwaitSelection);
+    vm.set_group_roster(GroupRoster::default());
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.exec_pointer(), 7);
+    assert_eq!(vm.request_phase(), RequestPhase::New);
+    assert_eq!(vm.active_requests(MEMBER), vec![(8, 1)]);
+}

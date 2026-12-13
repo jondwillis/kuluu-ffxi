@@ -212,6 +212,11 @@ impl DialogRunner {
         self.vm.set_actor_presence(actor, table_position);
     }
 
+    /// Replace the party and alliance roster that member selectors resolve through.
+    pub fn set_group_roster(&mut self, roster: crate::vm::scene::GroupRoster) {
+        self.vm.set_group_roster(roster);
+    }
+
     /// Apply the host actor-table order and dispatch admission.
     pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: crate::vm::scene::ActorDispatch) {
         self.vm.set_actor_dispatch(actor, dispatch);
