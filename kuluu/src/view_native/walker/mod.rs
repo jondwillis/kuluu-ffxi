@@ -13,6 +13,7 @@
 
 pub mod consts;
 pub mod debug;
+pub mod door_contact;
 pub mod field;
 pub mod obstacles;
 pub mod reference_contact;
