@@ -158,6 +158,9 @@ const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::Srgba {
 /// Side of the turned square that forms a tip. Its diagonal is the tip's
 /// height, so the point spans the panel at the minimum panel height.
 const LOCK_TIP_SIDE: f32 = 30.0;
+/// Horizontal squeeze of the turned square; the point stands this far out.
+const LOCK_TIP_SQUEEZE: f32 = 0.5;
+const LOCK_TIP_REACH: f32 = LOCK_TIP_SIDE * 1.414 * LOCK_TIP_SQUEEZE / 2.0;
 /// The dark-red arrow heads flanking the Locked text.
 const LOCK_ARROW: Color = Color::Srgba(bevy::color::palettes::css::DARK_RED);
 /// The Locked text, a saturated red.
@@ -561,25 +564,67 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 BorderColor::all(LOCK_FRAME),
             ))
             .with_children(|frame| {
-                // A wide translucent point on each side edge, as tall as the
-                // panel; half of it stands outside the frame.
+                // A translucent point on each side edge, as tall as the
+                // panel, clipped so only its outer half shows.
                 for side in [-1.0_f32, 1.0] {
-                    let inset = style::Length::points(-LOCK_TIP_SIDE / 2.0).val();
-                    frame.spawn((
-                        Pickable::IGNORE,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: if side < 0.0 { inset } else { Val::Auto },
-                            right: if side > 0.0 { inset } else { Val::Auto },
-                            top: Val::Percent(50.0),
-                            margin: UiRect::top(style::Length::points(-LOCK_TIP_SIDE / 2.0).val()),
-                            width: style::Length::points(LOCK_TIP_SIDE).val(),
-                            height: style::Length::points(LOCK_TIP_SIDE).val(),
-                            ..default()
-                        },
-                        UiTransform::from_rotation(Rot2::degrees(45.0)),
-                        BackgroundColor(LOCK_FRAME_TIP),
-                    ));
+                    let reach = style::Length::points(LOCK_TIP_REACH).val();
+                    let half = LOCK_TIP_SIDE / 2.0;
+                    let px = |v: f32| style::Length::points(v).val();
+                    frame
+                        .spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: if side < 0.0 {
+                                    px(-LOCK_TIP_REACH - 2.0)
+                                } else {
+                                    Val::Auto
+                                },
+                                right: if side > 0.0 {
+                                    px(-LOCK_TIP_REACH - 2.0)
+                                } else {
+                                    Val::Auto
+                                },
+                                top: px(-2.0),
+                                bottom: px(-2.0),
+                                width: reach,
+                                overflow: Overflow::clip(),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|clip| {
+                            // The wrapper squeezes the turned square sideways
+                            // so the point is narrow and tall.
+                            clip.spawn((
+                                Pickable::IGNORE,
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    left: if side < 0.0 {
+                                        px(LOCK_TIP_REACH - half)
+                                    } else {
+                                        px(-half)
+                                    },
+                                    top: Val::Percent(50.0),
+                                    margin: UiRect::top(px(-half)),
+                                    width: px(LOCK_TIP_SIDE),
+                                    height: px(LOCK_TIP_SIDE),
+                                    ..default()
+                                },
+                                UiTransform::from_scale(Vec2::new(LOCK_TIP_SQUEEZE, 1.0)),
+                            ))
+                            .with_children(|wrap| {
+                                wrap.spawn((
+                                    Pickable::IGNORE,
+                                    Node {
+                                        width: Val::Percent(100.0),
+                                        height: Val::Percent(100.0),
+                                        ..default()
+                                    },
+                                    UiTransform::from_rotation(Rot2::degrees(45.0)),
+                                    BackgroundColor(LOCK_FRAME_TIP),
+                                ));
+                            });
+                        });
                 }
             });
             crate::hud::chrome::spawn_title_row(p, |holder| {
@@ -628,7 +673,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     left: Val::Px(0.0),
                     right: Val::Px(0.0),
                     // Centred on the bottom frame edge, below the HP bar.
-                    bottom: style::Length::points(-LOCK_ARROW_BOX / 2.0 - 2.0).val(),
+                    bottom: style::Length::points(-5.0).val(),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,

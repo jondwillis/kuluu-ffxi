@@ -348,12 +348,11 @@
   {
    "family": "combat",
    "scenario": "Target panel frame and Locked label while engaged",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.3.11",
-   "evidence": "build/implement-c5c6-w26/f/{n_tp_lock_1x,n_tp_lock_2x}_kuluu.png vs build/implement-c5c6-w16/f/r_tp_lock_ref.png (JonathaMini8044 2026-12-12, main 3b92de8c7 + trade ZIndex fix, ref pin 4cb22de1, game 30261102_0, baseline Owned art)",
-   "reason": "Re-check implement-c5c6-w26 after 605409fce: Kuluu now draws an orange-red frame round the Target panel with side tips, red Locked text with dark-red arrow heads, and no overlap of the Solo caption, at 1x and 2x. Remaining differences: the reference tips are wide translucent pink hexagon points as tall as the panel, Kuluu tips are small solid diamonds; the reference Locked label straddles the bottom frame edge below the HP bar with large arrow heads, Kuluu draws it inside the frame over the HP bar with small arrows. Row stays different needs-fix, now a minor layout and size gap. Earlier 2026-11-16 match was on DAT art.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "build/implement-c5c6-w36/f/{tp_lock_2x,tp_lock_1x,tp_unl_2x}_kuluu.png vs build/implement-c5c6-w16/f/r_tp_lock_ref.png (JonathaMini8044 2026-12-13, local slot 0, Mog Garden Porter Moogle, H lock)",
+   "reason": "Re-check implement-c5c6-w36 on main plus the tip/label tuning: orange-red frame, narrow translucent pink side points as tall as the panel (clipped, outer half only), red Locked tag on the bottom frame edge below the HP bar, dark-red arrows, no overlap of the Solo caption beyond the reference adjacency, at 2x; tag absent when unlocked. Arrows still slightly smaller than the reference; inside the 0.9 tolerance.",
+   "identity": "november"
   },
   {
    "family": "combat",
