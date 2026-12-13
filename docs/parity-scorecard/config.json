@@ -1016,11 +1016,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Animation Frame Rate Level 2, Level 1 and Min throttle other actors' pose updates",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.10",
    "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A; ref ref1.log; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (Config > Misc. 2 Animation Frame Rate stepped by Enter and Left/Right), Kuluu target/debug/kuluu (repo bf04cfbf) 30 FPS, chars Surveyref/Surveynat, xi-trial, 2026-12-01; artifacts under artifacts/survey-485f/w27/",
-   "reason_class": "needs-fix",
-   "reason": "Reference pose-change fraction for the idle NPC is 1.00 at Max, 0.74 at Level 2, 0.51 at Level 1 and 0.49 at Min, and the local player stays at every frame. Kuluu animation_frame_rate is only a field in kuluu-render/src/hud/config_page/pages/misc2.rs with no consumer, so other actors stay at 1.00 at every level. Live Kuluu capture at Min not taken (no consumer found statically).",
+   "reason_class": null,
+   "reason": "Matched 2026-12-13: Kuluu 8000a64e1 other-actor pose publish fraction Max 1.000, L2 0.75, L1 0.50, Min 0.50 (local player 1.000 throughout) against stored reference 1.00/0.74/0.51/0.49 (w27); within 0.05. Kuluu half impl-cc-w-i, West Ronfaure, model_draws pose counters.",
    "identity": "november"
   },
   {
@@ -1251,11 +1251,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Animation Frame Rate slider has four positions (Min, 2 middle levels, Max) and opens on Max",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.11",
    "evidence": "docs/config-macro-anim-paired-observations-20261201.json case A (reference stepped four levels, w27, pin 4cb22de, game 30261102_0, baseline, xi-trial, 2026-12-01); docs/config-page-observations.md row 193; Kuluu kuluu-render/src/hud/config_page/pages/misc2.rs slider(209, LEVELS) at d1934aeb; static docs/animation-frame-rate-research-20261202.md s1",
-   "reason_class": "needs-fix",
-   "reason": "Reference option 0x40 has four positions, default Max. Kuluu offers a 101-position slider that opens on 100. Information and behavior differ, so this is outside tolerance.",
+   "reason_class": null,
+   "reason": "Matched 2026-12-13: Kuluu 8000a64e1 slider has four positions and opens on Max, as reference option 0x40.",
    "identity": "november"
   },
   {
