@@ -29,9 +29,36 @@ use crate::snapshot::SceneState;
 /// the window and was not held at the window edge.
 const MARKER_ANCHOR: Vec2 = Vec2::new(425.0 / 1280.0, 284.0 / 720.0);
 
-/// The name the reference draws beside a marker of category 0.
-const HOME_POINT_LABEL: &str = "Home Point";
+/// Where a Survival Guide marker sits on the window. The reference drew the
+/// observed guide here (docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json).
+const GUIDE_MARKER_ANCHOR: Vec2 = Vec2::new(445.0 / 1280.0, 321.0 / 720.0);
+
+/// Where the faint character-name watermark sits, as a fraction of the window.
+const WATERMARK_ANCHOR: Vec2 = Vec2::new(0.43, 0.37);
+
 const HOME_POINT_CATEGORY: u16 = 0;
+const SURVIVAL_GUIDE_CATEGORY: u16 = 2;
+
+/// Other markers drawn as ticks beside the hovered one.
+const MAX_TICKS: usize = 8;
+
+/// The name the reference draws beside a marker of `category`. Only the
+/// categories the event menus preview have one.
+fn category_label(category: u16) -> &'static str {
+    match category {
+        HOME_POINT_CATEGORY => "Home Point",
+        SURVIVAL_GUIDE_CATEGORY => "Survival Guide",
+        _ => "",
+    }
+}
+
+fn marker_anchor(category: u16) -> Vec2 {
+    if category == SURVIVAL_GUIDE_CATEGORY {
+        GUIDE_MARKER_ANCHOR
+    } else {
+        MARKER_ANCHOR
+    }
+}
 
 /// Draws the map preview of an event menu row. It reads the map data of the
 /// retail map backend and shows nothing without it.
@@ -71,6 +98,7 @@ pub struct EventMapPreview {
     denied: Option<DeniedPreview>,
     denied_key: Option<u16>,
     refusals: u32,
+    watermark_name: String,
     data: Option<(PathBuf, Arc<PreviewData>)>,
 }
 
@@ -136,8 +164,16 @@ struct ShownMap {
     full: MinimapAabb,
     /// The marker on the map plane.
     focus: Vec2,
+    /// The window anchor of `focus`.
+    anchor: Vec2,
     label: &'static str,
     area: Option<String>,
+    /// The other registered markers of the map, on the map plane. Only the
+    /// Survival Guide preview draws them.
+    others: Vec<Vec2>,
+    /// The name drawn faintly over the sheet. Only the Survival Guide preview
+    /// draws it.
+    watermark: bool,
 }
 
 #[derive(Component)]
@@ -151,6 +187,16 @@ struct PreviewMarker;
 
 #[derive(Component)]
 struct PreviewLabel;
+
+#[derive(Component)]
+struct PreviewCrystal;
+
+/// One of [`MAX_TICKS`] ticks for the markers beside the hovered one.
+#[derive(Component)]
+struct PreviewTick(usize);
+
+#[derive(Component)]
+struct PreviewWatermark;
 
 /// The view exists from the first preview of a game session. The host
 /// despawns it with the other `InGameEntity` roots.
@@ -217,6 +263,7 @@ fn spawn_preview_when_first_shown(
                 // and a grey bold oblique name. The crystal here is Kuluu's
                 // own: a tall rounded shape in title-text units.
                 marker.spawn((
+                    PreviewCrystal,
                     Node {
                         width: style::text_size::SMALL.times(0.5).val(),
                         height: style::text_size::SMALL.times(1.3).val(),
@@ -236,7 +283,44 @@ fn spawn_preview_when_first_shown(
                     style::text_outline(),
                 ));
             });
+            for index in 0..MAX_TICKS {
+                root.spawn((
+                    PreviewTick(index),
+                    tick_node(Display::None),
+                    BackgroundColor(TICK_BLUE),
+                    BorderColor::all(Color::WHITE),
+                ));
+            }
+            root.spawn((
+                PreviewWatermark,
+                Node {
+                    display: Display::None,
+                    position_type: PositionType::Absolute,
+                    left: Val::Percent(WATERMARK_ANCHOR.x * 100.0),
+                    top: Val::Percent(WATERMARK_ANCHOR.y * 100.0),
+                    ..default()
+                },
+                Text::new(""),
+                style::text_font(style::text_size::NAME.times(2.2)),
+                TextColor(theme::TEXT.with_alpha(0.16)),
+            ));
         });
+}
+
+/// The blue of a marker tick on the sheet.
+const TICK_BLUE: Color = theme::PANEL_HIGHLIGHT;
+
+/// A small upright tick in title-text units.
+fn tick_node(display: Display) -> Node {
+    Node {
+        display,
+        position_type: PositionType::Absolute,
+        width: style::text_size::SMALL.times(0.45).val(),
+        height: style::text_size::SMALL.times(1.0).val(),
+        border: UiRect::all(style::Length::points(0.5).val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    }
 }
 
 /// Copies the marker of the dialog cursor row into the preview request.
@@ -310,22 +394,40 @@ fn load_preview_map(
     };
     // The map plane is Bevy X and Z; the game's Z axis points the other way.
     let focus = Vec2::new(entry.position[0], -entry.position[1]);
+    let is_guide = marker.category == SURVIVAL_GUIDE_CATEGORY;
+    let self_name = scene
+        .snapshot
+        .self_char_id
+        .and_then(|id| scene.snapshot.entities.iter().find(|e| e.id == id))
+        .and_then(|e| e.name.clone())
+        .unwrap_or_default();
+    // The registration masks (s2c 0x063 type 6) are not read yet, so every
+    // Home Point of the map counts as registered.
+    let others = if is_guide {
+        data.markers
+            .on_map(HOME_POINT_CATEGORY, entry.zone, entry.sub_map)
+            .take(MAX_TICKS)
+            .map(|other| Vec2::new(other.position[0], -other.position[1]))
+            .collect()
+    } else {
+        Vec::new()
+    };
     preview.shown = Some(ShownMap {
         map,
         image,
         full,
         focus,
+        anchor: marker_anchor(marker.category),
+        others,
+        watermark: is_guide && !self_name.is_empty(),
         area: data
             .areas
             .get(usize::from(entry.zone))
             .filter(|name| !name.is_empty())
             .cloned(),
-        label: if marker.category == HOME_POINT_CATEGORY {
-            HOME_POINT_LABEL
-        } else {
-            ""
-        },
+        label: category_label(marker.category),
     });
+    preview.watermark_name = self_name;
 }
 
 /// The marker and area tables of the install at `root`, read once for each
@@ -349,12 +451,12 @@ fn preview_data(
 }
 
 /// The part of the map plane the window shows: the image is as wide as the
-/// window and `focus` sits at [`MARKER_ANCHOR`]. `aspect` is window height
+/// window and `focus` sits at `anchor`. `aspect` is window height
 /// over width.
-fn preview_window(full: MinimapAabb, focus: Vec2, aspect: f32) -> MinimapAabb {
+fn preview_window(full: MinimapAabb, focus: Vec2, anchor: Vec2, aspect: f32) -> MinimapAabb {
     let span = full.max - full.min;
     let shown = Vec2::new(span.x, span.x * aspect);
-    let min = focus - MARKER_ANCHOR * shown;
+    let min = focus - anchor * shown;
     MinimapAabb {
         min,
         max: min + shown,
@@ -365,7 +467,46 @@ fn draw_preview_map(
     preview: Res<EventMapPreview>,
     mut root_q: Query<(&mut Node, &ComputedNode), With<PreviewRoot>>,
     mut image_q: Query<(&mut ImageNode, &mut Node), (With<PreviewImage>, Without<PreviewRoot>)>,
-    mut label_q: Query<&mut Text, With<PreviewLabel>>,
+    mut label_q: Query<&mut Text, (With<PreviewLabel>, Without<PreviewWatermark>)>,
+    mut marker_q: Query<
+        &mut Node,
+        (
+            With<PreviewMarker>,
+            Without<PreviewRoot>,
+            Without<PreviewImage>,
+        ),
+    >,
+    mut crystal_q: Query<
+        (&mut BackgroundColor, &mut Node),
+        (
+            With<PreviewCrystal>,
+            Without<PreviewMarker>,
+            Without<PreviewRoot>,
+            Without<PreviewImage>,
+            Without<PreviewTick>,
+        ),
+    >,
+    mut tick_q: Query<
+        (&PreviewTick, &mut Node),
+        (
+            Without<PreviewMarker>,
+            Without<PreviewRoot>,
+            Without<PreviewImage>,
+            Without<PreviewCrystal>,
+            Without<PreviewWatermark>,
+        ),
+    >,
+    mut watermark_q: Query<
+        (&mut Node, &mut Text),
+        (
+            With<PreviewWatermark>,
+            Without<PreviewMarker>,
+            Without<PreviewRoot>,
+            Without<PreviewImage>,
+            Without<PreviewCrystal>,
+            Without<PreviewTick>,
+        ),
+    >,
 ) {
     let Ok((mut root, computed)) = root_q.single_mut() else {
         return;
@@ -389,10 +530,49 @@ fn draw_preview_map(
         if image.image != shown.image {
             image.image = shown.image.clone();
         }
-        let window = preview_window(shown.full, shown.focus, size.y / size.x);
+        let window = preview_window(shown.full, shown.focus, shown.anchor, size.y / size.x);
         MapImagePlacement::of(shown.full, window)
             .unwrap_or(MapImagePlacement::FILL)
             .apply(&mut node);
+        let span = window.max - window.min;
+        for (tick, mut node) in &mut tick_q {
+            let display = match shown.others.get(tick.0) {
+                Some(at) => {
+                    let pct = (*at - window.min) / span * 100.0;
+                    node.left = Val::Percent(pct.x);
+                    node.top = Val::Percent(pct.y);
+                    Display::Flex
+                }
+                None => Display::None,
+            };
+            node.display = display;
+        }
+    }
+    if let Ok(mut node) = marker_q.single_mut() {
+        node.left = Val::Percent(shown.anchor.x * 100.0);
+        node.top = Val::Percent(shown.anchor.y * 100.0);
+    }
+    if let Ok((mut color, _)) = crystal_q.single_mut() {
+        // A guide is a blue tick like the other markers; a Home Point crystal is pale.
+        let want = if shown.watermark {
+            TICK_BLUE
+        } else {
+            theme::TEXT
+        };
+        if color.0 != want {
+            color.0 = want;
+        }
+    }
+    if let Ok((mut node, mut text)) = watermark_q.single_mut() {
+        let display = if shown.watermark {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        node.display = display;
+        if text.0 != preview.watermark_name {
+            text.0 = preview.watermark_name.clone();
+        }
     }
     if let Ok(mut label) = label_q.single_mut() {
         if label.0 != shown.label {
@@ -414,12 +594,30 @@ mod tests {
         };
         let focus = Vec2::new(-85.0, 66.0);
         let aspect = 720.0 / 1280.0;
-        let window = preview_window(full, focus, aspect);
+        let window = preview_window(full, focus, MARKER_ANCHOR, aspect);
         let span = window.max - window.min;
         assert_eq!(span, Vec2::new(640.0, 360.0));
         assert!(((focus - window.min) / span - MARKER_ANCHOR).length() < 1e-5);
         let placement = MapImagePlacement::of(full, window).unwrap();
         assert!((placement.width_pct - 100.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_guide_is_labelled_and_anchored_apart_from_a_home_point() {
+        assert_eq!(category_label(SURVIVAL_GUIDE_CATEGORY), "Survival Guide");
+        assert_eq!(category_label(HOME_POINT_CATEGORY), "Home Point");
+        assert_ne!(
+            marker_anchor(SURVIVAL_GUIDE_CATEGORY),
+            marker_anchor(HOME_POINT_CATEGORY)
+        );
+        let full = MinimapAabb {
+            min: Vec2::new(-360.0, -340.0),
+            max: Vec2::new(280.0, 300.0),
+        };
+        let focus = Vec2::new(-174.0, -80.0);
+        let anchor = marker_anchor(SURVIVAL_GUIDE_CATEGORY);
+        let window = preview_window(full, focus, anchor, 720.0 / 1280.0);
+        assert!(((focus - window.min) / (window.max - window.min) - anchor).length() < 1e-5);
     }
 
     #[test]
