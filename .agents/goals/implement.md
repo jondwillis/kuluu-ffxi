@@ -8,7 +8,7 @@ Do not wait for survey sessions. When a Bead lacks evidence or waits on a free `
 After a paired check, record a golden for the deciding state paths, so the next check needs only Kuluu.
 Before each batch and each verification build, run `python3 scripts/hub_push.py --sync` in the main worktree to take the other host's commits.
 Then work one batch of ready Beads back to back, on one build and one fixture, toward the 0.9:1 fidelity target.
-Keep your build after each commit. Run the Kuluu check and score the Bead's rows in the same launch when the stored reference half covers the scenario. Close each Bead on its tests and that check.
+Keep your build after each commit. Run the Kuluu check and score the Bead's rows in the same launch when the stored reference half covers the scenario. Close each Bead on its tests and that check. A worker records `Ready to close:` on the Bead instead; the coordinator closes it after merge and push.
 Leave rows to the re-trial pass only when they need a live reference or no client slot was free. Record which on the Bead.
 Never commit and leave without the check. Otherwise record the commit, `Build: <path>`, and `Next check: <exact command>` on the Bead.
 You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.

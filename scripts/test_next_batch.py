@@ -220,6 +220,27 @@ class NextBatch(unittest.TestCase):
         self.assertIn('k-b.1', text)
         self.assertIn('Reachable open census gaps:', text)
 
+    def test_implement_lists_the_recorded_build_and_next_check_of_a_landed_bead(self):
+        notes = 'Build: build/w1/target\nNext check: python3 scripts/pair_drive.py x'
+        records = {'k-landed': {'id': 'k-landed', 'status': 'open', 'title': 'landed fix', 'notes': notes}}
+        landed = [{'id': 'k-landed', 'commit': 'abc1234', 'rows': 2, 'assignee': '', 'title': 'landed fix'}]
+        out = io.StringIO()
+        with mock.patch.object(next_batch, 'ready_beads', return_value=[]), \
+                mock.patch.object(next_batch, 'blocked_beads', return_value=[]), \
+                mock.patch.object(next_batch, 'open_survey_requests', return_value=[]), \
+                mock.patch.object(next_batch.scorecard, 'bead_records', return_value=records), \
+                mock.patch.object(next_batch.scorecard, 'cited_beads', return_value={}), \
+                mock.patch.object(next_batch.scorecard, 'landed_queue', return_value=landed), \
+                mock.patch.object(next_batch.census_gaps_store, 'load_gaps', return_value=[]), \
+                mock.patch.object(next_batch.census_wait, 'live_lease_owners', return_value=set()), \
+                mock.patch.object(next_batch, 'capacity_line', return_value='Capacity: 2 free paired slots'), \
+                contextlib.redirect_stdout(out):
+            next_batch.main(['--mode', 'implement'])
+        lines = out.getvalue().splitlines()
+        at = next(i for i, line in enumerate(lines) if 'k-landed' in line)
+        self.assertEqual([line.strip() for line in lines[at + 1:at + 3]],
+                         ['Build: build/w1/target', 'Next check: python3 scripts/pair_drive.py x'])
+
 
 class SurveyDue(unittest.TestCase):
     AUDIT = {'identity': {'reference_commit': 'abc'},

@@ -51,11 +51,11 @@ Trials:
 
 Hand-back:
 - Commit only your own files, on your branch. End the message with the co-author line in your brief.
-- Do not merge, push, or run `hub_push.py`. Close a Bead only after you ran its Kuluu check and scored its rows. Otherwise the coordinator closes it.
+- Do not merge, push, run `hub_push.py`, or close Beads. Your commits exist only on your branch until the coordinator merges and pushes them.
 - Keep your build and run the Kuluu check in the same launch when the stored reference half covers the scenario. Score each row from the paired comparison.
 - Leave a row to the re-trial pass only when it needs a live reference or no client slot was free. Record which on the Bead.
 - Never commit and leave without the check. Otherwise record `Build: <path>` and `Next check: <exact command>` on the Bead.
-- On each Bead, record the commit, the checks that passed, and the rows scored.
+- On each Bead, record the commit, the checks that passed, and a `Ready to close:` line with the evidence and the rows scored. The coordinator closes the Bead after the merge and push.
 - Clean up: send `/shutdown` to your clients and confirm that their PIDs exited. Never use `pkill -f`.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
