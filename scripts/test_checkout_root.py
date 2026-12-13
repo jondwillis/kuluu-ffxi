@@ -1,7 +1,9 @@
 """A linked worktree finds the untracked main-checkout resources through every launcher default."""
+import ast
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +14,59 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parent
 BASELINE = {'game': 'build/game-installs/x', 'reference_root': 'build/reference-x'}
 REGISTRY = {'credentials_root': 'reference/xi-on-anything/build/milestone-evidence', 'accounts': []}
+
+
+# Shared untracked resources, matched against string pieces joined onto the checkout root.
+SHARED = re.compile(r'login\.cert|credentials_root|reference/xi-on-anything/build|xi-on-anything/build|'
+                    r'build/game-installs|build/lsb-server|build/reference-|^(game|reference_root)$')
+# (file name, line) pairs that may join the root with a shared path, each with its reason.
+ROOT_JOIN_ALLOWED = {}
+ROOT_JOIN_ALLOWED_FILES = {
+    'test_checkout_root.py': 'holds the scanner sources as string literals, not defaults',
+}
+
+
+def is_root(node):
+    """True for `ROOT` and for `Path(__file__)...parent(s)` chains."""
+    if isinstance(node, ast.Name):
+        return node.id == 'ROOT'
+    return any(isinstance(n, ast.Name) and n.id == '__file__' for n in ast.walk(node))
+
+
+def default_expressions(tree):
+    """Module-level expressions outside functions, plus every `add_argument` default anywhere."""
+    def walk(node, in_function):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            in_function = True
+        if not in_function:
+            yield node
+        elif isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'add_argument':
+            yield from (kw.value for kw in node.keywords if kw.arg == 'default')
+        for child in ast.iter_child_nodes(node):
+            yield from walk(child, in_function)
+    return walk(tree, False)
+
+
+def root_joins(node):
+    """Yield each `root / <shared resource>` division at the top of `node`."""
+    if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)):
+        return
+    left = node
+    pieces = []
+    while isinstance(left, ast.BinOp) and isinstance(left.op, ast.Div):
+        pieces.append(left.right)
+        left = left.left
+    if not is_root(left):
+        return
+    for piece in pieces:
+        if any(isinstance(n, ast.Constant) and isinstance(n.value, str) and SHARED.search(n.value)
+               for n in ast.walk(piece)):
+            yield node
+            return
+    joined = '/'.join(n.value for piece in reversed(pieces) for n in ast.walk(piece)
+                      if isinstance(n, ast.Constant) and isinstance(n.value, str))
+    if SHARED.search(joined):
+        yield node
 
 
 def git(cwd, *args):
@@ -90,14 +145,43 @@ class WorktreeDefaults(unittest.TestCase):
         self.assertEqual(lease.resolve(REGISTRY['credentials_root'], lease.ROOT),
                          self.main / REGISTRY['credentials_root'])
 
-    def test_launcher_sources_never_build_untracked_defaults_from_root(self):
-        """A new `ROOT / 'artifacts/...'` or `ROOT / baseline[...]` default would break worktrees again."""
-        banned = ("ROOT / 'artifacts/network/login.cert'", "ROOT / baseline['game']",
-                  "ROOT / 'reference/xi-on-anything/build", "ROOT / data[\"credentials_root\"]")
-        for name in ('run-client.py', 'run-reference.py', 'synthetic_provider.py', 'lease.py'):
-            text = (SCRIPTS / name).read_text()
-            for pattern in banned:
-                self.assertNotIn(pattern, text, f'{name} resolves a shared resource inside the worktree')
+    def test_no_default_joins_root_with_a_shared_resource(self):
+        """A module-level or argparse default built as `ROOT / <shared path>` breaks worktrees."""
+        found = []
+        for path in sorted(SCRIPTS.glob('*.py')):
+            tree = ast.parse(path.read_text(), filename=str(path))
+            for node in default_expressions(tree):
+                found += [f'{path.name}:{hit.lineno}' for hit in root_joins(node)
+                          if (path.name, hit.lineno) not in ROOT_JOIN_ALLOWED and path.name not in ROOT_JOIN_ALLOWED_FILES]
+        self.assertEqual(found, [], 'resolve these through checkout_root.resolve, or allow-list with a reason')
+
+    def test_scan_catches_root_joins_whatever_the_quote_style(self):
+        for source in ('X = ROOT / "artifacts/network/login.cert"', "X = ROOT / 'build/reference-a/build'",
+                       "X = Path(__file__).resolve().parents[1] / 'build/lsb-server'",
+                       "p.add_argument('--g', default=ROOT / baseline['game'])",
+                       "X = ROOT / 'reference' / 'xi-on-anything/build/x'"):
+            tree = ast.parse(source)
+            hits = [hit for node in default_expressions(tree) for hit in root_joins(node)]
+            self.assertTrue(hits, source)
+        for source in ("X = resolve('artifacts/network/login.cert', ROOT)", "def f():\n    return ROOT / 'build/lsb-server'",
+                       "X = ROOT / 'docs/x.json'"):
+            tree = ast.parse(source)
+            self.assertFalse([hit for node in default_expressions(tree) for hit in root_joins(node)], source)
+
+    def test_stale_beads_redirect_is_rewritten_and_missing_port_file_blocks_the_link(self):
+        root = self.work
+        redirect = root / '.beads/redirect'
+        port = self.main / '.beads/dolt-server.port'
+        self.addCleanup(lambda: redirect.exists() and redirect.unlink())
+        redirect.write_text(str(self.tmp / 'gone') + '\n')
+        self.assertFalse(self.checkout_root.check(root)[-1][2])
+        self.assertTrue(self.checkout_root.link_beads(root))
+        self.assertEqual(redirect.read_text().strip(), str(self.main / '.beads'))
+        redirect.unlink()
+        port.rename(port.with_name('hidden'))
+        self.addCleanup(lambda: port.with_name('hidden').rename(port))
+        self.assertFalse(self.checkout_root.link_beads(root))
+        self.assertFalse(redirect.exists())
 
     def test_check_flags_a_missing_default_and_fix_links_beads(self):
         root = self.work

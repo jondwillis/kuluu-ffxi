@@ -51,7 +51,7 @@ import subprocess
 import sys
 import time
 
-from checkout_root import link_beads, resolve
+from checkout_root import link_beads, main_checkout, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/trial-characters.json"
@@ -376,7 +376,9 @@ def describe(procs):
 
 def is_reference_executable(path):
     resolved = Path(path).resolve()
-    return resolved.is_relative_to(ROOT) and REFERENCE_APP in resolved.parts
+    # A worktree launches the main checkout's reference app, so both roots count.
+    inside = any(resolved.is_relative_to(base) for base in {ROOT, main_checkout(ROOT)})
+    return inside and REFERENCE_APP in resolved.parts
 
 
 def acquire_build(args):

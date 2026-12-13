@@ -7,6 +7,8 @@ worktree. `resolve` returns the worktree copy when it exists and the main checko
 
 `python3 scripts/checkout_root.py --check` lists each default that resolves nowhere. `--fix`
 also links the worktree's `.beads` to the main one, so `bd` finds the shared Dolt server.
+Worktrees share the main checkout's Beads database. The link is written only when the main
+`.beads` has a `dolt-server.port` file. A redirect to a missing directory is stale and is rewritten.
 """
 import argparse
 import json
@@ -63,18 +65,30 @@ def baseline_resources(root=ROOT):
     return found
 
 
+def redirect_target(beads):
+    """The directory a `.beads/redirect` file names, or None without a readable redirect."""
+    try:
+        text = (Path(beads) / 'redirect').read_text().strip()
+    except OSError:
+        return None
+    return Path(text) if text else None
+
+
 def link_beads(root=ROOT):
     """Point a worktree's `.beads` at the main one. Returns True when it wrote the redirect.
 
     A worktree has no `dolt-server.port`, so `bd` dials port 0. A redirect makes it read the main
-    checkout's port file. A worktree that already has either file is left alone.
+    checkout's port file. A worktree with its own port file, or a redirect to an existing
+    directory, is left alone.
     """
     root = Path(root)
     main = main_checkout(root)
     beads, shared = root / '.beads', main / '.beads'
     if main == root or not beads.is_dir() or not shared.is_dir():
         return False
-    if (beads / 'redirect').exists() or (beads / 'dolt-server.port').exists():
+    if not (shared / 'dolt-server.port').exists() or (beads / 'dolt-server.port').exists():
+        return False
+    if redirect_target(beads) is not None and redirect_target(beads).is_dir():
         return False
     (beads / 'redirect').write_text(f'{shared}\n')
     return True
@@ -88,7 +102,8 @@ def check(root=ROOT):
     rows = [(name, path, path.exists()) for name, path, _ in rows]
     beads = root / '.beads'
     if main_checkout(root) != root and beads.is_dir():
-        linked = (beads / 'redirect').exists() or (beads / 'dolt-server.port').exists()
+        target = redirect_target(beads)
+        linked = (beads / 'dolt-server.port').exists() or (target is not None and target.is_dir())
         rows.append(('bd server link', beads, linked))
     return rows
 
