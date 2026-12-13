@@ -117,6 +117,7 @@ pub struct CatalogueArtAccess<'w, 's> {
     item: Option<Res<'w, ItemDatRoot>>,
     ui: Option<Res<'w, UiElementDatRoot>>,
     body_art: Option<Res<'w, super::HudCursorArt>>,
+    lettering: Option<Res<'w, super::HudLettering>>,
     runner: Option<Res<'w, ByteSpaceUiAvailable>>,
     gate: Option<Res<'w, CataloguePanelGateAvailable>>,
     pub(super) images: Option<Res<'w, Assets<Image>>>,
@@ -229,7 +230,20 @@ impl CatalogueArtAccess<'_, '_> {
             ordinary_face: self.ordinary_face(),
         })
     }
+    fn owned_lettering(&self) -> bool {
+        self.lettering
+            .as_deref()
+            .is_some_and(|l| *l == super::HudLettering::Owned)
+    }
+    /// None under owned lettering: no glyph art is published, so rows draw as text.
     pub(super) fn ordinary_face(&self) -> Option<CatalogueOrdinaryFace> {
+        if self
+            .lettering
+            .as_deref()
+            .is_some_and(|l| *l == super::HudLettering::Owned)
+        {
+            return None;
+        }
         self.ordinary_face.as_deref().and_then(|face| face.0)
     }
     pub(super) fn ordinary_line(&self, text: &str, width: f32) -> Option<OrdinaryLineArt> {
@@ -353,6 +367,7 @@ impl CatalogueArtAccess<'_, '_> {
             None
         };
         let counter_lines = counter_lines(model);
+        let owned_lettering = self.owned_lettering();
         let counter = if !counter_lines.is_empty() && !owned {
             Some(
                 art.body(
@@ -406,11 +421,9 @@ impl CatalogueArtAccess<'_, '_> {
         {
             return None;
         }
-        if !counter_lines
-            .into_iter()
-            .enumerate()
-            .all(|(index, line)| prepare_counter_line(art, images, line, index).is_some())
-        {
+        if !counter_lines.into_iter().enumerate().all(|(index, line)| {
+            prepare_counter_line(art, images, line, index, owned_lettering).is_some()
+        }) {
             return None;
         }
         Some(QualifiedArt {
@@ -442,7 +455,15 @@ impl CatalogueArtAccess<'_, '_> {
         let counter_lines = counter_lines(model)
             .into_iter()
             .enumerate()
-            .map(|(index, line)| prepare_counter_line(qualified.art, qualified.images, line, index))
+            .map(|(index, line)| {
+                prepare_counter_line(
+                    qualified.art,
+                    qualified.images,
+                    line,
+                    index,
+                    self.owned_lettering(),
+                )
+            })
             .collect::<Option<Vec<_>>>()?;
         Some(ResolvedArt {
             icons: qualified
@@ -533,8 +554,9 @@ fn prepare_counter_line(
     images: &Assets<Image>,
     line: CounterLine,
     index: usize,
+    owned_lettering: bool,
 ) -> Option<CounterLineArt> {
-    if !line.glyph_qualified {
+    if !line.glyph_qualified || owned_lettering {
         return Some(CounterLineArt::Compatibility {
             label: line.label,
             value: line.value,
@@ -2436,6 +2458,7 @@ pub(super) mod tests {
                 glyph_qualified: true,
             },
             0,
+            false,
         )
         .unwrap() else {
             panic!("qualified cost")
@@ -2480,6 +2503,7 @@ pub(super) mod tests {
                 glyph_qualified: true,
             },
             1,
+            false,
         )
         .unwrap() else {
             panic!("qualified next")
@@ -2517,7 +2541,8 @@ pub(super) mod tests {
                     value: "71582788:15".into(),
                     glyph_qualified: true
                 },
-                1
+                1,
+                false
             ),
             Some(CounterLineArt::Compatibility { .. })
         ));
@@ -2532,7 +2557,7 @@ pub(super) mod tests {
             page.counters = vec![counter];
             for (index, line) in counter_lines(&page).into_iter().enumerate() {
                 assert!(matches!(
-                    prepare_counter_line(art, images, line, index),
+                    prepare_counter_line(art, images, line, index, false),
                     Some(CounterLineArt::Compatibility { .. })
                 ));
             }
@@ -2557,7 +2582,8 @@ pub(super) mod tests {
                 value: "71582788:15".into(),
                 glyph_qualified: true
             },
-            1
+            1,
+            false
         )
         .is_none());
         assert!(matches!(
@@ -2569,7 +2595,8 @@ pub(super) mod tests {
                     value: "--:--".into(),
                     glyph_qualified: false
                 },
-                1
+                1,
+                false
             ),
             Some(CounterLineArt::Compatibility { .. })
         ));
@@ -3286,6 +3313,36 @@ pub(super) mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn owned_lettering_drops_the_ordinary_face_so_rows_stay_ready_without_glyph_art() {
+        let mut app = App::new();
+        synthetic_art(&mut app);
+        let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(
+            CatalogueOrdinaryFace::OctoberEnglish,
+        )));
+        app.insert_resource(super::super::HudLettering::ClientDat);
+        assert!(params.get(app.world()).unwrap().ordinary_face().is_some());
+        app.insert_resource(super::super::HudLettering::Owned);
+        let art = params.get(app.world()).unwrap();
+        assert!(art.ordinary_face().is_none());
+        assert!(art.ordinary_line_ready("Magic List"));
+        assert!(matches!(
+            prepare_counter_line(
+                art.art.as_deref().unwrap(),
+                art.images.as_deref().unwrap(),
+                CounterLine {
+                    label: "MP Cost",
+                    value: "8".into(),
+                    glyph_qualified: true,
+                },
+                0,
+                true,
+            ),
+            Some(CounterLineArt::Compatibility { .. })
+        ));
     }
 
     #[test]
