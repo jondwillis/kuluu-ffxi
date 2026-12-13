@@ -278,6 +278,28 @@ pub fn chat_lines(
             }
             line.map(table_lines).unwrap_or_default()
         }
+        CommandFeedback::GameMessageInMode {
+            log_mode,
+            resource,
+            index,
+            target_name,
+        } => {
+            let args = MessageArgs {
+                target_name: target_name.as_deref(),
+                number: None,
+            };
+            let line = root.and_then(|root| tables.compose(root, resource, index, args));
+            if line.is_none() {
+                tracing::warn!(?resource, index, "command feedback: no install text");
+            }
+            line.map(|line| {
+                table_lines(SysMesLine {
+                    log_mode: Some(log_mode),
+                    ..line
+                })
+            })
+            .unwrap_or_default()
+        }
         CommandFeedback::ModeLine { log_mode, text } => vec![mode_line(Some(log_mode), text)],
         CommandFeedback::ExtensionText(text) => text
             .split('\n')
