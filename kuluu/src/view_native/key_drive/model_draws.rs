@@ -30,6 +30,7 @@ pub struct Scene<'w, 's> {
     meshes: Query<'w, 's, Entity, With<FfxiActorMeshChild>>,
     parents: Query<'w, 's, &'static ChildOf>,
     owners: Query<'w, 's, &'static WorldEntity>,
+    transforms: Query<'w, 's, &'static Transform>,
     values: Option<Res<'w, ConfigFieldValues>>,
     clipping: Option<Res<'w, ClippingPlane>>,
 }
@@ -41,6 +42,8 @@ struct ActorRow {
     kind: serde_json::Value,
     meshes: u32,
     visible_meshes: u32,
+    /// The owner's Transform translation (Bevy world, y up) when it has one.
+    pos: Option<Vec3>,
 }
 
 pub(super) fn reading(scene: &Scene) -> serde_json::Value {
@@ -55,14 +58,19 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         let owner = scene
             .parents
             .iter_ancestors(mesh)
-            .find_map(|ancestor| scene.owners.get(ancestor).ok());
-        let Some(owner) = owner else {
+            .find_map(|ancestor| scene.owners.get(ancestor).ok().map(|o| (o, ancestor)));
+        let Some((owner, owner_entity)) = owner else {
             unowned += 1;
             continue;
         };
         let row = rows.entry(owner.id).or_insert_with(|| ActorRow {
             act_index: owner.act_index,
             kind: serde_json::to_value(owner.kind).unwrap_or(serde_json::Value::Null),
+            pos: scene
+                .transforms
+                .get(owner_entity)
+                .ok()
+                .map(|t| t.translation),
             ..default()
         });
         row.meshes += 1;
@@ -92,6 +100,7 @@ fn response(
                 "meshes": row.meshes,
                 "visible_meshes": row.visible_meshes,
                 "submitted": row.visible_meshes > 0,
+                "pos": row.pos.map(|p| serde_json::json!({"x": p.x, "y": p.y, "z": p.z})),
             })
         })
         .collect();
