@@ -150,14 +150,18 @@ pub(super) struct TargetLockGlyph;
 const LOCK_COLOR: Color = theme::DANGER;
 /// The locked frame's orange-red edge and pointed tips.
 const LOCK_FRAME: Color = Color::Srgba(bevy::color::palettes::css::ORANGE_RED);
-const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::palettes::css::LIGHT_CORAL);
+/// The translucent pink side points; their height matches the panel.
+const LOCK_FRAME_TIP: Color = Color::srgba(1.0, 0.45, 0.6, 0.55);
+/// Side of the turned square that forms a tip. Its diagonal is the tip's
+/// height, so the point spans the panel at the minimum panel height.
+const LOCK_TIP_SIDE: f32 = 30.0;
 /// The dark-red arrow heads flanking the Locked text.
 const LOCK_ARROW: Color = Color::Srgba(bevy::color::palettes::css::DARK_RED);
 /// The Locked text, a saturated red.
 const LOCK_TEXT: Color = Color::Srgba(bevy::color::palettes::css::RED);
-/// Arrow node and glyph sizes, about twice the first owned tag's arrows.
-const LOCK_ARROW_BOX: f32 = 16.0;
-const LOCK_ARROW_GLYPH: f32 = 15.0;
+/// Arrow node and glyph sizes, large against the tag text.
+const LOCK_ARROW_BOX: f32 = 18.0;
+const LOCK_ARROW_GLYPH: f32 = 17.0;
 const LOCK_LABEL: &str = "Locked";
 
 fn load_lock_art(
@@ -554,26 +558,20 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 BorderColor::all(LOCK_FRAME),
             ))
             .with_children(|frame| {
-                // A turned square at each side edge gives the pointed ends.
+                // A wide translucent point on each side edge, as tall as the
+                // panel; half of it stands outside the frame.
                 for side in [-1.0_f32, 1.0] {
+                    let inset = style::Length::points(-LOCK_TIP_SIDE / 2.0).val();
                     frame.spawn((
                         Pickable::IGNORE,
                         Node {
                             position_type: PositionType::Absolute,
-                            left: if side < 0.0 {
-                                style::Length::points(-6.0).val()
-                            } else {
-                                Val::Auto
-                            },
-                            right: if side > 0.0 {
-                                style::Length::points(-6.0).val()
-                            } else {
-                                Val::Auto
-                            },
+                            left: if side < 0.0 { inset } else { Val::Auto },
+                            right: if side > 0.0 { inset } else { Val::Auto },
                             top: Val::Percent(50.0),
-                            margin: UiRect::top(style::Length::points(-6.0).val()),
-                            width: style::Length::points(12.0).val(),
-                            height: style::Length::points(12.0).val(),
+                            margin: UiRect::top(style::Length::points(-LOCK_TIP_SIDE / 2.0).val()),
+                            width: style::Length::points(LOCK_TIP_SIDE).val(),
+                            height: style::Length::points(LOCK_TIP_SIDE).val(),
                             ..default()
                         },
                         UiTransform::from_rotation(Rot2::degrees(45.0)),
@@ -626,7 +624,8 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     position_type: PositionType::Absolute,
                     left: Val::Px(0.0),
                     right: Val::Px(0.0),
-                    bottom: Val::Px(0.0),
+                    // Centred on the bottom frame edge, below the HP bar.
+                    bottom: style::Length::points(-LOCK_ARROW_BOX / 2.0 - 2.0).val(),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
