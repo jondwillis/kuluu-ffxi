@@ -1,0 +1,14 @@
+{
+ "name": "blue-set-spells-editor-bluequip",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797145237,
+ "ref": {
+  "menu": "bluequip"
+ },
+ "ref_missing": []
+}
