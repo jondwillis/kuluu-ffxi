@@ -8,6 +8,8 @@ use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{EntityKind, Stage, Vec3 as WireVec3};
 
+use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
+
 use super::AppPhase;
 
 const FADE_OUT_SECS: f32 = 0.2;
@@ -42,8 +44,6 @@ const STREAMING_MAX_SECS: f32 = 45.0;
 /// this window, disconnect and return to the login screen (retail behavior).
 const POSITION_WAIT_TIMEOUT_SECS: f32 = 30.0;
 
-const LOADING_TEXT: &str = "Downloading data";
-
 /// The origin is the "unplaced" sentinel a first-login CHAR_PC carries before
 /// the cutscene quest sets the real spawn; any real zone position is far from
 /// it, so a per-axis epsilon cleanly separates the two.
@@ -62,10 +62,6 @@ fn position_is_real(pos: &WireVec3) -> bool {
     const EPS: f32 = 1e-2;
     pos.x.abs() > EPS || pos.y.abs() > EPS || pos.z.abs() > EPS
 }
-
-const DOT_FRAMES: [&str; 4] = ["   ", ".  ", ".. ", "..."];
-
-const DOT_PERIOD_SECS: f32 = 0.4;
 
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
 enum ZoneOverlayFade {
@@ -126,12 +122,6 @@ fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
 #[derive(Resource, Default)]
 struct HudVisibilityStash(std::collections::HashMap<Entity, Visibility>);
 
-#[derive(Resource, Default)]
-struct LoadingDots {
-    elapsed: f32,
-    last_frame: usize,
-}
-
 /// Growth of the zone's actor population during Streaming. The server sends a zone's actors
 /// some time after the world shows. Kuluu received them about 1 s after it on a GM change into
 /// West Ronfaure and about 26 s after it on the walked line into Southern San d'Oria.
@@ -186,9 +176,6 @@ struct PositionTimeoutFired(bool);
 #[derive(Component)]
 struct ZoneOverlayRoot;
 
-#[derive(Component)]
-struct ZoneOverlayLabel;
-
 type HudRootFilter = (
     With<Node>,
     Without<ChildOf>,
@@ -202,7 +189,6 @@ impl Plugin for ZoneTransitionOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
-            .init_resource::<LoadingDots>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<ZoneArrivalState>()
             .add_systems(OnEnter(AppPhase::InGame), spawn_zone_overlay)
@@ -256,16 +242,14 @@ fn spawn_zone_overlay(
             Pickable::IGNORE,
         ))
         .with_children(|p| {
-            p.spawn((
-                ZoneOverlayLabel,
-                Text::new(format!("{LOADING_TEXT}{}", DOT_FRAMES[0])),
+            spawn_downloading_indicator(
+                p,
                 TextFont {
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::WHITE.with_alpha(1.0)),
-                Pickable::IGNORE,
-            ));
+                Color::WHITE,
+            );
         });
 }
 
@@ -406,10 +390,8 @@ fn drive_zone_overlay_fade(
 
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
-    time: Res<Time>,
-    mut dots: ResMut<LoadingDots>,
     mut root_q: Query<(&mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
-    mut label_q: Query<(&mut Text, &mut TextColor), With<ZoneOverlayLabel>>,
+    mut indicator_q: Query<&mut DownloadingIndicator>,
 ) {
     let alpha = fade.alpha();
     let idle = matches!(*fade, ZoneOverlayFade::Idle);
@@ -423,19 +405,9 @@ fn apply_zone_overlay_alpha(
         }
     }
 
-    if idle {
-        dots.elapsed = 0.0;
-    } else {
-        dots.elapsed += time.delta_secs();
-    }
-    let frame = ((dots.elapsed / DOT_PERIOD_SECS) as usize) % DOT_FRAMES.len();
-    if let Ok((mut text, mut tc)) = label_q.single_mut() {
-        if frame != dots.last_frame {
-            dots.last_frame = frame;
-            **text = format!("{LOADING_TEXT}{}", DOT_FRAMES[frame]);
-        }
-        if (tc.0.alpha() - alpha).abs() > 0.001 {
-            tc.0 = Color::WHITE.with_alpha(alpha);
+    for mut indicator in &mut indicator_q {
+        if (indicator.opacity - alpha).abs() > 0.001 {
+            indicator.opacity = alpha;
         }
     }
 }
