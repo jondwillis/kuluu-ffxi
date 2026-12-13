@@ -1,0 +1,14 @@
+{
+ "name": "trade-npc-despawn-lost",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797131865,
+ "ref": {
+  "menu": "menuwind"
+ },
+ "ref_missing": []
+}
