@@ -8,7 +8,7 @@ and clip mode. `transitions` lists start, loop, finish and end events per layer.
 `seen_at_start` when the clip was already playing in the first sample of the read; it may have
 started earlier. A Kuluu read drains its ring, so drop those starts before merging reads.
 
-  motion_trace.py reference --port P install [--ids 0,17203367] [--max 2048]
+  motion_trace.py reference --port P install [--ids 0,17203367] [--joints 36] [--max 2048]
   motion_trace.py reference --port P read [--clear] [--out trace.json]
   motion_trace.py reference --port P remove
   motion_trace.py kuluu --socket /tmp/kuluu-a.sock start [--ids 17203367] [--capacity 4096]
@@ -18,10 +18,13 @@ started earlier. A Kuluu read drains its ring, so drop those starts before mergi
 Reference: `install` checks the recorded code bytes, then adds a read-only `frame` listener that
 samples the actors in `--ids` (server ids; 0 is the player) every frame into a ring. It reads only
 xi.memory and xi.game. Guest offsets live in PINS, keyed by the reference commit and game build.
+`--joints` also records each named joint's published world matrix and its parent's, and the read derives the
+joint's local rotation from the pair.
 Kuluu: the agent socket `motion_trace` command records one sample per frame in the window host.
 """
 import argparse
 import json
+import math
 import socket
 import sys
 import time
@@ -35,16 +38,24 @@ REPO = Path(__file__).resolve().parent.parent
 TAP = "kuluu_motion_trace"
 DEFAULT_MAX = 2048
 MAX_SAMPLES = 8192
+MAX_JOINTS = 16
 # A layer whose frame falls back by more than this, with no completed loop, replayed its clip.
 RESTART_FRAME_TOLERANCE = 0.5
 
-# Static reading of the November recompilation (kuluu-next-4kep), not yet read from a running reference.
+# Static reading of the November recompilation (kuluu-next-4kep). The reference read ran live on 2026-12-13
+# (docs/skeletal-marked-bone-blend-observations.json).
 # Actor + 0x6B8 holds the skeleton object (live: docs/skeletal-actor-stacked-scale-observations.json).
 # The skeleton keeps one motion list per slot; the slot is the clip name's final digit. Each list node
 # is one playing clip. Its update (VA 0x1001A8E0) advances the frame by delta * speed * 0.5 * rate.
 # At the extent (clip frame count, or the end override when positive) a positive loop count
 # decrements; reaching 0 stores -1 and holds the frame. A count of 0 or less wraps without a limit.
 # The signature words match the pin's unpacked FFXiMain.dll (sha256 9ffe724c...5143869).
+# Bone readback, from static reading of the same build: the per-frame actor pose pass
+# (VA 0x1002A140) samples every bone into one shared scratch table, so a sampled record of one actor lasts
+# only until the next actor's pass. What stays per actor is the published world matrix table: the skeleton
+# keeps the skeleton resource handle at +0xC and the matrix table pointer at +0x14. Each joint has one
+# row-major 4x4 float matrix (0x40 bytes, translation in the last row). The resource holds the bone count
+# (uint16 at +0x32) and bone entries of 0x1E bytes from +0x34; an entry's first byte is the parent index.
 PINS = {
     ("4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "30261102_0"): {
         "skeleton": 0x6B8,
@@ -63,6 +74,12 @@ PINS = {
         "node_end": 0x38,  # float end override, used when positive
         "clip_frames": 0x34,  # int16 frame count in the clip node
         "max_nodes": 8,
+        "skel_resource": 0xC,  # resource handle; the handle holds the skeleton resource
+        "skel_matrices": 0x14,  # pointer to the published joint matrix table
+        "bone_count": 0x32,  # uint16 in the skeleton resource
+        "bone_table": 0x34,
+        "bone_stride": 0x1E,  # parent index byte first
+        "matrix_stride": 0x40,
         # Code bytes that must match before install: address, two little-endian words.
         "signatures": (
             (0x1001A8E7, 0x8D34468B, 0xC085347E),  # node update reads the clip handle at +0x34
@@ -74,6 +91,14 @@ PINS = {
             (0x1001A6B5, 0x51B6048D, 0x830C8D52),  # slot stride 0x14
             (0x1001B1A0, 0x8504418B, 0x8B0D74C0),  # list head at +4
             (0x1001A912, 0x3448BF0F, 0x0C244C89),  # clip frame count int16 at +0x34
+            (0x1002A25F, 0x8B086F8D, 0xA0C7E8CD),  # pose pass: pose state at skeleton +8
+            (0x10034354, 0x8B04468B, 0x47E2D80D),  # pose state +4 (skeleton +0xC): resource handle
+            (0x1003436B, 0x32488B66, 0x000001B8),  # bone count uint16 at resource +0x32
+            (0x1003437C, 0x890C4E8B, 0x45FDD00D),  # pose state +0xC (skeleton +0x14): matrix table
+            (0x10034800, 0x8B34588D, 0x83642444),  # bone entries from resource +0x34
+            (0x100348A6, 0x0306E1C1, 0x35E0E8CF),  # matrix stride 0x40
+            (0x100348B4, 0xE81EC383, 0xFFFF30E4),  # bone entry stride 0x1E
+            (0x10072FB0, 0x0424448B, 0x0574C085),  # resource handle dereference
         ),
     },
 }
@@ -91,7 +116,7 @@ INSTALL = """
 local T = rawget(_G, '@TAP@')
 if T and T.remove then T.remove() end
 local m, g = xi.memory, xi.game
-T = { ring = {}, n = 0, frame = 0, errors = 0, max = @MAX@, ids = { @IDS@ }, first = {} }
+T = { ring = {}, n = 0, frame = 0, errors = 0, max = @MAX@, ids = { @IDS@ }, joints = { @JOINTS@ }, first = {} }
 _G.@TAP@ = T
 local function name4(addr)
   local b = m.read_bytes(addr, 4)
@@ -135,6 +160,32 @@ local function layers(sid, actor)
   end
   return rows
 end
+local function matrix(base, joint)
+  local out = {}
+  for i = 0, 15 do out[i + 1] = string.format('%.7g', m.read_float(base + joint * @MATRIX_STRIDE@ + i * 4)) end
+  return out
+end
+local function bones(actor)
+  local rows = {}
+  if #T.joints == 0 then return rows end
+  local skel = m.read_uint32(actor + @SKELETON@)
+  if skel == nil or skel == 0 then return rows end
+  local handle = m.read_uint32(skel + @SKEL_RESOURCE@)
+  local mats = m.read_uint32(skel + @SKEL_MATRICES@)
+  if handle == nil or handle == 0 or mats == nil or mats == 0 then return rows end
+  local res = m.read_uint32(handle)
+  if res == nil or res == 0 then return rows end
+  local count = m.read_uint16(res + @BONE_COUNT@) or 0
+  for _, j in ipairs(T.joints) do
+    if j < count then
+      local parent = m.read_uint8(res + @BONE_TABLE@ + j * @BONE_STRIDE@)
+      local row = { joint = j, parent = parent, count = count, world = matrix(mats, j) }
+      if j > 0 and parent < count then row.parent_world = matrix(mats, parent) end
+      rows[#rows + 1] = row
+    end
+  end
+  return rows
+end
 local function sample()
   local actors = {}
   for _, want in ipairs(T.ids) do
@@ -144,7 +195,7 @@ local function sample()
       local sid = g.entity(idx, 'ServerId')
       local actor = g.entity(idx, 'ActorPointer')
       if sid ~= nil and actor ~= nil and actor ~= 0 then
-        actors[#actors + 1] = { id = sid, layers = layers(sid, actor) }
+        actors[#actors + 1] = { id = sid, layers = layers(sid, actor), bones = bones(actor) }
       end
     end
   end
@@ -199,18 +250,27 @@ def signature_code(pin):
     return substitute(SIGNATURES, {"@SIG_ADDRS@": ", ".join(str(a) for a, _, _ in pin["signatures"])})
 
 
-def install_code(pin, ids, max_samples=DEFAULT_MAX):
+def install_code(pin, ids, max_samples=DEFAULT_MAX, joints=()):
     if not ids:
         raise ReadbackError("name at least one server id; 0 is the player")
     for i in ids:
         if not isinstance(i, int) or not 0 <= i < 1 << 32:
             raise ReadbackError(f"server id out of range: {i!r}")
+    if len(joints) > MAX_JOINTS or any(not isinstance(j, int) or not 0 <= j < 256 for j in joints):
+        raise ReadbackError(f"--joints takes up to {MAX_JOINTS} joint indices from 0 to 255")
     if not 1 <= max_samples <= MAX_SAMPLES:
         raise ReadbackError(f"--max must be 1 to {MAX_SAMPLES}")
     subs = {
         "@TAP@": TAP,
         "@MAX@": str(max_samples),
         "@IDS@": ", ".join(str(i) for i in ids),
+        "@JOINTS@": ", ".join(str(j) for j in joints),
+        "@SKEL_RESOURCE@": str(pin["skel_resource"]),
+        "@SKEL_MATRICES@": str(pin["skel_matrices"]),
+        "@BONE_COUNT@": str(pin["bone_count"]),
+        "@BONE_TABLE@": str(pin["bone_table"]),
+        "@BONE_STRIDE@": str(pin["bone_stride"]),
+        "@MATRIX_STRIDE@": str(pin["matrix_stride"]),
         "@SKELETON@": str(pin["skeleton"]),
         "@SLOTS@": str(pin["slots"]),
         "@SLOT_BASE@": str(pin["slot_base"]),
@@ -269,6 +329,63 @@ def reference_clip_mode(end_override, frames, first_frame, seen_at_start):
     return "whole"
 
 
+def rows3(world):
+    """Basis rows and their lengths from a row-major 4x4 matrix."""
+    rows = [world[4 * r:4 * r + 3] for r in range(3)]
+    return rows, [math.sqrt(sum(x * x for x in r)) for r in rows]
+
+
+def quat_from_rows(r):
+    """Quaternion (x, y, z, w) of a row-vector rotation matrix, the D3DX convention, with w kept non-negative."""
+    # The column form is the transpose: c[i][j] = r[j][i].
+    c = [[r[j][i] for j in range(3)] for i in range(3)]
+    tr = c[0][0] + c[1][1] + c[2][2]
+    if tr > 0:
+        k = 2.0 * math.sqrt(tr + 1.0)
+        q = [(c[2][1] - c[1][2]) / k, (c[0][2] - c[2][0]) / k, (c[1][0] - c[0][1]) / k, 0.25 * k]
+    else:
+        i = max(range(3), key=lambda n: c[n][n])
+        j, l = (i + 1) % 3, (i + 2) % 3
+        k = 2.0 * math.sqrt(max(1.0 + c[i][i] - c[j][j] - c[l][l], 0.0))
+        q = [0.0] * 4
+        q[i] = 0.25 * k
+        q[j] = (c[j][i] + c[i][j]) / k
+        q[l] = (c[l][i] + c[i][l]) / k
+        q[3] = (c[l][j] - c[j][l]) / k
+    if q[3] < 0:
+        q = [-x for x in q]
+    n = math.sqrt(sum(x * x for x in q))
+    return [x / n for x in q]
+
+
+def local_pose(world, parent_world):
+    """Local rotation and offset of a joint under its parent, from two published world matrices.
+
+    With row vectors the child is local * parent, so the local rotation is child * parent^T on unit basis rows.
+    The offset is the child origin in the parent's unit frame, divided by the parent's basis lengths.
+    """
+    rc, lc = rows3(world)
+    rp, lp = rows3(parent_world)
+    uc = [[x / (n or 1.0) for x in r] for r, n in zip(rc, lc)]
+    up = [[x / (n or 1.0) for x in r] for r, n in zip(rp, lp)]
+    local = [[sum(uc[i][k] * up[j][k] for k in range(3)) for j in range(3)] for i in range(3)]
+    d = [world[12 + k] - parent_world[12 + k] for k in range(3)]
+    offset = [sum(d[k] * up[j][k] for k in range(3)) / (lp[j] or 1.0) for j in range(3)]
+    return {"local_rotation": quat_from_rows(local), "local_offset": offset, "basis_lengths": lc}
+
+
+def normalize_bones(rows):
+    out = []
+    for row in as_list(rows):
+        world = [float(x) for x in as_list(row["world"])]
+        bone = {"joint": int(row["joint"]), "parent": int(row["parent"]), "world": world}
+        if row.get("parent_world") is not None:
+            parent_world = [float(x) for x in as_list(row["parent_world"])]
+            bone.update(local_pose(world, parent_world))
+        out.append(bone)
+    return out
+
+
 def normalize_reference(doc, offset):
     """Return common samples from a reference ring. `offset` is xi_clock - time.monotonic()."""
     samples, wraps, last = [], {}, {}
@@ -303,7 +420,10 @@ def normalize_reference(doc, offset):
             slots = [l["slot"] for l in layers]
             for l in layers:
                 l["blending"] = slots.count(l["slot"]) > 1
-            actors.append({"id": actor["id"], "stage": None, "layers": layers})
+            entry = {"id": actor["id"], "stage": None, "layers": layers}
+            if actor.get("bones"):
+                entry["bones"] = normalize_bones(actor["bones"])
+            actors.append(entry)
         samples.append({"t_mono": float(raw["t"]) - offset, "frame": int(raw["frame"]), "actors": actors})
     return samples
 
@@ -435,7 +555,7 @@ def run_reference(args):
     identity = {"reference": commit, "game": args.game_build}
     ctl = Control(args.port)
     if args.op == "install":
-        code = install_code(pin, parse_ids(args.ids), args.max)
+        code = install_code(pin, parse_ids(args.ids), args.max, parse_ids(args.joints))
         res = ctl.lua(signature_code(pin))
         check_signatures(pin, (json.loads(res) if isinstance(res, str) else res)["sig"])
         print(json.dumps(ctl.lua(code)))
@@ -478,6 +598,7 @@ def main(argv=None):
     p = rops.add_parser("install")
     p.add_argument("--ids", default="0", help="comma list of server ids; 0 is the player")
     p.add_argument("--max", type=int, default=DEFAULT_MAX, help="ring size in samples")
+    p.add_argument("--joints", default="", help="comma list of joint indices to record world matrices for")
     p = rops.add_parser("read")
     p.add_argument("--clear", action="store_true")
     p.add_argument("--out")

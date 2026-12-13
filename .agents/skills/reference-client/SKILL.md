@@ -356,8 +356,9 @@ Counts and positions were paired with the Kuluu `particle_census` with `elements
 `python3 scripts/motion_trace.py reference --port PORT install --ids SID` checks code signatures, then adds a read-only `frame` listener.
 Each frame it walks the actor's skeleton motion lists and records clip, frame, loops left, rate, and end override per node.
 `read --out FILE` converts the ring to the shared trace shape; `remove` drops the listener.
+Add `--joints 36,2` to also record each joint's published world matrix and its parent's; `read` adds the local rotation.
 The script's `PINS` table holds the offsets and their static provenance. The Kuluu counterpart is the agent socket `motion_trace` command.
-Not yet checked live (kuluu-next-4kep).
+The reference half ran live on 2026-12-13 (`docs/skeletal-marked-bone-blend-observations.json`). The paired check is kuluu-next-4kep.
 
 ### Chat line and picker input
 
