@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "bead": ["kuluu-next-dwfc.5.1", "kuluu-next-dwfc.5.1.4"],
+  "status_scope": "Static reading of the camera route attach matrix for attach modes 1, 2, 3 and 6. Mode 15 and modes 4, 5, 7-14 and 16-27 are out of scope. No paired frames yet.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0",
+    "retail_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "provenance": {
+    "authority": "Generated translation of the identified FFXiMain.dll, read as evidence. The jump table was read from the unpacked image. No community implementation serves as authority.",
+    "functions": {
+      "attach_matrix_switch": "0x1003be10",
+      "mode_jump_table": "0x1003c650 (28 entries)",
+      "locator_position": "0x1003ba20",
+      "frame_toward_point": "0x1003b980",
+      "first_actor_getter": "0x1003b6d0 (handle +0x14, the cue's actor)",
+      "second_actor_getter": "0x1003b700 (handle +0x20, the cue's partner)"
+    },
+    "live_trace": "Zone 80 event 175 menu shot: scheduler e094 plays cameras e094 and e093, both with AttachmentInfo 0xC36 (mode 6). The cue's actor is Mayakov; its partner is the local player. Trace by implement-c5c6-w14, recorded on kuluu-next-dwfc.5.1.4."
+  },
+  "fields": {
+    "mode": "(AttachmentInfo & 0xF) + 16 * bit 16",
+    "first_locator": "bits 4..9, plus 64 * bit 18",
+    "second_locator": "bits 10..15, no extension bit"
+  },
+  "behavior": {
+    "locator_point": "A locator point is the world position of that locator on the named actor. The per-actor offset arguments are zero unless the caller supplies an offset pair; scheduler camera routes were not seen to supply one.",
+    "mode_1": "Needs the first actor. Origin at the first actor's first-locator point; rotation is the first actor's orientation.",
+    "mode_2": "Needs the second actor. Origin at the second actor's second-locator point; rotation is the second actor's orientation.",
+    "mode_3": "Needs both actors. Origin at the first actor's first-locator point. Local +X points at the second actor's second-locator point.",
+    "mode_6": "Needs both actors. Origin at the second actor's second-locator point. Local +X points at the first actor's first-locator point.",
+    "toward_frame": "For direction d from origin to the facing point (client y-down frame): yaw = -atan2(d.z, d.x) and pitch = atan2(d.y, hypot(d.x, d.z)). The rotation is built from yaw about Y and pitch about Z with no roll, so local +X is d normalized, local Z stays horizontal and local Y lies in the vertical plane through d. The translation is the origin point. A zero d gives the unrotated frame at the origin.",
+    "missing_actor": "A mode whose required actor is missing takes the identity matrix, so the route plays in world space."
+  },
+  "shipped_values": {
+    "0xc32": "mode 2, second locator 3",
+    "0x823": "mode 3, first locator 2, second locator 2",
+    "0xc33": "mode 3, first locator 3, second locator 3",
+    "0x433": "mode 3, first locator 3, second locator 1",
+    "0xc36": "mode 6, first locator 3, second locator 3",
+    "0xf": "mode 15"
+  },
+  "open": [
+    "Paired frames of event 175 (zone 80, !cs 175 80 72) at the 'Talk with Mayakov about...' menu against the reference frame recorded on kuluu-next-dwfc.5.1.4.",
+    "The Euler composition order of the matrix routine the toward frame calls is inferred from the yaw and pitch it passes; a paired frame confirms it."
+  ]
+}

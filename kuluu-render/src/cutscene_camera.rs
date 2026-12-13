@@ -211,12 +211,8 @@ impl From<CameraFrame> for CurrentCameraState {
 /// state at task creation, and OnMove chases the live matrix at InterpFactor/255 per frame).
 #[derive(Debug, Clone, Copy)]
 pub struct AttachStart {
-    /// The attach actor's wire entity (the cue's caster; mode 2 and the unported modes play
-    /// in world space instead).
-    pub actor: Entity,
-
-    /// The EID locator index the attach resolves against the actor's skeleton.
-    pub locator: u32,
+    /// The actors and locators the attach matrix is rebuilt from each frame.
+    pub frame: AttachFrame,
 
     /// The resource's InterpFactor scaled to 0..=1: how fast the smoothed matrix chases the
     /// live one (0 freezes the start-time matrix).
@@ -226,12 +222,56 @@ pub struct AttachStart {
     pub initial_matrix: Mat4,
 }
 
-/// The running attach: the actor to re-resolve each frame and the smoothed matrix the
+/// One EID locator on one actor's wire entity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActorLocator {
+    pub actor: Entity,
+
+    /// The EID locator index resolved against the actor's skeleton.
+    pub locator: u32,
+}
+
+/// How an attached route's matrix is built from its actors
+/// (docs/camera-route-attach-actor-frames-implement-c5c6-w20-20261212.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttachFrame {
+    /// Attach modes 1 and 2: origin at the locator, rotated by the actor's orientation.
+    Actor(ActorLocator),
+    /// Attach modes 3 and 6: origin at `origin`, local +X toward `facing`, no roll.
+    Toward {
+        origin: ActorLocator,
+        facing: ActorLocator,
+    },
+}
+
+impl AttachFrame {
+    /// The attach matrix, Bevy space. `resolve` gives each locator's actor transform and
+    /// model-frame point; its first error is returned.
+    pub fn matrix<E>(
+        &self,
+        mut resolve: impl FnMut(ActorLocator) -> Result<(Transform, Vec3), E>,
+    ) -> Result<Mat4, E> {
+        match *self {
+            AttachFrame::Actor(at) => {
+                let (actor, point) = resolve(at)?;
+                Ok(attach_matrix(&actor, point))
+            }
+            AttachFrame::Toward { origin, facing } => {
+                let (origin_actor, origin_point) = resolve(origin)?;
+                let (facing_actor, facing_point) = resolve(facing)?;
+                Ok(toward_matrix(
+                    eid_world_point(&origin_actor, origin_point),
+                    eid_world_point(&facing_actor, facing_point),
+                ))
+            }
+        }
+    }
+}
+
+/// The running attach: the frame to re-resolve each frame and the smoothed matrix the
 /// evaluated frame transforms out through.
 struct AttachTask {
-    actor: Entity,
-
-    locator: u32,
+    frame: AttachFrame,
 
     interp: f32,
 
@@ -329,8 +369,7 @@ impl CutsceneCameraTask {
             start_point,
             end_point,
             attach: attach.map(|a| AttachTask {
-                actor: a.actor,
-                locator: a.locator,
+                frame: a.frame,
                 interp: a.interp,
                 smoothed: a.initial_matrix,
             }),
@@ -448,19 +487,36 @@ fn lerp_matrix(smoothed: Mat4, live: Mat4, t: f32) -> Mat4 {
     )
 }
 
-/// research/XIClient source/World/Actor/Attachment.cpp MakeAttachMatrix mode1 - the attach
-/// matrix retail seeds the smoothed matrix with: origin at the caster's EID point, rotation
-/// the caster's yaw. The EID point is authored in the model's DAT frame, so it converts to
-/// Bevy with mzb_to_bevy and then rides the wire entity's transform (position + yaw, scale 1).
+/// The one-actor attach matrix (attach modes 1 and 2): origin at the actor's EID point,
+/// rotation the actor's yaw.
 pub fn attach_matrix(actor: &Transform, model_point: Vec3) -> Mat4 {
-    let eid = actor
+    Mat4::from_translation(eid_world_point(actor, model_point)) * Mat4::from_quat(actor.rotation)
+}
+
+/// An EID point in Bevy world space. The point is authored in the model's DAT frame, so it
+/// converts to Bevy with mzb_to_bevy and then rides the wire entity's transform (position +
+/// yaw, scale 1).
+pub fn eid_world_point(actor: &Transform, model_point: Vec3) -> Vec3 {
+    actor
         .to_matrix()
         .transform_point3(crate::scene::mzb_to_bevy(kuluu_snapshot::Vec3 {
             x: model_point.x,
             y: model_point.y,
             z: model_point.z,
-        }));
-    Mat4::from_translation(eid) * Mat4::from_quat(actor.rotation)
+        }))
+}
+
+/// The two-actor attach matrix (attach modes 3 and 6): origin at `origin`, local +X toward
+/// `facing`. The reference builds the rotation from a yaw and a pitch with no roll. Kuluu
+/// pitches about Z and then yaws about the vertical axis, so local Z stays horizontal and
+/// local +Y leans up. That order is inferred from the angles the reference passes; a paired
+/// frame has not confirmed it yet. Coincident points give the unrotated frame at `origin`.
+pub fn toward_matrix(origin: Vec3, facing: Vec3) -> Mat4 {
+    let d = facing - origin;
+    let yaw = (-d.z).atan2(d.x);
+    let pitch = d.y.atan2(d.x.hypot(d.z));
+    Mat4::from_translation(origin)
+        * Mat4::from_quat(Quat::from_rotation_y(yaw) * Quat::from_rotation_z(pitch))
 }
 
 /// research/XIClient include/World/Actor/EID_INDEX.h - the locator's point in the actor's
@@ -565,7 +621,7 @@ impl CutsceneCameraTasks {
     }
 
     /// The running route's live attach matrix (CameraTask.cpp OnMove recomputes it from the
-    /// actor's current state before each lerp); None for a world-space route or when the
+    /// actors' current state before each lerp); None for a world-space route or when the
     /// attach does not resolve.
     fn live_attach_matrix(
         &self,
@@ -580,13 +636,18 @@ impl CutsceneCameraTasks {
         q_render: &Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     ) -> Option<Mat4> {
         let attach = self.current.as_ref()?.attach.as_ref()?;
-        let (xform, baked) = q_attach.get(attach.actor).ok()?;
-        let render = q_children
-            .get(attach.actor)
+        attach
+            .frame
+            .matrix(|at| {
+                let (xform, baked) = q_attach.get(at.actor).map_err(|_| ())?;
+                let render = q_children
+                    .get(at.actor)
+                    .ok()
+                    .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()));
+                let point = eid_model_point(at.locator, baked, render).ok_or(())?;
+                Ok::<_, ()>((*xform, point))
+            })
             .ok()
-            .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()));
-        let point = eid_model_point(attach.locator, baked, render)?;
-        Some(attach_matrix(xform, point))
     }
 
     /// Advance the running route by `dt_secs`; None when there is no route or it has run out.
@@ -954,11 +1015,98 @@ mod tests {
 
     fn attach_start(actor: Entity, locator: u32, interp: f32, initial_matrix: Mat4) -> AttachStart {
         AttachStart {
-            actor,
-            locator,
+            frame: AttachFrame::Actor(ActorLocator { actor, locator }),
             interp,
             initial_matrix,
         }
+    }
+
+    #[test]
+    fn the_toward_frame_points_local_x_at_the_facing_point() {
+        let origin = Vec3::new(10.0, 1.5, -4.0);
+        let facing = Vec3::new(13.0, 2.5, 0.0);
+        let m = toward_matrix(origin, facing);
+        let d = (facing - origin).normalize();
+        assert!(m.transform_point3(Vec3::ZERO).abs_diff_eq(origin, 1e-5));
+        assert!(m.transform_vector3(Vec3::X).abs_diff_eq(d, 1e-5), "{m:?}");
+        // No roll: local Z stays level and local Y leans up.
+        let z = m.transform_vector3(Vec3::Z);
+        assert!(z.y.abs() < 1e-5, "local Z {z:?}");
+        assert!(m.transform_vector3(Vec3::Y).y > 0.0);
+        assert!((m.determinant() - 1.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn the_toward_frame_of_level_points_is_a_pure_yaw() {
+        // Facing down Bevy -Z: a quarter turn about +Y takes +X there.
+        let m = toward_matrix(Vec3::ZERO, Vec3::new(0.0, 0.0, -5.0));
+        let expected = Mat4::from_quat(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2));
+        assert!(m.abs_diff_eq(expected, 1e-5), "{m:?}");
+        // Coincident points keep the unrotated frame at the origin.
+        let p = Vec3::new(1.0, 2.0, 3.0);
+        assert!(toward_matrix(p, p).abs_diff_eq(Mat4::from_translation(p), 1e-6));
+    }
+
+    #[test]
+    fn mode_six_swaps_which_actor_holds_the_origin() {
+        // Event 175's menu shot: the partner (target) holds the origin and the frame faces
+        // the actor (caster). Mode 3 with the same actors puts the origin on the caster.
+        let caster = Entity::from_raw_u32(1).unwrap();
+        let target = Entity::from_raw_u32(2).unwrap();
+        let caster_xform = Transform::from_xyz(4.0, 0.0, 0.0);
+        let target_xform = Transform::from_xyz(0.0, 0.0, 0.0);
+        let resolve = |at: ActorLocator| -> Result<(Transform, Vec3), ()> {
+            let xform = if at.actor == caster {
+                caster_xform
+            } else {
+                target_xform
+            };
+            Ok((xform, Vec3::new(0.0, -1.0, 0.0)))
+        };
+        let at = |actor| ActorLocator { actor, locator: 3 };
+        let mode6 = AttachFrame::Toward {
+            origin: at(target),
+            facing: at(caster),
+        }
+        .matrix(resolve)
+        .unwrap();
+        // The model point (0, -1, 0) is 1 up in Bevy.
+        assert!(mode6
+            .transform_point3(Vec3::ZERO)
+            .abs_diff_eq(Vec3::Y, 1e-5));
+        assert!(mode6.transform_vector3(Vec3::X).abs_diff_eq(Vec3::X, 1e-5));
+        let mode3 = AttachFrame::Toward {
+            origin: at(caster),
+            facing: at(target),
+        }
+        .matrix(resolve)
+        .unwrap();
+        assert!(mode3
+            .transform_point3(Vec3::ZERO)
+            .abs_diff_eq(Vec3::new(4.0, 1.0, 0.0), 1e-5));
+        assert!(mode3
+            .transform_vector3(Vec3::X)
+            .abs_diff_eq(Vec3::NEG_X, 1e-5));
+        // A route point 2 ahead in the attach frame lands between the actors in both modes.
+        assert!(mode6
+            .transform_point3(Vec3::new(2.0, 0.0, 0.0))
+            .abs_diff_eq(Vec3::new(2.0, 1.0, 0.0), 1e-5));
+    }
+
+    #[test]
+    fn a_missing_actor_fails_the_toward_frame() {
+        let a = ActorLocator {
+            actor: Entity::PLACEHOLDER,
+            locator: 3,
+        };
+        let frame = AttachFrame::Toward {
+            origin: a,
+            facing: a,
+        };
+        assert_eq!(
+            frame.matrix(|_| Err::<(Transform, Vec3), _>("gone")),
+            Err("gone")
+        );
     }
 
     #[test]

@@ -2470,6 +2470,7 @@ fn start_cutscene_camera_tasks(
     mode: &crate::camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
+    target_entity: Option<Entity>,
     self_attach: Transform,
     q_attach: &Query<
         (&Transform, Option<&BakedActor>),
@@ -2541,76 +2542,64 @@ fn start_cutscene_camera_tasks(
             continue;
         };
         let total_frames = stage.stage.duration_frames as f32 * ratio;
-        // Modes 1 and 3 ride the cue's caster: Attachment.cpp MakeAttachMatrix places the
-        // origin on the caster's EID locator, and xim's SourceToTargetBasis (mode 3) puts the
-        // source-to-target origin on the source's joint 0, the same actor. Mode 0 plays in
-        // world space (the decompilation's identity default arm); the unported modes (2-13
-        // and 16-27 error out in retail, 14/15 anchor to zone positions) play in world space
-        // here.
-        let attach_actor = match cam.attach_mode() {
-            ffxi_dat::camera::ATTACH_MODE_CASTER
-            | ffxi_dat::camera::ATTACH_MODE_SOURCE_TO_TARGET => Some(actor_entity),
-            _ => None,
-        };
-        if cam.attachment_info != 0 && attach_actor.is_none() {
-            tracing::debug!(
-                target: "kuluu_render::scheduler_runtime",
-                routine = %fourcc(active.name()),
-                camera = %String::from_utf8_lossy(&stage.stage.id),
-                attachment_info = cam.attachment_info,
-                "camera route attach mode is not ported; the route plays in world space"
-            );
-        }
-        let mut attach = None;
-        if let Some(actor) = attach_actor {
-            match q_attach.get(actor) {
-                Ok((xform, baked)) => {
-                    let render = q_children.get(actor).ok().and_then(|children| {
-                        children.iter().find_map(|child| q_render.get(child).ok())
-                    });
-                    let locator = cam.attach_locator_index();
-                    // The local player's rendered Transform lags its pose, and a
-                    // zero-interp attach freezes the matrix at start, so the player
-                    // attaches at `self_attach` instead (see self_attach_transform).
-                    let attach_xform = if q_self.get(actor).is_ok() {
-                        self_attach
-                    } else {
-                        *xform
-                    };
-                    match crate::cutscene_camera::eid_model_point(locator, baked, render) {
-                        Some(point) => {
-                            attach = Some(crate::cutscene_camera::AttachStart {
-                                actor,
-                                locator,
-                                interp: cam.interp_factor as f32
-                                    / ffxi_dat::camera::INTERP_FACTOR_SCALE,
-                                initial_matrix: crate::cutscene_camera::attach_matrix(
-                                    &attach_xform,
-                                    point,
-                                ),
-                            });
-                        }
-                        None => {
-                            tracing::debug!(
-                                target: "kuluu_render::scheduler_runtime",
-                                routine = %fourcc(active.name()),
-                                camera = %String::from_utf8_lossy(&stage.stage.id),
-                                attachment_info = cam.attachment_info,
-                                "camera route attach locator does not resolve; the stage is dropped"
-                            );
-                            continue;
-                        }
-                    }
-                }
-                // The caster is gone: retail's mode 1 with a null caster takes the identity
-                // matrix (ffxi-dat/src/camera.rs ATTACH_MODE_CASTER), so the route plays in
-                // world space.
-                Err(_) => tracing::debug!(
+        let attach_frame = match cutscene_attach_frame(cam, actor_entity, target_entity) {
+            Ok(frame) => frame,
+            Err(miss) => {
+                tracing::debug!(
                     target: "kuluu_render::scheduler_runtime",
                     routine = %fourcc(active.name()),
                     camera = %String::from_utf8_lossy(&stage.stage.id),
                     attachment_info = cam.attachment_info,
-                    "camera route attach actor is gone; the route plays in world space"
+                    "{miss}; the route plays in world space"
+                );
+                None
+            }
+        };
+        let mut attach = None;
+        if let Some(frame) = attach_frame {
+            let resolved = frame.matrix(|at| {
+                let (xform, baked) = q_attach.get(at.actor).map_err(|_| AttachMiss::ActorGone)?;
+                let render = q_children.get(at.actor).ok().and_then(|children| {
+                    children.iter().find_map(|child| q_render.get(child).ok())
+                });
+                let point = crate::cutscene_camera::eid_model_point(at.locator, baked, render)
+                    .ok_or(AttachMiss::LocatorUnresolved)?;
+                // The local player's rendered Transform lags its pose, and a
+                // zero-interp attach freezes the matrix at start, so the player
+                // attaches at `self_attach` instead (see self_attach_transform).
+                let xform = if q_self.get(at.actor).is_ok() {
+                    self_attach
+                } else {
+                    *xform
+                };
+                Ok((xform, point))
+            });
+            match resolved {
+                Ok(initial_matrix) => {
+                    attach = Some(crate::cutscene_camera::AttachStart {
+                        frame,
+                        interp: cam.interp_factor as f32 / ffxi_dat::camera::INTERP_FACTOR_SCALE,
+                        initial_matrix,
+                    });
+                }
+                Err(AttachMiss::LocatorUnresolved) => {
+                    tracing::debug!(
+                        target: "kuluu_render::scheduler_runtime",
+                        routine = %fourcc(active.name()),
+                        camera = %String::from_utf8_lossy(&stage.stage.id),
+                        attachment_info = cam.attachment_info,
+                        "camera route attach locator does not resolve; the stage is dropped"
+                    );
+                    continue;
+                }
+                // A required actor is gone: the reference takes the identity matrix, so the
+                // route plays in world space.
+                Err(miss) => tracing::debug!(
+                    target: "kuluu_render::scheduler_runtime",
+                    routine = %fourcc(active.name()),
+                    camera = %String::from_utf8_lossy(&stage.stage.id),
+                    attachment_info = cam.attachment_info,
+                    "{miss}; the route plays in world space"
                 ),
             }
         }
@@ -2631,6 +2620,72 @@ fn start_cutscene_camera_tasks(
         );
         tasks.start(task);
     }
+}
+
+/// Why a camera route plays in world space or is dropped instead of attaching.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AttachMiss {
+    Unported(u32),
+    ActorGone,
+    LocatorUnresolved,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl std::fmt::Display for AttachMiss {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            AttachMiss::Unported(mode) => {
+                write!(f, "camera route attach mode {mode} is not ported")
+            }
+            AttachMiss::ActorGone => f.write_str("camera route attach actor is gone"),
+            AttachMiss::LocatorUnresolved => {
+                f.write_str("camera route attach locator does not resolve")
+            }
+        }
+    }
+}
+
+/// The actors and locators a camera route attaches to. The caster is the cue's actor and the
+/// target is its partner. `Ok(None)` is world space (mode 0). A mode that needs the target
+/// fails with `ActorGone` when the partner is not tracked.
+#[cfg(not(target_arch = "wasm32"))]
+fn cutscene_attach_frame(
+    cam: &ffxi_dat::camera::CameraResource,
+    caster: Entity,
+    target: Option<Entity>,
+) -> Result<Option<crate::cutscene_camera::AttachFrame>, AttachMiss> {
+    use crate::cutscene_camera::{ActorLocator, AttachFrame};
+    use ffxi_dat::camera::CameraAttachFrame;
+    let on_caster = |locator| ActorLocator {
+        actor: caster,
+        locator,
+    };
+    let on_target = |locator| {
+        target
+            .map(|actor| ActorLocator { actor, locator })
+            .ok_or(AttachMiss::ActorGone)
+    };
+    Ok(Some(match cam.attach_frame() {
+        CameraAttachFrame::World => return Ok(None),
+        CameraAttachFrame::Unported { mode } => return Err(AttachMiss::Unported(mode)),
+        CameraAttachFrame::Caster { locator } => AttachFrame::Actor(on_caster(locator)),
+        CameraAttachFrame::Target { locator } => AttachFrame::Actor(on_target(locator)?),
+        CameraAttachFrame::CasterTowardTarget {
+            caster_locator,
+            target_locator,
+        } => AttachFrame::Toward {
+            origin: on_caster(caster_locator),
+            facing: on_target(target_locator)?,
+        },
+        CameraAttachFrame::TargetTowardCaster {
+            target_locator,
+            caster_locator,
+        } => AttachFrame::Toward {
+            origin: on_target(target_locator)?,
+            facing: on_caster(caster_locator),
+        },
+    }))
 }
 
 /// The local player's frame for a camera route that attaches to it.
@@ -2821,6 +2876,7 @@ pub fn poll_action_dat_tasks(
                         &mode,
                         &mut tasks,
                         actor_entity,
+                        target_entity,
                         self_attach,
                         &q_attach,
                         &q_children,
@@ -2935,6 +2991,7 @@ pub fn poll_action_dat_tasks(
                         &mode,
                         &mut tasks,
                         actor_entity,
+                        target_entity,
                         self_attach,
                         &q_attach,
                         &q_children,
@@ -13007,6 +13064,92 @@ mod tests {
                 .chain(),
         );
         app
+    }
+
+    /// Southern San d'Oria [S] event 175's menu shot: routine e094 of DAT 57184 plays
+    /// attach mode 6 routes (AttachmentInfo 0xC36). Their origin is the partner's neck and
+    /// they face the actor's neck, so the camera stays by the two actors. World-space
+    /// playback put the eye near the zone origin. Self-skips without a real install.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_mode_six_route_frames_the_partner_facing_the_actor() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        const EVENT_175_SCENE_DAT: u32 = 57184;
+        if root.resolve(EVENT_175_SCENE_DAT).is_err() {
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let player_pos = Vec3::new(60.0, 0.0, 40.0);
+        let mut app = camera_route_app(Arc::new(root), 1, player_pos);
+        const ACTOR_ID: u32 = 17_105_580;
+        let actor_pos = player_pos + Vec3::new(1.5, 0.0, 0.0);
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::from_translation(actor_pos),
+                crate::components::WorldEntity {
+                    id: ACTOR_ID,
+                    act_index: 684,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(ACTOR_ID, actor);
+        let step = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS));
+            app.update();
+        };
+        let push = |app: &mut App, cue| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
+        };
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 175 });
+        push(
+            &mut app,
+            kuluu_snapshot::CutsceneCue::CameraLock { lock: true },
+        );
+        push(
+            &mut app,
+            kuluu_snapshot::CutsceneCue::Scheduler {
+                dat_id: EVENT_175_SCENE_DAT,
+                actor: kuluu_snapshot::CutsceneActor::Entity {
+                    server_id: ACTOR_ID,
+                },
+                partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                tag: *b"e094",
+                duration: 0,
+            },
+        );
+        for _ in 0..120 {
+            step(&mut app);
+            if app.world().resource::<CutsceneCameraTasks>().is_active() {
+                break;
+            }
+        }
+        assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
+        for _ in 0..30 {
+            step(&mut app);
+        }
+        let eye = app
+            .world_mut()
+            .query_filtered::<&Transform, With<crate::camera::OperatorCamera>>()
+            .single(app.world())
+            .expect("one operator camera")
+            .translation;
+        assert!(
+            (eye - player_pos).length() < 6.0,
+            "the mode 6 route put the camera at {eye:?}, away from the player at {player_pos:?}"
+        );
     }
 
     /// A route that starts at the camera's current state starts at the held cutscene
