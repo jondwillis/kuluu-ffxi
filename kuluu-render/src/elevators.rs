@@ -174,15 +174,20 @@ impl ZoneElevators {
         })
     }
 
-    /// Whether `wire` is inside a lift shaft between its two floors, a window
-    /// wider than [`Self::ride_height`]'s: a rider lagging the deck is still in it.
+    /// Whether `wire` is on a lift ride: inside a shaft, between the deck and the
+    /// floor its current leg ends at. The window is wider than
+    /// [`Self::ride_height`]'s, so a rider lagging the deck is still in it. Without
+    /// a leg it is the deck's capture band alone.
     pub fn in_shaft(&self, wire: [f32; 3]) -> bool {
         let native = [wire[0], wire[2], wire[1]];
-        self.shafts.values().any(|shaft| {
-            let (top, bottom) = (shaft.rect.elevator_top_y, shaft.rect.elevator_bottom_y);
+        self.shafts.iter().any(|(four_cc, shaft)| {
+            let Some(&deck) = self.heights.get(four_cc) else {
+                return false;
+            };
+            let end = self.destinations.get(four_cc).copied().unwrap_or(deck);
             shaft.rect.contains(native)
-                && native[1] >= top - RIDE_CAPTURE_YALMS
-                && native[1] <= bottom + RIDE_CAPTURE_YALMS
+                && native[1] >= deck.min(end) - RIDE_CAPTURE_YALMS
+                && native[1] <= deck.max(end) + RIDE_CAPTURE_YALMS
         })
     }
 
@@ -768,6 +773,8 @@ mod tests {
         let mut rider = LiftRider::default();
         assert_eq!(lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 0.1), None);
         assert!(!rider.is_riding());
+        assert!(!lifts.in_shaft(in_box(UPPER_FLOOR_Y)));
+        lifts.set_destination(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
         assert!(lifts.in_shaft(in_box(-3.0)));
     }
 
