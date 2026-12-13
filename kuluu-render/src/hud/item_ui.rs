@@ -48,7 +48,7 @@ pub fn set_icon(image: &mut Mut<ImageNode>, handle: Option<Handle<Image>>) {
 /// What [`focus_detail`] returns as the item name when nothing is focused;
 /// exported so a window that wants its own empty-slot wording can tell the
 /// prompt apart from a real item name.
-pub const NO_ITEM_PROMPT: &str = "Select an item.";
+pub const NO_ITEM_PROMPT: &str = kuluu_snapshot::prompt_text::SELECT_AN_ITEM;
 
 /// The name + detail rows for a focused item, shared by both windows so the
 /// item card reads identically wherever it appears. `None` yields the retail

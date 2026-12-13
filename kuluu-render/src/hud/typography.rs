@@ -264,7 +264,10 @@ mod tests {
                     .id();
                 let body = app
                     .world_mut()
-                    .spawn((Text::new("Select an item."), TextFont::from_font_size(14.0)))
+                    .spawn((
+                        Text::new(crate::hud::item_ui::NO_ITEM_PROMPT),
+                        TextFont::from_font_size(14.0),
+                    ))
                     .id();
                 app.update();
                 let title_source = if hud.is_some() {
@@ -365,7 +368,7 @@ mod tests {
             .world_mut()
             .spawn((
                 menu_help_bar::MenuHelpHint,
-                Text::new("Select an item."),
+                Text::new(crate::hud::item_ui::NO_ITEM_PROMPT),
                 TextFont::from_font_size(14.0),
             ))
             .id();

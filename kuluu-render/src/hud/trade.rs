@@ -431,7 +431,7 @@ pub fn focused_tooltip(
     ))
 }
 
-pub const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
+pub const TRADE_OUT_OF_RANGE: &str = kuluu_snapshot::prompt_text::TARGET_OUT_OF_RANGE;
 
 /// The own pane's name field, beside the gil bar: "Readability" reads
 /// "Readabil..." and "Cleanup" is whole. The

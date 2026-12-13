@@ -310,7 +310,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
             }
         }
-        MenuKind::Items | MenuKind::UsableItems => "Select an item.".to_string(),
+        MenuKind::Items | MenuKind::UsableItems => crate::hud::item_ui::NO_ITEM_PROMPT.to_string(),
         // Menu help entries 300-302 of the install's help table.
         MenuKind::TreasurePool => "Cast lots on the treasure you want.".to_string(),
         MenuKind::TreasureAction { .. } => match menu::entry_label(kind, cursor, dynamic) {
@@ -334,7 +334,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory
             if cursor == 0 || dynamic.rows.is_empty() =>
         {
-            "Select an item.".to_string()
+            crate::hud::item_ui::NO_ITEM_PROMPT.to_string()
         }
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
             crate::hud::equipment_screen::CANDIDATE_HELP.to_string()

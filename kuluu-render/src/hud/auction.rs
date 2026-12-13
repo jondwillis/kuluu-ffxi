@@ -264,7 +264,7 @@ pub const HELP_BID: &str = "View all merchandise up for auction.";
 pub const HELP_SELL: &str = "Place unwanted items on auction.";
 pub const HELP_SALES_STATUS: &str = "Check your items currently placed on auction.";
 
-pub const HELP_SELECT_ITEM: &str = "Select an item.";
+pub const HELP_SELECT_ITEM: &str = kuluu_snapshot::prompt_text::SELECT_AN_ITEM;
 pub const HELP_PRICE_SET: &str = "Specify the price.";
 /// Sell/Cancel prompt help lines (kuluu-next-7c0, ah-sell-20261028 r13/r14).
 pub const HELP_SELL_CONFIRM: &str = "Sell this merchandise?";

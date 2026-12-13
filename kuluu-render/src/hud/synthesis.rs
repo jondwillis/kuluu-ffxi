@@ -33,7 +33,7 @@ pub const HISTORY: &str = "History";
 pub const HISTORY_HELP: &str = "View the list of previously synthesized items.";
 /// The help-bar title of the crystal list and of the material list.
 pub const ITEMS_TITLE: &str = "Items";
-pub const CRYSTALS_HELP: &str = "Select an item.";
+pub const CRYSTALS_HELP: &str = kuluu_snapshot::prompt_text::SELECT_AN_ITEM;
 pub const GRID_HELP: &str = "Select the items you wish to synthesize.";
 pub const MATERIALS_HELP: &str = "Select materials for synthesis.";
 pub const QUANTITY_TITLE: &str = "No. of Items";

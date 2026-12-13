@@ -189,17 +189,7 @@ fn hover_card_id(hovered: Option<u32>, target: Option<u32>, self_id: Option<u32>
 
 fn format_name(name: Option<&str>, kind: EntityKind) -> String {
     let n = name.unwrap_or("?");
-    format!("{n}  [{}]", kind_tag(kind))
-}
-
-fn kind_tag(kind: EntityKind) -> &'static str {
-    match kind {
-        EntityKind::Pc => "pc",
-        EntityKind::Npc => "npc",
-        EntityKind::Mob => "mob",
-        EntityKind::Pet => "pet",
-        EntityKind::Other => "obj",
-    }
+    format!("{n}  [{}]", kind.tag())
 }
 
 #[cfg(test)]
