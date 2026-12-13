@@ -207,11 +207,10 @@
   {
    "family": "npc",
    "scenario": "Survival Guide: chapter list rows and default cursor",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.1",
-   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-first-touch-and-chapters; artifacts/survey-8409-f/cases/sg/02-menu, sg/02b-menu-ref, sg/03-chapter",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-11-28 (Kuluu be28b1e6): both now list 'None.', 'Teleportation Assistance.', 'Other mysteries.' with the cursor on 'None.'. The cursor return after leaving a chapter was not re-tested, so the row stays open.",
+   "evidence": "artifacts/impl-cc-w-q17-sg/ (ref-chapter-first, kuluu-chapter-first, ref-return-chapter, kuluu-return-chapter; 2026-12-13 impl-cc-w-q17, local server slot 2, Bastok Mines guide 17736037, Surveyref/Surveynat, baseline profiles; main eebfe4371 build)",
+   "reason": "Both list 'None.', 'Teleportation Assistance.', 'Other mysteries.' with the cursor on 'None.' on open. After Teleportation Assistance, region list and 'On second thought, none.' both return to the chapter list with the cursor on 'Teleportation Assistance.' (reference and Kuluu retain it).",
    "identity": "november"
   },
   {
