@@ -437,6 +437,11 @@ mod tests {
         let mut parts = app
             .world_mut()
             .query::<(&BadgePart, &Node, Option<&Text>, Has<TextShadow>)>();
+        let mut plates = app
+            .world_mut()
+            .query_filtered::<&BackgroundColor, With<Text>>();
+        let plate: Vec<Color> = plates.iter(app.world()).map(|plate| plate.0).collect();
+        assert_eq!(plate, vec![bag_color(1)]);
         for (part, node, text, shadow) in parts.iter(app.world()) {
             if matches!(part.kind, Part::Fallback) {
                 assert_eq!(node.display, Display::Flex);
@@ -459,6 +464,17 @@ mod tests {
             );
         }
         assert_eq!(app.world().get::<Children>(cell).unwrap().len(), 3);
+    }
+
+    #[test]
+    fn bag_plates_use_the_measured_colour_of_their_number() {
+        assert_eq!(bag_color(1), Color::srgb_u8(32, 32, 126));
+        assert_eq!(bag_color(2), Color::srgb_u8(126, 126, 1));
+        assert_eq!(bag_color(8), Color::srgb_u8(32, 32, 32));
+        let all: std::collections::HashSet<_> = (1..=8)
+            .map(|number| format!("{:?}", bag_color(number)))
+            .collect();
+        assert_eq!(all.len(), 8);
     }
 
     #[test]
