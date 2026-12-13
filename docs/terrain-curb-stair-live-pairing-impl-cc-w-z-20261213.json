@@ -1,0 +1,22 @@
+{
+ "schema": "terrain-curb-stair-live-pairing/1",
+ "actor": "impl-cc-w-z",
+ "date": "2026-12-13",
+ "beads": ["kuluu-next-0cy.6", "kuluu-next-0cy.1"],
+ "identity": {
+  "reference_half": "stored: pin 4cb22de-era traces in artifacts/reference-terrain-20261031 (curb-ascent, curb-descent, curb-diagonal-ascent, curb-diagonal-descent, cathedral-approach .json; 30 FPS observer samples, Movement.LocalPosition); tolerances from kuluu-next-0cy.1 notes. No new reference launch.",
+  "kuluu": "branch impl-cc-w-z on main 9f0fb1890, debug build target/debug/kuluu (native-window), --menu-profile baseline, --fps-cap 60, Shadenative, local server slot 0 (synthetic provider, not LSB-produced behaviour)",
+  "method": "Staged with GM !pos X A Y 231, camera yaw aimed along the reference path, numpad8 held 1.5 s (curbs) or 7 s (stairs). Per-tick x, h, y from KULUU_WALKER_BRANCH (two ticks per 30 Hz terrain update), so heights are compared per update, not by 60 Hz poll."
+ },
+ "tolerance": "height per update within 0.002 yalm, path points within 0.25 yalm (kuluu-next-0cy.1 notes)",
+ "results": {
+  "curb_ascent_231_from_2.507_28.117": {"reference": [0.5, 0.0816667, 0.0], "kuluu_3_runs": [0.5, 0.0817, 0.0], "max_diff": 0.0001},
+  "curb_descent_231_from_2.507_20.447": {"reference": [0.0, 0.0826667, 0.247, 0.493, 0.5], "kuluu_3_runs": [0.0, 0.0827, 0.247, 0.493, 0.5], "max_diff": 0.0001},
+  "curb_diagonal_ascent_231_from_2.199_27.6747": {"reference": [0.5, 0.0816667, 0.0], "kuluu_runs": "3 aims: [0.5, 0.0817, 0.0]; first update at x -2.075 (ref -2.111), -1.308 or -3.151 on the other aims", "note": "One aim (yaw 2.2438) grazed a second 0.0827 bump at (-2.34, 24.29); two other aims did not. The reference arcs and shows none. Path dependent, not a height difference."},
+  "curb_diagonal_descent_231_from_2.507_20.4421": {"reference": [0.0, 0.0826666, 0.247, 0.493, 0.5], "kuluu": [0.0, 0.0827, 0.247, 0.493, 0.5], "max_height_diff": 0.0001, "path_note": "first drop at (0.349, 24.391) against reference (0.351, 24.374); later x differs up to 0.08 after the straight aim versus the reference arc"},
+  "cathedral_approach_seven_risers_231_from_57.6408_53.0804": {"reference": [0.0826666, 0.247, 0.25, 0.332667, 0.497, 0.5, 0.582667, 0.747, 0.75, 0.832667, 0.997, 1.0, 1.08267, 1.247, 1.25, 1.33267, 1.497, 1.5, 1.58267, 1.747, 1.75], "kuluu": "identical 21 values, at tick pairs 156-185 (first riser at x 81.165, y 64.347 against reference 81.145, 64.255)", "max_height_diff": 0.0003, "note": "An aim 0.025 rad short of the reference line (yaw -1.1271) crossed the risers 0.5 yalm to one side and gave ramp-like heights 1.1963, 1.3923, 1.4388; the matched run uses yaw -1.098."}
+ },
+ "speed_finding": "Reference wall-clock ground speed from the stored curb traces: 4.996 and 5.003 yalm/s (path / observer time). Kuluu moves 0.16667 per 30 Hz update, 5.0 yalm/s. The 0.17 (occasionally 0.175) per sample in the reference is the 34 ms observer frame period, not a faster run speed. The kuluu-next-0cy.6 note about 0.17 against 0.1667 is a frame-period effect.",
+ "not_covered": ["wall and concave corner endpoint (0.25 yalm, kuluu-next-0cy.11)", "movement packet cadence and heading byte quantisation", "variable render cadence and correction-failure runs", "queued partial-frame input"],
+ "scratch": "build/impl-cc-w-z (not in Git): drive.py, an.py, *.txt per-tick logs"
+}
