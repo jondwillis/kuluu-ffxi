@@ -5923,6 +5923,15 @@ fn latch_dead_from_action(
     }
 }
 
+/// The spark routines a killing blow keeps once the flinch is dropped: `damg` links `chit`.
+fn killing_blow_spark_routines(selected: &[[u8; 4]]) -> Vec<[u8; 4]> {
+    selected
+        .iter()
+        .filter(|routine| *routine == b"damg")
+        .map(|_| *b"chit")
+        .collect()
+}
+
 // The frame the damage callback fires: run whatever ROM/0/0.DAT's `dam0` switch selects for this
 // result on the VICTIM with target = attacker (the victim's own damg shadows the global one and
 // links chit back onto the attacker, whose ef h sparks land on the victim again), plus crtl's
@@ -5953,6 +5962,26 @@ fn fire_hit_reaction(
         // flinch frames. The attacker-side crtl spark below still fires.
         tracing::debug!(target: "combat", "COMBAT_RX_SKIP victim={} death path already running — no flinch over the corpse",
                 victim.index());
+        // The reference still draws the hit spark on the killing blow, so the attacker-side
+        // `chit` that `damg` links runs without the victim's flinch routine.
+        for routine in &killing_blow_spark_routines(&evaluate_switch(
+            &lookup,
+            b"dam0",
+            ctx,
+            UnknownFieldPolicy::Random,
+        )) {
+            run_routine_on(
+                attacker,
+                routine,
+                Some(victim),
+                q_children,
+                q_render,
+                q_active,
+                pending_inserts,
+                global,
+                commands,
+            );
+        }
     } else {
         for routine in &evaluate_switch(&lookup, b"dam0", ctx, UnknownFieldPolicy::Random) {
             tracing::debug!(target: "combat", "COMBAT_RX victim={} res={} info=0x{:X} routine={} found={}",
@@ -8993,6 +9022,17 @@ mod tests {
     // cases of [field word, value word, terminator, BranchTrue, body open, call, close,
     // endmark], trailing over-closes. evaluate_switch must pick exactly the matching case's
     // call.
+    #[test]
+    fn a_killing_blow_keeps_only_the_hit_spark() {
+        assert_eq!(
+            killing_blow_spark_routines(&[*b"damg"]),
+            vec![*b"chit"],
+            "a hit result keeps the spark chain"
+        );
+        assert!(killing_blow_spark_routines(&[*b"mis0"]).is_empty());
+        assert!(killing_blow_spark_routines(&[]).is_empty());
+    }
+
     #[test]
     fn evaluate_switch_runs_the_dat_branch_table() {
         let mut stages = vec![cf_stage(0, CONTROL_FLOW_BLOCK_OPEN, None, None)];

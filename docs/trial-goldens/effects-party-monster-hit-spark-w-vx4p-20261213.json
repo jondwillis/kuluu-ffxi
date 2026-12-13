@@ -1,0 +1,29 @@
+{
+ "name": "effects-party-monster-hit-spark-w-vx4p-20261213",
+ "specs": [
+  "effect_draws"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Party->monster ON: partner melee hit1 g010-g013 absent, partner pet hit1 g120-g124 drawn; rows OFF: both drawn (killing blows). Census values, see docs/effects-party-monster-killing-blow-paired-observations-w-vx4p-20261213.json",
+ "recorded_at": 1797198580,
+ "ref": {
+  "effect_draws": {
+   "party_melee_on": [],
+   "party_melee_off": [
+    "g010",
+    "g011",
+    "g012",
+    "g013"
+   ],
+   "partner_pet_on": [
+    "g120",
+    "g121",
+    "g122",
+    "g123",
+    "g124"
+   ]
+  }
+ },
+ "ref_missing": []
+}

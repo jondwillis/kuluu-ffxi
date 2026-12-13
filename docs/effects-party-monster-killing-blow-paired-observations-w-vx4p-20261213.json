@@ -1,0 +1,24 @@
+{
+ "actor": "w-vx4p",
+ "bead": "kuluu-next-vxne.4",
+ "fix_bead": "kuluu-next-vxne.60",
+ "fix_commit": "4a0c503ea",
+ "setup": "local slot, West Ronfaure, SMN99 pair Surveythrr (reference) / Surveythrn (Kuluu) in party; reference word 0x400 (party->monster only)",
+ "reference": {
+  "own melee at 0x400": "g010 hit1 drawn, including on the killing blow",
+  "Kuluu char melee observed at 0x400": "no new generator (hidden)",
+  "own pet hit1": "g120-g124 drawn"
+ },
+ "kuluu_before_fix": {
+  "melee killing blow, rows OFF": "no g010-g013 (410 samples at 30 Hz)",
+  "partner pet killing blow, rows OFF": "no g120-g124 (4 runs)"
+ },
+ "kuluu_after_fix_rows_off": {
+  "melee killing blow x2": "g010-g013 and g140-g143 drawn",
+  "partner pet killing blow": "g120-g124 and g290-g296 drawn"
+ },
+ "kuluu_after_fix_party_to_monster_on": {
+  "reference partner melee killing blow": "g010-g013 absent over 295 samples",
+  "partner pet killing blow": "g120-g124 drawn (pet classed non-party, reference 0x400 draws partner pet)"
+ }
+}
