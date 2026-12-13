@@ -1,5 +1,8 @@
 """Verify the optional compiler cache selection."""
 
+import contextlib
+import io
+import types
 import unittest
 
 import build_cache as cache
@@ -38,6 +41,39 @@ class BuildCache(unittest.TestCase):
         self.assertEqual(cache.environment(disabled, executable="/opt/kache"), disabled)
         other = {"HOME": "/home/agent", "RUSTC_WRAPPER": "sccache"}
         self.assertEqual(cache.environment(other, executable="/opt/kache"), other)
+
+    def test_daemon_restarts_only_when_its_size_differs_and_no_other_build_runs(self):
+        env = {"RUSTC_WRAPPER": "/opt/kache", "KACHE_MAX_SIZE": "64GiB", "KACHE_CACHE_DIR": "/c"}
+        result = types.SimpleNamespace(returncode=0)
+
+        def attempt(running, idle, wrapped=True):
+            calls = []
+            seen = None if running is None else {"KACHE_MAX_SIZE": running}
+            out = io.StringIO()
+            restarted = cache.apply_daemon_size(
+                env if wrapped else {"KACHE_MAX_SIZE": "64GiB"}, contextlib.nullcontext(idle),
+                settings=lambda _: seen, run=lambda command, **_: calls.append(command) or result, stream=out)
+            return restarted, calls, out.getvalue()
+
+        restarted, calls, _ = attempt("20GiB", True)
+        self.assertTrue(restarted)
+        self.assertEqual(calls, [["/opt/kache", "daemon", "restart"]])
+        restarted, calls, line = attempt("20GiB", False)
+        self.assertFalse(restarted)
+        self.assertEqual(calls, [])
+        self.assertEqual(len(line.splitlines()), 1)
+        for args in (("64gib", True), (None, True), ("20GiB", True, False)):
+            restarted, calls, line = attempt(*args)
+            self.assertEqual((restarted, calls, line), (False, [], ""))
+
+    def test_daemon_settings_read_the_process_environment_for_this_cache(self):
+        def run(command, **_):
+            if command[:2] == ["ps", "-axo"]:
+                return types.SimpleNamespace(stdout="12 /bin/kache-engine daemon run\n13 /bin/zsh -c x\n")
+            return types.SimpleNamespace(stdout="/bin/kache-engine daemon run KACHE_MAX_SIZE=20GiB KACHE_CACHE_DIR=/c HOME=/h")
+        self.assertEqual(cache.daemon_settings({"KACHE_CACHE_DIR": "/c"}, run=run),
+                         {"KACHE_MAX_SIZE": "20GiB", "KACHE_CACHE_DIR": "/c"})
+        self.assertIsNone(cache.daemon_settings({"KACHE_CACHE_DIR": "/other"}, run=run))
 
 
 if __name__ == "__main__":

@@ -24,6 +24,14 @@ class BuildSlots(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_other_slots_idle_only_when_this_build_holds_the_one_busy_slot(self):
+        with slots.build_slot(self.directory, 2):
+            with slots.other_slots_idle(self.directory, 2) as idle:
+                self.assertTrue(idle)
+            with slots.build_slot(self.directory, 2):
+                with slots.other_slots_idle(self.directory, 2) as idle:
+                    self.assertFalse(idle)
+
     def test_holders_fill_distinct_slots_and_the_next_waits_for_a_release(self):
         stream = io.StringIO()
         acquired = threading.Event()

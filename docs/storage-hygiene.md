@@ -42,7 +42,7 @@ The wrapper sets these values unless the environment already defines them:
 | Variable | Value | Reason |
 | --- | --- | --- |
 | `KACHE_CACHE_DIR` | `~/Library/Caches/kuluu-kache` on macOS, else `$XDG_CACHE_HOME/kuluu-kache` | One cache for this workspace only. |
-| `KACHE_MAX_SIZE` | `20GiB` | The kache default is 5% of the disk. |
+| `KACHE_MAX_SIZE` | `64GiB` | The kache default is 5% of the disk. The working set is about 42 GiB, and `20GiB` pruned variants that new worktrees need. |
 | `KACHE_CACHE_EXECUTABLES` | `false` | Executable caching runs `dsymutil` on each link. That took 7 minutes for the client. |
 | `KACHE_LOCAL_ONLY` | `1` | No remote cache or planner. |
 | `KACHE_AUTO_CLEAN_UNUSED_UNITS_DAYS`, `KACHE_AUTO_CLEAN_ORPHANED_TARGETS`, `KACHE_AUTO_CLEAN_IDLE_TARGETS_DAYS` | `0` | Target directories stay under this policy and the build leases. |
@@ -54,6 +54,10 @@ After a settings change, run `KACHE_CACHE_DIR=<directory> kache daemon stop`; th
 The cache directory is outside the aggregate target budget. kache enforces its own size limit.
 An existing `RUSTC_WRAPPER` takes precedence. Set `KULUU_BUILD_CACHE=0` to build without the cache.
 Direct `cargo` commands do not use the cache.
+The cache key does not contain the worktree path. A first build of a profile or feature set, such as `--release`, compiles every crate once.
+A build into an empty target directory that restores under half of its 20 or more cacheable crates prints a `build cache:` line.
+`build-times.jsonl` then also records `cache_hits`, `cache_misses`, `cache_hit_rate`, `cache_miss_compile_s`, and `fresh_target`.
+After the limit changes, stop the daemon once on each host, as described above, so that the new limit takes effect.
 Use `kache stats --last-build` and `kache explain <crate>` with the same `KACHE_CACHE_DIR` to inspect hits and misses.
 
 ## Budget
