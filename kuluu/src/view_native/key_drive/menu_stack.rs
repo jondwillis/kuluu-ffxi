@@ -159,7 +159,11 @@ pub(super) fn response(
 pub(super) fn reading(
     mode: Option<&InputMode>,
     controls: &HostControlRequests,
+    unity: bool,
 ) -> serde_json::Value {
+    if unity {
+        return super::unity_info::reading(mode, controls);
+    }
     let dlss_supported = controls
         .graphics
         .as_deref()

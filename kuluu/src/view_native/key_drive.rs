@@ -49,6 +49,7 @@
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity)
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
+//!   {"query":"unity_info"} read the Unity Information page: rows with values, setting orb and cursor
 //!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
 //!   {"query":"config"} read the current value of every Config option by name
@@ -72,6 +73,7 @@ mod event_state;
 mod fog_range;
 mod input_injection;
 mod key_names;
+mod knob_query;
 mod menu_stack;
 mod model_draws;
 mod particle_census;
@@ -81,6 +83,7 @@ mod rumble;
 mod scene_reads;
 mod sun_screen;
 mod transport_pose;
+mod unity_info;
 mod world_input;
 mod zone_lod;
 
@@ -90,6 +93,7 @@ use camera_set::CameraSet;
 use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
+use knob_query::knob_query_reply;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -261,8 +265,9 @@ pub enum KeyMsg {
         bool,
         tokio::sync::oneshot::Sender<serde_json::Value>,
     ),
-    /// Internal reply capability for the open menu levels and their cursors.
-    ReadMenuStack(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// Internal reply capability for the open menu levels and their cursors, or with `true` the
+    /// Unity Information page.
+    ReadMenuStack(bool, tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal reply capability for the recast timers, entity list, chat lines or Config values.
     ReadScene(
         scene_reads::Read,
@@ -333,6 +338,7 @@ impl KeyMsg {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
+                "unity_info" => Some(Self::Query(StateQuery::UnityInfo)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
                 "entities" => Some(Self::Query(StateQuery::Entities)),
                 "event_state" => Some(Self::Query(StateQuery::EventState)),
@@ -549,6 +555,7 @@ pub enum StateQuery {
     TransportPose,
     FogRange,
     MenuStack,
+    UnityInfo,
     Recasts,
     Entities,
     EventState,
@@ -575,6 +582,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::FogRange => fog_range::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
+        StateQuery::UnityInfo => unity_info::response(None, None, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
         StateQuery::EventState => event_state::response(None, None),
@@ -630,7 +638,8 @@ async fn queued_state_query_response(
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
             StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
             StateQuery::FogRange => KeyMsg::ReadDistortionDraws(Draw::FogRange, reply),
-            StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
+            StateQuery::MenuStack => KeyMsg::ReadMenuStack(false, reply),
+            StateQuery::UnityInfo => KeyMsg::ReadMenuStack(true, reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
             StateQuery::Entities => KeyMsg::ReadScene(scene_reads::Read::Entities, reply),
             StateQuery::EventState => KeyMsg::ReadScene(scene_reads::Read::EventState, reply),
@@ -647,24 +656,6 @@ async fn queued_state_query_response(
         Ok(Err(_)) => failed_state_query_response(query, "cancelled"),
         Err(_) => failed_state_query_response(query, "timeout"),
     }
-}
-
-fn knob_query_reply(line: &str, knob_report: Option<&serde_json::Value>) -> Option<String> {
-    let value = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
-    if value.get("resize").is_some() {
-        return None;
-    }
-    if value.get("query")?.as_str()? != KNOB_QUERY {
-        return None;
-    }
-    Some(
-        knob_report
-            .cloned()
-            .unwrap_or_else(
-                || serde_json::json!({ "surface": "animation_room", "compiled_in": false }),
-            )
-            .to_string(),
-    )
 }
 
 /// Bind and serve the `FFXI_STAIR_DRIVE`-style TCP listener. One JSON line per
@@ -758,6 +749,7 @@ pub struct HostControlRequests<'w, 's> {
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
+    unity_info: Option<Res<'w, kuluu_render::hud::unity_info::UnityInfoView>>,
     config_values: Option<Res<'w, kuluu_render::hud::config_page::ConfigFieldValues>>,
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
@@ -857,8 +849,8 @@ pub fn key_drive_system(
             ));
             continue;
         }
-        if let KeyMsg::ReadMenuStack(reply) = msg {
-            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls));
+        if let KeyMsg::ReadMenuStack(unity, reply) = msg {
+            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity));
             continue;
         }
         if let KeyMsg::ReadScene(read, reply) = msg {
@@ -948,7 +940,7 @@ pub fn key_drive_system(
             | KeyMsg::ReadZoneLod(..)
             | KeyMsg::ReadParticleCensus(..)
             | KeyMsg::MenuCursorReset
-            | KeyMsg::ReadMenuStack(_)
+            | KeyMsg::ReadMenuStack(..)
             | KeyMsg::ReadScene(..)
             | KeyMsg::ReadDistortionDraws(..) => unreachable!(),
             KeyMsg::Resize(size) => {

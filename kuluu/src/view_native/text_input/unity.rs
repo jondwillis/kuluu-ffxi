@@ -33,6 +33,11 @@ pub const INFO_PAGE: MenuPageId = kuluu_render::hud::unity_info::UNITY_INFO_PAGE
 /// The menu text entry of "no Unity". Entries 419 to 429 name Unity 1 to 11.
 const NO_UNITY_ENTRY: u16 = 418;
 const UNITY_COUNT: u8 = 11;
+/// What the Unity Information page shows for no Unity. The reference page
+/// draws "None" there, not the menu text "No Unity" that the Chat selector uses.
+const NO_UNITY_PAGE_NAME: &str = "None";
+/// What the ranking rows show with no Unity.
+const NO_RANKING: &str = "--";
 
 /// The Unity Information rows. The cursor moves only between the two
 /// setting rows.
@@ -236,6 +241,9 @@ fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPag
 /// The page draws nothing for a value that has not arrived.
 fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRowId, String)> {
     let standing = |partial| {
+        if !(1..=UNITY_COUNT).contains(&unity) {
+            return Some(NO_RANKING.to_owned());
+        }
         info.standing(unity, partial)
             .map(|s| format!("{}  {}pt", s.rank, s.points))
     };
@@ -275,7 +283,11 @@ fn publish(
         providers.clear_route(MenuRoute::Unity);
         return;
     };
-    let name = names.name(affiliation).unwrap_or_default();
+    let name = if (1..=UNITY_COUNT).contains(&affiliation) {
+        names.name(affiliation).unwrap_or_default()
+    } else {
+        NO_UNITY_PAGE_NAME
+    };
     if let Some(mut view) = view {
         let current = preference
             .0
@@ -602,6 +614,26 @@ mod tests {
             shown,
             [(11, "11  1pt"), (12, "11  1pt"), (13, "2pt"), (14, "1pt")]
         );
+    }
+
+    #[test]
+    fn no_unity_shows_none_and_dashes_on_the_ranking_rows() {
+        let (mut app, _rx) = app();
+        app.insert_resource(UnityInfoPresentationAvailable);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_chat_sources = Some(sources(0, 1));
+        app.update();
+        assert_eq!(info(&app).rows[0].label, "Current Unity:  None");
+        let shown: Vec<_> = app
+            .world()
+            .resource::<UnityInfoView>()
+            .values
+            .iter()
+            .map(|(id, text)| (id.0, text.as_str()))
+            .collect();
+        assert_eq!(shown, [(11, "--"), (12, "--")]);
     }
 
     #[test]
