@@ -92,10 +92,15 @@ pub fn spawn_downloading_indicator(
         DownloadingLabel,
         part(),
         Text::new(DOWNLOADING_LABEL),
+        TextLayout {
+            linebreak: LineBreak::NoWrap,
+            ..default()
+        },
         font,
         TextColor(color),
         Node {
             margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM)),
+            flex_shrink: 0.0,
             ..default()
         },
         Pickable::IGNORE,
@@ -119,6 +124,7 @@ fn spawn_dot(
             width: Val::Rem(size),
             height: Val::Rem(size),
             align_self: AlignSelf::Center,
+            flex_shrink: 0.0,
             margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM / 2.0)),
             border_radius: BorderRadius::MAX,
             ..default()
