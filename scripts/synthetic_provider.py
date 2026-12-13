@@ -915,7 +915,7 @@ def build_image(args):
     """
     import tempfile
     tag = args.tag
-    origin = Path(os.environ.get('XI_LSB_SOURCE') or ROOT / 'build/lsb-server')
+    origin = Path(os.environ.get('XI_LSB_SOURCE') or resolve('build/lsb-server', ROOT))
     if not (origin / 'docker/ubuntu.Dockerfile').exists():
         raise SystemExit(f'{origin} is not an LSB checkout; fetch {LSB_REVISION} from '
                          'https://github.com/LandSandBoat/server into it, or set XI_LSB_SOURCE')
