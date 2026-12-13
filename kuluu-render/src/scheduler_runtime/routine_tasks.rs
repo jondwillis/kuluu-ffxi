@@ -262,7 +262,7 @@ impl RoutineTasks {
                         }
                     }
                 }
-                StageKind::StopRoutine => {
+                StageKind::StopRoutine | StageKind::StopLinkedRoutine => {
                     self.stop_named(&record.stage.id);
                     out.push(record);
                 }

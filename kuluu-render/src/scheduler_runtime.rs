@@ -1046,13 +1046,17 @@ pub fn dispatch_start_looping_routine_stages(
 // xim stops every sequence named by the stage on the same actor; here that is a plain removal
 // from the vec. The stopped routine's remaining stages simply never fire - including any 0x2D
 // StopParticle, which retail does not run for a stopped sequence either (research/xim
-// EffectRoutineInstance.kt EffectSequence.stop).
+// EffectRoutineInstance.kt EffectSequence.stop). A 0x85 StopLinkedRoutine stops the named
+// routine on the same actor the same way; the Amaranth's death `kil1` ends its looping `lop1`.
 pub fn dispatch_stop_routine_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut q: Query<&mut ActiveSchedulers>,
 ) {
     for ev in events.read() {
-        if ev.stage.stage.kind != StageKind::StopRoutine {
+        if !matches!(
+            ev.stage.stage.kind,
+            StageKind::StopRoutine | StageKind::StopLinkedRoutine
+        ) {
             continue;
         }
         let Ok(mut scheds) = q.get_mut(ev.actor) else {
@@ -8111,6 +8115,39 @@ mod tests {
         assert_eq!(
             scheds.routines[0].name, *b"ini1",
             "the stopper survives its own stage"
+        );
+    }
+
+    // The Amaranth (model 2825) starts `lop1` as a loop from `efon`. Its death `kil1` opens with a
+    // 0x85 stage naming `lop1`; without the stop, the loop's sound and sparks outlive the orb.
+    #[test]
+    fn linked_stop_stage_ends_a_looping_routine() {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, dispatch_stop_routine_stages).chain(),
+            );
+
+        let lop1 = make_scheduler(
+            *b"lop1",
+            vec![stage(80, StageKind::Particle, 0x02, *b"t001")],
+        );
+        let kil1 = make_scheduler(
+            *b"kil1",
+            vec![stage(0, StageKind::StopLinkedRoutine, 0x85, *b"lop1")],
+        );
+        let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&lop1).looping());
+        scheds.push(ActiveScheduler::from_scheduler(&kil1));
+        let actor = app.world_mut().spawn(scheds).id();
+
+        app.update();
+        let scheds = app.world().entity(actor).get::<ActiveSchedulers>().unwrap();
+        assert!(
+            scheds.routines.iter().all(|r| r.name != *b"lop1"),
+            "the looping routine must stop"
         );
     }
 

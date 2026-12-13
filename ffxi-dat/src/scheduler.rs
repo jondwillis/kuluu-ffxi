@@ -55,6 +55,10 @@ const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
 const KNOCKBACK_OPCODE: u8 = 0x5E;
 const KNOCKBACK_ALT_OPCODE: u8 = 0xBF;
 const STOP_ROUTINE_OPCODE: u8 = 0x5F;
+// FFXiMain.dll 30261102_0 handler VA 0x100596CA serves 0x57 and this byte. 0x57 starts the named
+// routine; this byte stops its running instance on the same actor pair
+// (docs/reference-citation-formats-scheduler-contracts.json, `links`).
+const STOP_LINKED_ROUTINE_OPCODE: u8 = 0x85;
 // FFXiMain.dll 30261102_0 (sha256 d809ebe3...) handler VA 0x1005946D
 // (docs/door-type-lamp-light-routines-static-research-20261205.md, rule 4).
 const START_LOOPING_ROUTINE_OPCODE: u8 = 0x73;
@@ -343,8 +347,8 @@ impl RoutineActivation {
     }
 
     /// True when a 0x01 stage in section 3 or a 0x52 stage in section 2 makes each pass end
-    /// by restarting the same instance from its first stage. Only a StopRoutine (0x5F) or
-    /// the release of the resource ends it.
+    /// by restarting the same instance from its first stage. Only a StopRoutine (0x5F), a
+    /// StopLinkedRoutine (0x85) or the release of the resource ends it.
     pub fn loops(self) -> bool {
         self.loops
     }
@@ -936,10 +940,15 @@ pub enum StageKind {
     /// and `init` stops `ini1` this way.
     StopRoutine,
 
+    /// 0x85 - stop the running instance of the routine named by `id` on the routine's actor.
+    /// It shares its handler with the 0x57 [`StageKind::SubRoutine`] start. The Amaranth's
+    /// `efkl` and `kil1` stop its looping `lop1` this way.
+    StopLinkedRoutine,
+
     /// 0x73 - start the routine named by `id` on the same actor and target as a separate
     /// entry with the loop flag set. The name resolves nearest-first from the running
     /// routine's directory. A looping routine restarts at its end until a
-    /// [`StageKind::StopRoutine`] names it. A street lamp's `evst` starts its `lton` this way
+    /// [`StageKind::StopRoutine`] or [`StageKind::StopLinkedRoutine`] names it. A street lamp's `evst` starts its `lton` this way
     /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
     StartLoopingRoutine,
 
@@ -1128,6 +1137,7 @@ impl StageKind {
             // routine named by `id`. The worm's `ini1` stops `init` and `init` stops `ini1`
             // this way.
             STOP_ROUTINE_OPCODE => Self::StopRoutine,
+            STOP_LINKED_ROUTINE_OPCODE => Self::StopLinkedRoutine,
             START_LOOPING_ROUTINE_OPCODE => Self::StartLoopingRoutine,
             // research/xim EffectRoutineParser.kt parseSection2 - DisplayDeadRoutine: the actor is
             // dead from this stage on.
@@ -2761,6 +2771,28 @@ mod tests {
             fade.id, NO_STAGE_ID,
             "the fade destination must not read as a DatId"
         );
+    }
+
+    /// The Amaranth's `kil1` (model 2825, `obj_/mgat/kil1`) opens with a four-word 0x85
+    /// stage naming `lop1`, the routine its `efon` starts as a loop.
+    #[test]
+    fn linked_stop_stage_names_its_routine() {
+        const NAMED_STAGE_WORDS: u8 = ARGLESS_STAGE_WORDS + 2;
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            STOP_LINKED_ROUTINE_OPCODE,
+            NAMED_STAGE_WORDS,
+            0,
+            0,
+        ));
+        body.extend_from_slice(b"lop1");
+        body.extend_from_slice(&0u32.to_le_bytes());
+
+        let s = Scheduler::parse(*b"kil1", &body).unwrap();
+        assert_eq!(s.stages.len(), 1);
+        let stop = s.stages[0].stage;
+        assert_eq!(stop.kind, StageKind::StopLinkedRoutine);
+        assert_eq!(&stop.id, b"lop1");
     }
 
     /// A street lamp's `evst` (zone DAT 345, `_l00/ligh/evst`) holds one five-word stage 0x73
