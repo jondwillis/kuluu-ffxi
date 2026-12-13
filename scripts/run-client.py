@@ -15,6 +15,7 @@ import tempfile
 from focus_cue import TITLE_TAG, hold
 from host_capacity import admit
 from launch_focus import keep_user_focus
+from checkout_root import link_beads, resolve
 from stale_session import credentials_user, prepare_login
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,7 +105,7 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
 def default_game():
     """The game install the reference baseline runs, so paired trials read the same data."""
     baseline = json.loads((ROOT / 'reference/baseline.json').read_text())
-    return ROOT / baseline['game']
+    return resolve(baseline['game'], ROOT)
 
 
 def default_sockets(env, stream=sys.stdout):
@@ -135,9 +136,10 @@ def parse_ports(parser, text, count):
 
 
 def main():
+    link_beads(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--credentials', type=Path, default=Path(os.environ['KULUU_CREDENTIALS_FILE']) if os.environ.get('KULUU_CREDENTIALS_FILE') else None, help='Optional private JSON file with user and password (default: KULUU_CREDENTIALS_FILE).')
-    parser.add_argument('--certificate', type=Path, default=ROOT / 'artifacts/network/login.cert')
+    parser.add_argument('--certificate', type=Path, default=resolve('artifacts/network/login.cert', ROOT))
     parser.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
     parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')

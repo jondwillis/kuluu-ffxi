@@ -51,6 +51,8 @@ import subprocess
 import sys
 import time
 
+from checkout_root import link_beads, resolve
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/trial-characters.json"
 DURATION = re.compile(r"(\d+)([smhd])\Z")
@@ -291,7 +293,7 @@ def grant(state, resources, owner, ttl, note):
 
 def registry_accounts():
     data = json.loads(REGISTRY.read_text())
-    root = ROOT / data["credentials_root"]
+    root = resolve(data["credentials_root"], ROOT)
     accounts = []
     for entry in data["accounts"]:
         entry = dict(entry)
@@ -682,6 +684,7 @@ def list_leases(args):
 
 
 def main(argv=None):
+    link_beads(ROOT)
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
 

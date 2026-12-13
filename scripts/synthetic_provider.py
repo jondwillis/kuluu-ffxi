@@ -57,6 +57,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fishing_fixture  # noqa: E402
+from checkout_root import link_beads, resolve  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PROVIDER = ROOT / 'scripts/synthetic-provider'
@@ -80,7 +81,7 @@ _LOCAL_BASE = Path(os.environ.get('XI_LOCAL_ROOT', Path.home() / 'kuluu-local-se
 STAGE = (_LOCAL_BASE.with_name(_LOCAL_BASE.name + SLOT_SUFFIX) if LOCAL
          else Path(os.environ.get('XI_SURVEY_ROOT', Path.home() / 'kuluu-synthetic-provider')))
 TRIAL_DB = 'xi-trial-database-1'
-CREDENTIALS_ROOT = ROOT / 'reference/xi-on-anything/build/milestone-evidence'
+CREDENTIALS_ROOT = resolve('reference/xi-on-anything/build/milestone-evidence', ROOT)
 # Private copies of trial accounts get this login prefix, so they never share a name with a leased
 # shared-server account. LSB limits accounts.login to 16 characters.
 ACCOUNT_PREFIX = 'xs'
@@ -1412,7 +1413,7 @@ def fetch_private(shared=False):
     for path in (*baseline_files(), private / 'login.cert', private / 'login.key'):
         path.chmod(0o600)
     shutil.copy2(ROOT / 'scripts/trial-server/map.lua', private / 'map.lua')
-    pin = ROOT / 'artifacts/network/login.cert'
+    pin = resolve('artifacts/network/login.cert', ROOT)
     if pin.exists() and pin.read_bytes() != (private / 'login.cert').read_bytes():
         raise LockError(f'{pin} differs from the shared host certificate; Kuluu would refuse the local server')
 
@@ -2051,6 +2052,7 @@ def local_dispatch(argv):
 
 
 def main():
+    link_beads(ROOT)
     if sys.argv[1:2] == ['local']:
         local_dispatch(sys.argv[2:])
     if LOCAL and sys.argv[1:2] in (['seed'], ['up']):
