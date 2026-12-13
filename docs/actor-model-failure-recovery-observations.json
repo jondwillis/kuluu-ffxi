@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.1",
+  "scope": "Recovery after model-registration allocation failure: allocator failure behavior, error reporting, consumers of incomplete nodes, and live allocation headroom. Guest addresses stay in the private recipes.",
+  "identity": {
+    "static_builds": [
+      {
+        "build": "October",
+        "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+        "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+      },
+      {
+        "build": "November",
+        "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+        "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28"
+      }
+    ],
+    "live": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_build": "30261102_0",
+      "profile": "baseline",
+      "server": "local lock-server copy, slot 0",
+      "character": "Surveythrr",
+      "date": "2026-12-13"
+    }
+  },
+  "provenance": {
+    "authority": "Identified original images and the pinned executable reference. No community implementation or reconstructed source is used.",
+    "predecessors": [
+      "docs/actor-model-registration-observations.json",
+      "docs/actor-model-cleanup-observations.json",
+      "docs/actor-initialization-reachability-observations.json"
+    ],
+    "method_reused_from": "kuluu-next-2z6w.9.14.2.2: static reading of both images plus a read-only live control-port census on a local server.",
+    "local_reference_changes": "none",
+    "writes_to_guest": false
+  },
+  "static_findings": {
+    "method": "Disassembly of the allocator, the error reporter, registration and the variant node methods in both builds. The two builds have the same instruction shape after data addresses are masked. The error reporter and its handler differ only in call and data addresses.",
+    "allocator": [
+      "Model nodes and extended-node buffers come from the same managed allocator category. That category also serves many other object kinds.",
+      "Each category is a fixed block arena. The allocator does a first-fit search over its blocks. It does not grow the arena or fall back to the operating-system heap.",
+      "An allocation fails only when no free block in that arena is large enough. The allocator then reports an error and returns null."
+    ],
+    "error_report": [
+      "The node and buffer category report error code 2002 on failure. A global gate enables the report.",
+      "The report looks up the code in a fixed error table. For 2002 it formats a numbered system message, gives it to the error-dialog object and posts an event to the top-level state machine. That event requests one specific next state.",
+      "The reporter returns to the allocator in every branch. The allocator returns null, and registration continues on its normal failure branch.",
+      "The handler skips the message and the state event in three mode values of a global session-mode word."
+    ],
+    "registration_outcomes": [
+      "Node allocation failure: registration returns null and appends no node. The caller still retains the resource and its ancestors, as the predecessor observations record.",
+      "Secondary-buffer failure: the extended node keeps a null buffer and a zero entry count. Registration still appends it and refreshes the model.",
+      "A resource subtype other than the two known variants reaches the append path with no node. Its first store targets the null page. This path is outside the allocation-failure scope and is recorded only as a lead."
+    ],
+    "incomplete_node_consumers": [
+      "The extended variant overrides six methods: its destructor, one constant method, two buffer users and two resource readers. The two resource readers the resource and return early when the resource is absent. They do not read the buffer.",
+      "The per-update method stores the aligned buffer base as the shared output base. The extended constructor sets an initialization flag. While that flag is set and a resource flag bit is set, a writer adds the world offset to two vectors in each buffer entry.",
+      "With a null buffer, those writes target the first page of guest memory. No null check guards them.",
+      "The draw method also takes the shared output base, and a helper reads entries through it. That read also has no null check.",
+      "Conclusion: a partially initialized extended node reaches its consumers. The original has no guard against its null buffer, so the next update or draw faults."
+    ],
+    "limits": [
+      "The visible result of the requested state is not identified. It may be an error screen, a title return or an exit.",
+      "Call sites of the per-update and draw slots were not enumerated. The conclusion uses the variant methods themselves.",
+      "No failure was injected live. The fault on a null buffer is a static reading."
+    ]
+  },
+  "live_census": {
+    "method": "A read-only control-port Lua template walks every block of the five allocator arenas about four times a second. It counts used and free blocks, total and largest free space, base and extended model nodes, and extended nodes with a null or invalid buffer. It also reads the report gate and the state-machine words. Three code signature words are checked first.",
+    "scenarios": [
+      {
+        "name": "zone change into a large town",
+        "samples": 378
+      },
+      {
+        "name": "consecutive zone changes: open field, dungeon, small town, Jeuno town",
+        "samples": 752
+      }
+    ],
+    "results": [
+      "Each walk covered the whole span of each arena. No sample found a broken block chain.",
+      "The model arena spans 16 MiB. Its free space never fell below 10.9 MiB, and its largest free block never fell below 10.1 MiB. Peak use was 5.0 MiB.",
+      "A model node needs under 512 bytes. A buffer needs 60 bytes for each entry. Free space stayed above twice the peak use. Every arena kept the same bounds in every sample.",
+      "Up to 140 base model nodes were live at once. No extended node appeared in any sample, so no null buffer was seen.",
+      "The report gate was set in every sample. The session-mode word held a value that lets the report post its message and state event."
+    ],
+    "limits": [
+      "Sampling is about four times a second, not every frame.",
+      "The scenarios cover five zones with ordinary crowds. Large events, many effects and long sessions were not sampled.",
+      "The extended variant was not reached live. Its live trigger resources are not identified."
+    ],
+    "receipts": {
+      "census_recipe_sha256": "80f74adb6a304449bb185ce67df0654b761a60161aeb6b9a4908ff62ca5cb203",
+      "drive_recipe_sha256": "2a9ea3c5cbc6d0729ef06db46cbe61ca76cffba32d92491f3e7cfa826fae5c09",
+      "disassembly_recipe_sha256": "7dcb9081343bb962a09e2a3b6717d06d58ec46e2b7288fc2d3db2a4c783da52a",
+      "data_read_recipe_sha256": "01b24880c1303cdd54fbab17779dc66d66cd14a8584c7f6a59fc4c371a826296",
+      "town_samples_sha256": "b8c81297d8fdcf290b0e3c8c41303dae93aaac0f762758f99119707f9d824d39",
+      "zone_samples_sha256": "47651dfb57e91616d50c1dbba18f38df81eab343de9a53e5ff6c2157bb6eb850"
+    }
+  },
+  "qualification": {
+    "allocator_behavior": "Failure is a null return from a fixed arena after an error report. The report does not end the process at the call site. It requests a state transition whose visible result is unverified.",
+    "live_reachability": "Not observed. Ordinary play used under a third of the model arena. Failure needs total use about three times the observed peak, or fragmentation that the samples did not show.",
+    "node_failure_recovery": "No node is appended, so no consumer sees it. The retained resource and ancestor owners stay unmatched after cleanup and retry, as the predecessor controlled observations record.",
+    "secondary_failure_recovery": "The incomplete node is appended and reaches update and draw without a guard. The original then faults. No recovery path exists in the original.",
+    "resource_accounting": "The controlled cleanup matrix in docs/actor-model-cleanup-observations.json remains the accounting of resources and ancestors after cleanup and retry."
+  },
+  "policy": {
+    "baseline": [
+      "Model registration either succeeds completely or registers nothing for that resource. Kuluu never publishes a partially initialized model part.",
+      "A failed registration releases the resource and ancestor references that it took. Kuluu does not reproduce the unmatched retains.",
+      "Kuluu does not reproduce the null-buffer fault. Its reason class is reference-defect, because the original faults on its next update.",
+      "Allocation failure is not reachable in observed play, so these choices produce no observable difference in a paired trial."
+    ],
+    "error_report": "If a future trial reaches allocation failure, the original shows error 2002 and requests a state transition. Identify that visible result before Kuluu models it.",
+    "enhancement": "An enhanced profile may log failed registrations as diagnostics. It must not change which parts are visible.",
+    "native_status": "Kuluu verification remains open. A paired actor arrival trial must match before any scorecard row moves."
+  }
+}
