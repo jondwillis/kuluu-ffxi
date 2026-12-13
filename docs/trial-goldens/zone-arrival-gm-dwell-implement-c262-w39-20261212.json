@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-yxn4.112",
+ "actor": "implement-c262-w39",
+ "date": "2026-12-12",
+ "identities": "reference pin 4cb22de baseline, game 30261102_0, Surveyref; Kuluu target/debug/kuluu built from main fc33ca063 (contains faa5.1), baseline menu profile; shared xi-trial; host load about 22",
+ "inputs": "both clients in Northern San d'Oria (231), one '!zone 100' per side. Reference frames: capture_windows 8 fps. Kuluu: key-drive screenshot route at 5-6 fps (burst frames came back black). Entity timing: Kuluu key-drive entities query at 2.4 Hz.",
+ "reference": "chat at about 3.3 s; black 8-11 s (about 4 s); first world frame 12 s; top Downloading data bar with Help and Network 100 percent from the world frame to about 29.2 s; zone NPCs drawn at about 29.5-30 s (about 17 s after the world frame). Bar ends with NPC arrival.",
+ "kuluu": "run k4 (idle host): black 2.0 s, first world frame 5.6 s, bar until 11.9 s (6.3 s, the 6.5 s minimum), NPC entities 1.8 s after self entity, NPCs drawn from the first frames. Run k3 (reference zoning at the same time): world frame about 11 s, bar until about 24.5 s (13 s, paced by actor model loads).",
+ "comparison": "Reference bar duration is NPC-paced and never ended before 6.5 s in any observation (login 6.5 s, GM 6.5 s with NPCs at 7.8 s, GM 7 s with NPCs at 6 s, GM this run 17 s). Kuluu ends at max(6.5 s, NPC arrival plus load). No observation separates a fixed reference floor from NPC pacing below 6.5 s, and the reference cannot be made to deliver NPCs faster than about 6 s. No difference beyond the tolerance; the 6.5 s minimum is kept.",
+ "limits": "Reference NPC arrival cannot be made faster than 6 s, so a floor below 6.5 s is unobserved. Walked-route golden zone-arrival-walk-100-to-230-implement-3b15-w15-20261212 could not be re-checked: after a GM !zone 230 Kuluu arrives away from the zone line and Alaune is outside its entity range (match false for that reason only); that route passed at 686485983 (match true).",
+ "reason_class": "matched"
+}
