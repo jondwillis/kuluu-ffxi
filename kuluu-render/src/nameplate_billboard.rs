@@ -407,8 +407,8 @@ pub struct RasterInputs<'w> {
     /// Withholds other player characters' names while the local player's event
     /// mode withholds them ([`crate::event_other_pcs::EventOtherPcPlugin`]).
     pub event_other_pcs: Option<Res<'w, crate::event_other_pcs::EventOtherPcHide>>,
-    /// The own plate stays undrawn while the own model is withheld at zone
-    /// arrival: the reference shows the name only once the model appears.
+    /// A plate stays undrawn while its model is withheld at zone arrival: the
+    /// reference shows a name only once its model appears.
     pub zone_arrival: Option<Res<'w, crate::zone_arrival::ZoneArrivalState>>,
 }
 
@@ -704,11 +704,13 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
-        let arrival_withheld = is_self
-            && raster
-                .zone_arrival
-                .as_deref()
-                .is_some_and(|arrival| arrival.withholds_self());
+        let arrival_withheld = raster.zone_arrival.as_deref().is_some_and(|arrival| {
+            if is_self {
+                arrival.withholds_self()
+            } else {
+                arrival.withholds_others()
+            }
+        });
         if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
         {
             hide_self += 1;

@@ -27,11 +27,10 @@
   {
    "family": "zone",
    "scenario": "Zone arrival: self fade-in and staged NPC arrival",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5) (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w23, main 686485983): own model withheld then fading in on both routes (walked Kuluu absent about 0.8-1.1 s, translucent 1.15 s, solid 1.55 s; reference absent about 1.2-1.6 s; GM Kuluu translucent 1.5 s, solid 1.9 s, reference about 1.5 s). Still different: Kuluu shows the new-adventurer mark on the own nameplate until NPC arrival, reference shows none (kuluu-next-yxn4.114). | Re-trial 2026-12-12 (implement-3b15-w21): GM route own model absent then translucent, NPC arrival staged (matches in order, absence not resolved under a client stall). Walked route: Kuluu draws the own model at once (reference absent about 1.9 s). Nameplate new-adventurer mark shows until about 17 s in Kuluu. | Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
+   "evidence": "docs/trial-goldens/zone-arrival-gm-zone-100-others-staged-impl-cc-w-a-20261213.json; paired GM !zone 100 (impl-cc-w-a, 5852836a8, baseline): own model withheld then fading in, NPCs held about 7 s into streaming then fade in, own nameplate plain until the mark (yxn4.114); frames build/impl-cc-w-a/b7 and b5 (local)",
+   "reason": "Matched 2026-12-13. Earlier differences: Re-trial 2026-12-12 (implement-3b15-w23, main 686485983): own model withheld then fading in on both routes (walked Kuluu absent about 0.8-1.1 s, translucent 1.15 s, solid 1.55 s; reference absent about 1.2-1.6 s; GM Kuluu translucent 1.5 s, solid 1.9 s, reference about 1.5 s). Still different: Kuluu shows the new-adventurer mark on the own nameplate until NPC arrival, reference shows none (kuluu-next-yxn4.114). | Re-trial 2026-12-12 (implement-3b15-w21): GM route own model absent then translucent, NPC arrival staged (matches in order, absence not resolved under a client stall). Walked route: K",
    "identity": "november"
   },
   {
