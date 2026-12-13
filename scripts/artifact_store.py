@@ -651,8 +651,10 @@ def shared_has(name):
         return False
 
 
-# An index write takes seconds. A lock file older than this belongs to a holder that died.
+# A live holder refreshes the lock file this often, so a lock file older than the stale limit
+# belongs to a holder that died, even when the holder packs a large archive under the lock.
 SHARE_LOCK_STALE_SECONDS = 600
+SHARE_LOCK_REFRESH_SECONDS = 60
 
 
 @contextlib.contextmanager
@@ -681,12 +683,35 @@ def tier_lock(root, *, wait_seconds=60):
             if time.monotonic() > deadline:
                 fail(f'another host holds the shared index lock: {path.read_text(errors="replace").strip()}')
             time.sleep(1)
+    token = json.dumps({'host': socket.gethostname(), 'pid': os.getpid(), 'at': time.time(),
+                        'id': uuid.uuid4().hex}) + '\n'
     with os.fdopen(descriptor, 'w') as handle:
-        handle.write(json.dumps({'host': socket.gethostname(), 'pid': os.getpid(), 'at': time.time()}) + '\n')
+        handle.write(token)
+
+    def held():
+        try:
+            return path.read_text(errors='replace') == token
+        except FileNotFoundError:
+            return False
+
+    released = threading.Event()
+
+    def refresh():
+        while not released.wait(SHARE_LOCK_REFRESH_SECONDS) and held():
+            try:
+                os.utime(path)
+            except FileNotFoundError:
+                return
+
+    refresher = threading.Thread(target=refresh, name='share-lock-refresh', daemon=True)
+    refresher.start()
     try:
         yield
     finally:
-        path.unlink(missing_ok=True)
+        released.set()
+        refresher.join()
+        if held():
+            path.unlink(missing_ok=True)
 
 
 def save_shared(root, entry, manifest):

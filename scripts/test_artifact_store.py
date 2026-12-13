@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest import mock
 from unittest.mock import patch
 
 import artifact_store as store
@@ -388,6 +389,20 @@ class SharedIndex(ArtifactStore):
         os.utime(owner, (old, old))
         with store.tier_lock(root, wait_seconds=0):
             self.assertIn(store.socket.gethostname(), owner.read_text())
+
+    def test_tier_lock_stays_fresh_while_held_and_keeps_a_lock_another_host_took(self):
+        root = Path(tempfile.mkdtemp())
+        owner = store.shared_index(root) / 'share.lock.owner'
+        with mock.patch.object(store, 'SHARE_LOCK_REFRESH_SECONDS', 0.05):
+            with store.tier_lock(root):
+                old = time.time() - store.SHARE_LOCK_STALE_SECONDS - 5
+                os.utime(owner, (old, old))
+                deadline = time.monotonic() + 5
+                while time.time() - owner.stat().st_mtime > store.SHARE_LOCK_STALE_SECONDS:
+                    self.assertLess(time.monotonic(), deadline, 'the holder did not refresh the lock')
+                    time.sleep(0.01)
+                owner.write_text('{"host": "other"}')
+            self.assertEqual(owner.read_text(), '{"host": "other"}')
 
     def test_lease_conflict_passes_the_owner_s_own_leases(self):
         import lease
