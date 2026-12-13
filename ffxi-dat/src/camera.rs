@@ -39,20 +39,21 @@ pub const DEFAULT_FOCAL_LENGTH_THIRD_PERSON: f32 = 350.0;
 // AttachmentInfo: the low nibble, bit 16 extending the high group.
 pub const ATTACH_MODE_MASK: u32 = 0xF;
 pub const ATTACH_MODE_EXT_SHIFT: u32 = 16;
-// research/XIClient source/World/Actor/Attachment.cpp MakeAttachMatrix - the attach modes
-// this tree resolves: mode 1 rides the caster's EID locator, mode 3 (the source-to-target
-// basis, research/xim ParticleGeneratorAttachment.kt SourceToTargetBasis) resolves against
-// the caster the same way, and every other mode plays the route in world space (mode 0's
-// identity default arm; the rest the decompilation leaves identity).
+// The attach modes Kuluu resolves. The caster is the cue's actor and the target is its
+// partner. Every other mode plays the route in world space. The observable specification is
+// docs/camera-route-attach-actor-frames-implement-c5c6-w20-20261212.json.
 pub const ATTACH_MODE_WORLD: u32 = 0;
 pub const ATTACH_MODE_CASTER: u32 = 1;
+pub const ATTACH_MODE_TARGET: u32 = 2;
 pub const ATTACH_MODE_SOURCE_TO_TARGET: u32 = 3;
-// research/XIClient source/World/Actor/Attachment.cpp MakeAttachMatrix mode1 - the locator
-// field of AttachmentInfo: bits 4..9, bit 18 extending the high group.
+pub const ATTACH_MODE_TARGET_TO_SOURCE: u32 = 6;
+// The caster locator field of AttachmentInfo: bits 4..9, bit 18 extending the high group.
 pub const ATTACH_LOCATOR_SHIFT: u32 = 4;
 pub const ATTACH_LOCATOR_MASK: u32 = 0x3F;
 pub const ATTACH_LOCATOR_BITS: u32 = 6;
 pub const ATTACH_LOCATOR_EXT_SHIFT: u32 = 18;
+// The target locator field of AttachmentInfo: bits 10..15, with no extension bit.
+pub const ATTACH_TARGET_LOCATOR_SHIFT: u32 = 10;
 // research/XIClient include/World/Actor/EID_INDEX.h EID_NORMAL_MAX - the first special
 // locator (EID_GROUND and on); the index below it reads the skeleton's reference table.
 pub const EID_NORMAL_MAX: u32 = 48;
@@ -258,21 +259,69 @@ impl CameraResource {
         }
     }
 
-    /// research/XIClient source/World/Actor/Attachment.cpp GetAttachMode: the low nibble of
-    /// AttachmentInfo plus bit 16 select one of the attach modes; zero and the unhandled
-    /// modes leave the attach matrix identity (world space).
+    /// The attach mode: the low nibble of AttachmentInfo plus 16 times bit 16. The pinned
+    /// reference has a handler for each of the 28 values; mode 0 is world space.
     pub fn attach_mode(&self) -> u32 {
         (self.attachment_info & ATTACH_MODE_MASK)
             + 16 * ((self.attachment_info >> ATTACH_MODE_EXT_SHIFT) & 1)
     }
 
-    /// research/XIClient source/World/Actor/Attachment.cpp MakeAttachMatrix mode1: the
-    /// EID_INDEX locator read off the caster's skeleton - bits 4..9, bit 18 extending the
+    /// The EID_INDEX locator read off the caster's skeleton - bits 4..9, bit 18 extending the
     /// high group (EID_AF_START0 and on).
     pub fn attach_locator_index(&self) -> u32 {
         ((self.attachment_info >> ATTACH_LOCATOR_SHIFT) & ATTACH_LOCATOR_MASK)
             + (((self.attachment_info >> ATTACH_LOCATOR_EXT_SHIFT) & 1) << ATTACH_LOCATOR_BITS)
     }
+
+    /// The EID_INDEX locator read off the target's skeleton - bits 10..15. No bit extends it.
+    pub fn attach_target_locator_index(&self) -> u32 {
+        (self.attachment_info >> ATTACH_TARGET_LOCATOR_SHIFT) & ATTACH_LOCATOR_MASK
+    }
+
+    /// The frame the route's points are authored in, decoded from the attach mode.
+    pub fn attach_frame(&self) -> CameraAttachFrame {
+        let caster = self.attach_locator_index();
+        let target = self.attach_target_locator_index();
+        match self.attach_mode() {
+            ATTACH_MODE_WORLD => CameraAttachFrame::World,
+            ATTACH_MODE_CASTER => CameraAttachFrame::Caster { locator: caster },
+            ATTACH_MODE_TARGET => CameraAttachFrame::Target { locator: target },
+            ATTACH_MODE_SOURCE_TO_TARGET => CameraAttachFrame::CasterTowardTarget {
+                caster_locator: caster,
+                target_locator: target,
+            },
+            ATTACH_MODE_TARGET_TO_SOURCE => CameraAttachFrame::TargetTowardCaster {
+                target_locator: target,
+                caster_locator: caster,
+            },
+            mode => CameraAttachFrame::Unported { mode },
+        }
+    }
+}
+
+/// The frame a camera route's points are authored in. The caster is the cue's actor and the
+/// target is its partner. A frame whose actor is missing is the identity, so the route then
+/// plays in world space (docs/camera-route-attach-actor-frames-implement-c5c6-w20-20261212.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CameraAttachFrame {
+    /// Mode 0: world space.
+    World,
+    /// Mode 1: origin at the caster's locator, rotated by the caster's orientation.
+    Caster { locator: u32 },
+    /// Mode 2: origin at the target's locator, rotated by the target's orientation.
+    Target { locator: u32 },
+    /// Mode 3: origin at the caster's locator, local +X toward the target's locator.
+    CasterTowardTarget {
+        caster_locator: u32,
+        target_locator: u32,
+    },
+    /// Mode 6: origin at the target's locator, local +X toward the caster's locator.
+    TargetTowardCaster {
+        target_locator: u32,
+        caster_locator: u32,
+    },
+    /// A mode Kuluu does not resolve; the route plays in world space.
+    Unported { mode: u32 },
 }
 
 #[cfg(test)]
@@ -446,6 +495,59 @@ mod tests {
         }
         assert_eq!(decode(0x10151), (17, 21));
         assert_eq!(decode(0x40151), (ATTACH_MODE_CASTER, 64 + 21));
+    }
+
+    #[test]
+    fn shipped_two_actor_attach_values_decode_to_their_frames() {
+        // Each mode 2, 3, 6 and 15 AttachmentInfo the install ships, against the frame and
+        // locators of docs/camera-route-attach-actor-frames-implement-c5c6-w20-20261212.json.
+        let frame = |raw: u32| {
+            CameraResource::parse(*b"at02", &chunk_body(raw, 0, 0, 0, &[]))
+                .unwrap()
+                .attach_frame()
+        };
+        assert_eq!(frame(0xc32), CameraAttachFrame::Target { locator: 3 });
+        assert_eq!(
+            frame(0x823),
+            CameraAttachFrame::CasterTowardTarget {
+                caster_locator: 2,
+                target_locator: 2
+            }
+        );
+        assert_eq!(
+            frame(0xc33),
+            CameraAttachFrame::CasterTowardTarget {
+                caster_locator: 3,
+                target_locator: 3
+            }
+        );
+        assert_eq!(
+            frame(0x433),
+            CameraAttachFrame::CasterTowardTarget {
+                caster_locator: 3,
+                target_locator: 1
+            }
+        );
+        // Event 175's menu shot (cameras e094 and e093): origin on the partner, facing the actor.
+        assert_eq!(
+            frame(0xc36),
+            CameraAttachFrame::TargetTowardCaster {
+                target_locator: 3,
+                caster_locator: 3
+            }
+        );
+        assert_eq!(frame(0xf), CameraAttachFrame::Unported { mode: 15 });
+        assert_eq!(frame(0x170), CameraAttachFrame::World);
+        assert_eq!(frame(0x191), CameraAttachFrame::Caster { locator: 25 });
+        // Bit 18 extends only the caster locator.
+        assert_eq!(
+            frame(0x40c36),
+            CameraAttachFrame::TargetTowardCaster {
+                target_locator: 3,
+                caster_locator: 64 + 3
+            }
+        );
+        assert_eq!(frame(0x10c36), CameraAttachFrame::Unported { mode: 22 });
     }
 
     #[test]
