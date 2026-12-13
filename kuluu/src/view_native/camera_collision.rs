@@ -78,7 +78,7 @@ pub fn leash(point: Vec2, anchor: Vec2, min: f32, max: f32, fallback: Vec2) -> V
 
 /// `next` as a yaw continuous with `yaw`: step by the wrapped difference, so
 /// the accumulated chase yaw never jumps a full turn.
-fn continuous_yaw(yaw: f32, next: f32) -> f32 {
+pub(crate) fn continuous_yaw(yaw: f32, next: f32) -> f32 {
     yaw + ((next - yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
         - std::f32::consts::PI)
 }
