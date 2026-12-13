@@ -131,7 +131,18 @@ refresh_flow() {
 # only this session's workers (<actor>-w<N>), never the session itself or another session. The normal grace
 # keeps a live worker, which beats its lease, untouched. scripts/test_worker_stop_reap.py checks the prefix rule.
 reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients >/dev/null 2>&1 || true; }
-( refresh_flow; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; reap_workers; refresh_flow; done ) &
+# Hygiene that no one should run by hand. A slot reservation with no client of its actor for 15 min is released and
+# logged to the flow log. Worktrees whose work main already holds are removed about hourly, only when clean,
+# unlocked, unused, and not named by a live lease; claim_reap.py never forces and keeps every branch.
+# scripts/test_goal_hygiene.py checks that this loop still calls both.
+tidy_host() {
+  nice -n 10 python3 scripts/host_capacity.py reap >/dev/null 2>&1 || true
+  local stamp="$root/build/flow/.worktree-prune"
+  [[ -n $(find "$stamp" -mmin -60 2>/dev/null) ]] && return 0
+  mkdir -p "${stamp%/*}" && touch "$stamp"
+  nice -n 10 python3 scripts/claim_reap.py worktrees --prune-merged >"$root/build/flow/worktree-prune.log" 2>&1 || true
+}
+( refresh_flow; tidy_host; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; reap_workers; tidy_host; refresh_flow; done ) &
 renewer=$!
 trap 'kill $renewer 2>/dev/null; python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
 echo "BEADS_ACTOR=$BEADS_ACTOR harness=$harness mode=$mode" >&2

@@ -586,9 +586,24 @@ def acquire(args):
         return EXIT_HELD
 
 
+def is_shared_use(resource):
+    """True for leases that other processes of the same owner rely on: the local server stack and the session.
+
+    `release --all` keeps them. A worker that frees its own resources must not stop the stack another worker
+    runs on, or end the session lease its launcher keeps renewed.
+    """
+    return resource.startswith(("local-server", "session:"))
+
+
 def release(args):
     with locked_state(lease_dir()) as state:
-        names = [n for n, lease in state.items() if lease["owner"] == args.owner] if args.all else args.resources
+        names = args.resources
+        if args.all:
+            owned = [n for n, lease in state.items() if lease["owner"] == args.owner]
+            names = owned if args.include_shared else [n for n in owned if not is_shared_use(n)]
+            for name in sorted(set(owned) - set(names)):
+                print(f"kept {name}: another process may still use it; release it by name or add --include-shared",
+                      file=sys.stderr)
         for name in map(canonical, names):
             if name == LOCK and state.pop(queue_key(args.owner), None):
                 print(f"dequeued {args.owner} from {LOCK}")
@@ -707,7 +722,10 @@ def main(argv=None):
 
     p = sub.add_parser("release", help="Release your leases.")
     p.add_argument("resources", nargs="*")
-    p.add_argument("--all", action="store_true", help="Release every lease you own.")
+    p.add_argument("--all", action="store_true",
+                   help="Release every lease you own, except the local server and session leases.")
+    p.add_argument("--include-shared", action="store_true",
+                   help="With --all, also release the local server and session leases.")
     p.add_argument("--force", action="store_true", help="Release another owner's confirmed stale lease.")
     owned(p)
     p.set_defaults(handler=release)

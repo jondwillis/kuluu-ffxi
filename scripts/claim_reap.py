@@ -17,6 +17,9 @@ A claim with no assignee is only listed; `--include-unassigned` reopens it.
 the last commit date, and whether the tree is clean. `--prune-merged` removes each worktree that
 is clean, unlocked, unused, and fully merged into main. It never forces and never deletes a branch.
 
+The goal loop in scripts/goal runs `worktrees --prune-merged` about hourly, so the manual run is a fallback.
+`--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease.
+
 Run both as a dry run first. Run `claims` where `bd` reaches the Beads database; a linked
 worktree may not, so pass `--bd-dir <main checkout>` there.
 """
@@ -263,8 +266,29 @@ def busy_directories():
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 
-def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print):
+def lease_owner_names():
+    """Owners of live leases on this host. A worktree that names one of them is in use."""
+    try:
+        import lease
+        live = live_leases(lease, DEFAULT_GRACE, time.time())
+    except Exception:  # without the lease store the guard cannot tell, so the caller keeps every worktree
+        return None
+    return {owner for owner in live if owner}
+
+
+def leased_by(row, owners):
+    """The live lease owner whose name appears in the worktree path or branch, or None."""
+    text = f"{row['path']} {row['branch']}"
+    return next((owner for owner in sorted(owners) if owner in text), None)
+
+
+def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
+    if args.prune_merged:
+        owners = lease_owner_names() if owners is None else owners
+        for row in rows:
+            # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
+            row["leased"] = True if owners is None else bool(leased_by(row, owners))
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
@@ -278,7 +302,7 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print):
             f"{'  locked' if row['locked'] else ''}{'  ignored files: ' + ', '.join(row['ignored'][:3]) if row['ignored'] else ''}  owner {row['hint']}  \"{row['subject']}\"")
     candidates = merged + (equivalent if args.include_equivalent else [])
     removable = [r for r in candidates if r["clean"] and not r["locked"] and not r["busy"]
-                 and not r["ignored"]]
+                 and not r["ignored"] and not r.get("leased")]
     held = [r for r in candidates if r["clean"] and r["ignored"]]
     if held:
         out(f"Kept for ignored files (artifacts may exist nowhere else; a human decides): {len(held)}")

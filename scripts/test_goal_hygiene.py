@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""The goal loop runs the host hygiene that people otherwise forget."""
+
+import subprocess
+import unittest
+from pathlib import Path
+
+GOAL = Path(__file__).resolve().parent / "goal"
+
+
+class GoalHygieneTest(unittest.TestCase):
+    def test_the_script_parses(self):
+        self.assertEqual(subprocess.run(["bash", "-n", str(GOAL)]).returncode, 0)
+
+    def test_the_renewal_loop_reaps_reservations_and_merged_worktrees(self):
+        text = GOAL.read_text()
+        loop = next(line for line in text.splitlines() if "while sleep 900" in line)
+        self.assertIn("tidy_host", loop)
+        body = text[text.index("tidy_host() {"):text.index("while sleep 900")]
+        self.assertIn("host_capacity.py reap", body)
+        self.assertIn("claim_reap.py worktrees --prune-merged", body)
+        self.assertNotIn("--include-equivalent", body)
+        self.assertNotIn("--force", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

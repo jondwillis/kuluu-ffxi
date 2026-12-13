@@ -3,6 +3,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from argparse import Namespace
 from pathlib import Path
 from types import SimpleNamespace
@@ -156,11 +157,11 @@ class WorktreesTest(unittest.TestCase):
                 out += "!! artifacts/zdd.74-c7a1/\n"
         return SimpleNamespace(returncode=0, stdout=out, stderr="")
 
-    def report(self, **over):
+    def report(self, owners=frozenset(), **over):
         lines = []
         opts = dict(prune_merged=False, include_equivalent=False, verbose=False)
         claim_reap.worktrees_command(Namespace(**{**opts, **over}), runner=self.runner, root=self.root,
-                                     busy={self.paths["busy"]}, out=lines.append)
+                                     busy={self.paths["busy"]}, out=lines.append, owners=set(owners))
         return "\n".join(lines)
 
     def removed(self):
@@ -195,6 +196,17 @@ class WorktreesTest(unittest.TestCase):
         self.assertNotIn(self.paths["evid"], self.removed())
         self.assertIn("artifacts/zdd.74-c7a1", text)
         self.assertIn(self.paths["equiv"], self.removed())
+
+    def test_a_live_lease_owner_named_in_the_branch_keeps_the_worktree(self):
+        self.report(prune_merged=True, owners={"b-merged"})
+        self.assertEqual(self.removed(), [])
+
+    def test_unknown_lease_state_keeps_every_worktree(self):
+        lines = []
+        opts = Namespace(prune_merged=True, include_equivalent=False, verbose=False)
+        with unittest.mock.patch.object(claim_reap, "lease_owner_names", lambda: None):
+            claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append)
+        self.assertEqual(self.removed(), [])
 
     def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
         status = " D target/.metadata_never_index\n!! .beads.gate.lock\n!! .beads/.local_version\n!! target/\n"

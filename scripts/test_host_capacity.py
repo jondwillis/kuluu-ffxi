@@ -196,6 +196,29 @@ class Reservations(unittest.TestCase):
         with self.assertRaises(ValueError):
             capacity.quiet("", 600, directory=self.directory, stream=io.StringIO())
 
+    def test_idle_reservation_is_reaped_after_the_grace_and_logged(self):
+        self.host["idle"] = 8.0
+        self.assertEqual(self.reserve("w1"), 0)
+        self.assertEqual(self.reserve("w2"), 0)
+        logged, now = [], time.time()
+        reap = lambda at: capacity.reap_idle_reservations(
+            directory=self.directory, now=at, record=lambda *fields: logged.append(fields))
+        self.assertEqual(reap(now + 600), [])
+        (self.directory / "4242.json").write_text(json.dumps(
+            {"pid": os.getpid(), "kind": "kuluu", "at": now, "actor": "w2"}))
+        self.running = {os.getpid(): "kuluu"}
+        self.assertEqual(reap(now + 1000), ["w1"])
+        self.assertEqual(list(capacity.measure(self.directory)["reservations"]), ["w2"])
+        self.assertEqual([entry[0] for entry in logged], ["w1"])
+
+    def test_a_recent_launch_keeps_the_reservation_between_scenario_groups(self):
+        self.host["idle"] = 8.0
+        self.assertEqual(self.reserve("w1"), 0)
+        now = time.time()
+        (self.directory / capacity.ADMISSIONS).write_text(json.dumps({"actor": "w1", "at": now + 500}) + "\n")
+        self.assertEqual(capacity.reap_idle_reservations(directory=self.directory, now=now + 1000,
+                                                         record=lambda *f: None), [])
+
     def test_failed_reserve_leaves_nothing_behind(self):
         self.host["idle"] = 3.0
         self.assertEqual(self.reserve("w1"), capacity.EX_TEMPFAIL)
@@ -365,6 +388,19 @@ class WatchTest(unittest.TestCase):
                               claim=lambda: next(claims))
         self.assertEqual(code, 0)
         self.assertEqual(now[0], 10.0)
+
+    def test_watch_rechecks_the_reserve_predicate_before_exit_zero(self):
+        free, busy = state(idle_cores=6.0), state(idle_cores=0.0)
+        samples, now = iter([free, busy, free, free]), [0.0]
+        code = capacity.watch(1, timeout=100.0, poll=10.0, out=io.StringIO(), clock=lambda: now[0],
+                              sleep=lambda s: now.__setitem__(0, now[0] + s), probe=lambda: next(samples),
+                              actor="a-w1", kinds=["kuluu", "reference"])
+        self.assertEqual((code, now[0]), (0, 10.0))
+
+    def test_reserve_refusal_matches_what_watch_needs(self):
+        self.assertIsNone(capacity.reserve_refusal(state(idle_cores=6.0), "a-w1", ["kuluu", "reference"]))
+        self.assertIn("idle", capacity.reserve_refusal(state(idle_cores=0.0), "a-w1", ["kuluu", "reference"]))
+        self.assertIn("memory", capacity.reserve_refusal(state(idle_cores=6.0, available_mb=1600), "a-w1", ["kuluu"]))
 
 
 if __name__ == "__main__":
