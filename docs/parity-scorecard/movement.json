@@ -706,6 +706,15 @@
    "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block first_person_with_menu; golden docs/trial-goldens/interaction-fp-menu-w369.json",
    "identity": "november",
    "note": "Menu depth 1 on both, turn key held 0.8 s with the menu open rotates the view on both, first person kept after Esc."
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W 3 s up the La Theine valley slope (zone 102 from x -559, y 680, heading 1.79169): route and end height",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.1",
+   "identity": "november",
+   "evidence": "artifacts/terrain-f2c3/hill-trace.json (reference 4cb22de baseline, game 30261102_0, 125 frame samples) vs artifacts/slope-retry-f2c3/nat3 (Kuluu exe sha256 c3694fa8...44931, saved Minimum 30 FPS profile, gamepad left_y=-1, 0.5 s + 2.4 s holds)",
+   "reason": "Reference ends x -562.561, y 665.216, height 0.674; Kuluu ends x -562.562, y 665.085, height 0.687: 0.131 horizontal and 0.013 vertical apart, same route and slope. Scored on route and end height only; frame-aligned timing was not captured and is not scored."
   }
  ]
 }
