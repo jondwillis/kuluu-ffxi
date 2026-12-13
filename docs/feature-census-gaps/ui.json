@@ -42,20 +42,42 @@
   },
   {
    "family": "ui",
-   "scenario": "Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+   "scenario": "Interaction pair: a playable event begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
    "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Lock begin (event start, own status 56-62 fishing, K.O.) closes every general menu (259 windows: menuwind, inventor, equip, magic, ability, shop, bazaar, config, auction and others), the battle gauge, the field and Monstrosity command menus, target prompts and item info. Paired evidence for the event branch: artifacts/yxn4.35-c7a1 (2026-11-23): map0, then Items and Commands, close at !cs 324 and do not return at event end. No scorecard row records it. The K.O. branch is scored (combat K.O. pair rows).",
    "reachability": "Local LSB: open the main menu and Items, then !cs <id> on a leased character; repeat with the engaged command menu open (engage a Forest Hare first); repeat by casting a rod at a fishing spot with Items open.",
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: survey-7861-w1 2026-12-13 paired main menu and Item list at !cs 324 (matched rows). Residual: engaged command menu and fishing start",
+   "state": "scored 2026-12-13 (survey-7861-w1, Beads kuluu-next-f6s0.72.33): main menu, Item list and engaged command menu branches paired at !cs 324; engaged row matched. Fishing start is in the residual gap",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "kuluu_state": "dialog.rs event_start_closes_menus_system closes InputMode::Menu at CutsceneStarted; paired for the event branch",
+    "client_contract": "Closed windows do not reopen when the lock ends. The target window stays open only when an unknown flag ([0x10481674] bit 0) is set."
+   },
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
+   "scorecard_rows": [
+    "combat: Interaction pair: engaged with the engaged command menu when a playable event starts (!cs 324): menu and target window close",
+    "items: Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release"
+   ]
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: fishing begins (rod cast at a fishing spot) while the main menu or Items list is open (general menus close)",
+   "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Lock begin (event start, own status 56-62 fishing, K.O.) closes every general menu (259 windows: menuwind, inventor, equip, magic, ability, shop, bazaar, config, auction and others), the battle gauge, the field and Monstrosity command menus, target prompts and item info. Paired evidence for the event branch: artifacts/yxn4.35-c7a1 (2026-11-23): map0, then Items and Commands, close at !cs 324 and do not return at event end. No scorecard row records it. The K.O. branch is scored (combat K.O. pair rows).",
+   "reachability": "Local LSB: open Items, then cast a rod at a fishing spot on a leased character.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: survey-7861-w9 2026-12-13 split from the event branch; fishing start not paired",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
     "kuluu_state": "partial: dialog.rs event_start_closes_menus_system closes InputMode::Menu at CutsceneStarted; fishing start and engaged-window closure at event start are not checked",
     "client_contract": "Closed windows do not reopen when the lock ends. The target window stays open only when an unknown flag ([0x10481674] bit 0) is set."
    },
-   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
+   "residual_of": "ui: Interaction pair: a playable event begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)"
   }
  ]
 }
