@@ -2123,6 +2123,8 @@ pub fn dispatch_movement_system(
             &env.elevators,
             &mut locals.walker,
             [final_x, final_y, res.feet_z],
+            basis_pos.z,
+            time.delta_secs(),
         );
         if (feet_z - basis_pos.z).abs() > 1e-3 || res.dx.abs() > 1e-3 || res.dy.abs() > 1e-3 {
             let _ = cmd_tx.0.try_send(AgentCommand::Move {
@@ -2300,6 +2302,8 @@ pub fn dispatch_movement_system(
         &env.elevators,
         &mut locals.walker,
         [final_x, final_y, res.feet_z],
+        basis_pos.z,
+        time.delta_secs(),
     );
 
     super::walker::debug::record_tick(
@@ -2332,8 +2336,16 @@ fn ride_lift(
     elevators: &kuluu_render::elevators::ZoneElevators,
     walker: &mut super::walker::Walker,
     wire: [f32; 3],
+    previous_z: f32,
+    dt_secs: f32,
 ) -> f32 {
-    match elevators.ride_height(wire) {
+    // A rider's feet continue from last tick's height, not the walker's probe.
+    let from = if walker.lift.is_riding() {
+        [wire[0], wire[1], previous_z]
+    } else {
+        wire
+    };
+    match elevators.carry(&mut walker.lift, from, dt_secs) {
         Some(platform_z) => {
             walker.mode = super::walker::WalkMode::Stopped;
             walker.reference.reset();
@@ -2515,7 +2527,7 @@ fn ground_recovery_candidate(
     }
     // A rider mid-shaft has no floor within reach by design: the platform is
     // the floor, and it is not in the MZB collision set.
-    if elevators.ride_height([pos.x, pos.y, pos.z]).is_some() {
+    if elevators.in_shaft([pos.x, pos.y, pos.z]) {
         return None;
     }
     let column = bevy::math::Vec2::new(pos.x, -pos.y);

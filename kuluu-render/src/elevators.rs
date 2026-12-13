@@ -56,6 +56,27 @@ const LEG_TO_LOWER: u8 = animation::ELEVATOR_UP;
 /// actor inside the box; a window around the platform is our inference.
 pub const RIDE_CAPTURE_YALMS: f32 = 1.5;
 
+/// How fast a rider's feet follow the deck, per reference frame at
+/// [`RIDER_FRAME_HZ`]: the first descent of docs/rid-door-lift-contact-reference-w-res-t-20261213.json
+/// (S2b) falls 0.1991 a frame, the first ascent (S2g) rises 0.3982 a frame.
+/// The rate does not depend on how fast the deck's own height changes.
+pub const RIDER_DESCENT_PER_FRAME: f32 = 0.1991;
+pub const RIDER_ASCENT_PER_FRAME: f32 = 0.3982;
+pub const RIDER_FRAME_HZ: f32 = 30.0;
+
+/// Whether the local player is carried by a lift deck. Held across ticks so a
+/// rider stays captured while the deck runs ahead of the feet.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct LiftRider {
+    riding: bool,
+}
+
+impl LiftRider {
+    pub fn is_riding(&self) -> bool {
+        self.riding
+    }
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct ShaftDir {
     pub routines: Vec<Scheduler>,
@@ -144,6 +165,47 @@ impl ZoneElevators {
             (shaft.rect.contains(native) && (native[1] - y).abs() <= RIDE_CAPTURE_YALMS)
                 .then_some(y)
         })
+    }
+
+    /// Whether `wire` is inside a lift shaft between its two floors, a window
+    /// wider than [`Self::ride_height`]'s: a rider lagging the deck is still in it.
+    pub fn in_shaft(&self, wire: [f32; 3]) -> bool {
+        let native = [wire[0], wire[2], wire[1]];
+        self.shafts.values().any(|shaft| {
+            let (top, bottom) = (shaft.rect.elevator_top_y, shaft.rect.elevator_bottom_y);
+            shaft.rect.contains(native)
+                && native[1] >= top - RIDE_CAPTURE_YALMS
+                && native[1] <= bottom + RIDE_CAPTURE_YALMS
+        })
+    }
+
+    /// Where a rider's feet go this tick, or `None` when the player is not on a
+    /// lift. A player boards when their feet are within [`RIDE_CAPTURE_YALMS`] of
+    /// the deck, then follows it at the observed rider rates until they leave the
+    /// shaft box. `wire` is (x, y, z) as c2s 0x015 carries them.
+    pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3], dt_secs: f32) -> Option<f32> {
+        let native = [wire[0], wire[2], wire[1]];
+        let deck = self.shafts.iter().find_map(|(four_cc, shaft)| {
+            let y = self.height(*four_cc)?;
+            shaft.rect.contains(native).then_some(y)
+        });
+        let Some(deck) = deck else {
+            rider.riding = false;
+            return None;
+        };
+        let z = wire[2];
+        if !rider.riding && (z - deck).abs() > RIDE_CAPTURE_YALMS {
+            return None;
+        }
+        rider.riding = true;
+        let diff = deck - z;
+        let per_frame = if diff > 0.0 {
+            RIDER_DESCENT_PER_FRAME
+        } else {
+            RIDER_ASCENT_PER_FRAME
+        };
+        let step = per_frame * RIDER_FRAME_HZ * dt_secs.max(0.0);
+        Some(z + diff.clamp(-step, step))
     }
 
     fn clear_zone_state(&mut self) {
@@ -618,6 +680,77 @@ mod tests {
             "an unknown label falls back to the box"
         );
         assert_eq!(lifts.shaft_for([0.0, 0.0, 0.0], None), None);
+    }
+
+    fn carry_fixture() -> ZoneElevators {
+        let mut lifts = ZoneElevators::default();
+        lifts.insert_shaft(Shaft {
+            rect: shaft_rect(),
+            dir: shaft_dir(),
+        });
+        lifts
+    }
+
+    /// Wire (x, y, z) inside the shaft box at height `z`.
+    fn in_box(z: f32) -> [f32; 3] {
+        [-56.0, -12.0, z]
+    }
+
+    #[test]
+    fn rider_descends_at_the_observed_rate_when_the_deck_jumps() {
+        let mut lifts = carry_fixture();
+        let cc = u32::from_le_bytes(SHAFT);
+        lifts.set_height(cc, UPPER_FLOOR_Y);
+        let mut rider = LiftRider::default();
+        let mut z = UPPER_FLOOR_Y;
+        assert_eq!(lifts.carry(&mut rider, in_box(z), 1.0 / 30.0), Some(z));
+        lifts.set_height(cc, LOWER_FLOOR_Y);
+        let first = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+        assert!((first - z - RIDER_DESCENT_PER_FRAME).abs() < 1e-4);
+        z = first;
+        for _ in 0..59 {
+            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+        }
+        assert!((z - LOWER_FLOOR_Y).abs() < 1e-3, "{z}");
+        assert!(rider.is_riding());
+    }
+
+    #[test]
+    fn rider_ascends_twice_as_fast_and_is_not_dropped() {
+        let mut lifts = carry_fixture();
+        let cc = u32::from_le_bytes(SHAFT);
+        lifts.set_height(cc, LOWER_FLOOR_Y);
+        let mut rider = LiftRider::default();
+        let mut z = LOWER_FLOOR_Y;
+        lifts.carry(&mut rider, in_box(z), 1.0 / 60.0).unwrap();
+        lifts.set_height(cc, UPPER_FLOOR_Y);
+        for _ in 0..60 {
+            z = lifts.carry(&mut rider, in_box(z), 1.0 / 60.0).unwrap();
+        }
+        assert!((z - UPPER_FLOOR_Y).abs() < 1e-3, "{z}");
+    }
+
+    #[test]
+    fn player_far_from_the_deck_is_not_boarded() {
+        let mut lifts = carry_fixture();
+        lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
+        let mut rider = LiftRider::default();
+        assert_eq!(lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 0.1), None);
+        assert!(!rider.is_riding());
+        assert!(lifts.in_shaft(in_box(-3.0)));
+    }
+
+    #[test]
+    fn leaving_the_shaft_releases_the_rider() {
+        let mut lifts = carry_fixture();
+        lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
+        let mut rider = LiftRider::default();
+        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y), 0.1).unwrap();
+        assert_eq!(
+            lifts.carry(&mut rider, [-70.0, -12.0, LOWER_FLOOR_Y], 0.1),
+            None
+        );
+        assert!(!rider.is_riding());
     }
 
     #[test]

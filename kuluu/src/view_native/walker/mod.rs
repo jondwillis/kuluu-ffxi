@@ -102,6 +102,8 @@ pub struct Walker {
     /// Slew-limited envelope gradient carried across ticks: a
     /// wobbly estimate or a fast 180 can't spike g.
     pub grad: bevy::math::Vec2,
+    /// Whether a lift deck is carrying the player.
+    pub lift: kuluu_render::elevators::LiftRider,
 }
 
 /// One tick's outcome. `dx`/`dy` are the allowed horizontal displacement in
