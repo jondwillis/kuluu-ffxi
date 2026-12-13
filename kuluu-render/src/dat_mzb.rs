@@ -364,18 +364,19 @@ impl MzbCollisionGeometry {
     pub fn terrain_ground_probe(&self, feet: Vec3, above: f32, depth: f32) -> Option<f32> {
         let (top, bottom) = (feet.y + above, feet.y - depth);
         let point = Vec2::new(feet.x, feet.z);
-        let mut best: Option<f32> = None;
+        let mut raw = Vec::new();
         self.visit_contact_cells(feet, |contact| {
             if contact.vertical_bounds[0] > top || contact.vertical_bounds[1] < bottom {
                 return;
             }
-            let Some(height) = vertical_crossing(&contact.vertices, point) else {
-                return;
-            };
+            raw.extend(column_crossing(contact, point));
+        })?;
+        let mut best: Option<f32> = None;
+        for ColumnCrossing { height, .. } in confirmed_crossings(raw) {
             if height <= top && height > bottom && best.is_none_or(|b| height > b) {
                 best = Some(height);
             }
-        })?;
+        }
         best
     }
 
@@ -452,6 +453,13 @@ impl MzbCollisionGeometry {
 /// Height where the vertical line through `point` (x, z) crosses a triangle.
 /// A triangle seen edge-on from above has no crossing.
 fn vertical_crossing(vertices: &[Vec3; 3], point: Vec2) -> Option<f32> {
+    let (height, min_weight) = vertical_crossing_weights(vertices, point)?;
+    (min_weight >= 0.0).then_some(height)
+}
+
+/// Height at the plane crossing under `point`, with the smallest barycentric weight there.
+/// A negative weight means `point` lies outside the triangle.
+fn vertical_crossing_weights(vertices: &[Vec3; 3], point: Vec2) -> Option<(f32, f32)> {
     let flat = vertices.map(|v| Vec2::new(v.x, v.z));
     let area = (flat[1] - flat[0]).perp_dot(flat[2] - flat[0]);
     if area.abs() < 1.0e-9 {
@@ -460,8 +468,45 @@ fn vertical_crossing(vertices: &[Vec3; 3], point: Vec2) -> Option<f32> {
     let w0 = (flat[1] - point).perp_dot(flat[2] - point) / area;
     let w1 = (flat[2] - point).perp_dot(flat[0] - point) / area;
     let w2 = 1.0 - w0 - w1;
-    (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0)
-        .then(|| w0 * vertices[0].y + w1 * vertices[1].y + w2 * vertices[2].y)
+    Some((
+        w0 * vertices[0].y + w1 * vertices[1].y + w2 * vertices[2].y,
+        w0.min(w1).min(w2),
+    ))
+}
+
+/// One face crossing a ground column: its height, its vertical bounds, and whether the column
+/// only grazes the face edge within `EDGE_SLACK`.
+#[derive(Clone, Copy)]
+struct ColumnCrossing {
+    height: f32,
+    bounds: [f32; 2],
+    grazing: bool,
+}
+
+/// Crossings of a column through the faces `contact` visits. A grazing crossing counts only
+/// when another grazing face meets it at the same height, as a shared edge of one surface does.
+/// A face edge with no neighbour in the cells keeps the reference's tile-seam gap.
+fn confirmed_crossings(raw: Vec<ColumnCrossing>) -> Vec<ColumnCrossing> {
+    let grazing: Vec<f32> = raw.iter().filter(|c| c.grazing).map(|c| c.height).collect();
+    raw.into_iter()
+        .filter(|c| {
+            !c.grazing
+                || grazing
+                    .iter()
+                    .filter(|h| (**h - c.height).abs() < 1e-3)
+                    .count()
+                    >= 2
+        })
+        .collect()
+}
+
+fn column_crossing(contact: &TerrainContactFace, point: Vec2) -> Option<ColumnCrossing> {
+    let (height, min_weight) = vertical_crossing_weights(&contact.vertices, point)?;
+    (min_weight >= -EDGE_SLACK).then_some(ColumnCrossing {
+        height,
+        bounds: contact.vertical_bounds,
+        grazing: min_weight < 0.0,
+    })
 }
 
 #[derive(Clone)]
@@ -1039,6 +1084,7 @@ impl MzbCollisionGeometry {
             seed_y - GROUND_SEED_START_OFFSET,
         );
         let (mut down, mut up): (Option<f32>, Option<f32>) = (None, None);
+        let mut raw = Vec::new();
         let loaded = self.visit_contact_cells(Vec3::new(x, seed_y, -y), |contact| {
             // A down-facing underside is no support: the column hold of the recorded
             // Northern San d'Oria placement past an upper floor edge lands under an
@@ -1046,10 +1092,14 @@ impl MzbCollisionGeometry {
             if !contact.normal.is_finite() || contact.normal.y <= 0.0 {
                 return;
             }
-            let Some(height) = vertical_crossing(&contact.vertices, point) else {
-                return;
-            };
-            let [low, high] = contact.vertical_bounds;
+            raw.extend(column_crossing(contact, point));
+        })?;
+        for ColumnCrossing {
+            height,
+            bounds: [low, high],
+            ..
+        } in confirmed_crossings(raw)
+        {
             if high >= down_bottom
                 && low <= down_top
                 && height <= down_top
@@ -1066,7 +1116,7 @@ impl MzbCollisionGeometry {
             {
                 up = Some(height);
             }
-        })?;
+        }
         if !loaded {
             return None;
         }
@@ -1527,6 +1577,13 @@ fn build_cell_index(
     idx
 }
 
+/// Barycentric slack that keeps a ray on a shared triangle edge inside one of its two triangles.
+///
+/// Placement transforms leave the shared vertices of a coplanar neighbour pair ~1e-4 yalm apart.
+/// A column on that diagonal, such as x + depth = 34 in zone 231, then fell outside both
+/// triangles and dropped to the floor below, where the reference stands on the edge.
+const EDGE_SLACK: f32 = 2e-4;
+
 fn ray_tri_intersect(orig: Vec3, dir: Vec3, v0: Vec3, v1: Vec3, v2: Vec3) -> Option<f32> {
     const EPS: f32 = 1e-7;
     let e1 = v1 - v0;
@@ -1539,12 +1596,12 @@ fn ray_tri_intersect(orig: Vec3, dir: Vec3, v0: Vec3, v1: Vec3, v2: Vec3) -> Opt
     let f = 1.0 / a;
     let s = orig - v0;
     let u = f * s.dot(h);
-    if !(0.0..=1.0).contains(&u) {
+    if !(-EDGE_SLACK..=1.0 + EDGE_SLACK).contains(&u) {
         return None;
     }
     let q = s.cross(e1);
     let v = f * dir.dot(q);
-    if v < 0.0 || u + v > 1.0 {
+    if v < -EDGE_SLACK || u + v > 1.0 + EDGE_SLACK {
         return None;
     }
     let t = f * e2.dot(q);
@@ -5767,12 +5824,14 @@ mod real_dat_walk_of_echoes_column_tests {
             Some(file),
         ));
         let (x, y) = (-200.0, 227.0);
-        let up_facing: Vec<f32> = geom
+        let mut up_facing: Vec<f32> = geom
             .ground_raycast_all(Vec2::new(x, -y))
             .into_iter()
             .filter(|(_, normal)| normal.y > 0.0)
             .map(|(height, _)| -height)
             .collect();
+        // The seam column hits both edge-sharing tiles at one height.
+        up_facing.dedup_by(|a, b| (*a - *b).abs() < 0.01);
         assert_eq!(up_facing.len(), 1, "up-facing wire z {up_facing:?}");
         assert!((up_facing[0] - 56.0).abs() < 0.01, "{up_facing:?}");
 
@@ -5793,5 +5852,75 @@ mod real_dat_walk_of_echoes_column_tests {
                 "seed {seed}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod edge_hit_tests {
+    use super::*;
+
+    #[test]
+    fn a_ray_on_a_shared_edge_hits_a_triangle_despite_vertex_noise() {
+        let a = Vec3::new(0.0, 2.0, 0.0);
+        let b = Vec3::new(4.0, 2.0, 0.0);
+        let c = Vec3::new(0.0, 2.0, 4.0);
+        let d = Vec3::new(4.0, 2.0, 4.0);
+        // The two triangles meet on the b-c diagonal, which each gets 5e-5 yalm off the other.
+        let shift = Vec3::new(5e-5, 0.0, 5e-5);
+        let down = Vec3::NEG_Y;
+        let at = Vec3::new(2.0, 5.0, 2.0);
+        let hit = ray_tri_intersect(at, down, a, b + shift, c + shift)
+            .or_else(|| ray_tri_intersect(at, down, d, c - shift, b - shift));
+        assert!(hit.is_some_and(|t| (t - 3.0).abs() < 1e-3));
+    }
+
+    #[test]
+    fn a_ray_clearly_outside_a_triangle_misses() {
+        let hit = ray_tri_intersect(
+            Vec3::new(3.0, 5.0, 3.0),
+            Vec3::NEG_Y,
+            Vec3::new(0.0, 2.0, 0.0),
+            Vec3::new(4.0, 2.0, 0.0),
+            Vec3::new(0.0, 2.0, 4.0),
+        );
+        assert!(hit.is_none());
+    }
+
+    #[test]
+    fn a_vertical_line_on_a_shared_edge_crosses_a_triangle_despite_vertex_noise() {
+        let low = Vec3::new(0.0, 2.0, 0.0);
+        let tri = [
+            low,
+            Vec3::new(4.0 - 5e-5, 2.0, 0.0),
+            Vec3::new(0.0, 2.0, 4.0 - 5e-5),
+        ];
+        let on_edge = Vec2::new(2.0, 2.0);
+        let (height, weight) = vertical_crossing_weights(&tri, on_edge).unwrap();
+        assert!((height - 2.0).abs() < 1e-4);
+        assert!((-EDGE_SLACK..0.0).contains(&weight));
+        assert!(vertical_crossing(&tri, on_edge).is_none());
+        let outside = vertical_crossing_weights(&tri, Vec2::new(3.0, 3.0)).unwrap();
+        assert!(outside.1 < -EDGE_SLACK);
+    }
+
+    fn crossing(height: f32, grazing: bool) -> ColumnCrossing {
+        ColumnCrossing {
+            height,
+            bounds: [0.0, 5.0],
+            grazing,
+        }
+    }
+
+    #[test]
+    fn two_grazing_faces_at_one_height_confirm_a_shared_edge() {
+        let kept = confirmed_crossings(vec![crossing(2.0, true), crossing(2.0004, true)]);
+        assert_eq!(kept.len(), 2);
+    }
+
+    #[test]
+    fn a_lone_grazing_face_stays_a_tile_seam_gap() {
+        let kept = confirmed_crossings(vec![crossing(2.0, true), crossing(0.0, false)]);
+        assert_eq!(kept.len(), 1);
+        assert!(!kept[0].grazing);
     }
 }
