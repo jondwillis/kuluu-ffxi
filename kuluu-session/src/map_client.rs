@@ -39,6 +39,7 @@ pub struct MapClient {
 
     bytes_sent: std::sync::atomic::AtomicU64,
     bytes_recv: std::sync::atomic::AtomicU64,
+    ledger: std::sync::Mutex<DatagramLedger>,
 
     pub seed: [u8; 20],
 
@@ -114,6 +115,7 @@ impl MapClient {
             compress_table,
             bytes_sent: std::sync::atomic::AtomicU64::new(0),
             bytes_recv: std::sync::atomic::AtomicU64::new(0),
+            ledger: Default::default(),
             seed,
         })
     }
@@ -158,8 +160,21 @@ impl MapClient {
         }
         self.bytes_sent
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
+        self.ledger_mut().sent(last_sub_sync);
         trace_map_packets("out", sub_packets_payload, last_sub_sync);
         Ok(())
+    }
+
+    /// Encrypted datagrams sent on this connection that no server datagram
+    /// has acknowledged yet.
+    pub fn unacked_datagrams(&self) -> usize {
+        self.ledger_mut().outstanding()
+    }
+
+    fn ledger_mut(&self) -> std::sync::MutexGuard<'_, DatagramLedger> {
+        self.ledger
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     pub async fn send_bootstrap(&self, args: &BootstrapArgs<'_>) -> Result<()> {
@@ -232,6 +247,8 @@ impl MapClient {
             .fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
         let out = self.decode_datagram(buf, src)?;
         self.heard.store(true, std::sync::atomic::Ordering::Relaxed);
+        self.ledger_mut()
+            .acked(framing::Header::read(&out[..framing::FFXI_HEADER_SIZE]).sync_in);
         Ok(out)
     }
 
@@ -536,9 +553,70 @@ fn _unused() -> Result<()> {
     Err(anyhow!("compiler-quietener"))
 }
 
+/// Ids of sent client datagrams that the server has not acknowledged. Bytes
+/// 2-3 of a server header carry the id of the newest client datagram the
+/// server has taken. A resent server datagram repeats an older value, so it
+/// acknowledges nothing new.
+#[derive(Debug, Default)]
+struct DatagramLedger {
+    unacked: std::collections::VecDeque<u16>,
+}
+
+impl DatagramLedger {
+    /// Bounds the ledger when the server stops answering.
+    const LIMIT: usize = 256;
+
+    fn sent(&mut self, id: u16) {
+        if self.unacked.len() == Self::LIMIT {
+            self.unacked.pop_front();
+        }
+        self.unacked.push_back(id);
+    }
+
+    fn acked(&mut self, ack: u16) {
+        while let Some(&id) = self.unacked.front() {
+            if (ack.wrapping_sub(id) as i16) < 0 {
+                break;
+            }
+            self.unacked.pop_front();
+        }
+    }
+
+    fn outstanding(&self) -> usize {
+        self.unacked.len()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn datagram_ledger_counts_sends_newer_than_the_server_ack() {
+        let mut ledger = DatagramLedger::default();
+        for id in [10, 12, 13] {
+            ledger.sent(id);
+        }
+        ledger.acked(9);
+        assert_eq!(ledger.outstanding(), 3);
+        ledger.acked(12);
+        assert_eq!(ledger.outstanding(), 1);
+        // A resent server datagram carries an older acknowledgement.
+        ledger.acked(10);
+        assert_eq!(ledger.outstanding(), 1);
+        ledger.acked(13);
+        assert_eq!(ledger.outstanding(), 0);
+    }
+
+    #[test]
+    fn datagram_ledger_handles_id_wrap() {
+        let mut ledger = DatagramLedger::default();
+        for id in [0xFFFE, 0xFFFF, 0, 1] {
+            ledger.sent(id);
+        }
+        ledger.acked(0);
+        assert_eq!(ledger.outstanding(), 1);
+    }
 
     #[test]
     fn npc_trace_filter_requires_valid_owned_incoming_packet() {

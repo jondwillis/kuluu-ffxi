@@ -1487,38 +1487,25 @@ fn a_pinned_event_is_owed_exactly_one_event_end() {
 }
 
 #[test]
-fn should_emit_pos_rate_limits_to_10hz() {
-    assert!(!should_emit_pos(
-        std::time::Duration::from_millis(50),
-        0.1,
-        false,
-    ));
+fn should_emit_pos_rate_limits_movement_to_10hz() {
+    let ms = std::time::Duration::from_millis;
+    assert!(!should_emit_pos(ms(50), 0.1, false, false));
+    assert!(should_emit_pos(ms(100), 0.1, false, false));
+    assert!(should_emit_pos(ms(120), 0.1, false, false));
+}
 
-    assert!(should_emit_pos(
-        std::time::Duration::from_millis(100),
-        0.0,
-        false,
-    ));
-    assert!(should_emit_pos(
-        std::time::Duration::from_millis(120),
-        0.0,
-        false,
-    ));
+#[test]
+fn should_emit_pos_waits_for_the_periodic_datagram_when_still() {
+    let ms = std::time::Duration::from_millis;
+    assert!(!should_emit_pos(ms(300), 0.0, false, false));
+    assert!(should_emit_pos(ms(400), 0.0, false, true));
 }
 
 #[test]
 fn should_emit_pos_bypasses_rate_limit_on_big_jump() {
-    assert!(should_emit_pos(
-        std::time::Duration::from_millis(10),
-        0.6,
-        false,
-    ));
-
-    assert!(!should_emit_pos(
-        std::time::Duration::from_millis(10),
-        0.5,
-        false,
-    ));
+    let ms = std::time::Duration::from_millis;
+    assert!(should_emit_pos(ms(10), 0.6, false, false));
+    assert!(!should_emit_pos(ms(10), 0.5, false, false));
 }
 
 #[test]
@@ -1527,6 +1514,7 @@ fn should_emit_pos_bypasses_rate_limit_on_heading_change() {
         std::time::Duration::from_millis(10),
         0.0,
         true,
+        false,
     ));
 }
 
@@ -1558,7 +1546,7 @@ fn cadence_drops_30hz_integrator_to_10hz_emission() {
             None => std::time::Duration::from_secs(10),
             Some(t) => now - t,
         };
-        if should_emit_pos(elapsed, 0.165, false) {
+        if should_emit_pos(elapsed, 0.165, false, false) {
             emits += 1;
             last_emit = Some(now);
         }
@@ -8814,6 +8802,29 @@ fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     );
     assert_eq!(
         load.step(start + std::time::Duration::from_secs(600), 0x400, none),
+        EventLoadStep::Request(5)
+    );
+}
+
+/// Each request takes the place of the periodic datagram, so a lagging
+/// server that stretches the send interval stretches the request step too.
+#[test]
+fn event_load_step_follows_the_send_interval() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
+    let none = |_: u16| false;
+    let ms = std::time::Duration::from_millis;
+    load.set_step_period(ms(650));
+    assert_eq!(
+        load.step(start + ms(410), 0x400, none),
+        EventLoadStep::Request(5)
+    );
+    assert_eq!(
+        load.step(start + ms(1059), 0x400, none),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + ms(1060), 0x400, none),
         EventLoadStep::Request(5)
     );
 }

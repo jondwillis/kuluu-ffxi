@@ -28,6 +28,7 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod send_cadence;
 mod spell_recasts;
 mod synthesis;
 mod treasure;
@@ -3864,6 +3865,7 @@ async fn keepalive_loop(
     let mut last_keepalive_pos: Vec3 = self_pos.pos;
 
     let mut last_move_emission: Option<std::time::Instant> = None;
+    let mut send_cadence = send_cadence::SendCadence::default();
     let mut last_emitted_pos: Vec3 = self_pos.pos;
     let mut last_emitted_heading: u8 = self_pos.heading;
 
@@ -6087,6 +6089,7 @@ async fn keepalive_loop(
                     let step = if load.trigger.event_zone != current_zone_id {
                         EventLoadStep::Dropped
                     } else if let Some(own) = self_act_index {
+                        load.set_step_period(send_cadence.interval());
                         load.step(std::time::Instant::now(), own, |index| {
                             entity_present(&kind_cache, index)
                         })
@@ -6098,11 +6101,15 @@ async fn keepalive_loop(
                             let payload = build_subpacket_actor_request(sub_seq, index);
                             sub_seq = sub_seq.wrapping_add(1);
                             event_actor_load = Some(load);
-                            if let Err(e) = map
+                            match map
                                 .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                                 .await
                             {
-                                tracing::warn!(error = %e, "event participant request send failed");
+                                Ok(()) => send_cadence
+                                    .sent(std::time::Instant::now(), map.unacked_datagrams()),
+                                Err(e) => {
+                                    tracing::warn!(error = %e, "event participant request send failed");
+                                }
                             }
                         }
                         EventLoadStep::Waiting => event_actor_load = Some(load),
@@ -6589,11 +6596,15 @@ async fn keepalive_loop(
                 // LOGIN seed lands would write the client's own position back to
                 // the server mid-login, and the server persists that to the DB —
                 // clobbering whatever the operator set before the load.
+                // A participant load sends one request per period, and those
+                // requests take the place of the periodic datagram.
+                let keepalive_due = event_actor_load.is_none()
+                    && send_cadence.due(std::time::Instant::now());
                 let include_pos = enterzone_seen
                     && self_pos_seeded
                     && match last_move_emission {
                         None => true,
-                        Some(t) => should_emit_pos(t.elapsed(), pos_delta, heading_changed),
+                        Some(t) => should_emit_pos(t.elapsed(), pos_delta, heading_changed, keepalive_due),
                     };
                 if include_pos {
                     if let Some(pos) = build_subpacket_pos(
@@ -6636,6 +6647,7 @@ async fn keepalive_loop(
                 if !payload.is_empty() {
                     match map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq).await {
                         Ok(()) => {
+                            send_cadence.sent(std::time::Instant::now(), map.unacked_datagrams());
                             for update in key_item_updates {
                                 tracing::debug!(table_index = update.table_index, "key-item mark-seen sent");
                                 let event = pending_key_items_seen.commit(update, &mut mog.key_item_tables);
@@ -10610,10 +10622,15 @@ pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_m
 pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
     std::time::Duration::from_nanos(33_333_333);
 
+/// Shortest spacing of position updates while the player moves. The reference
+/// spacing while moving is not measured; a still player sends on the
+/// periodic datagram instead ([`send_cadence`]).
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
-/// Spacing of participant requests. The reference sends one per 12-frame step
-/// at 30 FPS, measured as a 0.41 s median (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
+/// Delay of the first participant request after the trigger, and the step
+/// until the session sets the send interval. The reference sent one request
+/// per periodic datagram, a 0.41 s median on a lightly loaded server
+/// (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
 const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_millis(410);
 
 /// Cost of one present participant the walk passes between two requests.
@@ -10672,6 +10689,9 @@ struct EventActorLoad {
     /// When the start pass ends, if every participant was present at the
     /// trigger. The load is not ready before then.
     start_at: Option<std::time::Instant>,
+    /// Spacing of requests: the interval of the periodic datagram, which
+    /// each request takes the place of.
+    period: std::time::Duration,
 }
 
 impl EventActorLoad {
@@ -10684,7 +10704,12 @@ impl EventActorLoad {
             next_at: now + EVENT_ACTOR_STEP_PERIOD,
             cursor: 0,
             start_at: None,
+            period: EVENT_ACTOR_STEP_PERIOD,
         }
+    }
+
+    fn set_step_period(&mut self, period: std::time::Duration) {
+        self.period = period;
     }
 
     /// Holds the start for the pass the reference runs even when every
@@ -10741,12 +10766,8 @@ impl EventActorLoad {
             return EventLoadStep::Waiting;
         }
         self.cursor = position + 1;
-        let due = ready_at + EVENT_ACTOR_STEP_PERIOD;
-        self.next_at = if due > now {
-            due
-        } else {
-            now + EVENT_ACTOR_STEP_PERIOD
-        };
+        let due = ready_at + self.period;
+        self.next_at = if due > now { due } else { now + self.period };
         EventLoadStep::Request(index)
     }
 }
@@ -10818,12 +10839,19 @@ pub(super) fn in_event(
     dialog.active_end().is_some() || !pending_event_end.is_empty()
 }
 
+/// Whether this tick sends a position update: on movement, at most once per
+/// [`MOVE_EMISSION_PERIOD`] unless the jump is large or the heading turned,
+/// and otherwise only with the periodic datagram.
 fn should_emit_pos(
     elapsed: std::time::Duration,
     pos_delta_yalms: f32,
     heading_changed: bool,
+    keepalive_due: bool,
 ) -> bool {
-    elapsed >= MOVE_EMISSION_PERIOD || pos_delta_yalms > MOVE_BIG_JUMP_YALMS || heading_changed
+    (elapsed >= MOVE_EMISSION_PERIOD && pos_delta_yalms > 0.0)
+        || pos_delta_yalms > MOVE_BIG_JUMP_YALMS
+        || heading_changed
+        || keepalive_due
 }
 
 /// The name every surface shows for an entity. Names on the wire and in the

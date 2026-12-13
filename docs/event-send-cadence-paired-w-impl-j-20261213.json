@@ -1,0 +1,69 @@
+{
+  "name": "event-send-cadence-paired-w-impl-j-20261213",
+  "bead": "kuluu-next-f6s0.18.11.8.2.1.6",
+  "scenario": "Bastok Mines (zone 234), both clients idle after zone-in, then GM line '!exec player:startEvent(1)'. Reference first, Kuluu 2 s later.",
+  "server": "local LSB slot 0 on the Mac mini",
+  "reference": "xi-on-anything, baseline profile, character Surveyfour, control port 54381, c2s tap on 0x015 and 0x016",
+  "measure": {
+    "placement": "seconds from each side's own startEvent line to the event-start jump of actors 6, 8 and 18 in a 1 Hz actor_pos sample",
+    "send_gap": "median gap between outbound 0x015 subpackets",
+    "requests": "outbound 0x016 participant requests during the event load",
+    "duplicates": "inbound 0x00E records per distinct server datagram id during the event load (Kuluu trace only)"
+  },
+  "tolerance": {
+    "placement": "Kuluu within max(10% of the reference, 5 s) of the reference",
+    "idle_send_gap": "Kuluu idle median 0x015 gap from 0.40 s to 0.65 s"
+  },
+  "trials": [
+    {
+      "label": "before",
+      "kuluu_build": "main 713542101",
+      "host_load": "20 to 67 on 8 CPUs",
+      "reference": {
+        "idle_send_gap_median_s": 0.52,
+        "idle_send_gap_range_s": [0.31, 0.61],
+        "requests": 86,
+        "requests_span_s": 44,
+        "request_gap_median_s": 0.56,
+        "requests_sharing_a_0x015_datagram": 86,
+        "placement_s": 49
+      },
+      "kuluu": {
+        "idle_send_gap_median_s": 0.1,
+        "requests": 186,
+        "request_distinct_indexes": 22,
+        "duplicates_max": 62,
+        "duplicates_mean": 17.9,
+        "placement_s": 80
+      },
+      "result": "Kuluu placement about 31 s after the reference: outside tolerance"
+    },
+    {
+      "label": "after",
+      "kuluu_build": "branch w-impl-j-evcadence (adaptive send interval)",
+      "host_load": "about 129 on 8 CPUs",
+      "reference": {
+        "event_send_gap_median_s": 2.84,
+        "requests": 80,
+        "requests_span_s": 120,
+        "first_seen_s": {"6": 39.3, "8": 45.3, "18": 104.7},
+        "placement_s": 125.8
+      },
+      "kuluu": {
+        "idle_send_gap_median_s": 0.6,
+        "requests": 181,
+        "request_distinct_indexes": 22,
+        "requests_span_s": 111,
+        "duplicates_max": 20,
+        "duplicates_mean": 16.0,
+        "first_seen_s": {"6": 38.4, "8": 43.4, "18": 98.7},
+        "placement_s": 117.8
+      },
+      "result": "Kuluu placement 8 s before the reference, inside the 12.6 s tolerance; idle send gap inside tolerance"
+    }
+  ],
+  "open": [
+    "Under load 129 the reference stretched its gap to about 2.8 s; Kuluu stayed near 0.4 s to 0.9 s and sent about twice as many requests.",
+    "The send interval while the player moves is not observed. Kuluu keeps its 10 Hz movement emission."
+  ]
+}
