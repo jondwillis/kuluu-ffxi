@@ -33,7 +33,7 @@ const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 25
 const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
 const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
 
-const SCROLLBAR_WIDTH_PX: f32 = 4.0;
+const SCROLLBAR_WIDTH: Val = Val::Px(4.0);
 
 /// First visible row of a list. Retail scrolls one row when the cursor leaves
 /// the page and shifts the page along with the cursor on Left/Right, so the
@@ -503,6 +503,10 @@ pub fn apply_wheel_delta(
     (next as usize, frac)
 }
 
+pub(super) fn scrollbar_track_width() -> Val {
+    SCROLLBAR_WIDTH
+}
+
 /// Dock for a list frame's scrollbar. It overlays the frame's right edge, so
 /// the label column keeps its full width.
 pub fn scrollbar_dock() -> (Pickable, Node) {
@@ -527,7 +531,7 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
         .spawn((
             track,
             Node {
-                width: Val::Px(SCROLLBAR_WIDTH_PX),
+                width: SCROLLBAR_WIDTH,
                 align_self: AlignSelf::Stretch,
                 flex_shrink: 0.0,
                 display: Display::None,
@@ -557,7 +561,11 @@ pub fn thumb_geometry(start: usize, total: usize) -> Option<(f32, f32)> {
     thumb_geometry_for(start, total, LIST_ROWS)
 }
 
-fn thumb_geometry_for(start: usize, total: usize, page_size: usize) -> Option<(f32, f32)> {
+pub(super) fn thumb_geometry_for(
+    start: usize,
+    total: usize,
+    page_size: usize,
+) -> Option<(f32, f32)> {
     (total > page_size).then(|| (start as f32 / total as f32, page_size as f32 / total as f32))
 }
 

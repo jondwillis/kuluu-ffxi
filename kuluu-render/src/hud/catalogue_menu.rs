@@ -1616,6 +1616,37 @@ fn paint(
                     ));
                 } else {
                     let start = cursor.saturating_sub(10);
+                    if let Some((top, height)) =
+                        super::list_view::thumb_geometry_for(start, projection.rows.len(), 11)
+                    {
+                        panel
+                            .spawn(super::list_view::scrollbar_dock())
+                            .with_children(|dock| {
+                                dock.spawn((
+                                    Pickable::IGNORE,
+                                    Node {
+                                        width: super::list_view::scrollbar_track_width(),
+                                        align_self: AlignSelf::Stretch,
+                                        ..default()
+                                    },
+                                    BackgroundColor(crate::hud::item_ui::theme::CELL_BG),
+                                ))
+                                .with_children(|track| {
+                                    track.spawn((
+                                        Pickable::IGNORE,
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            left: Val::ZERO,
+                                            width: Val::Percent(100.0),
+                                            top: Val::Percent(top * 100.0),
+                                            height: Val::Percent(height * 100.0),
+                                            ..default()
+                                        },
+                                        BackgroundColor(crate::hud::item_ui::theme::FRAME_EDGE),
+                                    ));
+                                });
+                            });
+                    }
                     panel
                         .spawn(Node {
                             width: Val::Percent(100.0),
