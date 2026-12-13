@@ -511,6 +511,26 @@
    "family": "map",
    "identity": "november",
    "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map open sends one c2s 0x114 and applies the s2c 0x063 type 6 registration block",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1, Northern San d'Oria; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
+   "reason": "The reference sends one 4-byte 0x114 per Full Map open and receives a 72-byte 0x063 type 6 reply whose 64-byte block mirrors the account's Home Point and Survival Guide bitsets. Kuluu sends no 0x114 and does not decode the reply."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws Home Point crystal and Survival Guide icons in Northern San d'Oria",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1, Northern San d'Oria; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
+   "reason": "The reference draws three blue Home Point crystals and a Survival Guide book icon on the map, with no visible change between none registered and all registered. Kuluu draws no such icons on the Full Map."
   }
  ]
 }
