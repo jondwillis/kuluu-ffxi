@@ -108,6 +108,11 @@ impl EventMapPreview {
         }
     }
 
+    /// The marker of the row under the dialog cursor.
+    pub fn marker(&self) -> Option<EventMapMarker> {
+        self.marker
+    }
+
     /// The refusal of the preview request now under the cursor, if any.
     pub fn denied(&self) -> Option<DeniedPreview> {
         self.denied
@@ -234,7 +239,8 @@ fn spawn_preview_when_first_shown(
         });
 }
 
-fn follow_dialog_cursor(
+/// Copies the marker of the dialog cursor row into the preview request.
+pub fn follow_dialog_cursor(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     mut preview: ResMut<EventMapPreview>,
