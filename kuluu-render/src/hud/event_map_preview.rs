@@ -20,7 +20,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::hud_hide::HudHideExempt;
 use crate::input_mode::InputMode;
-use crate::minimap::retail::{load_zone_map_image, MapCalibration, MinimapDatRoot};
+use crate::minimap::retail::{load_zone_map_image, MapCalibration, MapOwnership, MinimapDatRoot};
 use crate::minimap::{MapImagePlacement, MinimapAabb};
 use crate::snapshot::SceneState;
 
@@ -67,6 +67,10 @@ pub struct EventMapPreview {
     /// The marker the last load ran for, shown or not.
     resolved: Option<EventMapMarker>,
     shown: Option<ShownMap>,
+    /// The last preview request that named a map the player does not own.
+    denied: Option<DeniedPreview>,
+    denied_key: Option<u16>,
+    refusals: u32,
     data: Option<(PathBuf, Arc<PreviewData>)>,
 }
 
@@ -77,7 +81,38 @@ struct PreviewData {
     areas: Vec<String>,
 }
 
+/// A preview request refused for a missing map key item. `request` counts
+/// refusals, so each request prints its notice once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeniedPreview {
+    pub zone: u16,
+    pub request: u32,
+}
+
 impl EventMapPreview {
+    /// Records a refused request: no map, one notice per request.
+    pub fn refuse(&mut self, zone: u16, key_item: Option<u16>) {
+        self.refusals += 1;
+        self.denied = Some(DeniedPreview {
+            zone,
+            request: self.refusals,
+        });
+        self.denied_key = key_item;
+    }
+
+    /// Gaining the refused map's key item re-evaluates the row.
+    fn recheck(&mut self, key_items: &[u16]) {
+        if self.denied_key.is_some_and(|key| key_items.contains(&key)) {
+            self.denied_key = None;
+            self.resolved = None;
+        }
+    }
+
+    /// The refusal of the preview request now under the cursor, if any.
+    pub fn denied(&self) -> Option<DeniedPreview> {
+        self.denied
+    }
+
     /// The zone whose map is drawn now.
     pub fn zone(&self) -> Option<u16> {
         self.shown.as_ref().map(|shown| shown.map.0)
@@ -224,12 +259,18 @@ fn load_preview_map(
     dat_root: Option<Res<MinimapDatRoot>>,
     calib: Option<ResMut<MapCalibration>>,
     mut images: ResMut<Assets<Image>>,
+    scene: Res<SceneState>,
 ) {
+    let key_items = &scene.snapshot.key_items;
+    // Gaining the refused map's key item re-evaluates the row.
+    preview.recheck(key_items);
     if preview.marker == preview.resolved {
         return;
     }
     let marker = preview.marker;
     preview.resolved = marker;
+    preview.denied = None;
+    preview.denied_key = None;
     let previous = preview.shown.take();
     let (Some(marker), Some(dat_root), Some(mut calib)) = (marker, dat_root, calib) else {
         return;
@@ -244,16 +285,19 @@ fn load_preview_map(
         return;
     };
     let map = (entry.zone, entry.sub_map);
+    let record = calib.ensure_dll(root.root()).and_then(|dll| {
+        dll.zone_maps(entry.zone)
+            .get(usize::from(entry.sub_map))
+            .copied()
+    });
+    let ownership = MapOwnership::of(record.as_ref(), key_items);
+    if ownership.no_map {
+        preview.refuse(entry.zone, ownership.key_item);
+        return;
+    }
     let loaded = match previous {
         Some(shown) if shown.map == map => Some((shown.image, shown.full)),
-        _ => calib
-            .ensure_dll(root.root())
-            .and_then(|dll| {
-                dll.zone_maps(entry.zone)
-                    .get(usize::from(entry.sub_map))
-                    .copied()
-            })
-            .and_then(|record| load_zone_map_image(root, &record, &mut images)),
+        _ => record.and_then(|record| load_zone_map_image(root, &record, &mut images)),
     };
     let Some((image, full)) = loaded else {
         return;
@@ -370,6 +414,23 @@ mod tests {
         assert!(((focus - window.min) / span - MARKER_ANCHOR).length() < 1e-5);
         let placement = MapImagePlacement::of(full, window).unwrap();
         assert!((placement.width_pct - 100.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn each_refused_request_is_one_notice_and_a_key_item_rechecks() {
+        let mut preview = EventMapPreview::default();
+        preview.marker = Some(EventMapMarker { category: 0, id: 3 });
+        preview.resolved = preview.marker;
+        preview.refuse(235, Some(402));
+        let first = preview.denied().unwrap();
+        assert_eq!(first.zone, 235);
+        preview.recheck(&[1]);
+        assert_eq!(preview.resolved, preview.marker, "still refused");
+        // Moving away and back is a new request.
+        preview.refuse(235, Some(402));
+        assert_ne!(preview.denied().unwrap().request, first.request);
+        preview.recheck(&[402]);
+        assert_eq!(preview.resolved, None, "owning the map reloads the row");
     }
 
     fn app_with_dialog(map_rows: Vec<Option<EventMapMarker>>, cursor: u32) -> App {

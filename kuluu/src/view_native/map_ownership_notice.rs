@@ -7,6 +7,7 @@
 
 use bevy::prelude::*;
 use ffxi_dat::xistring::format_text;
+use kuluu_render::hud::event_map_preview::{EventMapPreview, EventMapPreviewSet};
 use kuluu_render::hud::map_screen::{map_open, MapScreenState};
 use kuluu_render::hud::zone_flash::ZoneNameResolver;
 use kuluu_render::input_mode::InputMode;
@@ -46,6 +47,33 @@ fn announce_missing_map(
     }));
 }
 
+/// Emits the no-map line for each Home Point style preview the player lacks
+/// the map of. The preview owner publishes the refusal; this words it.
+fn announce_refused_preview(
+    preview: Res<EventMapPreview>,
+    resolver: Option<Res<ZoneNameResolver>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut announced: Local<u32>,
+) {
+    let request = preview.denied().map_or(0, |denied| denied.request);
+    if request == *announced {
+        return;
+    }
+    *announced = request;
+    let Some(denied) = preview.denied() else {
+        return;
+    };
+    let name = resolver
+        .and_then(|resolver| (resolver.0)(denied.zone))
+        .map(|name| name.replace('_', " "));
+    feedback.write(CommandFeedbackEmitted(CommandFeedback::GameMessage {
+        resource: MessageResource::Formats,
+        index: format_text::NO_MAP_LINE as u16,
+        target_name: name,
+        number: None,
+    }));
+}
+
 /// Owns the no-map line. Without it the Map window still shows its parchment.
 pub struct MapOwnershipNoticePlugin;
 
@@ -59,6 +87,13 @@ impl Plugin for MapOwnershipNoticePlugin {
                 .run_if(resource_exists::<MapOwnership>)
                 .run_if(resource_exists::<MapScreenState>)
                 .run_if(resource_exists::<SceneState>),
+        )
+        .add_systems(
+            Update,
+            announce_refused_preview
+                .after(EventMapPreviewSet)
+                .before(CommandFeedbackSet)
+                .run_if(resource_exists::<EventMapPreview>),
         );
     }
 }
@@ -135,5 +170,21 @@ mod tests {
         open_map(&mut app);
         app.update();
         assert!(emitted(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_refused_preview_names_its_zone_once_per_request() {
+        let mut app = app(false);
+        app.init_resource::<EventMapPreview>();
+        app.update();
+        assert!(emitted(&mut app).is_empty());
+        app.world_mut()
+            .resource_mut::<EventMapPreview>()
+            .refuse(235, Some(402));
+        app.update();
+        let lines = emitted(&mut app);
+        assert_eq!(lines.len(), 1);
+        app.update();
+        assert!(emitted(&mut app).is_empty(), "no repeat for one request");
     }
 }
