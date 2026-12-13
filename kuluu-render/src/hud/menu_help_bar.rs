@@ -786,6 +786,14 @@ pub fn update_menu_help_bar(
                                 )
                             {
                                 "Locker".to_string()
+                            } else if l.kind == MenuKind::BlueSpells {
+                                sources
+                                    .blue_spells
+                                    .as_ref()
+                                    .map_or("Blue Magic", |view| {
+                                        crate::hud::blue_spell_editor::title_text(view)
+                                    })
+                                    .to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },

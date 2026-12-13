@@ -96,6 +96,7 @@ fn editor_data(
     snapshot: &SceneSnapshot,
     catalog: &OriginalSpellCatalog,
     costs: Option<&BlueMagicSetCosts>,
+    filter: Option<u8>,
 ) -> Option<(Data, usize, [u8; 2])> {
     let (table, level) = binding(snapshot)?;
     let (selected, prefix) = received(snapshot, table)?;
@@ -111,11 +112,14 @@ fn editor_data(
         })
         .filter_map(|id| {
             let index = editor::relative_index(id)?;
+            let record = costs.and_then(|costs| costs.lookup(BlueMagicRelativeIndex(index)));
             Some(editor::Choice {
                 id,
-                cost: costs
-                    .and_then(|costs| costs.lookup(BlueMagicRelativeIndex(index)))
-                    .map(|record| record.point_cost),
+                cost: record.as_ref().map(|record| record.point_cost),
+                family: record
+                    .as_ref()
+                    .map(|record| record.opaque_metadata[1])
+                    .filter(|&family| (1..=editor::FAMILIES.len()).contains(&usize::from(family))),
             })
         })
         .collect();
@@ -127,6 +131,7 @@ fn editor_data(
             max_points,
             selected,
             learned,
+            filter,
         },
         table,
         prefix,
@@ -170,6 +175,18 @@ fn editor_key(
         used: true,
         edit: None,
     };
+    if cursor.families.is_some() {
+        if pressed(Action::NavCancel) {
+            cursor.families = None;
+        } else if pressed(Action::NavUp) {
+            cursor.move_family(-1);
+        } else if pressed(Action::NavDown) {
+            cursor.move_family(1);
+        } else if pressed(Action::NavConfirm) {
+            cursor.apply_family();
+        }
+        return used;
+    }
     if pressed(Action::NavCancel) {
         if cursor.prompt.is_some() {
             cursor.prompt = None;
@@ -229,6 +246,7 @@ fn editor_key(
                     cursor.prompt = Some(false);
                 }
             }
+            (None, Some(Row::Type)) => cursor.open_families(),
             (None, Some(Row::Spell(id))) => {
                 return KeyResult {
                     used: true,
@@ -371,9 +389,12 @@ pub(super) fn editor_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     load_costs(&mut state.costs, dat_root.as_deref());
-    let Some((data, table, prefix)) =
-        editor_data(&scene.snapshot, catalog, state.costs.costs.as_deref())
-    else {
+    let Some((data, table, prefix)) = editor_data(
+        &scene.snapshot,
+        catalog,
+        state.costs.costs.as_deref(),
+        state.cursor.filter,
+    ) else {
         // The session, zone or job binding is gone: the editor closes with it.
         if let InputMode::Menu(stack) = &mut *mode {
             stack.pop();
@@ -467,6 +488,21 @@ fn view_of(
         .iter()
         .map(|&index| (index != 0).then(|| name(editor::SPELL_ID_BASE + u16::from(index))))
         .collect();
+    let icon_of = |id: u16| {
+        catalog
+            .catalog()
+            .ok()
+            .and_then(|catalog| catalog.metadata(SpellId(id)).ok())
+            .map(|metadata| metadata.icon_selectors())
+    };
+    let slot_icons = data.selected[..data.slots.min(editor::SLOT_MAX)]
+        .iter()
+        .map(|&index| {
+            (index != 0)
+                .then(|| icon_of(editor::SPELL_ID_BASE + u16::from(index)))
+                .flatten()
+        })
+        .collect();
     let rows = data.rows();
     let choices = rows
         .iter()
@@ -475,16 +511,19 @@ fn view_of(
                 label: "Type >".into(),
                 set: false,
                 enabled: true,
+                icon: None,
             },
             Row::RemoveAll => ChoiceLine {
                 label: "(Remove All)".into(),
                 set: false,
                 enabled: true,
+                icon: None,
             },
             Row::Spell(id) => ChoiceLine {
                 label: name(id),
                 set: data.slot_of(id).is_some(),
                 enabled: data.selectable(cursor.slot, id),
+                icon: icon_of(id),
             },
         })
         .collect();
@@ -504,6 +543,7 @@ fn view_of(
         cursor: cursor.clone(),
         status,
         slots,
+        slot_icons,
         used: data.used(),
         max: data.max_points,
         choices,
@@ -518,36 +558,12 @@ fn view_of(
     }
 }
 
-/// Monster families in the order of the Type list. The set-cost resource's family byte is
-/// the one-based position in this list; this reading was checked against the reference
-/// for the spells named in the Bead's notes and is not otherwise qualified.
-const FAMILIES: [&str; 18] = [
-    "Aquans",
-    "Amorphs",
-    "Arcana",
-    "Undead",
-    "Vermin",
-    "Demons",
-    "Dragons",
-    "Birds",
-    "Beasts",
-    "Plantoids",
-    "Lizards",
-    "Luminians",
-    "Luminions",
-    "Beastmen",
-    "Empty",
-    "Vorageans",
-    "Archaics",
-    "Elementals",
-];
-
 /// "Aquans - Magical" from the set-cost record's family byte and its physical flag.
 fn family_line(costs: Option<&BlueMagicSetCosts>, id: u16) -> Option<String> {
     let index = editor::relative_index(id)?;
     let record = costs?.lookup(BlueMagicRelativeIndex(index))?;
     let [_, family, _, physical] = record.opaque_metadata;
-    let name = FAMILIES.get(usize::from(family).checked_sub(1)?)?;
+    let name = editor::FAMILIES.get(usize::from(family).checked_sub(1)?)?;
     let kind = if physical == 0 { "Magical" } else { "Physical" };
     Some(format!("{name} - {kind}"))
 }
@@ -604,8 +620,10 @@ mod tests {
                 .map(|index| Choice {
                     id: 512 + index,
                     cost: Some(if index == 1 { 3 } else { 1 }),
+                    family: Some(if index <= 4 { 1 } else { 2 }),
                 })
                 .collect(),
+            filter: None,
         }
     }
 
@@ -714,6 +732,30 @@ mod tests {
         assert!(press(&mut cursor, &data, Key::Escape, false).used);
         assert_eq!(cursor.focus, Focus::Slots);
         assert!(!press(&mut cursor, &data, Key::Escape, false).used);
+    }
+
+    #[test]
+    fn type_window_opens_from_the_header_applies_a_family_and_escape_keeps_the_filter() {
+        let mut data = data(&[]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        // Enter on the Type header opens the window on the first family.
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(cursor.families, Some(0));
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        assert_eq!(cursor.families, Some(1));
+        assert!(press(&mut cursor, &data, Key::Escape, false).used);
+        assert_eq!((cursor.families, cursor.filter), (None, None));
+        assert_eq!(cursor.focus, Focus::Choices);
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(cursor.families, Some(1));
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(
+            (cursor.families, cursor.filter, cursor.row),
+            (None, Some(2), 0)
+        );
+        data.filter = cursor.filter;
+        assert_eq!(data.rows().len(), 2 + 8);
     }
 
     #[test]
