@@ -852,6 +852,16 @@
    "reason_class": "needs-fix",
    "reason": "Critical hit. Reference: 0.477 for about 0.5 s then a decay, 1.0 s in all; ordinary hits silent. Kuluu: same source and length; peak 0.88; ordinary hits silent. Peak strength differs (see the output scale row).",
    "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "bead": "kuluu-next-7m8.9.22",
+   "identity": "november",
+   "scenario": "Chat log mouse wheel: rows per notch in the open full log; compact log ignores the wheel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "evidence": "Reference half is static (docs/chat-log-wheel-static-research-20261213.md, pin 4cb22de, no live count possible: reference host wheel defect reads +2 then -2). Kuluu live 2026-12-13 impl-cc-w-q13 commit cb99a1ec (baseline profile, local slot 2, 55 /echo lines, full log open, key-drive wheel): top row line 16 -> 14 after 1 notch, then 16 -> 10 after 3 notches (2 and 6 rows). Frames build/impl-cc-w-q13/shots.",
+   "reason": "Kuluu now matches the static rule (2 rows per Line notch, compact log ignores wheel, success plays cursor sound, no sound at limits). Awaiting paired verification against a reference with a cumulative-lZ host patch; not scored matched. Camera-zoom gate undecided."
   }
  ]
 }
