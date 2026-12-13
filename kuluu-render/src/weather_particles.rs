@@ -278,11 +278,14 @@ fn sync_weather_particles(
     scene_state: Res<SceneState>,
     transition: Res<WeatherTransition>,
     panels: Res<crate::hud::HudPanels>,
+    values: Option<Res<crate::hud::config_page::ConfigFieldValues>>,
     mut store: ResMut<WeatherParticles>,
     mut spawner: GeneratorSpawner,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
 ) {
-    if panels.weather_off {
+    // Config > Misc. Weather Effects OFF stops the emitters; the weather state is untouched.
+    let effects_off = values.is_some_and(|v| v.get(WEATHER_EFFECTS) == 0);
+    if panels.weather_off || effects_off {
         store.despawn_all(&mut spawner.commands);
         store.clear();
         return;
@@ -451,6 +454,9 @@ fn track_weather_particles(
     };
     sim.set_camera_relative_origins(cam.translation(), cam.rotation());
 }
+
+pub const WEATHER_EFFECTS: crate::hud::config_page::ConfigKey =
+    crate::hud::config_page::ConfigKey::new("weather_effects");
 
 pub struct WeatherParticlesPlugin;
 
