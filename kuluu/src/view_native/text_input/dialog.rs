@@ -25,10 +25,7 @@ impl Plugin for DialogUiPlugin {
             .add_systems(
                 Update,
                 (
-                    (event_start_closes_menus_system, dialog_mode_sync_system)
-                        .chain()
-                        .after(kuluu_render::chase_camera_system)
-                        .before(super::bazaar_mode_sync_system),
+                    cursor_sync_systems().before(super::bazaar_mode_sync_system),
                     // After the shared dispatcher, which ignores Dialog mode and the
                     // cutscene lock: a key that answers the frame must not reach
                     // world or menu handling in the same frame.
@@ -44,6 +41,18 @@ impl Plugin for DialogUiPlugin {
             )
             .add_systems(OnExit(AppPhase::InGame), release_dialog_input);
     }
+}
+
+/// Reconciles the dialog mode and its cursor with the snapshot.
+///
+/// It runs before the event map preview, which reads that cursor. Otherwise a
+/// new menu is previewed for one frame at the previous menu's cursor row.
+pub(crate) fn cursor_sync_systems(
+) -> bevy::ecs::schedule::ScheduleConfigs<bevy::ecs::system::ScheduleSystem> {
+    (event_start_closes_menus_system, dialog_mode_sync_system)
+        .chain()
+        .after(kuluu_render::chase_camera_system)
+        .before(kuluu_render::hud::event_map_preview::EventMapPreviewSet)
 }
 
 /// Selects the one presentation owner of event frames for `profile`.
@@ -728,5 +737,39 @@ mod plugin_tests {
         app.insert_resource(InputMode::Menu(map_stack()));
         app.update();
         assert!(matches!(mode(&app), InputMode::Menu(_)));
+    }
+
+    /// A menu opened after one whose cursor sat on row 1 starts on its own
+    /// default row. The map preview must not read row 1 of the new menu for
+    /// the frame that opens it, or it prints the missing-map line early.
+    #[test]
+    fn a_new_menu_is_not_previewed_at_the_previous_cursor_row() {
+        use kuluu_render::hud::event_map_preview::{
+            follow_dialog_cursor, EventMapPreview, EventMapPreviewSet,
+        };
+        use kuluu_snapshot::EventMapMarker;
+        let (mut app, _commands) = app(true);
+        app.init_resource::<EventMapPreview>()
+            .add_systems(Update, follow_dialog_cursor.in_set(EventMapPreviewSet));
+        let menu = |serial: u32, map_rows| DialogState {
+            prompt: Some("Teleport where?".into()),
+            choices: vec!["Never mind.".into(), "Bastok Markets.".into()],
+            default_choice: Some(0),
+            query_serial: serial,
+            map_rows,
+            ..Default::default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(menu(1, Vec::new()));
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Dialog(DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        });
+        app.update();
+        let marker = EventMapMarker { category: 0, id: 3 };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(menu(2, vec![None, Some(marker)]));
+        app.update();
+        assert_eq!(app.world().resource::<EventMapPreview>().marker(), None);
     }
 }
