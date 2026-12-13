@@ -36,6 +36,20 @@ pub struct SelfJobs {
     pub sub_level: u8,
 }
 
+/// The player's own jobs from CLISTATUS (0x061) alone, which names the support job
+/// and its level. None until that packet arrives, unlike `self_jobs`, whose
+/// fallbacks leave the support job at 0.
+pub fn self_jobs_with_support(snap: &SceneSnapshot) -> Option<SelfJobs> {
+    snap.received_clistatus_jobs
+        .filter(|jobs| jobs.main_job != 0)
+        .map(|jobs| SelfJobs {
+            main: jobs.main_job,
+            main_level: jobs.main_level,
+            sub: jobs.sub_job,
+            sub_level: jobs.sub_level,
+        })
+}
+
 /// The player's own jobs, or None until a source has named the main job.
 ///
 /// CLISTATUS (0x061) carries all four fields on every zone-in. The party list

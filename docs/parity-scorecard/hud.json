@@ -67,11 +67,10 @@
   {
    "family": "hud",
    "scenario": "Compass dots for nearby mobs and players",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-d9g",
-   "evidence": "artifacts/implement-c262-w2/ (build/implement-c262-w2/m2_pair.png, m2_ref.png, m4_ref.png); docs/trial-goldens/compass-range-fade-nsandoria.json",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-12 implement-c262-w2, Kuluu main HEAD with 8cc206377, local slot 0, zone 231, two PCs 16 yalm apart, THF99 on both: Kuluu draws a red mob dot for a level 1 Synmob at 2 to 16 yalm; the reference at THF99/WHM and RNG99 draws no mob dot at all (job gate in compass.rs is a guess). Player and NPC dot tint now matches (separate row). Vertical gate and party/target tint are not observed.",
+   "evidence": "artifacts/implement-c262-w16/compass/ (s1_crop.png, s6_after_map_c.png, s7_whm_thf_fresh_c.png, s15_c.png, s16_c.png); reference artifacts/implement-c262-w9/ (s1_thf_fresh_crop.png, s8_whm_thf.png, s9_dead_*.png)",
+   "reason": "2026-12-12 implement-c262-w16, Kuluu debug build of main plus the CLISTATUS latch fix, baseline menu profile, local slot 1, zone 231, level 1 Synmob 2 yalm away, Surveyfoun. Kuluu now matches the recorded reference (c262-w9) in each step: THF99/WHM fresh login draws the red mob dot; in-place job change keeps the stale gate; Map close re-latches (WHM/WHM no dot); WHM99/THF49 fresh login and after Map close draw the dot; WHM/NIN49 draws a dot at 30 yalm past the rim (range 36), where the THF gate (28.8) draws none at 32; a dead mob dot is dimmed teal. Dot tint matches within tolerance (pale reference core vs flat red). Not observed: vertical gate, party/target tint, NIN and dead tint on the reference side.",
    "identity": "november"
   },
   {

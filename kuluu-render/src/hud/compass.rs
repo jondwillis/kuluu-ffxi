@@ -544,7 +544,8 @@ pub(super) fn update_compass_dots(
         .and_then(camera_facing)
         .zip(self_position.single().ok());
     let mut pending = HashMap::new();
-    let jobs = crate::snapshot::self_jobs(&scene.snapshot);
+    // A job fallback without the support job would latch a wrong gate before CLISTATUS arrives.
+    let jobs = crate::snapshot::self_jobs_with_support(&scene.snapshot);
     // The Map hides the Compass; closing it shows the Compass again.
     #[cfg(not(target_arch = "wasm32"))]
     let map_hides = input_mode
