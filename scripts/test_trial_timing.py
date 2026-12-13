@@ -17,5 +17,11 @@ class T(unittest.TestCase):
     def test_off(self):
         d=tempfile.mkdtemp(); tt.record("x",1,{"KULUU_TRIAL_TIMING_DIR":d,"KULUU_TRIAL_TIMING":"off"}); self.assertEqual(os.listdir(d),[])
 
+    def test_default_log_is_the_main_checkout_even_from_a_worktree(self):
+        main = tt.main_checkout()
+        self.assertEqual(tt.log_dir({}), main / "build" / "trial-timing")
+        self.assertNotIn(".claude/worktrees", str(tt.log_dir({})))
+        self.assertEqual(tt.log_dir({"KULUU_TRIAL_TIMING_DIR": "/x"}), Path("/x"))
+
 if __name__ == "__main__":
     unittest.main()

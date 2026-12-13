@@ -516,6 +516,12 @@ class CliTest(unittest.TestCase):
         finally:
             os.environ.update(env)
 
+    def test_a_single_verb_call_records_trial_time_even_when_it_fails(self):
+        with mock.patch.object(pd.trial_timing, "record") as record, mock.patch.object(pd, "build_pair", side_effect=pd.DriveError("x")):
+            self.assertEqual(pd.main(["state"]), pd.EXIT_ERROR)
+        self.assertEqual(record.call_args.args[0], "call")
+        self.assertEqual(record.call_args.kwargs["verb"], "state")
+
     def test_connection_flags_work_before_or_after_the_verb(self):
         parser = pd.build_parser()
         self.assertEqual(parser.parse_args(["--side", "ref", "state"]).side, "ref")

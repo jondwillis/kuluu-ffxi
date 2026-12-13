@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import socket
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -24,8 +25,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def main_checkout():
+    """Return the main worktree. A linked worktree must not keep its own timing log, because no report reads it."""
+    try:
+        result = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, cwd=ROOT, timeout=10)
+        common = Path(result.stdout.strip() or ROOT / ".git")
+    except Exception:
+        return ROOT
+    return common.parent if common.name == ".git" else ROOT
+
+
 def log_dir(environment=os.environ):
-    return Path(environment.get("KULUU_TRIAL_TIMING_DIR") or ROOT / "build" / "trial-timing")
+    return Path(environment.get("KULUU_TRIAL_TIMING_DIR") or main_checkout() / "build" / "trial-timing")
+
+
+def migrate_strays(directory, worktrees_root):
+    """Move rows from build/trial-timing under linked worktrees into directory. Return the row count.
+
+    Older runs wrote into the worktree that ran them. Each moved file is renamed to *.migrated, so a
+    second call finds nothing and no row counts twice.
+    """
+    moved = 0
+    for stray in sorted(Path(worktrees_root).glob("*/build/trial-timing/*.jsonl")):
+        try:
+            rows = stray.read_text(encoding="utf-8", errors="replace").splitlines()
+            directory = Path(directory)
+            directory.mkdir(parents=True, exist_ok=True)
+            tag = stray.parents[2].name
+            with open(directory / f"{stray.stem}.migrated-{tag}.jsonl", "a", encoding="utf-8") as fh:
+                fh.writelines(row + "\n" for row in rows if row.strip())
+            stray.rename(stray.with_suffix(".jsonl.migrated"))
+            moved += len(rows)
+        except OSError:
+            continue
+    return moved
 
 
 def record(phase, seconds, environment=os.environ, **fields):

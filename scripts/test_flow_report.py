@@ -266,6 +266,47 @@ class Trial(unittest.TestCase):
         self.assertTrue(status['decision'].startswith('undecided'))
 
 
+class SlotWait(unittest.TestCase):
+    NOW = 1_800_000_000
+
+    def flags(self, cell):
+        day = flow_report.local_day(self.NOW)
+        with mock.patch.object(flow_report, 'session_flags', return_value=[]), \
+                mock.patch.object(flow_report, 'worker_flags', return_value=[]), \
+                mock.patch.object(flow_report, 'git', return_value=''):
+            return [f for f in flow_report.host_flags({}, self.NOW, {day: cell}) if f['key'] == 'slot-wait']
+
+    def test_capacity_wait_with_no_trial_time_is_unmeasured_not_a_hundred_percent(self):
+        cell = {'trial_s': 0, 'admit_s': 6900, 'timeouts': 0}
+        self.assertEqual(self.flags(cell), [])
+        self.assertTrue(flow_report.share_text(cell).startswith('unmeasured: no paired-trial time'))
+        self.assertTrue(flow_report.share_text(None).startswith('unmeasured:'))
+
+    def test_a_measured_share_above_the_threshold_still_flags(self):
+        found = self.flags({'trial_s': 600, 'admit_s': 3000, 'timeouts': 0})
+        self.assertEqual(len(found), 1)
+        self.assertIn('83%', found[0]['text'])
+
+    def test_timeouts_flag_without_a_ratio_when_the_base_is_missing(self):
+        found = self.flags({'trial_s': 0, 'admit_s': 30, 'timeouts': 2})
+        self.assertIn('unmeasured', found[0]['text'])
+
+    def test_calls_and_scripts_both_count_as_trial_time_and_strays_migrate_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            main, trees = Path(tmp) / 'main', Path(tmp) / 'trees'
+            stray = trees / 'agent-1' / 'build' / 'trial-timing'
+            stray.mkdir(parents=True)
+            at = self.NOW
+            rows = [{'at': at, 'phase': 'call', 'seconds': 5}, {'at': at, 'phase': 'script', 'seconds': 7},
+                    {'at': at, 'phase': 'admit', 'seconds': 3}]
+            (stray / '2027-01-15.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            import trial_timing
+            self.assertEqual(trial_timing.migrate_strays(main, trees), 3)
+            self.assertEqual(trial_timing.migrate_strays(main, trees), 0)
+            cell = flow_report.timing_days(main)[flow_report.local_day(at)]
+            self.assertEqual((cell['trial_s'], cell['admit_s']), (12.0, 3.0))
+
+
 class Gate(unittest.TestCase):
     TRIAL = Trial.TRIAL
 

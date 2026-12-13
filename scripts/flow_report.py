@@ -582,10 +582,37 @@ def update_transcripts(state, home=None, now=None):
 
 # --- host measurements ---------------------------------------------------------------------------
 
+def wait_share(cell):
+    """Return (share, reason). The share is admission wait over measured trial time plus wait.
+
+    Without any recorded paired-trial time the ratio has no denominator that means anything, so the
+    reason says why the value is unmeasured and the share is None. Callers print the reason, never 0%.
+    """
+    if cell is None:
+        return None, 'no trial timing log for the day'
+    trial, admit = cell.get('trial_s', 0), cell.get('admit_s', 0)
+    if trial <= 0:
+        return None, 'no paired-trial time recorded' + (f' ({admit / 60:.0f} min of capacity wait has no base)' if admit else '')
+    return admit / (trial + admit), ''
+
+
+def share_text(cell):
+    """Return the wait share as a percentage, or 'unmeasured: <reason>'."""
+    share, reason = wait_share(cell)
+    return f'unmeasured: {reason}' if share is None else f'{share:.0%}'
+
+
 def timing_days(directory=None):
     """Sum paired-trial seconds and admission waits per local day from the trial timing log."""
     days = collections.defaultdict(lambda: {'trial_s': 0.0, 'admit_s': 0.0, 'timeouts': 0})
-    for path in sorted(Path(directory or MAIN / 'build' / 'trial-timing').glob('*.jsonl')):
+    if directory is None:
+        directory = MAIN / 'build' / 'trial-timing'
+        try:  # runs from linked worktrees once wrote their own logs; fold them in once
+            import trial_timing
+            trial_timing.migrate_strays(directory, MAIN / '.claude' / 'worktrees')
+        except Exception:  # migration is advisory; the log that exists still counts
+            pass
+    for path in sorted(Path(directory).glob('*.jsonl')):
         for raw in path.read_text(encoding='utf-8', errors='replace').splitlines():
             try:
                 row = json.loads(raw)
@@ -593,7 +620,7 @@ def timing_days(directory=None):
                 seconds, phase = float(row.get('seconds') or 0), row.get('phase')
             except (ValueError, KeyError, TypeError):
                 continue
-            if phase == 'script':
+            if phase in ('script', 'call'):
                 cell['trial_s'] += seconds
             elif phase in ('admit', 'admit-timeout'):
                 cell['admit_s'] += seconds
@@ -746,12 +773,11 @@ def host_flags(state, now, timing):
     except Exception:  # the lease store is advisory here; the other flags still stand
         pass
     today = timing.get(local_day(now)) or {}
-    busy = today.get('trial_s', 0) + today.get('admit_s', 0)
-    share = today.get('admit_s', 0) / busy if busy else 0
-    if (share > ADMIT_SHARE and today.get('admit_s', 0) >= ADMIT_MINUTES * 60) or today.get('timeouts'):
+    share, _ = wait_share(today)
+    if (share is not None and share > ADMIT_SHARE and today.get('admit_s', 0) >= ADMIT_MINUTES * 60) or today.get('timeouts'):
         flags.append(flag('slot-wait', f"clients waited {today.get('admit_s', 0) / 60:.0f} min for capacity today "
-                          f"({share:.0%} of trial time), {today.get('timeouts', 0)} timeouts",
-                          round(share, 2), ADMIT_SHARE))
+                          f"({share_text(today)} of trial time), {today.get('timeouts', 0)} timeouts",
+                          None if share is None else round(share, 2), ADMIT_SHARE))
     try:
         import host_capacity
         capacity = host_capacity.measure()
@@ -1159,9 +1185,8 @@ def summary_lines(report):
                  + (f'; {unpriced:.0%} from models without a list price' if unpriced >= 0.005 else ''))
     at_once = ', '.join(f'{mode} {value:.1f}' for mode, value in (day.get('workers_at_once') or {}).items())
     lines.append(f"FLOW workers today: mean at once per session, {at_once or 'no session hours'}")
-    busy = day['trial_s'] + day['admit_s']
     lines.append(f"FLOW slots today: paired trials {day['trial_s'] / 3600:.1f} h, capacity wait "
-                 f"{day['admit_s'] / busy if busy else 0:.0%}, timeouts {day['timeouts']}")
+                 f"{share_text(day)}, timeouts {day['timeouts']}")
     count, builds = day['worker_counts'], day['builds']
     if count.get('turns'):
         lines.append(f"FLOW worker waits today: {count['wait_n']} of {count['turns']} turns "
@@ -1212,11 +1237,11 @@ def day_table(report):
     for day in report['days']:
         beads = day['beads'] or {}
         closed = '/'.join(str((beads.get(kind) or {}).get('closed', 0)) for kind in ('implement', 'survey'))
-        busy = day['trial_s'] + day['admit_s']
+        share, _ = wait_share(day)
         lines.append(f"{day['day']}  {day['fixed']:5} {day['regressed']:4} {day['born_matched']:6} {day['born_open']:6}  "
                      f"{closed:>18}  {millions(day['weighted_total']):>15}  {millions(day['tokens_per_fixed']):>13}  "
                      f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%'):>7}  "
-                     f"{day['trial_s'] / 3600:7.1f}  {day['admit_s'] / busy if busy else 0:4.0%}  "
+                     f"{day['trial_s'] / 3600:7.1f}  {'   -' if share is None else format(share, '4.0%')}  "
                      f"{day['commits']:7} {day['rust'] / day['commits'] if day['commits'] else 0:4.0%}  "
                      + '/'.join(str((day['buckets'].get(name) or {}).get('workers', 0)) for name in BUCKETS))
     total = collections.Counter()
