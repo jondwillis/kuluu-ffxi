@@ -8,7 +8,7 @@
 //! their own owners.
 //!
 //! The reference creates an actor for an NPC only while it is within 35 yalms
-//! of the local player. A farther NPC keeps its entity record, name plate and
+//! of the local player on the ground plane. Height does not count. A farther NPC keeps its entity record, name plate and
 //! target data but has no body, so it takes no budget position and no mesh.
 
 use std::any::TypeId;
@@ -30,7 +30,7 @@ use kuluu_snapshot::EntityKind;
 pub const MIN_LIMIT: u16 = 25;
 pub const MAX_LIMIT: u16 = 50;
 
-/// Distance from the local player beyond which an NPC has no body.
+/// Ground-plane distance from the local player beyond which an NPC has no body.
 pub const NPC_ACTOR_RADIUS: f32 = 35.0;
 
 /// Orders the budget pass after Bevy classifies camera visibility.
@@ -248,7 +248,8 @@ fn apply_actor_draw_budget(
             };
             entity.kind == EntityKind::Npc
                 && player.zip(at).is_some_and(|(p, at)| {
-                    at.translation().distance_squared(p) > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
+                    let flat = (at.translation() - p).with_y(0.0);
+                    flat.length_squared() > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
                 })
         })
         .collect();
@@ -583,5 +584,26 @@ mod tests {
             GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -40.0)),
         ));
         assert!(s.settle().is_empty());
+    }
+
+    #[test]
+    fn npc_radius_ignores_height() {
+        let mut s = scene(1);
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[0])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                0.0, -6.0, -34.7,
+            )));
+        assert!(s.settle().is_empty(), "34.7 flat, 35.2 straight: body kept");
     }
 }
