@@ -157,10 +157,12 @@ impl WindowType {
             Self::BlueMarble => Overlay::Marble {
                 light: [30, 80, 150],
                 dark: [0, 8, 20],
+                strength: 1.0,
             },
             Self::Parchment => Overlay::Marble {
-                light: [190, 140, 90],
+                light: [215, 175, 130],
                 dark: [60, 35, 20],
+                strength: 2.0,
             },
             Self::TealMarble => Overlay::Caustic {
                 light: [60, 110, 135],
@@ -247,6 +249,8 @@ enum Overlay {
     Marble {
         light: [u8; 3],
         dark: [u8; 3],
+        /// Scales the light and dark alpha peaks.
+        strength: f32,
     },
     /// Bright teal veins around darker cells, like light through water.
     Caustic {
@@ -327,9 +331,13 @@ impl Overlay {
                 let n = hash(x, y, 3) * 0.6 + smooth_noise(x, y, 2, 4) * 0.4;
                 tint((n - 0.5) * 2.0, WHITE, 0.06, BLACK, 0.12)
             }),
-            Self::Marble { light, dark } => self.fill_tile(|x, y| {
+            Self::Marble {
+                light,
+                dark,
+                strength,
+            } => self.fill_tile(|x, y| {
                 let n = smooth_noise(x, y, 16, 5) * 0.75 + hash(x, y, 6) * 0.25;
-                tint((n - 0.5) * 2.0, light, 0.2, dark, 0.3)
+                tint((n - 0.5) * 2.0, light, 0.2 * strength, dark, 0.3 * strength)
             }),
             // Ridged noise: the zero crossings of two blended lattices become
             // thin bright veins, and the cell interiors darken.
