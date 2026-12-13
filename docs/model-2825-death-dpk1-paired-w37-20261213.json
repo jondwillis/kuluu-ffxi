@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-w7r7.71",
+ "actor": "implement-c5c6-w37",
+ "date": "2026-12-13 (UTC)",
+ "setup": "Local slot 1, synmob 2825 zone 270, mob 17885184 pinned NO_MOVE and setUnkillable, both players at setPos(-181,30,-312,64). Reference (baseline) and Kuluu (main b1cfb2052 plus a debug trace) paired. Camera look-rot 0 pitch -0.3 on both (camera_view.py), so both look east with the mob in view. The reference camera sits farther away than Kuluu's chase distance 4 (camera_view.py sets no reference distance), so the orb is smaller in the reference frames. A second synmob (17885185) spawned because both clients sent !synmob; it was killed before the captures.",
+ "dpk1_by_heading": {
+  "method": "setRotation sent with GetMobByID(17885184), then wait for the 0x00E with that dir byte in kuluu.log (entity_heading trace), plus 2 s, then pair_drive capture. Frames build/implement-c5c6-w37/f/rot{0,64,128,192}_{ref,kuluu}.png.",
+  "reference": "At 0 and 128 almost no wash. At 64 a faint rectangle below the orb. At 192 a fainter rectangle.",
+  "kuluu": "At 0 and 128 a clear V wedge. At 64 and 192 a clear rectangle.",
+  "red_excess_over_background": {"ref_64": 21.3, "kuluu_64": 79.3, "ref_192": 9.2, "kuluu_192": 62.5},
+  "result": "Rectangle orientation agrees at 64 and 192 (the wash is seen face-on when the mob faces north or south of the camera). Kuluu draws it 3.7x (64) to 6.8x (192) stronger, and also draws a wedge at 0 and 128 where the reference shows almost nothing. Not matched.",
+  "dpk1_data": "init colour (0.502,0.110,0.071) alpha 0.0392, Additive, blend byte 0, untextured D3m path, dpa1 alpha track (0,0) (0.283,0.1) (1,0.0392), draw distance fade near 10 far 60, follow position and facing. Kuluu follows the retail untextured stage table (rgb 2*D*F, alpha 4*Da*Fa) in ffxi_particle.wesl; no authored value explains a 4x to 7x gap, so no alpha change was made without a cause."
+ },
+ "death_flash_paired": {
+  "method": "scripts/burst_capture.py 8 fps on both clients, same kill line; death appears 10.5 s after the send on both sides (server tick plus decode).",
+  "orange_peak": {"ref": 6717, "kuluu": 10236},
+  "note": "The reference camera is farther, so its orb and glow are smaller on screen; per unit of screen the two glows are both a bright rectangle-edged halo about as wide as the orb is tall, with embers around it. Kuluu draws more embers than the reference in this view. The earlier 20+ ember reading from w30 was the reference at a closer camera.",
+  "result": "Kuluu flash size and brightness are within the 0.9 tolerance at the same camera heading; no flash fix needed. The row is held at different by the dpk1 wash and the camera distance mismatch."
+ }
+}
