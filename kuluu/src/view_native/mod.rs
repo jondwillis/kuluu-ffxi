@@ -698,6 +698,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         MousePlugin,
         menu_right_click::MenuRightClickCancelPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
+        kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
         zone_streaming_bar::ZoneStreamingBarPlugin,
     ))

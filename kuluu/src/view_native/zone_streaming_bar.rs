@@ -13,6 +13,7 @@ use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use kuluu_render::hud::chrome::{HelpRowSurface, PanelChrome};
+use kuluu_render::hud::downloading_indicator::spawn_downloading_indicator;
 use kuluu_render::hud::layout::{HudPlace, HudRegion};
 use kuluu_render::hud::menu_help_bar::{help_row_node, spawn_help_caption, MenuHelpBar};
 use kuluu_render::hud::style::{self, theme};
@@ -20,15 +21,8 @@ use kuluu_render::zone_arrival::ZoneArrivalState;
 
 use super::AppPhase;
 
-const BANNER_TEXT: &str = "Downloading data";
-const DOT_FRAMES: [&str; 4] = [" ", ". ", ". . ", ". . ."];
-const DOT_PERIOD_SECS: f32 = 0.4;
-
 #[derive(Component)]
 pub(super) struct ZoneStreamingBarRoot;
-
-#[derive(Component)]
-struct ZoneStreamingBarLabel;
 
 pub struct ZoneStreamingBarPlugin;
 
@@ -42,7 +36,7 @@ impl Plugin for ZoneStreamingBarPlugin {
     }
 }
 
-fn spawn_streaming_bar(mut commands: Commands) {
+pub(super) fn spawn_streaming_bar(mut commands: Commands) {
     commands
         .spawn((
             super::InGameEntity,
@@ -62,37 +56,22 @@ fn spawn_streaming_bar(mut commands: Commands) {
             Pickable::IGNORE,
         ))
         .with_children(|bar| {
-            bar.spawn((
-                ZoneStreamingBarLabel,
-                Text::new(label(0)),
+            spawn_downloading_indicator(
+                bar,
                 style::text_font(style::text_size::SMALL),
-                TextColor(theme::TEXT),
-                Pickable::IGNORE,
-            ));
+                theme::TEXT,
+            );
             spawn_help_caption(bar);
         });
 }
 
-fn label(frame: usize) -> String {
-    let dots = DOT_FRAMES[frame % DOT_FRAMES.len()];
-    format!("{dots} {BANNER_TEXT} {dots}")
-}
-
 fn update_streaming_bar(
-    time: Res<Time>,
     state: Res<ZoneArrivalState>,
-    mut elapsed: Local<f32>,
     menu_help: Query<&Node, (With<MenuHelpBar>, Without<ZoneStreamingBarRoot>)>,
     mut root: Query<&mut Node, With<ZoneStreamingBarRoot>>,
-    mut text: Query<&mut Text, With<ZoneStreamingBarLabel>>,
 ) {
     let streaming = state.is_streaming();
     let menu_help_shown = menu_help.iter().any(|node| node.display != Display::None);
-    if !streaming {
-        *elapsed = 0.0;
-    } else {
-        *elapsed += time.delta_secs();
-    }
     let want = if streaming && !menu_help_shown {
         Display::Flex
     } else {
@@ -101,15 +80,6 @@ fn update_streaming_bar(
     for mut node in &mut root {
         if node.display != want {
             node.display = want;
-        }
-    }
-    if streaming {
-        let frame = (*elapsed / DOT_PERIOD_SECS) as usize;
-        for mut text in &mut text {
-            let next = label(frame);
-            if **text != next {
-                **text = next;
-            }
         }
     }
 }
@@ -174,11 +144,5 @@ mod tests {
         app.world_mut().get_mut::<Node>(help).unwrap().display = Display::Flex;
         app.update();
         assert_eq!(bar_display(&mut app), Display::None);
-    }
-
-    #[test]
-    fn the_label_puts_the_text_between_dots() {
-        assert_eq!(label(0), "  Downloading data  ");
-        assert_eq!(label(3), ". . . Downloading data . . .");
     }
 }

@@ -8,6 +8,8 @@ use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{EntityKind, Stage, Vec3 as WireVec3};
 
+use kuluu_render::hud::downloading_indicator::{spawn_downloading_indicator, DownloadingIndicator};
+
 use super::AppPhase;
 
 const FADE_OUT_SECS: f32 = 0.2;
@@ -42,8 +44,6 @@ const STREAMING_MAX_SECS: f32 = 45.0;
 /// this window, disconnect and return to the login screen (retail behavior).
 const POSITION_WAIT_TIMEOUT_SECS: f32 = 30.0;
 
-const LOADING_TEXT: &str = "Downloading data";
-
 /// The origin is the "unplaced" sentinel a first-login CHAR_PC carries before
 /// the cutscene quest sets the real spawn; any real zone position is far from
 /// it, so a per-axis epsilon cleanly separates the two.
@@ -62,10 +62,6 @@ fn position_is_real(pos: &WireVec3) -> bool {
     const EPS: f32 = 1e-2;
     pos.x.abs() > EPS || pos.y.abs() > EPS || pos.z.abs() > EPS
 }
-
-const DOT_FRAMES: [&str; 4] = ["   ", ".  ", ".. ", "..."];
-
-const DOT_PERIOD_SECS: f32 = 0.4;
 
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
 enum ZoneOverlayFade {
@@ -126,12 +122,6 @@ fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
 #[derive(Resource, Default)]
 struct HudVisibilityStash(std::collections::HashMap<Entity, Visibility>);
 
-#[derive(Resource, Default)]
-struct LoadingDots {
-    elapsed: f32,
-    last_frame: usize,
-}
-
 /// Growth of the zone's actor population during Streaming. The server sends a zone's actors
 /// some time after the world shows. Kuluu received them about 1 s after it on a GM change into
 /// West Ronfaure and about 26 s after it on the walked line into Southern San d'Oria.
@@ -186,9 +176,6 @@ struct PositionTimeoutFired(bool);
 #[derive(Component)]
 struct ZoneOverlayRoot;
 
-#[derive(Component)]
-struct ZoneOverlayLabel;
-
 type HudRootFilter = (
     With<Node>,
     Without<ChildOf>,
@@ -202,7 +189,6 @@ impl Plugin for ZoneTransitionOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
-            .init_resource::<LoadingDots>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<ZoneArrivalState>()
             .add_systems(OnEnter(AppPhase::InGame), spawn_zone_overlay)
@@ -256,16 +242,14 @@ fn spawn_zone_overlay(
             Pickable::IGNORE,
         ))
         .with_children(|p| {
-            p.spawn((
-                ZoneOverlayLabel,
-                Text::new(format!("{LOADING_TEXT}{}", DOT_FRAMES[0])),
+            spawn_downloading_indicator(
+                p,
                 TextFont {
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::WHITE.with_alpha(1.0)),
-                Pickable::IGNORE,
-            ));
+                Color::WHITE,
+            );
         });
 }
 
@@ -406,36 +390,27 @@ fn drive_zone_overlay_fade(
 
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
-    time: Res<Time>,
-    mut dots: ResMut<LoadingDots>,
-    mut root_q: Query<(&mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
-    mut label_q: Query<(&mut Text, &mut TextColor), With<ZoneOverlayLabel>>,
+    mut root_q: Query<(Entity, &mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
+    mut indicator_q: Query<(&ChildOf, &mut DownloadingIndicator)>,
 ) {
     let alpha = fade.alpha();
     let idle = matches!(*fade, ZoneOverlayFade::Idle);
     let want_display = if idle { Display::None } else { Display::Flex };
-    if let Ok((mut bg, mut node)) = root_q.single_mut() {
-        if node.display != want_display {
-            node.display = want_display;
-        }
-        if (bg.0.alpha() - alpha).abs() > 0.001 {
-            bg.0 = Color::BLACK.with_alpha(alpha);
-        }
+    let Ok((root, mut bg, mut node)) = root_q.single_mut() else {
+        return;
+    };
+    if node.display != want_display {
+        node.display = want_display;
+    }
+    if (bg.0.alpha() - alpha).abs() > 0.001 {
+        bg.0 = Color::BLACK.with_alpha(alpha);
     }
 
-    if idle {
-        dots.elapsed = 0.0;
-    } else {
-        dots.elapsed += time.delta_secs();
-    }
-    let frame = ((dots.elapsed / DOT_PERIOD_SECS) as usize) % DOT_FRAMES.len();
-    if let Ok((mut text, mut tc)) = label_q.single_mut() {
-        if frame != dots.last_frame {
-            dots.last_frame = frame;
-            **text = format!("{LOADING_TEXT}{}", DOT_FRAMES[frame]);
-        }
-        if (tc.0.alpha() - alpha).abs() > 0.001 {
-            tc.0 = Color::WHITE.with_alpha(alpha);
+    // Only the overlay's own indicator fades. The streaming bar's indicator is shown after the
+    // overlay goes idle at alpha 0.
+    for (parent, mut indicator) in &mut indicator_q {
+        if parent.parent() == root && (indicator.opacity - alpha).abs() > 0.001 {
+            indicator.opacity = alpha;
         }
     }
 }
@@ -643,5 +618,56 @@ mod tests {
             false,
         );
         assert_eq!(s, ZoneOverlayFade::Idle);
+    }
+
+    /// The streaming bar shows after the overlay has gone idle at alpha 0, so the overlay's fade
+    /// must leave the bar's indicator opaque.
+    #[test]
+    fn the_overlay_fade_leaves_the_streaming_bar_indicator_opaque() {
+        use super::super::zone_streaming_bar::{spawn_streaming_bar, ZoneStreamingBarRoot};
+        use kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, DownloadingIndicatorPlugin))
+            .init_resource::<ZoneOverlayFade>()
+            .init_resource::<HudVisibilityStash>()
+            .init_resource::<PositionTimeoutFired>()
+            .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
+            .add_systems(Update, apply_zone_overlay_alpha);
+        app.update();
+        *app.world_mut().resource_mut::<ZoneOverlayFade>() = ZoneOverlayFade::Idle;
+        app.update();
+        app.update();
+
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<Entity, With<ZoneStreamingBarRoot>>()
+            .single(world)
+            .unwrap();
+        let mut rows = world.query_filtered::<(&ChildOf, &Children), With<DownloadingIndicator>>();
+        let rows: Vec<(bool, Vec<Entity>)> = rows
+            .iter(world)
+            .map(|(parent, children)| (parent.parent() == bar, children.to_vec()))
+            .collect();
+        assert_eq!(rows.len(), 2, "one indicator on each surface");
+        for (on_bar, parts) in rows {
+            let mut label = None;
+            let mut dots = Vec::new();
+            for part in parts {
+                if let Some(color) = world.get::<TextColor>(part) {
+                    label = Some(color.0.alpha());
+                } else if let Some(bg) = world.get::<BackgroundColor>(part) {
+                    dots.push(bg.0.alpha());
+                }
+            }
+            assert_eq!(dots.len(), 8, "four circles on each side");
+            if on_bar {
+                assert_eq!(label, Some(1.0), "bar label stays opaque");
+                assert!(dots.iter().all(|alpha| *alpha > 0.0), "{dots:?}");
+            } else {
+                assert_eq!(label, Some(0.0), "idle overlay label is transparent");
+                assert!(dots.iter().all(|alpha| *alpha == 0.0), "{dots:?}");
+            }
+        }
     }
 }

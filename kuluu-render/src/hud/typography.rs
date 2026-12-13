@@ -14,7 +14,8 @@ pub enum HudFace {
     Oblique,
 }
 
-/// Catalogue counter cells, small section headings and compass cardinals use the selected HUD face.
+/// Catalogue counter cells, small section headings, compass cardinals and the "Downloading data"
+/// label use the selected HUD face.
 #[derive(Component)]
 pub struct CatalogueItalic;
 
