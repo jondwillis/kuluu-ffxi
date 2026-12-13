@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.41",
+  "feeds": [
+    "kuluu-next-zdd.32.35",
+    "kuluu-next-f6s0.21.6"
+  ],
+  "status": "reference observation on a local lock server plus recomp research; no Kuluu check; no scorecard row changed",
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "baseline (launcher), plus an observational Lua addon that logs incoming s2c 0x061 and 0x063 and outgoing c2s 0x116",
+    "reference_host": "JonathaMini8044 (Mac mini), 1280x748 window, ephemeral local server slot 0 (private database copy of the trial baseline)",
+    "observer": "w-res-u, 2026-12-13",
+    "fixture": "char 13 Surveythrr (Lv99 Summoner), account copy xssv3ref1114; unity_system rows changed by UPDATE on the private copy; char_profile.unity_leader set offline before login; accolades left at 0",
+    "baseline_before_staging": "char_profile.unity_leader 0; char_points unity/current/prev accolades 0; unity_system leader 1 = members_current 3, points_current 5, members_prev 3, points_prev 0.6, leaders 2 to 11 all zero",
+    "restored": "All staged rows were set back to the baseline by UPDATE and checked by SELECT before 'local 0 lock release' discarded the copy."
+  },
+  "route": "Main menu > Status > Unity (after Currencies 2) > Unity Info, and > Ranking Info > Ranking Results or Partial Ranking Results. The server reads unity_system again for each c2s 0x116, which the client sends when the Unity submenu opens, so an UPDATE takes effect without a new login. unity_leader arrives in s2c 0x061 at login and needs a new login.",
+  "unity_ids": {
+    "1": "Pieuje",
+    "2": "Ayame",
+    "3": "Invincible Shield",
+    "4": "Apururu",
+    "5": "Maat",
+    "6": "Aldo",
+    "7": "Jakoh Wahcondalo",
+    "8": "Naja Salaheem",
+    "9": "Flaviria",
+    "10": "Yoran-Oran",
+    "11": "Sylvie"
+  },
+  "answer": {
+    "summary": "Member counts divide points. The shown pt of a Unity is its points over its members, rounded toward zero, and 0 when members is 0. The rank is the standard competition rank of that pt among the 11 Unities: equal pt share a rank and the next distinct pt takes its list position. Kuluu's rule in UnityInfoValues::standing gives the same rank and pt for every observed case. Three display rules are missing from Kuluu: the 999999 pt cap, the '--' text for an all-zero period, and the 17-bit Unity Points field.",
+    "slot_mapping": "Unchanged from w-res-q: the client reads Unity n from array word n, which is the server's word for Unity n-1. Unity 1 reads the header word (members 264, points 519 previous or 520 current on this server), so it shows 1pt. The server's Unity 11 word is never read. Case K set server Unity 11 current to 9999999 points with 1 member, and no row or rank changed.",
+    "pt_rule": {
+      "value": "points / members as unsigned 32-bit integers, truncated; 0 when members is 0",
+      "display_cap": "Both the Unity Information page and the ranking lists draw at most 999999. The cap applies to the drawn number only; the rank uses the uncapped value.",
+      "evidence": "Cases H, K and L. 5000000/1 drew 999999pt on the Partial list and on Unity Info (case L). 2/4 drew 0pt. 10/3 and 7/2 both drew 3pt. Members 0 with 80 points sorted below every Unity with 1pt (case H), so it was 0."
+    },
+    "rank_rule": {
+      "value": "1 + the number of Unities (of the 11 the client reads) whose pt is greater. Ties share a rank.",
+      "all_zero": "When every pt of the period is 0, the client skips the sort and its rank lookup gives 0. The Unity Information page then draws menu text entry 0x1b2 ('--') in place of the rank and pt. Not observed live: on this server the header word always gives Unity 1 at least 1pt.",
+      "rank_text": "Ranks 1 to 3 are menu text entries 0x1b3 to 0x1b5 ('1', '2', '3'); larger ranks format entry 0x1b6 ('%d'). The menu text is ROM/165/77.DAT (file id 55653) on game 30261102_0, the same table as the Unity names at 0x1a3 to 0x1ad."
+    },
+    "ranking_lists": {
+      "rows": "Each list holds the 11 Unities sorted by pt descending, ties by Unity id ascending. Each row shows the competition rank, the Unity name and '<pt>pt' with the 999999 cap. Unity 1 is listed like any other Unity.",
+      "capacity": "10 rows. The 11th Unity in sort order is not listed. 8 rows are visible at once and the rest scroll. Run G's missing Unity 1 came from this cap, not from an exclusion.",
+      "evidence": "Cases H and K, both lists"
+    },
+    "s2c_0x061_dword_0x58": {
+      "layout": "bits 0 to 4: Unity id; bits 5 to 9: a separate 5-bit field; bits 10 to 26: Unity Points (17 bits). Provenance: recomp of this build, confirmed by the traced value 0x26 (Unity 6, field 1, 0 points) in cases H and K.",
+      "unity_points_width": "The Unity Points box and the second reader of this field mask 17 bits (dword >> 10 & 0x1ffff), not 16. The w-res-q record says 16 bits; this record corrects it. Values 65536 to 99999 need the 17th bit.",
+      "bits_5_to_9": "The client stores the dword. The getters for bits 5 to 9 and for the whole dword have no static callers and no pointer references in FFXiMain of this build. No client behavior depends on bits 5 to 9. Their server meaning is not established; this server sent 1 or 2."
+    }
+  },
+  "recomp_locators": {
+    "note": "Function addresses in the generated recomp of pin 4cb22de, for re-checking. They describe behavior above; no generated code is copied here.",
+    "s2c_0x063_handler": "0x10099270 (type 7 stores 32 words from packet offset 0x0C into the period and block arrays; block 1 members, block 2 points)",
+    "rank_compute": "0x100fdfd0 (12 entries, pt by truncating division, id 0 forced to 0, sort skipped when all 0)",
+    "rank_compare": "0x100fdf60 (pt descending, then id ascending)",
+    "rank_lookup": "0x100fe070 (competition rank, 0 for an invalid id or an all-zero period)",
+    "pt_lookup": "0x100fe0d0, wrapper 0x100fe100",
+    "unity_info_page": "near 0x10231379 (999999 cap, '--' for rank 0)",
+    "rank_text": "0x100a37a0",
+    "ranking_list": "0x10232fd0, rows 0x10232e50",
+    "s2c_0x061_handler": "0x100994a0 (stores the dword at packet offset 0x58)",
+    "unity_points_readers": "0x1014d979 (HUD box), 0x10234d0e (colored differently at 99999)",
+    "unused_getters": "0x100a3620 (bits 5 to 9), 0x100a3630 (whole dword)"
+  },
+  "cases": [
+    {
+      "id": "H",
+      "viewer": "unity_leader 6 (Aldo), new login",
+      "fixture": "unity_system rows 1 to 11 as members:points. Previous: 4:30, 1:9, 10:100, 3:20, 7:50, 0:80, 2:3, 5:61, 20:39, 6:35, 1:999. Current: 3:10, 1:5000000, 2:7, 9:99, 1:11, 4:2, 8:64, 0:0, 3:29, 100:250, 5:5.",
+      "trace": "The 0x063 type 7 arrays at login and at Unity submenu entry carried these words after the header word.",
+      "shown": {
+        "unity_info": "Aldo; Ranking Results 4, 7pt; Partial Ranking Results 2, 11pt; Personal 0pt; Partial Personal 0pt",
+        "ranking_results": "1 Flaviria 12pt; 2 Apururu 10pt; 3 Invincible Shield 9pt; 4 Ayame 7pt; 4 Aldo 7pt; 6 Maat 6pt; 7 Sylvie 5pt; 8 Pieuje 1pt; 8 Naja Salaheem 1pt; 8 Yoran-Oran 1pt (Jakoh Wahcondalo, 0pt, not listed)",
+        "partial_ranking_results": "1 Invincible Shield 999999pt; 2 Maat 11pt; 2 Aldo 11pt; 4 Yoran-Oran 9pt; 5 Naja Salaheem 8pt; 6 Ayame 3pt; 6 Apururu 3pt; 8 Sylvie 2pt; 9 Pieuje 1pt; 10 Jakoh Wahcondalo 0pt (Flaviria, members 0, not listed)"
+      },
+      "kuluu_rule": "matches rank and pt for both periods; Kuluu would draw 5000000pt where the reference draws 999999pt"
+    },
+    {
+      "id": "K",
+      "viewer": "unity_leader 6 (Aldo), same login as H",
+      "fixture": "Case H with three UPDATEs and no new login: previous row 4 members 3 to 1; current row 10 members 100 to 1; current row 11 set to 1:9999999 as a control.",
+      "trace": "The arrays at the next Unity submenu entry carried the new words.",
+      "shown": {
+        "unity_info": "Aldo; Ranking Results 5, 7pt; Partial Ranking Results 3, 11pt",
+        "ranking_results": "1 Maat 20pt; 2 Flaviria 12pt; 3 Apururu 10pt; 4 Invincible Shield 9pt; 5 Ayame 7pt; 5 Aldo 7pt; 7 Sylvie 5pt; 8 Pieuje 1pt; 8 Naja Salaheem 1pt; 8 Yoran-Oran 1pt",
+        "partial_ranking_results": "1 Invincible Shield 999999pt; 2 Sylvie 250pt; 3 Maat 11pt; 3 Aldo 11pt; 5 Yoran-Oran 9pt; 6 Naja Salaheem 8pt; 7 Ayame 3pt; 7 Apururu 3pt; 9 Pieuje 1pt; 10 Jakoh Wahcondalo 0pt"
+      },
+      "kuluu_rule": "matches rank and pt; the control row changed nothing, as Kuluu's shift predicts"
+    },
+    {
+      "id": "L",
+      "viewer": "unity_leader 3 (Invincible Shield), new login, case K rows",
+      "shown": {
+        "unity_info": "Invincible Shield; Ranking Results 4, 9pt; Partial Ranking Results 1, 999999pt; Personal 0pt; Partial Personal 0pt; Unity Points box 0/99999"
+      },
+      "kuluu_rule": "rank matches; Kuluu would draw 5000000pt"
+    }
+  ],
+  "evidence_locators": {
+    "captures": "build/w-res-u/cap/ on JonathaMini8044 (local, not committed): H_info, H_rankprev, H_rankprev_end, H_rankcur, H_rankcur_end, K_rankprev, K_rankprev_end, K_rankcur, K_rankcur_end, K_info2, L_info (each *_ref.png)",
+    "traces": "build/w-res-u/runH.txt (cases H and K, MARK-H-open and MARK-K-open sections) and build/w-res-u/runL.txt (local, not committed)"
+  },
+  "differences_from_kuluu": [
+    {
+      "row": "Unity Information: pt over 999999",
+      "reason_class": "needs-fix",
+      "note": "Reference draws 999999pt for any larger value on the page and in both lists. Kuluu draws the full value. The rank must still use the uncapped value."
+    },
+    {
+      "row": "Unity Information: all-zero period",
+      "reason_class": "needs-fix",
+      "note": "Reference draws '--' (menu text 0x1b2) for the rank row when every pt of the period is 0. Kuluu draws '1  0pt'. Derived from the recomp; not reachable on this server without packet edits."
+    },
+    {
+      "row": "Unity Points field width (s2c 0x061 dword 0x58)",
+      "reason_class": "needs-fix",
+      "note": "Reference reads 17 bits (>> 10 & 0x1ffff). ffxi-proto UnityEvaluation::decode masks 16 bits into a u16, so values 65536 to 99999 wrap."
+    },
+    {
+      "row": "Ranking Info lists (Ranking Results, Partial Ranking Results)",
+      "reason_class": "needs-fix",
+      "note": "Kuluu has no list page; kuluu-next-f6s0.21.6 owns it. Its rows, order, ties and 10-row capacity are recorded above."
+    },
+    {
+      "row": "Rank and pt rule with unequal member counts",
+      "reason_class": "none",
+      "note": "No difference: Kuluu's rule gives the reference values in cases H, K and L."
+    }
+  ],
+  "remaining": [
+    "Server meaning of 0x061 dword bits 5 to 9. The client does not use them, so they need no Kuluu behavior.",
+    "The '--' all-zero display was not observed live.",
+    "Points of 2^31 or more were not staged; the recomp reads them as unsigned.",
+    "Whether the header word at 0x063 offset 0x10 is the retail layout (carried over from w-res-q)."
+  ]
+}
