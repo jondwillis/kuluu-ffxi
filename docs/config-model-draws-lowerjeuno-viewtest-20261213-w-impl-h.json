@@ -1,0 +1,50 @@
+{
+ "id": "config-model-draws-lowerjeuno-viewtest-20261213-w-impl-h",
+ "bead": [
+  "kuluu-next-vxne.6.13",
+  "kuluu-next-fk50.90"
+ ],
+ "setup": "Lower Jeuno -76.5/0/-113.3 zone 245, local lock-server slot 0, accounts svnat1111/svref1111, reference xi-ref-modeldraw baseline, Kuluu build of w-impl-b-actorview 99655e4f1 (baseline menus, Clipping 25), game 30261102_0. Kuluu chase yaw -pi/2 (not reset to heading 0).",
+ "trials": {
+  "25": {
+   "limit": 25,
+   "ref_counter": 30,
+   "ref_submitted": 26,
+   "kuluu_candidates": 45,
+   "kuluu_submitted": 24,
+   "ref_only": [
+    49,
+    66
+   ],
+   "kuluu_only": []
+  },
+  "37": {
+   "limit": 37,
+   "ref_counter": 30,
+   "ref_submitted": 30,
+   "kuluu_candidates": 45,
+   "kuluu_submitted": 28,
+   "ref_only": [
+    49,
+    66
+   ],
+   "kuluu_only": []
+  },
+  "50": {
+   "limit": 50,
+   "ref_counter": 29,
+   "ref_submitted": 29,
+   "kuluu_candidates": 45,
+   "kuluu_submitted": 28,
+   "ref_only": [
+    49,
+    66
+   ],
+   "kuluu_only": [
+    58
+   ]
+  }
+ },
+ "finding": "Budget mechanism agrees: both clients hold back 4 candidates at limit 25 (reference 30 to 26, Kuluu 28 to 24) and none at 37 and 50. Candidate sets differ by idx 66 Yatniel (race 0, vxne.6.15) and idx 49 Nakho Jawantal (Kuluu meshes 20, visible 0 at 23.8 yalms, 6 yalms below the player; view test and 35 yalm radius both admit it by calculation, cause open). idx 58 Navisse differs by NPC walk. The reference limit 25 count includes 2 over_limit calls still submitted.",
+ "raw": "build/w-impl-h/rec_*.json (not committed)"
+}
