@@ -217,11 +217,9 @@
   {
    "family": "npc",
    "scenario": "Event choice menu placement above the chat log; log kept; no target box or marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-2okx",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh55 vs nat-sh55, Kuluu build 29e27e452c081f50; pairs/hf-b, hf-e, hf-h",
-   "reason_class": "needs-fix",
-   "reason": "Reference puts the event choice box above the chat log, keeps the log and hides the target box and marker; Kuluu puts the box in the log's place, shrinks or hides the log and keeps the target box and marker.",
+   "evidence": "artifacts/zqlo3-catalogue-pointer-20261212/evp.png (ref over Kuluu, release build of main f761f0dc6, local server, !cs 862 Explorer Moogle choice in Northern San d'Oria, 2026-12-12 implement-c262-w46; window above chat log, log kept, no target box or marker on either side; ev2_ref/ev2_kuluu)",
    "identity": "november"
   },
   {
@@ -684,12 +682,10 @@
   {
    "family": "npc",
    "scenario": "Event choice menus keep the chat log drawn while open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-2okx",
-   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/03-menu-bottom/crop.png, un/10-cancel",
-   "identity": "november",
-   "reason": "Reference keeps the log under every open menu; Kuluu hides it about 5 s after a menu opens.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/zqlo3-catalogue-pointer-20261212/evp.png (ref over Kuluu, release build of main f761f0dc6, local server, !cs 862 Explorer Moogle choice in Northern San d'Oria, 2026-12-12 implement-c262-w46; window above chat log, log kept, no target box or marker on either side; ev2_ref/ev2_kuluu)",
+   "identity": "november"
   },
   {
    "family": "npc",
