@@ -128,16 +128,6 @@ pub const fn battle_status(self_server_status: u8) -> bool {
     self_server_status == ffxi_proto::decode::animation::ATTACK || self_server_status == STATUS_DEAD
 }
 
-/// Whether `routine` belongs to the hit-reaction chain: the `chit` spark that the damage
-/// routine links onto the attacker and the `hi??` reactions on the victim. With only
-/// Party -> monster ON the reference removed these sparks both for a party member hitting a
-/// monster and for a monster hitting a party member (D-T5 in
-/// docs/chat-filters-damage-matrix-paired-observations-20261202.json), so one relation bit
-/// removes both directions.
-fn is_hit_chain(routine: [u8; 4]) -> bool {
-    routine == *b"chit" || routine.starts_with(b"hi")
-}
-
 /// What the effect scheduler reads to admit an effect.
 #[derive(SystemParam)]
 pub struct EffectGate<'w, 's> {
@@ -172,10 +162,7 @@ impl EffectGate<'_, '_> {
             return false;
         };
         let target_party = target.map_or(Some(source_party), party_of);
-        target_party.is_some_and(|target_party| {
-            filter.removes(source_party, target_party)
-                || (is_hit_chain(routine) && filter.removes(target_party, source_party))
-        })
+        target_party.is_some_and(|target_party| filter.removes(source_party, target_party))
     }
 }
 
@@ -279,7 +266,10 @@ mod tests {
     }
 
     #[test]
-    fn hit_chain_effects_are_removed_in_both_directions_of_one_relation() {
+    fn hit_chain_is_removed_only_from_attacker_to_victim() {
+        // Reference observer with only Party -> monster ON: a party member hitting a monster
+        // loses the spark, a monster hitting a party member keeps it (paired trial
+        // kuluu-next-vxne.4.7, 2026-12-13).
         let mut world = World::new();
         world.insert_resource(EffectFilter::from_relations(
             1 << (EffectParty::Party.index() * 4 + EffectParty::Monster.index()),
@@ -290,29 +280,30 @@ mod tests {
         let mut scene = SceneState::default();
         scene.snapshot.party = vec![member(1, 0), member(9, 0)];
         world.insert_resource(scene);
-        let spawn = |world: &mut World, id, kind| {
-            world
-                .spawn(WorldEntity {
-                    id,
-                    act_index: 0,
-                    kind,
-                })
-                .id()
-        };
-        let mob = spawn(&mut world, 7, EntityKind::Mob);
-        let partner = spawn(&mut world, 9, EntityKind::Pc);
+        let mob = world
+            .spawn(WorldEntity {
+                id: 7,
+                act_index: 0,
+                kind: EntityKind::Mob,
+            })
+            .id();
+        let partner = world
+            .spawn(WorldEntity {
+                id: 9,
+                act_index: 0,
+                kind: EntityKind::Pc,
+            })
+            .id();
         let removed = world
             .run_system_once(move |gate: EffectGate| {
                 (
                     gate.removes(partner, Some(mob), *b"chit"),
                     gate.removes(mob, Some(partner), *b"chit"),
-                    gate.removes(partner, Some(mob), *b"hi29"),
                     gate.removes(mob, Some(partner), *b"hi29"),
-                    gate.removes(mob, Some(partner), *b"sp01"),
                 )
             })
             .unwrap();
-        assert_eq!(removed, (true, true, true, true, false));
+        assert_eq!(removed, (true, false, false));
     }
 
     #[test]
