@@ -10,12 +10,22 @@
 //! The reference creates an actor for an NPC only while it is within 35 yalms
 //! of the local player. A farther NPC keeps its entity record, name plate and
 //! target data but has no body, so it takes no budget position and no mesh.
+//! The radius is measured on the ground plane, so height difference does not
+//! count.
+//!
+//! The reference view test of an actor body has no left or right plane. A body
+//! is in view when its middle is not behind the camera and a sphere of
+//! [`ACTOR_VIEW_MARGIN`] around it reaches between the top and bottom planes
+//! of the view. Body meshes therefore skip Bevy frustum culling, and this pass
+//! leaves out the bodies that fail the reference test.
 
 use std::any::TypeId;
 use std::collections::{HashMap, HashSet};
 
-use bevy::camera::primitives::{Aabb, Frustum};
-use bevy::camera::visibility::{InheritedVisibility, VisibilitySystems, VisibleEntities};
+use bevy::camera::primitives::Aabb;
+use bevy::camera::visibility::{
+    InheritedVisibility, NoFrustumCulling, VisibilitySystems, VisibleEntities,
+};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
@@ -32,6 +42,11 @@ pub const MAX_LIMIT: u16 = 50;
 
 /// Distance from the local player beyond which an NPC has no body.
 pub const NPC_ACTOR_RADIUS: f32 = 35.0;
+
+/// Sphere radius, in yalms, around the middle of a body for the top and bottom
+/// plane test. Hume bodies were called up to 1.12 and hidden from 1.66 outside
+/// a plane, so the value is the middle of that bracket.
+pub const ACTOR_VIEW_MARGIN: f32 = 1.4;
 
 /// Orders the budget pass after Bevy classifies camera visibility.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -50,7 +65,10 @@ impl Plugin for ActorDrawBudgetPlugin {
             )
             .add_systems(
                 PostUpdate,
-                apply_actor_draw_budget.in_set(ActorDrawBudgetSet),
+                (
+                    skip_frustum_culling_for_bodies.before(VisibilitySystems::CheckVisibility),
+                    apply_actor_draw_budget.in_set(ActorDrawBudgetSet),
+                ),
             );
     }
 }
@@ -127,7 +145,59 @@ struct Body {
     parts: Vec<Entity>,
     key: f32,
     visible: bool,
-    in_frustum: bool,
+    min: Vec3,
+    max: Vec3,
+}
+
+/// Lets the reference view test, not Bevy's frustum, decide body visibility.
+fn skip_frustum_culling_for_bodies(
+    bodies: Query<Entity, (With<FfxiActorMeshChild>, Without<NoFrustumCulling>)>,
+    mut commands: Commands,
+) {
+    for part in &bodies {
+        commands.entity(part).insert(NoFrustumCulling);
+    }
+}
+
+/// The camera pose and vertical half-angle tangent for the reference view test.
+struct ViewTest {
+    eye: Vec3,
+    forward: Vec3,
+    up: Vec3,
+    half_tan: Option<f32>,
+}
+
+impl ViewTest {
+    /// True when a body with world bounds `min`..`max` passes the reference test.
+    fn admits(&self, min: Vec3, max: Vec3) -> bool {
+        let rel = (min + max) * 0.5 - self.eye;
+        let depth = rel.dot(self.forward);
+        if depth < 0.0 {
+            return false;
+        }
+        let Some(t) = self.half_tan else {
+            return true;
+        };
+        let up = rel.dot(self.up);
+        let norm = (1.0 + t * t).sqrt();
+        let top = (t * depth - up) / norm;
+        let bottom = (t * depth + up) / norm;
+        top >= -ACTOR_VIEW_MARGIN && bottom >= -ACTOR_VIEW_MARGIN
+    }
+}
+
+fn extend_bounds(aabb: &Aabb, world: &GlobalTransform, min: &mut Vec3, max: &mut Vec3) {
+    let affine = world.affine();
+    for sx in [-1.0, 1.0] {
+        for sy in [-1.0, 1.0] {
+            for sz in [-1.0, 1.0] {
+                let local = aabb.center + aabb.half_extents * Vec3A::new(sx, sy, sz);
+                let p = Vec3::from(affine.transform_point3a(local));
+                *min = min.min(p);
+                *max = max.max(p);
+            }
+        }
+    }
 }
 
 fn farthest_depth(aabb: &Aabb, world: &GlobalTransform, eye: Vec3, forward: Vec3) -> f32 {
@@ -182,7 +252,10 @@ fn apply_actor_draw_budget(
     queries: BodyQueries,
     mut order: ResMut<ActorDrawOrder>,
     mut seen_events: Local<u64>,
-    mut cameras: Query<(&Frustum, &GlobalTransform, &mut VisibleEntities), With<OperatorCamera>>,
+    mut cameras: Query<
+        (Option<&Projection>, &GlobalTransform, &mut VisibleEntities),
+        With<OperatorCamera>,
+    >,
     marked: Query<Entity, With<BudgetCulled>>,
     mut commands: Commands,
 ) {
@@ -212,11 +285,20 @@ fn apply_actor_draw_budget(
             *order = ActorDrawOrder::default();
         }
     }
-    let Some((frustum, cam, mut view)) = cameras.iter_mut().next() else {
+    let Some((projection, cam, mut view)) = cameras.iter_mut().next() else {
         return;
     };
     let eye = cam.translation();
     let forward = cam.forward().as_vec3();
+    let test = ViewTest {
+        eye,
+        forward,
+        up: cam.up().as_vec3(),
+        half_tan: match projection {
+            Some(Projection::Perspective(p)) => Some((p.fov * 0.5).tan()),
+            _ => None,
+        },
+    };
     let player = owners
         .iter()
         .find(|(_, is_self, _)| *is_self)
@@ -231,13 +313,21 @@ fn apply_actor_draw_budget(
             parts: Vec::new(),
             key: f32::MIN,
             visible: false,
-            in_frustum: false,
+            min: Vec3::MAX,
+            max: Vec3::MIN,
         });
         body.parts.push(part);
         body.key = body.key.max(farthest_depth(aabb, world, eye, forward));
         body.visible |= inherited.get();
-        body.in_frustum |= frustum.intersects_obb(aabb, &world.affine(), true, true);
+        extend_bounds(aabb, world, &mut body.min, &mut body.max);
     }
+    let out_of_view: HashSet<Entity> = bodies
+        .iter()
+        .filter(|(e, b)| {
+            !test.admits(b.min, b.max) && !owners.get(**e).is_ok_and(|(_, is_self, _)| is_self)
+        })
+        .map(|(e, _)| *e)
+        .collect();
 
     let beyond: HashSet<Entity> = bodies
         .keys()
@@ -248,7 +338,8 @@ fn apply_actor_draw_budget(
             };
             entity.kind == EntityKind::Npc
                 && player.zip(at).is_some_and(|(p, at)| {
-                    at.translation().distance_squared(p) > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
+                    let d = at.translation() - p;
+                    d.x * d.x + d.z * d.z > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
                 })
         })
         .collect();
@@ -262,7 +353,7 @@ fn apply_actor_draw_budget(
         limit.0.clamp(MIN_LIMIT, MAX_LIMIT),
         |e| {
             let b = &bodies[&e];
-            b.visible && b.in_frustum && b.key >= 0.0
+            b.visible && !out_of_view.contains(&e)
         },
         |e| {
             let Ok((entity, is_self, _)) = owners.get(e) else {
@@ -275,6 +366,7 @@ fn apply_actor_draw_budget(
     let hidden_parts: HashSet<Entity> = culled
         .iter()
         .chain(beyond.iter())
+        .chain(out_of_view.iter())
         .flat_map(|e| bodies[e].parts.iter().copied())
         .collect();
     if !hidden_parts.is_empty() {
@@ -296,8 +388,6 @@ fn apply_actor_draw_budget(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::camera::CameraProjection;
-    use bevy::shape::ViewFrustum;
     use kuluu_snapshot::EntityKind;
 
     struct Scene {
@@ -313,20 +403,18 @@ mod tests {
             .init_resource::<ActorDrawOrder>()
             .init_resource::<CutsceneActorState>()
             .add_systems(Update, apply_actor_draw_budget);
-        let proj = PerspectiveProjection {
+        let projection = Projection::Perspective(PerspectiveProjection {
             fov: 1.2,
             aspect_ratio: 1.0,
             near: 0.1,
             far: 1000.0,
             ..default()
-        }
-        .get_clip_from_view();
-        let frustum = Frustum(ViewFrustum::from_clip_from_world(&proj));
+        });
         let cam = app
             .world_mut()
             .spawn((
                 OperatorCamera,
-                frustum,
+                projection,
                 GlobalTransform::IDENTITY,
                 VisibleEntities::default(),
             ))
@@ -456,7 +544,7 @@ mod tests {
     }
 
     #[test]
-    fn behind_camera_hidden_and_off_screen_bodies_take_no_position() {
+    fn behind_camera_hidden_and_above_view_bodies_take_no_position() {
         let mut s = scene(30);
         s.limit(25);
         s.settle();
@@ -470,9 +558,42 @@ mod tests {
         world
             .entity_mut(s.parts[2])
             .insert(GlobalTransform::from_translation(Vec3::new(
-                900.0, 0.0, -20.0,
+                0.0, 900.0, -20.0,
             )));
-        assert_eq!(s.settle(), vec![27, 28, 29]);
+        assert_eq!(s.settle(), vec![0, 2, 27, 28, 29]);
+    }
+
+    #[test]
+    fn body_far_to_the_side_stays_in_view_and_takes_a_position() {
+        let mut s = scene(1);
+        s.app
+            .world_mut()
+            .entity_mut(s.parts[0])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                60.0, -1.0, -5.0,
+            )));
+        assert!(s.settle().is_empty());
+    }
+
+    #[test]
+    fn top_and_bottom_planes_keep_the_margin() {
+        let test = ViewTest {
+            eye: Vec3::ZERO,
+            forward: Vec3::NEG_Z,
+            up: Vec3::Y,
+            half_tan: Some(1.0),
+        };
+        let at = |y: f32| {
+            let c = Vec3::new(0.0, y, -10.0);
+            test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5))
+        };
+        let edge = 10.0 + ACTOR_VIEW_MARGIN * 2f32.sqrt();
+        assert!(at(edge - 0.1));
+        assert!(!at(edge + 0.1));
+        assert!(at(-(edge - 0.1)));
+        assert!(!at(-(edge + 0.1)));
+        let behind = Vec3::new(0.0, 0.0, 0.2);
+        assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
     }
 
     #[test]
@@ -560,6 +681,30 @@ mod tests {
         assert!(!left_out.contains(&0), "34 yalms: body kept");
         // 29 counted bodies at limit 25: the budget still culls its own share.
         assert_eq!(left_out.len(), 1 + 29 - 24);
+    }
+
+    #[test]
+    fn npc_radius_ignores_height_difference() {
+        let mut s = scene(1);
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[0])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                3.15, 6.1, -34.55,
+            )));
+        assert!(
+            s.settle().is_empty(),
+            "34.7 yalms on the ground plane, 6.1 up"
+        );
     }
 
     #[test]
