@@ -1,6 +1,12 @@
 //! Blue Magic set-point records qualified by docs/blue-set-cost-resource-observations.json.
 
+use crate::menu_text::MenuTextTable;
 use crate::{DatError, DatRoot};
+
+/// English Blue Magic description table (logical text file 55685). Japanese is 55565.
+pub const BLUE_MAGIC_DESCRIPTION_FILE_ID: u32 = 55685;
+/// Entry texts that stand for "no description" in the English table.
+const PLACEHOLDERS: [&str; 3] = ["a line help text", "Help Text", "Help"];
 
 pub const BLUE_MAGIC_SET_COST_FILE_ID: u32 = 90;
 const RECORD_COUNT: usize = 256;
@@ -18,6 +24,57 @@ pub struct BlueMagicSetCostRecord {
     pub point_cost: u8,
     /// Preserved bytes without family, trait, level, or validity interpretation.
     pub opaque_metadata: [u8; 4],
+}
+
+impl BlueMagicSetCostRecord {
+    /// One-based entry of the Blue Magic description table; zero means none.
+    pub fn description_entry(&self) -> u8 {
+        self.opaque_metadata[0]
+    }
+
+    /// Level byte of the record; 255 marks an unused record.
+    pub fn level(&self) -> u8 {
+        self.opaque_metadata[2]
+    }
+}
+
+/// Blue Magic description table. Each entry holds the description, an optional stat line and
+/// a "Job Trait:" line as literal text, separated by newlines.
+#[derive(Debug, Clone, Default)]
+pub struct BlueMagicDescriptions {
+    table: MenuTextTable,
+}
+
+impl BlueMagicDescriptions {
+    pub fn open(root: &DatRoot) -> Self {
+        Self {
+            table: MenuTextTable::open_from_root(root, BLUE_MAGIC_DESCRIPTION_FILE_ID),
+        }
+    }
+
+    pub fn from_entries(entries: Vec<String>) -> Self {
+        Self {
+            table: MenuTextTable::from_entries(entries),
+        }
+    }
+
+    /// Body lines of the record's entry. Empty for a missing, out-of-range or placeholder entry.
+    pub fn lines(&self, record: &BlueMagicSetCostRecord) -> Vec<String> {
+        let Some(entry) = record.description_entry().checked_sub(1) else {
+            return Vec::new();
+        };
+        let Some(text) = self.table.get(u16::from(entry)) else {
+            return Vec::new();
+        };
+        if !text.is_ascii() || PLACEHOLDERS.contains(&text.trim()) {
+            return Vec::new();
+        }
+        text.lines()
+            .map(str::trim_end)
+            .filter(|line| !line.is_empty())
+            .map(str::to_string)
+            .collect()
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -229,5 +286,57 @@ mod tests {
             );
         }
         assert!(seen.into_iter().all(|present| present));
+    }
+
+    fn record(entry: u8) -> BlueMagicSetCostRecord {
+        BlueMagicSetCostRecord {
+            relative_index: BlueMagicRelativeIndex(0),
+            point_cost: 1,
+            opaque_metadata: [entry, 0, 0, 0],
+        }
+    }
+
+    #[test]
+    fn description_lines_skip_placeholders_and_missing_entries() {
+        let table = BlueMagicDescriptions::from_entries(vec![
+            "Poisons.\nMND+2\nJob Trait: Clear Mind (4)".into(),
+            "\n".into(),
+            "a line help text\n".into(),
+        ]);
+        assert_eq!(
+            table.lines(&record(1)),
+            ["Poisons.", "MND+2", "Job Trait: Clear Mind (4)"]
+        );
+        for entry in [0, 2, 3, 4] {
+            assert!(table.lines(&record(entry)).is_empty(), "entry {entry}");
+        }
+    }
+
+    #[test]
+    fn installed_descriptions_match_the_recorded_pane_text() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if !crate::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
+            return;
+        }
+        let costs = BlueMagicSetCosts::open(&root).unwrap();
+        let text = BlueMagicDescriptions::open(&root);
+        let lines = |spell: u16| {
+            let record = costs
+                .lookup(BlueMagicRelativeIndex((spell - 512) as u8))
+                .unwrap();
+            text.lines(&record)
+        };
+        assert_eq!(
+            lines(513),
+            [
+                "Poisons enemies within range and gradually reduces their HP.",
+                "MND+2",
+                "Job Trait: Clear Mind (4)"
+            ]
+        );
+        assert_eq!(lines(517).len(), 2);
+        assert!(lines(591)[0].starts_with("Deals fire breath damage"));
     }
 }

@@ -282,12 +282,27 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
     let Some(detail) = &data.detail else {
         return;
     };
-    label(p, detail.name.clone(), 11.0, theme::TITLE);
-    if let Some(family) = &detail.family {
-        label(p, format!("({family})"), 11.0, theme::MUTED);
-    }
+    p.spawn(Node {
+        justify_content: JustifyContent::SpaceBetween,
+        column_gap: space::GUTTER.val(),
+        width: Val::Percent(100.0),
+        ..default()
+    })
+    .with_children(|header| {
+        label(header, detail.name.clone(), 11.0, theme::TITLE);
+        if let Some(family) = &detail.family {
+            label(header, format!("({family})"), 11.0, theme::MUTED);
+        }
+    });
+    // Each body line is its own text node, so Bevy wraps it at the pane width on word
+    // boundaries and the pane grows with the wrapped line count.
     for line in detail.description.lines() {
-        label(p, line.to_string(), 11.0, theme::TEXT);
+        p.spawn(Node {
+            width: Val::Percent(100.0),
+            padding: UiRect::left(space::GUTTER.val()),
+            ..default()
+        })
+        .with_children(|body| label(body, line.to_string(), 11.0, theme::TEXT));
     }
     let mut facts = Vec::new();
     if let Some(level) = detail.level {

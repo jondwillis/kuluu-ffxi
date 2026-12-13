@@ -2,7 +2,9 @@ use super::catalogue_menu::{active_action, magic_sort_page, MagicSortPage};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
 
-use ffxi_dat::blue_magic_set_costs::{BlueMagicRelativeIndex, BlueMagicSetCosts};
+use ffxi_dat::blue_magic_set_costs::{
+    BlueMagicDescriptions, BlueMagicRelativeIndex, BlueMagicSetCosts,
+};
 use ffxi_dat::spell_catalog::SpellId;
 use kuluu_render::hud::blue_spell_editor::{
     self as editor, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus, Row, ViewData,
@@ -41,6 +43,7 @@ pub(super) struct BlueSpellsState {
 struct CostSource {
     root: Option<Arc<ffxi_dat::DatRoot>>,
     costs: Option<Arc<BlueMagicSetCosts>>,
+    descriptions: Option<Arc<BlueMagicDescriptions>>,
 }
 
 /// A request awaiting the server's reply, which the received selection reveals.
@@ -333,6 +336,7 @@ fn load_costs(source: &mut CostSource, dat_root: Option<&ItemDatRoot>) {
     }
     source.root = root.cloned();
     source.costs = root.and_then(|root| BlueMagicSetCosts::open(root).ok().map(Arc::new));
+    source.descriptions = root.map(|root| Arc::new(BlueMagicDescriptions::open(root)));
 }
 
 /// Reads the editor keys, answers pending requests and publishes the view.
@@ -428,7 +432,10 @@ pub(super) fn editor_system(
         &data,
         &state.cursor,
         catalog,
-        state.costs.costs.as_deref(),
+        Texts {
+            costs: state.costs.costs.as_deref(),
+            descriptions: state.costs.descriptions.as_deref(),
+        },
         status,
     );
     if view.0.as_ref() != Some(&published) {
@@ -436,11 +443,18 @@ pub(super) fn editor_system(
     }
 }
 
+/// Installed Blue Magic records and their description table.
+#[derive(Clone, Copy, Default)]
+struct Texts<'a> {
+    costs: Option<&'a BlueMagicSetCosts>,
+    descriptions: Option<&'a BlueMagicDescriptions>,
+}
+
 fn view_of(
     data: &Data,
     cursor: &Cursor,
     catalog: &OriginalSpellCatalog,
-    costs: Option<&BlueMagicSetCosts>,
+    texts: Texts,
     status: Option<StatusSidebarModel>,
 ) -> ViewData {
     let name = |id: u16| {
@@ -483,7 +497,7 @@ fn view_of(
             .map(|&index| Row::Spell(editor::SPELL_ID_BASE + u16::from(index))),
     };
     let detail = match focused {
-        Some(Row::Spell(id)) => Some(detail_of(data, catalog, costs, id)),
+        Some(Row::Spell(id)) => Some(detail_of(data, catalog, texts, id)),
         _ => None,
     };
     ViewData {
@@ -538,12 +552,15 @@ fn family_line(costs: Option<&BlueMagicSetCosts>, id: u16) -> Option<String> {
     Some(format!("{name} - {kind}"))
 }
 
-fn detail_of(
-    data: &Data,
-    catalog: &OriginalSpellCatalog,
-    costs: Option<&BlueMagicSetCosts>,
-    id: u16,
-) -> Detail {
+/// Body lines of the Blue Magic description entry: description, stat line, Job Trait line.
+fn description_of(texts: Texts, id: u16) -> Option<String> {
+    let index = editor::relative_index(id)?;
+    let record = texts.costs?.lookup(BlueMagicRelativeIndex(index))?;
+    Some(texts.descriptions?.lines(&record).join("\n"))
+}
+
+fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, texts: Texts, id: u16) -> Detail {
+    let costs = texts.costs;
     let entry = catalog.entry(SpellId(id)).ok();
     let metadata = catalog
         .catalog()
@@ -565,10 +582,7 @@ fn detail_of(
             .iter()
             .find(|choice| choice.id == id)
             .and_then(|choice| choice.cost),
-        description: entry
-            .as_ref()
-            .map(|e| e.help.to_string())
-            .unwrap_or_default(),
+        description: description_of(texts, id).unwrap_or_default(),
     }
 }
 
@@ -597,6 +611,29 @@ mod tests {
 
     fn press(cursor: &mut Cursor, data: &Data, key: Key, pending: bool) -> KeyResult {
         editor_key(&key, &Bindings::default(), cursor, data, pending)
+    }
+
+    #[test]
+    fn description_comes_from_the_record_entry_and_is_empty_without_one() {
+        let mut bytes = Vec::new();
+        for index in 0..=u8::MAX {
+            let entry = if index == 1 { 1 } else { 9 };
+            bytes.extend([index, 3, entry, 0, 42, 0]);
+        }
+        let costs = BlueMagicSetCosts::from_bytes(&bytes).unwrap();
+        let descriptions = BlueMagicDescriptions::from_entries(vec![
+            "Poisons.\nMND+2\nJob Trait: Clear Mind (4)".into(),
+        ]);
+        let texts = Texts {
+            costs: Some(&costs),
+            descriptions: Some(&descriptions),
+        };
+        assert_eq!(
+            description_of(texts, 513).as_deref(),
+            Some("Poisons.\nMND+2\nJob Trait: Clear Mind (4)")
+        );
+        assert_eq!(description_of(texts, 514).as_deref(), Some(""));
+        assert_eq!(description_of(Texts::default(), 513), None);
     }
 
     #[test]

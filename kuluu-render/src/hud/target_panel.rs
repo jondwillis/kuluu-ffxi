@@ -148,26 +148,27 @@ pub(super) struct TargetLockArtLoaded;
 pub(super) struct TargetLockGlyph;
 
 const LOCK_COLOR: Color = theme::DANGER;
-/// The locked frame's orange-red edge and pointed tips.
-const LOCK_FRAME: Color = Color::Srgba(bevy::color::palettes::css::ORANGE_RED);
-/// The translucent pink side points; their height matches the panel.
-const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::Srgba {
-    alpha: 0.55,
-    ..bevy::color::palettes::css::HOT_PINK
-});
-/// Side of the turned square that forms a tip. Its diagonal is the tip's
-/// height, so the point spans the panel at the minimum panel height.
-const LOCK_TIP_SIDE: f32 = 30.0;
-/// Horizontal squeeze of the turned square; the point stands this far out.
-const LOCK_TIP_SQUEEZE: f32 = 0.5;
-const LOCK_TIP_REACH: f32 = LOCK_TIP_SIDE * 1.414 * LOCK_TIP_SQUEEZE / 2.0;
+/// The locked frame's salmon edge and pointed tips.
+const LOCK_FRAME: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 0.5, 0.42, 1.0));
+/// The translucent side points, lighter than the edge so the panel text stays
+/// readable where a point overlaps it.
+const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 0.5, 0.4, 0.55));
+/// Side of the turned square that forms a tip.
+const LOCK_TIP_SIDE: f32 = 16.0;
+/// How far a tip's centre stands outside the frame edge, so less of the tip
+/// overlaps the panel text.
+const LOCK_TIP_OUTSET: f32 = 3.0;
 /// The dark-red arrow heads flanking the Locked text.
 const LOCK_ARROW: Color = Color::Srgba(bevy::color::palettes::css::DARK_RED);
 /// The Locked text, a saturated red.
 const LOCK_TEXT: Color = Color::Srgba(bevy::color::palettes::css::RED);
-/// Arrow node and glyph sizes, large against the tag text.
-const LOCK_ARROW_BOX: f32 = 18.0;
-const LOCK_ARROW_GLYPH: f32 = 17.0;
+/// Arrow node and glyph sizes, close to the tag text height.
+const LOCK_ARROW_BOX: f32 = 12.0;
+const LOCK_ARROW_GLYPH: f32 = 18.0;
+/// How far the tag row's bottom may stand below the panel's padding edge. The
+/// tag rests on the frame's bottom edge and stays clear of the caption of the
+/// panel below.
+const LOCK_ROW_BOTTOM_PX: f32 = 0.0;
 const LOCK_LABEL: &str = "Locked";
 
 fn load_lock_art(
@@ -547,7 +548,9 @@ pub fn spawn_target_panel(mut commands: Commands) {
             ));
             p.spawn((
                 TargetLockFrame,
-                ZIndex(2),
+                // Below the title and name so the frame edge runs behind the
+                // title text instead of striking through it.
+                ZIndex(-1),
                 Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
@@ -564,67 +567,25 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 BorderColor::all(LOCK_FRAME),
             ))
             .with_children(|frame| {
-                // A translucent point on each side edge, as tall as the
-                // panel, clipped so only its outer half shows.
+                // A wide translucent point on each side edge, as tall as the
+                // panel; half of it stands outside the frame.
                 for side in [-1.0_f32, 1.0] {
-                    let reach = style::Length::points(LOCK_TIP_REACH).val();
-                    let half = LOCK_TIP_SIDE / 2.0;
-                    let px = |v: f32| style::Length::points(v).val();
-                    frame
-                        .spawn((
-                            Pickable::IGNORE,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: if side < 0.0 {
-                                    px(-LOCK_TIP_REACH - 2.0)
-                                } else {
-                                    Val::Auto
-                                },
-                                right: if side > 0.0 {
-                                    px(-LOCK_TIP_REACH - 2.0)
-                                } else {
-                                    Val::Auto
-                                },
-                                top: px(-2.0),
-                                bottom: px(-2.0),
-                                width: reach,
-                                overflow: Overflow::clip(),
-                                ..default()
-                            },
-                        ))
-                        .with_children(|clip| {
-                            // The wrapper squeezes the turned square sideways
-                            // so the point is narrow and tall.
-                            clip.spawn((
-                                Pickable::IGNORE,
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: if side < 0.0 {
-                                        px(LOCK_TIP_REACH - half)
-                                    } else {
-                                        px(-half)
-                                    },
-                                    top: Val::Percent(50.0),
-                                    margin: UiRect::top(px(-half)),
-                                    width: px(LOCK_TIP_SIDE),
-                                    height: px(LOCK_TIP_SIDE),
-                                    ..default()
-                                },
-                                UiTransform::from_scale(Vec2::new(LOCK_TIP_SQUEEZE, 1.0)),
-                            ))
-                            .with_children(|wrap| {
-                                wrap.spawn((
-                                    Pickable::IGNORE,
-                                    Node {
-                                        width: Val::Percent(100.0),
-                                        height: Val::Percent(100.0),
-                                        ..default()
-                                    },
-                                    UiTransform::from_rotation(Rot2::degrees(45.0)),
-                                    BackgroundColor(LOCK_FRAME_TIP),
-                                ));
-                            });
-                        });
+                    let inset = style::Length::points(-LOCK_TIP_OUTSET - LOCK_TIP_SIDE / 2.0).val();
+                    frame.spawn((
+                        Pickable::IGNORE,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: if side < 0.0 { inset } else { Val::Auto },
+                            right: if side > 0.0 { inset } else { Val::Auto },
+                            top: Val::Percent(50.0),
+                            margin: UiRect::top(style::Length::points(-LOCK_TIP_SIDE / 2.0).val()),
+                            width: style::Length::points(LOCK_TIP_SIDE).val(),
+                            height: style::Length::points(LOCK_TIP_SIDE).val(),
+                            ..default()
+                        },
+                        UiTransform::from_rotation(Rot2::degrees(45.0)),
+                        BackgroundColor(LOCK_FRAME_TIP),
+                    ));
                 }
             });
             crate::hud::chrome::spawn_title_row(p, |holder| {
@@ -672,8 +633,8 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     position_type: PositionType::Absolute,
                     left: Val::Px(0.0),
                     right: Val::Px(0.0),
-                    // Centred on the bottom frame edge, below the HP bar.
-                    bottom: style::Length::points(-5.0).val(),
+                    // On the bottom frame edge, below the HP bar.
+                    bottom: style::Length::points(LOCK_ROW_BOTTOM_PX).val(),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
@@ -696,7 +657,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                         Node::default(),
                         TargetLockBadge,
                         "",
-                        10.0,
+                        9.0,
                         LOCK_TEXT,
                     );
                 });
@@ -1358,6 +1319,20 @@ mod tests {
             .run_system_once(update_target_lock_art_system)
             .unwrap();
         assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn lock_tag_and_tips_stay_near_the_panel() {
+        // The tag may dip only slightly past the padding edge, so it never
+        // reaches the caption of the panel below.
+        assert!(LOCK_ROW_BOTTOM_PX >= -LOCK_ARROW_BOX / 4.0);
+        // A tip stands out by under half of the 42 px panel height.
+        let reach = LOCK_TIP_SIDE * std::f32::consts::FRAC_1_SQRT_2 + LOCK_TIP_OUTSET;
+        assert!(reach <= 15.0, "tip reach {reach}");
+        // Its diagonal does not exceed the panel height.
+        assert!(LOCK_TIP_SIDE * std::f32::consts::SQRT_2 <= 42.0);
+        // The arrows stay close to the 9 px tag text height.
+        assert!(LOCK_ARROW_BOX <= 14.0);
     }
 
     #[test]
