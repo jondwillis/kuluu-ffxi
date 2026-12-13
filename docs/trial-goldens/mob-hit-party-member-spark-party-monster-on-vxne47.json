@@ -1,0 +1,14 @@
+{
+ "name": "mob-hit-party-member-spark-party-monster-on-vxne47",
+ "specs": [
+  "config.0x92"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference observer, Config Effects only Party->monster ON (0x92=0x400): a monster hit on a Kuluu party member draws a purple/red hit burst on the member (3 of 12 sampled frames). Rule: monster->party hit chain is not removed by Party->monster. Local slot, Synmob model 9, ACC 9000.",
+ "recorded_at": 1797165945,
+ "ref": {
+  "config.0x92": 1024
+ },
+ "ref_missing": []
+}

@@ -1410,11 +1410,11 @@
   {
    "family": "config",
    "scenario": "Config > Effects Party->monster ON with All effects OFF: hit sparks on the observer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.4.7",
-   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (D-T5)",
-   "reason_class": "needs-fix",
-   "reason": "Single lit trial: Kuluu draws a spark burst when the monster hits the party member; reference showed none in 16 sampled frames; popups present on both; provisional until a denser capture Provisional single trial; vxne.4.7 requires a dense confirm capture first.",
+   "evidence": "docs/trial-goldens/mob-hit-party-member-spark-party-monster-on-vxne47.json; reference observer (0x92=0x400) draws a purple/red burst on a party member hit by a monster in 3 of 12 frames; Kuluu observer (effect_party_to_monster=1 only, branch impl-cc-w-o2 b6ad028bd) draws the same burst on the hit member; party member hitting a monster loses its spark in both (D-T5)",
+   "reason_class": "",
+   "reason": "Refuted: the reference keeps the monster-to-party hit burst; the original Kuluu burst was correct.",
    "identity": "november"
   },
   {
