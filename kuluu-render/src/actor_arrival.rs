@@ -471,10 +471,16 @@ fn tick_whole_actor_fade(
     depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
     mut registry: ResMut<FfxiSkinRegistry>,
     selves: Query<(), With<IsSelf>>,
+    mut published: MessageReader<ActorLookPublished>,
 ) {
+    let republished: Vec<Entity> = published.read().map(|look| look.wire_entity).collect();
     for (wire, mut fade, colour) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
-            commands.entity(wire).remove::<WholeActorFade>();
+            // A publication this frame replaces the fade. Removing it here could land
+            // before the replacement reads it and drop a seat change's restart.
+            if !republished.contains(&wire) {
+                commands.entity(wire).remove::<WholeActorFade>();
+            }
             continue;
         };
         // A released self restarts as an ordinary arrival. The replacement restores the parts
