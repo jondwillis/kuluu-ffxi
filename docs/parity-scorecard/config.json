@@ -1082,6 +1082,16 @@
   {
    "family": "config",
    "identity": "november",
+   "scenario": "Chat Filters Hold released to OFF while the line shows: the line keeps its arrival-time Hold lifetime in the collapsed log bar",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.1",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-13 w-v41b, Resize Time level 2, partner /say, Chat Filters page open at Say Hold, Hold to OFF and Esc out 3 to 7 s after arrival. Reference: line stayed 5.5 s after the Esc and was gone by 9.4 s (about 10 s from arrival). Kuluu 4984ed5af: with the line 4 s old at the toggle the line stayed 3.1 s after the Esc and was gone by 4.1 s (about 10 to 11 s from arrival; arrival logged held=true, next drop 10.3 s). An earlier Kuluu run that dropped at about 5 s was a harness race: the partner line reached Kuluu after the toggle, so it arrived as OFF.",
+   "evidence": "build/w-v41b relR, relK5 montages (untracked); docs/emote-yell-chat-filters-paired-observations-20261202.json B3"
+  },
+  {
+   "family": "config",
+   "identity": "november",
    "scenario": "Chat Filters Unity chooser cycles OFF and Hold only, and Unity OFF and Hold both still show another member's /unity line",
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",
