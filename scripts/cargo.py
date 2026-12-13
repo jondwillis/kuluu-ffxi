@@ -4,7 +4,9 @@
 import subprocess
 import sys
 
-from build_cache import environment as cache_environment
+from build_cache import (build_statistics, environment as cache_environment, events_mark, low_hit_notice,
+                         measurement, target_is_fresh)
+from build_slots import needs_slot, target_directory
 from build_slots import session as slot_session
 from storage_hygiene import ROOT, managed_session
 from cargo_provenance import ProvenanceError, source_session
@@ -18,13 +20,25 @@ def main():
     enabled = not any(arg in ("--help", "-h", "--version", "-V") for arg in options)
     guarded = enabled and any(arg in {"build", "b", "check", "c", "test", "t", "run", "r",
                                       "clippy", "bench", "doc", "rustc", "rustdoc"} for arg in options)
+    extras = {}
     try:
-        with managed_session(sys.argv[1:], enabled=enabled), slot_session(options if enabled else []) as environment:
+        with managed_session(sys.argv[1:], enabled=enabled), \
+                slot_session(options if enabled else [], extras=extras) as environment:
             environment = cache_environment(environment)
-            if guarded:
-                with source_session(sys.argv[1:], ROOT):
-                    return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
-            return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
+            measured = enabled and needs_slot(options)
+            fresh = measured and target_is_fresh(target_directory(options, environment))
+            mark = events_mark(environment) if measured else 0
+            try:
+                if guarded:
+                    with source_session(sys.argv[1:], ROOT):
+                        return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
+                return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
+            finally:
+                if measured:
+                    extras.update(measurement(build_statistics(environment, ROOT, mark), fresh))
+                    notice = low_hit_notice(extras)
+                    if notice:
+                        print(notice, file=sys.stderr)
     except (OSError, ValueError, subprocess.SubprocessError, ProvenanceError) as error:
         print(f"cargo provenance: {error}", file=sys.stderr)
         return 2

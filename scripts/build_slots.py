@@ -97,8 +97,11 @@ def build_slot(directory, slots, *, poll=2.0, notice=60.0, stream=sys.stderr):
 
 
 @contextlib.contextmanager
-def session(options, environment=os.environ):
-    """Wait for a slot and return the environment for the wrapped Cargo process."""
+def session(options, environment=os.environ, extras=None):
+    """Wait for a slot and return the environment for the wrapped Cargo process.
+
+    The caller may fill `extras` while the build runs. Its fields join the build-times.jsonl line.
+    """
     slots = slot_count(environment)
     if not slots or not needs_slot(options):
         yield dict(environment)
@@ -124,7 +127,7 @@ def session(options, environment=os.environ):
             yield child
         finally:
             record_times(directory, options, child, started - queued, time.time() - started,
-                         load_wait=loaded - queued, nice=nice)
+                         load_wait=loaded - queued, nice=nice, extras=extras)
 
 
 def target_directory(options, environment):
@@ -137,12 +140,14 @@ def target_directory(options, environment):
     return str(Path(environment.get("CARGO_TARGET_DIR") or storage.ROOT / "target").absolute())
 
 
-def record_times(directory, options, environment, waited, ran, *, load_wait=0.0, nice=0):
+def record_times(directory, options, environment, waited, ran, *, load_wait=0.0, nice=0, extras=None):
     """Append one line per compilation: how long it waited and how long it held a slot.
 
     `waited_s` is the whole wait. `load_wait_s` is its part before the host admitted the build, and `slot_wait_s`
     the part spent queued for a slot. `jobs` is "1" for a build that a quiet hold did not admit in time.
     `worktree` and `target` show whether a build reused a warm target. A failed write never fails the build.
+    `extras` adds fields. The compiler cache adds `cache_hits`, `cache_misses`, `cache_hit_rate` (null with no
+    cacheable crate), `cache_miss_compile_s`, and `fresh_target` (the target directory was empty at the start).
     """
     entry = {
         "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),
@@ -151,6 +156,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
         "waited_s": round(waited, 1), "load_wait_s": round(load_wait, 1), "slot_wait_s": round(waited - load_wait, 1),
         "ran_s": round(ran, 1), "jobs": environment.get("CARGO_BUILD_JOBS", ""), "nice": nice,
     }
+    entry.update(extras or {})
     try:
         with open(directory / TIMES, "a", encoding="utf-8") as log:
             log.write(json.dumps(entry) + "\n")
