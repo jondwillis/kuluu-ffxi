@@ -397,7 +397,7 @@ function renderFlow() {
     : ' No trial file.');
   $('flow-weights').textContent = `USD ${f.unit_usd} per million` + (Object.values(f.hosts).every((h) => h.current) ? '' : '; a host file still has model-blind weights');
   const tile = (label, n, detail) => `<div class="tile" style="cursor:default"><div class="l">${esc(label)}</div><div class="n">${esc(n)}</div><div class="d">${esc(detail)}</div></div>`;
-  const verdict = (r) => r.pass == null ? 'no value yet' : r.pass ? 'pass' : 'FAIL';
+  const verdict = (r) => r.pass == null ? 'no value yet' : r.state || (r.pass ? 'pass' : 'FAIL');
   const tiles = (t ? t.rules : []).map((r) =>
     tile(r.rule[0].toUpperCase() + r.rule.slice(1), big(r.value), `${r.needs} ${big(r.baseline)} · ${verdict(r)}`));
   tiles.push(tile('Flags', f.flags.length, f.flags.length ? 'measured inefficiencies, listed below' : 'none raised'));

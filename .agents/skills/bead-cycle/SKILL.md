@@ -136,6 +136,12 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
 Launch it when the observation is missing, stale against the pin, or too thin to implement from.
 
+Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
+1. Merge every ready worker branch into `main` first.
+2. Then run one `cargo.py test`, Clippy, and `check-source-shape.py` pass for the batch, in the background.
+   When a merged branch touched `SceneSnapshot`, include the snapshot pin and DAT-gated render tests in that pass.
+3. On a failure, test the merged branches one by one to find the cause. Then run `hub_push.py` once.
+
 ## Re-trial pass
 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
@@ -178,6 +184,7 @@ Tell each worker to record friction outside its Bead with `scripts/friction.py a
 Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
+Do not dispatch a Bead a third time without a new observation on it. Record the cause and the next check on it instead.
 
 Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.
 Claude Code: run `scripts/cargo.py` with Bash `run_in_background`, and hold `host_capacity.py watch` the same way. Codex and pi: use a background shell.

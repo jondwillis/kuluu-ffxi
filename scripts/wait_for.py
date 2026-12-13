@@ -7,8 +7,9 @@ Use this instead of hand-written until-loops. Usage:
 
 One call covers a whole build or test wait. It returns the moment the condition
 holds and prints one final line, so a worker spends one turn per wait.
---timeout defaults to 170 s, inside the 180 s after which Claude Code backgrounds a command.
-Repeat the same call when it exits with 3.
+--timeout defaults to 280 s. A worker's prompt cache lasts 5 minutes, so a longer wait
+makes the next turn write the whole context again. Repeat the same call when it exits with 3.
+Claude Code: the project settings let a call run 300 s in the foreground, so pass no Bash timeout.
 
 Conditions (exactly one):
     --file-exists PATH          PATH exists.
@@ -16,6 +17,7 @@ Conditions (exactly one):
     --cmd COMMAND               Shell COMMAND exits 0.
     --port HOST:PORT            A TCP connection to HOST:PORT succeeds.
     --pid-exit PID              Process PID is no longer alive.
+    --sleep SECONDS             SECONDS have passed. Use it instead of sleep; the guards still apply.
 
 Guards:
     --pid PID       Fail with exit 4 when PID dies (repeatable).
@@ -49,7 +51,7 @@ import subprocess
 import sys
 import time
 
-DEFAULT_TIMEOUT = 170.0
+DEFAULT_TIMEOUT = 280.0
 EXIT_MET, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_FAIL = 0, 2, 3, 4, 5
 
 
@@ -134,6 +136,7 @@ def build_parser():
     g.add_argument("--cmd")
     g.add_argument("--port", metavar="HOST:PORT")
     g.add_argument("--pid-exit", type=int, metavar="PID")
+    g.add_argument("--sleep", type=float, metavar="SECONDS")
     return p
 
 
@@ -151,6 +154,9 @@ def main(argv=None):
         match_re = re.compile(args.file_contains[1]) if args.file_contains else None
     except re.error as exc:
         print(f"wait_for: bad regex: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.sleep is not None and args.sleep < 0:
+        print("wait_for: --sleep must not be negative", file=sys.stderr)
         return EXIT_USAGE
     if args.port and not args.port.rpartition(":")[2].isdigit():
         print("wait_for: --port needs HOST:PORT", file=sys.stderr)
@@ -179,6 +185,9 @@ def main(argv=None):
         elif args.port:
             if port_open(args.port):
                 met = f"port open: {args.port}"
+        elif args.sleep is not None:
+            if time.monotonic() - start >= args.sleep:
+                met = f"slept: {args.sleep:g}s"
         elif not pid_alive(args.pid_exit):
             met = f"pid exited: {args.pid_exit}"
         if met is not None:

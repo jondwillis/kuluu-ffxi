@@ -23,13 +23,15 @@ Source:
 - Implement from the recorded observation and DAT data. Read recomp C only as evidence. Never copy it into Kuluu.
 - Build with `python3 scripts/cargo.py ...` and keep the feature flags. Never run cargo directly.
 - Format only your own files with `python3 scripts/rust_format.py --fix`. Never run cargo fmt.
+- While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> <filter>` before you commit.
+  Run it again only after a change to tested code. The coordinator runs the full suite once per merged batch.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
-- Give each foreground command a timeout of 170000 ms or less. Keep each wait call under 4 minutes.
-  Your prompt cache lasts 5 minutes. A longer silent call makes the next turn write the whole context again.
-- Wait with `python3 scripts/wait_for.py --timeout 170 ...`, then check and wait again.
-  Example: `python3 scripts/wait_for.py --timeout 170 --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
+- Wait with one `python3 scripts/wait_for.py ...` call, then check and wait again. Its default timeout fits your 5-minute prompt cache.
+  Example: `python3 scripts/wait_for.py --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
+  Use `wait_for.py --sleep N` for a plain pause.
+- Claude Code: pass no Bash timeout to a wait, or one of 290000 ms or more. A shorter timeout sends the wait to the background.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
@@ -37,7 +39,7 @@ Waits:
 
 Trials:
 - Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
-  On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
+  On exit 75, run `host_capacity.py watch --slots 1 --timeout 280` and reserve again. A slot held through a build blocks other trials.
 - Put server-lock work on your own local server: `synthetic_provider.py local any lock acquire`. This covers spawnmob, `!pos`, and `!addtime`.
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.
@@ -59,6 +61,8 @@ Hand-back:
 - Clean up: send `/shutdown` to your clients and confirm that their PIDs exited. Never use `pkill -f`.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
+- Before a fix, confirm in one Kuluu launch that the row still differs. If it matches, score it and hand back.
+- After two build-and-check cycles without a verified fix, record the cause found and hand back.
 - Stop near 150K tokens of context. Record the cause found and the next check on the Bead, then hand back.
 - Report once, briefly, for each Bead: status, branch and commits, checks and results, rows changed, next check, and leases released.
   Status is one of: fixed+verified, fixed-unverified, cause-only, parked, or blocked+cause.
