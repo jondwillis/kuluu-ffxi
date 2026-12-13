@@ -322,6 +322,13 @@ impl ParticleSimulator {
         }
     }
 
+    /// Whether the generator whose mesh entity is `entity` holds a live particle.
+    pub fn generator_drawn_by_has_particles(&self, entity: Entity) -> bool {
+        self.generators
+            .iter()
+            .any(|g| g.entity == entity && !g.particles.is_empty())
+    }
+
     /// Stops emission of the generator whose mesh entity is `entity`. Its live particles
     /// play out, and the generator is reaped once they have expired.
     pub fn stop_generator_drawn_by(&mut self, entity: Entity) {
