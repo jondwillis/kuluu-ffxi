@@ -165,9 +165,12 @@ fn receipt_storage_is_bounded_by_the_existing_event_ring() {
     let mut updates = vec![SourceEventUpdate::Scope(scope(1))];
     updates.extend((0..=EVENT_LOG_CAP).map(|n| action(scope(1), 9, n as u64 + 1, 48)));
     let mut app = app(updates);
+    // The log admits at most EVENT_LOG_CAP events a frame; the last one waits for the next.
+    app.update();
     app.update();
     let events = app.world().resource::<EventLog>();
     assert_eq!(events.recent.len(), EVENT_LOG_CAP);
+    assert_eq!(events.pushed_total, EVENT_LOG_CAP as u64 + 1);
     assert!(events.action_receipt(0).is_none());
     assert_eq!(
         events
