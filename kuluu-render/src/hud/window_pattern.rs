@@ -355,7 +355,7 @@ mod tests {
         let body = [19.0, 35.0, 55.0];
         let (mut sum, mut sq) = ([0.0f32; 3], [0.0f32; 3]);
         let count = (TILE * TILE) as f32;
-        for px in data.chunks_exact(4) {
+        for px in data.as_chunks::<4>().0 {
             let a = px[3] as f32 / 255.0;
             for c in 0..3 {
                 let v = body[c] * (1.0 - a) + px[c] as f32 * a;
