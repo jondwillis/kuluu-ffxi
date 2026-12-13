@@ -2090,6 +2090,24 @@
    "reason": "Kuluu closes the main menu at engage and opens the engaged command menu, as the reference does.",
    "identity": "november",
    "bead": "kuluu-next-ptu4.30"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: Item list open (target kept) when the player engages a mob: the list closes",
+   "status": "matched",
+   "evidence": "build/survey-7861-w4/f (e,f,g,h,i); local LSB slot 0, West Ronfaure, Carrion Worm 17187260 held 3 yalms ahead, 2026-12-13, kuluu-next-f6s0.72.33. Reference: /attack <t> with the Items list open closes the list and its info card and opens the engaged command menu (Switch Target, status engaged), target window Locked. Kuluu: agent engage with the list open closes the list and info card, target window Locked. Opening the list did not clear the target on either side (the earlier round's failure was Tab selecting the other player first).",
+   "reason": "Both close the list at engage. The missing engaged command menu on Kuluu is the existing row kuluu-next-ptu4.30 (fix b7db00528 is not on main).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: engaged with the engaged command menu when a playable event starts (!cs 324): menu and target window close",
+   "status": "matched",
+   "evidence": "build/survey-7861-w4/f (e,f,g,h,i); local LSB slot 0, West Ronfaure, Carrion Worm 17187260 held 3 yalms ahead, 2026-12-13, kuluu-next-f6s0.72.33. Reference: engaged menu and target window gone after !cs. Kuluu: target window gone, no menu (it never opened). Out-of-range engage ('The Carrion Worm is out of range.') engages on both and leaves the target window Locked.",
+   "reason": "End state after the event start is the same on both sides.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
   }
  ]
 }
