@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import time
@@ -159,7 +160,7 @@ class WorktreesTest(unittest.TestCase):
 
     def report(self, owners=frozenset(), **over):
         lines = []
-        opts = dict(prune_merged=False, include_equivalent=False, verbose=False)
+        opts = dict(prune_merged=False, include_equivalent=False, verbose=False, min_age=0)
         claim_reap.worktrees_command(Namespace(**{**opts, **over}), runner=self.runner, root=self.root,
                                      busy={self.paths["busy"]}, out=lines.append, owners=set(owners))
         return "\n".join(lines)
@@ -203,10 +204,33 @@ class WorktreesTest(unittest.TestCase):
 
     def test_unknown_lease_state_keeps_every_worktree(self):
         lines = []
-        opts = Namespace(prune_merged=True, include_equivalent=False, verbose=False)
+        opts = Namespace(prune_merged=True, include_equivalent=False, verbose=False, min_age=0)
         with unittest.mock.patch.object(claim_reap, "lease_owner_names", lambda: None):
             claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append)
         self.assertEqual(self.removed(), [])
+
+    def test_a_fresh_worktree_is_kept_and_an_old_merged_one_is_pruned(self):
+        now = 1_000_000.0
+        ages = {self.paths["merged"]: now - 7 * 3600}
+        lines = []
+        opts = Namespace(prune_merged=True, include_equivalent=True, verbose=False, min_age=6 * 3600)
+        # Every other worktree counts as just touched; the old merged one is past the limit.
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append,
+                                     owners=set(), activity=lambda path: ages.get(path, now - 60), clock=lambda: now)
+        self.assertEqual(self.removed(), [self.paths["merged"]])
+        self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 6 * 3600)
+
+    def test_last_activity_reads_the_newest_mtime_of_the_tree_and_its_git_files(self):
+        import subprocess
+        repo = Path(self.tmp.name) / "repo"
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        old = 1_000_000_000
+        for item in (repo, repo / ".git" / "HEAD", repo / ".git" / "index", repo / ".git" / "logs" / "HEAD"):
+            if item.exists():
+                os.utime(item, (old, old))
+        self.assertEqual(claim_reap.last_activity(str(repo)), old)
+        (repo / ".git" / "index").write_text("x")
+        self.assertGreater(claim_reap.last_activity(str(repo)), old)
 
     def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
         status = " D target/.metadata_never_index\n!! .beads.gate.lock\n!! .beads/.local_version\n!! target/\n"

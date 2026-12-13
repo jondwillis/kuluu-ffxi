@@ -122,8 +122,7 @@ hold_session
 # It runs at low priority, because client trials need the cores.
 refresh_flow() {
   local stamp="$root/build/flow/.refresh"
-  [[ -n $(find "$stamp" -mmin -10 2>/dev/null) ]] && return 0
-  mkdir -p "${stamp%/*}" && touch "$stamp"
+  python3 scripts/stamp_due.py "$stamp" 10 || return 0
   nice -n 10 python3 scripts/flow_report.py --update --notify --quiet >/dev/null 2>&1 || true
   nice -n 10 python3 scripts/parity_dashboard.py >/dev/null 2>&1 || true
 }
@@ -133,13 +132,12 @@ refresh_flow() {
 reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients >/dev/null 2>&1 || true; }
 # Hygiene that no one should run by hand. A slot reservation with no client of its actor for 15 min is released and
 # logged to the flow log. Worktrees whose work main already holds are removed about hourly, only when clean,
-# unlocked, unused, and not named by a live lease; claim_reap.py never forces and keeps every branch.
+# unlocked, unused, and not named by a live lease; claim_reap.py never forces, keeps every branch, and keeps a worktree with activity in the last 6 h.
 # scripts/test_goal_hygiene.py checks that this loop still calls both.
 tidy_host() {
   nice -n 10 python3 scripts/host_capacity.py reap >/dev/null 2>&1 || true
   local stamp="$root/build/flow/.worktree-prune"
-  [[ -n $(find "$stamp" -mmin -60 2>/dev/null) ]] && return 0
-  mkdir -p "${stamp%/*}" && touch "$stamp"
+  python3 scripts/stamp_due.py "$stamp" 60 || return 0
   nice -n 10 python3 scripts/claim_reap.py worktrees --prune-merged >"$root/build/flow/worktree-prune.log" 2>&1 || true
 }
 ( refresh_flow; tidy_host; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; reap_workers; tidy_host; refresh_flow; done ) &

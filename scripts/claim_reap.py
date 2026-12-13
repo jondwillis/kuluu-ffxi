@@ -18,7 +18,9 @@ the last commit date, and whether the tree is clean. `--prune-merged` removes ea
 is clean, unlocked, unused, and fully merged into main. It never forces and never deletes a branch.
 
 The goal loop in scripts/goal runs `worktrees --prune-merged` about hourly, so the manual run is a fallback.
-`--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease.
+`--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease, and one with
+activity within `--min-age` (default 6 h): the newest mtime of the directory and of HEAD, index, and logs/HEAD
+in its git directory.
 
 Run both as a dry run first. Run `claims` where `bd` reaches the Beads database; a linked
 worktree may not, so pass `--bd-dir <main checkout>` there.
@@ -41,6 +43,8 @@ WORKER = re.compile(r"-w\d+\Z")
 NEXT_CHECK = re.compile(r"Next check:\s*(.+)", re.IGNORECASE)
 BEAD_ID = re.compile(r"\bkuluu-next-[\w.]+")
 DEFAULT_GRACE = 2 * 3600
+# A new worktree has no commits ahead and is clean, and an agent's shell cwd resets, so lsof misses it.
+DEFAULT_MIN_AGE = 6 * 3600
 
 
 def run(cmd, cwd=ROOT):
@@ -266,6 +270,22 @@ def busy_directories():
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 
+def last_activity(path, clock=time.time):
+    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable."""
+    try:
+        git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=path, capture_output=True,
+                                 text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return clock()  # an unknown age keeps the worktree
+    times = []
+    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", f"{git_dir}/logs/HEAD"):
+        try:
+            times.append(os.stat(item).st_mtime)
+        except OSError:
+            continue
+    return max(times) if times else clock()
+
+
 def lease_owner_names():
     """Owners of live leases on this host. A worktree that names one of them is in use."""
     try:
@@ -282,13 +302,16 @@ def leased_by(row, owners):
     return next((owner for owner in sorted(owners) if owner in text), None)
 
 
-def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None):
+def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None, activity=last_activity,
+                      clock=time.time):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
     if args.prune_merged:
         owners = lease_owner_names() if owners is None else owners
         for row in rows:
             # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
             row["leased"] = True if owners is None else bool(leased_by(row, owners))
+            min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
+            row["recent"] = min_age > 0 and clock() - activity(row["path"]) < min_age
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
@@ -302,7 +325,7 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
             f"{'  locked' if row['locked'] else ''}{'  ignored files: ' + ', '.join(row['ignored'][:3]) if row['ignored'] else ''}  owner {row['hint']}  \"{row['subject']}\"")
     candidates = merged + (equivalent if args.include_equivalent else [])
     removable = [r for r in candidates if r["clean"] and not r["locked"] and not r["busy"]
-                 and not r["ignored"] and not r.get("leased")]
+                 and not r["ignored"] and not r.get("leased") and not r.get("recent")]
     held = [r for r in candidates if r["clean"] and r["ignored"]]
     if held:
         out(f"Kept for ignored files (artifacts may exist nowhere else; a human decides): {len(held)}")
@@ -342,6 +365,8 @@ def build_parser():
     trees = sub.add_parser("worktrees", help="Report stranded worktrees.")
     trees.add_argument("--prune-merged", action="store_true",
                        help="Remove clean worktrees that main fully contains. Never forces, never deletes a branch.")
+    trees.add_argument("--min-age", type=seconds, default=DEFAULT_MIN_AGE,
+                       help="With --prune-merged, keep a worktree with activity within this time (default 6h).")
     trees.add_argument("--include-equivalent", action="store_true",
                        help="Also prune clean worktrees whose every commit has an equal patch in main. The branch stays.")
     trees.add_argument("--verbose", action="store_true", help="List the worktrees with equivalent patches too.")

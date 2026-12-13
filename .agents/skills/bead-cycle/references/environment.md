@@ -31,7 +31,8 @@ python3 scripts/lease.py acquire server:lock --wait --wait-timeout 30m --note "!
 python3 scripts/lease.py queue
 python3 scripts/lease.py list
 python3 scripts/lease.py release reference-port:54300
-python3 scripts/lease.py release --all                                # every lease the owner holds
+python3 scripts/lease.py release --all                                # the owner's leases, but keeps local-server* and session:*
+python3 scripts/lease.py release local-server:<N>                     # a local server lease: release it by name, or add --include-shared to --all
 python3 scripts/lease.py beat                                         # refresh the heartbeat; no expiry change
 python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the release of dead workers
 ```

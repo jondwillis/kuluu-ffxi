@@ -150,12 +150,17 @@ class Reservations(unittest.TestCase):
         self.running = {}
         for name, value in (
                 ("running_clients", lambda: self.running),
+                # The live host's niced builds would otherwise add yielded cores and admit launches the test expects refused.
+                ("yielding_cores", lambda: 0.0),
                 ("idle_cores", lambda cpus, directory: (self.host.get("idle", 8.0), {})),
                 ("available_memory_mb", lambda: self.host["available_mb"])):
             patcher = patch.object(capacity, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         patcher = patch.dict(capacity.os.environ, {"KULUU_IDLE_RESERVE": "2"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(capacity.os, "cpu_count", return_value=8)
         patcher.start()
         self.addCleanup(patcher.stop)
         patcher = patch.object(capacity.os, "getloadavg", lambda: (self.host["load1"], 0, 0))
@@ -210,6 +215,34 @@ class Reservations(unittest.TestCase):
         self.assertEqual(reap(now + 1000), ["w1"])
         self.assertEqual(list(capacity.measure(self.directory)["reservations"]), ["w2"])
         self.assertEqual([entry[0] for entry in logged], ["w1"])
+
+    def test_quiet_window_survives_the_reap_of_an_idle_reservation(self):
+        self.host["idle"] = 8.0
+        self.assertEqual(self.reserve("w1"), 0)
+        capacity.quiet("w1", 600, directory=self.directory, stream=io.StringIO())
+        released = capacity.reap_idle_reservations(directory=self.directory, now=time.time() + 1000,
+                                                   record=lambda *f: None)
+        self.assertEqual(released, ["w1"])
+        self.assertEqual(list(capacity.measure(self.directory)["quiet"]), ["w1"])
+
+    def test_an_actor_that_is_building_keeps_its_reservation(self):
+        self.host["idle"] = 8.0
+        self.assertEqual(self.reserve("w1"), 0)
+        self.assertEqual(self.reserve("w2"), 0)
+        reap = lambda: capacity.reap_idle_reservations(directory=self.directory, now=time.time() + 1000,
+                                                       record=lambda *f: None)
+        with capacity.building("w1", directory=self.directory):
+            self.assertEqual(reap(), ["w2"])
+            self.assertEqual(list(capacity.measure(self.directory)["reservations"]), ["w1"])
+        self.assertEqual(reap(), ["w1"])
+
+    def test_a_building_record_of_an_exited_process_does_not_protect_a_reservation(self):
+        self.host["idle"] = 8.0
+        self.assertEqual(self.reserve("w1"), 0)
+        (self.directory / f"1{capacity.BUILDING_SUFFIX}").write_text(json.dumps({"actor": "w1", "pid": 2 ** 22 + 7}))
+        released = capacity.reap_idle_reservations(directory=self.directory, now=time.time() + 1000,
+                                                   record=lambda *f: None)
+        self.assertEqual(released, ["w1"])
 
     def test_a_recent_launch_keeps_the_reservation_between_scenario_groups(self):
         self.host["idle"] = 8.0

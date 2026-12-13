@@ -93,6 +93,7 @@ REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
 RESERVATION_SUFFIX = ".reservation"  # not *.json: registered_clients reads those as launch records
 QUIET_SUFFIX = ".quiet"
+BUILDING_SUFFIX = ".building"
 QUIET_MAX_S = 3600
 ACTOR_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 # Without a lower build priority, a compilation waits until this many cores of room are left.
@@ -360,6 +361,45 @@ def read_quiet(directory, now, prune=False):
             continue
         found[actor] = expires
     return found
+
+
+def building_actors(directory):
+    """Actors with a live compilation, running or queued for a slot. A record of an exited pid is removed."""
+    found = set()
+    for path in directory.glob(f"*{BUILDING_SUFFIX}"):
+        try:
+            entry = json.loads(path.read_text())
+            actor, pid = str(entry["actor"]), int(entry["pid"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if alive(pid):
+            found.add(actor)
+        else:
+            path.unlink(missing_ok=True)
+    return found
+
+
+@contextlib.contextmanager
+def building(actor, *, directory=None):
+    """Mark `actor` as building for this process, so the idle reaper keeps its reservation.
+
+    A worker that builds for its check has no client yet. Without a BEADS_ACTOR there is nothing to mark.
+    """
+    if not actor:
+        yield
+        return
+    path = None
+    try:
+        directory = directory or registry_directory()
+        path = directory / f"{os.getpid()}{BUILDING_SUFFIX}"
+        path.write_text(json.dumps({"actor": actor, "pid": os.getpid(), "at": time.time()}))
+    except OSError:
+        path = None
+    try:
+        yield
+    finally:
+        if path is not None:
+            path.unlink(missing_ok=True)
 
 
 def unfilled(kinds, running):
@@ -730,7 +770,8 @@ def reap_idle_reservations(*, directory=None, grace_s=IDLE_RESERVATION_S, now=No
     """Release each reservation with no client of its actor for `grace_s`. Return the released actors.
 
     The idle time counts from the later of the reservation (renewed by `reserve`) and the actor's last
-    admitted launch, so a worker between scenario groups keeps its slot. `record(actor, minutes, kinds)`
+    admitted launch, so a worker between scenario groups keeps its slot. An actor with a running or queued
+    build keeps its reservation, and its quiet window is never touched. `record(actor, minutes, kinds)`
     logs each release; the default writes the flow log.
     """
     directory = directory or registry_directory()
@@ -738,14 +779,14 @@ def reap_idle_reservations(*, directory=None, grace_s=IDLE_RESERVATION_S, now=No
     released = []
     with locked(directory):
         state = measure(directory, prune=True)
+        busy = building_actors(directory)
         for actor, entry in (state.get("reservations") or {}).items():
-            if state["actors"].get(actor):
+            if state["actors"].get(actor) or actor in busy:
                 continue
             since = max(float(entry.get("at", now)), last_admission(directory, actor))
             if now - since <= grace_s:
                 continue
             reservation_path(directory, actor).unlink(missing_ok=True)
-            quiet_path(directory, actor).unlink(missing_ok=True)
             released.append(actor)
             (record or flow_record)(actor, (now - since) / 60, entry["kinds"])
     return released
