@@ -244,6 +244,13 @@ mod tests {
             .map(|row| row.label)
             .collect();
         assert_eq!(on, ["Assist J", "Assist E", "Yell"]);
+        let hold: Vec<_> = CHAT_FILTERS
+            .rows
+            .iter()
+            .filter(|row| row.initial == STATE_HOLD)
+            .map(|row| row.label)
+            .collect();
+        assert_eq!(hold, ["Tell", "Party", "Linkshell"]);
         let sound: Vec<_> = CHAT_FILTERS.rows.iter().filter(|r| r.sound).collect();
         assert_eq!(sound.len(), 1);
         assert_eq!(sound[0].label, "Tell");
