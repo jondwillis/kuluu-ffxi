@@ -1,37 +1,55 @@
+use bevy::asset::RenderAssetUsages;
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use kuluu_snapshot::{FishSize, FishingArrow, SelfFishing};
 
-use crate::hud::style::{self, theme};
-use crate::keybinds::{Action, Bindings};
+use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::components::{IsSelf, MountedRider};
+use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
 
 #[derive(Component)]
-pub struct FishingHudPanel;
+pub struct FishingHudGauge;
 
 #[derive(Component)]
-pub struct FishingHudStatus;
-
-#[derive(Component)]
-pub struct FishingHudBar;
+pub struct FishingHudLabel;
 
 #[derive(Component)]
 pub struct FishingHudBarFill;
 
+/// One direction cue. `true` is the left cue.
 #[derive(Component)]
-pub struct FishingHudArrow;
+pub struct FishingHudCue(pub bool);
 
-#[derive(Component)]
-pub struct FishingHudHint;
+/// Gauge size as a share of the viewport height, so the layout scales with the window.
+const GAUGE_WIDTH_VH: f32 = 18.9;
+const GAUGE_HEIGHT_VH: f32 = 1.3;
 
-const PANEL_WIDTH_PX: f32 = 240.0;
+/// Cue size and its horizontal and vertical centre, as viewport shares. The right cue mirrors
+/// the left about the screen centre.
+const CUE_SIZE_VH: f32 = 18.0;
+const CUE_CENTRE_X_VW: f32 = 29.5;
+const CUE_CENTRE_Y_VH: f32 = 41.0;
 
-/// Sized so the bar fits the panel inside its horizontal padding.
-const BAR_WIDTH_PX: f32 = PANEL_WIDTH_PX - 2.0 * 12.0;
+/// Height of the gauge above the actor's overhead anchor, in world units.
+const GAUGE_RISE: f32 = 1.45;
 
-const BAR_HEIGHT_PX: f32 = 10.0;
+/// Head height used when the self actor has no overhead anchor of its own (it carries no
+/// nameplate).
+const SELF_HEAD_HEIGHT: f32 = 1.9;
 
-/// What the fishing HUD should show for a given snapshot state. Pure so the
-/// snapshot → display mapping is unit-testable without a Bevy app.
+const CUE_TEXTURE_PX: u32 = 128;
+
+const GAUGE_FILL: Color = Color::Srgba(Srgba::new(0.93, 0.5, 0.56, 1.0));
+const GAUGE_TRACK: Color = Color::Srgba(Srgba::new(0.42, 0.52, 0.55, 0.9));
+const GAUGE_EDGE: Color = Color::Srgba(Srgba::new(0.12, 0.14, 0.16, 0.9));
+const GAUGE_LABEL: Color = Color::Srgba(Srgba::new(0.95, 0.95, 0.92, 1.0));
+const CUE_SILVER: Color = Color::Srgba(Srgba::new(0.82, 0.93, 1.0, 0.8));
+const CUE_GOLD: Color = Color::Srgba(Srgba::new(1.0, 0.82, 0.3, 0.85));
+
+/// What the fishing presentation should show for a given snapshot state. Pure so the
+/// snapshot to display mapping is unit-testable without a Bevy app.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FishingHudModel {
     pub visible: bool,
@@ -58,54 +76,86 @@ pub fn compute_model(fishing: Option<&SelfFishing>) -> FishingHudModel {
     };
     // fish_max stays 0 through the cast/waiting phases (fsh0/fsh1, the looping
     // clips in `ffxi_actor::fishing_clip`) and turns nonzero once the 0x115
-    // fish packet lands.
-    // The reference shows no panel while waiting for a bite.
+    // fish packet lands. The reference shows nothing while waiting for a bite.
     if f.fish_max == 0 {
         return FishingHudModel::HIDDEN;
     }
     FishingHudModel {
         visible: true,
-        // Native labels follow historical research/xim FishHppUi.kt.
-        // Missing size defaults to Small; reference missing-message behavior
-        // remains unobserved, and the captured reference bar reads "Fish".
-        status: f.size.unwrap_or(FishSize::Small).label(),
+        // The reference names the gauge from the hook-size message and reads "Fish"
+        // when none arrives (observed with an item hook).
+        status: f.size.map_or("Fish", FishSize::label),
         bar: Some((f.fish_hp as f32 / f.fish_max as f32).clamp(0.0, 1.0)),
         arrow: f.arrow,
     }
 }
 
-pub fn arrow_glyph(arrow: FishingArrow) -> &'static str {
-    if arrow.left {
-        "\u{25C0}"
-    } else {
-        "\u{25B6}"
-    }
-}
-
-/// Golden arrows reuse the cursor gold; regular arrows stay body-text white.
-pub fn arrow_color(arrow: FishingArrow) -> Color {
+/// Silver for a regular cue and gold for a golden one.
+pub fn cue_tint(arrow: FishingArrow) -> Color {
     if arrow.golden {
-        theme::CURSOR
+        CUE_GOLD
     } else {
-        theme::TEXT
+        CUE_SILVER
     }
 }
 
-/// Ordering label for the fishing panel update.
+/// Coverage and brightness of one texel of the cue: two nested left-pointing chevron bands
+/// that fade toward the open end. Drawn from this function so no reference bitmap is used.
+fn cue_texel(u: f32, v: f32) -> [u8; 4] {
+    let dv = (v - 0.5).abs();
+    let mut alpha = 0.0f32;
+    for apex in [0.08f32, 0.36] {
+        // Distance along the band measured perpendicular to its 45 degree edges.
+        let edge = ((u - apex) - dv) * std::f32::consts::FRAC_1_SQRT_2;
+        let band = 0.1f32;
+        let cover = (1.0 - ((edge - band * 0.5).abs() - band * 0.5) / 0.015).clamp(0.0, 1.0);
+        let fade = (1.0 - dv * 1.6).clamp(0.0, 1.0);
+        alpha = alpha.max(cover * fade);
+    }
+    [255, 255, 255, (alpha * 255.0) as u8]
+}
+
+fn cue_image() -> Image {
+    let n = CUE_TEXTURE_PX;
+    let mut data = Vec::with_capacity((n * n * 4) as usize);
+    for y in 0..n {
+        for x in 0..n {
+            let u = (x as f32 + 0.5) / n as f32;
+            let v = (y as f32 + 0.5) / n as f32;
+            data.extend_from_slice(&cue_texel(u, v));
+        }
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: n,
+            height: n,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = bevy::image::ImageSampler::linear();
+    image
+}
+
+/// Ordering label for the fishing presentation update.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FishingPresentationSet;
 
-/// Draws the fishing panel from the published fishing snapshot.
+/// Draws the stamina gauge over the actor and the direction cues beside it, from the
+/// published fishing snapshot.
 ///
 /// It only reads state. The input owner and the session keep the fishing
 /// protocol, so omitting this plugin leaves casts and reel input working
-/// without a panel.
+/// without the overlay.
 pub struct FishingPresentationPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
 
 impl FishingPresentationPlugin {
-    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    /// `schedule` spawns the overlay; the host despawns `InGameEntity` roots.
     pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
         Self {
             spawn_schedule: schedule.intern(),
@@ -120,55 +170,37 @@ impl Plugin for FishingPresentationPlugin {
     }
 }
 
-pub fn spawn_fishing_hud(mut commands: Commands) {
+pub fn spawn_fishing_hud(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let cue_texture = images.add(cue_image());
     commands
         .spawn((
             crate::components::InGameEntity,
-            FishingHudPanel,
+            FishingHudGauge,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(120.0),
-                left: Val::Percent(50.0),
-                margin: UiRect {
-                    left: Val::Px(-PANEL_WIDTH_PX / 2.0),
-                    ..default()
-                },
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                width: Val::Vh(GAUGE_WIDTH_VH),
                 flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                row_gap: Val::Px(4.0),
+                row_gap: Val::Vh(0.1),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
         ))
         .with_children(|p| {
             p.spawn((
-                FishingHudStatus,
+                FishingHudLabel,
                 Text::new(""),
-                style::text_font(15.0),
-                TextColor(theme::TITLE),
+                crate::hud::style::text_font(11.0),
+                TextColor(GAUGE_LABEL),
             ));
             p.spawn((
-                FishingHudArrow,
-                Text::new(" "),
-                style::text_font(24.0),
-                TextColor(theme::TEXT),
-            ));
-            p.spawn((
-                FishingHudBar,
                 Node {
-                    width: Val::Px(BAR_WIDTH_PX),
-                    height: Val::Px(BAR_HEIGHT_PX),
+                    width: Val::Percent(100.0),
+                    height: Val::Vh(GAUGE_HEIGHT_VH),
                     border: UiRect::all(Val::Px(1.0)),
-                    display: Display::None,
                     ..default()
                 },
-                BackgroundColor(theme::CELL_BG),
-                BorderColor::all(theme::CELL_EDGE),
+                BackgroundColor(GAUGE_TRACK),
+                BorderColor::all(GAUGE_EDGE),
             ))
             .with_children(|bar| {
                 bar.spawn((
@@ -178,130 +210,143 @@ pub fn spawn_fishing_hud(mut commands: Commands) {
                         height: Val::Percent(100.0),
                         ..default()
                     },
-                    BackgroundColor(theme::GOOD),
+                    BackgroundColor(GAUGE_FILL),
                 ));
             });
-            p.spawn((
-                FishingHudHint,
-                Text::new(""),
-                style::text_font(12.0),
-                TextColor(theme::MUTED),
-            ));
         });
+    for left in [true, false] {
+        let centre_x = if left {
+            CUE_CENTRE_X_VW
+        } else {
+            100.0 - CUE_CENTRE_X_VW
+        };
+        commands.spawn((
+            crate::components::InGameEntity,
+            FishingHudCue(left),
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Vh(CUE_SIZE_VH),
+                height: Val::Vh(CUE_SIZE_VH),
+                left: Val::Vw(centre_x),
+                top: Val::Vh(CUE_CENTRE_Y_VH),
+                margin: UiRect {
+                    left: Val::Vh(-CUE_SIZE_VH / 2.0),
+                    top: Val::Vh(-CUE_SIZE_VH / 2.0),
+                    ..default()
+                },
+                display: Display::None,
+                ..default()
+            },
+            ImageNode {
+                image: cue_texture.clone(),
+                color: CUE_SILVER,
+                flip_x: !left,
+                ..default()
+            },
+        ));
+    }
 }
 
-fn hint_line(bindings: &Bindings) -> String {
-    let key = |a: Action| bindings.key_label(a).unwrap_or("?");
-    format!(
-        "{}/{} react \u{00B7} {} confirm \u{00B7} {} give up",
-        key(Action::FishingReelLeft),
-        key(Action::FishingReelRight),
-        key(Action::FishingHook),
-        key(Action::FishingCancel),
-    )
+/// Where the self actor stands on screen, in UI units.
+#[derive(SystemParam)]
+pub struct SelfScreenPlace<'w, 's> {
+    settings: Option<Res<'w, crate::graphics::settings::GraphicsSettings>>,
+    ui_scale: Option<Res<'w, UiScale>>,
+    cameras: Query<'w, 's, (&'static Camera, &'static Transform), With<OperatorCamera>>,
+    actor: Query<
+        'w,
+        's,
+        (
+            &'static Transform,
+            Option<&'static NameplateLocator>,
+            Has<MountedRider>,
+        ),
+        (With<IsSelf>, Without<OperatorCamera>),
+    >,
 }
 
-#[allow(clippy::type_complexity)]
+impl SelfScreenPlace<'_, '_> {
+    fn render_to_ui(&self) -> f32 {
+        let scale = self.ui_scale.as_ref().map_or(1.0, |s| s.0);
+        self.settings
+            .as_ref()
+            .map_or(1.0, |s| 1.0 / s.render_scale())
+            / scale
+    }
+
+    /// Top centre of the gauge, above the actor's overhead anchor.
+    fn gauge_top_centre(&self) -> Option<Vec2> {
+        let (camera, cam_t) = self.cameras.single().ok()?;
+        let (t, locator, mounted) = self.actor.single().ok()?;
+        let anchor = nameplate_anchor(t, locator, mounted)
+            .unwrap_or(t.translation + Vec3::Y * SELF_HEAD_HEIGHT);
+        let screen = camera
+            .world_to_viewport(
+                &GlobalTransform::from(*cam_t),
+                anchor + Vec3::Y * GAUGE_RISE,
+            )
+            .ok()?;
+        Some(screen * self.render_to_ui())
+    }
+
+    /// Window height in UI units.
+    fn viewport_height(&self) -> f32 {
+        self.cameras
+            .single()
+            .ok()
+            .and_then(|(c, _)| c.logical_viewport_size())
+            .map_or(720.0, |s| s.y * self.render_to_ui())
+    }
+}
+
 pub fn update_fishing_hud(
     state: Res<SceneState>,
-    bindings: Res<Bindings>,
-    mut panel_q: Query<
-        &mut Node,
-        (
-            With<FishingHudPanel>,
-            Without<FishingHudBar>,
-            Without<FishingHudBarFill>,
-        ),
-    >,
-    mut status_q: Query<
-        &mut Text,
-        (
-            With<FishingHudStatus>,
-            Without<FishingHudArrow>,
-            Without<FishingHudHint>,
-        ),
-    >,
-    mut bar_q: Query<
-        &mut Node,
-        (
-            With<FishingHudBar>,
-            Without<FishingHudPanel>,
-            Without<FishingHudBarFill>,
-        ),
-    >,
+    place: SelfScreenPlace,
+    mut gauge_q: Query<&mut Node, (With<FishingHudGauge>, Without<FishingHudCue>)>,
+    mut label_q: Query<&mut Text, With<FishingHudLabel>>,
     mut fill_q: Query<
         &mut Node,
         (
             With<FishingHudBarFill>,
-            Without<FishingHudPanel>,
-            Without<FishingHudBar>,
+            Without<FishingHudGauge>,
+            Without<FishingHudCue>,
         ),
     >,
-    mut arrow_q: Query<
-        (&mut Text, &mut TextColor),
-        (
-            With<FishingHudArrow>,
-            Without<FishingHudStatus>,
-            Without<FishingHudHint>,
-        ),
-    >,
-    mut hint_q: Query<
-        &mut Text,
-        (
-            With<FishingHudHint>,
-            Without<FishingHudStatus>,
-            Without<FishingHudArrow>,
-        ),
-    >,
+    mut cue_q: Query<(&FishingHudCue, &mut Node, &mut ImageNode), Without<FishingHudGauge>>,
 ) {
-    if !state.dirty {
-        return;
-    }
     let model = compute_model(state.snapshot.self_fishing.as_ref());
 
-    if let Ok(mut node) = panel_q.single_mut() {
-        node.display = if model.visible {
+    for (cue, mut node, mut image) in &mut cue_q {
+        let shown = model.arrow.filter(|a| a.left == cue.0);
+        node.display = if shown.is_some() {
             Display::Flex
         } else {
             Display::None
         };
-    }
-    if !model.visible {
-        return;
+        if let Some(arrow) = shown {
+            image.color = cue_tint(arrow);
+        }
     }
 
-    if let Ok(mut text) = status_q.single_mut() {
-        **text = model.status.to_string();
+    let Ok(mut gauge) = gauge_q.single_mut() else {
+        return;
+    };
+    let top_centre = place.gauge_top_centre().filter(|_| model.visible);
+    let (Some(top_centre), Some(fill)) = (top_centre, model.bar) else {
+        gauge.display = Display::None;
+        return;
+    };
+    gauge.display = Display::Flex;
+    let half_width = place.viewport_height() * GAUGE_WIDTH_VH / 200.0;
+    gauge.left = Val::Px(top_centre.x - half_width);
+    gauge.top = Val::Px(top_centre.y);
+    if let Ok(mut text) = label_q.single_mut() {
+        if **text != model.status {
+            **text = model.status.to_string();
+        }
     }
-    if let Ok(mut node) = bar_q.single_mut() {
-        node.display = if model.bar.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-    }
-    if let (Some(fill), Ok(mut node)) = (model.bar, fill_q.single_mut()) {
+    if let Ok(mut node) = fill_q.single_mut() {
         node.width = Val::Percent(fill * 100.0);
-    }
-    if let Ok((mut text, mut tc)) = arrow_q.single_mut() {
-        match model.arrow {
-            Some(a) => {
-                **text = arrow_glyph(a).to_string();
-                tc.0 = arrow_color(a);
-            }
-            // Non-empty placeholder keeps the row height stable so the panel
-            // does not jump when an arrow prompt appears.
-            None => {
-                **text = " ".to_string();
-                tc.0 = theme::MUTED;
-            }
-        }
-    }
-    if let Ok(mut text) = hint_q.single_mut() {
-        let hint = hint_line(&bindings);
-        if **text != hint {
-            **text = hint;
-        }
     }
 }
 
@@ -347,8 +392,8 @@ mod tests {
         f.size = None;
         assert_eq!(
             compute_model(Some(&f)).status,
-            "Small Fish",
-            "a missing hook message still names the bar"
+            "Fish",
+            "a missing hook message reads Fish, as the reference does"
         );
     }
 
@@ -378,18 +423,19 @@ mod tests {
         };
         let m = compute_model(Some(&fishing(1, 100, 100, Some(left))));
         assert_eq!(m.arrow, Some(left));
-        assert_eq!(arrow_glyph(left), "\u{25C0}");
-        assert_eq!(arrow_glyph(golden_right), "\u{25B6}");
-        assert_eq!(arrow_color(golden_right), theme::CURSOR);
-        assert_eq!(arrow_color(left), theme::TEXT);
+        assert_eq!(cue_tint(golden_right), CUE_GOLD);
+        assert_eq!(cue_tint(left), CUE_SILVER);
     }
 
     #[test]
-    fn default_bindings_render_full_hint() {
-        let hint = hint_line(&Bindings::default());
-        assert!(
-            !hint.contains('?'),
-            "unbound fishing action in hint: {hint}"
-        );
+    fn cue_art_is_a_left_pointing_chevron() {
+        let alpha = |u: f32, v: f32| cue_texel(u, v)[3];
+        // The apex sits on the vertical centre toward the left, the open end is empty.
+        assert!(alpha(0.1, 0.5) > 200);
+        assert!(alpha(0.1, 0.1) < 10);
+        assert_eq!(alpha(0.99, 0.5), 0);
+        // The arms rise away from the apex at 45 degrees.
+        assert!(alpha(0.08 + 0.2, 0.5 - 0.2) > 100);
+        assert!(alpha(0.08 + 0.2, 0.5 + 0.2) > 100);
     }
 }
