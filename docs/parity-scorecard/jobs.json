@@ -417,12 +417,10 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic list first view: row count and scrollbar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.32.39",
-   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows 11 rows and a scrollbar; Kuluu shows 10 rows and no scrollbar, so the overflow cue is missing."
+   "evidence": "docs/trial-goldens/blue-magic-list-first-row-zdd32-39.json; impl-cc-w-r 2026-12-13 paired frames: reference and Kuluu both show 12 rows with a scrollbar (BLU16, pin 4cb22de)",
+   "identity": "november"
   }
  ]
 }
