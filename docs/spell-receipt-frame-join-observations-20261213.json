@@ -1,0 +1,119 @@
+{
+  "schema": "spell-receipt-frame-join/1",
+  "bead": "kuluu-next-7m8.9.18.12",
+  "identity": {
+    "pin": "4cb22de",
+    "game": "30261102_0",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline 1280x720, 30 FPS requested, 36 FX values echoed",
+    "zone": 102,
+    "character": "Shadecheck WHM99"
+  },
+  "method": "Joined existing read-only frame-callback samples (gauge state), bounded 0x028/0x029 receipt hooks and per-sample capture request/completion clocks from retained ignored trials. No new live trial; no memory writes. Receipt clock is the hook time; samples are frame callbacks, so ordering inside one dispatch is not established.",
+  "cases": [
+    {
+      "case": "ordinary success, Cure (total 160 ticks)",
+      "source": "artifacts/spell-gauge-november-c7d2/success.json",
+      "join": [
+        {
+          "receipt": "category8 'ca' actor=target=local first_result=1 (Cure)",
+          "receipt_clock": 550067.80234,
+          "last_sample": {
+            "ordinal": 38,
+            "active": false,
+            "clock": 550067.772332
+          },
+          "first_sample": {
+            "ordinal": 39,
+            "active": true,
+            "remaining": 158,
+            "total": 160,
+            "clock": 550067.807087
+          },
+          "capture": {
+            "ordinal": 39,
+            "requested": 550067.807139,
+            "completed": 550067.841193
+          },
+          "note": "First active sample is the first frame callback after the receipt; one frame (34 ms) latency."
+        },
+        {
+          "receipt": "category4 argument=1",
+          "receipt_clock": 550070.25827,
+          "last_sample": {
+            "ordinal": 110,
+            "active": true,
+            "remaining": 16,
+            "total": 160
+          },
+          "first_sample": {
+            "ordinal": 111,
+            "active": true,
+            "remaining": 14,
+            "total": 160
+          },
+          "note": "Pane stays active and keeps counting after category4."
+        },
+        {
+          "receipt": "none (natural expiry)",
+          "samples": "ordinal 118 active remaining 0; ordinal 119 inactive remaining 0 total 160",
+          "note": "Removal follows remaining reaching zero by one callback; no receipt between 110 and 119."
+        }
+      ],
+      "active_samples": "39..118 (80), step 2 per frame"
+    },
+    {
+      "case": "movement interruption, Reraise (total 640 ticks)",
+      "source": "artifacts/spell-gauge-november-c7d2/interrupt-followup/trial.json",
+      "join": [
+        {
+          "receipt": "category8 'ca' first_result=135",
+          "receipt_clock": 550500.525795,
+          "last_sample": {
+            "ordinal": 36,
+            "active": false,
+            "clock": 550500.494652
+          },
+          "first_sample": {
+            "ordinal": 37,
+            "active": true,
+            "remaining": 638,
+            "total": 640,
+            "clock": 550500.529984
+          }
+        },
+        {
+          "receipt": "category8 non-'ca' (spwh) first_result=135 plus 0x029 interruption message",
+          "receipt_clock": 550508.936117,
+          "last_sample": {
+            "ordinal": 282,
+            "active": true,
+            "remaining": 148,
+            "total": 640,
+            "clock": 550508.905211
+          },
+          "first_sample": {
+            "ordinal": 283,
+            "active": false,
+            "remaining": 148,
+            "total": 640,
+            "clock": 550508.940072
+          },
+          "capture": {
+            "ordinal": 283,
+            "requested": 550508.94009,
+            "completed": 550508.974551
+          },
+          "note": "Removal with nonzero remaining, bracketed by two consecutive frame callbacks; no category4 in this case."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "Start: the pane becomes active in the first frame callback after the category8 'ca' receipt in both runs (one-frame latency, within frame gaps of about 34 ms).",
+    "Success: category4 does not remove the pane. The pane keeps counting for 8 more frames and becomes inactive one callback after remaining reaches zero, with no receipt in between. Natural callback expiry, not category4, removes it in this ordinary case. A second Reraise run (f2c3) shows the same: category4 at 138/640, active through zero, inactive next sample.",
+    "Interruption: the non-'ca' category8 receipt precedes the first inactive sample and the pane is removed with nonzero remaining.",
+    "Open: scripted or indirect category4 effects that are not visible in these runs, user-cancel and client-side refusal controls, exact scanout identity, overlap and modifier cases."
+  ],
+  "kuluu_consumer": "kuluu-render/src/hud/preparation_lifecycle.rs ignores category4, ends on non-'ca' category8 terminals; preparation_gauge.rs deactivates one callback after remaining reaches zero. Matches the join above."
+}
