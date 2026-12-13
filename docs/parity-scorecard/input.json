@@ -733,33 +733,30 @@
   },
   {
    "scenario": "Full keyboard: Home after a camera swing returns the camera behind the character",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.89",
-   "reason_class": "needs-fix",
-   "reason": "After Left swung the camera on both, reference Home returned it behind the character; Kuluu Home left the chase yaw at -0.147.",
+   "reason": "Paired Full-keyboard trial 2026-12-13: Left swung the camera on both; Home returned it behind the character on both (kuluu-next-f6s0.89, df0f6e501).",
    "family": "input",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/full-keyboard-camera-paired-observations-implement-c5c6-w38-20261213.json"
   },
   {
    "scenario": "Full keyboard: Ctrl+Up, Ctrl+Down, Alt+Up and PageUp tapped with no target change the camera view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.89",
-   "reason_class": "needs-fix",
-   "reason": "Reference view changed on each (frame difference 21 to 41, Ctrl+Up and Alt+Up raise the horizon, Ctrl+Down lowers it). Kuluu chase yaw, pitch and distance stayed constant and its frames stayed within idle noise.",
+   "reason": "Paired Full-keyboard trial 2026-12-13: each key changed the view on both (reference 12.8 to 27.0, Kuluu 17.6 to 29.3 against idle 0.1 to 1.0). Ctrl+Up and Alt+Up pitch the camera up and Ctrl+Down back on both; PageUp zooms in on both.",
    "family": "input",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/full-keyboard-camera-paired-observations-implement-c5c6-w38-20261213.json"
   },
   {
-   "scenario": "Full keyboard: Ctrl+D tapped with no target turns and steps the character",
-   "status": "different",
+   "scenario": "Full keyboard: Ctrl+D tapped with no target changes neither heading nor position",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.89",
-   "reason_class": "needs-fix",
-   "reason": "Reference character turned about 0.2 rad and moved about 0.6 yalm per tap (3 taps). Kuluu character did not move or turn.",
+   "reason": "The 2026-12-07 reference character was set to Compact 2, where D and Ctrl+D step. With Keyboard Size Full, Ctrl+D (and D) leave heading and position unchanged on the reference and on Kuluu.",
    "family": "input",
    "identity": "november",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+   "evidence": "docs/full-keyboard-camera-paired-observations-implement-c5c6-w38-20261213.json"
   },
   {
    "scenario": "Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png",
