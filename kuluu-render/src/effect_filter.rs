@@ -50,29 +50,60 @@ impl EffectParty {
         self as u16
     }
 
-    /// The category of one actor, as seen from `self_id`'s party. Pets, NPCs
-    /// and other kinds have no row, so their effects are never removed.
+    const fn bit(self) -> u8 {
+        1 << self as u8
+    }
+}
+
+/// The categories one actor falls in. You and Monster can both hold, as for a
+/// charmed own pet; Party and Non-party PC are decided only when neither does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EffectClasses(u8);
+
+impl EffectClasses {
+    /// An actor Kuluu cannot find counts as a Non-party PC, as in the reference.
+    pub const MISSING: Self = Self(EffectParty::NonPartyPc.bit());
+
+    pub const fn single(party: EffectParty) -> Self {
+        Self(party.bit())
+    }
+
+    pub const fn contains(self, party: EffectParty) -> bool {
+        self.0 & party.bit() != 0
+    }
+
+    /// Classifies one actor from `self_id`'s point of view. `master_id` is the
+    /// server id of the actor's master when it is a pet or charmed monster.
+    /// `own_pet` marks the local player's own pet.
     pub fn of(
         id: u32,
         kind: EntityKind,
+        master_id: Option<u32>,
+        own_pet: bool,
         self_id: Option<u32>,
         party: &[PartyMember],
-    ) -> Option<Self> {
-        if self_id == Some(id) {
-            return Some(Self::You);
+    ) -> Self {
+        let mut bits = 0;
+        if self_id == Some(id) || own_pet || (self_id.is_some() && master_id == self_id) {
+            bits |= EffectParty::You.bit();
         }
-        match kind {
-            EntityKind::Mob => Some(Self::Monster),
-            EntityKind::Pc => {
+        if kind == EntityKind::Mob {
+            bits |= EffectParty::Monster.bit();
+        }
+        if bits == 0 {
+            let in_own_party = |who: u32| {
                 let own = self_id.and_then(|me| party.iter().find(|m| m.id == me));
-                let member = party.iter().find(|m| m.id == id);
-                Some(match (own, member) {
-                    (Some(own), Some(member)) if own.party_no == member.party_no => Self::Party,
-                    _ => Self::NonPartyPc,
-                })
-            }
-            _ => None,
+                let member = party.iter().find(|m| m.id == who);
+                matches!((own, member), (Some(own), Some(member)) if own.party_no == member.party_no)
+            };
+            let party_member = in_own_party(id) || master_id.is_some_and(in_own_party);
+            bits = if party_member {
+                EffectParty::Party.bit()
+            } else {
+                EffectParty::NonPartyPc.bit()
+            };
         }
+        Self(bits)
     }
 }
 
@@ -115,6 +146,16 @@ impl EffectFilter {
     pub fn removes(&self, source: EffectParty, target: EffectParty) -> bool {
         self.relations & (1 << (source.index() * 4 + target.index())) != 0
     }
+
+    /// Whether any source class and target class pair has its row ON.
+    pub fn removes_classes(&self, source: EffectClasses, target: EffectClasses) -> bool {
+        EffectParty::ALL.into_iter().any(|s| {
+            source.contains(s)
+                && EffectParty::ALL
+                    .into_iter()
+                    .any(|t| target.contains(t) && self.removes(s, t))
+        })
+    }
 }
 
 /// Server status byte of a dead player (reference readback).
@@ -139,7 +180,7 @@ pub struct EffectGate<'w, 's> {
 
 impl EffectGate<'_, '_> {
     /// Whether the filter removes an effect cast by `source` on `target`. An
-    /// effect with no target counts as aimed at its source. `routine` is the
+    /// effect with no target, or a target that is no actor, counts as a Non-party PC. `routine` is the
     /// emitting routine's FourCC; casting routines are never removed.
     pub fn removes(&self, source: Entity, target: Option<Entity>, routine: [u8; 4]) -> bool {
         let Some(filter) = self.filter.as_deref().filter(|f| f.relations != 0) else {
@@ -154,15 +195,39 @@ impl EffectGate<'_, '_> {
         if filter.battle_only && !battle_status(state.snapshot.self_server_status) {
             return false;
         }
-        let party_of = |entity: Entity| {
+        let classes_of = |entity: Entity| {
             let actor = self.actors.get(entity).ok()?;
-            EffectParty::of(actor.id, actor.kind, table.self_id(), &state.snapshot.party)
+            let snap = &state.snapshot;
+            let master_id = snap
+                .entity_masters
+                .iter()
+                .find(|m| m.act_index == actor.act_index)
+                .and_then(|m| {
+                    self.actors
+                        .iter()
+                        .find(|a| a.act_index == m.master_act_index)
+                        .map(|a| a.id)
+                });
+            let own_pet =
+                actor.kind == EntityKind::Pet && snap.self_pet_targid == Some(actor.act_index);
+            Some(EffectClasses::of(
+                actor.id,
+                actor.kind,
+                master_id,
+                own_pet,
+                table.self_id(),
+                &snap.party,
+            ))
         };
-        let Some(source_party) = party_of(source) else {
+        // Routines that run on a scene object rather than an actor (ambient and zone
+        // effects, whose reference scope is open) stay unfiltered.
+        let Some(source_classes) = classes_of(source) else {
             return false;
         };
-        let target_party = target.map_or(Some(source_party), party_of);
-        target_party.is_some_and(|target_party| filter.removes(source_party, target_party))
+        let target_classes = target.map_or(EffectClasses::MISSING, |t| {
+            classes_of(t).unwrap_or(EffectClasses::MISSING)
+        });
+        filter.removes_classes(source_classes, target_classes)
     }
 }
 
@@ -195,22 +260,61 @@ mod tests {
 
     #[test]
     fn categories_follow_the_roster() {
+        use EffectParty::*;
         let party = [member(1, 0), member(2, 0), member(3, 1)];
-        let of = |id, kind| EffectParty::of(id, kind, Some(1), &party);
-        assert_eq!(of(1, EntityKind::Pc), Some(EffectParty::You));
-        assert_eq!(of(2, EntityKind::Pc), Some(EffectParty::Party));
-        assert_eq!(of(3, EntityKind::Pc), Some(EffectParty::NonPartyPc));
-        assert_eq!(of(9, EntityKind::Pc), Some(EffectParty::NonPartyPc));
-        assert_eq!(of(7, EntityKind::Mob), Some(EffectParty::Monster));
-        assert_eq!(of(8, EntityKind::Npc), None);
-        assert_eq!(of(8, EntityKind::Pet), None);
+        let of = |id, kind, master| EffectClasses::of(id, kind, master, false, Some(1), &party);
+        assert_eq!(of(1, EntityKind::Pc, None), EffectClasses::single(You));
+        assert_eq!(of(2, EntityKind::Pc, None), EffectClasses::single(Party));
+        assert_eq!(
+            of(3, EntityKind::Pc, None),
+            EffectClasses::single(NonPartyPc)
+        );
+        assert_eq!(
+            of(9, EntityKind::Pc, None),
+            EffectClasses::single(NonPartyPc)
+        );
+        assert_eq!(of(7, EntityKind::Mob, None), EffectClasses::single(Monster));
+        // NPCs without the monster flag and unowned pets are Non-party PCs.
+        assert_eq!(
+            of(8, EntityKind::Npc, None),
+            EffectClasses::single(NonPartyPc)
+        );
+        assert_eq!(
+            of(8, EntityKind::Pet, None),
+            EffectClasses::single(NonPartyPc)
+        );
+        // A pet follows its owner's party; other-party alliance owners do not count.
+        assert_eq!(
+            of(8, EntityKind::Pet, Some(2)),
+            EffectClasses::single(Party)
+        );
+        assert_eq!(
+            of(8, EntityKind::Pet, Some(3)),
+            EffectClasses::single(NonPartyPc)
+        );
+        assert_eq!(
+            of(8, EntityKind::Pet, Some(9)),
+            EffectClasses::single(NonPartyPc)
+        );
+    }
+
+    #[test]
+    fn own_pet_is_you_and_a_charmed_one_is_also_monster() {
+        use EffectParty::*;
+        let party = [member(1, 0)];
+        let pet = EffectClasses::of(8, EntityKind::Pet, Some(1), false, Some(1), &party);
+        assert_eq!(pet, EffectClasses::single(You));
+        let flagged = EffectClasses::of(8, EntityKind::Mob, Some(1), false, Some(1), &party);
+        assert!(flagged.contains(You) && flagged.contains(Monster));
+        let by_target = EffectClasses::of(8, EntityKind::Pet, None, true, Some(1), &party);
+        assert_eq!(by_target, EffectClasses::single(You));
     }
 
     #[test]
     fn solo_player_has_no_party_mates() {
         assert_eq!(
-            EffectParty::of(5, EntityKind::Pc, Some(1), &[]),
-            Some(EffectParty::NonPartyPc)
+            EffectClasses::of(5, EntityKind::Pc, None, false, Some(1), &[]),
+            EffectClasses::single(EffectParty::NonPartyPc)
         );
     }
 
@@ -263,6 +367,52 @@ mod tests {
             })
             .unwrap();
         assert_eq!(removed, (true, false, false, false, false));
+    }
+
+    #[test]
+    fn gate_classifies_pets_npcs_and_missing_targets() {
+        use EffectParty::*;
+        let row = |s: EffectParty, t: EffectParty| 1u16 << (s.index() * 4 + t.index());
+        let mut world = World::new();
+        world.insert_resource(EffectFilter::from_relations(
+            row(Party, Party) | row(NonPartyPc, NonPartyPc),
+        ));
+        let mut table = EntityTable::default();
+        table.set_self_id(Some(1));
+        world.insert_resource(table);
+        let mut scene = SceneState::default();
+        scene.snapshot.party = vec![member(1, 0), member(2, 0)];
+        scene.snapshot.entity_masters = vec![kuluu_snapshot::EntityMaster {
+            act_index: 30,
+            master_act_index: 20,
+        }];
+        world.insert_resource(scene);
+        let mut spawn = |id, act_index, kind| {
+            world
+                .spawn(WorldEntity {
+                    id,
+                    act_index,
+                    kind,
+                })
+                .id()
+        };
+        let partner = spawn(2, 20, EntityKind::Pc);
+        let pet = spawn(5, 30, EntityKind::Pet);
+        let npc = spawn(6, 40, EntityKind::Npc);
+        let wild_pet = spawn(7, 50, EntityKind::Pet);
+        let removed = world
+            .run_system_once(move |gate: EffectGate| {
+                (
+                    gate.removes(pet, Some(partner), *b"sp01"),
+                    gate.removes(npc, Some(npc), *b"sp01"),
+                    gate.removes(npc, Some(wild_pet), *b"sp01"),
+                    gate.removes(npc, None, *b"sp01"),
+                    gate.removes(pet, None, *b"sp01"),
+                    gate.removes(npc, Some(partner), *b"sp01"),
+                )
+            })
+            .unwrap();
+        assert_eq!(removed, (true, true, true, true, false, false));
     }
 
     #[test]
