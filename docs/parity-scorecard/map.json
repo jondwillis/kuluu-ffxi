@@ -601,6 +601,16 @@
    "reason_class": "needs-fix",
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w7-20261213.json; fixtures map-registration-0x063-type6-none/all via !inject (kuluu-next-9vam); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w7/c",
    "reason": "Reference: with the bitset injected as 0x00000000 and 0xFFFFFFFF the grey icon pulses in alpha and reaches the same peak in both (colour-distance peak 286 clear, 259 set over 12 frames each); no tint or visibility change. Kuluu draws no Atmos(S) icon and does not decode 0x063 type 6, so the pair differs on the icon itself. Kuluu needs the icon with the same pulse and no registered-dependent change."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Ethereal Ingress icons in Reisenjima",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu (2026-12-12 16:54); frames build/survey-7861-w6/c (map2_ref, map2_icons, map2_kuluu)",
+   "reason": "The reference draws a small blue ring icon at each Ethereal Ingress marker record of zone 291 sub-map 1 (category 11), for example (-494.4, -476.5) beside the player marker, (-404, 85) and (242.5, 106). Kuluu opens the same Full Map at F-12 and draws only the player marker."
   }
  ]
 }

@@ -382,14 +382,14 @@
    "owner_bead": "kuluu-next-rvly.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-13 (Waypoint, Eschan Portal, Telepoint, Atmos and Atmos(S) icons scored; Ethereal Ingress blocked by kuluu-next-6unb; Telepoint and Atmos(S) registered-state effect scored 2026-12-13 by survey-7861-w7 via kuluu-next-9vam: no visible change; Kuluu draws neither icon)",
+   "state": "scored 2026-12-13 (Waypoint, Eschan Portal, Telepoint, Atmos, Atmos(S) and Ethereal Ingress icons scored, all needs-fix: Kuluu draws none; Telepoint and Atmos(S) registered-state effect scored by survey-7861-w7 via kuluu-next-9vam: no visible change; Ethereal Ingress has no bitset, so it always counts as registered. Ethereal Ingress observed 2026-12-13 by survey-7861-w6: the reference loads Reisenjima and opens its Full Map on local LSB; the w5 grey-sky failure did not recur (kuluu-next-6unb))",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb",
     "kuluu_state": "missing: Kuluu sends no 0x114, does not decode s2c 0x063 type 6, and reads 0xF6xx marker records only for the event map preview (ffxi-dat/src/map_marker.rs)",
     "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
    },
-   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; docs/census/packet-handlers.md",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; docs/census/packet-handlers.md; docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json",
    "residual_of": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
    "scorecard_rows": [
     "map: Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
@@ -398,9 +398,9 @@
     "map: Full Map draws the Atmos icon in Abyssea - Konschtat",
     "map: Full Map draws the Atmos(S) icon in East Ronfaure [S]",
     "map: Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
-    "map: Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]"
-   ],
-   "needs": "kuluu-next-6unb"
+    "map: Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]",
+    "map: Full Map draws the Ethereal Ingress icons in Reisenjima"
+   ]
   }
  ]
 }

@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-6unb",
+ "owner_bead": "kuluu-next-rvly.39",
+ "actor": "survey-7861-w6",
+ "date": "2026-12-13",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, baseline profile, FFXiMain.dll sha256 d809ebe333019395ad43 (game 30261102_0)",
+  "kuluu": "target/debug/kuluu built 2026-12-12 16:54 local time, run as a copy; minimal-ui profile, baseline menus",
+  "server": "local LSB slot 1 (synthetic_provider local any lock acquire) on the MacBook; characters Surveyref and Surveynat placed by UPDATE at zone 291 (-500, -19.1, -487.7); Map of Reisenjima (KI 2309) given by !addkeyitem"
+ },
+ "reisenjima_load": {
+  "result": "The reference loads and draws Reisenjima on login, after !pos inside the zone, and after a zone change from Escha - Ru'Aun. The flat grey sky and (?-?) seen by survey-7861-w5 did not recur in three entries.",
+  "memory": "After zone-in: map number [[0x1065dcbc]+0x1b4] = 735, zone object [0x106330dc] slot 0 map = 735 with a nonzero DAT handle, [0x1065d790] = 735. Values were stable over three samples 2 s apart.",
+  "file_opens": "FFXI_RECOMP_TRACE=1 over login and zone-in: 10 failed CreateFileA calls, all optional (11.DAT, USER/9/cmb*.dat, SYS/lb*.bin). No ROM/342 open failed.",
+  "location_label": "(F-12) at (-500, -487.7); (F-9) at (-450, 50).",
+  "controls": "Zones 292 Reisenjima Henge (map 736), 293 Reisenjima Sanctorium (map 737) and 289 Escha - Ru'Aun (map 733) all draw terrain after !zone.",
+  "w5_failure": "Not reproduced. The w5 exit code -14 is the normal /shutdown exit: this run printed the same line after /shutdown. The w5 grey-sky cause stays unknown; this run found no DAT, fixture or translation fault.",
+  "frames": "build/survey-7861-w6/c: t1_ref, pos2_ref, z292_ref, z293_ref, z289_ref, z291b_ref (not in Git)"
+ },
+ "observations": {
+  "ethereal_ingress_reisenjima_291": "The reference Full Map (frame map2_ref, crop map2_icons) draws three identical small blue ring icons, a pale blue centre inside a darker blue dotted ring, about 9 px at 1280x720. They sit at the category 11 marker records of zone 291 sub-map 1: (-494.4, -476.5) beside the player marker, (-404.0, 85.0) and (242.5, 106.0). The other three sub-map 1 records lie above the visible part of the map. Sub-map 0 records (0, 0) are not drawn; zone 291 has no sub-map 0 row. Kuluu (frame map2_kuluu) opens the same map at cell F-12 and draws only the red player marker, with no icon at any Ethereal Ingress record."
+ },
+ "kuluu_side_note": "Kuluu also shows the world nameplates Surveynat and Shiftrix through the open Full Map; the reference hides them. Not scored here.",
+ "scorecard_rows": [
+  "Full Map draws the Ethereal Ingress icons in Reisenjima"
+ ]
+}
