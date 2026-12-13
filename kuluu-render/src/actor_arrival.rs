@@ -169,8 +169,8 @@ pub enum WholeActorFadeKind {
     /// No ramp of its own. It carries a [`RoutineActorColour`] to the draw and ends with it.
     Routine,
     /// An arrival while the zone arrival withholds it
-    /// ([`ZoneArrivalState::withholds_self`], [`ZoneArrivalState::withholds_others`]). The actor draws nothing; on release the fade
-    /// restarts as [`Self::Arrival`].
+    /// ([`ZoneArrivalState::withholds_self`], [`ZoneArrivalState::withholds_others`]). The actor
+    /// draws nothing; on release the fade restarts as [`Self::Arrival`].
     Withheld,
 }
 
@@ -943,7 +943,7 @@ mod tests {
         );
         app.world_mut()
             .resource_mut::<ZoneArrivalState>()
-            .advance_streaming(crate::zone_arrival::OTHERS_ARRIVAL_DELAY);
+            .publish(ZoneArrivalPhase::Ready);
         for _ in 0..21 {
             next_frame(&mut app);
         }
@@ -1089,7 +1089,7 @@ mod tests {
     }
 
     #[test]
-    fn other_actors_appear_after_the_delay_and_a_settled_self_is_not_withheld() {
+    fn other_actors_appear_when_streaming_ends_and_a_settled_self_is_not_withheld() {
         use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
         let mut app = arrival_app(ActorArrivalPlugins, false);
         app.init_resource::<ZoneArrivalState>();
@@ -1103,7 +1103,7 @@ mod tests {
         assert_eq!(kind(&app, npc), Some(WholeActorFadeKind::Withheld));
         app.world_mut()
             .resource_mut::<ZoneArrivalState>()
-            .advance_streaming(crate::zone_arrival::OTHERS_ARRIVAL_DELAY);
+            .publish(ZoneArrivalPhase::Ready);
         next_frame(&mut app);
         assert_eq!(kind(&app, npc), Some(WholeActorFadeKind::Arrival));
 

@@ -1,0 +1,13 @@
+{
+  "bead": "kuluu-next-faa5",
+  "actor": "impl-cc-w-n",
+  "date": "2026-12-13",
+  "identities": "reference pin 4cb22de baseline, game 30261102_0, Surveyfivr; Kuluu target/debug/kuluu built from main 39ccc05a0 plus the NPC gate change, baseline menu profile, Surveyfivn; shared xi-trial; host load 19 to 27 (not quiet)",
+  "inputs": "both clients in Northern San d'Oria (231), one '!zone 100' per side from scripts/pair_drive.py chat. Reference frames: control capture at about 10 fps with entity polling every 0.5 s. Kuluu frames: key-drive screenshots at about 8.5 fps.",
+  "reference": "black about 13 to 17 s after the command; first world frame about 18 s; top Downloading data bar from the world frame; own model drawn about 20 s; entity table 0, then 1 (self) at 19 s, then 6 at 51.7 s; Laillera and Colmaie drawn from 52 s; bar gone at the same frames (about 34 s after the world frame). Earlier observations of the same route: 6, 7.3, 7.8, 17, 22.6 and 30 s after the world frame.",
+  "kuluu": "black about 5 to 8 s; first world frame about 9 s; bar from the world frame; no NPC drawn while the bar shows; bar gone and Laillera and Colmaie fading in at 24.4 s (about 15 s after the world frame, paced by actor loads under the same host load).",
+  "comparison": "The reference NPC delay is not a fixed span: it ranges from 6 to 34 s after the first world frame with host load, and its bar always clears with the NPC arrival. Kuluu now releases other actors when Streaming ends instead of after a fixed 7.2 s, so NPCs and bar clear together at any load. Absolute delays differ because the reference arrival follows the server and its own load speed.",
+  "network_box": "Reference Network box: 100 percent, grey arrows, S 23 R 308 during streaming and S 46 R 73 after. Kuluu: 42 percent with an orange send arrow during streaming, then 92 percent green, S 438 R 3128 and S 482 R 3713. No receive sequence gaps were logged in a Kuluu zone change, so the low value is the send-ack lag term, and Kuluu sends about ten times the reference bytes per second. Not fixed.",
+  "limits": "Reference NPC arrival below 6 s remains unobserved; host was loaded, so the reference delay here is the slow end. Kuluu entity polling failed while screenshots ran, so Kuluu NPC arrival is read from frames.",
+  "reason_class": "matched for the gate; Network value still needs-fix"
+}
