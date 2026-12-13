@@ -82,6 +82,17 @@ pub struct UiElementAtlas {
     // Element lookup identity preserves own-file precedence when static texture names collide.
     prepared_bindings_textures:
         HashMap<(PreparedUiBindingsContext, String, usize, String), Option<Handle<Image>>>,
+    /// Every lookup the atlas received, kept so tests can audit which HUD roles read client art.
+    #[cfg(test)]
+    pub(crate) accesses: Vec<AtlasAccess>,
+}
+
+/// One atlas lookup: the element group or texture name, with the texture filter when given.
+#[cfg(test)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct AtlasAccess {
+    pub name: String,
+    pub texture: Option<String>,
 }
 
 #[derive(Clone)]
@@ -193,6 +204,14 @@ fn specialize_additive(descriptor: &mut RenderPipelineDescriptor) {
 }
 
 impl UiElementAtlas {
+    #[cfg(test)]
+    pub(crate) fn record_access(&mut self, name: &str, texture: Option<&str>) {
+        self.accesses.push(AtlasAccess {
+            name: name.to_string(),
+            texture: texture.map(str::to_string),
+        });
+    }
+
     pub fn ensure_element(
         &mut self,
         group: &str,
@@ -269,6 +288,8 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
+        #[cfg(test)]
+        self.record_access(group, texture);
         self.sync_source(dat_root);
         let mut key = match texture {
             Some(texture) => (format!("{group}/{texture}"), index),
@@ -363,6 +384,8 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
+        #[cfg(test)]
+        self.record_access(texture, None);
         if let Some(slot) = self.cached_texture_region(texture, region, vertex_alpha, dat_root) {
             return slot;
         }
@@ -391,6 +414,8 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
+        #[cfg(test)]
+        self.record_access(group, None);
         self.sync_source(dat_root);
         let key = (group.to_string(), index);
         if let Some(slot) = self.sprites.get(&key) {
@@ -735,6 +760,7 @@ mod tests {
                 prepared_supplemental_dats: HashMap::new(),
                 prepared_bindings_elements: HashMap::new(),
                 prepared_bindings_textures: HashMap::new(),
+                accesses: Vec::new(),
             },
             handle,
         )

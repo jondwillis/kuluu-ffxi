@@ -72,7 +72,7 @@ pub(super) fn draw_owned(
     }
 }
 
-fn supports(art: MenuCellArt) -> bool {
+pub(super) fn supports(art: MenuCellArt) -> bool {
     art == MenuCellArt::Slot || button::ExchangeButton::for_art(art).is_some()
 }
 

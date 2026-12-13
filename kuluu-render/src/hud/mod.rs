@@ -17,6 +17,8 @@ pub mod chat_mode_label;
 pub mod chat_panel;
 pub mod check_view;
 pub mod chrome;
+#[cfg(test)]
+mod chrome_audit;
 pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;
