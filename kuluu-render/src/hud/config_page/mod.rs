@@ -629,6 +629,18 @@ mod tests {
     }
 
     #[test]
+    fn animation_frame_rate_has_four_positions_opening_on_max() {
+        let key = ConfigKey::new("animation_frame_rate");
+        let ConfigControl::Slider(slider) = key.field().expect("Misc. 2 field").control else {
+            panic!("Animation Frame Rate is a slider");
+        };
+        assert_eq!((slider.min, slider.max, slider.initial), (0, 3, 3));
+        assert_eq!(key.initial(), 3);
+        assert_eq!(key.admit(100), Some(3), "a legacy 0..100 value shows Max");
+        assert_eq!(key.admit(0), Some(0));
+    }
+
+    #[test]
     fn character_models_has_26_positions_from_25_to_50() {
         let key = ConfigKey::new("character_models");
         let ConfigControl::Slider(slider) = key.field().expect("Misc. field").control else {

@@ -38,6 +38,17 @@ const CHILD_LOOK_RACES: std::ops::RangeInclusive<u8> = 29..=31;
 /// adjoin the config files that races 30, 31 and 29 name (29912, 30304, 30696).
 const CHILD_EQUIPMENT_ROW_OFFSET: u8 = 20;
 
+/// The race an equipped look draws as. The reference draws a look with race byte 0 (Lower Jeuno Yatniel,
+/// docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json) and its race-indexed tables open with the
+/// Hume male entry twice (docs/fishing-rod-observations.json), so race 0 draws as race 1.
+pub(crate) fn drawn_look_race(race: u8) -> u8 {
+    if race == 0 {
+        1
+    } else {
+        race
+    }
+}
+
 /// The equipment table row for a look race that carries an equipped look.
 fn equipment_table_row(race: u8) -> Option<u8> {
     if PC_LOOK_RACES.contains(&race) {
@@ -213,6 +224,7 @@ pub(crate) fn equipped_subject(
     else {
         return None;
     };
+    let race = drawn_look_race(race);
     let mut equipment: Vec<u32> = Vec::new();
     if let Some(file_id) = face_dat_id(dll, face, race) {
         equipment.push(file_id);
@@ -563,6 +575,14 @@ pub fn dispatch_look_driven_models(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn race_zero_look_draws_as_the_first_race() {
+        assert_eq!(drawn_look_race(0), 1);
+        assert_eq!(drawn_look_race(5), 5);
+        assert_eq!(drawn_look_race(31), 31);
+        assert!(equipment_table_row(drawn_look_race(0)).is_some());
+    }
 
     // A FFXiMain.dll carrying only the tables the resolver reads, laid out the
     // way ffxi-dat's reader locates them (ffxi-dat/src/main_dll.rs): each table
