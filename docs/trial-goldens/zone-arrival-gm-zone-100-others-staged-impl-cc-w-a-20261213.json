@@ -1,0 +1,16 @@
+{
+ "name": "zone-arrival-gm-zone-100-others-staged-impl-cc-w-a-20261213",
+ "specs": [
+  "entities[name=Laillera].name",
+  "entities[name=Colmaie].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "GM !zone 100 from 230; Kuluu 5852836a8 withholds other actors until 7.2 s of streaming; frames build/impl-cc-w-a/b7 (local)",
+ "recorded_at": 1797149499,
+ "ref": {
+  "entities[name=Laillera].name": "Laillera",
+  "entities[name=Colmaie].name": "Colmaie"
+ },
+ "ref_missing": []
+}
