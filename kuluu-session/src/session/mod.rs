@@ -3839,7 +3839,6 @@ async fn keepalive_loop(
     let mut last_move_emission: Option<std::time::Instant> = None;
     let mut send_cadence = send_cadence::SendCadence::default();
     let mut last_emitted_pos: Vec3 = self_pos.pos;
-    let mut last_emitted_heading: u8 = self_pos.heading;
 
     let mut cursor_target_index = 0;
 
@@ -6544,7 +6543,6 @@ async fn keepalive_loop(
                 let dy = self_pos.pos.y - last_emitted_pos.y;
                 let dz = self_pos.pos.z - last_emitted_pos.z;
                 let pos_delta = (dx * dx + dy * dy + dz * dz).sqrt();
-                let heading_changed = self_pos.heading != last_emitted_heading;
                 // Hold the position back until the zone is actually in (0x008
                 // ENTERZONE seen). Firing it on the first keepalive after the
                 // LOGIN seed lands would write the client's own position back to
@@ -6556,10 +6554,8 @@ async fn keepalive_loop(
                     && send_cadence.due(std::time::Instant::now());
                 let include_pos = enterzone_seen
                     && self_pos_seeded
-                    && match last_move_emission {
-                        None => true,
-                        Some(t) => should_emit_pos(t.elapsed(), pos_delta, heading_changed, keepalive_due),
-                    };
+                    && (last_move_emission.is_none()
+                        || should_emit_pos(pos_delta, keepalive_due));
                 if include_pos {
                     if let Some(pos) = build_subpacket_pos(
                         sub_seq,
@@ -6573,7 +6569,6 @@ async fn keepalive_loop(
                         sub_seq = sub_seq.wrapping_add(1);
                         last_keepalive_pos = self_pos.pos;
                         last_emitted_pos = self_pos.pos;
-                        last_emitted_heading = self_pos.heading;
                         last_move_emission = Some(std::time::Instant::now());
                     }
                 }
@@ -10576,11 +10571,6 @@ pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_m
 pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
     std::time::Duration::from_nanos(33_333_333);
 
-/// Shortest spacing of position updates while the player moves. The reference
-/// spacing while moving is not measured; a still player sends on the
-/// periodic datagram instead ([`send_cadence`]).
-const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
-
 /// Delay of the first participant request after the trigger, and the step
 /// until the session sets the send interval. The reference sent one request
 /// per periodic datagram, a 0.41 s median on a lightly loaded server
@@ -10726,7 +10716,11 @@ impl EventActorLoad {
     }
 }
 
-const MOVE_BIG_JUMP_YALMS: f32 = 0.5;
+/// Displacement since the last position packet that sends one ahead of the
+/// periodic datagram: a teleport or knockback, not walking. Running covers
+/// about 2.05 yalm between the reference's packets
+/// (docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json), mounts more.
+const MOVE_BIG_JUMP_YALMS: f32 = 6.0;
 
 /// How long after a zone-in that out-of-order / duplicate self-position carriers
 /// from around the transition are still expected to arrive (the double-bootstrap
@@ -10793,19 +10787,12 @@ pub(super) fn in_event(
     dialog.active_end().is_some() || !pending_event_end.is_empty()
 }
 
-/// Whether this tick sends a position update: on movement, at most once per
-/// [`MOVE_EMISSION_PERIOD`] unless the jump is large or the heading turned,
-/// and otherwise only with the periodic datagram.
-fn should_emit_pos(
-    elapsed: std::time::Duration,
-    pos_delta_yalms: f32,
-    heading_changed: bool,
-    keepalive_due: bool,
-) -> bool {
-    (elapsed >= MOVE_EMISSION_PERIOD && pos_delta_yalms > 0.0)
-        || pos_delta_yalms > MOVE_BIG_JUMP_YALMS
-        || heading_changed
-        || keepalive_due
+/// Whether this tick sends a position update. The reference sends one on
+/// every periodic datagram, moving or still, 12 frames (0.41 s) apart, and a
+/// turn does not send early. Only a jump far past walking pace goes ahead of
+/// the datagram.
+fn should_emit_pos(pos_delta_yalms: f32, keepalive_due: bool) -> bool {
+    pos_delta_yalms > MOVE_BIG_JUMP_YALMS || keepalive_due
 }
 
 /// The name every surface shows for an entity. Names on the wire and in the
