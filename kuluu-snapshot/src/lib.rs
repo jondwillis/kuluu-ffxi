@@ -5536,7 +5536,7 @@ mod preparation_receipt_tests {
 /// the words of Unity 1 to 11 as sent.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UnityInfoValues {
-    pub unity_points: Option<u16>,
+    pub unity_points: Option<u32>,
     pub partial_personal: Option<u16>,
     pub personal: Option<u16>,
     /// Member counts, previous then current period.
@@ -5574,15 +5574,17 @@ impl UnityInfoValues {
         }
         let points = self.shown_points(period, unity)?;
         let mut greater = 0;
+        let mut any_points = false;
         for other in 1..=11 {
-            if self.shown_points(period, other)? > points {
+            let shown = self.shown_points(period, other)?;
+            any_points |= shown > 0;
+            if shown > points {
                 greater += 1;
             }
         }
-        Some(UnityStanding {
-            rank: greater + 1,
-            points,
-        })
+        // The reference rank lookup gives 0 when every list shows 0 points.
+        let rank = if any_points { greater + 1 } else { 0 };
+        Some(UnityStanding { rank, points })
     }
 }
 
@@ -5621,6 +5623,15 @@ mod unity_info_tests {
     fn unity_1_reads_the_header_words_as_one_point() {
         let values = run_g();
         assert_eq!(values.standing(1, false).unwrap().points, 1);
+    }
+
+    #[test]
+    fn an_all_zero_period_has_rank_zero() {
+        let mut values = UnityInfoValues::default();
+        values.members = [Some([1; 12]); 2];
+        values.points = [Some([0; 12]); 2];
+        let standing = values.standing(3, true).unwrap();
+        assert_eq!((standing.rank, standing.points), (0, 0));
     }
 
     #[test]

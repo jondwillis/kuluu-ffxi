@@ -32,7 +32,7 @@ const RECORD_WORDS: usize = 0x0c;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UnityEvaluation {
     /// The Unity points shown in the Unity Points box.
-    pub unity_points: u16,
+    pub unity_points: u32,
     /// Current-period accolades divided by 1000.
     pub partial_personal: u16,
     /// Previous-period accolades divided by 1000.
@@ -51,7 +51,7 @@ impl UnityEvaluation {
             body[UNITY_WORD + 3],
         ]);
         Ok(Self {
-            unity_points: (word >> 10 & 0xffff) as u16,
+            unity_points: word >> 10 & 0x1ffff,
             partial_personal: u16::from_le_bytes([
                 body[PARTIAL_PERSONAL],
                 body[PARTIAL_PERSONAL + 1],
@@ -103,6 +103,13 @@ impl RankingRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unity_points_read_as_17_bits() {
+        let mut body = [0u8; 108];
+        body[UNITY_WORD..UNITY_WORD + 4].copy_from_slice(&((70000u32 << 10) | 0x26).to_le_bytes());
+        assert_eq!(UnityEvaluation::decode(&body).unwrap().unity_points, 70000);
+    }
 
     #[test]
     fn evaluation_reads_the_three_fields() {
