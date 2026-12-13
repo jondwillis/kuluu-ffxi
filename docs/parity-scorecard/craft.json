@@ -86,21 +86,19 @@
   {
    "family": "craft",
    "scenario": "Fishing location acceptance by distance to water",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refuses at x38, x41, x44 and accepts at (46,-47.5), as the reference does.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing wait state shows no panel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints. | FI-C1 2026-12-02: the panel moved to FishingPresentationPlugin in 052d081b; re-trial with the f6s0.29.3 fix.",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
+   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints. | FI-C1 2026-12-02: the panel moved to FishingPresentationPlugin in 052d081b; re-trial with the f6s0.29.3 fix. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu shows no panel while waiting, as the reference does.",
    "identity": "november"
   },
   {
@@ -325,12 +323,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: /fish refused away from water ('You cannot fish here.' pink, mode 123)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Superseded by the later paired trial on 2026-11-21 (row 'slash-commands: /fish with no argument, outdoors'): reference prints 'You cannot fish here.' in pink, Kuluu in yellow; current Kuluu still prints it as a system chat line (UI-C9 audit, docs/reference-citation-view-native-input-contracts.json). The 2026-11-15 matched result is not reproduced. Re-trial both rows together under f6s0.29.3."
+   "reason": "Superseded by the later paired trial on 2026-11-21 (row 'slash-commands: /fish with no argument, outdoors'): reference prints 'You cannot fish here.' in pink, Kuluu in yellow; current Kuluu still prints it as a system chat line (UI-C9 audit, docs/reference-citation-view-native-input-contracts.json). The 2026-11-15 matched result is not reproduced. Re-trial both rows together under f6s0.29.3. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu refusal is pink, as the reference."
   },
   {
    "family": "craft",

@@ -328,11 +328,10 @@
   {
    "family": "slash-commands",
    "scenario": "/fish with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow.",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json; docs/fishing-location-kuluu-trial-w-impl-e-20261213.json",
+   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow. | w-impl-e 2026-12-13, Kuluu b9825b726 sha 4e39a47a: Kuluu pink 'You cannot fish here.' (mode 123) matches the reference.",
    "identity": "november"
   },
   {
