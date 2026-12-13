@@ -92,6 +92,7 @@ pub use graphics::settings as graphics_settings;
 pub mod camera_shake;
 pub mod elevators;
 pub mod entity_typography;
+pub mod footmark;
 pub mod hud;
 pub mod hud_hide;
 pub mod input_mode;
@@ -388,6 +389,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
             .add(water_ripple::WaterRipplePlugin)
+            .add(footmark::FootmarkPlugin)
             .add(target_strobe::TargetHighlightPlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
             .add_group(actor_arrival::ActorArrivalPlugins);
