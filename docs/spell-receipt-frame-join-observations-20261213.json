@@ -115,5 +115,24 @@
     "Interruption: the non-'ca' category8 receipt precedes the first inactive sample and the pane is removed with nonzero remaining.",
     "Open: scripted or indirect category4 effects that are not visible in these runs, user-cancel and client-side refusal controls, exact scanout identity, overlap and modifier cases."
   ],
-  "kuluu_consumer": "kuluu-render/src/hud/preparation_lifecycle.rs ignores category4, ends on non-'ca' category8 terminals; preparation_gauge.rs deactivates one callback after remaining reaches zero. Matches the join above."
+  "kuluu_consumer": "kuluu-render/src/hud/preparation_lifecycle.rs ignores category4, ends on non-'ca' category8 terminals; preparation_gauge.rs deactivates one callback after remaining reaches zero. Matches the join above.",
+  "controls_w-m1812_20261213": {
+    "identity": "pin 4cb22de, baseline launch profile, local server slot 1, Surveyref (reference) and Surveynat (Kuluu, baseline menu profile), Bastok Mines, 1280x720 reference; FX getters not re-echoed this pass",
+    "reference": [
+      "Cure 160 ticks replicated on a second character: category8 'ca' at ordinal 487, first active 488 (158/160), category4 at ordinal 559 with 16/160 remaining, active through 567 (remaining 0), inactive 568; 80 active samples. No receipt between 559 and 568.",
+      "Second /ma Cure sent 1.2 s into the cast: no receipt, no chat line, no gauge change (silently ignored).",
+      "A /ma Cure about 6 s later: chat 'Unable to cast spells at this time.' (mode 122) with one 0x029 receipt (message id 18), no 0x028, and the gauge stayed inactive in every later sample (rows 568..720).",
+      "Reraise (640 ticks) with Escape sent through control keys 1.6 s into the cast: no interruption. Gauge active ordinals 13..332 (320 samples) to remaining 0, inactive 333; category4 at ordinal 257. Escape is not a user cancel for a spell in the reference. Third run showing category4 does not remove the pane."
+    ],
+    "kuluu": [
+      "Baseline Kuluu launch: Casting Time pane appears at cast start (empty bar at top left in cure1 frame) and is absent after the cast (cure3 frame).",
+      "The same cast sequence produced no 'Unable to cast spells at this time.' line in the Kuluu chat log; refusal display differs or the recast timing differed. Not resolved, so no row scored matched.",
+      "Escape 1.6 s into a Kuluu Reraise did not produce an interruption line either (start line only in the observed window)."
+    ],
+    "open": [
+      "refusal message display difference (undecided, needs timed re-trial with recast readback)",
+      "a real user-cancel path in the reference",
+      "exact Kuluu pane removal timing from a continuous capture"
+    ]
+  }
 }
