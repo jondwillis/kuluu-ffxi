@@ -817,9 +817,12 @@ const UNRESOLVED_CHOICE_ALT: usize = 0;
 /// following `[a/b]` bracket as literal text. `N` indexes `params` (the trigger
 /// packet's numeric parameters) and `params[N]` selects the alternative; when
 /// that parameter is unavailable we take [`UNRESOLVED_CHOICE_ALT`]. A
-/// `{Choice:N}` with no immediately-following bracket is left verbatim.
+/// `{Choice:N}` with no following bracket is left verbatim. A single space
+/// between the marker and the bracket goes with the marker: Temenos zone text
+/// 7296 prints "in 28 days (Earth time)." from `{Choice:1} [days/hours/hour or
+/// less]` with parameter 1 at 0 (kuluu-next-yxn4.99).
 fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
-    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, false, |index, _| {
+    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, true, |index, _| {
         Some(
             index
                 .and_then(|i| params.get(i))
@@ -1369,6 +1372,19 @@ mod tests {
         assert_eq!(
             clean_display(elapsed, &[3]),
             "{Num:0} minutes have elapsed."
+        );
+    }
+
+    #[test]
+    fn choice_with_a_space_before_its_bracket_picks_by_parameter() {
+        let line = "will affect Temenos Coffers in {Num:0} {Choice:1} [days/hours/hour or less] (Earth time).";
+        assert_eq!(
+            clean_display(line, &[28, 0]),
+            "will affect Temenos Coffers in {Num:0} days (Earth time)."
+        );
+        assert_eq!(
+            clean_display(line, &[3, 1]),
+            "will affect Temenos Coffers in {Num:0} hours (Earth time)."
         );
     }
 
