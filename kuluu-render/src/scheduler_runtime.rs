@@ -2576,10 +2576,26 @@ fn start_cutscene_camera_tasks(
                 } else {
                     *xform
                 };
+                tracing::debug!(
+                    camera = %String::from_utf8_lossy(&stage.stage.id),
+                    actor = ?at.actor,
+                    locator = at.locator,
+                    translation = ?xform.translation,
+                    rotation = ?xform.rotation,
+                    model_point = ?point,
+                    world_point = ?crate::cutscene_camera::eid_world_point(&xform, point),
+                    "camera route attach locator"
+                );
                 Ok((xform, point))
             });
             match resolved {
                 Ok(initial_matrix) => {
+                    tracing::debug!(
+                        camera = %String::from_utf8_lossy(&stage.stage.id),
+                        attachment_info = cam.attachment_info,
+                        matrix = ?initial_matrix,
+                        "camera route attach matrix"
+                    );
                     attach = Some(crate::cutscene_camera::AttachStart {
                         frame,
                         interp: cam.interp_factor as f32 / ffxi_dat::camera::INTERP_FACTOR_SCALE,
