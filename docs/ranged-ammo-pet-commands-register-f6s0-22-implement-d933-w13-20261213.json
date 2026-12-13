@@ -1,0 +1,340 @@
+{
+ "title": "Paired ranged attacks, ammunition and BST charmed-pet commands (kuluu-next-f6s0.22)",
+ "observer": "implement-d933-w13",
+ "date": "2026-12-13",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "server": "shared xi-trial (LSB 'Nameless'), shared-server work on leased characters only",
+ "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, launches baseline-xli1v3xz then baseline-dhqs546z (the first quit by itself at 14:00:13 local), 1280x720, control port 54333, Surveythrr (char 13)",
+ "kuluu": "target/debug/kuluu at f88af83c3, copied to build/implement-d933-w13/kuluu, sha256 206a153f82f11c3be8d721fafa03e8d44ff405d67f2f646f92e486948e20b320, baseline menu profile, --chat-keep-visible, Surveythrn (char 14)",
+ "fixture": "Both characters staged with !changejob BST 99 (sub WHM 49), Troll Gun and Bronze Bullet equipped, West Ronfaure (zone 100). Original rows dumped to build/implement-d933-w13/orig-dump.sql (not tracked).",
+ "method": "Inputs by scripts/pair_drive.py chat and key; captures by pair_drive capture. Reference target by scripts/reference_target.py --index (id & 0xFFF); Kuluu target by Tab after turning the camera so the mob is on screen. Kuluu walks with numpad 8/2/4/6. Server results (ammo count, unequip) read from the database.",
+ "frames": "artifacts/implement-d933-w13-f6s0-22/<name>_{ref,kuluu}.png (published with scripts/artifact_store.py)",
+ "golden": "docs/trial-goldens/ranged-no-ammo-refusal-f6s0-22.json uses chat 'contains' projections, because the reference chat readback appends a '1' to server lines.",
+ "observations": [
+  {
+   "id": "ranged-equip",
+   "scenario": "Equip a gun and ammunition by command",
+   "inputs": [
+    "/equip range \"Troll Gun\"",
+    "/equip ammo \"Bronze Bullet\""
+   ],
+   "reference": "'Equipment changed.' twice; gun drawn at the model.",
+   "kuluu": "Same two lines; gun drawn.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r0_equipped_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r0_equipped_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "ranged-facing",
+   "scenario": "/shoot <t> at a mob outside the facing arc",
+   "inputs": [
+    "target a Wild Rabbit behind or beside the player",
+    "/shoot <t>"
+   ],
+   "reference": "'You cannot see the Wild Rabbit.' Lock-on alone (/lockon) does not turn the server-side heading (frame r6b_ref_lock_check: locked but sideways); a short forward step fixes it.",
+   "kuluu": "Same line. Lock-on with H also does not turn the server heading; a short numpad8 step fixes it.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r1_targeted_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r1_targeted_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r6_ref_worm_locked_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r6b_ref_lock_check_ref.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "note": "Existing row unsurveyed.json '/ra at a target outside the facing arc: cannot see line' already matched; this confirms it."
+  },
+  {
+   "id": "ranged-hit",
+   "scenario": "/shoot <t> in range, still: hit, defeat and ammunition count",
+   "inputs": [
+    "face the targeted Wild Rabbit",
+    "/shoot <t>"
+   ],
+   "reference": "'Surveythrr's ranged attack hits the Wild Rabbit for N points of damage.', 'Surveythrr defeats the Wild Rabbit.' Bullets 2 -> 1 (DB char_inventory).",
+   "kuluu": "Same lines (one shot was a critical: 'Surveythrn's ranged attack strikes true, pummeling the Wild Rabbit for 74 points of damage!'). Bullets 2 -> 1 (DB).",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r2_shoot_mid_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r3_shoot_done_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r4_ref_shoot_mid_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r5_ref_shoot_done_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r4_kuluu_shoot_mid_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r5_kuluu_shoot_done_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r2_shoot_mid_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r3_shoot_done_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r4_ref_shoot_mid_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r5_ref_shoot_done_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r4_kuluu_shoot_mid_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r5_kuluu_shoot_done_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "note": "The critical-hit line was seen only in Kuluu; the reference did not crit, so its wording is unverified here."
+  },
+  {
+   "id": "ranged-last-bullet",
+   "scenario": "Fire the last bullet: the Ammo slot empties",
+   "inputs": [
+    "one Bronze Bullet left",
+    "/ra <t> at a faced Wild Rabbit"
+   ],
+   "reference": "Hit and defeat lines. The server removes the ammo row and unequips the Ammo slot (char_equip slot 3 gone).",
+   "kuluu": "Same lines; same server state (row removed, slot 3 unequipped).",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r7_ref_last_bullet_mid_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r8_ref_last_bullet_done_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r7_kuluu_last_bullet_mid_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r8_kuluu_last_bullet_done_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r7_ref_last_bullet_mid_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r8_ref_last_bullet_done_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r7_kuluu_last_bullet_mid_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r8_kuluu_last_bullet_done_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r8b_kuluu_after_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "note": "The Equipment view with the empty Ammo slot was not captured in either client. The 96 -> 95 count row in items.json is already matched."
+  },
+  {
+   "id": "ranged-no-ammo-mob",
+   "scenario": "/ra <t> at a mob with a gun but no ammunition",
+   "inputs": [
+    "Troll Gun equipped, Ammo slot empty",
+    "target a Wild Rabbit",
+    "/ra <t>"
+   ],
+   "reference": "'You do not have an appropriate ranged weapon equipped.'",
+   "kuluu": "Same line.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r11_no_ammo_mob_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r11_no_ammo_mob_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "golden": "docs/trial-goldens/ranged-no-ammo-refusal-f6s0-22.json"
+  },
+  {
+   "id": "ranged-no-ammo-pc",
+   "scenario": "/ra <t> at a player character with no ammunition",
+   "inputs": [
+    "Ammo slot empty",
+    "target the other survey character",
+    "/ra <t>"
+   ],
+   "reference": "'You cannot attack that target.'",
+   "kuluu": "Same line.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r9_kuluu_no_ammo_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/r9_kuluu_no_ammo_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "ranged-out-of-range-moving",
+   "scenario": "/ra beyond range, and /ra while moving",
+   "inputs": [],
+   "reference": "Not re-run.",
+   "kuluu": "Not re-run.",
+   "frames": [],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "note": "Reused: unsurveyed.json '/ra beyond range: too far away line' and the motion rows in docs/ranged-attack-motion-observations.json are matched against pin 4cb22de1."
+  },
+  {
+   "id": "pet-charm",
+   "scenario": "BST Charm on a Wild Rabbit",
+   "inputs": [
+    "!changejob BST 99 (sub WHM49)",
+    "target a Wild Rabbit",
+    "/ja \"Charm\" <t>"
+   ],
+   "reference": "'<name> uses Charm.' 'The Wild Rabbit is now under <name>'s control.' (the first try failed; a retry after recast succeeded).",
+   "kuluu": "Same lines.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b0_bst_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b0_bst_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "pet-gauge",
+   "scenario": "Charmed pet gauge with a short chat log",
+   "inputs": [
+    "after Charm, chat log 1 line high"
+   ],
+   "reference": "Pet name 'Wild Rabbit' over an HP bar, left of the Solo box on its row; Target box shows the pet with the owner line '(Surveythrr)'.",
+   "kuluu": "Same gauge (name over HP bar, left of the Solo box) and owner line '(Surveythrn)'.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3"
+  },
+  {
+   "id": "pet-gauge-placement",
+   "scenario": "Pet gauge placement relative to the chat log window",
+   "inputs": [
+    "charmed pet out",
+    "chat log 1, 3 and 10 lines high"
+   ],
+   "reference": "The gauge sits just above the log window's top edge at its right end: about y 660 with a 1-line log (b1), y 628 with 3 lines (b7), y 514 with 10 lines (b2, b3). It never overlaps the log.",
+   "kuluu": "The gauge stays on the bottom row left of the Solo box (about y 676) and draws over the 10-line log (b2, b3).",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b1_charmed_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b7_recast_kuluu.png"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.22.19"
+  },
+  {
+   "id": "pet-fight",
+   "scenario": "/pet \"Fight\" <t> at a second mob",
+   "inputs": [
+    "target a second, unclaimed Wild Rabbit",
+    "/pet \"Fight\" <t>"
+   ],
+   "reference": "'<name> uses Fight.' then 'The Wild Rabbit hits the Wild Rabbit for N points of damage.' lines.",
+   "kuluu": "Same lines.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "pet-claim-colour",
+   "scenario": "Mob fighting the own charmed pet: Target box name colour",
+   "inputs": [
+    "after /pet Fight, keep the enemy targeted"
+   ],
+   "reference": "The enemy's Target box name and nameplate turn claim red (b2, b3, b4).",
+   "kuluu": "The enemy's Target box name stays cream/white (b2, b3); no owner line, so the target is the enemy.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b4_now_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b2_fight_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b4_now_kuluu.png"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.22.18",
+   "note": "Cause not established: the claim id may name the pet, or the claim update may not apply. Kuluu claim_id was not read."
+  },
+  {
+   "id": "pet-heel-stay",
+   "scenario": "/pet \"Heel\" <me> and /pet \"Stay\" <me>",
+   "inputs": [
+    "/pet \"Heel\" <me>",
+    "/pet \"Stay\" <me>"
+   ],
+   "reference": "'<name> uses Heel.' and '<name> uses Stay.'",
+   "kuluu": "Same lines.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b5_heel_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b6_heel_stay_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b5_heel_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b6_heel_stay_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "pet-recast",
+   "scenario": "Pet command again inside its recast",
+   "inputs": [
+    "/pet \"Stay\" <me> twice within a few seconds"
+   ],
+   "reference": "'Unable to use job ability.' then purple 'Time left: (0:00:05)'.",
+   "kuluu": "Same two lines, same purple.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b7_recast_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "pet-leave",
+   "scenario": "/pet \"Leave\" <me> on a charmed pet",
+   "inputs": [
+    "/pet \"Leave\" <me>"
+   ],
+   "reference": "'<name> uses Leave.'; the pet gauge is removed; the released mob stays in the world.",
+   "kuluu": "Same line; the gauge is removed after the line; the released mob stays in the world.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b8_leave_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b9_after_leave_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b8_leave_kuluu.png",
+    "artifacts/implement-d933-w13-f6s0-22/b9_after_leave_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.3"
+  },
+  {
+   "id": "pet-no-pet",
+   "scenario": "/pet \"Heel\" <me> with no pet",
+   "inputs": [
+    "/pet \"Heel\" <me> after Leave"
+   ],
+   "reference": "Local echo '>> /pet \"Heel\" <me>' and '...A command error occurred.'",
+   "kuluu": "Same two lines drawn (b10). Kuluu agent chat state omits these local lines; that is a harness gap, not a visible difference.",
+   "frames": [
+    "artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_ref.png",
+    "artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_kuluu.png"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22"
+  },
+  {
+   "id": "pet-command-menu",
+   "scenario": "Pet Command menu (BST): open, Fight, Heel, Stay, Leave from the menu",
+   "inputs": [],
+   "reference": "Not re-run here.",
+   "kuluu": "Not re-run here.",
+   "frames": [],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zdd.29.28",
+   "note": "Covered by pets.json 'Abilities > Pet Command list ... ' (different, kuluu-next-zdd.29.28) and 'Pet Command list, pet box and blood pact timer' (kuluu-next-f6s0.22.3)."
+  },
+  {
+   "id": "pet-smn",
+   "scenario": "SMN Release and avatar gauge",
+   "inputs": [],
+   "reference": "Not re-run here.",
+   "kuluu": "Not re-run here.",
+   "frames": [],
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "note": "Reused docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json. The Release despawn effect is still not compared (unverified)."
+  }
+ ],
+ "restore": "After shutdown, by UPDATE and row edits on chars 13/14 only: loot rows removed (hare meat, rabbit hides), Bronze Bullet x96 reinserted at slot 22 from the dump, char_equip back to the dump rows, char_stats WHM49/WHM24 with HP/MP 794/381 and 794/241, char_jobs bst back to 75, chars position/zone back to 220 and 248. Each table read back equal to the dump.",
+ "shutdown": "Kuluu pid 98092 by /shutdown, exited; reference pid 14041 by scripts/reference_stop.py, exited. accounts_sessions for chars 13 and 14 were empty before the restore. Leases account:sv3ref1114, account:sv3nat1114, reference-port:54333 and the host reservation released.",
+ "notes": [
+  "The reference chat readback appends '1' to server lines and sometimes garbles the first glyph; the drawn log is correct.",
+  "Kuluu agent chat state omits local client lines (command echo, '...A command error occurred.') that Kuluu draws, and holds debug item lines that are not drawn.",
+  "Kuluu '/lockon' is a known difference (combat.json 'Lock-on by the /lockon command', kuluu-next-rpig); H was used instead."
+ ]
+}

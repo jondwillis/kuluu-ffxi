@@ -1,0 +1,24 @@
+{
+ "name": "ranged-no-ammo-refusal-f6s0-22",
+ "specs": [
+  {
+   "name": "no_ranged_weapon",
+   "path": "chat",
+   "contains": "You do not have an appropriate ranged weapon equipped."
+  },
+  {
+   "name": "fired_last_bullet",
+   "path": "chat",
+   "contains": "ranged attack"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "BST99 Troll Gun; last Bronze Bullet fired, ammo slot empty; /ra <t> at a Wild Rabbit in West Ronfaure. kuluu-next-f6s0.22 implement-d933-w13.",
+ "recorded_at": 1797199771,
+ "ref": {
+  "no_ranged_weapon": true,
+  "fired_last_bullet": true
+ },
+ "ref_missing": []
+}
