@@ -207,11 +207,11 @@ class SunScreen(unittest.TestCase):
 def image_word_reader():
     """A reader of little-endian words of the pinned unpacked image, or None when it is absent.
 
-    REFERENCE_UNPACKED_IMAGE names another image, for example the generated tree of a build root
-    prepared for the pinned game build, when the submodule tree holds a different game build.
+    The image comes from the tree the readers use by default (reference/baseline.json), so a stale
+    submodule build cannot fail the pins. REFERENCE_UNPACKED_IMAGE names another image.
     """
     import os
-    default = Path(__file__).resolve().parent.parent / "reference/xi-on-anything/generated/FFXiMain.unpacked.dll"
+    default = Path(rb.default_reference_root({})) / "generated/FFXiMain.unpacked.dll"
     image = Path(os.environ.get("REFERENCE_UNPACKED_IMAGE") or default)
     if not image.exists():
         return None

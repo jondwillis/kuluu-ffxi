@@ -1569,8 +1569,9 @@ def default_reference_root(environment=os.environ):
     """The tree run-reference.py launches by default, so readings use the running build's addresses."""
     if environment.get("XI_REFERENCE_ROOT"):
         return environment["XI_REFERENCE_ROOT"]
-    baseline = REPO / json.loads((REPO / "reference/baseline.json").read_text())["reference_root"]
-    return str(baseline if baseline.is_dir() else REPO / "reference/xi-on-anything")
+    from checkout_root import resolve
+    baseline = resolve(json.loads((REPO / "reference/baseline.json").read_text())["reference_root"], REPO)
+    return str(baseline if baseline.is_dir() else resolve("reference/xi-on-anything", REPO))
 
 
 APP_MARK = "/build/Final Fantasy XI.app/"
