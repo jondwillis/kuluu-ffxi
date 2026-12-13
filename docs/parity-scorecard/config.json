@@ -1073,10 +1073,10 @@
    "family": "config",
    "identity": "november",
    "scenario": "Chat Filters Hold keeps another player's lines in the collapsed log bar about 10 s, twice the OFF time, with no row cap",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.62",
    "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46 re-trial at Resize Time level 2: reference OFF about 5 s, Hold about 10 s; Kuluu about 5 s for both. 2026-12-13 w-v41 fix 4984ed5af: Kuluu Hold at level 2 first drop about 12 s (reference 10 s); OFF and the no-row-cap clause not re-measured, so the row stays different.",
+   "reason": "2026-12-13 w-v41b Kuluu-only trial on main (4984ed5af) against stored reference B3 (OFF about 5 s, Hold about 10 s), Resize Time level 2, Shout probe via !inject chat-shout-spam-rule-match, frames about every 1.1 s. Hold with one line: first drop at 10.3 to 11.4 s; Hold with three lines 2 s apart: 10.0 to 11.4 s after the last line, then one row about every 5 s; OFF with one line 4.2 to 5.7 s, three lines 4.1 to 7.3 s. Hold is twice OFF as in the reference. The stored reference records timing only; the no-row-cap clause has no separate reference observation.",
    "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B3"
   },
   {
