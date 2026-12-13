@@ -27,6 +27,7 @@ pub struct ClientDiagnosticsPlugins;
 impl PluginGroup for ClientDiagnosticsPlugins {
     fn build(self) -> PluginGroupBuilder {
         let group = PluginGroupBuilder::start::<Self>()
+            .add(super::slash_commands::DiagnosticsCommandsPlugin)
             .add(PerfInstrumentationPlugin)
             .add(DeveloperOverlaysPlugin)
             .add(HudDiagnosticsPlugin::new(OnEnter(AppPhase::InGame)))
