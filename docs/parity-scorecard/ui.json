@@ -26,6 +26,16 @@
    "evidence": "docs/main-menu-cursor-reopen-paired-observations-implement-c5c6-w28-20261213.json",
    "reason": "Reference and Kuluu both keep the cursor on the row it had (Items) when the main menu is reopened after Escape, including after opening and leaving a submenu. A fresh login starts on Status on both. The earlier survey claim of a reset to Status was not reproduced. The numpad minus key while open moves the reference cursor and not Kuluu's; that key case is not scored.",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: fishing begins (/fish cast) while the main menu is open: the menu closes at the lock",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.38",
+   "evidence": "build/survey-7861-w12/f (c1a/c1b/c1c main menu, c3a-c3d Items list with card); local LSB slot 2, West Ronfaure bank, Surveythrr/Surveythrn, 2026-12-13, kuluu-next-f6s0.72.33; fishing cast by /fish (ref) and agent fish (Kuluu)",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the Commands menu when the cast starts (status 56) and nothing reopens at lock end. Kuluu keeps the Commands menu open through the fishing phase.",
+   "identity": "november"
   }
  ]
 }

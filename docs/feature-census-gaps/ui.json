@@ -69,7 +69,7 @@
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: survey-7861-w9 2026-12-13 split from the event branch; fishing start not paired",
+   "state": "scored 2026-12-13 (survey-7861-w12): main menu paired, different needs-fix kuluu-next-f6s0.72.38; Items list case recorded in the items row",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
@@ -77,7 +77,10 @@
     "client_contract": "Closed windows do not reopen when the lock ends. The target window stays open only when an unknown flag ([0x10481674] bit 0) is set."
    },
    "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
-   "residual_of": "ui: Interaction pair: a playable event begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)"
+   "residual_of": "ui: Interaction pair: a playable event begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+   "scorecard_rows": [
+    "ui: Interaction pair: fishing begins (/fish cast) while the main menu is open: the menu closes at the lock"
+   ]
   }
  ]
 }

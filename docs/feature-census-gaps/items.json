@@ -431,7 +431,7 @@
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-13 (survey-7861-w1): event branch; fishing lock not run",
+   "state": "scored 2026-12-13 (survey-7861-w1 event branch; survey-7861-w12 fishing branch): different needs-fix kuluu-next-f6s0.72.38",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
@@ -440,7 +440,8 @@
    },
    "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
    "scorecard_rows": [
-    "items: Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release"
+    "items: Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release",
+    "items: Interaction pair: Item list with the item information card open when fishing begins: list, Options box and card close and do not reopen at lock end"
    ]
   }
  ]

@@ -738,6 +738,16 @@
    "family": "items",
    "identity": "november",
    "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "items",
+   "scenario": "Interaction pair: Item list with the item information card open when fishing begins: list, Options box and card close and do not reopen at lock end",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.38",
+   "evidence": "build/survey-7861-w12/f (c1a/c1b/c1c main menu, c3a-c3d Items list with card); local LSB slot 2, West Ronfaure bank, Surveythrr/Surveythrn, 2026-12-13, kuluu-next-f6s0.72.33; fishing cast by /fish (ref) and agent fish (Kuluu)",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the Items list, Options box and card at the cast and shows no window after the fight ends. Kuluu keeps list, Options box and card drawn over the fishing panel; after Escape give-up the Commands menu is showing. The lock-end close has no separate observable on the reference because nothing is open at lock end.",
+   "identity": "november"
   }
  ]
 }

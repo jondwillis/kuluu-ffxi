@@ -125,19 +125,19 @@ impl WindowType {
         let rgb = |r, g, b| Color::srgb_u8(r, g, b);
         Some(match self {
             Self::BrushedMetal => FrameEdge::Bevel {
-                light: rgb(178, 176, 215),
+                light: rgb(205, 203, 240),
                 shade: rgb(13, 12, 30),
             },
             Self::LightBlueStripes => FrameEdge::Bevel {
-                light: rgb(174, 172, 208),
+                light: rgb(200, 198, 235),
                 shade: rgb(15, 15, 35),
             },
             Self::GreenGrey => FrameEdge::Bevel {
-                light: rgb(205, 218, 225),
+                light: rgb(232, 242, 248),
                 shade: rgb(24, 30, 30),
             },
             Self::Lavender => FrameEdge::Bevel {
-                light: rgb(210, 211, 226),
+                light: rgb(236, 237, 250),
                 shade: rgb(32, 32, 41),
             },
             Self::BlueMarble => FrameEdge::Dotted(rgb(93, 125, 155)),
