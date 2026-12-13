@@ -779,6 +779,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference sends the filtered heading: 212-226 jittering in the corner, 195 on a straight run. Kuluu sends a constant request byte (221 corner, 192 straight).",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Settled floor height on the raised platform west of the Bastokan Consulate door (231)",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.26",
+   "evidence": "Kuluu: branch impl-cc-w-z4, debug native-window build, --menu-profile baseline, local server slot 1, synthetic provider, GM !pos x -8 y 231 fall, height read from published_self_pose; reference: values recorded in kuluu-next-0cy.5 notes (not relaunched); impl-cc-w-z4 2026-12-13",
+   "reason": "Kuluu settles at -2.0 at (29.165,4.835), (30.2,3.8), (32.4,1.6), (33.4,0.6), -1.75 at (27,7) and 0 at (24,10), each equal to the recorded reference height within 0.05. Before the fix the first three read 0.",
+   "identity": "november"
   }
  ]
 }
