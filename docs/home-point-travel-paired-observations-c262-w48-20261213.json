@@ -1,0 +1,132 @@
+{
+  "bead": "kuluu-next-f6s0.20",
+  "actor": "implement-c262-w48",
+  "date_local": "2026-12-12",
+  "date_utc": "2026-12-13",
+  "host": "MacBookPro.lan",
+  "server": "shared trial server xi-trial (shared-server work: only leased characters 9 and 10 changed)",
+  "scope": "Home Point travel menus: first registration of a second crystal, region list with several regions and paging, cross-region fee prompt, No and Yes, paid cross-region warp, insufficient-gil refusal, cancel and Escape paths, and the destination preview without the zone map key item.",
+  "game": {
+    "version": "30261102_0"
+  },
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline",
+    "launch": "baseline-ov484lla (launcher PID 14114)",
+    "manifest_copy": "artifacts/home-point-travel-c262-w48/reference-profile.json",
+    "window_pixels": [1280, 720],
+    "character": "Surveyref (charid 9)"
+  },
+  "kuluu": {
+    "executable": "build/implement-c262-w48/kuluu (copy of main target/debug built 2026-12-12 18:53 local)",
+    "executable_sha256": "34c158ce421419295fd3f375d326da6d25c015866ca4e559ffab5276fbfd2960",
+    "commit": "probably 57ea381f4 (newest main commit before the build time); working-tree state at build time not recorded",
+    "menu_profile": "baseline",
+    "window_logical": [1280, 720],
+    "capture_pixels": [2560, 1440],
+    "character": "Surveynat (charid 10)"
+  },
+  "capture_root": "artifacts/home-point-travel-c262-w48/frames (published to the shared index; fetch with scripts/artifact_store.py fetch home-point-travel-c262-w48)",
+  "frame_naming": "NAME_ref.png reference 1280x720; NAME_kuluu_s.png Kuluu scaled to 1280x720; NAME_low.png lower 300 px of reference (top) over Kuluu (bottom); *_sheet.png several _low frames stacked.",
+  "driver": "scripts/pair_drive.py key/chat/capture on both clients; per-step wrapper artifacts/home-point-travel-c262-w48/step.sh (keys to both, settle 1.2-4.5 s, capture).",
+  "fixture": {
+    "start": "Both characters in Southern San d'Oria beside Home Point #2 (crystal 17719432 at x 45, z -35). Original state saved by mariadb-dump of chars, char_unlocks, char_inventory and char_vars for charid 9 and 10.",
+    "staged": [
+      "!setgil 1499 on both.",
+      "Home Point indexes 0 (Southern San d'Oria #1), 11 (Bastok Markets #1), 25 (Windurst Woods #1) and 37 (Port Jeuno #1) added by GM. Index 1 (Southern San d'Oria #2) registered by the first touch in the trial.",
+      "Neither character owns the Bastok Markets or Windurst Woods map key item.",
+      "Second scenario: !setgil 499 on both in Bastok Markets."
+    ],
+    "cleanup": "After /shutdown of both clients, UPDATE restored pos_zone/pos/rot/prevzone (char 9: 100, -128.595,-62,278.73, rot 153, prev 231; char 10: 230, 159.5,-2,159.551, rot 95, prev 100), gil (6384 and 8309) and char_unlocks.homepoints = NULL. A scratch schema loaded from the original dump confirmed equal chars scalars, key items, missions, quests, zones, titles, homepoints, survivals, all 70 inventory rows and all 14 char_vars rows; the scratch schema was dropped. Scripts: restore.sql and cmp.sql in the artifact."
+  },
+  "cases": [
+    {
+      "id": "first-registration",
+      "inputs": ["Target Southern San d'Oria Home Point #2 (Kuluu: setPos beside the crystal, then Tab).", "Enter."],
+      "expected_output": "Registration lines, the help paragraph and the root menu 'What will you do?' with Travel to another home point. / Set this as your home point. / Other settings.",
+      "frames": ["h01", "h02", "h03"],
+      "status": "matched"
+    },
+    {
+      "id": "region-list-several-registrations",
+      "inputs": ["From the root, Enter on Travel to another home point.", "Down through the list; Down again at the bottom; Enter on Next page.; Enter on Previous page."],
+      "expected_output": "Title 'Teleport to which region?'. Page 1 rows: On second thought, none. / Select from favorites. / Current region. / San d'Oria. / Bastok. / Windurst. / Jeuno. / Next page. Three rows are visible with a scroll bar; the list does not wrap at the bottom and the cursor stays on Next page. Next page shows On second thought, none. / Select from favorites. / Current region. / Previous page. with the cursor reset to row 1. Previous page returns to page 1 with the cursor on row 1.",
+      "frames": ["h03-h18", "h04-09_sheet", "h10-14_sheet", "h15-18_sheet"],
+      "status": "matched",
+      "note": "Settles the open several-registration case of kuluu-next-vmkd."
+    },
+    {
+      "id": "zone-and-crystal-lists",
+      "inputs": ["Enter on Bastok.", "Enter on Bastok Markets."],
+      "expected_output": "'Teleport where?' Never mind. / Bastok Markets. Then 'Teleport where? (Bastok Markets)' Nowhere. / Home Point #1 (E).",
+      "frames": ["h20", "h21", "h22", "h23"],
+      "status": "matched"
+    },
+    {
+      "id": "preview-without-map-key-item",
+      "inputs": ["Cursor on Home Point #1 (E) in Bastok Markets (and later Home Point #1 in Windurst Woods) while the character owns no map of that zone."],
+      "expected_output": "Reference: log line 'You do not possess a map of Bastok Markets.' (yellow, chat mode 121) and no map sheet. The line prints again on each later preview of that row and after the fee prompt opens. Same for 'You do not possess a map of Windurst Woods.'",
+      "kuluu_output": "Full zone map sheet (Bastok Markets, then Windurst Woods with its title bar) drawn behind the menu; no log line at any step. The sheet closes when the fee prompt opens.",
+      "frames": ["h24", "h25", "h29", "r17", "r18", "r19"],
+      "status": "different",
+      "reason_class": "needs-fix",
+      "follow_up": "Child Bead of kuluu-next-f6s0.20 (Home Point preview map entitlement); shared mechanism with kuluu-next-f6s0.20.9."
+    },
+    {
+      "id": "cross-region-fee-prompt",
+      "inputs": ["Enter on Home Point #1 (E) (Bastok Markets) from Southern San d'Oria with 1499 gil."],
+      "expected_output": "Log line 'It costs 500 gil to teleport to Home Point #1 in Bastok Markets.'; question 'Teleport? (Current gil: 1499)' with Add to favorites. / Yes, please. / No, thank you.; cursor on No, thank you.",
+      "frames": ["h26"],
+      "status": "matched"
+    },
+    {
+      "id": "fee-prompt-no",
+      "inputs": ["Enter on No, thank you."],
+      "expected_output": "Returns to 'Teleport where? (Bastok Markets)' with the cursor on Home Point #1 (E).",
+      "frames": ["h27"],
+      "status": "matched"
+    },
+    {
+      "id": "paid-cross-region-warp",
+      "inputs": ["Enter on Home Point #1 (E), Up to Yes, please., Enter."],
+      "expected_output": "Warp out, zone change with '=== Area: Bastok Markets ===', arrival at zone 235 (-342, -10.004, -154), gil 1499 -> 999.",
+      "frames": ["w01-w14", "w_sheet"],
+      "status": "matched",
+      "timing_note": "Coarse (about 3.6 s per capture pair). Reference: body visible 7.5 s, gone by 11.1 s, black 14.6-21.8 s, area shown by 31.3 s without the body, body visible by 35 s. Kuluu: body visible 11.1 s, gone 14.6 s, black with 'Downloading data ...' at 21.8 s, arrival by 31.3 s with the body already visible. The arrival body fade-in residual is the known kuluu-next-zdd.68 arrival note; not rescored here."
+    },
+    {
+      "id": "second-visit-root-and-region-offsets",
+      "inputs": ["!setgil 499 on both in Bastok Markets. Target Home Point #1 (17739860) and Enter.", "Enter on Travel; Down three times; Enter (Windurst); Down; Enter (Windurst Woods)."],
+      "expected_output": "Second-visit help paragraph without registration lines; region list cursor reaches Windurst after three Downs in both; 'Teleport where?' Never mind. / Windurst Woods.; 'Teleport where? (Windurst Woods)' Nowhere. / Home Point #1.",
+      "frames": ["r11", "r13", "r14", "r15", "r16", "r13-16_sheet"],
+      "status": "matched"
+    },
+    {
+      "id": "insufficient-gil-refusal",
+      "inputs": ["Down to Home Point #1, Enter (fee prompt), Up to Yes, please., Enter, Enter to advance."],
+      "expected_output": "'It costs 500 gil to teleport to Home Point #1 in Windurst Woods.'; 'Teleport? (Current gil: 499)' with the cursor on No; after Yes the line 'You do not have enough gil.' with the more-text marker; Enter ends the event with no warp. Gil stays 499 and position stays in Bastok Markets.",
+      "frames": ["r18", "r19", "r20", "r21"],
+      "status": "matched",
+      "residual": "After the event ends the reference log collapses to the last line; Kuluu keeps the multi-line log window. General chat-log presentation; not scored here."
+    },
+    {
+      "id": "cancel-paths",
+      "inputs": ["Escape in the region list.", "Enter on On second thought, none.", "Enter on Never mind. in 'Teleport where?'", "Enter on Nowhere. in 'Teleport where? (Southern San d'Oria)'", "Escape in 'Teleport where?'"],
+      "expected_output": "Escape in the region list ends the event. On second thought, none. returns to the root menu with the cursor on Travel to another home point. Never mind. returns to the region list with the cursor on the chosen region (San d'Oria). Nowhere. returns to 'Teleport where?' with the cursor on the chosen zone (Southern San d'Oria). Escape in 'Teleport where?' ends the event. Southern San d'Oria crystal rows read Home Point #1 (E). / Home Point #2 (A).",
+      "frames": ["c11", "c12", "c14-16_sheet", "c17", "c20-22_sheet", "c25-27_sheet"],
+      "status": "matched"
+    }
+  ],
+  "not_covered": [
+    "Survival Guide chapter list (kuluu-next-f6s0.20.1 already records it).",
+    "Waypoints (existing rows under kuluu-next-f6s0.20.12).",
+    "Preview with the zone map key item owned (existing row under kuluu-next-zdd.70)."
+  ],
+  "harness_limits": [
+    "pair_drive state target.index on the reference returned a constant value; target names were read from frames.",
+    "Kuluu menu_stack reported open:false while event menus were visible.",
+    "Reference Tab ordering picked other players first; the characters were moved apart with setPos before targeting the crystal.",
+    "Event open after Enter took 3-4.5 s; the reference sometimes lagged one step and frames were realigned before scoring."
+  ]
+}

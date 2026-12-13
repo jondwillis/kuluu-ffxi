@@ -1,0 +1,56 @@
+{
+ "title": "Paired SMN avatar pet commands: summon, /pet Assault, Retreat, Release, own pet gauge and battle-line articles (kuluu-next-f6s0.22)",
+ "observer": "implement-c262-w49",
+ "date": "2026-12-12",
+ "host": "MacBookPro",
+ "server": "shared xi-trial (LSB), shared-server work on leased characters only",
+ "reference": "reference-november build (xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0), launch baseline-khu2r1xc, 1280x720, control port 54330, character Surveythrr (char 13)",
+ "kuluu": "target/debug/kuluu built 2026-12-12 18:53, copied to build/implement-c262-w49/kuluu, sha256 34c158ce421419295fd3f375d326da6d25c015866ca4e559ffab5276fbfd2960, baseline profile, 2560x1440 capture, character Surveythrn (char 14)",
+ "fixture": "Both characters GM-staged to SMN99/WHM49 (!changejob), spell 296 Carbuncle added to char 14, West Ronfaure (zone 100). Original rows saved in build/implement-c262-w49/orig-dump.sql and restored with UPDATE/DELETE of the staged rows after the trial.",
+ "method": "Characters at !pos -134 -55.8 198 (reference) and -138 -55.8 198 (Kuluu). !mp 999 before each summon, because Carbuncle perpetuation drains a level-99 SMN/WHM MP pool to 0 in a few minutes and the avatar then leaves. !mobhere brings a Forest Funguar (17187262 for the reference, 17187261 for Kuluu); it walks back to its home point within seconds, so target and command within about 2 s. Reference target via scripts/reference_target.py --index; Kuluu target via /targetnpc. Inputs sent with scripts/pair_drive.py chat (the slash verb closes menus with Escape, which clears the target, so '/pet \"Assault\" <t>' then fails with '...A command error occurred.'). Paired captures with pair_drive.py capture.",
+ "frames": "artifacts/implement-c262-w49-pets/<name>_{ref,kuluu}.png",
+ "observations": [
+  {
+   "id": "p1-summon-gauge",
+   "scenario": "SMN avatar: own pet gauge (Carbuncle name and HP bar beside the party box)",
+   "inputs": ["!mp 999", "/ma \"Carbuncle\" <me>", "wait 8 s"],
+   "reference": "s13_summoned_ref: a pet gauge appears to the left of the Solo party box, on the party member's row: the name 'Carbuncle' in pale blue over a short HP bar. It stays while the avatar is out (s15, s16) and is gone after Release (s18).",
+   "kuluu": "k1_summoned_kuluu, k2_assault_kuluu: Carbuncle entity 17188866 is spawned and fights, but no pet gauge is drawn beside the party box.",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.22.3"
+  },
+  {
+   "id": "p2-assault",
+   "scenario": "/pet \"Assault\" <t> typed with a mob targeted: '<name> uses Assault.' and the avatar engages",
+   "inputs": ["target Forest Funguar", "/pet \"Assault\" <t>"],
+   "reference": "s15/s16: 'Surveythrr uses Assault.' then 'Carbuncle hits the Forest Funguar for 471 points of damage.' and 'Carbuncle defeats the Forest Funguar.' The reference also logs the Kuluu character's command as 'Surveythrn uses Assault.'",
+   "kuluu": "k2/k3: 'Surveythrn uses Assault.' and Carbuncle attacks and kills the target.",
+   "status": "matched",
+   "note": "Line text and behavior match. The avatar name article differs; see p4."
+  },
+  {
+   "id": "p3-retreat-release",
+   "scenario": "/pet \"Retreat\" <me> and /pet \"Release\" <me> typed: 'uses Retreat.'/'uses Release.' lines and the avatar leaves",
+   "inputs": ["/pet \"Retreat\" <me>", "/pet \"Release\" <me>"],
+   "reference": "s17/s18: 'Surveythrr uses Retreat.', 'Surveythrr uses Release.'. On Release the avatar plays a vertical light-column despawn effect, its nameplate goes grey, and the pet gauge is removed. <me> also sets the Target box to the player.",
+   "kuluu": "k4/k5: 'Surveythrn uses Retreat.', 'Surveythrn uses Release.'. Kuluu also showed the reference character's Retreat and Release lines.",
+   "status": "matched",
+   "uncertain": "The Kuluu avatar was outside the camera view, so the Release despawn effect was not compared."
+  },
+  {
+   "id": "p4-avatar-article",
+   "scenario": "Battle message actor and target name: no article before an avatar name ('Carbuncle hits the Forest Funguar')",
+   "inputs": ["/pet \"Assault\" <t> as in p2"],
+   "reference": "Own and other player's avatar alike: 'Carbuncle misses the Forest Funguar.', 'The Forest Funguar misses Carbuncle.', 'Carbuncle hits the Forest Funguar for 457 points of damage.', 'Carbuncle defeats the Forest Funguar.' The mob keeps 'the'.",
+   "kuluu": "'The Carbuncle misses the Forest Funguar.', 'The Forest Funguar misses the Carbuncle.', 'The Carbuncle hits ...', 'The Carbuncle defeats ...' for both avatars.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0x8c.14"
+  }
+ ],
+ "notes": [
+  "The Kuluu agent chat readback held a line '📦 Attr: cat=0 slot=16 item=#4374 qty=1' after the loot line. The rendered chat log (k5_release_kuluu) does not draw it, so it is a state-readback artifact, not a visible difference.",
+  "!pos inside zone 100 to -124 -61 252/258 is off the map; -143.343 -59.835 233.347 is a known-good spot."
+ ]
+}
