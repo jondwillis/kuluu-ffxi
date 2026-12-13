@@ -6220,11 +6220,15 @@ async fn keepalive_loop(
 
                 {
                     let (total_sent, total_recv) = map.traffic_totals();
-                    net_health.sample_rates(std::time::Instant::now(), total_sent, total_recv);
+                    net_health.tick(
+                        std::time::Instant::now(),
+                        last_recv.elapsed(),
+                        total_sent,
+                        total_recv,
+                    );
                     if last_net_emit.elapsed() >= std::time::Duration::from_millis(500) {
                         last_net_emit = std::time::Instant::now();
-                        let sample = net_health
-                            .snapshot(last_recv.elapsed(), datagram_header_id(sub_seq));
+                        let sample = net_health.snapshot();
                         let _ = event_tx.send(AgentEvent::NetStats {
                             stats: crate::state::NetStats {
                                 send_bps: sample.send_bps,
@@ -6639,10 +6643,6 @@ async fn keepalive_loop(
                     }
                     server_seq_applied = Some(server_last_seq);
                     let buf = inbound_injection.splice_into(buf);
-                    // datagram byte[2..4] (sync_in) on an inbound packet is the server's
-                    // ack of our client seq (LSB MapSession::client_packet_id, written by
-                    // preparePacket at vendor/server/src/map/map_networking.cpp MapNetworking::preparePacket).
-                    net_health.on_recv(server_last_seq, header.sync_in);
                     let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
                     for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
                         let Some(body) = cutscene.actors().entity_update(&sub, &target_cache) else {

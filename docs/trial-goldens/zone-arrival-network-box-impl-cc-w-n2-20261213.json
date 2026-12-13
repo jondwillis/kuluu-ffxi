@@ -1,0 +1,11 @@
+{
+  "bead": "kuluu-next-faa5",
+  "actor": "impl-cc-w-n2",
+  "date": "2026-12-13",
+  "identities": "reference pin 4cb22de baseline, Surveyfour; Kuluu built from branch impl-cc-w-n2 (91b482509), baseline menu profile, Surveyfoun; shared xi-trial; quiet host",
+  "reference_rule": "docs/network-indicator-research-20261202.md: one percentage on a 3 s tick, -6 when the newest fresh packet is 10 s old or more, +12 otherwise; S/R are bytes per second over the same tick.",
+  "idle": "Reference 100 percent S 23 R 0-49. Kuluu before: S 88-113 R 0-142 at 100 percent; Kuluu earlier zone change 42-92 percent S 438 R 3128.",
+  "gm_zone_100": "Reference 100 percent throughout: S 92/45/23 R 367/628/0 during the bar, S 114-184 R 114-566 after. Kuluu 100 percent throughout: S 113-181 R 0-1815 (spike at the first frame), settling at S 110-176 R 110-126. Arrows green in both, percentage text grey in both after this change. Compass hidden while the bar shows and faded in after, in both.",
+  "remaining": "Kuluu idle send rate stays about 4 times the reference (S 90-110 against 23); the periodic datagram stays at the 0.41 s base because the server acks each one. Not changed.",
+  "reason_class": "matched for the Network box and compass rows"
+}

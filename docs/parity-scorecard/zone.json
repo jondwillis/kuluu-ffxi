@@ -36,11 +36,10 @@
   {
    "family": "zone",
    "scenario": "Zone arrival: compass and Network state while streaming",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5) (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w23): compass returns with the bar clearing on the walked route in both clients; on the GM route it returns 4.5-5 s after NPCs in Kuluu. Network box and dots detail unchanged (faa5.1). | Re-trial 2026-12-12 (implement-3b15-w21): compass hidden while the bar shows on both routes, so it returns early on the walked route. Network box framed and titled but Kuluu shows 67 percent link meter against 100 percent. | While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
+   "evidence": "paired GM !zone 100 (impl-cc-w-n2, branch impl-cc-w-n2 91b482509+, baseline profile, Surveyfour/Surveyfoun, quiet host; frames build/impl-cc-w-n2/w, local): Network box 100 percent through streaming and after in both clients, S/R tens to hundreds of bytes/s on both, compass hidden while the bar shows and faded in after in both; idle 100 percent in both.",
+   "reason": "Matched 2026-12-13. Earlier: Kuluu showed 42-92 percent with S/R ten times the reference because the meter used send-ack lag; now one percentage on the reference 3 s tick (-6 after 10 s silence, +12 otherwise).",
    "identity": "november"
   },
   {
@@ -57,9 +56,10 @@
    "status": "different",
    "bead": "kuluu-next-faa5",
    "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-c262-w35, 759301bff): bar and black screen now draw the animated indicator (faa5.1 matched); other differences in this row unchanged. | Re-trial 2026-12-12 (implement-3b15-w21): bar chrome and text now match; dot ornament animation still differs (faa5.1); black load 6.7 s against 4.9 s (GM) and 13.5 against 11.5 s (walked), undecided. | Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
-   "identity": "november"
+   "reason_class": "intentional",
+   "reason": "Decided 2026-12-13 (impl-cc-w-n2): bar chrome, text and dot animation match (faa5.1). The remaining difference is black-load length: the reference took 4.9 to 17 s on this route depending on host load, Kuluu 2.4 to 6.7 s. Load length follows decode speed, not a feature, so Kuluu is not slowed to match. | Re-trial 2026-12-12 (implement-c262-w35, 759301bff): bar and black screen now draw the animated indicator (faa5.1 matched); other differences in this row unchanged. | Re-trial 2026-12-12 (implement-3b15-w21): bar chrome and text now match; dot ornament animation still differs (faa5.1); black load 6.7 s against 4.9 s (GM) and 13.5 against 11.5 s (walked), undecided. | Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
+   "identity": "november",
+   "intent": "remaster-presentation"
   },
   {
    "family": "zone",
