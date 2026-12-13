@@ -153,6 +153,16 @@ fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, size: f32, color
 }
 
 fn frame(width: f32) -> impl Bundle {
+    frame_parts(width)
+}
+
+fn frame_parts(
+    width: f32,
+) -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, crate::hud::chrome::PanelChrome),
+) {
     let (mut node, background, border) = menu_frame();
     node.width = Length::points(width).val();
     node.flex_shrink = 0.0;
@@ -182,13 +192,42 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
                     theme::TEXT,
                 );
             });
-        left.spawn(frame(COLUMN_WIDTH * 1.3))
-            .with_children(|detail| detail_box(detail, data));
     });
-    root.spawn(frame(COLUMN_WIDTH))
-        .with_children(|slots| slot_column(slots, data));
-    root.spawn(frame(COLUMN_WIDTH))
-        .with_children(|choices| choice_column(choices, data));
+    // The detail pane sits under the slot and choice columns and spans both of them.
+    root.spawn(Node {
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Stretch,
+        row_gap: space::GUTTER.val(),
+        ..default()
+    })
+    .with_children(|right| {
+        right
+            .spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|lists| {
+                lists
+                    .spawn(frame(COLUMN_WIDTH))
+                    .with_children(|slots| slot_column(slots, data));
+                lists
+                    .spawn(frame(COLUMN_WIDTH))
+                    .with_children(|choices| choice_column(choices, data));
+            });
+        if data.detail.is_some() {
+            let mut detail = frame_parts(COLUMN_WIDTH);
+            // Zero base width keeps the wrapped text from widening the lists above it;
+            // the minimum width then stretches the pane to the full width of both columns.
+            detail.0.width = Length::points(0.0).val();
+            detail.0.min_width = Val::Percent(100.0);
+            detail.0.flex_shrink = 1.0;
+            right
+                .spawn(detail)
+                .with_children(|detail| detail_box(detail, data));
+        }
+    });
     if let Some(yes) = data.cursor.prompt {
         root.spawn(frame(COLUMN_WIDTH))
             .with_children(|prompt| prompt_box(prompt, yes));
