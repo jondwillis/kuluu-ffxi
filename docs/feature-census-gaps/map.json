@@ -356,14 +356,19 @@
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "state": "scored 2026-12-13 (survey-7861-w1; rows from implement-c262-w23, engage fixed by 182ced211)",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
     "kuluu_state": "different by code: death.rs close_windows_on_ko closes every window except chat at K.O.; dialog.rs keeps the map only when it is the event view",
     "client_contract": "The table rule keeps the map at K.O. and engage. Observation decides; the event-start closure path is untraced."
    },
-   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)",
+   "scorecard_rows": [
+    "map: Full Map open when the player is K.O. (!hp 0): the map closes",
+    "map: Full Map open when the player engages a mob: the map closes and the engaged command menu opens",
+    "map: Full Map open when a playable event starts (!cs 324): the map closes"
+   ]
   }
  ]
 }

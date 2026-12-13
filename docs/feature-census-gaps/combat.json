@@ -913,7 +913,7 @@
    "owner_bead": "kuluu-next-f6s0.72.33",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "state": "open: survey-7861-w1 2026-12-13: main menu at engage already scored; residual Item list and shop. Blocker: reference client does not render or tab-target the held Forest Funguar on slot 2 (Kuluu does)",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
