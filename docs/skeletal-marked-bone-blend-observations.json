@@ -1,0 +1,599 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-2z6w.12",
+ "consumer": "kuluu-next-2z6w.11",
+ "scope": "Live reference trace of Mithra joint 36, keyed only by the side-step clips, across strafe start and stop blends. Research only.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "run-reference.py --reference-profile baseline (30 fps, nameplates off, draw distance 1x1, lod game, cexi off, empty texture and DAT overrides)",
+  "local_reference_changes": "none",
+  "character": "tp3ref1202 Trialcr, Mithra NIN/THF 99, Bastok Mines, shared trial server",
+  "date": "2026-12-13"
+ },
+ "method": {
+  "adapter": "scripts/motion_trace.py reference install --ids 0 --joints 36 (and --joints 2,36,37,3,10,1). The install checks 17 code signatures, then a read-only frame listener reads the player's motion layers and the published world matrix of each named joint and its parent.",
+  "static_research": "The actor pose pass (VA 0x1002A140) samples all bones into one shared scratch record table, then consumes and dispatches them into the skeleton's own matrix table. The scratch table holds only the actor processed last, so it is not read. The published table (skeleton +0x14, 0x40 bytes per joint, row-major, translation last) persists per actor. The skeleton resource (handle at skeleton +0xC) gives the bone count (uint16 +0x32) and parent bytes (entries of 0x1E bytes from +0x34). The adapter derives each local rotation as child * parent^T on unit basis rows.",
+  "drive": "Target Zopago (about 36 yalm), typed /lockon, then control keys: D held 1.0 s; A held 1.0 s; D held 0.25 s. Each from standing idle.",
+  "dat_check": "Kuluu ffxi-dat parser on the reference install 30261102_0, ROM file 23177 (90.DAT): mvl1 and mvr1 key joint 36 with a constant 40 degree turn about Y ([0, +-0.342, 0, 0.940]). idl1 lists joint 36 with all four rotation components marked. File 23176 slot-0 clips do not list joint 36.",
+  "traces": {
+   "strafe1.json": {
+    "sha256": "f9ea71820aa30303a1d8676909da3fa3ae31d20d4a9bb752ba23b8a46d44afd4",
+    "samples": 692,
+    "errors": 0
+   },
+   "strafe2.json": {
+    "sha256": "2504523c7c34a9225b020b839dcde759f9935779ab50ea8eb81518f65052d769",
+    "samples": 284,
+    "errors": 0
+   }
+  },
+  "trace_location": "build/w-z12/ (not in Git)"
+ },
+ "observations": [
+  {
+   "name": "marked_incoming_bone_fades_to_rest",
+   "contract": "When the incoming clip marks every rotation component of a bone the outgoing clip keys, the bone fades from the outgoing key to its rest rotation across the whole blend. It is not held and then dropped on landing.",
+   "evidence": "Three stops (mvr0/1 to idl0/1 after 1.0 s, mvl0/1 to idl0/1 after 1.0 s, mvr to idl after a 0.25 s tap). Joint 36 reads 40.00, 35.07, 30.08, 25.05, 20.00, 14.95, 9.92, 4.93, 0.00 degrees from rest on consecutive 30 fps frames from the first blend frame to landing, in all three."
+  },
+  {
+   "name": "fade_is_normalized_linear",
+   "contract": "The fade weight falls by one eighth per frame over the 8-frame blend. Each frame equals the normalized raw weighted sum of rest and key (nlerp), not slerp.",
+   "evidence": "Predicted nlerp for weights 7/8..1/8 of a 40 degree turn: 35.07, 30.08, 25.05, 20.0, 14.95, 9.92, 4.93. Slerp predicts 35.00, 30.00, ...; observed steps are 4.93 to 5.05 degrees, the nlerp profile."
+  },
+  {
+   "name": "marked_outgoing_bone_snaps_to_incoming_key",
+   "contract": "When the outgoing clip marks a bone and the incoming clip keys it, the bone takes the full incoming key on the first blend frame. It does not fade in.",
+   "evidence": "Three starts (idl to mvr, idl to mvl, idl to mvr). Joint 36 goes from 0.00 to 40.00 degrees in one frame, at the frame the incoming node appears. Joints 3 and 37, keyed by both clips, fade over the same 8 frames."
+  },
+  {
+   "name": "consistency_with_marker_contracts",
+   "contract": "Both directions agree with docs/skeletal-signed-channel-observations.json: a marked base quaternion declines initial admission (identity record), and in merge sampling it blends a partly filled identity candidate toward the destination."
+  }
+ ],
+ "series": {
+  "stop_mvr_after_1s": [
+   {
+    "frame": 698,
+    "slot1": [
+     "mvr1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j36_local_rotation": [
+     -0.0,
+     -0.9063,
+     -0.0,
+     0.4226
+    ]
+   },
+   {
+    "frame": 699,
+    "slot1": [
+     "mvr1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j36_local_rotation": [
+     -0.0,
+     -0.9063,
+     -0.0,
+     0.4226
+    ]
+   },
+   {
+    "frame": 700,
+    "slot1": [
+     "mvr1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j36_local_rotation": [
+     -0.0,
+     -0.9063,
+     -0.0,
+     0.4226
+    ]
+   },
+   {
+    "frame": 701,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 35.07,
+    "j36_local_rotation": [
+     -0.0,
+     -0.8873,
+     -0.0,
+     0.4612
+    ]
+   },
+   {
+    "frame": 702,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 30.08,
+    "j36_local_rotation": [
+     -0.0,
+     -0.8664,
+     -0.0,
+     0.4994
+    ]
+   },
+   {
+    "frame": 703,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 25.05,
+    "j36_local_rotation": [
+     0.0,
+     -0.8436,
+     0.0,
+     0.5369
+    ]
+   },
+   {
+    "frame": 704,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 20.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.8192,
+     0.0,
+     0.5736
+    ]
+   },
+   {
+    "frame": 705,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 14.95,
+    "j36_local_rotation": [
+     0.0,
+     -0.7931,
+     0.0,
+     0.6091
+    ]
+   },
+   {
+    "frame": 706,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 9.92,
+    "j36_local_rotation": [
+     0.0,
+     -0.7656,
+     0.0,
+     0.6433
+    ]
+   },
+   {
+    "frame": 707,
+    "slot1": [
+     "mvr1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 4.93,
+    "j36_local_rotation": [
+     0.0,
+     -0.7369,
+     0.0,
+     0.676
+    ]
+   },
+   {
+    "frame": 708,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   },
+   {
+    "frame": 709,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   },
+   {
+    "frame": 710,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   }
+  ],
+  "start_mvl": [
+   {
+    "frame": 34,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j37_deg_from_idle": 0.53,
+    "j3_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   },
+   {
+    "frame": 35,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j37_deg_from_idle": 0.45,
+    "j3_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   },
+   {
+    "frame": 36,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 13.14,
+    "j3_deg_from_idle": 8.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 37,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 27.83,
+    "j3_deg_from_idle": 16.42,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 38,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 43.94,
+    "j3_deg_from_idle": 25.52,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 39,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 61.08,
+    "j3_deg_from_idle": 35.47,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 40,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 78.44,
+    "j3_deg_from_idle": 46.14,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 41,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 95.24,
+    "j3_deg_from_idle": 57.42,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 42,
+    "slot1": [
+     "idl1",
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 110.83,
+    "j3_deg_from_idle": 68.6,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 43,
+    "slot1": [
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 124.84,
+    "j3_deg_from_idle": 79.51,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 44,
+    "slot1": [
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 125.07,
+    "j3_deg_from_idle": 80.71,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   }
+  ],
+  "stop_mvl_after_1s": [
+   {
+    "frame": 65,
+    "slot1": [
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 123.75,
+    "j3_deg_from_idle": 75.86,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 66,
+    "slot1": [
+     "mvl1"
+    ],
+    "j36_deg_from_idle": 40.0,
+    "j37_deg_from_idle": 124.34,
+    "j3_deg_from_idle": 77.84,
+    "j36_local_rotation": [
+     0.0,
+     -0.4226,
+     0.0,
+     0.9063
+    ]
+   },
+   {
+    "frame": 67,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 35.07,
+    "j37_deg_from_idle": 111.3,
+    "j3_deg_from_idle": 70.1,
+    "j36_local_rotation": [
+     0.0,
+     -0.4612,
+     0.0,
+     0.8873
+    ]
+   },
+   {
+    "frame": 68,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 30.08,
+    "j37_deg_from_idle": 96.33,
+    "j3_deg_from_idle": 61.18,
+    "j36_local_rotation": [
+     0.0,
+     -0.4994,
+     0.0,
+     0.8664
+    ]
+   },
+   {
+    "frame": 69,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 25.05,
+    "j37_deg_from_idle": 79.85,
+    "j3_deg_from_idle": 51.41,
+    "j36_local_rotation": [
+     0.0,
+     -0.5369,
+     0.0,
+     0.8436
+    ]
+   },
+   {
+    "frame": 70,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 20.0,
+    "j37_deg_from_idle": 62.35,
+    "j3_deg_from_idle": 40.91,
+    "j36_local_rotation": [
+     0.0,
+     -0.5736,
+     0.0,
+     0.8192
+    ]
+   },
+   {
+    "frame": 71,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 14.95,
+    "j37_deg_from_idle": 44.9,
+    "j3_deg_from_idle": 30.19,
+    "j36_local_rotation": [
+     0.0,
+     -0.6091,
+     0.0,
+     0.7931
+    ]
+   },
+   {
+    "frame": 72,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 9.92,
+    "j37_deg_from_idle": 28.39,
+    "j3_deg_from_idle": 19.62,
+    "j36_local_rotation": [
+     0.0,
+     -0.6433,
+     0.0,
+     0.7656
+    ]
+   },
+   {
+    "frame": 73,
+    "slot1": [
+     "mvl1",
+     "idl1"
+    ],
+    "j36_deg_from_idle": 4.93,
+    "j37_deg_from_idle": 13.36,
+    "j3_deg_from_idle": 9.49,
+    "j36_local_rotation": [
+     0.0,
+     -0.676,
+     0.0,
+     0.7369
+    ]
+   },
+   {
+    "frame": 74,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j37_deg_from_idle": 0.4,
+    "j3_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   },
+   {
+    "frame": 75,
+    "slot1": [
+     "idl1"
+    ],
+    "j36_deg_from_idle": 0.0,
+    "j37_deg_from_idle": 0.33,
+    "j3_deg_from_idle": 0.0,
+    "j36_local_rotation": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ]
+   }
+  ]
+ },
+ "kuluu_implications": {
+  "module_doc": "kuluu-render/src/skeleton_authority.rs says the sampler keeps the outgoing key to the end of the fade and drops it on landing, holding Mithra's torso in the strafe twist. The reference does not do this; the claim has no recorded source (introduced in a WIP commit).",
+  "stop": "A baseline fade of joint 36 over the blend matches the reference in shape. The reference fades by normalized raw sum, not slerp; the difference is under 0.1 degree for this 40 degree turn.",
+  "start": "Baseline must take the incoming key outright for a bone the outgoing clip marks. Any authority handover that carries such a bone from rest over the blend differs from the reference.",
+  "next": "kuluu-next-2z6w.11: trace Kuluu joint 36 over the same start and stop, then keep the stop fade and gate any start fade-in out of the baseline profile."
+ },
+ "limits": [
+  "One rig (Mithra), one bone set (joint 36, controls 3 and 37), lock-on side steps at 30 fps from standing idle.",
+  "Matrix readback derives local rotation from world matrices; scale is uniform 0.93 here, so basis normalization is exact to float precision.",
+  "Not covered: partial marker subsets, overlay roles five and six, blends that change direction mid-fade, other frame rates."
+ ],
+ "related": [
+  "docs/skeletal-signed-channel-observations.json",
+  "docs/skeletal-actor-stacked-scale-observations.json",
+  "docs/skeletal-normalization-native-observations.json"
+ ]
+}

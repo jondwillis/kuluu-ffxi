@@ -1,4 +1,4 @@
-import json, os, shutil, socket, subprocess, sys, tempfile, threading, unittest
+import json, math, os, shutil, socket, subprocess, sys, tempfile, threading, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -23,9 +23,17 @@ mem[NODE + @NODE_CLIP@] = HANDLE
 mem[HANDLE] = CLIP
 mem[CLIP + @CLIP_FRAMES@] = 20
 names[NODE + @NODE_NAME@] = 'aa01'
+-- Three joints; joint 2's parent is joint 1. Matrix floats are their byte offsets in the table.
+local RES_HANDLE, RES, MATS = 24576, 28672, 32768
+mem[SKEL + @SKEL_RESOURCE@] = RES_HANDLE
+mem[RES_HANDLE] = RES
+mem[SKEL + @SKEL_MATRICES@] = MATS
+mem[RES + @BONE_COUNT@] = 3
+mem[RES + @BONE_TABLE@ + 2 * @BONE_STRIDE@] = 1
+for i = 0, 3 * 16 - 1 do mem[MATS + i * 4] = i * 4 end
 local function rd(a) return mem[a] or 0 end
 xi = {
-  memory = { read_uint32 = rd, read_int32 = rd, read_int16 = rd, read_uint8 = rd, read_float = rd,
+  memory = { read_uint32 = rd, read_int32 = rd, read_int16 = rd, read_uint16 = rd, read_uint8 = rd, read_float = rd,
              read_bytes = function(a, n) return names[a] end },
   game = {
     player_index = function() return 3 end,
@@ -71,7 +79,8 @@ print(json(read()))
 
 def pin_subs(text):
     for key in ("skeleton", "slot_base", "slot_stride", "list_head", "node_active", "node_speed", "node_rate",
-                "node_clip", "clip_frames", "node_name", "node_loops", "node_frame"):
+                "node_clip", "clip_frames", "node_name", "node_loops", "node_frame", "skel_resource",
+                "skel_matrices", "bone_count", "bone_table", "bone_stride"):
         text = text.replace(f"@{key.upper()}@", str(PIN[key]))
     return text
 
@@ -116,7 +125,7 @@ class Templates(unittest.TestCase):
     @unittest.skipUnless(shutil.which("lua"), "needs a lua interpreter")
     def test_install_template_runs_against_a_fake_guest(self):
         read = mt.READ.replace("@TAP@", mt.TAP).replace("@CLEAR@", "false")
-        body = LUA_BODY.replace("@INSTALL@", mt.install_code(PIN, [17])).replace("@READ@", read)
+        body = LUA_BODY.replace("@INSTALL@", mt.install_code(PIN, [17], joints=[2, 9])).replace("@READ@", read)
         script = pin_subs(LUA_PRELUDE + body)
         with tempfile.NamedTemporaryFile("w", suffix=".lua", delete=False) as fh:
             fh.write(script)
@@ -134,6 +143,17 @@ class Templates(unittest.TestCase):
         self.assertEqual([s["actors"][0]["layers"][0]["loops_completed"] for s in samples], [0, 1, 2])
         self.assertTrue(samples[2]["actors"][0]["layers"][0]["finished"])
         self.assertAlmostEqual(samples[0]["t_mono"], 0.5)
+        # Joint 9 is past the bone count and is skipped; joint 2 carries its own and its parent's matrix.
+        raw_bone = raw["samples"][0]["actors"][0]["bones"][0]
+        self.assertEqual((raw_bone["joint"], raw_bone["parent"], len(raw["samples"][0]["actors"][0]["bones"])),
+                         (2, 1, 1))
+        self.assertEqual([float(x) for x in raw_bone["world"]], [128.0 + 4 * i for i in range(16)])
+        self.assertEqual([float(x) for x in raw_bone["parent_world"]], [64.0 + 4 * i for i in range(16)])
+
+    def test_install_refuses_bad_joints(self):
+        for joints in ([-1], [256], list(range(mt.MAX_JOINTS + 1))):
+            with self.assertRaises(ReadbackError):
+                mt.install_code(PIN, [0], joints=joints)
 
 
 class Normalize(unittest.TestCase):
@@ -175,6 +195,48 @@ class Normalize(unittest.TestCase):
         layer = mt.normalize_kuluu(doc, 2.0)[0]["actors"][0]["layers"][0]
         self.assertEqual((layer["loops_completed"], layer["phase"], layer["clip_mode"]), (3, 0.5, "whole"))
         self.assertEqual(mt.normalize_kuluu(doc, 2.0)[0]["t_mono"], 3.0)
+
+
+def row_matrix(q, scale, origin):
+    """Row-major D3DX-style world matrix: rows are the rotated, scaled basis vectors, then the origin."""
+    x, y, z, w = q
+    rows = [[1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
+            [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)],
+            [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]]
+    out = []
+    for r, s in zip(rows, scale):
+        out += [c * s for c in r] + [0.0]
+    return out + list(origin) + [1.0]
+
+
+def qmul(a, b):
+    """Row-vector composition: rotating by `a` then by `b`, as D3DXQuaternionMultiply(a, b)."""
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return [bw * ax + bx * aw + (by * az - bz * ay), bw * ay + by * aw + (bz * ax - bx * az),
+            bw * az + bz * aw + (bx * ay - by * ax), bw * aw - (bx * ax + by * ay + bz * az)]
+
+
+class Bones(unittest.TestCase):
+    def test_local_rotation_and_offset_from_world_pair(self):
+        h = math.sqrt(0.5)
+        parent_q, local_q = [0.0, h, 0.0, h], [0.2, -0.4, 0.3, 0.8]
+        n = math.sqrt(sum(x * x for x in local_q))
+        local_q = [x / n for x in local_q]
+        parent = row_matrix(parent_q, [0.85] * 3, [1.0, 2.0, 3.0])
+        # The child origin sits at local offset (0.5, 0, 0) under the parent's scaled frame.
+        child_origin = [1.0 + 0.5 * parent[0], 2.0 + 0.5 * parent[1], 3.0 + 0.5 * parent[2]]
+        child = row_matrix(qmul(local_q, parent_q), [0.85] * 3, child_origin)
+        pose = mt.local_pose(child, parent)
+        for got, want in zip(pose["local_rotation"], local_q):
+            self.assertAlmostEqual(got, want, places=6)
+        for got, want in zip(pose["local_offset"], [0.5, 0.0, 0.0]):
+            self.assertAlmostEqual(got, want, places=6)
+        self.assertAlmostEqual(pose["basis_lengths"][0], 0.85, places=6)
+
+    def test_half_turn_keeps_a_unit_quaternion(self):
+        q = mt.quat_from_rows([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
+        self.assertEqual([round(x, 6) for x in q], [1.0, 0.0, 0.0, 0.0])
 
 
 def kuluu_sample(frame, clip, clip_frame, loops):
