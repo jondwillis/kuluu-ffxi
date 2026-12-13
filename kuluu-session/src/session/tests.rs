@@ -6215,6 +6215,12 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     .await
     .expect("bootstrap must complete within its bounded deadline");
     tokio::task::yield_now().await;
+    if matches!(scenario, BootstrapReply::DelayedSelfLogin) {
+        // The fake server sleeps while it holds the delayed login. The zone-in
+        // requests go out in one datagram, so the session now ends before the
+        // fake reads any of them; let it count what the session sent.
+        tokio::time::sleep(DELAYED_LOGIN + Duration::from_millis(300)).await;
+    }
     fake.abort();
     assert!(
         fake.await.unwrap_err().is_cancelled(),
