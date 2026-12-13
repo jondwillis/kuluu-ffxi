@@ -3121,11 +3121,10 @@
   {
    "family": "npc",
    "scenario": "Bastok Mines event 1 NPC walks Detzo and Wyvern Tail",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.5",
-   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Detzo walks 24.12 yalm in 5.35 s and Wyvern Tail 35.74 yalm, both from 39 s after placement. Kuluu: Detzo ActorMove has the goal but speed 0 and no ActorTransform follows, Wyvern Tail gets no ActorMove and its entity is removed at 36.17 s. Follow-up bead kuluu-next-f6s0.18.11.8.2.1.5.",
+   "evidence": "docs/event-npc-walk-detzo-wyvern-paired-w-impl-j-20261213.json; golden docs/trial-goldens/npc-walk-bastok-mines-ev1-end-detzo-wyvern-w-impl-j.json (6 paths, tol 0.5, recorded from the live reference, Kuluu check match true); reference run-reference.py baseline, game 30261102_0; Kuluu kuluu-cadence1 (event and session code of main aa03cfdf1), --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1) on both clients; w-impl-j, 2026-12-13",
+   "reason": "Paired live trial sampling the drawn actor position every 0.25 s on both sides: Detzo walks to (-68.09, 10.38) in 5.40 s on the reference and 4.93 s on Kuluu (within 0.5 s); Wyvern Tail stays present and walks to (-43.25, -4.38) on both. Kuluu moves at operand/10 yalm/s; the reference is 7-11 % slower on the wall clock because its pacer truncates frame delay to whole sixtieths below 30 fps (17-24 fps observed). The earlier speed 0 and removal no longer reproduce.",
    "identity": "november"
   },
   {
