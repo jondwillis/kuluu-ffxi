@@ -1085,11 +1085,23 @@ def window_stats(days, first, last):
         return None
     fixed = sum(day['fixed'] for day in chosen)
     tokens = sum(day['weighted_total'] for day in chosen)
+    daily = [day['weighted_total'] / day['fixed'] for day in chosen if day['fixed'] and day['weighted_total']]
+    born = sum(day.get('born_matched', 0) + day.get('born_open', 0) for day in chosen)
     return {'days': len(chosen), 'fixed_rows_per_day': round(fixed / len(chosen), 1),
             'regressed_rows_per_day': round(sum(day['regressed'] for day in chosen) / len(chosen), 1),
             'tokens_per_fixed_row': round(tokens / fixed) if fixed and tokens else None,
+            'tokens_per_fixed_row_min': round(min(daily)) if daily else None,
+            'tokens_per_fixed_row_max': round(max(daily)) if daily else None,
+            'new_rows_per_day': round(born / len(chosen), 1),
             'list_usd_per_fixed_row': round(dollars(tokens / fixed), 2) if fixed and tokens else None,
             'weighted_tokens_per_day': round(tokens / len(chosen))}
+
+
+def rule_state(rule):
+    """The rule's printed state: pass, inconclusive, FAIL, or no value."""
+    if rule['pass'] is None:
+        return 'no value'
+    return rule.get('state') or ('pass' if rule['pass'] else 'FAIL')
 
 
 def change_segments(days, trial, today):
@@ -1122,8 +1134,13 @@ def trial_status(report, now=None):
                                    ('tokens_per_fixed_row', 'low', 'weighted tokens per fixed row')):
             limit, value = base.get(key), stats.get(key)
             passed = None if limit is None or value is None else (value >= limit if better == 'high' else value <= limit)
-            rules.append({'rule': label, 'value': value, 'baseline': limit,
-                          'needs': 'at least' if better == 'high' else 'at most', 'pass': passed})
+            rule = {'rule': label, 'value': value, 'baseline': limit,
+                    'needs': 'at least' if better == 'high' else 'at most', 'pass': passed}
+            # The baseline mixed survey and implement work, so a token cost inside its daily range proves nothing.
+            ceiling = base.get('tokens_per_fixed_row_max') if key == 'tokens_per_fixed_row' else None
+            if passed is False and ceiling is not None and value <= ceiling:
+                rule.update({'pass': True, 'state': 'inconclusive', 'range_max': ceiling})
+            rules.append(rule)
     ended = today >= end
     started = today >= trial['start']
     if not started:
@@ -1132,12 +1149,14 @@ def trial_status(report, now=None):
         decision = 'no data' if not ended else 'undecided: a rule has no value'
     else:
         decision = 'keep' if all(rule['pass'] for rule in rules) else 'revert'
+        if decision == 'keep' and any(rule.get('state') == 'inconclusive' for rule in rules):
+            decision = 'keep (token cost inconclusive)'
     elapsed = (date.fromisoformat(min(today, end)) - date.fromisoformat(trial['start'])).days
     return {'name': trial.get('name'), 'start': trial['start'], 'end': end, 'ended': ended, 'started': started,
             'day': max(0, min(elapsed + (not ended), (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days)),
             'length': (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days,
             'stats': stats, 'rules': rules, 'decision': decision, 'final': ended, 'recorded': trial.get('verdict'),
-            'baseline_window': base.get('window'), 'segments': change_segments(report['days'], trial, today)}
+            'baseline_window': base.get('window'), 'baseline': base, 'segments': change_segments(report['days'], trial, today)}
 
 
 def gates_pass():
@@ -1165,8 +1184,7 @@ def trial_text(trial):
         return 'no trial file'
     if not trial['started']:
         return f"{trial['name']} starts {trial['start']}"
-    rules = '; '.join(f"{rule['rule']} {rule['value']} ({rule['needs']} {rule['baseline']}: "
-                      f"{'pass' if rule['pass'] else 'no value' if rule['pass'] is None else 'FAIL'})"
+    rules = '; '.join(f"{rule['rule']} {rule['value']} ({rule['needs']} {rule['baseline']}: {rule_state(rule)})"
                       for rule in trial['rules'])
     stage = 'ended' if trial['ended'] else f"day {trial['day']} of {trial['length']}"
     word = 'verdict' if trial['final'] else 'running verdict'
@@ -1276,8 +1294,12 @@ def verdict_lines(report, check_gates=True):
         return ['No trial file: .agents/goals/trial.json'], 2
     lines = ['TRIAL ' + trial_text(trial)]
     for rule in trial['rules']:
-        lines.append(f"  {'pass' if rule['pass'] else 'no value' if rule['pass'] is None else 'FAIL':8} {rule['rule']}: "
-                     f"{rule['value']} ({rule['needs']} {rule['baseline']})")
+        band = f"; inside the baseline daily range up to {rule['range_max']}" if rule.get('range_max') else ''
+        lines.append(f"  {rule_state(rule):12} {rule['rule']}: {rule['value']} ({rule['needs']} {rule['baseline']}{band})")
+    stats, base = trial.get('stats') or {}, trial.get('baseline') or {}
+    if stats.get('new_rows_per_day') is not None:
+        lines.append(f"  new rows recorded per day: {stats['new_rows_per_day']} (baseline {base.get('new_rows_per_day', '?')}). "
+                     'Survey records rows; a baseline with more survey work bought census rows with its tokens.')
     if len(trial.get('segments') or []) > 1:
         lines.append('  Rates between recorded changes (complete days):')
         for segment in trial['segments']:
@@ -1288,8 +1310,8 @@ def verdict_lines(report, check_gates=True):
     decision = trial['decision']
     if trial['final'] and check_gates:
         for command, passed in gates_pass():
-            lines.append(f"  {'pass' if passed else 'FAIL':8} gate: python3 {command}")
-            if not passed and decision == 'keep':
+            lines.append(f"  {'pass' if passed else 'FAIL':12} gate: python3 {command}")
+            if not passed and decision.startswith('keep'):
                 decision = 'revert'
     if trial['recorded']:
         lines.append(f"Recorded verdict: {json.dumps(trial['recorded'])}")

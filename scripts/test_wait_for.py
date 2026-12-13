@@ -61,15 +61,26 @@ class WaitForTest(unittest.TestCase):
             s.close()
         self.assertEqual(r.returncode, 0)
 
+    def test_sleep_waits_then_succeeds(self):
+        started = time.monotonic()
+        r = run("--interval", "0.05", "--sleep", "0.3")
+        self.assertEqual(r.returncode, 0)
+        self.assertGreaterEqual(time.monotonic() - started, 0.3)
+        self.assertEqual(r.stdout.strip(), "slept: 0.3s")
+
+    def test_sleep_past_the_timeout_times_out(self):
+        r = run("--timeout", "0.2", "--interval", "0.05", "--sleep", "5")
+        self.assertEqual(r.returncode, 3)
+
     def test_timeout(self):
         r = run("--timeout", "0.5", "--interval", "0.1",
                 "--file-exists", str(self.dir / "never"))
         self.assertEqual(r.returncode, 3)
 
-    def test_defaults_fit_the_harness_background_limit_and_stay_quiet(self):
+    def test_defaults_fit_the_prompt_cache_and_stay_quiet(self):
         args = wait_for.build_parser().parse_args(["--cmd", "true"])
-        self.assertEqual(args.timeout, 170)
-        self.assertLessEqual(args.timeout, 180)
+        self.assertEqual(args.timeout, 280)
+        self.assertLess(args.timeout, 300)
         self.assertEqual(args.heartbeat, 0)
         f = self.dir / "soon"
         f.write_text("x")

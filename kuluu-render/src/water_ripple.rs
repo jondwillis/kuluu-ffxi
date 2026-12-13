@@ -22,9 +22,11 @@
 //! reference spot is wadeable surf, so that name does not mean the water is too deep to
 //! stand in.
 //!
+//! Config > Misc. 2 Footstep Effects gates the ring: with it OFF the reference starts no `i900`
+//! (census of the Selbina pier, OFF then ON). The ring is the same standing or running.
+//!
 //! Not reproduced: the wet `fser` directory that the routine selects in rain, squall and
-//! thunder; whether the Config > Misc. 2 Footstep Effects switch also gates the ring (unobserved); and
-//! two actor-state gates of the routine whose meaning is unread. Whether the destroyed
+//! thunder; and two actor-state gates of the routine whose meaning is unread. Whether the destroyed
 //! generator's live rings vanish at once or play out is unobserved; Kuluu removes them at
 //! once.
 //!
@@ -75,8 +77,13 @@ pub enum RippleStep {
 
 /// Decides the ring of one actor from its current state, the terrain under its feet, and its
 /// squared distance to the camera. An actor out of start range keeps a running ring.
-pub fn ripple_step(active: bool, terrain: Option<TerrainType>, camera_dist_sq: f32) -> RippleStep {
-    match (terrain == Some(RIPPLE_TERRAIN), active) {
+pub fn ripple_step(
+    active: bool,
+    effects_on: bool,
+    terrain: Option<TerrainType>,
+    camera_dist_sq: f32,
+) -> RippleStep {
+    match (effects_on && terrain == Some(RIPPLE_TERRAIN), active) {
         (false, true) => RippleStep::Stop,
         (true, false) if camera_dist_sq < START_RANGE_SQ => RippleStep::Start,
         _ => RippleStep::Keep,
@@ -161,6 +168,7 @@ fn load_zone_ripple_assets(
 /// Starts and stops each actor's ring from the terrain under its root.
 fn update_water_ripples(
     scene: Res<crate::snapshot::SceneState>,
+    values: Option<Res<crate::hud::config_page::ConfigFieldValues>>,
     zone: Res<ZoneRippleAssets>,
     geometry: Option<Res<MzbCollisionGeometry>>,
     global: Option<Res<GlobalEffectDir>>,
@@ -192,11 +200,12 @@ fn update_water_ripples(
         let (dir, def) = assets.particle_def_scoped(FOOTSTEP_EFFECT_DIR, &RIPPLE_GENERATOR)?;
         Some((assets, dir, *def))
     });
+    let effects_on = crate::footmark::footstep_effects_on(values.as_deref());
     for (actor, xf) in &actors {
         let feet = xf.translation();
         let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
         let running = active.actors.contains_key(&actor);
-        match ripple_step(running, terrain, feet.distance_squared(eye)) {
+        match ripple_step(running, effects_on, terrain, feet.distance_squared(eye)) {
             RippleStep::Keep => {
                 // The ring mesh is spawned through commands, so it is queryable from the
                 // frame after its start.
@@ -271,11 +280,23 @@ mod tests {
     #[test]
     fn water_under_the_feet_starts_one_ring() {
         assert_eq!(
-            ripple_step(false, Some(RIPPLE_TERRAIN), NEAR),
+            ripple_step(false, true, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Start
         );
         assert_eq!(
-            ripple_step(true, Some(RIPPLE_TERRAIN), NEAR),
+            ripple_step(true, true, Some(RIPPLE_TERRAIN), NEAR),
+            RippleStep::Keep
+        );
+    }
+
+    #[test]
+    fn footstep_effects_off_stops_and_blocks_the_ring() {
+        assert_eq!(
+            ripple_step(true, false, Some(RIPPLE_TERRAIN), NEAR),
+            RippleStep::Stop
+        );
+        assert_eq!(
+            ripple_step(false, false, Some(RIPPLE_TERRAIN), NEAR),
             RippleStep::Keep
         );
     }
@@ -283,13 +304,13 @@ mod tests {
     #[test]
     fn leaving_the_water_stops_the_ring() {
         assert_eq!(
-            ripple_step(true, Some(TerrainType::Sand), NEAR),
+            ripple_step(true, true, Some(TerrainType::Sand), NEAR),
             RippleStep::Stop
         );
-        assert_eq!(ripple_step(true, None, NEAR), RippleStep::Stop);
+        assert_eq!(ripple_step(true, true, None, NEAR), RippleStep::Stop);
         // The stop applies at any distance.
         assert_eq!(
-            ripple_step(true, Some(TerrainType::Sand), FAR),
+            ripple_step(true, true, Some(TerrainType::Sand), FAR),
             RippleStep::Stop
         );
     }
@@ -303,7 +324,7 @@ mod tests {
             None,
         ] {
             assert_eq!(
-                ripple_step(false, terrain, NEAR),
+                ripple_step(false, true, terrain, NEAR),
                 RippleStep::Keep,
                 "{terrain:?}"
             );
@@ -313,11 +334,11 @@ mod tests {
     #[test]
     fn a_far_actor_starts_no_ring_but_keeps_a_running_one() {
         assert_eq!(
-            ripple_step(false, Some(RIPPLE_TERRAIN), FAR),
+            ripple_step(false, true, Some(RIPPLE_TERRAIN), FAR),
             RippleStep::Keep
         );
         assert_eq!(
-            ripple_step(true, Some(RIPPLE_TERRAIN), FAR),
+            ripple_step(true, true, Some(RIPPLE_TERRAIN), FAR),
             RippleStep::Keep
         );
     }

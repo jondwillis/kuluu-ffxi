@@ -623,12 +623,11 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: ripple rings trail a running character in shallow water",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vdua",
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case water-walk; artifacts/survey-8409-o/cases/wwater/r.png, k.png",
+   "evidence": "build/impl-cc-w-p6/run2 pair_ref.png + pair_kuluu.png (Selbina pier running, Footstep ON, both draw the ring at the runner's feet); reference census i900 identical idle vs running; Kuluu OFF frame k5 no ring; commit a3f8f380b",
    "identity": "november",
-   "reason": "Reference draws concentric ripple rings spreading behind the running character's feet in Selbina shallow water; Kuluu draws none while running (the standing ring is already scored).",
-   "reason_class": "needs-fix"
+   "reason": "Reference ring is the standing i900 ring, gated by Footstep Effects; Kuluu now matches ON and OFF."
   },
   {
    "family": "world-render",

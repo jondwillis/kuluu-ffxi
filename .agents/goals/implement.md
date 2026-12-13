@@ -13,7 +13,7 @@ Leave rows to the re-trial pass only when they need a live reference or no clien
 Never commit and leave without the check. Otherwise record the commit, `Build: <path>`, and `Next check: <exact command>` on the Bead.
 You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.
 For layout and rendering ideas, look at https://bevy.org/examples/.
-Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
+Delegate independent work and batch verification by build and fixture as bead-cycle describes. Merge worker branches as a batch and run one test pass per batch, as bead-cycle Implement mode describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
 While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Report which rows await paired verification and which changed status. Keep unresolved branches linked to their owners.
 At batch boundaries, report closed Beads with commits, blockers with causes, and the FLOW lines from `python3 scripts/flow_report.py`. Then take the next batch.

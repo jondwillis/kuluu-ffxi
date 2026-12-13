@@ -96,8 +96,7 @@ impl EffectClasses {
                 let member = party.iter().find(|m| m.id == who);
                 matches!((own, member), (Some(own), Some(member)) if own.party_no == member.party_no)
             };
-            let party_member = in_own_party(id) || master_id.is_some_and(in_own_party);
-            bits = if party_member {
+            bits = if in_own_party(id) {
                 EffectParty::Party.bit()
             } else {
                 EffectParty::NonPartyPc.bit()
@@ -283,10 +282,11 @@ mod tests {
             of(8, EntityKind::Pet, None),
             EffectClasses::single(NonPartyPc)
         );
-        // A pet follows its owner's party; other-party alliance owners do not count.
+        // A partner's pet stays a Non-party PC even when its owner is in the own party
+        // (paired trial kuluu-next-vxne.4.5, 2026-12-13: Party rows never removed it).
         assert_eq!(
             of(8, EntityKind::Pet, Some(2)),
-            EffectClasses::single(Party)
+            EffectClasses::single(NonPartyPc)
         );
         assert_eq!(
             of(8, EntityKind::Pet, Some(3)),
@@ -412,7 +412,7 @@ mod tests {
                 )
             })
             .unwrap();
-        assert_eq!(removed, (true, true, true, true, false, false));
+        assert_eq!(removed, (false, true, true, true, true, false));
     }
 
     #[test]

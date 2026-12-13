@@ -274,6 +274,31 @@ class Trial(unittest.TestCase):
         self.assertEqual(status['decision'], 'revert')
         self.assertEqual([rule['pass'] for rule in status['rules']], [True, False, True])
 
+    def token_status(self, tokens):
+        trial = dict(self.TRIAL, baseline={**self.TRIAL['baseline'], 'tokens_per_fixed_row_max': 6_000_000, 'new_rows_per_day': 500})
+        days = [self.day('2026-12-12', 50, 0, tokens * 50)]
+        with mock.patch.object(flow_report, 'trial_file', return_value=trial):
+            return flow_report.trial_status({'days': days}, flow_report.datetime.fromisoformat('2026-12-13T12:00:00').timestamp())
+
+    def test_a_token_cost_inside_the_baseline_daily_range_is_inconclusive_and_keeps(self):
+        self.assertEqual(self.token_status(3_000_000)['decision'], 'keep')
+        status = self.token_status(5_000_000)
+        self.assertEqual(status['decision'], 'keep (token cost inconclusive)')
+        self.assertEqual([flow_report.rule_state(rule) for rule in status['rules']], ['pass', 'pass', 'inconclusive'])
+        text = '\n'.join(flow_report.verdict_lines({'trial': status}, check_gates=False)[0])
+        self.assertIn('inconclusive', text)
+        self.assertIn('new rows recorded per day: 0.0 (baseline 500)', text)
+        status = self.token_status(7_000_000)
+        self.assertEqual(status['decision'], 'revert')
+        self.assertEqual(flow_report.rule_state(status['rules'][2]), 'FAIL')
+
+    def test_the_window_reports_the_daily_token_range_and_new_rows(self):
+        days = [dict(self.day('2026-12-05', 10, 0, 30_000_000), born_matched=5, born_open=95),
+                dict(self.day('2026-12-06', 10, 0, 70_000_000), born_matched=0, born_open=0)]
+        stats = flow_report.window_stats(days, '2026-12-05', '2026-12-07')
+        self.assertEqual((stats['tokens_per_fixed_row_min'], stats['tokens_per_fixed_row_max'], stats['new_rows_per_day']),
+                         (3_000_000, 7_000_000, 50.0))
+
     def test_recorded_changes_split_the_days_into_segments(self):
         trial = dict(self.TRIAL, changes=[{'date': '2026-12-13', 'change': 'niced builds'}, {'date': '2026-12-01', 'change': 'old'}])
         days = [self.day('2026-12-12', 40), self.day('2026-12-13', 60), self.day('2026-12-14', 80), self.day('2026-12-15', 1)]

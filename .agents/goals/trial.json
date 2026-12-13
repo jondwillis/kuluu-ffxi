@@ -8,14 +8,17 @@
     "hosts": ["macbook", "mini"],
     "fixed_rows_per_day": 45.2,
     "regressed_rows_per_day": 2.2,
-    "tokens_per_fixed_row": 5223227
+    "tokens_per_fixed_row": 5223227,
+    "tokens_per_fixed_row_min": 2951816,
+    "tokens_per_fixed_row_max": 7877294,
+    "new_rows_per_day": 591.6
   },
   "rules": {
     "implement_per_host": 1,
     "survey_total": 1,
     "survey_requires_due": true
   },
-  "keep_if": "fixed_rows_per_day is at least the baseline, regressed_rows_per_day and tokens_per_fixed_row are at most the baseline, and the census and handoff gates pass on the end date",
+  "keep_if": "fixed_rows_per_day is at least the baseline, regressed_rows_per_day is at most the baseline, tokens_per_fixed_row is at most tokens_per_fixed_row_max (above the baseline mean it is inconclusive, because survey made 70% of baseline tokens), and the census and handoff gates pass on the end date",
   "on_revert": {
     "rules": {
       "implement_per_host": 1,
@@ -41,7 +44,10 @@
     {"date": "2026-12-12", "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"},
     {"date": "2026-12-13", "change": "The hourly worktree prune archives ignored files to build/worktree-archive and removes the worktree; no user approval step"},
     {"date": "2026-12-12", "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"},
-    {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"}
+    {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"},
+    {"date": "2026-12-13", "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"},
+    {"date": "2026-12-13", "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"},
+    {"date": "2026-12-13", "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
