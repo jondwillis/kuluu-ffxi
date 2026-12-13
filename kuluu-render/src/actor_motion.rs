@@ -118,6 +118,18 @@ impl Plugin for ActorMotionClockPlugin {
                     ActorMotionSystems::Pose,
                 )
                     .chain(),
+            )
+            .init_resource::<crate::pose_update_gate::PoseUpdateGate>()
+            .add_systems(
+                Update,
+                (
+                    crate::pose_update_gate::apply_animation_frame_rate,
+                    crate::pose_update_gate::assign_pose_phases,
+                )
+                    .chain()
+                    .in_set(ActorMotionSystems::PrepareClock)
+                    .before(crate::ffxi_actor_render::tick_ffxi_render_actors)
+                    .before(crate::ffxi_actor_render::tick_live_ffxi_actors),
             );
         if let Some(settings) = self.capped {
             app.insert_resource(CappedClockDriver {

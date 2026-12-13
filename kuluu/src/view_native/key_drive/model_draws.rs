@@ -16,8 +16,9 @@ use bevy::camera::visibility::VisibleEntities;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::dat_mzb::ClippingPlane;
-use kuluu_render::ffxi_actor_render::FfxiActorMeshChild;
+use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::pose_update_gate::PoseUpdateGate;
 use kuluu_render::{OperatorCamera, WorldEntity};
 
 const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
@@ -33,6 +34,8 @@ pub struct Scene<'w, 's> {
     transforms: Query<'w, 's, &'static Transform>,
     values: Option<Res<'w, ConfigFieldValues>>,
     clipping: Option<Res<'w, ClippingPlane>>,
+    schedules: Query<'w, 's, &'static FfxiRenderActor>,
+    gate: Option<Res<'w, PoseUpdateGate>>,
 }
 
 /// Mesh counts of one actor, keyed by its world entity id.
@@ -76,12 +79,32 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         row.meshes += 1;
         row.visible_meshes += u32::from(visible.contains(&mesh));
     }
-    response(
+    let mut reply = response(
         &rows,
         unowned,
         scene.values.as_deref(),
         scene.clipping.as_deref(),
-    )
+    );
+    // Cumulative pose publications per actor, for the Animation Frame Rate cadence.
+    let totals: BTreeMap<u32, (u64, u64)> = scene
+        .schedules
+        .iter()
+        .map(|actor| (actor.world_id, actor.pose_schedule.totals()))
+        .collect();
+    if let Some(actors) = reply["actors"].as_array_mut() {
+        for row in actors {
+            let id = row["id"].as_u64().and_then(|id| u32::try_from(id).ok());
+            if let Some((published, held)) = id.and_then(|id| totals.get(&id)) {
+                row["pose_published"] = (*published).into();
+                row["pose_held"] = (*held).into();
+            }
+        }
+    }
+    reply["pose_gate"] = scene.gate.as_deref().map_or(
+        serde_json::Value::Null,
+        |gate| serde_json::json!({"throttle": gate.throttle(), "frame": gate.frame()}),
+    );
+    reply
 }
 
 fn response(

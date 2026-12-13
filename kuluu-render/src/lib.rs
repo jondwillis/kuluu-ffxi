@@ -127,6 +127,7 @@ pub mod near_camera_fade;
 pub mod particle_sim;
 pub mod perf_probe;
 pub mod picking;
+pub mod pose_update_gate;
 pub mod processed_frame_order;
 mod ranged_motion;
 #[cfg(not(target_arch = "wasm32"))]
