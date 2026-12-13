@@ -380,22 +380,14 @@ mod tests {
             assert!(world.get::<bevy::ui_widgets::Button>(child).is_none());
             if world.get::<ArrowFrame>(child).is_some() {
                 let node = world.get::<Node>(child).unwrap();
-                assert!(
-                    (match node.width {
-                        Val::Px(v) => v,
-                        _ => 0.0,
-                    } - 242.0_f32.sqrt())
-                    .abs()
-                        < 0.001
-                );
-                assert!(
-                    (match node.height {
-                        Val::Px(v) => v,
-                        _ => 0.0,
-                    } - 98.0_f32.sqrt())
-                    .abs()
-                        < 0.001
-                );
+                let (Val::Rem(got), Val::Rem(want)) = (node.width, pt(242.0_f32.sqrt())) else {
+                    panic!("reticle arrow width is not a scalable length");
+                };
+                assert!((got - want).abs() < 1e-5);
+                let (Val::Rem(got), Val::Rem(want)) = (node.height, pt(98.0_f32.sqrt())) else {
+                    panic!("reticle arrow height is not a scalable length");
+                };
+                assert!((got - want).abs() < 1e-5);
                 assert!(
                     world
                         .get::<UiTransform>(child)
