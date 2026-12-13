@@ -85,10 +85,9 @@
   {
    "family": "social",
    "scenario": "Status > Unity > Unity Info: Unity chat Active/Inactive setting",
-   "status": "different",
-   "evidence": "docs/unity-info-observations-20261201.json (reference frame artifacts/implement-98d4-wa/m7c.png) vs Kuluu aae54b5a artifacts/implement-0d68-zdd32/m4-info.png, strip.png, c2-chat-inactive.png, c4-chat-active.png",
-   "reason": "Paired 2026-12-01 against the stored reference trace. Matched: submenu rows and help, page rows and order, cursor bounded to Active/Inactive and opening on the stored setting, c2s 0x118 values (server unitychat 0/1), mark moves on the s2c 0x061 receipt, Enter keeps the page open, Inactive dims the Unity name (ratio 0.50 vs 0.52) and Enter still opens the composer. Different: Kuluu draws the page in the right command column with help title 'Unity Information' and a plain dot; the reference uses a left information window titled 'Information' with an inner heading, a values column and a green orb.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/unity-info-observations-20261201.json (reference frame artifacts/implement-98d4-wa/m7c.png) vs Kuluu aae54b5a artifacts/implement-0d68-zdd32/m4-info.png, strip.png, c2-chat-inactive.png, c4-chat-active.png | Kuluu w-impl-o 2026-12-13 on main 4e26ba644: artifacts/w-impl-o/unity-info-kuluu.png (1280x720 minimal-ui baseline, local server)",
+   "reason": "Re-trial 2026-12-13 (w-impl-o, Kuluu main 4e26ba644, 1280x720 minimal-ui) against stored reference m7c.png: left information window at x16-381, help-bar title 'Information', centred 'Unity Information' heading, same row order, lit orb on the current setting and dim orb on the other, pink cursor text on Inactive. Row pitch is about 27 px against 25 in the reference, inside the 0.9 tolerance. The ranking and evaluation values column is tracked by kuluu-next-zdd.32.35. Earlier packet, cursor and dimming matches stand (see prior evidence).",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.37"
   }
