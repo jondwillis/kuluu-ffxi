@@ -1,0 +1,24 @@
+{
+ "actor": "impl-cc-w-q16",
+ "date": "2026-12-13",
+ "bead": "kuluu-next-f6s0.20.12",
+ "parent": "kuluu-next-f6s0.20",
+ "provenance": "synthetic provider (not LSB-produced behaviour): overlay fixture proto-waypoint-selbina-10012 with synWarp 1 on local server slot 2. The overlay supplies event 10012 parameters (p0 0x3FFFFFF, p2 248, p3 balance, p4 0), the 30-unit charge and setPos. Menu text, rows, cursor and prompts come from each client's own game data.",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54316, character Surveyfivr (account sv5ref1114)",
+  "kuluu": "main 04d67a0f3 dev build (native-window,relay), --menu-profile baseline, fps cap 30, character Surveyfivn (account sv5nat1114)",
+  "server": "local slot 2 on MacBookPro, ports 57451,57450,57021"
+ },
+ "frames": "artifacts/proto-waypoint-q16 (not tracked in Git)",
+ "fixture": "Selbina 248 at (-29.5,-0.777,-28), Proto-Waypoint actor 17793139 index 115, kinetic_unit 500 (later 10 by !exec setCurrency). Local database is ephemeral; lock release restored it.",
+ "cases": {
+  "menu_rows_order_default_cursor": {"status": "matched", "observation": "Title 'Where will you go? (Kinetic Units: 500)'. Rows in both: Nowhere, thanks. (default cursor); I'd rather read an explanation.; five towns minus Selbina (Ru'Lude Gardens, Mhaura, Rabao, Norg at 30 units); eleven fields at 100 units (West Ronfaure to Uleguerand Range, order identical); ten dungeons at 300 units (Davoi to Castle Zvahl Keep); Decline destination confirmation. last. The cursor stops at the last row without wrapping. Three rows are visible at a time. Frames d01..d30."},
+  "escape_on_menu": {"status": "matched", "observation": "Escape leaves the menu open in both clients (frame e1_esc)."},
+  "confirm_prompt_default": {"status": "matched", "observation": "Selecting a town row opens 'Warp to your destination?' Yes./No., cursor on No. (e3_after)."},
+  "confirm_no": {"status": "matched", "observation": "No returns to the destination list with the cursor on Nowhere, thanks.; balance stays 500 (e4_no, SQL)."},
+  "confirm_yes_warp": {"status": "matched", "observation": "Yes: server prints update option 6 then 'Charged 30 (500 to 470)'; both clients show the departure dissolve, 'Downloading data', arrive in zone 252 Norg and print '=== Area: Norg ==='. Balance 470 in both. The overlay's option map sent the Mhaura row to Norg: a fixture probe, same in both. Frames g1_yes, g2_*. Fade timing is coarse (1.5 s samples)."},
+  "insufficient_units": {"status": "matched", "observation": "Balance 10: the confirm prompt still appears; Yes ends the event with option 99 and the overlay reply p0 1; no charge, no warp, no extra text from either client (h1_short, h2_after)."}
+ },
+ "not_covered": "Explanation branch (I'd rather read an explanation.), field and dungeon travel and charges, Decline row result, crystal trade-in, attunement gating and the retail option-to-destination map: the overlay implements none of them. The kinetic-unit shortfall text (message 7837) is server-sent and the overlay does not send it.",
+ "cleanup": "Both clients shut down with /shutdown; local slot 2 released; leases and host reservation released."
+}
