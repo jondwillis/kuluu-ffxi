@@ -4,6 +4,7 @@
 usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open]
 
 Reads docs/parity-scorecard/, docs/feature-census-gaps/, `bd list --all --json`, and `bd blocked --json`.
+The "Decisions and questions" section reads scripts/decisions.py and the trial's workflow changes.
 The "Flow and trial" section comes from scripts/flow_report.py: rows fixed, tokens, slot waits, flags, and the trial verdict.
 The output embeds its data and needs no server. scripts/goal rebuilds it while a goal session runs.
 """
@@ -35,6 +36,7 @@ GAP_FIELDS = ('family', 'scenario', 'state', 'owner_bead', 'priority', 'basis', 
 # What each census_wait class means, for the dashboard legend.
 WAIT_TEXT = {
     'reachable': 'Nothing blocks it, or its blocker is closed. A survey worker can take it now.',
+    'held': 'Reachable, but another actor holds the owning Bead with a live claim.',
     'lock bundle': 'Queued in an open lock bundle: a batch that needs an isolated server, run one at a time.',
     'survey resource': 'Waits for a harness, provider, fixture or driver Bead that survey workers build.',
     'implementation': 'Waits for a Kuluu behaviour change (bug, feature or implement Bead).',
@@ -119,6 +121,19 @@ def flow_data():
         return None
 
 
+def landed_data(rows, records):
+    """Return the open Beads with landed client commits whose rows still wait for a Kuluu check.
+
+    This is the scorecard's `landed, awaiting a Kuluu check` queue, so both reports agree.
+    """
+    try:
+        cited = parity_scorecard.cited_beads()
+        return parity_scorecard.landed_queue(cited, records, rows, parity_scorecard.commit_dates(cited))
+    except (Exception, SystemExit) as error:
+        print(f'landed queue left out: {type(error).__name__}: {error}', file=sys.stderr)
+        return None
+
+
 def build(out):
     scorecard = scorecard_store.load(root=ROOT)
     try:
@@ -144,6 +159,7 @@ def build(out):
         'open_gaps': len(unresolved),
         'beads': beads,
         'flow': flow_data(),
+        'landed': landed_data(scorecard['rows'], records),
     }
     # "</" inside the JSON would end the script element early.
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
