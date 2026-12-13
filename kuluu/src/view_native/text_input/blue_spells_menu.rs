@@ -10,6 +10,8 @@ use kuluu_render::hud::blue_spell_editor::{
 use kuluu_render::hud::catalogue_menu::MagicCategory;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::menu_navigation::{MenuProviders, MenuRoute};
+use kuluu_render::hud::status_sidebar::{status_sidebar_model, StatusSidebarModel};
+use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
 use kuluu_snapshot::{BlueMagicTableSource, SceneSnapshot, SelfBlueMagicSources, Stage};
 use std::sync::Arc;
@@ -312,6 +314,7 @@ pub(super) struct EditorData<'w> {
     view: ResMut<'w, BlueSpellView>,
     cmd_tx: Res<'w, CommandTx>,
     time: Res<'w, Time>,
+    status_text: Option<Res<'w, StatusText>>,
 }
 
 fn editor_is_open(mode: &InputMode) -> bool {
@@ -348,6 +351,7 @@ pub(super) fn editor_system(
         view,
         cmd_tx,
         time,
+        status_text,
     } = &mut data;
     // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
     let Some(catalog) = catalog.as_deref() else {
@@ -417,13 +421,28 @@ pub(super) fn editor_system(
             claims.claim(&key);
         }
     }
-    let published = view_of(&data, &state.cursor, catalog);
+    let status = status_text
+        .as_deref()
+        .map(|text| status_sidebar_model(&scene.snapshot, text));
+    let published = view_of(
+        &data,
+        &state.cursor,
+        catalog,
+        state.costs.costs.as_deref(),
+        status,
+    );
     if view.0.as_ref() != Some(&published) {
         view.0 = Some(published);
     }
 }
 
-fn view_of(data: &Data, cursor: &Cursor, catalog: &OriginalSpellCatalog) -> ViewData {
+fn view_of(
+    data: &Data,
+    cursor: &Cursor,
+    catalog: &OriginalSpellCatalog,
+    costs: Option<&BlueMagicSetCosts>,
+    status: Option<StatusSidebarModel>,
+) -> ViewData {
     let name = |id: u16| {
         catalog
             .entry(SpellId(id))
@@ -464,11 +483,12 @@ fn view_of(data: &Data, cursor: &Cursor, catalog: &OriginalSpellCatalog) -> View
             .map(|&index| Row::Spell(editor::SPELL_ID_BASE + u16::from(index))),
     };
     let detail = match focused {
-        Some(Row::Spell(id)) => Some(detail_of(data, catalog, id)),
+        Some(Row::Spell(id)) => Some(detail_of(data, catalog, costs, id)),
         _ => None,
     };
     ViewData {
         cursor: cursor.clone(),
+        status,
         slots,
         used: data.used(),
         max: data.max_points,
@@ -484,13 +504,53 @@ fn view_of(data: &Data, cursor: &Cursor, catalog: &OriginalSpellCatalog) -> View
     }
 }
 
-fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, id: u16) -> Detail {
+/// Monster families in the order of the Type list. The set-cost resource's family byte is
+/// the one-based position in this list; this reading was checked against the reference
+/// for the spells named in the Bead's notes and is not otherwise qualified.
+const FAMILIES: [&str; 18] = [
+    "Aquans",
+    "Amorphs",
+    "Arcana",
+    "Undead",
+    "Vermin",
+    "Demons",
+    "Dragons",
+    "Birds",
+    "Beasts",
+    "Plantoids",
+    "Lizards",
+    "Luminians",
+    "Luminions",
+    "Beastmen",
+    "Empty",
+    "Vorageans",
+    "Archaics",
+    "Elementals",
+];
+
+/// "Aquans - Magical" from the set-cost record's family byte and its physical flag.
+fn family_line(costs: Option<&BlueMagicSetCosts>, id: u16) -> Option<String> {
+    let index = editor::relative_index(id)?;
+    let record = costs?.lookup(BlueMagicRelativeIndex(index))?;
+    let [_, family, _, physical] = record.opaque_metadata;
+    let name = FAMILIES.get(usize::from(family).checked_sub(1)?)?;
+    let kind = if physical == 0 { "Magical" } else { "Physical" };
+    Some(format!("{name} - {kind}"))
+}
+
+fn detail_of(
+    data: &Data,
+    catalog: &OriginalSpellCatalog,
+    costs: Option<&BlueMagicSetCosts>,
+    id: u16,
+) -> Detail {
     let entry = catalog.entry(SpellId(id)).ok();
     let metadata = catalog
         .catalog()
         .ok()
         .and_then(|catalog| catalog.metadata(SpellId(id)).ok());
     Detail {
+        family: family_line(costs, id),
         name: entry
             .as_ref()
             .map(|e| e.name.to_string())

@@ -6,7 +6,8 @@
 //! view from the received selection and learned spells, and sends the set requests.
 //! Without the UI plugin the editor opens blank; without the menu plugin it never opens.
 //!
-//! The status panel and the monster-family Type filter are not drawn yet.
+//! The status panel is the status sidebar's model, drawn at the left of the slots. The
+//! monster-family Type filter window is not drawn yet.
 
 mod model;
 
@@ -32,6 +33,8 @@ pub struct ChoiceLine {
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Detail {
     pub name: String,
+    /// "Aquans - Magical" when the spell's family is known.
+    pub family: Option<String>,
     pub level: Option<u16>,
     pub mp: Option<u16>,
     pub points: Option<u8>,
@@ -39,9 +42,11 @@ pub struct Detail {
 }
 
 /// Everything one frame of the open editor shows.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ViewData {
     pub cursor: Cursor,
+    /// The character's name, jobs, vitals and attributes. `None` before the first snapshot.
+    pub status: Option<crate::hud::status_sidebar::StatusSidebarModel>,
     /// One entry per visible slot: the set spell's name, or `None` when empty.
     pub slots: Vec<Option<String>>,
     pub used: u16,
@@ -52,7 +57,7 @@ pub struct ViewData {
 }
 
 /// The editor's published view. `None` while the editor is closed or cannot bind.
-#[derive(Resource, Default, Clone, Debug, PartialEq, Eq)]
+#[derive(Resource, Default, Clone, Debug, PartialEq)]
 pub struct BlueSpellView(pub Option<ViewData>);
 
 /// The help-bar text while the editor is the open menu level.
@@ -163,7 +168,11 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
         ..default()
     })
     .with_children(|left| {
-        left.spawn(frame(COLUMN_WIDTH * 0.8))
+        if let Some(status) = &data.status {
+            left.spawn(frame(COLUMN_WIDTH * 1.3))
+                .with_children(|panel| status_box(panel, status));
+        }
+        left.spawn(frame(COLUMN_WIDTH * 1.3))
             .with_children(|points| {
                 label(points, "Total Points/Max", 10.0, theme::MUTED);
                 label(
@@ -173,7 +182,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData) {
                     theme::TEXT,
                 );
             });
-        left.spawn(frame(COLUMN_WIDTH * 2.0))
+        left.spawn(frame(COLUMN_WIDTH * 1.3))
             .with_children(|detail| detail_box(detail, data));
     });
     root.spawn(frame(COLUMN_WIDTH))
@@ -274,6 +283,9 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
         return;
     };
     label(p, detail.name.clone(), 11.0, theme::TITLE);
+    if let Some(family) = &detail.family {
+        label(p, format!("({family})"), 11.0, theme::MUTED);
+    }
     for line in detail.description.lines() {
         label(p, line.to_string(), 11.0, theme::TEXT);
     }
@@ -289,6 +301,41 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
     }
     if !facts.is_empty() {
         label(p, facts.join(" "), 11.0, theme::MUTED);
+    }
+}
+
+fn status_box(
+    p: &mut ChildSpawnerCommands,
+    status: &crate::hud::status_sidebar::StatusSidebarModel,
+) {
+    label(p, status.name.clone(), 11.0, theme::TITLE);
+    label(p, status.job.clone(), 11.0, theme::TEXT);
+    if !status.sub_job.is_empty() {
+        label(p, status.sub_job.clone(), 11.0, theme::TEXT);
+    }
+    for (name, value) in &status.lines {
+        p.spawn(Node {
+            justify_content: JustifyContent::SpaceBetween,
+            width: Val::Percent(100.0),
+            ..default()
+        })
+        .with_children(|line| {
+            label(line, *name, 11.0, theme::MUTED);
+            // A gear or buff bonus follows the base value as "+N" and is drawn green.
+            match value.split_once(' ') {
+                Some((base, bonus)) if bonus.starts_with('+') => {
+                    line.spawn(Node {
+                        column_gap: space::GUTTER.val(),
+                        ..default()
+                    })
+                    .with_children(|pair| {
+                        label(pair, base, 11.0, theme::TEXT);
+                        label(pair, bonus, 11.0, theme::GOOD);
+                    });
+                }
+                _ => label(line, value.clone(), 11.0, theme::TEXT),
+            }
+        });
     }
 }
 
