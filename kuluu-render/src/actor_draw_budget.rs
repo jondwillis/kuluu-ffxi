@@ -12,10 +12,11 @@
 //! entity record, name plate and target data but has no body, so it takes no
 //! budget position and no mesh.
 //!
-//! The reference view test of an actor body has no left or right plane. A body
-//! is in view when its middle is not behind the camera and a sphere of
-//! [`ACTOR_TOP_MARGIN`] or [`ACTOR_BOTTOM_MARGIN`] around it reaches between the top and bottom planes
-//! of the view. Body meshes therefore skip Bevy frustum culling, and this pass
+//! The reference view test of an actor body tests the top, bottom and left
+//! planes of the view, each with its own margin, and has no right plane. A body
+//! is in view when its middle is not behind the camera and lies no farther than
+//! [`ACTOR_TOP_MARGIN`], [`ACTOR_BOTTOM_MARGIN`] or [`ACTOR_LEFT_MARGIN`] outside
+//! those planes. Body meshes therefore skip Bevy frustum culling, and this pass
 //! leaves out the bodies that fail the reference test.
 
 use std::any::TypeId;
@@ -28,7 +29,7 @@ use bevy::camera::visibility::{
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use crate::camera::OperatorCamera;
+use crate::camera::{reference_projection_aspect, OperatorCamera};
 use crate::components::{IsSelf, WorldEntity};
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scheduler_runtime::CutsceneActorState;
@@ -50,6 +51,13 @@ pub const ACTOR_TOP_MARGIN: f32 = 0.5;
 /// Distance, in yalms, a body middle may sit outside the bottom plane and still
 /// draw. Hume bodies were called up to 1.12 outside and hidden from 1.66.
 pub const ACTOR_BOTTOM_MARGIN: f32 = 1.4;
+
+/// Distance, in yalms, a body middle may sit outside the left plane and still
+/// draw. The plane uses the drawn horizontal extent of the reference projection.
+/// Bodies were called up to 0.80 outside and hidden from 0.89, at depths 8 to 15,
+/// on the floor and 6 yalms below, with the camera turned either way.
+/// Bodies far outside the right edge are still called, so there is no right plane.
+pub const ACTOR_LEFT_MARGIN: f32 = 0.85;
 
 /// Orders the budget pass after Bevy classifies camera visibility.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -162,12 +170,16 @@ fn skip_frustum_culling_for_bodies(
     }
 }
 
-/// The camera pose and vertical half-angle tangent for the reference view test.
+/// The camera pose and half-angle tangents for the reference view test.
 struct ViewTest {
     eye: Vec3,
     forward: Vec3,
     up: Vec3,
+    right: Vec3,
+    /// Vertical half-angle tangent; `None` for a projection without one.
     half_tan: Option<f32>,
+    /// Horizontal half-angle tangent of the drawn view.
+    half_tan_x: Option<f32>,
 }
 
 impl ViewTest {
@@ -185,7 +197,10 @@ impl ViewTest {
         let norm = (1.0 + t * t).sqrt();
         let top = (t * depth - up) / norm;
         let bottom = (t * depth + up) / norm;
-        top >= -ACTOR_TOP_MARGIN && bottom >= -ACTOR_BOTTOM_MARGIN
+        let left = self.half_tan_x.is_none_or(|tx| {
+            (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt() >= -ACTOR_LEFT_MARGIN
+        });
+        top >= -ACTOR_TOP_MARGIN && bottom >= -ACTOR_BOTTOM_MARGIN && left
     }
 }
 
@@ -293,14 +308,18 @@ fn apply_actor_draw_budget(
     };
     let eye = cam.translation();
     let forward = cam.forward().as_vec3();
+    let perspective = match projection {
+        Some(Projection::Perspective(p)) => Some(p),
+        _ => None,
+    };
     let test = ViewTest {
         eye,
         forward,
         up: cam.up().as_vec3(),
-        half_tan: match projection {
-            Some(Projection::Perspective(p)) => Some((p.fov * 0.5).tan()),
-            _ => None,
-        },
+        right: cam.right().as_vec3(),
+        half_tan: perspective.map(|p| (p.fov * 0.5).tan()),
+        half_tan_x: perspective
+            .map(|p| (p.fov * 0.5).tan() * reference_projection_aspect(p.aspect_ratio)),
     };
     let player = owners
         .iter()
@@ -567,25 +586,31 @@ mod tests {
     }
 
     #[test]
-    fn body_far_to_the_side_stays_in_view_and_takes_a_position() {
-        let mut s = scene(1);
-        s.app
-            .world_mut()
-            .entity_mut(s.parts[0])
-            .insert(GlobalTransform::from_translation(Vec3::new(
-                60.0, -1.0, -5.0,
-            )));
-        assert!(s.settle().is_empty());
+    fn body_far_to_the_right_stays_in_view_and_one_to_the_left_does_not() {
+        let mut s = scene(2);
+        for (i, x) in [(0, 60.0), (1, -60.0)] {
+            s.app
+                .world_mut()
+                .entity_mut(s.parts[i])
+                .insert(GlobalTransform::from_translation(Vec3::new(x, -1.0, -5.0)));
+        }
+        assert_eq!(s.settle(), vec![1]);
+    }
+
+    fn unit_view() -> ViewTest {
+        ViewTest {
+            eye: Vec3::ZERO,
+            forward: Vec3::NEG_Z,
+            up: Vec3::Y,
+            right: Vec3::X,
+            half_tan: Some(1.0),
+            half_tan_x: Some(1.0),
+        }
     }
 
     #[test]
     fn top_and_bottom_planes_keep_the_margin() {
-        let test = ViewTest {
-            eye: Vec3::ZERO,
-            forward: Vec3::NEG_Z,
-            up: Vec3::Y,
-            half_tan: Some(1.0),
-        };
+        let test = unit_view();
         let at = |y: f32| {
             let c = Vec3::new(0.0, y, -10.0);
             test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5))
@@ -598,6 +623,41 @@ mod tests {
         assert!(!at(-(bottom + 0.1)));
         let behind = Vec3::new(0.0, 0.0, 0.2);
         assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
+    }
+
+    #[test]
+    fn left_plane_keeps_its_margin_and_the_right_has_none() {
+        let test = unit_view();
+        let at = |x: f32| {
+            let c = Vec3::new(x, 0.0, -10.0);
+            test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5))
+        };
+        let left = 10.0 + ACTOR_LEFT_MARGIN * 2f32.sqrt();
+        assert!(at(-(left - 0.1)));
+        assert!(!at(-(left + 0.1)));
+        assert!(at(60.0), "far right of the view");
+    }
+
+    #[test]
+    fn left_plane_uses_the_reference_horizontal_extent() {
+        // Lower Jeuno, focal 350 at 1280x720: called 0.80 and hidden 0.89
+        // yalms outside the left plane at depth 9.3 and 14.9.
+        let t = 192.0 / 350.0;
+        let tx = t * reference_projection_aspect(1280.0 / 720.0);
+        let test = ViewTest {
+            half_tan: Some(t),
+            half_tan_x: Some(tx),
+            ..unit_view()
+        };
+        let norm = (1.0 + tx * tx).sqrt();
+        for depth in [9.34, 14.92] {
+            let at = |outside: f32| {
+                let c = Vec3::new(-(tx * depth + outside * norm), 0.0, -depth);
+                test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5))
+            };
+            assert!(at(0.80), "depth {depth}");
+            assert!(!at(0.89), "depth {depth}");
+        }
     }
 
     #[test]
