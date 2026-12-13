@@ -244,6 +244,44 @@
    "identity": "november",
    "reason": "Reference removes the jug pet and wyvern gauge on death with no chat line, and keeps it at 60 yalms with no line. Kuluu prints no lines either but has no pet gauge to show or remove.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "pets",
+   "scenario": "SMN avatar: own pet gauge (Carbuncle name and HP bar beside the party box)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p1-summon-gauge; artifacts/implement-c262-w49-pets/s13_summoned_ref.png, artifacts/implement-c262-w49-pets/k2_assault_kuluu.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws 'Carbuncle' and an HP bar left of the Solo party box while the avatar is out and removes it on Release; Kuluu draws no pet gauge.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "/pet \"Assault\" <t> typed with a mob targeted: '<name> uses Assault.' and the avatar engages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p2-assault; artifacts/implement-c262-w49-pets/s16_assault_ref.png, artifacts/implement-c262-w49-pets/k3_assault_kuluu.png",
+   "reason": "Both log '<name> uses Assault.' and the avatar attacks and defeats the target.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "/pet \"Retreat\" <me> and /pet \"Release\" <me> typed: 'uses Retreat.'/'uses Release.' lines and the avatar leaves",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p3-retreat-release; artifacts/implement-c262-w49-pets/s18_release_ref.png, artifacts/implement-c262-w49-pets/k5_release_kuluu.png",
+   "reason": "Both log the Retreat and Release lines for own and peer commands. The Release despawn effect was not compared (Kuluu avatar off camera).",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Battle message actor and target name: no article before an avatar name ('Carbuncle hits the Forest Funguar')",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.14",
+   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article; artifacts/implement-c262-w49-pets/k3_assault_kuluu.png",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'Carbuncle hits the Forest Funguar', 'The Forest Funguar misses Carbuncle.'; Kuluu: 'The Carbuncle hits ...', '... misses the Carbuncle.'",
+   "identity": "november"
   }
  ]
 }
