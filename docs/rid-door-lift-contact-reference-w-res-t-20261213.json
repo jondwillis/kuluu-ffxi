@@ -1,0 +1,1012 @@
+{
+ "bead": "kuluu-next-0cy.5",
+ "title": "RID doors and lift decks: player contact on the pinned reference",
+ "actor": "w-res-t",
+ "date": "2026-12-13",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, game install 30261102_0, launcher baseline profile (scripts/run-reference.py)",
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "server": "local LSB slot 0 (synthetic_provider local), GM movement by !pos and !exec",
+  "character": "Surveythrr (char id 13), Hume, walk speed, no mount",
+  "kuluu": "not run in this session; Kuluu figures come from kuluu-next-0cy.5 notes by impl-cc-w-z3 and from source reading at main 252199728"
+ },
+ "method": {
+  "sampler": "Lua frame observer on the control port: xi.events.on('frame') ring buffer of player entity 1024 Movement.LocalPosition X/Y/Z, Heading, and the Status field of watched entities. One row per game frame (about 30 per second).",
+  "axes": "Row x, y = horizontal ground plane (server x, z); row z = vertical, negative is up. Same as DAT/server order with y and z swapped.",
+  "status": "Entity Status 8 = open, 9 = closed for doors and gates; 10/11 for lift platforms. Set doors with !exec GetNPCByID(id):setAnimation(8|9).",
+  "inputs": "numpad8/numpad2 key holds through the control port key command and scripts/waypoint_walk.py; heading set by waypoint walk.",
+  "scratch": "build/w-res-t/ on the host (obs_install.lua, obs.py, s1*.json, s2*.json, cap/, cap2/). Not committed; slices below are the load-bearing rows.",
+  "slice_columns": [
+   "frame",
+   "x",
+   "y",
+   "z",
+   "watched statuses"
+  ]
+ },
+ "geometry": {
+  "zone47_door": "Zone 47 (Open sea route to Mhaura) RID door _1b0: server entity index 40, id 16969768. Box centre x 0.345, plane y -0.5, size 2.804 x 3.130 x 0.175, yaw 0. Faces: south y -0.5875, north y -0.4125; x span -1.057..1.747. Floor z -7.1634.",
+  "zone47_jambs": "Ship collision (MZB chunk 200, not the first chunk) has jamb walls at x <= -1.06 and x >= 1.75 for y -0.86..-0.30. The free door gap is about x -0.56..1.25 for the player centre.",
+  "zone237_lift": "Zone 237 Metalworks shaft y -12: platform entity 70 (17748038) at (-55.98,-12.02), platform entity 67 (17748035) at (-56.01,12.01). Upper gate of shaft -12: entity 68 (17748036, DAT _6ls, x -53.13); lower gate: entity 69 (17748037, DAT _6lt, x -58.85, half depth 0.3375, east face x -58.51). Shaft +12 gates: 71 upper, 72 lower. Upper landing z -10.000, lower landing z 2.000; deck surface z -9.9833 (upper) and 1.9620 (lower).",
+  "zone237_drive": "The player on shaft -12 follows entity 67 (server label crosses shafts, as docs/lift-observations.md states): 67 = 11 deck at upper, 67 = 10 deck at lower. Entity 70 always holds the other value."
+ },
+ "cases": [
+  {
+   "id": "S1a-door-open-walk-through",
+   "fixture": "zone 47, !pos 0.345 -7.16 3.0 47, door 40 Status 8",
+   "inputs": "waypoint walk south to (0.345,-3.0)",
+   "expected": "Uniform 0.17-0.20 steps across the door plane; no contact, no slow-down. Door plane crossed at frames 895-896.",
+   "slice": {
+    "file": "s1a.json",
+    "rows": [
+     [
+      892,
+      0.3879,
+      0.1353,
+      -7.1634,
+      "8"
+     ],
+     [
+      893,
+      0.3904,
+      -0.0397,
+      -7.1634,
+      "8"
+     ],
+     [
+      894,
+      0.393,
+      -0.2146,
+      -7.1634,
+      "8"
+     ],
+     [
+      895,
+      0.396,
+      -0.4146,
+      -7.1634,
+      "8"
+     ],
+     [
+      896,
+      0.3985,
+      -0.5846,
+      -7.1634,
+      "8"
+     ],
+     [
+      897,
+      0.4011,
+      -0.7596,
+      -7.1634,
+      "8"
+     ],
+     [
+      898,
+      0.4036,
+      -0.9296,
+      -7.1634,
+      "8"
+     ],
+     [
+      899,
+      0.4062,
+      -1.1045,
+      -7.1634,
+      "8"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S1f-door-closed-head-on",
+   "fixture": "zone 47 south of the door, door Status 9",
+   "inputs": "waypoint walk north (heading toward the door) and hold",
+   "expected": "First contact at y -1.1626 (0.575 from the south face). Then a two-point cycle every frame: y about -1.11 / -1.29 (0.53 / 0.70 from the face) while x slides about 0.03 per frame along the face. North side gives the mirrored cycle 0.52 / 0.70 from the north face (impl-cc-w-z3 note). Same pattern as wall contact in 0cy.1/0cy.9.",
+   "slice": {
+    "file": "s1f.json",
+    "rows": [
+     [
+      7362,
+      0.1901,
+      -1.7618,
+      -7.1634,
+      "9"
+     ],
+     [
+      7363,
+      0.2174,
+      -1.594,
+      -7.1634,
+      "9"
+     ],
+     [
+      7364,
+      0.2447,
+      -1.4262,
+      -7.1634,
+      "9"
+     ],
+     [
+      7365,
+      0.2729,
+      -1.2535,
+      -7.1634,
+      "9"
+     ],
+     [
+      7366,
+      0.301,
+      -1.1626,
+      -7.1634,
+      "9"
+     ],
+     [
+      7367,
+      0.3251,
+      -1.2746,
+      -7.1634,
+      "9"
+     ],
+     [
+      7368,
+      0.3535,
+      -1.1019,
+      -7.1634,
+      "9"
+     ],
+     [
+      7369,
+      0.3781,
+      -1.2941,
+      -7.1634,
+      "9"
+     ],
+     [
+      7370,
+      0.4072,
+      -1.1216,
+      -7.1634,
+      "9"
+     ],
+     [
+      7371,
+      0.4325,
+      -1.2913,
+      -7.1634,
+      "9"
+     ],
+     [
+      7372,
+      0.4627,
+      -1.1189,
+      -7.1634,
+      "9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S1-jamb-corner",
+   "fixture": "zone 47, door open or closed, approach at x 1.15..1.63 or x -0.45..-0.86",
+   "inputs": "walk north into the door gap off centre",
+   "expected": "Larger cycle (y -1.04..-1.89) with x slide and a 0.4 snap back every about 7 frames, with the door open too. The blocker is the ship jamb corner at (-1.06,-0.77) and (1.75,-0.77), not the door box.",
+   "slice": {
+    "file": "s1b.json / s1d.json / s1e.json",
+    "rows": []
+   }
+  },
+  {
+   "id": "S1h-door-opens-while-in-contact",
+   "fixture": "player at rest in contact (0.212,-1.115), door Status 9",
+   "inputs": "!exec setAnimation(8); wait for Status 8 (arrived frame 9985); then hold numpad8",
+   "expected": "Door collision follows the entity Status on the frame it arrives. First move frame 9992 (key latency only) is a full stride; the player walks straight through with no residual contact.",
+   "slice": {
+    "file": "s1h.json",
+    "rows": [
+     [
+      9984,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "9"
+     ],
+     [
+      9985,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9986,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9987,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9988,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9989,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9990,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9991,
+      0.2122,
+      -1.1153,
+      -7.1634,
+      "8"
+     ],
+     [
+      9992,
+      0.2166,
+      -0.9404,
+      -7.1634,
+      "8"
+     ],
+     [
+      9993,
+      0.2209,
+      -0.7704,
+      -7.1634,
+      "8"
+     ],
+     [
+      9994,
+      0.2256,
+      -0.5855,
+      -7.1634,
+      "8"
+     ],
+     [
+      9995,
+      0.2298,
+      -0.4156,
+      -7.1634,
+      "8"
+     ],
+     [
+      9996,
+      0.2343,
+      -0.2406,
+      -7.1634,
+      "8"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S1i-door-closes-on-player",
+   "fixture": "player at (0.329,-0.4124), inside the box footprint on the north face plane, door Status 8",
+   "inputs": "!exec setAnimation(9); Status 9 at frame 11081; idle; then hold numpad8 (south, into the door)",
+   "expected": "No push-out while idle. The first move into the door (frame 11115) puts the player at y +0.0876, 0.5 north of the north face; then the normal contact cycle 0.11/0.29 (0.52/0.71 from the face). Moving north away from the door is free. One undecided jump y 0.2878 -> 1.1075 at frame 11159.",
+   "slice": {
+    "file": "s1i.json",
+    "rows": [
+     [
+      11113,
+      0.3288,
+      -0.4124,
+      -7.1634,
+      "9"
+     ],
+     [
+      11114,
+      0.3288,
+      -0.4124,
+      -7.1634,
+      "9"
+     ],
+     [
+      11115,
+      0.3288,
+      0.0876,
+      -7.1634,
+      "9"
+     ],
+     [
+      11116,
+      0.3271,
+      0.2946,
+      -7.1634,
+      "9"
+     ],
+     [
+      11117,
+      0.325,
+      0.1146,
+      -7.1634,
+      "9"
+     ],
+     [
+      11118,
+      0.3232,
+      0.2929,
+      -7.1634,
+      "9"
+     ],
+     [
+      11119,
+      0.3211,
+      0.1229,
+      -7.1634,
+      "9"
+     ],
+     [
+      11120,
+      0.3193,
+      0.2914,
+      -7.1634,
+      "9"
+     ],
+     [
+      11121,
+      0.317,
+      0.1164,
+      -7.1634,
+      "9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S2a-closed-upper-gate",
+   "fixture": "zone 237 upper landing (-51,-12.2), z -10.0, gate 68 Status 9 (deck away)",
+   "inputs": "hold west into the gate",
+   "expected": "Same contact cycle as a door: x -52.13 / -52.31, 0.71 / 0.53 from the gate east face -52.839. The player cannot step into the empty shaft.",
+   "slice": {
+    "file": "s2a.json",
+    "rows": [
+     [
+      2902,
+      -52.1359,
+      -11.9784,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2903,
+      -52.303,
+      -12.0095,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2904,
+      -52.1359,
+      -12.0378,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2905,
+      -52.1804,
+      -12.0864,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2906,
+      -52.2585,
+      -12.1207,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2907,
+      -52.1566,
+      -12.1519,
+      -10.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      2908,
+      -52.3275,
+      -12.1895,
+      -10.0,
+      "11,9,8,10,8,9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S2b-first-descent-after-boarding",
+   "fixture": "boarded deck at upper after gate 68 opened; stand (-56.333,-12.039) z -9.9833",
+   "inputs": "idle; LSB swaps 67 11 -> 10 at frame 3328",
+   "expected": "z starts to change 2 frames after the swap, falls at 0.1991 per frame (first two steps 0.2986), reaches 1.9620 at frame 3388 (60 frames), then holds.",
+   "slice": {
+    "file": "s2b.json",
+    "rows": [
+     [
+      3327,
+      -56.3328,
+      -12.0389,
+      -9.9833,
+      "10,8,9,11,9,8"
+     ],
+     [
+      3328,
+      -56.3328,
+      -12.0389,
+      -9.9833,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3329,
+      -56.3328,
+      -12.0389,
+      -9.9833,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3330,
+      -56.3328,
+      -12.0389,
+      -9.7842,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3331,
+      -56.3328,
+      -12.0389,
+      -9.4856,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3332,
+      -56.3328,
+      -12.0389,
+      -9.1869,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3333,
+      -56.3328,
+      -12.0389,
+      -8.9879,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3385,
+      -56.3328,
+      -12.0389,
+      1.3647,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3386,
+      -56.3328,
+      -12.0389,
+      1.5638,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3387,
+      -56.3328,
+      -12.0389,
+      1.7629,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3388,
+      -56.3328,
+      -12.0389,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3389,
+      -56.3328,
+      -12.0389,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      3390,
+      -56.3328,
+      -12.0389,
+      1.962,
+      "11,9,9,10,9,9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S2g-first-ascent-after-boarding",
+   "fixture": "deck at lower; walk east from the lower landing (-59.89,-11.92) onto the deck through open gate 69",
+   "inputs": "hold numpad8 0.75 s, idle; LSB swaps 67 10 -> 11 at frame 9549",
+   "expected": "Boarding steps z 2.0 -> 2.0827 -> 1.9620. On the swap, z rises 2 frames later at 0.3982 per frame for 30 frames to -9.9833 at frame 9580.",
+   "slice": {
+    "file": "s2g.json",
+    "rows": [
+     [
+      9547,
+      -55.8054,
+      -11.2537,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      9548,
+      -55.8054,
+      -11.2537,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      9549,
+      -55.8054,
+      -11.2537,
+      1.962,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9550,
+      -55.8054,
+      -11.2537,
+      1.962,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9551,
+      -55.8054,
+      -11.2537,
+      1.5638,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9552,
+      -55.8054,
+      -11.2537,
+      1.1657,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9553,
+      -55.8054,
+      -11.2537,
+      0.7675,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9554,
+      -55.8054,
+      -11.2537,
+      0.3693,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9555,
+      -55.8054,
+      -11.2537,
+      -0.0289,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9556,
+      -55.8054,
+      -11.2537,
+      -0.427,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9557,
+      -55.8054,
+      -11.2537,
+      -0.8252,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9558,
+      -55.8054,
+      -11.2537,
+      -1.2234,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9559,
+      -55.8054,
+      -11.2537,
+      -1.6216,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9560,
+      -55.8054,
+      -11.2537,
+      -2.0198,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9561,
+      -55.8054,
+      -11.2537,
+      -2.4179,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9562,
+      -55.8054,
+      -11.2537,
+      -2.8161,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9563,
+      -55.8054,
+      -11.2537,
+      -3.2143,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9564,
+      -55.8054,
+      -11.2537,
+      -3.6125,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9565,
+      -55.8054,
+      -11.2537,
+      -4.0106,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9566,
+      -55.8054,
+      -11.2537,
+      -4.4088,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9567,
+      -55.8054,
+      -11.2537,
+      -4.807,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9568,
+      -55.8054,
+      -11.2537,
+      -5.2052,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9569,
+      -55.8054,
+      -11.2537,
+      -5.6034,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9570,
+      -55.8054,
+      -11.2537,
+      -6.0015,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9571,
+      -55.8054,
+      -11.2537,
+      -6.3997,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9572,
+      -55.8054,
+      -11.2537,
+      -6.7979,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9573,
+      -55.8054,
+      -11.2537,
+      -7.1961,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9574,
+      -55.8054,
+      -11.2537,
+      -7.5942,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9575,
+      -55.8054,
+      -11.2537,
+      -7.9924,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9576,
+      -55.8054,
+      -11.2537,
+      -8.3906,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9577,
+      -55.8054,
+      -11.2537,
+      -8.7888,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9578,
+      -55.8054,
+      -11.2537,
+      -9.1869,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9579,
+      -55.8054,
+      -11.2537,
+      -9.5851,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9580,
+      -55.8054,
+      -11.2537,
+      -9.9833,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9581,
+      -55.8054,
+      -11.2537,
+      -9.9833,
+      "10,9,9,11,9,9"
+     ],
+     [
+      9582,
+      -55.8054,
+      -11.2537,
+      -9.9833,
+      "10,9,9,11,9,9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S2c-later-rides-snap",
+   "fixture": "player stays on the deck across later swaps (with or without small steps)",
+   "inputs": "idle or 2-frame key taps",
+   "expected": "z changes in one frame, 2 frames after the platform status change: ascent at 4843->4845, 5760->5762; descent at 5296->5298, 6278->6280, 10030->10032, 11066->11068. Captures (cap/, cap2/) show deck and camera at the new floor within 27 frames.",
+   "slice": {
+    "file": "s2c.json, s2cycle*.json, s2g.json, s2h.json",
+    "rows": []
+   }
+  },
+  {
+   "id": "S2-gate-open-transient",
+   "fixture": "player on the lower deck or landing",
+   "inputs": "none (gate status change)",
+   "expected": "On the frame a gate changes to 8, player z reads 2.5797 for one frame, then returns (frames 3575, 4960, 5400, 5890, 6403, 7439, 9794, 10259, 11189). Seen at both floors.",
+   "slice": {
+    "file": "s2e.json",
+    "rows": [
+     [
+      7437,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7438,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7439,
+      -57.9842,
+      -11.2825,
+      2.5797,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7440,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7441,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7442,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,8,10,8,9"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "S2e-closed-lower-gate-then-walk-off",
+   "fixture": "deck at lower, gate 69 Status 9, player on deck (-56.33,-12.04)",
+   "inputs": "hold west; gate opens at frame 7439",
+   "expected": "Contact cycle x -57.81 / -57.98 (0.70 / 0.53 from the gate face -58.51). After the open, walking continues at frame 7443; z 1.962 -> 2.0447 -> 2.000 on the landing.",
+   "slice": {
+    "file": "s2e.json",
+    "rows": [
+     [
+      7402,
+      -57.9823,
+      -11.4731,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7403,
+      -57.8086,
+      -11.4465,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7404,
+      -57.9806,
+      -11.4141,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7405,
+      -57.809,
+      -11.3857,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7406,
+      -57.9855,
+      -11.3503,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7407,
+      -57.8081,
+      -11.3202,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7408,
+      -57.9842,
+      -11.2825,
+      1.962,
+      "11,9,9,10,9,9"
+     ],
+     [
+      7443,
+      -58.1518,
+      -11.3481,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7444,
+      -58.3147,
+      -11.412,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7445,
+      -58.4776,
+      -11.4759,
+      1.962,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7446,
+      -58.6359,
+      -11.538,
+      2.0447,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7447,
+      -58.7941,
+      -11.6001,
+      2.0,
+      "11,9,8,10,8,9"
+     ],
+     [
+      7448,
+      -58.9523,
+      -11.6623,
+      2.0,
+      "11,9,8,10,8,9"
+     ]
+    ]
+   }
+  }
+ ],
+ "lsb_timing": "Server status latency after !exec setAnimation: 1.3 to 10.7 s. Metalworks lifts swap 10/11 every 17-21 s; arriving-floor gates open 4.5-9.2 s after the swap. These are server behaviors, not client behaviors.",
+ "kuluu_differences": [
+  {
+   "case": "S1f, S2a, S2e rest distance and cycle",
+   "kuluu": "stops 0.40 from the door face with no cycle (impl-cc-w-z3); doors near the player use the legacy smoothed walker (terrain_policy near_door)",
+   "reason_class": "needs-fix",
+   "note": "Same class as wall contact kuluu-next-0cy.9 / 0cy.11. Gates and doors need no door-specific rule beyond a closed-state box face."
+  },
+  {
+   "case": "S1h door state immediacy",
+   "kuluu": "door box closed unless the Door entity animation is open; not measured per frame",
+   "reason_class": "undecided",
+   "note": "Needs a Kuluu paired trial."
+  },
+  {
+   "case": "S1i box closing on the player",
+   "kuluu": "not measured",
+   "reason_class": "undecided",
+   "note": "Reference pushes 0.5 out of the face on the first move into it."
+  },
+  {
+   "case": "S2b/S2g/S2c lift carry",
+   "kuluu": "ride_lift captures within 1.5 yalm and sets the player height from the interpolated platform height over the routine travel time; walker reset",
+   "reason_class": "undecided",
+   "note": "Reference carries the player within 1-2 s (first ride after boarding) or in one frame (later rides). Needs a Kuluu paired trial and an explanation of the first-ride interpolation before a fix."
+  },
+  {
+   "case": "S2 gate-open one-frame z transient",
+   "kuluu": "none expected",
+   "reason_class": "undecided",
+   "note": "Possibly a reference artefact; check before matching."
+  },
+  {
+   "case": "Translated area contact grids",
+   "kuluu": "contact_grid None when world_pos != 0. In production only the developer /loadmzb command issues a translated block; zone and sub-area loads use world_pos 0",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "note": "No baseline reference case found with a translated walkable area block: the zone 47 ship, Metalworks lifts and doors all collide at zone origin. The developer command keeps the legacy walker."
+  }
+ ],
+ "remaining": [
+  "Kuluu paired trials of S1a, S1f, S1h, S1i, S2a, S2b/S2g, S2c, S2e on the same fixtures.",
+  "Drawbridge floor: zone not located (a door-routine group with no RID entry).",
+  "Why the first ride after boarding interpolates and later rides snap.",
+  "Palborough Mines lift (single shaft) carry timing."
+ ]
+}
