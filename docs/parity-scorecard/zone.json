@@ -23,7 +23,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; docs/downloading-data-animation-observations-20261120.json (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w23, main 686485983, loaded host): walked route matched (Kuluu bar cleared about 1 s after NPCs at 43.8 s, reference about 1.5 s after NPCs at 72.5 s). GM route differs: Kuluu NPCs arrived 1.8 s after the first world frame but the bar stayed to about 6.5 s (4.5-5 s after NPCs, fixed minimum); reference NPCs came 6 s after its world frame and the bar cleared about 1 s later, so the reference minimum is not observed. Dot ornaments still differ (faa5.1). | Re-trial 2026-12-12 (implement-3b15-w21, main 7423afc87): Kuluu shows a help bar with Downloading data, Help caption and framed Network box, and on the GM route it clears with NPC arrival. On the walked route it clears about 7 s before NPCs arrive (reference stays to about 23.5 s). Dot ornaments differ (faa5.1). | After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
+   "reason": "Re-trial 2026-12-12 (implement-c262-w35, 759301bff): bar and black screen now draw the animated indicator (faa5.1 matched); other differences in this row unchanged. | Re-trial 2026-12-12 (implement-3b15-w23, main 686485983, loaded host): walked route matched (Kuluu bar cleared about 1 s after NPCs at 43.8 s, reference about 1.5 s after NPCs at 72.5 s). GM route differs: Kuluu NPCs arrived 1.8 s after the first world frame but the bar stayed to about 6.5 s (4.5-5 s after NPCs, fixed minimum); reference NPCs came 6 s after its world frame and the bar cleared about 1 s later, so the reference minimum is not observed. Dot ornaments still differ (faa5.1). | Re-trial 2026-12-12 (implement-3b15-w21, main 7423afc87): Kuluu shows a help bar with Downloading data, Help caption and framed Network box, and on the GM route it clears with NPC arrival. On the walked route it clears about 7 s before NPCs arrive (reference stays to about 23.5 s). Dot ornaments differ (faa5.1). | After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
    "identity": "november"
   },
   {
@@ -61,7 +61,7 @@
    "bead": "kuluu-next-faa5",
    "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): bar chrome and text now match; dot ornament animation still differs (faa5.1); black load 6.7 s against 4.9 s (GM) and 13.5 against 11.5 s (walked), undecided. | Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
+   "reason": "Re-trial 2026-12-12 (implement-c262-w35, 759301bff): bar and black screen now draw the animated indicator (faa5.1 matched); other differences in this row unchanged. | Re-trial 2026-12-12 (implement-3b15-w21): bar chrome and text now match; dot ornament animation still differs (faa5.1); black load 6.7 s against 4.9 s (GM) and 13.5 against 11.5 s (walked), undecided. | Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
    "identity": "november"
   },
   {
@@ -94,11 +94,10 @@
   {
    "family": "zone",
    "scenario": "'Downloading data' indicator dot animation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-faa5.1",
-   "evidence": "docs/downloading-data-animation-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments.",
+   "evidence": "docs/downloading-data-animation-observations-20261120.json section kuluu_retrial_20261212 (implement-c262-w35, Kuluu 759301bff sha256 f789769c, baseline menus, local slot 0; frames build/implement-c262-w35/kd2 and kd3, git-ignored); docs/downloading-data-animation-observations-20261120.json",
+   "reason": "Re-trial 2026-12-12 (implement-c262-w35): italic label with three fixed periods between four mirrored circles per side growing toward it; dimmed pair advances inward then all brighten. Period 0.668 s on the black screen and 0.687 s on the bar against 0.693 and 0.684 s. | The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments.",
    "identity": "november"
   },
   {

@@ -468,5 +468,52 @@
     "outward/r060-context.jpg": "944d2bb88dcad91761401da6bc441d9356562f34770464bd1ef75dc940650e9f",
     "outward/r080-context.jpg": "1bdd50d021affbba8c3d240867e81e45fb8c68536ab75dfa96995eeeb2337e5a",
     "outward/r100-context.jpg": "875fc40dddbb3607bf12649adfc6adf7983efe87a8648d20c95933dfa4ec5514"
+  },
+  "kuluu_retrial_20261212": {
+    "actor": "implement-c262-w35",
+    "bead": "kuluu-next-faa5.1",
+    "kuluu": {
+      "commit": "759301bffbea3127c7cb94a567e21c633cf80c22",
+      "executable_sha256_prefix": "f789769c70e2a20d",
+      "menu_profile": "baseline",
+      "graphics": "minimal-ui: Reference Minimum, 30 FPS, UI scale 1.0, muted",
+      "server": "local lock-server slot 0 (synthetic_provider local), character Shadenative"
+    },
+    "reference": "recorded November burst in this file; no reference launch",
+    "inputs": "GM '!zone 100' from West Ronfaure; walked West Ronfaure to Southern San d'Oria after '!pos -126 -62 273 100' and numpad8 held",
+    "sampling": "capture_keydrive.py per-request route at 10 fps requested (8.8 fps written, max gap 400 ms) for the GM route and 5 fps for the walked route. Times are request t_mono after the GM line was sent. Phases classified by peak brightness of the eight circles on the circle row.",
+    "timing_tolerance": "period within 0.05 s of the reference mean; phase order exact",
+    "black_load": {
+      "phases": "1,2,3,3,4,5,5,1,2,3,3,4,5,1,1,2,4,1 from 1.27 s to 3.27 s",
+      "outermost_dim_onsets_seconds": [
+        1.269,
+        1.972,
+        2.574,
+        3.273
+      ],
+      "mean_period_seconds": 0.668,
+      "first_frame_phase": 1
+    },
+    "world_arrival_bar": {
+      "range_seconds": [
+        3.77,
+        9.97
+      ],
+      "first_frame_phase": 4,
+      "outermost_dim_onsets_seconds": [
+        4.671,
+        5.374,
+        6.074,
+        6.771,
+        7.472,
+        8.872,
+        9.477
+      ],
+      "onset_note": "the onset between 7.472 and 8.872 fell in a capture gap",
+      "mean_period_seconds": 0.687
+    },
+    "observation": "Both surfaces draw the italic 'Downloading data ...' label with three fixed periods between four mirrored circles per side that grow toward the label. The dimmed pair advances from outside inward, then all pairs brighten. The black screen removes its indicator at the world frame, and the bar clears when streaming ends.",
+    "comparison": "Order, symmetry, size progression, label style and cadence agree with the reference (0.693 s load, 0.684 s bar). Kuluu runs one clock for every surface, so the first phase of a surface depends on the clock; the reference started its load at phase 1 and its bar at phase 3 in one burst, so a per-surface reset is unresolved.",
+    "limits": "One GM run and one walked run; walked-route phase cadence sampled at 5 fps only. Earlier builds 999956d51 to b3876d83f drew no bar indicator (overlay alpha 0 applied to every indicator) and drew the loading-screen circles at mid-screen height."
   }
 }
