@@ -85,22 +85,13 @@ pub fn step(
 ) -> StepResult {
     let feet = Vec3::new(x, -z, -y);
     let displacement = Vec3::new(dx, 0.0, -dy);
-    let near_door = obstacles.doors.iter().any(|door| {
-        let margin = 1.0 + displacement.length();
-        feet.x >= door.min.x - margin
-            && feet.x <= door.max.x + margin
-            && feet.z >= door.min.z - margin
-            && feet.z <= door.max.z + margin
-            && feet.y >= door.min.y - margin
-            && feet.y <= door.max.y + margin
-    });
     let candidates_none = geometry_ready
         && geom
             .candidates(feet + Vec3::Y * 0.5, feet + displacement + Vec3::Y * 0.5)
             .is_none();
-    if policy == TerrainPolicy::Smoothed || noclip || near_door || candidates_none {
+    if policy == TerrainPolicy::Smoothed || noclip || candidates_none {
         if trace_enabled() {
-            tracing::info!(target: "walker_branch", branch = "smoothed", ?policy, noclip, near_door, candidates_none, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
+            tracing::info!(target: "walker_branch", branch = "smoothed", ?policy, noclip, candidates_none, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
         }
         state.reference.reset();
         return super::step::step(
@@ -169,11 +160,15 @@ pub fn step(
     // let the frame land inside the contact radius. There the idle test kept spending the block
     // budget, and the walker went through after one short stop.
     let mut actor_blocked = false;
+    let source = super::door_contact::GeometryWithDoors {
+        geom,
+        doors: &obstacles.doors,
+    };
     let contact = &mut state.contact;
     let (resolved, grounded, wall) =
         state
             .reference
-            .advance_gated(geom, feet, displacement, dt, |from, requested| {
+            .advance_gated(&source, feet, displacement, dt, |from, requested| {
                 let projected = Vec2::new(from.x + requested.x, from.z + requested.z);
                 let blocked = super::step::contact_blocks(
                     &obstacles.mobs,
