@@ -1,0 +1,14 @@
+{
+ "name": "spell-prompt-target-lost",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797128945,
+ "ref": {
+  "menu": "magic"
+ },
+ "ref_missing": []
+}

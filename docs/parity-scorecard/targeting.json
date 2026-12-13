@@ -714,6 +714,26 @@
    "needs": [
     "kuluu-next-n2df.21"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: spell target prompt (Magic > Dia) open when the target despawns: the prompt closes",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.35",
+   "evidence": "build/survey-7861-w8/f (q0,t1); local LSB slot 2, West Ronfaure, jw pair both WHM99 with Dia, Forest Hare held in front, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/spell-prompt-target-lost.json. Reference: prompt 'Select target of spell.' closes to the Magic List and the target window disappears. Kuluu: prompt stays open, no target.",
+   "reason_class": "needs-fix",
+   "reason": "Reference returns to the Magic List with the target gone. Kuluu leaves the prompt open with no target.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: spell target prompt open when the target moves beyond 50 yalms: the prompt closes",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.35",
+   "evidence": "build/survey-7861-w8/f (q0,t1); local LSB slot 2, West Ronfaure, jw pair both WHM99 with Dia, Forest Hare held in front, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/spell-prompt-target-lost.json. Reference: prompt 'Select target of spell.' closes to the Magic List and the target window disappears. Kuluu: prompt stays open, no target.",
+   "reason_class": "needs-fix",
+   "reason": "Same end state as the despawn case: reference closes the prompt, Kuluu keeps it open (the entity is removed from Kuluu at that range).",
+   "identity": "november"
   }
  ]
 }
