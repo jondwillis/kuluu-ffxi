@@ -1,0 +1,25 @@
+{
+ "title": "Full Map Telepoint, Atmos and Atmos(S) markers: paired observation (kuluu-next-rvly.39)",
+ "actor": "survey-7861-w5",
+ "date": "2026-12-13",
+ "identity": {
+  "reference": "pin 4cb22de baseline, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu (built 2026-12-12 16:54, no source edits), baseline menu profile",
+  "server": "ephemeral local LSB slot 1; pair Surveyref and Surveynat; key items 385 to 390, 1886 and 2309 added with !addkeyitem; no char_unlocks change",
+  "scratch": "build/survey-7861-w5/ (not in git)"
+ },
+ "marker_data": "Records 0xF6xx of ROM/320/26.DAT (file 55504): Telepoint zones 82, 90, 97, 102, 108, 112, 114, 117, 124; Atmos zones 15, 45, 102 to 108, 112, 117, 118, 132, 215 to 218, 253, 254; Atmos(S) zones 81, 82, 84, 88, 90, 91, 95, 97, 98, 101, 104 to 106, 109, 110, 115, 119, 120; Ethereal Ingress zone 291 (9 records, sub-maps 0 and 1).",
+ "server_block": "LSB fills only the Home Point, Survival Guide and Waypoint masks of the 0x063 type 6 block. Telepoint (+0x30), Atmos(S) (+0x34) and Eschan Portal (+0x38) stay zero, so these cannot be set from char_unlocks.",
+ "observations": {
+  "telepoint_la_theine_102": "Player placed at the marker world position (420, 20). The reference draws a small pale blue icon at that spot (frame t2_ref and t3_crop). Kuluu draws only the red player dot (frame la_kuluu).",
+  "atmos_abyssea_konschtat_15": "Player at (160, -840). The reference draws a small grey lantern-shaped icon above the player marker (ab3_ref, ab3_crop). Kuluu draws only the player dot (ab_kuluu). Abyssea ejects without visitant status after 5 minutes.",
+  "atmos_s_east_ronfaure_s_81": "Player at (322, 509). The reference draws the same grey icon above the player marker (s81_ref, s81_crop). Kuluu draws only the player dot (s81_kuluu).",
+  "ethereal_ingress_reisenjima_291": "Not observed. The reference shows a flat grey sky in Reisenjima, reports location (?-?), and Commands > Map > Enter does nothing. An earlier attempt ended with the reference control addon unloading and the client exiting. Kuluu opens the Reisenjima Full Map (frame rj_kuluu), with no Ethereal Ingress icon at (-494, -476). Needs kuluu-next-6unb."
+ },
+ "registered_state": "Only the unregistered state was seen for Telepoint and Atmos(S), because the server sends zero. Whether the icon changes when registered needs a 0x063 type 6 injection fixture: kuluu-next-9vam.",
+ "scorecard_rows": [
+  "Full Map draws the Telepoint icon at the crag in La Theine Plateau",
+  "Full Map draws the Atmos icon in Abyssea - Konschtat",
+  "Full Map draws the Atmos(S) icon in East Ronfaure [S]"
+ ]
+}
