@@ -1,0 +1,26 @@
+{
+ "name": "unity-info-run-g-w-impl-y2-20261213",
+ "specs": [
+  "unity_info.cursor_label",
+  "unity_info.rows[label=Current Unity:  Ayame].label",
+  "unity_info.rows[label=Ranking Results:].value",
+  "unity_info.rows[label=Partial Ranking Results:].value",
+  "unity_info.rows[label=Personal Evaluation:].value",
+  "unity_info.rows[label=Partial Personal Evaluation].value",
+  "unity_info.rows[label=Active].current"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Run G values and cursor read from reference frames build/w-impl-y2/shots/un2_ref.png (Shadecheck, local server, run G staged by UPDATE, unity_leader 2, accolades 1999/2000, session setting default). The reference has no unity_info scene reader, so these values were transcribed from the window, not read by pair_drive. Reference cursor starts on Active in every open, also with Inactive current.",
+ "recorded_at": 1797187573,
+ "ref": {
+  "unity_info.cursor_label": "Active",
+  "unity_info.rows[label=Current Unity:  Ayame].label": "Current Unity:  Ayame",
+  "unity_info.rows[label=Ranking Results:].value": "10  3pt",
+  "unity_info.rows[label=Partial Ranking Results:].value": "1  41pt",
+  "unity_info.rows[label=Personal Evaluation:].value": "2pt",
+  "unity_info.rows[label=Partial Personal Evaluation].value": "1pt",
+  "unity_info.rows[label=Active].current": true
+ },
+ "ref_missing": []
+}
