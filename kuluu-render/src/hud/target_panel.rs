@@ -131,9 +131,13 @@ pub(super) struct TargetLockArrow(usize);
 #[derive(Component)]
 pub(super) struct TargetLockArt;
 
-/// The owned rounded border around the Locked label.
+/// The owned label holder between the two lock arrows; it has no border.
 #[derive(Component)]
 pub(super) struct TargetLockTag;
+
+/// The owned danger-colour frame around the whole panel while locked.
+#[derive(Component)]
+pub(super) struct TargetLockFrame;
 
 #[derive(Component)]
 pub(super) struct TargetLockArtLoaded;
@@ -144,6 +148,16 @@ pub(super) struct TargetLockArtLoaded;
 pub(super) struct TargetLockGlyph;
 
 const LOCK_COLOR: Color = theme::DANGER;
+/// The locked frame's orange-red edge and pointed tips.
+const LOCK_FRAME: Color = Color::Srgba(bevy::color::palettes::css::ORANGE_RED);
+const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::palettes::css::LIGHT_CORAL);
+/// The dark-red arrow heads flanking the Locked text.
+const LOCK_ARROW: Color = Color::Srgba(bevy::color::palettes::css::DARK_RED);
+/// The Locked text, a saturated red.
+const LOCK_TEXT: Color = Color::Srgba(bevy::color::palettes::css::RED);
+/// Arrow node and glyph sizes, about twice the first owned tag's arrows.
+const LOCK_ARROW_BOX: f32 = 16.0;
+const LOCK_ARROW_GLYPH: f32 = 15.0;
 const LOCK_LABEL: &str = "Locked";
 
 fn load_lock_art(
@@ -232,8 +246,8 @@ fn spawn_lock_glyph(arrow: &mut ChildSpawnerCommands, index: usize) {
     arrow.spawn((
         TargetLockGlyph,
         Text::new(lock_arrow_glyph(index)),
-        style::text_font(8.0),
-        TextColor(LOCK_COLOR),
+        style::text_font(LOCK_ARROW_GLYPH),
+        TextColor(LOCK_ARROW),
         Pickable::IGNORE,
     ));
 }
@@ -243,8 +257,8 @@ fn spawn_lock_arrow(parent: &mut ChildSpawnerCommands, index: usize) {
         .spawn((
             TargetLockArrow(index),
             Node {
-                width: Val::Px(10.0),
-                height: Val::Px(12.0),
+                width: style::Length::points(LOCK_ARROW_BOX).val(),
+                height: style::Length::points(LOCK_ARROW_BOX).val(),
                 flex_shrink: 0.0,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -267,6 +281,14 @@ pub(super) fn update_target_lock_art_system(
     images: Option<ResMut<Assets<Image>>>,
     mut materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
     mut rows: Query<&mut Node, (With<TargetLockRow>, Without<TargetLockArt>)>,
+    mut frames: Query<
+        &mut Node,
+        (
+            With<TargetLockFrame>,
+            Without<TargetLockRow>,
+            Without<TargetLockArt>,
+        ),
+    >,
     arrows: Query<(Entity, &TargetLockArrow, Has<ImageNode>)>,
     glyphs: Query<(Entity, &ChildOf), With<TargetLockGlyph>>,
     mut art: Query<
@@ -288,6 +310,17 @@ pub(super) fn update_target_lock_art_system(
         (Some(atlas), Some(dat_root), Some(images)) => Some((atlas, dat_root, images)),
         _ => None,
     };
+    // Only the owned provider draws the frame; the comparison art has its own.
+    let frame_display = if locked && !comparison {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut frame in &mut frames {
+        if frame.display != frame_display {
+            frame.display = frame_display;
+        }
+    }
     let mut use_art = false;
     for (entity, mut node, loaded) in &mut art {
         if !comparison {
@@ -502,6 +535,52 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     ..default()
                 },
             ));
+            p.spawn((
+                TargetLockFrame,
+                ZIndex(2),
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: style::Length::points(-2.0).val(),
+                    right: style::Length::points(-2.0).val(),
+                    top: style::Length::points(-2.0).val(),
+                    bottom: style::Length::points(-2.0).val(),
+                    border: UiRect::all(style::Length::points(2.0).val()),
+                    display: Display::None,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::SpaceBetween,
+                    ..default()
+                },
+                BorderColor::all(LOCK_FRAME),
+            ))
+            .with_children(|frame| {
+                // A turned square at each side edge gives the pointed ends.
+                for side in [-1.0_f32, 1.0] {
+                    frame.spawn((
+                        Pickable::IGNORE,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: if side < 0.0 {
+                                style::Length::points(-6.0).val()
+                            } else {
+                                Val::Auto
+                            },
+                            right: if side > 0.0 {
+                                style::Length::points(-6.0).val()
+                            } else {
+                                Val::Auto
+                            },
+                            top: Val::Percent(50.0),
+                            margin: UiRect::top(style::Length::points(-6.0).val()),
+                            width: style::Length::points(12.0).val(),
+                            height: style::Length::points(12.0).val(),
+                            ..default()
+                        },
+                        UiTransform::from_rotation(Rot2::degrees(45.0)),
+                        BackgroundColor(LOCK_FRAME_TIP),
+                    ));
+                }
+            });
             crate::hud::chrome::spawn_title_row(p, |holder| {
                 style::spawn_outlined(
                     holder,
@@ -547,7 +626,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     position_type: PositionType::Absolute,
                     left: Val::Px(0.0),
                     right: Val::Px(0.0),
-                    bottom: Val::Px(-3.0),
+                    bottom: Val::Px(0.0),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
@@ -560,13 +639,9 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 row.spawn((
                     TargetLockTag,
                     Node {
-                        border: UiRect::all(style::Length::points(1.0).val()),
-                        border_radius: BorderRadius::all(style::Length::points(3.0).val()),
                         padding: UiRect::horizontal(style::Length::points(3.0).val()),
                         ..default()
                     },
-                    BackgroundColor(theme::CELL_BG),
-                    BorderColor::all(LOCK_COLOR),
                 ))
                 .with_children(|tag| {
                     style::spawn_outlined(
@@ -575,7 +650,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                         TargetLockBadge,
                         "",
                         10.0,
-                        LOCK_COLOR,
+                        LOCK_TEXT,
                     );
                 });
                 spawn_lock_arrow(row, 2);
@@ -1226,6 +1301,11 @@ mod tests {
             .collect();
         assert_eq!(glyphs, ["\u{25ba}", "\u{25c4}"]);
         assert_eq!(world.query::<&TargetLockTag>().iter(&world).count(), 1);
+        let frame = world
+            .query_filtered::<&Node, With<TargetLockFrame>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(frame.display, Display::Flex);
         world.resource_mut::<LockOn>().target_id = None;
         world
             .run_system_once(update_target_lock_art_system)
