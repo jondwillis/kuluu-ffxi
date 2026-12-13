@@ -10,6 +10,23 @@ use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot, UiElementQuad};
 const CORNER_FRAMES: [usize; 8] = [188, 189, 190, 191, 204, 205, 206, 207];
 const BADGE_OPACITY: f32 = 1.5;
 
+/// Plate colour of each wardrobe bag number 1-8, measured from the reference badges.
+const BAG_COLORS: [[u8; 3]; 8] = [
+    [32, 32, 126],
+    [126, 126, 1],
+    [32, 126, 32],
+    [126, 32, 32],
+    [96, 1, 96],
+    [64, 95, 126],
+    [126, 126, 126],
+    [32, 32, 32],
+];
+
+fn bag_color(number: usize) -> Color {
+    let [r, g, b] = BAG_COLORS[number.clamp(1, 8) - 1];
+    Color::srgb_u8(r, g, b)
+}
+
 #[derive(Component)]
 struct BadgeReady;
 
@@ -92,11 +109,19 @@ fn spawn_badges(
                     Pickable::IGNORE,
                     Node {
                         position_type: PositionType::Absolute,
-                        left: Val::Px(21.0),
-                        top: Val::Px(1.0),
+                        left: style::Length::points(18.0).val(),
+                        top: style::Length::points(0.0).val(),
+                        width: style::Length::points(12.0).val(),
+                        height: style::Length::points(14.0).val(),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        border: UiRect::all(style::Length::points(1.0).val()),
+                        border_radius: BorderRadius::all(style::Length::points(3.0).val()),
                         display: Display::None,
                         ..default()
                     },
+                    BackgroundColor(Color::NONE),
+                    BorderColor::all(style::theme::CELL_EDGE),
                     Text::new(""),
                     style::text_font(11.0),
                     TextColor(Color::WHITE),
@@ -154,6 +179,7 @@ fn update_badges(
         Option<&mut ImageNode>,
         Option<&mut Text>,
         Option<&mut UiTransform>,
+        Option<&mut BackgroundColor>,
     )>,
 ) {
     let selected = match screen_state(&mode) {
@@ -161,7 +187,7 @@ fn update_badges(
         ScreenState::SlotPicker { selected_slot }
         | ScreenState::StoragePicker { selected_slot, .. } => Some(selected_slot),
     };
-    for (part, mut node, image, text, transform) in &mut parts {
+    for (part, mut node, image, text, transform, plate) in &mut parts {
         let number = selected.and_then(|_| wardrobe_number(&scene.snapshot, part.slot));
         let art = number.and_then(|number| assets.0.get(number - 1));
         let visible = match part.kind {
@@ -180,6 +206,12 @@ fn update_badges(
             let value = number.to_string();
             if **text != value {
                 **text = value;
+            }
+        }
+        if let (Some(mut plate), Some(number), None) = (plate, number, art) {
+            let color = bag_color(number);
+            if plate.0 != color {
+                plate.0 = color;
             }
         }
         let Some(art) = art else { continue };

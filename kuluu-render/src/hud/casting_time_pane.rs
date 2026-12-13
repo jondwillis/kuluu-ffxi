@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 
+use super::gauge::{Gauge, GaugeKind, GaugePaint};
 use super::layout::{HudPlace, HudRegion};
 use super::preparation_gauge::{PreparationGauge, PreparationGaugeSet, PreparationSample};
 use super::style::{self, space, theme};
@@ -95,27 +96,14 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
             super::chrome::spawn_title_row(pane, |row| {
                 style::spawn_title(row, (), CAPTION);
             });
-            pane.spawn((
-                Node {
-                    flex_grow: 1.0,
-                    height: space::GUTTER.times(3.0).val(),
-                    border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
-                    ..default()
-                },
-                BackgroundColor(theme::FRAME_BG),
-                BorderColor::all(theme::FRAME_EDGE),
-            ))
-            .with_children(|track| {
-                track.spawn((
-                    CastingTimeFill,
-                    Node {
-                        width: Val::Percent(fill),
-                        height: Val::Percent(100.0),
-                        ..default()
-                    },
-                    BackgroundColor(theme::TEXT),
-                ));
-            });
+            // The shared gauge widget draws the measured track, caps and row-shaded fill.
+            let parts = Gauge::new(GaugeKind::Mp, 1.0, fill)
+                .stretch()
+                .paint(GaugePaint::Tinted {
+                    fill: style::bar::HP_FILL,
+                })
+                .spawn(pane);
+            pane.commands().entity(parts.fill).insert(CastingTimeFill);
             style::spawn_outlined(
                 pane,
                 Node {
