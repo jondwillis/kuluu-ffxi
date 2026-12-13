@@ -55,7 +55,7 @@ def main(argv=None):
     ap.add_argument("--interval", type=float, default=0.05)
     ap.add_argument("--ignore", default="", help="comma list of routine names to leave out")
     ap.add_argument("--out", help="append JSON lines here as well as to stdout")
-    ap.add_argument("--reference-root", default=str(tc.REPO / base["reference_root"]))
+    ap.add_argument("--reference-root", default=None)
     ap.add_argument("--game-build", default=base["game_version"])
     args = ap.parse_args(argv)
     out = open(args.out, "a") if args.out else None
@@ -68,7 +68,7 @@ def main(argv=None):
             out.flush()
 
     try:
-        commit = tc.read_stamp_commit(args.reference_root)
+        commit = tc.read_stamp_commit(args.reference_root, args.port)
         pin = tc.lookup_pin(commit, args.game_build)
         code = tc.build_code(pin)
         ctl = Control(args.port)

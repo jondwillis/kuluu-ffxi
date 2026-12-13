@@ -137,12 +137,10 @@ A reservation holds client slots for one worker actor, so its later launches do 
 ## Pacing and limits
 
 - GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
-- Waiting: one call, one turn. Run `scripts/wait_for.py [--timeout SECONDS] [--pid PID] CONDITION` with a command `timeout` of 600000 ms.
-  The default timeout is 570 s. It returns when the condition holds, prints one final line, and fails when the producer dies.
-  Do not loop on short polls or `sleep`. Each poll is a turn that reads the whole context again, and a cache lasts 5 minutes.
-  `cargo.py` prints one `build slots:` line while it queues. Set `KULUU_BUILD_SLOT_NOTICE=SECONDS` only for a no-output watchdog.
-  Claude Code main thread: use `run_in_background` and end the turn. Do not end a worker turn to wait; it returns to the coordinator.
-  If the harness sends the call to the background, wait for its exit notice instead of polling its output.
+- Waiting: one `scripts/wait_for.py [--pid PID] CONDITION` call per wait, with the default timeout (170 s) and no heartbeat.
+  Claude Code backgrounds a command after about 180 s. If the call times out (exit 3), repeat the same call.
+  Never use short polls or `sleep` loops. Each poll is a turn that reads the whole context again.
+  `cargo.py` repeats its `build slots:` line while it queues, so no-output watchdogs stay quiet.
 - Size a worker brief to end below about 150K tokens of context: one Bead or one scenario group.
   Each turn reads the whole context again, so a long worker pays more for each step. Hand a longer task back with a `Next check:`.
   Claude Code: each host sets `autoCompactWindow` to 200000 for every model with `/autocompact`. `flow_report.py` flags a worker above 200K.

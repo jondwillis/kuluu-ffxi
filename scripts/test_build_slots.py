@@ -40,25 +40,6 @@ class BuildSlots(unittest.TestCase):
         self.assertTrue(acquired.is_set())
         self.assertIn("build slots: all 2 busy", stream.getvalue())
 
-    def test_waiting_prints_one_line_by_default(self):
-        stream = io.StringIO()
-        release = threading.Event()
-
-        def holder():
-            with slots.build_slot(self.directory, 1):
-                release.wait(5)
-        thread = threading.Thread(target=holder)
-        thread.start()
-        while not (self.directory / "build-slot-0.lock").exists():
-            pass
-        threading.Timer(0.3, release.set).start()
-        with patch.dict(slots.os.environ, {}, clear=False):
-            slots.os.environ.pop("KULUU_BUILD_SLOT_NOTICE", None)
-            with slots.build_slot(self.directory, 1, poll=0.01, stream=stream):
-                pass
-        thread.join(5)
-        self.assertEqual(stream.getvalue().count("build slots:"), 1)
-
     def test_waiting_repeats_its_notice_for_output_watchdogs(self):
         stream = io.StringIO()
         release = threading.Event()

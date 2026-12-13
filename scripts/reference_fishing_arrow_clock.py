@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from reference_packet_tap import Control, clock_offset  # noqa: E402
+from reference_readback import resolve_reference_root  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 TAP = "kuluu_fish_arrow_clock"
@@ -407,8 +408,9 @@ def run_fight(ctl, pin, plan, hold_ms, keys, attempts=6, hook_wait=45.0, fight_w
     return raw
 
 
-def read_stamp_commit(reference_root):
-    stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+def read_stamp_commit(reference_root, port=None):
+    """Commit stamped in the tree; no root means the tree of the reference listening on `port`."""
+    stamp = Path(resolve_reference_root(reference_root, port)) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
 
 
@@ -453,7 +455,7 @@ def evidence(raw, pin, commit, game, plan, hold_ms, keys, scenario):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, help="control port of a reference you own")
-    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--reference-root", default=None)
     ap.add_argument("--game-build", default="30261102_0")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("fight", "install"):
@@ -480,7 +482,7 @@ def main(argv=None):
             return 0
         if args.port is None:
             raise ArrowClockError("--port is required")
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         ctl = Control(args.port)
         if args.cmd in ("fight", "install"):

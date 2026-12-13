@@ -1613,7 +1613,13 @@ def resolve_reference_root(explicit=None, port=None, run=_run_text, environment=
     if explicit:
         return str(explicit)
     running = running_reference_root(port, run) if port else None
-    return running or default_reference_root(environment)
+    if running:
+        return running
+    fallback = default_reference_root(environment)
+    if port:
+        print(f"reference_readback: no reference process found on port {port}; using tree {fallback}",
+              file=sys.stderr)
+    return fallback
 
 
 def read_stamp_commit(reference_root, port=None):

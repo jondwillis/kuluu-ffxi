@@ -189,12 +189,14 @@ def cursor_of(stack):
     return {"title": top["title"], "row": top["row"], "label": top["label"]}
 
 
-def _default_menu_pin():
-    import os
-    import pathlib
+def _control_port(call):
+    """The control port of a `Reference.call` bound method; None for any other callable."""
+    return getattr(getattr(call, "__self__", None), "port", None)
+
+
+def _default_menu_pin(call=None):
     import reference_menu as rm
-    root = os.environ.get("XI_REFERENCE_ROOT")
-    commit = rm.read_stamp_commit(pathlib.Path(root) if root else rm.REPO / "reference/xi-on-anything")
+    commit = rm.read_stamp_commit(None, _control_port(call))
     return rm.lookup_pin(commit, "30261102_0")
 
 
@@ -319,12 +321,9 @@ def config_from_raw(raw):
     return out
 
 
-def _default_pin():
-    import os
-    import pathlib
+def _default_pin(call=None):
     import reference_readback as rb
-    root = os.environ.get("XI_REFERENCE_ROOT")
-    commit = rb.read_stamp_commit(pathlib.Path(root) if root else rb.REPO / "reference/xi-on-anything")
+    commit = rb.read_stamp_commit(None, _control_port(call))
     return rb.lookup_pin(commit, "30261102_0")
 
 
@@ -351,12 +350,9 @@ def ref_config(call, pin=None):
     return config_from_raw(raw)
 
 
-def _default_recast_pin():
-    import os
-    import pathlib
+def _default_recast_pin(call=None):
     import reference_recast as rc
-    root = os.environ.get("XI_REFERENCE_ROOT")
-    commit = rc.read_stamp_commit(pathlib.Path(root) if root else rc.REPO / "reference/xi-on-anything")
+    commit = rc.read_stamp_commit(None, _control_port(call))
     return rc.lookup_pin(commit, "30261102_0")
 
 
@@ -407,11 +403,9 @@ def particle_presence(rows, section, running_field, include_unlabelled_routines=
     return out
 
 
-def _default_particle_pin():
-    import os
+def _default_particle_pin(call=None):
     import reference_particle_census as pc
-    root = os.environ.get("XI_REFERENCE_ROOT") or pc.REPO / "reference/xi-on-anything"
-    return pc.lookup_pin(pc.read_stamp_commit(root), "30261102_0")
+    return pc.lookup_pin(pc.read_stamp_commit(None, _control_port(call)), "30261102_0")
 
 
 def ref_particles(call, section, pin=None):

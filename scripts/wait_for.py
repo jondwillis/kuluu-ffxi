@@ -7,8 +7,8 @@ Use this instead of hand-written until-loops. Usage:
 
 One call covers a whole build or test wait. It returns the moment the condition
 holds and prints one final line, so a worker spends one turn per wait.
---timeout defaults to 570 s, inside the 10 min foreground limit of a command.
-Give the calling command a `timeout` of 600000 ms.
+--timeout defaults to 170 s, inside the 180 s after which Claude Code backgrounds a command.
+Repeat the same call when it exits with 3.
 
 Conditions (exactly one):
     --file-exists PATH          PATH exists.
@@ -49,7 +49,7 @@ import subprocess
 import sys
 import time
 
-DEFAULT_TIMEOUT = 570.0
+DEFAULT_TIMEOUT = 170.0
 EXIT_MET, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_FAIL = 0, 2, 3, 4, 5
 
 
