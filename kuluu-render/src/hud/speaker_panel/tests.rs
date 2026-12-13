@@ -139,6 +139,8 @@ fn clear_drops_pinned_and_pending_lines() {
 #[test]
 fn hold_follows_the_chat_filter_rows() {
     let mut values = ConfigFieldValues::default();
+    assert!(SpeakerHolds::from_values(&values).holds(ChatChannel::Tell));
+    values.set(ConfigKey::new("chat_filter_tell"), 0);
     assert!(!SpeakerHolds::from_values(&values).holds(ChatChannel::Tell));
     values.set(ConfigKey::new("chat_filter_tell"), STATE_HOLD);
     values.set(ConfigKey::new("chat_filter_say"), 1);
