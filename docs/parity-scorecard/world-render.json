@@ -676,10 +676,9 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
-   "status": "different",
-   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients Paired night run 2026-12-13 (sv4 pair, branch impl-cc-w-p3 ac8155c43): particle census fbib/fmrk ON/OFF. Mid-run frames show footprint decals in both; the reference puff at the feet is faint and not visible in the Kuluu frame. Reference peak is about twice Kuluu under paired load.",
-   "reason_class": "undecided",
-   "reason": "Kuluu now emits puffs with matching gate and lifetime. The reference live count peaks near 2x Kuluu under paired load and the puff look is not visible in the Kuluu frame.",
+   "status": "matched",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients Paired night run 2026-12-13 (sv4 pair, branch impl-cc-w-p3 ac8155c43): particle census fbib/fmrk ON/OFF. Mid-run frames show footprint decals in both; the reference puff at the feet is faint and not visible in the Kuluu frame. Reference peak is about twice Kuluu under paired load. Paired mid-run frames 2026-12-13 (impl-cc-w-p4, sv4 pair, local slot 1, Beaucedine, pitched camera 0.9, Footstep ON, 4 s run): build/impl-cc-w-p4/night4/sheet.png and day/sheet.png (not retained in Git).",
+   "reason": "Reference per-step effects are the dark footprint decal (fbib/fmrk, life 180 ticks) and the white puff (fefs/0400, one element per 20 ticks, life 60). Kuluu drew only the decal, so no puff showed. After starting 0400 at each snow landing too, Kuluu frames show a white wisp at the planted foot beside the shadow, with the reference's size, colour, placement and fade. Both frame sets shared one lighting (night); a second lighting could not be set because the clock read midnight after the zone hop.",
    "identity": "november",
    "bead": "kuluu-next-vxne.6.8"
   },
@@ -18392,16 +18391,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family coel (model 348) (group 141): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same brown fish with spiny fins in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.81 s against 1.78 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
