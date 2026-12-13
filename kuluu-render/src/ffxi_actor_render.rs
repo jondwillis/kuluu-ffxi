@@ -1726,6 +1726,8 @@ pub struct FfxiRenderActor {
     prepared_error: Option<crate::actor_motion::PreparedMotionError>,
     skin_slot: u32,
     instance_slots: Vec<u32>,
+    /// Config Animation Frame Rate schedule: whether this frame's pose is published.
+    pub(crate) pose_schedule: crate::pose_update_gate::ActorPoseSchedule,
 
     pub inputs: ActorAnimInputs,
 
@@ -3147,6 +3149,7 @@ pub fn make_render_actor(
         prepared_error: None,
         skin_slot,
         instance_slots,
+        pose_schedule: Default::default(),
         inputs: ActorAnimInputs::default(),
         presentation_playback: None,
         world_id,
@@ -7126,6 +7129,7 @@ pub fn tick_live_ffxi_actors(
     let policy = context.policy();
     let role_admission = context.role_admission();
     let publication = context.publication();
+    let pose_gate = context.pose_gate();
 
     frame_scratch.pending_routine_inserts.clear();
     let elapsed_frames = time.delta_secs() * FRAME_RATE;
@@ -7630,6 +7634,9 @@ pub fn tick_live_ffxi_actors(
             actor.set_pose_policy(policy);
             actor.prepared_publication = publication;
             let is_self = Some(world_id) == self_id;
+            if zone_changed {
+                actor.pose_schedule = Default::default();
+            }
             if is_self && anim_trace_enabled() {
                 ANIM_TRACE_ID.store(world_id, std::sync::atomic::Ordering::Relaxed);
             }
@@ -7661,6 +7668,10 @@ pub fn tick_live_ffxi_actors(
             // transform, so its gait must come from whatever drives the rider.
             let motion_id = snap.and_then(|s| s.motion_from).unwrap_or(world_id);
             let drives_from_self_input = Some(motion_id) == self_id;
+            // The local player and the actors it controls update every frame.
+            actor
+                .pose_schedule
+                .decide(pose_gate, is_self || drives_from_self_input);
             let sample = motion.sample(motion_id).unwrap_or_default();
 
             let engaged = if is_self {
@@ -7936,6 +7947,9 @@ pub fn tick_live_ffxi_actors(
     );
 
     for (_, actor, _, _, _) in &q_actors {
+        if actor.pose_schedule.holds() {
+            continue;
+        }
         publish_actor_pose(&mut registry, actor);
     }
 

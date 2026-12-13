@@ -120,6 +120,7 @@ pub struct ActorPoseContext<'w> {
     pub(crate) time: Res<'w, Time>,
     settings: Option<Res<'w, ActorPoseSettings>>,
     clock: Option<Res<'w, SharedMotionClock>>,
+    pose_gate: Option<Res<'w, crate::pose_update_gate::PoseUpdateGate>>,
     pub(crate) departures: Option<Res<'w, crate::mount_departure::MountDepartures>>,
     pub(crate) fishing: Option<Res<'w, crate::fishing_rod::FishingAnglers>>,
 }
@@ -127,6 +128,9 @@ pub struct ActorPoseContext<'w> {
 impl ActorPoseContext<'_> {
     pub(crate) fn publication(&self) -> Option<MotionPublication> {
         self.clock.as_ref().and_then(|clock| clock.publication())
+    }
+    pub(crate) fn pose_gate(&self) -> Option<&crate::pose_update_gate::PoseUpdateGate> {
+        self.pose_gate.as_deref()
     }
     pub(crate) fn role_admission(&self) -> AnimationRoleAdmission {
         self.settings

@@ -21,7 +21,11 @@ pub static MISC_2: ConfigPage = ConfigPage {
         headed!(
             "animation_frame_rate",
             "Animation Frame Rate",
-            slider(209, LEVELS)
+            // Four positions, 0 (Min) through 3 (Max), opening on Max.
+            ConfigControl::Slider(SliderSpec {
+                max: 3,
+                ..slider_spec(209, 3)
+            })
         ),
         headed!(
             "keyboard_size",
