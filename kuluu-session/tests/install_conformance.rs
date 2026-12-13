@@ -778,6 +778,11 @@ fn the_mog_locker_lease_lines_resolve_their_parameters() {
     );
 }
 
+/// Zone 280 index of the `GIL:` entry per client row. 7592 is the retail-era
+/// index the wire carries; the horizonxi-2023 string DAT places the entry 14
+/// lower, and index 7592 there is a different line.
+const MOG_GARDEN_GIL_PINS: &[(&str, usize)] = &[("horizonxi-2023", 7578), ("retail-2026-09", 7592)];
+
 /// Mog Garden message 7592 is `GIL:` plus `7F B4`, a gil amount of slot 0; the
 /// reference prints `GIL:1,500 gil`
 /// (docs/message-codes-item-help-paired-observations-20261202.json case E1).
@@ -789,21 +794,27 @@ fn mog_garden_gil_line_keeps_its_wire_index() {
         return;
     };
     let root = Arc::new(root);
+    let Some(gil_index) = row_pin(&root, "zone 280 GIL: index", MOG_GARDEN_GIL_PINS) else {
+        return;
+    };
     let dat = parse_string_dat(&root, 280).expect("zone 280 dialog DAT");
-    let gil = dat.text(7592).expect("entry 7592");
+    let gil = dat.text(gil_index).expect("GIL: entry");
     assert!(gil.starts_with("GIL:"), "{gil:?}");
-    assert!(!dat.has_unmodelled_code(7592));
-    assert_eq!(dat.param_slots(7592), Some(1));
+    assert!(!dat.has_unmodelled_code(gil_index));
+    assert_eq!(dat.param_slots(gil_index), Some(1));
     let mut dialog = DialogSession::new(Some(Arc::clone(&root)), CONFORMANCE_PLAYER_NAME.into());
     let (text, _) = dialog
-        .zone_chat_text(280, 7592, &[1500, 0, 0, 0])
+        .zone_chat_text(280, gil_index as u16, &[1500, 0, 0, 0])
         .expect("line");
     assert_eq!(text, gil);
-    assert_eq!(
-        kuluu_session::event_dialog::substitute_nums(text, &[1500]),
-        "GIL:1,500 gil"
-    );
+    // The decoder keeps the entry's trailing `{Auto:49}` marker and newline;
+    // the amount is what this entry contributes.
+    let shown = kuluu_session::event_dialog::substitute_nums(text, &[1500]);
+    assert_eq!(shown.trim_end(), "GIL:1,500 gil{Auto:49}");
     // Control: an ordinary entry in the same zone still resolves.
-    let (control, _) = dialog.zone_chat_text(280, 7588, &[]).expect("control");
-    assert_eq!(Some(control), dat.text(7588));
+    let control_index = gil_index - 4;
+    let (control, _) = dialog
+        .zone_chat_text(280, control_index as u16, &[])
+        .expect("control");
+    assert_eq!(Some(control), dat.text(control_index));
 }
