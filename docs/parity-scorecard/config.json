@@ -592,7 +592,7 @@
    "scenario": "PC Armor Display Normal/Static on a remote player's gear change",
    "status": "matched",
    "bead": "kuluu-next-vxne.6.2",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case pc-armor-display; artifacts/survey-8409-k/cases/armor-static-equip3b, armor-normal-equip, karmor-static-requip2",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case pc-armor-display; artifacts/survey-8409-k/cases/armor-static-equip3b, armor-normal-equip, karmor-static-requip2; fresh Kuluu 2026-12-13 impl-cc-w-m: viewer Static, second PC unequipped Hume Tunic via its Equipment menu, viewer look body 8->0 at once and frame shows tunic gone (cap a_static_before/after)",
    "identity": "november",
    "reason": "No visible Normal/Static difference in either client; remote equipment changes show at once."
   },
@@ -715,10 +715,9 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Weather Effects ON draws weather particles and OFF removes them",
-   "status": "different",
-   "evidence": "docs/config-visuals-paired-observations-20261201.json case weather-effects-on-off (reference 4cb22de baseline launch baseline-bq0yr8ho, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wh)",
-   "reason": "Reference ON shows sparse snow and blizzard flakes in Beaucedine Glacier and OFF none. Kuluu draws no weather particles in either state; the option has no consumer. Rain is unobserved.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/config-visuals-paired-observations-20261201.json case weather-effects-on-off (reference 4cb22de baseline launch baseline-bq0yr8ho, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wh); fresh Kuluu 2026-12-13 impl-cc-w-m branch impl-cc-w-m-vxne6, local server, baseline menu profile, Beaucedine Glacier (zone 111) !setweather 13 blizzard: OFF shows no flakes, ON restored shows sparse white flakes (build/impl-cc-w-m/cap b_off2_3, b_on_2); Valkurm Dunes snow ships no weat/snow container so no flakes there",
+   "reason": "Kuluu: WeatherParticles sync is gated on Config Weather Effects (weather_effects 0 stops emitters, weather state untouched, ON rebuilds). Sparse flakes ON, none OFF, as the reference. Rain not observed.",
    "identity": "november",
    "bead": "kuluu-next-vxne.6.4"
   },
