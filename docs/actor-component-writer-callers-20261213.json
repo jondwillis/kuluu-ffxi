@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2",
+  "status_scope": "Static caller audit only. No original instruction was executed and no client, account or server was used.",
+  "identity": {
+    "reference_pin": "4cb22de",
+    "game_build": "30261102_0",
+    "image": "build/reference-november/generated/FFXiMain.unpacked.dll",
+    "image_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "generated_tree": "build/reference-november/generated/all (disassembly comments in funcs_*.c, entry table table.c)"
+  },
+  "question": "docs/actor-component-write-observations.json qualified the shared component setter and the two getter variants that read actor-local storage. It left the actual callers open. Which code paths write each store in the identified image?",
+  "method": {
+    "pointer_scan": "artifacts/w-z142/vt.py scans every PE section for 32-bit words equal to a function entry and reports the enclosing run of code pointers. sha256 3c3c65fb45cee450971f337c54bf6688c5bd61b8d972ed806c35b9e5e5340f05.",
+    "jump_table": "artifacts/w-z142/jt.py reads the 0xc2-entry case table of the scheduler stage executor. sha256 6c098a6bbcf1e3519d87e58076833cd707b3769f44794f016f537ca2cecb39d5.",
+    "call_scan": "awk over the generated disassembly comments for 'call 0x<entry>' and 'call dword ptr [reg + slot]', grouped by the enclosing generated function.",
+    "store_scan": "awk over the same comments for byte, word and block stores to the actor-local component offsets."
+  },
+  "provenance": {
+    "shared_setter": "0x10084910; first instruction reads the descriptor at actor +0x70, as in the October recipe component_setter.py.",
+    "shared_setter_vtable_slot": "0x108 in twelve actor vtables (0x1032dfe0, 0x1032e710, 0x1032eb40, 0x1032efc8, 0x1032f3c8, 0x1032f890 group, 0x10330d58, 0x10331288, 0x103316a0, 0x10331aa0, 0x10331f40, 0x103323e8).",
+    "one_component_wrappers": "0x100847c0..0x100848c0 at slots 0xdc..0xfc; each passes a constant component index 0..8 and the caller's value to slot 0x108. 0x100848f0 is a further wrapper.",
+    "non_actor_slot_0x108_calls": "0x10282b40 and 0x10283000 push a global COM object (0x1066a5d4) as the receiver and pass a 256-entry palette. Slot 0x108 is method 66 of that interface, which matches a palette upload, not an actor method.",
+    "scheduler_stage_executor": "0x10057fb0, table 0x1005dc1c. Stage types 0x8e..0x96 call wrapper slots 0xdc..0xfc on the routine's target actor with the stage word at +0x08.",
+    "actor_local_constructor": "0x100a4430 installs vtable 0x1032e710, then copies a race byte and nine u16 components from its argument or from entity +0x250 into actor +0xa0c/+0xa12.., setting one change bit per differing component at +0xa0e/+0xa10.",
+    "actor_local_indexed_setter": "0x100a4b90, slot 0x3c0 of vtables 0x1032e710 and 0x103323e8.",
+    "actor_local_block_copy": "0x100d73e0, called from 0x100d71a0, 0x100d71d0, 0x100d7200 and 0x100d7240 (the base constructor that 0x100a4430 calls first).",
+    "build_pass": "0x10095900 walks the entity table, gates each entity on the per-frame build counter 0x10488ffc against limit 0x1035bf38 and calls entity method 0x1008f740. 0x10094190 and 0x10095da0 also call 0x1008f740.",
+    "entity_build_method": "0x1008f740 calls 0x100a4430 twice through its per-kind construction branches; it also allocates objects of 0xa0c, 0x794, 0x600 and 0x894 bytes."
+  },
+  "observations": [
+    {
+      "id": "shared-setter-single-dispatch-route",
+      "finding": "The shared setter has no direct call site. Actor code reaches it only through slot 0x108, and the only actor-convention callers of slot 0x108 are the one-component wrappers.",
+      "evidence": "12 call sites use slot 0x108. Ten are the wrappers. Two pass the receiver on the stack to a global COM device."
+    },
+    {
+      "id": "shared-setter-writer-is-scheduler",
+      "finding": "Within the scanned call forms, scheduler stages 0x8e..0x96 are the only actor-convention callers of the wrapper slots. Each stage sets one component (0..8) of the routine's target actor.",
+      "evidence": "All other call sites at slots 0xdc..0x104 push the receiver as a stack argument (COM device calls) rather than pass it in ECX."
+    },
+    {
+      "id": "packet-path-does-not-use-shared-setter",
+      "finding": "No packet-handler call site reaches the shared setter in the scanned forms. Live equipment intent therefore does not enter actor storage through the qualified setter. It must be written elsewhere, most likely to the entity record that the actor constructor reads.",
+      "consequence": "Kuluu must not model a server appearance update as a shared-setter write. The setter's descriptor change mask and shared mirror describe scripted scheduler changes."
+    },
+    {
+      "id": "actor-local-values-set-at-construction",
+      "finding": "The actor-local component storage that the two getter variants read is filled by the actor constructor from the entity look block, with one change bit per differing component. The indexed virtual setter for that storage has no call site found.",
+      "consequence": "The 'unqualified synchronization step' in the Bead design is, in the scanned forms, actor construction in the per-frame build pass. A later appearance change reaches actor-local values only when the build pass constructs the actor again."
+    },
+    {
+      "id": "replacement-through-budgeted-build-pass",
+      "finding": "Actor construction runs inside the per-frame build pass under a shared per-frame budget. This joins the existing event-op 0x84 evidence: a rebuild request destroys the actor model and builds it again from the current appearance in the same pass.",
+      "evidence": "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json opcode_0x84.consumer and timing."
+    }
+  ],
+  "limits": [
+    "Static only. No case was executed, so write order, change-bit consumers and destruction of the previous actor are not qualified by this document.",
+    "The call scan covers 'call [reg + slot]' and direct 'call entry'. It does not enumerate a slot loaded into a register and called later, or tail jumps through a slot.",
+    "The writer of entity +0x250 and the server packets that set the rebuild request were not identified. A word-store scan at that offset is too broad to classify statically.",
+    "October and November entries for the shared setter and the publication helpers coincide; the November bytes of the setter were not compared in this pass."
+  ],
+  "acceptance_mapping": {
+    "record_actual_state_writers": "Advanced. Shared-setter writer is the scheduler stage executor; actor-local writer is the constructor in the build pass.",
+    "equipment_changes_and_replacement": "Narrowed to entity look writes plus build-pass reconstruction. Execution and live confirmation remain open.",
+    "kuluu_parity": "Not attempted. Paired live and Kuluu acceptance stays in kuluu-next-2z6w.9.14."
+  },
+  "next": [
+    "Identify the incoming appearance packet writer of the entity look block and the flag that schedules reconstruction; execute packet write, flag, build pass and constructor on original instructions.",
+    "Read back live on the reference, once per frame, the entity look block, the entity model object pointer at +0xa0 and the +0x12c and +0x120 flag words across an equipment change, a zone change and a logout. This shows whether the actor object is replaced and on which frame."
+  ]
+}
