@@ -4076,11 +4076,11 @@
   {
    "family": "world-render",
    "scenario": "Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.15",
-   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
-   "reason_class": "needs-fix",
-   "reason": "Yatniel (idx 66, Type 1, Race 0, Look.Hair 0xf, Body 0x2011) is called every frame by the reference with 1814 primitives. Kuluu logs 'race 0 has no equipment row' and 'no skeleton meshes for race 0', and model_draws has no mesh for it.",
+   "evidence": "implement-d933-w11 2026-12-13 paired trial, local slot 0, Lower Jeuno, Kuluu main f88af83c3 vs reference root xi-ref-modeldraw 4b0789e: reference_model_draws.py idx 66 Yatniel called 4/4 frames, 1814 primitives; frames build/implement-d933-w11/f/l_ref.png and l_kuluu.png show the same silhouette, topknot hair, dark robe with brown trim and boots",
+   "reason_class": null,
+   "reason": "Kuluu draws race-0 Yatniel as race 1 (look_resolver::drawn_look_race). Fresh paired frames match the reference figure (hair, robe, trim, boots, build), so the race-1 choice stands.",
    "identity": "november-instrumented-modeldraw"
   },
   {
