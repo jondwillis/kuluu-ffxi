@@ -14,7 +14,7 @@
 //!
 //! The reference view test of an actor body has no left or right plane. A body
 //! is in view when its middle is not behind the camera and a sphere of
-//! [`ACTOR_VIEW_MARGIN`] around it reaches between the top and bottom planes
+//! [`ACTOR_TOP_MARGIN`] or [`ACTOR_BOTTOM_MARGIN`] around it reaches between the top and bottom planes
 //! of the view. Body meshes therefore skip Bevy frustum culling, and this pass
 //! leaves out the bodies that fail the reference test.
 
@@ -42,10 +42,14 @@ pub const MAX_LIMIT: u16 = 50;
 /// Ground-plane distance from the local player beyond which an NPC has no body.
 pub const NPC_ACTOR_RADIUS: f32 = 35.0;
 
-/// Sphere radius, in yalms, around the middle of a body for the top and bottom
-/// plane test. Hume bodies were called up to 1.12 and hidden from 1.66 outside
-/// a plane, so the value is the middle of that bracket.
-pub const ACTOR_VIEW_MARGIN: f32 = 1.4;
+/// Distance, in yalms, a body middle may sit outside the top plane and still draw.
+/// A body 0.08 outside was called and one 1.01 outside was hidden at the same
+/// camera, so the value lies inside that bracket.
+pub const ACTOR_TOP_MARGIN: f32 = 0.5;
+
+/// Distance, in yalms, a body middle may sit outside the bottom plane and still
+/// draw. Hume bodies were called up to 1.12 outside and hidden from 1.66.
+pub const ACTOR_BOTTOM_MARGIN: f32 = 1.4;
 
 /// Orders the budget pass after Bevy classifies camera visibility.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -181,7 +185,7 @@ impl ViewTest {
         let norm = (1.0 + t * t).sqrt();
         let top = (t * depth - up) / norm;
         let bottom = (t * depth + up) / norm;
-        top >= -ACTOR_VIEW_MARGIN && bottom >= -ACTOR_VIEW_MARGIN
+        top >= -ACTOR_TOP_MARGIN && bottom >= -ACTOR_BOTTOM_MARGIN
     }
 }
 
@@ -586,11 +590,12 @@ mod tests {
             let c = Vec3::new(0.0, y, -10.0);
             test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5))
         };
-        let edge = 10.0 + ACTOR_VIEW_MARGIN * 2f32.sqrt();
-        assert!(at(edge - 0.1));
-        assert!(!at(edge + 0.1));
-        assert!(at(-(edge - 0.1)));
-        assert!(!at(-(edge + 0.1)));
+        let top = 10.0 + ACTOR_TOP_MARGIN * 2f32.sqrt();
+        let bottom = 10.0 + ACTOR_BOTTOM_MARGIN * 2f32.sqrt();
+        assert!(at(top - 0.1));
+        assert!(!at(top + 0.1));
+        assert!(at(-(bottom - 0.1)));
+        assert!(!at(-(bottom + 0.1)));
         let behind = Vec3::new(0.0, 0.0, 0.2);
         assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
     }

@@ -12,9 +12,10 @@
 use std::any::TypeId;
 use std::collections::BTreeMap;
 
-use bevy::camera::visibility::VisibleEntities;
+use bevy::camera::visibility::{InheritedVisibility, ViewVisibility, VisibleEntities};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render::actor_draw_budget::BudgetCulled;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
@@ -28,7 +29,17 @@ const CLIPPING_PLANE: ConfigKey = ConfigKey::new("clipping_plane");
 #[derive(SystemParam)]
 pub struct Scene<'w, 's> {
     views: Query<'w, 's, &'static VisibleEntities, With<OperatorCamera>>,
-    meshes: Query<'w, 's, Entity, With<FfxiActorMeshChild>>,
+    meshes: Query<
+        'w,
+        's,
+        (
+            Entity,
+            Option<&'static InheritedVisibility>,
+            Option<&'static ViewVisibility>,
+        ),
+        With<FfxiActorMeshChild>,
+    >,
+    budget_culled: Query<'w, 's, (), With<BudgetCulled>>,
     parents: Query<'w, 's, &'static ChildOf>,
     owners: Query<'w, 's, &'static WorldEntity>,
     transforms: Query<'w, 's, &'static Transform>,
@@ -45,6 +56,12 @@ struct ActorRow {
     kind: serde_json::Value,
     meshes: u32,
     visible_meshes: u32,
+    /// Parts whose InheritedVisibility is true.
+    inherited_meshes: u32,
+    /// Parts whose ViewVisibility is true.
+    view_meshes: u32,
+    /// The Character Models Displayed budget left this body out.
+    budget_culled: bool,
     /// The owner's Transform translation (Bevy world, y up) when it has one.
     pos: Option<Vec3>,
 }
@@ -57,7 +74,7 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
         view.get(TypeId::of::<Mesh3d>()).iter().copied().collect();
     let mut rows: BTreeMap<u32, ActorRow> = BTreeMap::new();
     let mut unowned = 0u32;
-    for mesh in &scene.meshes {
+    for (mesh, inherited, view_vis) in &scene.meshes {
         let owner = scene
             .parents
             .iter_ancestors(mesh)
@@ -77,6 +94,9 @@ pub(super) fn reading(scene: &Scene) -> serde_json::Value {
             ..default()
         });
         row.meshes += 1;
+        row.inherited_meshes += u32::from(inherited.is_some_and(|v| v.get()));
+        row.view_meshes += u32::from(view_vis.is_some_and(|v| v.get()));
+        row.budget_culled = scene.budget_culled.contains(owner_entity);
         row.visible_meshes += u32::from(visible.contains(&mesh));
     }
     let mut reply = response(
@@ -122,6 +142,9 @@ fn response(
                 "kind": row.kind,
                 "meshes": row.meshes,
                 "visible_meshes": row.visible_meshes,
+                "inherited_meshes": row.inherited_meshes,
+                "view_meshes": row.view_meshes,
+                "budget_culled": row.budget_culled,
                 "submitted": row.visible_meshes > 0,
                 "pos": row.pos.map(|p| serde_json::json!({"x": p.x, "y": p.y, "z": p.z})),
             })
