@@ -1,5 +1,4 @@
-//! Status > Currencies and Currencies 2 (kuluu-next-zdd.9.2,
-//! artifacts/zdd92-currencies-20261030). Row order, label and help entries
+//! Status > Currencies and Currencies 2. Row order, label and help entries
 //! follow the reference; the text itself comes from the install's menu
 //! tables, and the totals from s2c 0x113 / 0x118.
 

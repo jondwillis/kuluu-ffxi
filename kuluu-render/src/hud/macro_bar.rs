@@ -1,7 +1,6 @@
-//! Macro palette model and the Ctrl/Alt macro bar (kuluu-next-zdd.8.1).
+//! Macro palette model and the Ctrl/Alt macro bar.
 //!
-//! Observed in artifacts/zdd8-macros-20261031 frames 58-60, 69-74: holding
-//! Ctrl or Alt in the world shows one row of ten buttons at the top. The help
+//! Holding Ctrl or Alt in the world shows one row of ten buttons at the top. The help
 //! bar names the cursor macro ("MacroPalette" when empty) and the active set
 //! ("Macro Set Book01 (#1)"). The cursor starts on slot 1 for each hold.
 //! The host loads [`MacroLibrary`] per character; the client input owner

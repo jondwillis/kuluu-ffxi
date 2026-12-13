@@ -22,7 +22,7 @@ use crate::snapshot::SceneState;
 pub use crate::hud::list_view::{page_cursor, step_cursor, LIST_ROWS as ITEM_LIST_ROWS};
 
 const DETAIL_ROWS: usize = 10;
-/// The label colour of the item Manual move picked (zdd19-items frame 15).
+/// The label colour of the item Manual move picked.
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
 const DETAIL_ICON_PX: f32 = 32.0;
@@ -213,7 +213,7 @@ pub fn accessible_containers(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
 
 /// Whether the Items window offers `id` as a pane. Outside the Mog House the
 /// reference shows no Mog Case, Wardrobe or Temporary pane even when the
-/// server grants them (artifacts/zdd19-items-20261031 frame 23). Mog House
+/// server grants them. Mog House
 /// panes are unobserved and keep the server rule.
 pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
     use ffxi_proto::map::container as c;
@@ -293,7 +293,7 @@ pub fn select_active_window(
                 Some(next)
             }
             None => {
-                // The box reopens on its last row (zdd16-sort frames 57, 60).
+                // The box reopens on its last row.
                 focus.enter_sort(sort.cursor);
                 None
             }
@@ -909,7 +909,7 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
         });
 }
 
-/// The Auto prompt's rows; the prompt opens on No (zdd16-sort frame 20).
+/// The Auto prompt's rows; the prompt opens on No.
 const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
 const CONFIRM_TITLE: &str = "Commands";
 
@@ -1573,7 +1573,7 @@ fn role_value(
                         _ => false,
                     };
                     // The row bar marks the cursor; text keeps its colour, and
-                    // worn rows stay green (zdd15 frame 06).
+                    // worn rows stay green.
                     let color = if picked || lotted.get(list_idx) == Some(&true) {
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {
@@ -2168,7 +2168,7 @@ mod tests {
     #[test]
     fn items_window_hides_case_wardrobes_and_temp_outside_the_mog_house() {
         use ffxi_proto::map::container as c;
-        // Readability's grant (zdd19-items): case and wardrobes 80, no satchel.
+        // Readability's grant: case and wardrobes 80, no satchel.
         let mut snap = snapshot_with_bags(&[
             (c::LOC_INVENTORY, 30),
             (c::LOC_MOGCASE, 80),

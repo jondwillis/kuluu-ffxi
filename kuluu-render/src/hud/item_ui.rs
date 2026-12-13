@@ -80,7 +80,7 @@ pub(crate) fn focus_detail_with_footer(
         .and_then(|table| item_detail::lookup_static(&table, item_no));
     let detail = item_meta::compose_item_detail(item_no, focused_slot, snap, dat.clone());
     // The detail box titles an item by its log name, which the DAT reader fills
-    // from the menu name when absent (zdd15 frames 04-09).
+    // from the menu name when absent.
     let name = dat
         .as_ref()
         .map(|s| detail_title(&s.log_name))
@@ -110,8 +110,7 @@ pub fn focus_flags(
         .map_or(0, |s| s.flags)
 }
 
-/// Equipped items' list rows and detail titles (zdd15 frames 06 and 16, glyph
-/// core; kuluu-next-o5e).
+/// Equipped items' list rows and detail titles (glyph core).
 pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 255.0);
 
 /// Temporary items' list rows: a light salmon glyph core, about
@@ -157,8 +156,7 @@ pub fn is_equipped_linkshell(
         })
 }
 
-/// A log name with a capital first letter: "onion sword" reads "Onion sword"
-/// (17f frame 68, zdd15 frames 04-09).
+/// A log name with a capital first letter: "onion sword" reads "Onion sword".
 pub fn detail_title(log_name: &str) -> String {
     let mut chars = log_name.chars();
     match chars.next() {

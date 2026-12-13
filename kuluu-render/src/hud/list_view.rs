@@ -120,11 +120,11 @@ const SLOT_FOCUS_BOTTOM: Color = Color::srgb(192.0 / 255.0, 94.0 / 255.0, 64.0 /
 const SLOT_FOCUS_ICON_GAIN: LinearRgba = LinearRgba::rgb(4.01, 2.21, 1.95);
 
 /// The side pointer beside the gil field and the list cursor row: six
-/// animation groups (zdd.14.2).
+/// animation groups.
 pub(crate) const POINTER_SIDE: &str = "anc     anc_s   ";
 pub(crate) const POINTER_FRAMES: usize = 6;
 /// The reference steps the arrow forward one group every ~68 ms: two ticks
-/// of its 30 fps loop (artifacts/zdd14-2-pointer-20261101).
+/// of its 30 fps loop.
 pub(crate) const POINTER_FRAME_SECS: f32 = 1.0 / 15.0;
 
 /// Marks a list row's icon slot.

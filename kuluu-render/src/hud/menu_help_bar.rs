@@ -358,7 +358,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         },
         MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
         // The reference help bar is blank on the examine confirm and detail
-        // (artifacts/zdd-menus-20261029 frames 40 and 42).
+        // screens.
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
         // The help text on the prompt was not recorded.
         MenuKind::SessionExitConfirm { .. } => String::new(),
@@ -583,7 +583,7 @@ fn bag_counter(
         MenuKind::UsableItems => ffxi_proto::map::container::LOC_INVENTORY,
         _ => return None,
     };
-    // Gil rides slot 0 but is not an item: 6 items read "6/30" (zdd15-detail frame 04).
+    // Gil rides slot 0 but is not an item: 6 items read "6/30".
     if container == ffxi_proto::map::container::LOC_MOGLOCKER
         && snap.container(container).is_none_or(|c| c.capacity == 0)
         && crate::hud::item_screen::locker_opened_without_lease(snap, container)
@@ -695,7 +695,7 @@ pub fn update_menu_help_bar(
                             hint: hint.to_string(),
                         }
                     }
-                    // zdd16-sort frame 20.
+                    // The Auto prompt shows its own hint.
                     None if items && matches!(*item_focus, ItemMenuFocus::SortConfirm { .. }) => {
                         BarContent {
                             title: help_bar_title(l.kind).to_string(),
@@ -703,7 +703,7 @@ pub fn update_menu_help_bar(
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
-                    // zdd8-macros frames 08-20.
+                    // The macro editor shows its own hint.
                     None if matches!(
                         l.kind,
                         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
@@ -842,7 +842,6 @@ pub fn update_menu_help_bar(
                                     .as_ref()
                                     .map(|help| help.0.clone())
                                     .unwrap_or_default(),
-                                // zdd16-sort frame 36.
                                 MenuKind::Items
                                     if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
                                 {
@@ -899,8 +898,8 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        // The player pane is titled like the Items window, with its bag fill
-        // (zdd10-player-trade a/10); the NPC pane reads "Trade" (17f frame 15).
+        // The player pane is titled like the Items window, with its bag fill;
+        // the NPC pane reads "Trade".
         InputMode::Trade if sources.trade.as_ref().is_some_and(|t| t.open) => (
             Some(BarContent {
                 title: if sources.trade.as_ref().is_some_and(|t| t.player) {
@@ -1024,7 +1023,7 @@ pub fn update_menu_help_bar(
                 }),
             false,
         ),
-        // zdd8-macros frames 58-60: the held Ctrl/Alt bar. The K.O. prompt
+        // The held Ctrl/Alt bar. The K.O. prompt
         // owns the bar while the player is down (kuluu-next-ehv).
         InputMode::World => (
             sources
@@ -1885,7 +1884,7 @@ mod tests {
             containers: vec![ContainerView {
                 id: inv,
                 capacity: 58,
-                // Gil in slot 0 is not counted (zdd15-detail frame 04).
+                // Gil in slot 0 is not counted.
                 items: vec![
                     item(0, ffxi_proto::map::GIL_ITEM_NO),
                     item(1, 4096),

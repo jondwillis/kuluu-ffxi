@@ -100,7 +100,7 @@ pub const STATUS_ENTRIES: &[StatusEntry] = &[
 /// SAM, DRG, COR, PUP, DNC.
 const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
 
-/// Rows the reference draws dim (artifacts/vgn-status-20261030): the
+/// Rows the reference draws dim: the
 /// disabled screens, and Magic Skl. for a main job without magic. Only a WAR
 /// main was observed; the sub-job case is unobserved.
 pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
@@ -133,7 +133,7 @@ pub enum StatusPageOpen {
     None,
     Profile,
     /// Opened by Enter on Job Levels; the Status list keeps the cursor and
-    /// Escape closes only this panel (kuluu-next-vgn).
+    /// Escape closes only this panel.
     JobLevels,
     /// Opened by Enter on Combat Skl. or Craft Skl. like Job Levels
     /// (kuluu-next-zdd.9.1). Escape closing only the panel is unobserved.
@@ -234,7 +234,7 @@ pub struct StatusPageCell {
 }
 
 /// Reference frames: a titled panel under the help bar, aligned with its
-/// text segment, beside the Status list (vgn 07; zdd9 03, 13).
+/// text segment, beside the Status list.
 /// Draws the Status pages beside the Status list from [`StatusPageOpen`] and
 /// the snapshot. The HUD keeps the page selection, so omitting this plugin
 /// leaves the Status menu navigable without the side panel.
@@ -340,7 +340,7 @@ const CRAFT_SKILL_IDS: std::ops::RangeInclusive<u8> = 48..=57;
 /// CLISTATUS2 bit 15: capped; alone, the job cannot use the skill.
 const SKILL_CAPPED: u16 = 0x8000;
 /// xi.craftRank (vendor/server/scripts/enum/craft_rank.lua). Only Amateur is
-/// observed on screen (zdd9 frame 13).
+/// observed on screen.
 const CRAFT_RANKS: [&str; 16] = [
     "Amateur",
     "Recruit",
@@ -361,7 +361,7 @@ const CRAFT_RANKS: [&str; 16] = [
 ];
 
 /// (name, level) for each combat skill the job can use. The reference lists
-/// 16 for a WAR, omitting Katana, Great Katana and Guard (zdd9 frame 03),
+/// 16 for a WAR, omitting Katana, Great Katana and Guard,
 /// which CLISTATUS2 sends as a bare capped bit.
 pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'static str, u16)> {
     COMBAT_SKILL_IDS
@@ -376,7 +376,7 @@ pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'stat
         .collect()
 }
 
-/// (name, rank, level) for each craft (zdd9 frame 13: "Amateur (0)").
+/// (name, rank, level) for each craft, such as "Amateur (0)".
 pub fn craft_skill_entries(
     snap: &kuluu_snapshot::SceneSnapshot,
 ) -> Vec<(&'static str, &'static str, u16)> {
@@ -636,7 +636,7 @@ mod tests {
         t
     }
 
-    /// zdd9 frame 03: 16 skills, row-major pairs, Katana/Great Katana/Guard
+    /// 16 skills, row-major pairs, Katana/Great Katana/Guard
     /// omitted, all 0.
     #[test]
     fn combat_skills_grid_matches_the_reference_warrior() {
@@ -691,7 +691,7 @@ mod tests {
         assert!(combat_skill_entries(&snap).contains(&("Sword", 5)));
     }
 
-    /// zdd9 frame 13: ten crafts, each "Amateur (0)".
+    /// Ten crafts, each "Amateur (0)".
     #[test]
     fn craft_skills_grid_matches_the_reference() {
         let mut skill_base = warrior_skills();
@@ -747,7 +747,7 @@ mod tests {
         assert!(!mp.enabled, "Merit Points disabled");
     }
 
-    /// vgn frames s00-s13: Master Levels, Magic Skl. (WAR main), Merit Points,
+    /// Master Levels, Magic Skl. (WAR main), Merit Points,
     /// Job Points and Alter Ego Points draw dim; the rest do not.
     #[test]
     fn reference_dims_match_a_warrior() {

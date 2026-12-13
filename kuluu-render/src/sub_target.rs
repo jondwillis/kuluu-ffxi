@@ -170,7 +170,7 @@ pub fn action_flags(action: SubTargetAction) -> TargetFlags {
         // filters to mobs and enemy pets; range/claim rejections still land
         // on confirm.
         SubTargetAction::PickSub | SubTargetAction::TypedAttack => TargetFlags(TargetFlags::ENEMY),
-        // The reference offered NPCs only (zdd12-subtarget-20261030); PCs are unobserved.
+        // The reference offered NPCs only; PCs are unobserved.
         SubTargetAction::Trade { .. } => TargetFlags(TargetFlags::NPC),
         // `/check <st>` offered self, NPCs and monsters (kuluu-next-1yjl.30).
         SubTargetAction::HeldLine => TargetFlags(

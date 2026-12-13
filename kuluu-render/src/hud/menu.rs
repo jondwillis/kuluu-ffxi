@@ -1276,7 +1276,7 @@ pub fn inventory_rows(
         .map(|c| c.items.as_slice())
         .unwrap_or(&[])
         .iter()
-        // The reference lists no gil row (zdd15-detail frame 04).
+        // The reference lists no gil row.
         .filter(|slot| slot.item_no != ffxi_proto::map::GIL_ITEM_NO)
         .filter_map(|slot| {
             let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
@@ -1361,8 +1361,8 @@ pub fn items_auto_order(
 }
 
 /// The display order after a Manual move: the shown `rows` with the `picked`
-/// slot reinserted at row `to`, shifting the rows between by one
-/// (artifacts/zdd19-items-20261031 frames 12-17). Rows of other bags above
+/// slot reinserted at row `to`, shifting the rows between by one.
+/// Rows of other bags above
 /// `to`, such as temporary items, do not count toward the inventory position.
 pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<u8> {
     let to = rows
@@ -2996,7 +2996,7 @@ mod tests {
         assert_eq!(DynamicMenuAction::CastSpell { spell_id: 1 }.item_no(), None);
     }
 
-    /// zdd15-detail frame 04: the Items list skips the gil slot and keeps slot order.
+    /// The Items list skips the gil slot and keeps slot order.
     #[test]
     fn items_list_skips_gil_in_slot_order() {
         let rows = inventory_rows(
@@ -3060,9 +3060,8 @@ mod tests {
 
     #[test]
     fn items_auto_fallback_orders_usables_weapons_armor_then_the_rest() {
-        // zdd16-sort inventory: slots 1-6 Boots, Slacks, Tunic, Gloves,
-        // Onion Sword, Adventurer Cpn.; frame 29 is the Auto order. Meat
-        // Jerky and Fire Crystal lead it in the Gameplay consumers trial.
+        // Slots 1-6 hold Boots, Slacks, Tunic, Gloves, Onion Sword and
+        // Adventurer Cpn. Meat Jerky and Fire Crystal lead the Auto order.
         let mut rows: Vec<DynamicMenuRow> = [13005u16, 12883, 12631, 12754, 16534, 536, 4376, 4096]
             .into_iter()
             .enumerate()
@@ -3109,7 +3108,7 @@ mod tests {
         assert_eq!(row_slots(&rows), [1, 2, 3]);
     }
 
-    /// zdd19-items frames 12-17: Onion Sword picked on row 1 and dropped on
+    /// Onion Sword picked on row 1 and dropped on
     /// row 3 (Hume M Gloves) lands on row 3; Tunic and Gloves shift up.
     #[test]
     fn manual_move_inserts_the_picked_slot_at_the_target_row() {

@@ -230,7 +230,7 @@ fn format_races(races_mask: u16) -> String {
     if races_mask == 0 || races_mask & ALL_RACE_BITS == ALL_RACE_BITS {
         return ALL_RACES.to_string();
     }
-    // Hume male gear (zdd15 frames 04-07). Other single-race marks are unobserved.
+    // Hume male gear. Other single-race marks are unobserved.
     if races_mask == 0x0002 {
         return "H\u{2642}".to_string();
     }
@@ -255,10 +255,9 @@ fn format_races(races_mask: u16) -> String {
 }
 
 /// Defaults to Manual: the baseline reference (Config Inventory Sort OFF) lists
-/// the bag in slot order and never sorts on its own (zdd15-detail frame 04).
+/// the bag in slot order and never sorts on its own.
 /// `auto` turns on once the Auto prompt is answered Yes. `cursor` is the
-/// Options row the box reopens on: Auto first, then the last row used
-/// (artifacts/zdd16-sort-20261031 frames 12, 33, 57, 60).
+/// Options row the box reopens on: Auto first, then the last row used.
 ///
 /// `order` is the Inventory display order as slot indices. The reference
 /// keeps it client-side and per character across relogs; Auto Yes under
@@ -295,7 +294,7 @@ pub enum ItemMenuFocus {
     },
     /// Manual's move mode: the list owns the cursor ("Select item to move.").
     /// `picked` is the inventory slot Enter picked; the next Enter inserts it
-    /// at the cursor row (artifacts/zdd19-items-20261031 frames 12-17).
+    /// at the cursor row.
     Move {
         picked: Option<u8>,
     },
@@ -385,8 +384,8 @@ pub enum SortPaneKey {
     Other,
 }
 
-/// Handle one keypress while the Options box or its Auto prompt has focus
-/// (artifacts/zdd16-sort-20261031). Options: Up/Down wrap through
+/// Handle one keypress while the Options box or its Auto prompt has focus.
+/// Options: Up/Down wrap through
 /// [`SORT_OPTIONS`]; Confirm on Auto opens the prompt on No, on Manual enters
 /// move mode, on Recycle Bin is reported for the caller to open the bin; Exit
 /// returns to the list. Prompt: Up/Down toggle Yes/No; Yes sorts and returns
@@ -1207,7 +1206,7 @@ mod tests {
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
             None
         );
-        // The prompt opens on No (zdd16-sort frame 20).
+        // The prompt opens on No.
         assert_eq!(focus, ItemMenuFocus::SortConfirm { yes: false });
         assert!(!sort.auto);
         assert_eq!(sort_pane_key(&mut focus, &mut sort, SortPaneKey::Up), None);

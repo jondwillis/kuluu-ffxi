@@ -70,7 +70,7 @@ pub enum SubTargetAction {
     /// A typed attack parks on the current enemy and keeps Commands visible.
     TypedAttack,
     /// Root "Trade" with no current target: confirm makes the pick the target
-    /// and opens the pane, or refuses out of range (zdd12-subtarget-20261030).
+    /// and opens the pane, or refuses out of range.
     Trade {
         return_root_cursor: usize,
     },

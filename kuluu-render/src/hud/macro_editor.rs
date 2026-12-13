@@ -1,14 +1,13 @@
-//! Macro book editor grid (kuluu-next-zdd.8.2).
+//! Macro book editor grid.
 //!
-//! Observed in artifacts/zdd8-macros-20261031 frames 07-20 and 64-68: book
-//! Options Confirm opens two rows of ten buttons at the top, Ctrl1-0 over
+//! Book Options Confirm opens two rows of ten buttons at the top, Ctrl1-0 over
 //! Alt1-0. Left/Right wrap within a row. Down from Ctrl goes to Alt; Down from
 //! Alt goes to the next set's Ctrl row. Up mirrors it through the previous
 //! set's Alt row. Sets wrap 1..10. The set shown becomes the active set, and
 //! the editor reopens on it with the last slot. Escape returns to the book
 //! list. The help names the cursor macro ("Edit Macros" when empty) and the
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
-//! right; the edit window has "+ : Line Edit" (artifacts/zdd84-ref-20261031).
+//! right; the edit window has "+ : Line Edit".
 use bevy::prelude::*;
 
 use crate::hud::item_ui::{cursor_prefix, framed_box, text_font, theme};
@@ -22,7 +21,7 @@ pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
 pub const BUTTON_EDIT_OPTIONS: &[&str] = &["Copy", "Paste", "Delete"];
 pub const LINE_EDIT_LABEL: &str = "+ : Line Edit";
 pub const LINE_EDIT_OPTIONS: &[&str] = &["Copy Line", "Paste Line", "Delete Line"];
-/// Help text per option (zdd8 frames 75-80, zdd84 frames 07-24).
+/// Help text per option.
 pub const BUTTON_EDIT_HELP: &[&str] = &[
     "Copy macro button content into temporary memory.",
     "Paste macro button content from temporary memory.",
@@ -76,7 +75,7 @@ pub struct MacroClipboard {
 }
 
 /// Options box focus: the option row while a box has the cursor, and the row
-/// each box reopens on (zdd84 frames 15, 28, 37, 40).
+/// each box reopens on.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MacroOptionsFocus {
     pub button: Option<usize>,
@@ -125,7 +124,7 @@ impl MacroEditDraft {
 
 /// The help while the edit window is on top (frames 32-54): "Edit Macros"
 /// while editing or with no name, else the name. The text is empty, or the
-/// focused Line Edit option's help (zdd84 frames 19-24).
+/// focused Line Edit option's help.
 pub fn edit_window_help(draft: &MacroEditDraft, line_option: Option<usize>) -> (String, String) {
     let title = if draft.editing.is_some() || draft.draft.name.is_empty() {
         EDITOR_EMPTY_TITLE.to_string()
@@ -810,7 +809,7 @@ mod tests {
         );
     }
 
-    /// zdd84 frames 07, 15, 37: a focused option's help replaces the set
+    /// A focused option's help replaces the set
     /// caption, and the box reopens on Copy after the edit window.
     #[test]
     fn button_options_help_and_reopen_row() {
