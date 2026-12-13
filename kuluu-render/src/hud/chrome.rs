@@ -600,7 +600,7 @@ pub fn apply_panel_chrome(
                             commands
                                 .spawn((
                                     layer(Node {
-                                        border: UiRect::all(px(1)),
+                                        border: UiRect::all(px(2)),
                                         ..covering_layer()
                                     }),
                                     BorderColor::all(light),
