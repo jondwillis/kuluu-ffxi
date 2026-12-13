@@ -1,0 +1,14 @@
+{
+ "name": "blue-magic-list-first-row-zdd32-39",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797159032,
+ "ref": {
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

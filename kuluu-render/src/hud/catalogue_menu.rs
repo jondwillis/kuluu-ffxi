@@ -1215,6 +1215,8 @@ const COUNTER_CONTENT_WIDTH: f32 = 100.0;
 const COUNTER_PANE_HEIGHT: f32 = 42.0;
 const COUNTER_CELL_GAP: f32 = 6.0;
 const COUNTER_FONT_SIZE: f32 = 11.0;
+/// Rows of a catalogue list in one view; the reference spell lists show 12.
+const LIST_PAGE_ROWS: usize = 12;
 
 fn counter_font_size(label: &str, value: &str) -> f32 {
     let label_width = crate::ui_font::text_width_px(label, COUNTER_FONT_SIZE);
@@ -1615,10 +1617,12 @@ fn paint(
                         },
                     ));
                 } else {
-                    let start = cursor.saturating_sub(10);
-                    if let Some((top, height)) =
-                        super::list_view::thumb_geometry_for(start, projection.rows.len(), 11)
-                    {
+                    let start = cursor.saturating_sub(LIST_PAGE_ROWS - 1);
+                    if let Some((top, height)) = super::list_view::thumb_geometry_for(
+                        start,
+                        projection.rows.len(),
+                        LIST_PAGE_ROWS,
+                    ) {
                         panel
                             .spawn(super::list_view::scrollbar_dock())
                             .with_children(|dock| {
@@ -1655,8 +1659,12 @@ fn paint(
                             ..default()
                         })
                         .with_children(|rows| {
-                            for (slot, row) in
-                                projection.rows.iter().enumerate().skip(start).take(11)
+                            for (slot, row) in projection
+                                .rows
+                                .iter()
+                                .enumerate()
+                                .skip(start)
+                                .take(LIST_PAGE_ROWS)
                             {
                                 rows.spawn((
                                     Button,
