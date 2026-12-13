@@ -36,6 +36,7 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
         "first_particle_world": row.first_particle_world.map(|v| v.to_array()),
         "first_particle_local": row.first_particle_local.map(|v| v.to_array()),
         "origin": row.first_origin.to_array(),
+        "frame_yaw": row.first_frame_yaw,
     });
     if elements {
         json["elements"] = row
