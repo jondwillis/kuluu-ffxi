@@ -1060,6 +1060,8 @@ fn spawn_owned_counter(layer: &mut ChildSpawnerCommands) {
         .spawn((
             TradeCounterOwned,
             Pickable::IGNORE,
+            // Behind the digit cells and labels spawned earlier in the same layer.
+            ZIndex(-1),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
