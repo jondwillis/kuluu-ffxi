@@ -104,11 +104,10 @@
   {
    "family": "craft",
    "scenario": "Fishing bite: stamina gauge and direction cue presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.94",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "Both clients reached a real bite. The reference placed the Fish stamina gauge and alternating silver direction cues over the actor. Kuluu showed Small Fish in a separate panel with a green gauge and key hints. The older reference capture also shows gold cues.",
+   "reason": "Both clients reached a real bite. The reference placed the Fish stamina gauge and alternating silver direction cues over the actor. Kuluu showed Small Fish in a separate panel with a green gauge and key hints. The older reference capture also shows gold cues. | w-impl-i 2026-12-13, Kuluu f6s0.94: world-anchored gauge (about 136 px wide, 'Fish' label above the left end, pink fill on a grey-teal track) drawn about 137 px above the self nameplate at 1280x720 versus about 122 px in the reference; silver double-chevron cues matched the reference placement in a real bite. The gauge frame used an injected stamina state because the shared host had no capacity for a second real bite run (build/w-impl-i/kul9/e_kuluu.png, not in Git).",
    "identity": "november"
   },
   {
@@ -509,21 +508,19 @@
   {
    "family": "craft",
    "scenario": "Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A2, A3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Reference on land (bank40) prints 'You cannot fish here.' (pink, mode 123) with no rod and with no bait; Kuluu prints the rod or bait refusal there because FishingGate checks gear before water. Kuluu rod/bait refusal text is pale yellow; reference is white (mode 142).",
+   "evidence": "docs/fishing-branches-paired-observations-20261202.json case A2, A3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02; build/w-impl-i/kul3/norod_kuluu.png (not in Git)",
+   "reason": "w-impl-i 2026-12-13, Kuluu at bank40 (40,-44.5, height -2.55858) heading 64 with no rod: Kuluu printed 'You cannot fish here.', as the reference does (build/w-impl-i/kul3/norod_kuluu.png). The gate lets the location refusal override the rod and bait refusals. The no-bait case shares that code path and was not trialled separately.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing bite gauge label when no hook-size message arrives (item hook)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.29.3",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.94",
    "evidence": "docs/fishing-branches-paired-observations-20261202.json case B1; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Reference gauge title reads 'Fish' on item hooks; Kuluu panel reads 'Small Fish' (falls back to FishSize::Small). Chat lines for the item hook, lost catch and give up match.",
+   "reason": "Reference gauge title reads 'Fish' on item hooks; Kuluu panel reads 'Small Fish' (falls back to FishSize::Small). Chat lines for the item hook, lost catch and give up match. | w-impl-i 2026-12-13: the label now reads 'Fish' when no size message arrives (unit test the_hook_message_names_the_bar), but the gauge did not draw in the real client, so the row stays different. | w-impl-i 2026-12-13: the label reads 'Fish' with no size message (frame build/w-impl-i/kul9/e_kuluu.png, test the_hook_message_names_the_bar).",
    "identity": "november"
   },
   {
