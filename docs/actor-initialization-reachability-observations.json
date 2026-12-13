@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.2",
+  "scope": "Reachability of repeated initialization-task starts, and live registration invariants of initialization tasks during zone teardown and logout. Guest addresses stay in the private recipes.",
+  "identity": {
+    "static_builds": [
+      {
+        "build": "October",
+        "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+        "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+      },
+      {
+        "build": "November",
+        "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+        "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28"
+      }
+    ],
+    "live": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_build": "30261102_0",
+      "profile": "baseline",
+      "server": "local lock-server copy, slot 1",
+      "character": "Surveythrr",
+      "date": "2026-12-13"
+    }
+  },
+  "provenance": {
+    "authority": "Identified original images and the pinned executable reference. No community implementation or reconstructed source is used.",
+    "predecessors": [
+      "docs/actor-initialization-task-observations.json",
+      "docs/actor-initialization-scheduler-observations.json",
+      "docs/actor-retirement-task-observations.json",
+      "docs/actor-initialization-caller-audit.json",
+      "docs/actor-initialization-overlap-controlled-20261124.json"
+    ],
+    "local_reference_changes": "none",
+    "writes_to_guest": false
+  },
+  "static_reachability": {
+    "method": "Direct near-call graph over every metadata function in both builds, with receiver-provenance classification at each call site and a full-image literal scan.",
+    "findings": [
+      "Both builds have the same ten direct start sites, and no address literal or export of the start helper. No indirect route to the helper was found.",
+      "Each start site passes the receiver of its own enclosing function. Nine enclosing functions have a constructor shape: a virtual-table store into the receiver and, for most, a return of the receiver.",
+      "The tenth enclosing function is a factory. It allocates managed actor storage, runs the base actor constructor on it, and starts the task on that new object.",
+      "Every direct caller of the nine constructors passes storage that the managed allocator returned immediately before, followed by the common scheduler-node preparation.",
+      "Three constructor-shaped wrappers pass their own receiver to a start-calling constructor. They have no direct caller and no address literal in either build.",
+      "No start-calling function reaches another start-calling function through direct calls within six levels. No constructor chain starts two tasks on one object.",
+      "One constructor address pattern occurs once in a non-code section. In the November build it is unaligned. It is not treated as a call route."
+    ],
+    "conclusion": "Through every identified direct route, a start runs once, during construction of a newly allocated actor. The repeated-start counterexample needs an injected second start.",
+    "limits": [
+      "Static scan only. Calls through computed targets outside the metadata, and self-modifying code, are not excluded.",
+      "One start site is conditional on a predicate call. That condition does not repeat the start."
+    ],
+    "receipts": {
+      "graph_recipe_sha256": "5fe8ff7ac0b4df2318593dbbbde7ca68ecdec1ae79876664b0a83c6e3acf9251",
+      "graph_report_sha256": "81ee6f557259faa9beee68f3e1179ee2fab2b9c1eb97bceaccf7b48aed2e6171",
+      "receiver_recipe_sha256": "64db7ce4ad67224a2f108c9bf6d13d82a614d40541b3b4d78696bd18766d176d",
+      "receiver_report_sha256": "389c62524d2b6e44ecef1d545abaf40f9707280cf2b880277f8370862cd8d4fc",
+      "literal_recipe_sha256": "c08dc4def3707b385d4055d903814177f2d683344cea374eb310ddbc601ad2bb"
+    }
+  },
+  "live_census": {
+    "method": "A read-only control-port Lua template walks the scheduler task list about ten times a second. For each initialization task it reads the owner actor, the phase and the owner's task field. It also checks that the owner is a registered scheduler node. Two code signature words are checked first.",
+    "invariants_checked": [
+      "Each registered initialization task is named by its owner actor's task field.",
+      "Each owner actor is still a registered scheduler node.",
+      "No two registered initialization tasks share an owner.",
+      "The shared active pointer is empty or names a registered initialization task."
+    ],
+    "scenarios": [
+      {
+        "name": "zone change between two open-field zones",
+        "samples": 521,
+        "max_concurrent_tasks": 1,
+        "observation": "One task appeared at zone-in and completed within about one second."
+      },
+      {
+        "name": "zone change into a town",
+        "samples": 881,
+        "max_concurrent_tasks": 3,
+        "observation": "A second GM zone line sent 2.2 s after the first was not applied. Three tasks ran at once on three actors, in phases one and two."
+      },
+      {
+        "name": "zone change while initialization tasks are pending",
+        "samples": 2181,
+        "max_concurrent_tasks": 20,
+        "observation": "Five zone changes were sent as soon as a task was seen. In two of them, 7 and 15 tasks still waited on readiness in the last sample before teardown. In the next sample the scheduler list fell from over 600 nodes to 22, and no initialization task remained."
+      },
+      {
+        "name": "logout to character selection",
+        "samples": 171,
+        "max_concurrent_tasks": 0,
+        "observation": "No initialization task stayed registered after the session left the zone. The shared active pointer stayed empty."
+      }
+    ],
+    "result": "No sample broke any checked invariant. Up to 20 actors initialized concurrently. The shared active pointer named one task at a time, while other tasks advanced. It is not a serialization of all actors.",
+    "limits": [
+      "Sampling is about ten times a second, not every frame. A violation shorter than one sample interval would not be seen.",
+      "Process exit after an unclean disconnect cannot be sampled. Logout and zone teardown are the observed retirement routes.",
+      "Readiness failure was not reproduced live. Every observed task completed or was torn down with its actor.",
+      "The phase-one and phase-two meanings come from the predecessor task observations."
+    ],
+    "receipts": {
+      "census_recipe_sha256": "fb7d00d537ccf20d77a28aa1ab36d523fa58bcf0dd449a715e670e42b8e2c4fb",
+      "trigger_recipe_sha256": "5edd9f21b5a57b1e1bd6ad39aaf1c992a95341968716a16f53e3f6052247d4c1",
+      "zone_samples_sha256": "50156b2a815e562faef0519bf44649abdc026e21995398b3e1d6e744c66583c7",
+      "town_samples_sha256": "8401050c99e553313457509623438c2dab9c7890c4706b3f5408d5fd12483761",
+      "pending_teardown_samples_sha256": "4deaa21402d8cdfaa5e31029163aaeb666f2819c731ceebad748bc9886994616",
+      "logout_samples_sha256": "ccf55bc36cb66d8a359a36f199e40d3eed6a0f568b236f4f1e0a54d90a75defc"
+    }
+  },
+  "qualification": {
+    "overlap": "A previous task can stay registered after the actor field is replaced only after an injected second start. No identified original route makes a second start, and the live census saw none.",
+    "callback_lifetime": "On observed routes, a task never outlived its actor. The controlled counterexample remains valid only for an injected second start. Its scope is that injected overlap, not ordinary play.",
+    "disconnect_and_replacement": "Zone teardown with pending tasks and logout retire each task with its actor. The controlled single-start retirement cases agree.",
+    "admission": "Several actors can be in the callback and readiness phases at once. The shared active pointer gates only the category-zero admission described in the predecessor task observations.",
+    "readiness_failure": "Controlled fixtures show that a task waits without a timeout while its source is pending or invalid. Actor retirement then removes it. No live failure was reproduced."
+  },
+  "policy": {
+    "baseline": [
+      "Each actor owns at most one deferred initialization. It starts when the actor is constructed.",
+      "Initialization state lives with the actor and is removed when the actor is despawned. This covers zone teardown, logout and disconnect.",
+      "Initialization waits for source readiness without a timeout. It completes, or ends with its actor.",
+      "Several actors may initialize concurrently. Do not model the shared active pointer as a global mutex.",
+      "One owner publishes each actor's look. A new publication replaces and cancels the previous one on that actor."
+    ],
+    "repeated_start": "Kuluu replaces an earlier pending initialization when a second start arrives for the same actor. The original cannot reach that case on any identified route, so this produces no observable difference. If a future observation finds a live repeated start, its reason class is reference-defect.",
+    "enhancement": "An enhanced profile may add diagnostics for an initialization that stays pending. It must not change completion, cancellation or the visible arrival.",
+    "native_status": "Kuluu verification remains open. A paired actor arrival and zone-teardown trial must match before any scorecard row moves."
+  }
+}
