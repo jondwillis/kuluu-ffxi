@@ -2329,6 +2329,9 @@ fn handle_sub_packet(
                     });
                 }
                 mog.nation = Some(cs.nation);
+                if let Ok(evaluation) = ffxi_proto::unity_info::UnityEvaluation::decode(sub.data) {
+                    let _ = event_tx.send(AgentEvent::UnityEvaluationReceived { evaluation });
+                }
                 let _ = event_tx.send(AgentEvent::CharStatsUpdated {
                     stats: crate::state::CharStatsRaw {
                         hp_max: cs.hp_max,
@@ -2555,6 +2558,9 @@ fn handle_sub_packet(
             }
         }
         s2c::MISCDATA => {
+            if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
+            }
             if let Ok(Some(misc)) = ffxi_proto::monstrosity::MonstrosityMisc::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::MonstrosityMiscReceived {
                     misc: Box::new(misc),

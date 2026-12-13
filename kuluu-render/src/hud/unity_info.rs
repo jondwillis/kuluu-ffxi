@@ -34,6 +34,8 @@ const TOP_PADDING: Length = Length::points(8.0);
 const TEXT_INSET: Length = Length::points(16.0);
 /// A setting label sits right of its orb.
 const SETTING_INSET: Length = Length::points(41.0);
+/// Where an information row's value column starts, from the text inset.
+const VALUE_COLUMN: Length = Length::points(250.0);
 const ORB_LEFT: Length = Length::points(22.0);
 const ORB_LIT: Length = Length::points(14.0);
 const ORB_DIM: Length = Length::points(8.0);
@@ -54,6 +56,8 @@ pub struct UnityInfoPresentationAvailable;
 pub struct UnityInfoView {
     /// The setting row that holds the current Unity chat setting.
     pub current_setting: Option<MenuRowId>,
+    /// The value drawn in the column right of an information row's label.
+    pub values: Vec<(MenuRowId, String)>,
 }
 
 #[derive(Component)]
@@ -65,7 +69,11 @@ struct DrawKey {
     rows: Vec<(MenuRowId, String)>,
     cursor: usize,
     current: Option<MenuRowId>,
+    values: Vec<(MenuRowId, String)>,
 }
+
+#[derive(Component)]
+struct ValueText;
 
 #[derive(Component)]
 struct Row {
@@ -133,6 +141,7 @@ fn update_surface(
             .collect(),
         cursor,
         current: view.current_setting,
+        values: view.values.clone(),
     };
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
@@ -152,6 +161,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::vertical(TOP_PADDING.val());
     let (cursor, current) = (key.cursor, key.current);
+    let values = key.values.clone();
     commands
         .spawn((
             crate::components::InGameEntity,
@@ -206,12 +216,28 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     if setting {
                         spawn_orb(line, current == Some(row.id));
                     }
-                    line.spawn((
+                    let value = values.iter().find(|(id, _)| *id == row.id);
+                    let mut label = line.spawn((
                         Text::new(row.label.clone()),
                         style::text_font(text_size::BODY),
                         style::text_outline(),
                         TextColor(if selected { CURSOR_ROW } else { theme::TEXT }),
                     ));
+                    if value.is_some() {
+                        label.insert(Node {
+                            min_width: VALUE_COLUMN.val(),
+                            ..default()
+                        });
+                    }
+                    if let Some((_, value)) = value {
+                        line.spawn((
+                            ValueText,
+                            Text::new(value.clone()),
+                            style::text_font(text_size::BODY),
+                            style::text_outline(),
+                            TextColor(theme::TEXT),
+                        ));
+                    }
                 });
             }
         });
@@ -350,6 +376,21 @@ mod tests {
             texts(&mut app),
             [HEADING, "Current Unity:  Pieuje", "Active", "Inactive"]
         );
+    }
+
+    #[test]
+    fn a_value_draws_in_its_own_text_after_the_label() {
+        let mut app = app();
+        app.world_mut().resource_mut::<UnityInfoView>().values =
+            vec![(MenuRowId(10), "10  3pt".into())];
+        app.update();
+        let values: Vec<_> = app
+            .world_mut()
+            .query_filtered::<&Text, With<ValueText>>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect();
+        assert_eq!(values, ["10  3pt"]);
     }
 
     #[test]

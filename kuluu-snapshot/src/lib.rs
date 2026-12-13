@@ -216,7 +216,8 @@ pub use self_chat::*;
 // v124: EventActorFlag::Talk carries its listener and LookAtPoint its two angles;
 // EventActorFlags.talk_listener, look_pitch and look_yaw hold them for the head look.
 // v125: SceneSnapshot.event_scene_sub_area and CutsceneCue::SceneSubArea (0x75 case 0).
-pub const PROTOCOL_VERSION: u32 = 125;
+// v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
+pub const PROTOCOL_VERSION: u32 = 126;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1659,6 +1660,9 @@ pub struct SceneSnapshot {
     /// difference.
     #[serde(default)]
     pub roe_active_log: Option<RoeActiveLog>,
+    /// The Unity Information values received this session.
+    #[serde(default)]
+    pub unity_info: UnityInfoValues,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -4200,6 +4204,7 @@ mod tests {
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
+            unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
@@ -4499,7 +4504,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 125;
+        const VERSION: u32 = 126;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4993,6 +4998,7 @@ mod tests {
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
+            "unity_info",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -5522,5 +5528,106 @@ mod preparation_receipt_tests {
                 matches!(decoded, ViewerEvent::ActionStarted { first_value, animation: Some(987), .. } if first_value == value)
             );
         }
+    }
+}
+
+/// The Unity Information values: the evaluation fields of s2c 0x061 and the
+/// ranking arrays of s2c 0x063 type 7. Each array holds the header word and
+/// the words of Unity 1 to 11 as sent.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnityInfoValues {
+    pub unity_points: Option<u16>,
+    pub partial_personal: Option<u16>,
+    pub personal: Option<u16>,
+    /// Member counts, previous then current period.
+    pub members: [Option<[u32; 12]>; 2],
+    /// Points, previous then current period.
+    pub points: [Option<[u32; 12]>; 2],
+}
+
+/// The rank and points the Unity Information page shows for one list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UnityStanding {
+    pub rank: u32,
+    pub points: u32,
+}
+
+impl UnityInfoValues {
+    /// The points shown for `unity` (1 to 11) in one period. The reference
+    /// reads each Unity one word before the server writes it, so Unity 1
+    /// reads the header words and Unity n reads Unity n-1. The value is the
+    /// points over the members, rounded down.
+    fn shown_points(&self, period: usize, unity: usize) -> Option<u32> {
+        let members = self.members[period]?[unity - 1];
+        let points = self.points[period]?[unity - 1];
+        Some(points.checked_div(members).unwrap_or(0))
+    }
+
+    /// The rank and points of `unity` in the current (`partial`) or
+    /// previous period. The rank counts the Unities that show more points.
+    /// None until both arrays of the period have arrived.
+    pub fn standing(&self, unity: u8, partial: bool) -> Option<UnityStanding> {
+        let period = usize::from(partial);
+        let unity = usize::from(unity);
+        if !(1..=11).contains(&unity) {
+            return None;
+        }
+        let points = self.shown_points(period, unity)?;
+        let mut greater = 0;
+        for other in 1..=11 {
+            if self.shown_points(period, other)? > points {
+                greater += 1;
+            }
+        }
+        Some(UnityStanding {
+            rank: greater + 1,
+            points,
+        })
+    }
+}
+
+#[cfg(test)]
+mod unity_info_tests {
+    use super::*;
+
+    fn run_g() -> UnityInfoValues {
+        let prev = [3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41];
+        let mut values = UnityInfoValues::default();
+        let (mut members, mut previous, mut current) = ([264; 12], [0x207; 12], [0x208; 12]);
+        for i in 0..11 {
+            members[i + 1] = 1;
+            previous[i + 1] = prev[i];
+            current[i + 1] = prev[10 - i];
+        }
+        members[0] = 0x108;
+        previous[0] = 0x207;
+        current[0] = 0x208;
+        values.members = [Some(members); 2];
+        values.points = [Some(previous), Some(current)];
+        values
+    }
+
+    #[test]
+    fn run_g_unity_2_matches_the_recorded_reference() {
+        let values = run_g();
+        // Unity 2 reads the server row of Unity 1, whose first-listed member count is the header slot.
+        let ranking = values.standing(2, false).unwrap();
+        let partial = values.standing(2, true).unwrap();
+        assert_eq!((ranking.rank, ranking.points), (10, 3));
+        assert_eq!((partial.rank, partial.points), (1, 41));
+    }
+
+    #[test]
+    fn unity_1_reads_the_header_words_as_one_point() {
+        let values = run_g();
+        assert_eq!(values.standing(1, false).unwrap().points, 1);
+    }
+
+    #[test]
+    fn the_ranking_waits_for_both_arrays() {
+        let mut values = run_g();
+        values.points[1] = None;
+        assert!(values.standing(2, true).is_none());
+        assert!(values.standing(2, false).is_some());
     }
 }

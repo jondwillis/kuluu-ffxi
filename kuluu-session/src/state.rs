@@ -682,6 +682,9 @@ pub struct SessionState {
     /// The Records of Eminence log from the last s2c 0x111 of this session.
     #[serde(default)]
     pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
+    /// The Unity Information values; cleared on disconnect.
+    #[serde(default)]
+    pub unity_info: kuluu_snapshot::UnityInfoValues,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -2672,6 +2675,30 @@ impl SessionState {
                 });
                 true
             }
+            AgentEvent::UnityEvaluationReceived { evaluation } => {
+                let info = &mut self.unity_info;
+                let next = (
+                    Some(evaluation.unity_points),
+                    Some(evaluation.partial_personal),
+                    Some(evaluation.personal),
+                );
+                let changed = (info.unity_points, info.partial_personal, info.personal) != next;
+                (info.unity_points, info.partial_personal, info.personal) = next;
+                changed
+            }
+            AgentEvent::UnityRankingReceived { record } => {
+                use ffxi_proto::unity_info as unity;
+                let slot = match record.key {
+                    unity::KEY_MEMBERS_PREVIOUS => &mut self.unity_info.members[0],
+                    unity::KEY_MEMBERS_CURRENT => &mut self.unity_info.members[1],
+                    unity::KEY_POINTS_PREVIOUS => &mut self.unity_info.points[0],
+                    unity::KEY_POINTS_CURRENT => &mut self.unity_info.points[1],
+                    _ => return false,
+                };
+                let changed = *slot != Some(record.words);
+                *slot = Some(record.words);
+                changed
+            }
             AgentEvent::RoeActiveLogReceived { log } => {
                 let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());
@@ -3035,8 +3062,10 @@ impl SessionState {
                     || self.conquest_world.is_some()
                     || self.conquest_points.is_some()
                     || self.synthesis_result.is_some()
-                    || self.roe_active_log.is_some();
+                    || self.roe_active_log.is_some()
+                    || self.unity_info != Default::default();
                 self.roe_active_log = None;
+                self.unity_info = Default::default();
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.synthesis_result = None;
@@ -4386,6 +4415,14 @@ pub enum AgentEvent {
     /// The own Monstrosity record from an s2c 0x044 record of job 23.
     MonstrosityRecordReceived {
         record: ffxi_proto::monstrosity::MonstrosityRecord,
+    },
+    /// The accolade fields of an s2c 0x061.
+    UnityEvaluationReceived {
+        evaluation: ffxi_proto::unity_info::UnityEvaluation,
+    },
+    /// An s2c 0x063 type 7 ranking array of the Unity Information page.
+    UnityRankingReceived {
+        record: ffxi_proto::unity_info::RankingRecord,
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {

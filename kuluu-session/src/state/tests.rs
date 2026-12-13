@@ -3155,6 +3155,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
+        AgentEvent::UnityEvaluationReceived { .. } => (),
+        AgentEvent::UnityRankingReceived { .. } => (),
         AgentEvent::MogHouse2fUnlockUpdated { .. } => (),
         AgentEvent::MogHouseGuestUpdated { .. } => (),
         AgentEvent::StorageAccessUpdated { .. } => (),
