@@ -76,6 +76,8 @@ const MSG_SKILL_DAMAGE: u16 = 185;
 const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 /// "<caster> defeats <target>."
 const MSG_DEFEATS: u16 = 6;
+/// "<player> was defeated by the <monster>."
+const MSG_PLAYER_DEFEATED_BY: u16 = 97;
 /// "<target> recovers N HP."
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> casts <spell>. <target> recovers N HP."
@@ -170,6 +172,11 @@ pub(super) fn battle_log_mode(
     }
     if message_num == MSG_DEFEATS && caster == self_id && !on_self {
         return Some(36);
+    }
+    // The player's own death line, pink (mode 38) in the paired trial of
+    // kuluu-next-f6s0.19.7.
+    if message_num == MSG_PLAYER_DEFEATED_BY && (caster == self_id || on_self) {
+        return Some(38);
     }
     let by_self = caster == self_id && !on_self;
     let caster_in_party = caster != self_id && party.contains(caster);
@@ -274,6 +281,9 @@ mod tests {
         assert_eq!(mode(MSG_EXP_GAINED, ME, ME), Some(131));
         assert_eq!(mode(MSG_LEVEL_UP, ME, ME), Some(121));
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), None);
     }
 
     #[test]
