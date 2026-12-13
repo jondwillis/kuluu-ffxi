@@ -161,8 +161,10 @@ class WorktreesTest(unittest.TestCase):
     def report(self, owners=frozenset(), **over):
         lines = []
         opts = dict(prune_merged=False, include_equivalent=False, verbose=False, min_age=0)
+        self.archived = []
         claim_reap.worktrees_command(Namespace(**{**opts, **over}), runner=self.runner, root=self.root,
-                                     busy={self.paths["busy"]}, out=lines.append, owners=set(owners))
+                                     busy={self.paths["busy"]}, out=lines.append, owners=set(owners),
+                                     archive=lambda row, root: self.archived.append(row))
         return "\n".join(lines)
 
     def removed(self):
@@ -185,18 +187,39 @@ class WorktreesTest(unittest.TestCase):
 
     def test_equivalent_patches_prune_only_on_flag(self):
         self.report(prune_merged=True, include_equivalent=True)
-        self.assertEqual(sorted(self.removed()), sorted([self.paths["merged"], self.paths["equiv"]]))
+        self.assertEqual(sorted(self.removed()), sorted([self.paths["merged"], self.paths["equiv"], self.paths["evid"]]))
 
     def test_busy_dirty_and_stranded_are_kept(self):
         self.report(prune_merged=True, include_equivalent=True)
         for name in ("stranded", "dirty", "busy"):
             self.assertNotIn(self.paths[name], self.removed())
 
-    def test_ignored_artifacts_keep_the_worktree_and_noise_does_not(self):
+    def test_ignored_artifacts_are_archived_before_the_worktree_goes(self):
         text = self.report(prune_merged=True, include_equivalent=True)
-        self.assertNotIn(self.paths["evid"], self.removed())
+        self.assertEqual([row["path"] for row in self.archived], [self.paths["evid"]])
+        self.assertIn(self.paths["evid"], self.removed())
         self.assertIn("artifacts/zdd.74-c7a1", text)
-        self.assertIn(self.paths["equiv"], self.removed())
+
+    def test_a_failed_archive_keeps_the_worktree(self):
+        def fail(row, root):
+            raise OSError("disk full")
+        lines = []
+        opts = Namespace(prune_merged=True, include_equivalent=True, verbose=False, min_age=0)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append,
+                                     owners=set(), archive=fail)
+        self.assertNotIn(self.paths["evid"], self.removed())
+        self.assertIn("archive failed", "\n".join(lines))
+
+    def test_archive_moves_files_and_skips_links(self):
+        tree = Path(self.tmp.name) / "tree"
+        (tree / "build" / "w1").mkdir(parents=True)
+        (tree / "build" / "w1" / "frame.png").write_text("x")
+        (tree / "build" / "shared").symlink_to(self.root)
+        row = {"path": str(tree), "branch": "b/w1", "ignored": ["build/w1/", "build/shared", "build/gone.log"]}
+        with unittest.mock.patch.dict(os.environ, {"KULUU_TRIAL_TIMING_DIR": str(self.root / "timing")}):
+            self.assertEqual(claim_reap.archive_ignored(row, self.root), 1)
+        self.assertTrue((self.root / "build/worktree-archive/b_w1/build/w1/frame.png").is_file())
+        self.assertTrue((tree / "build" / "shared").is_symlink())
 
     def test_a_live_lease_owner_named_in_the_branch_keeps_the_worktree(self):
         self.report(prune_merged=True, owners={"b-merged"})

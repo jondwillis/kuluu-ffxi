@@ -15,7 +15,8 @@ A claim with no assignee is only listed; `--include-unassigned` reopens it.
 
 `worktrees` lists git worktrees whose branch holds commits that main lacks, with an owner hint,
 the last commit date, and whether the tree is clean. `--prune-merged` removes each worktree that
-is clean, unlocked, unused, and fully merged into main. It never forces and never deletes a branch.
+is clean, unlocked, unused, and fully merged into main. It first moves the worktree's ignored files to
+build/worktree-archive/<branch> in the main checkout. It never forces and never deletes a branch.
 
 The goal loop in scripts/goal runs `worktrees --prune-merged` about hourly, so the manual run is a fallback.
 `--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease, and one with
@@ -30,6 +31,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -220,7 +222,9 @@ def parse_worktrees(text):
     return entries
 
 
-IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache", ".beads.gate.lock", ".beads/.local_version")
+IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache", ".beads.gate.lock", ".beads/.local_version",
+                 ".beads/redirect", ".beads/last-touched")
+ARCHIVE = "build/worktree-archive"
 # Storage hygiene deletes an idle worktree's whole target/, with this tracked marker inside it.
 TARGET_MARKER = "target/.metadata_never_index"
 
@@ -265,6 +269,32 @@ def inspect_worktrees(root, runner, busy):
     return rows
 
 
+def archive_ignored(row, root):
+    """Move a worktree's ignored files to build/worktree-archive/<branch> in the main checkout. Return the count.
+
+    Scratch frames and logs may exist nowhere else, so the prune keeps them. Links to shared resources are not copied.
+    """
+    tree = Path(row["path"])
+    try:
+        import trial_timing
+        trial_timing.migrate_strays(trial_timing.log_dir(), tree.parent)
+    except Exception:  # timing rows that stay are archived with the rest
+        pass
+    target = Path(root) / ARCHIVE / row["branch"].replace("/", "_")
+    moved = 0
+    for name in row["ignored"]:
+        source = tree / name.rstrip("/")
+        if source.is_symlink() or not source.exists():
+            continue
+        place = target / name.rstrip("/")
+        if place.exists():
+            place = place.with_name(f"{place.name}.{int(time.time())}")
+        place.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), str(place))
+        moved += 1
+    return moved
+
+
 def busy_directories():
     output = run(["lsof", "-a", "-d", "cwd", "-Fn"]).stdout
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
@@ -303,7 +333,7 @@ def leased_by(row, owners):
 
 
 def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None, activity=last_activity,
-                      clock=time.time):
+                      clock=time.time, archive=archive_ignored):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
     if args.prune_merged:
         owners = lease_owner_names() if owners is None else owners
@@ -325,10 +355,10 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
             f"{'  locked' if row['locked'] else ''}{'  ignored files: ' + ', '.join(row['ignored'][:3]) if row['ignored'] else ''}  owner {row['hint']}  \"{row['subject']}\"")
     candidates = merged + (equivalent if args.include_equivalent else [])
     removable = [r for r in candidates if r["clean"] and not r["locked"] and not r["busy"]
-                 and not r["ignored"] and not r.get("leased") and not r.get("recent")]
-    held = [r for r in candidates if r["clean"] and r["ignored"]]
+                 and not r.get("leased") and not r.get("recent")]
+    held = [r for r in removable if r["ignored"]]
     if held:
-        out(f"Kept for ignored files (artifacts may exist nowhere else; a human decides): {len(held)}")
+        out(f"Ignored files move to {ARCHIVE}/<branch> before the removal: {len(held)}")
         for row in held:
             out(f"  ignored files {row['path']}: {', '.join(row['ignored'][:3])}")
     out(f"Clean, unlocked, unused, and merged{' or equivalent' if args.include_equivalent else ''}: {len(removable)}")
@@ -336,6 +366,13 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
     for row in removable:
         out(f"  {'removing' if args.prune_merged else 'would remove'} {row['path']}  [{row['branch']}]")
         if args.prune_merged:
+            if row["ignored"]:
+                try:
+                    archive(row, root)
+                except OSError as error:
+                    failed += 1
+                    out(f"    kept: archive failed: {error}")
+                    continue
             runner(["git", "checkout", "--", TARGET_MARKER], cwd=row["path"])
             done = runner(["git", "worktree", "remove", row["path"]], cwd=root)
             if done.returncode:
@@ -364,7 +401,8 @@ def build_parser():
     claims.add_argument("--apply", action="store_true", help="Run the bd writes. The default prints them.")
     trees = sub.add_parser("worktrees", help="Report stranded worktrees.")
     trees.add_argument("--prune-merged", action="store_true",
-                       help="Remove clean worktrees that main fully contains. Never forces, never deletes a branch.")
+                       help="Remove clean worktrees that main fully contains, after archiving their ignored files. "
+                            "Never forces, never deletes a branch.")
     trees.add_argument("--min-age", type=seconds, default=DEFAULT_MIN_AGE,
                        help="With --prune-merged, keep a worktree with activity within this time (default 6h).")
     trees.add_argument("--include-equivalent", action="store_true",
