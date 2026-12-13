@@ -1,6 +1,6 @@
 //! Auth-server TLS trust for saved server profiles (kuluu-next-ybj).
 //!
-//! Private servers present self-signed certificates — LSB's are X.509 v1,
+//! Server contract: private servers present self-signed certificates — LSB's are X.509 v1,
 //! which webpki will not parse — so trust is a SHA-256 certificate pin rather
 //! than a CA chain. The pin is either supplied from the profile's saved trust
 //! record or taken on first use. Handshake signatures are always verified

@@ -112,8 +112,8 @@ pub(crate) enum CellOverlay<'a> {
 /// and child order decides which of the two is on top. A slot name goes
 /// *under* the art, so an equipped slot reads as its gear and an empty one as
 /// its name; a stack count goes over it, because a count the art hides counts
-/// nothing. Observed on the horizonxi-2023 client
-/// (.agents/skills/retail-observe/references/vanilla-menu-spec.md,
+/// nothing. Unverified lead: seen on a private-server client (horizonxi-2023);
+/// notes in (.agents/skills/retail-observe/references/vanilla-menu-spec.md,
 /// "`/check` on a player → wares + gear").
 pub(crate) fn spawn_item_cell(
     p: &mut ChildSpawnerCommands,

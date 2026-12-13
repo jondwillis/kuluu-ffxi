@@ -1,7 +1,7 @@
-//! The /check window for a PC target. Retail draws a compact window — a 4x4
-//! equipment grid over a View Wares entry — with the target's name and jobs in
+//! The /check window for a PC target. A private-server client (horizonxi-2023) draws a compact window — a
+//! 4x4 equipment grid over a View Wares entry — with the target's name and jobs in
 //! the top menu bar and the focused slot's item card in a panel underneath;
-//! observed on the horizonxi-2023 client
+//! an unverified lead with no pinned-executable observation; notes in
 //! (.agents/skills/retail-observe/references/vanilla-menu-spec.md,
 //! "`/check` on a player → wares + gear").
 //!
@@ -552,7 +552,7 @@ pub const UNKNOWN_JOB_RIBBON: &str = "?  ?  ?";
 /// `Lv.75 Black Mage / Lv.37 White Mage` — the `Lv.N Job` form is recorded in
 /// .agents/skills/retail-observe/references/vanilla-menu-spec.md
 /// ("`/check` on a player → wares + gear"); the ` / Lv.M Sub` half and its
-/// spacing were observed on the horizonxi-2023 client.
+/// spacing are an unverified lead from a private-server client (horizonxi-2023).
 pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {
     let job_name = |id: u8| ffxi_vocab::job_names::lookup(u16::from(id)).unwrap_or("Adventurer");
     match check {

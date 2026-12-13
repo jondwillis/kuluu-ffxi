@@ -610,7 +610,7 @@ pub(super) fn handle_menu_key(
     let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, graphics.dlss_supported);
 
     // Menu context (not text input), so reading the raw keycode is correct.
-    // "-" flips the Command menu's two pages (retail HorizonXI); single-list
+    // "-" flips the Command menu's two pages (unverified lead: seen on a private-server client, not the pinned executable); single-list
     // submenus have no pages, and the Map screen handles "-" in its own path.
     if key_code == KeyCode::Minus {
         if kind == MenuKind::Root {
