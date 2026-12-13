@@ -3893,6 +3893,34 @@
    "evidence": "docs/proto-waypoint-paired-observations-q16-20261213.json (synthetic provider overlay proto-waypoint-selbina-10012) cases.confirm_yes_warp, insufficient_units",
    "identity": "baseline",
    "reason": "Warp prompt default No; No returns to the list; Yes charges once and zones with the same dissolve and arrival; balance 10 gives option 99, no charge or warp in both."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: Escape at chapter, region, destination and fee lists ends the event with no payment",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json",
+   "identity": "november",
+   "reason": "Both clients close the menu and end the event on Escape at each of the four lists; gil 1999, tabs 100 and position unchanged."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: decline 'Not just yet.' at the fee prompt returns to the destination list",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20",
+   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json",
+   "identity": "november",
+   "reason": "Both return to 'Where will you travel?' with cursor on Northern San d'Oria. and no payment; Escape there ends the event on both."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: destination map sheet markers",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.22",
+   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json",
+   "identity": "november",
+   "reason": "Needs-fix: reference draws guide label, ticks and name watermark; Kuluu draws one tick.",
+   "reason_class": "needs-fix"
   }
  ]
 }
