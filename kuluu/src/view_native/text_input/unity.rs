@@ -263,6 +263,17 @@ fn pages(
     [(MenuPageId::ROOT, menu), (INFO_PAGE, info_page)]
 }
 
+/// The most points the page draws.
+const MAX_SHOWN_POINTS: u32 = 999_999;
+
+/// The rank and capped points of one list. Rank 0 draws `--` in place of both.
+fn standing_text(rank: u32, points: u32) -> String {
+    if rank == 0 {
+        return "--".to_owned();
+    }
+    format!("{rank}  {}pt", points.min(MAX_SHOWN_POINTS))
+}
+
 /// The value of each information row from the received Unity values.
 /// The page draws nothing for a value that has not arrived.
 fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRowId, String)> {
@@ -271,7 +282,7 @@ fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRo
             return Some(NO_RANKING.to_owned());
         }
         info.standing(unity, partial)
-            .map(|s| format!("{}  {}pt", s.rank, s.points))
+            .map(|s| standing_text(s.rank, s.points))
     };
     [
         (MenuRowId(11), standing(false)),
@@ -709,6 +720,19 @@ mod tests {
             .map(|(id, text)| (id.0, text.as_str()))
             .collect();
         assert_eq!(shown, [(11, "--"), (12, "--")]);
+    }
+
+    #[test]
+    fn points_cap_at_999999_and_an_all_zero_period_draws_dashes() {
+        assert_eq!(standing_text(1, 5_000_000), "1  999999pt");
+        assert_eq!(standing_text(2, 41), "2  41pt");
+        assert_eq!(standing_text(0, 0), "--");
+        let mut values = kuluu_snapshot::UnityInfoValues::default();
+        values.members = [Some([1; 12]); 2];
+        values.points = [Some([0; 12]); 2];
+        let rows = info_values(&values, 3);
+        assert_eq!(rows[0].1, "--");
+        assert_eq!(rows[1].1, "--");
     }
 
     #[test]
