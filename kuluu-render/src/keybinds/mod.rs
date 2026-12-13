@@ -256,6 +256,21 @@ impl Bindings {
             .any(|b| keys.pressed(b.key) && b.mods.matches(keys))
     }
 
+    /// `pressed` for a bind with no Ctrl or Alt of its own, accepting either held.
+    ///
+    /// The reference raises and lowers the camera horizon from Ctrl+Up, Ctrl+Down and
+    /// Alt+Up as it does from the bare arrows (paired survey 131d-w293, fixed-keys-camera).
+    pub fn pressed_with_ctrl_alt(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
+        match self.map.get(&action) {
+            Some(b) if !b.mods.ctrl && !b.mods.alt => {
+                let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+                let super_ = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
+                keys.pressed(b.key) && b.mods.shift == shift && b.mods.super_ == super_
+            }
+            _ => self.pressed(action, keys),
+        }
+    }
+
     pub fn just_pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
         self.action_binds(action)
             .any(|b| keys.just_pressed(b.key) && b.mods.matches(keys))
@@ -629,6 +644,20 @@ mod tests {
         keys.press(KeyCode::ControlLeft);
         keys.press(KeyCode::Digit2);
         assert!(b.just_pressed(Action::TargetParty2, &keys));
+    }
+
+    #[test]
+    fn pressed_with_ctrl_alt_accepts_ctrl_and_alt_but_not_shift() {
+        let b = Bindings::from_pairs([(Action::CameraPitchUp, KeyBind::new(KeyCode::ArrowUp))]);
+        for held in [
+            vec![KeyCode::ArrowUp],
+            vec![KeyCode::ArrowUp, KeyCode::ControlLeft],
+            vec![KeyCode::ArrowUp, KeyCode::AltLeft],
+        ] {
+            assert!(b.pressed_with_ctrl_alt(Action::CameraPitchUp, &pressed_keys(&held)));
+        }
+        let shifted = pressed_keys(&[KeyCode::ArrowUp, KeyCode::ShiftLeft]);
+        assert!(!b.pressed_with_ctrl_alt(Action::CameraPitchUp, &shifted));
     }
 
     #[test]

@@ -1484,8 +1484,8 @@ pub fn dispatch_movement_system(
     // pad stick and mouse, keep turning a locked camera.
     let camera_keys = !in_picker && lock_on.target_id.is_none();
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
-    let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
-    let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
+    let pitch_up = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchUp, keys);
+    let pitch_down = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchDown, keys);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     // The right stick shares the camera keys' axis choices: stick right acts as the right key and
     // stick up as the up key, so each Mouse/Cam. axis reverses both together.
@@ -1532,6 +1532,13 @@ pub fn dispatch_movement_system(
         if yaw_d != 0.0 {
             chase.yaw += yaw_d;
         }
+    }
+    // Home returns the camera behind the character after a swing (paired survey 131d-w293).
+    if camera_keys && keys.just_pressed(KeyCode::Home) {
+        chase.yaw = super::camera_collision::continuous_yaw(
+            chase.yaw,
+            kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading),
+        );
     }
 
     if matches!(*camera_mode, CameraMode::Chase)
@@ -5975,6 +5982,72 @@ mod tests {
             assert_eq!(right, Vec2::new(x, 0.0), "{axes:?}: stick right aim input");
             assert_eq!(up, Vec2::new(0.0, y), "{axes:?}: stick up aim input");
         }
+    }
+
+    /// Retail tilts the horizon from Ctrl+Up, Alt+Up and Ctrl+Down as from the bare arrows, and Home
+    /// returns a swung camera behind the character (paired survey 131d-w293, fixed-keys-camera).
+    #[test]
+    fn ctrl_alt_tilt_and_home_return_camera() {
+        let mut drive = MoveDrive::new();
+        let tap = |drive: &mut MoveDrive, mods: &[KeyCode], key: KeyCode| {
+            for m in mods {
+                drive.press(*m);
+            }
+            drive.press(key);
+            drive.tick();
+            drive.tick();
+            drive.release(key);
+            for m in mods {
+                drive.release(*m);
+            }
+            drive.tick();
+        };
+        let pitch = |drive: &MoveDrive| drive.app.world().resource::<ChaseCamera>().pitch;
+        let bare = |drive: &mut MoveDrive, key: KeyCode| {
+            let before = pitch(drive);
+            tap(drive, &[], key);
+            pitch(drive) > before
+        };
+        let bare_up_raises = bare(&mut drive, KeyCode::ArrowUp);
+        let bare_down_raises = bare(&mut drive, KeyCode::ArrowDown);
+        assert_ne!(bare_up_raises, bare_down_raises);
+        for (mods, key, raises) in [
+            (vec![KeyCode::ControlLeft], KeyCode::ArrowUp, bare_up_raises),
+            (vec![KeyCode::AltLeft], KeyCode::ArrowUp, bare_up_raises),
+            (
+                vec![KeyCode::ControlLeft],
+                KeyCode::ArrowDown,
+                bare_down_raises,
+            ),
+        ] {
+            let before = pitch(&drive);
+            tap(&mut drive, &mods, key);
+            let after = pitch(&drive);
+            assert_ne!(after, before, "{mods:?}+{key:?} left the tilt alone");
+            assert_eq!(
+                after > before,
+                raises,
+                "{mods:?}+{key:?}: {before} -> {after}"
+            );
+        }
+
+        tap(&mut drive, &[], KeyCode::ArrowLeft);
+        let swung = drive.camera_yaw();
+        let behind = kuluu_render::yaw_for_heading(
+            drive
+                .app
+                .world()
+                .resource::<SceneState>()
+                .snapshot
+                .self_pos
+                .heading,
+        );
+        assert!((swung - behind).abs() > 0.05, "the swing moved the camera");
+        tap(&mut drive, &[], KeyCode::Home);
+        assert!(
+            (drive.camera_yaw() - behind).abs() < 1e-3,
+            "Home puts the camera behind the character"
+        );
     }
 
     #[test]
