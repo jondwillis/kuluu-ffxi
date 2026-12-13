@@ -183,8 +183,7 @@ fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPa
 /// With `owned` the information window draws the page and its current-setting
 /// orb. Without it the generic list marks the current setting in its label.
 ///
-/// The ranking and evaluation values come from replies that this owner
-/// does not read, so their rows show labels only.
+/// The rows show their values through [`UnityInfoView`].
 fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPageContent); 2] {
     let surface = if owned {
         MenuSurface::FeatureOwned
@@ -233,6 +232,27 @@ fn pages(name: &str, active: Option<bool>, owned: bool) -> [(MenuPageId, MenuPag
     [(MenuPageId::ROOT, menu), (INFO_PAGE, info_page)]
 }
 
+/// The value of each information row from the received Unity values.
+/// The page draws nothing for a value that has not arrived.
+fn info_values(info: &kuluu_snapshot::UnityInfoValues, unity: u8) -> Vec<(MenuRowId, String)> {
+    let standing = |partial| {
+        info.standing(unity, partial)
+            .map(|s| format!("{}  {}pt", s.rank, s.points))
+    };
+    [
+        (MenuRowId(11), standing(false)),
+        (MenuRowId(12), standing(true)),
+        (MenuRowId(13), info.personal.map(|pt| format!("{pt}pt"))),
+        (
+            MenuRowId(14),
+            info.partial_personal.map(|pt| format!("{pt}pt")),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(id, text)| Some((id, text?)))
+    .collect()
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -260,8 +280,13 @@ fn publish(
         let current = preference
             .0
             .map(|active| if active { ACTIVE_ID } else { INACTIVE_ID });
+        let values = scene
+            .as_deref()
+            .map(|scene| info_values(&scene.snapshot.unity_info, affiliation))
+            .unwrap_or_default();
         view.set_if_neq(UnityInfoView {
             current_setting: current,
+            values,
         });
     }
     for (page, content) in pages(name, preference.0, presenter.is_some()) {
@@ -537,6 +562,45 @@ mod tests {
         assert_eq!(
             app.world().resource::<UnityInfoView>().current_setting,
             Some(INACTIVE_ID)
+        );
+    }
+
+    #[test]
+    fn the_view_carries_the_received_ranking_and_evaluation_values() {
+        let (mut app, _rx) = app();
+        app.insert_resource(UnityInfoPresentationAvailable);
+        app.update();
+        assert!(app.world().resource::<UnityInfoView>().values.is_empty());
+        let mut values = kuluu_snapshot::UnityInfoValues::default();
+        values.personal = Some(2);
+        values.partial_personal = Some(1);
+        let mut members = [1u32; 12];
+        members[0] = 264;
+        let points = |list: [u32; 11]| {
+            let mut words = [519u32; 12];
+            words[1..].copy_from_slice(&list);
+            Some(words)
+        };
+        values.members = [Some(members); 2];
+        values.points = [
+            points([3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]),
+            points([41, 37, 31, 29, 23, 19, 17, 13, 11, 7, 3]),
+        ];
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .unity_info = values;
+        app.update();
+        let shown: Vec<_> = app
+            .world()
+            .resource::<UnityInfoView>()
+            .values
+            .iter()
+            .map(|(id, text)| (id.0, text.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [(11, "11  1pt"), (12, "11  1pt"), (13, "2pt"), (14, "1pt")]
         );
     }
 
