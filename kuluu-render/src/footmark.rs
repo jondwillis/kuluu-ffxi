@@ -4,15 +4,14 @@
 //! Beaucedine Glacier, 4.5 s run east): with Config > Misc. 2 Footstep Effects ON, small white
 //! puffs appear on the snow behind the runner and fade. With it OFF there are none.
 //!
-//! The zone DAT's dry footstep directory authors one generator per terrain nibble. The snow
-//! generator `0400` emits `hi10` sprites at the foot. The puff stays where the foot landed, so
+//! The reference census shows generator `fmrk` of directory `fbib` live while the runner
+//! moves, one element every 20 ticks that lives 180 ticks. That generator is in the global
+//! effect file (ROM/0/0.DAT), not in the zone DAT. The puff stays where the foot landed, so
 //! Kuluu places it in the world rather than on the actor.
 //!
 //! Not reproduced: terrains other than snow, the wet directory, steps of other actors, and
 //! whether OFF removes marks already placed (Kuluu lets them fade). The step cadence is the
 //! sound plugin's landing test, which covers the local player only.
-
-use std::sync::Arc;
 
 use bevy::prelude::*;
 use ffxi_dat::mzb::TerrainType;
@@ -20,14 +19,13 @@ use ffxi_dat::mzb::TerrainType;
 use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
 use crate::scheduler_runtime::GlobalEffectDir;
-use crate::water_ripple::ZoneRippleAssets;
 
 /// The Config > Misc. 2 Footstep Effects field.
 pub const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
 
-/// The snow footprint generator in the dry footstep effect directory.
-pub const SNOW_GENERATOR: [u8; 4] = *b"0400";
-const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fefs";
+/// The footprint generator in the global effect file's `fbib` directory.
+pub const SNOW_GENERATOR: [u8; 4] = *b"fmrk";
+const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fbib";
 
 /// Frames a puff generator may emit before it stops. Its emission interval is longer than one
 /// update, so one update emits one burst.
@@ -59,7 +57,6 @@ pub struct LiveFootmarks {
 fn place_footmarks(
     mut landed: MessageReader<FootLanded>,
     values: Option<Res<ConfigFieldValues>>,
-    zone: Res<ZoneRippleAssets>,
     global: Option<Res<GlobalEffectDir>>,
     mut live: ResMut<LiveFootmarks>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -76,7 +73,7 @@ fn place_footmarks(
         *left > 0
     });
     let on = footstep_effects_on(values.as_deref());
-    let assets: Option<&Arc<crate::scheduler_runtime::ActionAssets>> = zone.assets();
+    let assets = global.as_deref().map(|g| &g.assets);
     for step in landed.read() {
         if !leaves_mark(on, step.terrain) {
             continue;
@@ -88,7 +85,7 @@ fn place_footmarks(
         let spawned = spawn_zone_particle_generator(
             *def,
             assets,
-            global.as_deref().map(|g| &g.assets),
+            None,
             step.position,
             ZoneGeneratorOptions {
                 directory: FOOTSTEP_EFFECT_DIR,
