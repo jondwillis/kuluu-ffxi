@@ -1487,35 +1487,22 @@ fn a_pinned_event_is_owed_exactly_one_event_end() {
 }
 
 #[test]
-fn should_emit_pos_rate_limits_movement_to_10hz() {
-    let ms = std::time::Duration::from_millis;
-    assert!(!should_emit_pos(ms(50), 0.1, false, false));
-    assert!(should_emit_pos(ms(100), 0.1, false, false));
-    assert!(should_emit_pos(ms(120), 0.1, false, false));
+fn should_emit_pos_waits_for_the_periodic_datagram_while_moving() {
+    assert!(!should_emit_pos(0.5, false));
+    assert!(!should_emit_pos(2.05, false));
+    assert!(should_emit_pos(2.05, true));
 }
 
 #[test]
-fn should_emit_pos_waits_for_the_periodic_datagram_when_still() {
-    let ms = std::time::Duration::from_millis;
-    assert!(!should_emit_pos(ms(300), 0.0, false, false));
-    assert!(should_emit_pos(ms(400), 0.0, false, true));
+fn should_emit_pos_sends_on_the_periodic_datagram_when_still() {
+    assert!(should_emit_pos(0.0, true));
+    assert!(!should_emit_pos(0.0, false));
 }
 
 #[test]
-fn should_emit_pos_bypasses_rate_limit_on_big_jump() {
-    let ms = std::time::Duration::from_millis;
-    assert!(should_emit_pos(ms(10), 0.6, false, false));
-    assert!(!should_emit_pos(ms(10), 0.5, false, false));
-}
-
-#[test]
-fn should_emit_pos_bypasses_rate_limit_on_heading_change() {
-    assert!(should_emit_pos(
-        std::time::Duration::from_millis(10),
-        0.0,
-        true,
-        false,
-    ));
+fn should_emit_pos_bypasses_the_datagram_on_a_big_jump() {
+    assert!(should_emit_pos(6.1, false));
+    assert!(!should_emit_pos(6.0, false));
 }
 
 /// Pre-GAMEOK drain (break_on_idle=false): keep reading until the self
@@ -1536,26 +1523,18 @@ fn flood_drain_waits_for_self_pos_seed() {
 }
 
 #[test]
-fn cadence_drops_30hz_integrator_to_10hz_emission() {
-    let mut last_emit: Option<std::time::Duration> = None;
-    let mut now = std::time::Duration::ZERO;
-    let mut emits = 0;
-    for _ in 0..30 {
-        now += std::time::Duration::from_millis(33);
-        let elapsed = match last_emit {
-            None => std::time::Duration::from_secs(10),
-            Some(t) => now - t,
-        };
-        if should_emit_pos(elapsed, 0.165, false, false) {
-            emits += 1;
-            last_emit = Some(now);
+fn running_player_sends_a_position_every_410_ms_not_every_tick() {
+    let start = std::time::Instant::now();
+    let mut cadence = send_cadence::SendCadence::default();
+    let mut sends = 0;
+    for tick in 0..100u64 {
+        let now = start + std::time::Duration::from_millis(tick * 100);
+        if should_emit_pos(0.5, cadence.due(now)) {
+            sends += 1;
+            cadence.sent(now, 1);
         }
     }
-
-    assert!(
-        (7..=11).contains(&emits),
-        "expected ~10 emissions/s (10 Hz cadence vs 30 Hz integrator), got {emits}",
-    );
+    assert!((24..=26).contains(&sends), "10 s of running sent {sends}");
 }
 
 #[test]
