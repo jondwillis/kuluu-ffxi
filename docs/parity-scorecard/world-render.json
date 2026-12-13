@@ -677,9 +677,9 @@
    "family": "world-render",
    "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
    "status": "different",
-   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
-   "reason_class": "needs-fix",
-   "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients Paired night run 2026-12-13 (sv4 pair, branch impl-cc-w-p3 ac8155c43): particle census fbib/fmrk ON/OFF. Mid-run frames show footprint decals in both; the reference puff at the feet is faint and not visible in the Kuluu frame. Reference peak is about twice Kuluu under paired load.",
+   "reason_class": "undecided",
+   "reason": "Kuluu now emits puffs with matching gate and lifetime. The reference live count peaks near 2x Kuluu under paired load and the puff look is not visible in the Kuluu frame.",
    "identity": "november",
    "bead": "kuluu-next-vxne.6.8"
   },

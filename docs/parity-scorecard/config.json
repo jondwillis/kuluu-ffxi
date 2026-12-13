@@ -769,10 +769,9 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them",
-   "status": "different",
-   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws white footprint puffs behind a running character on snow with Footstep Effects ON and none with OFF. Kuluu draws none in either state.",
+   "status": "matched",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients Paired night run 2026-12-13 (sv4 pair, branch impl-cc-w-p3 ac8155c43): particle census fbib/fmrk ON/OFF. ON: Kuluu peak 9, zero 2.5-3.9 s after stop; reference peak 15-19, zero 2-5 s. OFF: both 0.",
+   "reason": "Gate and puff lifetime match in the paired census.",
    "identity": "november",
    "bead": "kuluu-next-vxne.6.8"
   },
