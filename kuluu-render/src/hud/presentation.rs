@@ -13,7 +13,7 @@ use crate::hud::{
     auction, automaton_equipment, bazaar_view, blue_spell_editor, chat_mode_label, chat_panel,
     check_view, currencies, death_prompt, delivery, dialog, equipment_screen, item_grid,
     item_screen, key_item_window, menu, menu_help_bar, navigation_hud, network_status, party_frame,
-    party_member_list, player_search, self_fishing, shop, status_panel, status_ribbon,
+    party_member_list, pet_gauge, player_search, self_fishing, shop, status_panel, status_ribbon,
     status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
 };
 
@@ -71,6 +71,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(dialog::DialogPresentationPlugin::new(s))
             .add(target_panel::TargetPanelPlugin::new(s))
             .add(party_frame::PartyFramePlugin::new(s))
+            .add(pet_gauge::PetGaugePlugin)
             .add(treasure_window::TreasureWindowPlugin)
             .add(treasure_roll::TreasureRollPlugin)
             .add(status_ribbon::StatusRibbonPlugin::new(s))
