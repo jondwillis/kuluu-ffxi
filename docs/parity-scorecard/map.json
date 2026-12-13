@@ -581,6 +581,26 @@
    "reason_class": "needs-fix",
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
    "reason": "The reference draws the same grey Atmos icon at the Atmos(S) marker record (zone 81, world 322, 509), next to the player marker. Kuluu draws only the player marker."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w7-20261213.json; fixtures map-registration-0x063-type6-none/all via !inject (kuluu-next-9vam); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w7/c",
+   "reason": "Reference: with the bitset injected as 0x00000000 and 0xFFFFFFFF the pale blue icon pulses in alpha and reaches the same peak in both (colour-distance peak 358 and 378 clear, 342 and 323 set over 12 frames each); no tint, outline or visibility change, unlike Waypoint icons. Kuluu draws no Telepoint icon and does not decode 0x063 type 6, so the pair differs on the icon itself. Kuluu needs the icon with the same pulse and no registered-dependent change."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w7-20261213.json; fixtures map-registration-0x063-type6-none/all via !inject (kuluu-next-9vam); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w7/c",
+   "reason": "Reference: with the bitset injected as 0x00000000 and 0xFFFFFFFF the grey icon pulses in alpha and reaches the same peak in both (colour-distance peak 286 clear, 259 set over 12 frames each); no tint or visibility change. Kuluu draws no Atmos(S) icon and does not decode 0x063 type 6, so the pair differs on the icon itself. Kuluu needs the icon with the same pulse and no registered-dependent change."
   }
  ]
 }

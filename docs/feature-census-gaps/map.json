@@ -377,12 +377,12 @@
   {
    "family": "map",
    "scenario": "Full Map: Waypoint, Telepoint, Atmos, Atmos(S), Eschan Portal and Ethereal Ingress markers with registered state (c2s 0x114, s2c 0x063 type 6)",
-   "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38. Trial 2026-12-13: Waypoint (Western Adoulin) and Eschan Portal (Escha - Zi'Tah) observed and scored; the registered state dims unregistered Waypoint icons. Remaining: Telepoint, Atmos, Atmos(S), Ethereal Ingress; a zone with them is needed. Trial 2026-12-13 (survey-7861-w5): Telepoint (La Theine Plateau), Atmos (Abyssea - Konschtat) and Atmos(S) (East Ronfaure [S]) observed and scored. Ethereal Ingress: the reference does not render Reisenjima or open its Full Map (kuluu-next-6unb). The registered state of Telepoint and Atmos(S): LSB sends zero for those bytes, so only the unregistered icon was seen; a 0x063 type 6 injection fixture is needed (kuluu-next-9vam).",
+   "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38. Trial 2026-12-13: Waypoint (Western Adoulin) and Eschan Portal (Escha - Zi'Tah) observed and scored; the registered state dims unregistered Waypoint icons. Remaining: Telepoint, Atmos, Atmos(S), Ethereal Ingress; a zone with them is needed. Trial 2026-12-13 (survey-7861-w5): Telepoint (La Theine Plateau), Atmos (Abyssea - Konschtat) and Atmos(S) (East Ronfaure [S]) observed and scored. Ethereal Ingress: the reference does not render Reisenjima or open its Full Map (kuluu-next-6unb). The registered state of Telepoint and Atmos(S): LSB sends zero, so injection fixtures map-registration-0x063-type6-none and -all (kuluu-next-9vam) set the bytes; the icon pulses in alpha and reaches the same peak and tint clear or set (docs/map-teleport-markers-registered-state-survey-7861-w7-20261213.json).",
    "reachability": "Set char_unlocks waypoints, eschan_portals or the 0x063 bitset bytes on a local lock slot (the 0x063 block mirrors the char_unlocks blobs), then open the Full Map in a zone whose records 0xF600+group (file 55504) hold those categories. Compare registered and unregistered icons.",
    "owner_bead": "kuluu-next-rvly.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-13 (Waypoint, Eschan Portal, Telepoint, Atmos and Atmos(S) icons scored; Ethereal Ingress blocked by kuluu-next-6unb; Telepoint and Atmos(S) registered-state effect needs kuluu-next-9vam)",
+   "state": "open 2026-12-13 (Waypoint, Eschan Portal, Telepoint, Atmos and Atmos(S) icons scored; Ethereal Ingress blocked by kuluu-next-6unb; Telepoint and Atmos(S) registered-state effect scored 2026-12-13 by survey-7861-w7 via kuluu-next-9vam: no visible change; Kuluu draws neither icon)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb",
@@ -396,7 +396,9 @@
     "map: Full Map draws Eschan Portal icons in Escha - Zi'Tah",
     "map: Full Map draws the Telepoint icon at the crag in La Theine Plateau",
     "map: Full Map draws the Atmos icon in Abyssea - Konschtat",
-    "map: Full Map draws the Atmos(S) icon in East Ronfaure [S]"
+    "map: Full Map draws the Atmos(S) icon in East Ronfaure [S]",
+    "map: Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
+    "map: Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]"
    ],
    "needs": "kuluu-next-6unb"
   }
