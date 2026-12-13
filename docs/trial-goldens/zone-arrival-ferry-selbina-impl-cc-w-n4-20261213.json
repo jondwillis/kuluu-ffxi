@@ -1,0 +1,18 @@
+{
+ "bead": "kuluu-next-faa5",
+ "actor": "impl-cc-w-n4",
+ "date": "2026-12-13",
+ "identities": "main f0572e0bd, build/impl-cc-w-n4 debug native-window; reference pin 4cb22de baseline (build/reference-november), pair sv3ref1114 Surveythrr / sv3nat1114 Surveythrn; shared xi-trial; host load about 20",
+ "inputs": "Both aboard via GM !zone 220 (the ferry voyage ends by server clock; 227 never left after 9 min). Frames from pair_drive capture every 4 to 8 s; zone ids polled every 1.5 s.",
+ "cabin_entry_220": {
+  "reference": "world with top Downloading data bar between animated dots over the visible cabin on the first cabin frames, log shown, bar gone after about 10 s",
+  "kuluu": "same: top bar with dots over the visible cabin, then bar gone",
+  "result": "bar row matched; cabin camera angle differs (f6s0.30.1)"
+ },
+ "arrival_248_after_voyage": {
+  "reference": "black with lower-right indicator, then black with the top bar and chat log for about 30 s under load, then the docking cutscene (about 14 s), then the beach with the own model fading in",
+  "kuluu": "black, then the beach world with the top bar for about 8 s, then the docking cutscene (about 14 s), then the beach",
+  "differences": "The reference keeps the screen black while its top bar shows; Kuluu shows the beach before the cutscene starts. Reference load 30 to 45 s on a loaded host against about 7 s in Kuluu (undecided, follows host load). Cutscene length matches."
+ },
+ "limits": "Capture spacing 4 to 8 s, so phase boundaries are +-4 s. Host load about 20 inflates the reference load."
+}
