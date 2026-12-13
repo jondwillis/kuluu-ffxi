@@ -9620,21 +9620,21 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
     let mut kinds = std::collections::HashMap::new();
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
-    assert!(battle_name_is_articleless(actor, &kinds));
+    assert!(battle_name_is_articleless(actor, "", &kinds));
     assert!(!is_pc(actor, &kinds));
-    assert!(!battle_name_is_articleless(target, &kinds));
+    assert!(!battle_name_is_articleless(target, "", &kinds));
 
     body[6] = 0x01;
     body[36] = 0;
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
-    assert!(battle_name_is_articleless(actor, &kinds));
+    assert!(battle_name_is_articleless(actor, "", &kinds));
 
     body[6] = 0x20;
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
-    assert!(!battle_name_is_articleless(actor, &kinds));
+    assert!(!battle_name_is_articleless(actor, "", &kinds));
     body[6] = 0x04;
     sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
-    assert!(!battle_name_is_articleless(actor, &kinds));
+    assert!(!battle_name_is_articleless(actor, "", &kinds));
 }
 
 #[test]
@@ -9653,8 +9653,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
         "The <user> defeats the <target>.",
         "Shantotto",
         "Forest Hare",
-        battle_name_is_articleless(10, &kinds),
-        battle_name_is_articleless(20, &kinds),
+        battle_name_is_articleless(10, "", &kinds),
+        battle_name_is_articleless(20, "", &kinds),
         0,
         0,
         6,
@@ -9665,8 +9665,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
         "The <user> defeats the <target>.",
         "Unknown",
         "Forest Hare",
-        battle_name_is_articleless(30, &kinds),
-        battle_name_is_articleless(20, &kinds),
+        battle_name_is_articleless(30, "", &kinds),
+        battle_name_is_articleless(20, "", &kinds),
         0,
         0,
         6,
@@ -9696,8 +9696,8 @@ fn trust_defeat_uses_installed_article_controls() {
         6,
         "Shantotto",
         "Forest Hare",
-        battle_name_is_articleless(10, &kinds),
-        battle_name_is_articleless(20, &kinds),
+        battle_name_is_articleless(10, "", &kinds),
+        battle_name_is_articleless(20, "", &kinds),
         0,
         0,
         0,
@@ -9922,4 +9922,63 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
             .and_then(|entity| entity.name);
         assert_eq!(name.as_deref(), Some(expected), "npc {id}");
     }
+}
+
+#[test]
+fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
+    let mut kinds = std::collections::HashMap::new();
+    for id in [1, 2, 3] {
+        kinds.insert(id, EntityKind::Pet.into());
+    }
+    kinds.insert(4, EntityKind::Mob.into());
+    assert!(battle_name_is_articleless(1, "Wyvern", &kinds));
+    assert!(battle_name_is_articleless(2, "Carbuncle", &kinds));
+    assert!(!battle_name_is_articleless(3, "HareFamiliar", &kinds));
+    assert!(!battle_name_is_articleless(4, "Forest Funguar", &kinds));
+    let line = |cas: u32, cas_name: &str, tar: u32, tar_name: &str, text: &str| {
+        substitute_battle_placeholders(
+            text,
+            cas_name,
+            tar_name,
+            battle_name_is_articleless(cas, cas_name, &kinds),
+            battle_name_is_articleless(tar, tar_name, &kinds),
+            0,
+            0,
+            6,
+            None,
+        )
+    };
+    let hit = "The <user> hits the <target>.";
+    assert_eq!(
+        line(2, "Carbuncle", 4, "Forest Funguar", hit),
+        "Carbuncle hits the Forest Funguar."
+    );
+    assert_eq!(
+        line(
+            4,
+            "Forest Funguar",
+            2,
+            "Carbuncle",
+            "The <user> misses the <target>."
+        ),
+        "The Forest Funguar misses Carbuncle."
+    );
+    assert_eq!(
+        line(1, "Wyvern", 4, "Forest Funguar", hit),
+        "Wyvern hits the Forest Funguar."
+    );
+    assert_eq!(
+        line(
+            4,
+            "Forest Funguar",
+            1,
+            "Wyvern",
+            "The <user> misses the <target>."
+        ),
+        "The Forest Funguar misses Wyvern."
+    );
+    assert_eq!(
+        line(3, "HareFamiliar", 4, "Forest Funguar", hit),
+        "The HareFamiliar hits the Forest Funguar."
+    );
 }
