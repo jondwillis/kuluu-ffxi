@@ -819,7 +819,11 @@ async fn run_map_session(
         // c2s 0x076 GROUP_LIST_REQ goes before 0x061 so the roster lands ahead of
         // self's GROUP_ATTR. The server drops it while the character is in an
         // event; the keepalive loop sends it once the event clears.
-        if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
+        // The reference sends no 0x076 on a zone hop; the server pushes the party
+        // roster itself, so only the first zone-in asks for it.
+        if iteration > 1 {
+            tracing::info!("zone hop; the server pushes the roster, no 0x076 GROUP_LIST_REQ");
+        } else if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
             payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
         } else {
@@ -876,6 +880,7 @@ async fn run_map_session(
         pending_event_end,
         group_list_deferred,
         zone_in_requests_deferred,
+        iteration > 1,
         cutscene,
         bootstrap.char_id,
         bootstrap.char_name.to_string(),
@@ -3676,6 +3681,8 @@ async fn keepalive_loop(
     // No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
     // 0x076 and 0x061; send them after the first fresh datagram.
     mut zone_in_requests_deferred: bool,
+    // A zone hop: the reference sends no 0x076 and the server pushes the roster.
+    zone_hop: bool,
     mut cutscene: crate::event_dialog::CutsceneScope,
     self_char_id: u32,
     character_name: String,
@@ -6306,10 +6313,10 @@ async fn keepalive_loop(
                     zone_in_requests_deferred = false;
                     payload.extend(build_subpacket_gameok(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
-                    if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
+                    if !zone_hop && pending_event_end.is_empty() && !mog.zone_in_event_queued() {
                         payload.extend(build_subpacket_group_list_req(sub_seq));
                         sub_seq = sub_seq.wrapping_add(1);
-                    } else {
+                    } else if !zone_hop {
                         group_list_deferred = true;
                     }
                     payload.extend(build_subpacket_clistatus(sub_seq));
