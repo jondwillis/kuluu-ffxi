@@ -407,6 +407,9 @@ pub struct RasterInputs<'w> {
     /// Withholds other player characters' names while the local player's event
     /// mode withholds them ([`crate::event_other_pcs::EventOtherPcPlugin`]).
     pub event_other_pcs: Option<Res<'w, crate::event_other_pcs::EventOtherPcHide>>,
+    /// The own plate stays undrawn while the own model is withheld at zone
+    /// arrival: the reference shows the name only once the model appears.
+    pub zone_arrival: Option<Res<'w, crate::zone_arrival::ZoneArrivalState>>,
 }
 
 /// Whether another actor's overhead name is withheld.
@@ -701,7 +704,13 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
-        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) {
+        let arrival_withheld = is_self
+            && raster
+                .zone_arrival
+                .as_deref()
+                .is_some_and(|arrival| arrival.withholds_self());
+        if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
+        {
             hide_self += 1;
             *vis = Visibility::Hidden;
             continue;
@@ -2647,6 +2656,33 @@ mod tests {
             app.world().get::<Visibility>(plate),
             Some(&Visibility::Visible)
         );
+    }
+
+    /// The reference draws the own name only once the own model appears after a
+    /// zone change (kuluu-next-yxn4.114, paired GM !zone 100 burst).
+    #[test]
+    fn the_own_plate_waits_for_the_own_model_at_zone_arrival() {
+        use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        app.init_resource::<ZoneArrivalState>();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(1);
+        let visibility = |app: &App| app.world().get::<Visibility>(plate).copied();
+        let mut publish = |app: &mut App, phase| {
+            app.world_mut()
+                .resource_mut::<ZoneArrivalState>()
+                .publish(phase);
+            advance_one_frame(app);
+            advance_one_frame(app);
+        };
+        publish(&mut app, ZoneArrivalPhase::Loading);
+        assert_eq!(visibility(&app), Some(Visibility::Hidden));
+        publish(&mut app, ZoneArrivalPhase::Streaming);
+        assert_eq!(visibility(&app), Some(Visibility::Hidden), "model withheld");
+        publish(&mut app, ZoneArrivalPhase::Ready);
+        assert_eq!(visibility(&app), Some(Visibility::Visible));
     }
 
     fn base_color_texture_of(app: &App, plate: Entity) -> Option<Handle<Image>> {
