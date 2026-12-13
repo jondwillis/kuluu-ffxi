@@ -1,0 +1,119 @@
+{
+ "bead": "kuluu-next-0cy.5",
+ "title": "RID doors and lift decks: Kuluu-side paired trial",
+ "actor": "w-impl-w",
+ "date": "2026-12-13",
+ "reference_evidence": "docs/rid-door-lift-contact-reference-w-res-t-20261213.json (not re-run; slices reused)",
+ "identity": {
+  "kuluu": "target/debug/kuluu built from main 562610e22, baseline-equivalent minimal-ui run-client launch",
+  "host": "Mac mini",
+  "server": "local LSB slot 0",
+  "character": "Shadenative (char id 8)",
+  "fixtures": "zone 47 door _1b0 id 16969768; zone 237 shaft -12, platform entity 67 (17748035), gates 68/69 (17748036/17748037)"
+ },
+ "method": {
+  "sampler": "scripts-free poller build/w-impl-w/ks.py (not committed): one key-drive connection, loops query world_input (published_self_pose = session self position, the position Kuluu sends) and entities (anim byte of watched ids), about 8 to 15 samples per second with monotonic stamps. This is coarser than the reference per-frame sampler: rest distances, jumps and state arrival are measurable; a one-frame cycle is not.",
+  "axes": "x, y = ground plane; z = vertical, negative up; same row order as the reference JSON.",
+  "inputs": "numpad8 held through key-drive; camera yaw -3.14159 faces -y, 1.5708 faces -x. GM !pos without zone id restages inside the zone."
+ },
+ "cases": [
+  {
+   "id": "S1a-door-open-walk-through",
+   "result": "Door open (Status 8). Walk -y from y 3.0 through x 0.345. Run 2: steps 0.167 per sample pair, no contact, crossed y -0.4/-0.6 in uniform steps: matches. Run 1 (first walk after the in-zone restage): pose paused at y -0.28, -0.45, -0.77 for about 2.5 s (one 0.167 step per about 1 s) with the door already at Status 8 for minutes, then ran free; a second try paused at -0.42 for the whole 3 s hold and cleared only after key release. Not reproduced in run 2. Cause not found (not a Status lag).",
+   "vs_reference": "reference: uniform 0.175 steps, no pause. Kuluu matches in run 2; intermittent stall in run 1 is undecided."
+  },
+  {
+   "id": "S1f-door-closed-head-on",
+   "result": "Door Status 9. North approach (from y 3.0): contact, rest y -0.0126 = 0.40 from the north face -0.4125, no cycle, x unchanged. South approach (from y -3.0): rest y -0.9875 = 0.40 from the south face -0.5875, no cycle.",
+   "vs_reference": "reference first contact 0.575 then cycle 0.53/0.70 from the face with x slide. Kuluu rests 0.40, no cycle: needs-fix, same class as wall contact 0cy.9/0cy.11."
+  },
+  {
+   "id": "S1h-door-opens-while-in-contact",
+   "result": "Player at rest in contact at y -0.9875 holding the key, door 9. Server setAnimation(8): the first sample where the entity reads 8 already has the player 1.3 yd through the door plane; full 0.167 steps follow, no residual contact. Server latency here 1.4 s.",
+   "vs_reference": "reference: collision follows Status on arrival, full stride 7 frames later (key latency). Within tolerance at the sampler resolution: matches."
+  },
+  {
+   "id": "S1i-door-closes-on-player",
+   "result": "Player at (0.329,-0.4124) inside the box footprint, door 8 then 9. Idle 3 s: no push-out. First move key down: pose jumps to y -0.0125 (0.40 north of the face) on the next sample, then rests there with the key held (blocked). Moving away from the door could not be tested: camera yaw 0 sends did not change chase_yaw after a restage.",
+   "vs_reference": "reference: no idle push-out, first move puts the player 0.5 out of the face, then the normal cycle. Kuluu: same behaviour, 0.40 not 0.5, no cycle. Matches in behaviour; the rest clearance is the S1f needs-fix."
+  },
+  {
+   "id": "S2a-closed-upper-gate",
+   "result": "Gate 68 Status 9 (deck away), hold west from x -51: stops x -52.4391 = 0.40 from the gate east face -52.839, no cycle. The player did not step into the shaft.",
+   "vs_reference": "reference 0.71/0.53 cycle. Same needs-fix as S1f."
+  },
+  {
+   "id": "S2-board-and-first-descent",
+   "result": "Run 2 (boarded at x -56.89 after gate 68 reads 8, z -9.9833). At the swap (67 reads 10) z rises from -9.9833 to 1.962 over 0.5 s: samples -9.06, -7.84, -5.27, -2.36, 1.962 within 0.52 s.",
+   "vs_reference": "reference first descent after boarding: 0.1991 per frame for 60 frames (2 s), starting 2 frames after the swap. Kuluu carries the player but in about 0.5 s, 4x faster. needs-fix (lift carry timing)."
+  },
+  {
+   "id": "S2g-first-ascent-after-boarding",
+   "result": "Deck at lower, swap 67=11 (reads 11 at t 41.13): z 2.0447, 2.455, 2.5797 and then stays 2.5797 (shaft floor) for 18 s while the deck is up; the player is not carried up. At the next swap (67=10, t 59.4) z reads 1.10..1.962 (recaptured by the descending deck) and rides down. At t 75.7 the same occurs again (z 2.0447 -> 2.5797) and the player is again left in the shaft for 20 s. Run 1 (player overshot to x -58.6, off the deck) showed the same left-behind at 2.5797.",
+   "vs_reference": "reference carries the player up (0.3982 per frame for 30 frames; later rides one-frame snap 2 frames after the swap). Kuluu leaves the player on the shaft floor at z 2.5797: needs-fix. Reference z 2.5797 appears for one frame at gate open; in Kuluu it persists, so that transient is the shaft floor height (a ground sample), not a reference artefact."
+  },
+  {
+   "id": "S2e-closed-lower-gate",
+   "result": "Not run on a gate in contact (the player was not on the deck at the closed lower gate). Run 1 at x -58.6001 at the lower landing with gate 69 closed (9): rest 0.09 inside the east face -58.51 (position on the lower landing, not the deck); not a valid contact trial.",
+   "vs_reference": "not scored; the S2a result covers the gate class."
+  },
+  {
+   "id": "S2-gate-open-z-transient",
+   "result": "Kuluu shows z 2.5797 for the whole time the deck is away (see S2g) and does not carry; no one-frame transient to compare.",
+   "vs_reference": "settled as caused by the missing ascent carry, not by gate status."
+  }
+ ],
+ "kuluu_differences": [
+  {
+   "case": "S1f, S2a (and S2e class) rest distance and cycle",
+   "kuluu": "rests 0.40 from the face with no cycle",
+   "reason_class": "needs-fix",
+   "tracked_by": "kuluu-next-0cy.9 / kuluu-next-0cy.11 (wall contact)"
+  },
+  {
+   "case": "S1h door state immediacy",
+   "reason_class": "none",
+   "note": "matches within sampler resolution"
+  },
+  {
+   "case": "S1i box closing on the player",
+   "reason_class": "none",
+   "note": "behaviour matches (no idle push-out, first move puts the player out of the face); only the 0.40 vs 0.5 clearance, tracked by the S1f row"
+  },
+  {
+   "case": "S2b first-descent timing",
+   "kuluu": "deck carries the player in about 0.5 s",
+   "reason_class": "needs-fix",
+   "tracked_by": "new Bead under kuluu-next-0cy"
+  },
+  {
+   "case": "S2g/S2c ascent carry",
+   "kuluu": "player left on the shaft floor at z 2.5797 during ascents",
+   "reason_class": "needs-fix",
+   "tracked_by": "new Bead under kuluu-next-0cy"
+  },
+  {
+   "case": "S2 gate-open z transient",
+   "reason_class": "needs-fix (same cause as ascent carry)",
+   "note": "2.5797 is the shaft floor height"
+  },
+  {
+   "case": "S1a intermittent stall at an open door",
+   "kuluu": "2.5 s of 1-per-second steps at the door plane in 2 of 3 first walks after an in-zone restage",
+   "reason_class": "undecided",
+   "note": "needs a repeat with a per-frame sampler"
+  },
+  {
+   "case": "Translated area contact grids",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "note": "unchanged from w-res-t; no baseline case with a translated block"
+  }
+ ],
+ "remaining": [
+  "Drawbridge floor (zone not located).",
+  "Palborough Mines lift.",
+  "Per-frame Kuluu sampler (the pose published to the session is coarse); needed to see Kuluu one-frame cycles and the S1a stall.",
+  "S1i moving-away direction, S2e closed lower gate with the player on the deck."
+ ]
+}
