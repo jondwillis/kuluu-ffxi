@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-f6s0.20",
+ "actor": "implement-d933-w15",
+ "date": "2026-12-13",
+ "host": "JonathaMini8044.lan",
+ "server": "shared trial server xi-trial (only leased characters 7 and 8 changed)",
+ "scope": "Survival Guide cancel and decline paths: Escape at the chapter list, Escape at the region list, Escape at the destination list, decline ('Not just yet.') at the fee prompt, Escape at the fee prompt.",
+ "reference": {"commit": "4cb22de1", "game": "30261102_0", "profile": "baseline", "control_port": 54341, "character": "Shadecheck (charid 7)"},
+ "kuluu": {"executable": "target/debug/kuluu at main f88af83c3 (not rebuilt)", "menu_profile": "baseline", "fps_cap": 30, "character": "Shadenative (charid 8)"},
+ "fixture": {
+  "start": "Both in Bastok Mines at (18.5, -111) beside the Survival Guide (actor 17736037, index 357). DB staged before login: pos_zone 234, valor_point 100. GM after login: !setgil 1999, !addallwarps (all guides registered). No Rhapsody in White key item.",
+  "cleanup": "Both clients /shutdown (exited; reference by control port 54341, Kuluu by launcher). Restored by UPDATE: chars pos (zone 245, prevzone 80, rot 19 and 0, original x/z), char_points.valor_point 0, char_unlocks.survivals NULL and homepoints to the original 56-byte values, gil 5000. Original dump: artifacts/survival-guide-cancel-d933-w15/before.sql; restore.sql and hp.sql beside it."
+ },
+ "inputs": "Talk (Tab to guide on Kuluu, control-port target index 357 on reference, then Enter). Enter advances the intro text, then 'What chapter will you read?' opens with cursor on 'None.'. Down+Enter picks 'Teleportation Assistance.'; Enter advances the explanation; 'Travel to which region?'; San d'Oria; 'Where will you travel?' with Nowhere./Northern San d'Oria.; 'Travel to Northern San d'Oria?' with 1000 gil (1999 gil), 50 tabs (100 total), 'Not just yet.' (default cursor).",
+ "cases": [
+  {"id": "escape-chapter-list", "expected": "Event ends, menu closes, no change in gil, tabs or position.", "frames": ["m1", "m2", "a1"], "status": "matched"},
+  {"id": "escape-region-list", "expected": "Event ends on both.", "frames": ["c1", "c2"], "status": "matched"},
+  {"id": "escape-destination-list", "expected": "Event ends on both; map preview closes.", "frames": ["d0", "e1", "e2"], "status": "matched"},
+  {"id": "decline-not-just-yet", "expected": "Choosing 'Not just yet.' returns to the destination list with the cursor on Northern San d'Oria. and the destination map sheet drawn; no payment. Gil 1999, tabs 100, position unchanged (database readback).", "frames": ["d1", "e1"], "status": "matched"},
+  {"id": "escape-fee-prompt", "expected": "Event ends on both; no payment.", "frames": ["f0", "f1"], "status": "matched"},
+  {"id": "intro-text-and-lists", "expected": "Intro text, explanation text, region list, destination list and fee prompt rows and default cursor match.", "frames": ["b0", "b1", "c1", "d0", "d1"], "status": "matched"},
+  {"id": "destination-map-sheet-markers", "expected": "Reference draws a 'Survival Guide' label, blue ticks and the character-name watermark on the sheet; Kuluu draws one small white tick.", "frames": ["e1"], "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-f6s0.20.22"}
+ ],
+ "golden": "docs/trial-goldens/survival-guide-cancel-paths-d933-w15.json (menu_stack.open and last chat line after the cancel paths)",
+ "frames": "artifacts/survival-guide-cancel-d933-w15/frames (NAME_ref.png, NAME_kuluu.png at 1280x720)",
+ "limits": "Escape on the intro text was not tried; a cancel during the departure effect is a separate scenario."
+}

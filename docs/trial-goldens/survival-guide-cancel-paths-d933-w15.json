@@ -1,0 +1,16 @@
+{
+ "name": "survival-guide-cancel-paths-d933-w15",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797199212,
+ "ref": {
+  "menu_stack.open": false,
+  "chat[-1].text": "The meticulously illuminated text within explains that adventurers may travel to the location of any previous books visited after paying a sum of gil or the requisite amount of tabs."
+ },
+ "ref_missing": []
+}
