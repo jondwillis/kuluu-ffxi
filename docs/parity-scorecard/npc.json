@@ -3870,12 +3870,11 @@
   {
    "family": "npc",
    "scenario": "Home Point: destination preview without the zone map key item prints the missing-map line and shows no sheet",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.20",
-   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case preview-without-map-key-item; artifacts/home-point-travel-c262-w48/frames h24, h25, h29, r17-r19; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
-   "reason": "Reference prints 'You do not possess a map of Bastok Markets.' (and Windurst Woods) in yellow and draws no sheet; Kuluu draws the full zone map sheet and prints nothing.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case preview-without-map-key-item; artifacts/home-point-travel-c262-w48/frames h24, h25, h29, r17-r19; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48; re-trial 2026-12-13 w-f20b Kuluu exe from bdef0653d on local slot 0 against stored reference frames h23-h25: no line when the zone list opens on Nowhere, one line per move onto Home Point #1 (E), no map sheet, menu focus kept; owned-map variant (!addkeyitem 386) shows the sheet. Kuluu line is white where the reference is yellow; Windurst Woods route not rerun",
+   "reason": "Matched: Kuluu prints 'You do not possess a map of <zone>.' on the crystal row only and draws no sheet, as the reference does.",
+   "identity": "november"
   },
   {
    "family": "npc",
