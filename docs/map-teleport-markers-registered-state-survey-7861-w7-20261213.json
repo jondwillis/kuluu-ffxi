@@ -1,0 +1,23 @@
+{
+ "title": "Full Map Telepoint and Atmos(S) registered state: paired observation (kuluu-next-9vam, kuluu-next-rvly.39)",
+ "actor": "survey-7861-w7",
+ "date": "2026-12-13",
+ "identity": {
+  "reference": "pin 4cb22de baseline, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu (no source edits), baseline menu profile",
+  "server": "ephemeral local LSB slot 1, pair Surveyref and Surveynat, synthetic fixtures map-registration-0x063-type6-none and -all (commit d3592226c)",
+  "scratch": "build/survey-7861-w7/c (not in git)"
+ },
+ "method": "Full Map opened with /map on both clients. After the real reply, !inject synthetic/map-registration-0x063-type6-none.bin (Telepoint, Atmos(S), Eschan bitsets 0) then -all.bin (0xFFFFFFFF), each followed by 12 reference frames. The icon pulses in alpha, so per frame the colour distance of the brightest icon pixel to the median background was taken and the series peaks were compared.",
+ "results": {
+  "telepoint_la_theine_102": {"none_series": [279, 172, 83, 105, 358, 252, 173, 72, 353, 358, 378, 213], "all_series": [63, 63, 112, 63, 342, 62, 323, 225, 313, 105, 61, 61], "finding": "Same pale blue crystal icon; peak 378 clear, 342 set. Brightest frames show the same tint and outline. No registered-dependent change."},
+  "atmos_s_east_ronfaure_s_81": {"none_series": [154, 173, 182, 87, 286, 88, 88, 88, 222, 167, 165, 83], "all_series": [131, 145, 128, 259, 188, 85, 86, 174, 84, 155, 105, 85], "finding": "Same grey icon; peak 286 clear, 259 set; faintest frames equal at about 85. No registered-dependent change."}
+ },
+ "contrast": "Waypoint icons (w2) change: unregistered pale and translucent, registered bright with an outline.",
+ "kuluu": "Full Map opens with /map. No Telepoint or Atmos(S) icon is drawn, and 0x063 type 6 is not decoded.",
+ "limits": "No positive control for the injection in these zones (the Waypoint effect from w2 is in another zone). The server log showed no 'Cannot open file'. The alternating fixture was injected in zone 102 only; its frame fell on the faint phase of the pulse and shows nothing. Eschan Portal not repeated.",
+ "scorecard_rows": [
+  "Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
+  "Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]"
+ ]
+}
