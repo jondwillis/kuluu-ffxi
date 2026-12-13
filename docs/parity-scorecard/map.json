@@ -496,10 +496,9 @@
   },
   {
    "scenario": "Full Map open when the player engages a mob: the map closes and the engaged command menu opens",
-   "status": "different",
-   "evidence": "build/implement-c262-w23/f (map-ko, map-engage-ref, map-engage2, map-cs, map-cs3); local LSB slot 1, 2026-12-12, kuluu-next-f6s0.72.33. Reference: map0 replaced by playermo, status 1. Kuluu: Map stays open, status 1.",
-   "reason": "Kuluu does not close the Full Map at engage. Filed kuluu-next-rvly.40.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "build/implement-c262-w23/f (map-ko, map-engage-ref, map-engage2, map-cs, map-cs3); local LSB slot 1, 2026-12-12, kuluu-next-f6s0.72.33. Reference: map0 replaced by playermo, status 1. Kuluu: Map stays open, status 1. Re-trial 2026-12-12 Kuluu commit b7db00528 (implement-c262-w26, local LSB slot 0, synmob 268): frames build/implement-c262-w26/map-engage/pair_kuluu.png show status 1 with the engaged Commands list (Switch Target first) and the Full Map closed.",
+   "reason": "Kuluu closes the Full Map at engage and opens the engaged command menu, as the reference does.",
    "family": "map",
    "identity": "november",
    "bead": "kuluu-next-rvly.40"
