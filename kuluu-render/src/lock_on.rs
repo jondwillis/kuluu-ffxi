@@ -176,8 +176,8 @@ mod tests {
         world
             .run_system_once(crate::scene::auto_clear_target_system)
             .unwrap();
-        // Lock creation is engage_locks_target_system's job
-        // (kuluu/src/view_native/input.rs); auto-clear only drops a lock
+        // Lock creation belongs to the client's engage input system;
+        // auto-clear only drops a lock
         // whose entity is gone or no longer targetable.
         assert_eq!(world.resource::<LockOn>().target_id, None);
 

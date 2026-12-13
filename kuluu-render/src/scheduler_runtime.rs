@@ -3564,7 +3564,7 @@ pub fn spawn_actor_rotation_drives(
 /// 0x8FC08). Overlapping holds extend the countdown rather than nest: kuluu keeps one number, and only a
 /// routine that fires a second hold before the first expires can tell them apart.
 ///
-/// Remote actors only. The local player's facing is produced by the walker (kuluu/src/view_native/input.rs)
+/// Remote actors only. The local player's facing is produced by the local-player walker
 /// rather than copied from the wire, so there is no copy of theirs to skip.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn hold_orientations_from_stages(
@@ -6543,15 +6543,15 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<ActionDatCache>();
             app.init_resource::<VfxTrace>();
             // The running cutscene camera route; the advance system
-            // (advance_cutscene_camera_task) registers in kuluu's view native module
-            // (kuluu/src/view_native/mod.rs), after resolve_camera.
+            // (advance_cutscene_camera_task) registers in the client's view module
+            // after resolve_camera.
             app.init_resource::<CutsceneCameraTasks>();
             app.init_resource::<ActionDatRoot>();
             app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
             // The one-frame hand-off of an authored heading to the local walker. It is taken by
-            // `dispatch_movement_system` (kuluu/src/view_native/input.rs) whichever way that tick goes,
-            // and reset with the other transient actor state at kuluu's `despawn_ingame_entities`.
+            // the client's movement dispatch whichever way that tick goes,
+            // and reset with the other transient actor state when in-game entities despawn.
             app.init_resource::<crate::rotation_drives::SelfAuthoredHeading>();
             app.init_resource::<crate::ffxi_actor_render::SelfKnockback>();
             app.add_systems(Startup, load_global_effect_dir);

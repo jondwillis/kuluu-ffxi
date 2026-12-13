@@ -4831,8 +4831,8 @@ pub fn sync_particle_meshes(
         // reasons an Aabb cannot meet: the mesh is written here in Update while stock
         // check_visibility runs in PostUpdate, so an Aabb-culled generator re-entering the frustum
         // would be drawn one frame with last-visible geometry; and an auto-run generator entity is
-        // a child of the actor root, where kuluu/src/view_native/walker/obstacles.rs
-        // snapshot_mob_block_radius consumes the first descendant Aabb as the mob block radius.
+        // a child of the actor root, where the client's
+        // `snapshot_mob_block_radius` consumes the first descendant Aabb as the mob block radius.
         // No operator camera at all gates nothing: the launcher backdrop camera is marked
         // `BackdropCamera`, so behind the character-select screen `frusta` is empty.
         //

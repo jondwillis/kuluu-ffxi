@@ -3,7 +3,7 @@
 //! Oracle: .agents/skills/retail-observe/references/auction-house.md — every
 //! user-visible string below is either observed there or marked provisional.
 //! Rendering reads `SceneSnapshot::auction` + [`AuctionScreenState`]; the
-//! native input layer (`view_native/text_input/auction.rs`) drives focus and
+//! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
 
 use bevy::picking::events::PointerPress;

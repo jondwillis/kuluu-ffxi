@@ -772,7 +772,7 @@ mod doorway_tests {
     }
 
     /// The retire and the load have to land in one schedule run.
-    /// `ground_recovery_candidate` (kuluu/src/view_native/input.rs) reads
+    /// The client's `ground_recovery_candidate` reads
     /// `LoadMzbInFlight::any_pending()` to tell a streaming hole from a wedge; a
     /// frame with the shell suppressed and nothing in flight is a column with no
     /// floor that the recovery is free to act on, which is the kuluu-0nnl roof

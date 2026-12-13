@@ -178,7 +178,7 @@ pub struct ActorAirborne;
 
 /// The heading this frame's authored turn or rotation drive holds for the local player. Written by
 /// `scheduler_runtime::tick_actor_rotation_drives` and `scheduler_runtime::step_pending_turns`, and
-/// TAKEN rather than read by the walker (`kuluu/src/view_native/input.rs`, where the tick's base facing
+/// TAKEN rather than read by the local-player walker (where the tick's base facing
 /// is chosen), so an authored turn cannot outlive itself: on a tick where the player travels, travel
 /// re-aims over it; when nothing is turning, there is no stale value to fight the player's own facing.
 #[cfg(not(target_arch = "wasm32"))]

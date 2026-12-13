@@ -3798,7 +3798,7 @@ pub(crate) fn action_routine(
 
 /// The goals under which the reactor moves the player itself, so the self
 /// pose reads the wire motion rather than the keys. The same set
-/// `snapshot_drives_movement` (kuluu view_native/input.rs) gates the movement
+/// the client's `snapshot_drives_movement` gates the movement
 /// dispatch on: an engage goal never moves the player (`Reactor::handle_command`
 /// forwards `Move` untouched while engaged), so its pose stays key-driven.
 fn self_pose_follows_reactor(goal: Option<&kuluu_snapshot::ReactorGoal>) -> bool {
