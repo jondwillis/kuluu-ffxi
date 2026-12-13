@@ -5,7 +5,7 @@
 //! then brightens all pairs. The cycle repeats in about 0.69 s on both the black loading screen
 //! and the world-arrival bar (`docs/downloading-data-animation-observations-20261120.json`).
 //! This module owns the widget and the single clock; consumers spawn it and may set
-//! [`DownloadingIndicator::opacity`].
+//! [`DownloadingIndicator::opacity`] on the row they spawned.
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -28,7 +28,8 @@ const DOT_GAP_REM: f32 = 0.5;
 /// Brightness of a dimmed circle.
 const DIM_ALPHA: f32 = 0.3;
 
-/// Carried by each part of an indicator. Consumers own the parent panel and its visibility.
+/// The indicator's row, parent of its circles and label. Consumers own the parent panel and its
+/// visibility.
 #[derive(Component)]
 pub struct DownloadingIndicator {
     /// Multiplier on every part's alpha, for consumers that fade their panel.
@@ -73,57 +74,63 @@ impl Plugin for DownloadingIndicatorPlugin {
     }
 }
 
-/// Spawns one indicator as consecutive children of `parent`, which lays them out as a row.
-/// `font` styles the label; circle size and spacing are in root units. Every part carries its
-/// own [`DownloadingIndicator`], so a consumer fades the indicator by setting `opacity` on each.
+/// Spawns one indicator row as a child of `parent` and returns the row. `font` styles the
+/// label; circle size and spacing are in root units. The row centres the circles on the label
+/// whatever the parent's alignment. A consumer fades the indicator through the row's `opacity`.
 pub fn spawn_downloading_indicator(
     parent: &mut ChildSpawnerCommands,
     font: TextFont,
     color: Color,
-) {
-    let part = || DownloadingIndicator {
-        opacity: 1.0,
-        color,
-    };
-    for pair in 0..PAIRS {
-        spawn_dot(parent, pair, part(), color);
-    }
-    parent.spawn((
-        DownloadingLabel,
-        part(),
-        Text::new(DOWNLOADING_LABEL),
-        TextLayout {
-            linebreak: LineBreak::NoWrap,
-            ..default()
-        },
-        font,
-        TextColor(color),
-        Node {
-            margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM)),
-            flex_shrink: 0.0,
-            ..default()
-        },
-        Pickable::IGNORE,
-    ));
-    for pair in (0..PAIRS).rev() {
-        spawn_dot(parent, pair, part(), color);
-    }
+) -> Entity {
+    parent
+        .spawn((
+            DownloadingIndicator {
+                opacity: 1.0,
+                color,
+            },
+            Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .with_children(|row| {
+            for pair in 0..PAIRS {
+                spawn_dot(row, pair, color);
+            }
+            row.spawn((
+                DownloadingLabel,
+                super::typography::CatalogueItalic,
+                Text::new(DOWNLOADING_LABEL),
+                TextLayout {
+                    linebreak: LineBreak::NoWrap,
+                    ..default()
+                },
+                font,
+                TextColor(color),
+                Node {
+                    margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM)),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ));
+            for pair in (0..PAIRS).rev() {
+                spawn_dot(row, pair, color);
+            }
+        })
+        .id()
 }
 
-fn spawn_dot(
-    parent: &mut ChildSpawnerCommands,
-    pair: usize,
-    indicator: DownloadingIndicator,
-    color: Color,
-) {
+fn spawn_dot(row: &mut ChildSpawnerCommands, pair: usize, color: Color) {
     let size = 0.3 + 0.1 * pair as f32;
-    parent.spawn((
+    row.spawn((
         DownloadingDot { pair },
-        indicator,
         Node {
             width: Val::Rem(size),
             height: Val::Rem(size),
-            align_self: AlignSelf::Center,
             flex_shrink: 0.0,
             margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM / 2.0)),
             border_radius: BorderRadius::MAX,
@@ -137,26 +144,31 @@ fn spawn_dot(
 fn animate_downloading_indicators(
     time: Res<Time>,
     mut phase: ResMut<DownloadingIndicatorPhase>,
-    mut dots: Query<(&DownloadingIndicator, &DownloadingDot, &mut BackgroundColor)>,
-    mut labels: Query<(&DownloadingIndicator, &mut TextColor), With<DownloadingLabel>>,
+    rows: Query<(&DownloadingIndicator, &Children)>,
+    mut dots: Query<(&DownloadingDot, &mut BackgroundColor)>,
+    mut labels: Query<&mut TextColor, With<DownloadingLabel>>,
 ) {
     let next = phase_at(time.elapsed_secs());
     if phase.0 != next {
         phase.0 = next;
     }
-    for (indicator, dot, mut bg) in &mut dots {
-        let alpha = indicator.opacity * dot_alpha(dot.pair, phase.0);
-        let want = indicator.color.with_alpha(indicator.color.alpha() * alpha);
-        if bg.0 != want {
-            bg.0 = want;
-        }
-    }
-    for (indicator, mut tc) in &mut labels {
-        let want = indicator
-            .color
-            .with_alpha(indicator.color.alpha() * indicator.opacity);
-        if tc.0 != want {
-            tc.0 = want;
+    for (indicator, children) in &rows {
+        let shade = |alpha: f32| {
+            let base = indicator.color.alpha() * indicator.opacity;
+            indicator.color.with_alpha(base * alpha)
+        };
+        for child in children {
+            if let Ok((dot, mut bg)) = dots.get_mut(*child) {
+                let want = shade(dot_alpha(dot.pair, phase.0));
+                if bg.0 != want {
+                    bg.0 = want;
+                }
+            } else if let Ok(mut tc) = labels.get_mut(*child) {
+                let want = shade(1.0);
+                if tc.0 != want {
+                    tc.0 = want;
+                }
+            }
         }
     }
 }
@@ -185,5 +197,51 @@ mod tests {
     #[test]
     fn the_label_keeps_three_fixed_periods() {
         assert!(DOWNLOADING_LABEL.ends_with("..."));
+    }
+
+    /// The black loading screen aligns its children to the bottom of a full-height node. The
+    /// circles must sit in the indicator's own centred row, not in that parent, or they leave
+    /// the label for the middle of the screen.
+    #[test]
+    fn one_row_holds_the_parts_and_fades_them_together() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, DownloadingIndicatorPlugin));
+        let panel = app
+            .world_mut()
+            .spawn(Node {
+                height: Val::Percent(100.0),
+                align_items: AlignItems::FlexEnd,
+                ..default()
+            })
+            .id();
+        app.world_mut().commands().entity(panel).with_children(|p| {
+            spawn_downloading_indicator(p, TextFont::default(), Color::WHITE);
+        });
+        app.update();
+
+        let world = app.world_mut();
+        let rows: Vec<Entity> = world.get::<Children>(panel).unwrap().to_vec();
+        assert_eq!(rows.len(), 1, "the parent gets a single row");
+        let row = rows[0];
+        assert_eq!(
+            world.get::<Node>(row).unwrap().align_items,
+            AlignItems::Center
+        );
+        let parts: Vec<Entity> = world.get::<Children>(row).unwrap().to_vec();
+        assert_eq!(parts.len(), 2 * PAIRS + 1);
+        let label_at = parts
+            .iter()
+            .position(|e| world.get::<DownloadingLabel>(*e).is_some());
+        assert_eq!(label_at, Some(PAIRS), "label between the circle sets");
+
+        world.get_mut::<DownloadingIndicator>(row).unwrap().opacity = 0.5;
+        app.update();
+        let world = app.world();
+        let label = world.get::<TextColor>(parts[PAIRS]).unwrap().0.alpha();
+        assert!((label - 0.5).abs() < 1e-6, "{label}");
+        for part in parts.iter().filter(|e| **e != parts[PAIRS]) {
+            let alpha = world.get::<BackgroundColor>(*part).unwrap().0.alpha();
+            assert!(alpha > 0.0 && alpha <= 0.5, "{alpha}");
+        }
     }
 }

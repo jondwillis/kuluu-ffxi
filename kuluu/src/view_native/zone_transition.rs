@@ -644,28 +644,30 @@ mod tests {
             .query_filtered::<Entity, With<ZoneStreamingBarRoot>>()
             .single(world)
             .unwrap();
-        let mut labels =
-            world.query_filtered::<(&ChildOf, &TextColor), With<DownloadingIndicator>>();
-        let alphas: Vec<(bool, f32)> = labels
+        let mut rows = world.query_filtered::<(&ChildOf, &Children), With<DownloadingIndicator>>();
+        let rows: Vec<(bool, Vec<Entity>)> = rows
             .iter(world)
-            .map(|(parent, color)| (parent.parent() == bar, color.0.alpha()))
+            .map(|(parent, children)| (parent.parent() == bar, children.to_vec()))
             .collect();
-        assert_eq!(alphas.len(), 2, "one label on each surface");
-        for (on_bar, alpha) in alphas {
+        assert_eq!(rows.len(), 2, "one indicator on each surface");
+        for (on_bar, parts) in rows {
+            let mut label = None;
+            let mut dots = Vec::new();
+            for part in parts {
+                if let Some(color) = world.get::<TextColor>(part) {
+                    label = Some(color.0.alpha());
+                } else if let Some(bg) = world.get::<BackgroundColor>(part) {
+                    dots.push(bg.0.alpha());
+                }
+            }
+            assert_eq!(dots.len(), 8, "four circles on each side");
             if on_bar {
-                assert_eq!(alpha, 1.0, "bar label stays opaque");
+                assert_eq!(label, Some(1.0), "bar label stays opaque");
+                assert!(dots.iter().all(|alpha| *alpha > 0.0), "{dots:?}");
             } else {
-                assert_eq!(alpha, 0.0, "idle overlay label is transparent");
+                assert_eq!(label, Some(0.0), "idle overlay label is transparent");
+                assert!(dots.iter().all(|alpha| *alpha == 0.0), "{dots:?}");
             }
         }
-        let mut dots = world
-            .query_filtered::<(&ChildOf, &BackgroundColor), (With<DownloadingIndicator>, Without<TextColor>)>();
-        let bar_dots: Vec<f32> = dots
-            .iter(world)
-            .filter(|(parent, _)| parent.parent() == bar)
-            .map(|(_, bg)| bg.0.alpha())
-            .collect();
-        assert_eq!(bar_dots.len(), 8, "four circles on each side");
-        assert!(bar_dots.iter().all(|alpha| *alpha > 0.0), "{bar_dots:?}");
     }
 }
