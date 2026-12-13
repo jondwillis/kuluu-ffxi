@@ -1,0 +1,28 @@
+{
+ "worker": "implement-c5c6-w38",
+ "date": "2026-12-13",
+ "bead": "kuluu-next-f6s0.89",
+ "identity": {
+  "reference": "xi-on-anything baseline, run-reference.py, control port 54438, Surveyref (svref1111), West Ronfaure",
+  "kuluu": "debug build of main b1cfb2052 (includes df0f6e501), run-client.py --menu-profile baseline --keyboard Standard (Full layout), Surveynat (svnat1111), South San d'Oria, shared trial server (no server-lock commands)"
+ },
+ "finding": "The 2026-12-07 survey (survey-131d-w293) labelled the reference 'Full keyboard', but the Surveyref character's saved Keyboard Size was Compact 2 (Config > Misc. 2 underline read from a capture). W, D and Numpad moved it; Ctrl+W opened menus. The Ctrl+D 'turns 0.2 rad, steps 0.6 yalm' observation was plain D under Compact 2. After setting Keyboard Size to Full in the reference (Config > Misc. 2 > Full), W, D and Ctrl+D tapped for 0.1 s change neither heading nor position; Numpad8 still walks.",
+ "cases": [
+  {
+   "id": "ctrl-d-full",
+   "inputs": "Full on both, solo no target, 0.1 s tap, state read 1.5 s after",
+   "reference": "Compact 2: D and Ctrl+D each turn the heading about 0.15 to 0.25 rad and move about 0.7 yalm per tap; Ctrl+W, Ctrl+A, Ctrl+S do nothing. Full: W, D, Ctrl+D leave heading -1.23539 and position (-127.998, 278.355) unchanged.",
+   "kuluu": "Full (Standard): D and Ctrl+D leave the published pose unchanged.",
+   "outcome": "matched",
+   "golden": "docs/trial-goldens/full-keyboard-ctrl-d-no-effect.json"
+  },
+  {
+   "id": "camera-keys-full",
+   "inputs": "Full on both. Left held 1.2 s, then Home; then Home, capture, 0.15 s tap, capture 1.5 s later for Ctrl+Up, Ctrl+Down, Alt+Up and PageUp (320x180 grayscale mean absolute difference; idle noise 0.14 to 0.63 reference, 0.57 to 0.99 Kuluu).",
+   "reference": "Left swing 15.2, Home returns the camera behind the character (swing to home 16.5). Ctrl+Up 24.9 (camera pitches up, horizon drops), Ctrl+Down 27.0 (back), Alt+Up 15.1 (same direction as Ctrl+Up), PageUp 12.8 (zooms in).",
+   "kuluu": "Left swing 22.6, Home returns the original view (idle to home 1.4). Ctrl+Up 17.6, Ctrl+Down 19.9, Alt+Up 27.9, PageUp 29.3. Chase pitch readback: Ctrl+Up and Alt+Up lower the chase pitch, Ctrl+Down raises it, as the bare arrows do. Frames show the same directions as the reference. PageUp zooms in on both (character grows).",
+   "outcome": "matched (direction and order of magnitude; tap size depends on key-drive timing)",
+   "captures": "build/implement-c5c6-w38/m9.png m10.png (not committed)"
+  }
+ ]
+}

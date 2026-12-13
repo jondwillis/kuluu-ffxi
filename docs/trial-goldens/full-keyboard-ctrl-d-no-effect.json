@@ -1,0 +1,19 @@
+{
+ "name": "full-keyboard-ctrl-d-no-effect",
+ "specs": [
+  "player.position"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Full keyboard, solo no target: Ctrl+D tap 0.1 s leaves heading and position unchanged (kuluu-next-f6s0.89, implement-c5c6-w38)",
+ "recorded_at": 1797136952,
+ "ref": {
+  "player.position": {
+   "heading": -2.52564,
+   "x": -128.595,
+   "y": 278.73,
+   "z": -62
+  }
+ },
+ "ref_missing": []
+}
