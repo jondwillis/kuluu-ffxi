@@ -8,8 +8,9 @@ Do not wait for survey sessions. When a Bead lacks evidence or waits on a free `
 After a paired check, record a golden for the deciding state paths, so the next check needs only Kuluu.
 Before each batch and each verification build, run `python3 scripts/hub_push.py --sync` in the main worktree to take the other host's commits.
 Then work one batch of ready Beads back to back, on one build and one fixture, toward the 0.9:1 fidelity target.
-Close each Bead on its tests and its Kuluu check, with a verified, maintainable implementation.
-After each commit, record the commit, the checks that passed, and the exact next check on the Bead.
+Keep your build after each commit. Run the Kuluu check and score the Bead's rows in the same launch when the stored reference half covers the scenario. Close each Bead on its tests and that check. A worker records `Ready to close:` on the Bead instead; the coordinator closes it after merge and push.
+Leave rows to the re-trial pass only when they need a live reference or no client slot was free. Record which on the Bead.
+Never commit and leave without the check. Otherwise record the commit, `Build: <path>`, and `Next check: <exact command>` on the Bead.
 You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.
 For layout and rendering ideas, look at https://bevy.org/examples/.
 Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
@@ -18,7 +19,7 @@ Report which rows await paired verification and which changed status. Keep unres
 At batch boundaries, report closed Beads with commits, blockers with causes, and the FLOW lines from `python3 scripts/flow_report.py`. Then take the next batch.
 Refresh the re-trial queue after closures or scorecard changes and at completion. Report changes to its size.
 @turns Also report turns used.
-Before declaring the goal done, triage every queued parity row by family using the bead-cycle re-trial pass.
+Before declaring the goal done, triage every row still queued by family using the bead-cycle re-trial pass.
 Run the comparisons that can proceed. Record any blocker and what is needed to resume in the owning or follow-up Bead.
 @batch The goal is done after that triage and when `python3 scripts/next_batch.py --parent {batch}` lists no Bead you can advance.
 @nobatch The goal is done after that triage and when `python3 scripts/next_batch.py` lists no Bead that implement mode can advance.

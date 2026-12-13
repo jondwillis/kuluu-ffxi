@@ -189,7 +189,7 @@ The port's Config > Advanced additions and replacement fonts are not automatical
 Revalidate appearance/timing evidence with unknown or enhanced settings before making the Kuluu baseline match it.
 
 Two events use these checks. Closing an implementation Bead needs the Kuluu half only.
-Scoring a scorecard row as matched needs both halves; see the [re-trial pass](../bead-cycle/SKILL.md#re-trial-pass).
+Scoring a scorecard row as matched needs both halves; the implementer scores it in the same launch ([implement step 6](../bead-cycle/SKILL.md#implement-mode)).
 Reuse a stored reference half when its reference pin, game, settings, and scenario still apply. The reference does not change under one pin.
 Capture a new reference half when stored evidence does not apply, and for timing, motion, audio, and packet order.
 
@@ -209,7 +209,7 @@ Headless tests and composition checks supplement paired observations; they do no
 
 If a required comparison is blocked, record its cause and leave the scorecard row unmatched.
 Close the implementation Bead when its tests pass and Kuluu agrees with the recorded reference observation.
-State in the close reason that the rows await the re-trial pass. Do not report them as matched.
+If the rows are not scored, state in the close reason that they await the re-trial pass. Do not report them as matched.
 Host-only capabilities use their specified contracts and unaffected-baseline checks instead of inventing a reference equivalent.
 Report the evidence scope and remaining gaps explicitly; do not turn a partial match into a whole-client parity claim.
 

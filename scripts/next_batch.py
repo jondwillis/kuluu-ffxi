@@ -77,6 +77,19 @@ def parent_of(bead):
     return head if dot else ''
 
 
+def recorded_check(record):
+    """Return the newest `Build:` and `Next check:` lines that a worker left in a Bead's notes.
+
+    A landed Bead lists them so the next session reuses the build instead of rebuilding.
+    """
+    found = {}
+    for line in (record or {}).get('notes', '').splitlines():
+        for key in ('Build:', 'Next check:'):
+            if line.strip().startswith(key):
+                found[key] = line.strip()
+    return [found[key][:150] for key in ('Build:', 'Next check:') if key in found]
+
+
 def within(bead, scope):
     return not scope or bead['id'] == scope or bead['id'].startswith(scope + '.') or parent_of(bead) == scope
 
@@ -465,6 +478,8 @@ def main(argv=None):
               f'{len(landed) - len(free)} held by other sessions')
         for item in free[:args.limit]:
             print(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['title'][:70]}")
+            for line in recorded_check(records.get(item['id'])):
+                print(f'      {line}')
         if len(free) > args.limit:
             print(f'  ... {len(free) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
 

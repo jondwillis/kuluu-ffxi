@@ -127,7 +127,11 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
    End the commit message with a `Bead: <id>` trailer for each Bead the commit serves.
    Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
-6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
+6. Keep your build. When the stored reference half covers the scenario, run the Kuluu check and score the rows in the same launch.
+   A worker records `Ready to close:` on the Bead; the coordinator, the session that dispatches workers, closes it after merge and push.
+   On a shard conflict at merge, keep both sides' rows.
+   Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
+   Without the check, record `Build: <path>` and `Next check: <command>`.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
 Launch it when the observation is missing, stale against the pin, or too thin to implement from.
@@ -156,7 +160,7 @@ A Bead is ready to implement when it records:
 - Record settings, starting fixture, ordered inputs, and expected output. Identify which cases still require a fresh trial.
 - Reason class and intended enhancements, if any.
 - Architecture in `design`: current owner, target plugin, contracts, system ordering, cleanup, and profile selection.
-- Acceptance checks for closure, and the paired scenario that the re-trial pass will use to score the row.
+- Acceptance checks for closure, and the paired scenario that scores the row.
 - Parent epic and dependencies.
 
 ## Subagents
