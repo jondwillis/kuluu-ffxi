@@ -97,6 +97,19 @@ def build_slot(directory, slots, *, poll=2.0, notice=60.0, stream=sys.stderr):
 
 
 @contextlib.contextmanager
+def other_slots_idle(directory, slots):
+    """Yield whether this process holds the only busy slot. Free slots stay locked until the block ends."""
+    with contextlib.ExitStack() as stack:
+        busy = 0
+        for index in range(slots):
+            try:
+                stack.enter_context(hygiene.exclusive(directory / f"build-slot-{index}.lock", create=True))
+            except (hygiene.Busy, OSError, ValueError):
+                busy += 1
+        yield busy <= 1
+
+
+@contextlib.contextmanager
 def session(options, environment=os.environ, extras=None):
     """Wait for a slot and return the environment for the wrapped Cargo process.
 

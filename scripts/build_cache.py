@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 # The deduplicated working set of the profile and feature variants in use is about 42 GiB, and
@@ -58,6 +59,59 @@ def environment(base=os.environ, *, executable=None):
     for key, value in SETTINGS.items():
         child.setdefault(key, value)
     return child
+
+
+def daemon_settings(environment, *, run=subprocess.run):
+    """Return the KACHE_* settings of the running daemon for this cache directory, or None when unknown.
+
+    The daemon reads its settings once at start, so they can differ from this build's environment.
+    """
+    try:
+        processes = run(["ps", "-axo", "pid=,command="], capture_output=True, text=True, timeout=10).stdout
+        for line in processes.splitlines():
+            fields = line.split(None, 1)
+            if len(fields) == 2 and fields[1].rstrip().endswith("daemon run") and "kache" in fields[1]:
+                shown = run(["ps", "-E", "-ww", "-o", "command=", "-p", fields[0]],
+                            capture_output=True, text=True, timeout=10).stdout
+                settings = dict(word.split("=", 1) for word in shown.split() if word.startswith("KACHE_") and "=" in word)
+                if settings.get("KACHE_CACHE_DIR") == environment.get("KACHE_CACHE_DIR"):
+                    return settings
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _same_size(left, right):
+    return (left or "").strip().lower() == (right or "").strip().lower()
+
+
+def apply_daemon_size(environment, others_idle, *, settings=daemon_settings, run=subprocess.run, stream=sys.stderr):
+    """Restart the kache daemon when its KACHE_MAX_SIZE differs from this build's. Return True after a restart.
+
+    `others_idle` is a context manager that yields whether no other build holds a slot. It stays entered
+    through the restart, so no other compile starts or loses the daemon meanwhile.
+    """
+    wanted = environment.get("KACHE_MAX_SIZE")
+    if not wanted or not environment.get("RUSTC_WRAPPER"):
+        return False
+    running = settings(environment)
+    if running is None or _same_size(running.get("KACHE_MAX_SIZE"), wanted):
+        return False
+    with others_idle as idle:
+        if not idle:
+            print(f"kache daemon runs with KACHE_MAX_SIZE={running.get('KACHE_MAX_SIZE')}, not {wanted}; "
+                  "restart it when no build is running.", file=stream)
+            return False
+        try:
+            result = run([environment["RUSTC_WRAPPER"], "daemon", "restart"], env=environment,
+                         capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if result.returncode:
+            print("kache daemon restart failed; it keeps the old KACHE_MAX_SIZE.", file=stream)
+            return False
+        print(f"kache daemon restarted with KACHE_MAX_SIZE={wanted}.", file=stream)
+        return True
 
 
 def events_path(environment):
