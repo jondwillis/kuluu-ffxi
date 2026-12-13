@@ -751,6 +751,35 @@
    "evidence": "docs/terrain-curb-stair-live-pairing-impl-cc-w-z-20261213.json (reference half stored: artifacts/reference-terrain-20261031 samples, game 30261102_0 baseline; Kuluu worktree impl-cc-w-z on main 9f0fb1890 debug native-window build, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13)",
    "reason": "Kuluu gives the same 21 values as the reference (0.0827, 0.247, 0.25, 0.3327 ... 1.75), max diff 0.0003; first riser 0.09 yalm from the reference point.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Hold W 3 s into the cathedral interior corner (231 from 142.849, 140.075): end point",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.24",
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (live pair: reference baseline game 30261102_0 control port 54320 with c2s tap, Kuluu debug native-window build on main 0acbc259b, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13); golden docs/trial-goldens/terrain-cathedral-corner-end-impl-cc-w-z.json",
+   "reason": "Reference ends at (144.93-145.05, 142.89-143.05) in 4 runs, Kuluu at (145.01-145.06, 143.04-143.11) in 4 runs; at most 0.15 yalm apart against the 0.25 tolerance. The earlier 0.25 gap does not reproduce.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement position packet (c2s 0x015) spacing while running and idle (231)",
+   "status": "different",
+   "bead": "kuluu-next-0cy.25",
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (live pair: reference baseline game 30261102_0 control port 54320 with c2s tap, Kuluu debug native-window build on main 0acbc259b, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13)",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends one every 12 frames (0.41 s, about 2.05 yalm apart when running), idle or moving. Kuluu sends every 0.10 s while moving (0.5 yalm apart).",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Movement position packet (c2s 0x015) heading byte in a corner and on a straight run (231)",
+   "status": "different",
+   "bead": "kuluu-next-0cy.11",
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json (live pair: reference baseline game 30261102_0 control port 54320 with c2s tap, Kuluu debug native-window build on main 0acbc259b, --menu-profile baseline; local server slot 0, synthetic provider, not LSB-produced behaviour; impl-cc-w-z 2026-12-13)",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends the filtered heading: 212-226 jittering in the corner, 195 on a straight run. Kuluu sends a constant request byte (221 corner, 192 straight).",
+   "identity": "november"
   }
  ]
 }
