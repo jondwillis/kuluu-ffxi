@@ -2,6 +2,7 @@
  "schema": "event-npc-motion-reference-positions/1",
  "actor": "survey-67d9-r4",
  "date": "2026-12-06 (host 2026-12-05 PST)",
+ "correction": "w-impl-g 2026-12-13: the per-actor y/height of the reference half is the hook word +0x48, which is the actor heading in radians, not height. The drawn height is at ActorPointer +0x38 (positive down). A paired live re-trial shows equal heights on both sides: docs/event-npc-walk-height-paired-w-impl-g-20261213.json.",
  "beads": [
   "kuluu-next-f6s0.18.11.8.2.1",
   "kuluu-next-f6s0.18.11.8.5"

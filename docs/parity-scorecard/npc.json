@@ -3112,11 +3112,10 @@
   {
    "family": "npc",
    "scenario": "Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.4",
-   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference height follows the ground along the walk: Mydon -1.7, Drangord +4.55, Gerbaum +1.47, and equal at a shared point (3.08 at -186.3,-16.9). Kuluu ActorTransform carries the authored height word of each request, so the walk shows no ground following (0 over Mydon). Terrain correction is the open child kuluu-next-f6s0.18.11.8.2.1.1; follow-up bead kuluu-next-f6s0.18.11.8.2.1.4.",
+   "evidence": "docs/event-npc-walk-height-paired-w-impl-g-20261213.json; golden docs/trial-goldens/npc-walk-height-bastok-mines-ev1-end-w-impl-g.json (18 paths, tol 0.5, recorded from the live reference, Kuluu check match true); reference run-reference.py baseline, game 30261102_0; Kuluu 017a0e38e debug, --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1) on both clients; w-impl-g, 2026-12-13",
+   "reason": "Paired live trial reading the drawn actor position on both sides (reference ActorPointer +0x34..+0x3C, Kuluu rendered Transform): placement, mid-walk and end heights agree within 0.01 yalm for Mydon, Drangord, Gerbaum, Amar and 5 other walkers. The earlier difference came from the r4 hook word +0x48, which is the heading, not the height.",
    "identity": "november"
   },
   {
