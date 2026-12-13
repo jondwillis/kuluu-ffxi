@@ -66,6 +66,21 @@ class WaitForTest(unittest.TestCase):
                 "--file-exists", str(self.dir / "never"))
         self.assertEqual(r.returncode, 3)
 
+    def test_defaults_cover_a_long_wait_and_stay_quiet(self):
+        args = wait_for.build_parser().parse_args(["--cmd", "true"])
+        self.assertGreaterEqual(args.timeout, 300)
+        self.assertLessEqual(args.timeout, 600)
+        self.assertEqual(args.heartbeat, 0)
+        f = self.dir / "soon"
+        f.write_text("x")
+        r = run("--file-exists", str(f))
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+        self.assertEqual(len(r.stdout.strip().splitlines()), 1)
+
+    def test_no_heartbeat_by_default(self):
+        r = run("--timeout", "0.6", "--interval", "0.1", "--file-exists", str(self.dir / "never"))
+        self.assertNotIn("elapsed", r.stderr)
+
     def test_heartbeat(self):
         r = run("--timeout", "1.2", "--interval", "0.1", "--heartbeat", "0.3",
                 "--file-exists", str(self.dir / "never"))
@@ -127,7 +142,7 @@ class WaitForTest(unittest.TestCase):
         self.assertEqual(scan.find(), "ready")
 
     def test_usage_errors(self):
-        self.assertEqual(run("--file-exists", "x").returncode, 2)
+        self.assertEqual(run("--timeout", "0", "--file-exists", "x").returncode, 2)
         self.assertEqual(run("--timeout", "1").returncode, 2)
         self.assertEqual(run("--timeout", "1", "--file-contains", "f", "(").returncode, 2)
         self.assertEqual(run("--timeout", "1", "--fail-regex", "x",

@@ -74,6 +74,57 @@ def sun_reply(to_sun_view, view=IDENTITY, eye=(0.0, 0.0, 0.0), m11=1.0815, m22=1
             "half": [size[0] / 2, size[1] / 2], "viewport": list(size)}
 
 
+class RunningTree(unittest.TestCase):
+    """The helpers read the tree of the reference on the port, not a fixed default."""
+
+    def fake(self, tree, pid="4242"):
+        app = f"{tree}/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI"
+
+        def run(argv):
+            if argv[0] == "lsof" and "-t" in argv:
+                return pid + "\n"
+            if argv[0] == "ps":
+                return f"{app} --port 9\n"
+            return ""
+        return run
+
+    def test_root_comes_from_the_listening_process(self):
+        run = self.fake("/opt/trees/reference-november")
+        self.assertEqual(rb.running_reference_root(5555, run), "/opt/trees/reference-november")
+
+    def test_root_with_spaces_before_the_app(self):
+        run = self.fake("/Users/a b/ref")
+        self.assertEqual(rb.running_reference_root(5555, run), "/Users/a b/ref")
+
+    def test_root_from_lsof_when_ps_hides_the_path(self):
+        def run(argv):
+            if argv[0] == "lsof" and "-t" in argv:
+                return "7\n"
+            if argv[0] == "lsof":
+                return "n/opt/x/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI\n"
+            return "FFXI\n"
+        self.assertEqual(rb.running_reference_root(5555, run), "/opt/x")
+
+    def test_no_listener_falls_back_to_the_default(self):
+        self.assertIsNone(rb.running_reference_root(5555, lambda argv: ""))
+        got = rb.resolve_reference_root(None, 5555, lambda argv: "", {"XI_REFERENCE_ROOT": "/env/root"})
+        self.assertEqual(got, "/env/root")
+
+    def test_explicit_root_wins(self):
+        self.assertEqual(rb.resolve_reference_root("/explicit", 5555, self.fake("/running")), "/explicit")
+
+    def test_running_tree_beats_the_default(self):
+        self.assertEqual(rb.resolve_reference_root(None, 5555, self.fake("/running"), {}), "/running")
+
+    def test_missing_stamp_error_names_the_tree(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tree:
+            with self.assertRaises(rb.ReadbackError) as caught:
+                rb.read_stamp_commit(tree)
+        self.assertIn(tree, str(caught.exception))
+        self.assertIn("--reference-root", str(caught.exception))
+
+
 class SunScreen(unittest.TestCase):
     def test_template_reads_only_and_names_every_signature_word(self):
         code = rb.build_sun_code(PIN)

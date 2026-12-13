@@ -39,6 +39,7 @@ import json
 import math
 import os
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -1572,9 +1573,59 @@ def default_reference_root(environment=os.environ):
     return str(baseline if baseline.is_dir() else REPO / "reference/xi-on-anything")
 
 
-def read_stamp_commit(reference_root):
-    stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
-    return json.loads(stamp.read_text())["commit"]
+APP_MARK = "/build/Final Fantasy XI.app/"
+
+
+def _run_text(argv):
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def listening_pid(port, run=_run_text):
+    """The PID that listens on TCP `port`, or None."""
+    for word in run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"]).split():
+        if word.isdigit():
+            return int(word)
+    return None
+
+
+def running_reference_root(port, run=_run_text):
+    """The tree whose app listens on control `port`, read from the process; None when unknown."""
+    pid = listening_pid(port, run)
+    if pid is None:
+        return None
+    lines = run(["ps", "-o", "command=", "-p", str(pid)]).splitlines()
+    for line in run(["lsof", "-a", "-p", str(pid), "-d", "txt,cwd", "-Fn"]).splitlines():
+        if line.startswith("n"):
+            lines.append(line[1:])
+    for line in lines:
+        at = line.find(APP_MARK)
+        if at >= 0:
+            start = line.rfind(" /", 0, at) + 1
+            return line[start:at]
+    return None
+
+
+def resolve_reference_root(explicit=None, port=None, run=_run_text, environment=os.environ):
+    """Explicit root, else the running reference's tree on `port`, else XI_REFERENCE_ROOT or baseline."""
+    if explicit:
+        return str(explicit)
+    running = running_reference_root(port, run) if port else None
+    return running or default_reference_root(environment)
+
+
+def read_stamp_commit(reference_root, port=None):
+    """Commit stamped in the tree. With no root, use the tree of the reference running on `port`."""
+    root = resolve_reference_root(reference_root, port)
+    stamp = Path(root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+    try:
+        return json.loads(stamp.read_text())["commit"]
+    except OSError as err:
+        raise ReadbackError(
+            f"no runtime stamp in reference tree {root} ({err}); pass --reference-root "
+            "with the tree the reference on this port runs from") from err
 
 
 def readback(ctl, pin, options, models=True):
@@ -1633,9 +1684,9 @@ def main(argv=None):
     ap.add_argument("--samples", type=int, default=1, help="--sun-box, --moon or --se-concurrency readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
-    ap.add_argument("--reference-root", default=default_reference_root(),
-                    help="checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json "
-                         "when that tree exists, else reference/xi-on-anything)")
+    ap.add_argument("--reference-root", default=None,
+                    help="checkout whose build/ app runs (default: the tree of the process listening on --port, "
+                         "else XI_REFERENCE_ROOT, else reference/baseline.json when that tree exists)")
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     if args.moon_table:
@@ -1650,7 +1701,7 @@ def main(argv=None):
     if args.port is None:
         ap.error("--port is required for live readings")
     try:
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         if args.wind:
             result = read_wind(Control(args.port), pin)

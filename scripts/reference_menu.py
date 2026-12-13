@@ -391,12 +391,13 @@ def read_menu(ctl, pin):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
-    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--reference-root", default=None,
+                    help="default: tree of the reference listening on --port, else reference/baseline.json")
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     ap.add_argument("--probe", action="store_true", help="dump the raw words of the Font Colors editor windows")
     args = ap.parse_args(argv)
     try:
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         if args.probe:
             reply = Control(args.port).lua(build_probe(pin))

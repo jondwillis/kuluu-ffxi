@@ -141,11 +141,12 @@ def read_recasts(ctl, pin):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
-    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--reference-root", default=None,
+                    help="default: tree of the reference listening on --port, else reference/baseline.json")
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         result = read_recasts(Control(args.port), lookup_pin(commit, args.game_build))
     except (ReadbackError, OSError, KeyError, ValueError) as err:
         print(f"reference_recast: {err}", file=sys.stderr)

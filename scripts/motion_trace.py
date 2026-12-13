@@ -430,7 +430,7 @@ def parse_ids(text):
 
 
 def run_reference(args):
-    commit = read_stamp_commit(args.reference_root)
+    commit = read_stamp_commit(args.reference_root, args.port)
     pin = lookup_pin(commit, args.game_build)
     identity = {"reference": commit, "game": args.game_build}
     ctl = Control(args.port)
@@ -471,7 +471,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="client", required=True)
     ref = sub.add_parser("reference")
     ref.add_argument("--port", type=int, required=True, help="control port of a reference you own")
-    ref.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ref.add_argument("--reference-root", default=None,
+                    help="default: tree of the reference listening on --port, else reference/baseline.json")
     ref.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     rops = ref.add_subparsers(dest="op", required=True)
     p = rops.add_parser("install")
