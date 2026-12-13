@@ -106,7 +106,7 @@ fn line_limits_give_the_observed_idle_and_busy_rows() {
     ] {
         let window = settings(true, min, max);
         let mut decay = decay_for(window);
-        decay.lines_arrived(25, cap(window), 0.0);
+        decay.lines_arrived(25, false, cap(window), 0.0);
         run(&mut decay, cap(window), 0.0, 0.1);
         assert_eq!(decay.shown_rows, busy, "min {min} max {max} busy");
         run(&mut decay, cap(window), 0.1, 120.0);
@@ -122,7 +122,7 @@ fn reactive_off_always_shows_maximum_rows() {
         let mut decay = decay_for(window);
         run(&mut decay, cap(window), 0.0, 1.0);
         assert_eq!(decay.shown_rows, usize::from(max), "idle from empty");
-        decay.lines_arrived(2, cap(window), 1.0);
+        decay.lines_arrived(2, false, cap(window), 1.0);
         run(&mut decay, cap(window), 1.0, 60.0);
         assert_eq!(decay.shown_rows, usize::from(max), "no shrink, no hide");
     }
@@ -134,12 +134,12 @@ fn new_lines_add_rows_above_the_floor_up_to_maximum() {
     let mut decay = decay_for(window);
     run(&mut decay, 10, 0.0, 1.0);
     assert_eq!(decay.shown_rows, 3, "at the floor");
-    decay.lines_arrived(1, 10, 1.0);
+    decay.lines_arrived(1, false, 10, 1.0);
     run(&mut decay, 10, 1.0, 1.1);
     assert_eq!(decay.shown_rows, 4, "3 + 1");
     run(&mut decay, 10, 1.1, 1.0 + ROW_HIDE_SECS + 0.1);
     assert_eq!(decay.shown_rows, 3, "back to the floor one interval later");
-    decay.lines_arrived(14, 10, 10.0);
+    decay.lines_arrived(14, false, 10, 10.0);
     assert_eq!(decay.shown_rows, 10, "capped at Maximum");
 }
 
@@ -387,7 +387,7 @@ fn untouched_window_two_holds_then_drops_slowly() {
     };
     let mut decay = ChatPanelDecay::default();
     decay.view(two(window), 10, 0.0);
-    decay.lines_arrived(12, 10, 0.0);
+    decay.lines_arrived(12, false, 10, 0.0);
     run(&mut decay, 10, 0.0, 49.0);
     assert_eq!(decay.shown_rows, 10, "held until about 50 s");
     run(&mut decay, 10, 49.0, 51.0);
@@ -399,7 +399,7 @@ fn untouched_window_two_holds_then_drops_slowly() {
 
     let mut one = ChatPanelDecay::default();
     one.view(view(window), 10, 0.0);
-    one.lines_arrived(12, 10, 0.0);
+    one.lines_arrived(12, false, 10, 0.0);
     run(&mut one, 10, 0.0, 6.0);
     assert_eq!(one.shown_rows, 9, "Window 1 keeps the slider formula");
 
@@ -409,7 +409,7 @@ fn untouched_window_two_holds_then_drops_slowly() {
     };
     let mut after = ChatPanelDecay::default();
     after.view(two(edited), 10, 0.0);
-    after.lines_arrived(12, 10, 0.0);
+    after.lines_arrived(12, false, 10, 0.0);
     run(&mut after, 10, 0.0, 6.0);
     assert_eq!(after.shown_rows, 9, "an edited Window 2 follows the level");
 }
