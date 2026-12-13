@@ -248,11 +248,10 @@
   {
    "family": "pets",
    "scenario": "SMN avatar: own pet gauge (Carbuncle name and HP bar beside the party box)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p1-summon-gauge; artifacts/implement-c262-w49-pets/s13_summoned_ref.png, artifacts/implement-c262-w49-pets/k2_assault_kuluu.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws 'Carbuncle' and an HP bar left of the Solo party box while the avatar is out and removes it on Release; Kuluu draws no pet gauge.",
+   "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p1-summon-gauge; artifacts/implement-c262-w49-pets/s13_summoned_ref.png, artifacts/implement-c262-w49-pets/k2_assault_kuluu.png; fresh Kuluu frames build/implement-c262-w51/b2_kuluu.png (summoned) and b3_kuluu.png (released), kuluu-render PetGaugePlugin, local server slot 1",
+   "reason": "Kuluu draws the avatar name over a short HP bar left of the Solo party box while the avatar is out and removes it on Release, as the recorded reference does. Name tint is paler than the reference cyan, within tolerance.",
    "identity": "november"
   },
   {
