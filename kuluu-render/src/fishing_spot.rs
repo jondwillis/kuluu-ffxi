@@ -300,6 +300,33 @@ mod tests {
         assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::NoRod);
     }
 
+    /// With a ready snapshot, only the host that adds the plugin offers fishing.
+    /// The omitted host keeps the default gate and never reads a stale `Ready`.
+    #[test]
+    fn only_the_composed_writer_turns_a_ready_snapshot_into_ready() {
+        let mut omitted = App::new();
+        omitted.init_resource::<crate::snapshot::SceneState>();
+        omitted.init_resource::<FishingSpot>();
+        set_snapshot(&mut omitted, rigged());
+        omitted.update();
+        assert_eq!(
+            omitted.world().resource::<FishingSpot>().0,
+            FishingGate::Busy
+        );
+
+        let mut composed = eligibility_app();
+        set_snapshot(&mut composed, rigged());
+        composed.update();
+        assert_eq!(
+            composed.world().resource::<FishingSpot>().0,
+            FishingGate::Ready
+        );
+
+        set_snapshot(&mut composed, SceneSnapshot::default());
+        composed.update();
+        assert!(!composed.world().resource::<FishingSpot>().0.is_ready());
+    }
+
     /// A host without the plugin reads the default gate, which never offers
     /// fishing.
     #[test]
