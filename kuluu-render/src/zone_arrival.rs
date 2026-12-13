@@ -14,12 +14,6 @@ use bevy::prelude::*;
 /// (walked zone line, kuluu-next-faa5 notes) after the first world frame.
 pub const SELF_ARRIVAL_DELAY: Duration = Duration::from_millis(1350);
 
-/// How long other actors stay undrawn after the world first shows. In the paired GM zone change
-/// (kuluu-next-faa5, West Ronfaure gate) the reference NPCs began their fade-in 7.3 to 7.5 s
-/// after the first world frame and were solid by 7.9 s. The Streaming minimum
-/// (`STREAMING_MIN_SECS` in the zone transition owner) ends the withhold when it comes first.
-pub const OTHERS_ARRIVAL_DELAY: Duration = Duration::from_millis(7200);
-
 /// Where a zone arrival stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ZoneArrivalPhase {
@@ -82,14 +76,12 @@ impl ZoneArrivalState {
         }
     }
 
-    /// Whether other actors must stay undrawn: during Loading, and during the first
-    /// [`OTHERS_ARRIVAL_DELAY`] of Streaming.
+    /// Whether other actors must stay undrawn: through Loading and Streaming. The reference
+    /// draws zone NPCs when its streaming banner clears, 6 to 30 s after the first world frame
+    /// as the host load varies (kuluu-next-faa5), so the end of Streaming releases them. It is
+    /// a load-completion gate, not a timer.
     pub fn withholds_others(&self) -> bool {
-        match self.phase {
-            ZoneArrivalPhase::Loading => true,
-            ZoneArrivalPhase::Streaming => self.streamed < OTHERS_ARRIVAL_DELAY,
-            ZoneArrivalPhase::Ready => false,
-        }
+        self.phase != ZoneArrivalPhase::Ready
     }
 }
 
@@ -104,7 +96,12 @@ mod tests {
         state.advance_streaming(SELF_ARRIVAL_DELAY);
         assert!(!state.withholds_self());
         assert!(state.withholds_others());
-        state.advance_streaming(OTHERS_ARRIVAL_DELAY);
+        state.advance_streaming(Duration::from_secs(20));
+        assert!(
+            state.withholds_others(),
+            "only the end of Streaming releases them"
+        );
+        state.publish(ZoneArrivalPhase::Ready);
         assert!(!state.withholds_others());
         state.publish(ZoneArrivalPhase::Loading);
         assert!(state.withholds_others());
