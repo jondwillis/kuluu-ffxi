@@ -35380,9 +35380,15 @@
        "ref": "map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
        "owner_bead": "kuluu-next-rvly.39",
        "filed": "kuluu-next-f6s0.66 filing 2026-12-12"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "map: Full Map: Waypoint, Telepoint, Atmos, Atmos(S), Eschan Portal and Ethereal Ingress markers with registered state (c2s 0x114, s2c 0x063 type 6)",
+       "owner_bead": "kuluu-next-rvly.39",
+       "filed": "survey-7861 residual split 2026-12-13"
       }
      ],
-     "evidence": "Each Full Map open clears the marker buffers and sends c2s 0x114 (per-id rate limit applies). The s2c 0x063 type 6 reply stores 64 bytes of registration bitsets. The map lists the marker records of the shown zone and sub-map (Home Point, Telepoint, Survival Guide, Waypoint, Beginner, ZoneChange, Atmos, Up, Down, Atmos(S), Eschan Portal, Ethereal Ingress) and draws each with a registered or unregistered parameter. The earlier link to party-member markers was by context only and is wrong: the reply is the teleport-point registration bitset. Kuluu difference: needs-fix (no 0x114 send, no 0x063 type 6 decode, markers drawn only in the event map preview). Unresolved: the visual effect of the registered state and the f_101f92e0 mode 2 caller. Next check is on kuluu-next-rvly.39. Reference: docs/census/packet-handlers.json row 0x114 (desk trace 2026-12-12, implement-c262-w18).",
+     "evidence": "Re-read 2026-12-13 (survey-7861): paired trials scored the Home Point and Survival Guide branch (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json). Waypoint icons dim when unregistered in the reference (Western Adoulin). Telepoint, Atmos, Atmos(S) and Ethereal Ingress stay open in the residual gap. Each Full Map open clears the marker buffers and sends c2s 0x114 (per-id rate limit applies). The s2c 0x063 type 6 reply stores 64 bytes of registration bitsets. The map lists the marker records of the shown zone and sub-map (Home Point, Telepoint, Survival Guide, Waypoint, Beginner, ZoneChange, Atmos, Up, Down, Atmos(S), Eschan Portal, Ethereal Ingress) and draws each with a registered or unregistered parameter. The earlier link to party-member markers was by context only and is wrong: the reply is the teleport-point registration bitset. Kuluu difference: needs-fix (no 0x114 send, no 0x063 type 6 decode, markers drawn only in the event map preview). Unresolved: the visual effect of the registered state and the f_101f92e0 mode 2 caller. Next check is on kuluu-next-rvly.39. Reference: docs/census/packet-handlers.json row 0x114 (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
      "confidence": "medium"
     },
