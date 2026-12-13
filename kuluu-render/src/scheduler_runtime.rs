@@ -301,6 +301,11 @@ pub struct ActiveScheduler {
     /// [`Self::fitting_motion_loops`]).
     fitted_motion: bool,
 
+    /// True when s2c 0x038 started this routine under a name other than `hov1`. The Config >
+    /// Effects relation rows then leave its particles alone: a paired trial drew `hit2` with
+    /// You -> you ON, and removed `hov1` under the same row.
+    relation_exempt: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -355,6 +360,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            relation_exempt: false,
             assets: None,
             loop_start: None,
         }
@@ -408,6 +414,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            relation_exempt: false,
             assets: None,
             loop_start: None,
         })
@@ -434,6 +441,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            relation_exempt: false,
             assets: None,
             loop_start: None,
         })
@@ -489,6 +497,12 @@ impl ActiveScheduler {
 
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
         self.target = target;
+        self
+    }
+
+    /// Marks the routine as started by s2c 0x038, so the Effects relation rows leave it alone.
+    pub fn relation_exempt(mut self, exempt: bool) -> Self {
+        self.relation_exempt = exempt;
         self
     }
 
@@ -740,6 +754,13 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.cutscene_motion_actor.is_some())
+    }
+
+    /// Whether routine instance `instance` is exempt from the Effects relation rows.
+    pub fn routine_relation_exempt(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.relation_exempt)
     }
 
     /// The effect DAT assets of the routine instance `instance`, when it was dispatched with them.
@@ -6738,6 +6759,21 @@ fn trace_actor_yaw(
 mod tests {
     use super::*;
     use ffxi_dat::scheduler::{SchedulerStage, StageKind};
+
+    #[test]
+    fn relation_exemption_follows_the_routine_instance() {
+        let sched = Scheduler {
+            name: *b"hit2",
+            stages: Vec::new(),
+        };
+        let plain = ActiveScheduler::from_scheduler(&sched);
+        let exempt = ActiveScheduler::from_scheduler(&sched).relation_exempt(true);
+        let mut running = ActiveSchedulers::one(plain);
+        running.push(exempt);
+        let (plain_id, exempt_id) = (running.routines[0].instance, running.routines[1].instance);
+        assert!(!running.routine_relation_exempt(plain_id));
+        assert!(running.routine_relation_exempt(exempt_id));
+    }
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]

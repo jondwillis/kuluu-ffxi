@@ -2117,7 +2117,10 @@ pub fn spawn_particle_generators(
         ) {
             continue;
         }
-        if attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
+        let exempt = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.routine_relation_exempt(ev.identity.routine_instance));
+        if !exempt && attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
             continue;
         }
         let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {

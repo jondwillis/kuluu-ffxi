@@ -44,7 +44,7 @@ def seed_chat_window(config, char_id, values=CHAT_KEEP_VISIBLE):
     path.chmod(0o600)
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -92,6 +92,9 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
         keybinds.chmod(0o600)
     if chat_char_id is not None:
         seed_chat_window(config, chat_char_id)
+    if config_values:
+        char_id, values = config_values
+        seed_chat_window(config, char_id, values)
     graphics = config / 'graphics.json'
     graphics.write_text(json.dumps(settings, indent=2) + '\n')
     graphics.chmod(0o600)
@@ -152,6 +155,7 @@ def main():
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--chat-keep-visible', action='store_true', help='Seed the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, so chat-reading captures see the log box after the line idles out. Without it the box hides about 5 s per line after the last line.')
     parser.add_argument('--chat-layout', choices=['Unified', 'Tabbed', 'Vertical', 'SideBySide'], help='Seed the isolated profile with this Multi-window layout (Vertical gives two log windows).')
+    parser.add_argument('--config-set', action='append', default=[], metavar='NAME=VALUE', help='Seed one Config field (for example effect_you_to_you=1) for the --character into the isolated profile. Repeatable.')
     parser.add_argument('--chat-char-id', type=int, default=None, help='charid for --chat-keep-visible when the character is not in docs/trial-characters.json.')
     parser.add_argument('--server-ports', default='58431,58430,58001,58002', help='Loopback auth,data,view,search ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001,59002.')
     parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
@@ -171,6 +175,17 @@ def main():
         chat_char_id = args.chat_char_id if args.chat_char_id is not None else character_id(args.character or '')
         if chat_char_id is None:
             parser.error('--chat-keep-visible needs --chat-char-id or a --character listed in docs/trial-characters.json.')
+    config_values = None
+    if args.config_set:
+        if args.graphics_profile == 'saved':
+            parser.error('--config-set seeds the isolated profile.')
+        set_id = args.chat_char_id if args.chat_char_id is not None else character_id(args.character or '')
+        if set_id is None:
+            parser.error('--config-set needs --chat-char-id or a --character listed in docs/trial-characters.json.')
+        try:
+            config_values = (set_id, {k: int(v) for k, v in (item.split('=', 1) for item in args.config_set)})
+        except ValueError:
+            parser.error('--config-set takes NAME=INTEGER.')
     if args.game is None:
         args.game = default_game()
     try:
@@ -205,7 +220,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
