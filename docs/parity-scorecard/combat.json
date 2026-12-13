@@ -2119,12 +2119,11 @@
   {
    "family": "combat",
    "scenario": "Own defeat line 'was defeated by' colour",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.7",
-   "evidence": "build/impl-cc-w-t/f/c_ref.png (pink, mode 38) vs a_kuluu.png (yellow); 2026-12-13 impl-cc-w-t, local slot 0",
+   "evidence": "Paired 2026-12-13: reference pink mode 38 (build/impl-cc-w-t/f/c_ref.png) vs Kuluu pink, chat mode 38 (build/impl-cc-w-y/f/g_kuluu.png, commit f02afd8b2); 2026-12-13 impl-cc-w-y, local slot 1",
    "identity": "november",
-   "reason": "Reference draws the own defeat line pink; Kuluu draws it yellow."
+   "reason": "Own defeat line draws pink in both clients."
   },
   {
    "family": "combat",
