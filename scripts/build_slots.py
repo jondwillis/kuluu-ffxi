@@ -130,7 +130,7 @@ def session(options, environment=os.environ, extras=None):
     directory = storage.build_lease_directory(storage.ROOT)
     nice = lower_priority(nice_level(environment))
     with mark_building(environment):
-        with _session(options, environment, slots, child, explicit, directory, nice) as built:
+        with _session(options, environment, slots, child, explicit, directory, nice, extras) as built:
             yield built
 
 
@@ -147,7 +147,7 @@ def mark_building(environment):
 
 
 @contextlib.contextmanager
-def _session(options, environment, slots, child, explicit, directory, nice):
+def _session(options, environment, slots, child, explicit, directory, nice, extras=None):
     queued = time.time()
     reserved, admitted = wait_for_load(environment, niced=nice > 0)
     loaded = time.time()

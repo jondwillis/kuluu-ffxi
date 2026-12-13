@@ -34,7 +34,13 @@
     {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"},
     {"date": "2026-12-12", "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"},
     {"date": "2026-12-12", "change": "Shared artifact index locks by exclusive create, not flock (SMB leaked a lock and failed 138 archives with EIO); archive replaces unindexed leftovers and drops dead worker sockets"},
-    {"date": "2026-12-12", "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"}
+    {"date": "2026-12-12", "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"},
+    {"date": "2026-12-12", "change": "Worktrees resolve shared defaults (certificate, game, credentials, reference build, Beads port) from the main checkout; scripts/goal checks and links them at start"},
+    {"date": "2026-12-12", "change": "kache limit 64 GiB (was 20 GiB, below the 41.6 GiB working set); the daemon restarts on its new limit when idle; cargo.py logs cache hit rate and flags cold builds"},
+    {"date": "2026-12-12", "change": "Trial timing writes to the main checkout from any worktree; pair_drive times single-verb calls; flow_report prints 'unmeasured' instead of a share with no denominator"},
+    {"date": "2026-12-12", "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"},
+    {"date": "2026-12-12", "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"},
+    {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

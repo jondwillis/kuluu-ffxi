@@ -1,0 +1,1 @@
+{"date": "2026-12-12", "kind": "question", "text": "The MacBook main checkout holds an uncommitted 2-line column-format edit to scripts/parity_scorecard.py (the hud/compass edits that blocked hub_push.py merges on 2026-12-12 are gone from the tree). Commit it or drop it?", "by": "coordinator-1aaf", "bead": "kuluu-next-0rsd"}

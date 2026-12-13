@@ -1106,6 +1106,10 @@ class SceneStateTest(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         os.environ["KULUU_TRIAL_TIMING"] = "off"
         self.addCleanup(shutil.rmtree, self.tmp)
+        # An empty reference tree has no pins, so no host tree decides which scene sections run.
+        patcher = mock.patch.dict(os.environ, {"XI_REFERENCE_ROOT": self.tmp})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.ref = FakeCallReference(REF_REPLIES)
         self.kuluu = FakeQueryKuluu(KULUU_REPLIES)
         self.pair = pd.Pair(self.ref, self.kuluu)
