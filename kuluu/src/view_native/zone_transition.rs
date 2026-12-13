@@ -18,6 +18,11 @@ const FADE_IN_SECS: f32 = 0.4;
 
 const FADE_HOLD_MIN_SECS: f32 = 0.35;
 
+/// How long after the stream ends the overlay keeps its black while the released cutscene takes
+/// the camera. The session starts the cutscene on the release, and its first cues follow within
+/// a few frames.
+const EVENT_REVEAL_SECS: f32 = 0.8;
+
 const MAX_HOLD_SECS: f32 = 15.0;
 
 /// Least time the Streaming phase lasts. The reference keeps its top banner up for about 6.5 s
@@ -76,6 +81,21 @@ enum ZoneOverlayFade {
     FadingIn {
         elapsed: f32,
     },
+    /// The world is loaded and a zone-in cutscene waits to start. The screen stays black under
+    /// the chat log and the streaming bar until the stream ends and the cutscene has had
+    /// [`EVENT_REVEAL_SECS`] to take the camera. `released_secs` counts from the stream's end.
+    StreamHold {
+        released_secs: Option<f32>,
+    },
+}
+
+/// What the zone-in cutscene asks of the overlay on this frame.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct EventArrival {
+    /// A cutscene is running or waiting to start, and the own position is real.
+    holds: bool,
+    /// The arrival's Streaming phase has ended.
+    stream_done: bool,
 }
 
 impl ZoneOverlayFade {
@@ -83,14 +103,55 @@ impl ZoneOverlayFade {
         match *self {
             ZoneOverlayFade::Idle => 0.0,
             ZoneOverlayFade::FadingOut { elapsed } => (elapsed / FADE_OUT_SECS).clamp(0.0, 1.0),
-            ZoneOverlayFade::Holding { .. } => 1.0,
+            ZoneOverlayFade::Holding { .. } | ZoneOverlayFade::StreamHold { .. } => 1.0,
             ZoneOverlayFade::FadingIn { elapsed } => 1.0 - (elapsed / FADE_IN_SECS).clamp(0.0, 1.0),
         }
     }
 }
 
+/// [`tick`] plus the zone-in cutscene hold. A loaded world that has a cutscene waiting is not
+/// revealed: the reference stays black under its streaming bar until the docking cutscene
+/// starts (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n5-20261213.json`).
+fn step(state: ZoneOverlayFade, dt: f32, ready: bool, event: EventArrival) -> ZoneOverlayFade {
+    match state {
+        ZoneOverlayFade::Holding { elapsed }
+            if ready && event.holds && elapsed + dt >= FADE_HOLD_MIN_SECS =>
+        {
+            ZoneOverlayFade::StreamHold {
+                released_secs: None,
+            }
+        }
+        // The session starts the cutscene a moment after the load can finish. A reveal that began
+        // before it arrived goes back to black while the stream still runs.
+        ZoneOverlayFade::FadingIn { .. } | ZoneOverlayFade::Idle
+            if ready && event.holds && !event.stream_done =>
+        {
+            ZoneOverlayFade::StreamHold {
+                released_secs: None,
+            }
+        }
+        ZoneOverlayFade::StreamHold { released_secs } => {
+            // A cutscene that ended or never began leaves nothing to wait for.
+            let released = released_secs.or((event.stream_done || !event.holds).then_some(0.0));
+            match released {
+                Some(secs) if secs + dt >= EVENT_REVEAL_SECS => {
+                    ZoneOverlayFade::FadingIn { elapsed: 0.0 }
+                }
+                Some(secs) => ZoneOverlayFade::StreamHold {
+                    released_secs: Some(secs + dt),
+                },
+                None => ZoneOverlayFade::StreamHold {
+                    released_secs: None,
+                },
+            }
+        }
+        other => tick(other, dt, ready),
+    }
+}
+
 fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
     match state {
+        ZoneOverlayFade::StreamHold { .. } => state,
         ZoneOverlayFade::Idle => ZoneOverlayFade::Idle,
         ZoneOverlayFade::FadingOut { elapsed } => {
             let next = elapsed + dt;
@@ -168,6 +229,14 @@ fn streaming_done(streamed: f32, stream: &ActorStream, loads_pending: bool) -> b
         || (streamed >= STREAMING_MIN_SECS && stream.settled() && !loads_pending)
 }
 
+/// Whether the black overlay draws under the HUD. The held cutscene arrival shows the chat log
+/// and the streaming bar over black, as the reference does.
+#[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
+struct OverlayBehindHud(bool);
+
+/// Z of the overlay while it draws under the HUD: just above the scaled scene image.
+const OVERLAY_BEHIND_HUD_Z: i32 = i32::MIN + 1;
+
 /// One-shot guard so the position-wait timeout disconnects only once per zone
 /// transition, not every frame while the overlay holds.
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
@@ -190,6 +259,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
         app.init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
             .init_resource::<PositionTimeoutFired>()
+            .init_resource::<OverlayBehindHud>()
             .init_resource::<ZoneArrivalState>()
             .add_systems(OnEnter(AppPhase::InGame), spawn_zone_overlay)
             .add_systems(OnExit(AppPhase::InGame), clear_zone_arrival)
@@ -198,6 +268,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
                 (
                     drive_zone_overlay_fade,
                     publish_zone_arrival,
+                    report_zone_arrival_ready,
                     apply_zone_overlay_alpha,
                 )
                     .chain()
@@ -301,6 +372,50 @@ fn publish_zone_arrival(
     }
 }
 
+/// How long an arrival's own position may stay unplaced, with a cutscene running, before the
+/// viewer releases the held cutscene. Right after a zone change the snapshot position is
+/// unplaced for a moment before the LOGIN position lands.
+const UNPLACED_RELEASE_SECS: f32 = 2.5;
+
+/// Tells the session once per arrival that the zone finished streaming, which releases a held
+/// zone-in cutscene. A character that stays unplaced with a cutscene running is the first-login
+/// case: the cutscene must run to place it, and the overlay waits for that placement.
+fn report_zone_arrival_ready(
+    time: Res<Time>,
+    arrival: Res<ZoneArrivalState>,
+    scene: Res<SceneState>,
+    cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    cmd_tx: Option<Res<super::input::CommandTx>>,
+    mut sent: Local<u32>,
+    mut unplaced_secs: Local<f32>,
+) {
+    let unplaced = !position_is_real(&scene.snapshot.self_pos.pos);
+    if arrival.is_loading() && unplaced && cutscene.active {
+        *unplaced_secs += time.delta_secs();
+    } else {
+        *unplaced_secs = 0.0;
+    }
+    let ready = arrival.phase == ZoneArrivalPhase::Ready || *unplaced_secs >= UNPLACED_RELEASE_SECS;
+    if !ready || arrival.generation == 0 || *sent == arrival.generation {
+        return;
+    }
+    let Some(cmd_tx) = cmd_tx else {
+        return;
+    };
+    if cmd_tx
+        .0
+        .try_send(kuluu_session::state::AgentCommand::ZoneArrivalReady)
+        .is_ok()
+    {
+        tracing::info!(
+            generation = arrival.generation,
+            phase = ?arrival.phase,
+            "zone-in: reported the arrival ready to the session"
+        );
+        *sent = arrival.generation;
+    }
+}
+
 fn drive_zone_overlay_fade(
     time: Res<Time>,
     scene: Res<SceneState>,
@@ -308,7 +423,9 @@ fn drive_zone_overlay_fade(
     last_auto: Res<LastAutoLoadedZone>,
     collision: Res<MzbCollisionGeometry>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    arrival: Res<ZoneArrivalState>,
     mut fade: ResMut<ZoneOverlayFade>,
+    mut behind_hud: ResMut<OverlayBehindHud>,
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
@@ -318,11 +435,14 @@ fn drive_zone_overlay_fade(
     if stage == Stage::Zoning
         && matches!(
             *fade,
-            ZoneOverlayFade::Idle | ZoneOverlayFade::FadingIn { .. }
+            ZoneOverlayFade::Idle
+                | ZoneOverlayFade::FadingIn { .. }
+                | ZoneOverlayFade::StreamHold { .. }
         )
     {
         *fade = ZoneOverlayFade::FadingOut { elapsed: 0.0 };
         *fired = PositionTimeoutFired(false);
+        behind_hud.0 = false;
 
         if stash.0.is_empty() {
             for (e, mut vis) in hud_roots.iter_mut() {
@@ -368,15 +488,24 @@ fn drive_zone_overlay_fade(
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;
-    *fade = tick(*fade, dt, ready);
+    let event = EventArrival {
+        holds: cutscene.active && pos_real,
+        stream_done: arrival.phase == ZoneArrivalPhase::Ready,
+    };
+    *fade = step(*fade, dt, ready, event);
+    let entered_hold = !matches!(prev, ZoneOverlayFade::StreamHold { .. })
+        && matches!(*fade, ZoneOverlayFade::StreamHold { .. });
+    if entered_hold {
+        behind_hud.0 = true;
+        tracing::debug!("zone-in: black held under the streaming bar for the cutscene");
+    }
     if matches!(prev, ZoneOverlayFade::Holding { .. })
         && matches!(*fade, ZoneOverlayFade::FadingIn { .. })
     {
         tracing::debug!("zone-in: loading overlay fading in");
     }
 
-    if !matches!(prev, ZoneOverlayFade::Idle)
-        && *fade == ZoneOverlayFade::Idle
+    if ((!matches!(prev, ZoneOverlayFade::Idle) && *fade == ZoneOverlayFade::Idle) || entered_hold)
         && !stash.0.is_empty()
     {
         for (e, mut vis) in hud_roots.iter_mut() {
@@ -390,15 +519,27 @@ fn drive_zone_overlay_fade(
 
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
-    mut root_q: Query<(Entity, &mut BackgroundColor, &mut Node), With<ZoneOverlayRoot>>,
+    behind_hud: Res<OverlayBehindHud>,
+    mut root_q: Query<
+        (Entity, &mut BackgroundColor, &mut Node, &mut GlobalZIndex),
+        With<ZoneOverlayRoot>,
+    >,
     mut indicator_q: Query<(&ChildOf, &mut DownloadingIndicator)>,
 ) {
     let alpha = fade.alpha();
     let idle = matches!(*fade, ZoneOverlayFade::Idle);
     let want_display = if idle { Display::None } else { Display::Flex };
-    let Ok((root, mut bg, mut node)) = root_q.single_mut() else {
+    let Ok((root, mut bg, mut node, mut z)) = root_q.single_mut() else {
         return;
     };
+    let want_z = if behind_hud.0 {
+        OVERLAY_BEHIND_HUD_Z
+    } else {
+        i32::MAX
+    };
+    if z.0 != want_z {
+        z.0 = want_z;
+    }
     if node.display != want_display {
         node.display = want_display;
     }
@@ -408,9 +549,11 @@ fn apply_zone_overlay_alpha(
 
     // Only the overlay's own indicator fades. The streaming bar's indicator is shown after the
     // overlay goes idle at alpha 0.
+    // The streaming bar carries the indicator while the held arrival waits.
+    let indicator_alpha = if behind_hud.0 { 0.0 } else { alpha };
     for (parent, mut indicator) in &mut indicator_q {
-        if parent.parent() == root && (indicator.opacity - alpha).abs() > 0.001 {
-            indicator.opacity = alpha;
+        if parent.parent() == root && (indicator.opacity - indicator_alpha).abs() > 0.001 {
+            indicator.opacity = indicator_alpha;
         }
     }
 }
@@ -460,6 +603,101 @@ mod tests {
             y: 0.0,
             z: -0.001
         }));
+    }
+
+    const CUTSCENE_WAITING: EventArrival = EventArrival {
+        holds: true,
+        stream_done: false,
+    };
+
+    /// The ferry arrival: the world is loaded and the docking cutscene waits. The screen stays
+    /// black while the stream runs, and reveals only after it ends and the cutscene took over.
+    #[test]
+    fn a_loaded_world_with_a_waiting_cutscene_stays_black_until_the_stream_ends() {
+        let loaded = ZoneOverlayFade::Holding { elapsed: 1.0 };
+        let mut state = step(loaded, 0.016, true, CUTSCENE_WAITING);
+        assert_eq!(
+            state,
+            ZoneOverlayFade::StreamHold {
+                released_secs: None
+            }
+        );
+        assert_eq!(state.alpha(), 1.0);
+        for _ in 0..1000 {
+            state = step(state, 0.1, true, CUTSCENE_WAITING);
+        }
+        assert!(matches!(state, ZoneOverlayFade::StreamHold { .. }));
+        let done = EventArrival {
+            stream_done: true,
+            ..CUTSCENE_WAITING
+        };
+        state = step(state, 0.1, true, done);
+        assert!(matches!(
+            state,
+            ZoneOverlayFade::StreamHold {
+                released_secs: Some(_)
+            }
+        ));
+        assert_eq!(state.alpha(), 1.0, "the cutscene takes the camera first");
+        let mut frames = 0;
+        while matches!(state, ZoneOverlayFade::StreamHold { .. }) {
+            state = step(state, 0.1, true, done);
+            frames += 1;
+            assert!(frames < 20, "the hold must end");
+        }
+        assert_eq!(state, ZoneOverlayFade::FadingIn { elapsed: 0.0 });
+    }
+
+    #[test]
+    fn a_plain_zone_in_or_an_unplaced_spawn_reveals_the_world_at_once() {
+        let loaded = ZoneOverlayFade::Holding { elapsed: 1.0 };
+        let plain = EventArrival::default();
+        assert_eq!(
+            step(loaded, 0.016, true, plain),
+            ZoneOverlayFade::FadingIn { elapsed: 0.0 }
+        );
+        // A cutscene with the own position at the origin is the first-login placement: its
+        // `holds` is false, so the overlay does not wait on a stream the cutscene gates.
+        assert!(matches!(
+            step(loaded, 0.016, true, plain),
+            ZoneOverlayFade::FadingIn { .. }
+        ));
+        // A world not yet loaded keeps the overlay either way.
+        assert!(matches!(
+            step(loaded, 0.016, false, CUTSCENE_WAITING),
+            ZoneOverlayFade::Holding { .. }
+        ));
+    }
+
+    #[test]
+    fn a_cutscene_that_starts_during_the_reveal_returns_to_black() {
+        let revealing = ZoneOverlayFade::FadingIn { elapsed: 0.1 };
+        assert!(matches!(
+            step(revealing, 0.016, true, CUTSCENE_WAITING),
+            ZoneOverlayFade::StreamHold { .. }
+        ));
+        let done = EventArrival {
+            stream_done: true,
+            ..CUTSCENE_WAITING
+        };
+        assert!(matches!(
+            step(revealing, 0.016, true, done),
+            ZoneOverlayFade::FadingIn { .. }
+        ));
+    }
+
+    #[test]
+    fn a_held_arrival_whose_cutscene_ended_reveals_the_world() {
+        let held = ZoneOverlayFade::StreamHold {
+            released_secs: None,
+        };
+        let state = step(held, 0.1, true, EventArrival::default());
+        assert!(matches!(
+            state,
+            ZoneOverlayFade::StreamHold {
+                released_secs: Some(_)
+            }
+        ));
     }
 
     #[test]
@@ -632,6 +870,7 @@ mod tests {
             .init_resource::<ZoneOverlayFade>()
             .init_resource::<HudVisibilityStash>()
             .init_resource::<PositionTimeoutFired>()
+            .init_resource::<OverlayBehindHud>()
             .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
             .add_systems(Update, apply_zone_overlay_alpha);
         app.update();

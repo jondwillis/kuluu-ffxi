@@ -1425,6 +1425,15 @@
    "evidence": "docs/home-point-travel-paired-observations-c262-w48-20261213.json case paid-cross-region-warp; artifacts/home-point-travel-c262-w48/frames w01-w14, w_sheet; ref pin 4cb22de1 baseline-ov484lla (exe 34e15b01), game 30261102_0; Kuluu baseline menu profile exe sha256 34c158ce (main about 57ea381f4); Surveyref/Surveynat on xi-trial, 2026-12-12, implement-c262-w48",
    "reason": "Both log the area line, arrive at zone 235 (-342,-10.004,-154) and drop from 1499 to 999 gil. Coarse 3.6 s sampling only; the arrival body fade-in residual stays with kuluu-next-zdd.68.",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry arrival: black with the top Downloading data bar until the docking cutscene",
+   "status": "matched",
+   "bead": "kuluu-next-z9r9",
+   "evidence": "docs/trial-goldens/zone-arrival-ferry-selbina-hold-impl-cc-w-n5-20261213.json",
+   "identity": "branch-impl-cc-w-n5-on-main-139ee51d9",
+   "reason": "Matched 2026-12-13 (impl-cc-w-n5): Kuluu frames after GM !zone 220 and the voyage show black with the top bar and chat log for about 5 s, then the docking cutscene, then the beach, as in the reference record (kuluu-next-faa5 golden). Cause fixed: the LOGIN zone-in event started at once in Kuluu while the reference starts it after streaming."
   }
  ]
 }

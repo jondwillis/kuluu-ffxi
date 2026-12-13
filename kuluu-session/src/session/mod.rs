@@ -3739,6 +3739,10 @@ async fn keepalive_loop(
     let mut keepalive_send_failing = false;
 
     let mut zone_transition_sent = false;
+    // A viewer's report that the zone finished streaming. Until it arrives, a player-driven
+    // session holds the zone-in cutscene; `zone_in_hold_since` times the backstop.
+    let mut zone_arrival_ready = false;
+    let mut zone_in_hold_since: Option<std::time::Instant> = None;
 
     // One warn per pinned event when the player moves while it is held.
     let mut walk_warning_sent = false;
@@ -5726,6 +5730,9 @@ async fn keepalive_loop(
                     Some(AgentCommand::CutsceneMotionDone { actor, key }) => {
                         dialog_session.motion_done(actor, key);
                     }
+                    Some(AgentCommand::ZoneArrivalReady) => {
+                        zone_arrival_ready = true;
+                    }
                     Some(AgentCommand::TreasureLot {
                         slot,
                         inventory_slot,
@@ -6338,7 +6345,21 @@ async fn keepalive_loop(
                 }
 
                 if zone_transition_sent {
-                    if let Some(ev) = mog.zone_in_event.take() {
+                    let hold_zone_in_event = hold_zone_in_event(
+                        mog.zone_in_event.as_ref(),
+                        event_end.player_driven(),
+                        zone_arrival_ready,
+                        &mut zone_in_hold_since,
+                    );
+                    if hold_zone_in_event {
+                        if let Some(ev) = &mog.zone_in_event {
+                            // The event mode starts at once; the script waits for the viewer.
+                            cutscene.start(
+                                crate::event_dialog::agent_event_id(self_char_id, ev.event_para),
+                                &event_tx,
+                            );
+                        }
+                    } else if let Some(ev) = mog.zone_in_event.take() {
                         dialog_session.set_player_position(event_transport::event_position(self_pos));
                         begin_server_event(
                             map,
@@ -9541,6 +9562,26 @@ fn named_event_trigger(
 /// started it on the player or an NPC did. Returns the trigger only when the
 /// load cannot run, so the caller begins it at once. With every participant
 /// present the load still holds the start pass, and the event tick begins it.
+/// The longest a player-driven session holds a zone-in event for the viewer's arrival report.
+/// The reference loaded for 30 to 45 s on a loaded host before its docking cutscene
+/// (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json`).
+const ZONE_IN_EVENT_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(75);
+
+/// Whether the zone-in event of a 0x00A LOGIN still waits for the viewer's
+/// [`AgentCommand::ZoneArrivalReady`]. A headless session never waits, and the wait ends at
+/// [`ZONE_IN_EVENT_HOLD_MAX`].
+fn hold_zone_in_event(
+    event: Option<&decode::ZoneInEvent>,
+    player_driven: bool,
+    arrival_ready: bool,
+    since: &mut Option<std::time::Instant>,
+) -> bool {
+    if event.is_none() || !player_driven || arrival_ready {
+        return false;
+    }
+    since.get_or_insert_with(std::time::Instant::now).elapsed() < ZONE_IN_EVENT_HOLD_MAX
+}
+
 fn queue_event_actor_load(
     trigger: EventTrigger,
     dialog_session: &mut crate::event_dialog::DialogSession,

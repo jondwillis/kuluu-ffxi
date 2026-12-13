@@ -5573,6 +5573,11 @@ pub enum AgentCommand {
 
     EndEvent,
 
+    /// The viewer finished streaming the zone it just entered. A player-driven session holds the
+    /// zone-in event of a 0x00A LOGIN until this arrives, so the cutscene starts when the
+    /// reference's does: after the load, not under it. A session without a viewer never waits.
+    ZoneArrivalReady,
+
     /// One step back out of a client-local menu tree (the Mog House Moogle and
     /// exit-door menus): pop a level, or end the interaction at the root.
     /// Retail backs out one level per Esc and closes only from the root
