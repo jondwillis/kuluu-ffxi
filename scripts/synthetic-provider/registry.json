@@ -31125,9 +31125,214 @@
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "map-registration-0x063-type6-none",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "map: Full Map draws Telepoint, Atmos and Atmos(S) markers; registered state of Telepoint (+0x30) and Atmos(S) (+0x34) bitsets"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x063",
+        "name": "GP_SERV_COMMAND_MISCDATA type 6 (registration block) (all zero)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Type (6 = registration block)",
+            "value": 6
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Block length",
+            "value": 68
+          },
+          {
+            "offset": 56,
+            "type": "u32",
+            "name": "Telepoint bitset (block +0x30) (probe, render --set)",
+            "value": 0,
+            "probe": true
+          },
+          {
+            "offset": 60,
+            "type": "u32",
+            "name": "Atmos(S) bitset (block +0x34) (probe, render --set)",
+            "value": 0,
+            "probe": true
+          },
+          {
+            "offset": 64,
+            "type": "u32",
+            "name": "Eschan Portal bitset (block +0x38) (probe, render --set)",
+            "value": 0,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Observed LSB reply recorded by survey-7861-w2 on 2026-12-13 (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json): 72-byte s2c 0x063, +4 u16 = 6 (type), +6 u16 = 0x44, 64-byte registration block at +8 that mirrors char_unlocks. Block bitsets (docs/feature-census-gaps/map.json, rvly.39): +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; packet offsets are block offset + 8. LSB GP_SERV_COMMAND_MISCDATA::HOMEPOINTS fills only the first three, so these bytes stay zero on a real login.",
+      "values_note": "Arbitrary trial bits. Telepoint, Atmos(S) and Eschan Portal unregistered. Other block bytes (Home Point, Survival Guide, Waypoint) are zero. Change bits at run time with render --set 0x38:u32=<v> (Telepoint), 0x3C:u32 (Atmos(S)), 0x40:u32 (Eschan Portal), or render --bit OFFSET:BIT=0|1.",
+      "staging": {
+        "zone": 102,
+        "note": "Open the Full Map first (Commands > Map > Enter), then type the inject line. The client sent c2s 0x114 on open and the real reply is already applied. Repeat in zone 81 (East Ronfaure [S]) for Atmos(S).",
+        "gm_commands": [
+          "!zone 102",
+          "!inject synthetic/map-registration-0x063-type6-none.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "Close the Full Map and open it again: the client sends c2s 0x114 and the real reply restores the bytes. Zone out and back in if it does not.",
+      "limits": "Which draw parameter the registered bit changes is the question; the reference result is not yet observed for Telepoint and Atmos(S). Kuluu does not handle 0x063 type 6 yet.",
+      "owner_bead": "kuluu-next-9vam",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "map-registration-0x063-type6-alternating",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "map: Full Map draws Telepoint, Atmos and Atmos(S) markers; registered state of Telepoint (+0x30) and Atmos(S) (+0x34) bitsets"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x063",
+        "name": "GP_SERV_COMMAND_MISCDATA type 6 (registration block) (alternating 0x55)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Type (6 = registration block)",
+            "value": 6
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Block length",
+            "value": 68
+          },
+          {
+            "offset": 56,
+            "type": "u32",
+            "name": "Telepoint bitset (block +0x30) (probe, render --set)",
+            "value": 1431655765,
+            "probe": true
+          },
+          {
+            "offset": 60,
+            "type": "u32",
+            "name": "Atmos(S) bitset (block +0x34) (probe, render --set)",
+            "value": 1431655765,
+            "probe": true
+          },
+          {
+            "offset": 64,
+            "type": "u32",
+            "name": "Eschan Portal bitset (block +0x38) (probe, render --set)",
+            "value": 1431655765,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Observed LSB reply recorded by survey-7861-w2 on 2026-12-13 (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json): 72-byte s2c 0x063, +4 u16 = 6 (type), +6 u16 = 0x44, 64-byte registration block at +8 that mirrors char_unlocks. Block bitsets (docs/feature-census-gaps/map.json, rvly.39): +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; packet offsets are block offset + 8. LSB GP_SERV_COMMAND_MISCDATA::HOMEPOINTS fills only the first three, so these bytes stay zero on a real login.",
+      "values_note": "Arbitrary trial bits. Bits 0, 2, 4 ... set, so adjacent markers alternate registered and unregistered. Other block bytes (Home Point, Survival Guide, Waypoint) are zero. Change bits at run time with render --set 0x38:u32=<v> (Telepoint), 0x3C:u32 (Atmos(S)), 0x40:u32 (Eschan Portal), or render --bit OFFSET:BIT=0|1.",
+      "staging": {
+        "zone": 102,
+        "note": "Open the Full Map first (Commands > Map > Enter), then type the inject line. The client sent c2s 0x114 on open and the real reply is already applied. Repeat in zone 81 (East Ronfaure [S]) for Atmos(S).",
+        "gm_commands": [
+          "!zone 102",
+          "!inject synthetic/map-registration-0x063-type6-alternating.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "Close the Full Map and open it again: the client sends c2s 0x114 and the real reply restores the bytes. Zone out and back in if it does not.",
+      "limits": "Which draw parameter the registered bit changes is the question; the reference result is not yet observed for Telepoint and Atmos(S). Kuluu does not handle 0x063 type 6 yet.",
+      "owner_bead": "kuluu-next-9vam",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "map-registration-0x063-type6-all",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "map: Full Map draws Telepoint, Atmos and Atmos(S) markers; registered state of Telepoint (+0x30) and Atmos(S) (+0x34) bitsets"
+      ],
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x063",
+        "name": "GP_SERV_COMMAND_MISCDATA type 6 (registration block) (all set)",
+        "size": 72,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Type (6 = registration block)",
+            "value": 6
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Block length",
+            "value": 68
+          },
+          {
+            "offset": 56,
+            "type": "u32",
+            "name": "Telepoint bitset (block +0x30) (probe, render --set)",
+            "value": 4294967295,
+            "probe": true
+          },
+          {
+            "offset": 60,
+            "type": "u32",
+            "name": "Atmos(S) bitset (block +0x34) (probe, render --set)",
+            "value": 4294967295,
+            "probe": true
+          },
+          {
+            "offset": 64,
+            "type": "u32",
+            "name": "Eschan Portal bitset (block +0x38) (probe, render --set)",
+            "value": 4294967295,
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "Observed LSB reply recorded by survey-7861-w2 on 2026-12-13 (docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json): 72-byte s2c 0x063, +4 u16 = 6 (type), +6 u16 = 0x44, 64-byte registration block at +8 that mirrors char_unlocks. Block bitsets (docs/feature-census-gaps/map.json, rvly.39): +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; packet offsets are block offset + 8. LSB GP_SERV_COMMAND_MISCDATA::HOMEPOINTS fills only the first three, so these bytes stay zero on a real login.",
+      "values_note": "Arbitrary trial bits. Every Telepoint, Atmos(S) and Eschan Portal marker registered. Other block bytes (Home Point, Survival Guide, Waypoint) are zero. Change bits at run time with render --set 0x38:u32=<v> (Telepoint), 0x3C:u32 (Atmos(S)), 0x40:u32 (Eschan Portal), or render --bit OFFSET:BIT=0|1.",
+      "staging": {
+        "zone": 102,
+        "note": "Open the Full Map first (Commands > Map > Enter), then type the inject line. The client sent c2s 0x114 on open and the real reply is already applied. Repeat in zone 81 (East Ronfaure [S]) for Atmos(S).",
+        "gm_commands": [
+          "!zone 102",
+          "!inject synthetic/map-registration-0x063-type6-all.bin"
+        ],
+        "db_rows": "None."
+      },
+      "cleanup": "Close the Full Map and open it again: the client sends c2s 0x114 and the real reply restores the bytes. Zone out and back in if it does not.",
+      "limits": "Which draw parameter the registered bit changes is the question; the reference result is not yet observed for Telepoint and Atmos(S). Kuluu does not handle 0x063 type 6 yet.",
+      "owner_bead": "kuluu-next-9vam",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [
+    {
+      "scenario": "map: Full Map draws Telepoint, Atmos and Atmos(S) markers; registered state of Telepoint (+0x30) and Atmos(S) (+0x34) bitsets",
+      "family": "map",
+      "owner_bead": "kuluu-next-9vam",
+      "fixture_group": "map-registration",
+      "fixture_kind": "packet-injection",
+      "route": "Open the Full Map in La Theine Plateau (102) and East Ronfaure [S] (81), then !inject synthetic/map-registration-0x063-type6-none.bin, -alternating.bin and -all.bin in each client.",
+      "limits": "LSB fills only the Home Point, Survival Guide and Waypoint bitsets; Kuluu does not decode 0x063 type 6.",
+      "fixture": "map-registration-0x063-type6-alternating"
+    },
     {
       "scenario": "world-render: Target window header icon: allegiance 8/9 0xA9 override and the GM/NPC nameplate-state headers (D3, D5)",
       "family": "world-render",

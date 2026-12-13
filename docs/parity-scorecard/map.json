@@ -551,6 +551,36 @@
    "reason_class": "needs-fix",
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (residual_trial); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 2; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
    "reason": "The reference draws eight blue Eschan Portal icons on the Zi'Tah map. Kuluu draws none in view. Kuluu also titles the map 'Escha ZiTah' where the reference reads 'Escha - Zi'Tah'."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Telepoint icon at the crag in La Theine Plateau",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
+   "reason": "The reference draws a small pale blue Telepoint icon at the crag marker record (zone 102, world 420, 20), with the unregistered state (block +0x30 zero). Kuluu draws no icon at that position."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Atmos icon in Abyssea - Konschtat",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
+   "reason": "The reference draws a small grey Atmos icon at the marker record (zone 15, world 160, -840), next to the player marker. Kuluu draws only the player marker."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Atmos(S) icon in East Ronfaure [S]",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1; Kuluu target/debug/kuluu; frames build/survey-7861-w5/c",
+   "reason": "The reference draws the same grey Atmos icon at the Atmos(S) marker record (zone 81, world 322, 509), next to the player marker. Kuluu draws only the player marker."
   }
  ]
 }

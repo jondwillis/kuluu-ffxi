@@ -108,6 +108,23 @@ class PacketEncoding(unittest.TestCase):
         self.assertEqual(entries[8], (0, 120, -60))
         self.assertEqual(sorted({e[0] for e in entries}), [0, 1, 2, 3])
 
+    def test_map_registration_0x063_type6_places_the_marker_bitsets(self):
+        registry = provider.load_registry()
+        alt = provider.encode_packet(provider.fixture(registry, 'map-registration-0x063-type6-alternating')['packet'])
+        none = provider.encode_packet(provider.fixture(registry, 'map-registration-0x063-type6-none')['packet'])
+        # Header 0x063 with size 18 words; type 6 and length 0x44 at +4 and +6; block starts at +8.
+        self.assertEqual(alt[:2].hex(), '6324')
+        self.assertEqual((len(alt), int.from_bytes(alt[4:6], 'little'), int.from_bytes(alt[6:8], 'little')), (72, 6, 0x44))
+        self.assertEqual(alt[8:0x38], bytes(0x30))
+        self.assertEqual(alt[0x38:0x44], bytes.fromhex('55') * 12)
+        self.assertEqual(alt[0x44:], bytes(4))
+        self.assertEqual(none[8:], bytes(64))
+        # render patches Telepoint (block +0x30) and Atmos(S) (block +0x34) independently.
+        recipe = provider.fixture(registry, 'map-registration-0x063-type6-none')['packet']
+        patched = provider.render_packet(recipe, [(0x38, 'u32', 0xFFFFFFFF)])
+        self.assertEqual(patched[0x38:0x3C], b'\xff' * 4)
+        self.assertEqual(patched[0x3C:], bytes(12))
+
     def test_map_markers_0x072_type0_has_three_payload_words(self):
         registry = provider.load_registry()
         data = provider.encode_packet(provider.fixture(registry, 'map-markers-0x072-type0-two-points')['packet'])
