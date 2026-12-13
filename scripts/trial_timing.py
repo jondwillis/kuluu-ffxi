@@ -13,6 +13,7 @@ It prints count, total, mean and p90 seconds per group, largest total first.
 """
 
 import argparse
+import functools
 import json
 import os
 import socket
@@ -25,8 +26,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+@functools.lru_cache(maxsize=None)
 def main_checkout():
-    """Return the main worktree. A linked worktree must not keep its own timing log, because no report reads it."""
+    """Return the main worktree. A linked worktree must not keep its own timing log, because no report reads it.
+
+    The answer is cached for the process, so each record() does not start git.
+    """
     try:
         result = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                                 capture_output=True, text=True, cwd=ROOT, timeout=10)
@@ -43,19 +48,28 @@ def log_dir(environment=os.environ):
 def migrate_strays(directory, worktrees_root):
     """Move rows from build/trial-timing under linked worktrees into directory. Return the row count.
 
-    Older runs wrote into the worktree that ran them. Each moved file is renamed to *.migrated, so a
-    second call finds nothing and no row counts twice.
+    Older runs wrote into the worktree that ran them. A stray is renamed to *.migrating, appended, then
+    renamed to *.migrated. A crash leaves a *.migrating file, which the next call migrates again. Only
+    non-blank rows count.
     """
     moved = 0
-    for stray in sorted(Path(worktrees_root).glob("*/build/trial-timing/*.jsonl")):
+    root = Path(worktrees_root)
+    strays = sorted(root.glob("*/build/trial-timing/*.jsonl")) + sorted(root.glob("*/build/trial-timing/*.jsonl.migrating"))
+    for stray in strays:
         try:
-            rows = stray.read_text(encoding="utf-8", errors="replace").splitlines()
+            if stray.suffix == ".jsonl":
+                claimed = stray.with_name(stray.name + ".migrating")
+                stray.rename(claimed)
+            else:
+                claimed = stray
+            rows = [row for row in claimed.read_text(encoding="utf-8", errors="replace").splitlines() if row.strip()]
             directory = Path(directory)
             directory.mkdir(parents=True, exist_ok=True)
-            tag = stray.parents[2].name
-            with open(directory / f"{stray.stem}.migrated-{tag}.jsonl", "a", encoding="utf-8") as fh:
-                fh.writelines(row + "\n" for row in rows if row.strip())
-            stray.rename(stray.with_suffix(".jsonl.migrated"))
+            day = claimed.name.split(".")[0]
+            tag = claimed.parents[2].name
+            with open(directory / f"{day}.migrated-{tag}.jsonl", "a", encoding="utf-8") as fh:
+                fh.writelines(row + "\n" for row in rows)
+            claimed.rename(claimed.with_name(day + ".jsonl.migrated"))
             moved += len(rows)
         except OSError:
             continue

@@ -2,6 +2,7 @@
 """Verify how flow_report.py counts rows and tokens, raises flags, and judges a trial, and how goal_gate.py refuses."""
 
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -11,6 +12,28 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flow_report  # noqa: E402
 import goal_gate  # noqa: E402
+
+_TIMING_SAVED = {}
+_TIMING_TMP = None
+
+
+def setUpModule():
+    """Keep every test out of the real trial timing log."""
+    global _TIMING_TMP
+    _TIMING_TMP = tempfile.TemporaryDirectory()
+    for name in ("KULUU_TRIAL_TIMING_DIR", "KULUU_TRIAL_TIMING"):
+        _TIMING_SAVED[name] = os.environ.pop(name, None)
+    os.environ["KULUU_TRIAL_TIMING_DIR"] = _TIMING_TMP.name
+
+
+def tearDownModule():
+    for name, value in _TIMING_SAVED.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
+    _TIMING_TMP.cleanup()
+
 
 GOAL = '<command-args>Load the bead-cycle skill in implement mode. Choose work.</command-args>'
 
@@ -214,7 +237,7 @@ class WorkerFlags(unittest.TestCase):
                     {'at': self.NOW, 'ran_s': 5}]
             Path(folder, 'build-times.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows) + 'not json\n')
             days = flow_report.build_days(folder)
-        self.assertEqual(days[flow_report.local_day(self.NOW)], {'builds': 3, 'build_wait_s': 100, 'build_s': 75, 'one_job': 1})
+        self.assertEqual(days[flow_report.local_day(self.NOW)], {'builds': 3, 'build_wait_s': 100, 'build_s': 75, 'one_job': 1, 'cold_builds': 0, 'cold_miss_s': 0})
 
     def test_only_another_host_with_a_live_session_and_old_data_is_stale(self):
         hosts = {flow_report.HOST: {'updated': 0}, 'mini.lan': {'updated': self.NOW - 3600},
@@ -401,6 +424,51 @@ class Buckets(unittest.TestCase):
         days = flow_report.bucket_days(state)['2026-12-10']
         self.assertEqual({name: cell.get('escalated', 0) for name, cell in days.items()},
                          {'standard': 1, 'deep': 0, 'light': 0})
+
+
+class TimingWiring(unittest.TestCase):
+    def test_timing_days_migrates_strays_from_linked_worktrees_once(self):
+        main = Path(tempfile.mkdtemp())
+        stray = main / '.claude' / 'worktrees' / 'wt' / 'build' / 'trial-timing'
+        stray.mkdir(parents=True)
+        (stray / '2026-01-01.jsonl').write_text('{"at": 1767225600, "phase": "script", "seconds": 30}\n')
+        with mock.patch.object(flow_report, 'MAIN', main):
+            first = flow_report.timing_days()
+            second = flow_report.timing_days()
+        self.assertEqual(sum(cell['trial_s'] for cell in first.values()), 30)
+        self.assertEqual(first, second)
+
+    def test_a_failed_migration_prints_a_notice_and_still_reports(self):
+        main = Path(tempfile.mkdtemp())
+        with mock.patch.object(flow_report, 'MAIN', main), \
+                mock.patch('trial_timing.migrate_strays', side_effect=RuntimeError('boom')), \
+                mock.patch('sys.stderr') as err:
+            self.assertEqual(flow_report.timing_days(), {})
+        self.assertIn('boom', ''.join(call.args[0] for call in err.write.call_args_list))
+
+
+class ColdBuildCache(unittest.TestCase):
+    NOW = 1797030000.0
+
+    def days(self, rows):
+        directory = Path(tempfile.mkdtemp())
+        (directory / 'build-times.jsonl').write_text(''.join(json.dumps({'at': self.NOW, **row}) + '\n' for row in rows))
+        return flow_report.build_days(directory)
+
+    def test_only_fresh_low_hit_builds_with_enough_crates_count(self):
+        cold = {'fresh_target': True, 'cache_hits': 3, 'cache_misses': 30, 'cache_hit_rate': 0.09, 'cache_miss_compile_s': 120}
+        day = self.days([cold, {**cold, 'cache_miss_compile_s': 60},
+                         {**cold, 'fresh_target': False}, {**cold, 'cache_hits': 1, 'cache_misses': 5},
+                         {**cold, 'cache_hit_rate': 0.9}, {**cold, 'cache_hit_rate': None}, {'ran_s': 5}])
+        cell = day[flow_report.local_day(self.NOW)]
+        self.assertEqual((cell['builds'], cell['cold_builds'], cell['cold_miss_s']), (7, 2, 180))
+
+    def test_the_flag_reports_count_and_miss_time(self):
+        cell = {'cold_builds': 2, 'cold_miss_s': 180}
+        flags = flow_report.worker_flags({}, self.NOW, {flow_report.local_day(self.NOW): cell})
+        self.assertEqual([item['key'] for item in flags], ['cold-build-cache'])
+        self.assertIn('2 compilations', flags[0]['text'])
+        self.assertIn('3 min', flags[0]['text'])
 
 
 class Probe(unittest.TestCase):

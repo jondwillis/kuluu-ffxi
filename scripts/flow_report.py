@@ -93,7 +93,12 @@ WAIT_TOOLS = ('TaskOutput', 'BashOutput')
 # Claude Code prints this when a foreground command passes its time limit and continues in the background.
 MOVED = re.compile(rb'(?:Command|timeout and) was moved to the background')
 WORKER_COUNTS = ('workers', 'turns', 'wait_n', 'wait_cost', 'moved', 'compact', 'big')
-BUILD_COUNTS = ('builds', 'build_wait_s', 'build_s', 'one_job')
+BUILD_COUNTS = ('builds', 'build_wait_s', 'build_s', 'one_job', 'cold_builds', 'cold_miss_s')
+# A build in a fresh target with this few cache hits, over this many cacheable crates, is a cold build.
+COLD_HIT_RATE = 0.5
+COLD_MIN_CRATES = 20
+# Paired-trial seconds before this day counted script mode only; single verb calls count from this day.
+CALL_TIMING_SINCE = '2026-12-13'
 OPEN = ('different', 'missing')
 # A worker's Agent description starts with its capability bucket. Index order is the escalation order.
 BUCKETS = ('light', 'standard', 'deep', 'frontier')
@@ -610,8 +615,8 @@ def timing_days(directory=None):
         try:  # runs from linked worktrees once wrote their own logs; fold them in once
             import trial_timing
             trial_timing.migrate_strays(directory, MAIN / '.claude' / 'worktrees')
-        except Exception:  # migration is advisory; the log that exists still counts
-            pass
+        except Exception as error:  # migration is advisory; the log that exists still counts
+            print(f'flow_report: trial timing migration skipped: {error}', file=sys.stderr)
     for path in sorted(Path(directory).glob('*.jsonl')):
         for raw in path.read_text(encoding='utf-8', errors='replace').splitlines():
             try:
@@ -647,6 +652,13 @@ def build_days(directory=None):
             continue
         cell['builds'] += 1
         cell['one_job'] += str(row.get('jobs')) == '1'
+        try:  # rows from before the cache fields have none and are ignored
+            rate, crates = row.get('cache_hit_rate'), int(row.get('cache_hits') or 0) + int(row.get('cache_misses') or 0)
+            if row.get('fresh_target') is True and rate is not None and float(rate) < COLD_HIT_RATE and crates >= COLD_MIN_CRATES:
+                cell['cold_builds'] += 1
+                cell['cold_miss_s'] += float(row.get('cache_miss_compile_s') or 0)
+        except (ValueError, TypeError):
+            pass
     return {day: {key: round(value) for key, value in cell.items()} for day, cell in days.items()}
 
 
@@ -671,6 +683,11 @@ def worker_flags(state, now, timing):
         flags.append(flag('build-queue', f"{builds.get('builds', 0)} compilations queued {waited / 60:.0f} min and ran "
                           f"{ran / 60:.0f} min today; {builds.get('one_job', 0)} ran with one job",
                           round(share, 2), BUILD_WAIT_SHARE))
+    if builds.get('cold_builds'):
+        flags.append(flag('cold-build-cache', f"{builds['cold_builds']} compilations ran in a fresh target with under "
+                          f"{COLD_HIT_RATE:.0%} cache hits today and spent {builds.get('cold_miss_s', 0) / 60:.0f} min "
+                          'compiling cache misses; check that the shared build cache is reachable',
+                          builds['cold_builds'], 0))
     return flags
 
 
@@ -1186,7 +1203,8 @@ def summary_lines(report):
     at_once = ', '.join(f'{mode} {value:.1f}' for mode, value in (day.get('workers_at_once') or {}).items())
     lines.append(f"FLOW workers today: mean at once per session, {at_once or 'no session hours'}")
     lines.append(f"FLOW slots today: paired trials {day['trial_s'] / 3600:.1f} h, capacity wait "
-                 f"{share_text(day)}, timeouts {day['timeouts']}")
+                 f"{share_text(day)}, timeouts {day['timeouts']} (single verb calls counted from {CALL_TIMING_SINCE}; "
+                 'earlier days counted script mode only)')
     count, builds = day['worker_counts'], day['builds']
     if count.get('turns'):
         lines.append(f"FLOW worker waits today: {count['wait_n']} of {count['turns']} turns "
