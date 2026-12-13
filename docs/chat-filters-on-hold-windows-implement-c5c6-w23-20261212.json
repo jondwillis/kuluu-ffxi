@@ -1,0 +1,801 @@
+{
+ "schema": "kuluu.chat-filters-on-hold-windows/1",
+ "bead": "kuluu-next-vxne.4.1",
+ "also": [
+  "kuluu-next-1yjl.20"
+ ],
+ "actor": "implement-c5c6-w23",
+ "date": "2026-12-12",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus scripts/reference-patches/chat-line-windows.patch (build /Volumes/Kuluu/src/xi-ref-chatwin, commit 813fd32); game 30261102_0; run-reference.py --reference-profile baseline --accept-agreement; control port 54351 (leased); 1280x720",
+  "host": "JonathaMini8044.lan (Mac mini), host load about 60 on 8 CPUs during the run",
+  "server": "ephemeral local server slot 1 (ports 57441,57440,57011), baseline database; leased reference account svref1111, character Surveyref (charid 9), Bastok Mines (234)",
+  "kuluu": "not run in this trial; the Kuluu half stays with kuluu-next-1yjl.20 and docs/survey-485f-w5-social-paired-observations-20261201.json"
+ },
+ "method": {
+  "stimulus": "xi.packets.inject(false, s2c 0x017 body) from the addon host, kind byte per row, sender 'Tester', text '<state> <row>'; a self /tell flushes the buffer (see docs/speaker-gmtell-trigger-research-20261201.md for the 0x017 layout). The injected lines are the only senders; no second client spoke.",
+  "readback": "control chat_log with the build's per-line `windows` and `split` fields, plus a screenshot of the bottom log after each state; a filtered line never reaches chat_log (see the reference-client skill).",
+  "state_setting": "Config (main menu page 2, row 7) > Chat Filters; Enter per row; page closed (Escape) before the stimulus because a row value applies when the page is left. Multi-window set through Config > Windows > Shared > Vertical; restored to OFF.",
+  "kind_to_row": {
+   "Say": {
+    "s2c_0x017_kind": "0x00",
+    "chat_mode": 9
+   },
+   "Shout": {
+    "s2c_0x017_kind": "0x01",
+    "chat_mode": 10
+   },
+   "Tell": {
+    "s2c_0x017_kind": "0x03",
+    "chat_mode": 12
+   },
+   "Party": {
+    "s2c_0x017_kind": "0x04",
+    "chat_mode": 13
+   },
+   "Linkshell": {
+    "s2c_0x017_kind": "0x05",
+    "chat_mode": 14
+   },
+   "Emotes": {
+    "s2c_0x017_kind": "0x08",
+    "chat_mode": 15
+   },
+   "Yell": {
+    "s2c_0x017_kind": "0x1A",
+    "chat_mode": 11
+   },
+   "Linkshell 2": {
+    "s2c_0x017_kind": "0x1B",
+    "chat_mode": 214
+   },
+   "Unity": {
+    "s2c_0x017_kind": "0x21",
+    "chat_mode": 212
+   },
+   "Assist J": {
+    "s2c_0x017_kind": "0x22",
+    "chat_mode": 220
+   },
+   "Assist E": {
+    "s2c_0x017_kind": "0x23",
+    "chat_mode": 222
+   }
+  },
+  "kind_check": "kinds 0x09-0x0B, 0x1C, 0x1D and 0x1E also tried; 0x09-0x0B produce no line, 0x1C reaches mode 214, 0x1D and 0x1E mode 121 (not used)."
+ },
+ "frames": "artifacts/implement-c5c6-w23/{single-S1,single-S2,single-S3,multi-M1,multi-M2,multi-M3}-{cfg,log}.png and s0log.png (the cfg frame is the Chat Filters page captured before it was closed; the log frame follows the stimulus). Probe results are artifacts/implement-c5c6-w23/<state>.json.",
+ "results": {
+  "single-S1": {
+   "layout": "single-window",
+   "rows": "Say ON, Emotes ON, Shout ON, Assist J ON, Assist E ON, Yell ON; Tell/Party/LS/LS2/Unity OFF",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    }
+   }
+  },
+  "single-S2": {
+   "layout": "single-window",
+   "rows": "Say, Tell, Party, LS, LS2, Assist J, Assist E, Unity, Emotes, Shout all Hold; Yell OFF (Yell has no Hold)",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    }
+   }
+  },
+  "single-S3": {
+   "layout": "single-window",
+   "rows": "all eleven OFF except Tell Hold (the Tell mark cycle left Hold after two Enters)",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    }
+   }
+  },
+  "multi-M3": {
+   "layout": "Multi-window Vertical, Log chooser at default",
+   "rows": "same rows as single-S3",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    }
+   }
+  },
+  "multi-M1": {
+   "layout": "Multi-window Vertical, Log chooser at default",
+   "rows": "Say, Emotes, Shout, Assist J, Assist E, Yell ON; Tell Hold; Party/LS/LS2/Unity OFF",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    }
+   }
+  },
+  "multi-M2": {
+   "layout": "Multi-window Vertical, Log chooser at default",
+   "rows": "Say, Tell, Party, LS, LS2, Assist J, Assist E, Unity, Emotes, Shout Hold; Yell OFF",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      2
+     ],
+     "split": true,
+     "result": "kept"
+    }
+   }
+  },
+  "single-S0": {
+   "layout": "single-window",
+   "rows": "defaults: Say/Tell/Party/LS/LS2/Unity/Emotes/Shout OFF; Assist J, Assist E, Yell ON",
+   "lines": {
+    "Say": {
+     "mode": 9,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Shout": {
+     "mode": 10,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Tell": {
+     "mode": 12,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Party": {
+     "mode": 13,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell": {
+     "mode": 14,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Emotes": {
+     "mode": 15,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Yell": {
+     "mode": 11,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Linkshell 2": {
+     "mode": 214,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Unity": {
+     "mode": 212,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist J": {
+     "mode": 220,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    },
+    "Assist E": {
+     "mode": 222,
+     "windows": [
+      1,
+      2
+     ],
+     "split": false,
+     "result": "kept"
+    }
+   },
+   "note": "read from the console run; frame s0log.png"
+  }
+ },
+ "result_summary": {
+  "channel_rows": "All 11 channel rows (Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Emotes, Shout, Yell) deliver every injected line in every tested state: defaults, ON, Hold and OFF, in single-window and Multi-window Vertical. kept in all 77 (7 states x 11 rows) (row, state) cells; nothing dropped, nothing held back from the log.",
+  "window_routing": "Single-window: every chat line reports windows [1,2] with split false (shown in the one log window). Multi-window Vertical: every chat line reports windows [2] with split true; the bottom window is labelled Window2. Window 1 holds only area, welcome and system lines. The ON/Hold/OFF state does not change the window list for any row.",
+  "hold_semantics": "Hold has no receive-side effect on this build: lines of a Hold row print at arrival with the normal colour, in the same window as OFF. Hold clears its server bit and the local Hold setting is not sent (docs/chat-filter-option-words.md).",
+  "on_semantics": "ON for a channel row sets its server bit (Say B0, Shout B1, Emotes B3, Yell C16, Assist J C19, Assist E C20) and hides no incoming line.",
+  "tell_note": "Tell has its own cycle (Hold, OFF with sound mark, Hold with mark, OFF); a self tell and an injected Tell print in all tested states.",
+  "c2s_0x0DB": "Already recorded: ON sets the bit, OFF and Hold clear it; docs/chat-filters-paired-observations-20261202.json case R0_wire and docs/chat-filter-option-words.md.",
+  "decision": "Reference row consumer for the 11 channel rows is no-suppression: ON and Hold only change the saved state and the wire word. Kuluu must not add receive-side hiding for these rows. reason class for any Kuluu hiding: needs-fix."
+ },
+ "rows_covered_elsewhere": {
+  "battle_rows_12_45": "docs/chat-filters-paired-observations-20261202.json (R2a rows 16-17 ON hide modes 28/29, all battle ON hides all hit and miss lines), docs/chat-filters-damage-matrix-paired-observations-20261202.json, docs/config-chat-filters-paired-observations-w78-20261203.json, docs/config-chat-filters-foes-w99-20261203.json, docs/config-chat-filters-special-actions-retrial-20261207.json, docs/config-chat-filters-alliance-row27-paired-observations-survey-67d9-p81-20261205.json, docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json, docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json, docs/config-chat-filters-others-retrial-20261207.json, docs/config-chat-filters-cure-others-misses-20261207.json. Battle rows have ON and OFF only; Hold is not offered.",
+  "synthesis_46_lot_47": "docs/chat-filters-others-synthesis-survey-67d9-p68-20261205.json, docs/chat-filters-synth-survey-131d-w87-20261205.json, docs/chat-filters-two-client-paired-observations-survey-67d9-p22-20261205.json",
+  "campaign_48": "docs/config-chat-filters-row48-campaign-paired-observations-survey-67d9-p85-20261206.json",
+  "spam_49_50": "docs/chat-filter-spam-rows-paired-observations-20261202.json (wire bits 11 and 12; no suppression trigger on LSB)",
+  "system_lv_53_55": "docs/config-chat-filters-system-bazaar-w94-20261203.json and docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json",
+  "social_with_second_client": "docs/chat-filter-retry-paired-observations-20261201.json, docs/survey-485f-w3-social-paired-observations-20261201.json, docs/config-client-local-paired-observations-20261128.json#chat-filter-say"
+ },
+ "not_observed": [
+  "Job-specific emote (51) and Messages from alter egos (52): no stimulus path found in this trial (no job-emote or alter-ego packet kind identified); rows not exercised.",
+  "Per-window routing with a changed Log chooser (Window 1/Window 2 assignment per category): default routing only.",
+  "Battle rows in Multi-window Vertical on this build with window fields: earlier trials read the log by screenshot; not re-run with the windows field.",
+  "Time a Hold line stays visible, and release from Hold: lines are printed at arrival in every state, so no held-then-released behaviour was seen.",
+  "Kuluu side of this matrix."
+ ],
+ "cleanup": {
+  "settings": "All eleven rows returned to defaults (Say/Tell/Party/LS/LS2/Unity/Emotes/Shout OFF, Assist J/E and Yell ON), Multi-window OFF; frames restore-cfg.png and fin.png. Server word not read back from SQL; the local slot database is ephemeral.",
+  "client": "/shutdown sent through chat_send, process exited"
+ }
+}
