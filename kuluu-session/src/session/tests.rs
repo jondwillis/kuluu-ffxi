@@ -9978,3 +9978,24 @@ fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
         "The HareFamiliar hits the Forest Funguar."
     );
 }
+
+/// The zone-in cutscene of a LOGIN waits for the viewer's arrival report, but only in a
+/// player-driven session, and never past the backstop.
+#[test]
+fn a_zone_in_event_waits_for_the_viewer_only_when_one_is_attached() {
+    let event = decode::ZoneInEvent {
+        event_num: 248,
+        event_para: 202,
+        event_mode: 3,
+    };
+    let mut since = None;
+    assert!(!hold_zone_in_event(None, true, false, &mut since));
+    assert!(!hold_zone_in_event(Some(&event), false, false, &mut since));
+    assert!(since.is_none(), "headless sessions never start the clock");
+    assert!(hold_zone_in_event(Some(&event), true, false, &mut since));
+    assert!(!hold_zone_in_event(Some(&event), true, true, &mut since));
+    since = Some(
+        std::time::Instant::now() - ZONE_IN_EVENT_HOLD_MAX - std::time::Duration::from_secs(1),
+    );
+    assert!(!hold_zone_in_event(Some(&event), true, false, &mut since));
+}
