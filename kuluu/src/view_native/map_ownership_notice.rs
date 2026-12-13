@@ -17,6 +17,11 @@ use kuluu_render::SceneState;
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{CommandFeedback, MessageResource};
 
+/// The chat mode the reference prints the no-map line in
+/// (docs/map-ownership-observations.md; yellow in the Home Point preview,
+/// docs/home-point-travel-paired-observations-c262-w48-20261213.json).
+const NO_MAP_LOG_MODE: u8 = 121;
+
 /// Emits the no-map line on the frame the zone map opens without its key item.
 fn announce_missing_map(
     mode: Res<InputMode>,
@@ -39,11 +44,11 @@ fn announce_missing_map(
         .zip(resolver)
         .and_then(|(zone, resolver)| (resolver.0)(zone))
         .map(|name| name.replace('_', " "));
-    feedback.write(CommandFeedbackEmitted(CommandFeedback::GameMessage {
+    feedback.write(CommandFeedbackEmitted(CommandFeedback::GameMessageInMode {
+        log_mode: NO_MAP_LOG_MODE,
         resource: MessageResource::Formats,
         index: format_text::NO_MAP_LINE as u16,
         target_name: name,
-        number: None,
     }));
 }
 
@@ -66,11 +71,11 @@ fn announce_refused_preview(
     let name = resolver
         .and_then(|resolver| (resolver.0)(denied.zone))
         .map(|name| name.replace('_', " "));
-    feedback.write(CommandFeedbackEmitted(CommandFeedback::GameMessage {
+    feedback.write(CommandFeedbackEmitted(CommandFeedback::GameMessageInMode {
+        log_mode: NO_MAP_LOG_MODE,
         resource: MessageResource::Formats,
         index: format_text::NO_MAP_LINE as u16,
         target_name: name,
-        number: None,
     }));
 }
 
@@ -144,11 +149,11 @@ mod tests {
         app.update();
         assert_eq!(
             emitted(&mut app),
-            [CommandFeedback::GameMessage {
+            [CommandFeedback::GameMessageInMode {
+                log_mode: 121,
                 resource: MessageResource::Formats,
                 index: 7,
                 target_name: Some("Garlaige Citadel".into()),
-                number: None,
             }]
         );
         app.update();

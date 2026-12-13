@@ -521,6 +521,14 @@ pub enum CommandFeedback {
         /// Fills the entry's number slot.
         number: Option<u32>,
     },
+    /// An install table entry the reference printed in a chat mode its text
+    /// does not carry, such as the no-map line (mode 121).
+    GameMessageInMode {
+        log_mode: u8,
+        resource: MessageResource,
+        index: u16,
+        target_name: Option<String>,
+    },
     /// Text Kuluu composes for its own commands.
     ExtensionText(String),
     /// A fixed line the reference printed in one chat mode, with no install
