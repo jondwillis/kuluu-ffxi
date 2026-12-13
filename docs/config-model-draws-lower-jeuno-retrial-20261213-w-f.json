@@ -1,0 +1,12 @@
+{
+ "worker": "impl-cc-w-f",
+ "date": "2026-12-13",
+ "bead": "kuluu-next-vxne.6.13",
+ "identity": "reference xi-ref-modeldraw baseline (pin 4cb22de, game 30261102_0); Kuluu commit 3a07fac2b (ground-plane NPC radius) on main 4f93f3efa, minimal-ui, xi-trial; chars Shadecheck (reference) and Shadenative (Kuluu)",
+ "scene": "Lower Jeuno x -76.524 y 0 z -113.286 heading 0, default chase camera, Clipping Plane 25, both clients at the same spot",
+ "reference_submitted": {"25": 24, "37": 25, "50": 25},
+ "kuluu_submitted": {"25": 24, "37": 25, "50": 25},
+ "membership": "At 50 the reference submits 21 and 22 (Naruru, Panta-Putta) that Kuluu does not; Kuluu submits 45 and 47 (walking NPCs Tawfeeq, Odasel) that the reference does not in that frame. Counts equal. Before the fix Kuluu also dropped Jazmin (idx 44, 34.7 yalms flat, 35.2 with height): the NPC radius used 3D distance; the reference submits her, so the radius is ground-plane.",
+ "unobserved": "Upper Jeuno control not rerun (matched row exists, kuluu-next-vxne.15). Exemption list beyond the local player not recorded. Edge frustum membership (21, 22) differs by window aspect and is not a count difference.",
+ "restored": "Config Character Models 50, Clipping 25, PC Armor Normal on both clients"
+}
