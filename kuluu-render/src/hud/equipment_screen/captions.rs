@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
@@ -142,8 +143,8 @@ fn load_captions(
                 Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(origin),
-                    top: Val::Px(origin),
+                    left: pt(origin),
+                    top: pt(origin),
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
                     ..default()
@@ -156,10 +157,10 @@ fn load_captions(
                         Pickable::IGNORE,
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(quad.rect.min.x),
-                            top: Val::Px(quad.rect.min.y),
-                            width: Val::Px(quad.rect.width()),
-                            height: Val::Px(quad.rect.height()),
+                            left: pt(quad.rect.min.x),
+                            top: pt(quad.rect.min.y),
+                            width: pt(quad.rect.width()),
+                            height: pt(quad.rect.height()),
                             ..default()
                         },
                         quad.transform(),
@@ -357,9 +358,12 @@ mod tests {
                 assert!(world.get::<bevy::ui_widgets::Button>(child).is_none());
                 if let Some(slot) = slot {
                     let node = world.get::<Node>(child).unwrap();
-                    let (Val::Px(x), Val::Px(y), Val::Px(w), Val::Px(h)) =
-                        (node.left, node.top, node.width, node.height)
-                    else {
+                    let (Some(x), Some(y), Some(w), Some(h)) = (
+                        crate::hud::style::points_of(node.left),
+                        crate::hud::style::points_of(node.top),
+                        crate::hud::style::points_of(node.width),
+                        crate::hud::style::points_of(node.height),
+                    ) else {
                         panic!("pixel glyph bounds")
                     };
                     let right = if matches!(slot, EquipmentIndex::Range | EquipmentIndex::Hands) {

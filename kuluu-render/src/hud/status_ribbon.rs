@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::hover::Hovered;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -246,7 +247,7 @@ pub mod baseline_timer {
             BaselineChipTimer,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(-TIMER_DROP_PX),
+                bottom: pt(-TIMER_DROP_PX),
                 ..default()
             },
             Text::new(""),
@@ -319,14 +320,14 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             StatusRibbon,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::StatusIcons),
             Node {
-                width: Val::Px(row_width),
+                width: pt(row_width),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::FlexStart,
                 align_content: AlignContent::FlexStart,
-                column_gap: Val::Px(icon_gap),
-                row_gap: Val::Px(timer_line + ROW_CLEARANCE_PX),
-                border: UiRect::all(Val::Px(1.0)),
+                column_gap: pt(icon_gap),
+                row_gap: pt(timer_line + ROW_CLEARANCE_PX),
+                border: UiRect::all(pt(1.0)),
                 ..default()
             },
             BorderColor::all(Color::NONE),
@@ -336,11 +337,11 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
                 p.spawn((
                     StatusChip { slot },
                     Node {
-                        width: Val::Px(ICON_SIZE_PX),
-                        height: Val::Px(ICON_SIZE_PX),
+                        width: pt(ICON_SIZE_PX),
+                        height: pt(ICON_SIZE_PX),
                         justify_content: JustifyContent::Center,
                         align_items: AlignItems::Center,
-                        border: UiRect::all(Val::Px(1.0)),
+                        border: UiRect::all(pt(1.0)),
                         display: Display::None,
                         ..default()
                     },
@@ -550,9 +551,9 @@ pub mod timers {
             StatusChipTimer,
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(-timer_line_px()),
-                left: Val::Px(-overhang),
-                width: Val::Px(pitch),
+                bottom: pt(-timer_line_px()),
+                left: pt(-overhang),
+                width: pt(pitch),
                 ..default()
             },
             Text::new(""),
@@ -836,10 +837,10 @@ pub mod tooltip {
                 BuffTooltip,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(-1000.0),
-                    top: Val::Px(-1000.0),
-                    padding: UiRect::axes(Val::Px(6.0), Val::Px(3.0)),
-                    border: UiRect::all(Val::Px(1.0)),
+                    left: pt(-1000.0),
+                    top: pt(-1000.0),
+                    padding: UiRect::axes(pt(6.0), pt(3.0)),
+                    border: UiRect::all(pt(1.0)),
                     display: Display::None,
                     ..default()
                 },
@@ -893,8 +894,8 @@ pub mod tooltip {
             card.display = Display::Flex;
         }
         if let Some(pos) = pointer.cursor_pos {
-            let want_left = Val::Px(pos.x + TOOLTIP_OFFSET_PX.x);
-            let want_top = Val::Px(pos.y + TOOLTIP_OFFSET_PX.y);
+            let want_left = pt(pos.x + TOOLTIP_OFFSET_PX.x);
+            let want_top = pt(pos.y + TOOLTIP_OFFSET_PX.y);
             if card.left != want_left {
                 card.left = want_left;
             }
@@ -949,11 +950,11 @@ mod tests {
             .next()
             .expect("ribbon spawned")
             .clone();
-        assert_eq!(ribbon.column_gap, Val::Px(MIN_ICON_GAP_PX));
-        assert_eq!(ribbon.row_gap, Val::Px(ROW_CLEARANCE_PX));
+        assert_eq!(ribbon.column_gap, pt(MIN_ICON_GAP_PX));
+        assert_eq!(ribbon.row_gap, pt(ROW_CLEARANCE_PX));
         assert_eq!(
             ribbon.width,
-            Val::Px(ICONS_PER_ROW as f32 * (ICON_SIZE_PX + MIN_ICON_GAP_PX))
+            pt(ICONS_PER_ROW as f32 * (ICON_SIZE_PX + MIN_ICON_GAP_PX))
         );
 
         let texts: Vec<Entity> = world

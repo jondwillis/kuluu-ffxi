@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use kuluu_snapshot::MyRoom;
@@ -137,12 +138,12 @@ pub fn spawn_zone_flash(mut commands: Commands) {
                 top: Val::Percent(20.0),
                 left: Val::Percent(50.0),
                 margin: UiRect {
-                    left: Val::Px(-150.0),
+                    left: pt(-150.0),
                     ..default()
                 },
-                width: Val::Px(300.0),
-                padding: UiRect::axes(Val::Px(16.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                width: pt(300.0),
+                padding: UiRect::axes(pt(16.0), pt(8.0)),
+                border: UiRect::all(pt(1.0)),
                 justify_content: JustifyContent::Center,
                 display: Display::None,
                 ..default()

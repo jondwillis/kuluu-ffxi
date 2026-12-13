@@ -11,6 +11,7 @@
 //! MP 1, 495 and 991 of 991 and Target HP 81 percent. The Solo and Target HP
 //! gauges have the same art and the same 71-pixel span.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::style::{
@@ -111,7 +112,7 @@ const MP: GaugeArt = GaugeArt {
         [215, 244, 150],
         [131, 142, 181],
     ],
-    flat_fill: Color::srgb(205.0 / 255.0, 235.0 / 255.0, 152.0 / 255.0),
+    flat_fill: Color::srgb_u8(205, 235, 152),
 };
 
 impl GaugeKind {
@@ -294,7 +295,7 @@ impl Gauge {
         let root = parent
             .spawn(Node {
                 width,
-                min_width: Val::Px(0.0),
+                min_width: pt(0.0),
                 height: Length::points(art.rows as f32).times(scale).val(),
                 margin,
                 flex_direction: FlexDirection::Row,
@@ -355,9 +356,9 @@ impl Gauge {
 fn fill_node(percent: f32) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(0.0),
-        top: Val::Px(0.0),
-        bottom: Val::Px(0.0),
+        left: pt(0.0),
+        top: pt(0.0),
+        bottom: pt(0.0),
         width: Val::Percent(percent.clamp(0.0, 100.0)),
         ..default()
     }
@@ -396,10 +397,10 @@ fn spawn_bands(
             GaugeBands,
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(0.0),
-                right: Val::Px(0.0),
-                top: Val::Px(0.0),
-                bottom: Val::Px(0.0),
+                left: pt(0.0),
+                right: pt(0.0),
+                top: pt(0.0),
+                bottom: pt(0.0),
                 display: paint.bands_display(),
                 ..default()
             },

@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -220,11 +221,11 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
             Node {
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(10.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                width: pt(PANEL_WIDTH_PX),
+                padding: UiRect::axes(pt(10.0), pt(8.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(4.0),
+                row_gap: pt(4.0),
                 display: Display::None,
                 ..default()
             },
@@ -251,10 +252,10 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
                 Node {
                     display: Display::None,
                     flex_wrap: FlexWrap::Wrap,
-                    column_gap: Val::Px(CELL_GAP_PX),
-                    row_gap: Val::Px(CELL_GAP_PX),
+                    column_gap: pt(CELL_GAP_PX),
+                    row_gap: pt(CELL_GAP_PX),
                     margin: UiRect {
-                        top: Val::Px(6.0),
+                        top: pt(6.0),
                         ..default()
                     },
                     ..default()
@@ -275,9 +276,9 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
 
             p.spawn(Node {
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(1.0),
+                row_gap: pt(1.0),
                 margin: UiRect {
-                    top: Val::Px(6.0),
+                    top: pt(6.0),
                     ..default()
                 },
                 ..default()
@@ -291,7 +292,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
                         Hovered::default(),
                         Node {
                             width: Val::Percent(100.0),
-                            padding: UiRect::axes(Val::Px(4.0), Val::Px(1.0)),
+                            padding: UiRect::axes(pt(4.0), pt(1.0)),
                             display: Display::None,
                             ..default()
                         },
@@ -434,7 +435,7 @@ pub fn update_dialog_grid_system(
     };
 
     let cols = grid.cols.max(1) as f32;
-    let want_width = Val::Px(cols * CELL_PX + (cols - 1.0) * CELL_GAP_PX);
+    let want_width = pt(cols * CELL_PX + (cols - 1.0) * CELL_GAP_PX);
     if box_node.width != want_width {
         box_node.width = want_width;
     }
@@ -1194,7 +1195,7 @@ mod tests {
             let want_cols = 2.0;
             assert_eq!(
                 box_node.width,
-                Val::Px(want_cols * CELL_PX + (want_cols - 1.0) * CELL_GAP_PX)
+                pt(want_cols * CELL_PX + (want_cols - 1.0) * CELL_GAP_PX)
             );
 
             let mut counts: Vec<String> = app

@@ -2,6 +2,7 @@
 //! follow the reference; the text itself comes from the install's menu
 //! tables, and the totals from s2c 0x113 / 0x118.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 use ffxi_proto::decode::CurrencyField;
@@ -143,7 +144,7 @@ pub fn spawn_currency_panel(mut commands: Commands) {
     node.top = style::space::BELOW_TOP_ROW.val();
     node.left = style::space::MARGIN.val();
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Px(4.0);
+    node.row_gap = pt(4.0);
     node.display = Display::None;
     commands
         .spawn((
@@ -160,7 +161,7 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
-                    column_gap: Val::Px(12.0),
+                    column_gap: pt(12.0),
                     ..default()
                 })
                 .with_children(|r| {
@@ -168,9 +169,9 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                     r.spawn((
                         CurrencyBullet,
                         Node {
-                            width: Val::Px(7.0),
-                            height: Val::Px(7.0),
-                            border: UiRect::all(Val::Px(1.0)),
+                            width: pt(7.0),
+                            height: pt(7.0),
+                            border: UiRect::all(pt(1.0)),
                             border_radius: BorderRadius::all(Val::Percent(50.0)),
                             flex_shrink: 0.0,
                             ..default()
@@ -182,10 +183,10 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                     .with_child((
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(1.0),
-                            top: Val::Px(1.0),
-                            width: Val::Px(5.0),
-                            height: Val::Px(5.0),
+                            left: pt(1.0),
+                            top: pt(1.0),
+                            width: pt(5.0),
+                            height: pt(5.0),
                             border_radius: BorderRadius::all(Val::Percent(50.0)),
                             ..default()
                         },
@@ -198,7 +199,7 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                         r.spawn((
                             CurrencyCell { slot, value },
                             Node {
-                                width: Val::Px(width),
+                                width: pt(width),
                                 ..default()
                             },
                             Text::new(""),
@@ -213,10 +214,10 @@ pub fn spawn_currency_panel(mut commands: Commands) {
                 bevy::picking::Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px(-2.0),
-                    top: Val::Px(-1.0),
-                    bottom: Val::Px(-1.0),
-                    width: Val::Px(8.0),
+                    right: pt(-2.0),
+                    top: pt(-1.0),
+                    bottom: pt(-1.0),
+                    width: pt(8.0),
                     justify_content: JustifyContent::Center,
                     ..default()
                 },

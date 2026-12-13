@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
@@ -207,19 +208,19 @@ fn lock_quad_node(index: usize, rect: Rect) -> Node {
     // Stretch the frame while keeping the label's original pixel size.
     let mut node = Node {
         position_type: PositionType::Absolute,
-        width: Val::Px(rect.width()),
-        height: Val::Px(rect.height()),
+        width: pt(rect.width()),
+        height: pt(rect.height()),
         ..default()
     };
     match index {
         0..=3 => {
             if rect.min.x == 0.0 {
-                node.left = Val::Px(0.0);
+                node.left = pt(0.0);
             } else {
-                node.right = Val::Px(0.0);
+                node.right = pt(0.0);
             }
             if rect.min.y == 0.0 {
-                node.top = Val::Px(0.0);
+                node.top = pt(0.0);
             } else {
                 node.top = Val::Percent(50.0);
             }
@@ -227,16 +228,16 @@ fn lock_quad_node(index: usize, rect: Rect) -> Node {
         }
         4..=11 => {
             node.left = Val::Percent(50.0);
-            node.margin.left = Val::Px(rect.min.x - 56.0);
-            node.bottom = Val::Px(44.0 - rect.max.y);
+            node.margin.left = pt(rect.min.x - 56.0);
+            node.bottom = pt(44.0 - rect.max.y);
         }
         _ => {
             if rect.min.x < 0.0 {
-                node.left = Val::Px(rect.min.x);
+                node.left = pt(rect.min.x);
             } else {
-                node.right = Val::Px(112.0 - rect.max.x);
+                node.right = pt(112.0 - rect.max.x);
             }
-            node.top = Val::Px(0.0);
+            node.top = pt(0.0);
             node.height = Val::Percent(100.0);
         }
     }
@@ -514,16 +515,16 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 // The title stands above the frame; the margin keeps it clear
                 // of the panel above.
                 margin: UiRect::top(style::space::TITLE_PROTRUSION.val()),
-                min_height: Val::Px(42.0),
+                min_height: pt(42.0),
                 padding: UiRect {
-                    left: Val::Px(4.0),
-                    right: Val::Px(4.0),
-                    top: Val::Px(4.0),
-                    bottom: Val::Px(12.0),
+                    left: pt(4.0),
+                    right: pt(4.0),
+                    top: pt(4.0),
+                    bottom: pt(12.0),
                 },
-                border: UiRect::all(Val::Px(1.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(3.0),
+                row_gap: pt(3.0),
                 overflow: Overflow::visible(),
                 display: Display::None,
                 ..default()
@@ -538,10 +539,10 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(-1.0),
-                    right: Val::Px(-1.0),
-                    top: Val::Px(-2.0),
-                    bottom: Val::Px(-2.0),
+                    left: pt(-1.0),
+                    right: pt(-1.0),
+                    top: pt(-2.0),
+                    bottom: pt(-2.0),
                     display: Display::None,
                     ..default()
                 },
@@ -602,10 +603,10 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 TargetMarkerIcon,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px(MARKER_ICON_RIGHT_PX),
-                    top: Val::Px(MARKER_ICON_TOP_PX),
-                    width: Val::Px(MARKER_ICON_PX),
-                    height: Val::Px(MARKER_ICON_PX),
+                    right: pt(MARKER_ICON_RIGHT_PX),
+                    top: pt(MARKER_ICON_TOP_PX),
+                    width: pt(MARKER_ICON_PX),
+                    height: pt(MARKER_ICON_PX),
                     ..default()
                 },
                 Visibility::Hidden,
@@ -614,7 +615,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
             style::spawn_outlined_entity_name(
                 p,
                 Node {
-                    min_height: Val::Px(24.0),
+                    min_height: pt(24.0),
                     flex_direction: FlexDirection::Column,
                     justify_content: JustifyContent::Center,
                     ..default()
@@ -631,14 +632,14 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 ZIndex(2),
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(0.0),
-                    right: Val::Px(0.0),
+                    left: pt(0.0),
+                    right: pt(0.0),
                     // On the bottom frame edge, below the HP bar.
                     bottom: style::Length::points(LOCK_ROW_BOTTOM_PX).val(),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
-                    min_width: Val::Px(0.0),
+                    min_width: pt(0.0),
                     ..default()
                 },
             ))
@@ -679,12 +680,12 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::FlexEnd,
-                column_gap: Val::Px(4.0),
+                column_gap: pt(4.0),
                 position_type: PositionType::Absolute,
-                left: Val::Px(0.0),
-                right: Val::Px(0.0),
-                bottom: Val::Px(5.0),
-                padding: UiRect::right(Val::Px(HP_BAR_RIGHT_INSET_PX)),
+                left: pt(0.0),
+                right: pt(0.0),
+                bottom: pt(5.0),
+                padding: UiRect::right(pt(HP_BAR_RIGHT_INSET_PX)),
                 ..default()
             })
             .with_children(|row| {
@@ -706,8 +707,8 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 Node {
                     flex_direction: FlexDirection::Row,
                     justify_content: JustifyContent::FlexEnd,
-                    column_gap: Val::Px(4.0),
-                    padding: UiRect::right(Val::Px(HP_BAR_RIGHT_INSET_PX)),
+                    column_gap: pt(4.0),
+                    padding: UiRect::right(pt(HP_BAR_RIGHT_INSET_PX)),
                     display: Display::None,
                     ..default()
                 },

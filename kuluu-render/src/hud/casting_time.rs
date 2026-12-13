@@ -11,6 +11,7 @@ use crate::byte_space_ui::{
 use crate::catalogue_art::{
     CatalogueArt, CatalogueArtSet, CatalogueBody, CatalogueBodyProfile, CatalogueBodyStyle,
 };
+use crate::hud::style::pt;
 use crate::original_numeric_art::{OriginalNumericArt, OriginalNumericArtSet};
 use crate::ui_element_atlas::{PreparedUiQuad, UiElementAtlas, UiElementDatRoot};
 use bevy::{app::PluginGroupBuilder, picking::Pickable, prelude::*};
@@ -218,10 +219,10 @@ struct Surface {
 fn node(rect: Rect) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(rect.min.x),
-        top: Val::Px(rect.min.y),
-        width: Val::Px(rect.width()),
-        height: Val::Px(rect.height()),
+        left: pt(rect.min.x),
+        top: pt(rect.min.y),
+        width: pt(rect.width()),
+        height: pt(rect.height()),
         ..default()
     }
 }

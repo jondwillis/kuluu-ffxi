@@ -4,6 +4,7 @@
 //! With two log windows the lower or left one reads "Window1:Say" and the
 //! other "Window2" (docs/config-page-observations.md, "Chat log consumers").
 
+use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
@@ -72,7 +73,7 @@ fn spawn_holder(commands: &mut Commands, window: LogWindow) {
             ChatModeLabelHolder(window),
             Node {
                 position_type: PositionType::Absolute,
-                width: Val::Px(HOLDER_WIDTH_PX),
+                width: pt(HOLDER_WIDTH_PX),
                 justify_content: JustifyContent::Center,
                 ..default()
             },
@@ -298,11 +299,11 @@ fn update_chat_mode_label(
             continue;
         };
         visibility.set_if_neq(Visibility::Inherited);
-        if node.left != Val::Px(left) {
-            node.left = Val::Px(left);
+        if node.left != pt(left) {
+            node.left = pt(left);
         }
-        if node.top != Val::Px(top) {
-            node.top = Val::Px(top);
+        if node.top != pt(top) {
+            node.top = pt(top);
         }
     }
     for (label, mut text) in &mut texts {

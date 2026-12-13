@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::ecs::message::MessageCursor;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -642,7 +643,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             Node {
                 align_items: AlignItems::FlexStart,
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
+                row_gap: pt(6.0),
                 display: Display::None,
                 ..default()
             },
@@ -655,7 +656,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::FlexStart,
-                    column_gap: Val::Px(COMPANION_GAP_PX),
+                    column_gap: pt(COMPANION_GAP_PX),
                     ..default()
                 },
             ))
@@ -683,13 +684,13 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
 /// where retail docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
-    n.width = Val::Px(DETAIL_WIDTH_PX);
+    n.width = pt(DETAIL_WIDTH_PX);
     n.max_width = Val::Percent(100.0);
-    n.min_height = Val::Px(56.0);
-    n.padding = UiRect::axes(Val::Px(DETAIL_INSET_X), Val::Px(3.0));
-    n.row_gap = Val::Px(0.0);
+    n.min_height = pt(56.0);
+    n.padding = UiRect::axes(pt(DETAIL_INSET_X), pt(3.0));
+    n.row_gap = pt(0.0);
     // Offset the card toward the log without changing its parent's intrinsic height.
-    n.top = Val::Px(2.0);
+    n.top = pt(2.0);
     n.display = Display::None;
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
@@ -717,17 +718,17 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(DETAIL_ICON_GAP_PX),
-                min_width: Val::Px(0.0),
+                column_gap: pt(DETAIL_ICON_GAP_PX),
+                min_width: pt(0.0),
                 ..default()
             })
             .with_children(|h| {
                 h.spawn((
                     ItemIcon(IconSlot::Detail),
                     Node {
-                        width: Val::Px(DETAIL_ICON_PX),
-                        height: Val::Px(DETAIL_ICON_PX),
-                        margin: UiRect::top(Val::Px(8.0)),
+                        width: pt(DETAIL_ICON_PX),
+                        height: pt(DETAIL_ICON_PX),
+                        margin: UiRect::top(pt(8.0)),
                         flex_shrink: 0.0,
                         display: Display::None,
                         ..default()
@@ -737,8 +738,8 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                 h.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
-                    flex_basis: Val::Px(0.0),
-                    min_width: Val::Px(0.0),
+                    flex_basis: pt(0.0),
+                    min_width: pt(0.0),
                     ..default()
                 })
                 .with_children(|c| {
@@ -747,8 +748,8 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                         Node {
                             width: Val::Percent(100.0),
                             max_width: Val::Percent(100.0),
-                            min_width: Val::Px(0.0),
-                            height: Val::Px(DETAIL_LINE_PX),
+                            min_width: pt(0.0),
+                            height: pt(DETAIL_LINE_PX),
                             overflow: Overflow::clip(),
                             ..default()
                         },
@@ -772,7 +773,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             TextColor(theme::TEXT),
                             Node {
                                 width: Val::Percent(100.0),
-                                min_width: Val::Px(0.0),
+                                min_width: pt(0.0),
                                 display: Display::None,
                                 ..default()
                             },
@@ -788,10 +789,10 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
 /// from bin to inventory.
 fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
-    n.width = Val::Px(LIST_WIDTH_PX);
-    n.padding = UiRect::axes(Val::Px(2.0), Val::Px(3.0));
+    n.width = pt(LIST_WIDTH_PX);
+    n.padding = UiRect::axes(pt(2.0), pt(3.0));
     n.flex_direction = FlexDirection::Column;
-    n.row_gap = Val::Px(0.0);
+    n.row_gap = pt(0.0);
     n.display = Display::None;
     pair.spawn((ItemCompanionBox, Pickable::IGNORE, n, bg, bd))
         .with_children(|list| {
@@ -812,22 +813,22 @@ fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Imag
 /// Counts overlay the compact icons without contributing to row layout.
 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
-    n.width = Val::Px(LIST_WIDTH_PX);
+    n.width = pt(LIST_WIDTH_PX);
     n.max_width = Val::Percent(100.0);
     n.padding = UiRect {
-        left: Val::Px(2.0),
-        right: Val::Px(2.0),
-        top: Val::Px(3.0),
-        bottom: Val::Px(5.0),
+        left: pt(2.0),
+        right: pt(2.0),
+        top: pt(3.0),
+        bottom: pt(5.0),
     };
     n.flex_direction = FlexDirection::Row;
-    n.column_gap = Val::Px(4.0);
+    n.column_gap = pt(4.0);
     col.spawn((n, bg, bd)).with_children(|p| {
         p.spawn(Node {
             flex_direction: FlexDirection::Column,
             flex_grow: 1.0,
-            min_width: Val::Px(0.0),
-            row_gap: Val::Px(0.0),
+            min_width: pt(0.0),
+            row_gap: pt(0.0),
             ..default()
         })
         .with_children(|list| {
@@ -1192,7 +1193,7 @@ pub(crate) fn update_item_screen(
     }
     let title_width = (card_width - DETAIL_TEXT_LEFT_PX - right_inset).max(0.0);
     for mut node in &mut titles {
-        let width = Val::Px(title_width);
+        let width = pt(title_width);
         if node.width != width {
             node.width = width;
         }

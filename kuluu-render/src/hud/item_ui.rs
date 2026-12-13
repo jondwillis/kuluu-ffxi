@@ -111,11 +111,11 @@ pub fn focus_flags(
 }
 
 /// Equipped items' list rows and detail titles (glyph core).
-pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 255.0);
+pub const EQUIPPED: Color = Color::srgb_u8(150, 245, 170);
 
 /// Temporary items' list rows: a light salmon glyph core, about
 /// (255, 205, 172) in the reference Items window (docs/items-window-observations.md).
-pub const TEMPORARY: Color = Color::srgb(1.0, 205.0 / 255.0, 172.0 / 255.0);
+pub const TEMPORARY: Color = Color::srgb_u8(255, 205, 172);
 
 /// Usable items' list rows (food, medicine, crystals, toolbags): a yellow
 /// glyph core. The reference gradient runs from about (255, 255, 170) at the
@@ -123,7 +123,7 @@ pub const TEMPORARY: Color = Color::srgb(1.0, 205.0 / 255.0, 172.0 / 255.0);
 pub const USABLE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 185.0 / 255.0, 1.0));
 
 /// An inventory-first Equipment candidate awaiting its destination slot.
-pub const PENDING_EQUIPMENT: Color = Color::srgb(1.0, 157.0 / 255.0, 117.0 / 255.0);
+pub const PENDING_EQUIPMENT: Color = Color::srgb_u8(255, 157, 117);
 
 /// Whether an inventory item is worn. The snapshot names worn items by number
 /// only, so a locked copy of a worn item number counts; linkshells are locked

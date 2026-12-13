@@ -9,6 +9,7 @@
 //! Equipment window uses, since both windows show the same 16 SAVE_EQUIP_KIND
 //! slots and must not drift apart.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::equip_slot::EquipmentIndex;
@@ -170,7 +171,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                 position_type: PositionType::Absolute,
                 top: Val::Percent(20.0),
                 left: Val::Percent(30.0),
-                row_gap: Val::Px(6.0),
+                row_gap: pt(6.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -180,18 +181,18 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         .with_children(|root| {
             // The window itself: the 4x4 slot grid over the View Wares entry.
             let (mut n, bg, bd) = menu_frame();
-            n.width = Val::Px(GRID_COL_PX);
+            n.width = pt(GRID_COL_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Column,
-                    row_gap: Val::Px(4.0),
+                    row_gap: pt(4.0),
                     ..default()
                 })
                 .with_children(|grid| {
                     for row in EQUIP_GRID.iter() {
                         grid.spawn(Node {
                             flex_direction: FlexDirection::Row,
-                            column_gap: Val::Px(4.0),
+                            column_gap: pt(4.0),
                             ..default()
                         })
                         .with_children(|line| {
@@ -212,9 +213,9 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                     CheckWaresButton,
                     Node {
                         justify_content: JustifyContent::Center,
-                        margin: UiRect::top(Val::Px(4.0)),
-                        padding: UiRect::axes(Val::Px(6.0), Val::Px(2.0)),
-                        border: UiRect::all(Val::Px(1.0)),
+                        margin: UiRect::top(pt(4.0)),
+                        padding: UiRect::axes(pt(6.0), pt(2.0)),
+                        border: UiRect::all(pt(1.0)),
                         ..default()
                     },
                     BackgroundColor(theme::CELL_BG),
@@ -250,22 +251,22 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
 
             // The focused item and the target's bazaar message appear beneath the equipment grid.
             let (mut n, bg, bd) = menu_frame();
-            n.width = Val::Px(CARD_PX);
+            n.width = pt(CARD_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
                 spawn_text(p, CheckRole::Message, 13.0, theme::MUTED);
                 p.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
-                    column_gap: Val::Px(6.0),
-                    margin: UiRect::top(Val::Px(6.0)),
+                    column_gap: pt(6.0),
+                    margin: UiRect::top(pt(6.0)),
                     ..default()
                 })
                 .with_children(|h| {
                     h.spawn((
                         CheckIcon(IconSlot::Detail),
                         Node {
-                            width: Val::Px(32.0),
-                            height: Val::Px(32.0),
+                            width: pt(32.0),
+                            height: pt(32.0),
                             display: Display::None,
                             ..default()
                         },

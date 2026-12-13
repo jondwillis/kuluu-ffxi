@@ -18,6 +18,7 @@
 //! vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp), Res<Target>,
 //! NameColorTable, ZoneNameResolver.
 
+use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -269,10 +270,10 @@ fn window_padding(layout: RowLayout) -> UiRect {
         RowLayout::L2 => (3.0, 8.0, 6.0),
     };
     UiRect {
-        left: Val::Px(x),
-        right: Val::Px(x),
-        top: Val::Px(top),
-        bottom: Val::Px(bottom),
+        left: pt(x),
+        right: pt(x),
+        top: pt(top),
+        bottom: pt(bottom),
     }
 }
 
@@ -610,8 +611,8 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     margin: UiRect::top(style::space::TITLE_PROTRUSION.val()),
                     flex_direction: FlexDirection::Column,
                     padding,
-                    border: UiRect::all(Val::Px(1.0)),
-                    row_gap: Val::Px(2.0),
+                    border: UiRect::all(pt(1.0)),
+                    row_gap: pt(2.0),
                     overflow: Overflow::visible(),
                     display: if party_no == 0 {
                         Display::Flex
@@ -642,8 +643,8 @@ pub fn spawn_party_frames(mut commands: Commands) {
                         TextColor(theme::MUTED),
                         Node {
                             position_type: PositionType::Absolute,
-                            top: Val::Px(-TITLE_PX * 0.65),
-                            right: Val::Px(4.0),
+                            top: pt(-TITLE_PX * 0.65),
+                            right: pt(4.0),
                             ..default()
                         },
                     ));
@@ -655,10 +656,10 @@ pub fn spawn_party_frames(mut commands: Commands) {
                         PartyInviteIcon,
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(corner),
-                            top: Val::Px(corner),
-                            width: Val::Px(INVITE_ICON_PX),
-                            height: Val::Px(INVITE_ICON_PX),
+                            left: pt(corner),
+                            top: pt(corner),
+                            width: pt(INVITE_ICON_PX),
+                            height: pt(INVITE_ICON_PX),
                             display: Display::None,
                             ..default()
                         },
@@ -671,7 +672,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                         flex_direction: FlexDirection::Column,
                         // Bars keep the column's right edge, like the reference.
                         align_items: AlignItems::FlexEnd,
-                        row_gap: Val::Px(3.0),
+                        row_gap: pt(3.0),
                         ..default()
                     },
                 ));
@@ -706,11 +707,11 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
             UiSettingsPanel,
             HudPlace::at(HudRegion::LeftStack),
             Node {
-                width: Val::Px(230.0),
+                width: pt(230.0),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(1.0),
-                padding: UiRect::all(Val::Px(6.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                row_gap: pt(1.0),
+                padding: UiRect::all(pt(6.0)),
+                border: UiRect::all(pt(1.0)),
                 display: Display::None,
                 ..default()
             },
@@ -724,7 +725,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
                 TextColor(theme::CURSOR),
                 Node {
                     margin: UiRect {
-                        bottom: Val::Px(4.0),
+                        bottom: pt(4.0),
                         ..default()
                     },
                     ..default()
@@ -738,7 +739,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
                     style::text_font(12.0),
                     TextColor(theme::TEXT),
                     Node {
-                        padding: UiRect::axes(Val::Px(4.0), Val::Px(2.0)),
+                        padding: UiRect::axes(pt(4.0), pt(2.0)),
                         ..default()
                     },
                 ));
@@ -1450,7 +1451,7 @@ fn spawn_row_ref(
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::FlexEnd,
-            row_gap: Val::Px(REF_BAR_GAP * sc),
+            row_gap: pt(REF_BAR_GAP * sc),
             ..default()
         },
         PartyRowTarget(m.id),
@@ -1467,7 +1468,7 @@ fn spawn_row_ref(
                 width: Val::Percent(100.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexEnd,
-                margin: UiRect::bottom(Val::Px(-REF_NAME_BAR_TOUCH_PX * sc)),
+                margin: UiRect::bottom(pt(-REF_NAME_BAR_TOUCH_PX * sc)),
                 ..default()
             },
             ZIndex(1),
@@ -1477,10 +1478,10 @@ fn spawn_row_ref(
                 PartyRowPointer(m.id),
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(ROW_POINTER_AT.x * sc),
-                    top: Val::Px(ROW_POINTER_AT.y * sc),
-                    width: Val::Px(ROW_POINTER_SIZE.x * sc),
-                    height: Val::Px(ROW_POINTER_SIZE.y * sc),
+                    left: pt(ROW_POINTER_AT.x * sc),
+                    top: pt(ROW_POINTER_AT.y * sc),
+                    width: pt(ROW_POINTER_SIZE.x * sc),
+                    height: pt(ROW_POINTER_SIZE.y * sc),
                     ..default()
                 },
                 Visibility::Hidden,
@@ -1515,8 +1516,8 @@ fn spawn_row_ref(
                     line,
                     Node {
                         margin: UiRect {
-                            right: Val::Px(REF_MP_COLUMN * sc),
-                            bottom: Val::Px(-REF_VALUE_DROP_PX * sc),
+                            right: pt(REF_MP_COLUMN * sc),
+                            bottom: pt(-REF_VALUE_DROP_PX * sc),
                             ..default()
                         },
                         ..default()
@@ -1570,7 +1571,7 @@ fn spawn_row_ref(
             }
             Gauge::new(GaugeKind::Hp, sc, m.hp_pct as f32)
                 .paint(paint(hp_ramp(m.hp_pct)))
-                .margin(UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX * sc)))
+                .margin(UiRect::right(pt(REF_HP_GAUGE_RIGHT_PX * sc)))
                 .spawn(line);
         });
         Gauge::new(GaugeKind::Mp, sc, m.mp_pct as f32)
@@ -1588,8 +1589,8 @@ fn spawn_row_ref(
             row,
             Node {
                 position_type: PositionType::Absolute,
-                right: Val::Px(REF_HP_GAUGE_RIGHT_PX * sc),
-                bottom: Val::Px(-REF_MP_DROP_PX * sc),
+                right: pt(REF_HP_GAUGE_RIGHT_PX * sc),
+                bottom: pt(-REF_MP_DROP_PX * sc),
                 ..default()
             },
             RefRowText::Mp,
@@ -1602,8 +1603,8 @@ fn spawn_row_ref(
                 row,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px(REF_TP_RIGHT_PX * sc),
-                    bottom: Val::Px(-REF_MP_DROP_PX * sc),
+                    right: pt(REF_TP_RIGHT_PX * sc),
+                    bottom: pt(-REF_MP_DROP_PX * sc),
                     ..default()
                 },
                 RefRowText::Tp,
@@ -1657,16 +1658,16 @@ fn spawn_row_l1(
             position_type: PositionType::Relative,
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
-            column_gap: Val::Px(inset),
+            column_gap: pt(inset),
             // The row spans the panel: the name line starts at its left edge
             // and the bars sit at its right edge, as on the reference.
             width: Val::Percent(100.0),
-            min_width: Val::Px(icon_size + inset + hp_w),
+            min_width: pt(icon_size + inset + hp_w),
             justify_content: JustifyContent::FlexEnd,
-            height: Val::Px(entry_h),
-            margin: UiRect::top(Val::Px(name_rise)),
-            padding: UiRect::all(Val::Px(2.0)),
-            border: UiRect::all(Val::Px(L1_ROW_BORDER_PX)),
+            height: pt(entry_h),
+            margin: UiRect::top(pt(name_rise)),
+            padding: UiRect::all(pt(2.0)),
+            border: UiRect::all(pt(L1_ROW_BORDER_PX)),
             ..default()
         },
         PartyRowTarget(m.id),
@@ -1682,8 +1683,8 @@ fn spawn_row_l1(
     row.with_children(|row| {
         if job_display {
             row.spawn((Node {
-                width: Val::Px(icon_size),
-                height: Val::Px(entry_h),
+                width: pt(icon_size),
+                height: pt(entry_h),
                 flex_shrink: 0.0,
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
@@ -1700,7 +1701,7 @@ fn spawn_row_l1(
 
         row.spawn((Node {
             flex_direction: FlexDirection::Column,
-            row_gap: Val::Px(1.0),
+            row_gap: pt(1.0),
             ..default()
         },))
             .with_children(|bars| {
@@ -1719,11 +1720,11 @@ fn spawn_row_l1(
                 if show_mp || s.show_tp {
                     bars.spawn(Node {
                         position_type: PositionType::Relative,
-                        width: Val::Px(hp_w),
+                        width: pt(hp_w),
                         flex_direction: FlexDirection::Row,
                         align_items: AlignItems::Center,
                         justify_content: JustifyContent::FlexEnd,
-                        column_gap: Val::Px(4.0),
+                        column_gap: pt(4.0),
                         ..default()
                     })
                     .with_children(|line| {
@@ -1753,12 +1754,12 @@ fn spawn_row_l1(
 
         row.spawn((Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(0.0),
-            right: Val::Px(0.0),
-            top: Val::Px(name_top),
+            left: pt(0.0),
+            right: pt(0.0),
+            top: pt(name_top),
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
-            column_gap: Val::Px(4.0),
+            column_gap: pt(4.0),
             overflow: Overflow::clip_x(),
             ..default()
         },))
@@ -1830,10 +1831,10 @@ fn spawn_row_l2(
     let mut row = parent.spawn((
         Node {
             position_type: PositionType::Relative,
-            width: Val::Px(entry_w),
-            height: Val::Px(entry_h),
-            padding: UiRect::all(Val::Px(1.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            width: pt(entry_w),
+            height: pt(entry_h),
+            padding: UiRect::all(pt(1.0)),
+            border: UiRect::all(pt(1.0)),
             ..default()
         },
         PartyRowTarget(m.id),
@@ -1849,15 +1850,15 @@ fn spawn_row_l2(
     row.with_children(|row| {
         row.spawn((Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(0.0),
-            right: Val::Px(0.0),
-            top: Val::Px(0.0),
-            height: Val::Px(name_row_h),
+            left: pt(0.0),
+            right: pt(0.0),
+            top: pt(0.0),
+            height: pt(name_row_h),
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
-            column_gap: Val::Px(3.0),
+            column_gap: pt(3.0),
             padding: UiRect {
-                left: Val::Px(4.0),
+                left: pt(4.0),
                 ..default()
             },
             ..default()
@@ -1900,8 +1901,8 @@ fn spawn_row_l2(
 
         row.spawn(Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(entry_w - hp_w),
-            top: Val::Px(hp_top),
+            left: pt(entry_w - hp_w),
+            top: pt(hp_top),
             ..bar_track(hp_w, bar_h)
         })
         .with_children(|hp| {
@@ -1912,8 +1913,8 @@ fn spawn_row_l2(
         if show_mp {
             row.spawn(Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(entry_w - mp_w),
-                top: Val::Px(hp_top + bar_h - mp_overlap),
+                left: pt(entry_w - mp_w),
+                top: pt(hp_top + bar_h - mp_overlap),
                 ..bar_track(mp_w, bar_h)
             })
             .with_children(|mp| {
@@ -1936,8 +1937,8 @@ fn spawn_row_l2(
                 style::text_outline(),
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(4.0),
-                    top: Val::Px(hp_top + bar_h - mp_overlap + bar_h * 0.25),
+                    left: pt(4.0),
+                    top: pt(hp_top + bar_h - mp_overlap + bar_h * 0.25),
                     ..default()
                 },
             ));
@@ -1959,7 +1960,7 @@ fn spawn_placeholder_row(
             .spawn(Node {
                 width: Val::Percent(100.0),
                 justify_content: JustifyContent::FlexEnd,
-                padding: UiRect::right(Val::Px(REF_HP_GAUGE_RIGHT_PX * sc)),
+                padding: UiRect::right(pt(REF_HP_GAUGE_RIGHT_PX * sc)),
                 ..default()
             })
             .with_children(|row| {
@@ -1978,13 +1979,13 @@ fn spawn_placeholder_row(
     parent
         .spawn((Node {
             position_type: PositionType::Relative,
-            width: Val::Px(if is_l1 {
+            width: pt(if is_l1 {
                 L1_ICON_SIZE * sc + L1_BAR_INSET * sc + hp_w
             } else {
                 (L2_ENTRY_W * BASE_MULT).max(hp_w)
             }),
-            height: Val::Px(bar_h),
-            padding: UiRect::all(Val::Px(if is_l1 { 2.0 } else { 1.0 })),
+            height: pt(bar_h),
+            padding: UiRect::all(pt(if is_l1 { 2.0 } else { 1.0 })),
             ..default()
         },))
         .with_children(|row| {
@@ -1995,8 +1996,8 @@ fn spawn_placeholder_row(
 fn bar_track(w: f32, h: f32) -> Node {
     Node {
         position_type: PositionType::Relative,
-        width: Val::Px(w),
-        height: Val::Px(h),
+        width: pt(w),
+        height: pt(h),
         flex_shrink: 0.0,
         overflow: Overflow::clip(),
         ..default()
@@ -2029,9 +2030,9 @@ fn fill_or_block(
     parent.spawn((
         Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(0.0),
-            top: Val::Px(0.0),
-            bottom: Val::Px(0.0),
+            left: pt(0.0),
+            top: pt(0.0),
+            bottom: pt(0.0),
             width: Val::Percent(pct.clamp(0.0, 100.0)),
             ..default()
         },
@@ -2041,9 +2042,9 @@ fn fill_or_block(
         parent
             .spawn((Node {
                 position_type: PositionType::Absolute,
-                right: Val::Px(4.0),
-                top: Val::Px(0.0),
-                bottom: Val::Px(0.0),
+                right: pt(4.0),
+                top: pt(0.0),
+                bottom: pt(0.0),
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
                 ..default()
@@ -2062,8 +2063,8 @@ fn fill_or_block(
 fn dot_node(color: Color) -> (Node, BackgroundColor) {
     (
         Node {
-            width: Val::Px(5.0),
-            height: Val::Px(5.0),
+            width: pt(5.0),
+            height: pt(5.0),
             border_radius: BorderRadius::MAX,
             flex_shrink: 0.0,
             ..default()

@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
@@ -38,8 +39,8 @@ pub fn spawn_vana_clock_as_child(p: &mut ChildSpawnerCommands) {
         Node {
             flex_shrink: 0.0,
             align_items: AlignItems::Center,
-            padding: UiRect::axes(Val::Px(6.0), Val::Px(2.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            padding: UiRect::axes(pt(6.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
             ..default()
         },
         BackgroundColor(Color::NONE),
@@ -49,9 +50,9 @@ pub fn spawn_vana_clock_as_child(p: &mut ChildSpawnerCommands) {
         p.spawn((
             VanaClockOrb,
             Node {
-                width: Val::Px(ORB_SIZE_PX),
-                height: Val::Px(ORB_SIZE_PX),
-                margin: UiRect::right(Val::Px(4.0)),
+                width: pt(ORB_SIZE_PX),
+                height: pt(ORB_SIZE_PX),
+                margin: UiRect::right(pt(4.0)),
                 display: Display::None,
                 ..default()
             },

@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use bevy::text::TextLayoutInfo;
 
@@ -69,8 +70,8 @@ pub(super) fn spawn_hint(parent: &mut ChildSpawnerCommands) {
             Node {
                 flex_grow: 1.0,
                 flex_shrink: 1.0,
-                flex_basis: Val::Px(0.0),
-                min_width: Val::Px(0.0),
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
                 overflow: Overflow::clip_x(),
                 align_items: AlignItems::Center,
                 ..default()

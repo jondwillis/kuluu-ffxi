@@ -2,6 +2,7 @@
 //! a small fallback label, used by the equipment screen's 4x4 slot grid and
 //! the delivery-box 2x4 grid in the dialog panel.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 mod count_art;
@@ -155,9 +156,9 @@ pub(crate) fn spawn_item_cell_sized(
     p.spawn((
         frame_marker,
         Node {
-            width: Val::Px(cell_px),
-            height: Val::Px(cell_px),
-            border: UiRect::all(Val::Px(1.0)),
+            width: pt(cell_px),
+            height: pt(cell_px),
+            border: UiRect::all(pt(1.0)),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
             ..default()
@@ -199,8 +200,8 @@ fn spawn_cell_icon(
     c.spawn((
         icon_marker,
         Node {
-            width: Val::Px(icon_px),
-            height: Val::Px(icon_px),
+            width: pt(icon_px),
+            height: pt(icon_px),
             flex_shrink: 0.0,
             display: Display::None,
             ..default()

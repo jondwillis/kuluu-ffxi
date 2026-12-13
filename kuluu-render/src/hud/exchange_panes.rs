@@ -10,6 +10,7 @@
 //! (cells, buttons, the gil field) and for pane widths. Positions come from
 //! the layout, not from coordinates.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::chrome::{menu_frame, PanelChrome};
@@ -38,7 +39,7 @@ pub(super) type Frame = (Node, BackgroundColor, (BorderColor, PanelChrome));
 fn row(gap: f32) -> Node {
     Node {
         flex_direction: FlexDirection::Row,
-        column_gap: Val::Px(gap),
+        column_gap: pt(gap),
         ..default()
     }
 }
@@ -46,7 +47,7 @@ fn row(gap: f32) -> Node {
 fn column(gap: f32) -> Node {
     Node {
         flex_direction: FlexDirection::Column,
-        row_gap: Val::Px(gap),
+        row_gap: pt(gap),
         ..default()
     }
 }
@@ -56,8 +57,8 @@ fn column(gap: f32) -> Node {
 pub(super) fn root_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(WINDOW_ORIGIN.0),
-        top: Val::Px(WINDOW_ORIGIN.1),
+        left: pt(WINDOW_ORIGIN.0),
+        top: pt(WINDOW_ORIGIN.1),
         display: Display::None,
         align_items: AlignItems::FlexStart,
         ..column(GAP_PX)
@@ -78,8 +79,8 @@ pub(super) fn spawn_upper(
     .with_children(|upper| {
         upper.spawn(column(GAP_PX)).with_children(left);
         let (mut node, fill, border) = pane(menu_frame());
-        node.padding = UiRect::new(Val::Px(3.0), Val::Px(3.0), Val::Px(5.0), Val::Px(0.0));
-        node.row_gap = Val::Px(0.0);
+        node.padding = UiRect::new(pt(3.0), pt(3.0), pt(5.0), pt(0.0));
+        node.row_gap = pt(0.0);
         upper.spawn((node, fill, border)).with_children(list);
     });
 }
@@ -111,9 +112,9 @@ pub(super) fn spawn_under_with(
             gil_overlay,
         );
         let (mut node, fill, border) = menu_frame();
-        node.width = Val::Px(DETAIL_PANE_WIDTH_PX);
-        node.min_height = Val::Px(GIL_PANE_SIZE.1);
-        node.padding = UiRect::axes(Val::Px(8.0), Val::Px(10.0));
+        node.width = pt(DETAIL_PANE_WIDTH_PX);
+        node.min_height = pt(GIL_PANE_SIZE.1);
+        node.padding = UiRect::axes(pt(8.0), pt(10.0));
         under.spawn((node, fill, border)).with_children(detail);
     });
 }
@@ -121,17 +122,17 @@ pub(super) fn spawn_under_with(
 /// A pane of the left column in the given frame style: a padded column.
 pub(super) fn pane(frame: Frame) -> Frame {
     let (mut node, fill, border) = frame;
-    node.width = Val::Px(PANE_WIDTH_PX);
+    node.width = pt(PANE_WIDTH_PX);
     node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Px(GAP_PX);
-    node.padding = UiRect::axes(Val::Px(PANE_PADDING_PX), Val::Px(3.0));
+    node.row_gap = pt(GAP_PX);
+    node.padding = UiRect::axes(pt(PANE_PADDING_PX), pt(3.0));
     (node, fill, border)
 }
 
 /// [`pane`] for the lower pane, which keeps its height when it is empty.
 pub(super) fn lower_pane(frame: Frame) -> Frame {
     let (mut node, fill, border) = pane(frame);
-    node.min_height = Val::Px(LOWER_PANE_MIN_HEIGHT_PX);
+    node.min_height = pt(LOWER_PANE_MIN_HEIGHT_PX);
     node.flex_grow = 1.0;
     (node, fill, border)
 }
@@ -153,7 +154,7 @@ pub(super) fn spawn_gil_row(
         header
             .spawn(Node {
                 flex_shrink: 1.0,
-                min_width: Val::Px(0.0),
+                min_width: pt(0.0),
                 overflow: Overflow::clip(),
                 ..default()
             })
@@ -189,8 +190,8 @@ pub(super) fn spawn_grid(
         body.spawn(Node {
             display: Display::Grid,
             grid_template_columns: RepeatedGridTrack::px(GRID_COLS, CELL_PX),
-            column_gap: Val::Px(GAP_PX),
-            row_gap: Val::Px(GAP_PX),
+            column_gap: pt(GAP_PX),
+            row_gap: pt(GAP_PX),
             ..default()
         })
         .with_children(slots);
@@ -214,9 +215,9 @@ pub(super) fn spawn_button_row(
 
 fn boxed(width: f32, height: f32) -> Node {
     Node {
-        width: Val::Px(width),
-        height: Val::Px(height),
-        border: UiRect::all(Val::Px(1.0)),
+        width: pt(width),
+        height: pt(height),
+        border: UiRect::all(pt(1.0)),
         justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
         flex_shrink: 0.0,
@@ -238,7 +239,7 @@ pub(super) fn button_node() -> Node {
 pub(super) fn gil_amount_node() -> Node {
     Node {
         justify_content: JustifyContent::FlexEnd,
-        padding: UiRect::right(Val::Px(4.0)),
+        padding: UiRect::right(pt(4.0)),
         ..boxed(GIL_FIELD_SIZE.0, GIL_FIELD_SIZE.1)
     }
 }

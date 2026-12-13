@@ -4,6 +4,7 @@
 //! list with its first row level with the cursor slot. The page arrows stand
 //! outside the frame at both ends of the first row.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::{
@@ -138,7 +139,7 @@ pub(in crate::hud) fn update_map_marker_menu(
         // the offset takes one unit in `top` and the other in the margin.
         let row = (map_state.cursor % MARKER_SLOT_ROWS) as f32;
         let top = menu_list::ROW_HEIGHT.times(row).val();
-        let margin = Val::Px(row * px(frame.row_gap) - px(frame.border.top));
+        let margin = pt(row * px(frame.row_gap) - px(frame.border.top));
         if node.top != top {
             node.top = top;
         }

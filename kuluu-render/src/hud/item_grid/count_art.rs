@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use std::collections::{HashMap, HashSet};
 
 use bevy::picking::Pickable;
@@ -133,10 +134,10 @@ fn project_counts(
                 Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px(-1.0),
-                    top: Val::Px(3.0),
-                    width: Val::Px(width),
-                    height: Val::Px(11.0),
+                    right: pt(-1.0),
+                    top: pt(3.0),
+                    width: pt(width),
+                    height: pt(11.0),
                     ..default()
                 },
                 ZIndex(1),
@@ -150,10 +151,10 @@ fn project_counts(
                         Pickable::IGNORE,
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(index as f32 * 8.0),
-                            top: Val::Px(0.0),
-                            width: Val::Px(9.0),
-                            height: Val::Px(11.0),
+                            left: pt(index as f32 * 8.0),
+                            top: pt(0.0),
+                            width: pt(9.0),
+                            height: pt(11.0),
                             ..default()
                         },
                         quad.transform(),
@@ -291,11 +292,11 @@ mod tests {
         assert_eq!(parent.parent(), icon);
         assert_eq!(
             (node.right, node.top, node.width, node.height),
-            (Val::Px(-1.0), Val::Px(3.0), Val::Px(17.0), Val::Px(11.0))
+            (pt(-1.0), pt(3.0), pt(17.0), pt(11.0))
         );
         assert_eq!(children.len(), 2);
         for (child, left) in children.iter().zip([8.0, 0.0]) {
-            assert_eq!(world.get::<Node>(child).unwrap().left, Val::Px(left));
+            assert_eq!(world.get::<Node>(child).unwrap().left, pt(left));
             assert_eq!(world.get::<Pickable>(child), Some(&Pickable::IGNORE));
         }
         world.get_mut::<Node>(count).unwrap().display = Display::None;

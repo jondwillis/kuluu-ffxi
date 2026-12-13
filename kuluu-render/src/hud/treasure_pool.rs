@@ -8,6 +8,7 @@
 //!
 //! Fed by s2c 0x0D2/0x0D3 (see `kuluu-session/src/session/treasure.rs`).
 
+use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 use kuluu_snapshot::{TreasureEntry, TreasurePoolSlot};
@@ -64,13 +65,13 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
             TreasurePoolPanel,
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(12.0),
-                bottom: Val::Px(240.0),
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                left: pt(12.0),
+                bottom: pt(240.0),
+                width: pt(PANEL_WIDTH_PX),
+                padding: UiRect::axes(pt(8.0), pt(4.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(1.0),
+                row_gap: pt(1.0),
                 display: Display::None,
                 ..default()
             },
@@ -82,11 +83,11 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
                 p.spawn((
                     TreasurePoolRow { index },
                     Node {
-                        height: Val::Px(ROW_HEIGHT_PX),
+                        height: pt(ROW_HEIGHT_PX),
                         width: Val::Percent(100.0),
                         flex_direction: FlexDirection::Row,
                         justify_content: JustifyContent::SpaceBetween,
-                        column_gap: Val::Px(6.0),
+                        column_gap: pt(6.0),
                         display: Display::None,
                         ..default()
                     },

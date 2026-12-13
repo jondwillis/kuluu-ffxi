@@ -6,6 +6,7 @@
 //! (banner node, anchor/pending state machines, update system) exists only with
 //! `enhanced-shutdown-counter`. The chat lines themselves come from kuluu-session
 //! and are unaffected.
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::{LogoutCountdown, SceneSnapshot, Stage};
 
@@ -172,12 +173,12 @@ pub fn spawn_logout_countdown(mut commands: Commands) {
                 top: Val::Percent(35.0),
                 left: Val::Percent(50.0),
                 margin: UiRect {
-                    left: Val::Px(-140.0),
+                    left: pt(-140.0),
                     ..default()
                 },
-                width: Val::Px(280.0),
-                padding: UiRect::axes(Val::Px(16.0), Val::Px(10.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                width: pt(280.0),
+                padding: UiRect::axes(pt(16.0), pt(10.0)),
+                border: UiRect::all(pt(1.0)),
                 justify_content: JustifyContent::Center,
                 display: Display::None,
                 ..default()

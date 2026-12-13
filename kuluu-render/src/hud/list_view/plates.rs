@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
@@ -22,7 +23,7 @@ pub(super) struct PlateArt;
 
 pub(crate) fn compact_row_node() -> Node {
     Node {
-        column_gap: Val::Px(2.0),
+        column_gap: pt(2.0),
         ..super::row_node()
     }
 }
@@ -30,7 +31,7 @@ pub(crate) fn compact_row_node() -> Node {
 pub(crate) fn compact_row_bar() -> (super::ListRowBar, Node, BackgroundGradient, Visibility) {
     let (bar, mut node, gradient, visibility) = super::row_bar();
     node.bottom = Val::Auto;
-    node.height = Val::Px(COMPACT_ICON_PX);
+    node.height = pt(COMPACT_ICON_PX);
     (bar, node, gradient, visibility)
 }
 
@@ -42,8 +43,8 @@ pub(crate) fn compact_slot_plate() -> (
     BorderColor,
 ) {
     let (slot, mut node, background, border) = super::slot_plate();
-    node.width = Val::Px(COMPACT_ICON_PX);
-    node.height = Val::Px(COMPACT_ICON_PX);
+    node.width = pt(COMPACT_ICON_PX);
+    node.height = pt(COMPACT_ICON_PX);
     node.align_self = AlignSelf::FlexStart;
     (CompactSlot, slot, node, background, border)
 }
@@ -52,8 +53,8 @@ pub(crate) fn compact_slot_plate() -> (
 pub(crate) fn compact_count_node() -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(0.0),
-        top: Val::Px(-2.0),
+        left: pt(0.0),
+        top: pt(-2.0),
         display: Display::None,
         ..default()
     }
@@ -85,10 +86,10 @@ pub(crate) fn spawn_compact_item_row<'a>(
                     icon,
                     Node {
                         position_type: PositionType::Absolute,
-                        left: Val::Px(-1.0),
-                        top: Val::Px(-2.0),
-                        width: Val::Px(COMPACT_ICON_PX),
-                        height: Val::Px(COMPACT_ICON_PX),
+                        left: pt(-1.0),
+                        top: pt(-2.0),
+                        width: pt(COMPACT_ICON_PX),
+                        height: pt(COMPACT_ICON_PX),
                         ..default()
                     },
                     ImageNode::new(placeholder),
@@ -190,10 +191,10 @@ pub(super) fn load_plates(
                 // Cancel the fallback border so the authored sprite fills the plate.
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(-1.0),
-                    top: Val::Px(-2.0),
-                    width: Val::Px(COMPACT_ICON_PX),
-                    height: Val::Px(COMPACT_ICON_PX),
+                    left: pt(-1.0),
+                    top: pt(-2.0),
+                    width: pt(COMPACT_ICON_PX),
+                    height: pt(COMPACT_ICON_PX),
                     ..default()
                 },
                 MaterialNode(materials.add(UiAlphaMaterial::for_quad(&quad))),
@@ -223,16 +224,13 @@ mod tests {
     #[test]
     fn compact_geometry_preserves_row_hits_and_legacy_trade_dimensions() {
         let (_, _, plate, _, _) = compact_slot_plate();
-        assert_eq!((plate.width, plate.height), (Val::Px(16.0), Val::Px(16.0)));
+        assert_eq!((plate.width, plate.height), (pt(16.0), pt(16.0)));
         let row = compact_row_node();
-        assert_eq!((row.height, row.column_gap), (Val::Px(18.0), Val::Px(2.0)));
-        assert_eq!(compact_row_bar().1.height, Val::Px(16.0));
+        assert_eq!((row.height, row.column_gap), (pt(18.0), pt(2.0)));
+        assert_eq!(compact_row_bar().1.height, pt(16.0));
         let legacy = super::super::slot_plate().1;
-        assert_eq!(
-            (legacy.width, legacy.height),
-            (Val::Px(18.0), Val::Px(18.0))
-        );
-        assert_eq!(super::super::row_node().column_gap, Val::Px(5.0));
+        assert_eq!((legacy.width, legacy.height), (pt(18.0), pt(18.0)));
+        assert_eq!(super::super::row_node().column_gap, pt(5.0));
     }
 
     #[test]

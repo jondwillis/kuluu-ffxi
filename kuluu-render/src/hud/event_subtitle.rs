@@ -1,5 +1,6 @@
 //! Event messages while the HUD is hidden: plain text over the scene.
 
+use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
@@ -53,8 +54,8 @@ fn spawn_event_subtitle(mut commands: Commands) {
         EventSubtitle,
         Node {
             position_type: PositionType::Absolute,
-            left: Val::Px(LEFT_PX),
-            top: Val::Px(TOP_PX),
+            left: pt(LEFT_PX),
+            top: pt(TOP_PX),
             display: Display::None,
             ..default()
         },

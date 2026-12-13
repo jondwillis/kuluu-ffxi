@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
@@ -68,10 +69,10 @@ fn chat_input_bar() -> (
         crate::hud::chrome::PanelChrome::PLAIN,
         Node {
             width: Val::Percent(100.0),
-            height: Val::Px(INPUT_HEIGHT_PX),
-            margin: UiRect::top(Val::Px(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
-            padding: UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            height: pt(INPUT_HEIGHT_PX),
+            margin: UiRect::top(pt(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
+            padding: UiRect::axes(pt(4.0), pt(4.0)),
+            border: UiRect::all(pt(1.0)),
             align_items: AlignItems::Center,
             display: Display::None,
             ..default()
@@ -417,7 +418,7 @@ mod tests {
         assert_eq!(node.width, Val::Percent(100.0));
         assert_eq!(
             node.margin.top,
-            Val::Px(-(crate::hud::BOTTOM_LEFT_ROW_GAP_PX + 1.0)),
+            pt(-(crate::hud::BOTTOM_LEFT_ROW_GAP_PX + 1.0)),
             "the input top border overlaps the chat frame bottom border"
         );
     }

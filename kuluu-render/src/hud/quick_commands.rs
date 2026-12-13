@@ -14,6 +14,7 @@
 //! The panel owns no menu state. `world_commands` describes the open lists
 //! as [`PaneView`]s; shared menu navigation owns the cursor and activation.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CataloguePanel};
@@ -108,10 +109,10 @@ pub(super) fn spawn_quick_commands(mut commands: Commands) {
             Node {
                 position_type: PositionType::Absolute,
                 left: style::space::MARGIN.val(),
-                bottom: Val::Px(0.0),
+                bottom: pt(0.0),
                 display: Display::None,
                 align_items: AlignItems::FlexEnd,
-                column_gap: Val::Px(PANE_GAP_PX),
+                column_gap: pt(PANE_GAP_PX),
                 ..default()
             },
             GlobalZIndex(style::WINDOW_Z),
@@ -181,7 +182,7 @@ fn present(
     set_display(&mut root, if open { Display::Flex } else { Display::None });
     if let Some(geometry) = anchor.as_deref().and_then(|anchor| anchor.geometry) {
         let chat_top = geometry.exposed_top.unwrap_or(geometry.collapsed_bottom);
-        let bottom = Val::Px((geometry.viewport.y - chat_top).max(0.0));
+        let bottom = pt((geometry.viewport.y - chat_top).max(0.0));
         if root.bottom != bottom {
             root.bottom = bottom;
         }

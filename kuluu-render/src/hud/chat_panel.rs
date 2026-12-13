@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -662,8 +663,8 @@ pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::FlexEnd,
-            column_gap: Val::Px(CHAT_WINDOW_GAP_PX),
-            row_gap: Val::Px(CHAT_WINDOW_GAP_PX),
+            column_gap: pt(CHAT_WINDOW_GAP_PX),
+            row_gap: pt(CHAT_WINDOW_GAP_PX),
             ..default()
         },
     ))
@@ -679,10 +680,10 @@ pub fn spawn_chat_tab_bar_as_child(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatTabBar,
         Node {
-            height: Val::Px(CHAT_TAB_HEIGHT_PX),
+            height: pt(CHAT_TAB_HEIGHT_PX),
             flex_shrink: 0.0,
             flex_direction: FlexDirection::Row,
-            column_gap: Val::Px(2.0),
+            column_gap: pt(2.0),
             ..default()
         },
     ))
@@ -700,10 +701,10 @@ fn spawn_auto_switch_toggle(p: &mut ChildSpawnerCommands) {
         Hovered::default(),
         ChatAutoSwitchToggle,
         Node {
-            padding: UiRect::axes(Val::Px(8.0), Val::Px(2.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            padding: UiRect::axes(pt(8.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
 
-            margin: UiRect::left(Val::Px(6.0)),
+            margin: UiRect::left(pt(6.0)),
             ..default()
         },
         BackgroundColor(theme::FRAME_BG),
@@ -730,8 +731,8 @@ fn spawn_tab_button(p: &mut ChildSpawnerCommands, kind: ChatKind, label: &str, i
         Hovered::default(),
         ChatTabButton { kind },
         Node {
-            padding: UiRect::axes(Val::Px(8.0), Val::Px(2.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            padding: UiRect::axes(pt(8.0), pt(2.0)),
+            border: UiRect::all(pt(1.0)),
             ..default()
         },
         BackgroundColor(bg),
@@ -757,18 +758,18 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             RelativeCursorPosition::default(),
             Node {
                 width: Val::Percent(100.0),
-                min_width: Val::Px(0.0),
-                min_height: Val::Px(0.0),
+                min_width: pt(0.0),
+                min_height: pt(0.0),
                 flex_basis: Val::Auto,
                 flex_grow: 0.0,
                 flex_shrink: 1.0,
-                height: Val::Px(0.0),
-                padding: UiRect::axes(Val::Px(4.0), Val::Px(2.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                height: pt(0.0),
+                padding: UiRect::axes(pt(4.0), pt(2.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
                 // Lines stack at the reference 16 px pitch.
-                row_gap: Val::Px(0.0),
+                row_gap: pt(0.0),
                 display: initial_display,
 
                 overflow: Overflow::clip(),
@@ -788,7 +789,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         flex_direction: FlexDirection::Row,
                         flex_shrink: 0.0,
                         width: Val::Percent(100.0),
-                        min_width: Val::Px(0.0),
+                        min_width: pt(0.0),
                         // Room for the shifted later lines of an indented
                         // message, set per line in `update_chat_panel`. Padding
                         // on the text node itself makes one-line rows measure
@@ -1021,7 +1022,7 @@ pub fn update_chat_panel(
         } else {
             (PANEL_CHROME_PX + rows_h + speaker_px).min(compact_height_limit)
         };
-        let want_h = Val::Px(target_h);
+        let want_h = pt(target_h);
         if node.height != want_h {
             node.height = want_h;
         }
@@ -1088,7 +1089,7 @@ pub fn update_chat_panel(
                 row_bg.0 = want_bg;
             }
             let want_indent = line.map_or(0.0, continuation_indent_px);
-            let want_reserve = Val::Px(want_indent);
+            let want_reserve = pt(want_indent);
             if row_node.padding.right != want_reserve {
                 row_node.padding.right = want_reserve;
             }
@@ -1833,7 +1834,7 @@ pub fn apply_chat_layout(
         } else if tab_bar {
             want.display = if tabbed { Display::Flex } else { Display::None };
         } else {
-            want.width = Val::Px(region.width());
+            want.width = pt(region.width());
             want.max_width = Val::Auto;
         }
         node.set_if_neq(want);
@@ -2379,8 +2380,8 @@ mod tests {
                 (crate::ui_font::load_ui_font, |mut commands: Commands| {
                     commands
                         .spawn(Node {
-                            width: Val::Px(320.0),
-                            height: Val::Px(800.0),
+                            width: pt(320.0),
+                            height: pt(800.0),
                             flex_direction: FlexDirection::Column,
                             justify_content: JustifyContent::FlexEnd,
                             ..default()
@@ -2540,7 +2541,7 @@ mod tests {
                 Update,
                 (|panels: Query<&ChildOf, With<ChatPanel>>, mut nodes: Query<&mut Node>| {
                     let root = panels.single().unwrap().parent();
-                    nodes.get_mut(root).unwrap().width = Val::Px(90.0);
+                    nodes.get_mut(root).unwrap().width = pt(90.0);
                 })
                 .before(update_chat_panel),
             );
@@ -2661,7 +2662,7 @@ mod tests {
                 style::text_font(style::text_size::BODY),
                 LineHeight::Px(16.0),
                 Node {
-                    width: Val::Px(180.0),
+                    width: pt(180.0),
                     ..default()
                 },
                 Visibility::Hidden,
@@ -2672,7 +2673,7 @@ mod tests {
         }
         let wide = app.world().get::<ComputedNode>(witness).unwrap().size().y;
         assert!(wide > 16.0, "hidden text must have real multiline layout");
-        app.world_mut().get_mut::<Node>(witness).unwrap().width = Val::Px(90.0);
+        app.world_mut().get_mut::<Node>(witness).unwrap().width = pt(90.0);
         for _ in 0..10 {
             app.update();
         }
@@ -2856,7 +2857,7 @@ mod tests {
             let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
             panels.single(world).unwrap().parent()
         };
-        app.world_mut().get_mut::<Node>(root).unwrap().width = Val::Px(240.0);
+        app.world_mut().get_mut::<Node>(root).unwrap().width = pt(240.0);
         settle_chat(&mut app);
         *app.world_mut().resource_mut::<InputMode>() =
             InputMode::PassiveCursor(crate::input_mode::PassiveCursorState {
@@ -2886,8 +2887,8 @@ mod tests {
             .run_system_once(|mut commands: Commands| {
                 commands
                     .spawn(Node {
-                        width: Val::Px(320.0),
-                        height: Val::Px(800.0),
+                        width: pt(320.0),
+                        height: pt(800.0),
                         flex_direction: FlexDirection::Column,
                         justify_content: JustifyContent::FlexEnd,
                         ..default()
@@ -2947,7 +2948,7 @@ mod tests {
             let mut panels = world.query_filtered::<&ChildOf, With<ChatPanel>>();
             panels.single(world).unwrap().parent()
         };
-        app.world_mut().get_mut::<Node>(root).unwrap().width = Val::Px(90.0);
+        app.world_mut().get_mut::<Node>(root).unwrap().width = pt(90.0);
         let bounds = settle_chat(&mut app);
         assert_eq!(bounds.0, PANEL_MAX_HEIGHT_PX);
         for _ in 0..700 {

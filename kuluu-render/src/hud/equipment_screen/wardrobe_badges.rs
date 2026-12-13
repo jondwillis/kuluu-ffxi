@@ -1,3 +1,4 @@
+use crate::hud::style::pt;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
@@ -229,17 +230,17 @@ fn update_badges(
             Part::Corner => (15.0, -1.0),
             _ => (21.0, 1.0),
         };
-        if node.left != Val::Px(left) {
-            node.left = Val::Px(left);
+        if node.left != pt(left) {
+            node.left = pt(left);
         }
-        if node.top != Val::Px(top) {
-            node.top = Val::Px(top);
+        if node.top != pt(top) {
+            node.top = pt(top);
         }
-        if node.width != Val::Px(quad.rect.width()) {
-            node.width = Val::Px(quad.rect.width());
+        if node.width != pt(quad.rect.width()) {
+            node.width = pt(quad.rect.width());
         }
-        if node.height != Val::Px(quad.rect.height()) {
-            node.height = Val::Px(quad.rect.height());
+        if node.height != pt(quad.rect.height()) {
+            node.height = pt(quad.rect.height());
         }
         if image.image != quad.image {
             image.image = quad.image.clone();
@@ -281,8 +282,8 @@ mod tests {
                 EquipCellFrame(EquipmentIndex::Main),
                 Button,
                 Node {
-                    width: Val::Px(32.0),
-                    height: Val::Px(32.0),
+                    width: pt(32.0),
+                    height: pt(32.0),
                     ..default()
                 },
             ))
@@ -372,7 +373,7 @@ mod tests {
             assert_eq!(node.position_type, PositionType::Absolute);
             if matches!(part.kind, Part::Number) {
                 assert_eq!(image.unwrap().image, first_image);
-                assert_eq!(node.left, Val::Px(21.0));
+                assert_eq!(node.left, pt(21.0));
             }
         }
         {
@@ -386,7 +387,7 @@ mod tests {
         app.update();
         for (part, node, image, _) in parts.iter(app.world()) {
             if matches!(part.kind, Part::Corner) {
-                assert_eq!(node.left, Val::Px(15.0));
+                assert_eq!(node.left, pt(15.0));
             }
             if matches!(part.kind, Part::Number) {
                 assert_eq!(image.unwrap().image, first_image);
@@ -421,10 +422,7 @@ mod tests {
             .all(|(_, node, _, _)| node.display == Display::None));
         assert_eq!(app.world().get::<Children>(cell).unwrap().len(), 3);
         let cell_node = app.world().get::<Node>(cell).unwrap();
-        assert_eq!(
-            (cell_node.width, cell_node.height),
-            (Val::Px(32.0), Val::Px(32.0))
-        );
+        assert_eq!((cell_node.width, cell_node.height), (pt(32.0), pt(32.0)));
         app.world_mut().despawn(cell);
         app.update();
         assert_eq!(parts.iter(app.world()).count(), 0);

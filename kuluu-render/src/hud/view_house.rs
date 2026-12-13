@@ -1,5 +1,6 @@
 //! Storage presentation consumes explicit native policy and never submits game commands.
 
+use crate::hud::style::pt;
 use bevy::ecs::schedule::InternedScheduleLabel;
 use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
 use bevy::prelude::*;
@@ -305,8 +306,8 @@ fn frame_at(left: Option<f32>, right: Option<f32>, top: f32, width: f32) -> Node
     node.position_type = PositionType::Absolute;
     node.left = left.map_or(Val::Auto, Val::Px);
     node.right = right.map_or(Val::Auto, Val::Px);
-    node.top = Val::Px(top);
-    node.width = Val::Px(width);
+    node.top = pt(top);
+    node.width = pt(width);
     node.display = Display::None;
     node
 }
@@ -314,8 +315,8 @@ fn frame_at(left: Option<f32>, right: Option<f32>, top: f32, width: f32) -> Node
 /// The container list and the Options box share the upper right corner.
 fn place_right(node: &mut Node) {
     node.position_type = PositionType::Absolute;
-    node.right = Val::Px(16.0);
-    node.top = Val::Px(48.0);
+    node.right = pt(16.0);
+    node.top = pt(48.0);
     node.width = style::space::PANEL_WIDTH.val();
 }
 
@@ -328,12 +329,12 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         let (_, bg, border) = menu_frame();
         let mut node = frame_at(Some(left), None, 48.0, LIST_WIDTH);
         node.padding = UiRect {
-            left: Val::Px(2.0),
-            right: Val::Px(2.0),
-            top: Val::Px(3.0),
-            bottom: Val::Px(5.0),
+            left: pt(2.0),
+            right: pt(2.0),
+            top: pt(3.0),
+            bottom: pt(5.0),
         };
-        node.row_gap = Val::Px(0.0);
+        node.row_gap = pt(0.0);
         commands
             .spawn((
                 crate::components::InGameEntity,
@@ -456,10 +457,10 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         });
     let (_, bg, border) = menu_frame();
     let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
-    detail.min_height = Val::Px(56.0);
-    detail.padding = UiRect::axes(Val::Px(7.0), Val::Px(3.0));
+    detail.min_height = pt(56.0);
+    detail.padding = UiRect::axes(pt(7.0), pt(3.0));
     detail.flex_direction = FlexDirection::Row;
-    detail.column_gap = Val::Px(11.0);
+    detail.column_gap = pt(11.0);
     commands
         .spawn((
             crate::components::InGameEntity,
@@ -476,19 +477,19 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .with_children(|card| {
             card.spawn((ViewHouseBadges, DetailBadges::node()));
             let (plate, mut node, fill, border) = list_view::slot_plate();
-            node.width = Val::Px(32.0);
-            node.height = Val::Px(32.0);
-            node.margin = UiRect::top(Val::Px(8.0));
+            node.width = pt(32.0);
+            node.height = pt(32.0);
+            node.margin = UiRect::top(pt(8.0));
             card.spawn((plate, node, fill, border))
                 .with_children(|plate| {
                     plate.spawn((
                         DetailIcon,
                         Node {
                             position_type: PositionType::Absolute,
-                            left: Val::Px(-1.0),
-                            top: Val::Px(-2.0),
-                            width: Val::Px(32.0),
-                            height: Val::Px(32.0),
+                            left: pt(-1.0),
+                            top: pt(-2.0),
+                            width: pt(32.0),
+                            height: pt(32.0),
                             ..default()
                         },
                         ImageNode::new(placeholder),
@@ -497,8 +498,8 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
-                flex_basis: Val::Px(0.0),
-                min_width: Val::Px(0.0),
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
                 ..default()
             })
             .with_children(|text| {
@@ -512,7 +513,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         TextColor(theme::TEXT),
                         Node {
                             width: Val::Percent(100.0),
-                            min_width: Val::Px(0.0),
+                            min_width: pt(0.0),
                             display: Display::None,
                             ..default()
                         },
@@ -661,11 +662,11 @@ fn update_surface(
         want.display = if show { Display::Flex } else { Display::None };
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
-            want.top = if bank { Val::Px(240.0) } else { Val::Auto };
+            want.top = if bank { pt(240.0) } else { Val::Auto };
             want.bottom = if bank {
                 Val::Auto
             } else {
-                Val::Px(read_only_detail_bottom(&chat))
+                pt(read_only_detail_bottom(&chat))
             };
         }
         node.set_if_neq(want);
@@ -933,7 +934,7 @@ fn update_detail(
         }
         let mut want = node.clone();
         if tag.0 == 0 {
-            want.width = Val::Px(title_width);
+            want.width = pt(title_width);
             want.overflow = Overflow::clip();
             let size = crate::ui_font::fit_mono_font_size(&name, 13.0, 10.0, title_width).into();
             if font.font_size != size {

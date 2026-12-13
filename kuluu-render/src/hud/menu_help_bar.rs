@@ -6,6 +6,7 @@
 
 mod marquee;
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 pub use marquee::MenuHelpScrollSet;
@@ -112,14 +113,14 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
         .with_children(|p| {
             p.spawn((
                 Node {
-                    min_width: Val::Px(TITLE_BOX_W),
+                    min_width: pt(TITLE_BOX_W),
                     max_width: Val::Percent(50.0),
                     overflow: Overflow::clip_x(),
                     flex_shrink: 0.0,
-                    padding: UiRect::axes(Val::Px(2.0), Val::Px(2.0)),
-                    border: UiRect::right(Val::Px(1.0)),
+                    padding: UiRect::axes(pt(2.0), pt(2.0)),
+                    border: UiRect::right(pt(1.0)),
                     align_items: AlignItems::Center,
-                    column_gap: Val::Px(6.0),
+                    column_gap: pt(6.0),
                     ..default()
                 },
                 BorderColor::all(theme::FRAME_EDGE),
@@ -137,7 +138,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                         MenuHelpCounterGroup,
                         Node {
                             display: Display::None,
-                            height: Val::Px(20.0),
+                            height: pt(20.0),
                             margin: UiRect::left(Val::Auto),
                             flex_shrink: 0.0,
                             ..default()
@@ -173,9 +174,9 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             p.spawn(Node {
                 flex_grow: 1.0,
                 flex_shrink: 1.0,
-                flex_basis: Val::Px(0.0),
-                min_width: Val::Px(0.0),
-                padding: UiRect::horizontal(Val::Px(6.0)),
+                flex_basis: pt(0.0),
+                min_width: pt(0.0),
+                padding: UiRect::horizontal(pt(6.0)),
                 align_items: AlignItems::Stretch,
                 ..default()
             })
@@ -185,7 +186,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 Node {
                     flex_shrink: 0.0,
                     align_items: AlignItems::Center,
-                    margin: UiRect::right(Val::Px(12.0)),
+                    margin: UiRect::right(pt(12.0)),
                     ..default()
                 },
             ))
@@ -207,7 +208,7 @@ pub fn help_row_node() -> Node {
     Node {
         flex_grow: 1.0,
         min_width: Val::ZERO,
-        border: UiRect::all(Val::Px(1.0)),
+        border: UiRect::all(pt(1.0)),
         display: Display::None,
         ..default()
     }
@@ -220,7 +221,7 @@ pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
         .spawn(Node {
             position_type: PositionType::Absolute,
             top: (-style::space::TITLE_RULE_OFFSET).val(),
-            right: Val::Px(0.0),
+            right: pt(0.0),
             width: style::space::PANEL_WIDTH.val(),
             justify_content: JustifyContent::Center,
             ..default()

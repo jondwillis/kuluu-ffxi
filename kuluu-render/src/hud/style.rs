@@ -71,6 +71,20 @@ impl From<Length> for bevy::text::FontSize {
     }
 }
 
+/// A layout length of `points` on the HUD scale, resolved against `RemSize`.
+pub const fn pt(points: f32) -> Val {
+    Length::points(points).val()
+}
+
+/// The points of a length built by [`pt`]; tests read placed nodes with it.
+#[cfg(test)]
+pub fn points_of(val: Val) -> Option<f32> {
+    match val {
+        Val::Rem(rem) => Some(rem * ROOT_SIZE),
+        _ => None,
+    }
+}
+
 /// Spacing and sizes of the baseline HUD grid. The reference lays every panel
 /// on one grid: a left column (chat, help bar) and a right column (target,
 /// party, network, commands), separated by a narrow gutter and inset from the
@@ -363,9 +377,9 @@ pub const MONO_ADVANCE_EM: f32 = 0.6;
 pub mod bar {
     use bevy::prelude::Color;
 
-    pub const HP_FILL: Color = Color::srgb(1.0, 155.0 / 255.0, 155.0 / 255.0);
+    pub const HP_FILL: Color = Color::srgb_u8(255, 155, 155);
     /// Dark track of the status sidebar's EXP bar.
-    pub const MP_TRACK: Color = Color::srgb(65.0 / 255.0, 66.0 / 255.0, 99.0 / 255.0);
+    pub const MP_TRACK: Color = Color::srgb_u8(65, 66, 99);
 
     /// Reference HP gauge rows (8 rows, top highlight to light edge), the
     /// same on the Solo and Target panels.
@@ -445,7 +459,7 @@ pub mod bar {
     }
 
     /// The reference "white" HP value is a light gray.
-    pub const VALUE_WHITE: Color = Color::srgb(224.0 / 255.0, 224.0 / 255.0, 224.0 / 255.0);
+    pub const VALUE_WHITE: Color = Color::srgb_u8(224, 224, 224);
 
     /// HP value color by HP percent, as the reference steps it: white from
     /// 75, yellow from 50, orange from 25, red below. Observed on a party
@@ -453,9 +467,9 @@ pub mod bar {
     pub fn hp_value_color(pct: u8) -> Color {
         match pct {
             75..=u8::MAX => VALUE_WHITE,
-            50..=74 => Color::srgb(230.0 / 255.0, 220.0 / 255.0, 120.0 / 255.0),
-            25..=49 => Color::srgb(230.0 / 255.0, 176.0 / 255.0, 121.0 / 255.0),
-            _ => Color::srgb(238.0 / 255.0, 126.0 / 255.0, 127.0 / 255.0),
+            50..=74 => Color::srgb_u8(230, 220, 120),
+            25..=49 => Color::srgb_u8(230, 176, 121),
+            _ => Color::srgb_u8(238, 126, 127),
         }
     }
 }

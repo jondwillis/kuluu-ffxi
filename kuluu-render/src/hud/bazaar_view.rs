@@ -10,6 +10,7 @@
 //! seller slot; the seller's own bazaar is the authority, so this window only
 //! renders what arrived and sends purchases by slot index.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
@@ -180,7 +181,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 position_type: PositionType::Absolute,
                 top: Val::Percent(20.0),
                 left: Val::Percent(30.0),
-                row_gap: Val::Px(6.0),
+                row_gap: pt(6.0),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -189,14 +190,14 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         ))
         .with_children(|root| {
             let (mut n, bg, bd) = menu_frame();
-            n.width = Val::Px(PANEL_WIDTH_PX);
+            n.width = pt(PANEL_WIDTH_PX);
             n.flex_direction = FlexDirection::Row;
-            n.column_gap = Val::Px(LIST_GAP_PX);
+            n.column_gap = pt(LIST_GAP_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
                 p.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
-                    min_width: Val::Px(0.0),
+                    min_width: pt(0.0),
                     ..default()
                 })
                 .with_children(|list| {
@@ -205,8 +206,8 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                             row.spawn((
                                 BazaarRowIcon(i),
                                 Node {
-                                    width: Val::Px(ROW_ICON_PX),
-                                    height: Val::Px(ROW_ICON_PX),
+                                    width: pt(ROW_ICON_PX),
+                                    height: pt(ROW_ICON_PX),
                                     flex_shrink: 0.0,
                                     ..default()
                                 },
@@ -232,7 +233,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                                     linebreak: LineBreak::NoWrap,
                                 },
                                 Node {
-                                    width: Val::Px(PRICE_COL_PX),
+                                    width: pt(PRICE_COL_PX),
                                     flex_shrink: 0.0,
                                     ..default()
                                 },
@@ -246,13 +247,13 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
-                column_gap: Val::Px(6.0),
+                column_gap: pt(6.0),
                 ..default()
             })
             .with_children(|under| {
                 super::gil_panel::spawn_current_gil_marked(
                     under,
-                    Val::Px(GIL_BOX_PX),
+                    pt(GIL_BOX_PX),
                     GIL_BOX_MIN_HEIGHT_PX,
                     (),
                     BazaarGilValue,
@@ -277,15 +278,15 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 );
 
                 let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
+                n.width = pt(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
                 n.flex_direction = FlexDirection::Row;
-                n.column_gap = Val::Px(6.0);
+                n.column_gap = pt(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((
                         BazaarDetailIcon,
                         Node {
-                            width: Val::Px(32.0),
-                            height: Val::Px(32.0),
+                            width: pt(32.0),
+                            height: pt(32.0),
                             ..default()
                         },
                         ImageNode::new(placeholder.clone()),

@@ -3,6 +3,7 @@
 //! The original October client also has an upper-left Casting Time gauge.
 //! See `docs/feature-census-october-cure.json`; this widget does not implement that baseline surface.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::SelfCasting;
 
@@ -93,18 +94,18 @@ pub fn spawn_cast_bar(mut commands: Commands) {
             CastBarPanel,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(90.0),
+                top: pt(90.0),
                 left: Val::Percent(50.0),
                 margin: UiRect {
-                    left: Val::Px(-PANEL_WIDTH_PX / 2.0),
+                    left: pt(-PANEL_WIDTH_PX / 2.0),
                     ..default()
                 },
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                width: pt(PANEL_WIDTH_PX),
+                padding: UiRect::axes(pt(12.0), pt(8.0)),
+                border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
-                row_gap: Val::Px(4.0),
+                row_gap: pt(4.0),
                 display: Display::None,
                 ..default()
             },
@@ -121,9 +122,9 @@ pub fn spawn_cast_bar(mut commands: Commands) {
             p.spawn((
                 CastBarTrack,
                 Node {
-                    width: Val::Px(BAR_WIDTH_PX),
-                    height: Val::Px(BAR_HEIGHT_PX),
-                    border: UiRect::all(Val::Px(1.0)),
+                    width: pt(BAR_WIDTH_PX),
+                    height: pt(BAR_HEIGHT_PX),
+                    border: UiRect::all(pt(1.0)),
                     ..default()
                 },
                 BackgroundColor(theme::CELL_BG),

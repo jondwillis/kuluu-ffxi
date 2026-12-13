@@ -25,6 +25,7 @@ use crate::catalogue_art::{
 use crate::catalogue_panel_gate::{
     CataloguePanelGateAvailable, CataloguePanelImageDependencies, CataloguePanelRequest,
 };
+use crate::hud::style::pt;
 use crate::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
@@ -1005,7 +1006,7 @@ fn content_panel_node(top: f32) -> Node {
         justify_self: JustifySelf::Start,
         margin: UiRect {
             left: style::space::MARGIN.val(),
-            top: Val::Px(top),
+            top: pt(top),
             ..default()
         },
         width: style::Length::points(CATALOGUE_WIDTH).val(),
@@ -1033,7 +1034,7 @@ fn counter_panel_node(self_top: f32) -> Node {
         justify_self: JustifySelf::End,
         margin: UiRect {
             right: style::space::PANEL_COLUMN_RIGHT.val(),
-            top: Val::Px(self_top - COUNTER_PANE_HEIGHT - style::space::GUTTER.pt()),
+            top: pt(self_top - COUNTER_PANE_HEIGHT - style::space::GUTTER.pt()),
             ..default()
         },
         width: style::Length::points(COUNTER_PANE_WIDTH).val(),
@@ -1074,12 +1075,12 @@ fn text(
     parent
         .spawn(Node {
             margin: UiRect {
-                left: Val::Px(left),
-                top: Val::Px(top),
+                left: pt(left),
+                top: pt(top),
                 ..default()
             },
-            width: Val::Px(width),
-            height: Val::Px(18.0),
+            width: pt(width),
+            height: pt(18.0),
             overflow: Overflow::clip(),
             ..default()
         })
@@ -1111,10 +1112,10 @@ pub(super) fn spawn_prepared(
             Visibility::Inherited,
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(origin.x + rect.min.x),
-                top: Val::Px(origin.y + rect.min.y),
-                width: Val::Px(rect.width()),
-                height: Val::Px(rect.height()),
+                left: pt(origin.x + rect.min.x),
+                top: pt(origin.y + rect.min.y),
+                width: pt(rect.width()),
+                height: pt(rect.height()),
                 ..default()
             },
             UiTransform {
@@ -1176,8 +1177,8 @@ pub(super) fn spawn_cursor_frames(
                 },
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(origin.x),
-                    top: Val::Px(origin.y),
+                    left: pt(origin.x),
+                    top: pt(origin.y),
                     ..default()
                 },
             ))
@@ -2414,10 +2415,10 @@ pub(super) mod tests {
             );
             let node = world.get::<Node>(*entity).unwrap();
             if index == 0 {
-                assert_eq!((node.left, node.top), (Val::Px(33.0), Val::Px(-1.0)));
+                assert_eq!((node.left, node.top), (pt(33.0), pt(-1.0)));
             }
             if index == 4 {
-                assert_eq!((node.left, node.top), (Val::Px(34.0), Val::Px(0.0)));
+                assert_eq!((node.left, node.top), (pt(34.0), pt(0.0)));
             }
         }
         assert_eq!(world.query::<&Text>().iter(world).count(), 0);
@@ -2464,7 +2465,7 @@ pub(super) mod tests {
             let node = world.get::<Node>(*entity).unwrap();
             assert_eq!(
                 (node.left, node.top),
-                (Val::Px([49.0, 59.0, 68.0, 74.0][index]), Val::Px(435.0))
+                (pt([49.0, 59.0, 68.0, 74.0][index]), pt(435.0))
             );
             let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
             assert_eq!(quad.tint_argb, 0x80803040);
@@ -3128,18 +3129,15 @@ pub(super) mod tests {
                 } else {
                     Vec2::ZERO
                 };
-                assert_eq!(
-                    node.left,
-                    Val::Px(16.0 + offset.x + quad.prepared.rect.min.x)
-                );
-                assert_eq!(node.top, Val::Px(offset.y + quad.prepared.rect.min.y));
+                assert_eq!(node.left, pt(16.0 + offset.x + quad.prepared.rect.min.x));
+                assert_eq!(node.top, pt(offset.y + quad.prepared.rect.min.y));
                 let plane = world.get::<ChildOf>(*entity).unwrap().parent();
                 let children = world.get::<Children>(plane).unwrap();
                 assert_eq!(children.iter().position(|child| child == *entity), Some(1));
                 let glyph = children[0];
                 assert_eq!(
                     world.get::<Node>(glyph).unwrap().margin.left,
-                    Val::Px(34.0 + offset.x)
+                    pt(34.0 + offset.x)
                 );
                 let text = world.get::<Children>(glyph).unwrap()[0];
                 assert_eq!(
@@ -3208,7 +3206,10 @@ pub(super) mod tests {
                 .find(|(frame, _, _)| frame.0 == 0)
                 .unwrap();
             assert_eq!(frame.0, 0);
-            let (Val::Px(x), Val::Px(y)) = (node.left, node.top) else {
+            let (Some(x), Some(y)) = (
+                crate::hud::style::points_of(node.left),
+                crate::hud::style::points_of(node.top),
+            ) else {
                 panic!("absolute cursor")
             };
             let corner =
@@ -4024,7 +4025,7 @@ pub(super) mod tests {
             ), With<CataloguePanel>>();
             assert!(q.iter(world).any(|(node, column, menu)| node.height
                 == style::Length::points(CATALOGUE_HEIGHT).val()
-                && node.margin.top == Val::Px(504.0)
+                && node.margin.top == pt(504.0)
                 && column.is_none()
                 && menu.is_none()));
         }
@@ -4060,7 +4061,7 @@ pub(super) mod tests {
                 .collect::<Vec<_>>();
             assert_eq!(matches.len(), usize::from(top.is_some()));
             if top.is_some() {
-                assert_eq!(matches[0].margin.top, Val::Px(pane_top));
+                assert_eq!(matches[0].margin.top, pt(pane_top));
             }
         };
         app.world_mut().entity_mut(solo).insert((
@@ -4239,7 +4240,7 @@ pub(super) mod tests {
         app.add_systems(Startup, |mut commands: Commands| {
             commands
                 .spawn(Node {
-                    width: Val::Px(COUNTER_PANE_WIDTH),
+                    width: pt(COUNTER_PANE_WIDTH),
                     ..default()
                 })
                 .with_children(|panel| counter_row(panel, "Next", "71582788:15"));

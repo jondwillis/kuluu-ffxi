@@ -4,6 +4,7 @@
 //! fills it and keeps the three readouts current. Windows that cover the
 //! cluster still hide it through the Items window's compass yield.
 
+use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use crate::hud::item_screen::CompassClockCluster;
@@ -80,7 +81,7 @@ pub(crate) fn fill_compass_clock_cluster(
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
                     align_items: AlignItems::Center,
-                    column_gap: Val::Px(4.0),
+                    column_gap: pt(4.0),
                     ..default()
                 })
                 .with_children(|under| {
