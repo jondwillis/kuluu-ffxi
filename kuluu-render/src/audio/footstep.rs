@@ -172,6 +172,7 @@ pub fn emit_self_footsteps(
     q_actors: Query<&FfxiRenderActor>,
     mut steps: ResMut<SelfFootsteps>,
     mut writer: MessageWriter<SfxEvent>,
+    mut landings: MessageWriter<crate::footmark::FootLanded>,
 ) {
     let snap = &scene.snapshot;
     let zone = crate::snapshot::effective_zone_file_id(snap);
@@ -203,6 +204,10 @@ pub fn emit_self_footsteps(
     let Some(terrain) = geometry.terrain_nearest(pos.xz(), pos.y) else {
         return;
     };
+    landings.write(crate::footmark::FootLanded {
+        position: pos,
+        terrain,
+    });
     let Some(se_id) = footstep_sound(&tables.tables, terrain as u8, info) else {
         return;
     };
@@ -214,7 +219,8 @@ pub struct FootstepSoundPlugin;
 
 impl Plugin for FootstepSoundPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<ZoneFootstepTables>()
+        app.add_message::<crate::footmark::FootLanded>()
+            .init_resource::<ZoneFootstepTables>()
             .init_resource::<SelfFootsteps>()
             .add_systems(
                 Update,

@@ -23,7 +23,7 @@
 //! stand in.
 //!
 //! Not reproduced: the wet `fser` directory that the routine selects in rain, squall and
-//! thunder; the Config > Misc. 2 Footstep Effects switch, which Kuluu does not bind yet; and
+//! thunder; whether the Config > Misc. 2 Footstep Effects switch also gates the ring (unobserved); and
 //! two actor-state gates of the routine whose meaning is unread. Whether the destroyed
 //! generator's live rings vanish at once or play out is unobserved; Kuluu removes them at
 //! once.
@@ -89,6 +89,13 @@ pub fn ripple_step(active: bool, terrain: Option<TerrainType>, camera_dist_sq: f
 pub struct ZoneRippleAssets {
     file_id: Option<u32>,
     assets: Option<Arc<ActionAssets>>,
+}
+
+impl ZoneRippleAssets {
+    /// The zone's footstep effect assets, once loaded.
+    pub fn assets(&self) -> Option<&Arc<ActionAssets>> {
+        self.assets.as_ref()
+    }
 }
 
 /// The actor roots whose ring runs, each with its ring's mesh entity, and the zone they
