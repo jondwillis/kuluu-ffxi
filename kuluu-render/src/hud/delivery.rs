@@ -1233,7 +1233,7 @@ fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> S
 const CARET: char = '|';
 
 /// Committed recipient name colour, sampled from the reference's yellow-green
-/// text at 1280x720.
+/// text.
 const COMMITTED_NAME: Color = Color::srgb(207.0 / 255.0, 191.0 / 255.0, 0.0);
 
 /// The inventory list viewport only moves while the cursor is in the list, so

@@ -53,7 +53,7 @@ impl WindowType {
     }
 
     /// Menu window body colours, top then bottom of the window. Measured on
-    /// the Config page of each type at 1280x720.
+    /// the Config page of each type.
     fn menu_colours(self) -> [Color; 2] {
         let rgb = |r, g, b| Color::srgb_u8(r, g, b);
         match self {

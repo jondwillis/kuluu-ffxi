@@ -9,7 +9,7 @@ use crate::hud::style;
 use crate::hud_hide::{HudHidden, HudHideExempt};
 use crate::snapshot::SceneState;
 
-// Measured in the 1280x720 reference narration of Bastok Mines event 1
+// Measured in the reference narration (720-line frame, so the pixel figures scale with viewport height) of Bastok Mines event 1
 // (docs/event-mines-opening-live-observations.json): the text starts 85 px
 // from the left edge, the first line's glyphs start at y 345 for two-line and
 // four-line messages alike, and lines are 16 px apart.

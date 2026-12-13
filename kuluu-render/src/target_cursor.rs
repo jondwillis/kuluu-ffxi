@@ -2,7 +2,7 @@
 //! UI sprite standing on the target's name line.
 //!
 //! The reference draws it in its UI pass as a pretransformed quad after the
-//! target panel: 20x32 px at 1280x720 whatever the distance, its tip on the
+//! target panel: about 2.8% by 4.4% of the viewport height whatever the distance, its tip on the
 //! name, stepping through six frames at 15 per second. It jumps between
 //! targets without a transition and keeps its colour when engaged. While an
 //! action asks for a sub-target, the same cursor moves to the candidate and is

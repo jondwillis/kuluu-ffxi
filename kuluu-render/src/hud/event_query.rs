@@ -42,7 +42,7 @@ use crate::ui_element_atlas::{
 /// Row slots the selection window draws. A longer selection scrolls.
 pub const QUERY_VISIBLE_ROWS: usize = 3;
 
-// The selection window in reference pixels at 1280x720. The reference body
+// The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
 // log's top rule. A two-row selection keeps this height.
 const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);

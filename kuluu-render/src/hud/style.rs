@@ -12,7 +12,7 @@ use bevy::text::{FontSize, LetterSpacing, LineHeight};
 pub const WINDOW_Z: i32 = 20;
 
 /// The map image fills the window over a dark scrim. The two alphas are fitted
-/// to reference frames at 1280x720 (Bastok Mines, artifacts
+/// to 16:9 reference frames (Bastok Mines, artifacts
 /// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
 /// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
 /// shows through.

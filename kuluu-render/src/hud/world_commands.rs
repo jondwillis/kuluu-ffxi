@@ -973,7 +973,7 @@ mod tests {
     }
 
     /// The two reference pearls: colour bytes 77 F7 and 25 A5 and their
-    /// highlight peaks in one 1280x720 frame
+    /// highlight peaks in one reference frame
     /// (docs/chat-positive-paired-observations-20261130.json pearl_tint).
     /// Peaks are sampled pixels, so each channel may differ by a few levels.
     #[test]

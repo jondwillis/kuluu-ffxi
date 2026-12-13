@@ -220,9 +220,9 @@ pub struct PointerWalk(pub Vec2);
 
 /// The walk presses for a cursor at `cursor` measured from `reference`, in a `window` of that size,
 /// all in logical pixels with y down. An axis presses once the cursor is more than
-/// [`LEFT_DRAG_SATURATION_FRACTION`] of the window's extent from the reference along it: at
-/// 1280x720 the reference started walking at 61 px horizontally and 35 px vertically, and not at
-/// 60 and 34.
+/// [`LEFT_DRAG_SATURATION_FRACTION`] of the window's extent from the reference along it: the
+/// reference started walking at 61 px horizontally and 35 px vertically on a 1280x720 window, and not at
+/// 60 and 34; the threshold is a window fraction, so it scales with the window.
 pub fn pointer_walk_axes(cursor: Vec2, reference: Vec2, window: Vec2) -> Vec2 {
     let threshold = window * LEFT_DRAG_SATURATION_FRACTION;
     let offset = Vec2::new(cursor.x - reference.x, reference.y - cursor.y);
@@ -1787,7 +1787,7 @@ mod tests {
         );
     }
 
-    /// The walk a 1280x720 window publishes for a left drag pressed at `press` and now at `cursor`.
+    /// The walk a 16:9 test window publishes for a left drag pressed at `press` and now at `cursor`.
     fn walk_for(control: MouseControl, press: Vec2, cursor: Vec2, pointer: MousePointer) -> Vec2 {
         let mut app = test_app();
         let mut window = Window::default();

@@ -791,7 +791,7 @@ const ROW_POINTER_CELL: [u16; 2] = [32, 20];
 const ROW_POINTER_SIZE: Vec2 = Vec2::new(16.0, 10.0);
 /// From the name line's left and top: the arrow's tip ends 4 px left of the
 /// first glyph's ink and its top sits 4 px below the glyph tops, measured
-/// against the reference at 1280x720.
+/// against the reference on a 720-line frame.
 const ROW_POINTER_AT: Vec2 = Vec2::new(-17.0, 6.0);
 /// The `anc_l` components' DAT vertex colour.
 const ROW_POINTER_VERTEX: u8 = 0x7f;

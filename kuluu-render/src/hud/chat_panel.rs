@@ -25,7 +25,7 @@ pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
 pub const VISIBLE_ROWS: usize = 12;
 
 /// Rows shown when the focused log is expanded to the full-screen window
-/// (reference: 40 single-line rows at 1280x720). Also the number of rows
+/// (reference: 40 single-line rows on a 720-line frame). Also the number of rows
 /// pre-spawned per panel, since the extra rows above the compact viewport are
 /// simply clipped until an expand reveals them.
 pub const EXPANDED_ROWS: usize = 40;
@@ -42,7 +42,7 @@ pub const PANEL_MAX_HEIGHT_PX: f32 = panel_max_height_px(COMPACT_ROWS as u16);
 pub const PANEL_EXPANDED_HEIGHT_PX: f32 = panel_max_height_px(EXPANDED_ROWS as u16);
 
 /// The full-screen log's panel top, as a fraction of the frame height
-/// (reference: 7% at 1280x720).
+/// (reference: 7%).
 const FULL_LOG_TOP_FRACTION: f32 = 0.07;
 
 /// Reference idle hide at the default Resize Time: the oldest shown row goes

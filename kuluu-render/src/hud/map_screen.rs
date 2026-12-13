@@ -167,13 +167,13 @@ const TRACKED_MARKER_RING_PX: f32 = 2.0;
 /// per-kind list palette and the minimap's target/lock colors.
 pub(crate) const TRACKED_MARKER_COLOR: Color = Color::srgb(1.0, 0.30, 0.95);
 
-/// The reference draws each Wide Scan hit as a small filled dot about four
-/// pixels across at 1280x720.
+/// The reference draws each Wide Scan hit as a small filled dot about 0.56% of the
+/// viewport height across (4 px on a 720-line frame).
 const WIDESCAN_DOT_PX: f32 = 4.0;
 
 /// The reference marks the Wide Scan list's selected entry with an orange
-/// crosshair centred on the entity. Each arm is about 114 px long at 1280x720
-/// and darkens toward its end.
+/// crosshair centred on the entity. Each arm is about 16% of the viewport height
+/// long (114 px on a 720-line frame) and darkens toward its end.
 const WIDESCAN_CURSOR_CROSS_SPAN_PX: f32 = 114.0;
 const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
 const WIDESCAN_CURSOR_COLOR: Color = Color::srgb_u8(223, 93, 24);
@@ -436,7 +436,7 @@ impl Default for MapZoom {
 }
 
 /// Map pan rate while a pan key is held, as a share of the window width per
-/// reference frame. The reference moved the image 15 px per frame at 1280x720
+/// reference frame. The reference moved the image 15 px per frame on a 1280-wide window, about 1.2% of the width
 /// (60 px in 4 frames, 90 px in 6, 225 px in 15) at three zoom levels, so the
 /// rate is a fixed screen distance, not a fixed world distance.
 pub const MAP_PAN_WINDOW_PER_FRAME: f32 = 15.0 / 1280.0;

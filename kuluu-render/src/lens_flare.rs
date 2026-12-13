@@ -85,8 +85,8 @@ impl Default for LensFlareUniform {
     }
 }
 
-// The reference scales the flare by the depth-tested fraction of an 80x45 pixel box centred on
-// the sun at 1280x720. Kuluu scales that box with the viewport height only. The static reading in
+// The reference scales the flare by the depth-tested fraction of a box centred on the sun, 80x45 px on a 720-line frame
+// (1/16 of the height tall). Kuluu scales that box with the viewport height only. The static reading in
 // docs/sun-lens-flare-research-20261202.md (row b) has the reference box at W/16 by H/16, which
 // differs at other aspect ratios; that row is not yet paired. The pass samples the scene depth at
 // the centre of each cell of a 16x9 grid over the box (lens_flare.wesl sun_box_visible_fraction).
