@@ -45,6 +45,18 @@ class LeaseTest(unittest.TestCase):
         self.assertEqual(self.run_lease("release", "a", "--owner", "two", "--force")[0], 0)
         self.assertEqual(self.run_lease("acquire", "a", "--owner", "two")[0], 0)
 
+    def test_release_all_keeps_the_local_server_and_session_leases(self):
+        for name in ("a", "local-server:1", "session:one"):
+            self.run_lease("acquire", name, "--owner", "one")
+        code, out, err = self.run_lease("release", "--all", "--owner", "one")
+        self.assertEqual(code, 0)
+        self.assertIn("released a", out)
+        self.assertIn("kept local-server:1", err)
+        self.assertEqual(self.run_lease("acquire", "local-server:1", "--owner", "two")[0], lease.EXIT_HELD)
+        code, out, _ = self.run_lease("release", "--all", "--include-shared", "--owner", "one")
+        self.assertIn("released local-server:1", out)
+        self.assertEqual(self.run_lease("acquire", "local-server:1", "--owner", "two")[0], 0)
+
     def test_expired_lease_is_free(self):
         self.run_lease("acquire", "a", "--owner", "one", "--ttl", "1s")
         with mock.patch.object(lease.time, "time", return_value=lease.time.time() + 5):

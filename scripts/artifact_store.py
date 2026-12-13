@@ -266,7 +266,8 @@ def lease_conflict(name, owner=None):
         expires = record.get('expires') if isinstance(record, dict) else None
         if isinstance(expires, (int, float)) and expires <= time.time():
             continue
-        if owner and isinstance(record, dict) and record.get('owner') == owner:
+        if owner and (resource == f'active:{owner}'
+                      or isinstance(record, dict) and record.get('owner') == owner):
             continue
         if name in resource or name in json.dumps(record):
             return resource

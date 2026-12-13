@@ -415,6 +415,15 @@ class SharedIndex(ArtifactStore):
             self.assertIsNone(REAL_LEASE_CONFLICT('case', 'impl-w9'))
             self.assertEqual(REAL_LEASE_CONFLICT('case', 'impl-w2'), 'active:impl-w9')
 
+    def test_lease_conflict_passes_the_active_lease_named_for_the_owner(self):
+        import lease
+        directory = Path(tempfile.mkdtemp())
+        (directory / 'leases.json').write_text(json.dumps({
+            'active:impl-w9': {'owner': 'session-x', 'note': 'artifacts/case', 'expires': time.time() + 600}}))
+        with patch.object(lease, 'lease_dir', lambda: directory):
+            self.assertIsNone(REAL_LEASE_CONFLICT('case', 'impl-w9'))
+            self.assertEqual(REAL_LEASE_CONFLICT('case', 'impl-w2'), 'active:impl-w9')
+
     def test_publish_refuses_a_directory_that_changes_while_packing(self):
         directory = self.make()
         real = store.pack

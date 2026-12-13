@@ -34,6 +34,7 @@ Each admission appends a line to `admissions.jsonl` in the registry directory, w
   python3 scripts/host_capacity.py quiet --actor survey-x-w12 --ttl 20m  # new builds wait during a timing capture
   python3 scripts/host_capacity.py quiet --actor survey-x-w12 --end
   python3 scripts/host_capacity.py reservations [--json]
+  python3 scripts/host_capacity.py reap        # release reservations whose actor ran no client for 15 min; scripts/goal runs it
   python3 scripts/host_capacity.py watch --slots 1 --timeout 3600  # exit 0 once a paired slot is free, 75 at timeout
   python3 scripts/host_capacity.py watch --actor A --pair  # wait, then reserve the pair for A in the same step
   python3 scripts/host_capacity.py watch --stream  # also print a line each time the free slot count changes
@@ -92,6 +93,7 @@ REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
 RESERVATION_SUFFIX = ".reservation"  # not *.json: registered_clients reads those as launch records
 QUIET_SUFFIX = ".quiet"
+BUILDING_SUFFIX = ".building"
 QUIET_MAX_S = 3600
 ACTOR_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 # Without a lower build priority, a compilation waits until this many cores of room are left.
@@ -359,6 +361,45 @@ def read_quiet(directory, now, prune=False):
             continue
         found[actor] = expires
     return found
+
+
+def building_actors(directory):
+    """Actors with a live compilation, running or queued for a slot. A record of an exited pid is removed."""
+    found = set()
+    for path in directory.glob(f"*{BUILDING_SUFFIX}"):
+        try:
+            entry = json.loads(path.read_text())
+            actor, pid = str(entry["actor"]), int(entry["pid"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if alive(pid):
+            found.add(actor)
+        else:
+            path.unlink(missing_ok=True)
+    return found
+
+
+@contextlib.contextmanager
+def building(actor, *, directory=None):
+    """Mark `actor` as building for this process, so the idle reaper keeps its reservation.
+
+    A worker that builds for its check has no client yet. Without a BEADS_ACTOR there is nothing to mark.
+    """
+    if not actor:
+        yield
+        return
+    path = None
+    try:
+        directory = directory or registry_directory()
+        path = directory / f"{os.getpid()}{BUILDING_SUFFIX}"
+        path.write_text(json.dumps({"actor": actor, "pid": os.getpid(), "at": time.time()}))
+    except OSError:
+        path = None
+    try:
+        yield
+    finally:
+        if path is not None:
+            path.unlink(missing_ok=True)
 
 
 def unfilled(kinds, running):
@@ -629,6 +670,22 @@ def parse_ttl(text):
     return seconds
 
 
+def reserve_refusal(state, actor, kinds):
+    """Why `kinds` cannot be reserved for `actor` now, or None. `reserve` and `watch` both use this predicate.
+
+    The actor's own reservation and live clients do not count against the request.
+    """
+    wanted = unfilled(sorted(set(kinds)), state["actors"].get(actor, []))
+    cpu = sum(COST[kind]["cpu"] for kind in wanted)
+    memory = sum(COST[kind]["memory_mb"] for kind in wanted)
+    if cpu > cpu_room(state, actor) + 1e-9:
+        return cpu_shortfall(state, cpu, actor)
+    if state["available_mb"] is not None and \
+            state["available_mb"] - reserved_for(state, actor)[1] - memory < state["reserve_mb"]:
+        return f"available memory {state['available_mb']} MB cannot hold {memory} MB more above the reserve"
+    return None
+
+
 def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
     """Reserve one slot per kind for `actor` if they fit now. Return 0, or EX_TEMPFAIL when they do not.
 
@@ -640,15 +697,7 @@ def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
     kinds = sorted(set(kinds))
     with locked(directory):
         state = measure(directory, prune=True)
-        wanted = unfilled(kinds, state["actors"].get(actor, []))
-        cpu = sum(COST[kind]["cpu"] for kind in wanted)
-        memory = sum(COST[kind]["memory_mb"] for kind in wanted)
-        reason = None
-        if cpu > cpu_room(state, actor) + 1e-9:
-            reason = cpu_shortfall(state, cpu, actor)
-        elif state["available_mb"] is not None and \
-                state["available_mb"] - reserved_for(state, actor)[1] - memory < state["reserve_mb"]:
-            reason = f"available memory {state['available_mb']} MB cannot hold {memory} MB more above the reserve"
+        reason = reserve_refusal(state, actor, kinds)
         if reason:
             print(f"host capacity: no room to reserve {'+'.join(kinds)} for {actor}: {reason}. "
                   "Dispatch non-client work instead.", file=stream, flush=True)
@@ -697,6 +746,62 @@ def release(actor, *, directory=None, stream=sys.stderr):
     return existed
 
 
+IDLE_RESERVATION_S = 15 * 60  # the limit flow_report.py flags; the goal loop reaps at the same limit
+
+
+def last_admission(directory, actor, limit=400):
+    """Time of the actor's latest admitted launch in the admissions log, or 0. Reads only the log's tail."""
+    try:
+        lines = (directory / ADMISSIONS).read_text(encoding="utf-8", errors="replace").splitlines()[-limit:]
+    except OSError:
+        return 0.0
+    latest = 0.0
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if entry.get("actor") == actor and isinstance(entry.get("at"), (int, float)):
+            latest = max(latest, float(entry["at"]))
+    return latest
+
+
+def reap_idle_reservations(*, directory=None, grace_s=IDLE_RESERVATION_S, now=None, record=None):
+    """Release each reservation with no client of its actor for `grace_s`. Return the released actors.
+
+    The idle time counts from the later of the reservation (renewed by `reserve`) and the actor's last
+    admitted launch, so a worker between scenario groups keeps its slot. An actor with a running or queued
+    build keeps its reservation, and its quiet window is never touched. `record(actor, minutes, kinds)`
+    logs each release; the default writes the flow log.
+    """
+    directory = directory or registry_directory()
+    now = time.time() if now is None else now
+    released = []
+    with locked(directory):
+        state = measure(directory, prune=True)
+        busy = building_actors(directory)
+        for actor, entry in (state.get("reservations") or {}).items():
+            if state["actors"].get(actor) or actor in busy:
+                continue
+            since = max(float(entry.get("at", now)), last_admission(directory, actor))
+            if now - since <= grace_s:
+                continue
+            reservation_path(directory, actor).unlink(missing_ok=True)
+            released.append(actor)
+            (record or flow_record)(actor, (now - since) / 60, entry["kinds"])
+    return released
+
+
+def flow_record(actor, minutes, kinds):
+    """Append the release to the flow log. A failure never blocks the release."""
+    try:
+        import flow_report
+        flow_report.append_event("reservation-reaps.jsonl", actor=actor, idle_min=round(minutes), kinds=kinds,
+                                 reason="no client for the reservation's actor")
+    except Exception:
+        pass
+
+
 def reservation_text(state):
     now = time.time()
     return "; ".join(f"{actor} holds {'+'.join(entry['unfilled']) or 'nothing unfilled'} "
@@ -730,7 +835,7 @@ QUEUE_OK = "queue-ok"
 
 
 def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
-          clock=time.monotonic, sleep=time.sleep, probe=None, claim=None):
+          clock=time.monotonic, sleep=time.sleep, probe=None, claim=None, actor="", kinds=None):
     """Wait until `slots` paired slots are free. Return 0 when they are, EX_TEMPFAIL at the timeout.
 
     With `claim`, a callable that reserves and returns an exit code, take the slot as soon as it is free.
@@ -738,6 +843,9 @@ def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
 
     With `stream_changes`, print one summary line each time the free slot count changes.
     Without it, print only the final line, so a background run notifies once.
+
+    A free count alone is not enough. With `kinds`, a second reading must also pass `reserve_refusal` for
+    `actor`, the predicate `reserve` applies. Without that check, watch exits 0 for a slot reserve then refuses.
     """
     probe = probe or measure
     deadline = clock() + timeout
@@ -748,6 +856,11 @@ def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
         if stream_changes and free != last:
             print(summary(state), flush=True, file=out)
         last = free
+        if free >= slots and kinds:
+            state = probe()
+            free = paired_slots(state)
+            if free >= slots and reserve_refusal(state, actor, kinds):
+                free = 0
         if free >= slots and (claim is None or claim() == 0):
             if not stream_changes:
                 print(summary(state), flush=True, file=out)
@@ -799,7 +912,7 @@ def hook():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations", "watch", "quiet"),
+    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations", "watch", "quiet", "reap"),
                         default="status")
     parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
     parser.add_argument("--json", action="store_true")
@@ -817,12 +930,17 @@ def main():
     quiet_ttl, args.ttl = args.ttl or "20m", args.ttl or "90m"
     if args.action == "watch":
         claim = None
+        kinds = list(args.kinds or []) + (list(COST) if args.pair else [])
         if args.actor:
-            kinds = list(args.kinds or []) + (list(COST) if args.pair else [])
             if not kinds:
                 parser.error("watch --actor needs --pair or --kind")
             claim = lambda: reserve(args.actor, kinds, parse_ttl(args.ttl), stream=io.StringIO())
-        return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream, claim=claim)
+        return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream, claim=claim,
+                     actor=args.actor or os.environ.get("BEADS_ACTOR", ""), kinds=kinds or list(COST))
+    if args.action == "reap":
+        gone = reap_idle_reservations()
+        print("released idle reservations: " + (", ".join(gone) if gone else "none"))
+        return 0
     if args.action == "quiet":
         if not args.actor:
             parser.error("quiet needs --actor")

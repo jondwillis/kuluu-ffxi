@@ -124,6 +124,25 @@ def session(options, environment=os.environ, extras=None):
     child = dict(environment)
     directory = storage.build_lease_directory(storage.ROOT)
     nice = lower_priority(nice_level(environment))
+    with mark_building(environment):
+        with _session(options, environment, slots, child, explicit, directory, nice) as built:
+            yield built
+
+
+@contextlib.contextmanager
+def mark_building(environment):
+    """Record the actor's build, queued or running, so the idle reservation reaper keeps its reservation."""
+    try:
+        import host_capacity
+        marker = host_capacity.building(environment.get("BEADS_ACTOR", ""))
+    except Exception:  # A capacity failure must never block a build.
+        marker = contextlib.nullcontext()
+    with marker:
+        yield
+
+
+@contextlib.contextmanager
+def _session(options, environment, slots, child, explicit, directory, nice):
     queued = time.time()
     reserved, admitted = wait_for_load(environment, niced=nice > 0)
     loaded = time.time()
