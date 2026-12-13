@@ -1076,7 +1076,7 @@
    "status": "different",
    "bead": "kuluu-next-1yjl.62",
    "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46 re-trial at Resize Time level 2: reference OFF about 5 s, Hold about 10 s; Kuluu about 5 s for both.",
+   "reason": "2026-12-02 w46 re-trial at Resize Time level 2: reference OFF about 5 s, Hold about 10 s; Kuluu about 5 s for both. 2026-12-13 w-v41 fix 4984ed5af: Kuluu Hold at level 2 first drop about 12 s (reference 10 s); OFF and the no-row-cap clause not re-measured, so the row stays different.",
    "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B3"
   },
   {
@@ -1534,11 +1534,10 @@
   {
    "family": "config",
    "scenario": "Chat Filters Hold line lifetime at Window Resize Time maximum: reference about 30 s OFF and 60 s Hold",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.62",
    "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B3",
-   "reason_class": "needs-fix",
-   "reason": "Reference OFF about 30 s, Hold about 60 s. Kuluu OFF about 30-32 s, Hold about 28-30 s. Resize Time scales OFF alike; Kuluu Hold does not double.",
+   "reason": "2026-12-13 w-v41 Kuluu 4984ed5af (build impl-v41-w), local slot 1: Shout Hold at Resize Time 27 first row drop at about 63 s; OFF about 33 s (sampled every 3.5 s, +-4 s). Stored reference B3: OFF about 30 s, Hold about 60 s. Hold now doubles. Paired against the stored reference half.",
    "identity": "november"
   },
   {
