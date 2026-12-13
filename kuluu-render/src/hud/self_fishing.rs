@@ -33,7 +33,7 @@ const CUE_CENTRE_X_VW: f32 = 29.5;
 const CUE_CENTRE_Y_VH: f32 = 41.0;
 
 /// Height of the gauge above the actor's overhead anchor, in world units.
-const GAUGE_RISE: f32 = 1.45;
+const GAUGE_RISE: f32 = 0.83;
 
 /// Head height used when the self actor has no overhead anchor of its own (it carries no
 /// nameplate).
@@ -191,6 +191,7 @@ pub fn spawn_fishing_hud(mut commands: Commands, mut images: ResMut<Assets<Image
                 Text::new(""),
                 crate::hud::style::text_font(11.0),
                 TextColor(GAUGE_LABEL),
+                crate::hud::style::text_outline(),
             ));
             p.spawn((
                 Node {
