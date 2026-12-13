@@ -34,6 +34,7 @@ pub mod detail_badges;
 pub mod diagnostics;
 pub mod dialog;
 pub mod digit_spinner;
+pub mod downloading_indicator;
 pub mod entity_hover_card;
 pub mod equipment_screen;
 pub mod event_input_bar;
