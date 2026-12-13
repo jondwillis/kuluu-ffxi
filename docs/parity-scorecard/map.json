@@ -531,6 +531,26 @@
    "reason_class": "needs-fix",
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 1, Northern San d'Oria; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
    "reason": "The reference draws three blue Home Point crystals and a Survival Guide book icon on the map, with no visible change between none registered and all registered. Kuluu draws no such icons on the Full Map."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (residual_trial); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 2; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
+   "reason": "With waypoint bits 0x55 the reference draws bright Waypoint icons for registered entries and pale translucent ones for unregistered entries. Kuluu draws no Waypoint icons."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws Eschan Portal icons in Escha - Zi'Tah",
+   "status": "different",
+   "bead": "kuluu-next-rvly.39",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (residual_trial); reference pin 4cb22de, game 30261102_0, baseline; local LSB slot 2; Kuluu target/debug/kuluu sha256 6565fb06; frames build/survey-7861-w2/c",
+   "reason": "The reference draws eight blue Eschan Portal icons on the Zi'Tah map. Kuluu draws none in view. Kuluu also titles the map 'Escha ZiTah' where the reference reads 'Escha - Zi'Tah'."
   }
  ]
 }

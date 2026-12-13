@@ -28,10 +28,20 @@
  "frames": "build/survey-7861-w2/c: m2 and r1 and u2 (reference), r1_kuluu (Kuluu), crops u1_crop.png u2_crop.png r1_crop.png m3_crop.png",
  "scorecard_rows": [
   "Full Map open sends one c2s 0x114 and receives s2c 0x063 type 6 (64-byte registration block)",
-  "Full Map draws Home Point crystal and Survival Guide icons at their positions in Northern San d'Oria"
+  "Full Map draws Home Point crystal and Survival Guide icons at their positions in Northern San d'Oria",
+  "Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
+  "Full Map draws Eschan Portal icons in Escha - Zi'Tah"
  ],
  "not_observed": [
   "Waypoint, Telepoint, Atmos(S), Eschan Portal, Ethereal Ingress marker art and registered state (need a zone that has them)",
   "Which draw parameter the registered bit changes, if any visible effect exists"
- ]
+ ],
+ "residual_trial": {
+  "server": "ephemeral local lock slot 2, same pair; char_unlocks waypoints = 16 bytes 0x55, eschan_portals = 4 bytes 0x55, homepoints and survivals zero; key items 1904 (Western Adoulin) and 2307 (Escha - Zi'Tah)",
+  "s2c_0x063": "Western Adoulin open: 72-byte reply, block +0x20 = 16 bytes of 0x55 (waypoints), all else zero. One c2s 0x114 per open as before.",
+  "western_adoulin_256": "Reference draws about seven small blue Waypoint icons. Registered ones (bit set) are bright with a dark outline; unregistered ones are pale and translucent. Seven icons alternated bright, pale, bright, pale, bright, bright, pale, consistent with the 0x55 pattern. So the registered parameter changes the icon alpha and tint. Kuluu draws none (frame a1_kuluu; the icon nearest the player at the reference position 613,323 would be in view).",
+  "escha_zitah_288": "Reference draws eight blue Eschan Portal icons with eight different positions, all bright, although eschan_portals was 0x55 (four bits). The bit-to-portal mapping is not resolved. Kuluu draws none in the visible area (frame e4_kuluu). Kuluu title reads 'Escha ZiTah'; the reference reads 'Escha - Zi'Tah'.",
+  "not_observed": "Telepoint, Atmos, Atmos(S) and Ethereal Ingress",
+  "frames": "build/survey-7861-w2/c: a1_ref, a1_kuluu, a1_crop (waypoints); e3_ref, e3_crop, e4_kuluu (Eschan portals)"
+ }
 }

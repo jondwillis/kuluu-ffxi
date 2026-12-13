@@ -377,12 +377,12 @@
   {
    "family": "map",
    "scenario": "Full Map: Waypoint, Telepoint, Atmos, Atmos(S), Eschan Portal and Ethereal Ingress markers with registered state (c2s 0x114, s2c 0x063 type 6)",
-   "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38.",
+   "basis": "Residual of the split on 2026-12-13 (survey-7861-w2). The Home Point and Survival Guide branch is scored by two map rows. The categories 1 Telepoint, 3 Waypoint, 6 Atmos, 9 Atmos(S), 10 Eschan Portal and 11 Ethereal Ingress were not observed: Northern San d'Oria has none. Registered bitsets: Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38. Trial 2026-12-13: Waypoint (Western Adoulin) and Eschan Portal (Escha - Zi'Tah) observed and scored; the registered state dims unregistered Waypoint icons. Remaining: Telepoint, Atmos, Atmos(S), Ethereal Ingress; a zone with them is needed.",
    "reachability": "Set char_unlocks waypoints, eschan_portals or the 0x063 bitset bytes on a local lock slot (the 0x063 block mirrors the char_unlocks blobs), then open the Full Map in a zone whose records 0xF600+group (file 55504) hold those categories. Compare registered and unregistered icons.",
    "owner_bead": "kuluu-next-rvly.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-13 (split from the Home Point and Survival Guide gap by survey-7861-w2)",
+   "state": "open 2026-12-13 (Waypoint and Eschan Portal scored by survey-7861-w2; Telepoint, Atmos, Atmos(S) and Ethereal Ingress remain)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb",
@@ -390,7 +390,11 @@
     "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
    },
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json (not_observed list); docs/census/packet-handlers.md",
-   "residual_of": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)"
+   "residual_of": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
+   "scorecard_rows": [
+    "map: Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
+    "map: Full Map draws Eschan Portal icons in Escha - Zi'Tah"
+   ]
   }
  ]
 }
