@@ -149,11 +149,10 @@
   {
    "family": "pets",
    "scenario": "Charmed pet: pet box",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
-   "reason_class": "needs-fix",
-   "reason": "The reference showed a pet status box for the charmed creature. Kuluu omitted the box.",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-gauge; artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png, artifacts/implement-d933-w13-f6s0-22/b1_charmed_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both draw the charmed pet's name over an HP bar left of the Solo box. Placement over an expanded log differs; see 'Pet gauge placement relative to the chat log window'.",
    "identity": "november"
   },
   {
@@ -201,11 +200,10 @@
   {
    "family": "pets",
    "scenario": "Historical charmed pet /pet Leave route",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
-   "reason_class": "needs-fix",
-   "reason": "In sh87 the reference accepted /pet Leave for the charmed pet; Kuluu did not release it. Current dispatch exists and requires a fresh paired comparison.",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-leave; artifacts/implement-d933-w13-f6s0-22/b8_leave_ref.png, artifacts/implement-d933-w13-f6s0-22/b8_leave_kuluu.png, artifacts/implement-d933-w13-f6s0-22/b9_after_leave_ref.png, artifacts/implement-d933-w13-f6s0-22/b9_after_leave_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both print '<name> uses Leave.', remove the pet gauge, and leave the released mob in the world.",
    "identity": "november"
   },
   {
@@ -280,6 +278,53 @@
    "evidence": "docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json p4-avatar-article; artifacts/implement-c262-w49-pets/k3_assault_kuluu.png",
    "reason_class": "needs-fix",
    "reason": "Reference: 'Carbuncle hits the Forest Funguar', 'The Forest Funguar misses Carbuncle.'; Kuluu: 'The Carbuncle hits ...', '... misses the Carbuncle.'",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet gauge placement relative to the chat log window",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.19",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-gauge-placement; artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png, artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "The reference keeps the gauge just above the log window's top edge as the log grows; Kuluu keeps it on the bottom row and draws it over a 10-line log.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "pets",
+   "scenario": "Mob fighting the own charmed pet: Target box name in claim red",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.18",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-claim-colour; artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "After /pet Fight the reference draws the enemy's Target box name in claim red; Kuluu keeps the unclaimed cream.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "pets",
+   "scenario": "Charmed pet: /pet \"Fight\" <t> at a second mob: '<name> uses Fight.' and the pet's attack lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-fight; artifacts/implement-d933-w13-f6s0-22/b2_fight_ref.png, artifacts/implement-d933-w13-f6s0-22/b2_fight_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both print the Fight line and the same pet attack lines.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet command again inside its recast: 'Unable to use job ability.' and purple 'Time left: (0:00:05)'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-recast; artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png, artifacts/implement-d933-w13-f6s0-22/b7_recast_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both print the same two lines; the time line is purple in both.",
+   "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "/pet \"Heel\" <me> with no pet: command echo and '...A command error occurred.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-no-pet; artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_ref.png, artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both draw the '>> /pet \"Heel\" <me>' echo and the command error line.",
    "identity": "november"
   }
  ]

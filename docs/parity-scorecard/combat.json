@@ -2132,6 +2132,33 @@
    "bead": "kuluu-next-f6s0.19",
    "evidence": "build/impl-cc-w-t/f c_ref.png/d_ref.png vs a_kuluu.png/d_kuluu.png, 2026-12-13 impl-cc-w-t, WAR5 killed by Wild Rabbit/Sheep",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gun ranged attack with the last bullet: the server empties and unequips the Ammo slot",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json ranged-last-bullet; artifacts/implement-d933-w13-f6s0-22/r8_ref_last_bullet_done_ref.png, artifacts/implement-d933-w13-f6s0-22/r8_kuluu_last_bullet_done_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both print the hit and defeat lines; the database shows the ammo row removed and Ammo slot unequipped for both characters.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/ra <t> at a mob with a gun but no ammunition: 'You do not have an appropriate ranged weapon equipped.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json ranged-no-ammo-mob; artifacts/implement-d933-w13-f6s0-22/r11_no_ammo_mob_ref.png, artifacts/implement-d933-w13-f6s0-22/r11_no_ammo_mob_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline); golden docs/trial-goldens/ranged-no-ammo-refusal-f6s0-22.json",
+   "reason": "Both print the same refusal line.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/ra <t> at a player character with no ammunition: 'You cannot attack that target.'",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22",
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json ranged-no-ammo-pc; artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_ref.png, artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
+   "reason": "Both print the same refusal line.",
+   "identity": "november"
   }
  ]
 }
