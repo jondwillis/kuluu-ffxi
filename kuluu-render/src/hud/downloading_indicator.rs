@@ -22,10 +22,13 @@ const PAIRS: usize = 4;
 /// Brightness states per cycle: one for each dimmed pair, then all bright.
 const PHASES: usize = PAIRS + 1;
 
+/// Space between neighbouring parts, in root units.
+const DOT_GAP_REM: f32 = 0.5;
+
 /// Brightness of a dimmed circle.
 const DIM_ALPHA: f32 = 0.3;
 
-/// Root of one indicator. Consumers own its parent panel and visibility.
+/// Carried by each part of an indicator. Consumers own the parent panel and its visibility.
 #[derive(Component)]
 pub struct DownloadingIndicator {
     /// Multiplier on every part's alpha, for consumers that fade their panel.
@@ -70,49 +73,53 @@ impl Plugin for DownloadingIndicatorPlugin {
     }
 }
 
-/// Spawns one indicator under `parent`. `font` styles the label; circle size follows it.
+/// Spawns one indicator as consecutive children of `parent`, which lays them out as a row.
+/// `font` styles the label; circle size and spacing are in root units. Every part carries its
+/// own [`DownloadingIndicator`], so a consumer fades the indicator by setting `opacity` on each.
 pub fn spawn_downloading_indicator(
     parent: &mut ChildSpawnerCommands,
     font: TextFont,
     color: Color,
 ) {
-    parent
-        .spawn((
-            DownloadingIndicator {
-                opacity: 1.0,
-                color,
-            },
-            Node {
-                align_items: AlignItems::Center,
-                column_gap: Val::Em(0.5),
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .with_children(|row| {
-            for pair in 0..PAIRS {
-                spawn_dot(row, pair, color);
-            }
-            row.spawn((
-                DownloadingLabel,
-                Text::new(DOWNLOADING_LABEL),
-                font,
-                TextColor(color),
-                Pickable::IGNORE,
-            ));
-            for pair in (0..PAIRS).rev() {
-                spawn_dot(row, pair, color);
-            }
-        });
+    let part = || DownloadingIndicator {
+        opacity: 1.0,
+        color,
+    };
+    for pair in 0..PAIRS {
+        spawn_dot(parent, pair, part(), color);
+    }
+    parent.spawn((
+        DownloadingLabel,
+        part(),
+        Text::new(DOWNLOADING_LABEL),
+        font,
+        TextColor(color),
+        Node {
+            margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM)),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ));
+    for pair in (0..PAIRS).rev() {
+        spawn_dot(parent, pair, part(), color);
+    }
 }
 
-fn spawn_dot(row: &mut ChildSpawnerCommands, pair: usize, color: Color) {
+fn spawn_dot(
+    parent: &mut ChildSpawnerCommands,
+    pair: usize,
+    indicator: DownloadingIndicator,
+    color: Color,
+) {
     let size = 0.3 + 0.1 * pair as f32;
-    row.spawn((
+    parent.spawn((
         DownloadingDot { pair },
+        indicator,
         Node {
-            width: Val::Em(size),
-            height: Val::Em(size),
+            width: Val::Rem(size),
+            height: Val::Rem(size),
+            align_self: AlignSelf::Center,
+            margin: UiRect::horizontal(Val::Rem(DOT_GAP_REM / 2.0)),
             border_radius: BorderRadius::MAX,
             ..default()
         },
@@ -124,30 +131,26 @@ fn spawn_dot(row: &mut ChildSpawnerCommands, pair: usize, color: Color) {
 fn animate_downloading_indicators(
     time: Res<Time>,
     mut phase: ResMut<DownloadingIndicatorPhase>,
-    roots: Query<(&DownloadingIndicator, &Children)>,
-    mut dots: Query<(&DownloadingDot, &mut BackgroundColor)>,
-    mut labels: Query<&mut TextColor, With<DownloadingLabel>>,
+    mut dots: Query<(&DownloadingIndicator, &DownloadingDot, &mut BackgroundColor)>,
+    mut labels: Query<(&DownloadingIndicator, &mut TextColor), With<DownloadingLabel>>,
 ) {
     let next = phase_at(time.elapsed_secs());
     if phase.0 != next {
         phase.0 = next;
     }
-    for (indicator, children) in &roots {
-        for child in children.iter() {
-            if let Ok((dot, mut bg)) = dots.get_mut(child) {
-                let alpha = indicator.opacity * dot_alpha(dot.pair, phase.0);
-                let want = indicator.color.with_alpha(indicator.color.alpha() * alpha);
-                if bg.0 != want {
-                    bg.0 = want;
-                }
-            } else if let Ok(mut tc) = labels.get_mut(child) {
-                let want = indicator
-                    .color
-                    .with_alpha(indicator.color.alpha() * indicator.opacity);
-                if tc.0 != want {
-                    tc.0 = want;
-                }
-            }
+    for (indicator, dot, mut bg) in &mut dots {
+        let alpha = indicator.opacity * dot_alpha(dot.pair, phase.0);
+        let want = indicator.color.with_alpha(indicator.color.alpha() * alpha);
+        if bg.0 != want {
+            bg.0 = want;
+        }
+    }
+    for (indicator, mut tc) in &mut labels {
+        let want = indicator
+            .color
+            .with_alpha(indicator.color.alpha() * indicator.opacity);
+        if tc.0 != want {
+            tc.0 = want;
         }
     }
 }
