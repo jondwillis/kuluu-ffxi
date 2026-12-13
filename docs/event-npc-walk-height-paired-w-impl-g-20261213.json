@@ -1,0 +1,788 @@
+{
+ "schema": "event-npc-walk-height-paired/1",
+ "actor": "w-impl-g",
+ "date": "2026-12-13",
+ "beads": [
+  "kuluu-next-f6s0.18.11.8.2.1.4"
+ ],
+ "identity": {
+  "server": "local server slot 0 on JonathaMini8044 (baseline database, synthetic provider; not LSB-produced behaviour)",
+  "reference": "scripts/run-reference.py --reference-profile baseline, Surveyfour, pinned build game 30261102_0",
+  "kuluu": "build/w-impl-f-wt debug kuluu at 017a0e38e (grounding code equal to main 78414bf8f), --menu-profile baseline, Surveythrn",
+  "scenario": "both clients !zone 234, then !exec player:startEvent(1) sent to both at the same moment"
+ },
+ "method": "pair_drive.py state --path actor_pos on both sides, one read every 5 to 13 s for 255 s. Reference: f32 x, height (positive down) and north at ActorPointer +0x34 (scripts/reference_readback.py actor_pos). Kuluu: rendered Transform from the model_draws key-drive query. Height below is positive up, in yalms. Track rows: [seconds since the first sample, x, north, height]; a row is listed when the value changed.",
+ "correction": "The 'height' of docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (hook word +0x48) is the actor heading in radians, not height: Mydon start 2.54 and end 0.84 equal atan2 of the first and last walk segments, Amar -2.54 is constant over one straight segment, and +0x48 equals the yaw word of the actor record. Its height_change table (Mydon -1.7, Drangord +4.55, Gerbaum +1.47) is heading change. The r4 byte capture ref_actor_mines1b.json holds the real height at +0x38: placement heights there (Mydon 0, Amar 1.001, Drangord 4.98, Gerbaum -0.18) equal Kuluu.",
+ "findings": [
+  "Static NPCs before the event (14 loaded actors near the zone-in point) have equal heights on both sides, to 0.001 yalm, including fractional floors (-0.623, -0.994).",
+  "Every event walker ends at the same position and height on both sides: Mydon 1.001, Drangord 8.491, Gerbaum 8.682, Amar 0.0, Rashid 1.001, Wahid 3.0. Height change over the walk: Mydon +1.0, Drangord +3.51, Gerbaum +8.86, Amar -1.0 on both sides.",
+  "Mid-walk points within 1 yalm planar of each other on the two sides differ by at most 0.01 yalm in height (Gerbaum 6.43 against 6.42 at -169.9,-19.6).",
+  "Integer heights (0, 1.001, 3.0, -7.0, 8.0) are floor heights in Bastok Mines. The reference shows them too; they are not authored heights left unsnapped.",
+  "Not height: Kuluu placed the event actors 30 to 50 s later than the reference after the same command (reference walking by 47 s, Kuluu by 86 s; actor 11 loaded by 23 s against 30 s). Sampling is coarse, so the lag is known to about 10 s. Not scored here."
+ ],
+ "golden": "docs/trial-goldens/npc-walk-height-bastok-mines-ev1-end-w-impl-g.json (18 paths, tol 0.5; recorded from the reference, Kuluu check match true)",
+ "per_actor": [
+  {
+   "index": 6,
+   "name": "Rashid",
+   "ref_end": [
+    -1.653,
+    -116.418,
+    1.001
+   ],
+   "kuluu_end": [
+    -1.653,
+    -116.418,
+    1.001
+   ],
+   "paired_points": 4,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     13.3,
+     -8.444,
+     -123.575,
+     1.001
+    ],
+    [
+     47.3,
+     -26.035,
+     -99.765,
+     0.0
+    ],
+    [
+     74.9,
+     -20.292,
+     -103.688,
+     0.729
+    ],
+    [
+     85.7,
+     -11.4,
+     -109.761,
+     1.001
+    ],
+    [
+     94.9,
+     -1.653,
+     -116.418,
+     1.001
+    ]
+   ],
+   "kuluu_track": [
+    [
+     23.2,
+     -8.444,
+     -123.575,
+     1.001
+    ],
+    [
+     85.7,
+     -26.035,
+     -99.765,
+     0.0
+    ],
+    [
+     106.8,
+     -20.05,
+     -103.869,
+     0.729
+    ],
+    [
+     117.9,
+     -6.225,
+     -113.349,
+     1.001
+    ],
+    [
+     131.1,
+     -1.653,
+     -116.418,
+     1.001
+    ]
+   ]
+  },
+  {
+   "index": 8,
+   "name": "Deadly Spider",
+   "ref_end": [
+    -105.938,
+    -20.544,
+    0.0
+   ],
+   "kuluu_end": [
+    -105.938,
+    -20.544,
+    0.0
+   ],
+   "paired_points": 3,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     17.6,
+     -57.601,
+     -55.944,
+     8.0
+    ],
+    [
+     47.3,
+     -105.872,
+     13.859,
+     0.0
+    ],
+    [
+     94.9,
+     -105.898,
+     0.339,
+     0.0
+    ],
+    [
+     106.8,
+     -105.922,
+     -12.141,
+     0.0
+    ],
+    [
+     117.9,
+     -105.938,
+     -20.544,
+     0.0
+    ]
+   ],
+   "kuluu_track": [
+    [
+     23.2,
+     -57.601,
+     -55.944,
+     8.0
+    ],
+    [
+     85.7,
+     -105.872,
+     13.859,
+     0.0
+    ],
+    [
+     117.9,
+     -105.872,
+     7.624,
+     0.0
+    ],
+    [
+     131.1,
+     -105.872,
+     -7.985,
+     0.0
+    ],
+    [
+     143.3,
+     -105.938,
+     -20.544,
+     0.0
+    ]
+   ]
+  },
+  {
+   "index": 9,
+   "name": "Wyvern Tail",
+   "ref_end": [
+    -43.252,
+    -4.376,
+    0.0
+   ],
+   "kuluu_end": [
+    -43.252,
+    -4.376,
+    0.0
+   ],
+   "paired_points": 3,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     17.6,
+     -26.504,
+     -123.322,
+     1.001
+    ],
+    [
+     47.3,
+     -78.827,
+     -0.118,
+     0.0
+    ],
+    [
+     94.9,
+     -64.735,
+     -1.805,
+     0.0
+    ],
+    [
+     106.8,
+     -52.344,
+     -3.288,
+     0.0
+    ],
+    [
+     117.9,
+     -43.252,
+     -4.376,
+     0.0
+    ]
+   ],
+   "kuluu_track": [
+    [
+     30.3,
+     -26.504,
+     -123.322,
+     1.001
+    ],
+    [
+     85.7,
+     -78.827,
+     -0.118,
+     0.0
+    ],
+    [
+     117.9,
+     -71.904,
+     -0.923,
+     0.0
+    ],
+    [
+     131.1,
+     -56.324,
+     -2.738,
+     0.0
+    ],
+    [
+     143.3,
+     -43.252,
+     -4.376,
+     0.0
+    ]
+   ]
+  },
+  {
+   "index": 11,
+   "name": "Mydon",
+   "ref_end": [
+    -28.715,
+    -120.003,
+    1.001
+   ],
+   "kuluu_end": [
+    -28.715,
+    -120.003,
+    1.001
+   ],
+   "paired_points": 4,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     23.2,
+     -160.199,
+     -25.774,
+     0.0
+    ],
+    [
+     47.3,
+     -13.471,
+     -100.497,
+     0.0
+    ],
+    [
+     60.4,
+     -22.12,
+     -106.426,
+     1.001
+    ],
+    [
+     69.4,
+     -27.75,
+     -110.285,
+     1.001
+    ],
+    [
+     74.9,
+     -30.003,
+     -118.574,
+     1.001
+    ],
+    [
+     85.7,
+     -28.715,
+     -120.003,
+     1.001
+    ]
+   ],
+   "kuluu_track": [
+    [
+     30.3,
+     -160.199,
+     -25.774,
+     0.0
+    ],
+    [
+     85.7,
+     -13.228,
+     -100.331,
+     0.0
+    ],
+    [
+     94.9,
+     -25.933,
+     -109.043,
+     1.001
+    ],
+    [
+     106.8,
+     -30.529,
+     -117.989,
+     1.001
+    ],
+    [
+     117.9,
+     -28.715,
+     -120.003,
+     1.001
+    ]
+   ]
+  },
+  {
+   "index": 12,
+   "name": "Drangord",
+   "ref_end": [
+    -194.806,
+    -22.667,
+    8.491
+   ],
+   "kuluu_end": [
+    -194.806,
+    -22.667,
+    8.491
+   ],
+   "paired_points": 3,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     23.2,
+     -162.544,
+     -5.807,
+     3.493
+    ],
+    [
+     47.3,
+     -169.905,
+     -23.151,
+     4.98
+    ],
+    [
+     94.9,
+     -173.376,
+     -16.065,
+     7.546
+    ],
+    [
+     106.8,
+     -185.83,
+     -16.867,
+     8.652
+    ],
+    [
+     117.9,
+     -194.806,
+     -22.667,
+     8.491
+    ]
+   ],
+   "kuluu_track": [
+    [
+     35.6,
+     -162.544,
+     -5.807,
+     3.493
+    ],
+    [
+     85.7,
+     -169.905,
+     -23.151,
+     4.98
+    ],
+    [
+     117.9,
+     -170.145,
+     -20.829,
+     5.982
+    ],
+    [
+     131.1,
+     -181.792,
+     -16.583,
+     8.512
+    ],
+    [
+     143.3,
+     -194.385,
+     -22.545,
+     8.592
+    ],
+    [
+     155.2,
+     -194.806,
+     -22.667,
+     8.491
+    ]
+   ]
+  },
+  {
+   "index": 13,
+   "name": "Gerbaum",
+   "ref_end": [
+    -186.318,
+    -16.898,
+    8.682
+   ],
+   "kuluu_end": [
+    -186.318,
+    -16.898,
+    8.682
+   ],
+   "paired_points": 4,
+   "max_height_diff": 0.01,
+   "ref_track": [
+    [
+     23.2,
+     -119.899,
+     -74.651,
+     3.493
+    ],
+    [
+     47.3,
+     -152.646,
+     -8.821,
+     -0.18
+    ],
+    [
+     94.9,
+     -153.11,
+     -20.946,
+     0.208
+    ],
+    [
+     106.8,
+     -153.587,
+     -33.416,
+     0.0
+    ],
+    [
+     117.9,
+     -161.981,
+     -31.527,
+     1.7
+    ],
+    [
+     131.1,
+     -169.932,
+     -19.564,
+     6.43
+    ],
+    [
+     143.3,
+     -181.398,
+     -16.581,
+     8.461
+    ],
+    [
+     155.2,
+     -186.318,
+     -16.898,
+     8.682
+    ]
+   ],
+   "kuluu_track": [
+    [
+     35.6,
+     -119.899,
+     -74.651,
+     3.493
+    ],
+    [
+     85.7,
+     -152.646,
+     -8.821,
+     -0.18
+    ],
+    [
+     117.9,
+     -152.76,
+     -13.723,
+     0.0
+    ],
+    [
+     131.1,
+     -153.367,
+     -29.332,
+     -0.074
+    ],
+    [
+     143.3,
+     -159.471,
+     -35.288,
+     0.232
+    ],
+    [
+     155.2,
+     -165.171,
+     -26.72,
+     3.207
+    ],
+    [
+     163.5,
+     -169.912,
+     -19.592,
+     6.42
+    ],
+    [
+     169.8,
+     -174.31,
+     -16.071,
+     7.64
+    ],
+    [
+     175.2,
+     -186.318,
+     -16.898,
+     8.682
+    ]
+   ]
+  },
+  {
+   "index": 18,
+   "name": "Amar",
+   "ref_end": [
+    -35.764,
+    -81.999,
+    0.0
+   ],
+   "kuluu_end": [
+    -35.764,
+    -81.999,
+    0.0
+   ],
+   "paired_points": 4,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     35.6,
+     -106.612,
+     18.742,
+     0.0
+    ],
+    [
+     47.3,
+     -6.512,
+     -102.147,
+     0.478
+    ],
+    [
+     60.4,
+     -15.149,
+     -96.198,
+     0.0
+    ],
+    [
+     69.4,
+     -20.769,
+     -92.327,
+     0.0
+    ],
+    [
+     74.9,
+     -31.44,
+     -84.977,
+     0.0
+    ],
+    [
+     85.7,
+     -35.764,
+     -81.999,
+     0.0
+    ]
+   ],
+   "kuluu_track": [
+    [
+     69.4,
+     -106.612,
+     18.742,
+     0.0
+    ],
+    [
+     85.7,
+     -6.278,
+     -102.325,
+     0.478
+    ],
+    [
+     94.9,
+     -18.983,
+     -93.613,
+     0.0
+    ],
+    [
+     106.8,
+     -30.743,
+     -85.546,
+     0.0
+    ],
+    [
+     117.9,
+     -35.764,
+     -81.999,
+     0.0
+    ]
+   ]
+  },
+  {
+   "index": 19,
+   "name": "Wahid",
+   "ref_end": [
+    -8.352,
+    -51.229,
+    3.0
+   ],
+   "kuluu_end": [
+    -8.352,
+    -51.229,
+    3.0
+   ],
+   "paired_points": 4,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     35.6,
+     26.305,
+     -66.403,
+     0.0
+    ],
+    [
+     47.3,
+     -16.88,
+     -76.25,
+     0.0
+    ],
+    [
+     60.4,
+     -16.186,
+     -71.929,
+     0.0
+    ],
+    [
+     69.4,
+     -15.105,
+     -65.19,
+     3.0
+    ],
+    [
+     74.9,
+     -10.559,
+     -53.587,
+     3.0
+    ],
+    [
+     85.7,
+     -8.352,
+     -51.229,
+     3.0
+    ]
+   ],
+   "kuluu_track": [
+    [
+     60.4,
+     26.305,
+     -66.403,
+     0.0
+    ],
+    [
+     85.7,
+     -16.88,
+     -76.25,
+     0.0
+    ],
+    [
+     94.9,
+     -15.427,
+     -67.01,
+     2.012
+    ],
+    [
+     106.8,
+     -10.844,
+     -53.905,
+     3.0
+    ],
+    [
+     117.9,
+     -8.352,
+     -51.229,
+     3.0
+    ]
+   ]
+  },
+  {
+   "index": 22,
+   "name": "Detzo",
+   "ref_end": [
+    -68.09,
+    10.384,
+    0.0
+   ],
+   "kuluu_end": [
+    -68.09,
+    10.384,
+    0.0
+   ],
+   "paired_points": 3,
+   "max_height_diff": 0.0,
+   "ref_track": [
+    [
+     35.6,
+     5.365,
+     9.891,
+     -7.0
+    ],
+    [
+     47.3,
+     -86.898,
+     -5.242,
+     0.0
+    ],
+    [
+     94.9,
+     -68.09,
+     10.384,
+     0.0
+    ]
+   ],
+   "kuluu_track": [
+    [
+     47.3,
+     5.365,
+     9.891,
+     -7.0
+    ],
+    [
+     85.7,
+     -86.898,
+     -5.242,
+     0.0
+    ],
+    [
+     117.9,
+     -68.09,
+     10.384,
+     0.0
+    ]
+   ]
+  }
+ ]
+}

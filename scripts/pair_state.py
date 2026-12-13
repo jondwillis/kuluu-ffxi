@@ -20,6 +20,9 @@ Both sides map into one schema, so one path reads the same on each:
             (the actor flag opcodes, 0x7B, 0x81, 0x95) in flags, event_bit, words and floor_snap_hold;
             the other bits of each reference word are not reproduced. Kuluu model_variant is
             "not_modelled" outside the 0x95 mode, where only the reference knows the actor's own variant
+  actor_pos [{"index", "pos": {"x", "north", "height"}}]  drawn actor positions in yalms, height positive
+            up: reference, loaded slots; Kuluu, the rendered Transform of each entity with a mesh
+            (model_draws query), indexed by the low 12 bits of its id
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
             "drawn", "link_index"}]  reference, loaded slots: the fields event opcode 0xAE subs 1-8 write;
             Kuluu rows carry its server id and "not_modelled" in every 0xAE field
@@ -48,7 +51,7 @@ from dataclasses import dataclass
 import re
 
 SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors",
-            "event_actors")
+            "event_actors", "actor_pos")
 PARTICLE_PATH = re.compile(r"^!?particles\.([A-Za-z0-9_]{4})\.([A-Za-z0-9_]{4})(?=\.|\s|$)")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
@@ -482,6 +485,19 @@ def ref_actors(call, pin=None):
         raise SceneUnavailable(f"reference actor flags readback failed: {err}") from err
 
 
+def ref_actor_pos(call, pin=None):
+    """Drawn position of every loaded actor slot read through reference_readback.
+
+    Select a slot with actor_pos[index=N].pos.height. Same fail-closed rules as ref_env.
+    """
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        return rb.actor_pos_of(call("lua", {"code": rb.build_actor_pos_code(pin)}), pin)
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference actor position readback failed: {err}") from err
+
+
 def ref_event_actors(call, pin=None):
     """The event 0xAE sub-effect fields of every loaded actor slot, read through reference_readback.
 
@@ -499,7 +515,7 @@ def ref_event_actors(call, pin=None):
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
                "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen, "clock_hold": ref_clock_hold,
-               "env": ref_env, "actors": ref_actors,
+               "env": ref_env, "actors": ref_actors, "actor_pos": ref_actor_pos,
                "event_actors": ref_event_actors, "particles": ref_particles}
 
 
@@ -718,6 +734,25 @@ def kuluu_actors(query):
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 
+def kuluu_actor_pos(query):
+    """One row per Kuluu actor with a mesh: its rendered Transform from the model_draws query.
+
+    Bevy y is height up and Bevy -z is north, so the rows share the reference schema.
+    """
+    reply = query("model_draws")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu model_draws query status {reply.get('status')!r}")
+    rows = []
+    for actor in reply.get("actors") or []:
+        eid, pos = actor.get("id"), actor.get("pos")
+        if not isinstance(eid, int) or isinstance(eid, bool) or not isinstance(pos, dict):
+            continue
+        rows.append({"index": eid & TARGET_INDEX_MASK,
+                     "pos": {"x": round(pos["x"], 3), "north": round(-pos["z"], 3) + 0.0,
+                             "height": round(pos["y"], 3) + 0.0}})
+    return sorted(rows, key=lambda r: r["index"])
+
+
 EVENT_AE_FIELDS = ("name_colour", "name_colour_default", "motion_tag", "field_20c", "drawn", "link_index")
 
 
@@ -739,7 +774,7 @@ def kuluu_event_actors(query):
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
                  "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen, "clock_hold": kuluu_clock_hold,
-                 "env": kuluu_env, "actors": kuluu_actors,
+                 "env": kuluu_env, "actors": kuluu_actors, "actor_pos": kuluu_actor_pos,
                  "event_actors": kuluu_event_actors, "particles": kuluu_particles}
 
 

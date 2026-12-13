@@ -236,6 +236,10 @@ PINS = {
             "natural_variant": (0x124, 13),
             # Bits whose union stops event placement from snapping the actor to the floor: (word, bit).
             "floor_snap_hold": ((0x120, 0x200000), (0x120, 0x100000), (0x128, 0x4000)),
+            # Drawn position on the record that xi.game.entity(i, 'ActorPointer') returns, not on the
+            # table record above: f32 x, height (positive down) and north. Event walks move it.
+            # Evidence: docs/event-npc-walk-height-paired-w-impl-g-20261213.json.
+            "position": 0x34,
             "signature": (
                 (0x100B5A49, 0x10481CA0),  # event render-flag opcode: actor table
                 (0x100B5A67, 0x00000120),  # ... reads the flag word at +0x120
@@ -1264,6 +1268,64 @@ def actor_flags_of(reply, pin):
 
 def read_actor_flags(ctl, pin, indexes=None):
     return actor_flags_of(ctl.lua(build_actor_flags_code(pin, indexes)), pin)
+
+
+ACTOR_POS_TEMPLATE = """
+local m, g = xi.memory, xi.game
+local out = { sig = {}, slots = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+for _, i in ipairs({ @INDEXES@ }) do
+  local p = g.entity(i, 'ActorPointer')
+  if p ~= nil and p ~= 0 then
+    out.slots[#out.slots + 1] = { i, m.read_float(p + @POS@), m.read_float(p + @POS@ + 4), m.read_float(p + @POS@ + 8) }
+  end
+end
+return out
+"""
+
+
+def build_actor_pos_code(pin, indexes=None):
+    actors = pin.get("actors")
+    if not actors or "position" not in actors:
+        raise ReadbackError("this reference pin has no actor position layout")
+    indexes = list(range(actors["slots"])) if indexes is None else list(indexes)
+    for i in indexes:
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < actors["slots"]:
+            raise ReadbackError(f"actor slot index out of range: {i!r}")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in actors["signature"]),
+        "@INDEXES@": ", ".join(str(i) for i in indexes),
+        "@POS@": actors["position"],
+    }
+    code = ACTOR_POS_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def actor_pos_of(reply, pin):
+    """Drawn positions of the loaded actor slots from one ACTOR_POS_TEMPLATE reply.
+
+    Returns [{"index", "pos": {"x", "north", "height"}}] sorted by index, in yalms. `height` is
+    positive up: the negated record word. Fails closed on a code-signature mismatch.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply or not isinstance(reply.get("slots"), list):
+        raise ReadbackError(f"unexpected actor position reply: {reply!r}"[:200])
+    _check_words(pin["actors"]["signature"], reply["sig"], "actor position")
+    rows = []
+    for slot in reply["slots"]:
+        if not isinstance(slot, list) or len(slot) != 4:
+            raise ReadbackError("actor position reply holds a malformed slot")
+        x, down, north = (float(v) for v in slot[1:])
+        rows.append({"index": int(slot[0]),
+                     "pos": {"x": round(x, 3), "north": round(north, 3), "height": round(-down, 3) + 0.0}})
+    return sorted(rows, key=lambda r: r["index"])
+
+
+def read_actor_pos(ctl, pin, indexes=None):
+    return actor_pos_of(ctl.lua(build_actor_pos_code(pin, indexes)), pin)
 
 
 SE_CONCURRENCY_TEMPLATE = """

@@ -349,6 +349,27 @@ class WindTest(unittest.TestCase):
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 
+class ActorPosTest(unittest.TestCase):
+    def test_template_reads_three_floats_at_the_position_offset(self):
+        code = rb.build_actor_pos_code(PIN, [12, 13])
+        self.assertNotIn("@", code)
+        self.assertIn("12, 13", code)
+        self.assertIn(f"p + {PIN['actors']['position']} + 8", code)
+
+    def test_height_is_the_negated_record_word(self):
+        reply = flags_reply([[13, -152.646, -0.18, -8.821], [12, -169.905, -4.98, -23.151]])
+        rows = rb.actor_pos_of(reply, PIN)
+        self.assertEqual([r["index"] for r in rows], [12, 13])
+        self.assertEqual(rows[0]["pos"], {"x": -169.905, "north": -23.151, "height": 4.98})
+        self.assertEqual(rows[1]["pos"]["height"], 0.18)
+
+    def test_signature_mismatch_and_bad_shape_fail_closed(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_pos_of(flags_reply([], sig=[1, 2, 3, 4]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_pos_of(flags_reply([[1, 0.0, 0.0]]), PIN)
+
+
 def flags_reply(slots, sig=None):
     return {"sig": sig or [w for _, w in PIN["actors"]["signature"]], "slots": slots}
 

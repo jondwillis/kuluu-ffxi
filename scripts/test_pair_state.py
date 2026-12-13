@@ -297,6 +297,16 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
         self.assertIs(wind["saved"]["active"], False)
 
+    def test_kuluu_actor_pos_reads_the_rendered_transform_by_target_index(self):
+        draws = {"status": "ok", "actors": [
+            {"id": 17735693, "pos": {"x": -152.646, "y": -0.18, "z": 8.821}},
+            {"id": 17735692, "pos": {"x": -169.905, "y": 4.98, "z": 23.151}},
+            {"id": 14, "pos": None}]}
+        rows = ps.kuluu_actor_pos(lambda name, **kw: {"model_draws": draws}[name])
+        self.assertEqual([r["index"] for r in rows], [12, 13])
+        self.assertEqual(rows[0]["pos"], {"x": -169.905, "north": -23.151, "height": 4.98})
+        self.assertIn("actor_pos", ps.sections_for(["actor_pos[index=13].pos.height"]))
+
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
         actors = [{"id": 644, "floor_snap_hold": True, "words": {"0x120": 0x200000, "0x128": 0, "0x12c": 0}},
