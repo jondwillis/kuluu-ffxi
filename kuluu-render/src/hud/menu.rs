@@ -1861,6 +1861,10 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
         return None;
     }
     let view = current_view(stack)?;
+    // The Set Spells editor draws its own title in the help bar; the reference shows no list.
+    if view.kind == MenuKind::BlueSpells {
+        return None;
+    }
     if generic_menu_suppressed(view.kind, dynamic) {
         read_only_backdrop(stack, dynamic)
     } else {

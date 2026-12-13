@@ -263,9 +263,10 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData) {
                 Node {
                     width: Length::points(SLOT_TILE).val(),
                     justify_content: JustifyContent::Center,
+                    border_radius: BorderRadius::all(space::GUTTER.val()),
                     ..default()
                 },
-                BackgroundColor(theme::CELL_BG),
+                BackgroundColor(theme::SLOT_TILE),
             ))
             .with_children(|tile| {
                 let color = if slot == cursor.slot {

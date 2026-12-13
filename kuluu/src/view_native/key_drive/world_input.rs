@@ -24,6 +24,15 @@ pub(super) fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
 /// the reference `menu` field can check Kuluu. Other modes report no name here.
 pub(super) fn log_menu_name(mode: &kuluu_render::InputMode) -> Option<&'static str> {
     use kuluu_render::hud::log_view::LogViewMode;
+    // Catalogue editors report the reference window name so a golden can compare menu level.
+    if let kuluu_render::InputMode::Menu(stack) = mode {
+        if stack
+            .current()
+            .is_some_and(|level| level.kind == kuluu_render::MenuKind::BlueSpells)
+        {
+            return Some("bluequip");
+        }
+    }
     match LogViewMode::of(mode) {
         LogViewMode::Normal => None,
         LogViewMode::Expanded => Some("logwindo"),
