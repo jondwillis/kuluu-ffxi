@@ -127,7 +127,14 @@ pub(super) fn apply_slash_outcome(
             if gate.clears_target() {
                 target.id = None;
             }
-            if let Some(message) = gate.refusal() {
+            if let (Some(message), Some(log_mode)) = (gate.refusal(), gate.refusal_mode()) {
+                slash_writers
+                    .feedback
+                    .write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+                        log_mode,
+                        text: message.to_string(),
+                    }));
+            } else if let Some(message) = gate.refusal() {
                 push_system_chat_line(scene_state, message.to_string());
             } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
                 push_system_chat_line(

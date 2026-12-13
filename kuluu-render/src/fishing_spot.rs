@@ -38,6 +38,17 @@ impl FishingGate {
         matches!(self, Self::Ready | Self::NoRod | Self::NoBait)
     }
 
+    /// Chat mode of the refusal line. The reference prints the location
+    /// refusal in mode 123 (pink) and the server's rod and bait refusals in
+    /// mode 142 (white). Busy keeps the plain system line.
+    pub fn refusal_mode(self) -> Option<u8> {
+        match self {
+            FishingGate::NoWater => Some(123),
+            FishingGate::NoRod | FishingGate::NoBait => Some(142),
+            FishingGate::Ready | FishingGate::Busy => None,
+        }
+    }
+
     /// Native preflight text. Rod and bait refusals retain LSB wording
     /// (`FISHMESSAGEOFFSET_NOROD` / `_NOBAIT`); location refusal matches the
     /// observed reference message. This does not locate the reference checks.
@@ -184,6 +195,15 @@ mod tests {
             size: None,
         });
         assert_eq!(gate_from_snapshot(&s), FishingGate::Busy);
+    }
+
+    #[test]
+    fn location_refusal_is_pink_and_gear_refusals_white() {
+        assert_eq!(FishingGate::NoWater.refusal_mode(), Some(123));
+        assert_eq!(FishingGate::NoRod.refusal_mode(), Some(142));
+        assert_eq!(FishingGate::NoBait.refusal_mode(), Some(142));
+        assert_eq!(FishingGate::Busy.refusal_mode(), None);
+        assert_eq!(FishingGate::Ready.refusal_mode(), None);
     }
 
     #[test]

@@ -158,3 +158,47 @@ fn facing_water_depends_on_which_way_the_player_looks() {
         "facing away from water must fail at {pos:?}"
     );
 }
+
+/// Selbina, the zone of the recorded location transect.
+const ZONE_SELBINA: u16 = 248;
+
+/// Recorded reference outcomes at heading 64: wire x, wire z (north), height,
+/// whether the reference cast (docs/selbina-fishing-location-observations-20261120.json).
+const SELBINA_TRANSECT: &[(f32, f32, f32, bool)] = &[
+    (38.0, -33.5, -2.55858, false),
+    (41.0, -38.5, -2.55858, false),
+    (40.0, -44.5, -2.55858, false),
+    (43.0, -44.5, -2.55858, false),
+    (44.5, -44.5, 1.04142, true),
+    (45.0, -44.5, 1.04142, true),
+    (46.0, -47.5, 1.04142, true),
+];
+
+#[test]
+fn selbina_transect_matches_the_reference_location_check() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let Some(file_id) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(ZONE_SELBINA), None)
+    else {
+        return;
+    };
+    let Ok((submeshes, instances)) = load_mzb_placed(&root, file_id, None) else {
+        return;
+    };
+    let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
+        &submeshes,
+        &instances,
+        Some(file_id),
+    ));
+    let facing = kuluu_render::combat_stance::heading_forward(64);
+    for &(x, z, height, cast) in SELBINA_TRANSECT {
+        let pos = kuluu_render::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: height });
+        assert_eq!(
+            facing_water(&geom, pos, facing),
+            cast,
+            "x={x} z={z} height={height}"
+        );
+    }
+}

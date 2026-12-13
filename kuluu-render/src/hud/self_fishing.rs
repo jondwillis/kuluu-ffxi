@@ -59,13 +59,9 @@ pub fn compute_model(fishing: Option<&SelfFishing>) -> FishingHudModel {
     // fish_max stays 0 through the cast/waiting phases (fsh0/fsh1, the looping
     // clips in `ffxi_actor::fishing_clip`) and turns nonzero once the 0x115
     // fish packet lands.
+    // The reference shows no panel while waiting for a bite.
     if f.fish_max == 0 {
-        return FishingHudModel {
-            visible: true,
-            status: "Waiting for a bite\u{2026}",
-            bar: None,
-            arrow: f.arrow,
-        };
+        return FishingHudModel::HIDDEN;
     }
     FishingHudModel {
         visible: true,
@@ -330,11 +326,9 @@ mod tests {
     }
 
     #[test]
-    fn waiting_before_fish_packet() {
+    fn no_panel_while_waiting_for_a_bite() {
         let m = compute_model(Some(&fishing(1, 0, 0, None)));
-        assert!(m.visible);
-        assert_eq!(m.bar, None);
-        assert_eq!(m.status, "Waiting for a bite\u{2026}");
+        assert_eq!(m, FishingHudModel::HIDDEN);
     }
 
     #[test]
