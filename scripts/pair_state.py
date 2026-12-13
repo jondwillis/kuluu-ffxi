@@ -738,16 +738,20 @@ def kuluu_actor_pos(query):
     """One row per Kuluu actor with a mesh: its rendered Transform from the model_draws query.
 
     Bevy y is height up and Bevy -z is north, so the rows share the reference schema.
+    Rows are keyed by the reported act_index, the reference slot index. A PC id is its character
+    id, so its low 12 bits can equal an NPC target index; the id mask is only a fallback.
     """
     reply = query("model_draws")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu model_draws query status {reply.get('status')!r}")
     rows = []
     for actor in reply.get("actors") or []:
-        eid, pos = actor.get("id"), actor.get("pos")
+        eid, pos, act_index = actor.get("id"), actor.get("pos"), actor.get("act_index")
         if not isinstance(eid, int) or isinstance(eid, bool) or not isinstance(pos, dict):
             continue
-        rows.append({"index": eid & TARGET_INDEX_MASK,
+        if not isinstance(act_index, int) or isinstance(act_index, bool):
+            act_index = eid & TARGET_INDEX_MASK
+        rows.append({"index": act_index,
                      "pos": {"x": round(pos["x"], 3), "north": round(-pos["z"], 3) + 0.0,
                              "height": round(pos["y"], 3) + 0.0}})
     return sorted(rows, key=lambda r: r["index"])
