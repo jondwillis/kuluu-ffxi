@@ -167,7 +167,7 @@ impl WindowType {
                 cell: 32,
             },
             Self::TealMarble => Overlay::Caustic {
-                light: [60, 110, 135],
+                light: [66, 118, 146],
                 dark: [0, 6, 20],
             },
         })
@@ -265,7 +265,7 @@ enum Overlay {
 
 const TILE: u32 = 64;
 /// Peak overlay alpha of the type 8 veins and cell shadow.
-const CAUSTIC_LIGHT: f32 = 0.7;
+const CAUSTIC_LIGHT: f32 = 0.68;
 const CAUSTIC_DARK: f32 = 0.9;
 
 /// Deterministic noise in 0..1 for a lattice point.
@@ -349,7 +349,7 @@ impl Overlay {
             Self::Caustic { light, dark } => self.fill_tile(|x, y| {
                 let n = smooth_noise(x, y, 32, 7) * 0.8 + smooth_noise(x, y, 16, 8) * 0.2;
                 let ridge = 1.0 - ((n - 0.5) * 2.0).abs();
-                let vein = ridge.powi(14);
+                let vein = ridge.powi(13);
                 let signed = if vein > 0.05 {
                     vein
                 } else {
