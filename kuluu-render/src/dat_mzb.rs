@@ -1262,6 +1262,41 @@ impl MzbCollisionGeometry {
         found
     }
 
+    /// Whether the nearest surface at or below `from_y`, within `reach`, is
+    /// water. Any facing counts as a surface, as a downward ray would find it.
+    pub fn water_first_below(&self, xz: Vec2, from_y: f32, reach: f32) -> bool {
+        let mut best: Option<(f32, u8, usize)> = None;
+        self.for_each_hit_in_column(xz, |slot, tri_id, hit_y, _| {
+            if hit_y > from_y || hit_y < from_y - reach {
+                return;
+            }
+            if best.is_none_or(|(prev, _, _)| hit_y > prev) {
+                best = Some((hit_y, slot, tri_id));
+            }
+        });
+        best.is_some_and(|(_, slot, tri_id)| {
+            self.block(slot)
+                .tri_terrain
+                .get(tri_id)
+                .and_then(|t| mzb::TerrainType::from_nibble(*t))
+                .is_some_and(mzb::TerrainType::is_water)
+        })
+    }
+
+    /// Whether any unsuppressed triangle crosses the segment `from`..`to`.
+    pub fn segment_blocked(&self, from: Vec3, to: Vec3) -> bool {
+        let dir = to - from;
+        let lo = Vec2::new(from.x.min(to.x), from.z.min(to.z));
+        let hi = Vec2::new(from.x.max(to.x), from.z.max(to.z));
+        let mut blocked = false;
+        self.for_each_triangle_near(lo, hi, |[v0, v1, v2], _| {
+            if !blocked {
+                blocked = ray_tri_intersect(from, dir, v0, v1, v2).is_some_and(|t| t <= 1.0);
+            }
+        });
+        blocked
+    }
+
     /// Every loaded block's hits in one column, tagged with the slot that owns
     /// them so a query can reach that block's parallel per-triangle arrays and
     /// break ties between blocks.
@@ -1436,42 +1471,34 @@ pub fn build_collision_geometry(
     }
 }
 
-/// Yalms ahead of the player sampled for water, and the step between samples.
-/// Retail's client-side fishing gate probes the floor at 2, 3 and 4 yalms along
-/// the facing direction and accepts if any of them is water
-/// (research/xim Scene.kt `canFish`).
-const FISH_PROBE_NEAR: f32 = 2.0;
-const FISH_PROBE_FAR: f32 = 4.0;
-const FISH_PROBE_STEP: f32 = 1.0;
-
-/// How far below the angler's feet a probe still counts the water it finds.
-/// Sized to clear the Port San d'Oria quay, whose walkway sits ~8 yalms over the
-/// harbour — standing on a pier and casting down is the ordinary case, and a
-/// nearest-floor-only test refuses every one of them. Bounded so a bridge over a
-/// distant river, or a rampart above a moat two storeys down, still reads as dry.
-const FISH_PROBE_MAX_DROP: f32 = 12.0;
-
 /// Slack above the angler's feet, so water lapping fractionally higher than the
 /// stone they stand on is not excluded by float noise.
 const WATER_PROBE_HEAD_ROOM: f32 = 0.5;
 
-/// Whether the player is facing water close enough to cast into — the terrain
-/// half of retail's client-side fishing gate. `facing` is the unit direction the
-/// character model looks along, in Bevy world space.
+/// Distance of the water probe ahead of the angler, in yalms.
+const FISH_PROBE_AHEAD: f32 = 4.0;
+
+/// Height the probe segment and the probe point sit above the angler's feet.
+const FISH_PROBE_RAISE: f32 = 1.0;
+
+/// How far below the probe point the downward ray looks for water.
+const FISH_PROBE_DOWN_REACH: f32 = 100.0;
+
+/// Whether the player is facing water close enough to cast into, the terrain
+/// half of the reference's `/fish` location check. `facing` is the unit
+/// direction the character model looks along, in Bevy world space.
 ///
-/// Accepts water at the angler's own level or up to [`FISH_PROBE_MAX_DROP`]
-/// below it, so casting from a quay works while a pond two storeys down does
-/// not.
+/// The recorded Selbina transect refuses on dry ground up to x43 and accepts
+/// from x44.5, so only one point ahead is tested. It passes when the raised
+/// segment from the angler to that point is free of collision and the first
+/// surface below the point is water.
 pub fn facing_water(geom: &MzbCollisionGeometry, pos: Vec3, facing: Vec3) -> bool {
-    let mut d = FISH_PROBE_NEAR;
-    while d <= FISH_PROBE_FAR {
-        let p = pos + facing * d;
-        if geom.water_below(Vec2::new(p.x, p.z), pos.y, FISH_PROBE_MAX_DROP) {
-            return true;
-        }
-        d += FISH_PROBE_STEP;
+    let from = pos + Vec3::Y * FISH_PROBE_RAISE;
+    let probe = from + facing * FISH_PROBE_AHEAD;
+    if geom.segment_blocked(from, probe) {
+        return false;
     }
-    false
+    geom.water_first_below(Vec2::new(probe.x, probe.z), probe.y, FISH_PROBE_DOWN_REACH)
 }
 
 fn build_cell_index(

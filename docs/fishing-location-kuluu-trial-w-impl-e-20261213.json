@@ -1,0 +1,24 @@
+{
+  "bead": "kuluu-next-f6s0.29.3",
+  "date_utc": "2026-12-13",
+  "kind": "Kuluu half only. The reference half is the stored observation docs/selbina-fishing-location-observations-20261120.json (pin 4cb22de, game 30261102_0). No reference was launched.",
+  "kuluu": {
+    "commit": "b9825b726",
+    "executable_sha256": "4e39a47a6461794d39dbfb330d23cd3fbaaa5d0a3b154f5d483e08072239b40f",
+    "profile": "baseline menu profile, minimal-ui, 30 FPS cap, game 30261102_0, local server slot 1",
+    "character": "Shadenative with Willow Fishing Rod 17391 and Little Worm 17396 equipped"
+  },
+  "results": [
+    {"position": "(38,-38.5) heading 68", "outcome": "refused, pink 'You cannot fish here.'"},
+    {"position": "(41,-38.5) heading 64, stood at y -39.29", "outcome": "refused, pink"},
+    {"position": "(44,-44.5) heading 64, stood at x 43.27", "outcome": "refused, pink"},
+    {"position": "(46,-47.5) heading 64, stood at y -47.97", "outcome": "cast, rod raised, no waiting panel"}
+  ],
+  "equipment_matrix_at_46_-47.5": [
+    {"case": "no rod", "outcome": "white 'You can't fish without a rod in your hands.', no cast"},
+    {"case": "rod, no bait", "outcome": "white 'You can't fish without bait on the hook.', no cast"},
+    {"case": "non-fishing ranged item", "outcome": "white no-rod line, no cast"}
+  ],
+  "state_path_golden": "kuluu-render/tests/fishing_water_gate.rs selbina_transect_matches_the_reference_location_check replays seven recorded positions against the installed Selbina geometry (needs FFXI_DAT_PATH).",
+  "limits": "Frames are in build/w-impl-e/ and are not committed. Positions stood within about 1 yalm of the nominal sample because the walk tool sets heading. The bite and fight rows were not run."
+}
