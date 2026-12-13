@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from reference_packet_tap import Control  # noqa: E402
+from reference_readback import resolve_reference_root  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -264,8 +265,9 @@ def poll_once(ctl, pin, code):
     return res, (a + b) / 2, (b - a) / 2
 
 
-def read_stamp_commit(reference_root):
-    stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+def read_stamp_commit(reference_root, port=None):
+    """Commit stamped in the tree; no root means the tree of the reference listening on `port`."""
+    stamp = Path(resolve_reference_root(reference_root, port)) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
 
 
@@ -280,7 +282,7 @@ def main(argv=None):
     ap.add_argument("--seconds", type=float, default=600.0, help="how long to log")
     ap.add_argument("--interval", type=float, default=0.25, help="seconds between polls")
     ap.add_argument("--out", help="append JSON lines here as well as to stdout")
-    ap.add_argument("--reference-root", default=str(REPO / base["reference_root"]))
+    ap.add_argument("--reference-root", default=None)
     ap.add_argument("--game", default=str(REPO / base["game"]), help="game install with the title DAT")
     ap.add_argument("--game-build", default=base["game_version"], help="game build name of the launch")
     args = ap.parse_args(argv)
@@ -294,7 +296,7 @@ def main(argv=None):
             out.flush()
 
     try:
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         table = title_table((Path(args.game) / TITLE_DAT).read_bytes())
         code = build_code(pin)

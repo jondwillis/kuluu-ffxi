@@ -138,14 +138,10 @@ A reservation holds client slots for one worker actor, so its later launches do 
 ## Pacing and limits
 
 - GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
-- Waiting: `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It fails when the producer dies.
-  Wait with one blocking call, not with a loop of short polls. Each poll is a turn that reads the whole context again.
-  A worker's prompt cache lasts 5 minutes. A turn after a longer silence pays the full input price for its context.
-  - Claude Code worker: the harness sends a foreground command to the background after 180 s.
-    Give each command a `timeout` of 170000 ms or less. A longer request only adds turns that look for the background task.
-    For a longer wait, repeat `wait_for.py --timeout 170`. Do not end the turn to wait; a worker that stops returns to the coordinator.
-  - Claude Code main thread: start the wait with `run_in_background` and end the turn. The harness reports the exit, and the wait costs no tokens.
-  - Codex and pi: use the same single blocking wait, inside the command time limit of the harness.
+- Waiting: one `scripts/wait_for.py [--pid PID] CONDITION` call per wait, with the default timeout (170 s) and no heartbeat.
+  Claude Code backgrounds a command after about 180 s. If the call times out (exit 3), repeat the same call.
+  Never use short polls or `sleep` loops. Each poll is a turn that reads the whole context again.
+  `cargo.py` repeats its `build slots:` line while it queues, so no-output watchdogs stay quiet.
 - Size a worker brief to end below about 150K tokens of context: one Bead or one scenario group.
   Each turn reads the whole context again, so a long worker pays more for each step. Hand a longer task back with a `Next check:`.
   Claude Code: each host sets `autoCompactWindow` to 200000 for every model with `/autocompact`. `flow_report.py` flags a worker above 200K.

@@ -3,7 +3,12 @@
 
 Use this instead of hand-written until-loops. Usage:
 
-    wait_for.py --timeout SECONDS [options] CONDITION
+    wait_for.py [--timeout SECONDS] [options] CONDITION
+
+One call covers a whole build or test wait. It returns the moment the condition
+holds and prints one final line, so a worker spends one turn per wait.
+--timeout defaults to 170 s, inside the 180 s after which Claude Code backgrounds a command.
+Repeat the same call when it exits with 3.
 
 Conditions (exactly one):
     --file-exists PATH          PATH exists.
@@ -31,7 +36,7 @@ Exit codes:
     4  producer died (a --pid process is no longer alive)
     5  failure regex matched
 
-A heartbeat line with elapsed time goes to stderr every --heartbeat seconds.
+Progress lines are off by default. --heartbeat SECONDS prints elapsed time to stderr.
 
 Known limit: --pid and --pid-exit trust the PID. If the OS reuses the PID for
 another process, the original is still reported alive.
@@ -44,6 +49,7 @@ import subprocess
 import sys
 import time
 
+DEFAULT_TIMEOUT = 170.0
 EXIT_MET, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_FAIL = 0, 2, 3, 4, 5
 
 
@@ -115,9 +121,9 @@ def port_open(spec):
 def build_parser():
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--timeout", type=float, required=True)
+    p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     p.add_argument("--interval", type=float, default=1.0)
-    p.add_argument("--heartbeat", type=float, default=30.0)
+    p.add_argument("--heartbeat", type=float, default=0.0)
     p.add_argument("--pid", type=int, action="append", default=[])
     p.add_argument("--fail-regex")
     p.add_argument("--log")
@@ -137,7 +143,7 @@ def main(argv=None):
         args = parser.parse_args(argv)
     except SystemExit as exc:
         return EXIT_USAGE if exc.code else 0
-    if args.timeout <= 0 or args.interval <= 0 or args.heartbeat <= 0:
+    if args.timeout <= 0 or args.interval <= 0 or args.heartbeat < 0:
         print("wait_for: timing values must be positive", file=sys.stderr)
         return EXIT_USAGE
     try:
@@ -157,7 +163,7 @@ def main(argv=None):
     match_scan = LogScanner(args.file_contains[0], match_re, args.from_start) if match_re else None
     fail_scan = LogScanner(log, fail_re, args.from_start) if fail_re else None
     start = time.monotonic()
-    next_beat = start + args.heartbeat
+    next_beat = start + args.heartbeat if args.heartbeat else None
     while True:
         met = None
         if args.file_exists:
@@ -192,7 +198,7 @@ def main(argv=None):
         if now - start >= args.timeout:
             print(f"wait_for: timeout after {args.timeout:g}s", file=sys.stderr)
             return EXIT_TIMEOUT
-        if now >= next_beat:
+        if next_beat is not None and now >= next_beat:
             print(f"wait_for: waiting, elapsed {now - start:.0f}s of {args.timeout:g}s",
                   file=sys.stderr, flush=True)
             next_beat = now + args.heartbeat

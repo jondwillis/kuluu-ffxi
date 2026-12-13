@@ -796,7 +796,7 @@ def ref_windows(call):
     """
     import reference_menu as rm
     try:
-        pin = pair_state._default_menu_pin()
+        pin = pair_state._default_menu_pin(call)
         reply = call("lua", {"code": rm.build_code(pin)})
         if isinstance(reply, str):
             reply = json.loads(reply)

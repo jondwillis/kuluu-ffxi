@@ -544,11 +544,12 @@ def main(argv=None):
                     help="list every live element, newest first, with its age, and every instance's actors")
     ap.add_argument("--routines", action="store_true",
                     help="list running effect routines and decode config option 0x92")
-    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--reference-root", default=None,
+                    help="default: tree of the reference listening on --port, else reference/baseline.json")
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     try:
-        commit = read_stamp_commit(args.reference_root)
+        commit = read_stamp_commit(args.reference_root, args.port)
         pin = lookup_pin(commit, args.game_build)
         config_pin = reference_readback.lookup_pin(commit, args.game_build) if args.routines else None
         result = census(Control(args.port), pin, args.id, args.elements, args.routines, config_pin)

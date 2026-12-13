@@ -71,8 +71,13 @@ def needs_slot(options):
 
 
 @contextlib.contextmanager
-def build_slot(directory, slots, *, poll=2.0, notice=60.0, stream=sys.stderr):
-    """Hold one of `slots` file locks. The kernel releases it when this process exits."""
+def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr):
+    """Hold one of `slots` file locks. The kernel releases it when this process exits.
+
+    A queued build repeats its line every `notice` seconds (default 60, or KULUU_BUILD_SLOT_NOTICE).
+    """
+    if notice is None:
+        notice = float(os.environ.get("KULUU_BUILD_SLOT_NOTICE") or 0) or 60.0
     directory.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     reported = None
@@ -87,7 +92,7 @@ def build_slot(directory, slots, *, poll=2.0, notice=60.0, stream=sys.stderr):
             else:
                 # A periodic line keeps no-output watchdogs from ending a queued build.
                 now = time.monotonic()
-                if reported is None or now - reported >= notice:
+                if reported is None or (now - reported >= notice):
                     print(f"build slots: all {slots} busy; waited {now - started:.0f} s", file=stream, flush=True)
                     reported = now
                 time.sleep(poll)
