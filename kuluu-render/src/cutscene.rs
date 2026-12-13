@@ -42,6 +42,10 @@ const SCHEDULER_DURATION_LOOP: u16 = 1;
 /// pass this, and anything that does is a release that never arrived.
 const SCREEN_FADE_MAX_HOLD_SECS: f32 = 90.0;
 
+/// How long an event end holds a black screen for the zone change that follows a departure
+/// fade. The Survival Guide reference shows black about 1.2 s before the zone is left.
+const BLACK_HOLD_FOR_ZONE_SECS: f32 = 6.0;
+
 pub fn scheduler_speed_ratio(duration_override: u16, total_frames: u32) -> f32 {
     if duration_override <= SCHEDULER_DURATION_LOOP || total_frames == 0 {
         return 1.0;
@@ -146,6 +150,15 @@ pub struct ScreenFade {
     tint: [f32; 4],
     run: Option<FadeRun>,
     held_secs: f32,
+    pending_release: Option<PendingRelease>,
+}
+
+/// An event end that arrived while the screen was going or already black. The black holds
+/// for a zone change, which clears it; the authored fade-in plays only if none arrives.
+#[derive(Debug, Clone)]
+struct PendingRelease {
+    fade_in: Option<FadeProgram>,
+    grace_secs: f32,
 }
 
 impl Default for ScreenFade {
@@ -154,6 +167,7 @@ impl Default for ScreenFade {
             tint: SCREEN_TINT_IDENTITY,
             run: None,
             held_secs: 0.0,
+            pending_release: None,
         }
     }
 }
@@ -193,6 +207,7 @@ impl ScreenFade {
         self.tint = SCREEN_TINT_IDENTITY;
         self.run = None;
         self.held_secs = 0.0;
+        self.pending_release = None;
     }
 
     /// End the session's hold on the screen. Plays the authored fade-in when one is
@@ -205,6 +220,19 @@ impl ScreenFade {
         if self.run.is_none() && self.tint == SCREEN_TINT_IDENTITY {
             return;
         }
+        // A departure fade that ends the event black is followed by the zone change. The
+        // screen never lifts back toward full brightness before that change arrives.
+        if fade_in.is_some() && (self.run.is_some() || self.opacity() >= 1.0) {
+            self.pending_release = Some(PendingRelease {
+                fade_in: fade_in.cloned(),
+                grace_secs: BLACK_HOLD_FOR_ZONE_SECS,
+            });
+            return;
+        }
+        self.release_now(fade_in);
+    }
+
+    fn release_now(&mut self, fade_in: Option<&FadeProgram>) {
         match fade_in.filter(|p| p.ends_clear()) {
             Some(program) => self.start(program),
             None => self.clear(),
@@ -219,6 +247,15 @@ impl ScreenFade {
                 self.run = None;
             }
             self.held_secs = 0.0;
+            return;
+        }
+
+        if let Some(pending) = self.pending_release.as_mut() {
+            pending.grace_secs -= dt;
+            if pending.grace_secs <= 0.0 {
+                let pending = self.pending_release.take();
+                self.release_now(pending.and_then(|p| p.fade_in).as_ref());
+            }
             return;
         }
 
@@ -341,7 +378,7 @@ pub fn spawn_screen_fade_overlay(mut commands: Commands) {
 }
 
 pub fn tick_screen_fade(time: Res<Time>, mut fade: ResMut<ScreenFade>) {
-    if fade.run.is_some() {
+    if fade.run.is_some() || fade.pending_release.is_some() {
         let dt = time.delta_secs();
         fade.tick(dt);
     }
@@ -973,6 +1010,13 @@ mod tests {
         app.update();
     }
 
+    /// Frames advance in slices under the virtual clock's per-update delta cap.
+    fn wait_out_black_hold(app: &mut App) {
+        for _ in 0..(BLACK_HOLD_FOR_ZONE_SECS * 4.0) as u32 + 4 {
+            step(app, ROUTINE_FPS / 4.0);
+        }
+    }
+
     fn overlay_alpha(app: &mut App) -> f32 {
         let mut overlay = app
             .world_mut()
@@ -1383,9 +1427,38 @@ mod tests {
             "the HUD comes back without waiting for a CameraLock release"
         );
 
+        step(&mut app, 1.0);
+        assert_eq!(
+            overlay_alpha(&mut app),
+            1.0,
+            "black holds for the zone change after the event ends"
+        );
+
+        wait_out_black_hold(&mut app);
         step(&mut app, FADE_FRAMES as f32);
         assert_eq!(overlay_alpha(&mut app), 0.0, "no driver, no black screen");
         assert!(!app.world().resource::<CutsceneMode>().active);
+    }
+
+    #[test]
+    fn an_event_end_during_the_departure_fade_never_reverses_it() {
+        let programs = synthetic_programs();
+        let mut fade = ScreenFade::default();
+        fade.start(programs.get(SCHEDULER_TAG_FADE_OUT).unwrap());
+        fade.tick(0.1);
+        let mid = fade.opacity();
+        assert!(mid > 0.0 && mid < 1.0);
+        fade.release(programs.fade_in());
+        let mut last = mid;
+        for _ in 0..300 {
+            fade.tick(1.0 / 60.0);
+            let now = fade.opacity();
+            assert!(now >= last, "brightness returned before the zone change");
+            last = now;
+        }
+        assert_eq!(last, 1.0);
+        fade.clear();
+        assert!(fade.is_clear());
     }
 
     #[test]
@@ -1701,6 +1774,7 @@ mod tests {
         assert_eq!(app.world().resource::<ScreenFade>().opacity(), 1.0);
 
         push(&mut app, ViewerEvent::CutsceneEnded);
+        wait_out_black_hold(&mut app);
         step(&mut app, FADE_FRAMES as f32);
         let mode = app.world().resource::<CutsceneMode>();
         assert!(!mode.active && !mode.camera_locked, "input released");
@@ -1780,6 +1854,7 @@ mod tests {
         step(&mut app, FADE_FRAMES as f32);
         assert!(event_names_loaded(&app));
         push(&mut app, ViewerEvent::CutsceneEnded);
+        wait_out_black_hold(&mut app);
         step(&mut app, FADE_FRAMES as f32);
         let mode = app.world().resource::<CutsceneMode>();
         assert!(!mode.active && !mode.camera_locked);
