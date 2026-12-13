@@ -2,10 +2,12 @@
 //! sec2 0x82 / sec3 0x5F pair (research/xim ParticleInitializers.kt CameraShakeSetup,
 //! ParticleUpdaters.kt CameraShakeUpdater). The reference feeds both from the element; the shake
 //! itself lives in `camera_shake.rs`. The Config > Effects Screen shaking row (bit 17) skips the
-//! element, so it silences both. The envelope track is PS2-rescaled
-//! at spawn (ffxi-dat/src/particle_gen.rs ps2_float_rescale); intensity per frame is
-//! `envelope(progress) × falloff(camera distance)` sent through bevy's rumble pipeline —
-//! bevy_gilrs' PostUpdate handler turns the requests into gilrs force feedback.
+//! element, so it silences both. The strength per frame is the raw track sample times the
+//! track's base value, the camera-distance falloff and 255. The reference Comet trace in
+//! docs/effects-screen-shake-comet-reference-survey-implement-eccc-w3-20261212.json shows raw
+//! samples: strength 55 at track value 0.22, not the PS2-doubled 111. The pad doubles the
+//! strength (docs/controller-vibration-research-20261202.md section 2) and bevy_gilrs' PostUpdate
+//! handler turns the requests into gilrs force feedback.
 
 use std::time::Duration;
 
@@ -15,10 +17,11 @@ use bevy::prelude::*;
 
 use crate::camera::OperatorCamera;
 use crate::camera_shake::{frame_ticks, CameraShakeState, TICKS_PER_SEC};
+use crate::components::IsSelf;
 use crate::effect_filter::EffectFilter;
 use crate::graphics_settings::GraphicsSettings;
-use crate::scheduler_runtime::ROUTINE_FPS;
-use ffxi_dat::particle_gen::KeyFrameTrack;
+use crate::scheduler_runtime::{ActionTarget, ROUTINE_FPS};
+use ffxi_dat::particle_gen::{KeyFrameTrack, RumbleScale};
 
 /// Full inside `near`, linear to zero at `far` — the camera-distance law both the sec3 0x5F
 /// rumble falloff and the sec3 0x2E draw-distance alpha fade apply (research/XIClient/src/
@@ -45,6 +48,7 @@ const RUMBLE_MIN_INTENSITY: f32 = 0.01;
 /// camera-distance falloff, over the particle's authored life.
 #[derive(Component)]
 pub struct RumbleSource {
+    /// The raw keyframe track, not PS2-rescaled.
     pub envelope: KeyFrameTrack,
     /// Full intensity inside this camera-to-particle distance (sec3 0x5F near).
     pub near: f32,
@@ -52,8 +56,11 @@ pub struct RumbleSource {
     pub far: f32,
     /// Camera shake factor (sec3 0x5F third word); zero requests no shake.
     pub camera_factor: f32,
-    /// The generator's stored base value, a multiplier on the envelope sample.
+    /// The track's base value, a multiplier on the envelope sample.
     pub generator_scale: f32,
+    /// The rule that sets `generator_scale` from the caster and its action target on the
+    /// first update. The reference fixes the base value when the generator spawns.
+    scale_rule: Option<(RumbleScale, Option<Entity>)>,
     /// Seconds of source life elapsed, counted in whole 60 Hz ticks per rendered frame.
     age_secs: f32,
     duration_secs: f32,
@@ -74,10 +81,18 @@ impl RumbleSource {
             far,
             camera_factor,
             generator_scale: 1.0,
+            scale_rule: None,
             age_secs: 0.0,
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
             was_active: false,
         }
+    }
+
+    /// Sets the base value from `rule` on the first update. `caster` is the actor that runs the
+    /// effect; its `ActionTarget` is the target.
+    pub fn with_scale_rule(mut self, rule: RumbleScale, caster: Option<Entity>) -> Self {
+        self.scale_rule = Some((rule, caster));
+        self
     }
 
     /// Full inside `near`, linear to zero at `far` — the sec3 0x5F law.
@@ -122,6 +137,7 @@ pub fn update_rumble_system(
     cutscene: Option<Res<crate::cutscene::CutsceneMode>>,
     mut shake: Option<ResMut<CameraShakeState>>,
     q_cam: Query<&Transform, With<OperatorCamera>>,
+    q_relation: Query<(Has<IsSelf>, Option<&ActionTarget>)>,
     mut q_rumble: Query<(Entity, &Transform, &mut RumbleSource)>,
     q_pads: Query<Entity, With<Gamepad>>,
     mut requests: MessageWriter<GamepadRumbleRequest>,
@@ -133,7 +149,14 @@ pub fn update_rumble_system(
     // An event in progress forces the element to run even with the row ON.
     let shaking_suppressed = filter.is_some_and(|f| f.is_screen_shaking_suppressed())
         && !cutscene.is_some_and(|c| c.active);
+    let is_self = |e: Option<Entity>| e.is_some_and(|e| q_relation.get(e).is_ok_and(|(s, _)| s));
     for (entity, xf, mut src) in q_rumble.iter_mut() {
+        if let Some((rule, caster)) = src.scale_rule.take() {
+            let target = caster
+                .and_then(|c| q_relation.get(c).ok())
+                .and_then(|(_, t)| t.and_then(|t| t.0));
+            src.generator_scale = rule.base_value(is_self(caster), is_self(target));
+        }
         src.age_secs += frame_ticks(time.delta_secs()) / TICKS_PER_SEC;
         let progress = src.age_secs / src.duration_secs;
         if progress >= 1.0 {
@@ -153,11 +176,12 @@ pub fn update_rumble_system(
             src.shake_request(src.strength(sample, falloff)),
         ) {
             debug!(
-                "shake request: sample={sample:.4} falloff={falloff:.3} dist={dist:.2} progress={progress:.3} request={request:.5}"
+                "shake request: sample={sample:.4} base={:.3} falloff={falloff:.3} dist={dist:.2} progress={progress:.3} request={request:.5}",
+                src.generator_scale
             );
             shake.request(request);
         }
-        let intensity = (sample * src.generator_scale * falloff).clamp(0.0, 1.0);
+        let intensity = (2.0 * sample * src.generator_scale * falloff).clamp(0.0, 1.0);
         if settings.vibration && intensity >= RUMBLE_MIN_INTENSITY {
             for pad in q_pads.iter() {
                 requests.write(GamepadRumbleRequest::Stop { gamepad: pad });
@@ -269,6 +293,58 @@ mod tests {
             (age * TICKS_PER_SEC).fract().abs() < 1e-3,
             "whole ticks: {age}"
         );
+    }
+
+    // pkue g008 (Quake) and mete g018 (Comet) as the DAT carries them: Quake's track peaks at
+    // 0.502 with other scale 0.1 and flags 2, Comet's at 1.0 with neither.
+    #[test]
+    fn base_value_follows_the_local_player_relation() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<CameraShakeState>()
+            .add_message::<GamepadRumbleRequest>()
+            .add_systems(Update, update_rumble_system);
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
+        let mob = app.world_mut().spawn_empty().id();
+        let player = app
+            .world_mut()
+            .spawn((IsSelf, ActionTarget(Some(mob))))
+            .id();
+        let quake = RumbleScale {
+            other_scale: 0.1,
+            flags: 2,
+        };
+        let source = |rule: RumbleScale, caster: Option<Entity>| {
+            (
+                Transform::default(),
+                RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 15.0, 0.0004, 200.0)
+                    .with_scale_rule(rule, caster),
+            )
+        };
+        let quake_on_mob = app.world_mut().spawn(source(quake, Some(player))).id();
+        let quake_on_player = app.world_mut().spawn(source(quake, Some(mob))).id();
+        let comet = app
+            .world_mut()
+            .spawn(source(RumbleScale::FULL, Some(player)))
+            .id();
+        let unowned = app.world_mut().spawn(source(RumbleScale::FULL, None)).id();
+        app.world_mut()
+            .entity_mut(mob)
+            .insert(ActionTarget(Some(player)));
+        app.update();
+        let scale = |e: Entity| app.world().get::<RumbleSource>(e).unwrap().generator_scale;
+        assert!((scale(quake_on_mob) - 0.1).abs() < 1e-6);
+        assert_eq!(scale(quake_on_player), 1.0);
+        assert_eq!(scale(comet), 1.0);
+        assert_eq!(scale(unowned), 0.5);
+
+        // Quake's peak at 3.85 yalms: trunc(0.502 x 0.1 x 0.857 x 255) = 10.
+        let src = app.world().get::<RumbleSource>(quake_on_mob).unwrap();
+        let strength = src.strength(0.502, src.falloff(3.85));
+        assert_eq!(strength, 10.0);
+        assert!((src.shake_request(strength).unwrap() - 0.004).abs() < 1e-6);
     }
 
     #[test]
