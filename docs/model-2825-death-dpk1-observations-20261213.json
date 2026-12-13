@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-w7r7.71",
+ "actor": "implement-c5c6-w30",
+ "date": "2026-12-12 (UTC 2026-12-13)",
+ "setup": "Local slot 0 on the mini host, synmob --zone 270 --model 2825, both characters at zone-in (-180,-314,30) heading 203, !togglegm, HP mod 30000. Mob held with NO_MOVE, NO_DESPAWN, setUnkillable(true). Reference reference/xi-on-anything baseline game 30261102_0; Kuluu target/debug/kuluu on main 1657dbab2 (includes 5125ac9c5 0x85 linked stop), --menu-profile baseline, 15 fps cap. Synthetic mob, not LSB-produced behaviour. Frames in build/implement-c5c6-w30/f and death/ (git-ignored).",
+ "gm_note": "player:setPos takes (x, client z, client y) on this stack: setPos(x,-314,30) put the player in the void. Use setPos(-180,30,-314,rot). Moving the mob with setPos made it vanish on both clients for the same reason.",
+ "a_death_timing": {
+  "method": "scripts/burst_capture.py at 8 fps both windows, kill line sent once (reference chat_send) with m:setUnkillable(false) m:setHP(0). Frames matched to a 0.25 s grid by t_mono relative to the Kuluu hp=0 receive.",
+  "server_delay": "setHP(0) is applied on the mob's next tick: the Kuluu 0x00e with hp=0 arrived 5.89 s after the reference send (send 02:22:12.699Z, nameplate hp change 02:22:18.59Z). The same packet goes to both clients; the reference window has no packet log, so its hp=0 receive time is taken as equal to within the frame step.",
+  "kuluu_log": "se 44201 (lop1 loop, period 1.2-1.4 s) fired 02:22:11.15, 12.33, 13.74, 14.93, 16.33, 17.57. hp=0 at 18.59, se 44202 (efof) at 18.66, one more 44201 at 19.06 (0.47 s after hp=0), none after through the end of the 16 s capture. Before 5125ac9c5 it kept firing every 1.3 s. Result: the loop stops at death.",
+  "orange_pixel_count_in_mob_crop_by_seconds_after_hp0": {
+   "reference": {"-0.5": 563, "0": 991, "0.5": 2587, "1.0": 6004, "1.25": 16003, "1.5": 1893, "1.75": 36, "2.0": 55, "2.5": 0, "4.25": 0},
+   "kuluu": {"-0.5": 496, "0": 370, "0.5": 802, "1.0": 682, "1.25": 3249, "1.5": 686, "1.75": 0, "2.0": 4, "2.5": 0, "4.25": 0}
+  },
+  "result": "Both clients draw the death burst. Same shape of timeline: orb brightens from +0.25 s, flash peak at +1.0 to +1.25 s, sparks and crackle until about +1.75 s, orb gone by +1.75 s, empty from +2.5 s. Timing matches within the 0.9 tolerance (about one frame step at 8 fps). The earlier w19 reading of 'Kuluu draws nothing' came from a death2 capture that missed the window.",
+  "residual": "The reference flash is far larger and brighter: a round radial glow filling the crop (about 5x the orange area of Kuluu) with 20 or more scattered ember sparks; Kuluu draws a narrow vertical flame with a handful of sparks. In both, a red wash around the orb fades with it; Kuluu leaves the dpk1 band up to +2.0 s."
+ },
+ "b_dpk1_orientation": {
+  "method": "Camera fixed (zone-in view heading 203, same player spot), mob heading set by m:setRotation(N) and read back with getRotPos: 0, 64, 128, 192. Orbiting the players around the mob was not possible: the cave floor around the mob is narrow and setPos beyond it drops the character into void.",
+  "mob_heading_byte": [0, 64, 128, 192],
+  "reference": "A soft red wash around the orb that changes with heading: a diagonal wedge below and left at 0 and 192, almost none at 64 and 128. Thin pink lightning streaks differ per frame.",
+  "kuluu": "A tall vertical red rectangle about 1.5 orb heights high and 0.8 orb widths wide, behind and below the orb, with the same shape and strength at all four headings.",
+  "reading": "The wash in the reference depends on mob heading and is faint; Kuluu's does not depend on heading and is strong. Kuluu has facing follow code for generators (particle_sim follow_facing), so either the mob rotation update (0x00e rotation byte with unchanged position) does not reach the generator frame, or dpk1's local axes differ. Not settled.",
+  "next_check": "Expose the entity heading in the key-drive scene query (or log it), repeat setRotation 0/64/128/192, and confirm Kuluu's entity heading and dpk1 frame_rot change. If they change and the band stays, dpk1's init_rotation Y -90 or mesh axis is wrong; if they do not, the 0x00e rotation-only update is dropped."
+ },
+ "c_chevron": {
+  "result": "No separate chevron exists in the reference at 0, 64, 128 or 192 deg or at two camera pitches. The shape seen above the orb in the w19 frame (build/implement-c5c6-w19/f/m2825_idle2_ref.png, camera raised and far) is the orange vertical slit lens in the orb centre (ey01 eye core), which reads as a chevron or ankh from a raised far camera. Kuluu draws the same slit.",
+  "confidence": "by elimination on 14 reference frames; generator names were not toggled"
+ }
+}

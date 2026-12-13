@@ -9410,9 +9410,9 @@
    "scenario": "Monster family unclassified (Outer Ra'Kaznar Amaranth_Barrier 17899796, synmob model 2825, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.71",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w19, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl cad445be0 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-c5c6-w19/f/m2825_{idle,death}*_{ref,kuluu}.png (git-ignored)",
+   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w19, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl cad445be0 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-c5c6-w19/f/m2825_{idle,death}*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w30, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main 1657dbab2 (incl 5125ac9c5) --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; docs/model-2825-death-dpk1-observations-20261213.json; frames build/implement-c5c6-w30/f and death/ (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial after cad445be0 (w19): idle now matches in position, size and colour: both draw an orange glossy orb with a yellow flame core (reference adds a small chevron above it); Kuluu also draws a large thin red triangle wireframe around the orb that the reference lacks. Death differs: after setHP(0) the reference shows an orange burst with lightning crackle for about 2 to 3 s where the orb stood; Kuluu draws nothing, the orb just vanishes. Next check: find the 2825 death effect (efof/ef routine) the reference runs and why Kuluu omits it, and the red wireframe generator. Effect-only model class, kuluu-next-w7r7.71.",
+   "reason": "2026-12-12 w30 paired re-trial on main 1657dbab2: death now matches in timing (orb brightens from +0.25 s, flash peak +1.0 to +1.25 s, gone by +1.75 s after hp=0 in both) and se 44201 stops at death in kuluu.log. Residuals: (1) Kuluu's death flash is a narrow vertical flame with few sparks; the reference flash is a large round glow with 20+ embers (about 5x the orange area). (2) The dpk1 red band is a strong vertical rectangle at all mob headings in Kuluu; in the reference it is a faint wash that changes with heading (strong only at 0 and 192). (3) The 'chevron' above the orb is the orange slit lens seen from a raised far camera, not a separate element; Kuluu draws it. Next check: expose entity heading in the scene query and repeat the 0/64/128/192 headings to see whether the mob rotation reaches dpk1, then compare the death flash generators (es01, es02, fs01) for size. Effect-only model class, kuluu-next-w7r7.71.",
    "identity": "november"
   },
   {
@@ -18403,19 +18403,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same brown fish with spiny fins in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.81 s against 1.78 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family coel (model 348) (group 141): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Fish lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }
