@@ -444,7 +444,7 @@ fn spawn_network_status(mut commands: Commands) {
                     NetPercentLabel,
                     "100%",
                     13.0,
-                    health_color(100),
+                    PERCENT_TEXT_COLOR,
                 );
             });
 
@@ -546,12 +546,11 @@ fn update_network_status(
     if let Ok(mut tc) = recv_arrow.single_mut() {
         tc.0 = animated_arrow_color(net.recv_health, t);
     }
-    if let Ok((mut text, mut tc)) = percent.single_mut() {
+    if let Ok((mut text, _)) = percent.single_mut() {
         let want = format!("{overall}%");
         if **text != want {
             **text = want;
         }
-        tc.0 = health_color(overall);
     }
     if let Ok(mut text) = send_label.single_mut() {
         let want = net.send_bps.to_string();
@@ -587,6 +586,9 @@ fn apply_net_status_visibility(
         }
     }
 }
+
+/// The reference draws the percentage in one grey at every health; only the arrows change.
+const PERCENT_TEXT_COLOR: Color = Color::srgb(0.8, 0.8, 0.8);
 
 pub fn health_color(pct: u8) -> Color {
     let good = Color::srgb(0.0, 0.85, 0.0);
