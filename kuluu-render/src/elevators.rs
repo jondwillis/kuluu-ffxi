@@ -114,6 +114,9 @@ pub struct ZoneElevators {
     shafts: HashMap<u32, Shaft>,
     /// Current platform height per FourCC, FFXI-native y (grows down).
     heights: HashMap<u32, f32>,
+    /// Floor each platform's current leg ends at. A rider is carried to it at
+    /// the rider rates, whatever the drawn deck is doing.
+    destinations: HashMap<u32, f32>,
     load: Option<Task<HashMap<u32, Shaft>>>,
 }
 
@@ -151,6 +154,10 @@ impl ZoneElevators {
         self.heights.insert(four_cc, y);
     }
 
+    pub fn set_destination(&mut self, four_cc: u32, y: f32) {
+        self.destinations.insert(four_cc, y);
+    }
+
     pub fn height(&self, four_cc: u32) -> Option<f32> {
         self.heights.get(&four_cc).copied()
     }
@@ -186,7 +193,11 @@ impl ZoneElevators {
     pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3], dt_secs: f32) -> Option<f32> {
         let native = [wire[0], wire[2], wire[1]];
         let deck = self.shafts.iter().find_map(|(four_cc, shaft)| {
-            let y = self.height(*four_cc)?;
+            let y = self
+                .destinations
+                .get(four_cc)
+                .copied()
+                .or_else(|| self.height(*four_cc))?;
             shaft.rect.contains(native).then_some(y)
         });
         let Some(deck) = deck else {
@@ -211,6 +222,7 @@ impl ZoneElevators {
     fn clear_zone_state(&mut self) {
         self.shafts.clear();
         self.heights.clear();
+        self.destinations.clear();
         self.load = None;
     }
 }
@@ -397,6 +409,9 @@ pub fn drive_elevators(
             continue;
         };
         lifts.heights.insert(four_cc, height);
+        if let Some(rest) = platform_height(&shaft.rect, wire.animation, None, None) {
+            lifts.destinations.insert(four_cc, rest);
+        }
         doors.set_platform_height(four_cc, height);
 
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -713,6 +728,22 @@ mod tests {
         }
         assert!((z - LOWER_FLOOR_Y).abs() < 1e-3, "{z}");
         assert!(rider.is_riding());
+    }
+
+    #[test]
+    fn rider_follows_the_leg_destination_not_the_drawn_deck() {
+        let mut lifts = carry_fixture();
+        let cc = u32::from_le_bytes(SHAFT);
+        lifts.set_height(cc, UPPER_FLOOR_Y);
+        lifts.set_destination(cc, UPPER_FLOOR_Y);
+        let mut rider = LiftRider::default();
+        let mut z = UPPER_FLOOR_Y;
+        lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+        lifts.set_destination(cc, LOWER_FLOOR_Y);
+        for _ in 0..60 {
+            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+        }
+        assert!((z - LOWER_FLOOR_Y).abs() < 1e-3, "{z}");
     }
 
     #[test]
