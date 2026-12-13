@@ -1641,6 +1641,23 @@ impl LotRefusal {
     }
 }
 
+impl LotRefusal {
+    /// Every variant, so a test can prove each one has text.
+    pub const ALL: [LotRefusal; 2] = [Self::AlreadyHeld, Self::InventoryFull];
+}
+
+#[cfg(test)]
+mod lot_refusal_text_tests {
+    use super::LotRefusal;
+
+    #[test]
+    fn every_lot_refusal_has_text() {
+        for refusal in LotRefusal::ALL {
+            assert!(!refusal.text().is_empty(), "{refusal:?}");
+        }
+    }
+}
+
 /// The main-bag slot a lot on `item_no` names: the lowest empty slot from 1.
 /// A Rare item already in the bag is refused first. A partial stack of the
 /// same item does not count as space (docs/feature-census-treasure.json).
