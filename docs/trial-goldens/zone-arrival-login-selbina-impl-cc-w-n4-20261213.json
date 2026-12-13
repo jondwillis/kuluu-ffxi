@@ -1,0 +1,14 @@
+{
+ "name": "zone-arrival-login-selbina-impl-cc-w-n4-20261213",
+ "specs": [
+  "zone.id=zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "State golden: both characters log in to Selbina 248 with --character. Visual evidence (impl-cc-w-n4, main f0572e0bd, host load ~20, pair capture ~5-10 s apart, local build/impl-cc-w-n4/lr): Kuluu login arrival shows the world with the top 'Downloading data' bar between animated dots and the Network box, compass hidden, own model translucent then solid in the next frame, other actors and the bar gone together once NPCs arrive. Order matches the stored reference timeline in login-streaming-banner-implement-6da8-w20-20261211.json. The reference launch was already in the world when its capture began, so its half is the stored golden. Durations differ under load and are not paired (reference streaming 6.5 s unloaded; Kuluu streaming ends on the actor-load gate).",
+ "recorded_at": 1797173081,
+ "ref": {
+  "zone.id": 248
+ },
+ "ref_missing": []
+}
