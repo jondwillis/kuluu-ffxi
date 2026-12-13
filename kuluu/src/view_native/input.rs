@@ -1715,7 +1715,7 @@ pub fn dispatch_movement_system(
     // ControllableActor::HandleThirdPersonControl, is_auto_running branch).
     // A/D keeps the camera-relative carve instead: it reproduces the observed
     // retail behavior — the body turn plus the lazy camera swing — as measured
-    // from retail video, and the stored-vector steer would
+    // from video of an unidentified client (unverified lead), and the stored-vector steer would
     // retune the carve circle and the camera follow, which need in-game
     // verification and the numpad-character key layout before they are worth
     // taking.

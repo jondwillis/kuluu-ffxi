@@ -36,8 +36,8 @@ pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
 pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
 
-// Mog Menu labels, order, prompts, and disabled rules follow the retail client
-// as observed on HorizonXI 2026-07-17 (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+// Mog Menu labels, order, prompts, and disabled rules follow a private-server
+// client observed 2026-07-17; an unverified lead, not a pinned-executable record (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
 pub const MOG_MENU_PROMPT: &str = kuluu_snapshot::MOG_MENU_ROOT_PROMPT;
 pub const STORAGE_ROW: &str = "Storage";
 pub const DELIVERY_BOX_ROW: &str = "Delivery Box";
@@ -1634,8 +1634,8 @@ mod tests {
         }
     }
 
-    /// Retail top-level order as observed on HorizonXI 2026-07-17
-    /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+    /// Top-level order from a private-server client observed 2026-07-17, an
+    /// unverified lead rather than a pinned-executable record (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
     #[test]
     fn mog_menu_matches_retail_order() {
         let mut s = LocalMenuSession::new();

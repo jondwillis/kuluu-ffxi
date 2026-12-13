@@ -1,7 +1,8 @@
 //! Retail top menu bar (kuluu-5ndh): whenever a menu is open, a bar spans the
 //! top of the game window — menu title, an inventory used/capacity counter for
 //! item lists, a one-line help string for the highlighted entry, and a "Help"
-//! label at the far right; observed on the horizonxi-2023 client. The counter
+//! label at the far right. Unverified lead: seen on a private-server client
+//! (horizonxi-2023); no pinned-executable observation is recorded. The counter
 //! is bag fill, NOT cursor position.
 
 mod marquee;
@@ -78,8 +79,8 @@ pub struct MenuHelpPaneSwitch;
 
 const PANE_SWITCH_HINT: &str = "- : page";
 
-// Retail's bazaar window titles the bar itself, not the window;
-// observed on the horizonxi-2023 client.
+// The bazaar window titles the bar itself, not the window. Unverified lead:
+// seen on a private-server client (horizonxi-2023), not on the pinned executable.
 const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
@@ -614,8 +615,9 @@ fn bag_counter(
         })
 }
 
-/// The /check window is titled with the target's name and their jobs in
-/// retail; observed on the horizonxi-2023 client.
+/// The /check window is titled with the target's name and their jobs.
+/// Unverified lead: seen on a private-server client (horizonxi-2023), not on
+/// the pinned executable.
 #[allow(clippy::type_complexity)]
 pub fn update_menu_help_bar(
     mode: Res<InputMode>,

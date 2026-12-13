@@ -17,6 +17,17 @@ Use model judgment to decide whether each comment helps its reader.
 - Treat issue closure as a review opportunity, not an automatic reason to delete a comment.
 - Apply this policy to new and edited comments. Improve existing comments when their code is touched.
 
+## Evidence classes
+
+Name the class when a comment says "retail", "LSB" or a private server. Do not use the word "retail" as a bare authority.
+
+- Reference observation: the pinned executable showed it. Cite the tracked `docs/` record.
+- Identified binary: a named build (for example `retail-2026-09`) and a symbol or RVA.
+- Server contract: a wire rule a custom LSB server enforces. It holds for packet encoding, not for client behaviour.
+- Unverified lead: anything else, including private-server observations, video, and community sources. State the open question.
+
+Do not upgrade a claim by rewording it. An unverified "retail does X" becomes an unverified lead until a tracked observation exists.
+
 ## Model review
 
 Review only comments and documentation you authored or changed during this turn.
