@@ -17,6 +17,15 @@
    "evidence": "docs/hud-clock-paired-observations-survey-5ef9-w87-20261204.json",
    "reason": "Kuluu HUD clock and the reference /clock reading agree within 1 Vana minute at 6 instants over 8 real minutes, after a zone change and after a Kuluu relog; both match the Vana formula on the host clock. No drift or reset. Reference draws no HUD clock widget; its reading is the /clock chat line.",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Main menu cursor position after close and reopen (Escape close, after submenu)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.87",
+   "evidence": "docs/main-menu-cursor-reopen-paired-observations-implement-c5c6-w28-20261213.json",
+   "reason": "Reference and Kuluu both keep the cursor on the row it had (Items) when the main menu is reopened after Escape, including after opening and leaving a submenu. A fresh login starts on Status on both. The earlier survey claim of a reset to Status was not reproduced. The numpad minus key while open moves the reference cursor and not Kuluu's; that key case is not scored.",
+   "identity": "november"
   }
  ]
 }

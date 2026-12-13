@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-f6s0.87",
+ "actor": "implement-c5c6-w28",
+ "date": "2026-12-13",
+ "setup": "Local server slot 1, leased pair svref1111 (reference, Surveyref) and svnat1111 (Kuluu, Surveynat), both in Bastok Mines. Kuluu run with --menu-profile baseline. Driven with pair_drive key and state.",
+ "observations": [
+  {"case": "Escape close then reopen", "steps": "open menu, cursor to Items, Escape, open again", "reference": "cursor on Items", "kuluu": "cursor on Items"},
+  {"case": "Open submenu then back, close, reopen", "steps": "Enter on Items opens the item list, Escape back, Escape close, open again", "reference": "cursor on Items", "kuluu": "cursor on Items"},
+  {"case": "Escape from submenu to closed twice, reopen (second reference instance)", "steps": "Enter on Items, Escape, Escape, open again", "reference": "cursor on Items", "kuluu": "cursor on Items"},
+  {"case": "Fresh reference login", "reference": "cursor on Status on first open"}
+ ],
+ "conclusion": "Both clients keep the main menu cursor row across close and reopen, for Escape close and after a submenu. The reference did not reset to Status in this trial. The survey-8d0c-w39 reset was not reproduced; it may have followed a relog or zone change, which resets the cursor the same way for a fresh session.",
+ "side_observation": "The numpad minus menu key pressed while the menu is open moves the reference cursor (View House, then back to Items); Kuluu keeps the cursor. Not scored here.",
+ "caveat": "The reference lost its server session (FFXI-4001) later in the first run, after the cases above; a second reference instance confirmed the Escape cases.",
+ "golden": "docs/trial-goldens/main-menu-cursor-retained-after-escape-reopen-f6s0-87.json"
+}
