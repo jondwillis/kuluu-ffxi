@@ -348,12 +348,11 @@
   {
    "family": "combat",
    "scenario": "Target panel frame and Locked label while engaged",
-   "status": "different",
-   "bead": "kuluu-next-zqlo.3.11",
-   "evidence": "build/implement-c5c6-w26/f/{n_tp_lock_1x,n_tp_lock_2x}_kuluu.png vs build/implement-c5c6-w16/f/r_tp_lock_ref.png (JonathaMini8044 2026-12-12, main 3b92de8c7 + trade ZIndex fix, ref pin 4cb22de1, game 30261102_0, baseline Owned art)",
-   "reason": "Re-check implement-c5c6-w26 after 605409fce: Kuluu now draws an orange-red frame round the Target panel with side tips, red Locked text with dark-red arrow heads, and no overlap of the Solo caption, at 1x and 2x. Remaining differences: the reference tips are wide translucent pink hexagon points as tall as the panel, Kuluu tips are small solid diamonds; the reference Locked label straddles the bottom frame edge below the HP bar with large arrow heads, Kuluu draws it inside the frame over the HP bar with small arrows. Row stays different needs-fix, now a minor layout and size gap. Earlier 2026-11-16 match was on DAT art.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.3.11.1",
+   "evidence": "build/implement-c262-w44/pair3_{ref,kuluu}.png and pair3_crop.png (jwref1102/jwnat1102, West Ronfaure, Laillera locked by /lockon on the reference and H on Kuluu, ref pin 4cb22de1 game 30261102_0, Kuluu worktree build after the zqlo.3.11.1 layout fix, baseline Owned art); 2x: build/implement-c262-w44/x2_crop.png",
+   "reason": "implement-c262-w44 2026-12-13: Reference locked panel captured with /lockon. Kuluu now matches: thin salmon frame with the title running over its top edge, light salmon translucent side points about 12 px out, red Locked text on dark-red arrow heads at the bottom edge with no overlap of the Solo caption. Remaining: the tag touches the HP bar's lower edge and the arrows are slightly smaller, inside the 0.9 tolerance.",
+   "identity": "november"
   },
   {
    "family": "combat",
