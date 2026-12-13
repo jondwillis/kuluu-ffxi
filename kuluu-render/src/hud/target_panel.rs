@@ -151,7 +151,10 @@ const LOCK_COLOR: Color = theme::DANGER;
 /// The locked frame's orange-red edge and pointed tips.
 const LOCK_FRAME: Color = Color::Srgba(bevy::color::palettes::css::ORANGE_RED);
 /// The translucent pink side points; their height matches the panel.
-const LOCK_FRAME_TIP: Color = Color::srgba(1.0, 0.45, 0.6, 0.55);
+const LOCK_FRAME_TIP: Color = Color::Srgba(bevy::color::Srgba {
+    alpha: 0.55,
+    ..bevy::color::palettes::css::HOT_PINK
+});
 /// Side of the turned square that forms a tip. Its diagonal is the tip's
 /// height, so the point spans the panel at the minimum panel height.
 const LOCK_TIP_SIDE: f32 = 30.0;
