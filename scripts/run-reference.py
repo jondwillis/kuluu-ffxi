@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from host_capacity import admit
+from checkout_root import link_beads, resolve
 from stale_session import prepare_login
 from focus_cue import hold
 from launch_focus import keep_user_focus
@@ -24,7 +25,8 @@ VIRTUAL_GAMEPAD_MARKER = b'XI virtual gamepad'
 FFXIUSER_DIR_MARKER = b'[recomp] ffxiuser -> '
 FFXIUSER_FILES = ('prohibited.txt', 'allowed.txt')
 POL_STATUS_SERVER_MARKER = b'session with --server: game hosts stay on the server'
-REF = ROOT / 'reference/xi-on-anything'
+# Untracked trees resolve to the main checkout when a worktree has no copy.
+REF = resolve('reference/xi-on-anything/build', ROOT).parent
 DATA = REF / 'build/milestone-evidence'
 
 # The port's defaults include non-original rendering and font replacements.
@@ -405,10 +407,11 @@ def parse_ports(parser, text):
 
 
 def main():
+    link_beads(ROOT)
     baseline = json.loads((ROOT / 'reference/baseline.json').read_text())
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--credentials', type=Path, default=Path(os.environ.get('FFXI_CREDENTIALS_FILE') or DATA / 'local-login.json'))
-    ap.add_argument('--game', type=Path, default=ROOT / baseline['game'])
+    ap.add_argument('--game', type=Path, default=resolve(baseline['game'], ROOT))
     ap.add_argument('--controller-trial-seed', action='store_true',
                     help='Seed the identified bundled controller entries into this launch registry.')
     ap.add_argument('--padmode-force-feedback', choices=('0', '1'),
@@ -440,9 +443,9 @@ def main():
                     help='Let the window take keyboard focus at launch (default: FFXI_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     ap.add_argument('--window', type=size, default=(1280, 720),
                     help='Window and 3D resolution, WIDTHxHEIGHT (registry 0001-0004; default 1280x720).')
-    baseline_root = ROOT / baseline['reference_root']
+    baseline_root = resolve(baseline['reference_root'], ROOT)
     if not baseline_root.is_dir():
-        baseline_root = ROOT / 'reference/xi-on-anything'
+        baseline_root = REF
     ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or baseline_root),
                     help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json '
                          'when that tree exists, else reference/xi-on-anything). '

@@ -189,6 +189,14 @@ class LeaseTest(unittest.TestCase):
         self.assertTrue(lease.is_reference_executable(str(app)))
         self.assertFalse(lease.is_reference_executable("/usr/bin/python3"))
 
+    def test_reference_executable_accepts_the_main_checkout_from_a_worktree(self):
+        main = Path("/tmp/kuluu-main-checkout").resolve()
+        app = main / "build/reference-x/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI"
+        with mock.patch.object(lease, "ROOT", Path("/tmp/kuluu-worktree")), \
+                mock.patch.object(lease, "main_checkout", return_value=main):
+            self.assertTrue(lease.is_reference_executable(str(app)))
+            self.assertFalse(lease.is_reference_executable("/tmp/other/Final Fantasy XI.app/x"))
+
     def test_session_lease_ends_with_its_launcher_on_this_host(self):
         exited = subprocess.Popen(["true"])
         exited.wait()

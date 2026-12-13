@@ -51,6 +51,8 @@ import subprocess
 import sys
 import time
 
+from checkout_root import link_beads, main_checkout, resolve
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/trial-characters.json"
 DURATION = re.compile(r"(\d+)([smhd])\Z")
@@ -291,7 +293,7 @@ def grant(state, resources, owner, ttl, note):
 
 def registry_accounts():
     data = json.loads(REGISTRY.read_text())
-    root = ROOT / data["credentials_root"]
+    root = resolve(data["credentials_root"], ROOT)
     accounts = []
     for entry in data["accounts"]:
         entry = dict(entry)
@@ -374,7 +376,9 @@ def describe(procs):
 
 def is_reference_executable(path):
     resolved = Path(path).resolve()
-    return resolved.is_relative_to(ROOT) and REFERENCE_APP in resolved.parts
+    # A worktree launches the main checkout's reference app, so both roots count.
+    inside = any(resolved.is_relative_to(base) for base in {ROOT, main_checkout(ROOT)})
+    return inside and REFERENCE_APP in resolved.parts
 
 
 def acquire_build(args):
@@ -682,6 +686,7 @@ def list_leases(args):
 
 
 def main(argv=None):
+    link_beads(ROOT)
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
 

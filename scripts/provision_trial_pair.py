@@ -26,6 +26,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from checkout_root import resolve  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/trial-characters.json"
 DATABASE_CONTAINER = "xi-trial-database-1"
@@ -213,7 +215,7 @@ def main(argv=None):
         parser.error("--place must be a town zone")
 
     data = json.loads(REGISTRY.read_text())
-    root = ROOT / data["credentials_root"]
+    root = resolve(data["credentials_root"], ROOT)
     db = Database(data["docker_context"])
     template = db.rows(f"SELECT `charid`,`moghouse`,`pos_zone` FROM `chars` WHERE `charid`={args.template}")
     if not template:

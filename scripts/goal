@@ -118,6 +118,9 @@ python3 scripts/synthetic_provider.py local lock reap >&2 || true
 # live session as fresh.
 hold_session() { KULUU_LEASE_PID=$$ python3 scripts/lease.py acquire "session:$BEADS_ACTOR" --ttl 1h --note "$harness $mode goal" >/dev/null; }
 hold_session
+# A worktree needs its shared-resource links before the first loop pass; print output only on failure.
+python3 scripts/checkout_root.py --check --fix >"${TMPDIR:-/tmp}/checkout_root.$$" 2>&1 || cat "${TMPDIR:-/tmp}/checkout_root.$$" >&2
+rm -f "${TMPDIR:-/tmp}/checkout_root.$$"
 # One refresh per 10 minutes serves every session on this host; the stamp file makes the other loops skip theirs.
 # It runs at low priority, because client trials need the cores.
 refresh_flow() {

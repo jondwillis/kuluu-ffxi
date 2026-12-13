@@ -25,6 +25,8 @@ import subprocess
 import sys
 import time
 
+from checkout_root import resolve  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 MAX_SOCKET_PATH = 103
 GM_LINE_BYTES = 120
@@ -159,7 +161,7 @@ def main():
     up.add_argument('--server-ports', required=True, help='auth,data,view,search from the local acquire')
     up.add_argument('--socket', required=True)
     up.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
-    up.add_argument('--certificate', type=Path, default=ROOT / 'artifacts/network/login.cert')
+    up.add_argument('--certificate', type=Path, default=resolve('artifacts/network/login.cert', ROOT))
     up.add_argument('--game', type=Path, default=None)
     up.add_argument('--log', default=None)
     up.add_argument('--wait', type=float, default=90.0)

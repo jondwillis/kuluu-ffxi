@@ -21,8 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
+from checkout_root import resolve  # noqa: E402
 # The pinned LSB checkout that build-image uses; vendor/server has no git history.
-LSB_SOURCE = Path(os.environ.get('XI_LSB_SOURCE') or ROOT / 'build/lsb-server')
+LSB_SOURCE = Path(os.environ.get('XI_LSB_SOURCE') or resolve('build/lsb-server', ROOT))
 spec = importlib.util.spec_from_file_location('synthetic_provider', ROOT / 'scripts/synthetic_provider.py')
 provider = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provider)
@@ -1472,7 +1473,7 @@ class EventOverlayGapFixtures(unittest.TestCase):
 
     @staticmethod
     def lsb(rel):
-        path = ROOT / 'build/lsb-server' / rel
+        path = resolve('build/lsb-server', ROOT) / rel
         return path.read_text() if path.is_file() else ''
 
     def test_valentione_command_is_registered_and_mounted_as_a_command(self):
@@ -3909,7 +3910,7 @@ class W17Fixtures(unittest.TestCase):
         self.assertEqual(after[68:], base[68:])
         item = provider.fixture(provider.load_registry(), 'trust-ascension-celestite-0x08f-after-register')
         self.assertIn('char_points SET alter_ego_points', item['staging']['sql'])
-        self.assertIn('alter_ego_points', (ROOT / 'build/lsb-server/sql/char_points.sql').read_text())
+        self.assertIn('alter_ego_points', (resolve('build/lsb-server', ROOT) / 'sql/char_points.sql').read_text())
 
     def test_vanabout_removal_reply_clears_slot_43_only(self):
         base = self.packet('roe-activelog-0x111-slots-43-62')
