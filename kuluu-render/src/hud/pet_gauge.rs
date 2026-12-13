@@ -1,15 +1,16 @@
-//! The Summoner's own pet gauge: the avatar's name over a short HP bar, left
-//! of the Solo party box while the pet is out. The reference removes it when
+//! The own pet gauge: the pet's name over a short HP bar, sitting on the chat
+//! log window's top edge at its right end while the pet is out. It rises with
+//! the log height (docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json). The reference removes it when
 //! the pet is released (docs/smn-pet-commands-paired-observations-implement-c262-w49-20261212.json).
 
 use bevy::prelude::*;
 
+use crate::hud::chat_panel::ChatPanelGroup;
 use crate::hud::gauge::{Gauge, GaugeKind};
-use crate::hud::party_frame::PartyFrameRoot;
 use crate::hud::style::{self, space, theme};
 use crate::snapshot::SceneState;
 
-/// Shows the own pet's name and HP bar beside the Solo party box.
+/// Shows the own pet's name and HP bar above the chat log window.
 pub struct PetGaugePlugin;
 
 impl Plugin for PetGaugePlugin {
@@ -18,10 +19,6 @@ impl Plugin for PetGaugePlugin {
     }
 }
 
-/// How far the gauge column starts below the party frame's top edge, so the
-/// bar lines up with the player's HP row.
-const TOP_INSET: style::Length = style::Length::points(3.0);
-
 #[derive(Component)]
 struct PetGaugeRoot;
 #[derive(Component)]
@@ -29,28 +26,28 @@ struct PetGaugeName;
 #[derive(Component)]
 struct PetGaugeFillNode;
 
-/// Hangs the gauge off the Solo party frame's left edge once it exists.
+/// Hangs the gauge off the chat log group's top-right corner once it exists.
 fn attach_pet_gauge(
     mut commands: Commands,
-    frames: Query<(Entity, &PartyFrameRoot)>,
+    groups: Query<Entity, With<ChatPanelGroup>>,
     existing: Query<(), With<PetGaugeRoot>>,
 ) {
     if !existing.is_empty() {
         return;
     }
-    let Some((frame, _)) = frames.iter().find(|(_, root)| root.party_no == 0) else {
+    let Some(group) = groups.iter().next() else {
         return;
     };
-    commands.entity(frame).with_children(|frame| {
-        frame
+    commands.entity(group).with_children(|group| {
+        group
             .spawn((
                 PetGaugeRoot,
                 bevy::picking::Pickable::IGNORE,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Percent(100.0),
-                    top: TOP_INSET.val(),
-                    margin: UiRect::right(space::GUTTER.val()),
+                    bottom: Val::Percent(100.0),
+                    right: Val::Px(0.0),
+                    margin: UiRect::bottom(space::GUTTER.val()),
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::FlexEnd,
                     display: Display::None,

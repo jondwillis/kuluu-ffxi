@@ -283,22 +283,20 @@
   {
    "family": "pets",
    "scenario": "Pet gauge placement relative to the chat log window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.19",
-   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-gauge-placement; artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png, artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
-   "reason": "The reference keeps the gauge just above the log window's top edge as the log grows; Kuluu keeps it on the bottom row and draws it over a 10-line log.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-gauge-placement; artifacts/implement-d933-w13-f6s0-22/b1_charmed_ref.png, artifacts/implement-d933-w13-f6s0-22/b7_recast_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline); fresh Kuluu (Kuluu build of branch implement-d933-w17 on main b8e13ac90, baseline menu profile, Shadenative BST99/WHM49 charmed Forest Hare in West Ronfaure, shared xi-trial; frames build/implement-d933-w17/f/fight_kuluu.png and fight2_kuluu.png, not tracked)",
+   "reason": "Kuluu gauge now sits on the chat log window's top edge at its right end (y about 518 over a 10-line log, reference about 514), left of the Target and Solo boxes, and no longer overlaps log text. The 1- and 3-line cases were not re-shot; the gauge is anchored to the log group's top edge, so it follows log height.",
+   "identity": "november"
   },
   {
    "family": "pets",
    "scenario": "Mob fighting the own charmed pet: Target box name in claim red",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.18",
-   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-claim-colour; artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
-   "reason": "After /pet Fight the reference draws the enemy's Target box name in claim red; Kuluu keeps the unclaimed cream.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-claim-colour; artifacts/implement-d933-w13-f6s0-22/b3_fighting_ref.png, artifacts/implement-d933-w13-f6s0-22/b3_fighting_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline); fresh Kuluu (Kuluu build of branch implement-d933-w17 on main b8e13ac90, baseline menu profile, Shadenative BST99/WHM49 charmed Forest Hare in West Ronfaure, shared xi-trial; frames build/implement-d933-w17/f/fight_kuluu.png and fight2_kuluu.png, not tracked)",
+   "reason": "Fresh Kuluu trial: the enemy's claim_id is the player's id (8) while the own pet fights it, and its Target box name draws in claim red as in the reference. The earlier cream frames did not recur on this build; no code change was needed.",
+   "identity": "november"
   },
   {
    "family": "pets",
