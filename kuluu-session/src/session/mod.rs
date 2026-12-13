@@ -811,68 +811,40 @@ async fn run_map_session(
             "no zone-in datagram before GAMEOK; the keepalive loop sends the zone-in requests"
         );
     } else {
-        {
-            let payload = build_subpacket_gameok(sub_seq);
-            sub_seq = sub_seq.wrapping_add(1);
-            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-                .await?;
-            tracing::info!(
-                sub_seq,
-                ack = server_last_seq,
-                "sent 0x00C GAMEOK (zone-in)"
-            );
-        }
-        quiesce!();
-        // c2s 0x076 GROUP_LIST_REQ: request the full party table. The server
-        // answers with GROUP_TBL (0x0C8) + GROUP_LIST (0x0DD) for every member.
-        // Sent BEFORE 0x061 so the roster (GROUP_TBL) lands ahead of self's
-        // GROUP_ATTR, matching the order LSB's own ReloadParty() uses. For a solo
-        // player LSB answers with an empty GROUP_TBL(nullptr); the state merge
-        // keeps self through that (see PartyTableReset).
-        //
-        // Skipped while InEvent: LSB validates 0x076 against BlockedState::InEvent
-        // and drops it silently during a cutscene (vendor/server/src/map/packets/
-        // c2s/0x076_group_list_req.cpp PacketValidator). Zone-in events start ~4 s after the
-        // bootstrap 0x00A (AfterZoneIn queue, vendor/server/src/map/packets/c2s/
-        // 0x00a_login.cpp), so a dragged flood can land this send inside one —
-        // by then the event's dialog packets already sit in pending_event_end.
-        // The keepalive loop fires the request once that drains; any 0x05B it
-        // flushes first precedes us in the same datagram, so the server sees the
-        // event end before the request.
+        // The reference sends 0x00C GAMEOK and 0x061 CLISTATUS in one datagram at
+        // zone-in; the server answers the pair with two status sets. Separate
+        // datagrams yield one set and a wrong final Unity chat preference.
+        let mut payload = build_subpacket_gameok(sub_seq);
+        sub_seq = sub_seq.wrapping_add(1);
+        // c2s 0x076 GROUP_LIST_REQ goes before 0x061 so the roster lands ahead of
+        // self's GROUP_ATTR. The server drops it while the character is in an
+        // event; the keepalive loop sends it once the event clears.
         if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
-            let payload = build_subpacket_group_list_req(sub_seq);
+            payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
-            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-                .await?;
-            tracing::info!(
-                sub_seq,
-                ack = server_last_seq,
-                "sent 0x076 GROUP_LIST_REQ (zone-in party request)"
-            );
         } else {
             group_list_deferred = true;
             tracing::info!(
                 pending_events = pending_event_end.len(),
-                "in-event at zone-in — deferring 0x076 GROUP_LIST_REQ until the event clears"
+                "in-event at zone-in; deferring 0x076 GROUP_LIST_REQ until the event clears"
             );
         }
-        quiesce!();
-        // c2s 0x061 CLISTATUS: request the local player's status block. The server
-        // answers with SendLocalPlayerPackets — including s2c GROUP_ATTR (0x0DF) for
-        // self, which is the ONLY source of group data on zone-in for a solo player
-        // (LSB pushes no 0x0DD/0x0DF to players without a party). Without this the
-        // party frame would sit on its default 0/0 draw until the next zone.
-        {
-            let payload = build_subpacket_clistatus(sub_seq);
-            sub_seq = sub_seq.wrapping_add(1);
-            map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-                .await?;
-            tracing::info!(
-                sub_seq,
-                ack = server_last_seq,
-                "sent 0x061 CLISTATUS (zone-in self status request)"
-            );
-        }
+        // c2s 0x061 requests the local player's status block, the only source of
+        // group data on zone-in for a solo player.
+        payload.extend(build_subpacket_clistatus(sub_seq));
+        sub_seq = sub_seq.wrapping_add(1);
+        // The reference sends c2s 0x118 with Active right after 0x061 at every
+        // zone-in, even when the server holds Inactive; the server answers with
+        // a second status set that carries the final Unity chat preference.
+        payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
+        sub_seq = sub_seq.wrapping_add(1);
+        map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+            .await?;
+        tracing::info!(
+            sub_seq,
+            ack = server_last_seq,
+            "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS and 0x118 in one datagram (zone-in)"
+        );
     }
     let announcement = InZoneAnnouncement {
         area_names,
@@ -3886,22 +3858,6 @@ async fn keepalive_loop(
 
     let mut shop_session = ShopSession::default();
 
-    // The reference sends c2s 0x118 with Active right after its first c2s 0x061 at
-    // login, even when the server holds Inactive. Only the login zone sends it.
-    // Whether a relogin follows the last setting is not observed.
-    let mut unity_login_pending = request_server_message;
-    if unity_login_pending && !zone_in_requests_deferred {
-        unity_login_pending = false;
-        let payload = build_subpacket_unity_chat_setting(sub_seq, true);
-        sub_seq = sub_seq.wrapping_add(1);
-        if let Err(e) = map
-            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
-            .await
-        {
-            tracing::warn!(error = %e, "login unity chat setting send failed");
-        }
-    }
-
     let mut server_message = crate::server_message::ServerMessageFetch::default();
     // Sent with the zone-in requests; a deferred zone-in defers it too.
     let mut server_message_request_pending = request_server_message;
@@ -6355,10 +6311,8 @@ async fn keepalive_loop(
                     }
                     payload.extend(build_subpacket_clistatus(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
-                    if std::mem::take(&mut unity_login_pending) {
-                        payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
-                        sub_seq = sub_seq.wrapping_add(1);
-                    }
+                    payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
+                    sub_seq = sub_seq.wrapping_add(1);
                     if std::mem::take(&mut server_message_request_pending) {
                         payload.extend(build_subpacket_server_message_request(sub_seq, 0, 0));
                         sub_seq = sub_seq.wrapping_add(1);
