@@ -69,6 +69,12 @@ class BudgetTests(unittest.TestCase):
                          '{"time":"2026-12-12T21:00:00+00:00","cost_usd":1}')
         with self.assertRaises(KeyError):
             triage.review_ledger.validate('{"cost_usd": 1}')
+        with self.assertRaises(ValueError):
+            triage.review_ledger.validate('{"time": "2026-12-12T21:00:00", "cost_usd": 1}')
+
+    def test_a_ledger_time_without_an_offset_counts_as_utc(self):
+        now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
+        self.assertEqual(triage.spent('{"time":"2026-12-12T19:00:00","cost_usd":3}\n', now), (3.0, 3.0))
 
 
 if __name__ == "__main__":
