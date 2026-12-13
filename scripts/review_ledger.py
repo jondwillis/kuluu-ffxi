@@ -52,7 +52,8 @@ def validate(line):
     row = json.loads(line)
     if not isinstance(row, dict):
         raise ValueError(f"not a JSON object: {line}")
-    datetime.datetime.fromisoformat(row["time"])
+    if datetime.datetime.fromisoformat(row["time"]).tzinfo is None:
+        raise ValueError(f"time has no UTC offset: {row['time']}")
     float(row["cost_usd"])
     return json.dumps(row, separators=(",", ":"))
 

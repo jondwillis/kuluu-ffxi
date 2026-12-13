@@ -130,6 +130,8 @@ def spent(text, now):
     day = week = 0.0
     for entry in review_ledger.rows(text):
         when = datetime.datetime.fromisoformat(entry["time"])
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
         cost = float(entry.get("cost_usd", 0))
         if now - when < datetime.timedelta(days=7):
             week += cost
