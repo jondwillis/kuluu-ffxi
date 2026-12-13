@@ -65,6 +65,11 @@ pub struct SubAreaActivation {
     /// Whether [`Self::active`] came from a running event (opcode 0x75)
     /// rather than the latch. Kuluu does not report an event's interior.
     from_event: bool,
+
+    /// The interior the server last heard of: its zone-in seed or the last report.
+    /// An event's interior is not reported, so the server can still hold an older one
+    /// when the event ends.
+    reported: Option<u32>,
 }
 
 impl SubAreaActivation {
@@ -114,6 +119,7 @@ impl SubAreaActivation {
         self.loadable = loadable;
         self.needs_seed = true;
         self.from_event = false;
+        self.reported = None;
     }
 
     /// Whether this install ships the interior DAT for `id`. A zone that
@@ -130,6 +136,7 @@ impl SubAreaActivation {
         self.loadable.clear();
         self.needs_seed = false;
         self.from_event = false;
+        self.reported = None;
     }
 }
 
@@ -182,6 +189,13 @@ pub fn drive_sub_area_activation(
         }
     };
     if selected == activation.active {
+        if activation.from_event && event.is_none() {
+            activation.from_event = false;
+            if selected != activation.reported {
+                activation.reported = selected;
+                changed_tx.write(SubAreaChanged { sub_area: selected });
+            }
+        }
         return;
     }
 
@@ -205,7 +219,8 @@ pub fn drive_sub_area_activation(
     retire.collision_geometry.set_suppressed(selected);
     let was_event = std::mem::replace(&mut activation.from_event, event.is_some());
     activation.active = selected;
-    if !was_event && event.is_none() {
+    if event.is_none() && (!was_event || selected != activation.reported) {
+        activation.reported = selected;
         changed_tx.write(SubAreaChanged { sub_area: selected });
     }
 
@@ -1019,6 +1034,27 @@ mod doorway_tests {
             Some(SUB_AREA)
         );
         assert!(d.changes().is_empty());
+    }
+
+    /// An event that ends with the player inside an interior reports it, because the
+    /// server never heard of the event's interior and still holds the street.
+    #[test]
+    fn an_event_that_ends_inside_an_interior_reports_it() {
+        let mut d = Doorway::new();
+        set_event(&mut d, None, Some(SUB_AREA as u16));
+        d.walk_to(OUT_IN_THE_STREET);
+        assert!(d.changes().is_empty());
+
+        set_event(&mut d, None, None);
+        d.walk_to(DOORWAY_CENTRE);
+        assert_eq!(
+            d.changes(),
+            vec![SubAreaChanged {
+                sub_area: Some(SUB_AREA)
+            }]
+        );
+        d.walk_to(DOORWAY_CENTRE);
+        assert!(d.changes().is_empty(), "one report for one change");
     }
 
     /// An interior this install does not ship leaves the latch in charge.
