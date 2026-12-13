@@ -62,6 +62,9 @@ pub struct GeneratorCensus {
     pub first_particle_local: Option<Vec3>,
     /// The origin of the first instance.
     pub first_origin: Vec3,
+    /// The yaw of the first instance's attachment frame, in radians about Bevy `+y`. It is the
+    /// rotation a follow-facing generator takes from its actor.
+    pub first_frame_yaw: f32,
     /// Every live particle of every instance, newest first.
     pub elements: Vec<CensusElement>,
 }
@@ -167,6 +170,7 @@ impl ParticleSimulator {
                         first_particle_world: None,
                         first_particle_local: None,
                         first_origin: ffxi_frame(origin),
+                        first_frame_yaw: g.frame_rot.to_euler(EulerRot::YXZ).0,
                         elements: Vec::new(),
                     });
                     rows.len() - 1

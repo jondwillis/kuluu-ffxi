@@ -776,9 +776,6 @@ struct LiveGenerator {
     auto_run: bool,
     // Fixed particle orientation (init_rotation); None = camera billboard.
     orientation: Option<Quat>,
-    // `is_solid_mesh(template)`, resolved once at spawn: whether the linked mesh has extent on
-    // all three axes and can therefore carry the aim-at-eye world orientation.
-    solid_mesh: bool,
     // The mesh entity is a child of the actor root, so vertex positions are
     // built in the actor's FFXI-local frame instead of world space.
     actor_local: bool,
@@ -1067,7 +1064,6 @@ impl LiveGenerator {
     ) -> Self {
         LiveGenerator {
             immediate_parent: None,
-            solid_mesh: is_solid_mesh(&template),
             bound_radius: template_bound_radius(&template, &sprite_frames),
             def,
             template,
@@ -2526,7 +2522,6 @@ pub fn spawn_particle_generators(
                 &mut images,
                 &mut mats,
             );
-            linked.solid_mesh = is_solid_mesh(&template);
             linked.bound_radius = template_bound_radius(&template, &sprite_frames);
             linked.template = template;
             linked.sprite_frames = sprite_frames;
@@ -5081,7 +5076,9 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // (reference-november) writes the sampled z track into the element's scale z each frame, as
 // it does for x and y. The cast-finish column `ge30` grows its height from that track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
-    if g.orientation.is_some() || axial || g.def.billboard == ParticleBillboard::Xz {
+    if axial {
+        axial_depth_scale(g, draw)
+    } else if g.orientation.is_some() || g.def.billboard == ParticleBillboard::Xz {
         draw.tod_scale_z
             .or(draw.track_scale_z)
             .unwrap_or(g.def.init_scale[2])
@@ -5291,13 +5288,18 @@ fn needs_rebuild(built: &MeshKey, next: &MeshKey) -> bool {
 // research/xim Particle.kt computeParticleSpaceOrientationTransform + GLDrawer.kt drawXimParticle — BillBoardType::Camera is not a screen
 // billboard: retail leaves the modelview alone and gives the particle a world orientation that
 // aims its mesh-local +X at the eye, so the mesh stays a solid with all three axes scaled. Only
-// BillBoardType::XYZ replaces the modelview basis with the view basis. `solid_mesh` is what
-// makes that description true of the linked geometry.
+// BillBoardType::XYZ replaces the modelview basis with the view basis.
+//
+// FFXiMain.dll 30261102_0 VA 0x100457A0 applies that aim after the element's own scale and
+// rotation, for every Camera element whatever its mesh. A flat XY quad therefore faces the eye
+// only when its authored rotation turns its normal onto local X. The model 2825 death flare
+// (`fs02`, `fs01`, `ppp1`) and the file 230 sheet `bun4` are XY quads turned -pi/2 about y;
+// the Enigmatic Footprints `kr_a` is a YZ quad with no rotation. A batched sheet keeps the screen
+// basis, because its sub-particle cloud is laid out in that basis.
 fn is_axial_camera_billboard(g: &LiveGenerator) -> bool {
     g.def.billboard == ParticleBillboard::Camera
         && g.orientation.is_none()
-        && !g.actor_local
-        && g.solid_mesh
+        && !is_batched_sheet(&g.def)
 }
 
 // The distance from the particle centre to the farthest vertex any frame of this generator can
@@ -5344,22 +5346,6 @@ fn generator_bounds(
         hi = hi.max(draw.world + r);
     }
     Some(bevy::camera::primitives::Aabb::from_min_max(lo, hi))
-}
-
-// A template with no extent on some axis is a flat authored sprite quad — every D3M billboard
-// and SpriteSheet frame is an XY rectangle whose vertices carry z exactly 0, so its only face
-// normal is the axis it is missing. Aiming such a quad's local +X at the eye lays its plane
-// along the view ray and it draws edge-on, which is why the aim-at-eye rotation describes only
-// the solids retail links to a Camera generator (the `suns`/`moon`/`hdhu` glow domes, thin in x
-// and round in y/z).
-fn is_solid_mesh(template: &SpriteTemplate) -> bool {
-    let mut lo = Vec3::splat(f32::INFINITY);
-    let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    for p in &template.positions {
-        lo = lo.min(*p);
-        hi = hi.max(*p);
-    }
-    (hi - lo).cmpgt(Vec3::ZERO).all()
 }
 
 // research/xim Particle.kt `applyMovementOrientation`, with the direction supplied by
@@ -5420,23 +5406,9 @@ fn movement_orientation(movement: Vec3) -> Quat {
     Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
 }
 
-/// True for a sprite quad authored in the YZ plane: no extent in x, extent in z.
-/// Its face normal is local x. The Enigmatic Footprints sparkle `kr_a` and glow
-/// `pou ` are such quads; drawn as XY sprites they are edge-on to the camera and
-/// 8 units deep.
-fn faces_local_x(template: &SpriteTemplate) -> bool {
-    let mut lo = Vec3::splat(f32::INFINITY);
-    let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    for p in &template.positions {
-        lo = lo.min(*p);
-        hi = hi.max(*p);
-    }
-    hi.x == lo.x && hi.z > lo.z
-}
-
-/// The z-axis scale of a YZ sprite quad: the armed time-of-day track, else the
+/// The z-axis scale of an axial camera billboard: the armed time-of-day track, else the
 /// life-progress track, else the init z-scale carried through the x-axis growth.
-fn yz_sprite_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
+fn axial_depth_scale(g: &LiveGenerator, draw: &ParticleDraw) -> f32 {
     let [init_x, _, init_z] = g.def.init_scale;
     draw.tod_scale_z.or(draw.track_scale_z).unwrap_or_else(|| {
         if init_x > 0.0 {
@@ -5456,10 +5428,12 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
     let mut factors = Vec::with_capacity(n * verts_per);
     let mut indices = Vec::with_capacity(n * g.template.indices.len());
     let axial = is_axial_camera_billboard(g);
-    let yz_sprite = !axial
-        && g.orientation.is_none()
-        && g.def.billboard == ParticleBillboard::Camera
-        && faces_local_x(&g.template);
+    // A local-frame generator aims at the eye seen from that frame.
+    let eye = if g.actor_local {
+        g.entity_world.affine().inverse().transform_point3(cam.pos)
+    } else {
+        cam.pos
+    };
     let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
         .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
 
@@ -5486,7 +5460,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
         );
         let rot = if axial {
-            axial_camera_rotation(draw.world, cam.pos, g.vel_basis)
+            axial_camera_rotation(draw.world, eye, g.vel_basis)
+                * particle_rotation(p, g.def.moon_phase_sprite)
         } else if g.orientation.is_some() {
             particle_rotation(p, g.def.moon_phase_sprite)
         } else if movement_bb {
@@ -5565,16 +5540,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                // A YZ sprite turns its face normal, local x, to the view axis.
-                let local = if yz_sprite {
-                    Vec3::new(
-                        -tp.z * yz_sprite_depth_scale(g, &draw),
-                        tp.y * draw.scale.y,
-                        0.0,
-                    )
-                } else {
-                    Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
-                } * g.model_fit;
+                let local =
+                    Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz) * g.model_fit;
                 let oriented = orient(local);
                 positions.push((centre + oriented).to_array());
                 uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
@@ -6267,7 +6234,6 @@ mod tests {
             entity: Entity::PLACEHOLDER,
             auto_run: false,
             orientation: None,
-            solid_mesh: false,
             actor_local: false,
             vel_basis: Vec3::ONE,
             origin_routine: None,
@@ -6478,7 +6444,6 @@ mod tests {
             let mut g = live(d, 0.0);
             g.template.positions = vec![Vec3::new(0.5, -1.0, -2.0); 3];
             g.orientation = None;
-            g.solid_mesh = false;
             g.actor_local = actor_local;
             g.vel_basis = if actor_local {
                 Vec3::ONE
@@ -10157,7 +10122,6 @@ mod tests {
         let mut g = celestial(d);
         g.vel_basis = ZONE_VEL_BASIS;
         // The glow domes this stands in for are solids; `local` is one dome vertex.
-        g.solid_mesh = true;
         g.template = SpriteTemplate {
             positions: vec![local],
             uvs: vec![[0.0, 0.0]],
@@ -10457,7 +10421,8 @@ mod tests {
     #[test]
     fn camera_billboard_applies_the_authored_z_scale() {
         const Z_SCALE: f32 = 100.0;
-        let g = axial_celestial([40.0, 30.0, Z_SCALE], Vec3::Z);
+        let mut g = axial_celestial([40.0, 30.0, Z_SCALE], Vec3::Z);
+        g.particles[0].scale = Vec2::new(40.0, 30.0);
         let (positions, _) = rebuilt(
             &g,
             CameraView {
@@ -10474,7 +10439,6 @@ mod tests {
     fn a_yz_sprite_quad_turns_its_face_to_the_view() {
         const SCALE: [f32; 3] = [0.5, 0.25, 0.125];
         let mut g = axial_celestial(SCALE, Vec3::ZERO);
-        g.solid_mesh = false;
         g.particles[0].scale = Vec2::new(SCALE[0], SCALE[1]);
         g.template = SpriteTemplate {
             positions: vec![
@@ -10523,7 +10487,6 @@ mod tests {
         )
         .expect("its linked mesh resolves");
         let mut g = celestial(def);
-        g.solid_mesh = is_solid_mesh(&template);
         g.template = template;
         g.sprite_frames = sprite_frames;
         g.draw_path = draw_path;
@@ -10570,60 +10533,104 @@ mod tests {
     // puts its one face along the view ray and it draws edge-on, so it keeps the screen
     // billboard (kuluu-fjd3). Skips without a retail install.
     #[test]
-    fn only_a_solid_mesh_takes_the_axial_camera_path() {
-        const SUN_DOME_ZONE: u32 = 210;
-        const SUN_DOME_GEN: [u8; 4] = *b"sun0";
-        const SPRITE_SHEET_ZONE: u32 = 230;
-        const SPRITE_SHEET_GEN: [u8; 4] = *b"bun4";
-        // Along +Z so the eye direction is that axis to well inside FACING, and inside
-        // bun4's authored sec3 0x2E draw-distance band (near 20 / far 30), beyond which the
-        // sheet is culled from the draw list.
+    fn every_camera_element_aims_its_turned_mesh_at_the_eye() {
+        const SUN_DOME: (u32, [u8; 4]) = (210, *b"sun0");
+        // Flat XY quads turned -pi/2 about y: a zone sprite sheet and the model 2825 death flare.
+        const FLAT_QUADS: [(u32, [u8; 4]); 3] =
+            [(230, *b"bun4"), (53120, *b"fs02"), (53120, *b"ppp1")];
+        // A YZ quad with no authored rotation.
+        const YZ_QUAD: (u32, [u8; 4]) = (52621, *b"kir0");
+        // Inside bun4's sec3 0x2E draw-distance band (near 20 / far 30), beyond which the sheet
+        // is culled from the draw list.
         const EYE_DISTANCE: f32 = 15.0;
         const FACING: f32 = 0.999;
 
-        let (Some(dome_assets), Some(sheet_assets)) = (
-            retail_assets(SUN_DOME_ZONE),
-            retail_assets(SPRITE_SHEET_ZONE),
-        ) else {
+        let generator = |(file, name): (u32, [u8; 4])| {
+            let assets = retail_assets(file)?;
+            let mut g = zone_generator(&assets, &name);
+            g.particles[0].rotation = Vec3::from_array(g.def.init_rotation);
+            Some((name, g))
+        };
+        let Some((_, dome)) = generator(SUN_DOME) else {
             return;
         };
-        let dome = zone_generator(&dome_assets, &SUN_DOME_GEN);
-        let sheet = zone_generator(&sheet_assets, &SPRITE_SHEET_GEN);
-
-        for g in [&dome, &sheet] {
-            assert_eq!(g.def.billboard, ParticleBillboard::Camera);
-            assert!(g.orientation.is_none());
+        let mut quads = Vec::new();
+        for gen in FLAT_QUADS.into_iter().chain([YZ_QUAD]) {
+            let Some(found) = generator(gen) else {
+                return;
+            };
+            quads.push(found);
         }
-        assert!(
-            is_solid_mesh(&dome.template),
-            "the suns dome has extent on all three axes"
-        );
-        assert!(
-            !is_solid_mesh(&sheet.template),
-            "the chob sheet frame is a flat xy quad"
-        );
-        assert!(is_axial_camera_billboard(&dome));
-        assert!(!is_axial_camera_billboard(&sheet));
 
-        let eye = |z: f32| CameraView {
+        let eye = |pos: Vec3| CameraView {
             rot: Quat::IDENTITY,
-            pos: Vec3::new(0.0, 0.0, z),
+            pos,
         };
-        // An identity camera rotation leaves the sheet's authored +Z normal alone, which is what
-        // an eye on the +Z axis sees; the axial rotation swings that normal to +X instead.
-        let (positions, _) = rebuilt(&sheet, eye(EYE_DISTANCE));
-        let normal = (positions[1] - positions[0])
-            .cross(positions[2] - positions[0])
-            .normalize();
-        assert!(
-            normal.dot(Vec3::Z).abs() > FACING,
-            "the flat sheet faces the eye, normal {normal}"
-        );
-
-        // The dome does carry the aim-at-eye orientation, so its drawn vertices move with the eye.
+        assert!(is_axial_camera_billboard(&dome));
         assert_ne!(
-            rebuilt(&dome, eye(EYE_DISTANCE)).0,
-            rebuilt(&dome, eye(-EYE_DISTANCE)).0
+            rebuilt(&dome, eye(Vec3::Z * EYE_DISTANCE)).0,
+            rebuilt(&dome, eye(Vec3::Z * -EYE_DISTANCE)).0,
+            "the dome's drawn vertices move with the eye"
+        );
+        for (name, g) in &quads {
+            let name = String::from_utf8_lossy(name);
+            assert_eq!(g.def.billboard, ParticleBillboard::Camera, "{name}");
+            assert!(is_axial_camera_billboard(g), "{name}");
+            for dir in [Vec3::Z, Vec3::X, Vec3::new(1.0, 1.0, 1.0).normalize()] {
+                let (positions, _) = rebuilt(g, eye(dir * EYE_DISTANCE));
+                let normal = (positions[1] - positions[0])
+                    .cross(positions[2] - positions[0])
+                    .normalize();
+                assert!(
+                    normal.dot(dir).abs() > FACING,
+                    "{name} faces an eye along {dir}, normal {normal}"
+                );
+            }
+        }
+    }
+
+    // A generator spawned under an actor root writes vertices in the root's frame. Its aim
+    // must use the eye seen from that frame, so the same quad faces the same world eye.
+    #[test]
+    fn an_actor_local_camera_element_aims_at_the_eye_in_its_frame() {
+        const FACING: f32 = 0.999;
+        let mut g = axial_celestial([1.0; 3], Vec3::ZERO);
+        g.particles[0].scale = Vec2::ONE;
+        g.particles[0].rotation = Vec3::new(0.0, -std::f32::consts::FRAC_PI_2, 0.0);
+        g.template = SpriteTemplate {
+            positions: vec![
+                Vec3::new(-1.0, -1.0, 0.0),
+                Vec3::new(1.0, -1.0, 0.0),
+                Vec3::new(1.0, 1.0, 0.0),
+            ],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::ONE; 3],
+            normals: Vec::new(),
+        };
+        g.actor_local = true;
+        g.vel_basis = Vec3::ONE;
+        let root = Transform::from_translation(Vec3::new(5.0, 0.0, -3.0))
+            .with_rotation(Quat::from_rotation_y(0.7))
+            .with_scale(Vec3::new(1.0, -1.0, -1.0));
+        g.entity_world = GlobalTransform::from(root);
+        let eye = Vec3::new(5.0, 2.0, 12.0);
+        let (positions, _) = rebuilt(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: eye,
+            },
+        );
+        let world: Vec<Vec3> = positions
+            .iter()
+            .map(|&v| g.entity_world.transform_point(v))
+            .collect();
+        let normal = (world[1] - world[0]).cross(world[2] - world[0]).normalize();
+        let toward_eye = (eye - root.translation).normalize();
+        assert!(
+            normal.dot(toward_eye).abs() > FACING,
+            "normal {normal}, eye direction {toward_eye}"
         );
     }
 
@@ -11148,7 +11155,6 @@ mod tests {
         let mut g = celestial(def);
         g.tracks = GeneratorTracks::resolve(&def, NO_LOCAL_DIR, &assets, None);
         g.particles[0].scale = Vec2::new(def.init_scale[0], def.init_scale[1]);
-        g.solid_mesh = true;
         assert!(
             is_axial_camera_billboard(&g),
             "sun3 is an axial camera billboard"
