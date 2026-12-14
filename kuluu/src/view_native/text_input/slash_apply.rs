@@ -1,10 +1,18 @@
 mod game;
-mod tooling;
+pub(super) mod tooling;
 use super::*;
 use crate::view_native::client_options::OptionCommandIssued;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::CommandFeedback;
+use crate::view_native::slash_commands::DiagnosticsOutcome;
 use kuluu_render::ParityValue;
+
+/// Writers for the typed outcome messages that feature plugins apply in
+/// `SlashSystems::Apply`.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct FeatureOutcomes<'w> {
+    diagnostics: MessageWriter<'w, DiagnosticsOutcome>,
+}
 
 #[derive(Default)]
 pub(super) struct SlashApplyReceipt {
@@ -50,7 +58,6 @@ pub(super) fn apply_slash_outcome(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut crate::view_native::navmesh_overlay::NavmeshOverlayVisible,
     navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
     bindings: &mut Bindings,
@@ -58,7 +65,7 @@ pub(super) fn apply_slash_outcome(
     #[cfg(unix)] agent_paused: Option<&crate::view_native::AgentPaused>,
     session_event_tx: Option<&crate::view_native::SessionEventTx>,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) -> SlashApplyReceipt {
     #[cfg(not(unix))]
     let _ = session_event_tx;
@@ -97,18 +104,10 @@ pub(super) fn apply_slash_outcome(
         ),
         outcome => (outcome, None),
     };
-    let outcome = match tooling::apply_tooling_outcome(
-        outcome,
-        target,
-        cmd_tx,
-        scene_state,
-        navmesh_visible,
-        slash_writers,
-        draw_distance,
-    ) {
-        None => return SlashApplyReceipt::default(),
-        Some(outcome) => outcome,
-    };
+    if tooling::is_tooling_outcome(&outcome) {
+        outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
+        return SlashApplyReceipt::default();
+    }
     let mut receipt = SlashApplyReceipt::default();
     let Some(outcome) = game::apply_game_outcome(
         outcome,

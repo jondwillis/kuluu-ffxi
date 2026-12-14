@@ -17,7 +17,16 @@ use crate::view_native::command_surface::{
 };
 
 mod diagnostics;
-pub use diagnostics::DiagnosticsCommandsPlugin;
+pub use diagnostics::{DiagnosticsCommandsPlugin, DiagnosticsOutcome, DiagnosticsOutcomePlugin};
+
+/// Orders slash-command handling. The chat editor parses a line and writes
+/// feature outcome messages in `Parse`; each feature plugin applies its own
+/// messages in `Apply`, later in the same frame.
+#[derive(bevy::prelude::SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SlashSystems {
+    Parse,
+    Apply,
+}
 #[cfg(test)]
 use diagnostics::*;
 mod emotes;

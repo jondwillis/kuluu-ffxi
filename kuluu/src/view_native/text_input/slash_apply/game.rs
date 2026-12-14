@@ -167,9 +167,8 @@ mod tests {
     use super::*;
     use crate::view_native::{text_input::ChatInputPlugin, AppPhase};
 
-    #[test]
-    fn typed_sit_submits_a_sit_command_and_mirrors_the_stance() {
-        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+    fn submit(line: &str) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
         let mut app = super::super::super::cs_input_lock_tests::gate_app(tx);
         app.insert_resource(InputMode::World)
             .add_plugins(bevy::state::app::StatesPlugin)
@@ -179,7 +178,7 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::InGame);
         app.update();
-        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/sit")));
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix(line)));
         app.world_mut()
             .resource_mut::<Messages<KeyboardInput>>()
             .write(KeyboardInput {
@@ -191,6 +190,12 @@ mod tests {
                 window: Entity::PLACEHOLDER,
             });
         app.update();
+        (app, rx)
+    }
+
+    #[test]
+    fn typed_sit_submits_a_sit_command_and_mirrors_the_stance() {
+        let (app, mut rx) = submit("/sit");
         assert!(matches!(
             rx.try_recv(),
             Ok(AgentCommand::Sit {
@@ -202,6 +207,18 @@ mod tests {
                 .resource::<kuluu_render::combat_stance::RestStance>()
                 .kind,
             kuluu_render::combat_stance::RestKind::Sit
+        );
+    }
+
+    /// The receipt keeps the editor text when the chat route is unavailable.
+    #[test]
+    fn unavailable_chat_route_retains_the_editor_line() {
+        let (app, mut rx) = submit("/linkshell hello");
+        assert!(rx.try_recv().is_err());
+        let mode = app.world().resource::<InputMode>();
+        assert!(
+            matches!(mode, InputMode::Chat(b) if b.text.contains("hello")),
+            "{mode:?}"
         );
     }
 }

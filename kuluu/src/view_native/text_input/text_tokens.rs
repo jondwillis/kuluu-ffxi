@@ -26,8 +26,8 @@ use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
 use super::{
-    apply_chat_action, gather_filtered_sub_targets, ChatAction, CommandTx, KeyEventStreams,
-    KeybindsStateRes, NavmeshOverlay, SessionGates, SlashWriters,
+    apply_chat_action, gather_filtered_sub_targets, ChatAction, CommandTx, FeatureOutcomes,
+    KeyEventStreams, KeybindsStateRes, NavmeshOverlay, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::SlashOutcome;
 use kuluu_session::state::AgentCommand;
@@ -141,7 +141,7 @@ struct HeldLinePick<'w, 's> {
     navmesh: NavmeshOverlay<'w>,
     session_gates: SessionGates<'w>,
     slash_writers: SlashWriters<'w, 's>,
-    draw_distance: ResMut<'w, kuluu_render::dat_mzb::DrawDistance>,
+    outcomes: FeatureOutcomes<'w>,
     cutscene_mode: Res<'w, kuluu_render::cutscene::CutsceneMode>,
 }
 
@@ -163,7 +163,7 @@ fn held_line_pick_system(
         mut navmesh,
         session_gates,
         mut slash_writers,
-        mut draw_distance,
+        mut outcomes,
         cutscene_mode,
     } = p;
     let pad: Vec<Key> = events.pad.read().map(|e| e.0.logical_key.clone()).collect();
@@ -240,7 +240,7 @@ fn held_line_pick_system(
                     session_gates.session_event_tx.as_deref(),
                     fishing_gate,
                     &mut slash_writers,
-                    &mut draw_distance,
+                    &mut outcomes,
                 );
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
                     tokens.pick = None;
