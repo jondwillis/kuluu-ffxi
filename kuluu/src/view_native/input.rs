@@ -5703,6 +5703,16 @@ mod tests {
     /// locked look-at in the pose pass, which keeps the head and chest on the target through a side
     /// step. Without it a walker that squares correctly on the target still leaves them off it.
     #[test]
+    fn locked_side_step_covers_the_reference_arc_in_one_and_a_half_seconds() {
+        // Live 2026-12-14: the reference side-step chord over a 1.5 s hold was 5.58 yalms,
+        // and Kuluu sampled 5.57 at 30 fps (docs/locked-strafe-observation-20261214.md).
+        let yps = move_step_speed_yps(Some(MoveDirId::Side), 50, 1.0, false);
+        let frames = (1.5_f32 * 30.0) as u32;
+        let covered: f32 = (0..frames).map(|_| yps / 30.0).sum();
+        assert!((covered - 5.625).abs() < 0.01, "got {covered}");
+    }
+
+    #[test]
     fn locked_side_step_reports_the_lock_in_pose_intent() {
         use kuluu_render::combat_stance::SelfMoveIntent;
         let mut drive = MoveDrive::new();
