@@ -3,11 +3,11 @@
   {
    "family": "camera",
    "scenario": "Camera framing in the Carpenters’ Landing reeds",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.1",
-   "evidence": "artifacts/parity-survey-20261111/pairs/f8.png and nat-sh23/z2b.png, z2c.png; ref-sh22/nat-sh23, 2026-11-13",
-   "reason_class": "needs-fix",
-   "reason": "In the reed sample Kuluu's camera sits inside or under the character model. The Fort Ghelsba wall sample shows similarly close framing in both clients.",
+   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json cases \"Reeds zone-in\" and \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-14 with the same !pos on both clients: at the reeds the eye is 1.256 (reference) vs 1.217 (Kuluu) behind and 1.14 vs 1.13 above the feet; with the bank 0.75 behind, 0.468 vs 0.467. Both frames show the same close rear view with reeds in front. The 2026-11-13 Kuluu sample was ungrounded. The reference FOV is narrower (scored on its own row, kuluu-next-fk50.90); fade layering at the bank is its own row (kuluu-next-dwfc.5.35).",
    "identity": "november"
   },
   {
@@ -175,6 +175,26 @@
    "reason": "Reference flips the reset camera to the open side when the behind eye is blocked; Kuluu always resets behind.",
    "reason_class": "needs-fix",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31.1",
+   "scenario": "Camera eye in a narrow Zeruhn Mines tunnel crack (!pos -89.688 6.585 -212.458 172, heading 0)",
+   "status": "different",
+   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Zeruhn Mines tunnel wall, settled pose\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
+   "reason_class": "needs-fix",
+   "reason": "The reference eye stays straight behind at 1.558 (MZB hit 2.06 minus 0.5). Kuluu's side clearance moves it sideways to bearing 185, and it settles at 1.218. Neither client puts the camera inside the character here."
+  },
+  {
+   "family": "camera",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.35",
+   "scenario": "Near-camera faded player at eye distance 0.47: one depth-resolved translucent body (Carpenters’ Landing !pos -181.0 -1.9 -131.4 2)",
+   "status": "different",
+   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Reeds, bank 0.75 behind\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
+   "reason_class": "needs-fix",
+   "reason": "Both eyes are 0.47 behind (fade factor about 0.89). The reference draws only the near surface of the back. Kuluu shows the far-side chest, arms and belt through it, a ghosted double body."
   }
  ]
 }
