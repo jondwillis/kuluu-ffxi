@@ -1,0 +1,14 @@
+{
+ "name": "self-idle-height-zone103",
+ "specs": [
+  "actor_pos[index=1025].pos.height"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "",
+ "recorded_at": 1797286148,
+ "ref": {
+  "actor_pos[index=1025].pos.height": 2.806
+ },
+ "ref_missing": []
+}
