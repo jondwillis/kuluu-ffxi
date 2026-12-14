@@ -788,6 +788,15 @@
    "evidence": "Kuluu: branch impl-cc-w-z4, debug native-window build, --menu-profile baseline, local server slot 1, synthetic provider, GM !pos x -8 y 231 fall, height read from published_self_pose; reference: values recorded in kuluu-next-0cy.5 notes (not relaunched); impl-cc-w-z4 2026-12-13",
    "reason": "Kuluu settles at -2.0 at (29.165,4.835), (30.2,3.8), (32.4,1.6), (33.4,0.6), -1.75 at (27,7) and 0 at (24,10), each equal to the recorded reference height within 0.05. Before the fix the first three read 0.",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Locked-on side step start and stop: Mithra upper-body twist (joint 36) blend",
+   "status": "matched",
+   "bead": "kuluu-next-2z6w.11",
+   "evidence": "Kuluu: branch impl-w-z12 commit 6d75d7340, build sha256 45272ef6, --menu-profile baseline, local server slot 0, Lobbymithk (zone 230) locked on 17719433, key-drive numpad6 1.0 s, numpad4 1.0 s, numpad6 0.25 s, KULUU_BONE_LOG=2,36 joint 36 local angle from j=2/j=36 world axes (build/w-z12/kuluu3.log); offline test mithras_side_step_only_bone_snaps_in_and_fades_out_as_the_reference_does; reference: docs/skeletal-marked-bone-blend-observations.json (not relaunched); impl-w-z12 2026-12-14",
+   "reason": "Start: Kuluu takes the full key on the first blend frame (40.18 deg vs reference 40). Stop: 34.70, 29.69, 24.62, 19.68, 14.20, 9.66, 5.27, 0 vs reference 35.07, 30.08, 25.05, 20.00, 14.95, 9.92, 4.93, 0 at ~28 fps live frame times; tap and left step give the same shape. Before the fix the start faded in from rest and the stop fade was squared.",
+   "identity": "november"
   }
  ]
 }

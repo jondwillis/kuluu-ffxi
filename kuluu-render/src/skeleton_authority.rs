@@ -4,15 +4,19 @@
 //! motion a cutscene opcode asked for runs through it unchanged:
 //!
 //! - The pose is the clips': the coordinator's records, written the way retail writes them.
-//! - No bone changes hands faster than the request that moved it. A bone's source is the slot that writes it and that
-//!   slot's clip. When it changes (a slot takes a bone nothing wrote, lets one go to rest, hands one to another slot,
-//!   or has its clip swapped in with no blend) the bone is carried from where it stood to its new record over that
-//!   request's blend. Only a request that asks for no blend gets none.
-//! - A bone only the outgoing clip of a running blend keys is on its way to whoever writes it once the blend lands:
-//!   the layers under its slot, or nothing, which rests it. It goes there with the blend. The sampler keeps the
-//!   outgoing key outright to the end of the fade and lets go on the landing frame, which on a rig whose side step is
-//!   the only motion keying the upper body's root (Mithra's joint 36) holds the whole torso in the strafe twist for
-//!   the length of the stop and then drops it.
+//! - A bone that both clips of its slot's blend list is the sampler's to hand over, and this pass adds nothing to it.
+//!   A clip that lists a bone only to mark its channels still takes part in the merge. The reference shows this on
+//!   Mithra's joint 36, which only the side steps key and the idles mark
+//!   (`docs/skeletal-marked-bone-blend-observations.json`). On a stop the bone fades to rest across the whole blend as
+//!   the normalized weighted sum. On a start it takes the full side-step key on the first blend frame. The sampler's
+//!   records already do both, so a carry or hand-on here would fade the stop twice and fade the start in from rest.
+//! - Otherwise no bone changes hands faster than the request that moved it. A bone's source is the slot that writes it
+//!   and that slot's clip. When it changes (a slot takes a bone nothing wrote, lets one go to rest, hands one to
+//!   another slot, or has its clip swapped in with no blend) the bone is carried from where it stood to its new record
+//!   over that request's blend. Only a request that asks for no blend gets none. This smoothing covers bones a clip
+//!   does not list at all, which the reference has not been observed on.
+//! - A bone only the outgoing clip of a running blend lists is on its way to whoever writes it once the blend lands:
+//!   the layers under its slot, or nothing, which rests it. It goes there with the blend.
 //! - Out of a clip that plays once and has played out (a weapon draw or sheathe, an action's motion), bones change
 //!   hands exactly as the clips write them. That clip was authored to end where the next motion takes over; carrying
 //!   its handover on top kept the weapon moving after the draw or sheathe had finished, as if it played again.
@@ -28,7 +32,7 @@
 
 use bevy::math::{Mat4, Quat, Vec3};
 use ffxi_actor::animation::{
-    BonePoseScratch, SkeletonAnimationCoordinator, SkeletonAnimator, TransitionParams,
+    BonePoseScratch, PreviousSide, SkeletonAnimationCoordinator, SkeletonAnimator, TransitionParams,
 };
 use ffxi_actor::look_bend::{self, BendFrame, POSE_FORWARD};
 use ffxi_actor::skeleton_instance::{PoseScratch, RootTransform};
@@ -389,17 +393,21 @@ impl SkeletonAuthority {
         self.carried.resize(bone_count, None);
         let mut carrying = false;
         for bone in 0..bone_count {
-            let (writer, record, handed) = match input {
+            let watch = &mut self.bones[bone];
+            let (writer, record, handed, sampled) = match input {
                 AuthorityInput::Native { clips, motions } => {
                     let writer = clips.writer(bone);
-                    let (record, handed) = handed_on(motions, writer, bone, clips.get(bone));
-                    (writer, record, handed)
+                    if sampler_hands_over(motions, writer.or(watch.writer), bone) {
+                        (writer, clips.get(bone), None, true)
+                    } else {
+                        let (record, handed) = handed_on(motions, writer, bone, clips.get(bone));
+                        (writer, record, handed, false)
+                    }
                 }
-                AuthorityInput::Prepared(frame) => (None, frame.record(bone), None),
+                AuthorityInput::Prepared(frame) => (None, frame.record(bone), None, false),
             };
-            let watch = &mut self.bones[bone];
             let handover = match (watch.writer, writer) {
-                _ if !primed => None,
+                _ if !primed || sampled => None,
                 (None, Some(_)) => Some(Handover::Taken),
                 (Some(_), None) => Some(Handover::Dropped),
                 (Some(was), Some(now)) if was != now => Some(Handover::Moved),
@@ -583,6 +591,38 @@ impl SkeletonAuthority {
                     .map_or_else(|| "-".to_string(), |share| format!("{share:.2}")),
             ),
             None => format!("law={law}"),
+        }
+    }
+}
+
+/// Whether `slot` runs a blend whose incoming and outgoing clips both list `bone`, keyed or only marked. The
+/// sampler's merge then moves the bone between them itself (see the module docs).
+fn sampler_hands_over(
+    motions: &SkeletonAnimationCoordinator,
+    slot: Option<usize>,
+    bone: usize,
+) -> bool {
+    let Some(blend) = slot
+        .and_then(|slot| motions.animations.get(slot))
+        .and_then(Option::as_ref)
+        .and_then(|layer| layer.transition.as_ref())
+    else {
+        return false;
+    };
+    lists(&blend.next.animation, bone) && outgoing_lists(&blend.previous, bone)
+}
+
+fn lists(clip: &ffxi_dat::skel_anim::SkeletonAnimation, bone: usize) -> bool {
+    u32::try_from(bone).is_ok_and(|joint| clip.key_frame_sets.contains_key(&joint))
+}
+
+/// A frozen snapshot keeps records, not the clip's channel list, so it lists only the bones it froze a record for.
+fn outgoing_lists(previous: &PreviousSide, bone: usize) -> bool {
+    match previous {
+        PreviousSide::Live(context) => lists(&context.animation, bone),
+        PreviousSide::Frozen(snapshot) => snapshot.holds(bone),
+        PreviousSide::Blending(blend) => {
+            lists(&blend.next.animation, bone) || outgoing_lists(&blend.previous, bone)
         }
     }
 }

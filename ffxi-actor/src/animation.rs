@@ -728,6 +728,11 @@ impl AnimationSnapshot {
     fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
         self.joint_snapshots.get(&joint).copied()
     }
+
+    /// Whether the snapshot froze a record for `joint`.
+    pub fn holds(&self, joint: usize) -> bool {
+        self.joint_snapshots.contains_key(&joint)
+    }
 }
 
 /// The outgoing side of a crossfade. Live layers continue sampling under the blend.

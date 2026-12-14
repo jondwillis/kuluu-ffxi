@@ -11759,7 +11759,9 @@ mod pose_resolution_tests {
     }
 
     /// The upper-body side-step layer claims Mithra's spine base; its idle layer does not.
-    /// Entering and leaving that layer must transfer the bone without a visible discontinuity.
+    /// Leaving that layer must transfer the bone without a visible discontinuity. Entering it may snap only the bones
+    /// the idle lists with marked channels: the reference takes their full side-step key on the first blend frame
+    /// (`docs/skeletal-marked-bone-blend-observations.json`). Every other bone must blend in.
     /// Lower-body marker records do not establish upper-body admission.
     #[test]
     fn a_locked_side_step_hands_over_the_bones_only_it_keys_with_its_blends() {
@@ -11806,6 +11808,19 @@ mod pose_resolution_tests {
             .collect();
         let idle_ticks = 60_usize;
         let settle_ticks = (LOCOMOTION_XFADE_IN / DT) as usize;
+        let idle_marked: std::collections::BTreeSet<usize> = loaded
+            .all_animations()
+            .iter()
+            .filter(|clip| clip.id.as_str().starts_with("idl") && clip.id.final_digit() == Some(1))
+            .flat_map(|clip| clip.key_frame_sets.keys().map(|&joint| joint as usize))
+            .filter(|joint| side_only.contains(joint))
+            .collect();
+        assert!(
+            idle_marked.contains(&36),
+            "Mithra's idle should mark joint 36"
+        );
+        // The step series starts 5 ticks before the side step, so entry 5 is the step into its first tick.
+        let start_step = 5_usize;
 
         for strafe_ticks in [78_usize, 120, 186] {
             let release_at = idle_ticks + strafe_ticks;
@@ -11873,6 +11888,9 @@ mod pose_resolution_tests {
             for &joint in &parented {
                 let series = &steps[joint];
                 for tick in 1..series.len().saturating_sub(1) {
+                    if tick == start_step && idle_marked.contains(&joint) {
+                        continue;
+                    }
                     let spike = series[tick] - series[tick - 1].max(series[tick + 1]);
                     if spike > SPIKE_LIMIT_DEG {
                         spikes.push((joint, spike, tick));
@@ -11892,6 +11910,82 @@ mod pose_resolution_tests {
                         *tick as i64 - 5 - strafe_ticks as i64
                     ))
                     .collect::<Vec<_>>()
+            );
+        }
+    }
+
+    /// Mithra's joint 36 is keyed only by her side steps; her idles list it with every rotation channel marked. The
+    /// reference fades it to rest across the whole stop blend and takes the full side-step key on the first frame of
+    /// a start (`docs/skeletal-marked-bone-blend-observations.json`, read at 30 fps, both directions, a 1 s strafe and
+    /// a tap). The shown pose must follow that series, not a hold-and-drop or a fade-in from rest.
+    #[test]
+    fn mithras_side_step_only_bone_snaps_in_and_fades_out_as_the_reference_does() {
+        // Degrees from rest on each frame of the reference's stop blend, from its first frame to landing.
+        const REFERENCE_STOP_DEG: [f32; 8] = [35.07, 30.08, 25.05, 20.0, 14.95, 9.92, 4.93, 0.0];
+        const REFERENCE_KEY_DEG: f32 = 40.0;
+        // The reference series is printed to two decimals; the readback derives it from world matrices.
+        const TOLERANCE_DEG: f32 = 0.1;
+        const IDLE_TICKS: usize = 30;
+        const JOINT: usize = 36;
+
+        let Some(loaded) = load_mithra() else { return };
+        let parent = loaded.skeleton.joints[JOINT].parent.unwrap();
+        let local = |pose: &[Mat4]| pose[parent].inverse() * pose[JOINT];
+        let bind = ffxi_actor::skeleton_instance::pose_world(
+            &loaded.skeleton,
+            |_| None,
+            RootTransform::identity(),
+            &[],
+        );
+        let from_rest = |pose: &[Mat4]| {
+            let (_, turn, _) =
+                (local(&bind).inverse() * local(pose)).to_scale_rotation_translation();
+            (2.0 * turn.w.abs().clamp(0.0, 1.0).acos()).to_degrees()
+        };
+        // 30 ticks is the reference's 1 s hold; 8 is its 0.25 s tap.
+        for (side, strafe_ticks) in [
+            (PoseState::StrafeLeft, 30_usize),
+            (PoseState::StrafeRight, 30),
+            (PoseState::StrafeRight, 8),
+        ] {
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            actor.locked_on = true;
+            let release_at = IDLE_TICKS + strafe_ticks;
+            let mut series = Vec::new();
+            for tick in 0..release_at + REFERENCE_STOP_DEG.len() + 4 {
+                actor.inputs = inputs_for_pose(
+                    if (IDLE_TICKS..release_at).contains(&tick) {
+                        side
+                    } else {
+                        PoseState::Idle
+                    },
+                    false,
+                );
+                advance_actor_pose(
+                    &mut actor,
+                    1.0,
+                    crate::look_at_gates::LookState::Aiming,
+                    None,
+                    None,
+                    false,
+                    None,
+                );
+                series.push(from_rest(actor.world_pose()));
+            }
+            let expected = |tick: usize| match tick {
+                t if t < IDLE_TICKS => 0.0,
+                t if t < release_at => REFERENCE_KEY_DEG,
+                t => REFERENCE_STOP_DEG[(t - release_at).min(REFERENCE_STOP_DEG.len() - 1)],
+            };
+            let off: Vec<String> = series
+                .iter()
+                .enumerate()
+                .filter(|&(tick, deg)| (deg - expected(tick)).abs() > TOLERANCE_DEG)
+                .map(|(tick, deg)| format!("tick {tick}: {deg:.2} vs {:.2}", expected(tick)))
+                .collect();
+            assert!(
+                off.is_empty(),
+                "{side:?} for {strafe_ticks} ticks left the reference series: {off:?}"
             );
         }
     }
