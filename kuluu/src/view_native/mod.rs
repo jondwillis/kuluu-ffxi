@@ -8,6 +8,7 @@ pub mod camera_collision;
 mod camera_trace;
 #[cfg(feature = "change-trace")]
 mod change_trace;
+mod chord_nav;
 pub mod client_options;
 pub mod collision_bvh;
 pub mod command_feedback;
@@ -702,6 +703,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         HudPlugin,
         MousePlugin,
         menu_right_click::MenuRightClickCancelPlugin,
+        chord_nav::ChordNavPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,

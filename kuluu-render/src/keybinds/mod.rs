@@ -192,6 +192,10 @@ impl KeyBind {
 pub struct Bindings {
     map: BTreeMap<Action, KeyBind>,
     alternates: BTreeMap<Action, KeyBind>,
+    /// Modifier-required binds for logical actions such as NavCancel. Logical
+    /// matching sees only a `Key`, so these resolve on the key event itself
+    /// through [`Bindings::logical_chord_action`].
+    logical_chords: Vec<(Action, KeyBind)>,
 }
 
 impl Default for Bindings {
@@ -205,6 +209,7 @@ impl Bindings {
         Self {
             map: BTreeMap::new(),
             alternates: BTreeMap::new(),
+            logical_chords: Vec::new(),
         }
     }
 
@@ -212,11 +217,13 @@ impl Bindings {
         Self {
             map: iter.into_iter().collect(),
             alternates: BTreeMap::new(),
+            logical_chords: Vec::new(),
         }
     }
 
     pub fn insert(&mut self, action: Action, bind: KeyBind) {
         self.alternates.remove(&action);
+        self.logical_chords.retain(|(a, _)| *a != action);
         self.map.insert(action, bind);
     }
 
@@ -230,8 +237,27 @@ impl Bindings {
         true
     }
 
+    /// Adds a modifier-required bind for a logical action. See [`Self::logical_chord_action`].
+    pub fn add_logical_chord(&mut self, action: Action, bind: KeyBind) {
+        self.logical_chords.push((action, bind));
+    }
+
+    /// The logical action a physical key press resolves to through a
+    /// modifier-required bind, given the held modifiers.
+    pub fn logical_chord_action(
+        &self,
+        key_code: KeyCode,
+        keys: &ButtonInput<KeyCode>,
+    ) -> Option<Action> {
+        self.logical_chords
+            .iter()
+            .find(|(_, b)| b.key == key_code && b.mods.matches(keys))
+            .map(|(a, _)| *a)
+    }
+
     pub fn remove(&mut self, action: Action) -> Option<KeyBind> {
         self.alternates.remove(&action);
+        self.logical_chords.retain(|(a, _)| *a != action);
         self.map.remove(&action)
     }
 
