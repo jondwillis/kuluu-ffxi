@@ -4229,6 +4229,23 @@ fn actor_waist_byte(
         .unwrap_or(0)
 }
 
+/// Whether a LOADEXTSCHEDULER cue plays a routine the actor owns under its key
+/// before the routine in its motion source.
+///
+/// A 0x5B event motion file wins: the reference ran DAT 32512 `pop0` (clip pp00)
+/// on Carbuncle in zone 102 cs 205, not Carbuncle's own `pop0`
+/// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json). The
+/// deferred lookup still falls back to the actor's routines when the file lacks the key.
+///
+/// A 0x66 package, or a cue with no source, tries the actor's routine first. This
+/// rests on an unverified lead (research/cexi-docs/cutscene_authoring.md, Dialogue +
+/// gestures): bank motion binds by joint index, which distorts fixed-model rigs.
+/// No reference observation covers that case yet.
+#[cfg(not(target_arch = "wasm32"))]
+fn ext_scheduler_tries_owned_first(motion: Option<ExtSchedulerMotion>) -> bool {
+    !matches!(motion, Some(ExtSchedulerMotion::Event(_)))
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -4333,11 +4350,8 @@ pub fn dispatch_cutscene_motion(
                     },
                 );
             }
-            // 0x5B bank and 0x66 package: same dispatch. Prefer a routine the actor already
-            // owns under that key (research/cexi-docs/cutscene_authoring.md, Dialogue +
-            // gestures: an actor's own routine outranks a same-named bank gesture, and bank
-            // motion binds by joint index, which distorts fixed-model rigs); otherwise load
-            // the file and dispatch the named routine.
+            // 0x5B event motion file and 0x66 package: see ext_scheduler_tries_owned_first for
+            // which source wins when the actor owns a routine under the same key.
             CutsceneCue::ExtScheduler {
                 motion,
                 actor,
@@ -4345,21 +4359,41 @@ pub fn dispatch_cutscene_motion(
                 key,
             } => {
                 let (Some(actor_id), Some(target_id)) = (resolve(actor), resolve(partner)) else {
+                    tracing::debug!(
+                        target: "kuluu_render::scheduler_runtime",
+                        key = %fourcc(key),
+                        ?actor,
+                        ?partner,
+                        "ext scheduler cue: actor or partner does not resolve"
+                    );
                     continue;
                 };
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+                    tracing::debug!(
+                        target: "kuluu_render::scheduler_runtime",
+                        key = %fourcc(key),
+                        actor_id,
+                        "ext scheduler cue: actor has no tracked entity"
+                    );
                     continue;
                 };
-                let owned = actor_render_routines(actor_entity, &q_children, &q_render).and_then(
-                    |routines| {
+                let owned = ext_scheduler_tries_owned_first(motion)
+                    .then(|| actor_render_routines(actor_entity, &q_children, &q_render))
+                    .flatten()
+                    .and_then(|routines| {
                         ActiveScheduler::from_routine(
                             &RoutineLookup::new().with_actor(routines),
                             &key,
                         )
-                    },
-                );
+                    });
                 match (owned, motion) {
                     (Some(mut active), _) => {
+                        tracing::debug!(
+                            target: "kuluu_render::scheduler_runtime",
+                            key = %fourcc(key),
+                            actor_id,
+                            "ext scheduler cue: actor owns the routine"
+                        );
                         let target_entity = tracked.by_id.get(&target_id).copied();
                         active.cutscene_motion_actor = Some(actor);
                         if queue_active_scheduler(
@@ -6802,6 +6836,22 @@ mod tests {
         let (plain_id, exempt_id) = (running.routines[0].instance, running.routines[1].instance);
         assert!(!running.routine_relation_exempt(plain_id));
         assert!(running.routine_relation_exempt(exempt_id));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn ext_scheduler_event_file_outranks_an_owned_routine() {
+        assert!(!ext_scheduler_tries_owned_first(Some(
+            ExtSchedulerMotion::Event(32_512)
+        )));
+        assert!(ext_scheduler_tries_owned_first(Some(
+            ExtSchedulerMotion::Tpc {
+                a: 32_732,
+                b_set: 0,
+                b_clear: 0,
+            }
+        )));
+        assert!(ext_scheduler_tries_owned_first(None));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -13127,6 +13177,8 @@ mod tests {
             .init_resource::<crate::cutscene::CutsceneMode>()
             .init_resource::<crate::cutscene::FadePrograms>()
             .init_resource::<crate::cutscene::ScreenFade>()
+            .init_resource::<crate::cutscene::ScreenAdd>()
+            .init_resource::<crate::cutscene::ScreenAddPrograms>()
             .init_resource::<crate::cutscene::EventNameOverrides>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<crate::scene::TrackedEntities>()
