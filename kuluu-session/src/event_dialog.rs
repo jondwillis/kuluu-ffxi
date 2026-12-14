@@ -220,6 +220,9 @@ pub struct DialogSession {
     /// The four start strings of the s2c 0x033 trigger the next event begins
     /// from; the event string slots start from them.
     start_strings: Option<[[u8; 16]; 4]>,
+    /// A 0x52 case 2 key admitted during the participant load. The next
+    /// begin hands it to the new runner before the first actor pass.
+    start_server_cancel: Option<u32>,
     scene_actions: Vec<ffxi_event::vm::scene::SceneAction>,
     strings: Option<StringDat>,
     runner: Option<DialogRunner>,
@@ -316,6 +319,7 @@ impl DialogSession {
             player_position: None,
             snap_shown: std::cell::Cell::new(false),
             start_strings: None,
+            start_server_cancel: None,
             scene_actions: Vec::new(),
             strings: None,
             runner: None,
@@ -458,6 +462,7 @@ impl DialogSession {
 
     fn begin_admitted(&mut self, trigger: EventTrigger) -> Begin {
         let start_strings = self.start_strings.take();
+        let server_cancel = self.start_server_cancel.take();
         self.clear();
         let EventTrigger {
             mode: _,
@@ -541,6 +546,9 @@ impl DialogSession {
             }
         }
         runner.finish_bootstrap();
+        if let Some(key) = server_cancel {
+            runner.receive_server_cancel(key);
+        }
         let step = runner.advance(None, strings);
         let auto = match &step {
             DialogStep::Frame(frame) => frame.prompt.auto_seconds(),
@@ -1067,6 +1075,21 @@ impl DialogSession {
             self.staged_end = Some(advance.clone());
         }
         advance
+    }
+
+    /// Stage a 0x52 case 2 key that the participant load admitted for the next begin.
+    pub fn set_start_server_cancel(&mut self, key: Option<u32>) {
+        self.start_server_cancel = key;
+    }
+
+    /// Incoming 0x52 case 2 for the running event. Receipt only stores the
+    /// request; the next event tick decides it after the actor pass, and the
+    /// cancelled result then goes out as 0x05B. Returns whether it was admitted.
+    pub fn receive_server_cancel(&mut self, incoming_key: u32) -> bool {
+        match (&self.active, &mut self.runner) {
+            (Some(_), Some(runner)) => runner.receive_server_cancel(incoming_key),
+            _ => false,
+        }
     }
 
     /// Set the start strings of the next event: the four strings of an s2c
@@ -2221,9 +2244,8 @@ impl CutsceneScope {
                 cue: CutsceneCue::CameraLock { lock: false },
             });
         }
-        // A cue can still be published after the scope closed — a server
-        // CancelEvent shuts the scope while the runner lives on, and the next
-        // drive pushes into it. Anything that reached the renderer has to be
+        // A cue can still be published after the scope closed — a scope
+        // closed while the runner lives on, and the next drive pushes into it. Anything that reached the renderer has to be
         // released, or a fade latches the screen black with no driver left.
         if !self.open && !self.published {
             return;
@@ -5778,6 +5800,87 @@ pub(crate) mod tests {
         assert!(session.active_end().is_some());
         accept_completion_for_test(&mut session);
         assert!(session.runner.is_none());
+    }
+
+    fn yield_forever_session(event: u16) -> (DialogSession, EventTrigger) {
+        use crate::test_support::{NPC, ZONE};
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![event],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![0x26],
+        };
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 0,
+            event_id: event,
+            params: vec![],
+            npc_name: None,
+        };
+        (session, trigger)
+    }
+
+    /// 0x52 case 2: receipt keeps the event and its submission identity; the
+    /// next tick's post-actor check starts the reset, and the tick after it
+    /// stages the cancelled 0x05B result.
+    #[test]
+    fn server_cancel_ends_through_the_driver_with_the_cancel_result() {
+        let (mut session, trigger) = yield_forever_session(7);
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(
+            !session.receive_server_cancel(65543),
+            "24-bit key 65543 is not 7"
+        );
+        assert!(!session.receive_server_cancel(8));
+        assert!(session.receive_server_cancel(7));
+        assert!(session.active_end().is_some(), "receipt does not close");
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Ended {
+            end_para, error, ..
+        } = session.tick(0.0)
+        else {
+            panic!("the reset pass reports the cancelled result");
+        };
+        assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+        assert_eq!(error, None);
+        assert!(
+            session.active_end().is_some(),
+            "submission still owns release"
+        );
+    }
+
+    #[test]
+    fn mismatched_server_cancel_leaves_the_event_running() {
+        let (mut session, trigger) = yield_forever_session(7);
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(!session.receive_server_cancel(65543));
+        for _ in 0..3 {
+            assert!(matches!(session.tick(0.0), Advance::Waiting));
+        }
+        assert!(session.active_end().is_some());
+    }
+
+    /// A key admitted during the participant load reaches the first actor pass.
+    #[test]
+    fn server_cancel_staged_before_begin_cancels_after_the_first_pass() {
+        let (mut session, trigger) = yield_forever_session(7);
+        session.set_start_server_cancel(Some(7));
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        let Advance::Ended { end_para, .. } = session.tick(0.0) else {
+            panic!("the staged request cancels on the next reset pass");
+        };
+        assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past

@@ -2510,52 +2510,30 @@ fn eventucoff_mode_strips_packed_event_id() {
 }
 
 #[test]
-fn eventucoff_cancel_event_clears_pending_and_emits_event_ended() {
-    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
-    let mut pending = vec![(0xDEADBEEFu32, 7u16, 535u16)];
-    let packed = ffxi_proto::map::eventucoff_mode::CANCEL_EVENT | (535u32 << 8);
-    // Locked by 0x46 case 1 and never unlocked, the retail-common shape.
-    let mut cutscene = crate::event_dialog::CutsceneScope::default();
-    cutscene.start(535, &tx);
-    cutscene.push(
-        crate::event_dialog::ResolvedCue::Scene(crate::state::CutsceneCue::CameraLock {
-            lock: true,
-        }),
-        &tx,
-    );
-    while rx.try_recv().is_ok() {}
+fn eventucoff_control_keeps_the_full_24_bit_key() {
+    let packed = ffxi_proto::map::eventucoff_mode::CANCEL_EVENT | (65543u32 << 8);
+    let control = eventucoff_control(&packed.to_le_bytes()).unwrap();
+    assert_eq!(control.case, ffxi_event::SERVER_CANCEL_CASE);
+    assert_eq!(control.key, 65543, "not truncated to event id 7");
+}
 
-    handle_eventucoff(&packed.to_le_bytes(), &mut pending, &mut cutscene, &tx);
-    assert!(
-        pending.is_empty(),
-        "server force-close drops tracked events"
-    );
-    assert!(
-        !cutscene.camera_locked(),
-        "the server's cancel must give the camera back"
-    );
-    assert!(matches!(
-        rx.try_recv(),
-        Ok(AgentEvent::CutsceneCue {
-            cue: crate::state::CutsceneCue::CameraLock { lock: false }
-        })
-    ));
-    assert!(matches!(rx.try_recv(), Ok(AgentEvent::CutsceneEnded)));
-    assert!(matches!(rx.try_recv(), Ok(AgentEvent::EventEnded)));
-    assert!(rx.try_recv().is_err(), "exactly one release emitted");
+/// CancelEvent belongs to the event driver; the shared handler must not end
+/// the event, drop submissions or close the cutscene on receipt.
+#[test]
+fn eventucoff_cancel_event_receipt_is_inert_in_the_shared_handler() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let packed = ffxi_proto::map::eventucoff_mode::CANCEL_EVENT | (535u32 << 8);
+    handle_eventucoff(&packed.to_le_bytes(), &tx);
+    assert!(rx.try_recv().is_err());
 }
 
 #[test]
-fn eventucoff_fishing_emits_fishing_ended_and_keeps_pending() {
+fn eventucoff_fishing_emits_fishing_ended() {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
-    let mut pending = vec![(1u32, 2u16, 3u16)];
     handle_eventucoff(
         &ffxi_proto::map::eventucoff_mode::FISHING.to_le_bytes(),
-        &mut pending,
-        &mut crate::event_dialog::CutsceneScope::default(),
         &tx,
     );
-    assert_eq!(pending.len(), 1);
     assert!(matches!(rx.try_recv(), Ok(AgentEvent::FishingEnded)));
 }
 
@@ -2566,15 +2544,32 @@ fn eventucoff_fishing_emits_fishing_ended_and_keeps_pending() {
 fn eventucoff_recv_pending_ack_is_inert() {
     const EVENT_RECV_PENDING: u32 = 1;
     let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
-    let mut pending = vec![(1u32, 2u16, 3u16)];
-    handle_eventucoff(
-        &EVENT_RECV_PENDING.to_le_bytes(),
-        &mut pending,
-        &mut crate::event_dialog::CutsceneScope::default(),
-        &tx,
-    );
-    assert_eq!(pending.len(), 1);
+    handle_eventucoff(&EVENT_RECV_PENDING.to_le_bytes(), &tx);
     assert!(rx.try_recv().is_err());
+}
+
+#[test]
+fn event_actor_load_admits_only_the_loading_event_key() {
+    let trigger = EventTrigger {
+        mode: 0,
+        event_zone: 1,
+        text_zone: 1,
+        unique_no: 0x0100_0001,
+        act_index: 1,
+        event_id: 7,
+        params: vec![],
+        npc_name: None,
+    };
+    let mut load = EventActorLoad::new(trigger, vec![None], std::time::Instant::now());
+    assert!(!load.receive_server_cancel(65543));
+    assert!(!load.receive_server_cancel(8));
+    assert_eq!(load.server_cancel, None);
+    assert!(load.receive_server_cancel(7));
+    assert!(
+        !load.receive_server_cancel(8),
+        "a mismatch keeps the admitted key"
+    );
+    assert_eq!(load.server_cancel, Some(7));
 }
 
 #[test]

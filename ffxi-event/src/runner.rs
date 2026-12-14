@@ -395,7 +395,7 @@ impl DialogRunner {
     /// Advance a held wait by `dt_secs` of host clock and run on if it expired.
     /// Cheap to call every tick: it is a no-op unless a wait is actually held.
     pub fn tick(&mut self, dt_secs: f32, strings: &StringDat) -> DialogStep {
-        if !self.vm.is_waiting() {
+        if !self.vm.is_waiting() && !self.vm.server_cancel_pending() {
             return DialogStep::Waiting;
         }
         self.vm.tick(dt_secs);
@@ -483,13 +483,23 @@ impl DialogRunner {
         self.vm.move_units_remaining()
     }
 
-    /// Force-cancel the event from the host side (the liveness stall): the
-    /// next step reports Cancelled, which [`Self::run`] maps to
-    /// [`DialogStep::Ended`] with [`EVENT_CANCELLED_END_PARA`].
     pub fn acknowledge_completion(&mut self) -> bool {
         self.vm.acknowledge_completion()
     }
 
+    /// Incoming 0x52 case 2; see [`EventVm::receive_server_cancel`](crate::vm::EventVm::receive_server_cancel).
+    /// The next [`Self::tick`] runs the post-actor check.
+    pub fn receive_server_cancel(&mut self, incoming_key: u32) -> bool {
+        self.vm.receive_server_cancel(incoming_key)
+    }
+
+    pub fn server_cancel_pending(&self) -> bool {
+        self.vm.server_cancel_pending()
+    }
+
+    /// Force-cancel the event from the host side (the liveness stall): the
+    /// next step reports Cancelled, which [`Self::run`] maps to
+    /// [`DialogStep::Ended`] with [`EVENT_CANCELLED_END_PARA`].
     pub fn force_cancel(&mut self) {
         self.vm.force_cancel();
         self.published_frames.clear();

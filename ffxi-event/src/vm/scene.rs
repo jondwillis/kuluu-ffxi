@@ -2243,6 +2243,9 @@ mod instruction_gate_tests;
 mod completion_tests;
 
 #[cfg(test)]
+mod server_cancel_tests;
+
+#[cfg(test)]
 mod forecast_tests;
 
 #[cfg(test)]

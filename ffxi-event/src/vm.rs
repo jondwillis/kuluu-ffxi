@@ -21,6 +21,7 @@ use crate::opcode_meta::{
     OP_MOVE, OP_NAMESET, OP_RENDERFLAG, OP_REQRESET, OP_STATUSSET, OP_STRINGOPS, OP_SUBSCHED,
     OP_WINDOW,
 };
+use crate::server_cancel::{ServerCancel, ServerCancelOutcome};
 
 /// A message the VM asked to display: dialog string `message_id` from the zone
 /// dialog DAT ([`ffxi_dat::dmsg::StringDat`]).
@@ -1059,6 +1060,10 @@ struct EventSignals {
     forecast: ForecastResource,
     /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
     cancel_enable: CancelEnable,
+    /// The current 16-bit event key that 0x52 case 2 must match.
+    event_key: u16,
+    /// A 0x52 case 2 request that waits for the post-actor check.
+    server_cancel: ServerCancel,
     /// The open text-input window. The reference keeps one window flag and
     /// one reply buffer for the whole client, so every task reads the same.
     text_input: Option<EventTextInput>,
@@ -1092,6 +1097,8 @@ impl Default for EventSignals {
             send_tag_pending: false,
             forecast: ForecastResource::default(),
             cancel_enable: CancelEnable::started(),
+            event_key: 0,
+            server_cancel: ServerCancel::default(),
             text_input: None,
             text_reply: [0; TEXT_INPUT_LEN],
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
@@ -1193,6 +1200,7 @@ impl EventVm {
         let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
         vm.initial_tag = ordinal as u8;
         vm.bootstrap_elapsed_secs = elapsed.as_secs_f32();
+        vm.event_signals.lock().unwrap().event_key = event_id;
         Some(vm)
     }
 
@@ -2420,6 +2428,40 @@ impl EventVm {
         completion.active && completion.requested
     }
 
+    /// Incoming 0x52 case 2 with its 24-bit event key. Receipt only stores the
+    /// request; the owner's next [`Self::step`] decides it after the actor pass.
+    /// Returns whether the request was admitted.
+    pub fn receive_server_cancel(&mut self, incoming_key: u32) -> bool {
+        let mut signals = self.event_signals.lock().unwrap();
+        let active = signals.completion.active;
+        let key = signals.event_key;
+        signals.server_cancel.receive(active, key, incoming_key)
+    }
+
+    /// Whether an admitted 0x52 case 2 still waits for the post-actor check.
+    pub fn server_cancel_pending(&self) -> bool {
+        self.event_signals
+            .lock()
+            .unwrap()
+            .server_cancel
+            .is_pending()
+    }
+
+    /// The post-actor check of a stored server cancellation.
+    /// A match starts the reset phase from any phase, including a deferred one;
+    /// a later pass then reports the cancelled result for submission.
+    fn apply_server_cancel(&mut self) {
+        let ready = self.staged_bootstrap.is_none();
+        let mut signals = self.event_signals.lock().unwrap();
+        let active = signals.completion.active;
+        let ready = ready && signals.cancel_enable.bootstrap_ready();
+        let key = signals.event_key;
+        if signals.server_cancel.evaluate(active, ready, key) == ServerCancelOutcome::Cancel {
+            signals.completion.request(true);
+            signals.completion.phase = CompletionPhase::Reset;
+        }
+    }
+
     /// Run one actor pass, applying completion control before task selection.
     /// Drain [`Self::take_message_publications`] after every pass, including terminal results.
     pub fn step(&mut self) -> StepResult {
@@ -2427,6 +2469,7 @@ impl EventVm {
         let owner = self.scene.is_none() || self.owns_scheduler();
         if owner {
             if !self.event_signals.lock().unwrap().completion.active {
+                self.apply_server_cancel();
                 return StepResult::Idle;
             }
             self.advance_completion_phase();
@@ -2440,6 +2483,9 @@ impl EventVm {
             let mut signals = self.event_signals.lock().unwrap();
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Running;
+        }
+        if owner {
+            self.apply_server_cancel();
         }
         if owner && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();

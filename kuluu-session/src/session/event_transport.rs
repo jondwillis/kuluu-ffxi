@@ -419,9 +419,15 @@ pub(super) fn receive(
                 });
             }
         }
-        map::s2c::EVENTUCOFF => match super::eventucoff_mode_of(sub.data) {
-            Some(map::event_position_wire::EVENT_RECV_PENDING) => dialog.acknowledge_event(),
-            Some(map::eventucoff_mode::CANCEL_EVENT) => dialog.clear(),
+        map::s2c::EVENTUCOFF => match super::eventucoff_control(sub.data) {
+            Some(control)
+                if u32::from(control.case) == map::event_position_wire::EVENT_RECV_PENDING =>
+            {
+                dialog.acknowledge_event()
+            }
+            Some(control) if control.case == ffxi_event::SERVER_CANCEL_CASE => {
+                dialog.receive_server_cancel(control.key);
+            }
             _ => {}
         },
         _ => {}
