@@ -1,0 +1,276 @@
+//! The `Status & Menus` slash commands, registered by [`StatusMenuCommandsPlugin`].
+
+use bevy::prelude::{App, Plugin};
+
+use super::*;
+
+pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
+    // "kneel" is deliberately NOT an alias here: retail /kneel is the
+    // canned emote (id 3), resolved via the emote fallback.
+    Command {
+        names: &["random"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "roll a die; players in range see the result",
+        handler: |_| SlashOutcome::Command(AgentCommand::RollDice),
+    },
+    Command {
+        names: &["sit"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "sit (locks movement; any movement key stands)",
+
+        handler: |c| parse_sit(c.rest),
+    },
+    Command {
+        names: &["heal"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "toggle resting (CAMP)",
+
+        handler: |c| parse_heal(c.rest),
+    },
+    Command {
+        names: &["dismount"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "dismount the chocobo (must be mounted)",
+        handler: |c| {
+            let self_id = c.self_char_id.unwrap_or(0);
+            let self_index = c
+                .entities
+                .iter()
+                .find(|e| e.id == self_id)
+                .map(|e| e.act_index)
+                .unwrap_or(0);
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: self_id,
+                target_index: self_index,
+                kind: ActionKind::Dismount,
+            })
+        },
+    },
+    Command {
+        names: &["blockaid"],
+        set: CommandSet::Retail,
+        usage: "[on|off]",
+        summary: "block aid from outside the party, or report the block",
+        handler: |c| {
+            // The reference sent 1 for `on`, 0 for `off` and 2 for
+            // every other form; the server answers with the line.
+            let status_id = match c.rest.split_whitespace().next() {
+                Some("on") => 1,
+                Some("off") => 0,
+                _ => 2,
+            };
+            let self_id = c.self_char_id.unwrap_or(0);
+            let self_index = c
+                .entities
+                .iter()
+                .find(|e| e.id == self_id)
+                .map(|e| e.act_index)
+                .unwrap_or(0);
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: self_id,
+                target_index: self_index,
+                kind: ActionKind::Blockaid { status_id },
+            })
+        },
+    },
+    Command {
+        names: &["endevent", "endevt", "clearevent", "clearevt"],
+        set: CommandSet::Dev,
+        usage: "",
+        summary: "flush pending NPC events (unblock /logout)",
+
+        handler: |_| SlashOutcome::Command(AgentCommand::EndEvent),
+    },
+    Command {
+        names: &["endcutscene", "endcs", "skipcutscene", "skipcs"],
+        set: CommandSet::Dev,
+        usage: "[csid]",
+        summary: "end a forced cutscene (new-char intro, etc.)",
+
+        handler: |c| parse_endcutscene(c.rest),
+    },
+    Command {
+        names: &["bankwhenfull"],
+        set: CommandSet::Agent,
+        usage: "<threshold> <mog_house_zoneline>",
+        summary: "bank at the Mog House when the inventory fills",
+        handler: |c| parse_bank(c.rest),
+    },
+    Command {
+        names: &["minimap", "mm"],
+        set: CommandSet::Core,
+        usage: "[show|hide|toggle|mode <top|retail|auto>|cull <N>|zoom ...]",
+        summary: "drive the minimap HUD (visibility, backend, cull, zoom)",
+        handler: |c| parse_minimap(c.rest),
+    },
+    Command {
+        names: &["map"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the full-screen Map + Widescan menu",
+        // The reference opens the map whatever follows the word.
+        handler: |_| SlashOutcome::OpenMap,
+    },
+    #[cfg(debug_assertions)]
+    Command {
+        names: &["widescan", "wscan"],
+        set: CommandSet::Dev,
+        usage: "",
+        summary: "(dev) request the server wide-scan tracking list and echo it to chat",
+        handler: |_| SlashOutcome::Widescan,
+    },
+    Command {
+        names: &["clock"],
+        set: CommandSet::Retail,
+        usage: "[show|hide|toggle]",
+        summary: "toggle the Vana'diel clock widget (same state as the Current Time menu entry)",
+        handler: |c| parse_clock(c.rest),
+    },
+];
+
+/// Registers [`STATUS_MENU_COMMANDS`] with the shared dispatcher, once.
+pub struct StatusMenuCommandsPlugin;
+
+impl Plugin for StatusMenuCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Status & Menus", STATUS_MENU_COMMANDS)
+            .unwrap_or_else(|e| panic!("StatusMenuCommandsPlugin: {e}"));
+    }
+}
+
+/// The reference sits for `/sit zzz`: an unrecognized word toggles.
+pub(super) fn parse_sit(rest: &str) -> SlashOutcome {
+    SlashOutcome::SetSitStance(match rest.trim() {
+        "on" => SitToggle::On,
+        "off" => SitToggle::Off,
+        _ => SitToggle::Toggle,
+    })
+}
+
+/// The reference rests for `/heal zzz`: an unrecognized word toggles.
+pub(super) fn parse_heal(rest: &str) -> SlashOutcome {
+    SlashOutcome::Command(AgentCommand::Heal {
+        mode: match rest.trim() {
+            "on" => HealMode::On,
+            "off" => HealMode::Off,
+            _ => HealMode::Toggle,
+        },
+    })
+}
+
+pub(super) fn parse_bank(rest: &str) -> SlashOutcome {
+    let parts: Vec<&str> = rest.split_ascii_whitespace().collect();
+    if parts.len() != 2 {
+        return extension_text(
+            format!("{EXTENSION_PREFIX}bankwhenfull: usage `{EXTENSION_PREFIX}bankwhenfull <threshold> <mog_house_zoneline>`"),
+        );
+    }
+    let threshold: u8 = match parts[0].parse() {
+        Ok(n) => n,
+        Err(_) => {
+            return extension_text(format!(
+                "{EXTENSION_PREFIX}bankwhenfull: bad threshold `{}`",
+                parts[0]
+            ));
+        }
+    };
+    let mog_house_zoneline: u32 = match parts[1].parse() {
+        Ok(n) => n,
+        Err(_) => {
+            return extension_text(format!(
+                "{EXTENSION_PREFIX}bankwhenfull: bad mog_house_zoneline `{}`",
+                parts[1]
+            ));
+        }
+    };
+    SlashOutcome::Command(AgentCommand::BankWhenFull {
+        threshold,
+        mog_house_zoneline,
+    })
+}
+
+pub(super) fn parse_endcutscene(rest: &str) -> SlashOutcome {
+    let trimmed = rest.trim();
+    if trimmed.is_empty() {
+        return SlashOutcome::EndCutscene { event_num: None };
+    }
+    match trimmed.parse::<u16>() {
+        Ok(n) => SlashOutcome::EndCutscene { event_num: Some(n) },
+        Err(_) => extension_text(format!("/endcutscene: bad CSID `{trimmed}` (expected u16)")),
+    }
+}
+
+pub(super) fn parse_clock(rest: &str) -> SlashOutcome {
+    let arg = rest.trim().to_ascii_lowercase();
+    let setting = match arg.as_str() {
+        "" | "toggle" => None,
+        "on" | "show" => Some(true),
+        "off" | "hide" => Some(false),
+        other => {
+            return extension_text(format!("/clock: bad arg `{other}` (use show|hide|toggle)"));
+        }
+    };
+    SlashOutcome::SetVanaClock(setting)
+}
+
+pub(super) fn parse_minimap(rest: &str) -> SlashOutcome {
+    let mut parts = rest.trim().splitn(2, char::is_whitespace);
+    let verb = parts.next().unwrap_or("").trim().to_ascii_lowercase();
+    let arg = parts.next().unwrap_or("").trim();
+    let op = match verb.as_str() {
+        "" => MinimapOp::Status,
+        "show" | "on" => MinimapOp::Show,
+        "hide" | "off" => MinimapOp::Hide,
+        "toggle" => MinimapOp::Toggle,
+        "mode" => match arg.to_ascii_lowercase().as_str() {
+            "top" | "topdown" => MinimapOp::ModeTopDown,
+            "retail" => MinimapOp::ModeRetail,
+            "auto" | "" => MinimapOp::ModeAuto,
+            other => {
+                return extension_text(format!(
+                    "/minimap mode: bad arg `{other}` (use top|retail|auto)"
+                ));
+            }
+        },
+        "cull" => match arg.parse::<f32>() {
+            Ok(v) if v.is_finite() && v >= 0.0 => MinimapOp::SetCull(v),
+            _ => {
+                return extension_text(format!(
+                    "/minimap cull: bad value `{arg}` (expected non-negative number)"
+                ));
+            }
+        },
+        "zoom" => match arg.to_ascii_lowercase().as_str() {
+            "in" => MinimapOp::ZoomIn,
+            "out" => MinimapOp::ZoomOut,
+            "fit" | "max" | "zone" => MinimapOp::ZoomFit,
+            "reset" | "default" => MinimapOp::ZoomReset,
+            "" => {
+                return extension_text(
+                    "/minimap zoom: missing arg (in|out|fit|reset|<radius>)".to_string(),
+                );
+            }
+            num => match num.parse::<f32>() {
+                Ok(v) if v.is_finite() && v > 0.0 => MinimapOp::ZoomSet(v),
+                _ => {
+                    return extension_text(format!(
+                        "/minimap zoom: bad arg `{num}` (expected in|out|fit|reset|<radius>)"
+                    ));
+                }
+            },
+        },
+        other => {
+            return extension_text(format!(
+                "/minimap: unknown sub `{other}` (use show|hide|toggle|mode|cull|zoom)"
+            ));
+        }
+    };
+    SlashOutcome::SetMinimap(op)
+}

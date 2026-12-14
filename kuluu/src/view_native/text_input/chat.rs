@@ -868,6 +868,7 @@ mod plugin_tests {
             .insert_resource(kuluu_render::hud::help_desk::HelpDeskPresentationReady(
                 true,
             ))
+            .add_plugins(crate::view_native::slash_commands::StatusMenuCommandsPlugin)
             .add_plugins((
                 MenuNavigationPlugin,
                 super::super::provider_menu::NativeProviderMenuInputPlugin,
