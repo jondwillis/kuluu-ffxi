@@ -1068,9 +1068,11 @@ fn paint(
         ),
     >,
 ) {
+    let parked = mode.as_deref().and_then(InputMode::ability_target_parent);
     let active = mode.as_deref().and_then(|mode| {
-        let InputMode::Menu(stack) = mode else {
-            return None;
+        let stack = match mode {
+            InputMode::Menu(stack) => stack,
+            _ => parked.as_ref()?,
         };
         let level = stack.current()?;
         let MenuKind::Provided { route, page } = level.kind else {

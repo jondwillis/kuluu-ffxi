@@ -159,6 +159,25 @@ impl InputMode {
         }
     }
 
+    /// The Abilities category page the reference keeps drawn, unfocused,
+    /// while an ability from a list under it waits for its target. The
+    /// stored frames cover Pet Command > Stay only; a spell waiting for its
+    /// target draws no parent page.
+    pub fn ability_target_parent(&self) -> Option<MenuStack> {
+        let Self::SubTarget(state) = self else {
+            return None;
+        };
+        let origin = state.provider_origin.as_ref()?;
+        if origin.selection.projection.route != crate::hud::menu_navigation::MenuRoute::Abilities {
+            return None;
+        }
+        let Self::Menu(list) = &*state.return_to else {
+            return None;
+        };
+        let mut parent = list.clone();
+        parent.pop().then_some(parent)
+    }
+
     pub fn menu_presentation(&self) -> &Self {
         match self {
             Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
