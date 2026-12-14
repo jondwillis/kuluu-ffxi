@@ -72,23 +72,19 @@ pub struct FadeProgram {
 
 impl FadeProgram {
     pub fn from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
-        Self::from_kind(
-            routine,
-            speed_ratio,
-            StageKind::ScreenColorDrive,
-            false,
-            |c| c.tint(),
-        )
+        Self::from_kind(routine, speed_ratio, StageKind::ScreenColorDrive, |c| {
+            c.tint()
+        })
     }
 
     /// The [`StageKind::ScreenColorAdd`] stages of `routine`. Each step's `dest` holds the
     /// added RGB and 0.0 in the fourth channel.
     ///
-    /// The stage waits out its own delay before it ramps. The reference showed no white
-    /// until Carbuncle appeared at the end of `who0`'s 30 frames (delay 15, duration 15)
-    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
+    /// Like the fade, a stage ramps from its fire frame; its own delay gates only later
+    /// stages. `whi1` (delay 60, duration 60) began to fade at its cue in the reference
+    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json, flash_fit).
     pub fn additive_from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
-        Self::from_kind(routine, speed_ratio, StageKind::ScreenColorAdd, true, |c| {
+        Self::from_kind(routine, speed_ratio, StageKind::ScreenColorAdd, |c| {
             let [r, g, b] = c.added();
             [r, g, b, 0.0]
         })
@@ -98,7 +94,6 @@ impl FadeProgram {
         routine: &Scheduler,
         speed_ratio: f32,
         kind: StageKind,
-        after_own_delay: bool,
         dest: fn(ScreenColor) -> [f32; 4],
     ) -> Self {
         let mut steps: Vec<FadeStep> = routine
@@ -107,13 +102,8 @@ impl FadeProgram {
             .filter(|timed| timed.stage.kind == kind)
             .filter_map(|timed| {
                 let color = timed.stage.screen_color?;
-                let own_delay = if after_own_delay {
-                    u32::from(timed.stage.delay_frames)
-                } else {
-                    0
-                };
                 Some(FadeStep {
-                    start_secs: (timed.frame + own_delay) as f32 * speed_ratio / ROUTINE_FPS,
+                    start_secs: timed.frame as f32 * speed_ratio / ROUTINE_FPS,
                     duration_secs: f32::from(timed.stage.duration_frames) * speed_ratio
                         / ROUTINE_FPS,
                     dest: dest(color),
@@ -1840,10 +1830,11 @@ mod tests {
     const FLASH_OFF: FourCc = *b"whi1";
     const WHITE_ADD: [u8; 4] = [0xFF, 0xFF, 0xFF, SCREEN_COLOR_UNIT];
 
-    fn screen_add_routine(name: FourCc, rgba: [u8; 4], delay: u16, frames: u16) -> Scheduler {
+    /// One 0x72 stage whose delay equals its duration, as DAT 30905 authors them.
+    fn screen_add_routine(name: FourCc, rgba: [u8; 4], frames: u16) -> Scheduler {
         let mut routine = screen_color_routine(name, rgba);
         let timed = &mut routine.stages[0];
-        timed.stage.delay_frames = delay;
+        timed.stage.delay_frames = frames;
         timed.stage.kind = StageKind::ScreenColorAdd;
         timed.stage.raw_type = ffxi_dat::scheduler::SCREEN_COLOR_ADD_OPCODE;
         timed.stage.duration_frames = frames;
@@ -1865,11 +1856,11 @@ mod tests {
     fn flash_app() -> App {
         let mut app = test_app();
         let mut programs = ScreenAddPrograms::default();
-        for (tag, rgba, delay, frames) in [
-            (FLASH_ON, WHITE_ADD, 15, 15),
-            (FLASH_OFF, [0xFF, 0xFF, 0xFF, 0x00], 0, 60),
+        for (tag, rgba, frames) in [
+            (FLASH_ON, WHITE_ADD, 15),
+            (FLASH_OFF, [0x00, 0x00, 0x00, SCREEN_COLOR_UNIT], 60),
         ] {
-            let routine = screen_add_routine(tag, rgba, delay, frames);
+            let routine = screen_add_routine(tag, rgba, frames);
             programs.insert(
                 FLASH_DAT_ID,
                 tag,
@@ -1894,7 +1885,7 @@ mod tests {
 
     #[test]
     fn colour_stages_split_between_the_fade_and_the_additive_programs() {
-        let add = screen_add_routine(FLASH_ON, WHITE_ADD, 0, 15);
+        let add = screen_add_routine(FLASH_ON, WHITE_ADD, 15);
         assert!(FadeProgram::from_scheduler(&add, 1.0).is_empty());
         let drive = screen_color_routine(SCHEDULER_TAG_FADE_OUT, FADE_OUT_DEST);
         assert!(FadeProgram::additive_from_scheduler(&drive, 1.0).is_empty());
@@ -1909,12 +1900,10 @@ mod tests {
         let mut app = flash_app();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
         push(&mut app, flash_cue(FLASH_ON));
-        step_frames(&mut app, 10);
-        assert_eq!(added(&app), [0.0; 3], "who0 waits its 15-frame delay");
-        step_frames(&mut app, 15);
+        step_frames(&mut app, 5);
         let mid = added(&app)[0];
-        assert!(mid > 0.0 && mid < 1.0, "ramping: {mid}");
-        step_frames(&mut app, 10);
+        assert!(mid > 0.0 && mid < 1.0, "who0 ramps from its cue: {mid}");
+        step_frames(&mut app, 15);
         assert_eq!(added(&app), [1.0; 3], "who0 ends at full white");
         step_frames(&mut app, 60);
         assert_eq!(added(&app), [1.0; 3], "the colour latches");
@@ -1941,7 +1930,7 @@ mod tests {
         let mut app = flash_app();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
         push(&mut app, flash_cue(FLASH_ON));
-        step_frames(&mut app, 35);
+        step_frames(&mut app, 20);
         assert_eq!(added(&app), [1.0; 3]);
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 1.0);
@@ -1949,7 +1938,7 @@ mod tests {
 
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
         push(&mut app, flash_cue(FLASH_ON));
-        step_frames(&mut app, 35);
+        step_frames(&mut app, 20);
         assert_eq!(added(&app), [1.0; 3]);
         app.world_mut()
             .run_system_cached(release_cutscene_control)
@@ -1957,8 +1946,8 @@ mod tests {
         assert!(app.world().resource::<ScreenAdd>().is_clear());
     }
 
-    /// Event DAT 30905 authors the cs 205 flash: `who0` waits 15 frames and ramps to full
-    /// white over 15, and `whi1` takes the colour back to nothing over 60.
+    /// Event DAT 30905 authors the cs 205 flash: `who0` ramps to full white over 15 frames
+    /// from its cue, and `whi1` takes the colour back to nothing over 60.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn real_dat_who0_and_whi1_flash_white_and_back() {
@@ -1972,12 +1961,13 @@ mod tests {
 
         let on = programs.get(&FLASH_ON).expect("who0 stages a colour");
         assert_eq!(on.steps.len(), 1);
-        assert_eq!(on.steps[0].start_secs, 15.0 / ROUTINE_FPS);
+        assert_eq!(on.steps[0].start_secs, 0.0);
         assert_eq!(on.steps[0].duration_secs, 15.0 / ROUTINE_FPS);
         assert_eq!(on.steps[0].dest, [1.0, 1.0, 1.0, 0.0]);
 
         let off = programs.get(&FLASH_OFF).expect("whi1 stages a colour");
         assert_eq!(off.steps.len(), 1);
+        assert_eq!(off.steps[0].start_secs, 0.0);
         assert_eq!(off.steps[0].duration_secs, 60.0 / ROUTINE_FPS);
         assert_eq!(off.steps[0].dest, [0.0; 4]);
     }
