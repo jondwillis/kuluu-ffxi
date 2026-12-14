@@ -47,6 +47,7 @@ mod exchange_panes;
 mod gil_panel;
 pub mod help_desk;
 pub mod help_desk_list;
+pub mod icon_cell;
 pub mod item_bag_tabs;
 pub mod item_container_access;
 pub mod item_dat_root;

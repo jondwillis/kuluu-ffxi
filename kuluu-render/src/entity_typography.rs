@@ -85,11 +85,20 @@ fn indent_continuation_lines(
                 glyph.position.x += offset;
             }
         }
-        let first_line_y = info.run_geometry.first().map(|run| run.bounds.min.y);
+        let first_line = info.run_geometry.first().map(|run| run.bounds);
         for run in &mut info.run_geometry {
-            if Some(run.bounds.min.y) > first_line_y {
+            if Some(run.bounds.min.y) > first_line.map(|line| line.min.y) {
                 run.bounds.min.x += offset;
                 run.bounds.max.x += offset;
+            }
+        }
+        // An inline box sits on its line's baseline and is no taller than the
+        // ascent, so one on a later line starts below the first line's bottom.
+        let first_line_bottom = first_line.map_or(f32::INFINITY, |line| line.max.y);
+        for (_, _, rect) in &mut info.inline_boxes {
+            if rect.min.y >= first_line_bottom - 0.5 {
+                rect.min.x += offset;
+                rect.max.x += offset;
             }
         }
     }

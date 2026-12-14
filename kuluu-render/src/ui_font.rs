@@ -89,11 +89,18 @@ impl ElementIcon {
         }
     }
 
-    /// How much larger than the surrounding text the HUD draws an icon's
-    /// glyph in a tinted run. The reference icon is 16 px wide beside a 9 px
-    /// digit, so the glyph at this scale fills the cell that [`Self::cell`]
-    /// fills with a glyph and a blank, and the value after it sits against it.
-    pub const TINTED_GLYPH_SCALE: f32 = 16.0 / 9.0;
+    /// The width of an icon cell in digit advances. The reference advances
+    /// 16 px for an icon and 9 px for a digit, and the icon art fills its
+    /// cell (docs/element-icon-text-observations.json).
+    pub const CELL_DIGITS: f32 = 16.0 / 9.0;
+
+    /// The size of the box that a tinted run lays out for an icon, in ems of
+    /// the bundled font: [`Self::CELL_DIGITS`] wide and as tall as the font
+    /// ascent. The box sits on the baseline, so it never raises the line.
+    pub fn cell_box_em() -> Vec2 {
+        let metrics = metrics();
+        Vec2::new(Self::CELL_DIGITS * metrics.advance_em, metrics.ascent_em)
+    }
 
     /// The icon whose [`Self::cell`] is exactly `text`.
     pub fn from_cell(text: &str) -> Option<Self> {
@@ -248,6 +255,7 @@ pub fn tint_runs(text: &str) -> Vec<TextRun> {
 
 struct MonoMetrics {
     advance_em: f32,
+    ascent_em: f32,
     line_em: f32,
 }
 
@@ -261,6 +269,7 @@ fn metrics() -> &'static MonoMetrics {
             .expect("bundled DejaVuSansMono.ttf must declare units_per_em");
         MonoMetrics {
             advance_em: font.h_advance_unscaled(font.glyph_id('0')) / upem,
+            ascent_em: font.ascent_unscaled() / upem,
             line_em: font.height_unscaled() / upem,
         }
     })
