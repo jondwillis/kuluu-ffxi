@@ -15,7 +15,6 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button};
 use kuluu_render::hud::chrome::PanelChrome;
-use kuluu_render::hud::layout::{HudPlace, HudRegion};
 use kuluu_render::hud::style::{self, theme};
 
 use super::logout_flow::SessionEndHold;
@@ -53,13 +52,14 @@ fn spawn_notice(
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
                 ..default()
             },
             BackgroundColor(Color::BLACK),
         ))
         .with_children(|root| {
             root.spawn((
-                HudPlace::at(HudRegion::Centre),
                 Node {
                     width: Val::Vw(30.0),
                     padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.4)),
