@@ -3,9 +3,11 @@
 //!
 //! Usage: `effect-generators DIRECTORY FIRST_FILE_ID LAST_FILE_ID [INSTALL_ROOT]`.
 //! Prints `#FILE <file_id> <path>` for each file holding the directory. Under it, each mesh
-//! gives a `#MESH` line (vertex count, bounds, texture name), and each texture a `#TEX` line
-//! (size, format, mean RGBA, and centre, corner and mid-edge texels).
-//! Each generator gives `#GEN <path> <id>` and the parsed definition's debug form.
+//! gives a `#MESH` line (vertex count, bounds, texture name) and one `#VERT` line per vertex
+//! (position, colour, uv). Each texture gives a `#TEX` line (size, format, mean RGBA, and
+//! centre, corner and mid-edge texels) and a `#TEXROW` line (red/alpha along the middle row).
+//! Each generator gives `#GEN <path> <id>` and the parsed definition's debug form. The
+//! detailed parse also shows the resource-less ring and null kinds that routines start.
 //! A generator that the particle parser declines is tried as a lens flare, element and
 //! distortion generator, and its first 0x80 bytes are printed in hex.
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
@@ -42,6 +44,12 @@ fn print_generators(node: &ChunkNode<'_>, path: &str) {
                     m.vertices.len(),
                     m.texture_name_str()
                 );
+                for v in &m.vertices {
+                    println!(
+                        "#VERT\t{here}\tpos {:?}\tcolour {:?}\tuv {:?}",
+                        v.pos, v.color, v.uv
+                    );
+                }
             }
             continue;
         }
@@ -70,6 +78,13 @@ fn print_generators(node: &ChunkNode<'_>, path: &str) {
                         px(0, 0),
                         px(t.width / 2, t.height / 8),
                     );
+                    let row: Vec<String> = (0..t.width)
+                        .map(|x| {
+                            let p = px(x, t.height / 2);
+                            format!("{}/{}", p[0], p[3])
+                        })
+                        .collect();
+                    println!("#TEXROW\t{here}\t{tex}\tred/alpha {}", row.join(" "));
                 }
                 Err(e) => println!("#TEX\t{here}\t{tex}\tdecode error {e:?}"),
             }
@@ -79,7 +94,7 @@ fn print_generators(node: &ChunkNode<'_>, path: &str) {
             continue;
         }
         println!("#GEN\t{here}\t{}", name(&c.name));
-        match ParticleGeneratorDef::parse(c.data) {
+        match ParticleGeneratorDef::parse_detailed(c.data, &mut |_, _, _, _, _| {}) {
             Ok(Some(def)) => println!("{def:#?}"),
             other => {
                 use ffxi_dat::particle_gen::{

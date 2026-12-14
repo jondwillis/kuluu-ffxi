@@ -1,0 +1,39 @@
+{
+  "actor": "implement-6f5f-w33",
+  "date": "2026-12-14",
+  "beads": ["kuluu-next-w7r7.82"],
+  "provenance": "Read-only analysis of the stored implement-6f5f-w29 captures (docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json: cb3 frames, cn1 census) and of DAT 2979 (ROM/11/52.DAT, /ice1). No new client launch.",
+  "identity": {
+    "reference": "Pinned xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, platform layer runtime/portable/gfx_msl.c (hand-written renderer, not generated game code).",
+    "game": "30261102_0",
+    "kuluu": "Frames and census of the w29 pair (Kuluu at w29's merge base)."
+  },
+  "reference_stage_gain": {
+    "source": "runtime/portable/gfx_msl.c op_expr (lines 806-817) and the fixed-function stage loop (lines 948-967), read as evidence only.",
+    "modulate2x": "D3DTOP 5 emits arg1 * arg2 * 2.0.",
+    "modulate4x": "D3DTOP 6 emits arg1 * arg2 * 4.0.",
+    "saturation": "Each stage saturates its colour and its alpha before the next stage reads CURRENT.",
+    "above_0x80": "A vertex colour or TFACTOR byte above 0x80 is not clamped before the op. The product is clamped only at the end of the stage, so 2x and 4x gains reach 1.0 early.",
+    "kuluu": "kuluu-render/src/ffxi_particle.wesl stage0/stage1 apply the same gains (STAGE_MODULATE_2X, STAGE_MODULATE_4X) with a min(.., 1) at each stage boundary. The stage gain does not differ."
+  },
+  "dat_2979_ice1": {
+    "burst_generators": "gr00 (gr mesh, additive, colour 100,100,128 alpha 110, scale 0.35, life 32), rin0 (rin mesh, additive, 80,80,151 alpha 128), pk00 x2 (pk, additive camera billboard), how0 x3 (how, additive camera billboard, alpha 6), kn00/kr00 (gr mesh, additive), rin1 (dis mesh, distortion 0x22, haze_offset 0.04), fls0 (null kind 0x57, draws nothing).",
+    "vertex_colour": "gr, rin and pk meshes carry byte 0x80 on every vertex. Action DATs load outside the zone load, so D is 0x80/255 (scheduler_runtime.rs apply_d3m_load_context OutsideZoneLoad).",
+    "textures": "gr: a radial ramp in u, 198 at the centre to 0 at u 0.8, alpha 0x80 (dithered 136/119). ring1: dark centre, rim peak 115 at u 0.75. pk: bright centre, dark elsewhere."
+  },
+  "census_alignment": "cn1: Kuluu and reference elements match in set, age, scale, colour and alpha. gr00 at age 6.8 has scale 0.63, alpha 36/255, red 0.286 in Kuluu, and the reference has age 8, scale 0.68, alpha 31, red 68/255. pk00, how0, kr00 and kn00 also agree within one sample. The simulation is not the cause.",
+  "frame_profiles": {
+    "method": "Mean colour in 20 px rings above the bright centre. Kuluu frames halved to 1280x720. Kuluu frames the scene about 1.2x closer.",
+    "reference_cb3_f0069": "+5.60 s. A lavender bubble, edge near 140 px. Rings 0-120 px are (186-230, 177-218, 228-249). Red and green do not saturate. About 0.41 percent of the frame is saturated, mostly the star core.",
+    "kuluu_cb3_f000204": "+5.53 s. Rings 0-80 px are (254-255, 254-255, 255). Ring 100 px is (228, 225, 243) and the edge is near 140 px. 4.05 percent of the frame is saturated.",
+    "kuluu_cb3_f000206": "+5.60 s. The translucent bubble that follows: rings 40-160 px are (142-149, 136-145, 170-182).",
+    "reading": "The Kuluu burst saturates red and green over about 0.6 of the bubble radius for two capture frames. The reference keeps red and green near 0.8 with blue near 1.0."
+  },
+  "element_isolation": {
+    "status": "not isolated",
+    "model": "With the reference gains, gr00 alone at age 0 adds about (143, 143, 184) at the texture centre (rgb 2 x 0.78 x F, alpha 4 x 0.535 x 0.43). That alone does not saturate red over a ground of about 85.",
+    "reading": "The extra light in Kuluu comes from another overlapping draw, or from a draw input that differs from the census (vertex colour, texture alpha, blend or draw count). The census cannot show these inputs."
+  },
+  "next_check": "Reference FFXI_DRAWLOG trace of one burst frame. Use a copy of build/reference-november with a cap_draw probe that prints render state 60 (TFACTOR), the tss1 alpha op and the first diffuse colour for FVF 0x142 draws. Re-arm <path>.go until the capture holds the gr, ring1, pk and how textures. Compare each draw's blend, ops, TFACTOR and vertex colour with the Kuluu draw of the same element.",
+  "verdict": "Blizzaga cast flash stays different (needs-fix). The reference stage gain equals the Kuluu gain. The culprit element is not yet isolated."
+}
