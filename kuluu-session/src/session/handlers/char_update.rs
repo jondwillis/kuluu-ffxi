@@ -1,0 +1,378 @@
+//! Server-to-client character position and spawn update handlers.
+
+use super::super::*;
+use ffxi_proto::map::s2c;
+
+/// Opcodes this module owns.
+pub(super) const OPCODES: &[u16] = &[s2c::CHAR_PC, s2c::CHAR_NPC];
+
+/// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
+pub(super) fn handle(
+    sub: &framing::SubPacket<'_>,
+    ctx: &mut MapConnectionContext,
+    _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
+    chat_receipts: &mut ChatReceiptScope,
+) -> bool {
+    let MapConnectionContext {
+        event_tx,
+        self_char_id,
+        self_act_index,
+        name_cache,
+        target_cache,
+        kind_cache,
+        claim_cache,
+        name_miss_dedup,
+        self_pos,
+        self_pos_seeded,
+        npc_name_resolver,
+        mog,
+        spell_recasts,
+        zoneline_spawn_fallback,
+        ..
+    } = ctx;
+    let self_char_id = *self_char_id;
+    let zoneline_spawn_fallback = *zoneline_spawn_fallback;
+    match sub.opcode {
+        op @ (s2c::CHAR_PC | s2c::CHAR_NPC) => {
+            if let Ok(head) =
+                decode::PosHead::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if decode::PosHead::is_entity_despawn(op, sub.data) {
+                    claim_cache.remove(&head.unique_no);
+                    kind_cache.remove(&head.unique_no);
+                    let _ = event_tx.send(AgentEvent::EntityRemoved { id: head.unique_no });
+                    if head.unique_no == self_char_id {
+                        spell_recasts.invalidate(std::time::Instant::now());
+                    }
+                    return true;
+                }
+                let kind = update_entity_kind(op, sub.data, &head, kind_cache);
+
+                let trust = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
+                    .then(|| decode::CharFlags::from_pos_head(&head, None).trust);
+                kind_cache
+                    .entry(head.unique_no)
+                    .and_modify(|existing| {
+                        if !matches!(kind, EntityKind::Other) {
+                            existing.kind = kind;
+                        }
+                        if op == s2c::CHAR_PC {
+                            existing.trust = false;
+                        } else if let Some(trust) = trust {
+                            existing.trust = trust;
+                        }
+                        existing.act_index = head.act_index;
+                        existing.spawn_bits |= head.send_flag;
+                    })
+                    .or_insert(CachedEntityKind {
+                        kind,
+                        trust: trust.unwrap_or(false),
+                        act_index: head.act_index,
+                        spawn_bits: head.send_flag,
+                    });
+                if op == s2c::CHAR_PC && head.unique_no == self_char_id {
+                    *self_act_index = Some(head.act_index);
+                    *self_pos_seeded = true;
+                    *self_pos = seed_self_position(
+                        &head,
+                        *self_pos,
+                        zoneline_spawn_fallback,
+                        mog.in_myroom,
+                        self_char_id,
+                    );
+                }
+                tracing::debug!(
+                    target: "entity_heading",
+                    opcode = format!("0x{:03x}", sub.opcode),
+                    id = head.unique_no,
+                    send_flag = format!("0x{:02x}", head.send_flag),
+                    dir = head.dir,
+                    "entity update heading byte"
+                );
+                let wire_name = decode::PosHead::try_extract_name(op, sub.data);
+                if wire_name.is_none() {
+                    record_name_miss(
+                        op,
+                        head.unique_no,
+                        head.act_index,
+                        sub.data,
+                        name_miss_dedup,
+                        event_tx,
+                    );
+                }
+
+                // Retail resolves static NPC names from the zone's NPC-name
+                // DAT by id and IGNORES the wire name field for them -- on the
+                // wire that field carries the door FourCC for doors ("_6i3")
+                // and the internal script name for helpers ("blank"). DAT
+                // first; wire only as fallback for ids the DAT does not cover.
+                // ffxi-dat/src/npc_names.rs
+                let name = if op == s2c::CHAR_NPC {
+                    npc_name_resolver
+                        .lookup(head.unique_no)
+                        .map(str::to_string)
+                        .or(wire_name)
+                } else {
+                    wire_name
+                };
+
+                target_cache.insert(head.act_index, head.unique_no);
+
+                let name = name.as_deref().map(entity_display_name);
+                if let Some(n) = name.as_ref() {
+                    if !n.is_empty() {
+                        name_cache.insert(head.unique_no, n.clone());
+                    }
+                }
+
+                const UPDATE_STATUS: u8 = 0x02;
+                let (claim_id, bt_target_id) = if op == s2c::CHAR_NPC {
+                    let carries_status = sub.data.get(6).copied().unwrap_or(0) & UPDATE_STATUS != 0;
+                    let claim = if carries_status {
+                        claim_cache.insert(head.unique_no, head.bt_target_id);
+                        head.bt_target_id
+                    } else {
+                        claim_cache.get(&head.unique_no).copied().unwrap_or(0)
+                    };
+                    (claim, claim)
+                } else {
+                    (0, head.bt_target_id)
+                };
+
+                let send_flag = sub.data.get(6).copied().unwrap_or(0);
+                let hp_pct = (send_flag & UPDATE_HP != 0).then_some(head.hpp);
+
+                // mob_hp diagnostic: UPDATE_HP on a Mob/Pet is event-driven —
+                // the server only sets the bit when HP actually changes, so this
+                // logs once per real change. If these lines stop arriving while
+                // you hit a mob, the break is upstream of the fold; if they
+                // arrive but the bar still does not move, it is downstream.
+                // vendor/server/src/map/packets/char_update.cpp
+                if hp_pct.is_some() && matches!(kind, EntityKind::Mob | EntityKind::Pet) {
+                    tracing::info!(
+                        target: "mob_hp",
+                        id = head.unique_no,
+                        ?kind,
+                        send_flag = format!("0x{:02x}", send_flag),
+                        hpp = head.hpp,
+                        "0x0E UPDATE_HP"
+                    );
+                }
+
+                let look = if op == s2c::CHAR_NPC {
+                    decode::LookData::decode_char_npc(sub.data)
+                } else if op == s2c::CHAR_PC {
+                    decode::LookData::decode_char_pc(sub.data)
+                } else {
+                    None
+                };
+
+                const UPDATE_HP: u8 = 0x04;
+                let npc_state = (send_flag & UPDATE_HP != 0)
+                    .then(|| match op {
+                        s2c::CHAR_NPC => decode::NpcState::decode_char_npc(sub.data),
+                        s2c::CHAR_PC => decode::NpcState::decode_char_pc(sub.data),
+                        _ => None,
+                    })
+                    .flatten();
+
+                // Flags4.JobMasterFlag is a CHAR_PC-only byte — in a 0x0E that
+                // offset sits inside the SubKind/Status word, so it decodes to
+                // "not set" for NPCs.
+                // vendor/server/src/map/packets/char_update.cpp
+                let char_flags = (send_flag & UPDATE_HP != 0).then(|| {
+                    decode::CharFlags::from_pos_head(
+                        &head,
+                        (op == s2c::CHAR_PC)
+                            .then(|| decode::PosHead::flags4_job_master(sub.data))
+                            .flatten(),
+                    )
+                });
+
+                let status = match op {
+                    s2c::CHAR_NPC => decode::NpcState::decode_char_npc_status(sub.data),
+                    _ => Some(0),
+                }
+                .unwrap_or(0);
+                if op == s2c::CHAR_NPC {
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        head.unique_no,
+                        status,
+                    );
+                }
+
+                // Special-pose wire probe (RUST_LOG=special=debug): raw status/sub for every update
+                // that could drive a transition: sub set while visible, buried ticks (status
+                // INVISIBLE), resurface/settle. Answers "what does the server actually send?"
+                // vendor/server/src/map/packets/char_update.cpp
+                if op == s2c::CHAR_NPC
+                    && matches!(kind, EntityKind::Mob | EntityKind::Pet)
+                    && special_wire_log_enabled()
+                {
+                    if let Some(ns) = decode::NpcState::decode_char_npc(sub.data) {
+                        // Stripping LSB's spawn flag leaves a nonzero selector exactly when the
+                        // sub byte names a routine (sub 5 wraps to ini1, FFXiMain.dll).
+                        if ns.status == 3
+                            || (ns.animationsub & !decode::NpcState::ANIMATIONSUB_SPAWN_FLAG) != 0
+                        {
+                            tracing::info!(
+                                target: "special",
+                                id = head.unique_no,
+                                send_flag = format!("0x{:02x}", send_flag),
+                                status = ns.status,
+                                sub = ns.animationsub,
+                                "wire"
+                            );
+                        }
+                    }
+                }
+
+                const UPDATE_POS: u8 = 0x01;
+                let pos_present = send_flag & UPDATE_POS != 0;
+                // sendflags_t.Model (bit 4) — the Model block that carries
+                // MonstrosityFlags. Distinct from General/UPDATE_HP, which does not
+                // refresh it (vendor/server/src/map/packets/entity_update.cpp sendflags_t).
+                const UPDATE_MODEL: u8 = 0x10;
+                let _ = event_tx.send(AgentEvent::EntityUpserted {
+                    entity: Entity {
+                        id: head.unique_no,
+                        act_index: head.act_index,
+                        kind,
+                        name,
+                        pos: Vec3 {
+                            x: head.x,
+                            y: head.y,
+                            z: head.z,
+                        },
+                        heading: head.dir,
+                        hp_pct,
+                        bt_target_id,
+                        face_target: head.facetarget(),
+                        position_update: pos_present.then_some(kuluu_snapshot::PositionUpdate {
+                            counter: head.mov_time(),
+                            previous_counter: None,
+                            revision: 0,
+                            // The reference reads this bit from 0x00E updates only.
+                            keeps_server_height: op == s2c::CHAR_NPC && head.keeps_server_height(),
+                        }),
+                        // UPDATE_HP-gated like its neighbours: entity_update.cpp CEntityUpdatePacket::updateWith
+                        // write byte 0x2B only inside `if (updatemask & UPDATE_HP)`, and the
+                        // packet buffer is zero-filled, so a POS-only update carries no namevis.
+                        name_vis: (send_flag & UPDATE_HP != 0).then_some((head.flags3 >> 24) as u8),
+                        claim_id,
+                        speed: head.speed,
+                        speed_base: head.speed_base,
+                        look,
+                        npc_state,
+                        char_flags,
+                        status,
+                        // Same General-block gate as npc_state: Flags6 only rides
+                        // an update that carries the block, and the field is stale
+                        // once it does not.
+                        mount_id: (send_flag & UPDATE_HP != 0)
+                            .then(|| decode::PosHead::mount_index(sub.data))
+                            .flatten(),
+                        // MonstrosityFlags rides the Model block, not General —
+                        // char_update.cpp writes it only under `SendFlg.Model`. PC-only:
+                        // 0x0E has no such field.
+                        monstrosity: (op == s2c::CHAR_PC && send_flag & UPDATE_MODEL != 0)
+                            .then(|| decode::PosHead::monstrosity(sub.data))
+                            .flatten(),
+                        // Flags4.JobMasterFlag rides every non-despawn 0x0D outside
+                        // all SendFlg blocks (char_update.cpp "Fields that are always
+                        // checked if this isnt a despawn packet"), so it refreshes even
+                        // on pos-only updates — unlike the General words above. PC-only:
+                        // in a 0x0E that byte is inside the SubKind/Status word.
+                        job_master_display: (op == s2c::CHAR_PC)
+                            .then(|| decode::PosHead::flags4_job_master(sub.data))
+                            .flatten(),
+                    },
+                    pos_present,
+                });
+                if op == s2c::CHAR_PC {
+                    if let Some(pet) = decode::PosHead::pc_pet_index(sub.data) {
+                        let _ = event_tx.send(AgentEvent::EntityPetSet {
+                            owner_act_index: head.act_index,
+                            pet_act_index: (pet != 0).then_some(pet),
+                        });
+                    }
+                }
+            }
+        }
+        _ => return false,
+    }
+    true
+}
+
+/// Classifies the entity a CHAR_PC or CHAR_NPC update describes.
+fn update_entity_kind(
+    op: u16,
+    data: &[u8],
+    head: &decode::PosHead,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> EntityKind {
+    if op == s2c::CHAR_PC {
+        EntityKind::Pc
+    } else {
+        const LOOK_SIZE_OFFSET: usize = 0x2C;
+        // LSB byte 0x20: STATUS_TYPE enum, read by the client as
+        // Flags1.MonsterFlag (bit 0). Always written, so it is
+        // present even on position-only ticks.
+        const MONSTER_FLAG_OFFSET: usize = 0x1C;
+        let look_size = data
+            .get(LOOK_SIZE_OFFSET..LOOK_SIZE_OFFSET + 2)
+            .map(|s| u16::from_le_bytes([s[0], s[1]]));
+        let owned_by_pc = head.send_flag & UPDATE_HP != 0
+            && (data.get(PET_OWNER_FLAGS_OFFSET).copied().unwrap_or(0) & PET_OWNED_BY_PC) != 0;
+        let monster_flag = data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0;
+        // Position-only packets omit the ownership flag; only a General update can revoke it.
+        let owned_by_pc = owned_by_pc
+            || (head.send_flag & UPDATE_HP == 0
+                && kind_cache
+                    .get(&head.unique_no)
+                    .is_some_and(|cached| cached.kind == EntityKind::Pet));
+        let kind = classify_char_npc(look_size, head.act_index, owned_by_pc, monster_flag);
+        if matches!(look_size, Some(0) | Some(5) | Some(6)) {
+            tracing::debug!(
+                target: "entity_classify",
+                id = head.unique_no,
+                monster_flag,
+                status = data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0),
+                ?kind,
+                "CHAR_NPC standard-model classify"
+            );
+        }
+        kind
+    }
+}
+
+/// Seeds the own position from the first CHAR_PC update for the own character.
+fn seed_self_position(
+    head: &decode::PosHead,
+    current: Position,
+    zoneline_spawn_fallback: Option<Vec3>,
+    in_myroom: bool,
+    self_char_id: u32,
+) -> Position {
+    let raw_pos = Vec3 {
+        x: head.x,
+        y: head.y,
+        z: head.z,
+    };
+    let seed_pos = spawn_seed_pos(raw_pos, zoneline_spawn_fallback, in_myroom);
+    tracing::info!(
+        unique_no = head.unique_no,
+        self_char_id,
+        send_flag = format!("0x{:02x}", head.send_flag),
+        fallback_applied = seed_pos != raw_pos,
+        pos = format!("({:.1},{:.1},{:.1})", seed_pos.x, seed_pos.y, seed_pos.z),
+        heading = head.dir,
+        "self_pos seeded from CHAR_PC for self"
+    );
+    Position {
+        pos: seed_pos,
+        heading: head.dir,
+        ..current
+    }
+}
