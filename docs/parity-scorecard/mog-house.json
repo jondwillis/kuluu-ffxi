@@ -1042,6 +1042,16 @@
    "identity": "november",
    "reason": "",
    "reason_class": ""
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Porter Moogle: talk with a stored slip 01 in the bag opens a three-row menu (Retrieve an item, Confirm storable items, Nothing)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.10",
+   "evidence": "docs/porter-moogle-paired-observations-20261214-w24.json case porter-stored-slip-menu; ref frame st1_ref, Kuluu frames s3/s4/s5, local slot 0",
+   "identity": "november",
+   "reason": "Reference menu 'What will you do?' lists Retrieve an item, Confirm storable items, Nothing. Kuluu, after npc_trade of the stored slip alone, prints the greeting with a pending-page mark, then after Enter shows only Confirm storable items and Nothing; the Retrieve row is absent and Up does not reveal it.",
+   "reason_class": "needs-fix"
   }
  ]
 }
