@@ -345,11 +345,9 @@
   {
    "family": "slash-commands",
    "scenario": "/help with no argument, outdoors",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.36.2",
-   "evidence": "docs/slash-command-november-retrial-observations.json; kuluu-next-f6s0.36.2, November passive packet trial",
-   "reason_class": "needs-fix",
-   "reason": "Outside battle the reference sent the self-directed Call for Help request and displayed the server refusal. Kuluu listed its own slash commands.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/help-call-for-help-observations-20261214.md",
    "identity": "november"
   },
   {
@@ -2332,12 +2330,10 @@
   {
    "family": "slash-commands",
    "scenario": "/h outdoors: Call for Help refusal",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.36.2",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-e-abbreviations",
-   "identity": "november",
-   "reason": "Reference: 'You cannot call for help at this time.' Kuluu prints its help listing.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/help-call-for-help-observations-20261214.md",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
