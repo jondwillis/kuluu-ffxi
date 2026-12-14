@@ -234,10 +234,8 @@ pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
 /// are retail-confirmed (kuluu-5ndh capture); the rest are provisional
 /// retail-style phrasing pending captures (tracked on kuluu-5ndh).
 fn root_entry_help(label: &str) -> &'static str {
-    if menu::root_entry_disabled(label) {
-        return "";
-    }
-
+    // Greyed rows still show a help line in the reference; only observed
+    // texts are listed, so unobserved greyed rows stay empty.
     match label {
         "Magic" => "Cast magic.",
         // docs/mighty-strikes-menu-observations.json, capture 07.
@@ -253,6 +251,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
         "Map" => "Display the map.",
+        // build/implement-6f5f-w11/r2/pair_ref.png (root page 2, cursor on Missions).
+        "Missions" => "View list of current missions.",
         "Mog House" => "Open the Mog House menu.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
         "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
@@ -1874,6 +1874,10 @@ mod tests {
             "Adjust log window settings."
         );
         assert_eq!(root_entry_help("Config"), "Change the game's options.");
+        assert_eq!(
+            root_entry_help("Missions"),
+            "View list of current missions."
+        );
     }
 
     #[test]
@@ -1883,9 +1887,8 @@ mod tests {
         let dynamic = DynamicMenu::default();
         for idx in 0..menu::entry_count(MenuKind::Root, &dynamic, true) {
             let label = menu::entry_label(MenuKind::Root, idx, &dynamic);
-            // A greyed row has no observed help text, so its line stays empty.
+            // A greyed row has no help line until one is observed.
             if menu::root_entry_disabled(label) {
-                assert!(root_entry_help(label).is_empty(), "{label:?}");
                 continue;
             }
             assert!(

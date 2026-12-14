@@ -2082,14 +2082,14 @@ pub(super) fn update_main_menu(
 }
 
 /// The pane title, with a `1/2` page marker appended for the Root Command
-/// menu so the two-page flip (retail's "-") is discoverable. ASCII only: the
+/// menu in the Enhanced profile (the reference titles both pages "Commands") so the two-page flip (retail's "-") is discoverable. ASCII only: the
 /// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     if let Some(projection) = dynamic.provider_projection(view.kind) {
         return projection.title.clone();
     }
     let title = menu_title(view.kind);
-    if view.kind == MenuKind::Root {
+    if view.kind == MenuKind::Root && dynamic.root.page_hint() {
         let page = dynamic.root.page_number(view.cursor);
         format!("{title} {page}/{}", dynamic.root.page_count())
     } else {
@@ -2598,7 +2598,6 @@ mod tests {
         app.update();
         assert_eq!(main_menu_display(&mut app), Display::Flex);
         assert!(title_text(&mut app).contains("Commands"));
-        assert!(title_text(&mut app).contains("2/2"));
         let labels = visible_rows(&mut app);
         assert!(labels.iter().any(|(_, label)| label == "Help Desk"));
         // The retained list keeps its cursor colour without the pointer.
@@ -2931,10 +2930,9 @@ mod tests {
     #[test]
     fn single_pane_shows_only_the_cursors_root_page() {
         // Cursor on page 1 (Status at index 0): only page-1 entries render, and
-        // the title carries the 1/2 marker.
+        // the baseline title stays "Commands" (reference r1/r2 frames).
         let mut app = root_menu_app(0);
-        assert!(title_text(&mut app).contains("Commands"));
-        assert!(title_text(&mut app).contains("1/2"));
+        assert_eq!(title_text(&mut app), "Commands");
         let rows = visible_rows(&mut app);
         assert_eq!(rows.len(), ROOT_PAGE_1_LEN, "only page 1 rows: {rows:?}");
         assert_eq!(rows[0].1, "Status");
@@ -2948,7 +2946,7 @@ mod tests {
         // Cursor on page 2 (Config): only page-2 entries render, marker flips.
         let config = ROOT_ENTRIES.iter().position(|e| *e == "Config").unwrap();
         let mut app = root_menu_app(config);
-        assert!(title_text(&mut app).contains("2/2"));
+        assert_eq!(title_text(&mut app), "Commands");
         let rows = visible_rows(&mut app);
         assert_eq!(rows.len(), ROOT_ENTRIES.len() - ROOT_PAGE_1_LEN);
         assert!(rows.iter().any(|(_, t)| t.contains("Config")));
