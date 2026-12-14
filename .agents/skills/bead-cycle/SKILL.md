@@ -139,7 +139,12 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
 1. Merge every ready worker branch into `main` first.
 2. Then run one `cargo.py test`, Clippy, and `check-source-shape.py` pass for the batch, in the background.
+   Test only the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
+   It prints `--workspace` when the batch changed `kuluu-snapshot`, `ffxi-proto`, a vendored crate, or a manifest.
+   Otherwise, do not pass `--workspace` to the batch test: that pass holds a build slot for about 14 minutes.
+   Clippy with `--workspace --all-targets` still compiles the tests of every dependent crate.
    When a merged branch touched `SceneSnapshot`, include the snapshot pin and DAT-gated render tests in that pass.
+   Run one `cargo.py test --workspace` at wrap-up.
 3. On a failure, test the merged branches one by one to find the cause. Then run `hub_push.py` once.
 
 ## Re-trial pass
@@ -185,7 +190,8 @@ Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repo
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
 Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
-Do not dispatch a Bead a third time without a new observation on it. Record the cause and the next check on it instead.
+After two dispatches of a Bead without a verified fix, stop. Record the cause and the next check on it and take other work.
+A later dispatch must ask one measurable question, such as a value to read in both clients. It must not ask for a fix.
 
 Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.
 Claude Code: run `scripts/cargo.py` with Bash `run_in_background`, and hold `host_capacity.py watch` the same way. Codex and pi: use a background shell.
