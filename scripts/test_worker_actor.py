@@ -3,6 +3,8 @@
 
 import importlib.util
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / ".agents/hooks/worker_actor.py"
@@ -31,6 +33,26 @@ class WorkerActor(unittest.TestCase):
                         "cat > doc.md <<'X'\n- Lock holds: `python3 scripts/synthetic_provider.py lock acquire` leases it\nX",
                         'git commit -m "document lease.py acquire usage"'):
             self.assertIsNone(worker_actor.problem(command), command)
+
+    def test_a_linked_worktree_without_a_redirect_is_linked_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main, tree = Path(directory, "main").resolve(), Path(directory, "tree").resolve()
+            (main / ".beads").mkdir(parents=True)
+            (main / ".beads" / "dolt-server.port").write_text("3307")
+            git = {"cwd": main, "check": True, "capture_output": True}
+            subprocess.run(["git", "init", "-q"], **git)
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                            "commit", "-q", "--allow-empty", "-m", "x"], **git)
+            subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", str(tree)], **git)
+            (tree / ".beads").mkdir()
+            inner = tree / "scripts"
+            inner.mkdir()
+            self.assertEqual(worker_actor.worktree_root(str(inner)), tree)
+            self.assertIsNone(worker_actor.worktree_root(str(main)))
+            self.assertFalse(worker_actor.link_worktree(str(main)))
+            self.assertTrue(worker_actor.link_worktree(str(inner)))
+            self.assertEqual((tree / ".beads" / "redirect").read_text().strip(), str(main / ".beads"))
+            self.assertFalse(worker_actor.link_worktree(str(inner)))
 
 
 if __name__ == "__main__":

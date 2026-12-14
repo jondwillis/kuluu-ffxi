@@ -15,6 +15,8 @@ The bead-cycle skill, section "Identity", gives the rule.
 The hook also records which actor each subagent uses, in `build/flow/worker-actors.json` of the
 main checkout. `worker_stop_reap.py` reads that map when the subagent stops. Entries older than
 two days are dropped.
+
+The hook also links the `.beads` directory of the subagent's worktree to the main checkout.
 """
 
 import json
@@ -102,6 +104,33 @@ def known_actor(agent_id: str) -> str | None:
         return None
 
 
+def worktree_root(cwd: str) -> Path | None:
+    """The linked worktree that holds `cwd`, or None in the main checkout or outside Git.
+
+    A linked worktree has a `.git` file; the main checkout has a `.git` directory.
+    """
+    for directory in (Path(cwd), *Path(cwd).parents):
+        marker = directory / ".git"
+        if marker.is_file():
+            return directory
+        if marker.is_dir():
+            return None
+    return None
+
+
+def link_worktree(cwd: str) -> bool:
+    """Point the worker's worktree `.beads` at the main one, so `bd` finds the server. True when it wrote the link.
+
+    Claude Code creates agent worktrees without the `post-checkout` Git hook, so the first shell command links them.
+    """
+    root = worktree_root(cwd) if cwd else None
+    if root is None or (root / ".beads" / "redirect").exists():
+        return False
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    import checkout_root
+    return checkout_root.link_beads(root)
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
@@ -109,6 +138,10 @@ def main() -> int:
         return 0
     if event.get("tool_name") != "Bash" or not event.get("agent_id"):
         return 0
+    try:
+        link_worktree(str(event.get("cwd") or ""))
+    except Exception:  # A link failure must never block or deny the command.
+        pass
     command = str((event.get("tool_input") or {}).get("command") or "")
     actor = actor_in(command)
     if actor:
