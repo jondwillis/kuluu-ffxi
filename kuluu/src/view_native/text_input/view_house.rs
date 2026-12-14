@@ -336,6 +336,19 @@ fn ready(snapshot: &SceneSnapshot) -> bool {
         && snapshot.storage_access.is_some()
 }
 
+/// The containers a Moogle's list offers. A Nomad Moogle outside any Mog House
+/// omits the house-only Storage row
+/// (docs/nomad-moogle-menu-observations.md).
+fn moogle_list(snapshot: &SceneSnapshot) -> Vec<Container> {
+    CONTAINERS
+        .iter()
+        .copied()
+        .filter(|container| {
+            container.id != ffxi_proto::map::container::LOC_STORAGE || snapshot.self_in_mog_house()
+        })
+        .collect()
+}
+
 fn selectable(snapshot: &SceneSnapshot, container: Container) -> bool {
     if !ready(snapshot) {
         return false;
@@ -595,6 +608,11 @@ fn publish(
         return;
     }
     let moogle = runtime.moogle.is_some();
+    let listed: Vec<Container> = if moogle {
+        moogle_list(&scene.snapshot)
+    } else {
+        CONTAINERS.to_vec()
+    };
     let active = screen.active.as_ref();
     let (title, counter, active_help) = active
         .map(|view| {
@@ -631,11 +649,11 @@ fn publish(
             let title = moogle
                 .then(|| list_cursor(&mode))
                 .flatten()
-                .and_then(|row| CONTAINERS.get(row))
+                .and_then(|row| listed.get(row))
                 .map_or("View House", |container| moogle_row(*container).0);
             (title.into(), None, None)
         });
-    let rows = CONTAINERS
+    let rows = listed
         .iter()
         .map(|container| MenuProviderRow {
             id: MenuRowId(u64::from(container.id)),
@@ -2720,7 +2738,17 @@ mod tests {
         std::path::PathBuf,
         tokio::sync::mpsc::Receiver<AgentCommand>,
     ) {
-        let (mut app, path) = policy_app(snapshot(true, false));
+        moogle_app_in(snapshot(true, false))
+    }
+
+    fn moogle_app_in(
+        snapshot: SceneSnapshot,
+    ) -> (
+        App,
+        std::path::PathBuf,
+        tokio::sync::mpsc::Receiver<AgentCommand>,
+    ) {
+        let (mut app, path) = policy_app(snapshot);
         let (tx, rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(InputMode::Dialog(DialogCursor::default()))
             .insert_resource(CommandTx(tx))
@@ -2824,6 +2852,26 @@ mod tests {
             app.update();
             assert_eq!(list_page(&app).title, title, "row {row}");
         }
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn a_nomad_moogle_list_omits_the_house_only_storage_row() {
+        let (app, path, _rx) = moogle_app_in(snapshot(false, false));
+        let labels: Vec<_> = list_page(&app)
+            .rows
+            .iter()
+            .map(|row| row.label.clone())
+            .collect();
+        assert_eq!(labels.len(), 14);
+        assert_eq!(
+            labels[..4],
+            ["Mog Safe", "Mog Safe 2", "Mog Locker", "Mog Satchel"]
+        );
+        assert!(!labels.iter().any(|label| label == "Storage"));
+        std::fs::remove_dir_all(path).unwrap();
+        let (app, path, _rx) = moogle_app();
+        assert_eq!(list_page(&app).rows[2].label, "Storage");
         std::fs::remove_dir_all(path).unwrap();
     }
 
