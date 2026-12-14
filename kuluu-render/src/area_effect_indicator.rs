@@ -77,7 +77,6 @@ fn spell_radius(catalog: &OriginalSpellCatalog, spell: u16) -> Option<f32> {
     (entry.category == MagicType::Songs).then_some(SONG_AREA_RADIUS)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn publish_preview_system(
     display: Res<AreaEffectDisplay>,
     mode: Res<InputMode>,
@@ -175,7 +174,6 @@ fn tint_mesh(
     mesh
 }
 
-#[allow(clippy::too_many_arguments)]
 fn draw_indicator_system(
     preview: Res<AreaEffectPreview>,
     geom: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
