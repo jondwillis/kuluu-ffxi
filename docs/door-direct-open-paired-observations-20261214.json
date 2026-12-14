@@ -1,0 +1,10 @@
+{
+ "bead": "kuluu-next-f6s0.31.2",
+ "date": "2026-12-14",
+ "actor": "implement-6f5f-w50",
+ "identity": "reference 4cb22de game 30261102_0 baseline; Kuluu worktree build, baseline menu profile, local server slot 2; Northern San d'Oria door 'Door:Blacksmiths' Guild' index 148 (id 17723540)",
+ "before": "Kuluu on main: Enter in range opened a Commands menu with one Open row and kept the target; the target box drew an HP bar and wrapped 'Door:Blacksmi / ths' Guild'. The door arrives as an entity with a Door look and kind Other, so the Npc-only direct-talk branch missed it.",
+ "reference": "Enter in range at about 3 yalms: the door swings open, no menu, target released. Target box 'Door: / Blacksmiths' / Guild' with no HP bar.",
+ "kuluu_after": "Enter in range: no menu, door opens, target id null. Target box 'Door: / Blacksmiths' / Guild' with no HP bar. Enter at about 7.5 yalms: no menu, chat line 'Target out of range.', target kept.",
+ "not_covered": "Fort Ghelsba lever not tried. The reference out-of-range line is the Bead's recorded observation, not re-observed."
+}

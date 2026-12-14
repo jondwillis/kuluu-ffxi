@@ -12,7 +12,8 @@ pub(super) struct WorldKeyEffects {
 }
 
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
-/// in reach and opens the quick Commands list on anything else.
+/// in reach, whatever kind the door arrives as, and opens the quick Commands
+/// list on anything else.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_world_key(
     key: &Key,
@@ -44,7 +45,7 @@ pub(super) fn handle_world_key(
     let npc = context
         .target
         .and_then(|id| scene_state.snapshot.entities.iter().find(|e| e.id == id))
-        .filter(|e| e.kind == kuluu_snapshot::EntityKind::Npc);
+        .filter(|e| e.kind == kuluu_snapshot::EntityKind::Npc || e.is_door());
     if let Some(npc) = npc {
         if context.in_range {
             let sent = cmd_tx.try_send(AgentCommand::Action {
@@ -215,6 +216,32 @@ mod tests {
                 }
             );
         }
+    }
+
+    #[test]
+    fn confirm_on_a_door_of_any_kind_talks_directly_or_reports_range() {
+        use kuluu_snapshot::EntityKind;
+        let door = |id, x| {
+            let mut e = entity(id, EntityKind::Other, x);
+            e.look = Some(kuluu_snapshot::EntityLook::Door {
+                size: 0,
+                door_id: None,
+            });
+            e
+        };
+        let scene = scene(vec![door(8, 2.0), door(9, 40.0)]);
+        let (next, sent) = confirm(&scene, Some(8), false);
+        assert!(next.is_none());
+        assert!(matches!(
+            sent,
+            Some(AgentCommand::Action {
+                target_id: 8,
+                kind: ActionKind::Talk,
+                ..
+            })
+        ));
+        let (next, sent) = confirm(&scene, Some(9), false);
+        assert!(next.is_none() && sent.is_none());
     }
 
     #[test]
