@@ -43,6 +43,14 @@ Guest addresses below are provenance locators only. They stay out of Kuluu sourc
 | Log ring holds wrapped display rows (100 entries) | `funcs_020.c` f_10129090 (wraps a message at the compact log width into rows) |
 | Cursor sound after a successful step | `funcs_021.c` epilogue 0x10138666..0x1013867b, call to f_10037b30 (sound resource `0001`, type 0x3d) |
 
+## Re-check and other menus (implement-6f5f-w1, 2026-12-13)
+
+- Re-check of the same pin confirmed rules 1, 2, and 4. The expanded log jump table sends 0x16 to one older-row step and 0x17 to one newer-row step, once per command.
+- The wheel loop sends one command per wheel unit. A positive unit (wheel up) sends 0x16, and a negative unit sends 0x17. The target is the active menu (UI manager 0x10621838, active entry +0x88).
+- The generic menu router (f_10118260, index table 0x101184fc) handles commands 1..6, 9, 0x14 and 0x1d itself. It gives 0x16 and 0x17 no default meaning. Each menu handler decides.
+- Sampled list menus that handle the wheel move one row per command: 0x10197c05 and 0x1019c9d5 (15 visible rows) and 0x10198825 (12 visible rows) shift the view by one row and play the cursor sound. 0x1014e43d and 0x101f6c94 move the selection by one.
+- Other handlers give 0x16 and 0x17 unrelated meanings, for example text commands or a 15-unit scroll. This sample is not a census of every menu.
+
 Correction: the earlier survey note named the state machine near 0x100db170 as the candidate log handler. That function has a separate command space (0..0xcb) and does not receive menu wheel commands.
 
 ## Reference host wheel defect
