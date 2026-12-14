@@ -70,6 +70,8 @@ const EXP_HELP: &str = "Defeating enemies will earn you experience points.";
 const LIMIT_HELP: &str =
     "Defeating enemies will earn you limit points which are exchanged for merit points.";
 
+const HP_MP_CATEGORY_HELP: &str = "Adjust your maximum HP and MP.";
+
 /// The merit rows of the HP/MP category with the reference description.
 const HP_MP_ROWS: [(&str, &str); 3] = [
     ("Max HP", "Adjust your maximum HP by 10 points."),
@@ -138,6 +140,22 @@ fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
     }
 }
 
+/// A page whose list the progression panel draws in the large left window.
+fn list_page(
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    retain_root_backdrop: bool,
+) -> MenuPageContent {
+    MenuPageContent {
+        presentation: MenuPresentation {
+            surface: MenuSurface::FeatureOwned,
+            retain_root_backdrop,
+            counter: None,
+        },
+        ..page(title, rows)
+    }
+}
+
 fn job_name(job: u8) -> String {
     ffxi_vocab::job_names::lookup(u16::from(job))
         .unwrap_or_default()
@@ -196,7 +214,7 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
         .map(|(i, (name, help))| {
             row(
                 200 + i as u64,
-                format!("{name} 0"),
+                *name,
                 help,
                 true,
                 MenuRowAction::Domain(RAISE),
@@ -218,8 +236,8 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     );
     vec![
         (MERIT_MENU, menu),
-        (MERIT_CATEGORIES, page("Categories", categories)),
-        (MERIT_HP_MP, page("HP/MP", hp_mp)),
+        (MERIT_CATEGORIES, list_page("Categories", categories, false)),
+        (MERIT_HP_MP, list_page("HP/MP", hp_mp, false)),
         (MODE_SWITCH, mode),
     ]
 }
@@ -237,7 +255,7 @@ fn job_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
             )
         })
         .collect();
-    vec![(JOB_LIST, page("Categories", rows))]
+    vec![(JOB_LIST, list_page("Categories", rows, false))]
 }
 
 fn publish(
@@ -315,20 +333,36 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                 ),
             ],
             description: Vec::new(),
+            ..default()
         },
         MERIT_CATEGORIES | MERIT_HP_MP => {
-            let title = CATEGORY_NAMES
-                .get(if page == MERIT_HP_MP { 0 } else { cursor })
-                .map_or_else(
+            let description = if page == MERIT_HP_MP {
+                let (name, help) = HP_MP_ROWS[cursor.min(HP_MP_ROWS.len() - 1)];
+                vec![name.to_owned(), help.to_owned()]
+            } else if cursor == 0 {
+                vec![
+                    CATEGORY_NAMES[0].to_owned(),
+                    HP_MP_CATEGORY_HELP.to_owned(),
+                    format!("Max. total ability increases: {COMBO_MAX}"),
+                ]
+            } else {
+                vec![CATEGORY_NAMES.get(cursor).map_or_else(
                     || job_name(u8::try_from(cursor - CATEGORY_NAMES.len() + 1).unwrap_or(0)),
                     |name| (*name).to_owned(),
-                );
+                )]
+            };
             ProgressionPanelView {
                 counters: vec![
                     counter("Merit Points", format!("{} P", merit.merit_points)),
                     counter("Combo Total/Max", format!("0/{COMBO_MAX}")),
                 ],
-                description: vec![title],
+                description,
+                list: true,
+                values: if page == MERIT_HP_MP {
+                    vec!["0".to_owned(); HP_MP_ROWS.len()]
+                } else {
+                    Vec::new()
+                },
             }
         }
         JOB_LIST => {
@@ -358,6 +392,8 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                         "Adjust various abilities for {abbrev} lv. {JOB_POINT_LEVEL} or above."
                     ),
                 ],
+                list: true,
+                ..default()
             }
         }
         _ => ProgressionPanelView::default(),
@@ -434,7 +470,7 @@ mod tests {
         assert_eq!(categories.len(), 6 + usize::from(JOB_COUNT));
         assert_eq!(
             labels(MERIT_HP_MP),
-            ["Max HP 0", "Max MP 0", "Maximum Merit Points 0"]
+            ["Max HP", "Max MP", "Maximum Merit Points"]
         );
     }
 
