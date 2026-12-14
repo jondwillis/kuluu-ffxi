@@ -2,6 +2,25 @@
 
 use super::*;
 
+/// The time from the Enter that answers an event menu to the moment the
+/// choice reaches the event VM: 13 frames of 1/30 s.
+///
+/// Reference observation (docs/survival-guide-departure-reference-timing-20261214.json):
+/// the menu plays its 12-frame close effect, and the c2s 0x05B answer
+/// leaves 13 frames after the Enter key-down. Kuluu's Window Effect plays
+/// the same close in the viewer while the session holds the choice.
+pub(super) const MENU_ANSWER_DELAY: std::time::Duration =
+    std::time::Duration::from_micros(13 * 1_000_000 / 30);
+
+/// A menu choice held until [`MENU_ANSWER_DELAY`] has run.
+pub(super) struct DeferredChoice {
+    due: std::time::Instant,
+    event_id: u32,
+    act_index: u16,
+    event_num: u16,
+    choice: u32,
+}
+
 impl Keepalive<'_> {
     /// Event and local-menu dismissal and choices.
     pub(super) async fn event_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
@@ -169,9 +188,58 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    /// Answers an event frame. A menu of the event VM closes at once, and
+    /// its choice reaches the VM after the close (see [`DeferredChoice`]).
+    /// Any other answer goes through at once.
+    async fn end_event_choice(
+        &mut self,
+        event_id: u32,
+        act_index: u16,
+        event_num: u16,
+        choice: u32,
+    ) -> Result<()> {
+        if self.event_text_reply.is_none()
+            && !self.local_menu.active()
+            && self.dialog_session.menu_displayed()
+        {
+            // A repeat answer while the first one waits is dropped: the
+            // menu is already closed for the player.
+            if self.deferred_choice.is_none() {
+                let _ = self.event_tx.send(AgentEvent::DialogDismissed);
+                self.deferred_choice = Some(DeferredChoice {
+                    due: std::time::Instant::now() + MENU_ANSWER_DELAY,
+                    event_id,
+                    act_index,
+                    event_num,
+                    choice,
+                });
+            }
+            return Ok(());
+        }
+        self.feed_event_choice(event_id, act_index, event_num, choice)
+            .await
+    }
+
+    /// Feeds a deferred menu choice to the VM once its delay has run. The
+    /// choice is dropped when the menu is no longer up, for example after
+    /// the event ended or the zone changed.
+    pub(super) async fn feed_due_choice(&mut self, now: std::time::Instant) -> Result<()> {
+        if self.deferred_choice.as_ref().is_none_or(|d| now < d.due) {
+            return Ok(());
+        }
+        let Some(d) = self.deferred_choice.take() else {
+            return Ok(());
+        };
+        if !self.dialog_session.menu_displayed() {
+            return Ok(());
+        }
+        self.feed_event_choice(d.event_id, d.act_index, d.event_num, d.choice)
+            .await
+    }
+
     /// Feeds an event choice to the open local menu, or else to the event VM;
     /// with neither, ends the server event at once.
-    async fn end_event_choice(
+    async fn feed_event_choice(
         &mut self,
         event_id: u32,
         act_index: u16,

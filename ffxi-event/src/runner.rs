@@ -509,6 +509,12 @@ impl DialogRunner {
         self.vm.frame_displayed()
     }
 
+    /// True while a menu frame is displayed and unanswered; see
+    /// [`EventVm::menu_displayed`](crate::vm::EventVm::menu_displayed).
+    pub fn menu_displayed(&self) -> bool {
+        self.vm.menu_displayed()
+    }
+
     /// Cancel out of the current frame (the Esc path): a menu reports the
     /// cancel selection, a message invalidates the open dialog; either way the
     /// VM ends the event with [`EVENT_CANCELLED_END_PARA`].

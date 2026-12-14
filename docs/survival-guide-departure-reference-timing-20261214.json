@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.20.31",
+    "kuluu-next-f6s0.20.27",
+    "kuluu-next-f6s0.20.14"
+  ],
+  "scope": "Survival Guide departure (zone 234, event 8500, 0x73 animation 122, DAT 2922): the player fade, the menu-answer send time, and the screen between the event black and the zone change.",
+  "authority": {
+    "game": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "profile": "run-reference.py baseline profile, 1280x720, local LSB server slot 0, character with 9000+ gil, Survival Guide registered in Zeruhn Mines.",
+    "evidence_classes": [
+      "Reference observation: read-only Lua frame hooks on the control port of the pinned reference. They read the player actor colour and opacity each frame and stamped c2s and s2c packets with the frame number and xi.clock.",
+      "Reference observation: control-port captures of the same runs.",
+      "Identified binary: actor field offsets (colour at actor +0x660, opacity at +0x664, entity flags at +0x12C) located in the pinned generated C, used as evidence only. No generated C was copied."
+    ],
+    "runs": "Four departures on 2026-12-14 (worker scratch build/implement-6f5f-w32/refdep, refdep2, refdep3, refdep5; not in Git). Run 5 injected Enter from the frame hook, so its times are frame-exact."
+  },
+  "inputs": [
+    "Target the Survival Guide in Bastok Mines; Enter through the intro text.",
+    "Region menu: Gustaberg. Destination menu: Zeruhn Mines.",
+    "Menu 'Travel to Zeruhn Mines?': cursor on 'Travel using 200 gil.', then Enter (key-down at t = 0)."
+  ],
+  "reference_timeline_run5_seconds_from_enter_down": {
+    "enter_up": 0.104,
+    "c2s_0x05B_menu_answer": 0.473,
+    "s2c_0x052": 0.612,
+    "s2c_0x0DF_0x037": 1.056,
+    "player_colour_alpha_starts_falling": 3.214,
+    "player_colour_alpha_zero": 4.239,
+    "c2s_0x05B_event_end": 6.384,
+    "s2c_0x00B_zone_out": 6.828,
+    "c2s_0x00D": 7.205
+  },
+  "menu_answer": {
+    "observation": "The menu answer leaves 13 frames after the Enter key-down (frame 3 to frame 16 of the hook, 0.473 s). A capture at about 0.4 to 0.55 s shows the menu window shrunk to a thin bar.",
+    "reading": "The menu closes with its 12-frame window effect, and the choice reaches the event first after the close. Kuluu's Window Effect already plays a 12-frame close.",
+    "kuluu_spec": "An event-VM menu closes at once on Enter. The session holds the choice 13 frames of 1/30 s, then feeds it to the VM.",
+    "unobserved": [
+      "Message frames (no choices) were not timed; Kuluu feeds them at once.",
+      "The Window Effect off branch was not observed; Kuluu holds the choice either way.",
+      "Esc cancels of a menu were not timed."
+    ]
+  },
+  "player_fade": {
+    "observation": "The player model colour goes from 0x80808080 to 0x00808080 in 31 frames (about 1.03 s), from 3.214 s. Opacity follows it from 1.0 to 0. Entity +0x12C stays 0x20100000 (bit 26 clear), so the opacity is not forced. The guide colour does not change. Captures show the player gone and the book left from about 4.1 s.",
+    "reading": "The sub0 0x2A colour stage (frame 139, 62 units) targets the player in this run, and Kuluu fades the player the same way.",
+    "contradiction": "The survey reference captures sg/17-ki-tabs-accept and sg/27-ki-tabs-accept (artifacts/survey-8409-f, 2026-11-28, same build and the same 200 gil option) keep the player drawn through the black. In runs 2 to 5 the player stood on the guide (the guide book overlaps the player's hands, camera heading 0). In sg/17 the player stood 3.5 units away at x 19.5, y -111.5, camera heading -1.57, and the book is not at the player. The condition that selects the fade is not known. kuluu-next-f6s0.20.34 probes the colour at actor +0x660 in the sg/17 position.",
+    "timing": "Sub0 starts at departure main frame 4, so the colour stage begins 143 units (2.38 s) after the cue starts. The cue therefore starts about 0.83 s after the Enter key-down, 0.22 s after s2c 0x052."
+  },
+  "event_black_to_zone": {
+    "observation": "Earlier runs (2 and 3) show the dim from about 5.2 s, black at about 6.2 s, and black held through the zone change. No lighter frame shows between the event black and the next zone.",
+    "kuluu_spec": "When the zone change follows an event that left the screen black, the loading overlay starts black. It does not fade out from clear over the emptied scene."
+  },
+  "remaining_gap": {
+    "s2c_0x052_to_cue": "Reference about 0.22 s; Kuluu runs the script from the 0x052 ack to the 0x73 cue in one frame. The reference event VM exec pointer was not traced between 0x052 and the cue.",
+    "server_latency": "s2c 0x052 came 0.14 s after the answer in the reference run and 7 ms after it in the Kuluu run. This depends on the server tick, not the client."
+  },
+  "acceptance": "Paired frames from the Enter key-down: light shafts, player fade start, dim start and full black each within 0.3 s of the reference; no frame lighter than the event black between the black and the next zone.",
+  "kuluu_check": {
+    "run": "Kuluu with both fixes, 2026-12-14, local server slot 0, 8 fps key-drive screenshots from the Enter key-down (worker scratch build/implement-6f5f-w32/kdep1, not in Git). Reference: refdep2, control captures with request and completion times.",
+    "menu_close": "Menu shrinks over the first 0.3 s, as in the reference.",
+    "s2c_0x052": "0.965 s (reference run 5: 0.612 s). The server sent it 0.53 s after the deferred answer.",
+    "light_shafts": "Scene brightness rises from 1.18 s and peaks at 2.3 to 2.43 s. Reference: rise from 0.96 to 1.15 s, peak at 2.16 to 2.33 s.",
+    "player_gone_and_shafts_end": "4.06 s. Reference: shafts gone by 4.13 to 4.31 s.",
+    "dim_and_black": "Dim from 5.30 s, black from 6.31 s. Reference: dim from 5.15 to 5.40 s, black from 6.16 to 6.27 s.",
+    "after_black": "Black held through the zone change; no lighter frame.",
+    "open": "Blue motes of generator ho00 do not draw in Kuluu (kuluu-next-f6s0.20.32). The 0x052 to cue wait is not modelled (kuluu-next-f6s0.20.33). The player fade condition is not known (kuluu-next-f6s0.20.34); this run matched runs 2 to 5 (player on the guide), not the sg/17 position."
+  }
+}

@@ -2196,6 +2196,14 @@ impl EventVm {
             || (self.pending_choice.is_some() && !self.selection_made)
     }
 
+    /// True while a menu is displayed and unanswered, parked on its
+    /// QUERYWAIT. A message frame does not count.
+    pub fn menu_displayed(&self) -> bool {
+        self.event_signals.lock().unwrap().completion.active
+            && self.pending_choice.is_some()
+            && !self.selection_made
+    }
+
     /// Clear SENDTAG state; its selected poll owns advancement and the final yield.
     /// Other service workflows retain their legacy acknowledgement advancement.
     pub fn ack_server(&mut self) {

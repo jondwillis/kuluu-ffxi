@@ -72,6 +72,7 @@ struct Keepalive<'a> {
     pending_event_end_since: Option<std::time::Instant>,
     pending_event_end_anchor: Option<Vec3>,
     auto_event_end: Vec<(u32, u16, u16, u32)>,
+    deferred_choice: Option<event_commands::DeferredChoice>,
     dialog_session: crate::event_dialog::DialogSession,
     local_menu: crate::local_menu::LocalMenuSession,
     dbox: crate::delivery_box::DeliveryBoxSession,
@@ -355,6 +356,7 @@ impl<'a> Keepalive<'a> {
             pending_event_end_since,
             pending_event_end_anchor,
             auto_event_end,
+            deferred_choice: None,
             dialog_session,
             local_menu,
             dbox,
@@ -543,6 +545,7 @@ impl<'a> Keepalive<'a> {
     }
 
     async fn on_event_tick(&mut self) -> Result<Flow> {
+        self.feed_due_choice(std::time::Instant::now()).await?;
         // The participant load runs on the event tick: a request leaves
         // within one event frame of its time, and the event begins on
         // the frame its start pass ends rather than on the coarser

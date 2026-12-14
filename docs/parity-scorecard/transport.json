@@ -568,9 +568,9 @@
    "scenario": "Survival Guide: discounted fare departure effect and fade timing",
    "status": "different",
    "bead": "kuluu-next-f6s0.20.14",
-   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept and sg/27-ki-tabs-accept sheet-r.png/sheet-k.png",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept and sg/27-ki-tabs-accept sheet-r.png/sheet-k.png; docs/survival-guide-departure-reference-timing-20261214.json (reference runs 2-5 and the Kuluu check of 2026-12-14)",
    "identity": "november",
-   "reason": "Reference: thin gold shafts from ~1.0 s to ~4.3 s, monotonic fade to black, zone left 6.5-7.3 s after Enter. Kuluu: opaque white radial glow from ~0.5 s, effect over at ~3.3 s, fade re-brightens before black, zone left 5.7-5.9 s.",
+   "reason": "Kuluu 2026-12-14 (player on the guide): menu close, gold shafts 1.2-4.1 s, monotonic dim 5.3 s, black 6.3 s, no pale frame; each within 0.25 s of reference runs 2-5. Open: the reference keeps the player drawn in sg/17 and sg/27 (player 3.5 units from the guide) but fades it in runs 2-5; Kuluu always fades it (f6s0.20.34). Kuluu draws no blue ho00 motes (f6s0.20.32).",
    "reason_class": "needs-fix"
   },
   {

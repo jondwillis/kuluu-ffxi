@@ -242,6 +242,38 @@ const OVERLAY_BEHIND_HUD_Z: i32 = i32::MIN + 1;
 #[derive(Resource, Default, Clone, Copy, PartialEq, Debug)]
 struct PositionTimeoutFired(bool);
 
+/// How long the overlay remembers a dark event screen. The cutscene clears its fade on the
+/// zone change, which can come a few frames before the session reports the Zoning stage.
+const DARK_CARRY_SECS: f32 = 0.25;
+
+/// The darkest event screen fade of the last [`DARK_CARRY_SECS`]. A zone change that leaves an
+/// event already black starts the loading overlay at that darkness. Otherwise the overlay fades
+/// out from clear over an emptied scene, and one pale frame shows between the event black and
+/// the loading black (the Survival Guide departure,
+/// docs/survival-guide-departure-reference-timing-20261214.json).
+#[derive(Default, Clone, Copy, PartialEq, Debug)]
+struct RecentScreenDark {
+    opacity: f32,
+    age: f32,
+}
+
+impl RecentScreenDark {
+    fn observe(&mut self, opacity: f32, dt: f32) {
+        self.age += dt;
+        if opacity >= self.opacity || self.age > DARK_CARRY_SECS {
+            self.opacity = opacity;
+            self.age = 0.0;
+        }
+    }
+
+    /// The overlay fade-out already covered by the screen's darkness.
+    fn fade_out_start(&self) -> ZoneOverlayFade {
+        ZoneOverlayFade::FadingOut {
+            elapsed: self.opacity.clamp(0.0, 1.0) * FADE_OUT_SECS,
+        }
+    }
+}
+
 #[derive(Component)]
 struct ZoneOverlayRoot;
 
@@ -432,8 +464,16 @@ fn drive_zone_overlay_fade(
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
+    (screen_fade, mut recent_dark): (
+        Option<Res<kuluu_render::cutscene::ScreenFade>>,
+        Local<RecentScreenDark>,
+    ),
 ) {
     let stage = scene.snapshot.stage;
+    recent_dark.observe(
+        screen_fade.as_ref().map_or(0.0, |f| f.opacity()),
+        time.delta_secs(),
+    );
 
     if stage == Stage::Zoning
         && matches!(
@@ -443,7 +483,7 @@ fn drive_zone_overlay_fade(
                 | ZoneOverlayFade::StreamHold { .. }
         )
     {
-        *fade = ZoneOverlayFade::FadingOut { elapsed: 0.0 };
+        *fade = recent_dark.fade_out_start();
         *fired = PositionTimeoutFired(false);
         behind_hud.0 = false;
 
@@ -800,6 +840,25 @@ mod tests {
         }
         .alpha();
         assert!((half_in - 0.5).abs() < 0.01, "fade-in mid: {half_in}");
+    }
+
+    #[test]
+    fn a_zone_change_from_an_event_black_starts_the_overlay_black() {
+        let mut dark = RecentScreenDark::default();
+        dark.observe(1.0, 1.0 / 30.0);
+        // The cutscene clears its fade on the zone change, before the Zoning stage arrives.
+        for _ in 0..3 {
+            dark.observe(0.0, 1.0 / 30.0);
+        }
+        assert_eq!(dark.fade_out_start().alpha(), 1.0);
+        for _ in 0..10 {
+            dark.observe(0.0, 1.0 / 30.0);
+        }
+        assert_eq!(
+            dark.fade_out_start(),
+            ZoneOverlayFade::FadingOut { elapsed: 0.0 },
+            "a plain zone change fades out from clear"
+        );
     }
 
     #[test]
