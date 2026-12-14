@@ -6218,6 +6218,15 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     .await
     .expect("bootstrap must complete within its bounded deadline");
     tokio::task::yield_now().await;
+    // The fake counts the zone-in datagram only after the I/O driver wakes it.
+    // On a loaded host one yield is not enough, so wait a bounded time for it.
+    let settle_until = tokio::time::Instant::now() + Duration::from_secs(2);
+    while answered
+        && outgoing.load(Ordering::SeqCst) <= EXPECTED_BOOTSTRAPS
+        && tokio::time::Instant::now() < settle_until
+    {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
     if matches!(scenario, BootstrapReply::DelayedSelfLogin) {
         // The fake server sleeps while it holds the delayed login. The zone-in
         // requests go out in one datagram, so the session now ends before the
