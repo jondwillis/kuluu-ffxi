@@ -218,7 +218,8 @@ pub use self_chat::*;
 // EventActorFlags.talk_listener, look_pitch and look_yaw hold them for the head look.
 // v125: SceneSnapshot.event_scene_sub_area and CutsceneCue::SceneSubArea (0x75 case 0).
 // v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
-pub const PROTOCOL_VERSION: u32 = 126;
+// v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
+pub const PROTOCOL_VERSION: u32 = 127;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3207,9 +3208,13 @@ pub enum CutsceneCue {
         z_milli: i32,
     },
     /// The event's 0x38 mode word: the operand's low word with 0x2000 set.
-    /// Bit 0x02 hides other player characters, and 0x8000 returns moved actors
-    /// at the event's end. Kuluu gives the other bits no policy yet.
+    /// Bit 0x02 hides other player characters, bit 0x10 hides NPCs, mobs and
+    /// pets that do not take part, and 0x8000 returns moved actors at the
+    /// event's end.
     LocalMode { mode: u16 },
+    /// An actor block of the event DAT lists the running event, so the actor
+    /// `server_id` takes part in it. Bit 0x10 of the mode word spares it.
+    EventParticipant { server_id: u32 },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
     /// `CanIMove` is false (research/XiEvents/OpCodes/0x0020.md,
     /// research/XIClient ActorTelemetry::CanIMove).
@@ -4518,7 +4523,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 126;
+        const VERSION: u32 = 127;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

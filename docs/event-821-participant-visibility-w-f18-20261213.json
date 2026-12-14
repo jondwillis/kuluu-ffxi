@@ -1,0 +1,51 @@
+{
+ "id": "event-821-participant-visibility-w-f18-20261213",
+ "bead": "kuluu-next-f6s0.18",
+ "related": [
+  "kuluu-next-f6s0.67.53"
+ ],
+ "author": "w-f18",
+ "date": "2026-12-13",
+ "label": "synthetic provider local slot 1; LSB quest script drives the event; frames only",
+ "fixture": "Zone 230 Southern San d'Oria. Reference Surveyref and Kuluu Surveynat, both standing at (-2.7, -101.5) in front of Hantileon (server id 17719570, 0x010E6112, act_index 274). Quest Chocobo on the Loose (log 3, quest 92) staged with !setquestvar <Name> 3 92 Prog 2; talking to Hantileon starts event 821. Reference pin 4cb22de1, game build 30261102_0. Kuluu target/debug/kuluu (native-window,relay) built from main 9bbb7695d, baseline profile.",
+ "event_dat": "Zone 230 event DAT ROM/21/39.DAT lists event 821 in nine actor blocks: the zone-player block 0x7FFFFFF0 and actors 0x010E602A (Chocobo, index 42), 0x010E602C (Chocobo, 44), 0x010E6112 (Hantileon, 274), 0x010E6122 (Chocobo, 290), 0x010E6123 (Pulonono, 291), 0x010E6124 (Brutus, 292), 0x010E6125 (Zopago, 293) and 0x010E60B3 (Door:Chocobo Stables, 179). Names read from the reference entity table.",
+ "trial": "One paired run, Enter pressed on both clients for each step (s01 to s92, menu steps m1 and m2). Frames stay in the worker scratch directory, not in Git.",
+ "matched": [
+  "The same dialogue lines in the same order, with the same speakers.",
+  "The same camera shots and framing for each line.",
+  "The same three-row menu 'What do you suggest?' (Return the chocobos to the wild / Give the chocobos a rest / Reform the chocobo raising system) with row 1 as the default. A wrong answer loops back the same way on both clients; 'Reform' proceeds on both.",
+  "Both clients end after 'Great. I'm behind ya all the way!' and give control back; the player end position is the same on both."
+ ],
+ "different": [
+  {
+   "observation": "While the event runs, the reference draws Hantileon but no other stable NPC: Camereine, Emoussine, Arvilauge, Meunelle, Foletta, the stable chocobos and the seasonal tree in the field shot are absent, with no name over them. Kuluu draws all of them, with green names.",
+   "mechanism": "Event mode bit 0x10 (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json reference_rule): an NPC, mob or pet that does not take part in the running event is hidden.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.53"
+  },
+  {
+   "observation": "The Kuluu chat log grows to many lines during the event. The reference shows a two-line log, and about five lines while a menu is open.",
+   "reason_class": "undecided"
+  },
+  {
+   "observation": "After the event the reference camera sits close behind the player, facing the wall. The Kuluu camera sits farther back and shows the player and Hantileon.",
+   "reason_class": "undecided"
+  }
+ ],
+ "non_participants": "Loaded actors near the stables that no event 821 block lists: Camereine 0x010E602F, Emoussine 0x010E6030, Foletta 0x010E60C2, Arvilauge 0x010E612F, and Chocobo 0x010E602B, 0x010E6032, 0x010E6033, 0x010E6034. The reference hides each of these named NPCs during the event.",
+ "verification": {
+  "kuluu": "Kuluu built from branch impl-w-f18 (main 9bbb7695d plus the CutsceneCue::EventParticipant change), same fixture and slot, baseline profile. The stored reference frames of the first run are the reference half.",
+  "matched": [
+   "While event 821 runs, Kuluu no longer draws Camereine, Emoussine, Arvilauge, Foletta, the non-participant chocobos or the seasonal tree, and shows no name over them, as on the reference.",
+   "Participants stay drawn on both clients: Hantileon, Brutus, Zopago and Pulonono.",
+   "After the event, Camereine, Emoussine and the stable chocobos are drawn again with their names, as on the reference."
+  ],
+  "different": [
+   {
+    "observation": "In the outdoor stable shot after 'She often has her head in the clouds...', the reference draws a chocobo left of the tree. Kuluu draws a blonde Hume in dark clothes there. The difference was present before this change too.",
+    "reason_class": "undecided",
+    "bead": "kuluu-next-f6s0.18.68"
+   }
+  ]
+ }
+}

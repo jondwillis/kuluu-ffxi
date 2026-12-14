@@ -2606,7 +2606,7 @@ mod tests {
         };
         set_self(&mut app, 2);
         check(&mut app, Visibility::Visible, "no event");
-        app.insert_resource(EventOtherPcHide::with_mode(0x2013));
+        app.insert_resource(EventOtherPcHide::with_mode(0x2003));
         check(&mut app, Visibility::Hidden, "another player in the event");
         record.kind = EntityKind::Npc;
         app.world_mut()
