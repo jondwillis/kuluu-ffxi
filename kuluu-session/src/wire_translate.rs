@@ -117,6 +117,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         zones_visited: s.zones_visited.clone(),
         roe_active_log: s.roe_active_log.clone(),
         unity_info: s.unity_info.clone(),
+        progression: s.progression.clone(),
 
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),

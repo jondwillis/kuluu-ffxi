@@ -118,6 +118,7 @@ pub mod party_pick_label;
 pub mod pet_gauge;
 pub mod player_search;
 pub mod pool_marker;
+pub mod progression_panel;
 pub mod self_fishing;
 pub mod shop;
 pub mod stack_count;

@@ -1,5 +1,6 @@
 use super::*;
 
+use super::progression::{JOB_LIST, MERIT_MENU};
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::status_panel::{
     play_time_chat_line, status_entry_dimmed, StatusEntryKind, StatusPageOpen, STATUS_ENTRIES,
@@ -32,6 +33,14 @@ impl Plugin for StatusMenuPlugin {
     }
 }
 
+/// The route owners whose menus a Status row can open.
+#[derive(Clone, Copy, Default)]
+struct Owners {
+    unity: bool,
+    merit: bool,
+    job_points: bool,
+}
+
 fn owns_status_menu(kind: MenuKind) -> bool {
     matches!(kind, MenuKind::Status | MenuKind::Currencies { .. })
 }
@@ -46,11 +55,23 @@ fn status_menu_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     providers: Option<Res<MenuProviders>>,
 ) {
-    let unity_open = providers.is_some_and(|providers| {
-        providers
-            .projection(MenuRoute::Unity, MenuPageId::ROOT)
-            .is_some()
-    });
+    let owners = Owners {
+        unity: providers.as_deref().is_some_and(|providers| {
+            providers
+                .projection(MenuRoute::Unity, MenuPageId::ROOT)
+                .is_some()
+        }),
+        merit: providers.as_deref().is_some_and(|providers| {
+            providers
+                .projection(MenuRoute::Progression, MERIT_MENU)
+                .is_some()
+        }),
+        job_points: providers.as_deref().is_some_and(|providers| {
+            providers
+                .projection(MenuRoute::Progression, JOB_LIST)
+                .is_some()
+        }),
+    };
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -64,14 +85,7 @@ fn status_menu_input_system(
         return;
     };
     for key in keys {
-        if status_menu_key(
-            &key,
-            &bindings,
-            stack,
-            &mut page,
-            &mut scene_state,
-            unity_open,
-        ) {
+        if status_menu_key(&key, &bindings, stack, &mut page, &mut scene_state, owners) {
             claims.claim(&key);
         }
     }
@@ -80,7 +94,7 @@ fn status_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_status_row(stack, &mut page, &mut scene_state, unity_open);
+        confirm_status_row(stack, &mut page, &mut scene_state, owners);
     }
 }
 
@@ -91,7 +105,7 @@ fn status_menu_key(
     stack: &mut MenuStack,
     page: &mut StatusPageOpen,
     scene_state: &mut SceneState,
-    unity_open: bool,
+    owners: Owners,
 ) -> bool {
     let Some(kind) = stack.current().map(|l| l.kind) else {
         return false;
@@ -100,7 +114,7 @@ fn status_menu_key(
         return false;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        confirm_status_row(stack, page, scene_state, unity_open);
+        confirm_status_row(stack, page, scene_state, owners);
         return true;
     }
     // Escape closes only the open page; the Status list keeps the cursor
@@ -113,13 +127,14 @@ fn status_menu_key(
 /// Currency rows are read-only. A dim Status row
 /// does nothing and logs nothing; the cursor stays.
 ///
-/// `unity_open` says whether the Unity owner publishes its menu. Without it
-/// the Unity row falls back to the undecoded stub line.
+/// `owners` says which route owners publish their menus. Without the Unity
+/// owner the Unity row falls back to the undecoded stub line; without the
+/// Progression owner Merit Points and Job Points do nothing.
 fn confirm_status_row(
     stack: &mut MenuStack,
     page: &mut StatusPageOpen,
     scene_state: &mut SceneState,
-    unity_open: bool,
+    owners: Owners,
 ) {
     let Some((MenuKind::Status, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
@@ -153,11 +168,25 @@ fn confirm_status_row(
             let line = play_time_chat_line(&scene_state.snapshot);
             push_system_chat_line(scene_state, line);
         }
-        // Always dim; handled above.
+        StatusEntryKind::MeritPoints if owners.merit => {
+            *page = StatusPageOpen::None;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Progression,
+                page: MERIT_MENU,
+            });
+        }
+        StatusEntryKind::JobPoints if owners.job_points => {
+            *page = StatusPageOpen::None;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Progression,
+                page: JOB_LIST,
+            });
+        }
+        // Always dim, or enabled without an owner; handled above.
         StatusEntryKind::MeritPoints
         | StatusEntryKind::JobPoints
         | StatusEntryKind::AlterEgoPoints => {}
-        StatusEntryKind::Unity if unity_open => {
+        StatusEntryKind::Unity if owners.unity => {
             *page = StatusPageOpen::None;
             stack.push(MenuKind::Provided {
                 route: MenuRoute::Unity,
@@ -189,7 +218,7 @@ mod tests {
         scene: &mut SceneState,
     ) -> bool {
         let bindings = kuluu_render::keybinds::presets::compact1();
-        status_menu_key(&key, &bindings, stack, page, scene, false)
+        status_menu_key(&key, &bindings, stack, page, scene, Owners::default())
     }
 
     /// The panel rows open their page
@@ -290,7 +319,10 @@ mod tests {
             &mut stack,
             &mut page,
             &mut scene,
-            true
+            Owners {
+                unity: true,
+                ..Owners::default()
+            }
         ));
         assert_eq!(
             stack.current().unwrap().kind,
@@ -306,5 +338,86 @@ mod tests {
         press(Key::Enter, &mut stack, &mut page, &mut scene);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
         assert!(scene.local_toasts.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod progression_tests {
+    use super::*;
+
+    fn enter_on(kind: StatusEntryKind, owners: Owners) -> (MenuStack, SceneState) {
+        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.current_mut().unwrap().cursor = row;
+        let mut scene = SceneState::default();
+        scene.snapshot.key_items = vec![606, 2544];
+        let mut page = StatusPageOpen::None;
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        status_menu_key(
+            &Key::Enter,
+            &bindings,
+            &mut stack,
+            &mut page,
+            &mut scene,
+            owners,
+        );
+        (stack, scene)
+    }
+
+    #[test]
+    fn merit_and_job_points_open_their_published_pages() {
+        let owners = Owners {
+            merit: true,
+            job_points: true,
+            ..Owners::default()
+        };
+        for (kind, page) in [
+            (StatusEntryKind::MeritPoints, MERIT_MENU),
+            (StatusEntryKind::JobPoints, JOB_LIST),
+        ] {
+            let (stack, _) = enter_on(kind, owners);
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Provided {
+                    route: MenuRoute::Progression,
+                    page
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn without_an_owner_or_unlock_enter_does_nothing() {
+        let (stack, scene) = enter_on(StatusEntryKind::MeritPoints, Owners::default());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+        assert!(scene.local_toasts.is_empty());
+        let row = STATUS_ENTRIES
+            .iter()
+            .position(|e| e.kind == StatusEntryKind::JobPoints)
+            .unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.current_mut().unwrap().cursor = row;
+        let mut scene = SceneState::default();
+        let mut page = StatusPageOpen::None;
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let owners = Owners {
+            job_points: true,
+            ..Owners::default()
+        };
+        status_menu_key(
+            &Key::Enter,
+            &bindings,
+            &mut stack,
+            &mut page,
+            &mut scene,
+            owners,
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Status,
+            "dim without Job Breaker"
+        );
     }
 }

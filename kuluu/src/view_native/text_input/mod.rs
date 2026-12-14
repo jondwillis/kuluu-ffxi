@@ -94,6 +94,7 @@ pub mod bazaar;
 pub mod help_desk;
 pub mod help_desk_pages;
 pub mod linkshell;
+pub mod progression;
 pub mod provider_menu;
 pub mod quests_menu;
 pub mod synthesis;

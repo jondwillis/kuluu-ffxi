@@ -685,6 +685,7 @@ pub struct SessionState {
     /// The Unity Information values; cleared on disconnect.
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
+    pub progression: kuluu_snapshot::ProgressionValues,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -2699,6 +2700,33 @@ impl SessionState {
                 *slot = Some(record.words);
                 changed
             }
+            AgentEvent::MeritBalancesReceived { merit } => {
+                let next = Some(kuluu_snapshot::MeritValues {
+                    limit_points: merit.limit_points,
+                    merit_points: merit.merit_points,
+                    max_merit_points: merit.max_merit_points,
+                });
+                let changed = self.progression.merit != next;
+                self.progression.merit = next;
+                changed
+            }
+            AgentEvent::JobPointBalancesReceived { points } => {
+                let next = Some(kuluu_snapshot::JobPointValues {
+                    access: points.access,
+                    jobs: points
+                        .jobs
+                        .iter()
+                        .map(|job| kuluu_snapshot::JobPointBalance {
+                            capacity_points: job.capacity_points,
+                            job_points: job.job_points,
+                            spent: job.spent,
+                        })
+                        .collect(),
+                });
+                let changed = self.progression.job_points != next;
+                self.progression.job_points = next;
+                changed
+            }
             AgentEvent::RoeActiveLogReceived { log } => {
                 let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());
@@ -3063,9 +3091,11 @@ impl SessionState {
                     || self.conquest_points.is_some()
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
-                    || self.unity_info != Default::default();
+                    || self.unity_info != Default::default()
+                    || self.progression != Default::default();
                 self.roe_active_log = None;
                 self.unity_info = Default::default();
+                self.progression = Default::default();
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.synthesis_result = None;
@@ -4423,6 +4453,14 @@ pub enum AgentEvent {
     /// An s2c 0x063 type 7 ranking array of the Unity Information page.
     UnityRankingReceived {
         record: ffxi_proto::unity_info::RankingRecord,
+    },
+    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
+    MeritBalancesReceived {
+        merit: ffxi_proto::progression::MeritBalances,
+    },
+    /// An s2c 0x063 type 5 block: the Job Point balances of every job.
+    JobPointBalancesReceived {
+        points: Box<ffxi_proto::progression::JobPointBalances>,
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {

@@ -1677,6 +1677,9 @@ pub struct SceneSnapshot {
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
+    /// The Merit and Job Point balances received this session.
+    #[serde(default)]
+    pub progression: ProgressionValues,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -5557,6 +5560,41 @@ pub struct UnityInfoValues {
     pub members: [Option<[u32; 12]>; 2],
     /// Points, previous then current period.
     pub points: [Option<[u32; 12]>; 2],
+}
+
+/// The balances of s2c 0x063 types 2 and 5. A field stays None until its
+/// packet arrives, so an unreceived balance differs from a zero one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProgressionValues {
+    pub merit: Option<MeritValues>,
+    /// Indexed by job id; slot 0 is unused.
+    pub job_points: Option<JobPointValues>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeritValues {
+    pub limit_points: u16,
+    pub merit_points: u8,
+    pub max_merit_points: u8,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobPointValues {
+    pub access: bool,
+    pub jobs: Vec<JobPointBalance>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobPointBalance {
+    pub capacity_points: u16,
+    pub job_points: u16,
+    pub spent: u16,
+}
+
+impl JobPointValues {
+    pub fn job(&self, job_id: u8) -> Option<&JobPointBalance> {
+        self.jobs.get(usize::from(job_id)).filter(|_| job_id != 0)
+    }
 }
 
 /// The rank and points the Unity Information page shows for one list.
