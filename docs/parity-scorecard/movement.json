@@ -129,32 +129,31 @@
   {
    "family": "movement",
    "scenario": "Follow cancels when the leader warps away and prints 'Follow canceled.'",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps following across 15-yalm warps with no line.",
+   "evidence": "docs/follow-cancel-observation-20261214.md",
+   "reason": "Paired 2026-12-14 (implement-6f5f-w44): reference keeps following a 14-20 yalm warp and cancels with one mode-121 Follow canceled. line when the leader leaves the entity list at 50 yalms. Kuluu on the new build did the same: followed a 14 yalm warp, printed one Follow canceled. at a 61 yalm warp and stopped. The 15-yalm cancel in survey w2 is not reproduced.",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Follow: boosted leader leaves the local entity list",
    "status": "different",
-   "bead": "kuluu-next-f6s0.37.2",
+   "bead": "kuluu-next-f6s0.37.11",
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "In this boosted-leader scene the reference printed Follow canceled when the leader left its published entity list at about 31.6 yalms; Kuluu stopped silently around 65–70. The independent causes of distance and entity removal remain unqualified."
+   "reason": "Kuluu now cancels with Follow canceled. when the leader leaves its entity list (verified at 50+ yalms, unboosted). The boosted-leader scene at about 31.6 yalms was not re-driven, so this row stays different until a paired boosted run."
   },
   {
    "family": "movement",
    "scenario": "Follow: continued movement after boosted leader leaves local view",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.37.2",
+   "bead": "kuluu-next-f6s0.37.11",
    "evidence": "artifacts/parity-survey-61fc/w6/ref3/fo03.png, notes.md, fdist2.py and fdist4.py",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stops in place."
+   "reason": "Kuluu stops in place after the cancel; the reference keeps running. Not implemented, not measured beyond the survey w6 frames."
   },
   {
    "family": "movement",

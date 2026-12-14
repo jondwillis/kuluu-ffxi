@@ -27,6 +27,7 @@ fn fixture_zone() -> ParticleSimulator {
         gen_id: *b"wta4",
         routine: *b"sp00",
     });
+    routine.def_directory = *b"spdr";
     for _ in 0..60 {
         advance(&mut routine, 1.0);
     }
@@ -57,7 +58,7 @@ fn census_groups_by_directory_and_id_and_counts_live_elements() {
         [
             (GeneratorKind::Zone, *b"wata", *b"wta4"),
             (GeneratorKind::Zone, *b"wata", *b"wta2"),
-            (GeneratorKind::Routine, [0; 4], *b"wta4"),
+            (GeneratorKind::Routine, *b"spdr", *b"wta4"),
         ]
     );
     assert_eq!(rows[0].instances, 2);

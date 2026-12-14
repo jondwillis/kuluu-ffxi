@@ -868,21 +868,19 @@
   {
    "family": "combat",
    "scenario": "Claim name colour: mob claimed by another (non-party) player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/pt-02.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the cream colour; the reference uses the other-claim pink.",
+   "evidence": "docs/help-call-for-help-observations-20261214.md",
+   "reason": "Kuluu live check 2026-12-14 (w43, West Ronfaure, two characters): observer nameplate (208,112,208) magenta-pink, the other-claim class of the recorded reference pt-02.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Claim name colour: mob claimed by a party member",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/pt-07.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows party claims red like own claims; Kuluu stays cream.",
+   "evidence": "docs/help-call-for-help-observations-20261214.md",
+   "reason": "Kuluu live check 2026-12-14 (w43): party-member claim Target box (248,152,152) and nameplate red, the party-claim class of the recorded reference pt-07.",
    "identity": "november"
   },
   {
@@ -913,11 +911,10 @@
   {
    "family": "combat",
    "scenario": "Mob name colour after Call for Help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/cfh-10.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns the name orange/gold; Kuluu stays cream.",
+   "evidence": "docs/help-call-for-help-observations-20261214.md",
+   "reason": "Kuluu live check 2026-12-14 (w43): after /help the observer nameplate and Target box and the caller's Target box read (224,168,112); recorded reference cfh-10 orange about (226,172,114). Driven by the Yell bit of the mob flags word.",
    "identity": "november"
   },
   {
