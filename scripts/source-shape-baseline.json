@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 6,
+    "kuluu": 5,
     "kuluu-render": 19,
     "kuluu-session": 3
    },
@@ -38,8 +38,7 @@
     "kuluu/src/view_native/input.rs": 1,
     "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
-    "kuluu/src/view_native/text_input/auction.rs": 1,
-    "kuluu/src/view_native/text_input/slash_apply.rs": 1
+    "kuluu/src/view_native/text_input/auction.rs": 1
    }
   },
   "files_over_3000_lines": {
