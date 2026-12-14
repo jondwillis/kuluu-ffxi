@@ -14,9 +14,11 @@ Start:
   Implement work needs the reference evidence gate in reference-client, and the verify and client-plugins skills.
   Trials need `.agents/skills/bead-cycle/references/environment.md`: Leases, Servers, Host reservations, and Pacing and limits.
 - The coordinator claimed your Beads for you. Run `bd show <id>` and read the notes before any other step.
+- Edit and commit only in your own worktree. Never commit in the main checkout or on `main`.
 
 Actor:
 - Prefix each `bd`, lease, lock, local-server, run-client, run-reference, and host_capacity command with `BEADS_ACTOR=<your actor>`.
+  Claude Code: you inherit the coordinator's actor, and a hook denies a lease or claim that names none. The shell tool is `Bash`, with a capital B.
 - Add Bead evidence with `bd update <id> --append-notes`. `--notes` replaces all notes. Never run `bd edit`.
 
 Source:
@@ -45,6 +47,8 @@ Trials:
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.
 - Keep GM lines at 129 bytes or less, and send them 2 s apart.
+- Movement keys follow the keyboard preset. A default `run-client.py` launch seeds Standard: walk with `numpad8/2/4/6`, not W/A/S/D.
+  `--keyboard none`, `--graphics-profile saved`, or a changed Keyboard Size gives other keys. See verify `references/trial-driving.md`, Key-drive input.
 - Do not launch the reference when the Bead's recorded observation covers the scenario. Compare fresh Kuluu frames with the recorded reference.
 - Put scratch files in `build/<actor>/`. Keep game assets, frames, and dumps out of Git.
   The storage sweep archives `build/<actor>/` to the Kuluu tier after 24 idle hours; `artifact_store.py fetch build-<actor>` restores it.

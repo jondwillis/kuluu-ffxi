@@ -106,7 +106,7 @@ class BuildSlots(unittest.TestCase):
             with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
                 self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
             with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2", "KULUU_BUILD_NICE": "0"}) as environment:
-                self.assertEqual(environment["CARGO_BUILD_JOBS"], "3")
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "6")
 
     def test_jobs_leave_cores_to_running_clients(self):
         self.assertEqual(slots.jobs(2, cpus=8, reserved=3.0), 2)
@@ -124,6 +124,51 @@ class BuildSlots(unittest.TestCase):
                                          (["check"], {"CARGO_BUILD_JOBS": "7"})):
                 with slots.session(options, environment) as child:
                     self.assertEqual(child.get("CARGO_BUILD_JOBS"), environment.get("CARGO_BUILD_JOBS"))
+
+    def test_check_and_clippy_take_a_light_slot_while_builds_fill_theirs(self):
+        self.assertTrue(slots.is_light(["check", "-p", "kuluu"]))
+        self.assertTrue(slots.is_light(["clippy", "--all-targets"]))
+        self.assertFalse(slots.is_light(["test", "-p", "kuluu", "check"]))
+        self.assertFalse(slots.is_light(["fmt"]))
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots.os, "cpu_count", return_value=12), \
+                patch.object(slots, "wait_for_load", return_value=(0.0, True)):
+            with slots.build_slot(self.directory, 1):
+                with slots.session(["check", "-p", "kuluu"], {"KULUU_BUILD_SLOTS": "1"}) as environment:
+                    self.assertEqual(environment["CARGO_BUILD_JOBS"], "6")
+                    with slots.other_slots_idle(self.directory, 1, slots.DEFAULT_LIGHT_SLOTS) as idle:
+                        self.assertFalse(idle)
+        entry = json.loads((self.directory / slots.TIMES).read_text().splitlines()[-1])
+        self.assertEqual((entry["command"], entry["lane"]), ("check -p kuluu", "light"))
+
+    def test_light_slots_are_bounded_and_zero_sends_checks_to_the_build_lane(self):
+        self.assertEqual(slots.light_slot_count({}), slots.DEFAULT_LIGHT_SLOTS)
+        with self.assertRaises(ValueError):
+            slots.light_slot_count({"KULUU_CHECK_SLOTS": "-1"})
+        stream = io.StringIO()
+        held = threading.Event()
+        release = threading.Event()
+
+        def holder():
+            with slots.build_slot(self.directory, 1, lane=slots.LIGHT_LANE):
+                held.set()
+                release.wait(5)
+
+        thread = threading.Thread(target=holder)
+        thread.start()
+        held.wait(5)
+        threading.Timer(0.1, release.set).start()
+        with slots.build_slot(self.directory, 1, poll=0.01, stream=stream, lane=slots.LIGHT_LANE):
+            pass
+        thread.join()
+        self.assertIn("check slots: all 1 busy", stream.getvalue())
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots, "wait_for_load", return_value=(0.0, True)):
+            with slots.session(["check"], {"KULUU_BUILD_SLOTS": "1", "KULUU_CHECK_SLOTS": "0"}):
+                with slots.other_slots_idle(self.directory, 1) as idle:
+                    self.assertTrue(idle)
+        entry = json.loads((self.directory / slots.TIMES).read_text().splitlines()[-1])
+        self.assertNotIn("lane", entry)
 
     def test_session_builds_with_one_job_when_the_host_stays_loaded(self):
         with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
