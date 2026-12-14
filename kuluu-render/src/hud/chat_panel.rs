@@ -618,7 +618,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // spells (25) are white, a monster's on the member (32) pale pink,
         // and the member's defeat line (37) pale yellow. The pink and yellow
         // are mid-glyph samples of the reference's top-to-bottom shading.
-        Some(25) => Color::WHITE,
+        // A party member's miss (26) and a monster's miss on a member (33)
+        // read white (docs/combat-gm-paired-observations-20261201.json).
+        Some(25 | 26 | 33) => Color::WHITE,
         Some(32) => Color::srgb_u8(255, 200, 238),
         Some(37) => Color::srgb_u8(240, 231, 199),
         Some(208) => Color::srgb_u8(224, 183, 255),
@@ -2246,6 +2248,9 @@ mod tests {
             game_message_color(Some(37)),
             Some(Color::srgb_u8(240, 231, 199))
         );
+        for mode in [26, 33] {
+            assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
+        }
         for mode in [25, 32, 37] {
             assert_ne!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
         }

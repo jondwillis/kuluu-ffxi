@@ -525,12 +525,11 @@
   {
    "family": "chat",
    "scenario": "Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.2",
-   "evidence": "artifacts/lockhold-572a-20261201/A (README; ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png): !mobskill 463 Whirlwind, xi-survey lock hold 2026-12-01, ref pin 4cb22de1 baseline game 30261102_0, Kuluu 71ef3bde Minimum, Surveysevr/Surveysevn",
+   "evidence": "artifacts/lockhold-572a-20261201/A (README; ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png): !mobskill 463 Whirlwind, xi-survey lock hold 2026-12-01, ref pin 4cb22de1 baseline game 30261102_0, Kuluu 71ef3bde Minimum, Surveysevr/Surveysevn; party misses 26/33 re-trial 2026-12-14: two Kuluu clients in a party on local slot 1 (West Ronfaure, Forest Hare), observer frame build/implement-6f5f-w6/cap/a_kuluu.png draws 'The Forest Hare misses Shadecheck.' (33) and 'Shadecheck misses the Forest Hare.' (26) white, matching docs/combat-gm-paired-observations-20261201.json (white); 28/32 matched earlier in kuluu-next-f6s0.19 run 2. Fix: game_message_color arms for 26 and 33.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same three lines in both clients. Reference draws the skill line with self damage as mode 28 and a member's secondary damage as mode 32; Kuluu draws all three in the default battle colour."
+   "reason": "Area-skill modes 28/32 matched earlier; party misses 26/33 were drawn in the default battle colour and now draw white as in the reference."
   },
   {
    "family": "chat",
