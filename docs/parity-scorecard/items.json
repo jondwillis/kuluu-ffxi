@@ -504,21 +504,21 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: storable and stored item lists with page counts, retrieve and slip reuse",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.116",
-   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
+   "evidence": "2026-12-14 implement-6f5f-w9: worktree build (main e75e909e1 + event item card line cap), baseline, local slot 0, Surveynat zone 231 slip 29312 extra 01 in bag; frames build/implement-6f5f-w9/b1.png (storable list, cursor on mask) and b2.png (cursor on cuirass) and a3.png (retrieve list) vs recorded ref artifacts/survey-c8a2/wy/ref/v05.png and v03-list.png; reference not launched.",
    "identity": "november",
-   "reason": "Rows, page counts (p. 1/11, p. 1/1), retrieve and re-store now match. Remaining: the reference item card above the focused row is absent (kuluu-next-yxn4.116).",
-   "reason_class": "needs-fix"
+   "reason": "Item card above the list follows the cursor (Ares' mask, then Ares' cuirass) with name, type and races, DEF, stats, set effect and Lv/jobs lines in the same order and placement as the reference; rows and page counts match. Card clears on event end.",
+   "reason_class": ""
   },
   {
    "family": "items",
    "scenario": "Porter Moogle: item card beside the Buy list",
    "status": "missing",
    "bead": "kuluu-next-yxn4.116",
-   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
+   "evidence": "2026-12-14 implement-6f5f-w9: worktree build (main e75e909e1 + event item card line cap), baseline, local slot 0, Surveynat zone 231 slip 29312 extra 01 in bag; frames build/implement-6f5f-w9/b1.png (storable list, cursor on mask) and b2.png (cursor on cuirass) and a3.png (retrieve list) vs recorded ref artifacts/survey-c8a2/wy/ref/v05.png and v03-list.png; reference not launched.",
    "identity": "november",
-   "reason": "Re-checked: Buy list, Retrieve list and storable list all show no item card; the reference shows one for the focused row. Owner kuluu-next-yxn4.116.",
+   "reason": "Card now shows for the Retrieve and storable lists (same renderer as the Buy list); the Buy list itself (slip purchase rows) was not captured in this check. Re-trial the Buy list to score.",
    "reason_class": "needs-fix"
   },
   {

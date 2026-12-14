@@ -17,6 +17,8 @@ const SLIP_TRADE_EVENT: u16 = 874;
 /// Slip 01 with its first item (Ares' mask) stored.
 const STORED_SLIP_01: [i32; 8] = [1, 0, 0, 0, 0, 0, 0, 0];
 const EMPTY_SLIP_01: [i32; 8] = [0; 8];
+/// Ares' mask, the first item of slip 01.
+const ARES_MASK: u16 = 16_084;
 const RETRIEVE_ROW: &str = "Retrieve an item.";
 const CONFIRM_ROW: &str = "Confirm storable items.";
 const MAX_PARKS: usize = 200;
@@ -136,5 +138,37 @@ fn the_storable_list_of_slip_01_has_eleven_pages() {
         list.params.get(16..18),
         Some(&[1, 11][..]),
         "168 storable items, 16 to a page"
+    );
+}
+
+#[test]
+fn the_retrieve_and_storable_lists_carry_an_item_on_each_item_row() {
+    let Some((dat, strings)) = load() else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    let mut runner = start(&dat, STORED_SLIP_01).expect("the porter owns event 874");
+    let menu = next_menu(&mut runner, None, &strings);
+    assert!(
+        menu.item_rows.is_empty(),
+        "the three-row menu names no item"
+    );
+    let retrieve = next_menu(&mut runner, Some(0), &strings);
+    assert_eq!(
+        retrieve.item_rows,
+        [Some(ARES_MASK), None],
+        "the stored item has a card; Cancel has none"
+    );
+
+    let mut runner = start(&dat, STORED_SLIP_01).expect("the porter owns event 874");
+    let _ = next_menu(&mut runner, None, &strings);
+    let storable = next_menu(&mut runner, Some(1), &strings);
+    assert_eq!(storable.item_rows.len(), storable.choices.len());
+    assert_eq!(storable.item_rows[0], Some(ARES_MASK));
+    assert_eq!(storable.item_rows.iter().flatten().count(), 16);
+    assert_eq!(
+        storable.item_rows[16..],
+        [None, None],
+        "Next page and Cancel"
     );
 }

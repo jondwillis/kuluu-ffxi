@@ -29,8 +29,10 @@ const ICON: style::Length = style::Length::points(32.0);
 const LINE_PX: f32 = 16.0;
 const NAME_PX: f32 = style::text_size::NAME.pt();
 const BODY_PX: f32 = style::text_size::VALUE.pt();
-/// The reference showed a two-line description on every observed item.
-const BODY_LINES: usize = 2;
+/// The reference card lists every detail row of an equipment item: type and
+/// races, DEF, stat lines, set effect and level line made five rows. The cap
+/// only bounds the window height.
+const BODY_LINES: usize = 6;
 
 /// The help window's root, a child of the query window.
 #[derive(Component)]
@@ -241,6 +243,54 @@ mod tests {
         let label = format!("{}: 30 silt.", name.to_ascii_uppercase());
         assert_eq!(item_name_run(&label, item, None, None), Some(0..name.len()));
         assert_eq!(item_name_run("Nothing.", item, None, None), None);
+    }
+
+    fn card_display(app: &mut App) -> Display {
+        app.update();
+        let mut cards = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventItemHelp>>();
+        cards.single(app.world()).expect("one card").display
+    }
+
+    fn set_cursor(app: &mut App, cursor: u32) {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Dialog(crate::input_mode::DialogCursor {
+                cursor,
+                ..default()
+            });
+    }
+
+    #[test]
+    fn the_card_follows_the_cursor_and_clears_with_the_dialog() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, update_event_item_help);
+        app.world_mut().spawn((
+            EventItemHelp,
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ));
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Retrieve an item?".into()),
+            choices: vec!["An Ares' mask.".into(), "Cancel.".into()],
+            item_rows: vec![Some(16084), None],
+            ..default()
+        });
+
+        set_cursor(&mut app, 0);
+        assert_eq!(card_display(&mut app), Display::Flex);
+        set_cursor(&mut app, 1);
+        assert_eq!(card_display(&mut app), Display::None, "Cancel has no card");
+        set_cursor(&mut app, 0);
+        assert_eq!(card_display(&mut app), Display::Flex);
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        assert_eq!(card_display(&mut app), Display::None, "the event ended");
     }
 
     #[test]
