@@ -37,9 +37,15 @@
     "result": "31233 items scanned, 1222 carry an element icon (private-use code point U+E000..U+E007) in the description, for example 4557 Steamed Catfish, 6394 Pork Cutlet ('HP+40 STR+7 INT-7 <fire icon>+20'), 8193 Harlequin Head (the description is eight icon plus value pairs). The acceptance point is therefore not void."
   },
   "open": [
-    "No icon-bearing item description was captured in a client. Next check: item 6394 (Pork Cutlet) in the inventory Items menu item help, both clients (!additem 6394 puts it in the bag).",
-    "Kuluu furnace state after Commence versus the reference after a successful Commence: not compared. Needs both clients in claim distance with a furnace targeted, a trade of two Excalipoor, then a local-var read of synergyFurnaceState on the furnace NPC.",
-    "Golden not recorded: dialog text state is not exposed as a comparable state on both sides for these lines."
+    "Item description icon gap in TintedText consumers (see third_launch.fix); Commence state comparison (see third_launch.commence). Golden not applicable: dialog text is not a shared state path."
   ],
-  "artifacts": "Local frames under build/implement-6f5f-w24/f (a0..h1, _ref and _kuluu). Not committed."
+  "artifacts": "Local frames under build/implement-6f5f-w24/f (a0..h1, _ref and _kuluu). Not committed.",
+  "third_launch": {
+    "server": "local slot 0, fixture synergy-enable-settings; 2026-12-14 implement-6f5f-w28; reference and Kuluu baseline; !pos -189 2 -145 235 on both",
+    "item_description": "!additem 6394 on both (Kuluu bag was 30/30: !delitem 12883 freed a slot). Items menu, last row on the reference, second row on Kuluu. Reference help: 'HP+40 STR+7 INT-7 <fire icon>+20 / Attack+20% (Max. 120) / Ranged Attack+20% (Max. 120)', icon drawn against '+20'. Kuluu: same text and wrap, glyph tinted orange, one blank cell between glyph and '+20'. Icon art differs (reference multi-tone, Kuluu tinted glyph), as in the dialog rows.",
+    "icon_gap_measure": "View furnace readings, 2560 px equivalent: reference icon ink about 28 px wide, gap to the value 0 to 2 px; Kuluu glyph ink about 14 px, gap about 23 px, about 0.57 of the 40 px icon cell. Row pitch equal in both (about 108 px per icon-value pair).",
+    "fix": "Chat panel rows draw the icon glyph alone at ElementIcon::TINTED_GLYPH_SCALE (16/9) times body size; verified live on Kuluu: glyph about 28 px, value against it, row pitch unchanged. The same change in sync_tinted_text (event dialog, item detail) grew the icon line box by about 6 px even with a 1 px span line height, so it was reverted. Next: a TintedText layout that fills the icon cell without changing the line box.",
+    "commence": "Not run. Needs the trade UI route in both clients; out of budget. Ingredients: 2 Excalipoor (20713, recipe 2). Next check: pair_drive trade (reference_trade.py --index 166 --slot ...) and the Kuluu NPC trade menu at !pos -189 2 -145 235, then read synergyFurnaceState.",
+    "fixture_revert": "Local slot 0 was released, which resets its database. Changes made there: !delitem 12883 and 4097 (Kuluu), !delitem 20713, !additem 6394 and 20713 2 (both)."
+  }
 }

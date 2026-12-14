@@ -883,7 +883,7 @@ pub fn update_chat_panel(
         ),
         With<ChatRowBody>,
     >,
-    mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+    mut span_q: Query<ChatSpanItem, With<ChatRowSpan>>,
     (graphics, palette, log_settings, holds): (
         Res<GraphicsSettings>,
         Option<Res<ChatPalette>>,
@@ -1139,41 +1139,71 @@ pub fn update_chat_panel(
     }
 }
 
+/// The span query that [`sync_row_spans`] writes through.
+pub(crate) type ChatSpanItem = (
+    &'static mut TextSpan,
+    &'static mut TextColor,
+    &'static mut TextFont,
+);
+
+/// The text and font that draw one segment. An element icon is drawn as its
+/// glyph at [`crate::ui_font::ElementIcon::TINTED_GLYPH_SCALE`] times the body
+/// size, so the glyph fills the icon cell and the value after it sits against
+/// it. The row line height is fixed, so the larger glyph keeps the line box.
+fn span_draw(segment: &str) -> (String, TextFont) {
+    let font = style::text_font(style::text_size::BODY);
+    match crate::ui_font::ElementIcon::from_cell(segment) {
+        Some(icon) => (
+            icon.glyph().to_string(),
+            TextFont {
+                font_size: font.font_size * crate::ui_font::ElementIcon::TINTED_GLYPH_SCALE,
+                ..font
+            },
+        ),
+        None => (segment.to_string(), font),
+    }
+}
+
 /// Writes `segments` into the body's span children and spawns the missing ones.
 pub(crate) fn sync_row_spans(
     commands: &mut Commands,
     body_child: Entity,
     span_children: Option<&Children>,
     segments: &[(String, Color)],
-    span_q: &mut Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+    span_q: &mut Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
     for (i, span_child) in span_children
         .into_iter()
         .flat_map(|children| children.iter())
         .enumerate()
     {
-        let Ok((mut span_text, mut span_color)) = span_q.get_mut(span_child) else {
+        let Ok((mut span_text, mut span_color, mut span_font)) = span_q.get_mut(span_child) else {
             continue;
         };
         let (want_text, want_color): (&str, Color) = segments
             .get(i)
             .map(|(t, c)| (t.as_str(), *c))
             .unwrap_or(("", theme::TEXT));
+        let (want_text, want_font) = span_draw(want_text);
         if span_text.as_str() != want_text {
             **span_text = want_text.to_string();
         }
         if span_color.0 != want_color {
             span_color.0 = want_color;
         }
+        if span_font.font_size != want_font.font_size {
+            span_font.font_size = want_font.font_size;
+        }
     }
     let existing = span_children.map_or(0, |children| children.len());
     if segments.len() > existing {
         commands.entity(body_child).with_children(|body| {
             for (text, color) in segments.iter().skip(existing) {
+                let (text, font) = span_draw(text);
                 body.spawn((
                     ChatRowSpan,
-                    TextSpan::new(text.clone()),
-                    style::text_font(style::text_size::BODY),
+                    TextSpan::new(text),
+                    font,
                     LineHeight::Px(FALLBACK_ROW_PX),
                     TextColor(*color),
                 ));
@@ -2254,6 +2284,24 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A row draws an icon as its glyph at a larger size, so the glyph fills
+    /// the icon cell and the value after it sits against it. Other text keeps
+    /// the body size.
+    #[test]
+    fn an_icon_segment_is_drawn_as_a_larger_glyph_and_other_text_is_not() {
+        use crate::ui_font::ElementIcon;
+        let body = style::text_font(style::text_size::BODY);
+        let (text, font) = span_draw(&ElementIcon::Fire.cell());
+        assert_eq!(text, ElementIcon::Fire.glyph().to_string());
+        assert_eq!(
+            font.font_size,
+            body.font_size * ElementIcon::TINTED_GLYPH_SCALE
+        );
+        let (text, font) = span_draw("-100");
+        assert_eq!(text, "-100");
+        assert_eq!(font.font_size, body.font_size);
+    }
 
     #[test]
     fn command_error_lines_draw_white() {

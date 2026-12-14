@@ -89,6 +89,17 @@ impl ElementIcon {
         }
     }
 
+    /// How much larger than the surrounding text the HUD draws an icon's
+    /// glyph in a tinted run. The reference icon is 16 px wide beside a 9 px
+    /// digit, so the glyph at this scale fills the cell that [`Self::cell`]
+    /// fills with a glyph and a blank, and the value after it sits against it.
+    pub const TINTED_GLYPH_SCALE: f32 = 16.0 / 9.0;
+
+    /// The icon whose [`Self::cell`] is exactly `text`.
+    pub fn from_cell(text: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|icon| icon.cell() == text)
+    }
+
     /// The icon as laid-out text: its glyph and a no-break space. The pair
     /// fills one full-width cell, two monospace cells, as an ideographic
     /// space does. The reference advances 16 px for an icon and 9 px for a
