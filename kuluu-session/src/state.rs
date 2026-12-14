@@ -1524,10 +1524,16 @@ pub enum CutsceneCue {
         z_milli: i32,
     },
     /// The event's 0x38 mode word: the operand's low word with 0x2000 set.
-    /// Bit 0x02 hides other player characters, and 0x8000 returns moved actors
-    /// at the event's end. Kuluu gives the other bits no policy yet.
+    /// Bit 0x02 hides other player characters, bit 0x10 hides NPCs, mobs and
+    /// pets that do not take part, and 0x8000 returns moved actors at the
+    /// event's end.
     LocalMode {
         mode: u16,
+    },
+    /// An actor block of the event DAT lists the running event, so the actor
+    /// `server_id` takes part in it. Bit 0x10 of the mode word spares it.
+    EventParticipant {
+        server_id: u32,
     },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
     /// `CanIMove` is false (research/XiEvents/OpCodes/0x0020.md,

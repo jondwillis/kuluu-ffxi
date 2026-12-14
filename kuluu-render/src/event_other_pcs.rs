@@ -18,8 +18,16 @@
 //! one event holds until the span ends, while the reference clears it at each
 //! event start. The server's own mode word does not reach the render yet.
 //!
-//! Bit 0x10 of the same word withholds NPCs, mobs and pets that do not take part
-//! in the event. No trial has observed that, so this module leaves them drawn.
+//! Bit 0x10 of the same word withholds every NPC, mob and pet that does not take
+//! part in the event. Zone 53 event 300 hides a stock NPC and both pets, and
+//! zone 230 event 821 hides the stable NPCs while Hantileon stays drawn
+//! (docs/event-visibility-survey-131d-w542-20261209.json,
+//! docs/event-821-participant-visibility-w-f18-20261213.json). An actor takes part
+//! when an actor block of the event DAT lists the event
+//! ([`CutsceneCue::EventParticipant`]). Doors and other objects stay drawn:
+//! no trial has observed them.
+
+use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use kuluu_snapshot::{CutsceneCue, EntityKind, ViewerEvent};
@@ -32,18 +40,23 @@ use crate::snapshot::EventLog;
 /// The mode-word bit that withholds other player characters.
 pub const MODE_HIDES_OTHER_PCS: u16 = 0x02;
 
+/// The mode-word bit that withholds NPCs, mobs and pets that do not take part.
+pub const MODE_HIDES_NON_PARTICIPANTS: u16 = 0x10;
+
 /// The local player's event mode word, for the other-player hide.
 ///
 /// [`EventOtherPcPlugin`] writes it. The actor-root visibility pass
 /// (`scene::apply_invis_flag_system`) and the nameplate pass read it. Without
 /// the resource every player character draws as usual.
-#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
 pub struct EventOtherPcHide {
     /// Whether an event span is open, so a mode cue applies.
     in_event: bool,
     /// The latest 0x38 mode word of the running event. Zero outside an event
     /// and at the start of each event.
     mode: u16,
+    /// Server ids of the actors that take part in the running event.
+    participants: BTreeSet<u32>,
 }
 
 impl EventOtherPcHide {
@@ -53,12 +66,13 @@ impl EventOtherPcHide {
         Self {
             in_event: true,
             mode,
+            participants: BTreeSet::new(),
         }
     }
 
-    /// True while the running event's mode word withholds other players.
+    /// True while the running event's mode word withholds any actor.
     pub fn active(&self) -> bool {
-        self.mode & MODE_HIDES_OTHER_PCS != 0
+        self.mode & (MODE_HIDES_OTHER_PCS | MODE_HIDES_NON_PARTICIPANTS) != 0
     }
 
     /// Ends the hide. Event end, zone change, disconnect and the session
@@ -67,15 +81,24 @@ impl EventOtherPcHide {
         *self = Self::default();
     }
 
-    /// Whether this hide withholds the wire entity `id` of `kind`. Only
-    /// another player character is withheld, and a mount goes with its
-    /// rider. The local player and its mount stay drawn.
+    /// Whether this hide withholds the wire entity `id` of `kind`. Bit 0x02
+    /// withholds another player character, and a mount goes with its rider.
+    /// The local player and its mount stay drawn. Bit 0x10 withholds an NPC,
+    /// mob or pet that does not take part in the event.
     pub fn withholds(&self, table: &EntityTable, id: u32, kind: EntityKind) -> bool {
-        if !self.active() || kind != EntityKind::Pc {
-            return false;
+        match kind {
+            EntityKind::Pc => {
+                if self.mode & MODE_HIDES_OTHER_PCS == 0 {
+                    return false;
+                }
+                let rider = crate::scene::mount_actor_rider(id).unwrap_or(id);
+                table.self_id().is_some_and(|self_id| self_id != rider)
+            }
+            EntityKind::Npc | EntityKind::Mob | EntityKind::Pet => {
+                self.mode & MODE_HIDES_NON_PARTICIPANTS != 0 && !self.participants.contains(&id)
+            }
+            EntityKind::Other => false,
         }
-        let rider = crate::scene::mount_actor_rider(id).unwrap_or(id);
-        table.self_id().is_some_and(|self_id| self_id != rider)
     }
 }
 
@@ -112,18 +135,23 @@ fn track_event_other_pcs(
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
-    let mut next = *hide;
+    let mut next = hide.clone();
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
             ViewerEvent::CutsceneStarted { .. } => {
                 next = EventOtherPcHide {
                     in_event: true,
-                    mode: 0,
+                    ..EventOtherPcHide::default()
                 };
             }
             ViewerEvent::Cutscene {
                 cue: CutsceneCue::LocalMode { mode },
             } if next.in_event => next.mode = *mode,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant { server_id },
+            } if next.in_event => {
+                next.participants.insert(*server_id);
+            }
             ViewerEvent::CutsceneEnded
             | ViewerEvent::ZoneChanged { .. }
             | ViewerEvent::Disconnected { .. } => next.clear(),
@@ -140,6 +168,8 @@ mod tests {
 
     const SELF_ID: u32 = 7;
     const OTHER_ID: u32 = 8;
+    /// Hantileon, a participant of zone 230 event 821.
+    const PARTICIPANT_ID: u32 = 0x010E_6112;
     /// Zone 53 Halshaob event 300's mode word.
     const EVENT_300_MODE: u16 = 0x2013;
 
@@ -179,7 +209,7 @@ mod tests {
     }
 
     #[test]
-    fn the_event_mode_hides_other_pcs_but_not_self_npcs_or_pets() {
+    fn the_event_mode_hides_other_pcs_and_non_participants() {
         let mut app = app();
         assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "no event");
         start(&mut app, EVENT_300_MODE);
@@ -194,13 +224,46 @@ mod tests {
             crate::scene::mount_actor_id(SELF_ID),
             EntityKind::Pc
         ));
-        for kind in [
-            EntityKind::Npc,
-            EntityKind::Pet,
-            EntityKind::Mob,
-            EntityKind::Other,
-        ] {
-            assert!(!hides(&app, OTHER_ID, kind), "{kind:?} is unobserved");
+        for kind in [EntityKind::Npc, EntityKind::Pet, EntityKind::Mob] {
+            assert!(hides(&app, OTHER_ID, kind), "{kind:?} takes no part");
+        }
+        assert!(!hides(&app, OTHER_ID, EntityKind::Other), "objects stay");
+    }
+
+    #[test]
+    fn a_participant_stays_drawn() {
+        let mut app = app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 821 });
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant {
+                    server_id: PARTICIPANT_ID,
+                },
+            },
+        );
+        start(&mut app, EVENT_300_MODE);
+        assert!(hides(&app, PARTICIPANT_ID, EntityKind::Npc), "a new event");
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::EventParticipant {
+                    server_id: PARTICIPANT_ID,
+                },
+            },
+        );
+        app.update();
+        assert!(!hides(&app, PARTICIPANT_ID, EntityKind::Npc));
+        assert!(hides(&app, OTHER_ID, EntityKind::Npc));
+    }
+
+    #[test]
+    fn bit_0x02_alone_keeps_npcs_and_pets() {
+        let mut app = app();
+        start(&mut app, 0x2003);
+        assert!(hides(&app, OTHER_ID, EntityKind::Pc));
+        for kind in [EntityKind::Npc, EntityKind::Pet, EntityKind::Mob] {
+            assert!(!hides(&app, OTHER_ID, kind), "{kind:?}");
         }
     }
 
@@ -236,8 +299,8 @@ mod tests {
         app.update();
         assert!(!hides(&app, OTHER_ID, EntityKind::Pc));
         assert_eq!(
-            *app.world().resource::<EventOtherPcHide>(),
-            EventOtherPcHide::default()
+            app.world().resource::<EventOtherPcHide>(),
+            &EventOtherPcHide::default()
         );
     }
 
