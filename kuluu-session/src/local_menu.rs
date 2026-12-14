@@ -10,7 +10,9 @@ use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
 use crate::delivery_box::item_name;
-use kuluu_snapshot::MogHouseMenuLevel;
+use kuluu_snapshot::{
+    ChoiceColorRun, MogHouseMenuLevel, JOB_RUN_DIM, JOB_RUN_MAIN_LEVEL, JOB_RUN_SUB_LEVEL,
+};
 
 use crate::state::{
     DeliveryBoxNo, DeliveryBoxOp, DeliveryItem, DialogGrid, DialogGridCell, DialogState,
@@ -123,6 +125,14 @@ pub const BACK_ROW: &str = "Back";
 /// client disables Return for it (vendor/server/src/map/packets/s2c/
 /// 0x04b_pbx_result.cpp GP_SERV_COMMAND_PBX_RESULT::GP_SERV_COMMAND_PBX_RESULT).
 const AH_SENDER_PREFIX: &str = "AH";
+
+/// The line the reference prints each time the Change Jobs chooser opens in a
+/// Mog House.
+pub const CHANGE_JOBS_MOOGLE_LINE: &str = "Moogle : Chaaange...job! Kupopopooo!";
+/// The job grid is two cells wide and draws a cell for each selectable job.
+const JOB_GRID_COLS: u8 = 2;
+/// Cell text of a job the character has not unlocked.
+const LOCKED_JOB_CELL: &str = "???";
 
 pub const MAIN_JOB_ROW: &str = "Main Job";
 pub const SUPPORT_JOB_ROW: &str = "Support Job";
@@ -238,7 +248,16 @@ enum Action {
     LeaveLayout,
 }
 
+/// What a frame carries beyond its rows: the grid of the job cells and the
+/// coloured runs of the Change Jobs rows.
+#[derive(Default)]
+struct MenuView {
+    grid: Option<DialogGrid>,
+    colors: Vec<Vec<ChoiceColorRun>>,
+}
+
 struct Menu {
+    view: MenuView,
     /// Set for the Mog House levels that have their own presentation.
     level: Option<MogHouseMenuLevel>,
     npc_id: u32,
@@ -252,9 +271,18 @@ struct Menu {
 pub enum Advance {
     Frame(DialogState),
     Exit(MogHouseExit),
+    /// A job was picked: the session sends the change and shows `frame`, the
+    /// Main Job / Support Job chooser, which stays open.
     ChangeJob {
         main_job: Option<u8>,
         sub_job: Option<u8>,
+        frame: DialogState,
+    },
+    /// The Change Jobs row opened the chooser; the session prints the
+    /// Moogle's line first when `line` is set.
+    JobsOpened {
+        line: Option<&'static str>,
+        frame: DialogState,
     },
     /// The Storage row: close the menu. The native viewer draws the Storage
     /// list and its storage windows, and reopens the Mog Menu when the list
@@ -435,6 +463,7 @@ impl LocalMenuSession {
     /// to the area it entered from. The cursor starts on No.
     fn open_mh_confirm(&mut self, myroom: &MyRoomInfo) -> DialogState {
         let mut dialog = self.open_root(Menu {
+            view: MenuView::default(),
             level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MOG_MENU_NPC_NAME,
@@ -494,6 +523,7 @@ impl LocalMenuSession {
             Action::Exit(MogHouseExit::MogGarden),
         ));
         self.open_root(Menu {
+            view: MenuView::default(),
             level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MH_DOOR_NAME,
@@ -506,6 +536,14 @@ impl LocalMenuSession {
     pub fn open_mog_menu(&mut self, job_info: Option<JobInfoState>) -> DialogState {
         self.job_info = job_info;
         self.open_root(mog_menu(self.nomad, self.home_house, self.house_open))
+    }
+
+    /// Takes the newest job data the server sent, so the grid shows a change
+    /// made while the menu stayed open.
+    pub fn set_job_info(&mut self, info: Option<JobInfoState>) {
+        if info.is_some() {
+            self.job_info = info;
+        }
     }
 
     /// Records whether the Mog House is in a city of the player's home
@@ -592,6 +630,7 @@ impl LocalMenuSession {
             },
         ));
         let mut f = self.set(Menu {
+            view: MenuView::default(),
             level: None,
             npc_id: MOG_MENU_ID,
             npc_name: MOG_MENU_NPC_NAME,
@@ -654,6 +693,7 @@ impl LocalMenuSession {
             )))
             .collect();
         self.set(Menu {
+            view: MenuView::default(),
             level: None,
             npc_id: MOG_MENU_ID,
             npc_name: MOG_MENU_NPC_NAME,
@@ -709,7 +749,10 @@ impl LocalMenuSession {
             }
             Action::OpenAreas { exit_bit } => Advance::Frame(self.push(areas_menu(exit_bit))),
             Action::OpenJobType => match self.job_info {
-                Some(info) => Advance::Frame(self.push(job_type_menu(&info))),
+                Some(info) => Advance::JobsOpened {
+                    line: (!self.nomad).then_some(CHANGE_JOBS_MOOGLE_LINE),
+                    frame: self.push(job_type_menu(&info)),
+                },
                 None => Advance::Stub {
                     notice: "Job data has not arrived yet (no 0x01B JOB_INFO) — try again.",
                     frame: frame(self.levels.last().expect("menu still active")),
@@ -722,11 +765,15 @@ impl LocalMenuSession {
                     frame: frame(self.levels.last().expect("menu still active")),
                 },
             },
+            // The reference returns to the chooser, and the menu stays open
+            // while the server answers.
             Action::PickJob { support, job } => {
-                self.clear();
+                self.levels.pop();
+                let frame = frame(self.levels.last().expect("the chooser is below the grid"));
                 Advance::ChangeJob {
                     main_job: (!support).then_some(job),
                     sub_job: support.then_some(job),
+                    frame,
                 }
             }
             Action::OpenStorageList => {
@@ -857,7 +904,7 @@ fn frame(menu: &Menu) -> DialogState {
         prompt: Some(menu.prompt.clone()),
         choices: menu.rows.iter().map(|(label, _)| label.clone()).collect(),
         text_entry: false,
-        grid: None,
+        grid: menu.view.grid.clone(),
         custom_menu: false,
         cancel_armed: true,
         speaker_index: None,
@@ -866,7 +913,7 @@ fn frame(menu: &Menu) -> DialogState {
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
-        choice_colors: Vec::new(),
+        choice_colors: menu.view.colors.clone(),
         query_serial: 0,
     }
 }
@@ -883,6 +930,7 @@ fn areas_menu(exit_bit: u8) -> Menu {
         .chain(std::iter::once((CANCEL_ROW.to_string(), Action::Back)))
         .collect();
     Menu {
+        view: MenuView::default(),
         level: None,
         npc_id: MH_DOOR_ENTITY_ID,
         npc_name: MH_DOOR_NAME,
@@ -936,6 +984,7 @@ fn mog_menu(nomad: bool, home_house: bool, house_open: bool) -> Menu {
 
 fn mog_level(level: MogHouseMenuLevel, rows: Vec<(String, Action)>) -> Menu {
     Menu {
+        view: MenuView::default(),
         level: Some(level),
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
@@ -997,6 +1046,7 @@ fn delivery_menu() -> Menu {
         (CANCEL_ROW.to_string(), Action::Back),
     ];
     Menu {
+        view: MenuView::default(),
         level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
@@ -1069,6 +1119,7 @@ fn quantity_menu(slot: u8, inventory_slot: u8, item_no: u16, quantity: u32) -> M
         )))
         .collect();
     Menu {
+        view: MenuView::default(),
         level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
@@ -1146,6 +1197,7 @@ fn delivery_slot_menu(box_no: DeliveryBoxNo, slot: u8, item: &DeliveryItem) -> M
     }
     rows.push((CANCEL_ROW.to_string(), Action::DeliveryBack));
     Menu {
+        view: MenuView::default(),
         level: None,
         npc_id: MOG_MENU_ID,
         npc_name: MOG_MENU_NPC_NAME,
@@ -1155,30 +1207,44 @@ fn delivery_slot_menu(box_no: DeliveryBoxNo, slot: u8, item: &DeliveryItem) -> M
 }
 
 fn job_type_menu(info: &JobInfoState) -> Menu {
-    let mut rows = vec![(
-        MAIN_JOB_ROW.to_string(),
-        Action::OpenJobList { support: false },
-    )];
-    if info.sub_job_unlocked {
-        rows.push((
-            SUPPORT_JOB_ROW.to_string(),
-            Action::OpenJobList { support: true },
-        ));
+    let support = if info.sub_job_unlocked {
+        Action::OpenJobList { support: true }
+    } else {
+        Action::Inert
+    };
+    let mut menu = mog_level(
+        MogHouseMenuLevel::JobType,
+        vec![
+            (
+                MAIN_JOB_ROW.to_string(),
+                Action::OpenJobList { support: false },
+            ),
+            (SUPPORT_JOB_ROW.to_string(), support),
+        ],
+    );
+    if !info.sub_job_unlocked {
+        menu.view.colors = vec![
+            Vec::new(),
+            vec![ChoiceColorRun {
+                start: 0,
+                end: SUPPORT_JOB_ROW.len() as u32,
+                code: JOB_RUN_DIM,
+            }],
+        ];
     }
-    rows.push((CANCEL_ROW.to_string(), Action::Back));
-    Menu {
-        level: None,
-        npc_id: MOG_MENU_ID,
-        npc_name: MOG_MENU_NPC_NAME,
-        prompt: CHANGE_JOBS_ROW.to_string(),
-        rows,
-    }
+    menu
 }
 
+/// One cell for each selectable job, in job order, two to a row. A job the
+/// character has not unlocked reads '???' and refuses Enter.
 fn job_list_menu(info: &JobInfoState, support: bool) -> Menu {
     let mut rows: Vec<(String, Action)> = Vec::new();
+    let mut colors = Vec::new();
     for job in 1..=SELECTABLE_JOB_MAX {
-        if info.unlocked & (1u32 << job) == 0 {
+        let unlocked = info.unlocked & (1u32 << job) != 0;
+        if !unlocked {
+            rows.push((LOCKED_JOB_CELL.to_string(), Action::Inert));
+            colors.push(Vec::new());
             continue;
         }
         let name = ffxi_vocab::job_names::lookup(job as u16).unwrap_or("Unknown");
@@ -1187,30 +1253,41 @@ fn job_list_menu(info: &JobInfoState, support: bool) -> Menu {
             .get(job as usize)
             .copied()
             .unwrap_or_default();
-        let marker = if job == info.mjob_no {
-            " (main)"
+        let label = format!("{name} L.{level}");
+        let code = if job == info.mjob_no {
+            Some(JOB_RUN_MAIN_LEVEL)
         } else if job == info.sjob_no {
-            " (support)"
+            Some(JOB_RUN_SUB_LEVEL)
         } else {
-            ""
+            None
         };
-        rows.push((
-            format!("{name} Lv.{level}{marker}"),
-            Action::PickJob { support, job },
-        ));
+        colors.push(
+            code.map(|code| ChoiceColorRun {
+                start: name.len() as u32 + 1,
+                end: label.len() as u32,
+                code,
+            })
+            .into_iter()
+            .collect(),
+        );
+        rows.push((label, Action::PickJob { support, job }));
     }
-    rows.push((CANCEL_ROW.to_string(), Action::Back));
-    Menu {
-        level: None,
-        npc_id: MOG_MENU_ID,
-        npc_name: MOG_MENU_NPC_NAME,
-        prompt: if support {
-            "Select a support job.".to_string()
-        } else {
-            "Select a main job.".to_string()
-        },
-        rows,
-    }
+    let cells = (0..rows.len() as u32)
+        .map(|choice| DialogGridCell {
+            choice: Some(choice),
+            ..DialogGridCell::default()
+        })
+        .collect();
+    let mut menu = mog_level(MogHouseMenuLevel::JobGrid, rows);
+    menu.view = MenuView {
+        grid: Some(DialogGrid {
+            cols: JOB_GRID_COLS,
+            rows: SELECTABLE_JOB_MAX.div_ceil(JOB_GRID_COLS),
+            cells,
+        }),
+        colors,
+    };
+    menu
 }
 
 #[cfg(test)]
@@ -1417,10 +1494,7 @@ mod tests {
     /// Every Cancel row is the same action as Esc: one level, not the world.
     #[test]
     fn cancel_rows_back_out_one_level() {
-        for (row, child) in [
-            (DELIVERY_BOX_ROW, RECEIVE_ROW),
-            (CHANGE_JOBS_ROW, MAIN_JOB_ROW),
-        ] {
+        for (row, child) in [(DELIVERY_BOX_ROW, RECEIVE_ROW)] {
             let mut s = LocalMenuSession::new();
             let root = s.open_mog_menu(Some(job_info()));
             let sub = match pick(&mut s, &root, row) {
@@ -1672,71 +1746,176 @@ mod tests {
         s.clear();
     }
 
-    #[test]
-    fn job_pick_produces_change_job() {
-        let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(Some(job_info()));
-        assert_eq!(f.npc_id, MOG_MENU_ID);
-        let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!("Change Jobs opens the type chooser"),
-        };
-        assert!(f.choices.iter().any(|c| c == SUPPORT_JOB_ROW));
-        let f = match pick(&mut s, &f, MAIN_JOB_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!("Main Job opens the job list"),
-        };
-        assert!(
-            f.choices[0].starts_with("Warrior Lv.75"),
-            "raw level, no client-side halving: {:?}",
-            f.choices
-        );
-        assert!(f.choices[0].ends_with("(main)"));
-        match pick(&mut s, &f, "Warrior") {
-            Advance::ChangeJob { main_job, sub_job } => {
-                assert_eq!(main_job, Some(1));
-                assert_eq!(sub_job, None);
-            }
-            _ => panic!("job pick must yield ChangeJob"),
+    fn level_of(frame: &DialogState) -> Option<MogHouseMenuLevel> {
+        MogHouseMenuLevel::ALL
+            .into_iter()
+            .find(|level| Some(level.prompt()) == frame.prompt.as_deref())
+    }
+
+    fn open_chooser(s: &mut LocalMenuSession, info: JobInfoState) -> DialogState {
+        let root = s.open_mog_menu(Some(info));
+        match pick(s, &root, CHANGE_JOBS_ROW) {
+            Advance::JobsOpened { frame, .. } => frame,
+            other => panic!("Change Jobs opens the chooser: {other:?}"),
         }
-        assert!(!s.active());
+    }
+
+    fn colour_code(frame: &DialogState, row: usize) -> Option<u8> {
+        frame.choice_colors.get(row)?.first().map(|run| run.code)
     }
 
     #[test]
-    fn support_row_gated_on_sub_job_unlocked() {
+    fn the_chooser_lists_main_and_support_without_cancel() {
+        let mut s = LocalMenuSession::new();
+        let f = open_chooser(&mut s, job_info());
+        assert_eq!(f.choices, [MAIN_JOB_ROW, SUPPORT_JOB_ROW]);
+        assert_eq!(level_of(&f), Some(MogHouseMenuLevel::JobType));
+        assert!(f.choice_colors.is_empty(), "both rows are usable");
+    }
+
+    #[test]
+    fn the_moogle_line_prints_in_a_mog_house_only() {
+        let mut s = LocalMenuSession::new();
+        let root = s.open_mog_menu(Some(job_info()));
+        match pick(&mut s, &root, CHANGE_JOBS_ROW) {
+            Advance::JobsOpened { line, .. } => {
+                assert_eq!(line, Some("Moogle : Chaaange...job! Kupopopooo!"))
+            }
+            other => panic!("{other:?}"),
+        }
+        s.set_nomad(true);
+        let root = s.open_mog_menu(Some(job_info()));
+        match pick(&mut s, &root, CHANGE_JOBS_ROW) {
+            Advance::JobsOpened { line, .. } => assert_eq!(line, None),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_locked_support_job_is_a_dim_row_that_refuses_enter() {
         let mut s = LocalMenuSession::new();
         let info = JobInfoState {
             sub_job_unlocked: false,
             ..job_info()
         };
-        let f = s.open_mog_menu(Some(info));
-        let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!("Change Jobs opens the type chooser"),
-        };
-        assert!(!f.choices.iter().any(|c| c == SUPPORT_JOB_ROW));
-        s.clear();
+        let f = open_chooser(&mut s, info);
+        assert_eq!(f.choices, [MAIN_JOB_ROW, SUPPORT_JOB_ROW]);
+        assert_eq!(colour_code(&f, 1), Some(JOB_RUN_DIM));
+        assert_eq!(colour_code(&f, 0), None);
+        match pick(&mut s, &f, SUPPORT_JOB_ROW) {
+            Advance::Frame(again) => assert_eq!(again.choices, f.choices),
+            other => panic!("the dim row keeps the chooser: {other:?}"),
+        }
+        assert!(s.active());
     }
 
     #[test]
-    fn support_pick_fills_sub_job_only() {
+    fn the_job_grid_has_22_cells_two_wide_with_locked_cells_unknown() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(Some(job_info()));
-        let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
+        let f = open_chooser(&mut s, job_info());
+        let grid = match pick(&mut s, &f, MAIN_JOB_ROW) {
             Advance::Frame(f) => f,
-            _ => panic!(),
+            other => panic!("Main Job opens the grid: {other:?}"),
         };
+        assert_eq!(level_of(&grid), Some(MogHouseMenuLevel::JobGrid));
+        assert_eq!(grid.choices.len(), 22);
+        let shape = grid.grid.as_ref().expect("a grid");
+        assert_eq!((shape.cols, shape.rows), (2, 11));
+        assert_eq!(shape.cells.len(), 22);
+        assert!(shape.cells.iter().all(|cell| cell.choice.is_some()));
+        assert_eq!(grid.choices[0], "Warrior L.75");
+        assert_eq!(grid.choices[1], "???", "Monk is not unlocked");
+        assert_eq!(grid.choices[2], "White Mage L.37");
+        assert_eq!(grid.choices[3], "Black Mage L.0");
+        assert!(grid.choices[4..].iter().all(|c| c == "???"));
+        assert_eq!(colour_code(&grid, 0), Some(JOB_RUN_MAIN_LEVEL));
+        assert_eq!(colour_code(&grid, 2), Some(JOB_RUN_SUB_LEVEL));
+        let run = grid.choice_colors[0][0];
+        assert_eq!(
+            &grid.choices[0][run.start as usize..run.end as usize],
+            "L.75"
+        );
+    }
+
+    #[test]
+    fn a_locked_cell_refuses_enter() {
+        let mut s = LocalMenuSession::new();
+        let f = open_chooser(&mut s, job_info());
+        let grid = match pick(&mut s, &f, MAIN_JOB_ROW) {
+            Advance::Frame(f) => f,
+            other => panic!("{other:?}"),
+        };
+        match s.advance(Some(1)) {
+            Advance::Frame(again) => assert_eq!(again.choices, grid.choices),
+            other => panic!("a locked cell keeps the grid: {other:?}"),
+        }
+        assert!(s.active());
+    }
+
+    #[test]
+    fn a_job_pick_changes_the_job_and_returns_to_the_chooser() {
+        let mut s = LocalMenuSession::new();
+        let f = open_chooser(&mut s, job_info());
+        let f = match pick(&mut s, &f, MAIN_JOB_ROW) {
+            Advance::Frame(f) => f,
+            other => panic!("{other:?}"),
+        };
+        match pick(&mut s, &f, "Black Mage") {
+            Advance::ChangeJob {
+                main_job,
+                sub_job,
+                frame,
+            } => {
+                assert_eq!((main_job, sub_job), (Some(4), None));
+                assert_eq!(frame.choices, [MAIN_JOB_ROW, SUPPORT_JOB_ROW]);
+            }
+            other => panic!("job pick must yield ChangeJob: {other:?}"),
+        }
+        assert!(s.active(), "the menu stays open while the server answers");
+        assert!(
+            matches!(s.back(), Back::Frame(root) if level_of(&root) == Some(MogHouseMenuLevel::Root)),
+            "one Escape leaves the chooser for the Mog Menu"
+        );
+    }
+
+    #[test]
+    fn a_support_pick_fills_the_support_job_only() {
+        let mut s = LocalMenuSession::new();
+        let f = open_chooser(&mut s, job_info());
         let f = match pick(&mut s, &f, SUPPORT_JOB_ROW) {
             Advance::Frame(f) => f,
-            _ => panic!(),
+            other => panic!("{other:?}"),
         };
         match pick(&mut s, &f, "White Mage") {
-            Advance::ChangeJob { main_job, sub_job } => {
-                assert_eq!(main_job, None);
-                assert_eq!(sub_job, Some(3));
-            }
-            _ => panic!("support pick must yield ChangeJob"),
+            Advance::ChangeJob {
+                main_job, sub_job, ..
+            } => assert_eq!((main_job, sub_job), (None, Some(3))),
+            other => panic!("support pick must yield ChangeJob: {other:?}"),
         }
+    }
+
+    #[test]
+    fn the_next_grid_shows_the_levels_the_server_confirmed() {
+        let mut s = LocalMenuSession::new();
+        let f = open_chooser(&mut s, job_info());
+        let grid = match pick(&mut s, &f, MAIN_JOB_ROW) {
+            Advance::Frame(f) => f,
+            other => panic!("{other:?}"),
+        };
+        match pick(&mut s, &grid, "Black Mage") {
+            Advance::ChangeJob { frame, .. } => assert_eq!(frame.choices.len(), 2),
+            other => panic!("{other:?}"),
+        }
+        s.set_job_info(Some(JobInfoState {
+            mjob_no: 4,
+            ..job_info()
+        }));
+        let grid = match pick(&mut s, &f, MAIN_JOB_ROW) {
+            Advance::Frame(f) => f,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(colour_code(&grid, 0), None, "Warrior is no longer main");
+        assert_eq!(colour_code(&grid, 3), Some(JOB_RUN_MAIN_LEVEL));
     }
 
     /// Top-level order from a private-server client observed 2026-07-17, an
