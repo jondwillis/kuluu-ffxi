@@ -930,6 +930,11 @@ impl DialogSession {
         );
     }
 
+    /// True while the event VM shows a menu that waits on the player's choice.
+    pub fn menu_displayed(&self) -> bool {
+        !self.text_input_open && self.runner.as_ref().is_some_and(|r| r.menu_displayed())
+    }
+
     /// True exactly once per up→down transition of the displayed frame: call it
     /// after every step and emit [`AgentEvent::DialogDismissed`](crate::state::AgentEvent)
     /// when it fires. Retail clears CliEventMessOpenFlag on dismissal, so the
@@ -4890,6 +4895,7 @@ pub(crate) mod tests {
             !session.take_frame_closed(),
             "the first frame syncs the detector; no close before any dismissal"
         );
+        assert!(!session.menu_displayed(), "a message frame is not a menu");
 
         for _ in 0..3 {
             let Advance::Waiting = session.tick(1.0 / 60.0) else {
@@ -4965,6 +4971,7 @@ pub(crate) mod tests {
             panic!("the program produced no menu frame");
         };
         assert!(!session.take_frame_closed(), "no close before any answer");
+        assert!(session.menu_displayed(), "the menu waits on its choice");
 
         for _ in 0..3 {
             let Advance::Waiting = session.tick(1.0 / 60.0) else {
@@ -4982,6 +4989,10 @@ pub(crate) mod tests {
         assert!(
             session.take_frame_closed(),
             "the answer closes the menu and parks on the timed WAIT — exactly one fire"
+        );
+        assert!(
+            !session.menu_displayed(),
+            "an answered menu no longer waits"
         );
 
         for _ in 0..3 {
