@@ -31,6 +31,8 @@ use super::*;
 const MAX_TASKS: usize = 256;
 const MAX_DEPTH: usize = 32;
 const STEP_BUDGET: usize = 4096;
+/// Ten minutes of effect clock: a bound for [`RoutineTasks::blocking_hold_frames`], not a timing.
+const HOLD_LIMIT_FRAMES: u32 = 60 * 600;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct TaskId(u64);
@@ -78,16 +80,39 @@ impl RoutineTasks {
     /// not model; the caller then keeps the flatten. Control-flow routines are switches the
     /// flatten already handles, and a missing `main` has nothing to run.
     pub fn from_main(lookup: &RoutineLookup) -> Option<Self> {
-        let program = prepare_program(lookup)?;
-        Some(Self::new(Arc::new(program)))
+        Self::from_root(lookup, *b"main")
     }
 
-    fn new(program: Arc<Program>) -> Self {
+    fn from_root(lookup: &RoutineLookup, root: [u8; 4]) -> Option<Self> {
+        let program = prepare_program(lookup, root)?;
+        Some(Self::new(Arc::new(program), root))
+    }
+
+    /// How many frames a blocking link to `root` holds its caller, or `None` when `root` does
+    /// not resolve in `lookup` or needs a feature this executor does not model.
+    ///
+    /// The caller dispatches the link in some pass and the child runs its creation update in
+    /// that same pass. The child is destroyed in its pass `k`, and the caller updates again in
+    /// that pass, so the caller misses `k - 2` updates. Each pass here is one effect-clock unit.
+    /// Only `root` holds the caller: its nonblocking children may outlive it. A `root` that is
+    /// still alive after `HOLD_LIMIT_FRAMES` counts as that limit.
+    pub fn blocking_hold_frames(lookup: &RoutineLookup, root: [u8; 4]) -> Option<u32> {
+        let mut tasks = Self::from_root(lookup, root)?;
+        let root_task = tasks.tasks[0].id;
+        let mut passes = 0u32;
+        while tasks.alive(root_task) && passes < HOLD_LIMIT_FRAMES {
+            tasks.tick(1.0);
+            passes += 1;
+        }
+        Some(passes.saturating_sub(2))
+    }
+
+    fn new(program: Arc<Program>, root: [u8; 4]) -> Self {
         Self {
             program,
             tasks: vec![Task {
                 id: TaskId(0),
-                name: *b"main",
+                name: root,
                 cursor: 0,
                 countdown: 0.0,
                 waiter: None,
@@ -295,9 +320,9 @@ fn is_end_record(record: &TimedStage) -> bool {
         && record.stage.duration_frames == 0
 }
 
-fn prepare_program(lookup: &RoutineLookup) -> Option<Program> {
+fn prepare_program(lookup: &RoutineLookup, root: [u8; 4]) -> Option<Program> {
     let mut routines = HashMap::new();
-    let mut pending = vec![*b"main"];
+    let mut pending = vec![root];
     while let Some(name) = pending.pop() {
         if routines.contains_key(&name) {
             continue;
@@ -322,9 +347,7 @@ fn prepare_program(lookup: &RoutineLookup) -> Option<Program> {
         );
         routines.insert(name, stages);
     }
-    routines
-        .contains_key(b"main")
-        .then_some(Program { routines })
+    routines.contains_key(&root).then_some(Program { routines })
 }
 
 #[cfg(test)]

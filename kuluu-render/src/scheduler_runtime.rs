@@ -41,6 +41,8 @@ mod event_routine_tests;
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod caster_link_tests;
 #[cfg(test)]
 mod model_condition_tests;
 #[cfg(not(target_arch = "wasm32"))]
@@ -374,11 +376,22 @@ impl ActiveScheduler {
     }
 
     pub fn from_routine(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
-        Self::flatten(lookup, name, MotionStages::Play)
+        Self::flatten(lookup, name, MotionStages::Play, None)
+    }
+
+    /// [`Self::from_routine`] for a file routine whose caster is known, with `caster` the
+    /// caster's own routines. A 0x3C link then resolves only there and holds this routine
+    /// until its child ends (see [`CASTER_BLOCKING_LINK_OPCODE`]).
+    pub fn from_routine_with_caster(
+        lookup: &RoutineLookup,
+        caster: &RoutineLookup,
+        name: &[u8; 4],
+    ) -> Option<Self> {
+        Self::flatten(lookup, name, MotionStages::Play, Some(caster))
     }
 
     pub fn effects_only(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
-        Self::flatten(lookup, name, MotionStages::Suppress)
+        Self::flatten(lookup, name, MotionStages::Suppress, None)
     }
 
     // research/xim Actor.kt displayAutoAttack — one swing enqueues TWO routines on the attacker: the
@@ -392,6 +405,7 @@ impl ActiveScheduler {
         for name in names {
             compile_root(
                 lookup,
+                None,
                 name,
                 MotionStages::Suppress,
                 &mut branches,
@@ -420,11 +434,16 @@ impl ActiveScheduler {
         })
     }
 
-    fn flatten(lookup: &RoutineLookup, name: &[u8; 4], motion: MotionStages) -> Option<Self> {
+    fn flatten(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        motion: MotionStages,
+        caster: Option<&RoutineLookup>,
+    ) -> Option<Self> {
         lookup.get(name)?;
         let mut branches = Branches::default();
         let mut compiled = Vec::new();
-        compile_root(lookup, name, motion, &mut branches, &mut compiled);
+        compile_root(lookup, caster, name, motion, &mut branches, &mut compiled);
         compiled.sort_by_key(|(stage, _)| stage.frame);
         let (stages, guards) = compiled.into_iter().unzip();
         branches.stage_guards = guards;
@@ -1392,6 +1411,7 @@ fn selected_stages(s: &Scheduler) -> impl Iterator<Item = &TimedStage> {
 
 fn compile_root(
     lookup: &RoutineLookup,
+    caster: Option<&RoutineLookup>,
     name: &[u8; 4],
     motion: MotionStages,
     branches: &mut Branches,
@@ -1399,6 +1419,7 @@ fn compile_root(
 ) {
     RoutineCompiler {
         lookup,
+        caster,
         motion,
         path: Vec::new(),
         branches,
@@ -1413,8 +1434,19 @@ fn compile_root(
 /// routine it starts is inlined with its branches kept live.
 const START_SUBROUTINE_OPCODE: u8 = 0x57;
 
+/// Opcode 0x3C is a blocking link resolved on the caster actor. The pinned handler (game
+/// 30261102_0, 0x1005D9C5) looks the name up through the actor that the 0x29 caster fade
+/// colours, not the routine's file and not the target. An unresolved name runs nothing and
+/// holds nothing; a resolved child holds the caller like 0x3B
+/// (docs/survival-guide-departure-routine-hold-20261214.json). The handler also swaps caster
+/// and target for the child; the flatten keeps the child on the caster.
+pub(crate) const CASTER_BLOCKING_LINK_OPCODE: u8 = 0x3C;
+
 struct RoutineCompiler<'a, 'd> {
     lookup: &'a RoutineLookup<'d>,
+    /// The caster's own routines. When present, a 0x3C link resolves only there and holds the
+    /// caller; when absent, the link inlines through `lookup` as every other link does.
+    caster: Option<&'a RoutineLookup<'d>>,
     motion: MotionStages,
     path: Vec<[u8; 4]>,
     branches: &'a mut Branches,
@@ -1441,7 +1473,26 @@ impl RoutineCompiler<'_, '_> {
         } else {
             stages.map(|t| (t, outer.to_vec())).collect()
         };
-        for (timed, guards) in items {
+        // Frames a 0x3C link holds this routine. Every later record waits for it.
+        let mut hold = 0;
+        for (mut timed, guards) in items {
+            timed.frame += hold;
+            if let Some(caster) = self.caster.filter(|_| {
+                timed.stage.kind == StageKind::BlockingSubRoutine
+                    && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
+            }) {
+                // An unresolved link takes the no-child path: nothing runs and nothing holds. A
+                // resolved child's own links reach past the caster, so it runs through `lookup`.
+                if caster.get(&timed.stage.id).is_some() {
+                    self.inline(&timed.stage.id, timed.frame, &guards);
+                    hold += routine_tasks::RoutineTasks::blocking_hold_frames(
+                        self.lookup,
+                        timed.stage.id,
+                    )
+                    .unwrap_or(0);
+                }
+                continue;
+            }
             match timed.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
                     // Other calls into a control-flow routine are switches whose conditions read
@@ -2449,6 +2500,33 @@ fn actor_routines_via_mut<'a>(
         .map(|actor| actor.routines())
 }
 
+/// Flattens an event or emote file routine for `caster`.
+///
+/// Links resolve through the file, then the caster's own routines, then the global effect dir.
+/// A spell DAT's `main`, for example, links the caster's invoke routine out of its skeleton DAT.
+/// A 0x3C link resolves only in the caster's own routines. The Survival Guide departure's guide
+/// carries no `shwh`, so that link runs nothing and holds nothing.
+#[cfg(not(target_arch = "wasm32"))]
+fn flatten_file_routine(
+    file: &[Scheduler],
+    routine: &[u8; 4],
+    caster: Entity,
+    q_children: &Query<&Children>,
+    q_actors: &Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    global: Option<&GlobalEffectDir>,
+) -> Option<ActiveScheduler> {
+    let mut own = RoutineLookup::new();
+    let mut lookup = RoutineLookup::new().with_dat(file);
+    if let Some(r) = actor_routines_via_mut(caster, q_children, q_actors) {
+        own = own.with_actor(r);
+        lookup = lookup.with_actor(r);
+    }
+    if let Some(g) = global {
+        lookup = lookup.with_dat(&g.schedulers);
+    }
+    ActiveScheduler::from_routine_with_caster(&lookup, &own, routine)
+}
+
 /// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
 /// operand, as the camera routes are. Retail scales the dissolve's `[record+6]` frames by
 /// the routine's speed ratio (FFXiMain.dll 30261102_0 VA 0x10058CAB), and the stage
@@ -2882,18 +2960,14 @@ pub fn poll_action_dat_tasks(
                     continue;
                 };
                 let target_entity = tracked.by_id.get(&target_id).copied();
-                // A spell DAT's `main` links the caster's own invoke routine (`shwh`,
-                // research/xim DatResource.kt invokeWhiteMagic) out of the caster's skeleton
-                // DAT, which links global-dir routines: the flatten spans the three tiers
-                // apply_action_dispatch uses (file, actor, global effect dir).
-                let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
-                if let Some(r) = actor_routines_via_mut(actor_entity, &q_children, &q_actors) {
-                    lookup = lookup.with_actor(r);
-                }
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
-                let Some(mut active) = ActiveScheduler::from_routine(&lookup, &routine) else {
+                let Some(mut active) = flatten_file_routine(
+                    &parsed.schedulers,
+                    &routine,
+                    actor_entity,
+                    &q_children,
+                    &q_actors,
+                    global.as_deref(),
+                ) else {
                     // A cutscene motion's key is not an emote name: report the miss so the
                     // session's hold releases (kuluu-session/src/state.rs
                     // AgentCommand::CutsceneMotionDone), instead of playing a local clip.
@@ -2978,14 +3052,14 @@ pub fn poll_action_dat_tasks(
                     continue;
                 };
                 let target_entity = tracked.by_id.get(&target_id).copied();
-                let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
-                if let Some(r) = actor_routines_via_mut(actor_entity, &q_children, &q_actors) {
-                    lookup = lookup.with_actor(r);
-                }
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
-                let Some(mut active) = ActiveScheduler::from_routine(&lookup, &routine) else {
+                let Some(mut active) = flatten_file_routine(
+                    &parsed.schedulers,
+                    &routine,
+                    actor_entity,
+                    &q_children,
+                    &q_actors,
+                    global.as_deref(),
+                ) else {
                     // A cutscene motion's key is not an emote name: report the miss so the
                     // session's hold releases (kuluu-session/src/state.rs
                     // AgentCommand::CutsceneMotionDone), instead of playing a local clip.
