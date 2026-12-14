@@ -20,7 +20,7 @@ build/worktree-archive/<branch> in the main checkout. It never forces and never 
 
 The goal loop in scripts/goal runs `worktrees --prune-merged` about hourly, so the manual run is a fallback.
 `--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease, and one with
-activity within `--min-age` (default 6 h): the newest mtime of the directory and of HEAD, index, and logs/HEAD
+activity within `--min-age` (default 2 h): the newest mtime of the directory and of HEAD, index, and logs/HEAD
 in its git directory.
 
 Run both as a dry run first. Run `claims` where `bd` reaches the Beads database; a linked
@@ -46,7 +46,7 @@ NEXT_CHECK = re.compile(r"Next check:\s*(.+)", re.IGNORECASE)
 BEAD_ID = re.compile(r"\bkuluu-next-[\w.]+")
 DEFAULT_GRACE = 2 * 3600
 # A new worktree has no commits ahead and is clean, and an agent's shell cwd resets, so lsof misses it.
-DEFAULT_MIN_AGE = 6 * 3600
+DEFAULT_MIN_AGE = 2 * 3600
 
 
 def run(cmd, cwd=ROOT):
@@ -404,7 +404,7 @@ def build_parser():
                        help="Remove clean worktrees that main fully contains, after archiving their ignored files. "
                             "Never forces, never deletes a branch.")
     trees.add_argument("--min-age", type=seconds, default=DEFAULT_MIN_AGE,
-                       help="With --prune-merged, keep a worktree with activity within this time (default 6h).")
+                       help="With --prune-merged, keep a worktree with activity within this time (default 2h).")
     trees.add_argument("--include-equivalent", action="store_true",
                        help="Also prune clean worktrees whose every commit has an equal patch in main. The branch stays.")
     trees.add_argument("--verbose", action="store_true", help="List the worktrees with equivalent patches too.")

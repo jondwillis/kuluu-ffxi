@@ -29,6 +29,11 @@ class WaitForTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_pid_without_a_condition_names_pid_exit(self):
+        result = run("--pid", "1")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("use --pid-exit PID", result.stderr)
+
     def test_met_file_exists(self):
         f = self.dir / "x"
         f.write_text("")

@@ -120,7 +120,8 @@ def default_sockets(env, stream=sys.stdout):
     actor = env.get('BEADS_ACTOR') or 'run-client'
     if not env.get('FFXI_AGENT_LISTEN'):
         path = ROOT / 'build' / actor / f'kuluu-{os.getpid()}.sock'
-        if len(str(path).encode()) > 103:
+        # macOS socket paths hold 103 bytes. A 104-byte worktree path was not created (2026-12-14), so keep a margin.
+        if len(str(path).encode()) > 90:
             path = Path(tempfile.gettempdir()) / f'kuluu-{os.getpid()}.sock'
         path.parent.mkdir(parents=True, exist_ok=True)
         env['FFXI_AGENT_LISTEN'] = str(path)

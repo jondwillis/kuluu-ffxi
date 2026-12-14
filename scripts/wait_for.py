@@ -145,6 +145,9 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
+        if exc.code and "--pid" in (sys.argv[1:] if argv is None else argv):
+            print("wait_for: --pid is a guard that fails the wait when PID dies. "
+                  "To wait for a process to end, use --pid-exit PID.", file=sys.stderr)
         return EXIT_USAGE if exc.code else 0
     if args.timeout <= 0 or args.interval <= 0 or args.heartbeat < 0:
         print("wait_for: timing values must be positive", file=sys.stderr)

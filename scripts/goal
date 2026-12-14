@@ -135,7 +135,7 @@ refresh_flow() {
 reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients >/dev/null 2>&1 || true; }
 # Hygiene that no one should run by hand. A slot reservation with no client of its actor for 15 min is released and
 # logged to the flow log. Worktrees whose work main already holds are removed about hourly, only when clean,
-# unlocked, unused, and not named by a live lease; claim_reap.py never forces, keeps every branch, and keeps a worktree with activity in the last 6 h.
+# unlocked, unused, and not named by a live lease; claim_reap.py never forces, keeps every branch, and keeps a worktree with activity in the last 2 h.
 # It moves ignored files to build/worktree-archive first.
 # scripts/test_goal_hygiene.py checks that this loop still calls both.
 tidy_host() {

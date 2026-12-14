@@ -241,7 +241,7 @@ class WorktreesTest(unittest.TestCase):
         claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lines.append,
                                      owners=set(), activity=lambda path: ages.get(path, now - 60), clock=lambda: now)
         self.assertEqual(self.removed(), [self.paths["merged"]])
-        self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 6 * 3600)
+        self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 2 * 3600)
 
     def test_last_activity_reads_the_newest_mtime_of_the_tree_and_its_git_files(self):
         import subprocess
