@@ -129,7 +129,7 @@ fn ffxi_frame(v: Vec3) -> Vec3 {
     Vec3::new(v.x, -v.y, -v.z)
 }
 
-fn label(g: &LiveGenerator) -> (GeneratorKind, [u8; 4], [u8; 4]) {
+pub(super) fn label(g: &LiveGenerator) -> (GeneratorKind, [u8; 4], [u8; 4]) {
     if let Some(chunk) = g.chunk_label {
         (GeneratorKind::Zone, chunk.directory, chunk.name)
     } else if let Some(chunk) = g.child_label {

@@ -1,0 +1,62 @@
+{
+  "actor": "implement-6f5f-w33",
+  "date": "2026-12-14",
+  "beads": [
+    "kuluu-next-w7r7.82"
+  ],
+  "provenance": "Read-only analysis of the stored implement-6f5f-w29 captures (docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json: cb3 frames, cn1 census) and of DAT 2979 (ROM/11/52.DAT, /ice1). No new client launch.",
+  "identity": {
+    "reference": "Pinned xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, platform layer runtime/portable/gfx_msl.c (hand-written renderer, not generated game code).",
+    "game": "30261102_0",
+    "kuluu": "Frames and census of the w29 pair (Kuluu at w29's merge base)."
+  },
+  "reference_stage_gain": {
+    "source": "runtime/portable/gfx_msl.c op_expr (lines 806-817) and the fixed-function stage loop (lines 948-967), read as evidence only.",
+    "modulate2x": "D3DTOP 5 emits arg1 * arg2 * 2.0.",
+    "modulate4x": "D3DTOP 6 emits arg1 * arg2 * 4.0.",
+    "saturation": "Each stage saturates its colour and its alpha before the next stage reads CURRENT.",
+    "above_0x80": "A vertex colour or TFACTOR byte above 0x80 is not clamped before the op. The product is clamped only at the end of the stage, so 2x and 4x gains reach 1.0 early.",
+    "kuluu": "kuluu-render/src/ffxi_particle.wesl stage0/stage1 apply the same gains (STAGE_MODULATE_2X, STAGE_MODULATE_4X) with a min(.., 1) at each stage boundary. The stage gain does not differ."
+  },
+  "dat_2979_ice1": {
+    "burst_generators": "gr00 (gr mesh, additive, colour 100,100,128 alpha 110, scale 0.35, life 32), rin0 (rin mesh, additive, 80,80,151 alpha 128), pk00 x2 (pk, additive camera billboard), how0 x3 (how, additive camera billboard, alpha 6), kn00/kr00 (gr mesh, additive), rin1 (dis mesh, distortion 0x22, haze_offset 0.04), fls0 (null kind 0x57, draws nothing).",
+    "vertex_colour": "gr, rin and pk meshes carry byte 0x80 on every vertex. Action DATs load outside the zone load, so D is 0x80/255 (scheduler_runtime.rs apply_d3m_load_context OutsideZoneLoad).",
+    "textures": "gr: a radial ramp in u, 198 at the centre to 0 at u 0.8, alpha 0x80 (dithered 136/119). ring1: dark centre, rim peak 115 at u 0.75. pk: bright centre, dark elsewhere."
+  },
+  "census_alignment": "cn1: Kuluu and reference elements match in set, age, scale, colour and alpha. gr00 at age 6.8 has scale 0.63, alpha 36/255, red 0.286 in Kuluu, and the reference has age 8, scale 0.68, alpha 31, red 68/255. pk00, how0, kr00 and kn00 also agree within one sample. The simulation is not the cause.",
+  "frame_profiles": {
+    "method": "Mean colour in 20 px rings above the bright centre. Kuluu frames halved to 1280x720. Kuluu frames the scene about 1.2x closer.",
+    "reference_cb3_f0069": "+5.60 s. A lavender bubble, edge near 140 px. Rings 0-120 px are (186-230, 177-218, 228-249). Red and green do not saturate. About 0.41 percent of the frame is saturated, mostly the star core.",
+    "kuluu_cb3_f000204": "+5.53 s. Rings 0-80 px are (254-255, 254-255, 255). Ring 100 px is (228, 225, 243) and the edge is near 140 px. 4.05 percent of the frame is saturated.",
+    "kuluu_cb3_f000206": "+5.60 s. The translucent bubble that follows: rings 40-160 px are (142-149, 136-145, 170-182).",
+    "reading": "The Kuluu burst saturates red and green over about 0.6 of the bubble radius for two capture frames. The reference keeps red and green near 0.8 with blue near 1.0."
+  },
+  "element_isolation": {
+    "status": "isolated to gr00 (ice1); cause not yet found",
+    "method": "Kuluu live, local slot 3, zone 105, Synmob 17209344 (pool 437, setMobLevel 50 so spell list 21 allows Blizzaga), castSpell(179, player). KULUU_PARTICLE_DRAW_FILTER_FILE drew one generator per burst. Frames from capture_keydrive at about 12 fps, scored as the share of pixels with min(r,g,b) >= 245 at 640x360.",
+    "saturated_peak_percent": {
+      "all": 2.0,
+      "only gr00": 1.0,
+      "skip gr00": 0.1,
+      "only pk00": 0.06,
+      "only rin0": 0.03,
+      "only kr00": 0.02,
+      "only kn00": 0.01,
+      "only how0": 0.0,
+      "only ic00": 0.0
+    },
+    "gr00_inputs": "One gr00 draw per frame (effect_draws). Mesh gr in DAT 2979 loads at 0x80/255 on every vertex. Texture \"ice1a gr\" is DXT3 with stored alpha 136 and red 198 at the centre. These inputs match the model above.",
+    "gr00_added_light": "Kuluu gr00 alone, its first visible frame (age about 0 to 2): added (132,151,179) at the centre, (159,171,203) at 20 px, (177,182,207) at 40 px, (150,149,204) at 80 px (1280x720 scale). The disc lasts one or two frames; about 100 ms later the add is (22,22,49). Reference cb3 f0069 adds (171,173,179) at 20 px from the burst centre, so a single gr00 draw at the Kuluu gain is not brighter than the reference light there.",
+    "timing": "Kuluu ic00 (the ice crystal) is drawn until about +5.05 s and is gone at +5.29 s. gr00, kn00, rin0 and fls0 spawn at +5.05 s. In the w29 cb3 strip (disc.jpg), the reference still shows the crystal with a bright centre of about 40 px where Kuluu shows the full gr00 disc.",
+    "reading": "The white disc is the gr00 draw. Its gain and inputs match the model, so the difference is where or when the reference shows it: the reference crystal (ic00) may outlive gr00's first frames and hide it by depth, or gr00 may draw later or smaller there."
+  },
+  "next_check": "Reference census at the full rate (reference_particle_census.py every frame from +4.9 s to +5.4 s) for ic00 end and gr00 start; then an FFXI_DRAWLOG frame at gr00 age 0 to 2 for the ic00 Z-write and the gr00 Z-func. Compare with the Kuluu draw order and depth state for the same frame.",
+  "verdict": "Blizzaga cast flash stays different (needs-fix). The disc is the gr00 draw; its stage gain and inputs equal the reference model. The open question is the ic00 lifetime or the depth state.",
+  "reference_drawlog_w37": {
+    "actor": "implement-6f5f-w37",
+    "method": "Reference refdl build with scripts/reference-patches/drawlog-frames.patch, local slot 2, zone 105, Synmob 17209344 (model 9, pool 437). Capture c1: 3 x 40 consecutive frames armed 4.0 s after the Blizzaga GM line, about 28 fps. Captures are private, under build/implement-6f5f-w37/dl.",
+    "additive_particle_state": "Every transient burst texture in c1 (97c8 256x32, 97e8 128x128, 4848 128x64, 9808 and 9828 64x64, 4928 64x32, 49e8 32x32) draws with blend SRCALPHA/ONE, Z test on with LESSEQUAL (func 4), Z write off, alpha test on with func ALWAYS, fog on, cull 1. Stage 0 modulates texture by vertex diffuse (0x80808080 or 0x80c8c8c8). Stage 1 modulates the result by TFACTOR for colour and alpha; TFACTOR carries the element colour and alpha.",
+    "kuluu_comparison": "Kuluu particle material uses depth compare GreaterEqual (reverse Z, the same test as LESSEQUAL) and takes depth write from the DAT key, which is false for gr00. The gr00 depth state therefore agrees with the reference additive state.",
+    "not_yet_observed": "c1 starts after ic00 and the first gr00 frames, so ic00 Z write and the ic00/gr00 draw order remain unrecorded. Later casts in the same session (c3, cb5, cb6, cb7) landed damage but ran no ice1 generator on either client; the reference also ran no eis3 generator."
+  }
+}
