@@ -402,7 +402,29 @@ Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026
 - The reference preview of Northern San d'Oria draws one blue tick plus the Survival Guide label.
 - Kuluu before the change drew four blue ticks. Kuluu after the change draws one blue tick at the same place.
 - So the reference draws only registered Home Points. A Home Point's registration bit index equals its marker id, matching the region layout in R8 and R9 above.
-- The reference also draws one small yellow-green tick near Parade Ground. Kuluu does not draw it. It is not explained.
+- The reference also draws one small yellow-green tick near Parade Ground (kuluu-next-f6s0.20.25).
+
+#### The yellow-green tick is a Beginner marker (category 4) [ref, data]
+
+- The marker table (record 0xF600 + g, `ROM/320/26.DAT`) holds these entries for zone 231 sub-map 0: Home Points 3, 4, 5, 98, one Survival Guide (id 152), and one category 4 entry (id 578, raw x 8109, y 64477).
+- Category 4 is "Beginner". R8 lists it as always registered, so no mask bit gates it.
+- The tick sits 30.5 world units south of Home Point 4 (raw y 95000). On the reference frame the tick is 63 px below the blue tick at 1280x720, which matches the sheet scale of about 2.07 px per unit.
+- The fixture of the observation had Home Point bits 0, 1 and 4, and all Survival Guide bits. The tick follows the table position and no registration bit, so the class is read from the table position match and from R8, not from a mask toggle.
+- Colour: yellow-green, drawn as the CSS yellow-green (154, 205, 50). Condition: every Beginner entry of the shown map, at all times.
+- Kuluu draws it in the Survival Guide preview after the registered Home Point ticks (`sheet_ticks` in `kuluu-render/src/hud/event_map_preview.rs`).
+- Categories 5 to 8 and 11 (always registered) are settled in the next subsection.
+
+#### Categories 5, 6, 7, 8 and 11 on Survival Guide sheets [ref, data]
+
+- Table survey (`ROM/320/26.DAT`): category 7 (Up) and 8 (Down) entries and category 6 (Atmos) entries sit on Survival Guide destination maps. Category 5 (ZoneChange) occurs only on maps that have Home Points and no guide. Category 11 (Ethereal Ingress) occurs on neither.
+- Reference capture, Tavnazian Safehold (zone 26, sub-map 2), guide id 211, Beginner id 562, Up id 287:
+  - The sheet draws two ticks besides the guide label. A yellow-green tick (226, 214, 15) is the Beginner marker, 63 px below the label at 1280x720.
+  - A teal tick (18, 133, 183) is 169 px further south and 33 px east. The table gives Up id 287 as 86 units south and 18 units east of the Beginner marker. At the sheet scale of about 1.97 px per unit that is 169 px and 36 px, so the teal tick is the Up marker.
+  - Both ticks are the same size, about 6 px wide at 1280x720.
+  - Draw order against Home Point ticks is not observed on a map that has both.
+- Not observed: category 6 and 8 ticks (Down appears with Up at Fort Ghelsba, zone 141, and Atmos on field maps). Kuluu draws none of them, so those rows stay open.
+- Kuluu draws the Up tick (`UP_CATEGORY`, `TICK_TEAL`) after the Beginner ticks.
+- Separate defect seen in this capture: for zone 26 sub-map 2 Kuluu shows the Phomiuna Aqueducts sheet where the reference shows the Tavnazian Safehold sheet.
 
 Kuluu behavior now:
 
