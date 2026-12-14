@@ -482,6 +482,29 @@ mod tests {
     }
 
     #[test]
+    fn frame_edge_colours_are_opaque_and_bevels_light_over_shade() {
+        let luma = |c: Color| {
+            let s = c.to_srgba();
+            s.red + s.green + s.blue
+        };
+        for kind in WindowType::ALL {
+            match kind.frame_edge() {
+                Some(FrameEdge::Bevel { light, shade }) => {
+                    assert!(luma(light) > luma(shade), "{kind:?}");
+                    assert_eq!(light.alpha(), 1.0, "{kind:?}");
+                    assert_eq!(shade.alpha(), 1.0, "{kind:?}");
+                }
+                Some(FrameEdge::Dotted(c)) => assert_eq!(c.alpha(), 1.0, "{kind:?}"),
+                None => {}
+            }
+        }
+        assert_ne!(
+            WindowType::TealMarble.rule_colour(),
+            WindowType::BlueStripes.rule_colour()
+        );
+    }
+
+    #[test]
     fn dotted_tile_is_half_lit_along_its_axis() {
         let image = dotted_edge_image(Color::srgb_u8(200, 100, 50), true);
         assert_eq!((image.width(), image.height()), (DOT_RUN * 2, 1));
