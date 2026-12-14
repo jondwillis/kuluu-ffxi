@@ -890,6 +890,8 @@ pub fn update_target_panel_system(
 
     let target_id = match &*mode {
         crate::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        // The reference hides the target window while the trade window is open.
+        crate::InputMode::Trade => None,
         _ => target.id,
     };
     let Some(target_id) = target_id else {
@@ -1321,6 +1323,41 @@ mod tests {
         });
         world.run_system_once(spawn_target_panel).unwrap();
         world
+    }
+
+    #[test]
+    fn the_trade_window_hides_the_target_window() {
+        use crate::input_mode::InputMode;
+        use kuluu_snapshot::{SceneSnapshot, Stage};
+
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            entities: vec![ent("Fixture", EntityKind::Npc, Some(100), 0.0)],
+            ..default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(1);
+        app.update();
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<TargetPanel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(world.get::<Node>(panel).unwrap().display, Display::Flex);
+        *world.resource_mut::<InputMode>() = InputMode::Trade;
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(panel).unwrap().display,
+            Display::None
+        );
     }
 
     #[test]

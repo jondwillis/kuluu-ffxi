@@ -82,6 +82,9 @@ pub struct TradeState {
     /// empty slot starts there. Cleared with the rest of the pane state.
     pub remembered_row: Option<usize>,
 
+    /// The list window at that cancel; reopening restores it.
+    pub remembered_list: Option<crate::hud::list_view::ListViewport>,
+
     /// A player trade: names, the partner section, and
     /// server-driven slots. `false` is the NPC hand-over pane.
     pub player: bool,
@@ -116,6 +119,7 @@ impl TradeState {
             picker: None,
             list: Default::default(),
             remembered_row: None,
+            remembered_list: None,
             player: false,
             self_locked: false,
         }
@@ -298,12 +302,15 @@ pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
     let TradeFocus::Slot(slot) = state.focus else {
         return;
     };
-    let cursor = state.slots[slot]
-        .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot))
-        .or_else(|| state.remembered_row.filter(|&row| row < rows.len()))
-        .unwrap_or(0);
+    let placed = state.slots[slot]
+        .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot));
+    let remembered = state.remembered_row.filter(|&row| row < rows.len());
+    let cursor = placed.or(remembered).unwrap_or(0);
     state.picker = Some(cursor);
-    state.list = Default::default();
+    state.list = match (placed, remembered) {
+        (None, Some(_)) => state.remembered_list.unwrap_or_default(),
+        _ => Default::default(),
+    };
     state.list.follow(cursor, rows.len());
 }
 
@@ -324,8 +331,13 @@ pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
 /// Left or Right in the list moves the cursor one page of rows.
 pub fn picker_page(state: &mut TradeState, rows: &[TradeItemRow], forward: bool) {
     if let Some(c) = state.picker.as_mut() {
-        *c = crate::hud::list_view::page_cursor(*c, rows.len(), forward);
+        let before = state.list.start;
         state.list.page(forward, rows.len());
+        *c = if state.list.start == before {
+            crate::hud::list_view::page_cursor(*c, rows.len(), forward)
+        } else {
+            state.list.start
+        };
         state.list.follow(*c, rows.len());
     }
 }
@@ -387,6 +399,7 @@ pub fn quantity_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
 pub fn quantity_cancel(state: &mut TradeState) {
     state.quantity = None;
     state.remembered_row = state.picker.take();
+    state.remembered_list = Some(state.list);
 }
 
 /// Escape never closes the reference pane; it only parks the cursor on Cancel.
@@ -782,7 +795,9 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             );
 
             let quantity_box = |panel: &mut ChildSpawnerCommands| {
-                let (mut node, fill, _) = crate::hud::chrome::menu_frame();
+                let (mut node, mut fill, _) = crate::hud::chrome::menu_frame();
+                // The control replaces the Current Gil box, so nothing shows through.
+                fill.0 = fill.0.with_alpha(1.0);
                 node.position_type = PositionType::Absolute;
                 node.left = Val::ZERO;
                 node.right = Val::ZERO;
@@ -2028,7 +2043,7 @@ mod tests {
         picker_page(&mut s, &rows, true);
         assert_eq!(s.picker, Some(24), "stops on the last row");
         picker_page(&mut s, &rows, false);
-        assert_eq!(s.picker, Some(24 - TRADE_LIST_ROWS));
+        assert_eq!(s.picker, Some(5));
     }
 
     #[test]
@@ -2049,13 +2064,35 @@ mod tests {
         picker_page(&mut s, &rows, true);
         assert_eq!(
             (s.picker, s.list.start),
-            (Some(20), 15),
-            "clamped to the last page"
+            (Some(15), 15),
+            "clamped to the last page, cursor on its top row"
         );
         picker_page(&mut s, &rows, false);
-        assert_eq!((s.picker, s.list.start), (Some(10), 5));
+        assert_eq!((s.picker, s.list.start), (Some(5), 5));
         picker_down(&mut s, &rows);
         assert_eq!(s.list.start, 5, "a step inside the page does not scroll");
+    }
+
+    #[test]
+    fn escape_from_the_count_keeps_the_list_window() {
+        let rows: Vec<TradeItemRow> = (0..25u8)
+            .map(|i| TradeItemRow {
+                inv_slot: i + 1,
+                item_no: 4358,
+                quantity: 3,
+                selectable: true,
+            })
+            .collect();
+        let mut s = TradeState::open(1);
+        s.focus = TradeFocus::Slot(0);
+        open_picker(&mut s, &rows);
+        picker_page(&mut s, &rows, true);
+        picker_down(&mut s, &rows);
+        let window = s.list.start;
+        assert!(window > 0);
+        quantity_cancel(&mut s);
+        open_picker(&mut s, &rows);
+        assert_eq!((s.picker, s.list.start), (Some(11), window));
     }
 
     #[test]
