@@ -1552,14 +1552,13 @@ mod tests {
     /// skeleton kuluu-render's `melee_hit_chain_flattens_to_target_attached_sparks` walks): posed,
     /// it puts the j1=49 attach (the ROM/0/0.DAT hit sparks g010/g011/g013) on the ring point
     /// nearest the attacker, not the actor root that reference 49's own table entry resolves to.
-    const HUME_M_SKELETON_FILE: u32 = 7072;
 
     #[test]
     fn real_dat_retail_skeleton_resolves_the_nearest_joint_selector_onto_its_ring() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let Ok(loc) = root.resolve(HUME_M_SKELETON_FILE) else {
+        let Ok(loc) = root.resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE) else {
             eprintln!("SKIP: skeleton file unresolvable");
             return;
         };

@@ -5,6 +5,7 @@
 //! orb is group "menu    frames  ", index 106 + element.
 
 use crate::chunk::walk;
+use crate::le_read::read_u16_le;
 use crate::texture::{decode_texture, DecodedTexture};
 
 pub const UI_ELEMENT_GROUP_KIND: u8 = 0x31;
@@ -91,10 +92,6 @@ pub struct UiSprite {
     pub rgba: Vec<u8>,
 }
 
-fn read_u16(b: &[u8], o: usize) -> Option<u16> {
-    Some(u16::from_le_bytes(b.get(o..o + 2)?.try_into().ok()?))
-}
-
 fn read_i16(b: &[u8], o: usize) -> Option<i16> {
     Some(i16::from_le_bytes(b.get(o..o + 2)?.try_into().ok()?))
 }
@@ -126,10 +123,10 @@ fn parse_component(c: &[u8]) -> Option<UiElementComponent> {
     }
     Some(UiElementComponent {
         positions,
-        uv_offset_x: read_u16(c, comp::UV_OFFSET_X)?,
-        uv_offset_y: read_u16(c, comp::UV_OFFSET_Y)?,
-        uv_width: read_u16(c, comp::UV_WIDTH)?,
-        uv_height: read_u16(c, comp::UV_HEIGHT)?,
+        uv_offset_x: read_u16_le(c, comp::UV_OFFSET_X)?,
+        uv_offset_y: read_u16_le(c, comp::UV_OFFSET_Y)?,
+        uv_width: read_u16_le(c, comp::UV_WIDTH)?,
+        uv_height: read_u16_le(c, comp::UV_HEIGHT)?,
         flip_mode: *c.get(comp::FLIP_MODE)?,
         colors,
         texture_ref: normalize_name(c.get(comp::REF..comp::REF + NAME_LEN)?),
@@ -162,7 +159,7 @@ pub fn parse_ui_element_group(data: &[u8]) -> Option<UiElementGroup> {
         off += NAME_LEN;
     }
 
-    let count = read_u16(data, off)? as usize;
+    let count = read_u16_le(data, off)? as usize;
     off += 2;
 
     let mut elements = Vec::with_capacity(count);

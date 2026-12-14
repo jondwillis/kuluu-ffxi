@@ -10622,11 +10622,10 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn cast_routine_flattens_across_actor_and_global_dirs() {
-        const HUME_M_SKELETON_FILE: u32 = 7072;
         const CAST_ROUTINE: [u8; 4] = *b"cabk";
 
         let (Some(actor_bytes), Some(global_bytes)) = (
-            read_dat(HUME_M_SKELETON_FILE),
+            read_dat(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
             read_dat(GLOBAL_EFFECT_DIR_FILE_ID),
         ) else {
             return;
@@ -10692,11 +10691,10 @@ mod tests {
     #[test]
     fn spell_main_flattens_the_caster_invoke_routine_from_the_actor_tier() {
         const SIGNET_SPELL_FILE: u32 = 3297;
-        const HUME_M_SKELETON_FILE: u32 = 7072;
 
         let (Some(spell_bytes), Some(actor_bytes), Some(global_bytes)) = (
             read_dat(SIGNET_SPELL_FILE),
-            read_dat(HUME_M_SKELETON_FILE),
+            read_dat(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
             read_dat(GLOBAL_EFFECT_DIR_FILE_ID),
         ) else {
             return;
@@ -10740,12 +10738,11 @@ mod tests {
     #[test]
     fn signet_cast_releases_the_caster_pose_at_event_end() {
         const SIGNET_SPELL_FILE: u32 = 3297;
-        const HUME_M_SKELETON_FILE: u32 = 7072;
         const GUARD_ID: u32 = 0x010E_704F;
 
         let (Some(spell_bytes), Some(actor_bytes), Some(global_bytes)) = (
             read_dat(SIGNET_SPELL_FILE),
-            read_dat(HUME_M_SKELETON_FILE),
+            read_dat(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
             read_dat(GLOBAL_EFFECT_DIR_FILE_ID),
         ) else {
             return;
@@ -10883,9 +10880,8 @@ mod tests {
     fn stop_action_cue_clears_the_cast_pose_and_strips_the_entity() {
         const NPC_ID: u32 = 0x010E_704F;
         const CAST_CLIP: [u8; 4] = *b"mw2?";
-        const HUME_M_SKELETON_FILE: u32 = 7072;
 
-        let Some(actor_bytes) = read_dat(HUME_M_SKELETON_FILE) else {
+        let Some(actor_bytes) = read_dat(ffxi_dat::file_ids::HUME_M_SKELETON_FILE) else {
             return;
         };
         let (_, actor_assets, _) = parse_action_bytes(&actor_bytes);
@@ -11299,7 +11295,6 @@ mod tests {
     const HUME_M_WEAPON_MOTION_FILE: u32 = 9672;
     // ROM/27/82.DAT `hm_s` — the HumeM skeleton, which carries the reaction routines
     // (`damg`/`chit`/`sway`/`gurd`/`pary`).
-    const HUME_M_SKELETON_FILE: u32 = 7072;
     // HumeM main-hand weapon model 0: the FFXiMain.dll equipment lookup row for
     // race 1 slot 6 (`MainDll::equipment_model_index`), identical on KNOWN_CLIENTS
     // horizonxi-2023 and retail-2026-09.
@@ -11329,7 +11324,7 @@ mod tests {
     #[test]
     fn melee_hit_chain_flattens_to_target_attached_sparks() {
         let (Some(skeleton), Some(weapon), Some((global_scheds, global_assets))) = (
-            routines_in_file(HUME_M_SKELETON_FILE),
+            routines_in_file(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
             routines_in_file(HUME_M_MAIN_WEAPON_FILE),
             global_effect_dir(),
         ) else {
@@ -11390,9 +11385,10 @@ mod tests {
     // link as a stage (so the runtime can flip it) rather than inlining it onto the victim.
     #[test]
     fn real_dat_damg_keeps_the_hit_flash_as_a_target_link() {
-        let (Some(skeleton), Some((global_scheds, _))) =
-            (routines_in_file(HUME_M_SKELETON_FILE), global_effect_dir())
-        else {
+        let (Some(skeleton), Some((global_scheds, _))) = (
+            routines_in_file(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
+            global_effect_dir(),
+        ) else {
             return;
         };
         let lookup = RoutineLookup::new()

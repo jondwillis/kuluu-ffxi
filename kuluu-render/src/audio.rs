@@ -3066,7 +3066,6 @@ mod tests {
     }
 
     fn bed_app(install: std::path::PathBuf) -> App {
-        const WEST_RONFAURE_ZONE_DAT: u32 = 200;
         const DAY_BED: u32 = 1005;
         const NIGHT_BED: u32 = 1007;
 
@@ -3076,7 +3075,7 @@ mod tests {
         app.init_asset::<PcmAudio>();
 
         let mut zone_weather = crate::weather::ZoneWeather::default();
-        zone_weather.file_id = Some(WEST_RONFAURE_ZONE_DAT);
+        zone_weather.file_id = Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT);
         // West Ronfaure's four fair-weather containers all resolve to the same pair.
         for tag in [*b"suny", *b"clod", *b"mist", *b"fine"] {
             zone_weather
@@ -3094,7 +3093,7 @@ mod tests {
             .init_resource::<SfxCache>()
             .init_resource::<ZoneAmbientBed>()
             .insert_resource(ZonePlaceCode {
-                zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+                zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),
                 place_code: Some(false),
             })
             .init_resource::<crate::weather_fx::CurrentWeather>()
@@ -3115,14 +3114,15 @@ mod tests {
     #[test]
     fn zone_ambient_bed_follows_the_place_code_into_the_indo_bed() {
         use kuluu_snapshot::Weather;
-        const WEST_RONFAURE_ZONE_DAT: u32 = 200;
         const INDO_BED: u32 = 1056;
 
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             eprintln!("skipping: no FFXI install");
             return;
         };
-        let loc = root.resolve(WEST_RONFAURE_ZONE_DAT).unwrap();
+        let loc = root
+            .resolve(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT)
+            .unwrap();
         let bytes = std::fs::read(loc.path_under(&root)).unwrap();
         let mut app = bed_app(root.root().to_path_buf());
         app.world_mut()
@@ -3130,19 +3130,19 @@ mod tests {
             .sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
 
         app.insert_resource(ZonePlaceCode {
-            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),
             place_code: None,
         });
         assert_eq!(step_bed(&mut app, 14.4, Weather::Sunshine), None);
 
         app.insert_resource(ZonePlaceCode {
-            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),
             place_code: Some(true),
         });
         let day = step_bed(&mut app, 14.4, Weather::Sunshine).expect("day bed spawns");
         assert_eq!(
             app.world().resource::<ZoneAmbientBed>().playing,
-            Some((Some(WEST_RONFAURE_ZONE_DAT), INDO_BED))
+            Some((Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT), INDO_BED))
         );
         assert_eq!(
             step_bed(&mut app, 22.8, Weather::Sunshine),
@@ -3151,13 +3151,13 @@ mod tests {
         );
 
         app.insert_resource(ZonePlaceCode {
-            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            zone_file: Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT),
             place_code: Some(false),
         });
         step_bed(&mut app, 22.8, Weather::Sunshine);
         assert_eq!(
             app.world().resource::<ZoneAmbientBed>().playing,
-            Some((Some(WEST_RONFAURE_ZONE_DAT), 1007)),
+            Some((Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT), 1007)),
             "a clear code takes the outdoor night bed"
         );
     }

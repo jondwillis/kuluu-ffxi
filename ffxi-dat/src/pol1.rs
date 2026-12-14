@@ -3,6 +3,8 @@
 //! inflates at load. research/xi-tools/docs/ffximain/ffximain.md documents the
 //! container and the bit format under `lzss_decompress`.
 
+use crate::le_read::{read_u16_le, read_u32_le};
+
 pub const SECTION_NAME_LEN: usize = 8;
 
 const TEXT_SECTION_NAME: &str = ".text";
@@ -229,16 +231,6 @@ fn lzss_decompress(packed: &[u8], unpacked_len: usize) -> Result<Vec<u8>> {
         });
     }
     Ok(out)
-}
-
-fn read_u16_le(bytes: &[u8], off: usize) -> Option<u16> {
-    let b = bytes.get(off..off.checked_add(2)?)?;
-    Some(u16::from_le_bytes([b[0], b[1]]))
-}
-
-fn read_u32_le(bytes: &[u8], off: usize) -> Option<u32> {
-    let b = bytes.get(off..off.checked_add(4)?)?;
-    Some(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
 }
 
 #[cfg(test)]

@@ -3,6 +3,7 @@ use std::path::Path;
 
 use crate::archive::DatRoot;
 use crate::chunk;
+use crate::le_read::read_u32_le;
 
 // research/xi-tools/docs/dats/ROM_118_115.md "Section layout": the menu DAT
 // holds one section per mission/quest category plus `sc_item_`, the key-item
@@ -92,11 +93,6 @@ fn read_text_at(section: &[u8], offset: usize) -> Option<String> {
     let rest = section.get(offset..)?;
     let end = rest.iter().position(|&b| b == 0)?;
     Some(decode_text(&rest[..end]))
-}
-
-fn read_u32_le(b: &[u8], off: usize) -> Option<u32> {
-    let w = b.get(off..off + size_of::<u32>())?;
-    Some(u32::from_le_bytes([w[0], w[1], w[2], w[3]]))
 }
 
 fn is_key_item_chunk(c: &chunk::Chunk<'_>) -> bool {
