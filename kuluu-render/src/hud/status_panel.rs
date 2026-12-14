@@ -83,12 +83,12 @@ pub const STATUS_ENTRIES: &[StatusEntry] = &[
     StatusEntry {
         kind: StatusEntryKind::MeritPoints,
         label: "Merit Points",
-        enabled: false,
+        enabled: true,
     },
     StatusEntry {
         kind: StatusEntryKind::JobPoints,
         label: "Job Points",
-        enabled: false,
+        enabled: true,
     },
     StatusEntry {
         kind: StatusEntryKind::AlterEgoPoints,
@@ -108,6 +108,12 @@ pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnap
     if entry.kind == StatusEntryKind::MasterLevels {
         return !master_levels_open(snap);
     }
+    if entry.kind == StatusEntryKind::MeritPoints {
+        return !merit_points_open(snap);
+    }
+    if entry.kind == StatusEntryKind::JobPoints {
+        return !job_points_open(snap);
+    }
     !entry.enabled
         || (entry.kind == StatusEntryKind::MagicSkill && NO_MAGIC_JOBS.contains(&snap.main_job))
 }
@@ -119,6 +125,21 @@ pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
         .as_ref()
         .is_some_and(|stats| stats.master_levels_unlocked())
         && crate::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
+}
+
+/// Key item Limit Breaker: the reference enables Merit Points while the
+/// player holds it (docs/merit-job-master-level-register-20261213.md).
+pub const KEY_ITEM_LIMIT_BREAKER: u16 = 606;
+/// Key item Job Breaker: the reference enables Job Points while the player
+/// holds it.
+pub const KEY_ITEM_JOB_BREAKER: u16 = 2544;
+
+pub fn merit_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snap.key_items.contains(&KEY_ITEM_LIMIT_BREAKER)
+}
+
+pub fn job_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snap.key_items.contains(&KEY_ITEM_JOB_BREAKER)
 }
 
 pub fn status_entry_count() -> usize {
@@ -741,11 +762,6 @@ mod tests {
             .find(|e| e.kind == StatusEntryKind::MasterLevels)
             .unwrap();
         assert!(!ml.enabled, "Master Levels disabled");
-        let mp = STATUS_ENTRIES
-            .iter()
-            .find(|e| e.kind == StatusEntryKind::MeritPoints)
-            .unwrap();
-        assert!(!mp.enabled, "Merit Points disabled");
     }
 
     /// Master Levels, Magic Skl. (WAR main), Merit Points,
@@ -771,6 +787,25 @@ mod tests {
                 "Alter Ego Points"
             ]
         );
+        snap.key_items = vec![KEY_ITEM_LIMIT_BREAKER, KEY_ITEM_JOB_BREAKER];
+        let dim: Vec<&str> = STATUS_ENTRIES
+            .iter()
+            .filter(|e| status_entry_dimmed(e, &snap))
+            .map(|e| e.label)
+            .collect();
+        assert_eq!(
+            dim,
+            ["Master Levels", "Magic Skl.", "Alter Ego Points"],
+            "the unlock key items enable the rows"
+        );
+        snap.key_items = vec![KEY_ITEM_JOB_BREAKER];
+        assert!(status_entry_dimmed(
+            STATUS_ENTRIES
+                .iter()
+                .find(|e| e.kind == StatusEntryKind::MeritPoints)
+                .unwrap(),
+            &snap
+        ));
         snap.main_job = 4;
         let magic = STATUS_ENTRIES
             .iter()
