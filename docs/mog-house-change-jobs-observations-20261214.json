@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-f6s0.24.2",
+ "date": "2026-12-14",
+ "identity": "Kuluu worktree commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64; live reference pin 4cb22de, game 30261102_0, own Mog House in zone 230 (reference character Surveysevr, charid 22; Kuluu character Surveysevn, charid 23)",
+ "fixture": "chars.moghouse=charid and pos_zone=230 set by UPDATE. Support Job unlocked is char_jobs.unlocked bit 0: set for the unlocked captures, cleared by UPDATE for the locked capture, then set again.",
+ "observations": [
+  "Mog Menu rows Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel match on both sides.",
+  "Enter on Change Jobs opens a Main Job / Support Job menu at the lower left. Row 1 help is 'Main Job' / 'Set your main job.' and row 2 help is 'Support Job' / 'Set your support job.' Both clients print 'Moogle : Chaaange...job! Kupopopooo!' in the log.",
+  "Enter on Main Job opens a two-column grid of 22 cells, 'Name L.n' with '???' for locked jobs, help 'Change Jobs' / 'Select the job you want to change to.' The main level is yellow and the support level is blue.",
+  "Picking Black Mage changes the job (HP 1356 and MP 946 become 1287 and 1058 on both) and returns to the Main Job / Support Job menu with the cursor on Main Job.",
+  "The Support Job grid after the change has the cursor on the new main Black Mage and White Mage's level in blue, with the same 22 cells.",
+  "With Support Job locked the second row draws dim in both clients with help 'Support Job' / 'Set your support job.' Enter keeps the menu open on both."
+ ],
+ "not_matched": "The job-change effect (player hidden, bubbles, Moogle motion) is not implemented in Kuluu and stays missing.",
+ "frames": "build/implement-6f5f-w64/p/{j3,g1,g3,s2,d2,d3,d3r}_{ref,kuluu}.png (local, not committed)"
+}

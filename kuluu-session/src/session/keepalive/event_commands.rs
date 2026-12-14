@@ -355,6 +355,9 @@ impl Keepalive<'_> {
 
     /// Advances the open local menu with the selected choice.
     async fn local_menu_choice(&mut self, choice: u32) {
+        // A job change the server confirmed reached `ctx.mog` after the menu
+        // opened; the next job grid shows it.
+        self.local_menu.set_job_info(self.ctx.mog.job_info);
         match self.local_menu.advance(Some(choice)) {
             crate::local_menu::Advance::Frame(dialog) => {
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
@@ -425,8 +428,33 @@ impl Keepalive<'_> {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
                 self.send_mog_house_exit(kind).await;
             }
-            crate::local_menu::Advance::ChangeJob { main_job, sub_job } => {
-                let _ = self.event_tx.send(AgentEvent::EventEnded);
+            crate::local_menu::Advance::JobsOpened { line, frame } => {
+                if let Some(text) = line {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine {
+                        line: ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::GameMessage {
+                                log_mode: Some(LAYOUT_LINE_LOG_MODE),
+                            },
+                            sender: String::new(),
+                            text: text.into(),
+                            server_ts: 0,
+                            relation: None,
+                        },
+                    });
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::ChangeJob {
+                main_job,
+                sub_job,
+                frame,
+            } => {
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
                 send_myroom_job(
                     self.map,
                     main_job,

@@ -2767,15 +2767,28 @@ pub enum MogHouseMenuLevel {
     LayoutSafe,
     /// The Layout view with no menu, after Escape from the Layout menu.
     LayoutPlace,
+    /// The Main Job and Support Job chooser the Change Jobs row opens.
+    JobType,
+    /// The grid of 22 job cells, two columns wide, under the chooser.
+    JobGrid,
 }
 
+/// Text colour run codes of the Change Jobs frames. The job grid marks the
+/// level of the current main job and of the current support job, and the
+/// chooser marks its dim Support Job row.
+pub const JOB_RUN_MAIN_LEVEL: u8 = 240;
+pub const JOB_RUN_SUB_LEVEL: u8 = 241;
+pub const JOB_RUN_DIM: u8 = 242;
+
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
         Self::LayoutSafe,
         Self::LayoutPlace,
+        Self::JobType,
+        Self::JobGrid,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -2785,6 +2798,8 @@ impl MogHouseMenuLevel {
             Self::Layout => "Mog Layout",
             Self::LayoutSafe => "Mog Layout Safe",
             Self::LayoutPlace => "Mog Layout Place",
+            Self::JobType => "Mog Change Jobs",
+            Self::JobGrid => "Mog Job Grid",
         }
     }
 
