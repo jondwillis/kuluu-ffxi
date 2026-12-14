@@ -2424,6 +2424,19 @@ fn handle_dialog_key(
             {
                 0
             }
+            // The exit confirm is one horizontal row: Left and Right move.
+            None if scene_state
+                .snapshot
+                .dialog
+                .as_ref()
+                .is_some_and(|d| d.is_exit_confirm()) =>
+            {
+                match dx {
+                    -1 => cursor.cursor.saturating_sub(1),
+                    1 => (cursor.cursor + 1).min(max_index),
+                    _ => cursor.cursor,
+                }
+            }
             None => match dy {
                 -1 => cursor.cursor.saturating_sub(1),
                 1 => (cursor.cursor + 1).min(max_index),
@@ -3593,6 +3606,36 @@ mod dialog_esc_gate_tests {
                 &mut moogle_storage,
             );
             assert_eq!(cursor.cursor, want, "npc {npc_id}");
+        }
+    }
+
+    /// The exit confirm is one horizontal row, so Left and Right move its cursor.
+    #[test]
+    fn the_exit_confirm_cursor_moves_with_left_and_right() {
+        let bindings = Bindings::default();
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut moogle_storage = view_house::MoogleStorageRequest::default();
+        let mut scene_state = SceneState::default();
+        scene_state.snapshot.dialog = Some(DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            prompt: Some(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT.into()),
+            choices: vec!["Yes".into(), "No".into()],
+            ..Default::default()
+        });
+        let mut cursor = DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        };
+        for (key, want) in [(Key::ArrowLeft, 0), (Key::ArrowRight, 1)] {
+            handle_dialog_key(
+                &key,
+                &bindings,
+                &mut cursor,
+                &mut scene_state,
+                &cmd_tx,
+                &mut moogle_storage,
+            );
+            assert_eq!(cursor.cursor, want);
         }
     }
 

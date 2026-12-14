@@ -102,12 +102,14 @@ impl Plugin for BaselineEventDialogPlugin {
             )
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
+            .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_event_query_window)
             .add_systems(
                 Update,
                 (
                     publish_prompt_line.before(crate::hud::chat_panel::update_chat_panel),
                     load_event_query_pointer,
+                    publish_exit_confirm,
                     update_event_query_window,
                     crate::hud::event_item_help::update_event_item_help,
                     animate_event_query_pointer,
@@ -210,8 +212,56 @@ pub(crate) fn presented<'a>(
         snap.delivery_box.is_none()
             && !hud_hidden.is_some_and(HudHidden::any)
             && chat_and_query_frame(dialog)
+            && !dialog.is_exit_confirm()
             && !mog_house_menu_frame(dialog, house_menu, false)
     })
+}
+
+/// The question the exit confirm writes to the shared Yes | No window.
+fn exit_confirm_question(dialog: &DialogState) -> String {
+    format!(
+        "{}: {}",
+        dialog.npc_name.as_deref().unwrap_or_default(),
+        dialog.prompt.as_deref().unwrap_or_default()
+    )
+}
+
+/// Draws the Mog House exit confirm in the shared Yes | No window, with the
+/// cursor of the dialog input. The window holds no other question while this
+/// frame is open and clears again when it closes.
+fn publish_exit_confirm(
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    mut prompt: ResMut<crate::hud::yes_no_prompt::YesNoPrompt>,
+) {
+    let dialog = state
+        .snapshot
+        .dialog
+        .as_ref()
+        .filter(|dialog| dialog.is_exit_confirm());
+    let want = dialog.map(|dialog| {
+        let cursor = match &*mode {
+            InputMode::Dialog(cursor) => cursor.cursor as usize,
+            _ => dialog.default_choice.unwrap_or(1) as usize,
+        };
+        (exit_confirm_question(dialog), cursor.min(1))
+    });
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => {
+            let own = prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| text.ends_with(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT));
+            if own {
+                prompt.0 = None;
+            }
+        }
+    }
 }
 
 fn at(offset: Vec2) -> Node {
@@ -1047,6 +1097,35 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(window.height, pt(WINDOW_SIZE.y));
+    }
+
+    #[test]
+    fn the_exit_confirm_draws_in_the_yes_no_window_and_not_the_list() {
+        use crate::hud::yes_no_prompt::YesNoPrompt;
+        let mut app = app(true);
+        let confirm = DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            npc_name: Some("Moogle".into()),
+            default_choice: Some(1),
+            ..selection(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT, &["Yes", "No"])
+        };
+        show(&mut app, Some(confirm.clone()), 1);
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some(("Moogle: Heading outside, kupo?".to_string(), 1))
+        );
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::None));
+        show(&mut app, Some(confirm), 0);
+        assert_eq!(
+            app.world()
+                .resource::<YesNoPrompt>()
+                .0
+                .as_ref()
+                .map(|p| p.1),
+            Some(0)
+        );
+        show(&mut app, None, 0);
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
     }
 
     #[test]

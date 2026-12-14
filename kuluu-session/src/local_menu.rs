@@ -20,21 +20,46 @@ use crate::state::{
 /// Synthetic client-local actor ids, kept in a reserved top-of-range block: LSB
 /// unique_no encodings ((4<<28)|(zone<<12)|targid at the largest) never reach
 /// 0xFFFF_FF00 (vendor/server/src/map/zone_entities.cpp id assignment).
-pub const MH_DOOR_ENTITY_ID: u32 = 0xFFFF_FF01;
+pub const MH_DOOR_ENTITY_ID: u32 = kuluu_snapshot::MH_DOOR_NPC_ID;
 pub const MOG_MENU_ID: u32 = kuluu_snapshot::MOG_MENU_NPC_ID;
 
 /// Nameplate/dialog speaker for the synthesized exit door, matching XIM's
 /// re-creation: research/xim/src/jsMain/kotlin/xim/poc/game/configuration/assetviewer/AssetViewer.kt createMogHouseActors
 /// (LSB spawns no door NPC, so there is no server-side name to echo).
-pub const MH_DOOR_NAME: &str = "Door: To Town";
+pub const MH_DOOR_NAME: &str = "Door: Back to Town";
 pub const MOG_MENU_NPC_NAME: &str = "Moogle";
 
+/// The confirm the door asks when it leads only to the entry area.
+pub const EXIT_CONFIRM_PROMPT: &str = kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT;
+pub const CONFIRM_YES_ROW: &str = "Yes";
+pub const CONFIRM_NO_ROW: &str = "No";
 pub const WHERE_TO_PROMPT: &str = "Where to?";
 pub const STAY_ROW: &str = "Stay in your room.";
 pub const HOME_ROW: &str = "Area you entered from.";
 pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
 pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
+
+/// What the exit door offers, derived from session state in one place.
+///
+/// The reference lists several destinations once exit quests or the 2F unlock
+/// are done. Only the unlock is known to the session, so any other state gets
+/// the confirm that a character without progress sees.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MogExitOptions {
+    ConfirmOnly,
+    Destinations,
+}
+
+impl MogExitOptions {
+    pub fn for_room(myroom: &MyRoomInfo, mh_2f_unlocked: Option<bool>) -> Self {
+        if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F || mh_2f_unlocked == Some(true) {
+            Self::Destinations
+        } else {
+            Self::ConfirmOnly
+        }
+    }
+}
 
 // Mog Menu labels, order, prompts, and disabled rules follow a private-server
 // client observed 2026-07-17; an unverified lead, not a pinned-executable record (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
@@ -393,12 +418,47 @@ impl LocalMenuSession {
         dialog
     }
 
+    /// Opens what the exit door offers: the Moogle confirm for a character
+    /// with no extra destination, otherwise the destination list.
+    pub fn open_mh_exit(
+        &mut self,
+        myroom: &MyRoomInfo,
+        mh_2f_unlocked: Option<bool>,
+    ) -> DialogState {
+        match MogExitOptions::for_room(myroom, mh_2f_unlocked) {
+            MogExitOptions::ConfirmOnly => self.open_mh_confirm(myroom),
+            MogExitOptions::Destinations => self.open_mh_destinations(myroom, mh_2f_unlocked),
+        }
+    }
+
+    /// The reference's Yes / No question for a character whose door leads only
+    /// to the area it entered from. The cursor starts on No.
+    fn open_mh_confirm(&mut self, myroom: &MyRoomInfo) -> DialogState {
+        let mut dialog = self.open_root(Menu {
+            level: None,
+            npc_id: MH_DOOR_ENTITY_ID,
+            npc_name: MOG_MENU_NPC_NAME,
+            prompt: EXIT_CONFIRM_PROMPT.to_string(),
+            rows: vec![
+                (
+                    CONFIRM_YES_ROW.to_string(),
+                    Action::Exit(MogHouseExit::Home {
+                        exit_bit: myroom.exit_bit,
+                    }),
+                ),
+                (CONFIRM_NO_ROW.to_string(), Action::Close),
+            ],
+        });
+        dialog.default_choice = Some(1);
+        dialog
+    }
+
     /// The exit-door "Where to?" menu. "Change floors." shows when the player is
     /// on the 2F — LSB forces the full menu there (0x00a_login.cpp MH branch) —
     /// or when the 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known true; the server's
     /// rejection of a locked 2F request is log-only, so an ungated row would
     /// fail silently.
-    pub fn open_mh_exit(
+    pub fn open_mh_destinations(
         &mut self,
         myroom: &MyRoomInfo,
         mh_2f_unlocked: Option<bool>,
@@ -1174,6 +1234,37 @@ mod tests {
         session.advance(Some(idx as u32))
     }
 
+    /// The survey characters have no exit quests and no 2F unlock. The
+    /// reference asks one Moogle question with the cursor on No.
+    #[test]
+    fn a_character_without_progress_gets_the_yes_no_confirm() {
+        for unlocked in [None, Some(false)] {
+            let mut s = LocalMenuSession::new();
+            let f = s.open_mh_exit(&room(0, 1), unlocked);
+            assert_eq!(f.npc_name.as_deref(), Some("Moogle"));
+            assert_eq!(f.prompt.as_deref(), Some("Heading outside, kupo?"));
+            assert_eq!(f.choices, vec!["Yes", "No"]);
+            assert_eq!(f.default_choice, Some(1));
+            assert_eq!(f.npc_id, kuluu_snapshot::MH_DOOR_NPC_ID);
+            match pick(&mut s, &f, "Yes") {
+                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 0)),
+                _ => panic!("Yes zones to the entry area"),
+            }
+            let f = s.open_mh_exit(&room(0, 1), unlocked);
+            assert!(matches!(pick(&mut s, &f, "No"), Advance::Close));
+        }
+    }
+
+    #[test]
+    fn the_destination_list_waits_for_the_unlock_or_the_second_floor() {
+        use MogExitOptions::{ConfirmOnly, Destinations};
+        let options = |sub, unlocked| MogExitOptions::for_room(&room(sub, 1), unlocked);
+        assert_eq!(options(0, None), ConfirmOnly);
+        assert_eq!(options(0, Some(false)), ConfirmOnly);
+        assert_eq!(options(0, Some(true)), Destinations);
+        assert_eq!(options(ServerLoginMyroom::SUB_MAP_2F, None), Destinations);
+    }
+
     /// Retail: "Esc backs out one level; esc at top level closes the menu."
     /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md)
     #[test]
@@ -1414,7 +1505,7 @@ mod tests {
         assert_eq!(MogHouseExit::MogGarden.wire_pair(), (0, 127));
 
         let mut s = LocalMenuSession::new();
-        let f = s.open_mh_exit(&room(0, 1), Some(true));
+        let f = s.open_mh_destinations(&room(0, 1), Some(true));
         match pick(&mut s, &f, HOME_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 0)),
             _ => panic!("Home row must be a terminal exit"),
@@ -1423,13 +1514,13 @@ mod tests {
         // Non-city MHs (exit_bit 0) echo bit 0 on the Home exit — retail derives
         // the bit from the zone (research/XiPackets/world/client/0x005E) and 0 is
         // MYROOMEXITBIT::Default in the LSB validator.
-        let f = s.open_mh_exit(&room(0, 0), None);
+        let f = s.open_mh_destinations(&room(0, 0), None);
         match pick(&mut s, &f, HOME_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 0)),
             _ => panic!("Home row must be a terminal exit"),
         }
 
-        let f = s.open_mh_exit(&room(0, 1), Some(true));
+        let f = s.open_mh_destinations(&room(0, 1), Some(true));
         match pick(&mut s, &f, MOG_GARDEN_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 127)),
             _ => panic!("Mog Garden row must be a terminal exit"),
@@ -1440,19 +1531,19 @@ mod tests {
     fn change_floors_row_direction_and_gating() {
         let mut s = LocalMenuSession::new();
 
-        let f = s.open_mh_exit(&room(ServerLoginMyroom::SUB_MAP_2F, 1), None);
+        let f = s.open_mh_destinations(&room(ServerLoginMyroom::SUB_MAP_2F, 1), None);
         match pick(&mut s, &f, CHANGE_FLOORS_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 126), "2F goes down"),
             _ => panic!("2F must always show Change floors."),
         }
 
-        let f = s.open_mh_exit(&room(0, 1), Some(true));
+        let f = s.open_mh_destinations(&room(0, 1), Some(true));
         match pick(&mut s, &f, CHANGE_FLOORS_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 125), "1F goes up"),
             _ => panic!("unlocked 1F must show Change floors."),
         }
 
-        let f = s.open_mh_exit(&room(0, 1), None);
+        let f = s.open_mh_destinations(&room(0, 1), None);
         assert!(
             !f.choices.iter().any(|c| c == CHANGE_FLOORS_ROW),
             "unknown 2F unlock hides the row (server rejection is silent)"
@@ -1463,7 +1554,7 @@ mod tests {
     #[test]
     fn district_submenu_maps_slots_to_city_exits() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mh_exit(&room(0, 3), None);
+        let f = s.open_mh_destinations(&room(0, 3), None);
         let f = match pick(&mut s, &f, SELECT_AREA_ROW) {
             Advance::Frame(f) => f,
             _ => panic!("area row opens the district submenu"),
@@ -1536,7 +1627,7 @@ mod tests {
 
         for &(bit, rows) in expected {
             let mut s = LocalMenuSession::new();
-            let f = s.open_mh_exit(&room(0, bit), None);
+            let f = s.open_mh_destinations(&room(0, bit), None);
             let f = match pick(&mut s, &f, SELECT_AREA_ROW) {
                 Advance::Frame(f) => f,
                 _ => panic!("area row opens the district submenu"),
@@ -1550,7 +1641,7 @@ mod tests {
             s.clear();
 
             for &(label, slot) in rows {
-                let f = s.open_mh_exit(&room(0, bit), None);
+                let f = s.open_mh_destinations(&room(0, bit), None);
                 let f = match pick(&mut s, &f, SELECT_AREA_ROW) {
                     Advance::Frame(f) => f,
                     _ => panic!("area row opens the district submenu"),
@@ -1575,7 +1666,7 @@ mod tests {
     #[test]
     fn exit_bit_zero_hides_area_row() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mh_exit(&room(0, 0), None);
+        let f = s.open_mh_destinations(&room(0, 0), None);
         assert!(!f.choices.iter().any(|c| c == SELECT_AREA_ROW));
         assert!(f.choices.iter().any(|c| c == STAY_ROW));
         s.clear();
