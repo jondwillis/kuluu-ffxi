@@ -466,8 +466,8 @@
    "status": "different",
    "bead": "kuluu-next-vdua",
    "identity": "november",
-   "evidence": "kuluu-next-vdua comment 2026-11-17 survey-e366b; frames /tmp/e366b/sandon_montage.png, sandoff_montage.png (not retained)",
-   "reason": "Reference (baseline, Footstep Effects ON) draws pale dust puffs at the feet on South Gustaberg sand, none with the option OFF; grass and paved floor showed none at ~3 fps sampling. Kuluu draws no footstep effect and the Misc 2 toggle is read by no system (source check, no Kuluu capture).",
+   "evidence": "implement-6f5f-w4 2026-12-13 re-trial: Kuluu main ac0aeb5d5 (target/debug/kuluu sha256 f01965ef) on South Gustaberg sand, Footstep ON, 10 fps frames: no puff at the feet. Reference half stored: kuluu-next-vdua survey-e366b and docs/footstep-dust-sand-paired-observation-20261212.md (pin 4cb22de). Follow-up kuluu-next-fk50.136",
+   "reason": "Reference (baseline, Footstep Effects ON) draws one pale tan dust puff per step at the planted foot on South Gustaberg sand, none OFF or on grass. Kuluu now binds the toggle and draws snow puffs (footmark.rs) but leaves no mark on sand (fresh run 2026-12-13 shows none). Generator for sand not identified.",
    "reason_class": "needs-fix"
   },
   {

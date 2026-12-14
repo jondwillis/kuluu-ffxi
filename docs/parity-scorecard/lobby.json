@@ -307,11 +307,9 @@
   {
    "family": "lobby",
    "scenario": "Character login: Downloading data banner over the world",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-faa5",
-   "evidence": "artifacts/parity-survey-20261111/ref-tt1/tt-q.png and nat-tt1/tt-w.png; Kuluu build ca7b284b099aa9c5",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows Downloading data over the world after setup. Kuluu shows the world without the banner. Stills do not establish timing.",
+   "evidence": "implement-6f5f-w4 2026-12-13 re-trial, main ac0aeb5d5 target/debug/kuluu sha256 f01965ef: fresh Kuluu login (--character, key-drive frames) shows the top Downloading data bar between dots over the world with Network box, then it clears and the compass returns, own model solid; compared with the stored reference login golden login-streaming-banner-implement-6da8-w20-20261211 (pin 4cb22de, bar about 6.5 s after first world frame); n4 login re-run agreed",
    "identity": "november"
   },
   {
