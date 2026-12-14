@@ -98,6 +98,21 @@ impl ReferenceMotion {
         }
     }
 
+    /// The feet the next idle query would publish when it leaves them at their height, else `None`.
+    fn query_holds(&self, source: &impl ContactSource, feet: Vec3) -> Option<Vec3> {
+        let horizontal = resolve_contact(source, feet, feet);
+        if horizontal.status != ContactStatus::Resolved {
+            return None;
+        }
+        if horizontal.grounded {
+            return Some(horizontal.feet);
+        }
+        let step = FALL_GROWTH_PER_SIXTIETH * STEADY_DT;
+        let vertical = resolve_contact(source, horizontal.feet, horizontal.feet - Vec3::Y * step);
+        let seat = vertical.feet;
+        (source.ground_gate(seat) && seat.y >= feet.y - 1.0e-3).then_some(seat)
+    }
+
     /// Records the render frame the next tick runs inside; `None` when the caller has no frame clock.
     pub fn note_frame(&mut self, clock: Option<FrameClock>) {
         self.clock = clock;
@@ -197,9 +212,18 @@ impl ReferenceMotion {
                     // query; over flat ground the probe equals the feet and nothing shows.
                     if let Some(floor) = source.ground_below(feet, PROBE_CEILING) {
                         if floor < feet.y - 1.0e-3 {
-                            self.stored = Some(feet);
-                            self.refresh = true;
-                            feet.y = floor;
+                            // Contact that still holds the feet at their height keeps them there:
+                            // the next query would return to it, so publishing the lower centre
+                            // floor first shows as a dip on every stall (the centre floor sits
+                            // below the contact seat near a seam).
+                            let held = self.query_holds(source, feet);
+                            if let Some(seat) = held {
+                                feet = seat;
+                            } else {
+                                self.stored = Some(feet);
+                                self.refresh = true;
+                                feet.y = floor;
+                            }
                         }
                     }
                 }
@@ -376,6 +400,40 @@ mod tests {
         motion.reset();
         motion.advance(&floor, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
         assert!(floor.0.get() > moved, "a reset refreshes");
+    }
+    /// Contact seat at 0.03 whose centre probe reads a lower floor, as at a seam.
+    struct SeamFloor;
+    impl ContactSource for SeamFloor {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            Some(vec![ContactFace {
+                vertices: [
+                    Vec3::new(-20.0, 0.03, -20.0),
+                    Vec3::new(20.0, 0.03, -20.0),
+                    Vec3::new(0.0, 0.03, 20.0),
+                ],
+                normal: Vec3::Y,
+            }])
+        }
+        fn ground_below(&self, _: Vec3, _: f32) -> Option<f32> {
+            Some(0.0)
+        }
+    }
+    #[test]
+    fn a_stall_does_not_dip_an_actor_the_contact_still_holds() {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::new(0.0, 0.03, 0.0);
+        let mut heights = vec![];
+        let mut seconds = vec![1.0 / 30.0; 4];
+        seconds.push(0.2);
+        seconds.extend([1.0 / 30.0; 12]);
+        for s in seconds {
+            feet = motion.advance(&SeamFloor, feet, Vec3::ZERO, s).0;
+            heights.push(feet.y);
+        }
+        assert!(
+            heights.iter().all(|&y| (y - 0.03).abs() < 1e-5),
+            "{heights:?}"
+        );
     }
     /// Contacts like [`Empty`], with ground under the feet only while `x` is below the edge.
     struct HoleBeyond(f32);
