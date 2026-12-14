@@ -22,8 +22,7 @@ pub struct MapMarker {
     pub id: u16,
     pub category: u16,
     pub zone: u16,
-    /// Which of the zone's maps holds the marker, counted in the order of the
-    /// zone's map list.
+    /// The sub-zone id of the zone map that holds the marker.
     pub sub_map: u8,
     /// World X and Z.
     pub position: [f32; 2],

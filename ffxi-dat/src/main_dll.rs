@@ -324,6 +324,16 @@ impl MainDll {
             .find(|rec| rec.sub_zone_id == sub_zone_id)
     }
 
+    /// The map a marker's sub-map number names: the record whose sub-zone id
+    /// equals it. Sub-map 0 of a zone that numbers its maps from 1 takes the
+    /// first record.
+    pub fn zone_map_of_marker(&self, zone_id: u16, sub_map: u8) -> Option<ZoneMapRecord> {
+        let maps = self.zone_maps(zone_id);
+        let named = maps.iter().position(|rec| rec.sub_zone_id == sub_map);
+        let at = named.or_else(|| (sub_map == 0).then_some(0))?;
+        maps.into_iter().nth(at)
+    }
+
     /// Every map the zone ships, in table order. A quarter of the zones number
     /// their maps from 1, so callers must enumerate rather than assume a
     /// sub-zone 0 exists.
@@ -1044,6 +1054,56 @@ mod tests {
         };
         let dll = MainDll::load(root.root()).expect("FFXiMain.dll beside the install's VTABLE");
         Some((root, dll))
+    }
+
+    /// The map record a marker's sub-map number names. The number is the
+    /// record's sub-zone id, not a position in the zone's list: zone 26's
+    /// maps are 1, 2, 3 and zone 34's are 15, 16, 1. A marker on sub-map 0
+    /// of a zone that numbers from 1 sits on the zone's first map.
+    #[test]
+    fn a_marker_sub_map_names_the_record_with_that_sub_zone_id() {
+        let mut bytes = vec![0u8; ZONE_MAP_STRIDE * 4];
+        for (slot, sub) in [(0usize, 15u8), (1, 16), (2, 1)] {
+            let at = slot * ZONE_MAP_STRIDE;
+            bytes[at..at + 2].copy_from_slice(&34u16.to_le_bytes());
+            bytes[at + 2] = sub;
+            bytes[at + 5] = 4;
+            bytes[at + 8..at + 10].copy_from_slice(&i16::from(sub).to_le_bytes());
+            bytes[at + ZONE_MAP_NEXT_DIVISOR] = 1;
+        }
+        let dll = MainDll {
+            zone_map_base: Some(0),
+            ..blank(bytes)
+        };
+        let sub = |n| dll.zone_map_of_marker(34, n).map(|r| r.sub_zone_id);
+        assert_eq!(sub(15), Some(15));
+        assert_eq!(sub(1), Some(1));
+        assert_eq!(sub(0), Some(15), "sub-map 0 falls back to the first map");
+        assert_eq!(sub(2), None);
+    }
+
+    #[test]
+    fn real_dll_marker_sub_maps_pick_the_named_sheet() {
+        let Some((_, dll)) = open_test_dll() else {
+            return;
+        };
+        // Tavnazian Safehold's maps are sub-zones 1, 2, 3; sub-map 2 is the
+        // second record, not the third.
+        let files: Vec<u32> = dll.zone_maps(26).iter().map(|r| r.file_id).collect();
+        assert_eq!(files.len(), 3);
+        assert_eq!(
+            dll.zone_map_of_marker(26, 2).map(|r| r.file_id),
+            Some(files[1])
+        );
+        assert_eq!(
+            dll.zone_map_of_marker(34, 1).map(|r| r.sub_zone_id),
+            Some(1),
+            "zone 34 lists its sub-zone 1 map last"
+        );
+        assert_eq!(
+            dll.zone_map_of_marker(141, 0).map(|r| r.sub_zone_id),
+            Some(0)
+        );
     }
 
     /// Gated on an install (self-skips). Each playable race's rod block is 32 files wide and

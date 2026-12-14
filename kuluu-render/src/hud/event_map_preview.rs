@@ -41,7 +41,9 @@ const SURVIVAL_GUIDE_CATEGORY: u16 = 2;
 /// The Beginner markers are always registered. The reference draws them as
 /// a yellow-green tick on the Survival Guide sheet.
 const BEGINNER_CATEGORY: u16 = 4;
+const ATMOS_CATEGORY: u16 = 6;
 const UP_CATEGORY: u16 = 7;
+const DOWN_CATEGORY: u16 = 8;
 
 /// Other markers drawn as ticks beside the hovered one.
 const MAX_TICKS: usize = 8;
@@ -206,7 +208,8 @@ struct SheetTick {
 
 /// The ticks a Survival Guide sheet shows besides the hovered guide: each
 /// registered Home Point in blue, then each Beginner marker in yellow-green,
-/// then each Up marker in teal.
+/// then each Up and Down marker in teal, then each Atmos marker in tan. The
+/// order is a choice: no observed sheet has two of these ticks on one spot.
 fn sheet_ticks(
     markers: &MapMarkerTable,
     zone: u16,
@@ -230,9 +233,19 @@ fn sheet_ticks(
         .on_map(UP_CATEGORY, zone, sub_map)
         .filter(|other| masks.registered(UP_CATEGORY, other.id))
         .map(|other| tick(other, TICK_TEAL));
+    let downs = markers
+        .on_map(DOWN_CATEGORY, zone, sub_map)
+        .filter(|other| masks.registered(DOWN_CATEGORY, other.id))
+        .map(|other| tick(other, TICK_TEAL));
+    let atmos = markers
+        .on_map(ATMOS_CATEGORY, zone, sub_map)
+        .filter(|other| masks.registered(ATMOS_CATEGORY, other.id))
+        .map(|other| tick(other, TICK_TAN));
     home_points
         .chain(beginners)
         .chain(ups)
+        .chain(downs)
+        .chain(atmos)
         .take(MAX_TICKS)
         .collect()
 }
@@ -359,7 +372,11 @@ const TICK_BLUE: Color = theme::PANEL_HIGHLIGHT;
 /// The yellow-green of a Beginner marker tick on the sheet.
 const TICK_YELLOW_GREEN: Color = Color::Srgba(bevy::color::palettes::css::YELLOW_GREEN);
 
-/// The teal-blue of an Up marker tick. The reference draws (18, 133, 183); the
+/// The warm grey of an Atmos marker tick. The reference draws a pale figure
+/// near (190, 176, 162); the CSS tan is the nearest named colour.
+const TICK_TAN: Color = Color::Srgba(bevy::color::palettes::css::TAN);
+
+/// The teal-blue of an Up or Down marker tick. The reference draws (18, 133, 183); the
 /// CSS steel blue is the nearest named colour.
 const TICK_TEAL: Color = Color::Srgba(bevy::color::palettes::css::STEEL_BLUE);
 
@@ -434,11 +451,9 @@ fn load_preview_map(
         return;
     };
     let map = (entry.zone, entry.sub_map);
-    let record = calib.ensure_dll(root.root()).and_then(|dll| {
-        dll.zone_maps(entry.zone)
-            .get(usize::from(entry.sub_map))
-            .copied()
-    });
+    let record = calib
+        .ensure_dll(root.root())
+        .and_then(|dll| dll.zone_map_of_marker(entry.zone, entry.sub_map));
     let ownership = MapOwnership::of(record.as_ref(), key_items);
     if ownership.no_map {
         preview.refuse(entry.zone, ownership.key_item);
@@ -702,6 +717,19 @@ mod tests {
         let ticks = sheet_ticks(&table, 26, 0, &Default::default());
         let colors: Vec<_> = ticks.iter().map(|tick| tick.color).collect();
         assert_eq!(colors, [TICK_YELLOW_GREEN, TICK_TEAL]);
+    }
+
+    #[test]
+    fn down_markers_are_teal_and_atmos_markers_tan_both_without_a_registration_bit() {
+        let table = marker_table(&[(8, 375, 141), (7, 376, 141), (6, 470, 103), (8, 1, 103)]);
+        let colors = |zone| {
+            sheet_ticks(&table, zone, 0, &Default::default())
+                .iter()
+                .map(|tick| tick.color)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(colors(141), [TICK_TEAL, TICK_TEAL]);
+        assert_eq!(colors(103), [TICK_TEAL, TICK_TAN]);
     }
 
     #[test]
