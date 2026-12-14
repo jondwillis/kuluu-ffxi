@@ -501,11 +501,10 @@
   {
    "family": "content",
    "scenario": "Battlefield forced expulsion: K.O. pose after zoning",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.2",
-   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko38.png, ref-chatlog-b18.json and nat-chatlog-b18.json; ref2 and nat2 identities",
-   "reason": "In the solo Charming Trio forced K.O. trial both clients expelled the character; Kuluu drew it standing while the reference retained the K.O. pose.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/implement-6f5f-w8/ko-expel/ko2_kuluu.png (Kuluu after expulsion) against stored reference artifacts/parity-survey-e366p/b18/pairs/ko38.png",
+   "reason": "2026-12-14 implement-6f5f-w8, Kuluu build main ac0aeb5d5 (SHA-256 f01965ef...2218), baseline menu: after !hp 0 and the 3-minute wipe expulsion line, the character was repositioned and drawn in the K.O. pose with the K.O. help bar and Back to Home Point menu, like the stored reference. Route caveat: the local image has no BC_Entrance script, so the battlefield was registered by GM Lua and the arena zone-in was not run; the expulsion reposition was in zone 146.",
    "identity": "november"
   },
   {
