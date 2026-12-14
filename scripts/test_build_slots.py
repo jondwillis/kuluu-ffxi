@@ -145,9 +145,15 @@ class BuildSlots(unittest.TestCase):
         self.assertEqual(slots.light_slot_count({}), slots.DEFAULT_LIGHT_SLOTS)
         with self.assertRaises(ValueError):
             slots.light_slot_count({"KULUU_CHECK_SLOTS": "-1"})
-        stream = io.StringIO()
         held = threading.Event()
         release = threading.Event()
+
+        class Notices(io.StringIO):
+            def write(self, text):
+                release.set()
+                return super().write(text)
+
+        stream = Notices()
 
         def holder():
             with slots.build_slot(self.directory, 1, lane=slots.LIGHT_LANE):
@@ -157,7 +163,6 @@ class BuildSlots(unittest.TestCase):
         thread = threading.Thread(target=holder)
         thread.start()
         held.wait(5)
-        threading.Timer(0.1, release.set).start()
         with slots.build_slot(self.directory, 1, poll=0.01, stream=stream, lane=slots.LIGHT_LANE):
             pass
         thread.join()
