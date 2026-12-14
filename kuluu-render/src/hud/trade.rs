@@ -583,6 +583,8 @@ enum TradeRole {
     PartnerName,
     PartnerGil,
     PartnerCount(usize),
+    /// The stack count over a list row's icon.
+    RowCount(usize),
     Count(StackCountPart),
 }
 
@@ -591,6 +593,13 @@ pub(crate) struct TradeText(TradeRole);
 
 #[derive(Component, Clone, Copy)]
 pub(crate) struct TradeRowIcon(usize);
+
+/// The item list's scrollbar track and thumb.
+#[derive(Component)]
+pub(crate) struct TradeScrollTrack;
+
+#[derive(Component)]
+pub(crate) struct TradeScrollThumb;
 
 #[derive(Component)]
 pub(crate) struct TradeDetailIcon;
@@ -721,18 +730,31 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         list.spawn(list_view::row_node()).with_children(|row| {
                             row.spawn((TradeRowBar(i), list_view::row_bar()));
                             row.spawn(list_view::slot_plate()).with_children(|plate| {
-                                plate.spawn((
-                                    TradeRowIcon(i),
-                                    Node {
-                                        position_type: PositionType::Absolute,
-                                        left: pt(-1.0),
-                                        top: pt(-2.0),
-                                        width: pt(ROW_ICON_PX),
-                                        height: pt(ROW_ICON_PX),
-                                        ..default()
-                                    },
-                                    ImageNode::new(placeholder.clone()),
-                                ));
+                                plate
+                                    .spawn((
+                                        TradeRowIcon(i),
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            left: pt(-1.0),
+                                            top: pt(-2.0),
+                                            width: pt(ROW_ICON_PX),
+                                            height: pt(ROW_ICON_PX),
+                                            ..default()
+                                        },
+                                        ImageNode::new(placeholder.clone()),
+                                    ))
+                                    .with_children(|icon| {
+                                        let mut node = list_view::compact_count_node();
+                                        node.display = Display::Flex;
+                                        crate::hud::item_grid::spawn_stack_count(
+                                            icon,
+                                            (
+                                                TradeText(TradeRole::RowCount(i)),
+                                                crate::hud::item_grid::CompactStackCount,
+                                            ),
+                                            node,
+                                        );
+                                    });
                             });
                             row.spawn(list_view::row_label_clip()).with_children(|col| {
                                 col.spawn((
@@ -745,6 +767,11 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                             });
                         });
                     }
+                    // The bar shows only while the list outgrows its page.
+                    let (pick, dock) = list_view::scrollbar_dock();
+                    list.spawn((pick, dock)).with_children(|dock| {
+                        list_view::spawn_scrollbar(dock, TradeScrollTrack, TradeScrollThumb);
+                    });
                 },
             );
 
@@ -1309,6 +1336,8 @@ pub(crate) fn update_trade_window(
     )>,
     mut bars: Query<(&TradeRowBar, &mut Visibility)>,
     mut badges_q: Query<&mut DetailBadges, With<TradeDetailBadges>>,
+    mut track_q: Query<&mut Node, (With<TradeScrollTrack>, Without<TradeScrollThumb>)>,
+    mut thumb_q: Query<&mut Node, (With<TradeScrollThumb>, Without<TradeScrollTrack>)>,
 ) {
     use crate::hud::item_ui::set_icon;
     let want_display = if trade.open {
@@ -1430,6 +1459,10 @@ pub(crate) fn update_trade_window(
         }
     }
 
+    if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
+        crate::hud::list_view::apply_scrollbar(&mut track, &mut thumb, start, rows.len());
+    }
+
     for (bar, mut visibility) in bars.iter_mut() {
         let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
             Visibility::Inherited
@@ -1480,6 +1513,10 @@ pub(crate) fn update_trade_window(
                 let slot = &theirs[i + 1];
                 (cell_count(slot.item_no, slot.count), theme::TEXT)
             }
+            TradeRole::RowCount(i) => match rows.get(start + i) {
+                Some(item) => (cell_count(item.item_no, item.quantity), theme::TEXT),
+                None => (String::new(), theme::TEXT),
+            },
             TradeRole::DetailName if shown_worn => {
                 (detail_name.clone(), crate::hud::item_ui::EQUIPPED)
             }
@@ -2129,6 +2166,33 @@ mod tests {
         });
         assert_eq!(pane_name(&player_name(&snap, None)), "Readabil...");
         assert_eq!(player_name(&snap, Some(7)), "Readability");
+    }
+
+    #[test]
+    fn each_list_row_carries_a_stack_count_and_the_list_a_scrollbar() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Assets::<Image>::default());
+        world.run_system_once(spawn_trade_window).unwrap();
+        let counts = world
+            .query::<&TradeText>()
+            .iter(&world)
+            .filter(|t| matches!(t.0, TradeRole::RowCount(_)))
+            .count();
+        assert_eq!(counts, TRADE_LIST_ROWS);
+        assert_eq!(world.query::<&TradeScrollTrack>().iter(&world).count(), 1);
+        assert_eq!(world.query::<&TradeScrollThumb>().iter(&world).count(), 1);
+    }
+
+    #[test]
+    fn row_counts_follow_the_stacking_rule_and_the_bar_needs_a_second_page() {
+        assert_eq!(cell_count(1021, 3), "3");
+        assert_eq!(cell_count(1021, 1), "1", "a stackable single still counts");
+        assert_eq!(cell_count(16534, 1), "", "a non-stacking item shows none");
+        let total = TRADE_LIST_ROWS;
+        assert!(crate::hud::list_view::thumb_geometry(0, total).is_none());
+        let (_, height) = crate::hud::list_view::thumb_geometry(0, total * 2).unwrap();
+        assert!((height - 0.5).abs() < 1e-6);
     }
 
     fn lifecycle_app(target_id: u32) -> App {
