@@ -738,6 +738,11 @@ const TEXT_INPUT_LEN: usize = 16;
 /// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
 const STRING_TABLE_REGISTER: u8 = 0x02;
 const STRING_TABLE_READ: u8 = 0x04;
+/// 0x9D case 3 `<t> <w> <i>` reads entry i of table t as an operand word into
+/// work w. Case 0x0D adds a bound operand.
+const TABLE_OPERAND_READ: u8 = 0x03;
+const TABLE_OPERAND_READ_BOUNDED: u8 = 0x0D;
+const TABLE_OPERAND_LEN: usize = 2;
 const STRING_TABLE_COUNT: usize = 64;
 const STRING_TABLE_ENTRY_LEN: usize = 16;
 /// [`OP_WINDOW`] case 4 `<ws> <n>` writes work string ws to event string
@@ -1063,10 +1068,18 @@ struct EventSignals {
     /// traced writer writes both, so one table models them
     /// (docs/chocobo-raising-research-20261202.md, section 8.2).
     event_strings: [[u8; 16]; EVENT_STRING_SLOTS],
-    /// The 0x9D case 2 string tables: each holds the registering block's
-    /// event data from the registered offset on. The master and its request
-    /// tasks share them; event start clears them.
-    string_tables: [Option<Arc<[u8]>>; STRING_TABLE_COUNT],
+    /// The 0x9D case 2 tables. The master and its request tasks share them;
+    /// event start clears them.
+    string_tables: [Option<RegisteredTable>; STRING_TABLE_COUNT],
+}
+
+/// A 0x9D case 2 table: the registering block's event data from the
+/// registered offset on, and that block's References. Case 3 resolves an
+/// entry's operand word through these References, not the reader's.
+#[derive(Clone)]
+struct RegisteredTable {
+    data: Arc<[u8]>,
+    references: Arc<[u32]>,
 }
 
 impl Default for EventSignals {
@@ -2243,16 +2256,54 @@ impl EventVm {
     /// there, which is not observed.
     fn string_table_entry(&self, table: i32, entry: i32) -> Option<[u8; 16]> {
         let signals = self.event_signals.lock().unwrap();
-        let data = signals
+        let data = &signals
             .string_tables
             .get(usize::try_from(table).ok()?)?
-            .as_ref()?;
+            .as_ref()?
+            .data;
         let start = usize::try_from(entry).ok()? * STRING_TABLE_ENTRY_LEN;
         let mut text = [0u8; 16];
         let bytes = data.get(start..).unwrap_or(&[]);
         let len = bytes.len().min(STRING_TABLE_ENTRY_LEN);
         text[..len].copy_from_slice(&bytes[..len]);
         Some(text)
+    }
+
+    /// 0x9D case 3, or bounded case 0x0D: entry `i` of table `t` is an
+    /// operand word, resolved through the registering block's References and
+    /// stored in work `w`. An index at or past a nonzero bound reads entry 0.
+    /// An unregistered table writes nothing. An entry past the table's data
+    /// reads 0; the reference reads on into memory there, which is not observed.
+    fn table_operand_read(&mut self, bounded: bool) {
+        let table = usize::try_from(self.getworkofs(2, 0)).ok();
+        let mut index = self.getworkofs(6, 0) as i16;
+        if bounded {
+            let bound = self.getworkofs(8, 0);
+            if bound != 0 && i32::from(index) >= bound {
+                index = 0;
+            }
+        }
+        let registered = table.and_then(|table| {
+            self.event_signals
+                .lock()
+                .unwrap()
+                .string_tables
+                .get(table)
+                .cloned()
+                .flatten()
+        });
+        let Some(registered) = registered else {
+            return;
+        };
+        let value = usize::try_from(index)
+            .ok()
+            .map(|index| index * TABLE_OPERAND_LEN)
+            .and_then(|start| registered.data.get(start..start + TABLE_OPERAND_LEN))
+            .map_or(0, |word| {
+                let operand = u16::from_le_bytes([word[0], word[1]]);
+                self.operand_value(u32::from(operand), &registered.references)
+            });
+        self.setworkofs(4, value, 0);
     }
 
     pub fn set_registration_result(&mut self, result: u16) {
@@ -3878,11 +3929,16 @@ impl EventVm {
                             let offset = usize::from(self.eventgetcode(2));
                             let table = usize::try_from(self.getworkofs(4, 0)).ok();
                             if let Some(table) = table.filter(|&t| t < STRING_TABLE_COUNT) {
-                                let data: Arc<[u8]> =
-                                    self.event_data.get(offset..).unwrap_or(&[]).into();
+                                let registered = RegisteredTable {
+                                    data: self.event_data.get(offset..).unwrap_or(&[]).into(),
+                                    references: self.references.as_slice().into(),
+                                };
                                 self.event_signals.lock().unwrap().string_tables[table] =
-                                    Some(data);
+                                    Some(registered);
                             }
+                        }
+                        (OP_STRINGOPS, TABLE_OPERAND_READ | TABLE_OPERAND_READ_BOUNDED) => {
+                            self.table_operand_read(sub == TABLE_OPERAND_READ_BOUNDED);
                         }
                         (OP_STRINGOPS, STRING_TABLE_READ) => {
                             let table = self.getworkofs(2, 0);
@@ -4127,10 +4183,6 @@ impl EventVm {
         u16::from_le_bytes([self.byte_at(index), self.byte_at(index + 1)])
     }
 
-    /// `XiEvent::getworkofs`: route a bytecode value to its backing store. Only
-    /// the References and per-event `WorkLocal` stores are modeled; zone work
-    /// arrays and entity/player accessors (0x7F00/0x7F80) return 0 until a host
-    /// is wired (Stage 2). Returns a signed value (the VM treats work as `int`).
     /// The talk-state cue of a talk start opcode, which runs with or without a
     /// scene; the scene path adds its own turn cues. 0x1E names the event's
     /// own actor as the talker. 0x79 subs above 2 change nothing.
@@ -4172,14 +4224,21 @@ impl EventVm {
         })
     }
 
+    /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
+    /// index`, plus `shift`, to its backing store.
     fn getworkofs(&self, index: usize, shift: i32) -> i32 {
         let val = (self.eventgetcode(index) as i32).wrapping_add(shift) as u32;
+        self.operand_value(val, &self.references)
+    }
+
+    /// The value operand word `val` selects. A References operand reads
+    /// `references`; every other store is this VM's.
+    fn operand_value(&self, val: u32, references: &[u32]) -> i32 {
         if let Some(value) = self.scene_operand(val) {
             return value;
         }
         if val & REFERENCE_FLAG != 0 {
-            return self
-                .references
+            return references
                 .get((val & REFERENCE_INDEX_MASK) as usize)
                 .copied()
                 .unwrap_or(0) as i32;
@@ -8189,6 +8248,64 @@ mod tests {
             }
         }
         assert_eq!(&e.event_strings()[0][..4], b"Ace\0");
+    }
+
+    /// Case 3 reads an entry as an operand word through the registering
+    /// block's References: the Porter Moogle slip list (zone 231 event 874),
+    /// whose request task registers item ids the master counts.
+    #[test]
+    fn an_operand_table_entry_resolves_through_the_registering_block() {
+        let mut master = vec![OP_REQSET_PRIORITY];
+        master.extend_from_slice(&reqset_operands(0, NPC_SERVER_ID, 1));
+        master.extend_from_slice(&[OP_STRINGOPS, TABLE_OPERAND_READ, 0x00, 0x10, 0x05, 0x10]);
+        master.extend_from_slice(&[0x01, 0x10, OP_END]);
+        let mut npc = vec![
+            OP_STRINGOPS,
+            STRING_TABLE_REGISTER,
+            7,
+            0,
+            0x00,
+            0x80,
+            OP_END,
+        ];
+        npc.extend_from_slice(&[0x01, 0x80, 0x02, 0x80]);
+        let mut e = scene_vm_refs(master, npc, vec![0, 111, 16084]);
+        e.work_zone.lock().unwrap()[1] = 1;
+        for _ in 0..8 {
+            if e.step() == StepResult::Idle {
+                break;
+            }
+        }
+        assert_eq!(e.work_zone(5), 16084);
+    }
+
+    /// Case 0x0D reads entry 0 for an index at or past its bound; case 3 reads
+    /// the index it names.
+    #[test]
+    fn a_bounded_operand_table_read_falls_back_to_entry_zero() {
+        const TABLE: u8 = 25;
+        let mut data = vec![OP_STRINGOPS, STRING_TABLE_REGISTER, TABLE, 0, 0x00, 0x80];
+        data.extend_from_slice(&[OP_STRINGOPS, TABLE_OPERAND_READ_BOUNDED, 0x00, 0x80]);
+        data.extend_from_slice(&[0x05, 0x10, 0x01, 0x80, 0x02, 0x80]);
+        data.extend_from_slice(&[OP_STRINGOPS, TABLE_OPERAND_READ, 0x00, 0x80, 0x06, 0x10]);
+        data.extend_from_slice(&[0x05, 0x80, OP_END]);
+        assert_eq!(data.len(), usize::from(TABLE));
+        data.extend_from_slice(&[0x03, 0x80, 0x04, 0x80]);
+        let mut e = vm(data, vec![0, 3, 2, 77, 88, 1]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(5), 77);
+        assert_eq!(e.work_zone(6), 88);
+    }
+
+    /// Case 3 on a table nobody registered leaves its destination as it was.
+    #[test]
+    fn an_unregistered_operand_table_writes_nothing() {
+        let mut data = vec![OP_STRINGOPS, TABLE_OPERAND_READ, 0x00, 0x80, 0x05, 0x10];
+        data.extend_from_slice(&[0x00, 0x80, OP_END]);
+        let mut e = vm(data, vec![0]);
+        e.work_zone.lock().unwrap()[5] = 42;
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(5), 42);
     }
 
     /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place

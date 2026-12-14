@@ -687,6 +687,7 @@ pub struct SessionState {
     /// The Unity Information values; cleared on disconnect.
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
+    pub progression: kuluu_snapshot::ProgressionValues,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -2459,6 +2460,8 @@ impl SessionState {
             | AgentEvent::ConquestUpdated { .. }
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
+            | AgentEvent::MeritBalancesReceived { .. }
+            | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
             | AgentEvent::StatusIconsUpdated { .. }
@@ -2590,6 +2593,14 @@ pub enum AgentEvent {
     /// An s2c 0x063 type 7 ranking array of the Unity Information page.
     UnityRankingReceived {
         record: ffxi_proto::unity_info::RankingRecord,
+    },
+    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
+    MeritBalancesReceived {
+        merit: ffxi_proto::progression::MeritBalances,
+    },
+    /// An s2c 0x063 type 5 block: the Job Point balances of every job.
+    JobPointBalancesReceived {
+        points: Box<ffxi_proto::progression::JobPointBalances>,
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {

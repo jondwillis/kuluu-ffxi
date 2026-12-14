@@ -101,9 +101,10 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
             state.apply_event(&event);
         }
     };
-    let appearance = |face| LookData::Equipped {
+    // Kind 7 takes race from the first header byte, the face byte here.
+    let appearance = |kind, face| LookData::Equipped {
         face,
-        race: 3,
+        race: if kind == 7 { face } else { 3 },
         head: 101,
         body: 202,
         hands: 303,
@@ -121,7 +122,7 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
         initial[64..71].copy_from_slice(b"Initial");
         initial[26] = 83;
         apply(&mut state, &initial);
-        assert_eq!(state.entities[0].look, Some(appearance(7)));
+        assert_eq!(state.entities[0].look, Some(appearance(kind, 7)));
         assert_eq!(state.entities[0].hp_pct, Some(83));
 
         let mut ordinary = packet(kind, 0x09, 99);
@@ -134,7 +135,7 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
         assert_eq!(state.entities[0].pos.x, 12.5);
         assert_eq!(state.entities[0].status, 3);
         assert_eq!(state.entities[0].hp_pct, Some(83));
-        assert_eq!(state.entities[0].look, Some(appearance(7)));
+        assert_eq!(state.entities[0].look, Some(appearance(kind, 7)));
 
         let mut position = packet(kind, 0x01, 98);
         position[47] = 98;
@@ -147,17 +148,17 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
             .iter()
             .find(|entity| entity.id == ID)
             .unwrap();
-        assert_eq!(entity.look, Some(look_to_wire(appearance(7))));
+        assert_eq!(entity.look, Some(look_to_wire(appearance(kind, 7))));
         assert_eq!(entity.name.as_deref(), Some("RenamedOverGear"));
         assert_eq!(entity.pos.x, 25.0);
         assert_eq!(entity.status, 0);
 
         let replacement = packet(kind, 0x10, 8);
         apply(&mut state, &replacement);
-        assert_eq!(state.entities[0].look, Some(appearance(8)));
+        assert_eq!(state.entities[0].look, Some(appearance(kind, 8)));
         assert_eq!(state.entities[0].pos.x, 25.0);
         apply(&mut state, &packet(kind, 0x10, 9)[..63]);
-        assert_eq!(state.entities[0].look, Some(appearance(8)));
+        assert_eq!(state.entities[0].look, Some(appearance(kind, 8)));
 
         for flags in [0x09, 0x01] {
             let mut fresh = SessionState::default();

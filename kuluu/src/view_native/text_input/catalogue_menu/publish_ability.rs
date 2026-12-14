@@ -1,0 +1,435 @@
+use super::*;
+
+pub(super) fn publish_contextual_ability_categories(
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    world_surface: &WorldCommandsSurface,
+    prepared: bool,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+) {
+    providers
+        .publish_presented(
+            MenuRoute::Abilities,
+            ABILITIES,
+            kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+            MenuPageContent {
+                title: title.into(),
+                rows,
+                vertical: MenuVerticalPolicy::Wrap,
+                presentation: MenuPresentation {
+                    surface: if prepared
+                        && world_surface.context_ready(CataloguePageContext::WorldAbilityCategories)
+                    {
+                        MenuSurface::FeatureOwned
+                    } else {
+                        MenuSurface::Generic
+                    },
+                    ..default()
+                },
+            },
+        )
+        .expect("context categories retain unique ability identities");
+    let mut context_model = CataloguePage::new(CataloguePhase::Categories);
+    context_model.context = CataloguePageContext::WorldAbilityCategories;
+    models.abilities.insert(
+        kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+        context_model,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+/// The ability numbers the player may list under `category`, before ordering.
+pub(super) fn category_ids(
+    snapshot: &SceneSnapshot,
+    art: &CatalogueArtAccess,
+    category: AbilityCategory,
+) -> Vec<u16> {
+    match category {
+        AbilityCategory::Traits => snapshot.job_traits_known.clone().expect("received traits"),
+        AbilityCategory::Job => snapshot.job_abilities_known.clone(),
+        AbilityCategory::Weapon => snapshot.weaponskills_known.clone(),
+        AbilityCategory::Pet => pet_command_ordinals(
+            snapshot.self_pet_targid.is_some(),
+            &snapshot.job_abilities_known,
+            &snapshot.pet_abilities_known,
+            |ordinal| art.command_kinds(CatalogueCommandMetadataId(ordinal)),
+        ),
+        AbilityCategory::Mount => snapshot
+            .mounts_known
+            .iter()
+            .flatten()
+            .map(|&id| u16::from(id))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+pub(super) fn publish_abilities(
+    scene: Option<Res<SceneState>>,
+    text: Option<Res<OriginalCommandText>>,
+    catalogue_text: Option<Res<OriginalCatalogueText>>,
+    presenter: Option<Res<CataloguePresentationAvailable>>,
+    cursor: Option<Res<CatalogueCursorReady>>,
+    anchor: Option<Res<CatalogueChatAnchor>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    mode: Option<Res<InputMode>>,
+    mut providers: ResMut<MenuProviders>,
+    mut models: ResMut<CatalogueModels>,
+    mut state: ResMut<AbilityState>,
+    mut memory: ResMut<CatalogueCategoryMemory>,
+    art: CatalogueArtAccess,
+    bindings: Option<Res<Bindings>>,
+    world_surface: WorldCommandsSurface,
+) {
+    let qualified = scene
+        .as_ref()
+        .zip(text.as_ref())
+        .zip(catalogue_text.as_ref())
+        .and_then(|((scene, text), catalogue_text)| {
+            current_context(
+                &scene.snapshot,
+                text.generation(),
+                catalogue_text.generation(),
+                art.identity(),
+            )
+            .map(|context| (scene, text, catalogue_text, context))
+        });
+    let Some((scene, text, catalogue_text, context)) = qualified else {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        *state = AbilityState::default();
+        memory.clear_abilities();
+        return;
+    };
+    if state.context != Some(context) {
+        providers.clear_route(MenuRoute::Abilities);
+        state.context = Some(context);
+        state.order.clear();
+        memory.clear_abilities();
+    }
+    let literals = AbilityCategory::ALL
+        .into_iter()
+        .map(|category| catalogue_text.help(ability_help(category)))
+        .collect::<Result<Vec<_>, _>>();
+    let (Ok(hints), Ok(title)) = (
+        literals,
+        catalogue_text.header(CatalogueHeaderLiteral::Abilities),
+    ) else {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    if !snapshot.command_data_received
+        || snapshot.job_traits_known.is_none()
+        || snapshot.mounts_known.is_none()
+        || text.table().is_err()
+        || !presentation_ready(
+            MenuRoute::Abilities,
+            presenter.as_deref(),
+            cursor.as_deref(),
+            anchor.as_deref(),
+            input.is_some(),
+        )
+    {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        return;
+    }
+    let art_surface = art.help_ready(title, &hints)
+        && art.page_ready_with_title(
+            MenuRoute::Abilities,
+            &CataloguePage::new(CataloguePhase::Categories),
+            title,
+            &[],
+        );
+    let now = kuluu_snapshot::recast_now_unix();
+    let mut pages = Vec::new();
+    for category in AbilityCategory::ALL {
+        if category == AbilityCategory::Ranged {
+            continue;
+        }
+        let ids = category_ids(snapshot, &art, category);
+        let retained = state.order.entry(category.page()).or_default();
+        if category == AbilityCategory::Job {
+            reconcile_id_order(retained, &ids);
+        } else {
+            reconcile_order(retained, &ids);
+        }
+        let ids = retained.clone();
+        let built = if category == AbilityCategory::Mount {
+            let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
+            Some(CategoryRows {
+                rows: mount_rows(|id| text.mount_text(id), &owned),
+                icons: Default::default(),
+                groups: Vec::new(),
+            })
+        } else {
+            category_rows(text, &art, category, &ids)
+        };
+        let Some(CategoryRows {
+            rows,
+            icons,
+            groups,
+        }) = built
+        else {
+            providers.clear_page(MenuRoute::Abilities, category.page());
+            models.abilities.remove(&category.page());
+            continue;
+        };
+        let empty = if category == AbilityCategory::Mount {
+            "No mounts available."
+        } else {
+            "No abilities available."
+        };
+        let options = match category {
+            // The reference draws no Option box on Weapon Skl. and only a Manual row on Job Abil.
+            // (docs/job-solo-gm-paired-observations-20261128.json, h04-ability-sort).
+            AbilityCategory::Job | AbilityCategory::Mount => CatalogueOptions::Manual,
+            _ => CatalogueOptions::None,
+        };
+        let counters = match category {
+            AbilityCategory::Traits => vec![],
+            AbilityCategory::Weapon => snapshot
+                .party
+                .iter()
+                .find(|m| Some(m.id) == snapshot.self_char_id)
+                .filter(|_| snapshot.self_vitals_ready)
+                .map(|m| vec![CatalogueCounter::Tp(m.tp)])
+                .unwrap_or_default(),
+            _ => recast_counters(
+                snapshot,
+                rows.get(selected_cursor(
+                    mode.as_deref(),
+                    MenuRoute::Abilities,
+                    category.page(),
+                )),
+                now,
+            ),
+        };
+        let dim = recast_dim(snapshot, &rows, category, now);
+        let model = CataloguePage {
+            context: CataloguePageContext::Ordinary,
+            phase: CataloguePhase::Browse,
+            sort: None,
+            manual_picked: None,
+            sort_hint: bindings
+                .as_deref()
+                .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
+                .map(|label| format!("{label} :Sort")),
+            authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
+            empty: empty.into(),
+            dim,
+            icons: Some(icons),
+            options,
+            counters,
+            retain_categories: category == AbilityCategory::Traits,
+        };
+        for (ability, members) in groups {
+            let child = group_page(ability);
+            let cursor = selected_cursor(mode.as_deref(), MenuRoute::Abilities, child);
+            match group_child_page(snapshot, text, &art, &members, &model, cursor, now) {
+                Some((member_rows, member_model)) => pages.push((child, member_rows, member_model)),
+                None => {
+                    providers.clear_page(MenuRoute::Abilities, child);
+                    models.abilities.remove(&child);
+                }
+            }
+        }
+        pages.push((category.page(), rows, model));
+    }
+    let group_pages: Vec<MenuPageId> = pages
+        .iter()
+        .map(|(page, ..)| *page)
+        .filter(|page| group_of_page(*page).is_some())
+        .collect();
+    for gone in state
+        .group_pages
+        .iter()
+        .filter(|page| !group_pages.contains(page))
+    {
+        providers.clear_page(MenuRoute::Abilities, *gone);
+        models.abilities.remove(gone);
+    }
+    state.group_pages = group_pages;
+    let pages: Vec<_> = pages
+        .into_iter()
+        .map(|(page, rows, model)| {
+            let page_art = art_surface
+                && art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows);
+            (page, rows, model, page_art)
+        })
+        .collect();
+    let root: Vec<MenuProviderRow> = AbilityCategory::ALL
+        .into_iter()
+        .enumerate()
+        .map(|(index, c)| {
+            let mut entry = row(
+                c as u64,
+                c.label(),
+                hints[index],
+                if c == AbilityCategory::Ranged {
+                    MenuRowAction::Domain(MenuActionId(RANGED))
+                } else {
+                    MenuRowAction::OpenPage(c.page())
+                },
+            );
+            entry.enabled = c == AbilityCategory::Ranged
+                || pages.iter().any(|(page, _, _, _)| *page == c.page());
+            entry
+        })
+        .collect();
+    publish_contextual_ability_categories(
+        title,
+        root.iter().skip(1).cloned().collect(),
+        &world_surface,
+        art_surface,
+        &mut providers,
+        &mut models,
+    );
+    publish_page_on(
+        &mut providers,
+        MenuRoute::Abilities,
+        ABILITIES,
+        MenuPageId::ROOT,
+        title,
+        root,
+        art_surface,
+    );
+    if art_surface {
+        models.abilities.insert(
+            MenuPageId::ROOT,
+            CataloguePage::new(CataloguePhase::Categories),
+        );
+    } else {
+        models.abilities.remove(&MenuPageId::ROOT);
+    }
+    let mut sort_base = None;
+    for (page, rows, model, page_art) in pages {
+        if page == ABILITY_SORT_LIST.page() && page_art {
+            sort_base = Some((rows.clone(), model.clone()));
+        }
+        publish_page_on(
+            &mut providers,
+            MenuRoute::Abilities,
+            ABILITIES,
+            page,
+            title,
+            rows,
+            page_art,
+        );
+        if page_art {
+            models.abilities.insert(page, model);
+        } else {
+            models.abilities.remove(&page);
+        }
+    }
+    publish_ability_sort_pages(
+        &mut providers,
+        &mut models,
+        &state,
+        mode.as_deref(),
+        sort_base,
+        title,
+        &art,
+    );
+    state.suppress_actions = false;
+}
+
+pub(super) fn ability_list_cursor(mode: Option<&InputMode>) -> usize {
+    let Some(InputMode::Menu(stack)) = mode else {
+        return 0;
+    };
+    stack
+        .levels
+        .iter()
+        .rev()
+        .find(|level| {
+            matches!(level.kind, MenuKind::Provided { route: MenuRoute::Abilities, page }
+                if ability_focus_page(page) == Some(ABILITY_SORT_LIST.page()))
+        })
+        .map_or(0, |level| level.cursor)
+}
+
+/// Publishes the Manual sort pages over the Job Abil. list: the Option box, then the two row picks.
+pub(super) fn publish_ability_sort_pages(
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+    state: &AbilityState,
+    mode: Option<&InputMode>,
+    base: Option<(Vec<MenuProviderRow>, CataloguePage)>,
+    list_title: &str,
+    art: &CatalogueArtAccess,
+) {
+    let list = ABILITY_SORT_LIST.page();
+    for kind in ABILITY_SORT_KINDS {
+        let page = sort_page_of(list, kind);
+        let Some((base_rows, base_model)) = &base else {
+            providers.clear_page(MenuRoute::Abilities, page);
+            models.abilities.remove(&page);
+            continue;
+        };
+        let (title, rows) = match kind {
+            MagicSortPage::Options => (
+                "Manual Sort",
+                vec![row(
+                    1,
+                    "Manual",
+                    "Manually rearrange abilities.",
+                    MenuRowAction::Domain(MenuActionId(0)),
+                )],
+            ),
+            _ => {
+                let hint = if kind == MagicSortPage::Source {
+                    "Select an ability to move."
+                } else {
+                    "Select an ability to switch places with."
+                };
+                let mut rows = base_rows.clone();
+                for entry in &mut rows {
+                    entry.help = hint.into();
+                    // Moving a group row picks it; it does not open its list.
+                    if let Some(ability) = row_ability(entry) {
+                        entry.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
+                    }
+                }
+                (list_title, rows)
+            }
+        };
+        let mut model = base_model.clone();
+        model.phase = match kind {
+            MagicSortPage::Options => CataloguePhase::SortOptions,
+            MagicSortPage::Source => CataloguePhase::ManualSource,
+            _ => CataloguePhase::ManualDestination,
+        };
+        model.manual_picked = state
+            .picked
+            .filter(|_| kind == MagicSortPage::Destination)
+            .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
+            .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
+        if kind == MagicSortPage::Options {
+            model.sort = Some(CatalogueSortView {
+                list_rows: base_rows.clone(),
+                list_cursor: ability_list_cursor(mode),
+                controls: rows.clone(),
+                control_cursor: selected_cursor(mode, MenuRoute::Abilities, page),
+                confirmation: false,
+            });
+        }
+        if !art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows) {
+            providers.clear_page(MenuRoute::Abilities, page);
+            models.abilities.remove(&page);
+            continue;
+        }
+        publish_page(
+            providers,
+            MenuRoute::Abilities,
+            ABILITIES,
+            page,
+            title,
+            rows,
+        );
+        models.abilities.insert(page, model);
+    }
+}

@@ -76,6 +76,33 @@ impl SessionState {
                 *slot = Some(record.words);
                 changed
             }
+            AgentEvent::MeritBalancesReceived { merit } => {
+                let next = Some(kuluu_snapshot::MeritValues {
+                    limit_points: merit.limit_points,
+                    merit_points: merit.merit_points,
+                    max_merit_points: merit.max_merit_points,
+                });
+                let changed = self.progression.merit != next;
+                self.progression.merit = next;
+                changed
+            }
+            AgentEvent::JobPointBalancesReceived { points } => {
+                let next = Some(kuluu_snapshot::JobPointValues {
+                    access: points.access,
+                    jobs: points
+                        .jobs
+                        .iter()
+                        .map(|job| kuluu_snapshot::JobPointBalance {
+                            capacity_points: job.capacity_points,
+                            job_points: job.job_points,
+                            spent: job.spent,
+                        })
+                        .collect(),
+                });
+                let changed = self.progression.job_points != next;
+                self.progression.job_points = next;
+                changed
+            }
             AgentEvent::RoeActiveLogReceived { log } => {
                 let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());

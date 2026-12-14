@@ -1,4 +1,5 @@
-//! Client-side delivery box driver. Mirrors the retail client's sequencing on
+//! Client-side delivery box driver. Follows the sequencing the LSB server
+//! expects (server contract; the pinned executable's sequence is unverified) on
 //! top of the c2s 0x04D / s2c 0x04B sub-protocol (vendor/server/src/map/
 //! packets/c2s/0x04d_pbx.cpp, utils/dboxutils.cpp): opening a box triggers
 //! Work (list all 8 slots) then Check; a positive Check auto-drains the queue
@@ -115,7 +116,7 @@ impl DeliveryBoxSession {
         }
     }
 
-    /// Retail's take: Accept first, Get on its ack (dboxutils.cpp
+    /// Server contract: Accept first, Get on its ack (dboxutils.cpp
     /// UpdateDeliveryCellBeforeRemoving → TakeItemFromCell). Takes are
     /// serialized: `None` while another take awaits its acknowledgements and
     /// is younger than [`TAKE_REPLY_TIMEOUT`].
@@ -561,7 +562,7 @@ mod tests {
         r
     }
 
-    /// Open → Work — the retail sequence LSB expects (dboxutils.cpp
+    /// Open → Work — the server-contract sequence LSB expects (dboxutils.cpp
     /// OpenRecvBox then SendOldItems while the box is open).
     #[test]
     fn open_lists_then_checks() {
@@ -690,7 +691,7 @@ mod tests {
         let out = s.on_result(&get);
         assert!(s.slots()[3].is_none(), "Get success empties the slot");
         assert!(out.settled);
-        // Retail message shape: 1-based slot number.
+        // Unverified lead: 1-based slot number in the message; no tracked observation.
         assert_eq!(out.parcel_lines.len(), 1);
         let line = &out.parcel_lines[0];
         assert_eq!((line.action, line.slot), (ParcelAction::Take, 3));
@@ -744,7 +745,7 @@ mod tests {
         assert!(out.notices.is_empty() && out.parcel_lines.is_empty());
     }
 
-    /// Inventory-full Get (0xB9) keeps the slot and surfaces the retail error.
+    /// Inventory-full Get (0xB9) keeps the slot and surfaces the error (unverified lead: wording not observed on the pinned executable).
     #[test]
     fn get_inventory_full_keeps_slot() {
         let mut s = DeliveryBoxSession::default();
@@ -796,8 +797,8 @@ mod tests {
         assert!(matches!(out.sends[..], [DeliveryBoxOp::Work { .. }]));
     }
 
-    /// A positive outbox Check auto-Confirms delivered items (retail clears
-    /// them with the "was delivered" message).
+    /// A positive outbox Check auto-Confirms delivered items (unverified lead: the
+    /// "was delivered" clearing message is not observed on the pinned executable).
     #[test]
     fn outbox_check_confirms_delivered() {
         let mut s = DeliveryBoxSession::default();

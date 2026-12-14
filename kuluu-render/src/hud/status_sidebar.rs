@@ -256,6 +256,11 @@ pub enum StatusSidebarText {
 #[derive(Component)]
 struct ExpFill;
 
+/// The level and experience frame, hidden while a progression readout takes
+/// its place under the identity panel.
+#[derive(Component)]
+struct LevelFrame;
+
 /// The master level lines; shown only while the unlock bit is set. They
 /// replace the [`LevelBlock`].
 #[derive(Component)]
@@ -355,7 +360,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         });
                 }
             });
-            sidebar.spawn(frame()).with_children(|panel| {
+            sidebar.spawn((frame(), LevelFrame)).with_children(|panel| {
                 panel
                     .spawn((
                         LevelBlock,
@@ -462,11 +467,33 @@ fn update_status_sidebar(
         ),
     >,
     status_text: Option<Res<super::status_text::StatusText>>,
+    progression: Option<Res<super::progression_panel::ProgressionPanelView>>,
+    mut level_frame: Query<
+        &mut Node,
+        (
+            With<LevelFrame>,
+            Without<StatusSidebar>,
+            Without<ExpFill>,
+            Without<MasterBlock>,
+            Without<LevelBlock>,
+        ),
+    >,
 ) {
     let Ok(mut node) = sidebar.single_mut() else {
         return;
     };
-    let display = if mode.is_some_and(|mode| status_list_is_current(&mode)) {
+    let progression_open = progression.is_some_and(|view| !view.is_empty());
+    if let Ok(mut frame) = level_frame.single_mut() {
+        let display = if progression_open {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if frame.display != display {
+            frame.display = display;
+        }
+    }
+    let display = if progression_open || mode.is_some_and(|mode| status_list_is_current(&mode)) {
         Display::Flex
     } else {
         Display::None

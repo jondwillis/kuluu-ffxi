@@ -62,6 +62,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::unity_info::UnityInfoPresentationPlugin)
             .add(super::unity::UnityMenuPlugin)
+            .add(kuluu_render::hud::progression_panel::ProgressionPresentationPlugin)
+            .add(super::progression::ProgressionMenuPlugin)
             .add(kuluu_render::hud::vanabout_list::VanaboutListPresentationPlugin)
             .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::vanabout_detail::VanaboutDetailPresentationPlugin)

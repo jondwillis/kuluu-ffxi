@@ -25,10 +25,12 @@ pub enum MenuRoute {
     Synthesis,
     /// Status > Unity. No main menu row opens it.
     Unity,
+    /// Status > Merit Points and Job Points. No main menu row opens it.
+    Progression,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
@@ -41,6 +43,7 @@ impl MenuRoute {
         Self::Bazaar,
         Self::Synthesis,
         Self::Unity,
+        Self::Progression,
     ];
 
     pub const fn root_label(self) -> &'static str {
@@ -57,6 +60,7 @@ impl MenuRoute {
             Self::Bazaar => "Bazaar",
             Self::Synthesis => "Synthesis",
             Self::Unity => "Unity",
+            Self::Progression => "Progression",
         }
     }
 

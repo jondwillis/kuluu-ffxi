@@ -184,6 +184,7 @@ Tell each worker to record friction outside its Bead with `scripts/friction.py a
 Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
+Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
 Do not dispatch a Bead a third time without a new observation on it. Record the cause and the next check on it instead.
 
 Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.

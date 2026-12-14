@@ -20,5 +20,6 @@ pub mod self_chat;
 
 pub mod current_job_sources;
 pub mod monstrosity;
+pub mod progression;
 pub mod self_blue_magic;
 pub mod unity_info;

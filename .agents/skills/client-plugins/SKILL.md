@@ -105,6 +105,20 @@ Their contracts must support the selected targeting provider without depending o
 Check APIs against the workspace's resolved Bevy version before implementing examples.
 See Bevy's [PluginGroupBuilder documentation](https://docs.rs/bevy/latest/bevy/app/struct.PluginGroupBuilder.html) for composition operations.
 
+## Keep one feature in one module tree
+
+Put each HUD or menu feature in one module tree named for the feature.
+The tree holds `plugin.rs`, `model.rs`, `input.rs`, a view module, and `tests`.
+`model.rs` holds typed state and messages, without Bevy UI.
+`input.rs` routes keys in the feature's input mode.
+The view module builds Bevy UI from shared tokens and the shared menu list.
+Only `plugin.rs` registers the feature's systems, resources, and messages.
+Expose public `SystemSet`s from `plugin.rs` for stages that other features order against.
+Central files add the plugin or its `PluginGroup`. They never register feature systems.
+The render and native crates each hold their half under the same feature name.
+Split by responsibility, not by line count.
+Example: the catalogue menu in `kuluu-render/src/hud/catalogue_menu` and `kuluu/src/view_native/text_input/catalogue_menu`.
+
 ## Order execution and manage activation
 
 Plugin registration order does not establish system execution order.

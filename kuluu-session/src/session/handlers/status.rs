@@ -104,6 +104,14 @@ pub(super) fn handle(
             if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
             }
+            if let Ok(Some(merit)) = ffxi_proto::progression::MeritBalances::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::MeritBalancesReceived { merit });
+            }
+            if let Ok(Some(points)) = ffxi_proto::progression::JobPointBalances::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::JobPointBalancesReceived {
+                    points: Box::new(points),
+                });
+            }
             if let Ok(Some(misc)) = ffxi_proto::monstrosity::MonstrosityMisc::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::MonstrosityMiscReceived {
                     misc: Box::new(misc),

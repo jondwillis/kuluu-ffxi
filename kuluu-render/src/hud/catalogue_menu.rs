@@ -812,6 +812,222 @@ fn self_window_top(
     top.is_finite().then_some(top)
 }
 
+fn spawn_list_body(
+    panel: &mut ChildSpawnerCommands,
+    resolved: &ResolvedArt,
+    projection: &super::menu_navigation::MenuProjection,
+    model: &CataloguePage,
+    cursor: usize,
+    art: &CursorArt,
+    required: &mut Vec<Entity>,
+    cursor_subtrees: &mut Vec<Entity>,
+) {
+    let key = projection.key;
+    if let Some(list) = &resolved.list {
+        spawn_prepared(panel, list, Vec2::ZERO, 0x80808080, required);
+    }
+    if projection.rows.is_empty() {
+        panel.spawn((
+            Text::new(model.empty.clone()),
+            style::text_font(13.0),
+            style::text_outline(),
+            TextColor(Color::WHITE),
+            Node {
+                margin: UiRect {
+                    left: menu_list::FRAME_PADDING.times(2.0).val(),
+                    right: menu_list::FRAME_PADDING.times(2.0).val(),
+                    top: menu_list::ROW_HEIGHT.val(),
+                    ..default()
+                },
+                ..default()
+            },
+        ));
+    } else {
+        let start = cursor.saturating_sub(LIST_PAGE_ROWS - 1);
+        if let Some((top, height)) =
+            super::list_view::thumb_geometry_for(start, projection.rows.len(), LIST_PAGE_ROWS)
+        {
+            panel
+                .spawn(super::list_view::scrollbar_dock())
+                .with_children(|dock| {
+                    dock.spawn((
+                        Pickable::IGNORE,
+                        Node {
+                            width: super::list_view::scrollbar_track_width(),
+                            align_self: AlignSelf::Stretch,
+                            ..default()
+                        },
+                        BackgroundColor(crate::hud::item_ui::theme::CELL_BG),
+                    ))
+                    .with_children(|track| {
+                        track.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::ZERO,
+                                width: Val::Percent(100.0),
+                                top: Val::Percent(top * 100.0),
+                                height: Val::Percent(height * 100.0),
+                                ..default()
+                            },
+                            BackgroundColor(crate::hud::item_ui::theme::FRAME_EDGE),
+                        ));
+                    });
+                });
+        }
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                padding: UiRect::top(menu_list::FRAME_PADDING.val()),
+                ..default()
+            })
+            .with_children(|rows| {
+                for (slot, row) in projection
+                    .rows
+                    .iter()
+                    .enumerate()
+                    .skip(start)
+                    .take(LIST_PAGE_ROWS)
+                {
+                    rows.spawn((
+                        Button,
+                        Row {
+                            sort: false,
+                            inactive: model.sort.is_some(),
+                            slot,
+                            selection: MenuRowSelection {
+                                projection: key,
+                                row: row.id,
+                            },
+                        },
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: menu_list::ROW_HEIGHT.val(),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|r| {
+                        let offset = active_row_offset(model.phase, slot == cursor);
+                        r.spawn((Pickable::IGNORE, row_content_plane()))
+                            .with_children(|content| {
+                                match resolved.ordinary_rows.get(&row.id) {
+                                    Some(OrdinaryLineArt::Glyphs(glyphs)) => {
+                                        let tint = ordinary_row_tint(
+                                            slot == cursor,
+                                            model.dim.get(slot).copied().unwrap_or(false),
+                                            model.manual_picked == Some(row.id),
+                                        );
+                                        for glyph in glyphs {
+                                            spawn_prepared(
+                                                content,
+                                                &glyph.element,
+                                                Vec2::new(34.0, 0.0) + offset + glyph.origin,
+                                                tint,
+                                                required,
+                                            );
+                                        }
+                                    }
+                                    _ => text(
+                                        content,
+                                        row.label.clone(),
+                                        34.0 + offset.x,
+                                        offset.y,
+                                        146.0,
+                                        spell_row_color(
+                                            slot == cursor,
+                                            model.dim.get(slot).copied().unwrap_or(false),
+                                            model.manual_picked == Some(row.id),
+                                        ),
+                                    ),
+                                }
+                                if let Some(icon) = resolved.icons.get(&row.id) {
+                                    spawn_prepared(
+                                        content,
+                                        icon,
+                                        Vec2::new(16.0, 0.0) + offset,
+                                        CATALOGUE_ICON_TINT,
+                                        required,
+                                    );
+                                }
+                            });
+                        if slot == cursor
+                            && matches!(
+                                model.phase,
+                                CataloguePhase::Browse
+                                    | CataloguePhase::ManualSource
+                                    | CataloguePhase::ManualDestination
+                            )
+                        {
+                            spawn_cursor_frames(r, art, Vec2::new(-16.0, -2.0), cursor_subtrees);
+                        }
+                    });
+                }
+            });
+    }
+}
+
+fn spawn_counter_panel(
+    surface: &mut ChildSpawnerCommands,
+    resolved: &ResolvedArt,
+    self_top: f32,
+    required: &mut Vec<Entity>,
+) {
+    let lines = &resolved.counter_lines;
+    if !lines.is_empty() {
+        let mut node = counter_panel_node(self_top);
+        if resolved.counter.is_none() {
+            node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
+        }
+        let mut panel = surface.spawn((CataloguePanel, node));
+        if resolved.counter.is_none() {
+            panel.insert(owned_body_chrome(false));
+        }
+        panel.with_children(|panel| {
+            if let Some(counter) = &resolved.counter {
+                spawn_prepared(panel, counter, Vec2::ZERO, 0x80808080, required);
+            }
+            for line in lines {
+                if let CounterLineArt::Glyphs(glyphs) = line {
+                    for glyph in glyphs {
+                        spawn_prepared(panel, &glyph.element, glyph.origin, 0x80808080, required);
+                    }
+                }
+            }
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: style::space::GUTTER.val(),
+                    padding: UiRect {
+                        left: menu_list::FRAME_PADDING.val(),
+                        right: menu_list::FRAME_PADDING.val(),
+                        top: menu_list::FRAME_PADDING.times(2.0).val(),
+                        ..default()
+                    },
+                    ..default()
+                })
+                .with_children(|rows| {
+                    for line in lines {
+                        match line {
+                            CounterLineArt::Glyphs(_) => {
+                                rows.spawn(Node {
+                                    height: menu_list::ROW_HEIGHT.val(),
+                                    flex_shrink: 0.0,
+                                    ..default()
+                                });
+                            }
+                            CounterLineArt::Compatibility { label, value } => {
+                                counter_row(rows, label, value);
+                            }
+                        }
+                    }
+                });
+        });
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn paint(
     mut commands: Commands,
@@ -1019,227 +1235,20 @@ fn paint(
                 ));
             }
             panel.with_children(|panel| {
-                if let Some(list) = &resolved.list {
-                    spawn_prepared(panel, list, Vec2::ZERO, 0x80808080, &mut required);
-                }
-                if projection.rows.is_empty() {
-                    panel.spawn((
-                        Text::new(model.empty.clone()),
-                        style::text_font(13.0),
-                        style::text_outline(),
-                        TextColor(Color::WHITE),
-                        Node {
-                            margin: UiRect {
-                                left: menu_list::FRAME_PADDING.times(2.0).val(),
-                                right: menu_list::FRAME_PADDING.times(2.0).val(),
-                                top: menu_list::ROW_HEIGHT.val(),
-                                ..default()
-                            },
-                            ..default()
-                        },
-                    ));
-                } else {
-                    let start = cursor.saturating_sub(LIST_PAGE_ROWS - 1);
-                    if let Some((top, height)) = super::list_view::thumb_geometry_for(
-                        start,
-                        projection.rows.len(),
-                        LIST_PAGE_ROWS,
-                    ) {
-                        panel
-                            .spawn(super::list_view::scrollbar_dock())
-                            .with_children(|dock| {
-                                dock.spawn((
-                                    Pickable::IGNORE,
-                                    Node {
-                                        width: super::list_view::scrollbar_track_width(),
-                                        align_self: AlignSelf::Stretch,
-                                        ..default()
-                                    },
-                                    BackgroundColor(crate::hud::item_ui::theme::CELL_BG),
-                                ))
-                                .with_children(|track| {
-                                    track.spawn((
-                                        Pickable::IGNORE,
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            left: Val::ZERO,
-                                            width: Val::Percent(100.0),
-                                            top: Val::Percent(top * 100.0),
-                                            height: Val::Percent(height * 100.0),
-                                            ..default()
-                                        },
-                                        BackgroundColor(crate::hud::item_ui::theme::FRAME_EDGE),
-                                    ));
-                                });
-                            });
-                    }
-                    panel
-                        .spawn(Node {
-                            width: Val::Percent(100.0),
-                            flex_direction: FlexDirection::Column,
-                            padding: UiRect::top(menu_list::FRAME_PADDING.val()),
-                            ..default()
-                        })
-                        .with_children(|rows| {
-                            for (slot, row) in projection
-                                .rows
-                                .iter()
-                                .enumerate()
-                                .skip(start)
-                                .take(LIST_PAGE_ROWS)
-                            {
-                                rows.spawn((
-                                    Button,
-                                    Row {
-                                        sort: false,
-                                        inactive: model.sort.is_some(),
-                                        slot,
-                                        selection: MenuRowSelection {
-                                            projection: key,
-                                            row: row.id,
-                                        },
-                                    },
-                                    Node {
-                                        width: Val::Percent(100.0),
-                                        height: menu_list::ROW_HEIGHT.val(),
-                                        flex_shrink: 0.0,
-                                        ..default()
-                                    },
-                                ))
-                                .with_children(|r| {
-                                    let offset = active_row_offset(model.phase, slot == cursor);
-                                    r.spawn((Pickable::IGNORE, row_content_plane()))
-                                        .with_children(|content| {
-                                            match resolved.ordinary_rows.get(&row.id) {
-                                                Some(OrdinaryLineArt::Glyphs(glyphs)) => {
-                                                    let tint = ordinary_row_tint(
-                                                        slot == cursor,
-                                                        model
-                                                            .dim
-                                                            .get(slot)
-                                                            .copied()
-                                                            .unwrap_or(false),
-                                                        model.manual_picked == Some(row.id),
-                                                    );
-                                                    for glyph in glyphs {
-                                                        spawn_prepared(
-                                                            content,
-                                                            &glyph.element,
-                                                            Vec2::new(34.0, 0.0)
-                                                                + offset
-                                                                + glyph.origin,
-                                                            tint,
-                                                            &mut required,
-                                                        );
-                                                    }
-                                                }
-                                                _ => text(
-                                                    content,
-                                                    row.label.clone(),
-                                                    34.0 + offset.x,
-                                                    offset.y,
-                                                    146.0,
-                                                    spell_row_color(
-                                                        slot == cursor,
-                                                        model
-                                                            .dim
-                                                            .get(slot)
-                                                            .copied()
-                                                            .unwrap_or(false),
-                                                        model.manual_picked == Some(row.id),
-                                                    ),
-                                                ),
-                                            }
-                                            if let Some(icon) = resolved.icons.get(&row.id) {
-                                                spawn_prepared(
-                                                    content,
-                                                    icon,
-                                                    Vec2::new(16.0, 0.0) + offset,
-                                                    CATALOGUE_ICON_TINT,
-                                                    &mut required,
-                                                );
-                                            }
-                                        });
-                                    if slot == cursor
-                                        && matches!(
-                                            model.phase,
-                                            CataloguePhase::Browse
-                                                | CataloguePhase::ManualSource
-                                                | CataloguePhase::ManualDestination
-                                        )
-                                    {
-                                        spawn_cursor_frames(
-                                            r,
-                                            &art,
-                                            Vec2::new(-16.0, -2.0),
-                                            &mut cursor_subtrees,
-                                        );
-                                    }
-                                });
-                            }
-                        });
-                }
+                spawn_list_body(
+                    panel,
+                    &resolved,
+                    &projection,
+                    &model,
+                    cursor,
+                    &art,
+                    &mut required,
+                    &mut cursor_subtrees,
+                );
             });
             controls::spawn_controls(surface, route, key, &model);
             if let Some(self_top) = self_top {
-                let lines = &resolved.counter_lines;
-                if !lines.is_empty() {
-                    let mut node = counter_panel_node(self_top);
-                    if resolved.counter.is_none() {
-                        node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
-                    }
-                    let mut panel = surface.spawn((CataloguePanel, node));
-                    if resolved.counter.is_none() {
-                        panel.insert(owned_body_chrome(false));
-                    }
-                    panel.with_children(|panel| {
-                        if let Some(counter) = &resolved.counter {
-                            spawn_prepared(panel, counter, Vec2::ZERO, 0x80808080, &mut required);
-                        }
-                        for line in lines {
-                            if let CounterLineArt::Glyphs(glyphs) = line {
-                                for glyph in glyphs {
-                                    spawn_prepared(
-                                        panel,
-                                        &glyph.element,
-                                        glyph.origin,
-                                        0x80808080,
-                                        &mut required,
-                                    );
-                                }
-                            }
-                        }
-                        panel
-                            .spawn(Node {
-                                width: Val::Percent(100.0),
-                                flex_direction: FlexDirection::Column,
-                                row_gap: style::space::GUTTER.val(),
-                                padding: UiRect {
-                                    left: menu_list::FRAME_PADDING.val(),
-                                    right: menu_list::FRAME_PADDING.val(),
-                                    top: menu_list::FRAME_PADDING.times(2.0).val(),
-                                    ..default()
-                                },
-                                ..default()
-                            })
-                            .with_children(|rows| {
-                                for line in lines {
-                                    match line {
-                                        CounterLineArt::Glyphs(_) => {
-                                            rows.spawn(Node {
-                                                height: menu_list::ROW_HEIGHT.val(),
-                                                flex_shrink: 0.0,
-                                                ..default()
-                                            });
-                                        }
-                                        CounterLineArt::Compatibility { label, value } => {
-                                            counter_row(rows, label, value);
-                                        }
-                                    }
-                                }
-                            });
-                    });
-                }
+                spawn_counter_panel(surface, &resolved, self_top, &mut required);
             }
         }
     });

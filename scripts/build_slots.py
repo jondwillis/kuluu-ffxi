@@ -16,6 +16,12 @@ DEFAULT_SLOTS = 2
 DEFAULT_NICE = 10
 TIMES = "build-times.jsonl"
 COMPILING = {"build", "b", "check", "c", "test", "t", "clippy", "bench", "doc", "rustc", "rustdoc"}
+# These commands write no binaries and usually end in under a minute. They take a light slot, so
+# they do not queue behind full builds.
+LIGHT = {"check", "c", "clippy"}
+DEFAULT_LIGHT_SLOTS = 2
+BUILD_LANE = "build-slot"
+LIGHT_LANE = "check-slot"
 
 
 def slot_count(environment=os.environ):
@@ -23,6 +29,24 @@ def slot_count(environment=os.environ):
     if count < 0:
         raise ValueError("KULUU_BUILD_SLOTS must be nonnegative")
     return count
+
+
+def light_slot_count(environment=os.environ):
+    """The number of light slots. With 0, check and Clippy queue with the builds."""
+    count = int(environment.get("KULUU_CHECK_SLOTS", DEFAULT_LIGHT_SLOTS))
+    if count < 0:
+        raise ValueError("KULUU_CHECK_SLOTS must be nonnegative")
+    return count
+
+
+def is_light(options):
+    """Whether the first compiling subcommand is check or Clippy."""
+    return next((argument in LIGHT for argument in options if argument in COMPILING), False)
+
+
+def light_jobs(cpus=None):
+    """A light build takes half the processors, and at least two. It is short, so it should not crawl."""
+    return max(2, (cpus or os.cpu_count() or 1) // 2)
 
 
 def nice_level(environment=os.environ):
@@ -71,8 +95,8 @@ def needs_slot(options):
 
 
 @contextlib.contextmanager
-def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr):
-    """Hold one of `slots` file locks. The kernel releases it when this process exits.
+def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr, lane=BUILD_LANE):
+    """Hold one of the `slots` file locks of `lane`. The kernel releases it when this process exits.
 
     A queued build repeats its line every `notice` seconds (default 60, or KULUU_BUILD_SLOT_NOTICE).
     """
@@ -85,7 +109,7 @@ def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr):
         while True:
             for index in range(slots):
                 try:
-                    stack.enter_context(hygiene.exclusive(directory / f"build-slot-{index}.lock", create=True))
+                    stack.enter_context(hygiene.exclusive(directory / f"{lane}-{index}.lock", create=True))
                     break
                 except hygiene.Busy:
                     continue
@@ -93,7 +117,8 @@ def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr):
                 # A periodic line keeps no-output watchdogs from ending a queued build.
                 now = time.monotonic()
                 if reported is None or (now - reported >= notice):
-                    print(f"build slots: all {slots} busy; waited {now - started:.0f} s", file=stream, flush=True)
+                    name = "build slots" if lane == BUILD_LANE else "check slots"
+                    print(f"{name}: all {slots} busy; waited {now - started:.0f} s", file=stream, flush=True)
                     reported = now
                 time.sleep(poll)
                 continue
@@ -102,15 +127,19 @@ def build_slot(directory, slots, *, poll=2.0, notice=None, stream=sys.stderr):
 
 
 @contextlib.contextmanager
-def other_slots_idle(directory, slots):
-    """Yield whether this process holds the only busy slot. Free slots stay locked until the block ends."""
+def other_slots_idle(directory, slots, light=0):
+    """Yield whether this process holds the only busy slot of both lanes.
+
+    Free slots stay locked until the block ends. `light` is the number of light slots.
+    """
     with contextlib.ExitStack() as stack:
         busy = 0
-        for index in range(slots):
-            try:
-                stack.enter_context(hygiene.exclusive(directory / f"build-slot-{index}.lock", create=True))
-            except (hygiene.Busy, OSError, ValueError):
-                busy += 1
+        for lane, count in ((BUILD_LANE, slots), (LIGHT_LANE, light)):
+            for index in range(count):
+                try:
+                    stack.enter_context(hygiene.exclusive(directory / f"{lane}-{index}.lock", create=True))
+                except (hygiene.Busy, OSError, ValueError):
+                    busy += 1
         yield busy <= 1
 
 
@@ -129,8 +158,9 @@ def session(options, environment=os.environ, extras=None):
     child = dict(environment)
     directory = storage.build_lease_directory(storage.ROOT)
     nice = lower_priority(nice_level(environment))
+    light = light_slot_count(environment) if is_light(options) else 0
     with mark_building(environment):
-        with _session(options, environment, slots, child, explicit, directory, nice, extras) as built:
+        with _session(options, environment, slots, child, explicit, directory, nice, extras, light) as built:
             yield built
 
 
@@ -147,24 +177,27 @@ def mark_building(environment):
 
 
 @contextlib.contextmanager
-def _session(options, environment, slots, child, explicit, directory, nice, extras=None):
+def _session(options, environment, slots, child, explicit, directory, nice, extras=None, light=0):
+    """`light` above 0 puts the command in the light lane with that many slots."""
     queued = time.time()
     reserved, admitted = wait_for_load(environment, niced=nice > 0)
     loaded = time.time()
     # A niced build yields to clients, so it may use every core.
     reserved = 0.0 if nice > 0 else reserved
+    share = light_jobs() if light else jobs(slots, reserved=reserved)
     if not explicit:
-        child["CARGO_BUILD_JOBS"] = str(jobs(slots, reserved=reserved) if admitted else 1)
+        child["CARGO_BUILD_JOBS"] = str(share if admitted else 1)
     # Test binaries start one thread per core unless told otherwise; keep them inside the job share.
     if "RUST_TEST_THREADS" not in environment:
-        child["RUST_TEST_THREADS"] = child.get("CARGO_BUILD_JOBS") or str(jobs(slots, reserved=reserved))
-    with build_slot(directory, slots):
+        child["RUST_TEST_THREADS"] = child.get("CARGO_BUILD_JOBS") or str(share)
+    with build_slot(directory, light or slots, lane=LIGHT_LANE if light else BUILD_LANE):
         started = time.time()
         try:
             yield child
         finally:
             record_times(directory, options, child, started - queued, time.time() - started,
-                         load_wait=loaded - queued, nice=nice, extras=extras)
+                         load_wait=loaded - queued, nice=nice,
+                         extras={**({"lane": "light"} if light else {}), **(extras or {})})
 
 
 def target_directory(options, environment):
@@ -183,6 +216,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
     `waited_s` is the whole wait. `load_wait_s` is its part before the host admitted the build, and `slot_wait_s`
     the part spent queued for a slot. `jobs` is "1" for a build that a quiet hold did not admit in time.
     `worktree` and `target` show whether a build reused a warm target. A failed write never fails the build.
+    `lane` is "light" for a check or Clippy run that took a light slot.
     `extras` adds fields. The compiler cache adds `cache_hits`, `cache_misses`, `cache_hit_rate` (null with no
     cacheable crate), `cache_miss_compile_s`, and `fresh_target` (the target directory was empty at the start).
     """

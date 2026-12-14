@@ -20,6 +20,10 @@ class WorkerActor(unittest.TestCase):
                         "bd update k-1 --claim"):
             self.assertIsNotNone(worker_actor.problem(command), command)
 
+    def test_the_denial_names_the_actor_the_worker_used_before(self):
+        self.assertIn("export BEADS_ACTOR=me-w3; ", worker_actor.problem("bd update k-1 --claim", "me-w3"))
+        self.assertIn("<coordinator>-w7", worker_actor.problem("bd update k-1 --claim"))
+
     def test_named_actors_reads_and_quoted_text_pass(self):
         for command in ("BEADS_ACTOR=me-w1 python3 scripts/lease.py release --all",
                         "bd update k-1 --claim --actor me-w2",

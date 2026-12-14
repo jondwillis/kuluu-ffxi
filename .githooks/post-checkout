@@ -1,0 +1,6 @@
+#!/bin/sh
+# Link a new worktree's .beads to the main checkout, so `bd` works there from the first command.
+# `git worktree add` runs this hook in the new worktree. A failure never fails the checkout.
+main=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd) || exit 0
+python3 "$main/scripts/checkout_root.py" --fix --root "$(git rev-parse --show-toplevel)" >/dev/null 2>&1
+exit 0

@@ -23,6 +23,8 @@ Clients preempt niced builds, so builds wait only for a quiet hold from `scripts
 `build-times.jsonl` records each build's worktree, target, load wait, slot wait, and run time.
 An explicit `-j`, `--jobs`, or `CARGO_BUILD_JOBS` value is preserved.
 Set `KULUU_BUILD_SLOTS` to change the number of slots. The value `0` disables the limit.
+`check` and Clippy runs take one of two light slots instead, so they do not queue behind builds and tests.
+Set `KULUU_CHECK_SLOTS` to change that number. The value `0` sends them back to the build slots.
 The slots are file locks in the lease directory, shared by all linked worktrees and harnesses.
 The operating system releases a slot when its wrapper process exits, including after a crash.
 Direct `cargo` commands bypass the limit.

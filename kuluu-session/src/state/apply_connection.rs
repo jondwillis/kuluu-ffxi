@@ -203,9 +203,11 @@ impl SessionState {
                     || self.conquest_points.is_some()
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
-                    || self.unity_info != Default::default();
+                    || self.unity_info != Default::default()
+                    || self.progression != Default::default();
                 self.roe_active_log = None;
                 self.unity_info = Default::default();
+                self.progression = Default::default();
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.synthesis_result = None;

@@ -84,12 +84,22 @@ def record(agent_id: str, actor: str, path: Path | None = None, now: float | Non
     os.replace(temporary, path)
 
 
-def problem(command: str) -> str | None:
+def problem(command: str, known: str | None = None) -> str | None:
+    """Return the denial text for an owned command without an actor. `known` is the actor this worker used before."""
     if OWNED.search(command) and not NAMED.search(command):
+        actor = known or "<coordinator>-w7"
         return ("This worker inherits the coordinator's BEADS_ACTOR, so this lease or claim would belong to the "
-                "coordinator. Prefix the command with your own actor, for example "
-                "`BEADS_ACTOR=<coordinator>-w7 python3 scripts/lease.py ...` (bead-cycle skill, Identity).")
+                f"coordinator. Run the same command again with `export BEADS_ACTOR={actor}; ` in front "
+                "(bead-cycle skill, Identity).")
     return None
+
+
+def known_actor(agent_id: str) -> str | None:
+    """The actor this subagent named in an earlier command, or None."""
+    try:
+        return load_map(map_path(), time.time()).get(agent_id, {}).get("actor")
+    except (OSError, ValueError):
+        return None
 
 
 def main() -> int:
@@ -106,7 +116,7 @@ def main() -> int:
             record(str(event["agent_id"]), actor)
         except OSError:
             pass
-    reason = problem(command)
+    reason = problem(command, known_actor(str(event["agent_id"])) if not actor else None)
     if reason:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))
