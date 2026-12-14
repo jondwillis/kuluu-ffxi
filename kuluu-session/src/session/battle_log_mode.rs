@@ -178,6 +178,11 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_PLAYER_DEFEATED_BY && (caster == self_id || on_self) {
         return Some(38);
     }
+    // Another player's death line (mode 44), observed in the paired trial of
+    // kuluu-next-f6s0.19.8.
+    if message_num == MSG_PLAYER_DEFEATED_BY {
+        return Some(44);
+    }
     let by_self = caster == self_id && !on_self;
     let caster_in_party = caster != self_id && party.contains(caster);
     let target_in_party = !on_self && party.contains(target);
@@ -283,7 +288,7 @@ mod tests {
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), None);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
     }
 
     #[test]
