@@ -14,6 +14,7 @@ pub mod command_feedback;
 pub mod command_surface;
 pub mod config_pages;
 pub mod config_submenus;
+pub mod connection_lost;
 pub mod conquest;
 pub mod conquest_area_notice;
 pub mod currencies;
@@ -898,6 +899,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_plugins((
         logout_flow::LogoutFlowPlugin,
+        connection_lost::ConnectionLostPlugin,
         idle_disconnect::IdleDisconnectPlugin,
     ));
     #[cfg(feature = "enhanced-shutdown-counter")]
