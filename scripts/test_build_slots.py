@@ -106,7 +106,7 @@ class BuildSlots(unittest.TestCase):
             with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
                 self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
             with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2", "KULUU_BUILD_NICE": "0"}) as environment:
-                self.assertEqual(environment["CARGO_BUILD_JOBS"], "6")
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "3")
 
     def test_jobs_leave_cores_to_running_clients(self):
         self.assertEqual(slots.jobs(2, cpus=8, reserved=3.0), 2)
