@@ -7,6 +7,8 @@
 //! Offsets count from the start of the string data and lengths include the
 //! zero byte that ends each string.
 
+use crate::le_read::{read_u16_le, read_u32_le};
+
 const MAGIC: &[u8; 8] = b"XISTRING";
 const HEADER_LEN: usize = 0x38;
 const ENTRY_COUNT_OFFSET: usize = 0x24;
@@ -131,16 +133,6 @@ pub mod format_text {
 /// install), Firesday first, in the order of the Vana'diel week.
 pub const WEEKDAY_NAME_FILE_ID: u32 = 57;
 
-fn read_u32(b: &[u8], o: usize) -> Option<usize> {
-    Some(u32::from_le_bytes(b.get(o..o + 4)?.try_into().ok()?) as usize)
-}
-
-fn read_u16(b: &[u8], o: usize) -> Option<usize> {
-    Some(usize::from(u16::from_le_bytes(
-        b.get(o..o + 2)?.try_into().ok()?,
-    )))
-}
-
 /// The strings of one table, without their ending zero byte.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct XiStringTable {
@@ -153,8 +145,8 @@ impl XiStringTable {
         if bytes.get(..MAGIC.len())? != MAGIC {
             return None;
         }
-        let count = read_u32(bytes, ENTRY_COUNT_OFFSET)?;
-        let index_size = read_u32(bytes, INDEX_SIZE_OFFSET)?;
+        let count = read_u32_le(bytes, ENTRY_COUNT_OFFSET)? as usize;
+        let index_size = read_u32_le(bytes, INDEX_SIZE_OFFSET)? as usize;
         if count.checked_mul(ENTRY_LEN)? > index_size {
             return None;
         }
@@ -162,8 +154,8 @@ impl XiStringTable {
         let entries = (0..count)
             .map(|i| {
                 let e = HEADER_LEN + i * ENTRY_LEN;
-                let offset = read_u32(bytes, e)?;
-                let len = read_u16(bytes, e + 4)?;
+                let offset = read_u32_le(bytes, e)? as usize;
+                let len = usize::from(read_u16_le(bytes, e + 4)?);
                 let raw = data.get(offset..offset.checked_add(len)?)?;
                 let end = raw.iter().position(|&b| b == 0).unwrap_or(raw.len());
                 Some(raw[..end].to_vec())

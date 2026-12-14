@@ -4189,7 +4189,7 @@ mod sub_target_pick_tests {
         }
     }
 
-    const SELF_ID: u32 = 0x0100_0001;
+    use crate::test_support::SELF_ID;
     const MOB_ID: u32 = 0x0200_0001;
     const MOB2_ID: u32 = 0x0200_0002;
     const PARTY_ID: u32 = 0x0100_0002;

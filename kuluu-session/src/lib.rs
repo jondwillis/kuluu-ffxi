@@ -22,6 +22,8 @@ pub mod goal_store;
 pub mod inbound_injection;
 pub mod local_menu;
 mod raw_text;
+#[cfg(test)]
+mod test_support;
 
 pub mod lobby_client;
 pub mod lobby_wire;

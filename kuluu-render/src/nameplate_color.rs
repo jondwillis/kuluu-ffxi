@@ -511,7 +511,7 @@ mod tests {
     use super::*;
     use kuluu_snapshot::{Entity, EntityKind, Vec3};
 
-    const SELF_ID: u32 = 0x0100_0001;
+    use crate::test_support::SELF_ID;
     const MATE_ID: u32 = 0x0100_0002;
     const STRANGER_ID: u32 = 0x0100_0003;
 

@@ -4638,7 +4638,7 @@ pub(crate) mod tests {
     }
 
     fn position_update_session() -> (DialogSession, EventTrigger) {
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         const EVENT: u16 = 221;
         let block = selected_event(
             NPC,
@@ -4673,9 +4673,9 @@ pub(crate) mod tests {
     /// research/XiEvents/OpCodes/0x0042.md
     #[test]
     fn cancel_disarm_opcodes_flow_into_the_first_frame() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
 
         fn begin_with(program: Vec<u8>) -> Begin {
             let block = ffxi_dat::event_dat::EventBlock {
@@ -4733,9 +4733,9 @@ pub(crate) mod tests {
     /// follows it still waits for one.
     #[test]
     fn auto_prompt_frames_advance_on_the_session_clock() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
 
         fn session_with(entries: &[&[u8]]) -> (DialogSession, EventTrigger) {
             let block = ffxi_dat::event_dat::EventBlock {
@@ -4807,9 +4807,9 @@ pub(crate) mod tests {
     /// any authored auto-advance leaves the frame up.
     #[test]
     fn manual_frames_never_advance_on_the_session_clock() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         let block = ffxi_dat::event_dat::EventBlock {
             actor: NPC,
             event_ids: vec![EVENT],
@@ -4853,9 +4853,9 @@ pub(crate) mod tests {
     /// post-dismissal hold outlives every tick this test runs.
     #[test]
     fn message_closed_fires_exactly_once_per_up_down_transition() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
 
         let block = ffxi_dat::event_dat::EventBlock {
             actor: NPC,
@@ -4932,9 +4932,9 @@ pub(crate) mod tests {
     /// outlives every tick this test runs.
     #[test]
     fn answering_a_menu_closes_its_frame() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
 
         let block = ffxi_dat::event_dat::EventBlock {
             actor: NPC,
@@ -5062,9 +5062,9 @@ pub(crate) mod tests {
 
     #[test]
     fn extscheduler_hold_parks_until_the_renderer_reports_done() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         const KEY: [u8; 4] = *b"abcd";
         // 0x5B file operand 5 -> band 0 -> dat id 32109.
         // research/XiEvents/OpCodes/0x005B.md
@@ -5134,9 +5134,9 @@ pub(crate) mod tests {
 
     #[test]
     fn zone_scheduler_hold_parks_until_the_renderer_reports_done() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         const KEY: [u8; 4] = *b"mov1";
         let frames = 60u16;
         let (_dir, root) = motion_dat_root(
@@ -5237,9 +5237,9 @@ pub(crate) mod tests {
     }
 
     fn schedulor_session(program: Vec<u8>) -> DialogSession {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         let block = selected_event(NPC, EVENT, program, vec![]);
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(ZONE);
@@ -5252,9 +5252,9 @@ pub(crate) mod tests {
     }
 
     fn schedulor_trigger() -> EventTrigger {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 503;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         EventTrigger {
             mode: 0,
             event_zone: ZONE,
@@ -5273,7 +5273,7 @@ pub(crate) mod tests {
     /// research/XiEvents/OpCodes/0x002C.md
     #[test]
     fn schedulor_hold_parks_until_the_renderer_reports_done() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const KEY: [u8; 4] = *b"kue0";
         let mut program = vec![0x2C];
         program.extend(NPC.to_le_bytes()); // actor1 @1
@@ -5311,7 +5311,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_repeated_schedulor_issue_needs_one_report_per_issue() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const KEY: [u8; 4] = *b"kue0";
         // Two 0x2C issues of the same key, then the 0x53: each 13-byte opcode
         // carries its own actor1 @1 / actor2 @5 / key @9.
@@ -5358,7 +5358,7 @@ pub(crate) mod tests {
     /// report: the deadline sweep in the tick releases the hold instead.
     #[test]
     fn schedulor_hold_releases_on_its_deadline_without_a_report() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const KEY: [u8; 4] = *b"kue0";
         let mut program = vec![0x2C];
         program.extend(NPC.to_le_bytes()); // actor1 @1
@@ -5469,9 +5469,9 @@ pub(crate) mod tests {
 
     #[test]
     fn full_call_stacks_keep_the_session_open_until_explicit_cleanup() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 9002;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         let trigger = || EventTrigger {
             mode: 0,
             event_zone: ZONE,
@@ -5584,7 +5584,7 @@ pub(crate) mod tests {
 
     #[test]
     fn session_plans_wildcard_participants_before_driving_the_scene() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         let mut hide = vec![0x4E, 1];
         hide.extend((NPC + 1).to_le_bytes());
         hide.push(0);
@@ -5785,9 +5785,9 @@ pub(crate) mod tests {
     /// and the error line instead of pinning the player.
     #[test]
     fn yield_forever_stalls_and_cancels_with_the_error_line() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 9002;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         let block = ffxi_dat::event_dat::EventBlock {
             actor: NPC,
             event_ids: vec![EVENT],
@@ -5853,7 +5853,7 @@ pub(crate) mod tests {
     /// (research/XiEvents/OpCodes/0x001F.md).
     #[test]
     fn a_walk_longer_than_the_hold_grace_runs_to_its_goal_instead_of_stalling() {
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         const EVENT: u16 = 9004;
         // Speed 13 (1.3 yalms/s) over a 13-yalm goal: a 10 s walk, well past
         // HOLD_FINISH_GRACE (5 s).
@@ -5924,9 +5924,9 @@ pub(crate) mod tests {
 
     #[test]
     fn unanswered_tag_stalls_and_cancels_with_the_error_line() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 9003;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         const OP_SUBMAP: u8 = 0xA6;
         for program in [vec![0x43, 0x00, 0x43, 0x01, 0x21], vec![OP_SUBMAP, 0, 0x21]] {
             let block = ffxi_dat::event_dat::EventBlock {
@@ -5990,9 +5990,9 @@ pub(crate) mod tests {
     /// produces no stall and no error line.
     #[test]
     fn displayed_menu_frame_does_not_stall() {
-        const NPC: u32 = 0x010E_6032;
+        use crate::test_support::NPC;
         const EVENT: u16 = 9004;
-        const ZONE: u16 = 248;
+        use crate::test_support::ZONE;
         // 0x24 menu (ref0, default ref1) + QUERYWAIT + END.
         let program = vec![0x24, 0x00, 0x80, 0x01, 0x80, 0x00, 0x00, 0x25, 0x21];
         let block = ffxi_dat::event_dat::EventBlock {
