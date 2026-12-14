@@ -1,0 +1,18 @@
+{
+  "actor": "implement-6f5f-w26",
+  "recorded": "2026-12-14",
+  "bead": "kuluu-next-w7r7.9",
+  "label": "synthetic provider (local slot 2; not LSB-produced behaviour). Reference pin 4cb22de1, game 30261102_0, baseline profile. Kuluu debug build of branch worktree-agent-add64c7a25da5d753 (180a60f0a plus the specular-element layer of this commit), build/implement-6f5f-w26/kuluu-bin sha256 077beecd6f321da5, --menu-profile baseline, minimal-ui. Characters Surveyfivr (reference) and Surveyfivn (Kuluu).",
+  "recipe": "synthetic_provider.py local 2 synmob --zone 105 --model 9; !addtime 1980 (reference); !zone 105; !pos -720 -17 113 105 twice; !synmob from the reference only. One Synmob 17209344, look [9]. Melee frames p1, p2. Idle frames p4: '!hide' on both sides, then '!exec GetMobByID(17209344):disengage()'; the mob drops enmity and stands idle. Frames build/implement-6f5f-w26/f (not in Git). Clock 10:31 to 10:33, daylight.",
+  "camera": "camera_view.py reference --pitch -0.25 --look-rot 224 --start-rot 0 (open loop); camera_view.py kuluu --pitch -0.25 --look-rot 224 --distance 3. The Kuluu view is still pitched slightly higher (mountain line visible).",
+  "measure": "Pixels in a box around the mob with B > R + 15 and B >= G; quartiles of B/R and the median luminance. The same metric on the w44 m2 frames (before this change) is given for comparison.",
+  "results": {
+    "w44_before_melee_m2": {"reference_br": [1.26, 1.33, 1.39], "kuluu_br": [1.24, 1.66, 1.81], "reference_luma": 157, "kuluu_luma": 136},
+    "melee_p1": {"reference_br": [1.15, 1.19, 1.24], "kuluu_br": [1.19, 1.25, 1.3], "reference_luma": 200, "kuluu_luma": 186},
+    "idle_p4": {"reference_br": [1.16, 1.21, 1.27], "kuluu_br": [1.17, 1.23, 1.29], "reference_luma": 199, "kuluu_luma": 197}
+  },
+  "reference": "Translucent pale blue-white shards with bright environment highlights and a central glare, in melee and idle.",
+  "kuluu": "Translucent pale blue-white shards with the same environment highlights; white core and sparkle star. The saturated blue is gone. The central glare is somewhat smaller than the reference's.",
+  "verdict": "Body matched within the 0.9 tolerance in idle and melee (hue median 1.23 against 1.21 idle; shape, translucency and highlights agree). The chase row was already matched. Not checked: the Blizzaga cast flash and Pruina model 437 (kuluu-next-w7r7.81).",
+  "side_note": "With '!hide' the reference draws its own GM-hidden character translucent; Kuluu draws it opaque. GM-only state; not scored here."
+}

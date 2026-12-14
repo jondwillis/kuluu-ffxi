@@ -1,0 +1,48 @@
+{
+  "actor": "implement-6f5f-w26",
+  "recorded": "2026-12-14",
+  "bead": "kuluu-next-w7r7.9",
+  "label": "Specular-element particle class: draw state, environment layer and sec2 0x55 use",
+  "method": "Static reading of the pinned recomp (reference/xi-on-anything pin 4cb22de1, generated tree build/reference-november, game 30261102_0). Observable behaviour in prose and numbers only; no generated code is copied.",
+  "class_selection": {
+    "rule": "A D3m-mesh element whose generator setup sets render-state flag 0x01000000 (ffxi_dat RENDER_STATE_SPECULAR_ELEMENT 0x0100 in the upper half) is built as its own element class. The 0x200000 and 0x100000 setup classes take precedence; without the flag the plain D3m class is used.",
+    "overridden_behaviour": "Its own constructor, destructor, kind query (kind 7), per-frame draw preparation and draw."
+  },
+  "sec2_0x55": {
+    "requires": "Only an element of the specular class accepts the record; other elements ignore it.",
+    "texture": "The record's texture link (DatId at payload +12, resolved by the loader) is the environment texture. With no texture the element draws without the layer. A texture whose name starts with '!sp' uses clamped addressing; any other wraps.",
+    "colour": "Payload bytes +28..+31 (B, G, R, A).",
+    "flags": "Bits 0..2 of payload +32. Bit 0: rotate by the record's vector, and use the colour as authored. Bit 1: also rotate by the camera's view rotation. Bit 2: no reader found.",
+    "vector": "Payload +0..+11, three angles in radians.",
+    "floats_10_30": "Payload +20 and +24 (10.0 and 30.0 corpus-wide) are stored on the element but no reader was found in the draw or draw preparation. No visible role is known."
+  },
+  "draw_preparation": {
+    "lighting": "Lighting is turned off for every specular element, whatever its own lighting bit.",
+    "fog": "Fog is turned off for every specular element, whatever its own fog bit.",
+    "colour_scaling": "With flags bit 0 clear, each RGB channel of the 0x55 colour becomes element-colour byte x colour byte / 128 (saturated). With bit 0 set the colour is used as authored.",
+    "texture_copy": "Unless the colour is exactly 0x80808080, the environment texture is first drawn into an offscreen copy with RGB = MODULATE2X(texture, colour) and alpha = MODULATE4X(texture alpha, colour alpha). The copy is bound in its place. For colour 0x80808080 the texture is bound directly. Net RGB gain per channel: 2 x byte / 255 (about 1.004 for 0x80)."
+  },
+  "draw": {
+    "texturefactor": "TEXTUREFACTOR is the element colour (the same value the census reads at element +0xF8, scaled by the distance fade). No blend byte 0x44 promotion of the factor alpha is applied in this class. The Ice Elemental's ele0/bit0/bit1 factor is 0x80808080.",
+    "base_stages_three_stage_device": "Stage 0: MODULATE2X(texture, diffuse) on colour and alpha. Stage 1: MODULATE2X(current, TEXTUREFACTOR) colour; alpha MODULATE4X(current, TEXTUREFACTOR), or SELECTARG1 for blend byte 0x64 or the ignore-texture-alpha bit. This equals the plain textured D3m table.",
+    "base_stages_two_stage_device": "When the device reports two or fewer stages: stage 0 MODULATE2X(texture, diffuse) colour and MODULATE4X alpha; no TEXTUREFACTOR stage; the environment stage is stage 1. Not expected on the recomp's Metal device; not checked live.",
+    "environment_stage": "MODULATEALPHA_ADDCOLOR(current, environment texture): colour = current.rgb + current.a x env.rgb, saturated. Alpha = SELECTARG1(current), unchanged.",
+    "texture_coordinates": "Generated per vertex from the camera-space normal (TCI CAMERASPACENORMAL, NORMALIZENORMALS on), with a 3-component texture transform. The first two transformed components are u and v.",
+    "texture_matrix": "Rotation R from three angles. Bit 0 set: (-vector.x, -(vector.y + pi/2), -vector.z). Bit 0 clear: (0, -pi/2, 0). The rotation helper multiplies the Z, Y and X rotations so a row vector is turned about Z first, then Y, then X; in column form R = Rx(a1) Ry(a2) Rz(a3), each a standard right-handed axis rotation. Bit 1 set: the matrix is R times the view matrix with its translation cleared (camera object +0xD4, which copies the view matrix passed to SetTransform VIEW).",
+    "mesh_without_texture": "A mesh resource whose texture byte is 0 draws through a one-stage base table plus the environment stage; not observed for the Ice Elemental."
+  },
+  "ice_elemental_model_9": {
+    "specular_generators": ["ele0", "bit0", "bit1", "bit6", "bit7"],
+    "ele0_0x55": "texture kori, colour (128,128,128,255), flags 3, vector (-0.524, 0, -0.541), floats 10/30",
+    "expected_effect": "Unlit vertex colour through the base stages, then about + alpha x kori.rgb: the shards brighten toward white where kori is bright."
+  },
+  "uncertainty": [
+    "The view-rotation term (flags bit 1) is applied to a camera-space coordinate. Kuluu maps it through the DAT frame (x, -y, -z) into Bevy world space before its view rotation. The handedness of that mapping is not checked against a live frame.",
+    "Device stage count and the mesh texture byte were read statically, not live.",
+    "Specular rotation and colour keyframe tracks (sec2 0x59..0x5F) can animate the vector and colour; Kuluu does not apply them yet."
+  ],
+  "kuluu_implementation": {
+    "owner": "kuluu-render particle_sim::specular with FfxiParticleMaterial (ParticleSpecular uniform, bindings 4..6) and ffxi_particle.wesl specular_add",
+    "baseline_checks": "Paired Ice Elemental capture (w30 recipe, zone 105). Compare shard hue (blue/red ratio, reference about 1.3 to 1.5) and brightness; other particle families are unchanged when the flag is absent."
+  }
+}

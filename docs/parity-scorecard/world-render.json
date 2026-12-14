@@ -4641,13 +4641,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ice_elemental (Batallia Downs Ice_Elemental 17207475): model and idle pose",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.9"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "Reference draws a soft translucent pale-blue crystal; Kuluu draws an opaque saturated white star in idle, approach and melee frames. Owned by kuluu-next-w7r7.9."
+   "status": "matched",
+   "evidence": "docs/monster-paired-ice-elemental-implement-6f5f-w26-20261214.json | frames build/implement-6f5f-w26/f (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/implement-6f5f-w26/kuluu-bin sha256 077beecd6f321da5 --menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), implement-6f5f-w26 2026-12-14 | docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Paired re-trial after the specular-element layer: both draw translucent pale blue-white shards with environment highlights in idle and melee (B/R median 1.21 ref, 1.23 Kuluu idle). Kuluu central glare is somewhat smaller; within tolerance."
   },
   {
    "family": "world-render",
@@ -4666,10 +4662,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.9"
+    "kuluu-next-w7r7.81"
    ],
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "At the cast the reference shows a large white flash at the caster; Kuluu shows dark-blue ice spikes around the player and no flash. The cast lines print in both chats. A spell visual in single frames, so state timing may explain it; recorded with kuluu-next-w7r7.9 for a dense-frame comparison."
+   "reason": "At the cast the reference shows a large white flash at the caster; Kuluu shows dark-blue ice spikes around the player and no flash. The cast lines print in both chats. A spell visual in single frames, so state timing may explain it; recorded with kuluu-next-w7r7.9 for a dense-frame comparison. Not re-checked by implement-6f5f-w26 2026-12-14; owner moved to kuluu-next-w7r7.81."
   },
   {
    "family": "world-render",
@@ -6992,10 +6988,10 @@
    "family": "world-render",
    "scenario": "Monster family ice_elemental (Batallia Downs Pruina 17207719, models 9 and 437): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7.9",
+   "bead": "kuluu-next-w7r7.81",
    "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Reproduced on this actor: reference draws a translucent pale-blue crystal, Kuluu an opaque white starburst. Death matches (body removed within about 3 s).",
+   "reason": "Reproduced on this actor: reference draws a translucent pale-blue crystal, Kuluu an opaque white starburst. Death matches (body removed within about 3 s). implement-6f5f-w26 2026-12-14: model 9 (Synmob) body now matches (docs/monster-paired-ice-elemental-implement-6f5f-w26-20261214.json); Pruina and model 437 not re-paired; owner kuluu-next-w7r7.81.",
    "identity": "november"
   },
   {
@@ -18376,19 +18372,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same round dark-brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.16 s against 4.09 s). The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 371) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }

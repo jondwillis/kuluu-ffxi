@@ -56,6 +56,9 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
                     "fade_far": e.fade_near_far.map(|(_, far)| far),
                     "fade_radius": e.fade_radius,
                     "uv": e.uv.to_array(),
+                    "scale": e.scale.to_array(),
+                    "parent_scale": e.parent_scale.to_array(),
+                    "factor": e.factor.to_array(),
                 })
             })
             .collect();

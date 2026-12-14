@@ -1,0 +1,37 @@
+{
+  "actor": "implement-0013-w44",
+  "recorded": "2026-12-12",
+  "bead": "kuluu-next-w7r7.9",
+  "label": "synthetic provider (local slot 3; not LSB-produced behaviour). Reference pin 4cb22de1, game 30261102_0, baseline profile. Kuluu debug build of worktree branch worktree-agent-ad536d2e0d1fff29c at 348b9f2cf plus the census extension in this commit. Characters Surveyfivr (reference) and Surveyfivn (Kuluu).",
+  "recipe": "synthetic_provider.py local 3 synmob --zone 105 --model 9; !addtime 1980; !pos -720 -17 113 105 twice; !synmob sent from the reference only, so one Synmob (17209344, look [9]) spawned at about (-718.14, 112.64), ground y -17.26. Frames m1 and m2 in build/implement-0013-w44/f (not in Git).",
+  "camera": "Frame m2: both sides turned to look-rot 224 and pitch -0.25 with camera_view.py; Kuluu distance 3.0. The avatar sits at the same screen place on both sides. The Kuluu view is pitched slightly higher (mountain line visible), so the mob draws about 80 px (720p) higher on screen.",
+  "reference": {
+    "census": "reference_particle_census.py --elements, extended in this commit to read the element scale at +0xEC and the D3DCOLOR at +0xF8 (signatures at VA 0x10044DCB and 0x1004FE68 matched live).",
+    "elements": {
+      "ele_/ele0": {"scale": [1.2, 1.2, 1.4], "color_argb": "80808080"},
+      "ele_/bit0": {"scale": [1.2, 1.2, 1.5], "color_argb": "80808080"},
+      "ele_/bit1": {"scale": [1.2, 1.2, 1.4], "color_argb": "80808080"},
+      "ele_/tub0": {"scale": [0.2, 0.2, 1.0], "color_argb": "80808080"},
+      "ele_/mwa0": {"scale": [0.608, 0.608, 1.083], "color_argb": "79323232"}
+    },
+    "static_draw": "The element draw sets the matrix diagonal from the +0xEC scale, multiplies it by the generator model-fit vector when the generator nibble at +0x37 is set (0 for every ele_ generator here), then applies the rotation. Kuluu builds the same product: template point times (scale.x, scale.y, depth scale) times model fit.",
+    "shard_pixels_m2": [[137, 170, 195], [117, 127, 152], [137, 154, 172], [131, 145, 184], [123, 147, 172]]
+  },
+  "kuluu": {
+    "census": "particle_census with elements:true over key-drive, extended in this commit with scale, parent_scale and factor per element.",
+    "elements": {
+      "ele_/ele0": {"scale": [1.2, 1.2, 1.4], "parent_scale": [1, 1, 1], "factor": [0.502, 0.502, 0.502, 1.0]},
+      "ele_/bit0": {"scale": [1.2, 1.2, 1.5], "parent_scale": [1, 1, 1], "factor": [0.502, 0.502, 0.502, 1.0]},
+      "ele_/bit1": {"scale": [1.2, 1.2, 1.4], "parent_scale": [1, 1, 1], "factor": [0.502, 0.502, 0.502, 1.0]},
+      "ele_/tub0": {"scale": [0.2, 0.2, 1.0], "parent_scale": [1, 1, 1], "factor": [0.502, 0.502, 0.502, 0.502]}
+    },
+    "shard_pixels_m2": [[117, 139, 223], [104, 127, 203], [94, 104, 156], [134, 181, 225], [132, 151, 197]]
+  },
+  "verdict": {
+    "spike_length": "Not a scale defect. The live element scales are equal on both sides, the parent scale is 1, and the static matrix order matches. At the near-matched m2 camera the long lower spike measures about 167 px (reference) against at least 180 px (Kuluu), about 1.1x, not 1.7x. The w39 1.7x came from the unmatched camera, where the Kuluu mob stood farther away. The remaining excess is inside the pitch mismatch of m2.",
+    "shard_colour": "Still different. Reference shards are pale blue-grey with near-white edges and a large central glare. Kuluu shards are a saturated blue: blue/red is about 1.3 to 1.5 in the reference and about 1.9 in Kuluu. Cause: ele0, bit0, bit1, bit6 and bit7 set the specular-element flag (setup 0x01000000) with a 0x55 SpecularParams record (env texture kori, colour 128,128,128,255, flags 3, floats 10.0 and 30.0, vector [-0.524, 0, -0.541]). Kuluu parses specular_element and specular but no renderer reads them, so these meshes draw as plain lit D3m without the kori layer.",
+    "factor_alpha": "Kuluu reports factor alpha 1.0 for the specular-element meshes and 0.502 for tub0; the reference stores 0x80 alpha for all. Not yet shown to change the drawn result (opaque meshes); check with the specular draw.",
+    "rows": "No scorecard row moved. The colour difference is outside the 0.9 tolerance."
+  },
+  "next_check": "Statically locate the specular-element class draw in the pin 4cb22de1 recomp: start from the setup handler that tests flag 0x01000000 and follow the constructed element vtable to its draw. Record how it binds the 0x55 texture (stage, coordinate source, colour operation) and what the 10.0/30.0 floats and the vector do. Then implement the kori layer in kuluu-render and re-trial at a matched camera (match the Kuluu pitch to the reference first)."
+}
