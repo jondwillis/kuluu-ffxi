@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-2z6w.9.14.2.14",
+ "scope": "Live per-frame readback of actor table records on the reference across equipment changes, zone changes and logout. Reference only. Guest addresses stay in the private observer.",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game_build": "30261102_0",
+  "server": "private local slot 1 (ephemeral)",
+  "clients": "two reference clients, baseline profile, accounts sv3ref/sv3nat copies, characters Surveythrr (A) and Surveythrn (B), same zone"
+ },
+ "method": "A frame event handler walks the 0x900 actor table slots every frame and logs a row only when the tuple (record pointer, +0xA0 pointer, +0x120, +0x12c, look words, vtable) differs from the previous frame. The packet_in event logs each incoming packet id with the frame counter. A driver sent GM lines to client A and drained both observers every 0.3 s.",
+ "corrections": [
+  "The look block is not at entity +0x250 in this build: that area read zero for the player and a second PC. The nine component u16 are at record +0x100..+0x10f (word pairs 0x30002008 0x50004000 0x703e6000 0x800a for body 8, shield 0x3e, ranged 0xa). The earlier static note named +0x250 as the constructor argument source; the live record keeps the look at +0x100.",
+  "Record +0xA0 holds a pointer to the model object (the same value xi.game.entity returns as ActorPointer). The model object holds a copy of the record near its +0xA50, so the two pointers differ by a constant only when read from the player's own model."
+ ],
+ "observations": [
+  {
+   "id": "look-change-is-one-frame-after-packet",
+   "finding": "For every equipment change, the look words change on the first frame after the packet frame. Player: packet 0x51 (with 0x50 equip list) at frame F, look row at F+1 (168/169, 4217/4218, 4567/4568, 4905/4906, 5256/5257, 6472/6473, 6810/6811). Other PC: packet 0x0d at F, look row at F+1 (195/196, 4578/4579, 4921/4922, 5269/5270, 6484/6485, 6825/6826). The record pointer stayed the same in all 13 changes.",
+   "evidence": "build/w-z214/eq-*.jsonl, eq3-*.jsonl, eq4-*.jsonl"
+  },
+  {
+   "id": "model-pointer-stable-on-later-changes",
+   "finding": "The +0xA0 model pointer stayed the same in 12 of 13 look changes (body, sub, ranged, head-less toggles, both player and other PC). It changed once: the player's first look change after login (body 0x2008 to 0x2000, frame 169, pointer 0xe8b5ee0 to 0xe8ae0c0 in that run). Later identical body changes (frames 6473 and 6811) kept the pointer.",
+   "caveat": "Whether the first change is a login-time rebuild or a body-class rebuild is not separated. Body change at frames 6473 and 6811 did not replace the model, so a body change alone does not."
+  },
+  {
+   "id": "zone-change-clears-all-slots",
+   "finding": "Zone change: player record rows cleared (pointer 0) for the player and the other PC at frame F+6 after packet 0x0b (8103 to 8109, 85 to 100, 9147 to 9154 for 21 NPC and PC slots, 1084 to 1095). New records have new record and model pointers (record 0xe8b6930 to 0xe7f4010; model 0xe8ae0c0 to 0xe7f35c0). The player's new record appears 13 frames after packet 0x0d (8199 to 8212). NPC slots appear 183 frames after the zone packet (8382) in one frame batch.",
+   "evidence": "build/w-z214/zn-*.jsonl, join-*.jsonl"
+  },
+  {
+   "id": "other-pc-departure-releases-model-keeps-record",
+   "finding": "When the other PC leaves (zone change or logout), an observer sees packet 0x0d at frame F and, on frame F+1, the record keeps its pointer while the +0xA0 model pointer reads 0 and +0x120 gains 0x4000 (0x40000200 to 0x40004000). In 60 s after logout the record was not cleared.",
+   "evidence": "zn-B.jsonl (frames 8079, 8080), lo2-B.jsonl (frames 1069, 1070)"
+  },
+  {
+   "id": "logout-clear",
+   "finding": "Logout of the observed client: packet 0x0b, all own slots cleared 11 to 14 frames later (10588 to 10602, 1084 to 1095).",
+   "evidence": "lo-A.jsonl, lo2-A.jsonl"
+  },
+  {
+   "id": "flags-during-equipment",
+   "finding": "The +0x120 and +0x12c words did not change on any equipment change. They changed at zone-in (0x20000000 to 0x20300000 at new records) and at other-PC departure (+0x120 0x4000).",
+   "evidence": "all traces"
+  }
+ ],
+ "limits": [
+  "The frame rate fell to about 6 to 12 frames per second under load, so frame distances are counted in game frames, not time.",
+  "A main-hand weapon equip (item 19746) produced no look change on either client and is not counted.",
+  "Only record pointers and model pointers were compared. Object identity inside the model (resource references) was not read.",
+  "Paired Kuluu comparison stays in kuluu-next-2z6w.9.14. No Kuluu client was run."
+ ],
+ "receipts": {
+  "artifact_dir": "artifacts/w-z214-actor-replacement (git-ignored); samples in build/w-z214 (git-ignored)",
+  "sha256": {
+   "base.jsonl": "7d04efc314cc0cb45927536d9ee3f6d86eab686b7c4bd2dd3447ba5527b68005",
+   "base2.jsonl": "01e85f744e2b9b99f8719dbabc6d92aefd4abbbe9000a2fba7842a7e4ef72e06",
+   "eq-A.jsonl": "74da1f981b91b7fd364f49a3a324a94a5b9a6941ab9b2f3adc56ed635ef9f29b",
+   "eq-B.jsonl": "dd0cc2a9167ff4795a07f8cfc7d7a65f0e2a00e0f53551d34f92aa7cd9bbcc9e",
+   "eq-events.jsonl": "2178f8834d81dceab8b2a3b8cf327e1df9c2889a0057ddebdf16e73b9877e7df",
+   "eq2-A.jsonl": "515b7b722a121564a7dd924362006750e04f6d36deb90f8d90dc847e421c3c49",
+   "eq2-B.jsonl": "5cdeff7f9cba51c60806f6fa8760cd71f1eea539e5582607ad35ad3f315e2a22",
+   "eq2-events.jsonl": "79aa1ed68d268ec37f2f466d1689a998df1c1114881f1b10b2301734d9e082ac",
+   "eq3-A.jsonl": "510e2310265ad8be6b01465695b5717b535effddc3dce50cad2446aa8a10afeb",
+   "eq3-B.jsonl": "d3a7270f4ab3ca7b8d5fa82c9d0c220f8f8cfd611d8858dffad73f0168e12904",
+   "eq3-events.jsonl": "fa1092e54c79d09f724e30f88cd511a44ab2ad58dc40888c3446e370505dc0b6",
+   "eq4-A.jsonl": "b9d4f952bfd9cd36366b119ae49b0069263ce8331385c667190911891433733e",
+   "eq4-B.jsonl": "8983773333e6e9cbef7255e3dd7031895aaa4ca5f8b95ec09e4a5f284ab3f06f",
+   "eq4-events.jsonl": "5aae52b4d624f01b6395799dc6b20241193bc897a435885837157df97e31ee2a",
+   "join-A.jsonl": "8fb679b40f9ca8bb4dd9209628e576261af15f96a8dc4911b2ab77acfe6b8b16",
+   "join-B.jsonl": "530652d56fcf2d7608c3dc2ac0640fa726822064aa566a5ce1b6580d175a750c",
+   "join-events.jsonl": "e6cd70fea70859ae7d620b9c4ee8b67718edf08e8c70377aa7964645a6c083c2",
+   "lo-A.jsonl": "a61a60fb38a2d4a8ca0e247b12044f9e75d983006ca7c8cbc029581938647e72",
+   "lo-B.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "lo-events.jsonl": "aa10d35b5be9294c47309ef361f02cd21511e13091ea0f30f175b638a3423537",
+   "lo2-A.jsonl": "6fe7626ef842e383b55bf1c6f858d737a401507fd93d58732c4f412b4a8e3853",
+   "lo2-B.jsonl": "5d2f09efc43d3a20d508d62c1fb58dae4870c1458b161a6a6dc039212241422b",
+   "lo2-events.jsonl": "e7c904cc688e692ecb7476a4130d190131a3d7c37a714805e734627105924c7c",
+   "zn-A.jsonl": "9ef317f2029a9f126d1406ca051c2059bda5ae8f3a28ee662ccb87922dce60bd",
+   "zn-B.jsonl": "1bf8ee8ff2d590728a6961811eea5e027acb8f753bb1f9a22fbbf9849af5ce5b",
+   "zn-events.jsonl": "e2e4f93065ca0f799b0be97431e324c48997b32ab289a39684e92a2d7b47c44b",
+   "show.py": "c557c33d148dca37e634a498a48155ddd4385791905e9fa4cdc658649769c3d0",
+   "frame_observer.py": "98f236d01ead424032d85bb02713aa5512369959057a531b4ed670f16c086015",
+   "drive.py": "c0ab187716fc4132769f11c9cd16a3c55992bd77ba57ab59f3bbd65ccfa1daf2"
+  }
+ }
+}
