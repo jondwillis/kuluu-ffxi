@@ -589,7 +589,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         None | Some(9 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         Some(121 | 127 | 131 | 136 | 138) => ECHO_TEXT_COLOR,
-        Some(123) => Color::srgb_u8(255, 127, 177),
+        Some(123) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
@@ -599,7 +599,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // approximate. Own misses (21) and recovery (31) are unobserved and
         // keep the battle colour.
         Some(20 | 29) => Color::WHITE,
-        Some(28) => Color::srgb_u8(255, 163, 196),
+        Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
         Some(21 | 31) => ACTION_TEXT_COLOR,
         // A third party's hits and misses (40, 41) were Battle lines and keep
         // the battle colour; their colour was not observed.
@@ -607,10 +607,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(40 | 41 | 52 | 65) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
-        Some(36) => Color::srgb_u8(255, 255, 96),
+        Some(36) => OWN_DEFEAT_COLOR,
         // The player's own "was defeated by" line: pink glyph samples
         // (255,132,187) in the paired trial of kuluu-next-f6s0.19.7.
-        Some(38) => Color::srgb_u8(255, 132, 187),
+        Some(38) => DEFEATED_BY_COLOR,
         // Another player's "was defeated by" line: white glyph samples
         // (255,255,255) in the paired trial of kuluu-next-f6s0.19.8.
         Some(44) => Color::WHITE,
@@ -622,17 +622,26 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // A party member's miss (26) and a monster's miss on a member (33)
         // read white (docs/combat-gm-paired-observations-20261201.json).
         Some(25 | 26 | 33) => Color::WHITE,
-        Some(32) => Color::srgb_u8(255, 200, 238),
-        Some(37) => Color::srgb_u8(240, 231, 199),
+        Some(32) => MONSTER_HIT_ON_MEMBER_COLOR,
+        Some(37) => MEMBER_DEFEAT_COLOR,
         Some(208) => Color::srgb_u8(224, 183, 255),
         // A trust's own line; mid-glyph sample of the reference's cyan
         // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
         Some(210) => Color::srgb_u8(142, 255, 255),
-        Some(GAME_MESSAGE_FAINT_LOG_MODE) => Color::srgb_u8(220, 214, 222),
+        Some(GAME_MESSAGE_FAINT_LOG_MODE) => FAINT_GAME_MESSAGE_COLOR,
         Some(_) => return None,
     })
 }
 const GAME_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
+
+// Mid-glyph colours of the observed game-message modes in `game_message_color`.
+const REFUSAL_MESSAGE_COLOR: Color = Color::srgb_u8(255, 127, 177);
+const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 163, 196);
+const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 96);
+const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
+const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 200, 238);
+const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
+const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(220, 214, 222);
 
 /// The event message that holds for input. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
@@ -2256,12 +2265,9 @@ mod tests {
         assert_eq!(game_message_color(Some(25)), Some(Color::WHITE));
         assert_eq!(
             game_message_color(Some(32)),
-            Some(Color::srgb_u8(255, 200, 238))
+            Some(MONSTER_HIT_ON_MEMBER_COLOR)
         );
-        assert_eq!(
-            game_message_color(Some(37)),
-            Some(Color::srgb_u8(240, 231, 199))
-        );
+        assert_eq!(game_message_color(Some(37)), Some(MEMBER_DEFEAT_COLOR));
         for mode in [26, 33] {
             assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
         }
@@ -2276,19 +2282,13 @@ mod tests {
         assert_eq!(game_message_color(Some(29)), Some(Color::WHITE));
         assert_eq!(
             game_message_color(Some(28)),
-            Some(Color::srgb_u8(255, 163, 196))
+            Some(MONSTER_HIT_ON_PLAYER_COLOR)
         );
         for mode in [21, 31] {
             assert_eq!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
         }
-        assert_eq!(
-            game_message_color(Some(36)),
-            Some(Color::srgb_u8(255, 255, 96))
-        );
-        assert_eq!(
-            game_message_color(Some(38)),
-            Some(Color::srgb_u8(255, 132, 187))
-        );
+        assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
+        assert_eq!(game_message_color(Some(38)), Some(DEFEATED_BY_COLOR));
         for mode in [121, 131] {
             assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
         }
@@ -4130,8 +4130,8 @@ mod tests {
         };
         assert_eq!(channel_color(greeting), Color::WHITE);
         assert_eq!(channel_color(time_left), SERVER_MESSAGE_TEXT_COLOR);
-        assert_eq!(channel_color(faint), Color::srgb_u8(220, 214, 222));
-        assert_eq!(channel_color(refusal), Color::srgb_u8(255, 127, 177));
+        assert_eq!(channel_color(faint), FAINT_GAME_MESSAGE_COLOR);
+        assert_eq!(channel_color(refusal), REFUSAL_MESSAGE_COLOR);
         assert_eq!(
             channel_color(unobserved),
             channel_color(ChatChannel::System)
