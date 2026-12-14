@@ -1,0 +1,70 @@
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -103,7 +103,7 @@
+ static const char* g_cap_path;
+ static void scene_forget(GfxTex* t);
+ static FILE* g_cap;
+-static uint32_t g_cap_esp, g_cap_frame, g_cap_n;
++static uint32_t g_cap_esp, g_cap_frame, g_cap_n, g_cap_left;
+ static uint32_t g_cap_at[32], g_cap_nat; /* <path>.at: draws after which the target is dumped */
+ static void cap_present(void);
+ static void scene_present(void);
+@@ -3107,6 +3107,13 @@
+     if (!g_cap_path)
+         return;
+     ++g_cap_frame;
++    if (g_cap && g_cap_left > 1)
++    {
++        --g_cap_left;
++        g_cap_n = 0;
++        fprintf(g_cap, "frame %u\n", g_cap_frame);
++        return;
++    }
+     if (g_cap)
+     {
+         fclose(g_cap), g_cap = NULL;
+@@ -3115,8 +3122,6 @@
+         remove(go);
+         return;
+     }
+-    if (g_cap_frame % 30)
+-        return;
+     char go[1024];
+     snprintf(go, sizeof go, "%s.go", g_cap_path);
+     FILE* f = fopen(go, "rb");
+@@ -3125,6 +3130,10 @@
+     fclose(f);
+     g_cap = fopen(g_cap_path, "w");
+     g_cap_n = 0;
++    {
++        const char* fr = getenv("FFXI_DRAWLOG_FRAMES");
++        g_cap_left = fr ? (uint32_t)atoi(fr) : 1;
++    }
+     g_cap_nat = 0;
+     char at[1024];
+     snprintf(at, sizeof at, "%s.at", g_cap_path);
+@@ -3184,8 +3193,24 @@
+     g_cap_inset = 0;
+     fprintf(f, " z %u/%u func %u fog %u/%u lit %u caster %u water %u", d->depth.zenable, d->depth.zwrite, d->depth.zfunc, d->fs.fog,
+         d->vs.fog_vertex, d->vs.lighting, d->caster, d->water);
++    fprintf(f, " tf %08x zbias %u tss1 %u(%x,%x) a%u(%x,%x) cull %u", crs[60], crs[47], g_dev.cur.tss[1][1], g_dev.cur.tss[1][2],
++        g_dev.cur.tss[1][3], g_dev.cur.tss[1][4], g_dev.cur.tss[1][5], g_dev.cur.tss[1][6], crs[22]);
+     if (!d->vs.rhw)
+     {
++        const float* W = g_dev.cur.xf[24];
++        fprintf(f, " wsc %.3f %.3f %.3f", sqrtf(W[0] * W[0] + W[1] * W[1] + W[2] * W[2]),
++            sqrtf(W[4] * W[4] + W[5] * W[5] + W[6] * W[6]), sqrtf(W[8] * W[8] + W[9] * W[9] + W[10] * W[10]));
++    }
++    if (d->vs.el[GFX_R_DIFFUSE].used && !up_data)
++    {
++        uint32_t st = d->vs.el[GFX_R_DIFFUSE].stream;
++        Obj* b = obj(g_dev.cur.stream[st]);
++        uint32_t at = first * g_dev.cur.stride[st] + (uint32_t)d->u.offset[GFX_R_DIFFUSE];
++        if (b && b->mem && at + 4 <= b->size)
++            fprintf(f, " dif0 %08x", rd32(b->mem + at));
++    }
++    if (!d->vs.rhw)
++    {
+         const float* P = g_dev.cur.xf[3];
+         const float* V = g_dev.cur.xf[2];
+         const float* W = g_dev.cur.xf[24];
