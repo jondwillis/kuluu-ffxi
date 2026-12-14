@@ -452,6 +452,7 @@ impl MzbCollisionGeometry {
 
 /// Height where the vertical line through `point` (x, z) crosses a triangle.
 /// A triangle seen edge-on from above has no crossing.
+#[cfg(test)]
 fn vertical_crossing(vertices: &[Vec3; 3], point: Vec2) -> Option<f32> {
     let (height, min_weight) = vertical_crossing_weights(vertices, point)?;
     (min_weight >= 0.0).then_some(height)

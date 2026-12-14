@@ -1010,7 +1010,7 @@ mod menu_dispatch_tests {
         let mut stack = MenuStack::default();
         stack.push(MenuKind::Root);
         stack.current_mut().unwrap().cursor = trade;
-        let mut confirm = |stack: &mut MenuStack, scene: &mut SceneState| {
+        let confirm = |stack: &mut MenuStack, scene: &mut SceneState| {
             confirm_menu_at_cursor(
                 stack,
                 scene,

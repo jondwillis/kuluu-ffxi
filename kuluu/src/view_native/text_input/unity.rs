@@ -584,9 +584,11 @@ mod tests {
     #[test]
     fn the_unity_pages_show_the_current_unity_and_setting() {
         let (mut app, _rx) = app();
-        let mut values = kuluu_snapshot::UnityInfoValues::default();
-        values.members = [Some([1; 12]); 2];
-        values.points = [Some([1; 12]); 2];
+        let values = kuluu_snapshot::UnityInfoValues {
+            members: [Some([1; 12]); 2],
+            points: [Some([1; 12]); 2],
+            ..Default::default()
+        };
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -630,9 +632,11 @@ mod tests {
         app.insert_resource(UnityInfoPresentationAvailable);
         app.update();
         assert!(app.world().resource::<UnityInfoView>().values.is_empty());
-        let mut values = kuluu_snapshot::UnityInfoValues::default();
-        values.personal = Some(2);
-        values.partial_personal = Some(1);
+        let mut values = kuluu_snapshot::UnityInfoValues {
+            personal: Some(2),
+            partial_personal: Some(1),
+            ..Default::default()
+        };
         let mut members = [1u32; 12];
         members[0] = 264;
         let points = |list: [u32; 11]| {
@@ -684,9 +688,11 @@ mod tests {
             ]
         );
         assert!(app.world().resource::<UnityInfoView>().values.is_empty());
-        let mut values = kuluu_snapshot::UnityInfoValues::default();
-        values.members = [Some([1; 12]); 2];
-        values.points = [Some([1; 12]); 2];
+        let values = kuluu_snapshot::UnityInfoValues {
+            members: [Some([1; 12]); 2],
+            points: [Some([1; 12]); 2],
+            ..Default::default()
+        };
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -699,9 +705,11 @@ mod tests {
     fn no_unity_shows_none_and_dashes_on_the_ranking_rows() {
         let (mut app, _rx) = app();
         app.insert_resource(UnityInfoPresentationAvailable);
-        let mut values = kuluu_snapshot::UnityInfoValues::default();
-        values.members = [Some([0; 12]); 2];
-        values.points = [Some([0; 12]); 2];
+        let values = kuluu_snapshot::UnityInfoValues {
+            members: [Some([0; 12]); 2],
+            points: [Some([0; 12]); 2],
+            ..Default::default()
+        };
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -727,9 +735,11 @@ mod tests {
         assert_eq!(standing_text(1, 5_000_000), "1  999999pt");
         assert_eq!(standing_text(2, 41), "2  41pt");
         assert_eq!(standing_text(0, 0), "--");
-        let mut values = kuluu_snapshot::UnityInfoValues::default();
-        values.members = [Some([1; 12]); 2];
-        values.points = [Some([0; 12]); 2];
+        let values = kuluu_snapshot::UnityInfoValues {
+            members: [Some([1; 12]); 2],
+            points: [Some([0; 12]); 2],
+            ..Default::default()
+        };
         let rows = info_values(&values, 3);
         assert_eq!(rows[0].1, "--");
         assert_eq!(rows[1].1, "--");
