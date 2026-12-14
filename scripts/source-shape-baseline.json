@@ -10,7 +10,7 @@
     "ffxi-vocab": 1,
     "kuluu": 6,
     "kuluu-render": 19,
-    "kuluu-session": 4
+    "kuluu-session": 3
    },
    "files": {
     "ffxi-actor/src/named_motion/tests.rs": 1,
@@ -32,7 +32,7 @@
     "kuluu-render/src/sun_moon.rs": 1,
     "kuluu-render/tests/actor_pose_capture.rs": 1,
     "kuluu-render/tests/nameplate_capture.rs": 1,
-    "kuluu-session/src/session/mod.rs": 3,
+    "kuluu-session/src/session/mod.rs": 2,
     "kuluu-session/src/state.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
     "kuluu/src/view_native/input.rs": 1,
@@ -88,7 +88,7 @@
    "crates": {
     "kuluu": 32,
     "kuluu-render": 92,
-    "kuluu-session": 8
+    "kuluu-session": 6
    },
    "files": {
     "kuluu-render/src/actor_arrival.rs": 3,
@@ -145,7 +145,7 @@
     "kuluu-render/src/target_cursor.rs": 2,
     "kuluu-render/src/zone_clouds.rs": 4,
     "kuluu-session/src/lib.rs": 2,
-    "kuluu-session/src/session/mod.rs": 5,
+    "kuluu-session/src/session/mod.rs": 3,
     "kuluu-session/tests/common/mod.rs": 1,
     "kuluu/src/lib.rs": 2,
     "kuluu/src/main.rs": 2,

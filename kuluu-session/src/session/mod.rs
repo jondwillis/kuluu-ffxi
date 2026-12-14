@@ -32,6 +32,8 @@ pub(crate) use battle_text::{
     MSG_BASIC_CANNOT_ON_THAT_TARGET, MSG_BASIC_TOO_FAR_AWAY, MSG_BASIC_WAIT_LONGER,
 };
 mod codec;
+mod context;
+use context::MapConnectionContext;
 mod combat_popups;
 mod guild_shop;
 mod key_items;
@@ -623,112 +625,118 @@ async fn run_map_session(
     // disconnecting mid-zone-in.
     const FLOOD_DRAIN_CAP: std::time::Duration = std::time::Duration::from_secs(8);
     let flood_deadline = std::time::Instant::now() + FLOOD_DRAIN_CAP;
-    let mut server_last_seq: u16 = 0;
-    let mut total_subs = 0usize;
-    let mut pending_event_end: Vec<(u32, u16, u16)> = Vec::new();
+    let server_last_seq: u16 = 0;
+    let total_subs = 0usize;
+    let pending_event_end: Vec<(u32, u16, u16)> = Vec::new();
     let mut blue_magic_receipts = BlueMagicReceiptScope::new(iteration == 1);
     blue_magic_receipts.start(bootstrap.char_id, event_tx);
-    let mut vana_clock = ServerVanaClock::default();
+    let vana_clock = ServerVanaClock::default();
     // Scoped owner of everything an event script's cues change; see
     // `CutsceneScope`. Declared with the session so every exit path out of it
     // — including the bootstrap flood — releases through the same object.
-    let mut cutscene = crate::event_dialog::CutsceneScope::default();
-    let mut self_act_index: Option<u16> = None;
-    let mut name_cache: std::collections::HashMap<u32, String> = Default::default();
+    let cutscene = crate::event_dialog::CutsceneScope::default();
+    let self_act_index: Option<u16> = None;
+    let name_cache: std::collections::HashMap<u32, String> = Default::default();
 
-    let mut target_cache: std::collections::HashMap<u16, u32> = Default::default();
+    let target_cache: std::collections::HashMap<u16, u32> = Default::default();
 
-    let mut kind_cache: std::collections::HashMap<u32, CachedEntityKind> = Default::default();
+    let kind_cache: std::collections::HashMap<u32, CachedEntityKind> = Default::default();
 
-    let mut claim_cache: std::collections::HashMap<u32, u32> = Default::default();
+    let claim_cache: std::collections::HashMap<u32, u32> = Default::default();
 
-    let mut npc_name_resolver = NpcNameResolver::new(cfg.dat_root.clone());
-    let mut emote_text_resolver = EmoteTextResolver::new(cfg.dat_root.clone());
+    let npc_name_resolver = NpcNameResolver::new(cfg.dat_root.clone());
+    let emote_text_resolver = EmoteTextResolver::new(cfg.dat_root.clone());
     let autotranslate_names = cfg
         .dat_root
         .as_deref()
         .map(ffxi_dat::autotranslate_names::InstalledNames::open_from_root)
         .unwrap_or_default();
     let area_names = crate::area_line::AreaNames::open(cfg.dat_root.as_ref());
-    let mut sysmes_resolver = treasure::SysMesResolver::new(cfg.dat_root.clone());
-    let mut mes_basic_resolver = MesBasicResolver::new(cfg.dat_root.clone());
-    let mut treasure_pool = treasure::TreasurePool::default();
+    let sysmes_resolver = treasure::SysMesResolver::new(cfg.dat_root.clone());
+    let mes_basic_resolver = MesBasicResolver::new(cfg.dat_root.clone());
+    let treasure_pool = treasure::TreasurePool::default();
 
-    let mut name_miss_dedup: std::collections::HashMap<
+    let name_miss_dedup: std::collections::HashMap<
         (u32, crate::state::NameMissKind),
         std::time::Instant,
     > = Default::default();
-    let mut current_zone_id: u16 = 0;
+    let current_zone_id: u16 = 0;
 
-    let mut self_pos = Position::default();
+    let self_pos = Position::default();
 
-    let mut self_pos_seeded = false;
+    let self_pos_seeded = false;
 
     // Set by drain_zone_flood when ENTERZONE (s2c 0x008) lands inside a flood;
     // consumed by keepalive_loop to fire the post-GAMEOK handshake.
     // vendor/server/src/map/packets/s2c/0x008_enterzone.cpp
-    let mut enterzone_seen = false;
+    let enterzone_seen = false;
 
-    let mut flood_in_mog_house = false;
+    let flood_in_mog_house = false;
 
-    let mut mog = SelfMogState::default();
+    let mog = SelfMogState::default();
 
-    let mut flood_shop = ShopSession::default();
-    let mut spell_recasts =
+    let flood_shop = ShopSession::default();
+    let spell_recasts =
         ReceivedSpellRecasts::new(bootstrap.char_id, spell_metadata, event_tx.clone());
 
-    let mut flood_zone_messages: Vec<(u16, Vec<u8>)> = Vec::new();
+    let flood_zone_messages: Vec<(u16, Vec<u8>)> = Vec::new();
     // The character's config word, seeded by the login packet inside the flood and refreshed by
     // each s2c 0x0B4; a toggle command reads it (see `track_config_word`).
-    let mut config_flags: u32 = 0;
+    let config_flags: u32 = 0;
     // The race byte of the character's own appearance, from s2c 0x051 (see `track_self_race`).
-    let mut self_race: Option<u8> = None;
+    let self_race: Option<u8> = None;
+    let mut ctx = MapConnectionContext {
+        event_tx: event_tx.clone(),
+        self_char_id: bootstrap.char_id,
+        character_name: bootstrap.char_name.to_string(),
+        server_last_seq,
+        total_subs,
+        enterzone_seen,
+        flood_zone_messages,
+        config_flags,
+        self_race,
+        pending_event_end,
+        cutscene,
+        self_act_index,
+        name_cache,
+        target_cache,
+        kind_cache,
+        claim_cache,
+        name_miss_dedup,
+        current_zone_id,
+        self_pos,
+        self_pos_seeded,
+        npc_name_resolver,
+        emote_text_resolver,
+        sysmes_resolver,
+        mes_basic_resolver,
+        treasure_pool,
+        was_in_mog_house: flood_in_mog_house,
+        mog,
+        shop_session: flood_shop,
+        spell_recasts,
+        zoneline_spawn_fallback: spawn_fallback,
+        blue_magic_receipts,
+        vana_clock,
+    };
     let self_login_received = drain_zone_flood(
         map,
-        flood_deadline,
-        false,
-        None,
-        &mut server_last_seq,
-        &mut total_subs,
-        &mut self_pos_seeded,
-        &mut enterzone_seen,
-        event_tx,
-        &mut pending_event_end,
-        &mut cutscene,
-        bootstrap.char_id,
-        bootstrap.char_name,
-        &mut self_act_index,
-        &mut name_cache,
-        &mut target_cache,
-        &mut kind_cache,
-        &mut claim_cache,
-        &mut name_miss_dedup,
-        &mut current_zone_id,
-        &mut self_pos,
-        &mut npc_name_resolver,
-        &mut emote_text_resolver,
-        &autotranslate_names,
-        &mut sysmes_resolver,
-        &mut mes_basic_resolver,
-        &mut treasure_pool,
-        &mut flood_in_mog_house,
-        &mut mog,
-        &mut flood_shop,
-        &mut spell_recasts,
-        spawn_fallback,
-        &mut flood_zone_messages,
+        &mut ctx,
+        FloodDrain {
+            names: &autotranslate_names,
+            deadline: flood_deadline,
+            break_on_idle: false,
+            ack_at_send: None,
+        },
         chat_receipts,
-        &mut blue_magic_receipts,
-        &mut vana_clock,
-        &mut config_flags,
-        &mut self_race,
     )
     .await;
+    ctx.zoneline_spawn_fallback = None;
     tracing::info!(
         iteration,
-        total_subs,
-        server_last_seq,
-        self_pos_seeded,
+        total_subs = ctx.total_subs,
+        server_last_seq = ctx.server_last_seq,
+        self_pos_seeded = ctx.self_pos_seeded,
         "zone-in flood drained"
     );
     // The self-position seed (CHAR_PC) is the only hard bootstrap requirement:
@@ -737,10 +745,10 @@ async fn run_map_session(
     // the voyage timing but rides a second datagram behind the zone-in burst, so
     // it is not a hard gate — if it did not land in the pre-GAMEOK drain it is
     // still processed opportunistically by the keepalive loop (handle_sub_packet).
-    if !self_pos_seeded {
+    if !ctx.self_pos_seeded {
         tracing::warn!(
             iteration,
-            current_zone_id,
+            current_zone_id = ctx.current_zone_id,
             "zone-in flood ended without a self-position seed (no CHAR_PC for self \
              before deadline) — outbound POS suppressed until a CHAR_PC for self lands"
         );
@@ -748,8 +756,8 @@ async fn run_map_session(
     if !self_login_received {
         tracing::info!(
             iteration,
-            total_subs,
-            server_sync = server_last_seq,
+            total_subs = ctx.total_subs,
+            server_sync = ctx.server_last_seq,
             "self 0x00A LOGIN not in the pre-GAMEOK drain (voyage timing deferred \
              to the keepalive loop)"
         );
@@ -757,62 +765,11 @@ async fn run_map_session(
 
     let mut sub_seq: u16 = map_client::BOOTSTRAP_SUB_SYNC.wrapping_add(1);
 
-    /// Each c2s below is followed by a quiescence drain of the server's reply:
-    /// parse() advances server_packet_id once per processed c2s and stamps that
-    /// value on its response, so the next send must carry the ack observed in
-    /// that reply — firing back-to-back with one captured ack gets every send
-    /// after the first eaten by the retransmit guard above.
-    macro_rules! quiesce {
-        () => {
-            drain_zone_flood(
-                map,
-                std::time::Instant::now() + FLOOD_DRAIN_CAP,
-                true,
-                Some(server_last_seq),
-                &mut server_last_seq,
-                &mut total_subs,
-                &mut self_pos_seeded,
-                &mut enterzone_seen,
-                event_tx,
-                &mut pending_event_end,
-                &mut cutscene,
-                bootstrap.char_id,
-                bootstrap.char_name,
-                &mut self_act_index,
-                &mut name_cache,
-                &mut target_cache,
-                &mut kind_cache,
-                &mut claim_cache,
-                &mut name_miss_dedup,
-                &mut current_zone_id,
-                &mut self_pos,
-                &mut npc_name_resolver,
-                &mut emote_text_resolver,
-                &autotranslate_names,
-                &mut sysmes_resolver,
-                &mut mes_basic_resolver,
-                &mut treasure_pool,
-                &mut flood_in_mog_house,
-                &mut mog,
-                &mut flood_shop,
-                &mut spell_recasts,
-                spawn_fallback,
-                &mut flood_zone_messages,
-                chat_receipts,
-                &mut blue_magic_receipts,
-                &mut vana_clock,
-                &mut config_flags,
-                &mut self_race,
-            )
-            .await;
-        };
-    }
-
     // The server ignores these requests until it has placed the character in
     // the zone, and its first zone-in datagram follows that step. A slow zone
     // load can outlast the drain; the keepalive loop then sends the requests
     // after its first fresh datagram.
-    let zone_in_requests_deferred = total_subs == 0;
+    let zone_in_requests_deferred = ctx.total_subs == 0;
     let mut group_list_deferred = false;
     if zone_in_requests_deferred {
         tracing::info!(
@@ -831,13 +788,13 @@ async fn run_map_session(
         // roster itself, so only the first zone-in asks for it.
         if iteration > 1 {
             tracing::info!("zone hop; the server pushes the roster, no 0x076 GROUP_LIST_REQ");
-        } else if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
+        } else if ctx.pending_event_end.is_empty() && !ctx.mog.zone_in_event_queued() {
             payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
         } else {
             group_list_deferred = true;
             tracing::info!(
-                pending_events = pending_event_end.len(),
+                pending_events = ctx.pending_event_end.len(),
                 "in-event at zone-in; deferring 0x076 GROUP_LIST_REQ until the event clears"
             );
         }
@@ -850,11 +807,11 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
-        map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+        map.send_encrypted(&payload, datagram_header_id(sub_seq), ctx.server_last_seq)
             .await?;
         tracing::info!(
             sub_seq,
-            ack = server_last_seq,
+            ack = ctx.server_last_seq,
             "sent 0x00C GAMEOK, 0x076, 0x061 CLISTATUS and 0x118 in one datagram (zone-in)"
         );
     }
@@ -868,12 +825,12 @@ async fn run_map_session(
     // InZone needs the self position seed: without it the session cannot
     // spawn the player. A seed that lands later completes the same
     // announcement from the keepalive loop.
-    let pending_in_zone = if self_pos_seeded {
+    let pending_in_zone = if ctx.self_pos_seeded {
         announcement.publish(
             event_tx,
-            &mog,
-            current_zone_id,
-            accepted_link_diagnostics(map, server_last_seq, sub_seq, 0),
+            &ctx.mog,
+            ctx.current_zone_id,
+            accepted_link_diagnostics(map, ctx.server_last_seq, sub_seq, 0),
         );
         None
     } else {
@@ -883,50 +840,25 @@ async fn run_map_session(
 
     keepalive_loop(
         map,
-        sub_seq,
-        server_last_seq,
-        pending_event_end,
-        group_list_deferred,
-        zone_in_requests_deferred,
-        iteration > 1,
-        cutscene,
-        bootstrap.char_id,
-        bootstrap.char_name.to_string(),
-        current_zone_id,
-        self_act_index,
-        cmd_rx,
-        event_tx.clone(),
-        cfg.event_end,
-        name_cache,
-        target_cache,
-        kind_cache,
-        claim_cache,
-        name_miss_dedup,
-        self_pos,
-        self_pos_seeded,
-        enterzone_seen,
-        pending_in_zone,
-        npc_name_resolver,
-        emote_text_resolver,
-        autotranslate_names,
-        sysmes_resolver,
-        mes_basic_resolver,
-        treasure_pool,
-        mog,
-        flood_zone_messages,
-        spell_table,
-        spell_recasts,
-        crate::search_client::SearchEndpoint {
-            host: cfg.server.clone(),
-            port: cfg.search_port,
+        ctx,
+        KeepaliveStart {
+            sub_seq,
+            group_list_deferred,
+            zone_in_requests_deferred,
+            zone_hop: iteration > 1,
+            event_end: cfg.event_end,
+            pending_in_zone,
+            autotranslate_names,
+            spell_table,
+            search_endpoint: crate::search_client::SearchEndpoint {
+                host: cfg.server.clone(),
+                port: cfg.search_port,
+            },
+            request_server_message: iteration == 1,
         },
+        cmd_rx,
         pending_key_items_seen,
         chat_receipts,
-        blue_magic_receipts,
-        vana_clock,
-        config_flags,
-        self_race,
-        iteration == 1,
     )
     .await
 }
@@ -1016,63 +948,35 @@ fn should_break_flood(break_on_idle: bool, self_pos_seeded: bool) -> bool {
 /// exactly the next fresh ack and there is no reason to keep waiting for idle.
 /// Every received datagram refreshes `*server_last_seq` so the next c2s can
 /// carry a fresh ack (see parse()'s retransmit guard).
-#[allow(clippy::too_many_arguments)]
-async fn drain_zone_flood(
-    map: &MapClient,
+/// When a zone-in drain stops.
+struct FloodDrain<'a> {
+    names: &'a ffxi_dat::autotranslate_names::InstalledNames,
     deadline: std::time::Instant,
     break_on_idle: bool,
+    /// The ack the last c2s carried; a datagram stamped differently proves the server took it.
     ack_at_send: Option<u16>,
-    server_last_seq: &mut u16,
-    total_subs: &mut usize,
-    self_pos_seeded: &mut bool,
-    enterzone_seen: &mut bool,
-    event_tx: &EventSender,
-    pending_event_end: &mut Vec<(u32, u16, u16)>,
-    cutscene: &mut crate::event_dialog::CutsceneScope,
-    self_char_id: u32,
-    self_char_name: &str,
-    self_act_index: &mut Option<u16>,
-    name_cache: &mut std::collections::HashMap<u32, String>,
-    target_cache: &mut std::collections::HashMap<u16, u32>,
-    kind_cache: &mut std::collections::HashMap<u32, CachedEntityKind>,
-    claim_cache: &mut std::collections::HashMap<u32, u32>,
-    name_miss_dedup: &mut std::collections::HashMap<
-        (u32, crate::state::NameMissKind),
-        std::time::Instant,
-    >,
-    current_zone_id: &mut u16,
-    self_pos: &mut Position,
-    npc_name_resolver: &mut NpcNameResolver,
-    emote_text: &mut EmoteTextResolver,
-    autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
-    sysmes: &mut treasure::SysMesResolver,
-    mes_basic: &mut MesBasicResolver,
-    pool: &mut treasure::TreasurePool,
-    was_in_mog_house: &mut bool,
-    mog: &mut SelfMogState,
-    shop: &mut ShopSession,
-    spell_recasts: &mut ReceivedSpellRecasts,
-    zoneline_spawn_fallback: Option<Vec3>,
-    flood_zone_messages: &mut Vec<(u16, Vec<u8>)>,
+}
+
+async fn drain_zone_flood(
+    map: &MapClient,
+    ctx: &mut MapConnectionContext,
+    drain: FloodDrain<'_>,
     chat_receipts: &mut ChatReceiptScope,
-    blue_magic_receipts: &mut BlueMagicReceiptScope,
-    vana_clock: &mut ServerVanaClock,
-    config_flags: &mut u32,
-    self_race: &mut Option<u8>,
 ) -> bool {
     let mut self_login_received = false;
-    while std::time::Instant::now() < deadline {
+    while std::time::Instant::now() < drain.deadline {
         match tokio::time::timeout(std::time::Duration::from_millis(500), map.recv_decrypted())
             .await
         {
             Ok(Ok(buf)) => {
                 let header = framing::Header::read(&buf[..framing::FFXI_HEADER_SIZE]);
-                *server_last_seq = header.id_and_size;
+                ctx.server_last_seq = header.id_and_size;
                 for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
-                    *total_subs += 1;
+                    ctx.total_subs += 1;
                     if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
-                        if flood_zone_messages.len() < FLOOD_ZONE_MESSAGE_MAX {
-                            flood_zone_messages.push((sub.opcode, sub.data.to_vec()));
+                        if ctx.flood_zone_messages.len() < FLOOD_ZONE_MESSAGE_MAX {
+                            ctx.flood_zone_messages
+                                .push((sub.opcode, sub.data.to_vec()));
                         } else {
                             tracing::warn!(
                                 opcode = format!("{:#05X}", sub.opcode),
@@ -1083,57 +987,30 @@ async fn drain_zone_flood(
                     }
                     if sub.opcode == ffxi_proto::map::s2c::LOGIN {
                         self_login_received |= decode::ServerLogin::decode(sub.data)
-                            .is_ok_and(|login| login.unique_no == self_char_id);
+                            .is_ok_and(|login| login.unique_no == ctx.self_char_id);
                     }
-                    track_config_word(sub.opcode, sub.data, config_flags);
-                    track_self_race(sub.opcode, sub.data, self_race);
+                    track_config_word(sub.opcode, sub.data, &mut ctx.config_flags);
+                    track_self_race(sub.opcode, sub.data, &mut ctx.self_race);
                     // GP_CLI_COMMAND_GAMEOK::process answers c2s 0x00C with ENTERZONE
                     // first (vendor/server/src/map/packets/c2s/0x00c_gameok.cpp), so on a
                     // fast link it lands inside this post-GAMEOK drain instead of the
                     // keepalive loop. Record it here; the in-loop check still covers slow links.
                     if sub.opcode == ffxi_proto::map::s2c::ENTERZONE {
-                        *enterzone_seen = true;
+                        ctx.enterzone_seen = true;
                     }
-                    handle_sub_packet(
-                        &sub,
-                        event_tx,
-                        pending_event_end,
-                        cutscene,
-                        self_char_id,
-                        self_char_name,
-                        self_act_index,
-                        name_cache,
-                        target_cache,
-                        kind_cache,
-                        claim_cache,
-                        name_miss_dedup,
-                        current_zone_id,
-                        self_pos,
-                        self_pos_seeded,
-                        npc_name_resolver,
-                        emote_text,
-                        autotranslate_names,
-                        sysmes,
-                        mes_basic,
-                        pool,
-                        was_in_mog_house,
-                        mog,
-                        shop,
-                        spell_recasts,
-                        zoneline_spawn_fallback,
-                        chat_receipts,
-                        blue_magic_receipts,
-                        vana_clock,
-                    );
+                    handle_sub_packet(&sub, ctx, drain.names, chat_receipts);
                 }
-                sysmes.release_held(event_tx);
+                ctx.sysmes_resolver.release_held(&ctx.event_tx);
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
                 // (vendor/server/src/map/map_networking.cpp MapNetworking::parse), so any datagram stamped differently
                 // from the ack we just sent proves acceptance — break instead of waiting for idle.
                 // Waiting for idle in a busy zone runs the full FLOOD_DRAIN_CAP with zero c2s sent,
                 // and LSB flips isLinkDead at 5 s of c2s silence (vendor/server/src/map/
                 // map_session_container.cpp MapSessionContainer::cleanupSessions) — marking us disconnecting mid-zone-in.
-                if ack_at_send.is_some_and(|ack| *server_last_seq != ack) {
+                if drain
+                    .ack_at_send
+                    .is_some_and(|ack| ctx.server_last_seq != ack)
+                {
                     break;
                 }
             }
@@ -1148,7 +1025,7 @@ async fn drain_zone_flood(
             }
 
             Err(_) => {
-                if should_break_flood(break_on_idle, *self_pos_seeded) {
+                if should_break_flood(drain.break_on_idle, ctx.self_pos_seeded) {
                     break;
                 }
             }
@@ -1299,55 +1176,42 @@ fn is_zone_change_denial(sub: &framing::SubPacket<'_>) -> bool {
 
 fn handle_sub_packet(
     sub: &framing::SubPacket<'_>,
-    event_tx: &EventSender,
-    pending_event_end: &mut Vec<(u32, u16, u16)>,
-    cutscene: &mut crate::event_dialog::CutsceneScope,
-    self_char_id: u32,
-
-    self_char_name: &str,
-    self_act_index: &mut Option<u16>,
-    name_cache: &mut std::collections::HashMap<u32, String>,
-
-    target_cache: &mut std::collections::HashMap<u16, u32>,
-
-    kind_cache: &mut std::collections::HashMap<u32, CachedEntityKind>,
-
-    claim_cache: &mut std::collections::HashMap<u32, u32>,
-
-    name_miss_dedup: &mut std::collections::HashMap<
-        (u32, crate::state::NameMissKind),
-        std::time::Instant,
-    >,
-
-    current_zone_id: &mut u16,
-
-    self_pos: &mut Position,
-
-    self_pos_seeded: &mut bool,
-
-    npc_name_resolver: &mut NpcNameResolver,
-
-    emote_text: &mut EmoteTextResolver,
+    ctx: &mut MapConnectionContext,
     autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
-
-    sysmes: &mut treasure::SysMesResolver,
-
-    mes_basic: &mut MesBasicResolver,
-
-    pool: &mut treasure::TreasurePool,
-
-    was_in_mog_house: &mut bool,
-
-    mog: &mut SelfMogState,
-
-    shop: &mut ShopSession,
-
-    spell_recasts: &mut ReceivedSpellRecasts,
-    zoneline_spawn_fallback: Option<Vec3>,
     chat_receipts: &mut ChatReceiptScope,
-    blue_magic_receipts: &mut BlueMagicReceiptScope,
-    vana_clock: &mut ServerVanaClock,
 ) {
+    let MapConnectionContext {
+        event_tx,
+        self_char_id,
+        character_name: self_char_name,
+        pending_event_end,
+        cutscene,
+        self_act_index,
+        name_cache,
+        target_cache,
+        kind_cache,
+        claim_cache,
+        name_miss_dedup,
+        current_zone_id,
+        self_pos,
+        self_pos_seeded,
+        npc_name_resolver,
+        emote_text_resolver: emote_text,
+        sysmes_resolver: sysmes,
+        mes_basic_resolver: mes_basic,
+        treasure_pool: pool,
+        was_in_mog_house,
+        mog,
+        shop_session: shop,
+        spell_recasts,
+        zoneline_spawn_fallback,
+        blue_magic_receipts,
+        vana_clock,
+        ..
+    } = ctx;
+    let self_char_id = *self_char_id;
+    let self_char_name = self_char_name.as_str();
+    let zoneline_spawn_fallback = *zoneline_spawn_fallback;
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
@@ -3683,69 +3547,64 @@ fn release_refused_cast(self_char_id: u32, data: &[u8], cast_in_flight: &mut Opt
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+/// How the keepalive loop starts, once the zone-in drain has ended.
+struct KeepaliveStart {
+    sub_seq: u16,
+    /// 0x076 GROUP_LIST_REQ was skipped at zone-in because we were InEvent;
+    /// fire it on the first tick after the event clears.
+    group_list_deferred: bool,
+    /// No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
+    /// 0x076 and 0x061; send them after the first fresh datagram.
+    zone_in_requests_deferred: bool,
+    /// A zone hop: the reference sends no 0x076 and the server pushes the roster.
+    zone_hop: bool,
+    event_end: EventEndPolicy,
+    /// Published once the self position seed lands, when the bootstrap ended
+    /// without it.
+    pending_in_zone: Option<InZoneAnnouncement>,
+    autotranslate_names: ffxi_dat::autotranslate_names::InstalledNames,
+    spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
+    /// The search server listens beside the auth/lobby ports on
+    /// session::Config::server, not on the per-zone map address.
+    search_endpoint: crate::search_client::SearchEndpoint,
+    /// The reference shows the server message in the chat log after login
+    /// (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
+    /// after a zone change is not observed, so only the login zone asks.
+    request_server_message: bool,
+}
+
 async fn keepalive_loop(
     map: &mut MapClient,
-    mut sub_seq: u16,
-    mut server_last_seq: u16,
-    mut pending_event_end: Vec<(u32, u16, u16)>,
-    // 0x076 GROUP_LIST_REQ was skipped at zone-in because we were InEvent;
-    // fire it on the first tick after the event clears.
-    mut group_list_deferred: bool,
-    // No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
-    // 0x076 and 0x061; send them after the first fresh datagram.
-    mut zone_in_requests_deferred: bool,
-    // A zone hop: the reference sends no 0x076 and the server pushes the roster.
-    zone_hop: bool,
-    mut cutscene: crate::event_dialog::CutsceneScope,
-    self_char_id: u32,
-    character_name: String,
-    mut current_zone_id: u16,
-    mut self_act_index: Option<u16>,
+    mut ctx: MapConnectionContext,
+    start: KeepaliveStart,
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
-    event_tx: EventSender,
-    event_end: EventEndPolicy,
-    mut name_cache: std::collections::HashMap<u32, String>,
-    mut target_cache: std::collections::HashMap<u16, u32>,
-    mut kind_cache: std::collections::HashMap<u32, CachedEntityKind>,
-    mut claim_cache: std::collections::HashMap<u32, u32>,
-    mut name_miss_dedup: std::collections::HashMap<
-        (u32, crate::state::NameMissKind),
-        std::time::Instant,
-    >,
-    mut self_pos: Position,
-
-    mut self_pos_seeded: bool,
-    mut enterzone_seen: bool,
-    // Published once the self position seed lands, when the bootstrap ended
-    // without it.
-    mut pending_in_zone: Option<InZoneAnnouncement>,
-    mut npc_name_resolver: NpcNameResolver,
-    mut emote_text_resolver: EmoteTextResolver,
-    autotranslate_names: ffxi_dat::autotranslate_names::InstalledNames,
-    mut sysmes_resolver: treasure::SysMesResolver,
-    mut mes_basic_resolver: MesBasicResolver,
-    mut treasure_pool: treasure::TreasurePool,
-    mut mog: SelfMogState,
-    flood_zone_messages: Vec<(u16, Vec<u8>)>,
-    spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
-    mut spell_recasts: ReceivedSpellRecasts,
-    // The search server listens beside the auth/lobby ports on
-    // session::Config::server, not on the per-zone map address.
-    search_endpoint: crate::search_client::SearchEndpoint,
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
     chat_receipts: &mut ChatReceiptScope,
-    mut blue_magic_receipts: BlueMagicReceiptScope,
-    mut vana_clock: ServerVanaClock,
-    // The config word the zone-in drain left (see `track_config_word`).
-    mut config_flags: u32,
-    // The own race the zone-in drain left (see `track_self_race`).
-    mut self_race: Option<u8>,
-    // The reference shows the server message in the chat log after login
-    // (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
-    // after a zone change is not observed, so only the login zone asks.
-    request_server_message: bool,
 ) -> Result<MapOutcome> {
+    let KeepaliveStart {
+        mut sub_seq,
+        mut group_list_deferred,
+        mut zone_in_requests_deferred,
+        zone_hop,
+        event_end,
+        mut pending_in_zone,
+        autotranslate_names,
+        spell_table,
+        search_endpoint,
+        request_server_message,
+    } = start;
+    let mut server_last_seq = ctx.server_last_seq;
+    let mut enterzone_seen = ctx.enterzone_seen;
+    let mut config_flags = ctx.config_flags;
+    let mut self_race = ctx.self_race;
+    let flood_zone_messages = std::mem::take(&mut ctx.flood_zone_messages);
+    let self_char_id = ctx.self_char_id;
+    let character_name = ctx.character_name.clone();
+    let event_tx = ctx.event_tx.clone();
+    // The drain's shop and Mog House flags do not carry into the keepalive loop.
+    ctx.shop_session = ShopSession::default();
+    ctx.was_in_mog_house = false;
+    ctx.zoneline_spawn_fallback = None;
     let mut last_recv = std::time::Instant::now();
 
     // ITEM_STACK is rate-limited server-side: a second sort of the same container
@@ -3761,7 +3620,7 @@ async fn keepalive_loop(
 
     let mut zone_transition_sent = false;
     // A viewer's report that the zone finished streaming. Until it arrives, a player-driven
-    // session holds the zone-in cutscene; `zone_in_hold_since` times the backstop.
+    // session holds the zone-in ctx.cutscene; `zone_in_hold_since` times the backstop.
     let mut zone_arrival_ready = false;
     let mut zone_in_hold_since: Option<std::time::Instant> = None;
 
@@ -3801,13 +3660,13 @@ async fn keepalive_loop(
     let mut auto_event_end: Vec<(u32, u16, u16, u32)> = Vec::new();
 
     let mut dialog_session = crate::event_dialog::DialogSession::new(
-        npc_name_resolver.root.clone(),
+        ctx.npc_name_resolver.root.clone(),
         character_name.clone(),
     );
     if let Some(race) = self_race {
         dialog_session.set_player_race(race);
     }
-    if let Some((game_time, at)) = vana_clock.anchor {
+    if let Some((game_time, at)) = ctx.vana_clock.anchor {
         dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
     }
 
@@ -3816,8 +3675,8 @@ async fn keepalive_loop(
             *opcode,
             body,
             &mut dialog_session,
-            current_zone_id,
-            &name_cache,
+            ctx.current_zone_id,
+            &ctx.name_cache,
             &event_tx,
         );
     }
@@ -3859,11 +3718,11 @@ async fn keepalive_loop(
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs() as u32);
 
-    let mut last_keepalive_pos: Vec3 = self_pos.pos;
+    let mut last_keepalive_pos: Vec3 = ctx.self_pos.pos;
 
     let mut last_move_emission: Option<std::time::Instant> = None;
     let mut send_cadence = send_cadence::SendCadence::default();
-    let mut last_emitted_pos: Vec3 = self_pos.pos;
+    let mut last_emitted_pos: Vec3 = ctx.self_pos.pos;
 
     let mut cursor_target_index = 0;
 
@@ -3872,15 +3731,11 @@ async fn keepalive_loop(
 
     let zone_in_settle_until = std::time::Instant::now() + ZONE_IN_SETTLE;
 
-    let mut self_in_mog_house = false;
-
     // In-flight self action: gates re-issuing another action until `lock_until`,
     // and (for spells) drives the cast bar via Self Cast* events. Optimistic on
     // send; cleared by the timer, by movement (spell interrupt), or on a fresh
     // action. See ActionKind::{cast_bar, action_lock_ms}.
     let mut cast_in_flight: Option<CastInFlight> = None;
-
-    let mut shop_session = ShopSession::default();
 
     let mut server_message = crate::server_message::ServerMessageFetch::default();
     // Sent with the zone-in requests; a deferred zone-in defers it too.
@@ -3930,11 +3785,11 @@ async fn keepalive_loop(
                         let _ = event_tx.send(crate::reactor::non_finite_rejection(field));
                     }
                     Some(AgentCommand::GroundCorrection { zone_id, self_id, x, y, z, .. }) => {
-                        if zone_id == current_zone_id
+                        if zone_id == ctx.current_zone_id
                             && self_id == self_char_id
-                            && crate::state::apply_ground_height_correction(&mut self_pos, x, y, z)
+                            && crate::state::apply_ground_height_correction(&mut ctx.self_pos, x, y, z)
                         {
-                            let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                            let _ = event_tx.send(AgentEvent::PositionChanged { pos: ctx.self_pos });
                         }
                     }
                     Some(AgentCommand::InjectInbound { hex }) => {
@@ -3950,19 +3805,19 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::SetCursorTarget { zone_id, target_index }) => {
-                        if zone_id == current_zone_id {
-                            cursor_target_index = face_target_for(target_index, self_act_index);
+                        if zone_id == ctx.current_zone_id {
+                            cursor_target_index = face_target_for(target_index, ctx.self_act_index);
                         }
                     }
                     Some(AgentCommand::Move { x, y, z, heading }) => {
                         // Translation (not a turn-in-place) interrupts a spell in
                         // flight — retail cancels the cast when the caster moves.
                         // Instant JA/WS/ranged locks are unaffected.
-                        let moved = (x - self_pos.pos.x).abs() > f32::EPSILON
-                            || (y - self_pos.pos.y).abs() > f32::EPSILON
-                            || (z - self_pos.pos.z).abs() > f32::EPSILON;
-                        self_pos = Position { pos: Vec3 { x, y, z }, heading, ..self_pos };
-                        let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                        let moved = (x - ctx.self_pos.pos.x).abs() > f32::EPSILON
+                            || (y - ctx.self_pos.pos.y).abs() > f32::EPSILON
+                            || (z - ctx.self_pos.pos.z).abs() > f32::EPSILON;
+                        ctx.self_pos = Position { pos: Vec3 { x, y, z }, heading, ..ctx.self_pos };
+                        let _ = event_tx.send(AgentEvent::PositionChanged { pos: ctx.self_pos });
                         if moved {
                             if let Some(c) = &cast_in_flight {
                                 if let Some(bar) = &c.bar {
@@ -4014,22 +3869,22 @@ async fn keepalive_loop(
                         } else if let Some(step) = event_transport::prepare(
                                 &mut dialog_session, if matches!(command, AgentCommand::EndEventBack) {
                                     event_transport::Drive::BackCancel
-                                } else { event_transport::Drive::Cancel }, current_zone_id,
-                                &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                                } else { event_transport::Drive::Cancel }, ctx.current_zone_id,
+                                &ctx.pending_event_end, &mut sub_seq, &mut ctx.self_pos, &event_tx,
                             ) {
                             let (advance, cues, dialogs) = step
-                                .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                .send(map, server_last_seq, &mut dialog_session, &mut ctx.pending_event_end)
                                 .await?;
                             for cue in cues {
-                                cutscene.push(cue, &event_tx);
+                                ctx.cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
+                            publish_event_dialogs(dialogs, &event_tx, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache, dialog_session.item_wording());
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
-                                    attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
+                                    attribute_event_speaker(&mut dialog, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                 }
@@ -4037,7 +3892,7 @@ async fn keepalive_loop(
                                     if let Some(line) = error {
                                         let _ = event_tx.send(AgentEvent::Error { message: line });
                                     }
-                                    cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, &event_tx);
+                                    ctx.cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, &event_tx);
                                     let _ = event_tx.send(AgentEvent::EventEnded);
                                 }
                                 // Esc mid-wait: the VM defers the cancel to the
@@ -4045,26 +3900,26 @@ async fn keepalive_loop(
                                 // just plays out (kuluu-bxts: cancel latch).
                                 crate::event_dialog::Advance::Waiting => {}
                             }
-                        } else if !pending_event_end.is_empty() {
+                        } else if !ctx.pending_event_end.is_empty() {
                             let mut payload = Vec::new();
-                            for (unique_no, act_index, event_num) in pending_event_end.drain(..) {
-                                payload.extend(build_subpacket_event_end(sub_seq, unique_no, act_index, current_zone_id, event_num, 0, ffxi_proto::map::c2s::event_end_mode::END));
+                            for (unique_no, act_index, event_num) in ctx.pending_event_end.drain(..) {
+                                payload.extend(build_subpacket_event_end(sub_seq, unique_no, act_index, ctx.current_zone_id, event_num, 0, ffxi_proto::map::c2s::event_end_mode::END));
                                 sub_seq = sub_seq.wrapping_add(1);
                             }
                             if let Err(e) = map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq).await {
                                 tracing::warn!(error = %e, "EVENT_END send failed");
                             }
-                            cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
+                            ctx.cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
                             let _ = event_tx.send(AgentEvent::EventEnded);
                         } else {
                             // Nothing outstanding server-side: every tracked
                             // event lives in dialog_session or
-                            // pending_event_end, and LSB drops a 0x05B whose
+                            // ctx.pending_event_end, and LSB drops a 0x05B whose
                             // EventPara doesn't match currentEvent->eventId
                             // (vendor/server/src/map/packets/c2s/
                             // validation.cpp PacketValidator::isInEvent), so there is no valid
                             // event-finish to fabricate here.
-                            cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
+                            ctx.cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
                             let _ = event_tx.send(AgentEvent::EventEnded);
                         }
                     }
@@ -4090,7 +3945,7 @@ async fn keepalive_loop(
                                     {
                                         tracing::warn!(error = %e, open, "house open send failed");
                                     } else {
-                                        mog.house_open = open;
+                                        ctx.mog.house_open = open;
                                     }
                                     let _ = event_tx
                                         .send(AgentEvent::EventDialog { dialog: frame });
@@ -4125,7 +3980,7 @@ async fn keepalive_loop(
                                 }
                                 crate::local_menu::Advance::Stub { notice, frame } => {
                                     // The reference prints nothing for these rows.
-                                    tracing::debug!(%notice, "mog menu stub row");
+                                    tracing::debug!(%notice, "ctx.mog menu stub row");
                                     let _ = event_tx
                                         .send(AgentEvent::EventDialog { dialog: frame });
                                 }
@@ -4134,8 +3989,8 @@ async fn keepalive_loop(
                                     send_mog_house_exit(
                                         map,
                                         kind,
-                                        self_pos,
-                                        self_act_index,
+                                        ctx.self_pos,
+                                        ctx.self_act_index,
                                         &mut sub_seq,
                                         server_last_seq,
                                         &mut pending_maprect,
@@ -4224,22 +4079,22 @@ async fn keepalive_loop(
                         } else if let Some(step) = event_transport::prepare(
                                 &mut dialog_session,
                                 text_reply.map_or(event_transport::Drive::Choice(choice), event_transport::Drive::Text),
-                                current_zone_id,
-                                &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                                ctx.current_zone_id,
+                                &ctx.pending_event_end, &mut sub_seq, &mut ctx.self_pos, &event_tx,
                             ) {
                             let (advance, cues, dialogs) = step
-                                .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                .send(map, server_last_seq, &mut dialog_session, &mut ctx.pending_event_end)
                                 .await?;
                             for cue in cues {
-                                cutscene.push(cue, &event_tx);
+                                ctx.cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
+                            publish_event_dialogs(dialogs, &event_tx, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache, dialog_session.item_wording());
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
-                                    attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
+                                    attribute_event_speaker(&mut dialog, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                 }
@@ -4248,7 +4103,7 @@ async fn keepalive_loop(
                                     if let Some(line) = error {
                                         let _ = event_tx.send(AgentEvent::Error { message: line });
                                     }
-                                    cutscene.end(
+                                    ctx.cutscene.end(
                                         if stalled {
                                             crate::event_dialog::EventSessionExit::Cancelled
                                         } else {
@@ -4265,7 +4120,7 @@ async fn keepalive_loop(
                                 sub_seq,
                                 event_id,
                                 act_index,
-                                current_zone_id,
+                                ctx.current_zone_id,
                                 event_num,
                                 choice,
                                 ffxi_proto::map::c2s::event_end_mode::END,
@@ -4278,8 +4133,8 @@ async fn keepalive_loop(
                                 tracing::warn!(error = %e, "EVENT_END (choice) send failed");
                             }
 
-                            take_pending_event_end(&mut pending_event_end, event_id, event_num);
-                            cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
+                            take_pending_event_end(&mut ctx.pending_event_end, event_id, event_num);
+                            ctx.cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
                             let _ = event_tx.send(AgentEvent::EventEnded);
                         }
                     }
@@ -4324,10 +4179,10 @@ async fn keepalive_loop(
                             account_id: 0,
                             char_id: self_char_id,
                             character: character_name.clone(),
-                            zone_id: current_zone_id,
+                            zone_id: ctx.current_zone_id,
                         });
                         let _ = event_tx.send(AgentEvent::StageChanged { stage });
-                        let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                        let _ = event_tx.send(AgentEvent::PositionChanged { pos: ctx.self_pos });
                         let _ = event_tx.send(AgentEvent::Diagnostics {
                             diagnostics: Diagnostics {
                                 stage: Some(stage),
@@ -4341,7 +4196,7 @@ async fn keepalive_loop(
                         });
                     }
                     Some(AgentCommand::Chat { kind, text }) => {
-                        if is_logout_start(&text) && in_event(&dialog_session, &pending_event_end) {
+                        if is_logout_start(&text) && in_event(&dialog_session, &ctx.pending_event_end) {
                             let _ = event_tx.send(AgentEvent::ChatLine {
                                 line: ChatLine {
                                     spans: Vec::new(),
@@ -4399,7 +4254,7 @@ async fn keepalive_loop(
                         {
                             tracing::warn!(error = %e, "custom menu reply send failed");
                         }
-                        cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
+                        ctx.cutscene.end(crate::event_dialog::EventSessionExit::ScriptEnded, &event_tx);
                         let _ = event_tx.send(AgentEvent::EventEnded);
                     }
                     Some(AgentCommand::Action {
@@ -4408,7 +4263,7 @@ async fn keepalive_loop(
                         kind,
                     }) => {
                         if matches!(kind, crate::state::ActionKind::Talk) {
-                            shop_session.last_talk_target = target_id;
+                            ctx.shop_session.last_talk_target = target_id;
                         }
                         // The MH exit door is client-synthesized (LSB spawns no door
                         // NPC) — never let an action on it reach the wire.
@@ -4416,9 +4271,9 @@ async fn keepalive_loop(
                             if matches!(kind, crate::state::ActionKind::Talk)
                                 && dialog_session.active_end().is_none()
                             {
-                                if let Some(myroom) = mog.myroom {
+                                if let Some(myroom) = ctx.mog.myroom {
                                     let dialog =
-                                        local_menu.open_mh_exit(&myroom, mog.mh_2f_unlocked);
+                                        local_menu.open_mh_exit(&myroom, ctx.mog.mh_2f_unlocked);
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
                             }
@@ -4463,8 +4318,8 @@ async fn keepalive_loop(
                         }
                         // Outgoing throttling does not publish Next. Received counters and local reset defaults retain separate provenance.
                         if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
-                            spell_recasts.settle_outgoing(cast_in_flight.is_some());
-                            if spell_recasts.blocks_send(*spell_id as u16, std::time::Instant::now()).is_some() {
+                            ctx.spell_recasts.settle_outgoing(cast_in_flight.is_some());
+                            if ctx.spell_recasts.blocks_send(*spell_id as u16, std::time::Instant::now()).is_some() {
                                 let _ = event_tx.send(AgentEvent::ChatLine { line: ChatLine {
                                     spans: Vec::new(), channel: ChatChannel::System, sender: "<client>".into(),
                                     text: "Unable to cast spells at this time.".into(), server_ts: 0,
@@ -4478,7 +4333,7 @@ async fn keepalive_loop(
                             target_id,
                             target_index,
                             &kind,
-                            in_event(&dialog_session, &pending_event_end),
+                            in_event(&dialog_session, &ctx.pending_event_end),
                         ) {
                             Ok(payload) => payload,
                             Err(reason) => {
@@ -4513,7 +4368,7 @@ async fn keepalive_loop(
                             // Preserve the legacy outbound throttle without publishing it as a received counter.
                             if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
                                 if let Some(milliseconds) = ffxi_vocab::cast_time::spell_recast_time_ms(*spell_id as u16) {
-                                    spell_recasts.outgoing(*spell_id as u16, milliseconds, now);
+                                    ctx.spell_recasts.outgoing(*spell_id as u16, milliseconds, now);
                                 }
                             }
                             // The re-issue gate is optimistic (it guards our own
@@ -4544,7 +4399,7 @@ async fn keepalive_loop(
                         // Mirror of the LSB validator (0x05d_motion.cpp
                         // validate + bell note range): a send the server would
                         // drop silently is refused client-side with a reason.
-                        let in_event = in_event(&dialog_session, &pending_event_end);
+                        let in_event = in_event(&dialog_session, &ctx.pending_event_end);
                         if let Some(reason) = emote_send_block_reason(emote_id, mode, param, in_event)
                         {
                             let _ = event_tx.send(AgentEvent::Error {
@@ -4648,7 +4503,7 @@ async fn keepalive_loop(
                         let payload = build_subpacket_fishing(
                             sub_seq,
                             self_char_id,
-                            self_act_index.unwrap_or(0),
+                            ctx.self_act_index.unwrap_or(0),
                             mode,
                             para,
                             para2,
@@ -4679,13 +4534,13 @@ async fn keepalive_loop(
                     Some(AgentCommand::ReturnToHomePoint) => {
 
                         let kind = crate::state::ActionKind::HomepointMenu { status_id: 0 };
-                        let act_index = self_act_index.unwrap_or(0);
+                        let act_index = ctx.self_act_index.unwrap_or(0);
                         let payload = match build_subpacket_action(
                             sub_seq,
                             self_char_id,
                             act_index,
                             &kind,
-                            in_event(&dialog_session, &pending_event_end),
+                            in_event(&dialog_session, &ctx.pending_event_end),
                         ) {
                             Ok(payload) => payload,
                             Err(reason) => {
@@ -4727,7 +4582,7 @@ async fn keepalive_loop(
                         } else {
                             guild_shop::Side::Buy
                         };
-                        if guild_shop::begin_listing(&mut shop_session, side, &event_tx) {
+                        if guild_shop::begin_listing(&mut ctx.shop_session, side, &event_tx) {
                             let payload = build_subpacket_guild_list_req(sub_seq, sell);
                             sub_seq = sub_seq.wrapping_add(1);
                             if let Err(e) = map
@@ -4748,7 +4603,7 @@ async fn keepalive_loop(
                         item_index,
                         qty,
                     }) => {
-                        if guild_shop::sale_allowed(&shop_session, vendor_id, item_no, qty) {
+                        if guild_shop::sale_allowed(&ctx.shop_session, vendor_id, item_no, qty) {
                             let payload =
                                 build_subpacket_guild_sell(sub_seq, item_no, item_index, qty);
                             sub_seq = sub_seq.wrapping_add(1);
@@ -4773,7 +4628,7 @@ async fn keepalive_loop(
                     }) => {
                         // A guild window buys by item number through its own
                         // request; the row index names a ware of its listing.
-                        let payload = match shop_session
+                        let payload = match ctx.shop_session
                             .open
                             .as_ref()
                             .and_then(|open| open.guild.as_ref())
@@ -4801,24 +4656,24 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::ShopSellCancel) => {
-                        shop_session.retire_appraisals();
-                        shop_session.publish(&event_tx);
+                        ctx.shop_session.retire_appraisals();
+                        ctx.shop_session.publish(&event_tx);
                     }
                     Some(AgentCommand::CloseShop) => {
-                        shop_session.close(&event_tx);
+                        ctx.shop_session.close(&event_tx);
                     }
                     Some(AgentCommand::ShopSellReq {
                         qty,
                         item_no,
                         item_index,
                     }) => {
-                        shop_session.retire_appraisals();
-                        shop_session.pending_sell = Some(PendingShopAppraisal {
+                        ctx.shop_session.retire_appraisals();
+                        ctx.shop_session.pending_sell = Some(PendingShopAppraisal {
                             item_no,
                             quantity: qty,
                             item_index,
                         });
-                        shop_session.publish(&event_tx);
+                        ctx.shop_session.publish(&event_tx);
                         let payload =
                             build_subpacket_shop_sell_req(sub_seq, qty, item_no, item_index);
                         sub_seq = sub_seq.wrapping_add(1);
@@ -4853,8 +4708,8 @@ async fn keepalive_loop(
                         sub_seq = sub_seq.wrapping_add(1);
                         // The sale ends the quote. The 0x03D that answers this
                         // request then finds no pending request and is dropped.
-                        shop_session.retire_appraisals();
-                        shop_session.publish(&event_tx);
+                        ctx.shop_session.retire_appraisals();
+                        ctx.shop_session.publish(&event_tx);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                             .await
@@ -4929,7 +4784,7 @@ async fn keepalive_loop(
                                 let _ = event_tx.send(AgentEvent::BazaarOpened {
                                     seller_id: target_id,
                                     seller_index: target_index,
-                                    seller_name: name_cache
+                                    seller_name: ctx.name_cache
                                         .get(&target_id)
                                         .cloned()
                                         .unwrap_or_default(),
@@ -5253,7 +5108,7 @@ async fn keepalive_loop(
                         // silent unknown-name case follow the reference capture.
                         let payload = match &command {
                             AgentCommand::PartyInvite { name } => {
-                                match party_invite_target(name, &name_cache, Some(self_char_id)) {
+                                match party_invite_target(name, &ctx.name_cache, Some(self_char_id)) {
                                     Some(id) => Some(build_subpacket_group_invite(sub_seq, id)),
                                     None => {
                                         tracing::info!(%name, "party invite: name not known; nothing sent");
@@ -5455,7 +5310,7 @@ async fn keepalive_loop(
                             revision,
                             scope,
                             ffxi_proto::search::PlayerSearchFilter { job, levels },
-                            current_zone_id,
+                            ctx.current_zone_id,
                             zones,
                             name,
                         );
@@ -5700,7 +5555,7 @@ async fn keepalive_loop(
                             match build_subpacket_item_stack(
                                 sub_seq,
                                 container,
-                                in_event(&dialog_session, &pending_event_end),
+                                in_event(&dialog_session, &ctx.pending_event_end),
                             ) {
                                 Err(reason) => {
                                     let _ = event_tx.send(AgentEvent::Error {
@@ -5961,11 +5816,11 @@ async fn keepalive_loop(
                     Some(AgentCommand::RequestZoneChange { line_id }) => {
                         // An event can walk the player across a zone line.
                         // The server ignores the request until the event ends.
-                        if in_event(&dialog_session, &pending_event_end) {
+                        if in_event(&dialog_session, &ctx.pending_event_end) {
                             tracing::debug!(line_id, "zone change request dropped during an event");
                             continue;
                         }
-                        let Some(act_index) = self_act_index else {
+                        let Some(act_index) = ctx.self_act_index else {
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: "RequestZoneChange before self ActIndex \
                                           known (no CHAR_PC for self yet)"
@@ -5977,16 +5832,16 @@ async fn keepalive_loop(
                             line_id,
                             pos = format!(
                                 "({:.2},{:.2},{:.2})",
-                                self_pos.pos.x, self_pos.pos.y, self_pos.pos.z,
+                                ctx.self_pos.pos.x, ctx.self_pos.pos.y, ctx.self_pos.pos.z,
                             ),
                             "sending 0x05E MAPRECT",
                         );
                         let payload = build_subpacket_maprect(
                             sub_seq,
                             line_id,
-                            self_pos.pos.x,
-                            self_pos.pos.y,
-                            self_pos.pos.z,
+                            ctx.self_pos.pos.x,
+                            ctx.self_pos.pos.y,
+                            ctx.self_pos.pos.z,
                             act_index,
                         );
                         sub_seq = sub_seq.wrapping_add(1);
@@ -6006,8 +5861,8 @@ async fn keepalive_loop(
                         send_mog_house_exit(
                             map,
                             kind,
-                            self_pos,
-                            self_act_index,
+                            ctx.self_pos,
+                            ctx.self_act_index,
                             &mut sub_seq,
                             server_last_seq,
                             &mut pending_maprect,
@@ -6037,7 +5892,7 @@ async fn keepalive_loop(
                         if dialog_session.active_end().is_none() {
                             // Soft warning only: MISC_MOGMENU zones (nomad moogles)
                             // are legal and the client cannot see that zone flag.
-                            if mog.myroom.is_none() && !mog.mog_zone_flag {
+                            if ctx.mog.myroom.is_none() && !ctx.mog.mog_zone_flag {
                                 let _ = event_tx.send(AgentEvent::ChatLine {
                                     line: ChatLine {
                                         spans: Vec::new(),
@@ -6053,11 +5908,11 @@ async fn keepalive_loop(
                                 });
                             }
                             local_menu.set_house(
-                                kuluu_snapshot::mog_house_is_home(Some(current_zone_id), mog.nation),
-                                mog.house_open,
+                                kuluu_snapshot::mog_house_is_home(Some(ctx.current_zone_id), ctx.mog.nation),
+                                ctx.mog.house_open,
                             );
                             let dialog = local_menu
-                                .open_mog_menu(mog.job_info);
+                                .open_mog_menu(ctx.mog.job_info);
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                         }
                     }
@@ -6069,12 +5924,12 @@ async fn keepalive_loop(
                 // the frame its start pass ends rather than on the coarser
                 // session tick.
                 if let Some(mut load) = event_actor_load.take() {
-                    let step = if load.trigger.event_zone != current_zone_id {
+                    let step = if load.trigger.event_zone != ctx.current_zone_id {
                         EventLoadStep::Dropped
-                    } else if let Some(own) = self_act_index {
+                    } else if let Some(own) = ctx.self_act_index {
                         load.set_step_period(send_cadence.interval());
                         load.step(std::time::Instant::now(), own, |index| {
-                            entity_present(&kind_cache, index)
+                            entity_present(&ctx.kind_cache, index)
                         })
                     } else {
                         EventLoadStep::Waiting
@@ -6098,28 +5953,28 @@ async fn keepalive_loop(
                         EventLoadStep::Waiting => event_actor_load = Some(load),
                         EventLoadStep::Ready => {
                             dialog_session
-                                .set_player_position(event_transport::event_position(self_pos));
+                                .set_player_position(event_transport::event_position(ctx.self_pos));
                             begin_server_event(
                                 map,
                                 &mut sub_seq,
                                 server_last_seq,
-                                current_zone_id,
-                                &mut self_pos,
+                                ctx.current_zone_id,
+                                &mut ctx.self_pos,
                                 &mut dialog_session,
                                 load.trigger,
                                 &event_tx,
-                                &mut cutscene,
-                                &mut pending_event_end,
+                                &mut ctx.cutscene,
+                                &mut ctx.pending_event_end,
                                 &mut auto_event_end,
-                                &name_cache,
-                                &target_cache,
+                                &ctx.name_cache,
+                                &ctx.target_cache,
                             )
                             .await;
                         }
                         EventLoadStep::Dropped => {
                             // A load that outlived its zone never begins; the event
                             // mode it opened ends with it.
-                            cutscene.end(
+                            ctx.cutscene.end(
                                 crate::event_dialog::EventSessionExit::Cancelled,
                                 &event_tx,
                             );
@@ -6129,28 +5984,28 @@ async fn keepalive_loop(
                 // An authored snap drew the player elsewhere without moving the
                 // real position; draw it back once the event is gone.
                 if dialog_session.take_snap_release() {
-                    let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                    let _ = event_tx.send(AgentEvent::PositionChanged { pos: ctx.self_pos });
                 }
                 // Carry a scene holding on a timed wait (0x1C/0x6F). Without
-                // this the VM runs a cutscene to its end in the tick the player
+                // this the VM runs a ctx.cutscene to its end in the tick the player
                 // answers, and every cue lands on one frame.
                 if let Some(step) = event_transport::prepare(
-                        &mut dialog_session, event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()), current_zone_id,
-                        &pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
+                        &mut dialog_session, event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()), ctx.current_zone_id,
+                        &ctx.pending_event_end, &mut sub_seq, &mut ctx.self_pos, &event_tx,
                     ) {
                     let (advance, cues, dialogs) = step
-                        .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                        .send(map, server_last_seq, &mut dialog_session, &mut ctx.pending_event_end)
                         .await?;
                     for cue in cues {
-                        cutscene.push(cue, &event_tx);
+                        ctx.cutscene.push(cue, &event_tx);
                     }
-                    publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
+                    publish_event_dialogs(dialogs, &event_tx, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache, dialog_session.item_wording());
                     if dialog_session.take_frame_closed() {
                         let _ = event_tx.send(AgentEvent::DialogDismissed);
                     }
                     match advance {
                         crate::event_dialog::Advance::Frame(mut dialog) => {
-                            attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
+                            attribute_event_speaker(&mut dialog, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache);
                             emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                         }
@@ -6161,7 +6016,7 @@ async fn keepalive_loop(
                             if let Some(line) = error {
                                 let _ = event_tx.send(AgentEvent::Error { message: line });
                             }
-                            cutscene.end(
+                            ctx.cutscene.end(
                                 if stalled {
                                     crate::event_dialog::EventSessionExit::Cancelled
                                 } else {
@@ -6185,10 +6040,10 @@ async fn keepalive_loop(
                         tracing::warn!(late_ms = late.as_millis() as u64, "keepalive tick fired late");
                     }
                 }
-                spell_recasts.publish(std::time::Instant::now());
+                ctx.spell_recasts.publish(std::time::Instant::now());
                 chat_receipts.level_ups_mut().release(
                     std::time::Instant::now(),
-                    |id| kind_cache.contains_key(&id),
+                    |id| ctx.kind_cache.contains_key(&id),
                     &event_tx,
                 );
                 // A Query without a reply fails visibly instead of pending forever.
@@ -6281,10 +6136,10 @@ async fn keepalive_loop(
                     }
                 }
 
-                match (pending_event_end.is_empty(), pending_event_end_since.is_some()) {
+                match (ctx.pending_event_end.is_empty(), pending_event_end_since.is_some()) {
                     (false, false) => {
                         pending_event_end_since = Some(std::time::Instant::now());
-                        pending_event_end_anchor = Some(self_pos.pos);
+                        pending_event_end_anchor = Some(ctx.self_pos.pos);
                         walk_warning_sent = false;
                     }
                     (true, true) => {
@@ -6296,9 +6151,9 @@ async fn keepalive_loop(
                 let watchdog_fires = event_end.dev_release()
                     && pending_event_end_since.is_some_and(|t| t.elapsed() > PENDING_EVENT_END_GRACE);
                 let walk_dist = pending_event_end_anchor.map(|anchor| {
-                    let dx = self_pos.pos.x - anchor.x;
-                    let dy = self_pos.pos.y - anchor.y;
-                    let dz = self_pos.pos.z - anchor.z;
+                    let dx = ctx.self_pos.pos.x - anchor.x;
+                    let dy = ctx.self_pos.pos.y - anchor.y;
+                    let dz = ctx.self_pos.pos.z - anchor.z;
                     (dx * dx + dy * dy + dz * dz).sqrt()
                 });
                 let walked_away = should_release_on_walkaway(event_end.dev_release(), dialog_session.controls_player_position(), walk_dist);
@@ -6311,13 +6166,13 @@ async fn keepalive_loop(
                 let mut payload = Vec::new();
                 let mut resrdy_in_payload = false;
 
-                if self_pos_seeded {
+                if ctx.self_pos_seeded {
                     if let Some(announcement) = pending_in_zone.take() {
                         tracing::info!("self position seed landed after the bootstrap; claiming InZone");
                         announcement.publish(
                             &event_tx,
-                            &mog,
-                            current_zone_id,
+                            &ctx.mog,
+                            ctx.current_zone_id,
                             accepted_link_diagnostics(
                                 map,
                                 server_last_seq,
@@ -6334,7 +6189,7 @@ async fn keepalive_loop(
                     zone_in_requests_deferred = false;
                     payload.extend(build_subpacket_gameok(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
-                    if !zone_hop && pending_event_end.is_empty() && !mog.zone_in_event_queued() {
+                    if !zone_hop && ctx.pending_event_end.is_empty() && !ctx.mog.zone_in_event_queued() {
                         payload.extend(build_subpacket_group_list_req(sub_seq));
                         sub_seq = sub_seq.wrapping_add(1);
                     } else if !zone_hop {
@@ -6367,75 +6222,75 @@ async fn keepalive_loop(
 
                 if zone_transition_sent {
                     let hold_zone_in_event = hold_zone_in_event(
-                        mog.zone_in_event.as_ref(),
+                        ctx.mog.zone_in_event.as_ref(),
                         event_end.player_driven(),
                         zone_arrival_ready,
                         &mut zone_in_hold_since,
                     );
                     if hold_zone_in_event {
-                        if let Some(ev) = &mog.zone_in_event {
+                        if let Some(ev) = &ctx.mog.zone_in_event {
                             // The event mode starts at once; the script waits for the viewer.
-                            cutscene.start(
+                            ctx.cutscene.start(
                                 crate::event_dialog::agent_event_id(self_char_id, ev.event_para),
                                 &event_tx,
                             );
                         }
-                    } else if let Some(ev) = mog.zone_in_event.take() {
-                        dialog_session.set_player_position(event_transport::event_position(self_pos));
+                    } else if let Some(ev) = ctx.mog.zone_in_event.take() {
+                        dialog_session.set_player_position(event_transport::event_position(ctx.self_pos));
                         begin_server_event(
                             map,
                             &mut sub_seq,
                             server_last_seq,
-                            current_zone_id,
-                            &mut self_pos,
+                            ctx.current_zone_id,
+                            &mut ctx.self_pos,
                             &mut dialog_session,
                             EventTrigger {
                                 event_zone: ev.event_num,
                                 mode: ev.event_mode,
                                 text_zone: ev.event_num,
                                 unique_no: self_char_id,
-                                act_index: self_act_index.unwrap_or(0),
+                                act_index: ctx.self_act_index.unwrap_or(0),
                                 event_id: ev.event_para,
                                 params: Vec::new(),
                                 npc_name: None,
                             },
                             &event_tx,
-                            &mut cutscene,
-                            &mut pending_event_end,
+                            &mut ctx.cutscene,
+                            &mut ctx.pending_event_end,
                             &mut auto_event_end,
-                            &name_cache,
-                            &target_cache,
+                            &ctx.name_cache,
+                            &ctx.target_cache,
                         )
                         .await;
                     }
-                    for trigger in std::mem::take(&mut mog.zone_in_triggers) {
+                    for trigger in std::mem::take(&mut ctx.mog.zone_in_triggers) {
                         let Some(trigger) = queue_event_actor_load(
                             trigger,
                             &mut dialog_session,
-                            &pending_event_end,
-                            self_act_index,
-                            &kind_cache,
+                            &ctx.pending_event_end,
+                            ctx.self_act_index,
+                            &ctx.kind_cache,
                             &mut event_actor_load,
-                            &mut cutscene,
+                            &mut ctx.cutscene,
                             &event_tx,
                         ) else {
                             continue;
                         };
-                        dialog_session.set_player_position(event_transport::event_position(self_pos));
+                        dialog_session.set_player_position(event_transport::event_position(ctx.self_pos));
                         begin_server_event(
                             map,
                             &mut sub_seq,
                             server_last_seq,
-                            current_zone_id,
-                            &mut self_pos,
+                            ctx.current_zone_id,
+                            &mut ctx.self_pos,
                             &mut dialog_session,
                             trigger,
                             &event_tx,
-                            &mut cutscene,
-                            &mut pending_event_end,
+                            &mut ctx.cutscene,
+                            &mut ctx.pending_event_end,
                             &mut auto_event_end,
-                            &name_cache,
-                            &target_cache,
+                            &ctx.name_cache,
+                            &ctx.target_cache,
                         )
                         .await;
                     }
@@ -6445,7 +6300,7 @@ async fn keepalive_loop(
                         sub_seq,
                         unique_no,
                         act_index,
-                        current_zone_id,
+                        ctx.current_zone_id,
                         event_num,
                         end_para,
                         ffxi_proto::map::c2s::event_end_mode::END,
@@ -6458,13 +6313,13 @@ async fn keepalive_loop(
                 // map/packets/c2s/0x01a_action.cpp std::clamp) — the 0x015 pos path
                 // that spawns city NPCs early-returns when inMogHouse. Outside the
                 // MH the same action pre-warms NPC/MOB/TRUST spawn lists.
-                if zone_transition_sent && self_pos_seeded && !resrdy_sent {
+                if zone_transition_sent && ctx.self_pos_seeded && !resrdy_sent {
                     if let Ok(action) = build_subpacket_action(
                         sub_seq,
                         self_char_id,
-                        self_act_index.unwrap_or(0),
+                        ctx.self_act_index.unwrap_or(0),
                         &crate::state::ActionKind::SendResRdy,
-                        in_event(&dialog_session, &pending_event_end),
+                        in_event(&dialog_session, &ctx.pending_event_end),
                     ) {
                         resrdy_sent = true;
                         resrdy_in_payload = true;
@@ -6481,15 +6336,15 @@ async fn keepalive_loop(
                         walked_away,
                         tag_in_flight: dialog_session.has_pending_tag(),
                     },
-                    &mut pending_event_end,
+                    &mut ctx.pending_event_end,
                     dialog_session.active_end(),
-                    current_zone_id,
+                    ctx.current_zone_id,
                     sub_seq,
                 ) {
                     payload.extend(flush.payload);
                     sub_seq = flush.next_sub_seq;
                     for _ in 0..flush.released {
-                        cutscene.end(crate::event_dialog::EventSessionExit::WatchdogReleased, &event_tx);
+                        ctx.cutscene.end(crate::event_dialog::EventSessionExit::WatchdogReleased, &event_tx);
                         let _ = event_tx.send(AgentEvent::EventEnded);
                     }
                     if flush.clear_dialog {
@@ -6528,7 +6383,7 @@ async fn keepalive_loop(
                     pending_event_end_anchor = None;
                 }
 
-                if moved_during_event && !walk_warning_sent && !pending_event_end.is_empty() {
+                if moved_during_event && !walk_warning_sent && !ctx.pending_event_end.is_empty() {
                     walk_warning_sent = true;
                     tracing::warn!(
                         moved_yalms = walk_dist.unwrap_or(0.0),
@@ -6539,7 +6394,7 @@ async fn keepalive_loop(
                             spans: Vec::new(),
                             channel: ChatChannel::System,
                             sender: "<client>".into(),
-                            text: "You moved while a server event is pending; hold position for the cutscene."
+                            text: "You moved while a server event is pending; hold position for the ctx.cutscene."
                                 .into(),
                             server_ts: 0,
                             relation: None,
@@ -6552,8 +6407,8 @@ async fn keepalive_loop(
                 // 0x076_group_list_req.cpp PacketValidator). Fire now that the event has cleared;
                 // any 0x05B this tick's flush sent precedes us in the same datagram.
                 if group_list_deferred
-                    && pending_event_end.is_empty()
-                    && !mog.zone_in_event_queued()
+                    && ctx.pending_event_end.is_empty()
+                    && !ctx.mog.zone_in_event_queued()
                 {
                     group_list_deferred = false;
                     payload.extend(build_subpacket_group_list_req(sub_seq));
@@ -6565,8 +6420,8 @@ async fn keepalive_loop(
                     let dt = last_rubber_band_step.elapsed().as_secs_f32();
                     last_rubber_band_step = std::time::Instant::now();
                     let max_step = 5.0 * dt;
-                    let (next, reached) = lerp_toward(self_pos.pos, target, max_step);
-                    self_pos.pos = next;
+                    let (next, reached) = lerp_toward(ctx.self_pos.pos, target, max_step);
+                    ctx.self_pos.pos = next;
                     if reached {
                         rubber_band_target = None;
                     }
@@ -6574,20 +6429,20 @@ async fn keepalive_loop(
                     last_rubber_band_step = std::time::Instant::now();
                 }
 
-                if is_healing && last_keepalive_pos != self_pos.pos {
+                if is_healing && last_keepalive_pos != ctx.self_pos.pos {
                     payload.extend(build_subpacket_camp(sub_seq, HealMode::Off));
                     sub_seq = sub_seq.wrapping_add(1);
                     is_healing = false;
                     tracing::info!(
                         from = format!("({:.1},{:.1},{:.1})", last_keepalive_pos.x, last_keepalive_pos.y, last_keepalive_pos.z),
-                        to = format!("({:.1},{:.1},{:.1})", self_pos.pos.x, self_pos.pos.y, self_pos.pos.z),
+                        to = format!("({:.1},{:.1},{:.1})", ctx.self_pos.pos.x, ctx.self_pos.pos.y, ctx.self_pos.pos.z),
                         "camp auto-cancel (movement detected during heal)"
                     );
                 }
 
-                let dx = self_pos.pos.x - last_emitted_pos.x;
-                let dy = self_pos.pos.y - last_emitted_pos.y;
-                let dz = self_pos.pos.z - last_emitted_pos.z;
+                let dx = ctx.self_pos.pos.x - last_emitted_pos.x;
+                let dy = ctx.self_pos.pos.y - last_emitted_pos.y;
+                let dz = ctx.self_pos.pos.z - last_emitted_pos.z;
                 let pos_delta = (dx * dx + dy * dy + dz * dz).sqrt();
                 // Hold the position back until the zone is actually in (0x008
                 // ENTERZONE seen). Firing it on the first keepalive after the
@@ -6599,31 +6454,31 @@ async fn keepalive_loop(
                 let keepalive_due = event_actor_load.is_none()
                     && send_cadence.due(std::time::Instant::now());
                 let include_pos = enterzone_seen
-                    && self_pos_seeded
+                    && ctx.self_pos_seeded
                     && (last_move_emission.is_none()
                         || should_emit_pos(pos_delta, keepalive_due));
                 if include_pos {
                     if let Some(pos) = build_subpacket_pos(
                         sub_seq,
-                        self_pos.pos.x,
-                        self_pos.pos.y,
-                        self_pos.pos.z,
-                        self_pos.heading,
+                        ctx.self_pos.pos.x,
+                        ctx.self_pos.pos.y,
+                        ctx.self_pos.pos.z,
+                        ctx.self_pos.heading,
                         cursor_target_index,
                     ) {
                         payload.extend(pos);
                         sub_seq = sub_seq.wrapping_add(1);
-                        last_keepalive_pos = self_pos.pos;
-                        last_emitted_pos = self_pos.pos;
+                        last_keepalive_pos = ctx.self_pos.pos;
+                        last_emitted_pos = ctx.self_pos.pos;
                         last_move_emission = Some(std::time::Instant::now());
                     }
                 }
 
-                let key_item_updates = if enterzone_seen && self_pos_seeded && pending_maprect.is_none() {
+                let key_item_updates = if enterzone_seen && ctx.self_pos_seeded && pending_maprect.is_none() {
                     pending_key_items_seen.prepare(
-                        &mog.key_item_tables,
-                        in_event(&dialog_session, &pending_event_end),
-                        self_act_index,
+                        &ctx.mog.key_item_tables,
+                        in_event(&dialog_session, &ctx.pending_event_end),
+                        ctx.self_act_index,
                     )
                 } else {
                     Vec::new()
@@ -6645,13 +6500,13 @@ async fn keepalive_loop(
                             send_cadence.sent(std::time::Instant::now(), map.unacked_datagrams());
                             for update in key_item_updates {
                                 tracing::debug!(table_index = update.table_index, "key-item mark-seen sent");
-                                let event = pending_key_items_seen.commit(update, &mut mog.key_item_tables);
+                                let event = pending_key_items_seen.commit(update, &mut ctx.mog.key_item_tables);
                                 let _ = event_tx.send(event);
                             }
                             if resrdy_in_payload {
                                 log_action_sent(
                                     self_char_id,
-                                    self_act_index.unwrap_or(0),
+                                    ctx.self_act_index.unwrap_or(0),
                                     &crate::state::ActionKind::SendResRdy,
                                 );
                             }
@@ -6687,7 +6542,7 @@ async fn keepalive_loop(
                     let buf = inbound_injection.splice_into(buf);
                     let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
                     for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
-                        let Some(body) = cutscene.actors().entity_update(&sub, &target_cache) else {
+                        let Some(body) = ctx.cutscene.actors().entity_update(&sub, &ctx.target_cache) else {
                             continue;
                         };
                         let sub = framing::SubPacket {data: &body, ..sub};
@@ -6695,7 +6550,7 @@ async fn keepalive_loop(
                             if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
                                 if logout.is_zone_change() {
                                     let new_addr = parse_logout_addr(&logout, map.server_addr());
-                                    cutscene.end(
+                                    ctx.cutscene.end(
                                         crate::event_dialog::EventSessionExit::ZoneChanged,
                                         &event_tx,
                                     );
@@ -6741,17 +6596,17 @@ async fn keepalive_loop(
                                 // blocks 0x05E/0x100 while InEvent.
                                 if dialog_session.active_end().is_none() {
                                     local_menu.set_house(
-                                        kuluu_snapshot::mog_house_is_home(Some(current_zone_id), mog.nation),
-                                        mog.house_open,
+                                        kuluu_snapshot::mog_house_is_home(Some(ctx.current_zone_id), ctx.mog.nation),
+                                        ctx.mog.house_open,
                                     );
                                     let dialog = local_menu
-                                        .open_mog_menu(mog.job_info);
+                                        .open_mog_menu(ctx.mog.job_info);
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
                                 continue;
                             }
 
-                            event_transport::receive(&mut dialog_session, &mut cutscene, &sub, self_char_id, self_pos);
+                            event_transport::receive(&mut dialog_session, &mut ctx.cutscene, &sub, self_char_id, ctx.self_pos);
 
                             if event_transport::server_ack_matches(&mut dialog_session, &sub)
                             {
@@ -6760,11 +6615,11 @@ async fn keepalive_loop(
                                 };
                                 let Some(step) = event_transport::prepare(
                                     &mut dialog_session, event_transport::Drive::ServerAck,
-                                    current_zone_id, &pending_event_end, &mut sub_seq,
-                                    &mut self_pos, &event_tx,
+                                    ctx.current_zone_id, &ctx.pending_event_end, &mut sub_seq,
+                                    &mut ctx.self_pos, &event_tx,
                                 ) else { continue; };
                                 let (advance, cues, dialogs) = match step
-                                    .send(map, server_last_seq, &mut dialog_session, &mut pending_event_end)
+                                    .send(map, server_last_seq, &mut dialog_session, &mut ctx.pending_event_end)
                                     .await
                                 {
                                     Ok(outcome) => outcome,
@@ -6774,20 +6629,20 @@ async fn keepalive_loop(
                                     }
                                 };
                                 for cue in cues {
-                                    cutscene.push(cue, &event_tx);
+                                    ctx.cutscene.push(cue, &event_tx);
                                 }
-                                publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
+                                publish_event_dialogs(dialogs, &event_tx, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache, dialog_session.item_wording());
                                 if dialog_session.take_frame_closed() {
                                     let _ = event_tx.send(AgentEvent::DialogDismissed);
                                 }
                                 match advance {
                                     crate::event_dialog::Advance::Frame(mut dialog) => {
-                                        attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
+                                        attribute_event_speaker(&mut dialog, &ctx.cutscene, &ctx.target_cache, &ctx.name_cache);
                                         emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                         let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                     }
                                     crate::event_dialog::Advance::Ended { error, .. } => {
-                                        event_transport::finish_server_ack(error, &mut cutscene, &event_tx);
+                                        event_transport::finish_server_ack(error, &mut ctx.cutscene, &event_tx);
                                     }
                                     crate::event_dialog::Advance::Waiting => {}
                                 }
@@ -6872,7 +6727,7 @@ async fn keepalive_loop(
                                             });
                                         }
                                         for parcel in &out.parcel_lines {
-                                            let lines = sysmes_resolver
+                                            let lines = ctx.sysmes_resolver
                                                 .parcel_line(parcel)
                                                 .unwrap_or_else(|| {
                                                     vec![ChatLine::plain(
@@ -6985,36 +6840,36 @@ async fn keepalive_loop(
                                     | ffxi_proto::map::s2c::EVENTNUM
                             ) {
                                 if let Some(trigger) =
-                                    named_event_trigger(&sub, &name_cache, &mut npc_name_resolver)
+                                    named_event_trigger(&sub, &ctx.name_cache, &mut ctx.npc_name_resolver)
                                 {
                                     dialog_session.set_start_strings(event_start_strings(&sub));
                                     let Some(trigger) = queue_event_actor_load(
                                         trigger,
                                         &mut dialog_session,
-                                        &pending_event_end,
-                                        self_act_index,
-                                        &kind_cache,
+                                        &ctx.pending_event_end,
+                                        ctx.self_act_index,
+                                        &ctx.kind_cache,
                                         &mut event_actor_load,
-                                        &mut cutscene,
+                                        &mut ctx.cutscene,
                                         &event_tx,
                                     ) else {
                                         continue;
                                     };
-                                    dialog_session.set_player_position(event_transport::event_position(self_pos));
+                                    dialog_session.set_player_position(event_transport::event_position(ctx.self_pos));
                                     begin_server_event(
                                         map,
                                         &mut sub_seq,
                                         server_last_seq,
-                                        current_zone_id,
-                            &mut self_pos,
+                                        ctx.current_zone_id,
+                            &mut ctx.self_pos,
                                         &mut dialog_session,
                                         trigger,
                                         &event_tx,
-                                        &mut cutscene,
-                                        &mut pending_event_end,
+                                        &mut ctx.cutscene,
+                                        &mut ctx.pending_event_end,
                                         &mut auto_event_end,
-                                        &name_cache,
-                                        &target_cache,
+                                        &ctx.name_cache,
+                                        &ctx.target_cache,
                                     )
                                     .await;
                                     continue;
@@ -7096,38 +6951,8 @@ async fn keepalive_loop(
                                 pending_maprect = None;
                                 let _ = event_tx.send(AgentEvent::ZoneLineRefused);
                             }
-                            let prev_self_pos = self_pos.pos;
-                            handle_sub_packet(
-                                &sub,
-                                &event_tx,
-                                &mut pending_event_end,
-                                &mut cutscene,
-                                self_char_id,
-                                &character_name,
-                                &mut self_act_index,
-                                &mut name_cache,
-                                &mut target_cache,
-                                &mut kind_cache,
-                                &mut claim_cache,
-                                &mut name_miss_dedup,
-                                &mut current_zone_id,
-                                &mut self_pos,
-                                &mut self_pos_seeded,
-                                &mut npc_name_resolver,
-                                &mut emote_text_resolver,
-                                &autotranslate_names,
-                                &mut sysmes_resolver,
-                                &mut mes_basic_resolver,
-                                &mut treasure_pool,
-                                &mut self_in_mog_house,
-                                &mut mog,
-                                &mut shop_session,
-                                &mut spell_recasts,
-                                None,
-                                chat_receipts,
-                                &mut blue_magic_receipts,
-                                &mut vana_clock,
-                            );
+                            let prev_self_pos = ctx.self_pos.pos;
+                            handle_sub_packet(&sub, &mut ctx, &autotranslate_names, chat_receipts);
 
                             // The server sends 0x0E1 only in answer to c2s 0x078,
                             // so each nonzero party id answers a Member List request.
@@ -7166,18 +6991,18 @@ async fn keepalive_loop(
                             if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
                                 if let Ok(head) = decode::PosHead::decode(sub.data) {
                                     if head.unique_no == self_char_id {
-                                        let server_pos = self_pos.pos;
-                                        let refuse_snap = self_pos_seeded
+                                        let server_pos = ctx.self_pos.pos;
+                                        let refuse_snap = ctx.self_pos_seeded
                                             && std::time::Instant::now() < zone_in_settle_until;
                                         match reconcile_self_pos(prev_self_pos, server_pos, refuse_snap) {
                                             SelfPosReconcile::KeepLocal => {
 
-                                                self_pos.pos = prev_self_pos;
+                                                ctx.self_pos.pos = prev_self_pos;
                                                 rubber_band_target = None;
                                             }
                                             SelfPosReconcile::Rubberband { target } => {
 
-                                                self_pos.pos = prev_self_pos;
+                                                ctx.self_pos.pos = prev_self_pos;
                                                 rubber_band_target = Some(target);
                                                 last_rubber_band_step =
                                                     std::time::Instant::now();
@@ -7257,12 +7082,12 @@ async fn keepalive_loop(
                             opcode,
                             &body,
                             &mut dialog_session,
-                            current_zone_id,
-                            &name_cache,
+                            ctx.current_zone_id,
+                            &ctx.name_cache,
                             &event_tx,
                         );
                     }
-                    sysmes_resolver.release_held(&event_tx);
+                    ctx.sysmes_resolver.release_held(&event_tx);
                 } else if let Ok(Err(e)) = res {
                     // The whole datagram is dropped; no partial bundle reaches semantic state.
                     tracing::warn!(error = %e, "discarding malformed map datagram");
@@ -7291,7 +7116,7 @@ async fn keepalive_loop(
     // `CutsceneScope`, so anything still held has to be released here or it
     // would never be (an event body that locked the camera and never issued
     // 0x46 case 0 is the common case, not the exception).
-    cutscene.end(
+    ctx.cutscene.end(
         crate::event_dialog::EventSessionExit::Disconnected,
         &event_tx,
     );
