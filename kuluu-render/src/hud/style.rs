@@ -540,6 +540,10 @@ pub mod theme {
     pub const WARN: Color = Color::srgb(1.0, 0.82, 0.30);
     pub const GOOD: Color = Color::srgb(0.45, 0.90, 0.55);
     pub const FAINT: Color = Color::srgb(0.44, 0.48, 0.58);
+    /// Fill behind the active numeric field (stack count, digit spinner).
+    pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
+    /// Tint on an item icon whose delivery slot is already sent.
+    pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
 }
 
 /// The row prefix marking the cursor in every list menu — "> " on the selected

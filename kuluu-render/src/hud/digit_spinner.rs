@@ -499,7 +499,7 @@ const ARROW_DOWN: &str = "\u{25bc}";
 const GIL_UNIT: &str = " G";
 
 // Approximate the active and edited tints in the auction-house.md recording.
-const SPINNER_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
+const SPINNER_ACTIVE_BG: Color = crate::hud::style::theme::FIELD_ACTIVE_BG;
 const SPINNER_EDITED: Color = Color::srgb(1.0, 0.62, 0.25);
 /// The red Price Set field. Its active digit takes the orange of
 /// [`SPINNER_EDITED`].

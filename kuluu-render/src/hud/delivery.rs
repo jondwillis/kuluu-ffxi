@@ -1411,7 +1411,7 @@ pub(crate) fn update_delivery_screen(
                         .map(|it| it.stat == ffxi_proto::map::pbx::stat::SENT)
                         .unwrap_or(false);
                     image.color = if sent {
-                        Color::srgba(1.0, 1.0, 1.0, 0.35)
+                        theme::SENT_ICON_TINT
                     } else {
                         Color::WHITE
                     };
