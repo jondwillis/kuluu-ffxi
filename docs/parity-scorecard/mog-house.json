@@ -722,22 +722,20 @@
   {
    "family": "mog-house",
    "scenario": "Nomad Moogle storage selector omits house-only Storage",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.18",
    "identity": "november",
-   "evidence": "artifacts/survey-uncharted61/ref-storage.png; artifacts/survey-uncharted61/nomad/storage.png; kuluu-next-f6s0.24.17",
-   "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound Mhaura trial: reference lists Mog Safe, Mog Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes 1–8. Kuluu inserts Storage between Mog Safe 2 and Mog Locker. Both select Mog Safe with the same help. The observed outside selector does not establish other Nomad menu branches."
+   "evidence": "docs/nomad-moogle-menu-observations.md; fresh paired frames in build/implement-6f5f-w51 (k_sel_kuluu.png, r_sel_ref.png); kuluu-next-f6s0.24.17",
+   "reason": "Fresh paired Mhaura trial 2026-12-14 (local server, baseline): Kuluu and reference list Mog Safe, Mog Safe 2, Mog Locker, Satchel, Sack, Case and Wardrobes through 8 with Mog Safe selected and the same help."
   },
   {
    "family": "mog-house",
    "scenario": "Nomad Moogle root service choices and focus wrap",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.19",
    "identity": "november",
-   "evidence": "artifacts/survey-uncharted61b/ref-after-escape.png; artifacts/survey-uncharted61b/ref-root-down1.png; artifacts/survey-uncharted61b/ref-root-down6.png; artifacts/survey-uncharted61b/nomad/root.png; kuluu-next-f6s0.24.17",
-   "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound Mhaura trial: reference root cycles Storage, Delivery Box and Change Jobs twice across six Down presses. Kuluu also shows Gardening, Layout, Open Mog and Remodel. This is scoped to the observed Nomad fixture; own-house services remain separate."
+   "evidence": "docs/nomad-moogle-menu-observations.md; fresh paired frames in build/implement-6f5f-w51 (k_root_kuluu.png, r_root_ref.png); kuluu-next-f6s0.24.17",
+   "reason": "Fresh paired Mhaura trial 2026-12-14 (local server, baseline): Kuluu and reference root list Storage, Delivery Box and Change Jobs with Storage focused and the same help; three Down presses wrap to Storage in Kuluu."
   },
   {
    "family": "mog-house",

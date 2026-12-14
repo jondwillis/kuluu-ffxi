@@ -308,6 +308,8 @@ pub struct LocalMenuSession {
     home_house: bool,
     /// The house is open to visitors.
     house_open: bool,
+    /// The menu was opened by a Nomad Moogle outside any Mog House.
+    nomad: bool,
     /// Snapshot behind the open box-content menu, so slot submenus can offer
     /// a Back row without re-querying the server.
     delivery: Option<(DeliveryBoxNo, [Option<DeliveryItem>; pbx::SLOT_COUNT])>,
@@ -443,7 +445,7 @@ impl LocalMenuSession {
     /// The Mog Menu (opened by s2c 0x02E or `AgentCommand::OpenMogMenu`).
     pub fn open_mog_menu(&mut self, job_info: Option<JobInfoState>) -> DialogState {
         self.job_info = job_info;
-        self.open_root(mog_menu(self.home_house, self.house_open))
+        self.open_root(mog_menu(self.nomad, self.home_house, self.house_open))
     }
 
     /// Records whether the Mog House is in a city of the player's home
@@ -453,6 +455,13 @@ impl LocalMenuSession {
     pub fn set_house(&mut self, home_house: bool, house_open: bool) {
         self.home_house = home_house;
         self.house_open = house_open;
+    }
+
+    /// Records whether the next Mog Menu comes from a Nomad Moogle outside any
+    /// Mog House. The reference lists only Storage, Delivery Box and Change
+    /// Jobs there (docs/nomad-moogle-menu-observations.md).
+    pub fn set_nomad(&mut self, nomad: bool) {
+        self.nomad = nomad;
     }
 
     /// The box-content menu, rendered once the 0x04D open flow settles: one row
@@ -738,7 +747,7 @@ impl LocalMenuSession {
             },
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
-                let menu = mog_menu(self.home_house, self.house_open);
+                let menu = mog_menu(self.nomad, self.home_house, self.house_open);
                 let dialog = frame(&menu);
                 *self.levels.last_mut().expect("menu still active") = menu;
                 Advance::HouseOpen {
@@ -824,7 +833,7 @@ fn areas_menu(exit_bit: u8) -> Menu {
 
 /// The root has seven rows and no Cancel row in the pinned reference
 /// (docs/mog-house-services-observations.json). Escape closes it.
-fn mog_menu(home_house: bool, house_open: bool) -> Menu {
+fn mog_menu(nomad: bool, home_house: bool, house_open: bool) -> Menu {
     // The reference draws Layout and Open Mog dim outside the home nation and
     // Remodel dim in both observed houses
     // (docs/mog-house-row-availability-observations.json).
@@ -845,10 +854,15 @@ fn mog_menu(home_house: bool, house_open: bool) -> Menu {
     } else {
         Action::Inert
     };
-    let rows = vec![
+    let mut rows = vec![
         (STORAGE_ROW.to_string(), Action::OpenStorageList),
         (DELIVERY_BOX_ROW.to_string(), Action::OpenDeliveryBox),
         (CHANGE_JOBS_ROW.to_string(), Action::OpenJobType),
+    ];
+    if nomad {
+        return mog_level(MogHouseMenuLevel::Root, rows);
+    }
+    rows.extend([
         (
             GARDENING_ROW.to_string(),
             Action::OpenSafeChooser(MogHouseMenuLevel::GardeningSafe),
@@ -856,7 +870,7 @@ fn mog_menu(home_house: bool, house_open: bool) -> Menu {
         (LAYOUT_ROW.to_string(), layout),
         (open_row.to_string(), toggle),
         (REMODEL_ROW.to_string(), Action::Inert),
-    ];
+    ]);
     mog_level(MogHouseMenuLevel::Root, rows)
 }
 
@@ -1652,6 +1666,20 @@ mod tests {
                 REMODEL_ROW,
             ]
         );
+        s.clear();
+    }
+
+    #[test]
+    fn nomad_root_lists_only_the_three_services() {
+        let mut s = LocalMenuSession::new();
+        s.set_nomad(true);
+        let f = s.open_mog_menu(None);
+        assert_eq!(
+            f.choices,
+            vec![STORAGE_ROW, DELIVERY_BOX_ROW, CHANGE_JOBS_ROW]
+        );
+        s.set_nomad(false);
+        assert_eq!(s.open_mog_menu(None).choices.len(), 7);
         s.clear();
     }
 

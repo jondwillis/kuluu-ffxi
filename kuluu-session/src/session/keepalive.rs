@@ -1375,6 +1375,7 @@ impl<'a> Keepalive<'a> {
             // Server events own the dialog surface; LSB also
             // blocks 0x05E/0x100 while InEvent.
             if self.dialog_session.active_end().is_none() {
+                self.local_menu.set_nomad(self.ctx.mog.myroom.is_none());
                 self.local_menu.set_house(
                     kuluu_snapshot::mog_house_is_home(
                         Some(self.ctx.current_zone_id),
