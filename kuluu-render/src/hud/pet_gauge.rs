@@ -145,11 +145,13 @@ mod tests {
 
     #[test]
     fn the_gauge_follows_the_own_pet_receipt() {
-        let mut snap = kuluu_snapshot::SceneSnapshot::default();
-        snap.entities = vec![
-            entity(0x10, "Moogle", Some(20)),
-            entity(0x11, "Carbuncle", Some(64)),
-        ];
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            entities: vec![
+                entity(0x10, "Moogle", Some(20)),
+                entity(0x11, "Carbuncle", Some(64)),
+            ],
+            ..Default::default()
+        };
         assert_eq!(own_pet(&snap), None);
         snap.self_pet_targid = Some(0x11);
         assert_eq!(own_pet(&snap), Some(("Carbuncle", 64)));

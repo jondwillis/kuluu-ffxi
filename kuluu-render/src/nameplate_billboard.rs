@@ -2672,7 +2672,7 @@ mod tests {
             .snapshot
             .self_char_id = Some(1);
         let visibility = |app: &App| app.world().get::<Visibility>(plate).copied();
-        let mut publish = |app: &mut App, phase| {
+        let publish = |app: &mut App, phase| {
             app.world_mut()
                 .resource_mut::<ZoneArrivalState>()
                 .publish(phase);

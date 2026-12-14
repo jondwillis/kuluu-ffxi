@@ -810,14 +810,14 @@ mod tests {
         let Some((mut app, wire)) = pc_dispatch_app("pc-equip-release", bare) else {
             return;
         };
-        let mut published_root = |app: &mut App| {
+        let published_root = |app: &mut App| {
             let root = app.world_mut().spawn_empty().id();
             app.world_mut()
                 .entity_mut(wire)
                 .insert(FfxiRenderRoot(root));
             root
         };
-        let mut dispatched = |app: &mut App| {
+        let dispatched = |app: &mut App| {
             app.world_mut().resource_mut::<SceneState>().dirty = true;
             app.update();
             app.world_mut()

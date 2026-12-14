@@ -396,8 +396,10 @@ mod tests {
     use kuluu_snapshot::{JobPointBalance, JobPointValues, MeritValues};
 
     fn snap() -> SceneSnapshot {
-        let mut snap = SceneSnapshot::default();
-        snap.job_levels = vec![0; 23];
+        let mut snap = SceneSnapshot {
+            job_levels: vec![0; 23],
+            ..Default::default()
+        };
         snap.job_levels[1] = 99;
         snap.progression.merit = Some(MeritValues {
             limit_points: 0,

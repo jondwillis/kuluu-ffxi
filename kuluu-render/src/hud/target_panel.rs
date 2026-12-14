@@ -1316,14 +1316,14 @@ mod tests {
     fn lock_tag_and_tips_stay_near_the_panel() {
         // The tag may dip only slightly past the padding edge, so it never
         // reaches the caption of the panel below.
-        assert!(LOCK_ROW_BOTTOM_PX >= -LOCK_ARROW_BOX / 4.0);
+        const { assert!(LOCK_ROW_BOTTOM_PX >= -LOCK_ARROW_BOX / 4.0) };
         // A tip stands out by under half of the 42 px panel height.
         let reach = LOCK_TIP_SIDE * std::f32::consts::FRAC_1_SQRT_2 + LOCK_TIP_OUTSET;
         assert!(reach <= 15.0, "tip reach {reach}");
         // Its diagonal does not exceed the panel height.
-        assert!(LOCK_TIP_SIDE * std::f32::consts::SQRT_2 <= 42.0);
+        const { assert!(LOCK_TIP_SIDE * std::f32::consts::SQRT_2 <= 42.0) };
         // The arrows stay close to the 9 px tag text height.
-        assert!(LOCK_ARROW_BOX <= 14.0);
+        const { assert!(LOCK_ARROW_BOX <= 14.0) };
     }
 
     #[test]
