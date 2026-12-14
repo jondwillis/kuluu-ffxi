@@ -38,6 +38,9 @@ const WATERMARK_ANCHOR: Vec2 = Vec2::new(0.43, 0.37);
 
 const HOME_POINT_CATEGORY: u16 = 0;
 const SURVIVAL_GUIDE_CATEGORY: u16 = 2;
+/// The Beginner markers are always registered. The reference draws them as
+/// a yellow-green tick on the Survival Guide sheet.
+const BEGINNER_CATEGORY: u16 = 4;
 
 /// Other markers drawn as ticks beside the hovered one.
 const MAX_TICKS: usize = 8;
@@ -170,9 +173,9 @@ struct ShownMap {
     anchor: Vec2,
     label: &'static str,
     area: Option<String>,
-    /// The other registered markers of the map, on the map plane. Only the
-    /// Survival Guide preview draws them.
-    others: Vec<Vec2>,
+    /// The other registered markers of the map. Only the Survival Guide
+    /// preview draws them.
+    others: Vec<SheetTick>,
     /// The name drawn faintly over the sheet. Only the Survival Guide preview
     /// draws it.
     watermark: bool,
@@ -192,6 +195,37 @@ struct PreviewLabel;
 
 #[derive(Component)]
 struct PreviewCrystal;
+
+/// A tick on the sheet: its place on the map plane and its colour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct SheetTick {
+    at: Vec2,
+    color: Color,
+}
+
+/// The ticks a Survival Guide sheet shows besides the hovered guide: each
+/// registered Home Point in blue, then each Beginner marker in yellow-green.
+fn sheet_ticks(
+    markers: &MapMarkerTable,
+    zone: u16,
+    sub_map: u8,
+    masks: &kuluu_snapshot::MapMarkerMasks,
+) -> Vec<SheetTick> {
+    let tick = |other: &ffxi_dat::map_marker::MapMarker, color| SheetTick {
+        // The map plane is Bevy X and Z; the game's Z axis points the other way.
+        at: Vec2::new(other.position[0], -other.position[1]),
+        color,
+    };
+    let home_points = markers
+        .on_map(HOME_POINT_CATEGORY, zone, sub_map)
+        .filter(|other| masks.registered(HOME_POINT_CATEGORY, other.id))
+        .map(|other| tick(other, TICK_BLUE));
+    let beginners = markers
+        .on_map(BEGINNER_CATEGORY, zone, sub_map)
+        .filter(|other| masks.registered(BEGINNER_CATEGORY, other.id))
+        .map(|other| tick(other, TICK_YELLOW_GREEN));
+    home_points.chain(beginners).take(MAX_TICKS).collect()
+}
 
 /// One of [`MAX_TICKS`] ticks for the markers beside the hovered one.
 #[derive(Component)]
@@ -312,6 +346,9 @@ fn spawn_preview_when_first_shown(
 /// The blue of a marker tick on the sheet.
 const TICK_BLUE: Color = theme::PANEL_HIGHLIGHT;
 
+/// The yellow-green of a Beginner marker tick on the sheet.
+const TICK_YELLOW_GREEN: Color = Color::Srgba(bevy::color::palettes::css::YELLOW_GREEN);
+
 /// A small upright tick in title-text units.
 fn tick_node(display: Display) -> Node {
     Node {
@@ -414,12 +451,7 @@ fn load_preview_map(
     // arrives. The bit index of a Home Point is its marker id.
     let masks = scene.snapshot.map_marker_masks.unwrap_or_default();
     let others = if is_guide {
-        data.markers
-            .on_map(HOME_POINT_CATEGORY, entry.zone, entry.sub_map)
-            .filter(|other| masks.registered(HOME_POINT_CATEGORY, other.id))
-            .take(MAX_TICKS)
-            .map(|other| Vec2::new(other.position[0], -other.position[1]))
-            .collect()
+        sheet_ticks(&data.markers, entry.zone, entry.sub_map, &masks)
     } else {
         Vec::new()
     };
@@ -498,7 +530,7 @@ fn draw_preview_map(
         ),
     >,
     mut tick_q: Query<
-        (&PreviewTick, &mut Node),
+        (&PreviewTick, &mut Node, &mut BackgroundColor),
         (
             Without<PreviewMarker>,
             Without<PreviewRoot>,
@@ -546,12 +578,15 @@ fn draw_preview_map(
             .unwrap_or(MapImagePlacement::FILL)
             .apply(&mut node);
         let span = window.max - window.min;
-        for (tick, mut node) in &mut tick_q {
+        for (tick, mut node, mut fill) in &mut tick_q {
             let display = match shown.others.get(tick.0) {
-                Some(at) => {
-                    let pct = (*at - window.min) / span * 100.0;
+                Some(other) => {
+                    let pct = (other.at - window.min) / span * 100.0;
                     node.left = Val::Percent(pct.x);
                     node.top = Val::Percent(pct.y);
+                    if fill.0 != other.color {
+                        fill.0 = other.color;
+                    }
                     Display::Flex
                 }
                 None => Display::None,
@@ -611,6 +646,40 @@ mod tests {
         assert!(((focus - window.min) / span - MARKER_ANCHOR).length() < 1e-5);
         let placement = MapImagePlacement::of(full, window).unwrap();
         assert!((placement.width_pct - 100.0).abs() < 1e-3);
+    }
+
+    /// A one-record table of (category, id, zone) entries as the file stores
+    /// them: each byte rotated left by 5.
+    fn marker_table(entries: &[(u16, u16, u16)]) -> MapMarkerTable {
+        let mut bytes = vec![0u8; 0x1400];
+        for (slot, (category, id, zone)) in entries.iter().enumerate() {
+            let mut entry = [0u8; 20];
+            entry[0..2].copy_from_slice(&id.to_le_bytes());
+            entry[2..4].copy_from_slice(&category.to_le_bytes());
+            entry[4..6].copy_from_slice(&zone.to_le_bytes());
+            entry[8..12].copy_from_slice(&10_000i32.to_le_bytes());
+            entry[12..16].copy_from_slice(&95_000i32.to_le_bytes());
+            for (at, byte) in entry.iter().enumerate() {
+                bytes[4 + slot * 20 + at] = byte.rotate_left(5);
+            }
+        }
+        MapMarkerTable::parse(&bytes).unwrap()
+    }
+
+    #[test]
+    fn the_sheet_ticks_are_registered_home_points_then_beginner_markers() {
+        let table = marker_table(&[(0, 4, 231), (0, 5, 231), (4, 578, 231), (4, 9, 230)]);
+        let mut masks = kuluu_snapshot::MapMarkerMasks::default();
+        masks.words[0] = 1 << 4;
+        let ticks = sheet_ticks(&table, 231, 0, &masks);
+        assert_eq!(ticks.len(), 2);
+        assert_eq!(ticks[0].color, TICK_BLUE);
+        assert_eq!(ticks[1].color, TICK_YELLOW_GREEN);
+        assert_eq!(ticks[1].at, Vec2::new(10.0, -95.0));
+        // A Beginner marker needs no registration bit.
+        let ticks = sheet_ticks(&table, 231, 0, &Default::default());
+        assert_eq!(ticks.len(), 1);
+        assert_eq!(ticks[0].color, TICK_YELLOW_GREEN);
     }
 
     #[test]

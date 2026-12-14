@@ -402,7 +402,17 @@ Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026
 - The reference preview of Northern San d'Oria draws one blue tick plus the Survival Guide label.
 - Kuluu before the change drew four blue ticks. Kuluu after the change draws one blue tick at the same place.
 - So the reference draws only registered Home Points. A Home Point's registration bit index equals its marker id, matching the region layout in R8 and R9 above.
-- The reference also draws one small yellow-green tick near Parade Ground. Kuluu does not draw it. It is not explained.
+- The reference also draws one small yellow-green tick near Parade Ground (kuluu-next-f6s0.20.25).
+
+#### The yellow-green tick is a Beginner marker (category 4) [ref, data]
+
+- The marker table (record 0xF600 + g, `ROM/320/26.DAT`) holds these entries for zone 231 sub-map 0: Home Points 3, 4, 5, 98, one Survival Guide (id 152), and one category 4 entry (id 578, raw x 8109, y 64477).
+- Category 4 is "Beginner". R8 lists it as always registered, so no mask bit gates it.
+- The tick sits 30.5 world units south of Home Point 4 (raw y 95000). On the reference frame the tick is 63 px below the blue tick at 1280x720, which matches the sheet scale of about 2.07 px per unit.
+- The fixture of the observation had Home Point bits 0, 1 and 4, and all Survival Guide bits. The tick follows the table position and no registration bit, so the class is read from the table position match and from R8, not from a mask toggle.
+- Colour: yellow-green, drawn as the CSS yellow-green (154, 205, 50). Condition: every Beginner entry of the shown map, at all times.
+- Kuluu draws it in the Survival Guide preview after the registered Home Point ticks (`sheet_ticks` in `kuluu-render/src/hud/event_map_preview.rs`).
+- Not observed: whether categories 5 to 8 and 11 (always registered) draw ticks of their own on this sheet. Kuluu draws none of them.
 
 Kuluu behavior now:
 
