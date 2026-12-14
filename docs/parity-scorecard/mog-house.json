@@ -400,7 +400,7 @@
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.24.2",
+   "bead": "kuluu-next-f6s0.98",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g",
    "reason_class": "needs-fix",
    "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation. Still not implemented in Kuluu (2026-12-14).",
