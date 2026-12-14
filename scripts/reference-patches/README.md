@@ -170,3 +170,18 @@ Launch with `scripts/run-reference.py --reference-root <clone> --reference-profi
 Read four frames with `python3 scripts/reference_model_draws.py --port <control port> --reference-root <clone> --frames 4 --option 0x3c --option 0x3e`.
 The tool checks the code words at the hook and call sites before it arms the capture. It refuses a build without the patch.
 The Kuluu side is the key-drive query `{"query":"model_draws"}`. It lists the actors whose meshes are in the main camera's visible list.
+
+## Consecutive draw-log frames
+
+`drawlog-frames.patch` (sha256 `1f44cbf4...1bc56c36`, see Bead `kuluu-next-w7r7.82`) changes only `cap_present` and `cap_draw` in `runtime/portable/d3d8.c`.
+It was applied to a clone of the `reference-november` worktree of the plain pin. It does not change behaviour without `FFXI_DRAWLOG`.
+
+- It removes the one-in-30-frames gate, so a capture starts on the first frame after `<path>.go` appears.
+- `FFXI_DRAWLOG_FRAMES=<n>` writes `n` consecutive frames into one file. Each frame starts with a `frame <counter>` line.
+- Each draw line gains `tf <TFACTOR> zbias <rs47> tss1 <op>(<arg1>,<arg2>) a<op>(<arg1>,<arg2>) cull <rs22>`.
+- A non-`rhw` draw also gains `wsc <x y z>`, the column lengths of the world matrix, so particle scale is readable.
+- A draw from a vertex buffer with a diffuse element gains `dif0 <ARGB>`, the first vertex colour.
+
+Rebuild only the host after the change: run `compile_stale` from `tools/build_posix.py` for the host sources, link `host64`, copy it into the app bundle, and sign it ad hoc.
+Launch with `FFXI_DRAWLOG=<private absolute path> FFXI_DRAWLOG_FRAMES=40 scripts/run-reference.py --reference-root <clone> --reference-profile baseline`.
+Forty frames of a busy field scene take about 45 MB. Keep the captures out of Git.

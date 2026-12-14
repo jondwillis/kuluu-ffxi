@@ -1,0 +1,298 @@
+{
+  "actor": "implement-6f5f-w33",
+  "date": "2026-12-14",
+  "beads": [
+    "kuluu-next-w7r7.82"
+  ],
+  "provenance": "Read-only analysis of the stored implement-6f5f-w29 captures (docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json: cb3 frames, cn1 census) and of DAT 2979 (ROM/11/52.DAT, /ice1). No new client launch.",
+  "identity": {
+    "reference": "Pinned xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, platform layer runtime/portable/gfx_msl.c (hand-written renderer, not generated game code).",
+    "game": "30261102_0",
+    "kuluu": "Frames and census of the w29 pair (Kuluu at w29's merge base)."
+  },
+  "reference_stage_gain": {
+    "source": "runtime/portable/gfx_msl.c op_expr (lines 806-817) and the fixed-function stage loop (lines 948-967), read as evidence only.",
+    "modulate2x": "D3DTOP 5 emits arg1 * arg2 * 2.0.",
+    "modulate4x": "D3DTOP 6 emits arg1 * arg2 * 4.0.",
+    "saturation": "Each stage saturates its colour and its alpha before the next stage reads CURRENT.",
+    "above_0x80": "A vertex colour or TFACTOR byte above 0x80 is not clamped before the op. The product is clamped only at the end of the stage, so 2x and 4x gains reach 1.0 early.",
+    "kuluu": "kuluu-render/src/ffxi_particle.wesl stage0/stage1 apply the same gains (STAGE_MODULATE_2X, STAGE_MODULATE_4X) with a min(.., 1) at each stage boundary. The stage gain does not differ."
+  },
+  "dat_2979_ice1": {
+    "burst_generators": "gr00 (gr mesh, additive, colour 100,100,128 alpha 110, scale 0.35, life 32), rin0 (rin mesh, additive, 80,80,151 alpha 128), pk00 x2 (pk, additive camera billboard), how0 x3 (how, additive camera billboard, alpha 6), kn00/kr00 (gr mesh, additive), rin1 (dis mesh, distortion 0x22, haze_offset 0.04), fls0 (null kind 0x57, draws nothing).",
+    "vertex_colour": "gr, rin and pk meshes carry byte 0x80 on every vertex. Action DATs load outside the zone load, so D is 0x80/255 (scheduler_runtime.rs apply_d3m_load_context OutsideZoneLoad).",
+    "textures": "gr: a radial ramp in u, 198 at the centre to 0 at u 0.8, alpha 0x80 (dithered 136/119). ring1: dark centre, rim peak 115 at u 0.75. pk: bright centre, dark elsewhere."
+  },
+  "census_alignment": "cn1: Kuluu and reference elements match in set, age, scale, colour and alpha. gr00 at age 6.8 has scale 0.63, alpha 36/255, red 0.286 in Kuluu, and the reference has age 8, scale 0.68, alpha 31, red 68/255. pk00, how0, kr00 and kn00 also agree within one sample. The simulation is not the cause.",
+  "frame_profiles": {
+    "method": "Mean colour in 20 px rings above the bright centre. Kuluu frames halved to 1280x720. Kuluu frames the scene about 1.2x closer.",
+    "reference_cb3_f0069": "+5.60 s. A lavender bubble, edge near 140 px. Rings 0-120 px are (186-230, 177-218, 228-249). Red and green do not saturate. About 0.41 percent of the frame is saturated, mostly the star core.",
+    "kuluu_cb3_f000204": "+5.53 s. Rings 0-80 px are (254-255, 254-255, 255). Ring 100 px is (228, 225, 243) and the edge is near 140 px. 4.05 percent of the frame is saturated.",
+    "kuluu_cb3_f000206": "+5.60 s. The translucent bubble that follows: rings 40-160 px are (142-149, 136-145, 170-182).",
+    "reading": "The Kuluu burst saturates red and green over about 0.6 of the bubble radius for two capture frames. The reference keeps red and green near 0.8 with blue near 1.0."
+  },
+  "element_isolation": {
+    "status": "isolated to gr00 (ice1); cause not yet found",
+    "method": "Kuluu live, local slot 3, zone 105, Synmob 17209344 (pool 437, setMobLevel 50 so spell list 21 allows Blizzaga), castSpell(179, player). KULUU_PARTICLE_DRAW_FILTER_FILE drew one generator per burst. Frames from capture_keydrive at about 12 fps, scored as the share of pixels with min(r,g,b) >= 245 at 640x360.",
+    "saturated_peak_percent": {
+      "all": 2.0,
+      "only gr00": 1.0,
+      "skip gr00": 0.1,
+      "only pk00": 0.06,
+      "only rin0": 0.03,
+      "only kr00": 0.02,
+      "only kn00": 0.01,
+      "only how0": 0.0,
+      "only ic00": 0.0
+    },
+    "gr00_inputs": "One gr00 draw per frame (effect_draws). Mesh gr in DAT 2979 loads at 0x80/255 on every vertex. Texture \"ice1a gr\" is DXT3 with stored alpha 136 and red 198 at the centre. These inputs match the model above.",
+    "gr00_added_light": "Kuluu gr00 alone, its first visible frame (age about 0 to 2): added (132,151,179) at the centre, (159,171,203) at 20 px, (177,182,207) at 40 px, (150,149,204) at 80 px (1280x720 scale). The disc lasts one or two frames; about 100 ms later the add is (22,22,49). Reference cb3 f0069 adds (171,173,179) at 20 px from the burst centre, so a single gr00 draw at the Kuluu gain is not brighter than the reference light there.",
+    "timing": "Kuluu ic00 (the ice crystal) is drawn until about +5.05 s and is gone at +5.29 s. gr00, kn00, rin0 and fls0 spawn at +5.05 s. In the w29 cb3 strip (disc.jpg), the reference still shows the crystal with a bright centre of about 40 px where Kuluu shows the full gr00 disc.",
+    "reading": "The white disc is the gr00 draw. Its gain and inputs match the model, so the difference is where or when the reference shows it: the reference crystal (ic00) may outlive gr00's first frames and hide it by depth, or gr00 may draw later or smaller there."
+  },
+  "next_check": "Reference census at the full rate (reference_particle_census.py every frame from +4.9 s to +5.4 s) for ic00 end and gr00 start; then an FFXI_DRAWLOG frame at gr00 age 0 to 2 for the ic00 Z-write and the gr00 Z-func. Compare with the Kuluu draw order and depth state for the same frame.",
+  "verdict": "Blizzaga cast flash stays different (needs-fix). Cause found by w38: the reference draws gr00 at about half its element scale (world scale 0.186 against Kuluu 0.436 at gr00 age 2) and at a different translation; Kuluu draws the full element scale. The rule behind the halving is not yet derived; gr00 carries projection bias -0.3 (initializer 0x72).",
+  "reference_drawlog_w37": {
+    "actor": "implement-6f5f-w37",
+    "method": "Reference refdl build with scripts/reference-patches/drawlog-frames.patch, local slot 2, zone 105, Synmob 17209344 (model 9, pool 437). Capture c1: 3 x 40 consecutive frames armed 4.0 s after the Blizzaga GM line, about 28 fps. Captures are private, under build/implement-6f5f-w37/dl.",
+    "additive_particle_state": "Every transient burst texture in c1 (97c8 256x32, 97e8 128x128, 4848 128x64, 9808 and 9828 64x64, 4928 64x32, 49e8 32x32) draws with blend SRCALPHA/ONE, Z test on with LESSEQUAL (func 4), Z write off, alpha test on with func ALWAYS, fog on, cull 1. Stage 0 modulates texture by vertex diffuse (0x80808080 or 0x80c8c8c8). Stage 1 modulates the result by TFACTOR for colour and alpha; TFACTOR carries the element colour and alpha.",
+    "kuluu_comparison": "Kuluu particle material uses depth compare GreaterEqual (reverse Z, the same test as LESSEQUAL) and takes depth write from the DAT key, which is false for gr00. The gr00 depth state therefore agrees with the reference additive state.",
+    "not_yet_observed": "c1 starts after ic00 and the first gr00 frames, so ic00 Z write and the ic00/gr00 draw order remain unrecorded. Later casts in the same session (c3, cb5, cb6, cb7) landed damage but ran no ice1 generator on either client; the reference also ran no eis3 generator."
+  },
+  "reference_drawlog_w38": {
+    "actor": "implement-6f5f-w38",
+    "method": "Local slot 2, zone 105, '!pos -722 -17 113 105', fresh Synmob (model 9, pool 437), setMobLevel 50, updateEnmity. Reference refdl build with drawlog-frames.patch, FFXI_DRAWLOG_FRAMES=40, 3 x 40 frames armed about 3.3 s after castSpell(179). Captures d1 to d3 are private, under build/implement-6f5f-w38/dl.",
+    "fixture_cause": "The reference hides a monster spell effect whose target is its own player. Its census reports effect_filter 0x20420 with hidden ['flag13->self', 'party->flag13']. With castSpell(179, player) the ice1 routines run, but every ice1 generator has 0 live particles and the draw log has no ice1 draw (d1, d2). With castSpell(179, GetPlayerByName('Shadenative')) the target is the other PC, and the reference draws the burst (d3).",
+    "element_identity": "Matched by TFACTOR against the Kuluu census factor. gr00 = 64x64 texture 'ice1a gr', TFACTOR rgb 64,64,80 (hex). ic00 = TFACTOR rgb 64,64,64 alpha 4c (0.30, the Kuluu ic00 alpha). pk00 = TFACTOR 7f5a5a80, equal to the Kuluu pk00 factor (0.35, 0.35, 0.50, 0.50).",
+    "candidate_a_ic00_end": "Agrees. Reference ic00 is drawn until 2 frames after the first gr00 frame (alpha 0x39, 0x11, 0x06). Kuluu ic00 is live at gr00 age 2.1 with alpha 0.18 and ends at about gr00 age 8. Not the cause.",
+    "candidate_b_ic00_depth": "Not the cause. Reference ic00 draws SRCALPHA/INVSRCALPHA, Z test on (func 4), Z write off, fog off. It cannot hide gr00 through depth.",
+    "candidate_c_order": "Reference draws gr00 before ic00 in the same frame (draw 636 against 642 in frame 9640). With Z write off on both, order changes only blending, not coverage. Not the cause.",
+    "candidate_d_world_scale": "CAUSE. Reference gr00 world-matrix column lengths x,y = 0.186, 0.232, 0.278, 0.324, 0.370, 0.416, 0.462 in its first frames (+0.046 per frame at about 2.1 ticks per frame), z = 1.0. Kuluu gr00 scale is 0.436 at age 2.1 and 0.694 at age 8.4 (+0.041 per tick from the DAT init scale 0.35). The reference census reports the element scale 0.68 at age 8, so the reference draws gr00 at about 0.45 to 0.5 of its element scale. Kuluu draws the full element scale: its disc is about twice as wide (about 80 px against 40 px). For ic00 (0.28, 0.32, 0.28) and pk00 (0.36) the reference world scale equals the Kuluu element scale, so the halving is specific to gr00.",
+    "candidate_e_fog": "Not reached. Reference additive ice1 draws have fog on ('fog 3/0'), as in Kuluu (gr00 fog_enabled true).",
+    "gr00_difference_leads": "gr00 is a StaticMesh camera billboard (billboard Xyz, mesh 'gr  ', box -2..2) with initializer 0x72 projection bias param0 -0.3, param1 0. Its draw translation (0.07, 0.07, -4.31) differs from the shared anchor of ic00, pk00 and how0 (0.0, 1.32, -3.78) in the same frame. Kuluu uses param0 only as sort_offset and places gr00 at the shared anchor with the full scale. A view-space shift of about -0.3 toward the camera with a matching scale correction is the leading hypothesis; it is not yet derived.",
+    "other_differences": "Reference gr00 TFACTOR keeps rgb 64,64,80 while alpha falls 0x8b, 0x57, 0x37, 0x1f, 0x17, 0x0f; Kuluu gr00 also fades red and green (0.359 at age 2.1, 0.260 at age 8.4). The reference ice1 starts about 0.3 s earlier than Kuluu after the cast.",
+    "next_check": "Derive the rule that gives gr00 a half-size world matrix and a different translation: compare projection-bias elements (initializer 0x72 param0 != 0) against elements without it in one draw log, using world translation and wsc. Then implement it in the Kuluu billboard path with a unit test and a DAT 2979 test, rebuild, and re-score the row."
+  },
+  "reidentification_w41": {
+    "actor": "implement-6f5f-w41",
+    "method": "Static read of the pinned reference (FFXiMain.dll 30261102_0 translation) and a re-read of the w38 d3 draw log (frames 9629 to 9641). No new capture.",
+    "projection_bias_0x72": "Not a scale or placement rule. ElemGenerate case 0x72 (VA 0x10051D23) stores param0 in the element sort field, the same field 0x30 writes, times ((actor depth scale - 1) * param1-or-1 + 1) when an actor is attached. At draw time (VA 0x100460CA to 0x10046315) a non-zero value only rebuilds the projection with near and far both moved by 0.03 * param0 * (1 - |view z| / 32)^3 when |view z| < 32. The field of view and aspect are unchanged, so the bias moves depth only. The value also feeds the sort key (VA 0x10045132). ic00, pk00, how0 and gr00 all carry param0 -0.3, so it cannot single out one element.",
+    "element_reidentified": "The draw at (0.07, 0.07, -4.31) with TFACTOR rgb 64,64,80 is gr01, not gr00. gr01: base position (0, 0, 0), init scale 0.14, scale velocity 0.023 per tick, constant colour 100,100,128, no colour transform. Reference world scale 0.186 at age 2 = 0.14 + 2 * 0.023; +0.046 per frame = 2 ticks * 0.023. Its lower, farther draw position follows from base position 0 against -2.6 for the anchor elements.",
+    "reference_gr00": "gr00 is the draw at the shared anchor (0, 1.32, -3.78) with TFACTOR rgb fading from 64,64,80. First drawn in frame 9634. Per age in ticks: scale 0.432 (2), 0.514 (4), 0.596 (6), 0.924 (14), 1.006 (16), i.e. 0.35 + 0.041 * age, equal to Kuluu. TFACTOR alpha 230, 124, 38, 13, 9. Red and green 92, 84, 76, 44, 36 = 100 - 4 * age, blue 128 constant: the colour transform -1024 fades red and green by 4/255 per tick, as Kuluu does.",
+    "reference_gr00_stages": "Stage 0 colour and alpha MODULATE2X (texture x diffuse); stage 1 colour MODULATE2X x TFACTOR, alpha MODULATE4X x TFACTOR; blend SRCALPHA/ONE, Z test on, Z write off, fog on. With texture centre 198 / alpha 136 and vertex 0x80, the predicted added light at the centre at age 2 is about (143, 143, 199) with alpha clamped to 1; at age 4 alpha is still clamped (4 x 0.535 x 0.486 = 1.04); at age 6 it is 0.32.",
+    "frame_timing": "Reference bright window: gr00 ages 2 to 4, two draw frames (about 67 ms). w29 cb3 strip: Kuluu frames 202 (+5.46 s) and 204 (+5.53 s) have 2.4 % and 4.0 % saturated pixels (min rgb >= 245, 320x180); every reference frame from +4.57 s to +5.90 s (about 100 ms apart) has at most 0.2 %. The reference strip may have sampled around the 67 ms window, but Kuluu frame 204 at about gr00 age 4 to 6 is whiter than the reference model predicts.",
+    "verdict": "The w38 cause (gr00 drawn at half scale because of projection bias 0x72) is withdrawn: it compared gr01 with Kuluu gr00. The reference gr00 matches Kuluu in placement, scale, colour fade and alpha track, and the simulation census already agreed. No Kuluu code change is supported. The remaining question is the rendered gain of gr00 at ages 2 to 6 and the reference frame sampling.",
+    "next_check": "One Kuluu burst with KULUU_PARTICLE_DRAW_FILTER_FILE 'only gr00' captured at 30 fps or faster: read the centre and 40 px added light per gr00 age and compare with the reference stage prediction above ((143,143,199) at age 2; alpha clamped to 1 at ages 2 and 4, 0.32 at age 6). Then one reference burst captured at 30 fps (or an .at target dump after the gr00 draw in a drawlog frame) to see the reference disc directly."
+  },
+  "paired_measurement_w42": {
+    "actor": "implement-6f5f-w42",
+    "date": "2026-12-14",
+    "setup": "Local slot 2 (synthetic provider, not LSB-produced behaviour), zone 105 at (-722, -17, 113), Synmob model 9 pool 437 at level 50, castSpell(179) aimed at the other PC. Reference: pin 4cb22de1 build reference-november, baseline, observer Shadecheck, target Shadenative. Kuluu: target/debug/kuluu sha256 19526a4da615b34e, --menu-profile baseline, --fps-cap 60, observer Shadenative, target Shadecheck. Chase camera distance 4 on both, looking toward the mob; exact yaw and pitch differ slightly. The host screen was locked, so ScreenCaptureKit and the Kuluu capture_burst route gave blank frames.",
+    "capture": "Reference: back-to-back control-port captures, 9.8 fps, largest gap 107 to 130 ms, 3 casts. Kuluu: key-drive per-request screenshots, 9.8 to 12.3 fps, largest gap 134 to 203 ms, 3 casts per filter. Several casts per side stand in for one 30 fps strip; each side caught its flash frame in 3 of 3 casts.",
+    "placement": "gr00 and the flash draw at a fixed screen position, centre x 638 to 648 and y 108 to 159 at 1280x720, in every cast and camera pose on both sides, so the anchor (0, 1.32, -3.78) is camera-relative and the disc size does not depend on the camera pose.",
+    "metrics": "Per frame against a pre-burst frame at 1280x720: disc radius where added luminance > 40 and > 100 (equal-area circle), mean added RGB 40 px from the weighted centre, 99th percentile of added RGB, pixels with min RGB >= 245 inside the disc, and the saturated share of the frame at 320x180.",
+    "kuluu_only_gr00": {
+      "frames": [
+        "g00_1 f73",
+        "g00_2 f87",
+        "g00_3 f69"
+      ],
+      "radius_add40_px": [
+        104.7,
+        126.5,
+        133.7
+      ],
+      "radius_add100_px": [
+        81.9,
+        104.1,
+        109.3
+      ],
+      "add_centre_rgb": [
+        [
+          171,
+          171,
+          203
+        ],
+        [
+          181,
+          181,
+          208
+        ],
+        [
+          175,
+          176,
+          208
+        ]
+      ],
+      "add_40px_rgb": [
+        [
+          165,
+          165,
+          206
+        ],
+        [
+          179,
+          179,
+          216
+        ],
+        [
+          176,
+          176,
+          226
+        ]
+      ],
+      "saturated_px_in_disc": [
+        669,
+        2088,
+        1324
+      ],
+      "saturated_share_pct": [
+        0.05,
+        0.22,
+        0.12
+      ],
+      "next_frame": "about 100 ms later the add at the centre is (15..30, 15..30, 30..59): the bright phase lasts under one sample.",
+      "against_prediction": "Predicted reference centre add at age 2 is (143, 143, 199); at age 0 (colour 100 instead of 92) it is about (155, 155, 199). Kuluu reads 171 to 181 red and green, 203 to 208 blue, so red and green are 10 to 25 % above the age-2 prediction, blue equal. The sampled gr00 age (0 to 3) is not known per frame."
+    },
+    "kuluu_skip_gr00": {
+      "frames": [
+        "skip_1 f86",
+        "skip_1 f87",
+        "skip_2 f105"
+      ],
+      "radius_add100_px": [
+        33.6,
+        29.1,
+        22.1
+      ],
+      "saturated_px_in_disc": [
+        994,
+        796,
+        145
+      ],
+      "saturated_share_pct": [
+        0.08,
+        0.06,
+        0.02
+      ],
+      "reading": "Without gr00 only a small saturated core remains (star and core generators); gr00 alone makes the broad flash disc."
+    },
+    "kuluu_unfiltered": {
+      "frames": [
+        "all_1 f63",
+        "all_2 f97",
+        "all_3 f89"
+      ],
+      "radius_add40_px": [
+        129.4,
+        141.4,
+        139.5
+      ],
+      "radius_add100_px": [
+        107.0,
+        108.4,
+        111.1
+      ],
+      "add_40px_rgb": [
+        [
+          210,
+          212,
+          229
+        ],
+        [
+          207,
+          206,
+          228
+        ],
+        [
+          193,
+          196,
+          212
+        ]
+      ],
+      "peak_add_p99_rgb": [
+        [
+          224,
+          225,
+          236
+        ],
+        [
+          219,
+          220,
+          234
+        ],
+        [
+          213,
+          215,
+          231
+        ]
+      ],
+      "saturated_px_in_disc": [
+        6871,
+        4737,
+        2144
+      ],
+      "saturated_share_pct": [
+        0.74,
+        0.5,
+        0.19
+      ]
+    },
+    "reference": {
+      "frames": [
+        "r_3 f63 (white flash)",
+        "r_3 f62 (star before the flash)",
+        "r_1 f66 and r_2 f67 (bubble just after the flash)"
+      ],
+      "flash_r3_f63": {
+        "radius_add40_px": 136.7,
+        "radius_add100_px": 118.4,
+        "add_40px_rgb": [
+          198,
+          194,
+          216
+        ],
+        "peak_add_p99_rgb": [
+          219,
+          221,
+          233
+        ],
+        "saturated_px_in_disc": 10824,
+        "saturated_share_pct": 1.11
+      },
+      "bubble_r1_f66": {
+        "radius_add40_px": 139.3,
+        "radius_add100_px": 93.5,
+        "add_40px_rgb": [
+          102,
+          97,
+          161
+        ],
+        "saturated_px_in_disc": 783
+      },
+      "bubble_r2_f67": {
+        "radius_add40_px": 142.4,
+        "radius_add100_px": 96.2,
+        "add_40px_rgb": [
+          104,
+          98,
+          165
+        ],
+        "saturated_px_in_disc": 985
+      },
+      "kuluu_bubble_all_1_f64": {
+        "radius_add40_px": 123.7,
+        "radius_add100_px": 65.8,
+        "add_40px_rgb": [
+          109,
+          109,
+          193
+        ],
+        "saturated_px_in_disc": 630
+      }
+    },
+    "sequence": "Both clients show the same order at the same screen place: a small crystal star, one sample with a bright white flash disc, a violet bubble with a bright core, then a large translucent violet bubble with a bright rim that fades. The reference bubble interior shows more radial streaks than Kuluu.",
+    "verdict": "The reference draws the same bright white flash disc in its window. Kuluu is not brighter or larger: flash radius 107 to 111 px against 118 px (add > 100), 40 px add 193 to 210 against 194 to 198 red/green, and saturated pixels 2144 to 6871 against 10824. No Kuluu change is supported. The w29 opaque white disc is the flash both clients draw; the w29 reference strip most likely missed its one flash sample. Bubble samples after the flash are not phase-aligned between the clients, so their radii are not compared.",
+    "frames": "build/implement-6f5f-w42/kb and rb (git-ignored; reference frames are raw .xif control captures)"
+  }
+}

@@ -4658,13 +4658,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ice_elemental: Blizzaga cast flash",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.82"
-   ],
-   "evidence": "docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json (blizzaga_frames, blizzaga_census); frames build/implement-6f5f-w29 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 c4d62e287a4b1abf --menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), implement-6f5f-w29 2026-12-14",
-   "reason": "Dense pair: at the burst Kuluu draws a filled opaque white disc for about 2 frames where the reference draws a translucent violet bubble with a bright rim. Generator set and simulated element values agree; the draw of the burst elements (suspect rin0 additive gain) differs. Follow-up kuluu-next-w7r7.82."
+   "status": "matched",
+   "reason_class": null,
+   "evidence": "docs/blizzaga-burst-stage-gain-implement-6f5f-w33-20261214.json (paired_measurement_w42); frames build/implement-6f5f-w42 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 19526a4da615b34e --menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), implement-6f5f-w42 2026-12-14",
+   "reason": "3 casts per side at about 10 fps, each catching the flash. Both draw the same camera-relative sequence: crystal star, one white flash disc, violet bubble with bright core, large translucent bubble with bright rim. Flash disc radius (add > 100) Kuluu 107 to 111 px, reference 118 px; 40 px added light about 205 against 196; saturated pixels Kuluu 2144 to 6871, reference 10824. The reference bubble interior shows more radial streaks; inside tolerance."
   },
   {
    "family": "world-render",
