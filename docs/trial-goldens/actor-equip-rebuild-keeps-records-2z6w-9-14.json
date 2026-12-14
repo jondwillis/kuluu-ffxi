@@ -1,0 +1,20 @@
+{
+ "name": "actor-equip-rebuild-keeps-records-2z6w-9-14",
+ "specs": [
+  "entities[id=13].name",
+  "entities[id=13].model.race",
+  "entities[id=14].name",
+  "entities[id=14].model.race"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "After /equip body (unequip) on Surveythrr and an agent unequip on Surveythrn: both PC records keep their id, name and race through the model rebuild (zone 103, local slot 2).",
+ "recorded_at": 1797213375,
+ "ref": {
+  "entities[id=13].name": "Surveythrr",
+  "entities[id=13].model.race": 1,
+  "entities[id=14].name": "Surveythrn",
+  "entities[id=14].model.race": 1
+ },
+ "ref_missing": []
+}

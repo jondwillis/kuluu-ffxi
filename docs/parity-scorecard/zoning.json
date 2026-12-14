@@ -27,6 +27,15 @@
    "evidence": "artifacts/survey-u85/provider-invocations.log; artifacts/survey-u85/ref3/packets.json; artifacts/survey-u85/ref3/chat.json; artifacts/survey-u85/kul2/events.jsonl; artifacts/survey-u85/kul2/first.png; artifacts/survey-u85/kul2/second.png; kuluu-next-f6s0.27.39.1",
    "reason_class": "needs-fix",
    "reason": "Paired November isolated synthetic-provider trial: two reference entries each invoked afterZoneIn once; two Kuluu entries each invoked it twice, and each provider callback sent one notice packet. Kuluu published both. The first reference entry had one callback but no captured notice packet, so its delivery timing remains unqualified. Synthetic selectors do not establish retail Super Kupower rules."
+  },
+  {
+   "family": "zoning",
+   "scenario": "Another PC leaving the zone: its body and nameplate disappear from the observer at once, with no fade-out",
+   "status": "matched",
+   "bead": "kuluu-next-2z6w.9.14",
+   "evidence": "Kuluu: branch impl-w-z914 commit 6fde50660, build sha256 d2bcdd48, --menu-profile baseline, local server slot 2, Surveythrn (Kuluu) and Surveythrr (reference) in zone 103; !pos 0 0 0 102 on each side in turn, motion_trace and frames in build/w-z914/eq/leave_r (Kuluu observes) and leave_k2 (reference observes), not committed; reference record docs/actor-replacement-live-observations.json other-pc-departure-releases-model-keeps-record",
+   "reason": "Reference observer: the departing PC model is present on one frame and gone on the next (record keeps its pointer, model pointer 0 on frame F+1 after 0x0D). Kuluu observer: present at +0.969 s, absent at +1.023 s, one frame, with no fade-out; the nameplate goes on the same frame in both clients.",
+   "identity": "november"
   }
  ]
 }
