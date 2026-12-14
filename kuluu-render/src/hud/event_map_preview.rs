@@ -93,6 +93,8 @@ pub struct EventMapPreview {
     marker: Option<EventMapMarker>,
     /// The marker the last load ran for, shown or not.
     resolved: Option<EventMapMarker>,
+    /// The registration masks the shown ticks were chosen with.
+    masks_used: Option<kuluu_snapshot::MapMarkerMasks>,
     shown: Option<ShownMap>,
     /// The last preview request that named a map the player does not own.
     denied: Option<DeniedPreview>,
@@ -354,7 +356,13 @@ fn load_preview_map(
     let key_items = &scene.snapshot.key_items;
     // Gaining the refused map's key item re-evaluates the row.
     preview.recheck(key_items);
-    if preview.marker == preview.resolved {
+    // Masks that arrive after the load re-choose the ticks.
+    let masks_changed = preview.masks_used != scene.snapshot.map_marker_masks;
+    if preview.marker == preview.resolved && !masks_changed {
+        return;
+    }
+    preview.masks_used = scene.snapshot.map_marker_masks;
+    if preview.marker == preview.resolved && preview.shown.is_none() {
         return;
     }
     let marker = preview.marker;
@@ -401,11 +409,14 @@ fn load_preview_map(
         .and_then(|id| scene.snapshot.entities.iter().find(|e| e.id == id))
         .and_then(|e| e.name.clone())
         .unwrap_or_default();
-    // The registration masks (s2c 0x063 type 6) are not read yet, so every
-    // Home Point of the map counts as registered.
+    // The reference draws a marker only when its registration bit is set in
+    // the s2c 0x063 type 6 mask block, which reads as all clear until it
+    // arrives. The bit index of a Home Point is its marker id.
+    let masks = scene.snapshot.map_marker_masks.unwrap_or_default();
     let others = if is_guide {
         data.markers
             .on_map(HOME_POINT_CATEGORY, entry.zone, entry.sub_map)
+            .filter(|other| masks.registered(HOME_POINT_CATEGORY, other.id))
             .take(MAX_TICKS)
             .map(|other| Vec2::new(other.position[0], -other.position[1]))
             .collect()

@@ -370,6 +370,11 @@ pub fn build_subpacket_emote_list_req(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::EMOTE_LIST, 1, sync).to_vec()
 }
 
+/// c2s 0x114 map marker mask request: the header alone.
+pub fn build_subpacket_map_markers_req(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::MAP_MARKERS, 1, sync).to_vec()
+}
+
 /// c2s 0x0A2 dice request: the header and one zero word.
 pub fn build_subpacket_dice(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];

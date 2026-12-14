@@ -79,6 +79,10 @@ pub mod c2s {
     // Param u16 (vendor/server/src/map/packets/c2s/0x05d_motion.h GP_CLI_COMMAND_MOTION).
     pub const MOTION: u16 = 0x05D;
 
+    // Header-only request for the map marker registration masks; answered by
+    // s2c 0x063 type 6. The pinned reference sent it on each map change.
+    pub const MAP_MARKERS: u16 = 0x114;
+
     // GP_CLI_COMMAND_EMOTE_LIST, vendor/server/src/map/enums/packet_c2s.h.
     // Header-only request for the job-emote/chair unlock flags; answered by
     // s2c 0x11A (vendor/server/src/map/packets/c2s/0x119_emote_list.h).

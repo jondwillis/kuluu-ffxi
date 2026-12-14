@@ -688,6 +688,9 @@ pub struct SessionState {
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
     pub progression: kuluu_snapshot::ProgressionValues,
+    /// The map marker registration masks; cleared on disconnect.
+    #[serde(default)]
+    pub map_marker_masks: Option<kuluu_snapshot::MapMarkerMasks>,
     #[serde(default)]
     pub synthesis_receipt: u64,
 
@@ -2461,6 +2464,7 @@ impl SessionState {
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
+            | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
@@ -2595,6 +2599,10 @@ pub enum AgentEvent {
         record: ffxi_proto::unity_info::RankingRecord,
     },
     /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
+    /// s2c 0x063 type 6: which map markers the character has registered.
+    MapMarkerMasksReceived {
+        words: [u32; ffxi_proto::map_marker_masks::MASK_WORDS],
+    },
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
     },
@@ -3944,6 +3952,10 @@ pub enum AgentCommand {
     /// c2s 0x119 EMOTE_LIST: header-only request for the job-emote/chair
     /// unlock bitfields (answered by s2c 0x11A).
     RequestEmoteList,
+
+    /// c2s 0x114 MAP_MARKERS: header-only request for the marker registration
+    /// masks (answered by s2c 0x063 type 6).
+    RequestMapMarkers,
 
     /// c2s 0x0A2: roll the `/random` dice. The server answers every player in
     /// range with message 88.

@@ -204,10 +204,12 @@ impl SessionState {
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
                     || self.unity_info != Default::default()
-                    || self.progression != Default::default();
+                    || self.progression != Default::default()
+                    || self.map_marker_masks.is_some();
                 self.roe_active_log = None;
                 self.unity_info = Default::default();
                 self.progression = Default::default();
+                self.map_marker_masks = None;
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.synthesis_result = None;
