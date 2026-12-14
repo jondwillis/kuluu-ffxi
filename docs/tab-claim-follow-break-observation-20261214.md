@@ -23,7 +23,16 @@ Reading: neither client skips a claimed hare, in or out of a party. The first pr
 Later presses differ only in which other mob is second (a worm or another hare). Both lists differ by view and position, not by claim.
 The November note that the reference skips a claimed mob (separate runs) did not reproduce.
 Kuluu needs no claim filter, so `build_tab_candidates` is unchanged.
-Not covered: a claim held by a player who is fighting the mob. Re-check with an engaged claimer if a difference is suspected.
+
+### Engaged claimer (f6s0.36.3, implement-6f5f-w52, local slot 4)
+
+Setup: Shadenative (Kuluu) engaged Forest Hare 17186880 beside it; the hare had EVA and DEF raised by GM `!exec` so the fight lasted.
+The log showed `Shadenative misses the Forest Hare` and `The Forest Hare hits Shadenative`, so combat claimed the hare.
+The reference Shadecheck stood about 6.6 yalms from the hare, with a Carrion Worm (3.5) and Shadenative (6.0) nearer.
+Two runs from no target, three Tab presses each: Carrion Worm 17186883, Shadenative (id 8), Forest Hare 17186880 (claimed, third nearest).
+Reading: the reference includes a mob that a non-party player is fighting, in nearest order. It does not skip it.
+Kuluu: `build_tab_candidates` has no claim test (only pet ownership in target_list_hud), so it includes it as well.
+The Kuluu half is by code reading, not a swapped run (the Kuluu client was the fighter).
 
 ## Follow with a boosted leader (f6s0.37.11)
 
