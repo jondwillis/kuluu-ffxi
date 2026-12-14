@@ -161,7 +161,7 @@
    "family": "targeting",
    "scenario": "Tab skips mobs claimed by a non-party player",
    "status": "different",
-   "bead": "kuluu-next-f6s0.36.1",
+   "bead": "kuluu-next-f6s0.36.3",
    "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
    "reason_class": "needs-fix",
    "reason": "Kuluu Tab builder has no claim filter. Left unchanged by w43: the recorded evidence comes from separate runs; a fresh paired trial must confirm first.",
