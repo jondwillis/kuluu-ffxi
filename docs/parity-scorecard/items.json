@@ -514,12 +514,11 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: item card beside the Buy list",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.116",
-   "evidence": "2026-12-14 implement-6f5f-w9: worktree build (main e75e909e1 + event item card line cap), baseline, local slot 0, Surveynat zone 231 slip 29312 extra 01 in bag; frames build/implement-6f5f-w9/b1.png (storable list, cursor on mask) and b2.png (cursor on cuirass) and a3.png (retrieve list) vs recorded ref artifacts/survey-c8a2/wy/ref/v05.png and v03-list.png; reference not launched.",
+   "evidence": "2026-12-14 implement-6f5f-w9: paired Buy list at zone 231. Kuluu (worktree build, baseline, local slot 0) d1.png/d2.png vs live reference s8_ref.png/s9_ref.png in build/implement-6f5f-w9. Both show the card (slip icon, name, description, Rare/Ex badges) above the 'Buy something? (p. 1/3).' list; the card text follows the cursor from slip 01 to slip 02 on both sides. Retrieve and storable lists matched earlier.",
    "identity": "november",
-   "reason": "Card now shows for the Retrieve and storable lists (same renderer as the Buy list); the Buy list itself (slip purchase rows) was not captured in this check. Re-trial the Buy list to score.",
-   "reason_class": "needs-fix"
+   "reason": "Card order, grouping, rows and cursor tracking match; differences are remastered type and scale."
   },
   {
    "family": "items",
