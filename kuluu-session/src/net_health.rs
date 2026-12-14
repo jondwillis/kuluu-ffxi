@@ -1,4 +1,3 @@
-use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 pub const MAP_SILENCE_TIMEOUT: Duration = Duration::from_secs(60);
