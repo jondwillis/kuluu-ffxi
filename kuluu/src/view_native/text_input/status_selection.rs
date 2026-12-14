@@ -1,6 +1,6 @@
 use super::*;
 
-use kuluu_render::input_mode::PassiveCursorFocus;
+use kuluu_render::input_mode::{PassiveCursorFocus, PassiveCursorState};
 
 /// Owns the status icon cursor and its cancel request: arrows move the
 /// selection over the ribbon, Enter cancels a cancelable effect with one
@@ -30,6 +30,10 @@ fn status_selection_input_system(
     mut mode: ResMut<InputMode>,
     mut claims: ResMut<WorldKeyClaims>,
 ) {
+    if status_focus_is_stale(&mode, &scene_state.snapshot.status_icons) {
+        *mode = InputMode::World;
+        return;
+    }
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -54,6 +58,16 @@ fn status_selection_input_system(
             *mode = next;
         }
     }
+}
+
+/// True while the status icons hold focus but no effect is left to select:
+/// after the last cancel, an expiry, or a zone change.
+fn status_focus_is_stale(mode: &InputMode, icons: &[u16]) -> bool {
+    matches!(
+        mode,
+        InputMode::PassiveCursor(state)
+            if state.focus == PassiveCursorFocus::StatusIcons && icons.is_empty()
+    )
 }
 
 /// One key on the status icons. Returns the mode to switch to, if any.
@@ -96,6 +110,15 @@ mod tests {
 
     fn send(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
         std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// Focus leaves the icons once the list is empty, and only then.
+    #[test]
+    fn focus_leaves_the_icons_when_the_list_empties() {
+        let focused = InputMode::PassiveCursor(PassiveCursorState::fresh_status());
+        assert!(status_focus_is_stale(&focused, &[]));
+        assert!(!status_focus_is_stale(&focused, &[40]));
+        assert!(!status_focus_is_stale(&InputMode::World, &[]));
     }
 
     /// Arrows clamp on the ribbon, Enter cancels a cancelable effect once,

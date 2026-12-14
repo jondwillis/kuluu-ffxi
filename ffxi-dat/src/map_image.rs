@@ -23,6 +23,44 @@ pub fn status_icon_at(dat_bytes: &[u8], status_id: u16) -> Option<GraphicImage> 
     parse_graphic_icon(chunk).ok().flatten().map(|(img, _)| img)
 }
 
+/// Offset of the description text inside a status record.
+const STATUS_DESCRIPTION_OFFSET: usize = 0x2C;
+/// Record byte holding the description's bit-rotation mode.
+const STATUS_DESCRIPTION_MODE_OFFSET: usize = 0x10;
+const STATUS_DESCRIPTION_MODE_RIGHT: u8 = 0x02;
+const STATUS_DESCRIPTION_MODE_LEFT: u8 = 0x80;
+
+/// The English help text for a status effect, such as "Defense is enhanced."
+/// for Protect. Each record stores its text with every byte rotated one bit,
+/// the direction named by the mode byte at 0x10 of the record. `None` for an
+/// absent, empty or unrecognised record.
+pub fn status_description_at(dat_bytes: &[u8], status_id: u16) -> Option<String> {
+    let id = status_id as usize;
+    if id >= STATUS_ICON_COUNT {
+        return None;
+    }
+    let record = dat_bytes.get(id * STATUS_ICON_BLOCK_STRIDE..)?;
+    let mode = *record.get(STATUS_DESCRIPTION_MODE_OFFSET)?;
+    let field = record.get(STATUS_DESCRIPTION_OFFSET..STATUS_ICON_GRAPHIC_OFFSET)?;
+    let len = field.iter().position(|&b| b == 0).unwrap_or(field.len());
+    let decoded: Vec<u8> = field[..len]
+        .iter()
+        .map(|&b| match mode {
+            STATUS_DESCRIPTION_MODE_RIGHT => b.rotate_right(1),
+            STATUS_DESCRIPTION_MODE_LEFT => b.rotate_left(1),
+            _ => 0,
+        })
+        .collect();
+    if decoded.is_empty()
+        || !decoded
+            .iter()
+            .all(|&b| b == b'\n' || (0x20..0x7F).contains(&b))
+    {
+        return None;
+    }
+    String::from_utf8(decoded).ok()
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GraphicFlag {
     Bitmap = 0x91,
@@ -463,6 +501,58 @@ mod tests {
         assert_eq!(consumed, bytes.len());
         assert_eq!(extended.rgba, img.rgba);
         assert!(parse_graphic(&bytes[..bytes.len() - 1]).is_err());
+    }
+
+    #[test]
+    fn status_description_decodes_both_rotation_modes() {
+        let mut sheet = vec![0u8; 2 * STATUS_ICON_BLOCK_STRIDE];
+        let text = b"Defense is enhanced.";
+        sheet[STATUS_DESCRIPTION_MODE_OFFSET] = STATUS_DESCRIPTION_MODE_RIGHT;
+        for (i, b) in text.iter().enumerate() {
+            sheet[STATUS_DESCRIPTION_OFFSET + i] = b.rotate_left(1);
+        }
+        let second = STATUS_ICON_BLOCK_STRIDE;
+        sheet[second + STATUS_DESCRIPTION_MODE_OFFSET] = STATUS_DESCRIPTION_MODE_LEFT;
+        for (i, b) in text.iter().enumerate() {
+            sheet[second + STATUS_DESCRIPTION_OFFSET + i] = b.rotate_right(1);
+        }
+        assert_eq!(
+            status_description_at(&sheet, 0).as_deref(),
+            Some("Defense is enhanced.")
+        );
+        assert_eq!(
+            status_description_at(&sheet, 1).as_deref(),
+            Some("Defense is enhanced.")
+        );
+        assert_eq!(status_description_at(&sheet, 2), None);
+        assert_eq!(status_description_at(&sheet, 640), None);
+    }
+
+    /// Protect and Regen read their recorded help text from the real table.
+    #[test]
+    fn status_description_reads_real_table() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = root
+            .resolve(STATUS_ICON_FILE_ID)
+            .ok()
+            .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+        else {
+            return;
+        };
+        assert_eq!(
+            status_description_at(&bytes, 40).as_deref(),
+            Some("Defense is enhanced.")
+        );
+        assert_eq!(
+            status_description_at(&bytes, 0).as_deref(),
+            Some("You have been knocked unconscious.")
+        );
+        assert_eq!(
+            status_description_at(&bytes, 42).as_deref(),
+            Some("HP are gradually restored.")
+        );
     }
 
     #[test]
