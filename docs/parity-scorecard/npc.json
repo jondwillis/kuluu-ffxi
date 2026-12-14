@@ -1288,10 +1288,10 @@
   {
    "family": "npc",
    "scenario": "Porter Moogle: retrieve a stored Ares' mask with a free slot",
-   "status": "different",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/v03-list.png; artifacts/survey-c8a2/wy/ref/v04-ret.png; artifacts/survey-c8a2/wy/kuluu/w03-list.png; artifacts/survey-c8a2/wy/kuluu/w04-ret.png",
-   "reason": "Success line and storage state match. Reference lists 'An Ares' mask.' with the item card; Kuluu lists 'a ..' with no card.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
+   "reason": "Retrieve list names 'An Ares' mask.'; success line 'You retrieve an Ares' mask from the porter moogle's care.', mask in bag, slip cleared. Item card tracked by kuluu-next-yxn4.116.",
+   "reason_class": "",
    "identity": "november",
    "bead": "kuluu-next-yxn4.45"
   },
@@ -1299,11 +1299,11 @@
    "family": "npc",
    "scenario": "Porter Moogle: Confirm storable items lists the slip's items by page",
    "status": "different",
-   "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/v05.png; artifacts/survey-c8a2/wy/kuluu/w01-confirm.png",
-   "reason": "Reference shows 'Moogle storage slip 01 (p. 1/11)' with item rows and the card; Kuluu shows only 'Next page.' and 'Cancel.'.",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
+   "reason": "Kuluu now lists 'Moogle storage slip 01 (p. 1/11)' with Ares' mask first, 16 rows, Next page, Cancel. Remaining: item card absent (kuluu-next-yxn4.116).",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.45"
+   "bead": "kuluu-next-yxn4.116"
   },
   {
    "family": "npc",
