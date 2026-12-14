@@ -83,5 +83,216 @@
     "frame_timing": "Reference bright window: gr00 ages 2 to 4, two draw frames (about 67 ms). w29 cb3 strip: Kuluu frames 202 (+5.46 s) and 204 (+5.53 s) have 2.4 % and 4.0 % saturated pixels (min rgb >= 245, 320x180); every reference frame from +4.57 s to +5.90 s (about 100 ms apart) has at most 0.2 %. The reference strip may have sampled around the 67 ms window, but Kuluu frame 204 at about gr00 age 4 to 6 is whiter than the reference model predicts.",
     "verdict": "The w38 cause (gr00 drawn at half scale because of projection bias 0x72) is withdrawn: it compared gr01 with Kuluu gr00. The reference gr00 matches Kuluu in placement, scale, colour fade and alpha track, and the simulation census already agreed. No Kuluu code change is supported. The remaining question is the rendered gain of gr00 at ages 2 to 6 and the reference frame sampling.",
     "next_check": "One Kuluu burst with KULUU_PARTICLE_DRAW_FILTER_FILE 'only gr00' captured at 30 fps or faster: read the centre and 40 px added light per gr00 age and compare with the reference stage prediction above ((143,143,199) at age 2; alpha clamped to 1 at ages 2 and 4, 0.32 at age 6). Then one reference burst captured at 30 fps (or an .at target dump after the gr00 draw in a drawlog frame) to see the reference disc directly."
+  },
+  "paired_measurement_w42": {
+    "actor": "implement-6f5f-w42",
+    "date": "2026-12-14",
+    "setup": "Local slot 2 (synthetic provider, not LSB-produced behaviour), zone 105 at (-722, -17, 113), Synmob model 9 pool 437 at level 50, castSpell(179) aimed at the other PC. Reference: pin 4cb22de1 build reference-november, baseline, observer Shadecheck, target Shadenative. Kuluu: target/debug/kuluu sha256 19526a4da615b34e, --menu-profile baseline, --fps-cap 60, observer Shadenative, target Shadecheck. Chase camera distance 4 on both, looking toward the mob; exact yaw and pitch differ slightly. The host screen was locked, so ScreenCaptureKit and the Kuluu capture_burst route gave blank frames.",
+    "capture": "Reference: back-to-back control-port captures, 9.8 fps, largest gap 107 to 130 ms, 3 casts. Kuluu: key-drive per-request screenshots, 9.8 to 12.3 fps, largest gap 134 to 203 ms, 3 casts per filter. Several casts per side stand in for one 30 fps strip; each side caught its flash frame in 3 of 3 casts.",
+    "placement": "gr00 and the flash draw at a fixed screen position, centre x 638 to 648 and y 108 to 159 at 1280x720, in every cast and camera pose on both sides, so the anchor (0, 1.32, -3.78) is camera-relative and the disc size does not depend on the camera pose.",
+    "metrics": "Per frame against a pre-burst frame at 1280x720: disc radius where added luminance > 40 and > 100 (equal-area circle), mean added RGB 40 px from the weighted centre, 99th percentile of added RGB, pixels with min RGB >= 245 inside the disc, and the saturated share of the frame at 320x180.",
+    "kuluu_only_gr00": {
+      "frames": [
+        "g00_1 f73",
+        "g00_2 f87",
+        "g00_3 f69"
+      ],
+      "radius_add40_px": [
+        104.7,
+        126.5,
+        133.7
+      ],
+      "radius_add100_px": [
+        81.9,
+        104.1,
+        109.3
+      ],
+      "add_centre_rgb": [
+        [
+          171,
+          171,
+          203
+        ],
+        [
+          181,
+          181,
+          208
+        ],
+        [
+          175,
+          176,
+          208
+        ]
+      ],
+      "add_40px_rgb": [
+        [
+          165,
+          165,
+          206
+        ],
+        [
+          179,
+          179,
+          216
+        ],
+        [
+          176,
+          176,
+          226
+        ]
+      ],
+      "saturated_px_in_disc": [
+        669,
+        2088,
+        1324
+      ],
+      "saturated_share_pct": [
+        0.05,
+        0.22,
+        0.12
+      ],
+      "next_frame": "about 100 ms later the add at the centre is (15..30, 15..30, 30..59): the bright phase lasts under one sample.",
+      "against_prediction": "Predicted reference centre add at age 2 is (143, 143, 199); at age 0 (colour 100 instead of 92) it is about (155, 155, 199). Kuluu reads 171 to 181 red and green, 203 to 208 blue, so red and green are 10 to 25 % above the age-2 prediction, blue equal. The sampled gr00 age (0 to 3) is not known per frame."
+    },
+    "kuluu_skip_gr00": {
+      "frames": [
+        "skip_1 f86",
+        "skip_1 f87",
+        "skip_2 f105"
+      ],
+      "radius_add100_px": [
+        33.6,
+        29.1,
+        22.1
+      ],
+      "saturated_px_in_disc": [
+        994,
+        796,
+        145
+      ],
+      "saturated_share_pct": [
+        0.08,
+        0.06,
+        0.02
+      ],
+      "reading": "Without gr00 only a small saturated core remains (star and core generators); gr00 alone makes the broad flash disc."
+    },
+    "kuluu_unfiltered": {
+      "frames": [
+        "all_1 f63",
+        "all_2 f97",
+        "all_3 f89"
+      ],
+      "radius_add40_px": [
+        129.4,
+        141.4,
+        139.5
+      ],
+      "radius_add100_px": [
+        107.0,
+        108.4,
+        111.1
+      ],
+      "add_40px_rgb": [
+        [
+          210,
+          212,
+          229
+        ],
+        [
+          207,
+          206,
+          228
+        ],
+        [
+          193,
+          196,
+          212
+        ]
+      ],
+      "peak_add_p99_rgb": [
+        [
+          224,
+          225,
+          236
+        ],
+        [
+          219,
+          220,
+          234
+        ],
+        [
+          213,
+          215,
+          231
+        ]
+      ],
+      "saturated_px_in_disc": [
+        6871,
+        4737,
+        2144
+      ],
+      "saturated_share_pct": [
+        0.74,
+        0.5,
+        0.19
+      ]
+    },
+    "reference": {
+      "frames": [
+        "r_3 f63 (white flash)",
+        "r_3 f62 (star before the flash)",
+        "r_1 f66 and r_2 f67 (bubble just after the flash)"
+      ],
+      "flash_r3_f63": {
+        "radius_add40_px": 136.7,
+        "radius_add100_px": 118.4,
+        "add_40px_rgb": [
+          198,
+          194,
+          216
+        ],
+        "peak_add_p99_rgb": [
+          219,
+          221,
+          233
+        ],
+        "saturated_px_in_disc": 10824,
+        "saturated_share_pct": 1.11
+      },
+      "bubble_r1_f66": {
+        "radius_add40_px": 139.3,
+        "radius_add100_px": 93.5,
+        "add_40px_rgb": [
+          102,
+          97,
+          161
+        ],
+        "saturated_px_in_disc": 783
+      },
+      "bubble_r2_f67": {
+        "radius_add40_px": 142.4,
+        "radius_add100_px": 96.2,
+        "add_40px_rgb": [
+          104,
+          98,
+          165
+        ],
+        "saturated_px_in_disc": 985
+      },
+      "kuluu_bubble_all_1_f64": {
+        "radius_add40_px": 123.7,
+        "radius_add100_px": 65.8,
+        "add_40px_rgb": [
+          109,
+          109,
+          193
+        ],
+        "saturated_px_in_disc": 630
+      }
+    },
+    "sequence": "Both clients show the same order at the same screen place: a small crystal star, one sample with a bright white flash disc, a violet bubble with a bright core, then a large translucent violet bubble with a bright rim that fades. The reference bubble interior shows more radial streaks than Kuluu.",
+    "verdict": "The reference draws the same bright white flash disc in its window. Kuluu is not brighter or larger: flash radius 107 to 111 px against 118 px (add > 100), 40 px add 193 to 210 against 194 to 198 red/green, and saturated pixels 2144 to 6871 against 10824. No Kuluu change is supported. The w29 opaque white disc is the flash both clients draw; the w29 reference strip most likely missed its one flash sample. Bubble samples after the flash are not phase-aligned between the clients, so their radii are not compared.",
+    "frames": "build/implement-6f5f-w42/kb and rb (git-ignored; reference frames are raw .xif control captures)"
   }
 }
