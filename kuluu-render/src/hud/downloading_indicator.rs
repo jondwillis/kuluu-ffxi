@@ -25,6 +25,12 @@ const PHASES: usize = PAIRS + 1;
 /// Space between neighbouring parts, in root units.
 const DOT_GAP_REM: f32 = 0.5;
 
+/// Diameter of the innermost circle, in root units.
+const DOT_MIN_REM: f32 = 0.3;
+
+/// Diameter added for each circle further from the label, in root units.
+const DOT_STEP_REM: f32 = 0.1;
+
 /// Brightness of a dimmed circle.
 const DIM_ALPHA: f32 = 0.3;
 
@@ -65,12 +71,19 @@ pub fn dot_alpha(pair: usize, phase: usize) -> f32 {
     }
 }
 
+/// Draws the indicators from their `opacity`. A consumer that fades an indicator runs before it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct DownloadingIndicatorSet;
+
 pub struct DownloadingIndicatorPlugin;
 
 impl Plugin for DownloadingIndicatorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<DownloadingIndicatorPhase>()
-            .add_systems(Update, animate_downloading_indicators);
+            .add_systems(
+                Update,
+                animate_downloading_indicators.in_set(DownloadingIndicatorSet),
+            );
     }
 }
 
@@ -125,7 +138,7 @@ pub fn spawn_downloading_indicator(
 }
 
 fn spawn_dot(row: &mut ChildSpawnerCommands, pair: usize, color: Color) {
-    let size = 0.3 + 0.1 * pair as f32;
+    let size = DOT_MIN_REM + DOT_STEP_REM * pair as f32;
     row.spawn((
         DownloadingDot { pair },
         Node {

@@ -272,6 +272,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
                     apply_zone_overlay_alpha,
                 )
                     .chain()
+                    .before(kuluu_render::hud::downloading_indicator::DownloadingIndicatorSet)
                     .run_if(in_state(AppPhase::InGame)),
             );
     }
