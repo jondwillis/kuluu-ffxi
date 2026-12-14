@@ -41,6 +41,7 @@ const SURVIVAL_GUIDE_CATEGORY: u16 = 2;
 /// The Beginner markers are always registered. The reference draws them as
 /// a yellow-green tick on the Survival Guide sheet.
 const BEGINNER_CATEGORY: u16 = 4;
+const UP_CATEGORY: u16 = 7;
 
 /// Other markers drawn as ticks beside the hovered one.
 const MAX_TICKS: usize = 8;
@@ -204,7 +205,8 @@ struct SheetTick {
 }
 
 /// The ticks a Survival Guide sheet shows besides the hovered guide: each
-/// registered Home Point in blue, then each Beginner marker in yellow-green.
+/// registered Home Point in blue, then each Beginner marker in yellow-green,
+/// then each Up marker in teal.
 fn sheet_ticks(
     markers: &MapMarkerTable,
     zone: u16,
@@ -224,7 +226,15 @@ fn sheet_ticks(
         .on_map(BEGINNER_CATEGORY, zone, sub_map)
         .filter(|other| masks.registered(BEGINNER_CATEGORY, other.id))
         .map(|other| tick(other, TICK_YELLOW_GREEN));
-    home_points.chain(beginners).take(MAX_TICKS).collect()
+    let ups = markers
+        .on_map(UP_CATEGORY, zone, sub_map)
+        .filter(|other| masks.registered(UP_CATEGORY, other.id))
+        .map(|other| tick(other, TICK_TEAL));
+    home_points
+        .chain(beginners)
+        .chain(ups)
+        .take(MAX_TICKS)
+        .collect()
 }
 
 /// One of [`MAX_TICKS`] ticks for the markers beside the hovered one.
@@ -348,6 +358,10 @@ const TICK_BLUE: Color = theme::PANEL_HIGHLIGHT;
 
 /// The yellow-green of a Beginner marker tick on the sheet.
 const TICK_YELLOW_GREEN: Color = Color::Srgba(bevy::color::palettes::css::YELLOW_GREEN);
+
+/// The teal-blue of an Up marker tick. The reference draws (18, 133, 183); the
+/// CSS steel blue is the nearest named colour.
+const TICK_TEAL: Color = Color::Srgba(bevy::color::palettes::css::STEEL_BLUE);
 
 /// A small upright tick in title-text units.
 fn tick_node(display: Display) -> Node {
@@ -680,6 +694,14 @@ mod tests {
         let ticks = sheet_ticks(&table, 231, 0, &Default::default());
         assert_eq!(ticks.len(), 1);
         assert_eq!(ticks[0].color, TICK_YELLOW_GREEN);
+    }
+
+    #[test]
+    fn an_up_marker_is_a_teal_tick_after_the_beginner_marker() {
+        let table = marker_table(&[(7, 287, 26), (4, 562, 26), (7, 1, 27)]);
+        let ticks = sheet_ticks(&table, 26, 0, &Default::default());
+        let colors: Vec<_> = ticks.iter().map(|tick| tick.color).collect();
+        assert_eq!(colors, [TICK_YELLOW_GREEN, TICK_TEAL]);
     }
 
     #[test]

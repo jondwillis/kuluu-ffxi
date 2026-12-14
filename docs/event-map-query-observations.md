@@ -412,7 +412,19 @@ Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026
 - The fixture of the observation had Home Point bits 0, 1 and 4, and all Survival Guide bits. The tick follows the table position and no registration bit, so the class is read from the table position match and from R8, not from a mask toggle.
 - Colour: yellow-green, drawn as the CSS yellow-green (154, 205, 50). Condition: every Beginner entry of the shown map, at all times.
 - Kuluu draws it in the Survival Guide preview after the registered Home Point ticks (`sheet_ticks` in `kuluu-render/src/hud/event_map_preview.rs`).
-- Not observed: whether categories 5 to 8 and 11 (always registered) draw ticks of their own on this sheet. Kuluu draws none of them.
+- Categories 5 to 8 and 11 (always registered) are settled in the next subsection.
+
+#### Categories 5, 6, 7, 8 and 11 on Survival Guide sheets [ref, data]
+
+- Table survey (`ROM/320/26.DAT`): category 7 (Up) and 8 (Down) entries and category 6 (Atmos) entries sit on Survival Guide destination maps. Category 5 (ZoneChange) occurs only on maps that have Home Points and no guide. Category 11 (Ethereal Ingress) occurs on neither.
+- Reference capture, Tavnazian Safehold (zone 26, sub-map 2), guide id 211, Beginner id 562, Up id 287:
+  - The sheet draws two ticks besides the guide label. A yellow-green tick (226, 214, 15) is the Beginner marker, 63 px below the label at 1280x720.
+  - A teal tick (18, 133, 183) is 169 px further south and 33 px east. The table gives Up id 287 as 86 units south and 18 units east of the Beginner marker. At the sheet scale of about 1.97 px per unit that is 169 px and 36 px, so the teal tick is the Up marker.
+  - Both ticks are the same size, about 6 px wide at 1280x720.
+  - Draw order against Home Point ticks is not observed on a map that has both.
+- Not observed: category 6 and 8 ticks (Down appears with Up at Fort Ghelsba, zone 141, and Atmos on field maps). Kuluu draws none of them, so those rows stay open.
+- Kuluu draws the Up tick (`UP_CATEGORY`, `TICK_TEAL`) after the Beginner ticks.
+- Separate defect seen in this capture: for zone 26 sub-map 2 Kuluu shows the Phomiuna Aqueducts sheet where the reference shows the Tavnazian Safehold sheet.
 
 Kuluu behavior now:
 
