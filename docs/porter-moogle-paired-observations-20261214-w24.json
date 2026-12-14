@@ -1,0 +1,47 @@
+{
+  "title": "Porter Moogle paired trial: direct login into zone 231, slip purchase, deposit, reconnect (implement-d933-w24)",
+  "date": "2026-12-14",
+  "bead": "kuluu-next-f6s0.24.10",
+  "identity": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline profile, 1280x720, control port 54310",
+    "kuluu": "debug build of main 66c360e8c (worktree implement-d933-w24-wt), baseline menu, Reference Minimum 30 FPS",
+    "server": "local slot 1 seeded from xi-trial (ephemeral; no shared server write, no restore needed)",
+    "characters": "leased jwref1102 Shadecheck (charid 7) and jwnat1102 Shadenative (charid 8); staged by SQL: zone 231 pos 52,0,52, Ares' mask 16084 and fire crystal x12 added, gil 5000, no slip"
+  },
+  "cases": [
+    {
+      "id": "direct-login-talk",
+      "result": "matched",
+      "detail": "Both clients logged in straight into zone 231 (no !gotoid), walked to 3 yalms south of Porter Moogle (52,58) and talked. Reference: control target plus Enter opened event 872. Kuluu: Tab+Enter on first login and agent action talk on relogin opened the greeting 'Welcome to the MHMU's porter service, kupo!' and the menu Porter service / Buy a storage slip / No, thank you. The w54 setup failure did not reproduce in two logins. On relogin Kuluu's event_start arrived about 6 s after the talk packet (0x034 at +6 s); no defect found."
+    },
+    {
+      "id": "porter-buy-slip-01",
+      "result": "matched",
+      "detail": "Buy list, price line 'A moogle storage slip 01 will cost you 1000 gil. Do we have a deal, kupo?', menu Check storable items / Deal / No deal with 'Current gil: 5000', Deal gives 'Obtained: Moogle storage slip 01.'; gil 5000 to 4000 on both. Kuluu lacks the item card beside the Buy list (kuluu-next-yxn4.45)."
+    },
+    {
+      "id": "porter-deposit-ares-mask",
+      "result": "matched",
+      "detail": "Slip 01 plus Ares' mask traded: both print \"Porter Moogle : An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!\" Server readback after: mask removed from bag, slip row extra byte 0 = 01 (item stored), slip kept, gil 4000, identical on both characters."
+    },
+    {
+      "id": "porter-slip-after-reconnect",
+      "result": "reference-only",
+      "detail": "After a clean logout and relogin the reference trade of the slip alone opens 'Is that a moogle storage slip 01 I see, kupo?' with menu Retrieve an item / Confirm storable items / Nothing (frame ref st1). Kuluu half not captured: the trial warped the Kuluu character with !pos before its trade menu opened. Server readback shows the slip bit persisted for both characters."
+    },
+    {
+      "id": "porter-stored-slip-menu",
+      "reference": "st1_ref: after trading slip 01 (stored mask) the menu lists Retrieve an item, Confirm storable items, Nothing under the line 'Is that a moogle storage slip 01 I see, kupo?'",
+      "kuluu": "s3: greeting line with pending-page mark and no menu; s4/s5 after Enter: menu lists only Confirm storable items and Nothing; Up does not reveal a Retrieve row. Direct login, npc_trade [[18,1]], no !pos.",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-next-yxn4.45",
+      "result": "different"
+    }
+  ],
+  "not_run": [
+    "retrieve list and retrieval (existing different row kuluu-next-yxn4.45)",
+    "full bag and duplicate refusal (existing rows)",
+    "mask retrieval on both sides: Kuluu has no Retrieve row to select (see porter-stored-slip-menu)"
+  ],
+  "frames": "build/implement-d933-w24/f/ (git-ignored): t5_ref, t5_kuluu, r1_ref, k_price2_kuluu, r2_ref, k_deal_kuluu, b1_ref, k_bought2_kuluu, r_dep_b_ref, k_dep_kuluu, rc3_kuluu, st1_ref"
+}
