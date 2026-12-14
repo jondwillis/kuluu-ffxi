@@ -505,31 +505,31 @@
    "family": "items",
    "scenario": "Porter Moogle: storable and stored item lists with page counts, retrieve and slip reuse",
    "status": "different",
-   "bead": "kuluu-next-yxn4.45",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "bead": "kuluu-next-yxn4.116",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
    "identity": "november",
-   "reason": "Reference: 'Moogle storage slip 01 (p. 1/11)' storable list and 'Retrieve an item? (p. 1/1) An Ares' mask'; retrieve succeeds and the slip stores again. Kuluu: '(p. 1/0)' lists without rows; nothing can be retrieved.",
+   "reason": "Rows, page counts (p. 1/11, p. 1/1), retrieve and re-store now match. Remaining: the reference item card above the focused row is absent (kuluu-next-yxn4.116).",
    "reason_class": "needs-fix"
   },
   {
    "family": "items",
    "scenario": "Porter Moogle: item card beside the Buy list",
    "status": "missing",
-   "bead": "kuluu-next-yxn4.45",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "bead": "kuluu-next-yxn4.116",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
    "identity": "november",
-   "reason": "Reference shows the slip item card beside the Buy list; Kuluu shows none.",
+   "reason": "Re-checked: Buy list, Retrieve list and storable list all show no item card; the reference shows one for the focused row. Owner kuluu-next-yxn4.116.",
    "reason_class": "needs-fix"
   },
   {
    "family": "items",
    "scenario": "Porter Moogle: retrieve with a full bag refuses and keeps the item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.45",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
    "identity": "november",
-   "reason": "Reference: 'You cannot obtain the Ares' mask. Come back after sorting your inventory.' and the item stays stored. Kuluu cannot reach the retrieve step.",
-   "reason_class": "needs-fix"
+   "reason": "Full bag: 'You cannot obtain the Ares' mask. Come back after sorting your inventory.', list stays open with the mask listed, slip extdata unchanged. Item card tracked by kuluu-next-yxn4.116.",
+   "reason_class": ""
   },
   {
    "family": "items",
@@ -599,22 +599,22 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.45",
-   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-duplicate-refusal; docs/npc-service-paired-observations-20261130.json#porter-full-bag-refusal; artifacts/survey-503c-t2/ref/p08-ref-dup-refusal.png; artifacts/survey-503c-t2/kuluu/p08-kul-dup-refusal.png",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
    "identity": "november",
-   "reason": "Refusal text and item preservation match. Kuluu first root menu lacks the Retrieve row, retrieve row text is 'a ..' with no item card, and after the refusal the list closes and the Retrieve row disappears; reference keeps the list open.",
-   "reason_class": "needs-fix"
+   "reason": "Duplicate and full bag: same refusal text, Retrieve list stays open, slip extdata byte0 stays 01, Retrieve row present. Item card tracked by kuluu-next-yxn4.116.",
+   "reason_class": ""
   },
   {
    "family": "items",
    "scenario": "Porter Moogle: greeting article capitalization after storing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.45",
-   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-store; artifacts/survey-503c-t2/ref/p04-ref-store1.png; artifacts/survey-503c-t2/kuluu/p04-kul-store1.png",
+   "evidence": "2026-12-14 implement-6f5f-w2 re-trial: Kuluu main ac0aeb5d5 exe sha256 f01965efbf4b3ccd13ca029fe8f5a8fbd7688478289166e85efb1f2983d42218 (/Users/jon/src/kuluu/target/debug/kuluu), baseline, local slot 0, Surveynat zone 231; frames build/implement-6f5f-w2/f/ (buy1, root, retlist, retdone, confirm, store, d_ref, full_ref) vs recorded ref artifacts/survey-c8a2/wy/ref and artifacts/survey-503c-t2/ref. Follow-up for the item card: kuluu-next-yxn4.116.",
    "identity": "november",
-   "reason": "Kuluu prints 'an Ares' mask, yes?' where the reference prints 'An Ares' mask, yes?'.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now prints 'An Ares' mask, yes?' as the reference does.",
+   "reason_class": ""
   },
   {
    "family": "items",
