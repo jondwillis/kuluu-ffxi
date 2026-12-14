@@ -1046,12 +1046,12 @@
   {
    "family": "mog-house",
    "scenario": "Porter Moogle: talk with a stored slip 01 in the bag opens a three-row menu (Retrieve an item, Confirm storable items, Nothing)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.24.10",
-   "evidence": "docs/porter-moogle-paired-observations-20261214-w24.json case porter-stored-slip-menu; ref frame st1_ref, Kuluu frames s3/s4/s5, local slot 0",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "2026-12-14 implement-d933-w25: Kuluu debug build of branch implement-d933-w25 (main ef5d28e2c + event VM 0x9D case 3 fix), baseline, local slot 1, Shadenative staged zone 231 pos 52,0,52 with slip 01 slot 18 extra byte0=01; agent npc_trade [[18,1]], Enter; Kuluu frame build/implement-d933-w25/f/st1_kuluu.png vs recorded ref st1_ref (docs/porter-moogle-paired-observations-20261214-w24.json case porter-stored-slip-menu)",
    "identity": "november",
-   "reason": "Reference menu 'What will you do?' lists Retrieve an item, Confirm storable items, Nothing. Kuluu, after npc_trade of the stored slip alone, prints the greeting with a pending-page mark, then after Enter shows only Confirm storable items and Nothing; the Retrieve row is absent and Up does not reveal it.",
-   "reason_class": "needs-fix"
+   "reason": "Both show 'What will you do?' with Retrieve an item, Confirm storable items, Nothing in the same order and placement, cursor on Retrieve, under 'Porter Moogle : Is that a moogle storage slip 01 I see, kupo?'. Confirm storable items then lists 'Moogle storage slip 01 (p. 1/11).'",
+   "reason_class": ""
   }
  ]
 }
