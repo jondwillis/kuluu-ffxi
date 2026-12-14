@@ -44,7 +44,7 @@
     "ffxi-dat": 3,
     "ffxi-event": 1,
     "kuluu": 5,
-    "kuluu-render": 13,
+    "kuluu-render": 12,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
    },
@@ -60,7 +60,6 @@
     "kuluu-render/src/dat_mzb.rs": 1,
     "kuluu-render/src/ffxi_actor_render.rs": 1,
     "kuluu-render/src/graphics/settings.rs": 1,
-    "kuluu-render/src/hud/catalogue_menu.rs": 1,
     "kuluu-render/src/hud/chat_panel.rs": 1,
     "kuluu-render/src/hud/menu.rs": 1,
     "kuluu-render/src/nameplate_billboard.rs": 1,
