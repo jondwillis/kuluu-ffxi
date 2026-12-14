@@ -559,21 +559,19 @@
   {
    "family": "mog-house",
    "scenario": "Exit door: target name lines and no HP bar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k",
-   "reason_class": "needs-fix",
-   "reason": "Reference target box shows two lines 'Door:' / 'Back to Town' and no HP bar; Kuluu names the door 'Door: To Town' and shows an HP bar.",
+   "evidence": "docs/mog-house-exit-confirm-observations-20261214.json; Kuluu worktree build 790e75288 baseline profile, local slot 2, implement-6f5f-w58 2026-12-14, against the Bead's recorded reference (pin 4cb22de, game 30261102_0)",
+   "reason": "Kuluu target box shows 'Door:' / 'Back to Town' with no HP bar.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Exit door: 'Heading outside, kupo?' Yes / No confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh49 vs nat-sh49, Kuluu build ca7b284b099aa9c5; pairs/x49-k; Kuluu shows a 'Where to?' list",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter on the door opens 'Moogle: Heading outside, kupo?' Yes / No with the cursor on No; Kuluu opens a 'Where to?' list with 'Stay in your room.', 'Area you entered from.', 'Mog Garden.'.",
+   "evidence": "docs/mog-house-exit-confirm-observations-20261214.json; Kuluu worktree build 790e75288 baseline profile, local slot 2, implement-6f5f-w58 2026-12-14, against the Bead's recorded reference (pin 4cb22de, game 30261102_0)",
+   "reason": "Enter on the door opens 'Moogle: Heading outside, kupo?' with Yes / No in one row, cursor on No; No stays, Yes zones out.",
    "identity": "november"
   },
   {
