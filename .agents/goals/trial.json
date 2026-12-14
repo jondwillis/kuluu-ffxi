@@ -49,7 +49,8 @@
     {"date": "2026-12-13", "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"},
     {"date": "2026-12-13", "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"},
     {"date": "2026-12-13", "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"},
-    {"date": "2026-12-13", "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"}
+    {"date": "2026-12-13", "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"},
+    {"date": "2026-12-14", "change": "the batch test covers only the crates the batch changed (changed_crates.py), with one workspace test at wrap-up; the worker shell hook links .beads in agent worktrees; workers get rules for the Claude Code isolation check, test with --lib, and end clients with stop_client.py; a Bead stops after two dispatches without a verified fix; merged worktrees are pruned after 2 h, not 6 h"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
