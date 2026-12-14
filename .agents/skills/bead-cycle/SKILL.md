@@ -138,7 +138,8 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 
 Merge worker branches as a batch. Each worker already ran its filtered test, so do not test after each merge.
 1. Merge every ready worker branch into `main` first.
-2. Then run one `cargo.py test`, Clippy, and `check-source-shape.py` pass for the batch, in the background.
+2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
+   The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
    Test only the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
    It prints `--workspace` when the batch changed `kuluu-snapshot`, `ffxi-proto`, a vendored crate, or a manifest.
    Otherwise, do not pass `--workspace` to the batch test: that pass holds a build slot for about 14 minutes.

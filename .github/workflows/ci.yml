@@ -20,10 +20,8 @@ permissions:
 
 # Compiling jobs use the workspace Cargo provenance guard.
 # The historical source repository's harness was not imported.
-env:
-  # Native release legs and CI share this feature set: dlss is opt-in and
-  # runners have no DLSS SDK.
-  KULUU_FEATURES: "--no-default-features --features native-window"
+# scripts/ci_gate.py holds the commands of each checking step, so a local pre-push check runs the same ones.
+# Its FEATURES are the native release legs' set: dlss is opt-in and runners have no DLSS SDK.
 
 jobs:
   # fmt compiles nothing, so it gets its own seconds-long job and runs in
@@ -38,7 +36,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - run: cargo fmt --all --check
+      - run: python3 scripts/ci_gate.py --stage fmt
       - name: Build safeguard runner tests
         run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
       - name: Target hygiene safety tests
@@ -55,8 +53,10 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_check_source_shape.py
       - name: Review triage tests
         run: python3 -m unittest discover -s scripts -p test_review_triage.py
+      - name: CI gate tests
+        run: python3 -m unittest discover -s scripts -p test_ci_gate.py
       - name: Source shape ratchet
-        run: python3 scripts/check-source-shape.py
+        run: python3 scripts/ci_gate.py --stage shape
 
   windows-provenance:
     name: Cargo provenance (${{ matrix.runner }})
@@ -120,10 +120,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
 
       - name: Verify blocking-call policy
-        run: python3 scripts/check-blocking-policy.py
+        run: python3 scripts/ci_gate.py --stage blocking
 
       - name: Clippy
-        run: python3 scripts/cargo.py clippy --workspace --all-targets --locked $KULUU_FEATURES -- -D warnings -A clippy::disallowed_methods
+        run: python3 scripts/ci_gate.py --stage clippy
 
   test:
     name: test
@@ -140,10 +140,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
 
       - name: Mandatory regression contracts
-        run: python3 scripts/check-contracts.py
+        run: python3 scripts/ci_gate.py --stage contracts
 
       - name: Test
-        run: python3 scripts/cargo.py test --workspace --locked $KULUU_FEATURES
+        run: python3 scripts/ci_gate.py --stage test
 
   # The Enhanced (non-retail) family is opt-in, so the clippy and test jobs
   # above — both running the vanilla feature set — never compile it, and the
@@ -167,12 +167,8 @@ jobs:
       # Every enhanced-* feature except the DLSS-dependent neural uplift.
       - name: Enhanced feature family
         run: |
-          enhanced=$(grep -oE '^enhanced-[a-z0-9-]+' kuluu/Cargo.toml \
-            | grep -v '^enhanced-neural-uplift$' | paste -sd, -)
-          test -n "$enhanced"
-          features="--no-default-features --features native-window,$enhanced"
-          python3 scripts/cargo.py clippy --workspace --all-targets --locked $features -- -D warnings -A clippy::disallowed_methods
-          python3 scripts/cargo.py test --workspace --locked $features
+          python3 scripts/ci_gate.py --stage enhanced-clippy
+          python3 scripts/ci_gate.py --stage enhanced-test
 
   wasm:
     name: wasm
@@ -188,4 +184,4 @@ jobs:
           cache-key: ci-wasm
           save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
       - name: Check browser viewer
-        run: python3 scripts/cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown
+        run: python3 scripts/ci_gate.py --stage wasm

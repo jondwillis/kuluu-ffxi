@@ -91,6 +91,8 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 - Local `main` tracks the hub. Keep the main worktree on `main`; publish worktree branches by merging them there.
 - Before each batch and verification build, run `python3 scripts/hub_push.py --sync` to take the other host's commits.
 - If the scan or merge fails, fix your own commits or report the conflict. Never force-push or bypass the scan.
+- Each push to the hub also runs `python3 scripts/ci_gate.py`, the CI checks that most often fail, on the pushed commit.
+- If the gate fails, fix the failure and push again. Set `KULUU_PUSH_GATE=0` only when the user asks for it.
 - Ask before any other push, publication, or remote synchronization, such as other branches, repositories, or Dolt remotes.
 - Stage only this session's changes. Preserve concurrent work.
 - Keep skills, goal prompts, and shared instructions harness-agnostic. Claude Code, Codex, and pi all work in this repository.
