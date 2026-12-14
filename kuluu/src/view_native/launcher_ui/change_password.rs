@@ -7,10 +7,10 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_labeled_text_field, spawn_panel, title, Crumb,
+    DefaultFocusTarget,
 };
-use crate::view_native::widgets::text_field::text_field;
-use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use crate::view_native::widgets::TextFieldProps;
 
 use super::{ChangePasswordField, ChangePasswordForm, LauncherState, ServerInfo};
 
@@ -125,45 +125,18 @@ fn spawn_field(
     initial: &str,
     binding: ChangePasswordField,
 ) {
-    parent
-        .spawn(Node {
-            width: Val::Percent(100.0),
-            height: Val::Px(32.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(8.0),
+    spawn_labeled_text_field(
+        parent,
+        label,
+        110.0,
+        TextFieldProps {
+            initial: initial.to_string(),
+            mask: true,
+            submit_on_enter: false,
             ..default()
-        })
-        .with_children(|row| {
-            row.spawn((
-                Node {
-                    width: Val::Px(110.0),
-                    ..default()
-                },
-                Text::new(label.to_string()),
-                ThemedText,
-            ));
-            row.spawn(text_field(TextFieldProps {
-                initial: initial.to_string(),
-                mask: true,
-                submit_on_enter: false,
-                ..default()
-            }))
-            .with_children(|tf| {
-                tf.spawn((
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
-                    },
-                    Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
-                    TextFieldDisplay {
-                        owner: Entity::PLACEHOLDER,
-                    },
-                    ThemedText,
-                ));
-            })
-            .observe(
+        },
+        |field| {
+            field.observe(
                 move |ev: On<ValueChange<String>>, mut form: ResMut<ChangePasswordForm>| {
                     match binding {
                         ChangePasswordField::Old => form.old = ev.value.clone(),
@@ -172,7 +145,8 @@ fn spawn_field(
                     }
                 },
             );
-        });
+        },
+    );
 }
 
 pub(super) fn despawn_ui(mut commands: Commands, q: Query<Entity, With<ChangePasswordRoot>>) {

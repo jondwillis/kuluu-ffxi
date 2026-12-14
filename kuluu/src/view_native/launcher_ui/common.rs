@@ -17,7 +17,12 @@ use bevy::ui_widgets::{
 use bevy::window::PrimaryWindow;
 
 use crate::view_native::gamepad_input::{LauncherNav, NavDir, PageDir};
-use crate::view_native::widgets::text_field::{TextEntryActive, TextField, TextFieldSubmitted};
+use crate::view_native::widgets::text_field::{
+    text_field, TextEntryActive, TextField, TextFieldSubmitted,
+};
+use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use bevy::ecs::hierarchy::ChildSpawnerCommands;
+use bevy::ecs::system::EntityCommands;
 
 use super::{LauncherState, ServerInfo};
 
@@ -1693,4 +1698,50 @@ mod tests {
         assert!(app.world().resource::<SeenSubmits>().0.is_empty());
         assert!(app.world().resource::<SeenKeys>().0.is_empty());
     }
+}
+
+/// Spawns one launcher form row: a fixed-width label and a text field.
+/// `configure` adds the caller's observers and markers to the field entity.
+pub(super) fn spawn_labeled_text_field(
+    parent: &mut ChildSpawnerCommands,
+    label: &str,
+    label_width: f32,
+    props: TextFieldProps,
+    configure: impl FnOnce(&mut EntityCommands),
+) {
+    parent
+        .spawn(Node {
+            width: Val::Percent(100.0),
+            height: Val::Px(32.0),
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: Val::Px(8.0),
+            ..default()
+        })
+        .with_children(|row| {
+            row.spawn((
+                Node {
+                    width: Val::Px(label_width),
+                    ..default()
+                },
+                Text::new(label.to_string()),
+                ThemedText,
+            ));
+            let mut field = row.spawn(text_field(props));
+            field.with_children(|tf| {
+                tf.spawn((
+                    Node {
+                        flex_grow: 1.0,
+                        ..default()
+                    },
+                    Text::new(String::new()),
+                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                    TextFieldDisplay {
+                        owner: Entity::PLACEHOLDER,
+                    },
+                    ThemedText,
+                ));
+            });
+            configure(&mut field);
+        });
 }

@@ -594,7 +594,7 @@ const PERCENT_TEXT_COLOR: Color = Color::Srgba(Srgba::new(0.8, 0.8, 0.8, 1.0));
 pub fn health_color(pct: u8) -> Color {
     let good = Color::srgb(0.0, 0.85, 0.0);
     let warn = Color::srgb(1.0, 0.85, 0.0);
-    let bad = Color::srgb(0.95, 0.20, 0.20);
+    let bad = crate::hud::style::theme::HEALTH_LOW;
     let f = (pct as f32 / 100.0).clamp(0.0, 1.0);
     if f >= 0.5 {
         warn.mix(&good, (f - 0.5) * 2.0)

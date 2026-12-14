@@ -482,7 +482,7 @@ pub fn update_dialog_grid_system(
                     image.image = h;
                 }
                 let want_color = if cell.is_some_and(|c| c.sent) {
-                    Color::srgba(1.0, 1.0, 1.0, 0.35)
+                    theme::SENT_ICON_TINT
                 } else {
                     Color::WHITE
                 };

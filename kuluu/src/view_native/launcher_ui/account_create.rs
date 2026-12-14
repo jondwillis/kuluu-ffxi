@@ -7,10 +7,11 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_labeled_text_field, spawn_panel, title, Crumb,
+    DefaultFocusTarget,
 };
-use crate::view_native::widgets::text_field::{text_field, TextFieldSubmitted};
-use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use crate::view_native::widgets::text_field::TextFieldSubmitted;
+use crate::view_native::widgets::TextFieldProps;
 
 use super::{
     CreateAccountErrorMsg, CreateAccountField, CreateAccountForm, LauncherState, ServerInfo,
@@ -119,65 +120,42 @@ fn spawn_field(
     initial: &str,
     binding: CreateAccountField,
 ) {
-    parent
-        .spawn(Node {
-            width: Val::Percent(100.0),
-            height: Val::Px(32.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(8.0),
+    spawn_labeled_text_field(
+        parent,
+        label,
+        110.0,
+        TextFieldProps {
+            initial: initial.to_string(),
+            mask,
+            submit_on_enter: true,
             ..default()
-        })
-        .with_children(|row| {
-            row.spawn((
-                Node {
-                    width: Val::Px(110.0),
-                    ..default()
-                },
-                Text::new(label.to_string()),
-                ThemedText,
-            ));
-            row.spawn(text_field(TextFieldProps {
-                initial: initial.to_string(),
-                mask,
-                submit_on_enter: true,
-                ..default()
-            }))
-            .with_children(|tf| {
-                tf.spawn((
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
+        },
+        |field| {
+            field
+                .observe(
+                    move |ev: On<ValueChange<String>>, mut form: ResMut<CreateAccountForm>| {
+                        match binding {
+                            CreateAccountField::User => form.user = ev.value.clone(),
+                            CreateAccountField::Password => form.pass = ev.value.clone(),
+                            CreateAccountField::PasswordConfirm => {
+                                form.pass_confirm = ev.value.clone()
+                            }
+                        }
                     },
-                    Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
-                    TextFieldDisplay {
-                        owner: Entity::PLACEHOLDER,
+                )
+                .observe(
+                    |_ev: On<TextFieldSubmitted>,
+                     form: Res<CreateAccountForm>,
+                     mut err: ResMut<CreateAccountErrorMsg>,
+                     mut next: ResMut<NextState<LauncherState>>| {
+                        if form.validation_msg().is_none() {
+                            err.0.clear();
+                            next.set(LauncherState::CreateAccountInFlight);
+                        }
                     },
-                    ThemedText,
-                ));
-            })
-            .observe(
-                move |ev: On<ValueChange<String>>, mut form: ResMut<CreateAccountForm>| {
-                    match binding {
-                        CreateAccountField::User => form.user = ev.value.clone(),
-                        CreateAccountField::Password => form.pass = ev.value.clone(),
-                        CreateAccountField::PasswordConfirm => form.pass_confirm = ev.value.clone(),
-                    }
-                },
-            )
-            .observe(
-                |_ev: On<TextFieldSubmitted>,
-                 form: Res<CreateAccountForm>,
-                 mut err: ResMut<CreateAccountErrorMsg>,
-                 mut next: ResMut<NextState<LauncherState>>| {
-                    if form.validation_msg().is_none() {
-                        err.0.clear();
-                        next.set(LauncherState::CreateAccountInFlight);
-                    }
-                },
-            );
-        });
+                );
+        },
+    );
 }
 
 pub(super) fn despawn_ui(
