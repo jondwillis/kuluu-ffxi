@@ -286,7 +286,7 @@ pub(super) fn title(text: impl Into<String>) -> impl Bundle {
             font_size: 22.0.into(),
             ..default()
         },
-        TextColor(Color::srgb(0.0, 1.0, 1.0)),
+        TextColor(crate::view_native::widgets::ACCENT_CYAN),
         ThemedText,
     )
 }
@@ -999,7 +999,7 @@ fn spawn_titlebar(
                     font_size: 22.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
                 ThemedText,
             ));
             if show_settings {
@@ -1160,7 +1160,7 @@ pub(super) fn spawn_labeled_text_field(
                         ..default()
                     },
                     Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                    TextColor(crate::view_native::widgets::BODY_TEXT),
                     TextFieldDisplay {
                         owner: Entity::PLACEHOLDER,
                     },

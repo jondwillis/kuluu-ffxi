@@ -250,7 +250,7 @@ pub(super) fn spawn_auth_ui(mut commands: Commands) {
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -259,7 +259,7 @@ pub(super) fn spawn_auth_ui(mut commands: Commands) {
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
             ));
             parent.spawn((
                 Text::new("Contacting auth + lobby servers."),
@@ -544,7 +544,7 @@ pub(super) fn spawn_connect_ui(mut commands: Commands, sel: Res<SelectedChar>) {
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -553,7 +553,7 @@ pub(super) fn spawn_connect_ui(mut commands: Commands, sel: Res<SelectedChar>) {
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
             ));
             parent.spawn((
                 Text::new("Lobby select + map handoff in progress."),
@@ -760,7 +760,7 @@ pub(super) fn spawn_char_create_ui(
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -769,7 +769,7 @@ pub(super) fn spawn_char_create_ui(
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
             ));
         });
 }
@@ -872,7 +872,7 @@ pub(super) fn spawn_account_create_ui(mut commands: Commands, form: Res<CreateAc
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -978,7 +978,7 @@ pub(super) fn spawn_change_password_ui(mut commands: Commands) {
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -987,7 +987,7 @@ pub(super) fn spawn_change_password_ui(mut commands: Commands) {
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
             ));
         });
 }
@@ -1113,7 +1113,7 @@ pub(super) fn spawn_char_delete_ui(mut commands: Commands, sel: Res<SelectedChar
                 row_gap: Val::Px(20.0),
                 ..default()
             },
-            BackgroundColor(Color::srgb(0.04, 0.04, 0.05)),
+            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
         ))
         .with_children(|parent| {
             parent.spawn((
@@ -1122,7 +1122,7 @@ pub(super) fn spawn_char_delete_ui(mut commands: Commands, sel: Res<SelectedChar
                     font_size: 20.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.95, 0.20, 0.20)),
+                TextColor(kuluu_render::hud::style::theme::HEALTH_LOW),
             ));
         });
 }
