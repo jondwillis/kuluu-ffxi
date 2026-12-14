@@ -1,5 +1,6 @@
 //! Treasure-pool handling: s2c 0x0D2 TROPHY_LIST / 0x0D3 TROPHY_SOLUTION into
-//! pool state plus the chat lines retail composes locally.
+//! pool state plus the chat lines the client composes locally (unverified lead: composition not
+//! yet observed on the pinned executable).
 //!
 //! The wording is not written here — it comes out of the client's
 //! system-message table (`ffxi_dat::sysmes`), which is also what makes the item
@@ -107,7 +108,7 @@ impl SysMesResolver {
             .as_ref()
     }
 
-    /// Retail's chat-log item name ("fire crystal", not "Fire Crystal") from
+    /// Chat-log item name (unverified lead: lower case, as in "fire crystal", not "Fire Crystal") from
     /// the item DAT, falling back to the display name without an install.
     fn log_name(&mut self, item_id: u16) -> String {
         let root = self.root.as_ref();
@@ -297,10 +298,10 @@ pub(super) fn handle_trophy_list(
     };
 
     if t.gold != 0 {
-        // Retail's found-gil line names the player receiving the split share.
+        // Unverified lead: the found-gil line names the player receiving the split share.
         // LSB never populates Gold (0x0d2_trophy_list.cpp leaves it 0 with a
         // TODO) and announces gil through battle message 565 instead, so this
-        // arm is retail-only today.
+        // arm is unverified-lead-only today.
         let mut params = SysMesParams::default();
         params.strings[0] = Some(self_char_name);
         params.numbers[0] = t.gold as i64;
@@ -459,7 +460,7 @@ fn record_decision(s: &mut TreasurePoolSlot, name: &str, t: &TrophySolution, sel
     }
 }
 
-/// Retail prints the roll a player cast; passes are silent. Under a Won verdict
+/// Unverified lead: the client prints the roll a player cast; passes are silent. Under a Won verdict
 /// EntryUniqueNo is a message selector too, with 0 meaning the local player.
 fn announce_lot(
     t: &TrophySolution,
@@ -491,7 +492,7 @@ fn emit(event_tx: &EventSender, sysmes: &mut SysMesResolver, index: usize, param
     }
 }
 
-/// One retail log line per composed line, each keeping its span colouring.
+/// One log line per composed line, each keeping its span colouring.
 pub(super) fn chat_lines(line: &SysMesLine) -> Vec<ChatLine> {
     line.lines
         .iter()
