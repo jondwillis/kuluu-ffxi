@@ -309,7 +309,7 @@
    "scenario": "Character login: Downloading data banner over the world",
    "status": "matched",
    "bead": "kuluu-next-faa5",
-   "evidence": "implement-6f5f-w4 2026-12-13 re-trial, main ac0aeb5d5 target/debug/kuluu sha256 f01965ef: fresh Kuluu login (--character, key-drive frames) shows the top Downloading data bar between dots over the world with Network box, then it clears and the compass returns, own model solid; compared with the stored reference login golden login-streaming-banner-implement-6da8-w20-20261211 (pin 4cb22de, bar about 6.5 s after first world frame); n4 login re-run agreed",
+   "evidence": "implement-6f5f-w4 2026-12-13 re-trial, main ac0aeb5d5 target/debug/kuluu sha256 f01965ef: fresh Kuluu login (--character, key-drive frames) shows the top Downloading data bar between dots over the world with Network box, then it clears and the compass returns, own model solid; compared with the stored reference login golden login-streaming-banner-implement-6da8-w20-20261211 (pin 4cb22de, bar about 6.5 s after first world frame); n4 login re-run agreed; Kuluu bar length not measured (capture started late, bar cleared about 5 s in)",
    "identity": "november"
   },
   {
