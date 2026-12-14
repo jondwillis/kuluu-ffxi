@@ -1108,6 +1108,9 @@ pub struct ParticleGeneratorDef {
     // that animates the same value over life is not applied.
     pub haze_offset: Option<f32>,
 
+    /// sec2 0x3A: the radii, colours and segment count of a ring mesh (link kind 0x24).
+    pub ring: Option<RingSetup>,
+
     /// sec2 0x90, no payload: when the element is created its colour is multiplied by the
     /// zone weather's entity light (`ffxi_dat::weather::EnvironmentLight::term`)
     /// (docs/particle-environment-light-op90-observations-20261129.json).
@@ -1250,6 +1253,41 @@ pub struct SpecularParams {
     pub flags: u32,
 }
 
+/// The ring mesh that a sec2 0x3A block sets up for a generator linked to kind 0x24.
+///
+/// The ring is concentric strips in the element's xy plane. Strip `r` joins `radii[r]` and
+/// `radii[r + 1]`, and each radius carries one RGBA colour (byte 0 is red).
+/// Observed in the reference draw log of the Blizzaga ring eis3/ge34
+/// (docs/distortion-ring-ge34-contract-implement-6f5f-w49-20261214.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RingSetup {
+    pub radii: [f32; 4],
+    pub colors: [[u8; 4]; 4],
+    pub segments: i8,
+    /// The number of radii in use, 2 to 4.
+    pub radius_count: u8,
+}
+
+impl RingSetup {
+    const PAYLOAD_LEN: usize = 34;
+    const MAX_RADII: u8 = 4;
+
+    fn parse(p: &[u8]) -> Self {
+        let mut radii = [0.0; 4];
+        let mut colors = [[0; 4]; 4];
+        for i in 0..4 {
+            radii[i] = f32_le(p, i * 4);
+            colors[i].copy_from_slice(&p[16 + i * 4..20 + i * 4]);
+        }
+        Self {
+            radii,
+            colors,
+            segments: p[32] as i8,
+            radius_count: p[33].saturating_add(2).min(Self::MAX_RADII),
+        }
+    }
+}
+
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
 /// The emission period and per-emission count that a section-1 0x04 rate sample sets.
 ///
@@ -1349,6 +1387,7 @@ const SEC2_OPCODE_COLOR_R_TRACK: u8 = 0x2A;
 const SEC2_OPCODE_COLOR_G_TRACK: u8 = 0x2B;
 const SEC2_OPCODE_COLOR_B_TRACK: u8 = 0x2C;
 const SEC2_OPCODE_HAZE_OFFSET: u8 = 0x32;
+const SEC2_OPCODE_RING_SETUP: u8 = 0x3A;
 const SEC2_OPCODE_ENVIRONMENT_LIGHT: u8 = 0x90;
 // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4] KeyFrameValueSetup,
 // read back by the section-3 ProgressValueUpdater 0x1E..0x22.
@@ -1579,6 +1618,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
     pub(crate) haze_offset: Option<f32>,
+    pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
     pub(crate) parent_rotate: bool,
     pub(crate) parent_color: bool,
@@ -1783,6 +1823,7 @@ impl ParticleGeneratorDef {
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
             haze_offset: s.haze_offset,
+            ring: s.ring,
             environment_lit: s.environment_lit,
             parent_rotate: s.parent_rotate,
             parent_color: s.parent_color,
@@ -1956,6 +1997,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut rumble_track = None;
     let mut rumble_scale = None;
     let mut haze_offset = None;
+    let mut ring = None;
     let mut environment_lit = false;
     let mut parent_rotate = false;
     let mut parent_rotate_2 = false;
@@ -2235,6 +2277,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // only the second float, as particle.hazeOffset.x.
             SEC2_OPCODE_HAZE_OFFSET if payload + 8 <= body.len() => {
                 haze_offset = Some(f32_le(body, payload + 4));
+            }
+            SEC2_OPCODE_RING_SETUP if payload + RingSetup::PAYLOAD_LEN <= body.len() => {
+                ring = Some(RingSetup::parse(
+                    &body[payload..payload + RingSetup::PAYLOAD_LEN],
+                ));
             }
             SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
             // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4].
@@ -3105,6 +3152,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             draw_distance_near,
             draw_distance_far,
             haze_offset,
+            ring,
             environment_lit,
             parent_rotate,
             parent_color,
@@ -5030,6 +5078,51 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.haze_offset, None);
+    }
+
+    // 0x3A ring setup: four radii, four RGBA colours, the segment count and the extra-radius
+    // count (docs/distortion-ring-ge34-contract-implement-6f5f-w49-20261214.json). A ring links
+    // no resource, so `parse` drops it and the effect loader's `parse_detailed` keeps it.
+    #[test]
+    fn op_0x3a_reads_the_ring_setup() {
+        let setup = setup_with_link(LinkedDataKind::RING_MESH);
+        let mut payload = [0u8; 36];
+        for (i, r) in [0.5f32, 1.0, 2.0, 0.0].iter().enumerate() {
+            payload[i * 4..i * 4 + 4].copy_from_slice(&r.to_le_bytes());
+        }
+        payload[16..32].copy_from_slice(&[
+            0x00, 0x00, 0x80, 0x00, 0x80, 0x4a, 0x7b, 0x80, 0x00, 0x00, 0x80, 0x00, 0, 0, 0, 0,
+        ]);
+        payload[32] = 12;
+        payload[33] = 1;
+        let mut sec2 = setup.clone();
+        sec2.extend(op(0x3A, 10, &payload));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let def =
+            ParticleGeneratorDef::parse_detailed(&build(&sec2, 1, 1), &mut |_, _, _, _, _| {})
+                .unwrap()
+                .unwrap();
+        let ring = def.ring.expect("op 0x3A sets the ring");
+        assert_eq!(ring.radii, [0.5, 1.0, 2.0, 0.0]);
+        assert_eq!(ring.colors[1], [0x80, 0x4a, 0x7b, 0x80]);
+        assert_eq!(ring.segments, 12);
+        assert_eq!(ring.radius_count, 3);
+
+        // The extra-radius count is clamped so at most four radii are read.
+        payload[33] = 9;
+        let mut sec2 = setup.clone();
+        sec2.extend(op(0x3A, 10, &payload));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let def =
+            ParticleGeneratorDef::parse_detailed(&build(&sec2, 1, 1), &mut |_, _, _, _, _| {})
+                .unwrap()
+                .unwrap();
+        assert_eq!(def.ring.unwrap().radius_count, 4);
+        let plain =
+            ParticleGeneratorDef::parse_detailed(&build(&setup, 1, 1), &mut |_, _, _, _, _| {})
+                .unwrap()
+                .unwrap();
+        assert_eq!(plain.ring, None);
     }
 
     // 0x47 ParentRotateConfig: a no-payload marker (research/xim

@@ -53,6 +53,7 @@ pub mod debug_chat;
 pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
+pub mod distortion_ring;
 pub mod effect_filter;
 pub mod element_sort;
 pub mod entity_table;

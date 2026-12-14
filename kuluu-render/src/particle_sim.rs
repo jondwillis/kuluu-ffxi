@@ -1,6 +1,7 @@
 mod census;
 mod draw_filter;
 mod haze;
+mod ring;
 mod specular;
 mod weighted;
 
@@ -4788,8 +4789,12 @@ pub fn sync_particle_meshes(
     time: Res<Time>,
     draw: Option<Res<crate::dat_mzb::DrawDistance>>,
     zone_lighting: Option<Res<crate::weather::ZoneDirectionalLighting>>,
+    mut rings: Option<ResMut<crate::distortion_ring::DistortionRingDraws>>,
     mut trace: Local<RebuildTrace>,
 ) {
+    if let Some(rings) = rings.as_mut() {
+        rings.vertices.clear();
+    }
     let cam_xf = cam.iter().next().map(|(xf, _)| *xf).unwrap_or_default();
     let frusta: Vec<&bevy::camera::primitives::Frustum> =
         cam.iter().filter_map(|(_, f)| f).collect();
@@ -4879,10 +4884,19 @@ pub fn sync_particle_meshes(
         // No operator camera at all gates nothing: the launcher backdrop camera is marked
         // `BackdropCamera`, so behind the character-select screen `frusta` is empty.
         //
-        // A distortion-model element never draws its mesh as a surface. The reference draws it
-        // only through a screen-space path, which Kuluu does not implement; its Heat Wave draw
-        // logs show no draw for it at all. It keeps simulating so its children and timing stay
-        // intact.
+        // A distortion-model element never draws its mesh as a surface. It keeps simulating so
+        // its children and timing stay intact. The reference draws a ring of this class only
+        // through a screen-space pass (crate::distortion_ring), so its triangles go there. The
+        // mesh class has no Kuluu pass yet; its Heat Wave draw logs show no draw for it at all.
+        let view = CameraView { rot, pos: cam_pos };
+        if let Some(rings) = rings.as_mut().filter(|_| {
+            g.def.distortion_model
+                && g.def.mesh_kind == ParticleMeshKind::RingMesh
+                && g.haze_offset.is_none()
+                && draw_filter::filter_draws(g)
+        }) {
+            ring::collect(g, view, &clock, &mut rings.vertices);
+        }
         let drawable = !g.def.distortion_model
             && g.haze_offset.is_none()
             && draw_filter::filter_draws(g)
@@ -4903,7 +4917,6 @@ pub fn sync_particle_meshes(
                 Visibility::Hidden
             });
         }
-        let view = CameraView { rot, pos: cam_pos };
         if drawable {
             let key = mesh_key(g, view, &clock);
             if needs_rebuild(&g.built_key, &key) {
@@ -5922,8 +5935,14 @@ fn resolve_mesh(
         }
     }
     match def.mesh_kind {
-        // A ring (distortion-model class) and a null element draw no plain mesh. They start,
-        // emit on their own clock and expire like any generator, so they carry an empty template.
+        // A distortion-model ring carries its ring geometry for the screen-space ring pass.
+        ParticleMeshKind::RingMesh if def.distortion_model && def.ring.is_some() => Some((
+            ring::ring_template(def.ring.as_ref().expect("guarded above")),
+            Vec::new(),
+            None,
+        )),
+        // Any other ring and a null element draw no plain mesh. They start, emit on their own
+        // clock and expire like any generator, so they carry an empty template.
         ParticleMeshKind::RingMesh | ParticleMeshKind::Null => Some((
             SpriteTemplate {
                 positions: Vec::new(),
@@ -6067,6 +6086,8 @@ mod tests {
 
     mod census;
     mod cleanup_capture;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod distortion_ring;
     mod generator_hand_off;
     #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
@@ -6239,6 +6260,7 @@ mod tests {
             weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             tod_volume_track: None,
             haze_offset: None,
+            ring: None,
             environment_lit: false,
             parent_rotate: false,
             parent_color: false,
