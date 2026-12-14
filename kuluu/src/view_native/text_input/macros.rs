@@ -310,7 +310,7 @@ pub(super) fn macro_run_system(
     mut navmesh: NavmeshOverlay,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
-    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
+    mut outcomes: FeatureOutcomes,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
     mut run: ResMut<MacroRun>,
 ) {
@@ -347,7 +347,7 @@ pub(super) fn macro_run_system(
             session_gates.session_event_tx.as_deref(),
             fishing_gate,
             &mut slash_writers,
-            &mut draw_distance,
+            &mut outcomes,
         );
         if matches!(*mode, InputMode::World) {
             *mode.bypass_change_detection() = previous;

@@ -2,7 +2,64 @@
 
 use super::*;
 
-pub(super) fn apply_tooling_outcome(
+/// Whether the diagnostics plugin applies this outcome.
+pub(super) fn is_tooling_outcome(outcome: &SlashOutcome) -> bool {
+    matches!(
+        outcome,
+        SlashOutcome::ToggleNavmesh(_)
+            | SlashOutcome::LoadMmb { .. }
+            | SlashOutcome::DebugHeights
+            | SlashOutcome::Screenshot { .. }
+            | SlashOutcome::PlayBgm { .. }
+            | SlashOutcome::PlaySfx { .. }
+            | SlashOutcome::EndCutscene { .. }
+            | SlashOutcome::SetTargetFps(_)
+            | SlashOutcome::SetCaptureMode(_)
+            | SlashOutcome::SetZoneGeom(_)
+            | SlashOutcome::SetCameraCollisionSource(_)
+            | SlashOutcome::SetDebugChat(_)
+            | SlashOutcome::SetDevHud(_)
+            | SlashOutcome::SetNetStatus(_)
+            | SlashOutcome::SetNoClip(_)
+            | SlashOutcome::SetVanaClock(_)
+            | SlashOutcome::SetRenderScale(_)
+            | SlashOutcome::SetZoneLines(_)
+            | SlashOutcome::SetLights(_)
+            | SlashOutcome::SetMinimap(_)
+            | SlashOutcome::ActorDiag { .. }
+            | SlashOutcome::Overlay(_)
+            | SlashOutcome::SetDrawDistance(_)
+            | SlashOutcome::LoadMzb { .. }
+            | SlashOutcome::SubArea { .. }
+            | SlashOutcome::CopyToasts { .. }
+    )
+}
+
+/// Applies the diagnostics outcomes written this frame, after the chat editor
+/// has parsed its line.
+pub(crate) fn apply_diagnostics_outcomes(
+    mut messages: ResMut<Messages<crate::view_native::slash_commands::DiagnosticsOutcome>>,
+    cmd_tx: Res<CommandTx>,
+    target: Res<Target>,
+    mut scene_state: ResMut<SceneState>,
+    mut navmesh: NavmeshOverlay,
+    mut slash_writers: SlashWriters,
+    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
+) {
+    for crate::view_native::slash_commands::DiagnosticsOutcome(outcome) in messages.drain() {
+        apply_tooling_outcome(
+            outcome,
+            &target,
+            &cmd_tx.0,
+            &mut scene_state,
+            &mut navmesh.visible,
+            &mut slash_writers,
+            &mut draw_distance,
+        );
+    }
+}
+
+fn apply_tooling_outcome(
     outcome: SlashOutcome,
     target: &Target,
     cmd_tx: &Sender<AgentCommand>,

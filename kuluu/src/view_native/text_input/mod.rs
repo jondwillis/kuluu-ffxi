@@ -105,6 +105,8 @@ use provider_menu::ProviderMenuBridge;
 
 mod slash_apply;
 use slash_apply::apply_slash_outcome;
+pub(crate) use slash_apply::tooling::apply_diagnostics_outcomes;
+pub use slash_apply::FeatureOutcomes;
 
 mod trade;
 pub use trade::TradeUiPlugin;
@@ -1069,7 +1071,7 @@ fn apply_chat_action(
     session_event_tx: Option<&super::SessionEventTx>,
     fishing_gate: kuluu_render::fishing_spot::FishingGate,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) {
     // A line opened from the Link menu leaves with the menu still under it,
     // whether the line was sent or given up, as the reference does.
@@ -1095,7 +1097,7 @@ fn apply_chat_action(
         session_event_tx,
         fishing_gate,
         slash_writers,
-        draw_distance,
+        outcomes,
     );
     if let (Some(under), InputMode::World) = (under, &*mode) {
         *mode = InputMode::PassiveCursor(under);
@@ -1119,7 +1121,7 @@ fn apply_chat_action_in(
     session_event_tx: Option<&super::SessionEventTx>,
     fishing_gate: kuluu_render::fishing_spot::FishingGate,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) {
     match action {
         ChatAction::Stay => {}
@@ -1343,7 +1345,6 @@ fn apply_chat_action_in(
                     target,
                     cmd_tx,
                     scene_state,
-                    navmesh_visible,
                     navmesh_state,
                     self_pos,
                     bindings,
@@ -1352,7 +1353,7 @@ fn apply_chat_action_in(
                     agent_paused,
                     session_event_tx,
                     slash_writers,
-                    draw_distance,
+                    outcomes,
                 );
                 if receipt.chat_retained {
                     if let InputMode::Chat(buffer_state) = mode {
@@ -3741,7 +3742,10 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::auction::AuctionSellInventory::default());
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
         app.add_plugins(crate::view_native::command_feedback::CommandFeedbackPlugin);
-        app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
+        app.add_plugins((
+            crate::view_native::client_options::OptionCommandsPlugin,
+            crate::view_native::slash_commands::DiagnosticsOutcomePlugin,
+        ));
         app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());
