@@ -61,10 +61,10 @@
    "family": "access",
    "scenario": "Connection lost: timeout notice and return to title",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.2",
+   "bead": "kuluu-next-f6s0.32.1",
    "evidence": "docs/unverified-retrial-20261112.json; docs/lobby-session-paired-observations-20261128.json case reconnect",
    "reason_class": "needs-fix",
-   "reason": "November re-trial: after a 50 s stall the server clears both sessions; neither reconnects. Reference shows FFXI-4001 on black; Kuluu shows 'Login failed / Disconnected from server' over the world after 60 s.",
+   "reason": "Kuluu now shows the reference FFXI-4001 notice (text and layout match rb1/d01; implement-6f5f-w56 live SIGSTOP check 2026-12-14). Remaining: OK lands on the sign-in form, the reference on the title menu (rb1/d02), owned by the title menu Bead.",
    "identity": "november"
   }
  ]
