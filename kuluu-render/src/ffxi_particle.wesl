@@ -57,6 +57,27 @@ struct ParticleUniform {
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var particle_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var<uniform> sky: SkyBackdrop;
 
+// The specular-element layer (particle_sim/specular.rs). params.x = 0 turns it off.
+struct ParticleSpecular {
+    // The texture-matrix rotation, in the reference's camera space (z forward).
+    rotation: mat3x3<f32>,
+    // The 0x55 colour, byte / 255.
+    tint: vec4<f32>,
+    // x = layer on, y = view rotation follows, z = tint scaled by the element colour.
+    params: vec4<f32>,
+};
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(4) var specular_texture: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(5) var specular_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(6) var<uniform> specular: ParticleSpecular;
+
+// Bevy view space has z backward; the reference's camera space has z forward.
+const VIEW_TO_CAMERA: vec3<f32> = vec3<f32>(1.0, 1.0, -1.0);
+// The DAT frame flips y and z against Bevy world space (scene.rs mzb_to_bevy).
+const DAT_TO_BEVY: vec3<f32> = vec3<f32>(1.0, -1.0, -1.0);
+// With 0x55 flags bit 0 clear, a tint byte is scaled by the element colour byte over 128.
+const ELEMENT_COLOUR_SCALE: f32 = 255.0 / 128.0;
+
 const PREMULTIPLY_NONE: f32 = 0.0;
 const PREMULTIPLY_ADD: f32 = 1.0;
 const PREMULTIPLY_MULTIPLY: f32 = 2.0;
@@ -98,6 +119,8 @@ const STAGE_MODULATE_4X: f32 = 4.0;
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
+    // Only a specular element's mesh carries normals.
+    @if(VERTEX_NORMALS) @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(4) factor: vec4<f32>,
     @location(5) color: vec4<f32>,
@@ -109,7 +132,24 @@ struct VertexOutput {
     @location(1) world_position: vec3<f32>,
     @location(2) color: vec4<f32>,
     @location(3) factor: vec4<f32>,
+    @location(4) env_uv: vec2<f32>,
 };
+
+// The specular layer's texture coordinate. Like fixed-function texture generation, it is made
+// per vertex: the camera-space normal times the texture matrix, then its first two components.
+fn specular_env_uv(normal: vec3<f32>, instance_index: u32) -> vec2<f32> {
+    if (dot(normal, normal) == 0.0) {
+        return vec2<f32>(0.0);
+    }
+    let world = mesh_functions::mesh_normal_local_to_world(normal, instance_index);
+    let view_from_world = view_bindings::view.view_from_world;
+    let camera = normalize((view_from_world * vec4<f32>(world, 0.0)).xyz * VIEW_TO_CAMERA);
+    var t = specular.rotation * camera;
+    if (specular.params.y > 0.5) {
+        t = (view_from_world * vec4<f32>(t * DAT_TO_BEVY, 0.0)).xyz * VIEW_TO_CAMERA;
+    }
+    return t.xy;
+}
 
 @vertex
 fn vertex(v: Vertex) -> VertexOutput {
@@ -123,7 +163,28 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.uv = v.uv;
     out.color = v.color;
     out.factor = v.factor;
+    out.env_uv = vec2<f32>(0.0);
+    @if(VERTEX_NORMALS)
+    {
+        out.env_uv = specular_env_uv(v.normal, v.instance_index);
+    }
     return out;
+}
+
+// The specular class's last stage: MODULATEALPHA_ADDCOLOR(CURRENT, TEXTURE), so the layer adds
+// alpha * env.rgb to the colour and keeps the alpha. Before the draw, the client scales the
+// texture by twice the 0x55 colour into a copy; `tint` reproduces that copy.
+fn specular_add(current: vec4<f32>, env_uv: vec2<f32>, factor: vec4<f32>, stored: bool) -> vec4<f32> {
+    var env = textureSample(specular_texture, specular_sampler, env_uv).rgb;
+    if (stored) {
+        env = encode_srgb(env);
+    }
+    var tint = specular.tint.rgb;
+    if (specular.params.z > 0.5) {
+        tint = min(factor.rgb * tint * ELEMENT_COLOUR_SCALE, vec3<f32>(1.0));
+    }
+    let layer = min(STAGE_MODULATE_2X * env * tint, vec3<f32>(1.0));
+    return vec4<f32>(min(current.rgb + current.a * layer, vec3<f32>(1.0)), current.a);
 }
 
 // research/XIClient/src/XIClient/source/World/Generator/Effects/CMoElem.cpp CMoElem::PrepDX —
@@ -282,7 +343,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             texel = vec4<f32>(encode_srgb(texel.rgb), texel.a);
         }
     }
-    let staged = stage1(stage0(d, texel, in.factor), d, in.factor);
+    var staged = stage1(stage0(d, texel, in.factor), d, in.factor);
+    if (specular.params.x > 0.5) {
+        staged = specular_add(staged, in.env_uv, in.factor, stored_stage);
+    }
 
     var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
     if (data.params.w == PATH_MMB_UNTEXTURED || stored_stage) {

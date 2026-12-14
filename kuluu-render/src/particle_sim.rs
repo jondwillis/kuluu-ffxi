@@ -1,9 +1,12 @@
 mod census;
 mod haze;
+mod specular;
 mod weighted;
 
 pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
 pub use haze::{project_zone_haze_fields, spawn_zone_haze_generator};
+pub(crate) use specular::is_specular_element;
+use specular::specular_layer;
 
 use bevy::platform::time::Instant;
 use std::sync::OnceLock;
@@ -562,8 +565,10 @@ pub(crate) fn d3m_dest_color_blend(def: &ParticleGeneratorDef, path: D3mDrawPath
     path == D3mDrawPath::D3m && def.blend_byte == D3M_BLEND_BYTE_49
 }
 
+// The specular class sets the element colour as TEXTUREFACTOR without the promotion.
 fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
+        && !is_specular_element(def)
         && def.blend_byte == D3M_BLEND_BYTE_44
         && alpha >= D3M_TFACTOR_PROMOTE_MIN
     {
@@ -2388,12 +2393,16 @@ pub fn spawn_particle_generators(
             actor_xf.translation,
         );
         let origin = frame.translation;
-        let mat = mats.add(FfxiParticleMaterial::for_def(
+        let specular = specular_layer(
             &def,
-            tex,
-            NO_DAT_ORDER,
-            draw_path,
-        ));
+            assets,
+            global.as_deref().map(|g| &g.assets),
+            &mut images,
+        );
+        let mat = mats.add(
+            FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path)
+                .with_specular(specular),
+        );
         let mesh = meshes.add(empty_mesh());
 
         let entity = commands
@@ -2538,12 +2547,16 @@ pub fn spawn_particle_generators(
             linked.stopped = true;
             linked.mesh = meshes.add(empty_mesh());
             linked.draw_path = linked_path;
-            let material = mats.add(FfxiParticleMaterial::for_def(
+            let specular = specular_layer(
                 &linked_def,
-                texture,
-                NO_DAT_ORDER,
-                linked.draw_path,
-            ));
+                assets,
+                global.as_deref().map(|g| &g.assets),
+                &mut images,
+            );
+            let material = mats.add(
+                FfxiParticleMaterial::for_def(&linked_def, texture, NO_DAT_ORDER, linked.draw_path)
+                    .with_specular(specular),
+            );
             linked.entity = commands
                 .spawn((
                     InGameEntity,
@@ -2890,12 +2903,10 @@ pub fn spawn_actor_local_generator(
     } = gen;
     let (template, sprite_frames, tex, draw_path) =
         resolve_routine_mesh(assets, global, def_dir, &def, images)?;
-    let mat = mats.add(FfxiParticleMaterial::for_def(
-        &def,
-        tex,
-        NO_DAT_ORDER,
-        draw_path,
-    ));
+    let specular = specular_layer(&def, assets, global, images);
+    let mat = mats.add(
+        FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),
+    );
     let mesh = meshes.add(empty_mesh());
 
     let entity = commands
@@ -3030,12 +3041,11 @@ fn spawn_zone_generator(
             })?
         }
     };
-    let mat = mats.add(FfxiParticleMaterial::for_def(
-        &def,
-        tex,
-        opts.dat_offset,
-        draw_path,
-    ));
+    let specular = specular_layer(&def, assets, global, images);
+    let mat = mats.add(
+        FfxiParticleMaterial::for_def(&def, tex, opts.dat_offset, draw_path)
+            .with_specular(specular),
+    );
     let mesh = meshes.add(empty_mesh());
 
     let entity = commands
@@ -3835,12 +3845,11 @@ fn resolve_child_bindings(
             continue;
         };
         let draw_path = d3m_draw_path(&tex);
-        let mat = mats.add(FfxiParticleMaterial::for_def(
-            child_def,
-            tex,
-            NO_DAT_ORDER,
-            draw_path,
-        ));
+        let specular = specular_layer(child_def, tier, global, images);
+        let mat = mats.add(
+            FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
+                .with_specular(specular),
+        );
         out.push(ChildFactory {
             name: id,
             children: resolve_child_bindings(
@@ -5263,7 +5272,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
         cam_pos: is_axial_camera_billboard(g).then(|| cam.pos.to_array().map(spatial)),
-        light: g.def.lit.then(|| clock.element_light.key()),
+        light: element_lit(&g.def).then(|| clock.element_light.key()),
         particles: g
             .particles
             .iter()
@@ -5437,6 +5446,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
     let mut colors = Vec::with_capacity(n * verts_per);
     let mut factors = Vec::with_capacity(n * verts_per);
     let mut indices = Vec::with_capacity(n * g.template.indices.len());
+    // The specular layer reads the vertex normal in the element's mesh frame.
+    let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
     let axial = is_axial_camera_billboard(g);
     // A local-frame generator aims at the eye seen from that frame.
     let eye = if g.actor_local {
@@ -5555,7 +5566,10 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 let oriented = orient(local);
                 positions.push((centre + oriented).to_array());
                 uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
-                let color = match normal.filter(|_| g.def.lit) {
+                if let Some(normals) = normals.as_mut() {
+                    normals.push(normal.map_or(Vec3::ZERO, &orient).to_array());
+                }
+                let color = match normal.filter(|_| element_lit(&g.def)) {
                     Some(n) => {
                         let world_n = g.entity_world.affine().transform_vector3(orient(n));
                         clock
@@ -5580,12 +5594,21 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             &mut indices,
         );
     }
+    if let Some(mut normals) = normals {
+        normals.resize(positions.len(), [0.0; 3]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    }
 
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, factors);
     mesh.insert_indices(Indices::U32(indices));
+}
+
+/// Whether the element's vertex colour takes the area lights. The specular class draws unlit.
+fn element_lit(def: &ParticleGeneratorDef) -> bool {
+    def.lit && !is_specular_element(def)
 }
 
 const HIDDEN_PRIMITIVE_VERTS: usize = 3;
@@ -6030,6 +6053,8 @@ mod tests {
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod specular_element;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 

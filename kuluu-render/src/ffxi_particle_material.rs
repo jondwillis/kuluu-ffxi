@@ -95,7 +95,8 @@ pub enum ParticleFog {
 
 impl ParticleFog {
     pub fn for_def(def: &ffxi_dat::particle_gen::ParticleGeneratorDef) -> Self {
-        if !def.fog_enabled {
+        // The specular class turns fog off for its elements (particle_sim::specular).
+        if !def.fog_enabled || crate::particle_sim::is_specular_element(def) {
             Self::Off
         } else {
             match def.blend {
@@ -119,6 +120,18 @@ pub struct ParticleUniform {
     pub params: Vec4,
 }
 
+/// The specular-element layer (`particle_sim::specular`). `params.x` is zero on every other
+/// element, and the shader then skips the layer.
+#[derive(Clone, Debug, Default, PartialEq, ShaderType)]
+pub struct ParticleSpecular {
+    /// The texture-matrix rotation, column form, in the reference's camera space.
+    pub rotation: Mat3,
+    /// The 0x55 colour, byte / 255.
+    pub tint: Vec4,
+    /// x = layer on, y = view rotation follows, z = tint scaled by the element colour.
+    pub params: Vec4,
+}
+
 #[derive(Asset, AsBindGroup, Clone, Debug, TypePath)]
 #[bind_group_data(FfxiParticleMaterialKey)]
 pub struct FfxiParticleMaterial {
@@ -132,6 +145,13 @@ pub struct FfxiParticleMaterial {
     // Read only by a sky-pass layer (`set_sky_layer`); zero elsewhere.
     #[uniform(3)]
     sky: crate::skybox::SkyBackdrop,
+
+    // The specular-element environment texture and its uniform (`with_specular`).
+    #[texture(4)]
+    #[sampler(5)]
+    specular_texture: Option<Handle<Image>>,
+    #[uniform(6)]
+    specular: ParticleSpecular,
 
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
@@ -246,7 +266,25 @@ impl FfxiParticleMaterial {
             byte_space_target: false,
             zone_projected: false,
             sky: default(),
+            specular_texture: None,
+            specular: default(),
         }
+    }
+
+    /// Adds the specular-element layer: an environment texture over the base stages.
+    pub(crate) fn with_specular(
+        mut self,
+        layer: Option<(Handle<Image>, ParticleSpecular)>,
+    ) -> Self {
+        let (texture, specular) = layer.unzip();
+        self.specular_texture = texture;
+        self.specular = specular.unwrap_or_default();
+        self
+    }
+
+    /// True when the material draws the specular-element layer.
+    pub fn has_specular_layer(&self) -> bool {
+        self.specular_texture.is_some()
     }
 
     /// Marks an element as drawn in the sky pass over `sky`. The reference draws that pass with
