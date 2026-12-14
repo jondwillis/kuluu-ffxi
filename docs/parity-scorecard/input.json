@@ -859,9 +859,9 @@
    "identity": "november",
    "scenario": "Chat log mouse wheel: rows per notch in the open full log; compact log ignores the wheel",
    "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "Reference half is static (docs/chat-log-wheel-static-research-20261213.md, pin 4cb22de, no live count possible: reference host wheel defect reads +2 then -2). Kuluu live 2026-12-13 impl-cc-w-q13 commit cb99a1ec (baseline profile, local slot 2, 55 /echo lines, full log open, key-drive wheel): top row line 16 -> 14 after 1 notch, then 16 -> 10 after 3 notches (2 and 6 rows). Frames build/impl-cc-w-q13/shots.",
-   "reason": "Kuluu now matches the static rule (2 rows per Line notch, compact log ignores wheel, success plays cursor sound, no sound at limits). Awaiting paired verification against a reference with a cumulative-lZ host patch; not scored matched. Camera-zoom gate undecided."
+   "reason_class": "undecided",
+   "evidence": "Paired live trial 2026-12-13 implement-6f5f-w1, pin 4cb22de, game 30261102_0, baseline, 45 /echo lines, full log open (F, Enter). Reference executable, stock host AND host with cumulative-lZ patch (build/w-m22/wheel-absolute-lz.patch): 1 Line notch = 1 row, 3 notches = 3 rows, down likewise; compact log 0 rows (patched). The game creates no DirectInput mouse on this host, so it takes the window-message wheel path (1 row per notch); the patch changes nothing. Kuluu cb99a1ecf build ac0aeb5d5: 1 notch = 2 rows, 3 = 6, down 2 and 6; compact log 0. Frames: docs/chat-log-wheel-paired-trial-20261213.md.",
+   "reason": "Full log differs: reference executable 1 row per notch, Kuluu 2. Static research of the original binary says 2 on a DirectInput mouse (retail Windows), so the pinned executable and the original binary disagree on this host. Needs a human preference on which governs. Compact log matches (0)."
   }
  ]
 }
