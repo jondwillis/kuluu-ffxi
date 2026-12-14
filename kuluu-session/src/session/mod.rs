@@ -2316,38 +2316,6 @@ fn hold_zone_in_event(
     since.get_or_insert_with(std::time::Instant::now).elapsed() < ZONE_IN_EVENT_HOLD_MAX
 }
 
-fn queue_event_actor_load(
-    trigger: EventTrigger,
-    dialog_session: &mut crate::event_dialog::DialogSession,
-    pending_event_end: &[(u32, u16, u16)],
-    self_act_index: Option<u16>,
-    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
-    event_actor_load: &mut Option<EventActorLoad>,
-    cutscene: &mut crate::event_dialog::CutsceneScope,
-    event_tx: &EventSender,
-) -> Option<EventTrigger> {
-    if event_actor_load.is_some() || in_event(dialog_session, pending_event_end) {
-        return Some(trigger);
-    }
-    let participants = dialog_session.event_participants(trigger.event_zone, trigger.event_id);
-    let Some(own) = self_act_index else {
-        return Some(trigger);
-    };
-    let now = std::time::Instant::now();
-    let mut load = EventActorLoad::new(trigger, participants, now);
-    if load.all_present(own, |index| entity_present(kind_cache, index)) {
-        load.schedule_start_pass(now);
-    }
-    // The reference enters event mode on the trigger: it hid the compass and
-    // clock within a second of `!cs 758`, while this load ran for six.
-    cutscene.start(
-        crate::event_dialog::agent_event_id(load.trigger.unique_no, load.trigger.event_id),
-        event_tx,
-    );
-    *event_actor_load = Some(load);
-    None
-}
-
 /// GP_SERV_COMMAND_SHOP_OPEN, vendor/server/src/map/packets/s2c/0x03e_shop_open.h:
 /// ShopListNum u16, padding u16. Announces how many rows the SHOP_LIST packets
 /// that follow will carry.
@@ -3056,65 +3024,6 @@ fn spawn_linkshell_roster(
     });
 }
 
-/// Runs one player search off the session loop and publishes its rows or
-/// its failure under the caller's revision. A Current Area search reads the
-/// zone the session is in as the request leaves, unless `zones` names one; a
-/// zone the query field cannot hold, or a region query longer than the
-/// observed frame, fails without a request.
-fn spawn_player_search(
-    event_tx: &EventSender,
-    endpoint: crate::search_client::SearchEndpoint,
-    revision: u64,
-    scope: kuluu_snapshot::PlayerSearchScope,
-    filter: ffxi_proto::search::PlayerSearchFilter,
-    zone: u16,
-    zones: Vec<u16>,
-    name: Option<String>,
-) {
-    use ffxi_proto::search::PlayerSearchRequest;
-    use kuluu_snapshot::PlayerSearchScope;
-    let request = match scope {
-        PlayerSearchScope::CurrentArea => {
-            PlayerSearchRequest::area_filtered(zones.first().copied().unwrap_or(zone), filter)
-        }
-        PlayerSearchScope::World => Some(match name {
-            Some(name) => PlayerSearchRequest::Name(name),
-            None => PlayerSearchRequest::World,
-        }),
-        PlayerSearchScope::AllAreas => Some(PlayerSearchRequest::WorldMenu),
-        PlayerSearchScope::Region => {
-            Some(PlayerSearchRequest::Zones(zones)).filter(PlayerSearchRequest::fits_frame)
-        }
-    };
-    let Some(request) = request else {
-        tracing::warn!(
-            zone,
-            "player search: no observed condition encoding for this query"
-        );
-        let _ = event_tx.send(AgentEvent::PlayerSearchUnavailable { revision, scope });
-        return;
-    };
-    let event_tx = event_tx.clone();
-    tokio::spawn(async move {
-        let event = match crate::search_client::player_search(&endpoint, request).await {
-            Ok(page) => {
-                tracing::info!(revision, total = page.total, "player search answered");
-                AgentEvent::PlayerSearchResults {
-                    revision,
-                    scope,
-                    total: page.total,
-                    players: page.players,
-                }
-            }
-            Err(e) => {
-                tracing::warn!(error = %format!("{e:#}"), revision, "player search unavailable");
-                AgentEvent::PlayerSearchUnavailable { revision, scope }
-            }
-        };
-        let _ = event_tx.send(event);
-    });
-}
-
 /// Map a history lookup outcome to its event. The error chain goes to tracing
 /// only; the player sees an unavailable history, never the internal text.
 fn history_event(result: anyhow::Result<ffxi_proto::search::AhHistory>, stack: bool) -> AgentEvent {
@@ -3254,56 +3163,6 @@ fn party_member_from_attrs(
         // claiming party 0 until the next GROUP_LIST refreshes it.
         party_no: extra.map(|e| e.party_no).unwrap_or(decode::NO_PARTY),
         in_mog_house: attrs.moghouse_flg != 0,
-    }
-}
-
-async fn send_mog_house_exit(
-    map: &mut MapClient,
-    kind: crate::state::MogHouseExit,
-    self_pos: Position,
-    self_act_index: Option<u16>,
-    sub_seq: &mut u16,
-    server_last_seq: u16,
-    pending_maprect: &mut Option<(std::time::Instant, u32)>,
-    event_tx: &EventSender,
-) {
-    let Some(act_index) = self_act_index else {
-        let _ = event_tx.send(AgentEvent::Error {
-            message: "MogHouseExit before self ActIndex known".into(),
-        });
-        return;
-    };
-    let (exit_bit, exit_mode) = kind.wire_pair();
-    tracing::info!(
-        ?kind,
-        exit_bit,
-        exit_mode,
-        pos = format!(
-            "({:.2},{:.2},{:.2})",
-            self_pos.pos.x, self_pos.pos.y, self_pos.pos.z,
-        ),
-        "sending 0x05E MAPRECT (zmrq mog-house exit)",
-    );
-    let payload = build_subpacket_maprect_mh_exit(
-        *sub_seq,
-        exit_bit,
-        exit_mode,
-        self_pos.pos.x,
-        self_pos.pos.y,
-        self_pos.pos.z,
-        act_index,
-    );
-    *sub_seq = sub_seq.wrapping_add(1);
-    if let Err(e) = map
-        .send_encrypted(&payload, datagram_header_id(*sub_seq), server_last_seq)
-        .await
-    {
-        tracing::warn!(error = %e, "mog-house exit MAPRECT send failed");
-        let _ = event_tx.send(AgentEvent::Error {
-            message: format!("MogHouseExit send: {e}"),
-        });
-    } else {
-        *pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
     }
 }
 

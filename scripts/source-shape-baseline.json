@@ -84,7 +84,7 @@
    "crates": {
     "kuluu": 32,
     "kuluu-render": 92,
-    "kuluu-session": 3
+    "kuluu-session": 1
    },
    "files": {
     "kuluu-render/src/actor_arrival.rs": 3,
@@ -140,8 +140,7 @@
     "kuluu-render/src/skybox.rs": 1,
     "kuluu-render/src/target_cursor.rs": 2,
     "kuluu-render/src/zone_clouds.rs": 4,
-    "kuluu-session/src/lib.rs": 2,
-    "kuluu-session/tests/common/mod.rs": 1,
+    "kuluu-session/src/lib.rs": 1,
     "kuluu/src/lib.rs": 2,
     "kuluu/src/main.rs": 2,
     "kuluu/src/view_native/input.rs": 3,

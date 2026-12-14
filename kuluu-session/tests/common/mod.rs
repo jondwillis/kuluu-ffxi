@@ -213,15 +213,6 @@ impl EphemeralChar {
             .context("looking up accid for new ephemeral account")?
             .ok_or_else(|| anyhow!("ensure_account succeeded but accid {username:?} not found"))?;
 
-        const NATION: u8 = 0;
-        const GMLEVEL: u8 = 5;
-
-        const FACE: u8 = 0;
-        const RACE: u8 = 1;
-        const SIZE: u8 = 0;
-
-        const MJOB: u8 = 1;
-
         sweep_expired_tombstones(&mut conn)
             .await
             .context("sweeping expired fixture accounts before provisioning")?;
@@ -229,11 +220,9 @@ impl EphemeralChar {
             .await
             .context("sweeping orphaned char_* rows before provisioning")?;
 
-        let charid = run_inserts(
-            &mut conn, accid, &charname, pos_zone, NATION, GMLEVEL, FACE, RACE, SIZE, MJOB,
-        )
-        .await
-        .context("running LSB char-creation INSERT chain")?;
+        let charid = run_inserts(&mut conn, accid, &charname, pos_zone)
+            .await
+            .context("running LSB char-creation INSERT chain")?;
 
         drop(conn);
 
@@ -431,19 +420,11 @@ fn key_item_fixture_preserves_lsb_bitsets() {
     );
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn run_inserts(
-    conn: &mut Conn,
-    accid: u32,
-    charname: &str,
-    pos_zone: u32,
-    nation: u8,
-    gmlevel: u8,
-    face: u8,
-    race: u8,
-    size: u8,
-    mjob: u8,
-) -> Result<u32> {
+async fn run_inserts(conn: &mut Conn, accid: u32, charname: &str, pos_zone: u32) -> Result<u32> {
+    let nation: u8 = 0;
+    let gmlevel: u8 = 5;
+    let (face, race, size): (u8, u8, u8) = (0, 1, 0);
+    let mjob: u8 = 1;
     // Mirror LSB's own char creation (MAX(charid)+1) inside a single
     // INSERT ... SELECT, then read the actual created row back. Precomputing
     // an id from a sentinel scheme is unsound: nothing guarantees the next id,

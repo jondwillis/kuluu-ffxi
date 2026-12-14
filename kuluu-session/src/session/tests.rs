@@ -41,10 +41,7 @@ fn decode_battle2_action(
 
 fn build_battle2_line(
     message_num: u16,
-    cas_name: &str,
-    tar_name: &str,
-    cas_is_pc: bool,
-    tar_is_pc: bool,
+    names: BattleNames<'_>,
     amount: u32,
     action_id: u32,
     category: u8,
@@ -55,10 +52,7 @@ fn build_battle2_line(
     super::build_battle2_line(
         None,
         message_num,
-        cas_name,
-        tar_name,
-        cas_is_pc,
-        tar_is_pc,
+        names,
         amount,
         action_id,
         category,
@@ -1644,7 +1638,12 @@ fn event_end_writes_update_pending_mode_byte() {
 #[test]
 fn event_end_xzy_writes_lsb_layout() {
     let buf = build_subpacket_event_end_xzy(
-        0x1234, 0xDEADBEEF, 1.5, -2.25, 3.75, 63, 9, 0x4242, 230, 535,
+        0x1234,
+        (0xDEADBEEF, 0x4242, 535),
+        230,
+        9,
+        [1.5, -2.25, 3.75],
+        63,
     );
     assert_eq!(buf.len(), 32, "header(4) + body(28)");
 
@@ -3199,10 +3198,12 @@ fn battle_message_253_exp_chain_substitutes_two_hashes_in_order() {
 fn substitute_battle_x_marker_respects_token_boundary() {
     let s = substitute_battle_placeholders(
         "reaches level X. BoXing.",
-        "cas",
-        "tar",
-        false,
-        false,
+        BattleNames {
+            cas: "cas",
+            tar: "tar",
+            cas_articleless: false,
+            tar_articleless: false,
+        },
         0,
         7,
         53,
@@ -3255,8 +3256,19 @@ fn battle_message_565_obtains_gil_override_appends_unit() {
 fn battle2_self_ja_uses_ability_line_resolves_from_override() {
     // msg 116 (Boost/Warcry "uses" line) is absent from LSB's msg_basic.h; the
     // FALLBACK_TEMPLATES entry must fill it so a self JA-finish (category 6) still logs.
-    let line = build_battle2_line(116, "Nicotine", "Nicotine", true, true, 0, 39, 6)
-        .expect("msg 116 must resolve via override");
+    let line = build_battle2_line(
+        116,
+        BattleNames {
+            cas: "Nicotine",
+            tar: "Nicotine",
+            cas_articleless: true,
+            tar_articleless: true,
+        },
+        0,
+        39,
+        6,
+    )
+    .expect("msg 116 must resolve via override");
     assert!(
         line.text.contains("uses") && line.text.contains("Boost"),
         "got: {}",
@@ -3288,10 +3300,12 @@ fn a_job_ability_line_is_composed_from_the_installed_table() {
     let lines = super::build_battle2_line(
         Some(&table),
         100,
-        "Daisy",
-        "Daisy",
-        true,
-        true,
+        BattleNames {
+            cas: "Daisy",
+            tar: "Daisy",
+            cas_articleless: true,
+            tar_articleless: true,
+        },
         0,
         BOOST,
         JOB_ABILITY_FINISH_CATEGORY,
@@ -3434,10 +3448,12 @@ fn a_two_clause_entry_becomes_two_chat_lines() {
     let lines = super::build_battle2_line(
         Some(&table),
         317,
-        "Daisy",
-        "Rock Lizard",
-        true,
-        false,
+        BattleNames {
+            cas: "Daisy",
+            tar: "Rock Lizard",
+            cas_articleless: true,
+            tar_articleless: false,
+        },
         DAMAGE,
         BOOST,
         JOB_ABILITY_FINISH_CATEGORY,
@@ -3472,10 +3488,12 @@ fn an_id_the_scrape_does_not_know_still_composes_from_the_install() {
     let lines = super::build_battle2_line(
         Some(&table),
         116,
-        "Daisy",
-        "Daisy",
-        true,
-        true,
+        BattleNames {
+            cas: "Daisy",
+            tar: "Daisy",
+            cas_articleless: true,
+            tar_articleless: true,
+        },
         0,
         BOOST,
         JOB_ABILITY_FINISH_CATEGORY,
@@ -3513,10 +3531,12 @@ fn an_item_use_line_names_the_item_from_the_item_dat() {
     let lines = super::build_battle2_line(
         Some(&tables),
         ITEM_USE,
-        "Daisy",
-        "Daisy",
-        true,
-        true,
+        BattleNames {
+            cas: "Daisy",
+            tar: "Daisy",
+            cas_articleless: true,
+            tar_articleless: true,
+        },
         HATCHLING_SHIELD,
         HATCHLING_SHIELD,
         ITEM_FINISH_CATEGORY,
@@ -3633,10 +3653,12 @@ fn battle_message_4_out_of_range_routes_to_the_main_log() {
 fn substitute_status_placeholder_resolves_effect_name() {
     let s = substitute_battle_placeholders(
         "gains the effect of <status>.",
-        "cas",
-        "tar",
-        false,
-        false,
+        BattleNames {
+            cas: "cas",
+            tar: "tar",
+            cas_articleless: false,
+            tar_articleless: false,
+        },
         40,
         0,
         186,
@@ -3671,8 +3693,19 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
 fn battle2_mob_tp_move_resolves_name_not_damage() {
     // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in param, so a
     // Goobbue's Uppercut (mob skill 584) for 160 damage must not log "skill #160".
-    let line = build_battle2_line(185, "Goobbue Farmer", "Oldman", false, true, 160, 584, 11)
-        .expect("msg 185 must resolve");
+    let line = build_battle2_line(
+        185,
+        BattleNames {
+            cas: "Goobbue Farmer",
+            tar: "Oldman",
+            cas_articleless: false,
+            tar_articleless: true,
+        },
+        160,
+        584,
+        11,
+    )
+    .expect("msg 185 must resolve");
     assert!(
         line.text.contains("uses Uppercut") && line.text.contains("160 points"),
         "got: {}",
@@ -3683,8 +3716,19 @@ fn battle2_mob_tp_move_resolves_name_not_damage() {
 #[test]
 fn battle2_mob_readies_resolves_skill_from_param() {
     // SkillStart (7) puts the skill id in param instead (mobskill_state.cpp CState).
-    let line = build_battle2_line(43, "Goobbue Farmer", "Oldman", false, true, 584, 0, 7)
-        .expect("msg 43 must resolve");
+    let line = build_battle2_line(
+        43,
+        BattleNames {
+            cas: "Goobbue Farmer",
+            tar: "Oldman",
+            cas_articleless: false,
+            tar_articleless: true,
+        },
+        584,
+        0,
+        7,
+    )
+    .expect("msg 43 must resolve");
     assert!(line.text.contains("readies Uppercut"), "got: {}", line.text);
 }
 
@@ -3692,8 +3736,19 @@ fn battle2_mob_readies_resolves_skill_from_param() {
 fn battle2_mob_magic_start_says_starts_casting() {
     // MagicStart (8) carries msg 327 with the spell id in param
     // (vendor/server/src/map/ai/states/magic_state.cpp CMagicState::init).
-    let line = build_battle2_line(327, "Goblin Tinkerer", "Oldman", false, true, 4, 0, 8)
-        .expect("msg 327 must resolve");
+    let line = build_battle2_line(
+        327,
+        BattleNames {
+            cas: "Goblin Tinkerer",
+            tar: "Oldman",
+            cas_articleless: false,
+            tar_articleless: true,
+        },
+        4,
+        0,
+        8,
+    )
+    .expect("msg 327 must resolve");
     assert!(
         line.text.contains("starts casting Cure"),
         "got: {}",
@@ -3705,16 +3760,38 @@ fn battle2_mob_magic_start_says_starts_casting() {
 fn battle2_plain_job_ability_names_the_ability() {
     // Sneak Attack (abilityId 44) has abilities.sql message1 = 0, so LSB falls back to
     // msg 100 — whose LSB comment is "The <player> uses .." and needs the override.
-    let line = build_battle2_line(100, "Oldman", "Oldman", true, true, 0, 44, 6)
-        .expect("msg 100 must resolve via override");
+    let line = build_battle2_line(
+        100,
+        BattleNames {
+            cas: "Oldman",
+            tar: "Oldman",
+            cas_articleless: true,
+            tar_articleless: true,
+        },
+        0,
+        44,
+        6,
+    )
+    .expect("msg 100 must resolve via override");
     assert_eq!(line.text, "Oldman uses Sneak Attack.", "got: {}", line.text);
 }
 
 #[test]
 fn battle2_ability_start_readies_names_the_ability() {
     // msg 326 rides AbilityStart (10), where param is an ability id, not a weapon skill.
-    let line = build_battle2_line(326, "Oldman", "Goobbue Farmer", true, false, 52, 0, 10)
-        .expect("msg 326 must resolve");
+    let line = build_battle2_line(
+        326,
+        BattleNames {
+            cas: "Oldman",
+            tar: "Goobbue Farmer",
+            cas_articleless: true,
+            tar_articleless: false,
+        },
+        52,
+        0,
+        10,
+    )
+    .expect("msg 326 must resolve");
     assert!(line.text.contains("readies Charm"), "got: {}", line.text);
 }
 
@@ -9259,10 +9336,12 @@ fn enfeeble_landed_lines_use_the_status_adjective_form() {
             let lines = super::build_battle2_line(
                 Some(&table),
                 message_num,
-                "Daisy",
-                "Forest Hare",
-                true,
-                false,
+                BattleNames {
+                    cas: "Daisy",
+                    tar: "Forest Hare",
+                    cas_articleless: true,
+                    tar_articleless: false,
+                },
                 status as u32,
                 PARALYZE,
                 SPELL_FINISH_CATEGORY,
@@ -9294,10 +9373,12 @@ fn resist_and_effect_gain_lines_are_unchanged() {
         super::build_battle2_line(
             Some(&table),
             message_num,
-            "Daisy",
-            "Forest Hare",
-            true,
-            false,
+            BattleNames {
+                cas: "Daisy",
+                tar: "Forest Hare",
+                cas_articleless: true,
+                tar_articleless: false,
+            },
             12,
             216,
             SPELL_FINISH_CATEGORY,
@@ -9347,10 +9428,12 @@ fn gain_lines_use_the_install_status_noun() {
         let lines = super::compose_mes_basic(
             Some(&table),
             TARGET_GAINS_EFFECT,
-            "Surveynat",
-            "Surveynat",
-            true,
-            true,
+            BattleNames {
+                cas: "Surveynat",
+                tar: "Surveynat",
+                cas_articleless: true,
+                tar_articleless: true,
+            },
             numbers,
             "Surveynat",
         )
@@ -9558,10 +9641,12 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
     kinds.insert(20, EntityKind::Mob.into());
     let text = substitute_battle_placeholders(
         "The <user> defeats the <target>.",
-        "Shantotto",
-        "Forest Hare",
-        battle_name_is_articleless(10, "", &kinds),
-        battle_name_is_articleless(20, "", &kinds),
+        BattleNames {
+            cas: "Shantotto",
+            tar: "Forest Hare",
+            cas_articleless: battle_name_is_articleless(10, "", &kinds),
+            tar_articleless: battle_name_is_articleless(20, "", &kinds),
+        },
         0,
         0,
         6,
@@ -9570,10 +9655,12 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
     assert_eq!(text, "Shantotto defeats the Forest Hare.");
     let unknown = substitute_battle_placeholders(
         "The <user> defeats the <target>.",
-        "Unknown",
-        "Forest Hare",
-        battle_name_is_articleless(30, "", &kinds),
-        battle_name_is_articleless(20, "", &kinds),
+        BattleNames {
+            cas: "Unknown",
+            tar: "Forest Hare",
+            cas_articleless: battle_name_is_articleless(30, "", &kinds),
+            tar_articleless: battle_name_is_articleless(20, "", &kinds),
+        },
         0,
         0,
         6,
@@ -9601,10 +9688,12 @@ fn trust_defeat_uses_installed_article_controls() {
     let lines = super::build_battle2_line(
         Some(&tables),
         6,
-        "Shantotto",
-        "Forest Hare",
-        battle_name_is_articleless(10, "", &kinds),
-        battle_name_is_articleless(20, "", &kinds),
+        BattleNames {
+            cas: "Shantotto",
+            tar: "Forest Hare",
+            cas_articleless: battle_name_is_articleless(10, "", &kinds),
+            tar_articleless: battle_name_is_articleless(20, "", &kinds),
+        },
         0,
         0,
         0,
@@ -9845,10 +9934,12 @@ fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
     let line = |cas: u32, cas_name: &str, tar: u32, tar_name: &str, text: &str| {
         substitute_battle_placeholders(
             text,
-            cas_name,
-            tar_name,
-            battle_name_is_articleless(cas, cas_name, &kinds),
-            battle_name_is_articleless(tar, tar_name, &kinds),
+            BattleNames {
+                cas: cas_name,
+                tar: tar_name,
+                cas_articleless: battle_name_is_articleless(cas, cas_name, &kinds),
+                tar_articleless: battle_name_is_articleless(tar, tar_name, &kinds),
+            },
             0,
             0,
             6,

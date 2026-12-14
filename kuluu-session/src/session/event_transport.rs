@@ -576,7 +576,12 @@ fn encode_pending_tag(
             dir,
             end_para,
         } => super::build_subpacket_event_end_xzy(
-            sequence, unique_no, *x, *y, *z, *dir, *end_para, act_index, zone, event_id,
+            sequence,
+            (unique_no, act_index, event_id),
+            zone,
+            *end_para,
+            [*x, *y, *z],
+            *dir,
         ),
         // 0xB2 case 1: the delivery-mode request is the 0x04D PBX open, not an
         // event-end subpacket (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp).
