@@ -13692,6 +13692,33 @@
       "lock_bundle": "kuluu-next-2xn8"
     },
     {
+      "id": "synergy-enable-settings",
+      "kind": "settings-overlay",
+      "census_gaps": [
+        "Synergy furnace: event dialog lines with element icons (Feed which fewell?, Difficulty:, Cost, Internal elemental balance:)"
+      ],
+      "owner_bead": "kuluu-next-zqlo.28",
+      "settings": {
+        "XI_MAIN_ENABLE_SYNERGY": "1"
+      },
+      "commands": [
+        "python3 scripts/synthetic_provider.py local any lock acquire --settings synergy-enable-settings --note kuluu-next-zqlo.28",
+        "!pos -189 2 -145 235   # beside the Synergy Furnace, Bastok Markets; target the furnace and Talk: first Talk claims it, second Talk opens event 4520"
+      ],
+      "layout_source": "LSB 73e01519 settings/default/main.lua ENABLE_SYNERGY (default false) and scripts/globals/synergy.lua, which returns from every furnace hook unless xi.settings.main.ENABLE_SYNERGY is truthy. src/common/settings.cpp applies XI_<FILE>_<KEY> over the file value and parses a numeric string to a double, so \"1\" is truthy in Lua. Fixture note: enable Synergy so the stock Synergy_Furnace.lua runs; no script is overlaid.",
+      "staging": {
+        "zone": 235,
+        "pos": [
+          -189,
+          2,
+          -145
+        ],
+        "note": "Bastok Markets, beside the Synergy Furnace. Talk claims the furnace, then Talk opens the action menu."
+      },
+      "limits": "Stock LSB furnace flow, marked in-development upstream. Furnace events 4520 (menu) and 4521 (recipe preview after a trade) only; eligibility and Synergy skill are whatever the stock script checks.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "festive-moogle-pell-redeem",
       "kind": "gm-command",
       "census_gaps": [

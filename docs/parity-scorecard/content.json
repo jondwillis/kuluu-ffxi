@@ -353,6 +353,33 @@
   },
   {
    "family": "content",
+   "scenario": "Synergy furnace: Internal elemental balance dialog line with element icons and two-digit values",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.28",
+   "evidence": "docs/synergy-dialog-icon-observations.json; paired frames build/implement-6f5f-w24/f/h1_ref.png and h1_kuluu.png",
+   "identity": "november",
+   "reason": "Text, icon order, values and line start match; icon art is tinted glyphs versus reference multi-tone pictures, within tolerance as for the Total fewell fed row."
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.28",
+   "identity": "november",
+   "scenario": "Synergy furnace: View furnace readings dialog (Internal pressure, Impurity ratio, two rows of element icons with values)",
+   "evidence": "docs/synergy-dialog-icon-observations.json (second_launch); paired frames build/implement-6f5f-w24/f/j2_kuluu.png and j6_ref.png",
+   "reason": "Text, row order and icon order match; icon art is tinted glyphs versus reference multi-tone pictures and the value gap after each icon is slightly wider, within tolerance."
+  },
+  {
+   "family": "content",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.28",
+   "identity": "november",
+   "scenario": "Synergy furnace: Difficulty line with light and dark element icons and costs",
+   "evidence": "docs/synergy-dialog-icon-observations.json (second_launch); paired frames build/implement-6f5f-w24/f/k1_ref.png and k1_kuluu.png",
+   "reason": "Synergy rank, Objective and Difficulty lines match in text, order and icon order; the item preview box is tracked by the Commence step objective row."
+  },
+  {
+   "family": "content",
    "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy) - trade Galley Kitchen ingredients to the claimed furnace, 'Commence synergy?' Yes./No. cursor Yes, 'Commencing synergy process.'",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",
