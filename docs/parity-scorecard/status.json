@@ -476,11 +476,11 @@
   {
    "family": "status",
    "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.5",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box",
+   "evidence": "Kuluu build 837f95ed6 on retail-2026-11 game 30261102_0 baseline profile, local server, Protect+Shell via !addeffect, F F / Enter / Enter, 2026-12-14: help bar title 'Protect' + 'Defense is enhanced.' then 'Shell' + 'Magic defense is enhanced.', frame on the focused icon only, timers kept, input mode returns to world and bar empties after the last cancel; compared with the recorded reference observation on the Bead (ref 4cb22de); archived frame unreadable and the live reference did not accept F F on this launch, so the reference half is the recorded text, not a fresh frame",
+   "reason_class": null,
+   "reason": null,
    "identity": "november"
   },
   {
