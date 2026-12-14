@@ -353,6 +353,15 @@
   },
   {
    "family": "content",
+   "scenario": "Synergy furnace: Internal elemental balance dialog line with element icons and two-digit values",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.28",
+   "evidence": "docs/synergy-dialog-icon-observations.json; paired frames build/implement-6f5f-w24/f/h1_ref.png and h1_kuluu.png",
+   "identity": "november",
+   "reason": "Text, icon order, values and line start match; icon art is tinted glyphs versus reference multi-tone pictures, within tolerance as for the Total fewell fed row."
+  },
+  {
+   "family": "content",
    "scenario": "Synergy furnace: first synergy (trade ingredients, fewell, End synergy) - trade Galley Kitchen ingredients to the claimed furnace, 'Commence synergy?' Yes./No. cursor Yes, 'Commencing synergy process.'",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.1",

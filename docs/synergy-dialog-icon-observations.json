@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zqlo.28",
+  "scope": "Synergy furnace event dialog lines that embed element icons, observed in a paired launch: Feed which fewell? rows, Difficulty lines, and Internal elemental balance. Extends docs/element-icon-text-observations.json, which covers the chat-log Total fewell fed line.",
+  "identities": {
+    "game_version": "30261102_0",
+    "reference_root": "build/reference-november",
+    "character": "Surveyfour",
+    "zone_id": 235,
+    "kuluu_menu_profile": "baseline"
+  },
+  "settings": {
+    "server": "local synthetic-provider slot 1 with fixture synergy-enable-settings (XI_MAIN_ENABLE_SYNERGY=1)",
+    "furnaces": "Reference claimed furnace A. Kuluu used furnace B (!pos -192 2 -147 235, target 17739943) so the claims did not collide."
+  },
+  "inputs": {
+    "route": [
+      "Talk to the furnace (Kuluu: agent socket action talk; Enter on the target did not talk) to claim it.",
+      "Trade two Excalipoor (20713) for recipe 2, then Commence. The reference Commence failed server-side (claim nullified by distance); the furnace state stayed CLAIMED after Kuluu Commence.",
+      "!exec player:startEvent(4518,0,1,0,0,0,0,0,0) opens the action menu in both clients.",
+      "!exec player:messageSpecial(70,11,22,33,44) prints the Internal elemental balance entry with values."
+    ]
+  },
+  "observed": {
+    "feed_which_fewell_rows": "Text, row order, flush-left icon line and text start x match.",
+    "internal_elemental_balance": "Same text, icon order (fire, ice, wind, earth, lightning, water, light, dark) and values '11 22 33 44 00 00 00 00'. Icon row starts at the same fraction of the window width in both clients.",
+    "icon_art": "Reference draws multi-tone icon pictures. Kuluu draws tinted glyphs coloured per element. Same presentation difference as the Total fewell fed row, scored matched there."
+  },
+  "open": [
+    "Cost line (light 5, dark 5 for recipe 2) was not reached: View furnace readings could not be selected because Escape ends the event, and Commence did not progress in the reference.",
+    "No icon-bearing item description was captured and no DAT scan for one was run.",
+    "Golden not recorded: dialog text state is not exposed as a comparable state on both sides for these lines.",
+    "Kuluu furnace state stays CLAIMED after Commence in this LSB build; cause not found."
+  ],
+  "artifacts": "Local frames under build/implement-6f5f-w24/f (a0..h1, _ref and _kuluu). Not committed."
+}
