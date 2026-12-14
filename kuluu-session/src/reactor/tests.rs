@@ -2975,3 +2975,5 @@ fn zone_and_disconnect_reset_fishing_and_queued_requests() {
         }
     }
 }
+
+mod follow_cancel;

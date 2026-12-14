@@ -189,6 +189,9 @@ fn snapshot_goal(goal: &Goal) -> ReactorGoalSnapshot {
 /// from the same Engage. The packet validator
 /// (packets/c2s/0x01a_action.cpp, the Attack blockedBy set) drops a blocked
 /// Attack with no reply at all, which is the case this bounds.
+/// Chat-log mode of the line the reference prints when /follow ends.
+const FOLLOW_CANCEL_LOG_MODE: u8 = 121;
+
 const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// How long the client holds a crossed zone line before its 0x05E goes out. In
@@ -266,6 +269,8 @@ pub struct Reactor {
     reactor_override: Option<ReactorOverride>,
 
     target_locked: bool,
+    /// Whether the follow leader has been published since /follow began.
+    follow_leader_seen: bool,
 
     /// Time spent in `Goal::Engaging` with the Attack issued, against
     /// `ENGAGE_ACCEPT_TIMEOUT`.
@@ -303,6 +308,7 @@ impl Reactor {
             needs_zone_seed: false,
             reactor_override: None,
             target_locked: automates_player_input,
+            follow_leader_seen: false,
             engage_wait: Duration::ZERO,
             fishing: FishingMachine::new(automates_player_input),
             fishing_phase_pub: None,
@@ -512,6 +518,8 @@ impl Reactor {
             }
         }
 
+        out.extend(self.check_follow_cancel());
+
         // A lock that cancels travel intent (Bind) ends /follow when its icon lands. Other locks only
         // suspend the follow step in `tick_goal`.
         if matches!(ev, AgentEvent::StatusIconsUpdated { .. })
@@ -682,6 +690,7 @@ impl Reactor {
                     target_id,
                     distance,
                 };
+                self.follow_leader_seen = self.entity_target_info(target_id).is_some();
                 CommandRouting::absorbed_with_goal(snapshot_goal(&self.goal))
             }
             AgentCommand::Engage { target_id } => {
@@ -1240,6 +1249,41 @@ impl Reactor {
             .self_position()
             .map(|p| p.pos)
             .unwrap_or_default()
+    }
+
+    /// Ends /follow when the leader leaves the entity list. A same-zone jump of
+    /// the leader that keeps it published does not end it: the reference kept
+    /// following warps up to 49.5 yalms and cancelled at 50, where the server
+    /// stops publishing the leader (docs/follow-cancel-observation-20261214.md).
+    fn check_follow_cancel(&mut self) -> Vec<AgentEvent> {
+        let Goal::Following { target_id, .. } = self.goal else {
+            self.follow_leader_seen = false;
+            return Vec::new();
+        };
+        let published = self.entity_target_info(target_id).is_some();
+        let cancel = self.follow_leader_seen && !published;
+        if published {
+            self.follow_leader_seen = true;
+        }
+        if !cancel {
+            return Vec::new();
+        }
+        self.goal = Goal::Idle;
+        self.follow_leader_seen = false;
+        vec![
+            AgentEvent::ReactorGoalChanged {
+                goal: snapshot_goal(&self.goal),
+            },
+            AgentEvent::ChatLine {
+                line: ChatLine::plain(
+                    ChatChannel::GameMessage {
+                        log_mode: Some(FOLLOW_CANCEL_LOG_MODE),
+                    },
+                    "",
+                    "Follow canceled.",
+                ),
+            },
+        ]
     }
 
     fn entity_target_info(&self, target_id: u32) -> Option<(u16, Vec3, EntityKind)> {
