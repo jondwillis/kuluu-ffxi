@@ -1019,6 +1019,64 @@ mod tests {
         assert_eq!(pane.cursor, 1);
     }
 
+    /// An ability waiting for its target parks the category page under the
+    /// list; a spell waiting for its target parks nothing.
+    #[test]
+    fn an_ability_target_step_parks_the_category_page() {
+        let mut providers = MenuProviders::default();
+        commands(&mut providers, MenuSurface::FeatureOwned);
+        publish(
+            &mut providers,
+            MenuRoute::Abilities,
+            ABILITY_CATEGORIES,
+            &[
+                (MenuRowId(1), "Job Abilities"),
+                (MenuRowId(2), "Pet Command"),
+            ],
+            MenuSurface::FeatureOwned,
+        );
+        let category = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: ABILITY_CATEGORIES,
+        };
+        let list = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: MenuPageId(77),
+        };
+        let key = providers
+            .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
+            .unwrap()
+            .key;
+        let InputMode::Menu(menu) = stack(&[(category, 1), (list, 3)], 2) else {
+            unreachable!()
+        };
+        let target = |route| {
+            let mut state = crate::input_mode::SubTargetState::open(
+                crate::input_mode::SubTargetAction::Ability(1),
+                0,
+                InputMode::Menu(menu.clone()),
+            );
+            state.provider_origin = Some(crate::input_mode::ProviderTargetOrigin {
+                selection: crate::hud::menu_navigation::MenuRowSelection {
+                    projection: crate::hud::menu_navigation::MenuProjectionKey { route, ..key },
+                    row: MenuRowId(1),
+                },
+                self_id: 1,
+                zone_generation: 0,
+                confirm_to: None,
+            });
+            InputMode::SubTarget(state)
+        };
+        let parked = target(MenuRoute::Abilities)
+            .ability_target_parent()
+            .unwrap();
+        let current = parked.current().unwrap();
+        assert_eq!(current.kind, category);
+        assert_eq!(current.cursor, 1);
+        assert!(target(MenuRoute::Magic).ability_target_parent().is_none());
+        assert!(InputMode::Menu(menu).ability_target_parent().is_none());
+    }
+
     /// A provider that publishes the generic surface keeps the generic menu.
     #[test]
     fn pages_of_another_surface_are_not_drawn() {

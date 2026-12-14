@@ -494,8 +494,10 @@ fn project_provider_menu(
     };
     let projection = if input.is_some() {
         mode.as_deref().and_then(|mode| {
-            let InputMode::Menu(stack) = mode.menu_presentation() else {
-                return None;
+            let parked = mode.ability_target_parent();
+            let stack = match mode.menu_presentation() {
+                InputMode::Menu(stack) => stack,
+                _ => parked.as_ref()?,
             };
             let MenuKind::Provided { route, page } = stack.current()?.kind else {
                 return None;

@@ -327,12 +327,11 @@
   {
    "family": "pets",
    "scenario": "Abilities > sub-target selection keeps the Abilities category submenu drawn",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.76",
-   "evidence": "build/implement-0013-w32/ref/pc_stay_tgt_ref.png; build/implement-6f5f-w14/kul/p2_stay_target_kuluu.png",
+   "evidence": "build/implement-0013-w32/ref/pc_stay_tgt_ref.png; build/implement-6f5f-w19/u1",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-14 implement-6f5f-w14: during Pet Command > Stay target selection the reference keeps the Commands root and the Abilities category submenu drawn; Kuluu draws no submenu until the command completes."
+   "reason": "2026-12-14 implement-6f5f-w19: Kuluu now keeps the Abilities category submenu drawn, not interactive, during Pet Command > Stay target selection. Rows, highlight and help text match the reference frame; cancel returns to the Pet Command list and confirm issues the command. Magic targeting is not covered by this evidence."
   }
  ]
 }
