@@ -26,11 +26,20 @@
     "internal_elemental_balance": "Same text, icon order (fire, ice, wind, earth, lightning, water, light, dark) and values '11 22 33 44 00 00 00 00'. Icon row starts at the same fraction of the window width in both clients.",
     "icon_art": "Reference draws multi-tone icon pictures. Kuluu draws tinted glyphs coloured per element. Same presentation difference as the Total fewell fed row, scored matched there."
   },
+  "second_launch": {
+    "server": "local slot 0, fixture synergy-enable-settings; reference and Kuluu both baseline",
+    "view_furnace_readings": "!exec player:startEvent(4518,0,1,0,0,0,0,0,0), then Down, Down, Enter on 'View furnace readings.' (the earlier attempt pressed Escape first, which ends the event). Both clients print 'Internal pressure: 0 Pz/Im', 'Impurity ratio: 0%', 'Internal elemental balance:' and two icon rows of eight '-100' values. Same text, row order and icon order. The reference sets each value tight against its icon; Kuluu leaves a small gap.",
+    "difficulty_line": "!exec player:startEvent(4521,192,0,84213760,86249,1,0,0,0) (light 5, dark 5 costs, Excalipoor). Both clients print 'Synergy rank: Recruit', 'Objective: 1 Excalipoor' and 'Difficulty: <light icon>5 <dark icon>5'. This is the recipe cost line; the dialog carries no separate 'Cost' label. Same text, order and icon order. The reference also draws the item preview box (existing needs-fix row).",
+    "enter_to_talk": "Not a Kuluu defect. Kuluu /targetnpc and no-target Enter pick the nearest actor ahead. At !pos -192 2 -147 the Synergy Engineer (2.9 yalms) is nearer than furnace B (3.1), so Enter talked to the engineer. The reference /targetnpc at !pos -192.5 2 -148 also picked the Synergy Engineer. At !pos -189 2 -145 /targetnpc targets furnace A in Kuluu and Enter prints the claim message 'Synergy crucible set. You now have claim over the synergy furnace.'"
+  },
+  "item_description_scan": {
+    "tool": "ffxi-dat example item-icon-scan INSTALL_ROOT over ItemTable::lookup for ids 0..65535",
+    "result": "31233 items scanned, 1222 carry an element icon (private-use code point U+E000..U+E007) in the description, for example 4557 Steamed Catfish, 6394 Pork Cutlet ('HP+40 STR+7 INT-7 <fire icon>+20'), 8193 Harlequin Head (the description is eight icon plus value pairs). The acceptance point is therefore not void."
+  },
   "open": [
-    "Cost line (light 5, dark 5 for recipe 2) was not reached: View furnace readings could not be selected because Escape ends the event, and Commence did not progress in the reference.",
-    "No icon-bearing item description was captured and no DAT scan for one was run.",
-    "Golden not recorded: dialog text state is not exposed as a comparable state on both sides for these lines.",
-    "Kuluu furnace state stays CLAIMED after Commence in this LSB build; cause not found."
+    "No icon-bearing item description was captured in a client. Next check: item 6394 (Pork Cutlet) in the inventory Items menu item help, both clients (!additem 6394 puts it in the bag).",
+    "Kuluu furnace state after Commence versus the reference after a successful Commence: not compared. Needs both clients in claim distance with a furnace targeted, a trade of two Excalipoor, then a local-var read of synergyFurnaceState on the furnace NPC.",
+    "Golden not recorded: dialog text state is not exposed as a comparable state on both sides for these lines."
   ],
   "artifacts": "Local frames under build/implement-6f5f-w24/f (a0..h1, _ref and _kuluu). Not committed."
 }
