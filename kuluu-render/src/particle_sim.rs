@@ -12154,11 +12154,12 @@ mod tests {
 
     // ROM/27/82.DAT `hm_s`, the HumeM skeleton whose reaction routines the melee chain walks
     // (scheduler_runtime.rs tests).
-    const HUME_M_SKELETON_FILE: u32 = 7072;
 
     fn retail_hume_m_skeleton() -> Option<ffxi_dat::skel::Skeleton> {
         let root = ffxi_dat::archive::open_test_install()?;
-        let loc = root.resolve(HUME_M_SKELETON_FILE).ok()?;
+        let loc = root
+            .resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE)
+            .ok()?;
         let bytes = std::fs::read(loc.path_under(&root)).ok()?;
         ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes)
             .collect_skeletons()

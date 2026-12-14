@@ -14486,8 +14486,6 @@ mod pose_resolution_tests {
     // owner of the looping cast pose — HumeM's `cabk` still yields its mb0? clip here.
     #[test]
     fn cast_overlay_still_owns_the_looping_pose() {
-        const HUME_M_SKELETON_FILE: u32 = 7072;
-
         let (routine, looping) =
             action_routine(MAGIC_START_CATEGORY, 0, Some("bk"), None).expect("black magic poses");
         assert_eq!(routine.as_str(), "cabk");
@@ -14496,7 +14494,7 @@ mod pose_resolution_tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let Ok(loc) = root.resolve(HUME_M_SKELETON_FILE) else {
+        let Ok(loc) = root.resolve(ffxi_dat::file_ids::HUME_M_SKELETON_FILE) else {
             return;
         };
         let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {

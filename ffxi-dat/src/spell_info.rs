@@ -3,6 +3,7 @@ use std::path::Path;
 
 use crate::archive::DatRoot;
 use crate::chunk;
+use crate::le_read::read_u16_le;
 
 // research/xim SpellListSection.kt + DatResource.kt: the retail client reads its own
 // spell table from a DAT container whose spell list lives in a section of type
@@ -168,10 +169,6 @@ fn decode_block(block: &mut [u8]) {
         }
         *b = b.rotate_right(rotate);
     }
-}
-
-fn read_u16_le(b: &[u8], off: usize) -> Option<u16> {
-    Some(u16::from_le_bytes([*b.get(off)?, *b.get(off + 1)?]))
 }
 
 fn is_spell_list_chunk(c: &chunk::Chunk<'_>) -> bool {

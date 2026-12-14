@@ -478,7 +478,6 @@ impl Plugin for ZoneSfxPlugin {
 mod tests {
     use super::*;
 
-    const WEST_RONFAURE_ZONE_DAT: u32 = 200;
     // Ru'Lude Gardens: its weat/thdr ships the only placed, auto-run thunderclap emitters
     // (`set1`/`set2`, far 200 / near 150) — permanent scenery if the weather gate is lost.
     const RULUDE_GARDENS_ZONE_DAT: u32 = 101;
@@ -586,7 +585,7 @@ mod tests {
         const WATERFALL_SE: u32 = 2024;
         const BIRD_SE: [u32; 2] = [2081, 2084];
 
-        let Some(bytes) = zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = zone_dat(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT) else {
             eprintln!("skipping: no FFXI install");
             return;
         };

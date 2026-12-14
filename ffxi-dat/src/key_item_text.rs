@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use crate::archive::DatRoot;
+pub(crate) use crate::le_read::{read_u16_le, read_u32_le};
 
 // kuluu-next-zdd.3 data specification: the English key-item text is a fixed-entry
 // `d_msg` table. The older `sc_item_` menu section (crate::key_item) stops at id
@@ -83,16 +84,6 @@ impl KeyItemText {
             .find(|(code, _)| *code == self.category)
             .map(|(_, word)| *word)
     }
-}
-
-pub(crate) fn read_u16_le(b: &[u8], off: usize) -> Option<u16> {
-    let w = b.get(off..off + size_of::<u16>())?;
-    Some(u16::from_le_bytes([w[0], w[1]]))
-}
-
-pub(crate) fn read_u32_le(b: &[u8], off: usize) -> Option<u32> {
-    let w = b.get(off..off + size_of::<u32>())?;
-    Some(u32::from_le_bytes([w[0], w[1], w[2], w[3]]))
 }
 
 enum Field {

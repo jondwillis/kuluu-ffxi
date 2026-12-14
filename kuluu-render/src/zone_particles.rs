@@ -336,7 +336,6 @@ mod tests {
     use crate::weather_particles::tests::{weat_generator_names, zone_dat};
 
     const BATALLIA_DOWNS_ZONE_DAT: u32 = 197;
-    const WEST_RONFAURE_ZONE_DAT: u32 = 200;
     const SELBINA_ZONE_DAT: u32 = 348;
     const PORT_WINDURST_ZONE: u16 = 240;
 
@@ -496,7 +495,7 @@ mod tests {
     /// mode/ligh/s_li and mode/ligh/taki, at their own positions, all stay.
     #[test]
     fn real_dat_west_ronfaure_repeated_campfire_collapses_to_one() {
-        let Some(bytes) = zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = zone_dat(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT) else {
             return;
         };
         let fir1: Vec<_> = zone_static_defs(&bytes)
@@ -525,7 +524,7 @@ mod tests {
     /// (effe/fir1, fir2 `fid1`), which the reference does not draw by day, does not.
     #[test]
     fn real_dat_west_ronfaure_haze_is_the_time_of_day_bonfire_and_lamp_set() {
-        let Some(bytes) = zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = zone_dat(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT) else {
             return;
         };
         let defs = zone_haze_defs(&bytes);

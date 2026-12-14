@@ -7248,8 +7248,7 @@ mod tests {
     // substitutes the 3.0 default).
     #[test]
     fn real_dat_west_ronfaure_placed_sound_generators() {
-        const WEST_RONFAURE_ZONE_DAT: u32 = 200;
-        let Some(bytes) = real_zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = real_zone_dat(crate::file_ids::WEST_RONFAURE_ZONE_DAT) else {
             return;
         };
         let mut waterfall = 0;
@@ -7420,15 +7419,13 @@ mod tests {
         }
     }
 
-    const WEST_RONFAURE_ZONE_DAT: u32 = 201;
-
     // The two modes must not re-collapse into one bool: `sun0`/`kasa` are BillBoardType::Camera,
     // an axially-oriented solid whose mesh-local +X aims at the eye, while the moon sprite is
     // BillBoardType::XYZ, a flat screen billboard (research/xim GLDrawer.kt drawXimParticle). Drawing
     // the first as the second flattens the sun/moon glow domes into sky-filling sails.
     #[test]
     fn real_dat_celestial_billboard_modes_split() {
-        let Some(bytes) = real_zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = real_zone_dat(crate::file_ids::WEST_RONFAURE_ENV_DAT) else {
             return;
         };
         let mut seen = [0usize; 3];
@@ -7477,7 +7474,7 @@ mod tests {
     // hypothesis is worth revisiting; until then it must not be re-added on a hunch.
     #[test]
     fn real_dat_sun_is_a_sun_attached_static_mesh_not_a_sprite_sheet() {
-        let Some(bytes) = real_zone_dat(WEST_RONFAURE_ZONE_DAT) else {
+        let Some(bytes) = real_zone_dat(crate::file_ids::WEST_RONFAURE_ENV_DAT) else {
             return;
         };
         let mut sun_meshes = 0usize;
