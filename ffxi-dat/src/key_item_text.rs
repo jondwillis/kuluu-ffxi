@@ -120,7 +120,7 @@ fn read_field(entry: &[u8], index: usize) -> Option<Field> {
     }
 }
 
-fn integer(entry: &[u8], index: usize) -> Option<u32> {
+pub(crate) fn integer(entry: &[u8], index: usize) -> Option<u32> {
     match read_field(entry, index)? {
         Field::Integer(v) => Some(v),
         Field::Text(_) => None,

@@ -7,8 +7,8 @@ use std::path::Path;
 
 use crate::archive::DatRoot;
 use crate::key_item_text::{
-    read_u16_le, read_u32_le, text, KeyItemTextError, ENCRYPTED_FLAG_OFFSET, ENTRY_COUNT_OFFSET,
-    ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, INDEX_SIZE_OFFSET, MAGIC, TEXT_XOR,
+    integer, read_u16_le, read_u32_le, text, KeyItemTextError, ENCRYPTED_FLAG_OFFSET,
+    ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, INDEX_SIZE_OFFSET, MAGIC, TEXT_XOR,
 };
 
 /// VTABLE/FTABLE file id of the menu help table (`ROM/165/75.DAT` on the
@@ -94,10 +94,12 @@ const SJIS_BLACK_STAR: &str = "\u{81}\u{9a}";
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct MenuTextTable {
     entries: Vec<String>,
+    numbers: Vec<Option<u32>>,
 }
 
 pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextError> {
-    let entries = parse_dmsg_entries(dat_bytes)?
+    let raw = parse_dmsg_entries(dat_bytes)?;
+    let entries = raw
         .iter()
         .map(|entry| {
             text(entry, 0)
@@ -106,7 +108,14 @@ pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextErr
                 .replace(SJIS_BLACK_STAR, "\u{2605}")
         })
         .collect();
-    Ok(MenuTextTable { entries })
+    let numbers = raw
+        .iter()
+        .map(|entry| {
+            let fields = read_u32_le(entry, 0).unwrap_or(0) as usize;
+            (0..fields).find_map(|field| integer(entry, field))
+        })
+        .collect();
+    Ok(MenuTextTable { entries, numbers })
 }
 
 /// The decoded bytes of each entry of an indexed or fixed-size `d_msg` table.
@@ -160,7 +169,10 @@ pub(crate) fn parse_dmsg_entries(dat_bytes: &[u8]) -> Result<Vec<Vec<u8>>, KeyIt
 
 impl MenuTextTable {
     pub fn from_entries(entries: Vec<String>) -> Self {
-        Self { entries }
+        Self {
+            entries,
+            numbers: Vec::new(),
+        }
     }
 
     /// Empty for an unsupported build, unresolved file id, or rejected table.
@@ -193,6 +205,12 @@ impl MenuTextTable {
 
     pub fn get(&self, index: u16) -> Option<&str> {
         self.entries.get(usize::from(index)).map(String::as_str)
+    }
+
+    /// The first integer field of an entry. In the mount name table it is the
+    /// row icon: 86 on Chocobo, 87 on Raptor (docs/mount-provider-observations.json).
+    pub fn number(&self, index: u16) -> Option<u32> {
+        self.numbers.get(usize::from(index)).copied().flatten()
     }
 
     pub fn len(&self) -> usize {
@@ -301,6 +319,36 @@ mod tests {
         let titles = MenuTextTable::open_from_root(&root, TITLE_NAME_FILE_ID);
         assert_eq!(titles.get(1), Some("Fodderchief Flayer"));
         assert_eq!(titles.get(206), Some("New Adventurer"));
+    }
+
+    /// The installed mount name table gives each name and its icon number as
+    /// recorded in docs/mount-provider-observations.json. Self-skips without an install.
+    #[test]
+    fn installed_mount_names_carry_their_icon_numbers() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let mounts = MenuTextTable::open_from_root(&root, MOUNT_NAME_FILE_ID);
+        for (index, name, icon) in [(0, "Chocobo", 86), (1, "Raptor", 87), (2, "Tiger", 87)] {
+            assert_eq!(mounts.get(index), Some(name), "entry {index}");
+            assert_eq!(mounts.number(index), Some(icon), "entry {index}");
+        }
+        assert_eq!(mounts.number(u16::MAX), None);
+    }
+
+    #[test]
+    fn text_only_entries_have_no_number() {
+        let table = parse_menu_text(&indexed_table(&[b"Bayld"])).unwrap();
+        assert_eq!(table.number(0), None);
+        assert_eq!(
+            MenuTextTable::from_entries(vec!["a".into()]).number(0),
+            None
+        );
     }
 
     /// The installed naming word table holds the 831 words the research

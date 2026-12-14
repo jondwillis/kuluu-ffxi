@@ -160,11 +160,11 @@ pub(super) fn publish_abilities(
         let ids = retained.clone();
         let built = if category == AbilityCategory::Mount {
             let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
-            Some(CategoryRows {
-                rows: mount_rows(|id| text.mount_text(id), &owned),
-                icons: Default::default(),
-                groups: Vec::new(),
-            })
+            Some(mount_rows(
+                |id| text.mount_text(id),
+                |id| text.mount_icon(id),
+                &owned,
+            ))
         } else {
             category_rows(text, &art, category, &ids)
         };
