@@ -105,6 +105,7 @@ use provider_menu::ProviderMenuBridge;
 
 mod slash_apply;
 use slash_apply::apply_slash_outcome;
+pub(crate) use slash_apply::features::{apply_movement_outcomes, apply_status_menu_outcomes};
 pub(crate) use slash_apply::tooling::apply_diagnostics_outcomes;
 pub use slash_apply::FeatureOutcomes;
 
@@ -1063,8 +1064,6 @@ fn apply_chat_action(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
@@ -1088,8 +1087,6 @@ fn apply_chat_action(
         target,
         cmd_tx,
         scene_state,
-        navmesh_visible,
-        navmesh_state,
         bindings,
         keybinds_state,
         #[cfg(unix)]
@@ -1113,8 +1110,6 @@ fn apply_chat_action_in(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
@@ -1345,8 +1340,6 @@ fn apply_chat_action_in(
                     target,
                     cmd_tx,
                     scene_state,
-                    navmesh_state,
-                    self_pos,
                     bindings,
                     keybinds_state,
                     #[cfg(unix)]
@@ -3745,6 +3738,8 @@ mod cs_input_lock_tests {
         app.add_plugins((
             crate::view_native::client_options::OptionCommandsPlugin,
             crate::view_native::slash_commands::DiagnosticsOutcomePlugin,
+            crate::view_native::slash_commands::MovementOutcomePlugin,
+            crate::view_native::slash_commands::StatusMenuOutcomePlugin,
         ));
         app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());

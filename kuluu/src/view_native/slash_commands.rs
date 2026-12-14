@@ -39,18 +39,18 @@ pub use chat::ChatCommandsPlugin;
 #[cfg(test)]
 use chat::*;
 mod movement;
-pub use movement::MovementCommandsPlugin;
 #[cfg(test)]
 use movement::*;
+pub use movement::{MovementCommandsPlugin, MovementOutcome, MovementOutcomePlugin};
 mod combat;
 pub(crate) use combat::self_in_battle;
 pub use combat::CombatCommandsPlugin;
 #[cfg(test)]
 use combat::*;
 mod status_menus;
-pub use status_menus::StatusMenuCommandsPlugin;
 #[cfg(test)]
 use status_menus::*;
+pub use status_menus::{StatusMenuCommandsPlugin, StatusMenuOutcome, StatusMenuOutcomePlugin};
 mod item;
 pub use item::ItemActionDispatchPlugin;
 pub(crate) use item::{submit_action, ItemSubmissionBoundary, ItemUseRequest};
