@@ -67,12 +67,16 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   The mini stays the primary. See [the synthetic provider](synthetic-provider.md#local-server) for when to use it and what it costs.
 - **Docker context:** `xi-trial` reaches the trial containers from either host, for example
   `docker --context xi-trial exec -i xi-trial-database-1 ...`. On the MacBook it connects over SSH.
-- **Git setup:** run these once in each clone. The pre-push hook scans every push, including a plain `git push`.
+- **Git setup:** run this once in each clone. The pre-push hook scans every push, including a plain `git push`.
 
   ```sh
   git checkout main && git branch -u origin/kuluu-main main
-  git config core.hooksPath "$(pwd)/.githooks"
   ```
+
+  `hub_push.py` sets `core.hooksPath` to the main worktree's `.githooks` on each run, including the session-start `--status`.
+  A push to `kuluu-main` or `main` then also runs `scripts/ci_gate.py`, the CI checks, in a gate worktree under the Git directory.
+  The first run in a clone builds that worktree from nothing and takes about 20 minutes on 4 cores.
+  Start `python3 scripts/ci_gate.py` in the background once, so that the first push does not wait for it.
 
   The pre-commit hook formats staged Rust files with rustfmt, and publishing refuses a changed Rust file that is not formatted.
   `python3 scripts/rust_format.py --fix` formats working files. Do not run `cargo fmt`; it also rewrites `vendor/`.
