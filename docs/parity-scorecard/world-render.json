@@ -4662,10 +4662,10 @@
    "status": "different",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.81"
+    "kuluu-next-w7r7.82"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "At the cast the reference shows a large white flash at the caster; Kuluu shows dark-blue ice spikes around the player and no flash. The cast lines print in both chats. A spell visual in single frames, so state timing may explain it; recorded with kuluu-next-w7r7.9 for a dense-frame comparison. Not re-checked by implement-6f5f-w26 2026-12-14; owner moved to kuluu-next-w7r7.81."
+   "evidence": "docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json (blizzaga_frames, blizzaga_census); frames build/implement-6f5f-w29 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 c4d62e287a4b1abf --menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), implement-6f5f-w29 2026-12-14",
+   "reason": "Dense pair: at the burst Kuluu draws a filled opaque white disc for about 2 frames where the reference draws a translucent violet bubble with a bright rim. Generator set and simulated element values agree; the draw of the burst elements (suspect rin0 additive gain) differs. Follow-up kuluu-next-w7r7.82."
   },
   {
    "family": "world-render",
@@ -6987,11 +6987,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family ice_elemental (Batallia Downs Pruina 17207719, models 9 and 437): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.81",
-   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reproduced on this actor: reference draws a translucent pale-blue crystal, Kuluu an opaque white starburst. Death matches (body removed within about 3 s). implement-6f5f-w26 2026-12-14: model 9 (Synmob) body now matches (docs/monster-paired-ice-elemental-implement-6f5f-w26-20261214.json); Pruina and model 437 not re-paired; owner kuluu-next-w7r7.81.",
+   "evidence": "docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json (model_437); frames build/implement-6f5f-w29 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 c4d62e287a4b1abf --menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), implement-6f5f-w29 2026-12-14",
+   "reason": "Model 437 live pair: both draw a translucent pale-blue crystal with a white core and sparkle in idle, chase and melee (idle B/R median 1.29 against 1.27, luma 161 against 157); death removes the body on both. Model 9 matched earlier (docs/monster-paired-ice-elemental-implement-6f5f-w26-20261214.json).",
    "identity": "november"
   },
   {
