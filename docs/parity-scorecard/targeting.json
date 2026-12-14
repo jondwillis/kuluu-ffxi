@@ -164,7 +164,7 @@
    "bead": "kuluu-next-f6s0.36.1",
    "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu's first Tab selected the worm claimed by Surveytwor; the reference skips such mobs (w2 trial).",
+   "reason": "Kuluu Tab builder has no claim filter. Left unchanged by w43: the recorded evidence comes from separate runs; a fresh paired trial must confirm first.",
    "identity": "november"
   },
   {

@@ -316,6 +316,10 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
         }
     }
 
+    if is_called_for_help(entity) {
+        return Row(ncol::YELL);
+    }
+
     if let Some(choice) = claim_color(entity, ctx) {
         return choice;
     }
@@ -424,6 +428,14 @@ pub fn is_party_claimed(entity: &Entity, ctx: SelfContext<'_>) -> bool {
                     | NameColorChoice::Blend(ncol::CLAIMED_BY_PARTY, ncol::CLAIMED_BY_OTHER)
             )
         )
+}
+
+/// A monster whose claimer used Call for Help. The server sets entity flag
+/// `CALL_FOR_HELP` (0x20), which lands on the `Yell` bit of the `CHAR_NPC`
+/// flags word; the observed name takes the yell row's orange, ahead of the
+/// claim colours (docs/help-call-for-help-observations-20261214.md).
+fn is_called_for_help(entity: &Entity) -> bool {
+    matches!(entity.kind, EntityKind::Mob) && entity.char_flags.yell
 }
 
 /// The claimed-monster block of `NameColorSet`. A claim only
@@ -590,6 +602,37 @@ mod tests {
         assert_eq!(
             name_color_choice(&mob(SELF_ID), solo(&[])),
             NameColorChoice::Row(ncol::CLAIMED_BY_PARTY)
+        );
+    }
+
+    #[test]
+    fn call_for_help_flag_takes_the_yell_row_over_any_claim() {
+        let party = [member(SELF_ID, 0), member(MATE_ID, 0)];
+        for claimer in [0, SELF_ID, STRANGER_ID, MATE_ID] {
+            let mut called = mob(claimer);
+            called.char_flags.yell = true;
+            assert_eq!(
+                name_color_choice(&called, solo(&party)),
+                NameColorChoice::Row(ncol::YELL),
+                "claimer {claimer:#x}"
+            );
+        }
+    }
+
+    #[test]
+    fn call_for_help_does_not_clear_the_party_claim_music_flag() {
+        let mut called = mob(SELF_ID);
+        called.char_flags.yell = true;
+        assert!(is_party_claimed(&called, solo(&[])));
+    }
+
+    #[test]
+    fn yell_bit_on_a_non_monster_keeps_its_own_colour() {
+        let mut npc = entity(EntityKind::Npc, 0x0100_0100);
+        npc.char_flags.yell = true;
+        assert_eq!(
+            name_color_choice(&npc, solo(&[])),
+            NameColorChoice::Row(ncol::NPC)
         );
     }
 

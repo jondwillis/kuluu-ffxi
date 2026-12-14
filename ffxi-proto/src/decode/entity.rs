@@ -302,6 +302,8 @@ pub struct CharFlags {
     pub monster: bool,
     pub lfg: bool,
     pub anonymous: bool,
+    /// `Flags1.YellFlag` on a CHAR_PC. On a CHAR_NPC the same bit is m_flags `CALL_FOR_HELP` (0x20),
+    /// set after the claimer used Call for Help (docs/help-call-for-help-observations-20261214.md).
     pub yell: bool,
     pub away: bool,
     pub play_online: bool,
