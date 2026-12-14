@@ -267,12 +267,10 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift lever: Enter pulls it directly",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lv10.png, pairs/lv12.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference pulls the lever on Enter; Kuluu opens a one-row 'Open' menu first."
+   "evidence": "Kuluu with 993203377, baseline, Fort Ghelsba at 0.3 -28 98.5: /target Elevator Lever (id 17354999) then one Enter: no Commands menu, no chat line, target released. Stored reference: lv10/lv12 direct pull. Deck travel is scored under f6s0.31.8. Evidence: docs/zone-line-lever-paired-observations-20261214.json",
+   "identity": "november"
   },
   {
    "family": "world-render",

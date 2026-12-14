@@ -148,20 +148,16 @@
   {
    "family": "zone",
    "scenario": "Zone line refusal while mounted (msg 138): fade, position snap back, half-turn",
-   "status": "different",
-   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-line-mounted-refusal; artifacts/survey-c8a2/wk ref/mnt-zl-sheet.png vs kuluu/mnt-zl-sheet.png, mnt-zl-chat.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
-   "reason": "Both fade, return the mounted player to the pre-line spot with a half-turn and print 'You cannot enter the next area while mounted.' Kuluu also prints a yellow 'Zone change for line N silently dropped' watchdog line.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Kuluu build with 993203377 on local slot 1, baseline menu profile: !mount then walking into the East Ronfaure to Southern San d'Oria line returns the player (x 73.9 to 70.1) and prints only the pink msg 138 line; no 'silently dropped' line, no hang. Stored reference half: docs/world-zones-paired-observations-20261201.json zone-line-mounted-refusal. Evidence: docs/zone-line-lever-paired-observations-20261214.json",
    "identity": "november",
    "bead": "kuluu-next-f6s0.31.9"
   },
   {
    "family": "zone",
    "scenario": "Zone line crossing: client chat lines after arrival",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wk kuluu/chat2.png vs ref/zl-on-arrival4.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
-   "reason": "Kuluu prints 'Zone change for line N silently dropped (no server response in 3s)' before the Area line on every crossing; the reference prints only the Area line.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Kuluu walked the East Ronfaure west line (x -30) into West Ronfaure: the only client-origin line after arrival is '=== Area: West Ronfaure ==='; no 'silently dropped' line. Stored reference half: zone-line-crossing-log. Evidence: docs/zone-line-lever-paired-observations-20261214.json",
    "identity": "november",
    "bead": "kuluu-next-f6s0.31.9"
   },
