@@ -6,6 +6,13 @@ use bevy::feathers::theme::ThemedText;
 use bevy::input_focus::tab_navigation::TabGroup;
 use bevy::prelude::*;
 
+/// Body text on launcher and tool panels.
+pub const BODY_TEXT: Color = Color::srgb(0.92, 0.92, 0.95);
+/// Accent text on launcher and tool panels.
+pub const ACCENT_CYAN: Color = Color::srgb(0.0, 1.0, 1.0);
+/// Backing fill of launcher status screens.
+pub const SCREEN_BG: Color = Color::srgb(0.04, 0.04, 0.05);
+
 pub use text_field::{text_field, TextField, TextFieldDisplay, TextFieldPlugin, TextFieldProps};
 
 #[allow(unused_imports)]
@@ -45,7 +52,7 @@ fn spawn_text_field_with_display(props: TextFieldProps) -> impl Bundle {
                 ..default()
             },
             Text::new(String::new()),
-            TextColor(Color::srgb(0.92, 0.92, 0.95)),
+            TextColor(BODY_TEXT),
             TextFieldDisplay {
                 owner: Entity::PLACEHOLDER,
             },

@@ -104,7 +104,7 @@ impl Plugin for TextFieldPlugin {
     }
 }
 
-const FIELD_TEXT: Color = Color::srgb(0.92, 0.92, 0.95);
+const FIELD_TEXT: Color = crate::view_native::widgets::BODY_TEXT;
 
 fn attach_text_input(ev: On<Add<TextField>>, q: Query<&TextField>, mut commands: Commands) {
     let Ok(field) = q.get(ev.entity) else {

@@ -85,7 +85,7 @@ fn spawn_panel(mut commands: Commands, pc: Res<PcForm>, npc: Res<NpcForm>) {
                     font_size: 18.0.into(),
                     ..default()
                 },
-                TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                TextColor(crate::view_native::widgets::ACCENT_CYAN),
                 ThemedText,
             ));
 
@@ -160,7 +160,7 @@ fn spawn_panel(mut commands: Commands, pc: Res<PcForm>, npc: Res<NpcForm>) {
                             ..default()
                         },
                         Text::new("(none)"),
-                        TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                        TextColor(crate::view_native::widgets::BODY_TEXT),
                         ThemedText,
                     ));
                     row.spawn_empty()
@@ -251,7 +251,7 @@ fn spawn_pc_field(parent: &mut ChildSpawnerCommands, label: &str, initial: &str,
                         ..default()
                     },
                     Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                    TextColor(crate::view_native::widgets::BODY_TEXT),
                     TextFieldDisplay {
                         owner: Entity::PLACEHOLDER,
                     },
@@ -295,7 +295,7 @@ fn spawn_npc_modelid(parent: &mut ChildSpawnerCommands, initial: &str) {
                         ..default()
                     },
                     Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                    TextColor(crate::view_native::widgets::BODY_TEXT),
                     TextFieldDisplay {
                         owner: Entity::PLACEHOLDER,
                     },

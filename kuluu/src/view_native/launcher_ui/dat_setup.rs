@@ -25,7 +25,7 @@ use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
 
 pub(super) const OK_COLOR: Color = Color::srgb(0.35, 0.85, 0.40);
 const ERR_COLOR: Color = Color::srgb(0.95, 0.35, 0.30);
-const LABEL_COLOR: Color = Color::srgb(0.92, 0.92, 0.95);
+const LABEL_COLOR: Color = crate::view_native::widgets::BODY_TEXT;
 pub(super) const MUTED_COLOR: Color = Color::srgb(0.60, 0.60, 0.65);
 pub(super) const ACCENT_COLOR: Color = Color::srgb(0.55, 0.85, 0.90);
 const SECTION_COLOR: Color = Color::srgb(0.72, 0.72, 0.78);

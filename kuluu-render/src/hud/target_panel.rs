@@ -1780,9 +1780,9 @@ mod tests {
 
     #[test]
     fn hp_bands() {
-        assert_eq!(hp_color(100), Color::srgb(0.30, 0.85, 0.30));
-        assert_eq!(hp_color(50), Color::srgb(0.95, 0.75, 0.20));
-        assert_eq!(hp_color(10), Color::srgb(0.95, 0.20, 0.20));
+        assert_eq!(hp_color(100), theme::HEALTH_HIGH);
+        assert_eq!(hp_color(50), theme::HEALTH_MID);
+        assert_eq!(hp_color(10), theme::HEALTH_LOW);
     }
 
     #[test]
