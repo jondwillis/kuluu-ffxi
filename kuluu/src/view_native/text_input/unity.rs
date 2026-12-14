@@ -269,7 +269,7 @@ const MAX_SHOWN_POINTS: u32 = 999_999;
 /// The rank and capped points of one list. Rank 0 draws `--` in place of both.
 fn standing_text(rank: u32, points: u32) -> String {
     if rank == 0 {
-        return "--".to_owned();
+        return NO_RANKING.to_owned();
     }
     format!("{rank}  {}pt", points.min(MAX_SHOWN_POINTS))
 }
