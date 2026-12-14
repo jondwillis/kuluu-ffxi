@@ -272,6 +272,9 @@ impl Keepalive<'_> {
                     }
                     return Ok(Flow::Continue);
                 }
+                if matches!(kind, crate::state::ActionKind::Talk) {
+                    self.dialog_session.request_interaction();
+                }
                 // Retail client cast time comes from the spell DAT, not LSB.
                 let dat_cast_ms = match &kind {
                     crate::state::ActionKind::CastMagic { spell_id, .. } => self

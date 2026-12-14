@@ -324,6 +324,7 @@ pub(super) fn receive(
     dialog.note_player_id(player);
     match sub.opcode {
         map::s2c::LOGIN => {
+            dialog.reset_cancel_enable();
             if let Ok(login) = decode::ServerLogin::decode(sub.data) {
                 if let Some(game_time) = login.game_time {
                     dialog.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(
@@ -422,6 +423,7 @@ pub(super) fn receive(
         map::s2c::EVENTUCOFF => match super::eventucoff_mode_of(sub.data) {
             Some(map::event_position_wire::EVENT_RECV_PENDING) => dialog.acknowledge_event(),
             Some(map::eventucoff_mode::CANCEL_EVENT) => dialog.clear(),
+            Some(map::eventucoff_mode::RELEASE) => dialog.release_cancel(),
             _ => {}
         },
         _ => {}

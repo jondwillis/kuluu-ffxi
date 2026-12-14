@@ -495,6 +495,16 @@ impl DialogRunner {
         self.published_frames.clear();
     }
 
+    /// The whole cancel enable state, for the session that outlives this event.
+    pub fn cancel_enable(&self) -> crate::CancelEnable {
+        self.vm.cancel_enable()
+    }
+
+    /// Start this event from the session's cancel enable state.
+    pub fn set_cancel_enable(&self, state: crate::CancelEnable) {
+        self.vm.set_cancel_enable(state);
+    }
+
     /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`;
     /// armed at start, flipped by the CANCEL_ARM/CANCEL_DISARM opcodes).
     pub fn cancel_armed(&self) -> bool {
