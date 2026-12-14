@@ -463,12 +463,11 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: dust when running on sand",
-   "status": "different",
-   "bead": "kuluu-next-vdua",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.136",
    "identity": "november",
-   "evidence": "implement-6f5f-w4 2026-12-13 re-trial: Kuluu main ac0aeb5d5 (target/debug/kuluu sha256 f01965ef) on South Gustaberg sand, Footstep ON, 10 fps frames: no puff at the feet. Reference half stored: kuluu-next-vdua survey-e366b and docs/footstep-dust-sand-paired-observation-20261212.md (pin 4cb22de). Follow-up kuluu-next-fk50.136",
-   "reason": "Reference (baseline, Footstep Effects ON) draws one pale tan dust puff per step at the planted foot on South Gustaberg sand, none OFF or on grass. Kuluu now binds the toggle and draws snow puffs (footmark.rs) but leaves no mark on sand (fresh run 2026-12-13 shows none). Generator for sand not identified.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/footstep-dust-sand-paired-observation-20261212.md (reference half: artifacts/footstep-effects-onoff-20261127 ref-sand-on, ref-sand-off, ref-grass-on); Kuluu half build/implement-6f5f-w7 (on4, off4, grass5 frames and particle census replies.jsonl)",
+   "reason": "Paired check 2026-12-14, Kuluu worktree branch for kuluu-next-fk50.136, baseline profile, South Gustaberg !pos 580 2.5 -325 107, numpad8 4 s at 10 fps. ON: each planted foot leaves one pale translucent foot-sized puff behind the heel that fades within about 0.3 s, as in the reference; census shows zone fefs/0100 live. Kuluu's collision mesh marks this spot as path (nibble 1), so the puff is the zone path generator 0100, not sand 0300. OFF (footstep_effects=0): no puff, no footstep generator. West Ronfaure grass, ON: no puff, no footstep generator. Kuluu lighting was daytime and warmer than the reference frames; that is outside this row."
   },
   {
    "family": "world-render",
