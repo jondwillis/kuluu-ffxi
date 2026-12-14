@@ -346,12 +346,10 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Total fewell fed line with element icons",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1vn2",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf3-crop.png sf8-crop.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws eight coloured element icons flush left; Kuluu draws monochrome stand-in glyphs with a two-cell indent."
+   "evidence": "docs/element-icon-text-observations.json + build/implement-6f5f-w13/evidence/r-ev1-crop.png (reference) k-ev1-crop.png (Kuluu 6211f9bcf004decc)",
+   "identity": "november"
   },
   {
    "family": "content",

@@ -38,76 +38,168 @@ pub fn apply_ui_font(
     }
 }
 
-/// Monochrome stand-ins for the game's coloured element icons, in
-/// [`ffxi_dat::dmsg::ELEMENT_ICON_BASE`] order. The bundled font draws each.
-const ELEMENT_STAND_INS: [char; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize] = [
-    '\u{2668}', '\u{2744}', '\u{224B}', '\u{25C6}', '\u{26A1}', '\u{2652}', '\u{263C}', '\u{263D}',
-];
-
-pub(crate) fn element_stand_in_at(index: u8) -> Option<char> {
-    ELEMENT_STAND_INS.get(usize::from(index)).copied()
+/// One of the game's eight element icons, in
+/// [`ffxi_dat::dmsg::ELEMENT_ICON_BASE`] order. Decoded game text keeps the
+/// icon as one private-use character until the HUD lays the text out.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ElementIcon {
+    Fire,
+    Ice,
+    Wind,
+    Earth,
+    Lightning,
+    Water,
+    Light,
+    Dark,
 }
 
-fn element_stand_in(ch: char) -> Option<char> {
-    let index = (ch as u32).checked_sub(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32)?;
-    ELEMENT_STAND_INS.get(index as usize).copied()
+impl ElementIcon {
+    const ALL: [Self; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize] = [
+        Self::Fire,
+        Self::Ice,
+        Self::Wind,
+        Self::Earth,
+        Self::Lightning,
+        Self::Water,
+        Self::Light,
+        Self::Dark,
+    ];
+
+    pub fn from_index(index: u8) -> Option<Self> {
+        Self::ALL.get(usize::from(index)).copied()
+    }
+
+    pub fn from_char(ch: char) -> Option<Self> {
+        let index = (ch as u32).checked_sub(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32)?;
+        Self::from_index(u8::try_from(index).ok()?)
+    }
+
+    /// A symbol the bundled font draws for this element. The HUD tints it
+    /// with the element's theme colour.
+    pub fn glyph(self) -> char {
+        match self {
+            Self::Fire => '\u{2668}',
+            Self::Ice => '\u{2744}',
+            Self::Wind => '\u{224B}',
+            Self::Earth => '\u{25C6}',
+            Self::Lightning => '\u{26A1}',
+            Self::Water => '\u{2652}',
+            Self::Light => '\u{263C}',
+            Self::Dark => '\u{263D}',
+        }
+    }
+
+    /// The icon as laid-out text: its glyph and a no-break space. The pair
+    /// fills one full-width cell, two monospace cells, as an ideographic
+    /// space does. The reference advances 16 px for an icon and 9 px for a
+    /// digit (docs/element-icon-text-observations.json). The no-break space
+    /// also keeps the icon on the same line as the value after it.
+    pub fn cell(self) -> String {
+        [self.glyph(), NO_BREAK_SPACE].into_iter().collect()
+    }
 }
 
-/// `text` with the forms the bundled font lacks replaced by characters it
-/// draws. Game text uses these in English lines: an ideographic space
-/// becomes two spaces, a full-width ASCII form becomes its ASCII character
-/// at single width, an element icon becomes its stand-in symbol, and a
-/// katakana middle dot becomes a Latin middle dot.
+const NO_BREAK_SPACE: char = '\u{00A0}';
+
+/// A piece of game text after [`drawable_runs`]: drawable text, or one
+/// element icon that the HUD draws in its own colour.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TextRun {
+    Text(String),
+    Element(ElementIcon),
+}
+
+impl TextRun {
+    /// The run as laid-out text.
+    pub fn drawn(&self) -> std::borrow::Cow<'_, str> {
+        match self {
+            Self::Text(text) => text.as_str().into(),
+            Self::Element(icon) => icon.cell().into(),
+        }
+    }
+}
+
+const IDEOGRAPHIC_SPACE: char = '\u{3000}';
+const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
+const KATAKANA_MIDDLE_DOT: char = '\u{30FB}';
+
+fn needs_folding(ch: char) -> bool {
+    ch == IDEOGRAPHIC_SPACE
+        || ch == KATAKANA_MIDDLE_DOT
+        || FULL_WIDTH_FORMS.contains(&ch)
+        || ElementIcon::from_char(ch).is_some()
+}
+
+fn push_folded(out: &mut String, ch: char) {
+    const FULL_WIDTH_OFFSET: u32 = 0xFEE0;
+    const MIDDLE_DOT: char = '\u{00B7}';
+    if ch == IDEOGRAPHIC_SPACE {
+        out.push_str("  ");
+    } else if ch == KATAKANA_MIDDLE_DOT {
+        out.push(MIDDLE_DOT);
+    } else if FULL_WIDTH_FORMS.contains(&ch) {
+        let ascii = char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch);
+        match ascii {
+            '(' | '[' | '{' => {
+                out.push(' ');
+                out.push(ascii);
+            }
+            ')' | ']' | '}' => {
+                out.push(ascii);
+                out.push(' ');
+            }
+            _ => out.push(ascii),
+        }
+    } else {
+        out.push(ch);
+    }
+}
+
+/// `text` split at its element icons, with each other form that the bundled
+/// font lacks replaced by characters it draws. Game text uses these in
+/// English lines: an ideographic space becomes two spaces, a full-width
+/// ASCII form becomes its ASCII character at single width, and a katakana
+/// middle dot becomes a Latin middle dot.
 ///
 /// A full-width bracket keeps the blank half of its cell as a space: the
 /// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
 /// the opening parenthesis. A closing bracket that ends the text adds none.
-pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
-    const IDEOGRAPHIC_SPACE: char = '\u{3000}';
-    const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
-    const FULL_WIDTH_OFFSET: u32 = 0xFEE0;
-    const KATAKANA_MIDDLE_DOT: char = '\u{30FB}';
-    const MIDDLE_DOT: char = '\u{00B7}';
-    if !text.chars().any(|ch| {
-        ch == IDEOGRAPHIC_SPACE
-            || ch == KATAKANA_MIDDLE_DOT
-            || FULL_WIDTH_FORMS.contains(&ch)
-            || element_stand_in(ch).is_some()
-    }) {
-        return text.into();
-    }
-    let mut out = String::with_capacity(text.len());
+pub fn drawable_runs(text: &str) -> Vec<TextRun> {
+    let mut runs = Vec::new();
+    let mut current = String::with_capacity(text.len());
     for ch in text.chars() {
-        if ch == IDEOGRAPHIC_SPACE {
-            out.push_str("  ");
-        } else if ch == KATAKANA_MIDDLE_DOT {
-            out.push(MIDDLE_DOT);
-        } else if FULL_WIDTH_FORMS.contains(&ch) {
-            let ascii = char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch);
-            match ascii {
-                '(' | '[' | '{' => {
-                    out.push(' ');
-                    out.push(ascii);
-                }
-                ')' | ']' | '}' => {
-                    out.push(ascii);
-                    out.push(' ');
-                }
-                _ => out.push(ascii),
+        if let Some(icon) = ElementIcon::from_char(ch) {
+            if !current.is_empty() {
+                runs.push(TextRun::Text(std::mem::take(&mut current)));
             }
-        } else if let Some(stand_in) = element_stand_in(ch) {
-            out.push(stand_in);
+            runs.push(TextRun::Element(icon));
         } else {
-            out.push(ch);
+            push_folded(&mut current, ch);
         }
     }
     if matches!(
         text.chars().last(),
         Some('\u{FF09}' | '\u{FF3D}' | '\u{FF5D}')
     ) {
-        out.pop();
+        current.pop();
     }
-    out.into()
+    if !current.is_empty() {
+        runs.push(TextRun::Text(current));
+    }
+    runs
+}
+
+/// `text` as one drawable string, for a consumer that draws it in a single
+/// colour. Each element icon becomes its untinted [`ElementIcon::cell`].
+pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
+    if !text.chars().any(needs_folding) {
+        return text.into();
+    }
+    drawable_runs(text)
+        .iter()
+        .map(TextRun::drawn)
+        .collect::<String>()
+        .into()
 }
 
 struct MonoMetrics {
@@ -181,7 +273,7 @@ mod tests {
             .filter_map(|i| char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + i))
             .collect();
         let stand_ins = drawable_text(&icons);
-        assert_eq!(stand_ins.chars().count(), 8);
+        assert_eq!(stand_ins.chars().count(), 16);
         assert!(stand_ins.chars().all(|ch| font.glyph_id(ch).0 != 0));
         assert_eq!(
             drawable_text("Teleport where?\u{FF08}Southern San d'Oria\u{FF09}"),
@@ -192,6 +284,63 @@ mod tests {
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")
         ));
+    }
+
+    #[test]
+    fn element_icons_decode_to_typed_runs_in_game_order() {
+        let icon = |i: u32| char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + i).unwrap();
+        let text = format!("Total:\u{3000}{}99 {}12\u{FF09}", icon(0), icon(7));
+        assert_eq!(
+            drawable_runs(&text),
+            vec![
+                TextRun::Text("Total:  ".into()),
+                TextRun::Element(ElementIcon::Fire),
+                TextRun::Text("99 ".into()),
+                TextRun::Element(ElementIcon::Dark),
+                TextRun::Text("12)".into()),
+            ]
+        );
+        let order: Vec<_> = (0..8).map(|i| ElementIcon::from_char(icon(i))).collect();
+        assert_eq!(
+            order,
+            ElementIcon::ALL.map(Some).to_vec(),
+            "fire, ice, wind, earth, lightning, water, light, dark"
+        );
+        assert_eq!(ElementIcon::from_char(icon(8)), None);
+        assert_eq!(ElementIcon::from_index(8), None);
+        assert_eq!(drawable_runs(""), Vec::new());
+    }
+
+    /// An icon fills one full-width cell, as an ideographic space does, and
+    /// binds to the value after it so a wrap never splits the pair.
+    #[test]
+    fn an_element_icon_advances_one_full_width_cell_and_binds_to_its_value() {
+        let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+        let upem = font.units_per_em().expect("units_per_em");
+        let digit = font.h_advance_unscaled(font.glyph_id('0')) / upem;
+        for icon in ElementIcon::ALL {
+            let cell = icon.cell();
+            assert_eq!(
+                text_width_px(&cell, 10.0),
+                text_width_px(&drawable_text("\u{3000}"), 10.0)
+            );
+            for ch in cell.chars() {
+                assert_ne!(font.glyph_id(ch).0, 0, "{icon:?} draws U+{:04X}", ch as u32);
+                let advance = font.h_advance_unscaled(font.glyph_id(ch)) / upem;
+                assert!(
+                    (advance - digit).abs() < f32::EPSILON,
+                    "{icon:?} glyph is monospace"
+                );
+            }
+            let code = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + icon as u32);
+            let raw = format!("{}99", code.unwrap());
+            let drawn = drawable_text(&raw);
+            assert!(
+                !drawn.contains(' '),
+                "no breaking space between {icon:?} and its value"
+            );
+            assert_eq!(drawn, format!("{cell}99"));
+        }
     }
 
     #[test]

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1vn2",
+  "scope": "The eight element icons that game text embeds (DMSG bytes EF 1F..EF 26) as the reference draws them in the chat log: order, colour, size, advance, and the line layout of the Synergy furnace 'Total fewell fed:' message.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "character": "Surveythrr",
+    "zone_id": 235,
+    "position": "!pos -189 2 -145 235, beside the Synergy furnace in Bastok Markets"
+  },
+  "settings": {
+    "reference_profile": "baseline, 1280x720, muted, built-in control adapter only, empty override directory",
+    "server": "local LSB slot 2; no server setting changed"
+  },
+  "inputs": {
+    "event": "!exec player:startEvent(4520,99,99,99,99,99,99,99,99) starts the furnace status event without ENABLE_SYNERGY",
+    "message_special": [
+      "!exec player:messageSpecial(156,99,99,99,99): the same 'Total fewell fed:' entry as a zone message",
+      "!exec player:messageSpecial(70,1,2,3,4): 'Internal elemental balance:' with icons and two-digit values"
+    ],
+    "dialog_table": "Bastok Markets dialog table, file id 6655 (ROM/25/44.DAT). Entry 156 is 'Total fewell fed:', a line break (0x07), then the eight icons, each followed by a value. Entries 56, 57, 60 and 86 are menus with icon rows, for example 86 'Feed which fewell? (current stock)'."
+  },
+  "reference_observed": {
+    "icon_order": ["fire", "ice", "wind", "earth", "lightning", "water", "light", "dark"],
+    "icon_shapes": {
+      "fire": "flame",
+      "ice": "sphere",
+      "wind": "tornado",
+      "earth": "diamond",
+      "lightning": "bolt",
+      "water": "droplet",
+      "light": "glowing orb",
+      "dark": "spiral"
+    },
+    "icon_ink_px": {
+      "fire": [14, 16],
+      "ice": [14, 16],
+      "wind": [13, 14],
+      "earth": [14, 16],
+      "lightning": [16, 16],
+      "water": [13, 15],
+      "light": [16, 14],
+      "dark": [14, 16]
+    },
+    "icon_rgb_median_and_brightest": {
+      "fire": [[151, 90, 44], [214, 211, 183]],
+      "ice": [[111, 105, 192], [155, 146, 222]],
+      "wind": [[58, 113, 116], [101, 172, 168]],
+      "earth": [[104, 92, 38], [211, 191, 133]],
+      "lightning": [[92, 42, 165], [213, 208, 221]],
+      "water": [[70, 102, 127], [155, 202, 209]],
+      "light": [[131, 113, 131], [214, 211, 221]],
+      "dark": [[93, 46, 101], [128, 77, 136]]
+    },
+    "colour_note": "Each icon is a multi-tone picture, not a tinted glyph. Median is over ink pixels that differ from the chat backing (about (30,22,66) to (44,43,81)). The value digits keep the line colour.",
+    "advance": "Icon advance is 16 px at 1280x720: the text origin to the first digit. Digits advance 9 px and rows advance 16 px. An icon, two digits and a space take 41 px. The icon advance is one full-width text cell, about two digit cells.",
+    "event_layout": "Event 4520 prints 'Total fewell fed:' on one chat row and the icon line on the next. The icon line starts flush left at x=21, the same x as the first row's text. 'Relinquish your claim to the synergy furnace?' follows, then the Yes/No menu with the cursor on No.",
+    "message_special_layout": "The same entry sent by messageSpecial (log mode 142) indents its second row by two cells (x=35, 14 px). Event text (log mode 151) does not.",
+    "wrap": "The icon line fits one row at 1280x720, so no wrap was seen between an icon and its value."
+  },
+  "kuluu_contract": {
+    "runs": "Decoded text keeps each icon as one private-use character (U+E000 + element index). The HUD splits text into typed text and element runs before measurement.",
+    "drawing": "Kuluu draws each icon as a monospace symbol from its own bundled font, tinted with a theme colour per element between the sampled median and brightest ink. It does not use reference bitmaps.",
+    "advance": "The icon and a following no-break space fill one full-width cell (two monospace cells), as an ideographic space does. The no-break space keeps the icon and its value on one line.",
+    "indent": "Event text starts each row flush left; only attributed player chat indents later rows."
+  },
+  "kuluu_observed": {
+    "executable_sha256_prefix": "6211f9bcf004decc",
+    "settings": "menu profile baseline, graphics profile minimal-ui, chat kept visible, 1280x720 window, 2560x1440 capture",
+    "result": "Event 4520 prints 'Total fewell fed:' and, on the next row, flush left, eight tinted icons in game order, each followed by 99. Group pitch is about 40 px at 1280x720 against the reference's 41 px.",
+    "remaining_presentation_difference": "Each icon is a single symbol glyph at text size, smaller than the reference's 16 px picture. Order, colour, advance and placement match."
+  },
+  "artifacts": {
+    "root": "build/implement-6f5f-w13/evidence (ignored scratch, main checkout)",
+    "reference": ["r-ev1.png", "r-ev1-crop.png", "r-ev1-crop4.png", "r-chat1.png", "r-chat1-crop.png", "r-chat1-crop4.png"],
+    "kuluu": ["k-ev1_kuluu.png", "k-ev1-crop.png", "k-ev1-crop2.png"]
+  },
+  "limits": [
+    "Colours are sampled from 1280x720 captures over a translucent backing; they are approximate.",
+    "Dialog bubble and menu title text with icons were not captured; the event menu rows were not opened."
+  ]
+}

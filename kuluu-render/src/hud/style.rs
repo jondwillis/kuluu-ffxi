@@ -548,6 +548,23 @@ pub mod theme {
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
     pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
+
+    /// The tint of an element icon in game text. Each value sits between the
+    /// median and the brightest ink that the reference draws for that icon
+    /// (docs/element-icon-text-observations.json).
+    pub fn element_icon(icon: crate::ui_font::ElementIcon) -> Color {
+        use crate::ui_font::ElementIcon;
+        match icon {
+            ElementIcon::Fire => Color::srgb_u8(214, 120, 52),
+            ElementIcon::Ice => Color::srgb_u8(140, 132, 220),
+            ElementIcon::Wind => Color::srgb_u8(80, 160, 158),
+            ElementIcon::Earth => Color::srgb_u8(170, 150, 70),
+            ElementIcon::Lightning => Color::srgb_u8(140, 80, 210),
+            ElementIcon::Water => Color::srgb_u8(110, 160, 190),
+            ElementIcon::Light => Color::srgb_u8(200, 186, 205),
+            ElementIcon::Dark => Color::srgb_u8(130, 70, 140),
+        }
+    }
 }
 
 /// The row prefix marking the cursor in every list menu — "> " on the selected

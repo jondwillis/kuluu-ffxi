@@ -441,6 +441,21 @@ fn coloured_run(
     })
 }
 
+/// The byte range in `drawable_text(raw)` of the first element icon in the
+/// row label `raw`, with that element's colour. A fewell menu row starts
+/// with the icon of its fewell.
+fn element_run(raw: &str) -> Option<(std::ops::Range<usize>, Color)> {
+    let mut start = 0;
+    for run in crate::ui_font::drawable_runs(raw) {
+        let len = run.drawn().len();
+        if let crate::ui_font::TextRun::Element(icon) = run {
+            return Some((start..start + len, theme::element_icon(icon)));
+        }
+        start += len;
+    }
+    None
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn update_event_query_window(
     state: Res<SceneState>,
@@ -542,14 +557,12 @@ fn update_event_query_window(
     let runs: Vec<([String; 3], Color)> = (0..QUERY_VISIBLE_ROWS)
         .map(|slot| {
             let choice = start + slot;
-            let label = crate::ui_font::drawable_text(
-                dialog
-                    .choices
-                    .get(choice)
-                    .map(String::as_str)
-                    .unwrap_or_default(),
-            )
-            .into_owned();
+            let raw = dialog
+                .choices
+                .get(choice)
+                .map(String::as_str)
+                .unwrap_or_default();
+            let label = crate::ui_font::drawable_text(raw).into_owned();
             let item_run = event_item_help::row_item(dialog, choice).and_then(|item| {
                 event_item_help::item_name_run(
                     &label,
@@ -561,6 +574,7 @@ fn update_event_query_window(
             let (run, color) = match item_run {
                 Some(run) => (Some(run), event_item_help::item_name_color()),
                 None => coloured_run(dialog, choice, &label)
+                    .or_else(|| element_run(raw))
                     .map_or((None, theme::TEXT), |(run, color)| (Some(run), color)),
             };
             let parts = match run {
@@ -927,6 +941,19 @@ mod tests {
         assert_eq!(coloured_run(&dialog(9), 0, label), None);
         assert_eq!(coloured_run(&dialog(5), 1, label), None);
         assert_eq!(coloured_run(&dialog(5), 0, "short"), None);
+    }
+
+    #[test]
+    fn a_fewell_row_draws_its_element_icon_in_the_element_colour() {
+        use crate::ui_font::{drawable_text, ElementIcon};
+        let water = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + 5).unwrap();
+        let raw = format!("\u{3000}{water} fewell (12).");
+        let (range, color) = element_run(&raw).expect("icon run");
+        let label = drawable_text(&raw);
+        assert_eq!(&label[range.clone()], ElementIcon::Water.cell());
+        assert_eq!(&label[range.end..], " fewell (12).");
+        assert_eq!(color, theme::element_icon(ElementIcon::Water));
+        assert_eq!(element_run("Yes."), None);
     }
 
     /// A 15-row item list (Dremi temporary items) takes the same three-row
