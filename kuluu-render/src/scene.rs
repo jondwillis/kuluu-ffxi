@@ -830,7 +830,7 @@ pub fn sync_entities_system(
 /// only at spawn and here), so there is no fight. The
 /// orb material restore is owned by sync_entities_system: the same UPDATE_HP delta that
 /// clears the bit marks state dirty and resets it to the kind handle. The event hide ends
-/// without a snapshot change, so this pass restores the player-character orb itself.
+/// without a snapshot change, so this pass restores the orb of every withheld kind itself.
 pub fn apply_invis_flag_system(
     table: Res<EntityTable>,
     materials: Res<EntityMaterials>,
@@ -840,13 +840,14 @@ pub fn apply_invis_flag_system(
         &WorldEntity,
         Option<&mut MeshMaterial3d<StandardMaterial>>,
         Option<&crate::despawn_sequence::ActorDespawnSequence>,
+        Has<Aggroing>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] model_roots: Query<
         &crate::ffxi_actor_render::FfxiRenderRoot,
     >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
-    for (_bevy_entity, ent, orb_mat, sequence) in &mut q_roots {
+    for (_bevy_entity, ent, orb_mat, sequence, aggroing) in &mut q_roots {
         let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
         // A dead mob whose body no longer draws also draws no placeholder orb
@@ -871,12 +872,16 @@ pub fn apply_invis_flag_system(
         if let Some(mut mm) = orb_mat {
             if hide && mm.0 != materials.invis_orb {
                 mm.0 = materials.invis_orb.clone();
-            } else if !hide
-                && ent.kind == EntityKind::Pc
-                && !table.is_self(ent.id)
-                && mm.0 == materials.invis_orb
-            {
-                mm.0 = materials.pc.clone();
+            } else if !hide && !table.is_self(ent.id) && mm.0 == materials.invis_orb {
+                mm.0 = if aggroing {
+                    materials.aggro.clone()
+                } else if ent.kind == EntityKind::Mob {
+                    let claim = table.get(ent.id).map_or(0, |r| r.entity.claim_id);
+                    pick_mob_material(&materials, claim, table.self_id().unwrap_or(0), false)
+                        .clone()
+                } else {
+                    pick_material(&materials, ent.kind, false)
+                };
             }
         }
     }
@@ -1923,6 +1928,66 @@ mod tests {
         app.update();
         assert_eq!(vis(&app, other_actor), Visibility::default());
         assert_eq!(orb(&app), pc_handle.id());
+    }
+
+    /// An event that withholds non-participants blanks an NPC's orb, and its
+    /// end restores the NPC orb with no snapshot change.
+    #[test]
+    fn an_event_hide_restores_a_withheld_npc_orb() {
+        use crate::event_other_pcs::{EventOtherPcHide, MODE_HIDES_NON_PARTICIPANTS};
+
+        let mut app = App::new();
+        app.init_resource::<EntityTable>();
+        app.insert_resource(Assets::<StandardMaterial>::default());
+        app.add_systems(Update, apply_invis_flag_system);
+        let (npc_handle, invis_handle) = {
+            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
+            (
+                assets.add(StandardMaterial::default()),
+                assets.add(StandardMaterial::default()),
+            )
+        };
+        app.insert_resource(EntityMaterials {
+            npc: npc_handle.clone(),
+            invis_orb: invis_handle.clone(),
+            ..dummy_materials()
+        });
+        let npc_id = 9;
+        let root = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: npc_id,
+                    act_index: 0,
+                    kind: EntityKind::Npc,
+                },
+                Visibility::default(),
+                MeshMaterial3d(npc_handle.clone()),
+            ))
+            .id();
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.set_self_id(Some(npc_id + 1));
+            table.upsert(&kuluu_snapshot::Entity {
+                kind: EntityKind::Npc,
+                ..pc_entity(npc_id, false)
+            });
+        }
+        let orb = |app: &App| {
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(root)
+                .unwrap()
+                .0
+                .id()
+        };
+
+        app.insert_resource(EventOtherPcHide::with_mode(MODE_HIDES_NON_PARTICIPANTS));
+        app.update();
+        assert_eq!(orb(&app), invis_handle.id());
+
+        app.insert_resource(EventOtherPcHide::default());
+        app.update();
+        assert_eq!(orb(&app), npc_handle.id());
     }
 
     fn retarget_app() -> App {
