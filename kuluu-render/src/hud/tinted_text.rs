@@ -1,0 +1,203 @@
+//! Game text drawn in more than one colour: element icons in their own
+//! element colour, everything else in the text colour.
+//!
+//! A consumer writes the game text into [`TintedText`] where it wrote into
+//! `Text`, and keeps its own compare-before-write and layout.
+//! [`sync_tinted_text`] owns the `Text` root and the [`TintedSpan`] children.
+
+use bevy::prelude::*;
+
+use crate::hud::style::theme;
+use crate::ui_font::{tint_runs, TextRun};
+
+/// The game text of one text entity, as decoded or as
+/// [`crate::ui_font::drawable_text`] returns it. It derefs to the string, so
+/// a consumer compares and assigns it like `Text`.
+#[derive(Component, Default, Clone, Debug, PartialEq, Eq)]
+#[require(Text)]
+pub struct TintedText(pub String);
+
+impl std::ops::Deref for TintedText {
+    type Target = String;
+
+    fn deref(&self) -> &String {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for TintedText {
+    fn deref_mut(&mut self) -> &mut String {
+        &mut self.0
+    }
+}
+
+/// A span that [`sync_tinted_text`] spawned under a [`TintedText`] root.
+#[derive(Component)]
+pub struct TintedSpan;
+
+/// Adds [`sync_tinted_text`]. Each consumer plugin adds it through
+/// [`add_tinted_text`].
+pub struct TintedTextPlugin;
+
+impl Plugin for TintedTextPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            sync_tinted_text.before(bevy::ui::UiSystems::Content),
+        );
+    }
+}
+
+/// Adds [`TintedTextPlugin`] unless a consumer already did.
+pub fn add_tinted_text(app: &mut App) {
+    if !app.is_plugin_added::<TintedTextPlugin>() {
+        app.add_plugins(TintedTextPlugin);
+    }
+}
+
+/// Writes `want` into the entity's [`TintedText`] when it has one, else into
+/// its `Text`. It writes only on a change. Use it where one loop fills many
+/// roles and only some of them carry element icons.
+pub fn write_game_text(text: &mut Mut<Text>, tinted: Option<&mut Mut<TintedText>>, want: String) {
+    match tinted {
+        Some(tinted) if tinted.0 != want => tinted.0 = want,
+        Some(_) => {}
+        None if text.0 != want => text.0 = want,
+        None => {}
+    }
+}
+
+type TintedRoot = (
+    Entity,
+    &'static TintedText,
+    Option<&'static TextColor>,
+    Option<&'static TextFont>,
+    Option<&'static Children>,
+);
+
+/// Sets each changed root to its leading text run and one span for each
+/// later run. A text without an element icon stays whole in the root.
+pub fn sync_tinted_text(
+    mut commands: Commands,
+    roots: Query<TintedRoot, Or<(Changed<TintedText>, Changed<TextColor>)>>,
+    mut texts: Query<&mut Text>,
+    spans: Query<(), With<TintedSpan>>,
+) {
+    for (entity, source, color, font, children) in &roots {
+        let base = color.map_or(theme::TEXT, |color| color.0);
+        let mut runs = tint_runs(source);
+        let root = match runs.first() {
+            Some(TextRun::Text(_)) => match runs.remove(0) {
+                TextRun::Text(text) => text,
+                TextRun::Element(_) => String::new(),
+            },
+            _ => String::new(),
+        };
+        if let Ok(mut text) = texts.get_mut(entity) {
+            if text.0 != root {
+                text.0 = root;
+            }
+        }
+        for child in children.into_iter().flatten() {
+            if spans.contains(*child) {
+                commands.entity(*child).despawn();
+            }
+        }
+        let font = font.cloned().unwrap_or_default();
+        for run in runs {
+            let (text, tint) = match run {
+                TextRun::Text(text) => (text, base),
+                TextRun::Element(icon) => (icon.cell(), theme::element_icon(icon)),
+            };
+            commands.entity(entity).with_child((
+                TintedSpan,
+                TextSpan::new(text),
+                font.clone(),
+                TextColor(tint),
+            ));
+        }
+    }
+}
+
+/// The whole text drawn for `root`: its own text and its spans.
+#[cfg(test)]
+pub(crate) fn drawn_text(world: &World, root: Entity) -> String {
+    let mut out = world
+        .get::<Text>(root)
+        .map(|t| t.0.clone())
+        .unwrap_or_default();
+    for child in world.get::<Children>(root).into_iter().flatten() {
+        if let Some(span) = world.get::<TextSpan>(*child) {
+            out.push_str(&span.0);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ui_font::ElementIcon;
+
+    fn app() -> App {
+        let mut app = App::new();
+        add_tinted_text(&mut app);
+        app
+    }
+
+    fn span_colours(app: &App, root: Entity) -> Vec<(String, Color)> {
+        let world = app.world();
+        world
+            .get::<Children>(root)
+            .into_iter()
+            .flatten()
+            .filter_map(|k| {
+                Some((
+                    world.get::<TextSpan>(*k)?.0.clone(),
+                    world.get::<TextColor>(*k)?.0,
+                ))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn element_icons_become_tinted_spans_and_the_rest_keeps_the_text_colour() {
+        let mut app = app();
+        let water = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + 5).unwrap();
+        let base = theme::MUTED;
+        let root = app
+            .world_mut()
+            .spawn((
+                TintedText(format!("Feed which? {water}12 left")),
+                TextColor(base),
+            ))
+            .id();
+        app.update();
+        assert_eq!(app.world().get::<Text>(root).unwrap().0, "Feed which? ");
+        assert_eq!(
+            span_colours(&app, root),
+            vec![
+                (
+                    ElementIcon::Water.cell(),
+                    theme::element_icon(ElementIcon::Water)
+                ),
+                ("12 left".to_string(), base),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_rewrite_replaces_the_spans_and_a_plain_text_stays_in_the_root() {
+        let mut app = app();
+        let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        let root = app.world_mut().spawn(TintedText(format!("{fire}1"))).id();
+        app.update();
+        assert_eq!(app.world().get::<Text>(root).unwrap().0, "");
+        assert_eq!(span_colours(&app, root).len(), 2);
+        app.world_mut().get_mut::<TintedText>(root).unwrap().0 = "plain".into();
+        app.update();
+        assert_eq!(app.world().get::<Text>(root).unwrap().0, "plain");
+        assert!(span_colours(&app, root).is_empty());
+        assert_eq!(drawn_text(app.world(), root), "plain");
+    }
+}

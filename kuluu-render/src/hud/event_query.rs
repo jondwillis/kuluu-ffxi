@@ -92,6 +92,7 @@ impl BaselineEventDialogPlugin {
 
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
+        crate::hud::tinted_text::add_tinted_text(app);
         app.insert_resource(CentredDialogScope::UnobservedKinds)
             .add_plugins(
                 crate::hud::event_subtitle::BaselineEventSubtitlePlugin::new(self.spawn_schedule),

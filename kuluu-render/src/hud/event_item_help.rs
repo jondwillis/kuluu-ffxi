@@ -63,7 +63,12 @@ pub(super) struct ItemArt<'w> {
 pub(super) struct HelpParts<'w, 's> {
     cards: Query<'w, 's, &'static mut Node, With<EventItemHelp>>,
     names: Query<'w, 's, &'static mut Text, (With<EventItemHelpName>, Without<EventItemHelpBody>)>,
-    bodies: Query<'w, 's, &'static mut Text, (With<EventItemHelpBody>, Without<EventItemHelpName>)>,
+    bodies: Query<
+        'w,
+        's,
+        &'static mut crate::hud::tinted_text::TintedText,
+        (With<EventItemHelpBody>, Without<EventItemHelpName>),
+    >,
     icons: Query<'w, 's, &'static mut ImageNode, With<EventItemHelpIcon>>,
     badges: Query<'w, 's, &'static mut DetailBadges, With<EventItemHelpBadges>>,
 }
@@ -147,7 +152,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 ));
                 text.spawn((
                     EventItemHelpBody,
-                    Text::new(String::new()),
+                    crate::hud::tinted_text::TintedText::default(),
                     style::text_font(BODY_PX),
                     LineHeight::Px(LINE_PX),
                     TextColor(theme::TEXT),

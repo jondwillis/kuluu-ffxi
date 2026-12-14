@@ -7,6 +7,7 @@
 //! emits the `Ah*` `AgentCommand`s.
 
 use crate::hud::style::pt;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -758,6 +759,7 @@ impl AuctionPresentationPlugin {
 
 impl Plugin for AuctionPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
@@ -1712,7 +1714,12 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
         h.spawn((AhDetailBadges, DetailBadges::inline()));
     });
     for i in 0..style::DETAIL_ROWS_COMPACT {
-        spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
+        style::spawn_text(
+            p,
+            (AhText(Role::DetailRow(i)), TintedText::default()),
+            12.0,
+            theme::TEXT,
+        );
     }
 }
 
@@ -2402,6 +2409,7 @@ fn update_auction_screen(
         (
             &AhText,
             &mut Text,
+            Option<&mut TintedText>,
             &mut TextColor,
             &mut BackgroundColor,
             &mut Node,
@@ -2509,7 +2517,7 @@ fn update_auction_screen(
     }
 
     // Texts.
-    for (tag, mut text, mut color, mut bg, mut node) in text_q.iter_mut() {
+    for (tag, mut text, mut tinted, mut color, mut bg, mut node) in text_q.iter_mut() {
         let (want, want_color, want_bg) = text_value(tag.0, &model, &detail_name, &detail_rows);
         // Marks a screen does not draw take no room.
         if matches!(
@@ -2526,9 +2534,7 @@ fn update_auction_screen(
                 node.display = display;
             }
         }
-        if **text != want {
-            **text = want;
-        }
+        write_game_text(&mut text, tinted.as_mut(), want);
         if color.0 != want_color {
             color.0 = want_color;
         }

@@ -1,4 +1,5 @@
 use crate::hud::style::pt;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::ecs::message::MessageCursor;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -108,6 +109,7 @@ impl ItemsWindowPlugin {
 
 impl Plugin for ItemsWindowPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
             .init_resource::<ItemMenuFocus>()
@@ -766,7 +768,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
                             ItemText(ItemRole::DetailRow(i)),
-                            Text::new(""),
+                            TintedText::default(),
                             text_font(DETAIL_FONT_PX),
                             LineHeight::Px(DETAIL_LINE_PX),
                             TextColor(theme::TEXT),
@@ -1008,6 +1010,7 @@ pub(crate) fn update_item_screen(
         (
             &ItemText,
             &mut Text,
+            Option<&mut TintedText>,
             &mut TextColor,
             &mut Node,
             &mut TextFont,
@@ -1211,7 +1214,7 @@ pub(crate) fn update_item_screen(
         }
     }
 
-    for (tag, mut text, mut color, mut node, mut font, mut layout) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, mut node, mut font, mut layout) in text_q.iter_mut() {
         if tag.0 == ItemRole::DetailName && font.font_size != bevy::text::FontSize::Px(title_size) {
             font.font_size = title_size.into();
         }
@@ -1234,8 +1237,8 @@ pub(crate) fn update_item_screen(
         // The reference lists nothing, not even a placeholder, in the refused Locker pane.
         let refused_empty = refused_locker_lists_nothing(snap, active_bag.0, total);
         set_display(&mut node, value.visible && !refused_empty);
-        if value.visible && **text != value.text {
-            **text = value.text;
+        if value.visible {
+            write_game_text(&mut text, ti.as_mut(), value.text);
         }
         if let ItemRole::DetailRow(i) = tag.0 {
             let is_summary = summary_row == Some(i);

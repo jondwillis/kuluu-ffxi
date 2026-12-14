@@ -14,6 +14,7 @@ use bevy::text::LineHeight;
 use crate::hud::event_query::EventDialogPresentationSet;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
+use crate::hud::tinted_text::TintedText;
 use crate::hud_hide::HudHidden;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
@@ -39,6 +40,7 @@ impl BaselineEventInputBarPlugin {
 
 impl Plugin for BaselineEventInputBarPlugin {
     fn build(&self, app: &mut App) {
+        crate::hud::tinted_text::add_tinted_text(app);
         app.init_resource::<EventInputBarOpen>()
             .add_systems(self.spawn_schedule, spawn_event_input_bar)
             .add_systems(
@@ -67,7 +69,7 @@ struct EventInputLine;
 
 fn line_text() -> impl Bundle {
     (
-        Text::new(String::new()),
+        crate::hud::tinted_text::TintedText::default(),
         style::text_font(TEXT_PX),
         LineHeight::RelativeToFont(1.2),
         TextColor(theme::TEXT),
@@ -105,8 +107,8 @@ fn update_event_input_bar(
     hud_hidden: Option<Res<HudHidden>>,
     mut open: ResMut<EventInputBarOpen>,
     mut bars: Query<&mut Node, With<EventInputBar>>,
-    mut prompts: Query<&mut Text, (With<EventInputPrompt>, Without<EventInputLine>)>,
-    mut lines: Query<&mut Text, (With<EventInputLine>, Without<EventInputPrompt>)>,
+    mut prompts: Query<&mut TintedText, (With<EventInputPrompt>, Without<EventInputLine>)>,
+    mut lines: Query<&mut TintedText, (With<EventInputLine>, Without<EventInputPrompt>)>,
 ) {
     let Ok(mut node) = bars.single_mut() else {
         return;
