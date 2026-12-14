@@ -10487,6 +10487,15 @@
    "evidence": "docs/outer-rakaznar-d1s0-survey-131d-w565-20261211.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 15a10b7b0 (exe sha256 9badba8a...), --menu-profile baseline; local slot 1 synthetic provider; chars Surveythrr/Surveythrn; survey-131d-w565 2026-12-11",
    "identity": "november",
    "reason": "Both clients reach quiet running and live for up10 and up20 within 0.7 s of d1s1 and stay quiet over 6 s of 0.25 s samples plus a 4 s tail (no re-emission). The first sample after the trigger differed in 3 runs: reference still live, Kuluu already quiet, consistent with the reference d1kl hand-off starting about 0.2 s after d1s1. That offset is within one sample and stays owned by the d1kl hand-off row (kuluu-next-dwfc.5.8)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.31",
+   "evidence": "docs/distortion-ring-ge34-contract-implement-6f5f-w49-20261214.json paired_check; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu worktree build (commit 299ffbed2 plus additive ring blend) baseline menu profile; local slot 2, Batallia Downs, bursts b1 and b13",
+   "identity": "november",
+   "scenario": "Ice Elemental Blizzaga cast: eis3/ge34 distortion-model ring (screen-copy brightening disk) around the caster",
+   "status": "matched",
+   "reason": "Both clients draw a soft purple disk around the caster, fading to no change by about 0.11 frame widths, starting 3.65 s (reference) and 3.57 s (Kuluu) after send; impact flash at 4.82 s and 4.72 s. Brightening is of the same size (+20 to +35 per channel at mid radius)."
   }
  ]
 }

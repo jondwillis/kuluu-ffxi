@@ -1,0 +1,64 @@
+{
+  "actor": "implement-6f5f-w49",
+  "date": "2026-12-14",
+  "beads": [
+    "kuluu-next-fk50.31"
+  ],
+  "provenance": "Read-only analysis of the stored implement-6f5f-w38 reference draw logs of the Ice Elemental Blizzaga cast (worktree agent-a8bb058ea13bde0b8 build/implement-6f5f-w38/dl/d3/cap0.txt, cap1.txt, cap2.txt, 40 frames each), of DAT file 0 (ROM/0/0.DAT, directory eis3, generator ge34), and of the reference ring routine read as evidence only. No new reference launch.",
+  "identity": {
+    "reference": "Pinned xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile.",
+    "game": "30261102_0"
+  },
+  "element": {
+    "dat": "File id 0 (ROM/0/0.DAT), directory eis3, generator ge34.",
+    "op_0x01": "Billboard 0x0000 (none), render state 0x0010 in the upper half (the distortion-model bit 0x00100000), link 'ring', mesh kind 0x24 (ring), life 60 frames.",
+    "other_ops": "Colour 0x80808080, initial scale (0, 0, 1), haze-offset op 0x32 (0, 0.1), op 0x1E 0x48; scale tracks ke36, alpha track ke37.",
+    "op_0x3a_ring_setup": {
+      "length_bytes": 40,
+      "radii": "Four f32 at payload +0..+16: 0.5, 1.0, 2.0, 0.0.",
+      "colours": "Four RGBA byte quads at payload +16..+32 (byte 0 is red): 00 00 80 00, 80 4a 7b 80, 00 00 80 00, 00 00 00 00.",
+      "segments": "Signed byte at payload +32: 12.",
+      "radius_count": "Byte at payload +33 plus 2, at most 4: 1 + 2 = 3, so two strips."
+    }
+  },
+  "geometry": {
+    "strips": "For each strip r from 0 to radius_count - 2, for k from 0 to segments - 1 with angle a = k * 2 pi / segments: an inner vertex (sin a * radius[r], cos a * radius[r], 0) with colour[r] and an outer vertex (sin a * radius[r + 1], cos a * radius[r + 1], 0) with colour[r + 1]. The first two vertices repeat to close the strip.",
+    "draw": "Each strip is a triangle strip of 2 * segments triangles (draw log: prim 5 count 24 n 26 for 12 segments).",
+    "space": "Element-local, placed by the element world matrix and its scale track. The draw log world scale grows 0.310, 0.355, 0.399, 0.443 (+0.0444 per frame) at the observed ages."
+  },
+  "vertex_colour": "Each byte of a ring colour is multiplied by the matching byte of the element colour (alpha already scaled by the fade) and shifted right by 7. The result is truncated to 8 bits, so it wraps above 0xFF.",
+  "copy_pass": {
+    "source": "The whole back buffer (1280x720 in the log).",
+    "target": "A 256x256 A8R8G8B8 render target. Linear filter, blend off, Z off.",
+    "stage": "Colour SELECTARG1(texture). Alpha SELECTARG2(TFACTOR) with TFACTOR 0x80808080, so the copy alpha is 0x80.",
+    "per_frame": "One copy before each ring element draw (52 copies in 40 frames of cap0)."
+  },
+  "ring_pass": {
+    "texture_coordinates": "Each vertex is projected to the screen with the element transform. Its uv is the screen position divided by the screen size, so the ring samples the copy at its own screen position. The copy's vertical flip cancels. There is no displacement.",
+    "states": "Blend SRCALPHA / ONE (additive). Z test LESSEQUAL, no Z write. Cull none. Lighting off. Bilinear filter on the 256x256 copy.",
+    "colour_stage": "MODULATE2X(diffuse, texture).",
+    "alpha_stage": "MODULATE4X(diffuse alpha, texture alpha) = min(1, 4 * diffuse.a * 0x80 / 255).",
+    "result": "In stored 8-bit (gamma-encoded) bytes: out = min(1, scene + min(1, 2 * diffuse.rgb * copy.rgb) * alpha). The ring brightens the scene behind it with a 256x256 blurred copy of itself."
+  },
+  "peak_values": {
+    "ring_colour_1": "Ring colour 0x80 0x4a 0x7b 0x80 with element colour 0x80808080 at full fade gives diffuse 0x80 0x4a 0x7b 0x80, so alpha = min(1, 4 * 0.502 * 0.502) = 1.0, and 2 * d.rgb = (1.0, 0.58, 0.96). Where the copy equals the scene, out is about scene * (2.0, 1.58, 1.96), clamped at 1.",
+    "ring_colour_0_2": "Inner and outer radii carry diffuse alpha 0, so the ring fades to no change at radius 0.5 and 2.0 of the element scale."
+  },
+  "kuluu_mapping": {
+    "parse": "ffxi-dat parses op 0x3A into ParticleGeneratorDef::ring.",
+    "geometry": "kuluu-render particle_sim builds the ring strips from the setup for a distortion-model ring element and emits world-space vertices with the reference diffuse each frame.",
+    "pass": "kuluu-render distortion_ring draws them after post-processing: an exact copy of the frame, a 256x256 linear downsample, then the ring triangles. Each ring fragment computes min(1, encoded scene + min(1, 2 * d.rgb * copy) * alpha) in sRGB-encoded space and returns the linear change. An additive blend adds it to the frame, so HDR values the ring leaves alone stay as drawn.",
+    "known_deviations": "No depth test (the pass runs after post-processing, as the 0x22 fan pass does). Overlapping rings in one frame read the same copy and do not accumulate through a second copy."
+  },
+  "not_covered": "The mesh class (kind 0x1F with the same bit, Paralyze and Bind meshes) draws the same copy but twice with states not yet decoded. Bind's ring element returns through the same ring routine and uses this contract.",
+  "paired_check": {
+    "setup": "Local slot 2, Batallia Downs (105) near !pos -722 -17 113. Kuluu Shadenative (baseline menu profile, commit 299ffbed2 plus the additive ring blend); reference Shadecheck on pinned 4cb22de1, game 30261102_0. synmob at level 50 with spell list 0; castSpell(179) on Shadenative sent from Kuluu. The reference sees Monster -> other PC.",
+    "captures": "burst_capture b1 (299ffbed2, replace-style write) and b13 (additive blend). Reference ScreenCaptureKit 5-15 fps scaled to 640x360; Kuluu key-drive 8-12 fps at 2560x1440. Frames stay out of Git under build/implement-6f5f-w49/.",
+    "method": "Radial profile of mean RGB change against the frame 2.2 s after send, centred on the caster, radius in frame widths, both sides resized to 640x360.",
+    "reference": "b13: purple soft disk around the caster 3.65-3.88 s after send (next frame 4.65 s, ring gone). Change at radius 0.07 is +21/+13/+28 at 3.88 s; under +5 from radius 0.11. b1: purple glow 4.2-4.6 s.",
+    "kuluu_b13": "Purple soft disk around the caster 3.57-4.40 s after send. Its peak moves from radius 0.03 to 0.09 as the element scale grows. Change at 4.06 s is about +35/+22/+34 at radius 0.04-0.07 and +5/+4/+8 at 0.12. No polygon edge and no dark band.",
+    "kuluu_b1": "Ring 4.16-4.49 s with a hard 12-sided edge and a band inside it dimmer than the glow outside. The additive blend in b13 removes both.",
+    "timing": "Impact flash: reference 4.82 s, Kuluu 4.72 s (b13). Ring start 3.65 s against 3.57 s. The reference end lies between 3.88 and 4.65 s; Kuluu ends near 4.40 s.",
+    "not_measured": "One cast on the additive build only: an outside SIGTERM ended both Kuluu launches (exit 143, 20:38:21Z and 20:41:52Z). Kuluu shows a large crystal above the caster 4.06-4.56 s; the reference frame gap 3.88-4.65 s hides whether the reference draws it."
+  }
+}
