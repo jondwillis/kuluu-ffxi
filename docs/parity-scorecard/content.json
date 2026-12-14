@@ -458,6 +458,16 @@
   },
   {
    "family": "content",
+   "scenario": "Item description with an element icon (Pork cutlet, Items menu help): icon sits against its value",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.28",
+   "evidence": "docs/synergy-dialog-icon-observations.json (third_launch); frames build/implement-6f5f-w28/f r5_ref k4_kuluu ik2_kuluu, local only",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Text, order and wrap match. The reference draws the fire icon against '+20'; Kuluu leaves a one-cell gap after the glyph because TintedText spans draw glyph plus NBSP at body size. The chat-panel rows got the larger-glyph fix; the same fix in sync_tinted_text grew the line box 6 px, so it was reverted."
+  },
+  {
+   "family": "content",
    "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
    "status": "different",
    "bead": "kuluu-next-zdd.98",
