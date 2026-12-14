@@ -187,10 +187,12 @@ pub(super) fn decode_battle_message_lines(
         if let Some(lines) = compose_mes_basic(
             mes_basic,
             message_num,
-            &cas_name,
-            &tar_name,
-            cas_articleless,
-            tar_articleless,
+            BattleNames {
+                cas: &cas_name,
+                tar: &tar_name,
+                cas_articleless,
+                tar_articleless,
+            },
             numbers,
             &cas_name,
         ) {
@@ -221,10 +223,12 @@ pub(super) fn decode_battle_message_lines(
     if let Some(lines) = compose_mes_basic(
         mes_basic,
         message_num,
-        &cas_name,
-        &tar_name,
-        cas_articleless,
-        tar_articleless,
+        BattleNames {
+            cas: &cas_name,
+            tar: &tar_name,
+            cas_articleless,
+            tar_articleless,
+        },
         numbers,
         &sender,
     ) {
@@ -236,10 +240,12 @@ pub(super) fn decode_battle_message_lines(
     };
     let text = substitute_battle_placeholders(
         &raw,
-        &cas_name,
-        &tar_name,
-        cas_articleless,
-        tar_articleless,
+        BattleNames {
+            cas: &cas_name,
+            tar: &tar_name,
+            cas_articleless,
+            tar_articleless,
+        },
         data1,
         data2,
         message_num,
@@ -515,10 +521,12 @@ pub(super) fn decode_battle2_action(
                 let mut lines = build_battle2_line(
                     mes_basic,
                     num,
-                    &cas_name,
-                    &tar_name,
-                    cas_articleless,
-                    tar_articleless,
+                    BattleNames {
+                        cas: &cas_name,
+                        tar: &tar_name,
+                        cas_articleless,
+                        tar_articleless,
+                    },
                     amount,
                     cmd_arg,
                     cmd_no,
@@ -647,18 +655,31 @@ pub(super) fn decode_battle2_additional_effect(
     })
 }
 
+/// The caster and target names that battle text substitutes, with the flags
+/// that drop the leading article for each.
+#[derive(Clone, Copy)]
+pub(super) struct BattleNames<'a> {
+    pub(super) cas: &'a str,
+    pub(super) tar: &'a str,
+    pub(super) cas_articleless: bool,
+    pub(super) tar_articleless: bool,
+}
+
 pub(super) fn build_battle2_line(
     mes_basic: Option<&MesBasicTables>,
     message_num: u16,
-    cas_name: &str,
-    tar_name: &str,
-    cas_articleless: bool,
-    tar_articleless: bool,
+    names: BattleNames<'_>,
     amount: u32,
     action_id: u32,
     category: u8,
     numbers: [i64; sysmes::PARAM_SLOTS],
 ) -> Vec<ChatLine> {
+    let BattleNames {
+        cas: cas_name,
+        tar: tar_name,
+        cas_articleless,
+        tar_articleless,
+    } = names;
     let sender = if subject_is_tar(message_num) {
         tar_name
     } else {
@@ -667,10 +688,12 @@ pub(super) fn build_battle2_line(
     if let Some(lines) = compose_mes_basic(
         mes_basic,
         message_num,
-        cas_name,
-        tar_name,
-        cas_articleless,
-        tar_articleless,
+        BattleNames {
+            cas: cas_name,
+            tar: tar_name,
+            cas_articleless,
+            tar_articleless,
+        },
         numbers,
         sender,
     ) {
@@ -687,10 +710,12 @@ pub(super) fn build_battle2_line(
     };
     let text = substitute_battle_placeholders(
         &raw,
-        cas_name,
-        tar_name,
-        cas_articleless,
-        tar_articleless,
+        BattleNames {
+            cas: cas_name,
+            tar: tar_name,
+            cas_articleless,
+            tar_articleless,
+        },
         amount,
         0,
         message_num,
@@ -757,13 +782,16 @@ pub(super) fn trust_party_lines(
 pub(super) fn compose_mes_basic(
     mes_basic: Option<&MesBasicTables>,
     message_num: u16,
-    cas_name: &str,
-    tar_name: &str,
-    cas_articleless: bool,
-    tar_articleless: bool,
+    names: BattleNames<'_>,
     numbers: [i64; sysmes::PARAM_SLOTS],
     sender: &str,
 ) -> Option<Vec<ChatLine>> {
+    let BattleNames {
+        cas: cas_name,
+        tar: tar_name,
+        cas_articleless,
+        tar_articleless,
+    } = names;
     let tables = mes_basic?;
     let table = &tables.dat;
     let index = message_num as usize;
@@ -1543,15 +1571,18 @@ pub(super) fn replace_named_token(s: &str, tok: &str, name: &str, articleless: b
 
 pub(super) fn substitute_battle_placeholders(
     raw: &str,
-    cas_name: &str,
-    tar_name: &str,
-    cas_articleless: bool,
-    tar_articleless: bool,
+    names: BattleNames<'_>,
     data1: u32,
     data2: u32,
     message_num: u16,
     action_id: Option<u32>,
 ) -> String {
+    let BattleNames {
+        cas: cas_name,
+        tar: tar_name,
+        cas_articleless,
+        tar_articleless,
+    } = names;
     let mut s = raw.to_string();
 
     for tag in ["<user>", "<attacker>", "<caster>", "<entity>"] {

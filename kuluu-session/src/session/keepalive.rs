@@ -960,16 +960,7 @@ impl<'a> Keepalive<'a> {
                 .await;
             }
             for trigger in std::mem::take(&mut self.ctx.mog.zone_in_triggers) {
-                let Some(trigger) = queue_event_actor_load(
-                    trigger,
-                    &mut self.dialog_session,
-                    &self.ctx.pending_event_end,
-                    self.ctx.self_act_index,
-                    &self.ctx.kind_cache,
-                    &mut self.event_actor_load,
-                    &mut self.ctx.cutscene,
-                    &self.event_tx,
-                ) else {
+                let Some(trigger) = self.queue_event_actor_load(trigger) else {
                     continue;
                 };
                 self.dialog_session
@@ -1539,16 +1530,7 @@ impl<'a> Keepalive<'a> {
             {
                 self.dialog_session
                     .set_start_strings(event_start_strings(&sub));
-                let Some(trigger) = queue_event_actor_load(
-                    trigger,
-                    &mut self.dialog_session,
-                    &self.ctx.pending_event_end,
-                    self.ctx.self_act_index,
-                    &self.ctx.kind_cache,
-                    &mut self.event_actor_load,
-                    &mut self.ctx.cutscene,
-                    &self.event_tx,
-                ) else {
+                let Some(trigger) = self.queue_event_actor_load(trigger) else {
                     return true;
                 };
                 self.dialog_session
@@ -1748,6 +1730,84 @@ impl<'a> Keepalive<'a> {
                     }
                 }
             }
+        }
+    }
+
+    /// Queues the actor load for an event trigger. Returns the trigger
+    /// unchanged while another event or load runs, or before the own actor
+    /// index is known.
+    fn queue_event_actor_load(&mut self, trigger: EventTrigger) -> Option<EventTrigger> {
+        if self.event_actor_load.is_some()
+            || in_event(&self.dialog_session, &self.ctx.pending_event_end)
+        {
+            return Some(trigger);
+        }
+        let participants = self
+            .dialog_session
+            .event_participants(trigger.event_zone, trigger.event_id);
+        let Some(own) = self.ctx.self_act_index else {
+            return Some(trigger);
+        };
+        let now = std::time::Instant::now();
+        let mut load = EventActorLoad::new(trigger, participants, now);
+        if load.all_present(own, |index| entity_present(&self.ctx.kind_cache, index)) {
+            load.schedule_start_pass(now);
+        }
+        // The reference enters event mode on the trigger: it hid the compass and
+        // clock within a second of `!cs 758`, while this load ran for six.
+        self.ctx.cutscene.start(
+            crate::event_dialog::agent_event_id(load.trigger.unique_no, load.trigger.event_id),
+            &self.event_tx,
+        );
+        self.event_actor_load = Some(load);
+        None
+    }
+
+    /// Sends the 0x05E MAPRECT that leaves the Mog House by `kind`, or reports
+    /// an error while the own actor index is unknown.
+    async fn send_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
+        let Some(act_index) = self.ctx.self_act_index else {
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: "MogHouseExit before self ActIndex known".into(),
+            });
+            return;
+        };
+        let (exit_bit, exit_mode) = kind.wire_pair();
+        tracing::info!(
+            ?kind,
+            exit_bit,
+            exit_mode,
+            pos = format!(
+                "({:.2},{:.2},{:.2})",
+                self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y, self.ctx.self_pos.pos.z,
+            ),
+            "sending 0x05E MAPRECT (zmrq mog-house exit)",
+        );
+        let payload = build_subpacket_maprect_mh_exit(
+            self.sub_seq,
+            exit_bit,
+            exit_mode,
+            self.ctx.self_pos.pos.x,
+            self.ctx.self_pos.pos.y,
+            self.ctx.self_pos.pos.z,
+            act_index,
+        );
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                &payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "mog-house exit MAPRECT send failed");
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("MogHouseExit send: {e}"),
+            });
+        } else {
+            self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
         }
     }
 

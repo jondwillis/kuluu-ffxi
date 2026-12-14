@@ -27,8 +27,10 @@ fn upsert_with_bt(
         kind,
         act_index,
         bt_target_id,
-        crate::state::BASE_PACKET_SPEED,
-        crate::state::BASE_PACKET_SPEED,
+        (
+            crate::state::BASE_PACKET_SPEED,
+            crate::state::BASE_PACKET_SPEED,
+        ),
     )
 }
 
@@ -39,9 +41,9 @@ fn upsert_with_speed(
     kind: EntityKind,
     act_index: u16,
     bt_target_id: u32,
-    speed: u8,
-    speed_base: u8,
+    speeds: (u8, u8),
 ) -> AgentEvent {
+    let (speed, speed_base) = speeds;
     AgentEvent::EntityUpserted {
         entity: Entity {
             id,
@@ -2356,8 +2358,7 @@ fn pathing_suppresses_move_when_server_speed_is_zero() {
         EntityKind::Pc,
         1,
         0,
-        0,
-        40,
+        (0, 40),
     ));
     r.handle_command(AgentCommand::PathTo {
         x: 10.0,
@@ -2385,8 +2386,7 @@ fn step_for(speed: u8, mounted: bool) -> f32 {
         EntityKind::Pc,
         1,
         0,
-        speed,
-        40,
+        (speed, 40),
     ));
     if mounted {
         r.observe_event(&AgentEvent::SelfServerStatus {
@@ -2443,8 +2443,7 @@ fn follow_suppresses_step_when_server_speed_is_zero() {
         EntityKind::Pc,
         1,
         0,
-        0,
-        40,
+        (0, 40),
     ));
 
     r.observe_event(&upsert(

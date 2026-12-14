@@ -43,7 +43,7 @@ pub(super) async fn pbx_result(
                             next,
                             sub_seq,
                             server_last_seq,
-                            &event_tx,
+                            event_tx,
                         )
                         .await;
                         return;
@@ -108,7 +108,7 @@ pub(super) async fn pbx_result(
                 }
             }
             for op in &out.sends {
-                send_pbx(map, op, sub_seq, server_last_seq, &event_tx).await;
+                send_pbx(map, op, sub_seq, server_last_seq, event_tx).await;
             }
             if out.settled && dbox.open().is_none() && !dbox.reopening() {
                 if let Some(dialog) = local_menu.resume() {
@@ -120,7 +120,6 @@ pub(super) async fn pbx_result(
             tracing::warn!(error = ?e, "could not decode 0x04B PBX_RESULT");
         }
     }
-    return;
 }
 
 /// Feeds a server-message fragment to the fetch and sends the next request when it asks for one.
@@ -155,7 +154,6 @@ pub(super) async fn server_message_fragment(
             }
         }
     }
-    return;
 }
 
 /// Applies an auction-house packet and sends the work-check it asks for.
@@ -186,5 +184,4 @@ pub(super) async fn auction_packet(
         }
         Err(e) => warn_decode_err(sub.opcode, e),
     }
-    return;
 }

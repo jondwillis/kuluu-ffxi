@@ -1545,16 +1545,14 @@ pub(crate) fn build_subpacket_event_position(
 // (GP_CLI_COMMAND_EVENTENDXZY::process).
 pub(crate) fn build_subpacket_event_end_xzy(
     sync: u16,
-    unique_no: u32,
-    x: f32,
-    y: f32,
-    z: f32,
-    dir: u8,
-    end_para: u32,
-    act_index: u16,
+    identity: (u32, u16, u16),
     event_zone: u16,
-    event_id: u16,
+    end_para: u32,
+    xyz: [f32; 3],
+    dir: u8,
 ) -> Vec<u8> {
+    let (unique_no, act_index, event_id) = identity;
+    let [x, y, z] = xyz;
     let mut buf = vec![0u8; 32];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::EVENT_END_XZY,

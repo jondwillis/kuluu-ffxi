@@ -355,17 +355,7 @@ impl Keepalive<'_> {
             }
             crate::local_menu::Advance::Exit(kind) => {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
-                send_mog_house_exit(
-                    self.map,
-                    kind,
-                    self.ctx.self_pos,
-                    self.ctx.self_act_index,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &mut self.pending_maprect,
-                    &self.event_tx,
-                )
-                .await;
+                self.send_mog_house_exit(kind).await;
             }
             crate::local_menu::Advance::ChangeJob { main_job, sub_job } => {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);

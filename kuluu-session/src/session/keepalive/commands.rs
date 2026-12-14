@@ -738,17 +738,7 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::MogHouseExit { kind } => {
-                send_mog_house_exit(
-                    self.map,
-                    kind,
-                    self.ctx.self_pos,
-                    self.ctx.self_act_index,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &mut self.pending_maprect,
-                    &self.event_tx,
-                )
-                .await;
+                self.send_mog_house_exit(kind).await;
             }
             AgentCommand::ChangeJob { main_job, sub_job } => {
                 // Never update job state optimistically: LSB validation
