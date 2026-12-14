@@ -443,6 +443,21 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::RequestMapMarkers => {
+                let payload = build_subpacket_map_markers_req(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "map marker request failed");
+                }
+            }
             AgentCommand::RequestEmoteList => {
                 let payload = build_subpacket_emote_list_req(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

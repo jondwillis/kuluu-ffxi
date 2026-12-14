@@ -104,6 +104,9 @@ pub(super) fn handle(
             if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
             }
+            if let Ok(Some(words)) = ffxi_proto::map_marker_masks::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::MapMarkerMasksReceived { words });
+            }
             if let Ok(Some(merit)) = ffxi_proto::progression::MeritBalances::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::MeritBalancesReceived { merit });
             }

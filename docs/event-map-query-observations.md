@@ -391,6 +391,29 @@ These come from the coordinator: pin `feca21f0`, build `30261006_0`, baseline pr
 - The zone-level list hides the crystal in use.
 - Event start: c2s 0x05B option 8 after s2c 0x034, answered by an all-zero s2c 0x05C.
 
+## Survival Guide preview ticks and the registration masks (kuluu-next-f6s0.20.23)
+
+Question: does the Survival Guide destination preview draw every Home Point of the map, or only the registered ones?
+
+Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026-12-14):
+
+- Fixture: character with `homepoints` first byte 0x13 (bits 0, 1 and 4 set) and every `survivals` bit set, at zone 234.
+- Northern San d'Oria has three Home Point markers (ids 4, 5 and 98). Only id 4 has a registration bit here.
+- The reference preview of Northern San d'Oria draws one blue tick plus the Survival Guide label.
+- Kuluu before the change drew four blue ticks. Kuluu after the change draws one blue tick at the same place.
+- So the reference draws only registered Home Points. A Home Point's registration bit index equals its marker id, matching the region layout in R8 and R9 above.
+- The reference also draws one small yellow-green tick near Parade Ground. Kuluu does not draw it. It is not explained.
+
+Kuluu behavior now:
+
+- c2s 0x114 (MAP_MARKERS, header only) is sent when a marker row first appears in a dialog and no masks are known.
+- s2c 0x063 type 6 carries the mask block at body offset 4. `ffxi_proto::map_marker_masks` decodes it, and the session publishes it as `SceneSnapshot.map_marker_masks`.
+- Until the block arrives, every region reads as all clear. The preview reloads its ticks when the masks change.
+
+Frames (not committed): `j0_ref.png` and `j0_kuluu.png` (before), `k11_kuluu` (after), under the worker scratch directory `build/implement-6f5f-w17/f/`.
+
+Golden: none recorded. The raw type 6 payload is not exposed by either side's state dump, so there is no shared state to compare. The database bytes are the only readback.
+
 ## Unresolved questions
 
 1. The window's visible-row limit. The cursor setter keeps a 3-row margin, but the display height rule (question plus 3 rows, or plus 2) was not traced.

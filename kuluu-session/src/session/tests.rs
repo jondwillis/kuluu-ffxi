@@ -848,6 +848,20 @@ fn motion_packet_layout_matches_lsb_struct() {
     assert_eq!(&buf[14..16], &[0, 0], "padding00");
 }
 
+/// c2s 0x114 MAP_MARKERS is header-only (4 bytes, 1 word).
+#[test]
+fn map_markers_req_is_header_only() {
+    let buf = build_subpacket_map_markers_req(0x2345);
+    assert_eq!(buf.len(), 4);
+    let id_and_size = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(
+        id_and_size & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::MAP_MARKERS
+    );
+    assert_eq!(id_and_size >> 9, 1, "size_words");
+    assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x2345, "sync");
+}
+
 /// c2s 0x119 GP_CLI_COMMAND_EMOTE_LIST is header-only (4 bytes, 1 word).
 #[test]
 fn emote_list_req_is_header_only() {

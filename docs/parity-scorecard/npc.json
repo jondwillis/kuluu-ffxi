@@ -3917,9 +3917,9 @@
    "scenario": "Survival Guide: destination map sheet markers",
    "status": "matched",
    "bead": "kuluu-next-f6s0.20.22",
-   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json; Kuluu frame artifacts/build-implement-d933-w16/f/w3_kuluu.png at commit 09acec915 vs stored reference e1_ref.png",
+   "evidence": "docs/survival-guide-cancel-paths-paired-observations-d933-w15-20261213.json; Kuluu frame artifacts/build-implement-d933-w16/f/w3_kuluu.png at commit 09acec915 vs stored reference e1_ref.png; partial registration re-trial 2026-12-14: docs/event-map-query-observations.md section \"Survival Guide preview ticks and the registration masks\"; reference frame j0_ref.png (one tick with 1 of 3 Home Points registered) vs Kuluu k11_kuluu.png after the fix (one tick)",
    "identity": "november",
-   "reason": "Fresh Kuluu frame draws the Survival Guide label at the guide, four ticks at the reference offsets and the faint name watermark; the map sits about 20 px lower and the ticks are smaller than the reference arrows, within tolerance."
+   "reason": "Fresh Kuluu frame draws the Survival Guide label at the guide, four ticks at the reference offsets and the faint name watermark; the map sits about 20 px lower and the ticks are smaller than the reference arrows, within tolerance. Only registered Home Points draw a tick: with 1 of 3 registered the reference and Kuluu both draw one blue tick. The reference also draws a yellow-green tick near Parade Ground that Kuluu lacks."
   },
   {
    "family": "npc",

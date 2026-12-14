@@ -41,6 +41,7 @@ pub mod launcher_backdrop;
 pub mod launcher_ui;
 pub mod locked_camera;
 pub mod logout_flow;
+pub mod map_marker_request;
 pub mod map_ownership_notice;
 mod menu_right_click;
 pub mod model_viewer;

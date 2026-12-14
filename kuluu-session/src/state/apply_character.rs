@@ -76,6 +76,12 @@ impl SessionState {
                 *slot = Some(record.words);
                 changed
             }
+            AgentEvent::MapMarkerMasksReceived { words } => {
+                let next = Some(kuluu_snapshot::MapMarkerMasks { words: *words });
+                let changed = self.map_marker_masks != next;
+                self.map_marker_masks = next;
+                changed
+            }
             AgentEvent::MeritBalancesReceived { merit } => {
                 let next = Some(kuluu_snapshot::MeritValues {
                     limit_points: merit.limit_points,

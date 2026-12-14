@@ -219,7 +219,8 @@ pub use self_chat::*;
 // v125: SceneSnapshot.event_scene_sub_area and CutsceneCue::SceneSubArea (0x75 case 0).
 // v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
-pub const PROTOCOL_VERSION: u32 = 127;
+// v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
+pub const PROTOCOL_VERSION: u32 = 128;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1681,6 +1682,10 @@ pub struct SceneSnapshot {
     /// The Merit and Job Point balances received this session.
     #[serde(default)]
     pub progression: ProgressionValues,
+    /// The map marker registration masks of s2c 0x063 type 6; None until
+    /// they arrive.
+    #[serde(default)]
+    pub map_marker_masks: Option<MapMarkerMasks>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -4274,6 +4279,7 @@ mod tests {
             linkshell_roster: LinkshellRosterView::default(),
             player_search: PlayerSearchView::default(),
             progression: ProgressionValues::default(),
+            map_marker_masks: None,
         }
     }
 
@@ -4527,7 +4533,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 127;
+        const VERSION: u32 = 128;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5023,6 +5029,7 @@ mod tests {
             "zones_visited",
             "roe_active_log",
             "unity_info",
+            "map_marker_masks",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -5569,6 +5576,40 @@ pub struct UnityInfoValues {
     pub points: [Option<[u32; 12]>; 2],
 }
 
+/// The registration masks of s2c 0x063 type 6, one dword per 32 bits.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MapMarkerMasks {
+    pub words: [u32; 16],
+}
+
+impl MapMarkerMasks {
+    /// Map marker categories whose registration the server sends, with the
+    /// first dword of their region in the mask block and the bits in it.
+    const REGIONS: [(u16, usize, u32); 6] = [
+        (0, 0, 128),
+        (1, 12, 32),
+        (2, 4, 128),
+        (3, 8, 128),
+        (9, 13, 32),
+        (10, 14, 32),
+    ];
+
+    /// Whether the marker with registration bit `bit` of `category` is
+    /// registered. Categories the server never registers (Beginner,
+    /// ZoneChange, Atmos, Up, Down, Ethereal Ingress) are always registered;
+    /// a bit past its region is not.
+    pub fn registered(&self, category: u16, bit: u16) -> bool {
+        let Some((_, first, bits)) = Self::REGIONS.iter().find(|(c, ..)| *c == category) else {
+            return true;
+        };
+        let bit = u32::from(bit);
+        if bit >= *bits {
+            return false;
+        }
+        self.words[first + (bit / 32) as usize] >> (bit % 32) & 1 == 1
+    }
+}
+
 /// The balances of s2c 0x063 types 2 and 5. A field stays None until its
 /// packet arrives, so an unreceived balance differs from a zero one.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -5644,6 +5685,27 @@ impl UnityInfoValues {
         // The reference rank lookup gives 0 when every list shows 0 points.
         let rank = if any_points { greater + 1 } else { 0 };
         Some(UnityStanding { rank, points })
+    }
+}
+
+#[cfg(test)]
+mod map_marker_mask_tests {
+    use super::*;
+
+    #[test]
+    fn each_category_reads_its_own_region() {
+        let mut masks = MapMarkerMasks::default();
+        masks.words[0] = 0x13;
+        masks.words[5] = 1 << 3;
+        masks.words[12] = 1;
+        assert!(masks.registered(0, 0) && masks.registered(0, 1) && masks.registered(0, 4));
+        assert!(!masks.registered(0, 5) && !masks.registered(0, 98));
+        assert!(masks.registered(2, 32 + 3) && !masks.registered(2, 3));
+        assert!(masks.registered(1, 0) && !masks.registered(1, 32));
+        assert!(
+            masks.registered(4, 77),
+            "Beginner markers are always registered"
+        );
     }
 }
 
