@@ -51,5 +51,12 @@
     "reading": "The white disc is the gr00 draw. Its gain and inputs match the model, so the difference is where or when the reference shows it: the reference crystal (ic00) may outlive gr00's first frames and hide it by depth, or gr00 may draw later or smaller there."
   },
   "next_check": "Reference census at the full rate (reference_particle_census.py every frame from +4.9 s to +5.4 s) for ic00 end and gr00 start; then an FFXI_DRAWLOG frame at gr00 age 0 to 2 for the ic00 Z-write and the gr00 Z-func. Compare with the Kuluu draw order and depth state for the same frame.",
-  "verdict": "Blizzaga cast flash stays different (needs-fix). The disc is the gr00 draw; its stage gain and inputs equal the reference model. The open question is the ic00 lifetime or the depth state."
+  "verdict": "Blizzaga cast flash stays different (needs-fix). The disc is the gr00 draw; its stage gain and inputs equal the reference model. The open question is the ic00 lifetime or the depth state.",
+  "reference_drawlog_w37": {
+    "actor": "implement-6f5f-w37",
+    "method": "Reference refdl build with scripts/reference-patches/drawlog-frames.patch, local slot 2, zone 105, Synmob 17209344 (model 9, pool 437). Capture c1: 3 x 40 consecutive frames armed 4.0 s after the Blizzaga GM line, about 28 fps. Captures are private, under build/implement-6f5f-w37/dl.",
+    "additive_particle_state": "Every transient burst texture in c1 (97c8 256x32, 97e8 128x128, 4848 128x64, 9808 and 9828 64x64, 4928 64x32, 49e8 32x32) draws with blend SRCALPHA/ONE, Z test on with LESSEQUAL (func 4), Z write off, alpha test on with func ALWAYS, fog on, cull 1. Stage 0 modulates texture by vertex diffuse (0x80808080 or 0x80c8c8c8). Stage 1 modulates the result by TFACTOR for colour and alpha; TFACTOR carries the element colour and alpha.",
+    "kuluu_comparison": "Kuluu particle material uses depth compare GreaterEqual (reverse Z, the same test as LESSEQUAL) and takes depth write from the DAT key, which is false for gr00. The gr00 depth state therefore agrees with the reference additive state.",
+    "not_yet_observed": "c1 starts after ic00 and the first gr00 frames, so ic00 Z write and the ic00/gr00 draw order remain unrecorded. Later casts in the same session (c3, cb5, cb6, cb7) landed damage but ran no ice1 generator on either client; the reference also ran no eis3 generator."
+  }
 }
