@@ -89,6 +89,8 @@ pub mod spell_catalog;
 pub mod teleport_body;
 pub use graphics::settings as graphics_settings;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod area_effect_indicator;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod camera_shake;
 pub mod elevators;
 pub mod entity_typography;
@@ -320,13 +322,16 @@ pub struct WorldPresentationPlugins;
 
 impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>()
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)
-            .add(target_ring::TargetRingPlugin)
+            .add(target_ring::TargetRingPlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(area_effect_indicator::AreaEffectIndicatorPlugin);
+        group
     }
 }
 
