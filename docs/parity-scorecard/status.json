@@ -183,21 +183,19 @@
   {
    "family": "status",
    "scenario": "Status rows: Merit Points and Job Points enabled with the unlock key items",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-d; artifacts/parity-survey-61fc/w15/pairs/st1.png and mp2.png confirm row states and Merit Points entry",
-   "reason_class": "needs-fix",
-   "reason": "With the unlock key items the reference lists Merit Points and Job Points as active rows that open their menus; Kuluu keeps both rows dim.",
+   "evidence": "paired trial 2026-12-13 local server, Kuluu 53268301f: build/implement-d933-w21/p/m_root_ref.png vs m_root_kuluu.png, m_raise_ref.png vs m_raise_kuluu.png (kuluu-next-f6s0.23.1)",
+   "reason": "Both rows open their menus with the unlock key items in the paired trial.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Merit Points: Categories / Mode Switch menu and sidebar readouts",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-e.png",
-   "reason_class": "needs-fix",
-   "reason": "With the unlock and points present, the reference opened Categories and Mode Switch and showed Limit and Merit Points. Kuluu kept Merit Points dim.",
+   "evidence": "paired trial 2026-12-13 local server, Kuluu 53268301f: build/implement-d933-w21/p/m_root_ref.png vs m_root_kuluu.png, m_raise_ref.png vs m_raise_kuluu.png (kuluu-next-f6s0.23.1)",
+   "reason": "Root page matches: Categories and Mode Switch rows, help text, sidebar Limit Points 0/10000 and Merit Points 30/30 P.",
    "identity": "november"
   },
   {
@@ -213,11 +211,10 @@
   {
    "family": "status",
    "scenario": "Merit Points: refusal outside the Mog House",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-h.png",
-   "reason_class": "needs-fix",
-   "reason": "Selecting a merit increase outdoors produced the reference Mog House refusal. Kuluu could not reach that action because its Merit Points row stayed dim.",
+   "evidence": "paired trial 2026-12-13 local server, Kuluu 53268301f: build/implement-d933-w21/p/m_root_ref.png vs m_root_kuluu.png, m_raise_ref.png vs m_raise_kuluu.png (kuluu-next-f6s0.23.1)",
+   "reason": "Raise outdoors prints the same Mog House refusal line in both.",
    "identity": "november"
   },
   {

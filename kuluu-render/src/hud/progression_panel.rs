@@ -9,11 +9,8 @@ use bevy::prelude::*;
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
 
-const PANEL_WIDTH: Length = Length::points(366.0);
-const ROW_HEIGHT: Length = Length::points(22.0);
+const ROW_HEIGHT: Length = Length::points(16.0);
 const PADDING: Length = Length::points(8.0);
-/// Distance from the screen bottom, which clears the help bar.
-const BOTTOM_CLEARANCE: Length = Length::points(96.0);
 
 /// What the panel shows. An empty view draws nothing.
 #[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
@@ -46,6 +43,7 @@ fn update_surface(
     mut commands: Commands,
     view: Res<ProgressionPanelView>,
     surfaces: Query<(Entity, &Surface)>,
+    sidebars: Query<Entity, With<super::status_sidebar::StatusSidebar>>,
 ) {
     let wanted = (!view.is_empty()).then(|| view.clone());
     if surfaces
@@ -61,39 +59,45 @@ fn update_surface(
     let Some(view) = wanted else {
         return;
     };
+    let Ok(sidebar) = sidebars.single() else {
+        return;
+    };
     let (mut node, background, border) = chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = space::MARGIN.val();
-    node.bottom = BOTTOM_CLEARANCE.val();
-    node.width = PANEL_WIDTH.val();
+    node.width = space::PANEL_WIDTH.val();
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::all(PADDING.val());
+    // The reference stacks the readouts under the Status identity panel.
     commands
         .spawn((
-            crate::components::InGameEntity,
             Surface(view.clone()),
             CoversCompassClock,
             node,
             background,
             border,
-            GlobalZIndex(style::WINDOW_Z),
         ))
+        .insert(ChildOf(sidebar))
         .with_children(|panel| {
             for (label, value) in &view.counters {
                 panel
                     .spawn(Node {
-                        flex_direction: FlexDirection::Row,
-                        justify_content: JustifyContent::SpaceBetween,
-                        min_height: ROW_HEIGHT.val(),
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::FlexEnd,
+                        min_height: ROW_HEIGHT.times(2.0).val(),
                         ..default()
                     })
                     .with_children(|row| {
-                        for text in [label, value] {
+                        for (text, align) in
+                            [(label, AlignSelf::FlexStart), (value, AlignSelf::FlexEnd)]
+                        {
                             row.spawn((
                                 Text::new(text.clone()),
                                 style::text_font(text_size::BODY),
                                 style::text_outline(),
                                 TextColor(theme::TEXT),
+                                Node {
+                                    align_self: align,
+                                    ..default()
+                                },
                             ));
                         }
                     });
@@ -129,6 +133,8 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<ProgressionPanelView>()
             .add_systems(Update, update_surface);
+        app.world_mut()
+            .spawn(super::super::status_sidebar::StatusSidebar);
         app
     }
 
