@@ -897,9 +897,14 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::StatusIcons => {
-            (buff_bar_content(&scene.snapshot, s.status_cursor), false)
-        }
+        InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::StatusIcons => (
+            buff_bar_content(
+                &scene.snapshot,
+                s.status_cursor,
+                sources.status_icons.as_deref(),
+            ),
+            false,
+        ),
         InputMode::Check => (
             check.target_id.map(|id| BarContent {
                 title: crate::hud::check_view::target_name(&scene.snapshot, id),
@@ -1193,6 +1198,7 @@ pub struct HelpSources<'w> {
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
     automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
+    status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
 }
 
 impl HelpSources<'_> {
@@ -1296,11 +1302,15 @@ struct BarContent {
     hint: String,
 }
 
-/// Retail's status window names the highlighted buff in the top bar. We mirror
-/// it while the F-cycle cursor sits on the ribbon: title "Status", a
-/// position/total counter, and the buff's name (from the scraped effect table)
-/// as the help line. Returns `None` when the player has no active effects.
-fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Option<BarContent> {
+/// The reference titles the bar with the highlighted effect's name and prints
+/// its description beneath, with no position counter. The description comes
+/// from the status DAT the ribbon already loaded; until then the hint is empty.
+/// Returns `None` when the player has no active effects.
+fn buff_bar_content(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    cursor: usize,
+    icons_dat: Option<&crate::hud::status_ribbon::StatusIconCache>,
+) -> Option<BarContent> {
     let icons = &snap.status_icons;
     if icons.is_empty() {
         return None;
@@ -1309,9 +1319,11 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
     let icon = icons[cursor];
     let name = ffxi_vocab::status_names::lookup(icon).unwrap_or("(Unknown effect)");
     Some(BarContent {
-        title: menu::menu_title(MenuKind::Status).to_string(),
-        counter: Some((cursor + 1, icons.len())),
-        hint: name.to_string(),
+        title: name.to_string(),
+        counter: None,
+        hint: icons_dat
+            .and_then(|cache| cache.description(icon))
+            .unwrap_or_default(),
     })
 }
 
@@ -2032,10 +2044,10 @@ mod tests {
             status_icons: vec![40, 41],
             ..Default::default()
         };
-        let c = buff_bar_content(&snap, 1).expect("has effects");
-        assert_eq!(c.title, "Status");
-        assert_eq!(c.counter, Some((2, 2)));
-        assert_eq!(c.hint, "Shell");
+        let c = buff_bar_content(&snap, 1, None).expect("has effects");
+        assert_eq!(c.title, "Shell");
+        assert_eq!(c.counter, None, "the baseline bar prints no N/M counter");
+        assert_eq!(c.hint, "");
     }
 
     #[test]
@@ -2105,8 +2117,8 @@ mod tests {
             .unwrap()
             .0
             .clone();
-        assert_eq!(title, "Status");
-        assert_eq!(hint, "Shell", "cursor 1 names the second effect");
+        assert_eq!(title, "Shell", "cursor 1 names the second effect");
+        assert_eq!(hint, "", "no status DAT loaded, so no description");
     }
 
     /// A profile without the auction owners leaves no auction state; the bar
@@ -2142,9 +2154,9 @@ mod tests {
             ..Default::default()
         };
         // Cursor past the end (e.g. a buff expired) clamps to the last slot.
-        assert_eq!(buff_bar_content(&snap, 9).unwrap().hint, "Protect");
+        assert_eq!(buff_bar_content(&snap, 9, None).unwrap().title, "Protect");
         let empty = SceneSnapshot::default();
-        assert!(buff_bar_content(&empty, 0).is_none());
+        assert!(buff_bar_content(&empty, 0, None).is_none());
     }
     #[test]
     fn plugin_owns_one_toolbar_and_updates_capacity_without_stale_content() {

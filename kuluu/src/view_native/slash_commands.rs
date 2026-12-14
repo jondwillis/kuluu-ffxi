@@ -6462,17 +6462,15 @@ pub(crate) mod tests {
 
     #[test]
     fn help_command_returns_multiline_listing() {
-        {
-            let slash = "/?";
-            let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
-            match out {
-                SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
-                    assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
-                    assert!(s.contains("/follow"), "{slash} missing /follow");
-                    assert!(s.contains("/help"), "{slash} missing /help self-reference");
-                }
-                other => panic!("expected SystemMessage from {slash}, got {other:?}"),
+        let slash = "/?";
+        let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
+        match out {
+            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
+                assert!(s.starts_with("=== Retail commands"), "{slash}: {s}");
+                assert!(s.contains("/follow"), "{slash} missing /follow");
+                assert!(s.contains("/help"), "{slash} missing /help self-reference");
             }
+            other => panic!("expected SystemMessage from {slash}, got {other:?}"),
         }
     }
 
