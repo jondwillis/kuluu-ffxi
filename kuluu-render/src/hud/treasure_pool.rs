@@ -42,7 +42,7 @@ impl Plugin for TreasurePoolListPlugin {
 pub const POOL_ROWS: usize = 10;
 
 const ROW_HEIGHT_PX: f32 = 16.0;
-const PANEL_WIDTH_PX: f32 = 260.0;
+const TREASURE_PANEL_WIDTH_PX: f32 = 260.0;
 
 #[derive(Component)]
 pub struct TreasurePoolPanel;
@@ -67,7 +67,7 @@ pub fn spawn_treasure_pool(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 left: pt(12.0),
                 bottom: pt(240.0),
-                width: pt(PANEL_WIDTH_PX),
+                width: pt(TREASURE_PANEL_WIDTH_PX),
                 padding: UiRect::axes(pt(8.0), pt(4.0)),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,

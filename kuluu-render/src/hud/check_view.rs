@@ -9,7 +9,7 @@
 //! Equipment window uses, since both windows show the same 16 SAVE_EQUIP_KIND
 //! slots and must not drift apart.
 
-use crate::hud::style::pt;
+use crate::hud::style::{self, pt};
 use bevy::prelude::*;
 
 use crate::equip_slot::EquipmentIndex;
@@ -92,8 +92,6 @@ impl CheckTarget {
     }
 }
 
-/// Detail lines under the focused slot's item name.
-const DETAIL_ROWS: usize = 8;
 const SHELL_ICON_SIZE: crate::hud::style::Length = crate::hud::style::Length::points(16.0);
 /// Stand-in while the checked entity is not (or no longer) in the scene.
 const UNKNOWN_NAME: &str = "???";
@@ -280,7 +278,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                     ));
                     h.spawn((CheckDetailBadges, DetailBadges::inline()));
                 });
-                for i in 0..DETAIL_ROWS {
+                for i in 0..style::DETAIL_ROWS_COMPACT {
                     spawn_text(p, CheckRole::DetailRow(i), 12.0, theme::TEXT);
                 }
             });
@@ -288,16 +286,10 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: CheckRole, size: f32, color: Color) {
-    p.spawn((
-        CheckText(role),
-        Text::new(""),
-        text_font(size),
-        TextColor(color),
-        Node {
-            display: Display::None,
-            ..default()
-        },
-    ));
+    style::spawn_text(p, CheckText(role), size, color).insert(Node {
+        display: Display::None,
+        ..default()
+    });
 }
 
 /// Everything the window renders, resolved once per update from the snapshot.

@@ -561,6 +561,22 @@ pub fn text_font(size: impl Into<FontSize>) -> TextFont {
     }
 }
 
+/// Empty text entity tagged with `marker`; a screen fills it each frame.
+/// Callers chain `.insert(..)` for layout such as no-wrap or hidden display.
+pub fn spawn_text<'a>(
+    parent: &'a mut ChildSpawnerCommands,
+    marker: impl Bundle,
+    size: f32,
+    color: Color,
+) -> EntityCommands<'a> {
+    parent.spawn((marker, Text::new(""), text_font(size), TextColor(color)))
+}
+
+/// Detail rows in the tall item cards (equipment and item screens).
+pub const DETAIL_ROWS: usize = 10;
+/// Detail rows in the compact cards (auction, check, delivery).
+pub const DETAIL_ROWS_COMPACT: usize = 8;
+
 /// Dark one-pixel edge under HUD text. The reference draws status text with a
 /// dark outline, which keeps values readable over bright bars and scenes
 /// (docs/hud-reference-baseline.md, kuluu-next-q7y.2).

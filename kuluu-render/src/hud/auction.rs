@@ -1514,7 +1514,6 @@ pub struct AuctionRowActivated {
     pub slot: usize,
 }
 
-const DETAIL_ROWS: usize = 8;
 const DETAIL_ICON: style::Length = style::Length::points(32.0);
 const LEFT_COL_W: style::Length = style::Length::points(340.0);
 
@@ -1712,7 +1711,7 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
         spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
         h.spawn((AhDetailBadges, DetailBadges::inline()));
     });
-    for i in 0..DETAIL_ROWS {
+    for i in 0..style::DETAIL_ROWS_COMPACT {
         spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
     }
 }
@@ -1720,12 +1719,7 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
 pub const CURRENT_GIL_LABEL: &str = "Current Gil";
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
-    p.spawn((
-        AhText(role),
-        Text::new(""),
-        text_font(size),
-        TextColor(color),
-    ));
+    style::spawn_text(p, AhText(role), size, color);
 }
 
 /// One row of the item list. The list draws every row; a row without an

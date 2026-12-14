@@ -8,7 +8,7 @@
 //! Rendering reads the snapshot + [`DeliveryScreenState`]; the native input
 //! layer drives focus and emits the delivery `AgentCommand`s.
 
-use crate::hud::style::pt;
+use crate::hud::style::{self, pt};
 use bevy::prelude::*;
 use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnapshot};
 
@@ -784,8 +784,6 @@ pub(crate) struct DeliveryFrame(FrameId);
 #[derive(Component)]
 pub(crate) struct DeliveryRowBar(usize);
 
-const DETAIL_ROWS: usize = 8;
-
 const RECIPIENT_FIELD_HEIGHT_PX: f32 = 24.0;
 const RECIPIENT_FIELD_BG: Color = Color::srgba(0.0, 0.02, 0.35, 0.9);
 
@@ -944,7 +942,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                     ));
                                     head.spawn((DeliveryDetailBadges, DetailBadges::inline()));
                                 });
-                                for i in 0..DETAIL_ROWS {
+                                for i in 0..style::DETAIL_ROWS_COMPACT {
                                     spawn_row_hidden(card, Role::DetailRow(i), 12.0, theme::TEXT);
                                 }
                             });
@@ -965,13 +963,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
-    p.spawn((
-        DeliveryText(role),
-        Text::new(""),
-        text_font(size),
-        TextColor(color),
-        TextLayout::no_wrap(),
-    ));
+    style::spawn_text(p, DeliveryText(role), size, color).insert(TextLayout::no_wrap());
 }
 
 fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {

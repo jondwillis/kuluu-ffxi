@@ -130,7 +130,7 @@ pub(crate) struct BazaarScrollTrack;
 #[derive(Component)]
 pub(crate) struct BazaarScrollThumb;
 
-const PANEL_WIDTH_PX: f32 = 340.0;
+const BAZAAR_PANEL_WIDTH_PX: f32 = 340.0;
 const PRICE_COL_PX: f32 = 110.0;
 const GIL_BOX_PX: f32 = 116.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
@@ -190,7 +190,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         ))
         .with_children(|root| {
             let (mut n, bg, bd) = menu_frame();
-            n.width = pt(PANEL_WIDTH_PX);
+            n.width = pt(BAZAAR_PANEL_WIDTH_PX);
             n.flex_direction = FlexDirection::Row;
             n.column_gap = pt(LIST_GAP_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
@@ -278,7 +278,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 );
 
                 let (mut n, bg, bd) = menu_frame();
-                n.width = pt(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
+                n.width = pt(BAZAAR_PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = pt(6.0);
                 under.spawn((n, bg, bd)).with_children(|d| {
