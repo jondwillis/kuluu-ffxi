@@ -31,6 +31,28 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
         handler: |c| parse_heal(c.rest),
     },
     Command {
+        names: &["help", "h"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "call for help against the mob you have engaged",
+        handler: |c| {
+            // The reference sends the self-directed Call for Help request;
+            // the server answers with the line or the refusal.
+            let self_id = c.self_char_id.unwrap_or(0);
+            let self_index = c
+                .entities
+                .iter()
+                .find(|e| e.id == self_id)
+                .map(|e| e.act_index)
+                .unwrap_or(0);
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: self_id,
+                target_index: self_index,
+                kind: ActionKind::Help,
+            })
+        },
+    },
+    Command {
         names: &["dismount"],
         set: CommandSet::Retail,
         usage: "",
