@@ -1066,10 +1066,26 @@ pub fn pulse_engaged_badge_color_system(
 /// parentheses on a second line for a pet or charmed monster. The kind tag
 /// moves to the optional details line.
 fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
-    let name = break_after_colon(ent.name.as_deref().unwrap_or("?"));
+    let raw = ent.name.as_deref().unwrap_or("?");
+    let name = if ent.is_door() {
+        door_name_lines(raw)
+    } else {
+        break_after_colon(raw)
+    };
     match master {
         Some(master) => format!("{name}\n({master})"),
         None => name.to_string(),
+    }
+}
+
+/// A door's name takes two lines in the reference: the prefix and its colon,
+/// then the place (`Door:` / `Back to Town`).
+fn door_name_lines(name: &str) -> String {
+    match name.split_once(':') {
+        Some((prefix, place)) if !place.trim().is_empty() => {
+            format!("{prefix}:\n{}", place.trim_start())
+        }
+        _ => name.to_string(),
     }
 }
 
@@ -1118,6 +1134,13 @@ fn hp_color(pct: u8) -> Color {
 #[cfg(test)]
 mod header_tests {
     use super::*;
+
+    #[test]
+    fn a_door_name_breaks_after_its_colon_into_two_lines() {
+        assert_eq!(door_name_lines("Door: Back to Town"), "Door:\nBack to Town");
+        assert_eq!(door_name_lines("Door:Mage Guild"), "Door:\nMage Guild");
+        assert_eq!(door_name_lines("Door"), "Door");
+    }
 
     #[test]
     fn a_colon_run_into_a_word_gets_a_break_opportunity() {

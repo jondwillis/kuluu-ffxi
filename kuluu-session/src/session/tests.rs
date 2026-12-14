@@ -990,7 +990,7 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
     };
     for (row, want_bit, want_mode) in [(HOME_ROW, 1u8, 0u8), (MOG_GARDEN_ROW, 0, 127)] {
         let mut menu = LocalMenuSession::new();
-        let frame = menu.open_mh_exit(&room, None);
+        let frame = menu.open_mh_destinations(&room, None);
         let idx = frame.choices.iter().position(|c| c == row).expect(row);
         let Advance::Exit(kind) = menu.advance(Some(idx as u32)) else {
             panic!("{row} must be a terminal exit");

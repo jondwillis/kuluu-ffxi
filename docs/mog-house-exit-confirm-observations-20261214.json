@@ -1,0 +1,17 @@
+{
+ "bead": "kuluu-next-f6s0.24.5",
+ "date": "2026-12-14",
+ "identity": "Kuluu commit 790e75288 baseline profile; local server slot 2; character Shadenative in its own Mog House, Southern San d'Oria, no exit quests, 2F locked",
+ "reference": "Recorded observation in the Bead (ref-sh49, pin 4cb22de, game 30261102_0). No live reference run.",
+ "kuluu_observed": {
+  "target_box": "Two lines 'Door:' / 'Back to Town', no HP bar",
+  "enter_on_door": "Confirm box 'Moogle: Heading outside, kupo?' with Yes / No in one row, cursor on No",
+  "no": "Closes; character stays in the room",
+  "yes": "Zones out of the Mog House (outside NPCs listed afterwards)"
+ },
+ "not_covered": [
+  "Tab from the room centre: the door sits behind the default camera and is not in view (row 443 stays different)",
+  "Destination list for unlocked or 2F houses keeps the older 'Where to?' layout (rows 444, 449)",
+  "Camera heading after exit: split to a follow-up"
+ ]
+}

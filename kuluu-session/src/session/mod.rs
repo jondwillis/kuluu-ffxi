@@ -3582,7 +3582,10 @@ fn mh_door_entity(model: u16) -> Entity {
         claim_id: 0,
         speed: 0,
         speed_base: 0,
-        look: None,
+        look: Some(ffxi_proto::decode::LookData::Door {
+            size: 0,
+            door_id: None,
+        }),
         npc_state: None,
         char_flags: None,
         status: 0,
