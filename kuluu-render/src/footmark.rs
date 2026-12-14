@@ -1,4 +1,4 @@
-//! White footprint puffs that a runner leaves on snow.
+//! Footprint puffs that a runner leaves on snow, sand and path.
 //!
 //! Observed baseline (pinned reference 4cb22de, game 30261102_0, baseline profile,
 //! Beaucedine Glacier, 4.5 s run east): with Config > Misc. 2 Footstep Effects ON, small white
@@ -11,9 +11,24 @@
 //!
 //! The white puff is generator `0400` of directory `fefs`, one element every 20 ticks living 60.
 //!
-//! Not reproduced: terrains other than snow, the wet directory, steps of other actors, and
-//! whether OFF removes marks already placed (Kuluu lets them fade). The step cadence is the
-//! sound plugin's landing test, which covers the local player only.
+//! Observed baseline on the South Gustaberg ground that the record calls sand
+//! (`docs/footstep-dust-sand-paired-observation-20261212.md`): each step leaves one translucent pale tan puff at the planted foot that fades within about
+//! 0.1 to 0.3 s. OFF draws none, and grass draws none.
+//!
+//! The footstep routine of `FFXiMain.dll` (reference recomp `f_100d4bc0`) names the step
+//! generator from the terrain nibble under the actor: `0`, the nibble digit, then `00`.
+//! It looks the name up in the zone DAT's footstep effect directory, so sand (nibble 3) runs
+//! `0300` and a zone without that generator draws nothing. The South Gustaberg, Beaucedine
+//! Glacier, West Ronfaure and Selbina zone DATs ship no grass `0200`, so grass stays bare.
+//! The same routine starts `fmrk` only on nibbles 3, 4 and 8.
+//!
+//! The observed South Gustaberg spot is path (nibble 1) in Kuluu's collision mesh, so a step
+//! there runs the zone's `0100`: a burst of 15 `hi11` elements living 60 ticks, with no `fmrk`.
+//!
+//! Not reproduced: the water step generators (`0800`, `0900`), the walking `w` variants,
+//! the wet directory, steps of other actors, and whether OFF removes marks already placed
+//! (Kuluu lets them fade). The step cadence is the sound plugin's landing test, which covers
+//! the local player only. The zone footstep assets come from [`crate::water_ripple`].
 
 use bevy::prelude::*;
 use ffxi_dat::mzb::TerrainType;
@@ -36,11 +51,46 @@ const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fbib";
 pub const SNOW_PUFF_GENERATOR: [u8; 4] = *b"0400";
 const SNOW_PUFF_DIR: [u8; 4] = *b"fefs";
 
-/// The generators one snow landing starts: directory and name.
-const SNOW_LANDING_GENERATORS: [([u8; 4], [u8; 4]); 2] = [
-    (FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
-    (SNOW_PUFF_DIR, SNOW_PUFF_GENERATOR),
+/// The dust puff generator a sand step starts from the zone DAT's footstep directory.
+pub const SAND_PUFF_GENERATOR: [u8; 4] = *b"0300";
+
+/// The dust puff generator a path step starts from the zone DAT's footstep directory.
+pub const PATH_PUFF_GENERATOR: [u8; 4] = *b"0100";
+
+/// Where a landing generator's definition comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GeneratorSource {
+    /// The global effect file.
+    Global,
+    /// The current zone DAT's footstep effect directory.
+    Zone,
+}
+
+/// One generator a landing starts: its source, directory and name.
+pub type LandingGenerator = (GeneratorSource, [u8; 4], [u8; 4]);
+
+const SNOW_LANDING_GENERATORS: [LandingGenerator; 2] = [
+    (GeneratorSource::Global, FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
+    (GeneratorSource::Global, SNOW_PUFF_DIR, SNOW_PUFF_GENERATOR),
 ];
+
+const SAND_LANDING_GENERATORS: [LandingGenerator; 2] = [
+    (GeneratorSource::Global, FOOTSTEP_EFFECT_DIR, SNOW_GENERATOR),
+    (GeneratorSource::Zone, SNOW_PUFF_DIR, SAND_PUFF_GENERATOR),
+];
+
+const PATH_LANDING_GENERATORS: [LandingGenerator; 1] =
+    [(GeneratorSource::Zone, SNOW_PUFF_DIR, PATH_PUFF_GENERATOR)];
+
+/// The generators a landing on `terrain` starts. Terrains Kuluu draws nothing for give none.
+pub fn landing_generators(terrain: TerrainType) -> &'static [LandingGenerator] {
+    match terrain {
+        TerrainType::Snow => &SNOW_LANDING_GENERATORS,
+        TerrainType::Sand => &SAND_LANDING_GENERATORS,
+        TerrainType::Path => &PATH_LANDING_GENERATORS,
+        _ => &[],
+    }
+}
 
 /// Updates a puff generator may wait for its first particle before it stops. Its emission
 /// interval is many frames, so a generator stopped on its first update would emit nothing.
@@ -60,7 +110,7 @@ pub fn footstep_effects_on(values: Option<&ConfigFieldValues>) -> bool {
 
 /// Whether a landing on `terrain` leaves a puff.
 pub fn leaves_mark(effects_on: bool, terrain: TerrainType) -> bool {
-    effects_on && terrain == TerrainType::Snow
+    effects_on && !landing_generators(terrain).is_empty()
 }
 
 /// Puff generators still inside their emitting window, with the updates left.
@@ -74,6 +124,7 @@ fn place_footmarks(
     mut landed: MessageReader<FootLanded>,
     values: Option<Res<ConfigFieldValues>>,
     global: Option<Res<GlobalEffectDir>>,
+    zone: Option<Res<crate::water_ripple::ZoneRippleAssets>>,
     mut live: ResMut<LiveFootmarks>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
@@ -92,20 +143,25 @@ fn place_footmarks(
         *left > 0
     });
     let on = footstep_effects_on(values.as_deref());
-    let assets = global.as_deref().map(|g| &g.assets);
+    let global = global.as_deref().map(|g| &g.assets);
+    let zone = zone.as_deref().and_then(|z| z.assets()).map(|a| &**a);
     for step in landed.read() {
         if !leaves_mark(on, step.terrain) {
             continue;
         }
-        let Some(assets) = assets else { continue };
-        for (directory, name) in SNOW_LANDING_GENERATORS {
+        for &(source, directory, name) in landing_generators(step.terrain) {
+            let (assets, fallback) = match source {
+                GeneratorSource::Global => (global, None),
+                GeneratorSource::Zone => (zone, global),
+            };
+            let Some(assets) = assets else { continue };
             let Some(def) = assets.particle_def(directory, &name) else {
                 continue;
             };
             let spawned = spawn_zone_particle_generator(
                 *def,
                 assets,
-                None,
+                fallback,
                 step.position,
                 ZoneGeneratorOptions {
                     directory,
@@ -125,7 +181,7 @@ fn place_footmarks(
     }
 }
 
-/// Baseline footprint puffs on snow. Omit it from the viewer composition to draw none.
+/// Baseline footprint puffs on snow, sand and path. Omit it from the viewer composition to draw none.
 #[cfg(not(target_arch = "wasm32"))]
 pub struct FootmarkPlugin;
 
@@ -149,10 +205,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_snow_with_the_setting_on_leaves_a_mark() {
+    fn snow_sand_and_path_with_the_setting_on_leave_a_mark() {
         assert!(leaves_mark(true, TerrainType::Snow));
+        assert!(leaves_mark(true, TerrainType::Sand));
         assert!(!leaves_mark(false, TerrainType::Snow));
-        assert!(!leaves_mark(true, TerrainType::Sand));
+        assert!(!leaves_mark(false, TerrainType::Sand));
+        assert!(leaves_mark(true, TerrainType::Path));
+        assert!(!leaves_mark(false, TerrainType::Path));
+        for bare in [TerrainType::Grass, TerrainType::Stone, TerrainType::Object] {
+            assert!(!leaves_mark(true, bare), "{bare:?}");
+        }
     }
 
     #[test]
@@ -168,8 +230,62 @@ mod tests {
 
     #[test]
     fn a_snow_landing_starts_the_footprint_and_the_white_puff() {
-        let names: Vec<_> = SNOW_LANDING_GENERATORS.iter().map(|(_, n)| *n).collect();
-        assert_eq!(names, vec![*b"fmrk", *b"0400"]);
+        assert_eq!(
+            landing_generators(TerrainType::Snow),
+            &[
+                (GeneratorSource::Global, *b"fbib", *b"fmrk"),
+                (GeneratorSource::Global, *b"fefs", *b"0400"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_sand_landing_starts_the_footprint_and_the_zone_dust_puff() {
+        assert_eq!(
+            landing_generators(TerrainType::Sand),
+            &[
+                (GeneratorSource::Global, *b"fbib", *b"fmrk"),
+                (GeneratorSource::Zone, *b"fefs", *b"0300"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_path_landing_starts_only_the_zone_dust_puff() {
+        assert_eq!(
+            landing_generators(TerrainType::Path),
+            &[(GeneratorSource::Zone, *b"fefs", *b"0100")]
+        );
+    }
+
+    const SOUTH_GUSTABERG_ZONE: u16 = 107;
+
+    // Retail-byte guard (skips without an install): South Gustaberg's footstep directory holds
+    // the sand and path puffs and no grass generator.
+    #[test]
+    fn real_dat_south_gustaberg_holds_the_sand_and_path_puffs_and_no_grass_puff() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SOUTH_GUSTABERG_ZONE).unwrap();
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let assets = crate::water_ripple::footstep_effect_assets(&bytes).expect("footstep dir");
+        let (dir, def) = assets
+            .particle_def_scoped(SNOW_PUFF_DIR, &SAND_PUFF_GENERATOR)
+            .expect("0300 in fses/fefs");
+        assert_eq!(dir, SNOW_PUFF_DIR);
+        assert_eq!(&def.mesh_id, b"hit7");
+        assert_eq!(def.max_life_frames, 5.0);
+        assert_eq!(def.particles_per_emission, 0, "one element per emission");
+        assert!(!def.auto_run, "the footstep routine starts it");
+        assert!(assets.particle_def_scoped(SNOW_PUFF_DIR, b"0200").is_none());
+        let (_, path) = assets
+            .particle_def_scoped(SNOW_PUFF_DIR, &PATH_PUFF_GENERATOR)
+            .expect("0100 in fses/fefs");
+        assert_eq!(&path.mesh_id, b"hi11");
+        assert_eq!(path.max_life_frames, 60.0);
+        assert_eq!(path.particles_per_emission, 14, "a burst of 15 elements");
+        assert!(!path.auto_run, "the footstep routine starts it");
     }
 
     #[test]
