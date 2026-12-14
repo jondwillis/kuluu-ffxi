@@ -325,7 +325,13 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
     }
 
     let is_self = ctx.self_id == Some(entity.id);
-    if !is_self && ctx.member(entity.id).is_some() {
+    // An alliance member of another party keeps the non-party colour; only the
+    // own party takes the party row (docs/alliance-three-client-paired-observations-20261202.json).
+    if !is_self
+        && ctx
+            .member(entity.id)
+            .is_some_and(|m| ctx.own_party_no() == Some(m.party_no))
+    {
         return Row(ncol::PARTY);
     }
 
@@ -650,6 +656,29 @@ mod tests {
         assert_eq!(
             name_color_choice(&mob(MATE_ID), solo(&party)),
             NameColorChoice::Row(ncol::CLAIMED_BY_PARTY)
+        );
+    }
+
+    #[test]
+    fn an_alliance_member_of_another_party_keeps_the_pc_row() {
+        let party = [
+            member(SELF_ID, 0),
+            member(MATE_ID, 0),
+            member(STRANGER_ID, 1),
+        ];
+        let pc = |id| {
+            let mut e = mob(0);
+            e.id = id;
+            e.kind = EntityKind::Pc;
+            e
+        };
+        assert_eq!(
+            name_color_choice(&pc(MATE_ID), solo(&party)),
+            NameColorChoice::Row(ncol::PARTY)
+        );
+        assert_eq!(
+            name_color_choice(&pc(STRANGER_ID), solo(&party)),
+            NameColorChoice::Row(ncol::PC)
         );
     }
 
