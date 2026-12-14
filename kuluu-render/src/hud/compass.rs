@@ -36,7 +36,7 @@ pub(super) struct CompassDot {
 pub struct CompassTrackPointer;
 
 // .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, visible output.
-const PANEL_WIDTH_PX: f32 = 128.0;
+const COMPASS_PANEL_WIDTH_PX: f32 = 128.0;
 /// The panel holds the rose and its labels. The rose centre sits low in it so
 /// the clock row under the panel stays close to the rose, as in the reference.
 const PANEL_HEIGHT_PX: f32 = 48.0;
@@ -236,7 +236,7 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
         CompassPanel,
         Node {
             flex_shrink: 0.0,
-            width: pt(PANEL_WIDTH_PX),
+            width: pt(COMPASS_PANEL_WIDTH_PX),
             height: pt(PANEL_HEIGHT_PX),
             ..default()
         },

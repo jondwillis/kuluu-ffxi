@@ -22,7 +22,6 @@ use crate::snapshot::SceneState;
 
 pub use crate::hud::list_view::{page_cursor, step_cursor, LIST_ROWS as ITEM_LIST_ROWS};
 
-const DETAIL_ROWS: usize = 10;
 /// The label colour of the item Manual move picked.
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
@@ -764,7 +763,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             TextColor(theme::TITLE),
                         ));
                     });
-                    for i in 0..DETAIL_ROWS {
+                    for i in 0..style::DETAIL_ROWS {
                         c.spawn((
                             ItemText(ItemRole::DetailRow(i)),
                             Text::new(""),
@@ -915,12 +914,7 @@ const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
 const CONFIRM_TITLE: &str = "Commands";
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Color) {
-    p.spawn((
-        ItemText(role),
-        Text::new(""),
-        text_font(size),
-        TextColor(color),
-    ));
+    style::spawn_text(p, ItemText(role), size, color);
 }
 
 pub(crate) fn set_display(node: &mut Mut<Node>, visible: bool) {
