@@ -1,0 +1,14 @@
+{
+ "name": "combat-engage-defeat-hare",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797209690,
+ "ref": {
+  "player.status": 0
+ },
+ "ref_missing": []
+}
