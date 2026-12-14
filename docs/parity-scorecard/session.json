@@ -50,7 +50,7 @@
    "family": "session",
    "scenario": "Duplicate login: the older session is dropped with a connection timeout notice",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.2",
+   "bead": "kuluu-next-f6s0.32.21",
    "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login",
    "identity": "november",
    "reason": "Older reference shows FFXI-4001 after 'bad packet'; older Kuluu shows 'Login failed / Disconnected from server' after 60 s.",
