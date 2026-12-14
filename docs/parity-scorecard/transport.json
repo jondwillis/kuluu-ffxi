@@ -755,12 +755,11 @@
   {
    "family": "transport",
    "scenario": "Unity Concord: warp departure light and fade",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.37",
-   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport sheet-r.png/sheet-k.png",
+   "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; docs/unity-concord-warp-departure-retrial-20261214.json (Kuluu runs 1 and 2 against one reference run, 2026-12-14)",
    "identity": "november",
-   "reason": "Reference: thin gold shafts, player fades and the name greys before zoning ~7 s after Enter. Kuluu: opaque glow and blue ring, effect over by 3.5 s, no fade, zone left ~1 s earlier.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-14 after the Survival Guide fixes: the Unity warp shares the routine. Ring, gold shafts, sparkles and motes as in the reference; player fade starts 3.8-4.0 s and ends 4.6-4.8 s (reference 3.8 to 4.82 s); dim and black within 0.3 s of the reference from Enter (black 5.9 and 6.3 s against 6.0 s). Matched."
   },
   {
    "family": "transport",
