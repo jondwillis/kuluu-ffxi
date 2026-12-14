@@ -357,10 +357,8 @@ fn label_cell() -> Node {
 }
 
 /// The cursor row's bar: the focus colour, strongest under the label start
-/// and gone at the row end. It is an intended remaster of the reference's
-/// per-row pills: the rows stay plain outlined text. Pill rows are the
-/// exception: an owner asks for them where the pill carries meaning, such
-/// as a slot that has no label.
+/// and gone at the row end. Rows that the reference draws as pills ask for
+/// them with `MenuListRow::pill`, and other rows stay plain outlined text.
 fn focus_fill(focused: bool) -> BackgroundGradient {
     if !focused {
         return BackgroundGradient::default();

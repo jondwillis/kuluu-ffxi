@@ -2052,6 +2052,8 @@ pub(super) fn update_main_menu(
             }
             want.rows.push(MenuListRow {
                 enabled: !disabled,
+                // The reference draws each root command as a pill.
+                pill: view.kind == MenuKind::Root,
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,

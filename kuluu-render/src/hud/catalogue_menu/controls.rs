@@ -27,15 +27,15 @@ pub(super) fn spawn_controls(
                     None => match model.options {
                         CatalogueOptions::AutoManual => ["Auto", "Manual"]
                             .into_iter()
-                            .map(MenuListRow::new)
+                            .map(MenuListRow::pill)
                             .collect(),
                         CatalogueOptions::AutoManualSetSpells => {
                             ["Auto", "Manual", SET_SPELLS_LABEL]
                                 .into_iter()
-                                .map(MenuListRow::new)
+                                .map(MenuListRow::pill)
                                 .collect()
                         }
-                        CatalogueOptions::Manual => vec![MenuListRow::new("Manual")],
+                        CatalogueOptions::Manual => vec![MenuListRow::pill("Manual")],
                         CatalogueOptions::None => unreachable!(),
                     },
                 };
@@ -74,7 +74,7 @@ fn control_rows(rows: &[MenuProviderRow]) -> Vec<MenuListRow> {
     rows.iter()
         .map(|row| MenuListRow {
             enabled: row.enabled,
-            ..MenuListRow::new(&row.label)
+            ..MenuListRow::pill(&row.label)
         })
         .collect()
 }
@@ -203,7 +203,7 @@ mod tests {
             let list = world.query::<&MenuList>().single(&world).unwrap();
             assert_eq!(
                 list.rows,
-                vec![MenuListRow::new("Auto"), MenuListRow::new("Manual")]
+                vec![MenuListRow::pill("Auto"), MenuListRow::pill("Manual")]
             );
             assert_eq!(list.cursor, None);
             assert!(!list.focused);
@@ -226,9 +226,9 @@ mod tests {
         assert_eq!(
             list.rows,
             vec![
-                MenuListRow::new("Auto"),
-                MenuListRow::new("Manual"),
-                MenuListRow::new("Set Spells")
+                MenuListRow::pill("Auto"),
+                MenuListRow::pill("Manual"),
+                MenuListRow::pill("Set Spells")
             ]
         );
     }
@@ -325,7 +325,7 @@ mod tests {
         model.options = CatalogueOptions::Manual;
         let (mut world, _) = spawn(MenuRoute::Abilities, &model);
         let list = world.query::<&MenuList>().single(&world).unwrap();
-        assert_eq!(list.rows, vec![MenuListRow::new("Manual")]);
+        assert_eq!(list.rows, vec![MenuListRow::pill("Manual")]);
         assert!(world.query::<&Row>().iter(&world).all(|row| row.inactive));
     }
 }
