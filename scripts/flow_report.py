@@ -662,6 +662,10 @@ def build_days(directory=None):
     return {day: {key: round(value) for key, value in cell.items()} for day, cell in days.items()}
 
 
+# Workers named for one Bead in a day before the Bead is flagged. bead-cycle allows two without a verified fix.
+REPEAT_DISPATCHES = 3
+
+
 def worker_flags(state, now, timing):
     """Flag worker turns spent on waits, workers with a large prompt, and compilations that queue."""
     flags = []
@@ -676,6 +680,18 @@ def worker_flags(state, now, timing):
     if count['big']:
         flags.append(flag('big-workers', f"{count['big']} workers passed {BIG_CONTEXT // 1000}K tokens of context today; "
                           'check the auto-compact window and split long worker briefs', count['big'], 0))
+    dispatches = {}
+    for worker in (state.get('agents') or {}).values():
+        if worker.get('day') == today:
+            for bead in worker.get('ids') or []:
+                dispatches[bead] = dispatches.get(bead, 0) + 1
+    repeated = sorted((bead for bead, total in dispatches.items() if total >= REPEAT_DISPATCHES),
+                      key=lambda bead: (-dispatches[bead], bead))
+    if repeated:
+        detail = ', '.join(f'{bead} ({dispatches[bead]})' for bead in repeated[:4])
+        flags.append(flag('repeat-dispatch', f'{len(repeated)} Beads had {REPEAT_DISPATCHES} or more workers today: {detail}; '
+                          'stop after two dispatches without a verified fix (bead-cycle, Subagents)',
+                          dispatches[repeated[0]], REPEAT_DISPATCHES - 1))
     builds = timing.get(today) or {}
     waited, ran = builds.get('build_wait_s', 0), builds.get('build_s', 0)
     share = waited / (waited + ran) if waited + ran else 0

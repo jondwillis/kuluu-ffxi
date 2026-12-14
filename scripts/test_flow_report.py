@@ -231,6 +231,16 @@ class WorkerFlags(unittest.TestCase):
         timing = {day: {'builds': 12, 'build_wait_s': 600, 'build_s': 4000}}
         self.assertEqual(flow_report.worker_flags(state, self.NOW, timing), [])
 
+    def test_a_bead_with_three_workers_in_a_day_is_flagged(self):
+        day = flow_report.local_day(self.NOW)
+        agents = {str(index): {'day': day, 'ids': ids} for index, ids in enumerate(
+            (['w7r7.82'], ['w7r7.82', 'zqlo.28'], ['w7r7.82'], ['zqlo.28']))}
+        agents['old'] = {'day': '2026-01-01', 'ids': ['zqlo.28']}
+        found = flow_report.worker_flags({'agents': agents}, self.NOW, {})
+        self.assertEqual([item['key'] for item in found], ['repeat-dispatch'])
+        self.assertIn('w7r7.82 (3)', found[0]['text'])
+        self.assertNotIn('zqlo.28', found[0]['text'])
+
     def test_the_build_log_sums_per_day_and_counts_one_job_builds(self):
         with tempfile.TemporaryDirectory() as folder:
             rows = [{'at': self.NOW, 'waited_s': 100.4, 'ran_s': 50, 'jobs': '1'}, {'at': self.NOW, 'waited_s': 0, 'ran_s': 20, 'jobs': '5'},
