@@ -899,6 +899,9 @@ struct LiveGenerator {
     chunk_label: Option<ChunkLabel>,
     /// The def chunk of a child or expiry generator. Only `census` reads it.
     child_label: Option<ChunkLabel>,
+    /// The directory that holds the def of a routine-started or actor auto-run generator, or
+    /// `[0; 4]` when the spawn site does not record one. Only `census` reads it.
+    def_directory: [u8; 4],
     /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
     /// fields (`haze`), never as a mesh.
     haze_offset: Option<f32>,
@@ -1134,6 +1137,7 @@ impl LiveGenerator {
             start_stage: None,
             chunk_label: None,
             child_label: None,
+            def_directory: [0; 4],
             haze_offset: None,
         }
     }
@@ -2484,6 +2488,7 @@ pub fn spawn_particle_generators(
                 gen_id,
                 routine: ev.scheduler,
             }),
+            def_directory: def_dir,
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
             orientation: particle_orientation(&def),
@@ -2952,6 +2957,7 @@ pub fn spawn_actor_local_generator(
     sim.generators.push(LiveGenerator {
         auto_run: true,
         auto_owner: Some((owner, name)),
+        def_directory: def_dir,
         orientation: particle_orientation(&def),
         actor_local: true,
         vel_basis: Vec3::ONE,
@@ -6324,6 +6330,7 @@ mod tests {
             start_stage: None,
             chunk_label: None,
             child_label: None,
+            def_directory: [0; 4],
             haze_offset: None,
         }
     }
