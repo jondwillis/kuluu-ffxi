@@ -9,6 +9,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::{spawn_item_cell, CellOverlay, CELL_GAP_PX, CELL_PX};
 use crate::hud::item_ui::transparent_placeholder;
 use crate::hud::style::{self, theme};
+use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use crate::hud_hide::HudHideExempt;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
@@ -138,6 +139,7 @@ impl DialogPresentationPlugin {
 
 impl Plugin for DialogPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
             .add_message::<DialogChoiceActivated>()
@@ -242,7 +244,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             ));
             p.spawn((
                 DialogBody,
-                Text::new(""),
+                TintedText::default(),
                 style::text_font(13.0),
                 TextColor(theme::TEXT),
             ));
@@ -301,7 +303,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
                     .with_children(|btn| {
                         btn.spawn((
                             DialogOptionText { choice },
-                            Text::new(""),
+                            TintedText::default(),
                             style::text_font(13.0),
                             TextColor(theme::TEXT),
                         ));
@@ -321,7 +323,7 @@ pub fn update_dialog_panel_system(
     raw_frames: Option<Res<RawEventFrameDiagnostics>>,
     mut panel_q: Query<&mut Node, With<DialogPanel>>,
     mut header_q: Query<&mut Text, (With<DialogHeader>, Without<DialogBody>)>,
-    mut body_q: Query<&mut Text, (With<DialogBody>, Without<DialogHeader>)>,
+    mut body_q: Query<&mut TintedText, (With<DialogBody>, Without<DialogHeader>)>,
 ) {
     let hud_changed = hud_hidden
         .as_ref()
@@ -528,7 +530,7 @@ pub fn update_dialog_options_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     mut rows: Query<(&DialogChoiceButton, &mut Node), With<DialogPanelRow>>,
-    mut labels: Query<(&DialogOptionText, &mut Text, &mut TextColor)>,
+    mut labels: Query<(&DialogOptionText, &mut TintedText, &mut TextColor)>,
 ) {
     if !state.is_changed() && !mode.is_changed() {
         return;
@@ -901,7 +903,7 @@ mod tests {
 
         fn body_text(world: &mut World) -> String {
             world
-                .query_filtered::<&Text, (With<DialogBody>, Without<DialogHeader>)>()
+                .query_filtered::<&TintedText, (With<DialogBody>, Without<DialogHeader>)>()
                 .iter(world)
                 .next()
                 .expect("body spawned")
@@ -921,7 +923,7 @@ mod tests {
 
         fn row_labels(world: &mut World) -> Vec<String> {
             let mut labels: Vec<(u32, String)> = world
-                .query::<(&DialogOptionText, &Text)>()
+                .query::<(&DialogOptionText, &TintedText)>()
                 .iter(world)
                 .map(|(l, t)| (l.choice, t.0.clone()))
                 .collect();

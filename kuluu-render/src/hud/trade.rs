@@ -1,4 +1,5 @@
 use crate::hud::style::pt;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
@@ -196,6 +197,7 @@ pub struct TradePanelPlugin<L> {
 
 impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<L> {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -792,7 +794,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         });
                         t.spawn((
                             TradeText(TradeRole::DetailBody),
-                            Text::new(""),
+                            TintedText::default(),
                             style::text_font(12.0),
                             TextColor(theme::TEXT),
                         ));
@@ -1275,6 +1277,7 @@ pub(crate) fn update_trade_window(
     mut text_q: Query<(
         &TradeText,
         &mut Text,
+        Option<&mut TintedText>,
         &mut TextColor,
         Option<&mut BackgroundColor>,
     )>,
@@ -1418,7 +1421,7 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    for (tag, mut text, mut color, background) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             TradeRole::CellLabel(TradeFocus::Gil) => (trade.gil.to_string(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Ok) if ok_art => (String::new(), theme::TEXT),
@@ -1474,9 +1477,7 @@ pub(crate) fn update_trade_window(
                 None => (String::new(), theme::TEXT),
             },
         };
-        if **text != want {
-            **text = want;
-        }
+        write_game_text(&mut text, ti.as_mut(), want);
         if color.0 != want_color {
             color.0 = want_color;
         }

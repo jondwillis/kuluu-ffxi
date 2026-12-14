@@ -67,6 +67,7 @@ pub mod own_bazaar;
 pub mod region_maps;
 pub mod speaker_panel;
 pub mod synthesis;
+pub mod tinted_text;
 pub mod widescan_tracking;
 pub use art::{
     client_dat_lettering, ClientDatArtPlugin, FontRole, HudArtPlugins, HudCursorArt, HudFonts,

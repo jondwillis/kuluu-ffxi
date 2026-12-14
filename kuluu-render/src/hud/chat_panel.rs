@@ -1333,9 +1333,13 @@ impl ChatPalette {
 /// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
 const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
 
+/// The log mode of a zone dialog message, such as a shop greeting.
+const ZONE_MESSAGE_LOG_MODE: u8 = 142;
+
 /// Later-line indent for `line`. The reference indents the later lines of
-/// attributed player chat by two cells. Unattributed lines (echo, server and
-/// event text, system messages, a blank sender) start at the left edge, and
+/// attributed player chat and of zone messages by two cells. Other
+/// unattributed lines (echo, server and event text, system messages, a blank
+/// sender) start at the left edge, and
 /// they get no right reserve either, so their break falls where the
 /// reference's does (docs/chat-log-reveal-observations.md).
 fn continuation_indent_px(line: &ChatLine) -> f32 {
@@ -1351,7 +1355,16 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
             | ChatChannel::Emote
             | ChatChannel::Other
     );
-    if attributed_channel && !line.sender.is_empty() {
+    // The reference indents the second row of a zone message (log mode 142,
+    // `messageSpecial`) by two cells and leaves event text (mode 151) flush
+    // left (docs/element-icon-text-observations.json, message_special_layout).
+    let zone_message = matches!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(ZONE_MESSAGE_LOG_MODE)
+        }
+    );
+    if (attributed_channel && !line.sender.is_empty()) || zone_message {
         CONTINUATION_INDENT_PX
     } else {
         0.0
@@ -2336,6 +2349,13 @@ mod tests {
             continuation_indent_px(&unattributed(ChatChannel::System, "")),
             0.0
         );
+        let game = |log_mode| unattributed(ChatChannel::GameMessage { log_mode }, "");
+        assert_eq!(
+            continuation_indent_px(&game(Some(ZONE_MESSAGE_LOG_MODE))),
+            CONTINUATION_INDENT_PX
+        );
+        assert_eq!(continuation_indent_px(&game(Some(151))), 0.0);
+        assert_eq!(continuation_indent_px(&game(None)), 0.0);
     }
 
     #[test]

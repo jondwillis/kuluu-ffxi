@@ -11,6 +11,7 @@
 //! renders what arrived and sends purchases by slot index.
 
 use crate::hud::style::pt;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
@@ -162,6 +163,7 @@ impl BazaarViewPresentationPlugin {
 
 impl Plugin for BazaarViewPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.add_systems(self.spawn_schedule, spawn_bazaar_view)
             .add_systems(
                 Update,
@@ -304,7 +306,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                         ));
                         t.spawn((
                             BazaarText(BazaarRole::DetailBody),
-                            Text::new(""),
+                            TintedText::default(),
                             text_font(12.0),
                             TextColor(theme::TEXT),
                         ));
@@ -334,6 +336,7 @@ pub(crate) fn update_bazaar_view(
         (
             &BazaarText,
             &mut Text,
+            Option<&mut TintedText>,
             &mut TextColor,
             Option<&mut BackgroundColor>,
         ),
@@ -396,7 +399,7 @@ pub(crate) fn update_bazaar_view(
             .and_then(|t| item_detail::lookup_static(t, item_no))
     };
 
-    for (tag, mut text, mut color, background) in text_q.iter_mut() {
+    for (tag, mut text, mut tinted, mut color, background) in text_q.iter_mut() {
         if let (Some(mut background), BazaarRole::Spinner(slot)) = (background, tag.0) {
             let bg = match screen.quantity.as_ref() {
                 Some(spin) => digit_spinner::slot_style(spin, slot, SpinnerUnit::Count).2,
@@ -443,9 +446,7 @@ pub(crate) fn update_bazaar_view(
                 None => (String::new(), theme::TEXT),
             },
         };
-        if **text != want {
-            **text = want;
-        }
+        write_game_text(&mut text, tinted.as_mut(), want);
         if color.0 != want_color {
             color.0 = want_color;
         }

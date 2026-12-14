@@ -9,6 +9,7 @@
 //! layer drives focus and emits the delivery `AgentCommand`s.
 
 use crate::hud::style::{self, pt};
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnapshot};
 
@@ -170,6 +171,7 @@ impl DeliveryPresentationPlugin {
 
 impl Plugin for DeliveryPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -969,7 +971,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color)
 fn spawn_row_hidden(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
     p.spawn((
         DeliveryText(role),
-        Text::new(""),
+        TintedText::default(),
         text_font(size),
         TextColor(color),
         Node {
@@ -1255,6 +1257,7 @@ pub(crate) fn update_delivery_screen(
             &DeliveryText,
             Option<&ChildOf>,
             &mut Text,
+            Option<&mut TintedText>,
             &mut TextColor,
             &mut Node,
             Option<&mut BackgroundColor>,
@@ -1350,7 +1353,7 @@ pub(crate) fn update_delivery_screen(
     let inv_start = screen.viewport.start.min(ListViewport::max_start(total));
 
     // Text nodes.
-    for (tag, parent, mut text, mut color, mut node, background) in text_q.iter_mut() {
+    for (tag, parent, mut text, mut ti, mut color, mut node, background) in text_q.iter_mut() {
         if let Some(mut background) = background {
             let want = spinner_slot_bg(&screen, tag.0);
             if background.0 != want {
@@ -1374,7 +1377,7 @@ pub(crate) fn update_delivery_screen(
             &detail_name,
             &detail_rows,
         );
-        set_text(&mut text, &s);
+        write_game_text(&mut text, ti.as_mut(), s);
         if color.0 != c {
             color.0 = c;
         }
@@ -1660,12 +1663,6 @@ fn cursor_for(id: FrameId, focus: DeliveryFocus, selector_active: bool) -> MenuC
         FrameId::GilField if focus == DeliveryFocus::Gil => MenuCellCursor::Side,
         FrameId::RecipientField if focus == DeliveryFocus::Recipient => MenuCellCursor::Side,
         _ => MenuCellCursor::Hidden,
-    }
-}
-
-fn set_text(text: &mut Mut<Text>, s: &str) {
-    if text.0 != s {
-        text.0 = s.to_string();
     }
 }
 

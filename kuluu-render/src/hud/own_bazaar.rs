@@ -5,6 +5,7 @@
 //! [`OwnBazaarScreen`]; this module draws them. The observed reference flow is
 //! in docs/bazaar-observations.md.
 
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
@@ -210,6 +211,7 @@ pub struct OwnBazaarPresentationPlugin;
 
 impl Plugin for OwnBazaarPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
@@ -444,7 +446,7 @@ fn spawn_prices_surface(
 fn text(role: PricesText, size: style::Length, color: Color) -> impl Bundle {
     (
         role,
-        Text::new(""),
+        TintedText::default(),
         style::text_font(size),
         TextColor(color),
         TextLayout::no_wrap(),
@@ -521,6 +523,7 @@ type TextQuery<'w, 's> = Query<
     (
         &'static PricesText,
         &'static mut Text,
+        Option<&'static mut TintedText>,
         &'static mut TextColor,
         &'static mut BackgroundColor,
     ),
@@ -664,7 +667,7 @@ fn update_prices_texts(
         ),
         _ => (String::new(), Vec::new()),
     };
-    for (role, mut text, mut color, mut background) in &mut texts {
+    for (role, mut text, mut ti, mut color, mut background) in &mut texts {
         let (want, tint, fill) = match *role {
             PricesText::RowName(slot) => match rows.get(start + slot) {
                 Some(row) => (
@@ -695,9 +698,7 @@ fn update_prices_texts(
             ),
             PricesText::Price(part) => stack_count::part_style(entry.map(|e| &e.price), part),
         };
-        if text.0 != want {
-            text.0 = want;
-        }
+        write_game_text(&mut text, ti.as_mut(), want);
         if color.0 != tint {
             color.0 = tint;
         }

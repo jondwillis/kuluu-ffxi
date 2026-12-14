@@ -202,6 +202,39 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
         .into()
 }
 
+/// `text` split at its element icons, whether it still carries the decoded
+/// icon characters or is already [`drawable_text`] output, where each icon
+/// is its untinted [`ElementIcon::cell`]. A consumer that draws in several
+/// colours takes its runs from here.
+pub fn tint_runs(text: &str) -> Vec<TextRun> {
+    let mut runs = Vec::new();
+    for run in drawable_runs(text) {
+        let TextRun::Text(text) = run else {
+            runs.push(run);
+            continue;
+        };
+        let mut plain = String::new();
+        let mut chars = text.chars().peekable();
+        while let Some(ch) = chars.next() {
+            let icon = ElementIcon::ALL.into_iter().find(|icon| icon.glyph() == ch);
+            match icon {
+                Some(icon) if chars.peek() == Some(&NO_BREAK_SPACE) => {
+                    chars.next();
+                    if !plain.is_empty() {
+                        runs.push(TextRun::Text(std::mem::take(&mut plain)));
+                    }
+                    runs.push(TextRun::Element(icon));
+                }
+                _ => plain.push(ch),
+            }
+        }
+        if !plain.is_empty() {
+            runs.push(TextRun::Text(plain));
+        }
+    }
+    runs
+}
+
 struct MonoMetrics {
     advance_em: f32,
     line_em: f32,
@@ -341,6 +374,23 @@ mod tests {
             );
             assert_eq!(drawn, format!("{cell}99"));
         }
+    }
+
+    #[test]
+    fn tint_runs_split_raw_and_drawn_text_alike() {
+        let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        let raw = format!("Cost: {fire}5 \u{3000}x");
+        let want = vec![
+            TextRun::Text("Cost: ".into()),
+            TextRun::Element(ElementIcon::Fire),
+            TextRun::Text("5   x".into()),
+        ];
+        assert_eq!(tint_runs(&raw), want);
+        assert_eq!(tint_runs(&drawable_text(&raw)), want);
+        assert_eq!(
+            tint_runs("<\u{2668} STG:3>"),
+            vec![TextRun::Text("<\u{2668} STG:3>".into())]
+        );
     }
 
     #[test]

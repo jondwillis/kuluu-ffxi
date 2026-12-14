@@ -36,6 +36,7 @@ impl BaselineEventSubtitlePlugin {
 
 impl Plugin for BaselineEventSubtitlePlugin {
     fn build(&self, app: &mut App) {
+        crate::hud::tinted_text::add_tinted_text(app);
         app.add_systems(self.spawn_schedule, spawn_event_subtitle)
             .add_systems(
                 Update,
@@ -59,7 +60,7 @@ fn spawn_event_subtitle(mut commands: Commands) {
             display: Display::None,
             ..default()
         },
-        Text::new(""),
+        crate::hud::tinted_text::TintedText::default(),
         style::text_font(TEXT_PX),
         bevy::text::LineHeight::Px(LINE_PX),
         TextColor(Color::WHITE),
@@ -70,7 +71,7 @@ fn spawn_event_subtitle(mut commands: Commands) {
 fn update_event_subtitle(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
-    mut subtitle: Query<(&mut Node, &mut Text), With<EventSubtitle>>,
+    mut subtitle: Query<(&mut Node, &mut crate::hud::tinted_text::TintedText), With<EventSubtitle>>,
 ) {
     let Ok((mut node, mut text)) = subtitle.single_mut() else {
         return;
@@ -130,6 +131,42 @@ mod tests {
             prompt: Some(prompt.into()),
             ..crate::hud::dialog::test_dialog()
         }
+    }
+
+    /// An icon in a subtitle is its own span in the element colour, and the
+    /// words keep white.
+    #[test]
+    fn an_element_icon_in_a_subtitle_draws_in_its_element_colour() {
+        use crate::ui_font::ElementIcon;
+        let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        let mut app = app_with(Some(message(&format!("Difficulty: {fire}9"))), true);
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<Entity, With<EventSubtitle>>()
+            .single(world)
+            .unwrap();
+        let spans: Vec<(String, Color)> = world
+            .get::<Children>(root)
+            .unwrap()
+            .iter()
+            .map(|k| {
+                (
+                    world.get::<TextSpan>(k).unwrap().0.clone(),
+                    world.get::<TextColor>(k).unwrap().0,
+                )
+            })
+            .collect();
+        assert_eq!(world.get::<Text>(root).unwrap().0, "Difficulty: ");
+        assert_eq!(
+            spans,
+            vec![
+                (
+                    ElementIcon::Fire.cell(),
+                    style::theme::element_icon(ElementIcon::Fire)
+                ),
+                ("9".to_string(), Color::WHITE),
+            ]
+        );
     }
 
     #[test]
