@@ -1,0 +1,22 @@
+{
+ "beads": ["kuluu-next-f6s0.31.9", "kuluu-next-f6s0.31.2"],
+ "date": "2026-12-14",
+ "actor": "implement-6f5f-w53",
+ "identity": "Kuluu worktree build (door fix 993203377), baseline menu profile, local server slot 1, character Surveynat; reference half is the stored observation (reference 4cb22de, game 30261102_0)",
+ "zone_line_crossing": {
+  "fixture": "East Ronfaure west line z2t0 at (-30.05, 140.03), start (-18, 140), walk with numpad8",
+  "kuluu": "Zoned to West Ronfaure. Client chat shows only '=== Area: West Ronfaure ===' after the server greeting lines; no 'silently dropped' line.",
+  "reference": "docs/world-zones-paired-observations-20261201.json zone-line-crossing-log: only the Area line."
+ },
+ "mounted_refusal": {
+  "fixture": "East Ronfaure line z2t2 to Southern San d'Oria at (79.18, 280.84), start (72, 280.8), !mount, walk east",
+  "kuluu": "Player returned to x 70.1, stayed in East Ronfaure in_zone, pink mode 123 line 'You cannot enter the next area while mounted.' and nothing else.",
+  "reference": "zone-line-mounted-refusal: same pink line, return to the pre-line spot."
+ },
+ "lever": {
+  "fixture": "Fort Ghelsba (141) Elevator Lever 17354999 at (-0.652, -28.996, 100.445), player at (0.3, 98.5, -28.0), /target Elevator Lever, one Enter",
+  "kuluu": "No Commands menu, no chat line, selected_entity null afterwards, input mode world. Entity anim 9. Deck travel and rider carry not scored here (kuluu-next-f6s0.31.8).",
+  "reference": "Bead comment 2026-11-15: Enter on the targeted lever pulls it directly (lv10/lv12)."
+ },
+ "not_covered": "No live reference run and no golden recorded (reference not attached, so no shared state-path golden). Lever pull effect on the deck not observed."
+}
