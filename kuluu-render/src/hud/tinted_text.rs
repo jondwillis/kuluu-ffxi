@@ -186,6 +186,39 @@ mod tests {
         );
     }
 
+    /// The detail-row consumers share one write path: a role spawned with
+    /// `TintedText` gets spans for its icons, and a role without it keeps a
+    /// plain `Text`.
+    #[test]
+    fn write_game_text_routes_icon_text_through_the_tinted_roots() {
+        fn fill(mut roles: Query<(&mut Text, Option<&mut TintedText>)>) {
+            let ice = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + 1).unwrap();
+            for (mut text, mut tinted) in &mut roles {
+                write_game_text(&mut text, tinted.as_mut(), format!("Ice {ice}3"));
+            }
+        }
+        let mut app = app();
+        app.add_systems(Update, fill);
+        let tinted = app.world_mut().spawn(TintedText::default()).id();
+        let plain = app.world_mut().spawn(Text::new("")).id();
+        app.update();
+        assert_eq!(app.world().get::<Text>(tinted).unwrap().0, "Ice ");
+        assert_eq!(
+            span_colours(&app, tinted)[0],
+            (
+                ElementIcon::Ice.cell(),
+                theme::element_icon(ElementIcon::Ice)
+            )
+        );
+        assert!(span_colours(&app, plain).is_empty());
+        assert!(app
+            .world()
+            .get::<Text>(plain)
+            .unwrap()
+            .0
+            .starts_with("Ice "));
+    }
+
     #[test]
     fn a_rewrite_replaces_the_spans_and_a_plain_text_stays_in_the_root() {
         let mut app = app();

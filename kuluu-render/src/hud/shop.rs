@@ -14,6 +14,7 @@
 //! parented over a ware list and a per-side confirm box modelled here.
 
 use crate::hud::style::pt;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::input::mouse::MouseWheel;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -741,7 +742,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         });
                         t.spawn((
                             ShopText(ShopTextRole::DetailBody),
-                            Text::new(""),
+                            TintedText::default(),
                             text_font(12.0),
                             TextColor(theme::TEXT),
                         ));
@@ -857,6 +858,7 @@ pub(super) fn update_shop_panel_system(
         (
             &ShopText,
             &mut Text,
+            Option<&mut TintedText>,
             &mut TextColor,
             Option<&mut BackgroundColor>,
         ),
@@ -962,7 +964,7 @@ pub(super) fn update_shop_panel_system(
         }
     }
 
-    for (tag, mut text, mut color, background) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             ShopTextRole::RowName(i) => match rows.get(start + i) {
                 Some(row) => (
@@ -1002,9 +1004,7 @@ pub(super) fn update_shop_panel_system(
                 (body, theme::TEXT)
             }
         };
-        if **text != want {
-            **text = want;
-        }
+        write_game_text(&mut text, ti.as_mut(), want);
         if color.0 != want_color {
             color.0 = want_color;
         }
@@ -1049,6 +1049,7 @@ impl ShopPresentationPlugin {
 
 impl Plugin for ShopPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.init_resource::<ShopScreenState>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()

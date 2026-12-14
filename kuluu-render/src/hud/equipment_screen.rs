@@ -7,6 +7,7 @@ mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use crate::hud::style::{self, pt};
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -178,6 +179,7 @@ impl EquipmentUiPlugin {
 
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         memory::install(app);
         pointer::install(app);
         ordering::install(app);
@@ -745,7 +747,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
 fn spawn_row(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Color) {
     p.spawn((
         EquipText(role),
-        Text::new(""),
+        TintedText::default(),
         text_font(size),
         TextColor(color),
         Node {
@@ -936,7 +938,13 @@ fn update_equipment_screen(
         ),
     >,
     mut text_q: Query<
-        (&EquipText, &mut Text, &mut TextColor, &mut Node),
+        (
+            &EquipText,
+            &mut Text,
+            Option<&mut TintedText>,
+            &mut TextColor,
+            &mut Node,
+        ),
         (
             Without<EquipScreenRoot>,
             Without<EquipIcon>,
@@ -1046,7 +1054,7 @@ fn update_equipment_screen(
         };
     }
 
-    for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, mut node) in text_q.iter_mut() {
         let (mut want, mut want_color, visible) = role_value(
             tag.0,
             snap,
@@ -1086,8 +1094,8 @@ fn update_equipment_screen(
         if node.display != display {
             node.display = display;
         }
-        if visible && **text != want {
-            **text = want;
+        if visible {
+            write_game_text(&mut text, ti.as_mut(), want);
         }
         if color.0 != want_color {
             color.0 = want_color;

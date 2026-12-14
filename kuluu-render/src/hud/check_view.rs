@@ -10,6 +10,7 @@
 //! slots and must not drift apart.
 
 use crate::hud::style::{self, pt};
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
 
 use crate::equip_slot::EquipmentIndex;
@@ -153,6 +154,7 @@ impl CheckViewPresentationPlugin {
 
 impl Plugin for CheckViewPresentationPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.add_systems(self.spawn_schedule, spawn_check_view)
             .add_systems(Update, update_check_view);
     }
@@ -286,10 +288,13 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: CheckRole, size: f32, color: Color) {
-    style::spawn_text(p, CheckText(role), size, color).insert(Node {
-        display: Display::None,
-        ..default()
-    });
+    style::spawn_text(p, CheckText(role), size, color).insert((
+        Node {
+            display: Display::None,
+            ..default()
+        },
+        TintedText::default(),
+    ));
 }
 
 /// Everything the window renders, resolved once per update from the snapshot.
@@ -354,7 +359,13 @@ pub(crate) fn update_check_view(
         ),
     >,
     mut text_q: Query<
-        (&CheckText, &mut Text, &mut TextColor, &mut Node),
+        (
+            &CheckText,
+            &mut Text,
+            Option<&mut TintedText>,
+            &mut TextColor,
+            &mut Node,
+        ),
         (Without<CheckView>, Without<CheckIcon>),
     >,
     mut icon_q: Query<(&CheckIcon, &mut Node, &mut ImageNode), Without<CheckView>>,
@@ -394,7 +405,7 @@ pub(crate) fn update_check_view(
         }
     }
 
-    for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, mut node) in text_q.iter_mut() {
         let (want, want_color, visible) = role_value(
             tag.0,
             &m,
@@ -411,8 +422,8 @@ pub(crate) fn update_check_view(
         if node.display != display {
             node.display = display;
         }
-        if visible && **text != want {
-            **text = want;
+        if visible {
+            write_game_text(&mut text, ti.as_mut(), want);
         }
         if color.0 != want_color {
             color.0 = want_color;
