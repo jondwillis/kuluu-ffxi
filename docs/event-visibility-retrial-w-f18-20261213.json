@@ -1,0 +1,33 @@
+{
+  "id": "event-visibility-retrial-w-f18-20261213",
+  "beads": [
+    "kuluu-next-f6s0.67.53",
+    "kuluu-next-f6s0.18.68"
+  ],
+  "author": "w-f18",
+  "date": "2026-12-13",
+  "identity": "november; reference pin 4cb22de1 via build/reference-november; local slot 0 synthetic provider",
+  "kuluu_build": "impl-w-f18 debug build on main ac3b1aecd (event participant visibility), baseline menu profile; the stable chocobo check used the same branch plus the kind 7 race fix",
+  "zone53_event300": {
+    "fixture": "Halshaob event 300 staged with !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}), reverted with !reloaddefaultactions. Sajhra moved beside the listener with GetNPCByID(16994321):setPos(24.4,-6,-82.9,0). Kuluu (Surveynat) at (25.9,-6,-83.9) with its own FunguarFamiliar; Surveyref at (27.9,-6,-83.1) with its FunguarFamiliar.",
+    "reference_frames": "stored docs/event-visibility-survey-131d-w542-20261209.json J_ev3_ref and F_ev3_ref (event camera without Sajhra or pets), F_end0 (drawn after)",
+    "kuluu_fresh": "Event camera (ev3): only the listener and Halshaob are drawn; Sajhra, the own pet and the other player's pet are absent. After the event (end2): Sajhra, Surveyref and a FunguarFamiliar are drawn again. The old Kuluu frame G_ev3_kuluu drew Sajhra beside the listener.",
+    "rows": {
+      "Event visibility: a non-participant NPC beside the listener is hidden ... zone 53 event 300": "matched",
+      "Event visibility: the event player's own pet is hidden ... zone 53 event 300": "matched",
+      "Event visibility: a pet owned by another player is hidden ... zone 53 event 300": "matched"
+    }
+  },
+  "zone230_event821_stable_chocobo": {
+    "actor": "Entity index 290, server id 17719586 (0x010E6122), name Chocobo, an event 821 participant.",
+    "reference_readback": "race 32, look [0]*8, anim chi; drawn as a yellow chocobo left of the tree in the outdoor stable shot.",
+    "kuluu_before": "Equipped race 0, look [0,1,0,0,0,0,0,0]; drawn as a Hume.",
+    "packet_0x00E_body_0x2C": "07 00 20 00 00 00 01 00 00 00 ... (look kind 7; body byte 6 = 0x57 carries the model update bit 0x10)",
+    "cause": "Kind 7 takes race from the first header byte (docs/npc-kind7-equipped-storage-observations.json wire_contract.kind7_header). Kuluu read race from the second byte, the kind 1 layout, so it got race 0 and drew a Hume. Race 32 is the yellow chocobo race config.",
+    "fix": "ffxi-proto LookData::decode_char_npc reads race from header byte 0 for kind 7. kuluu-render equipped_subject loads a chocobo race (32-36) as the chocobo race model.",
+    "kuluu_after": "Fresh Kuluu frame at the same field shot shows a chocobo left of the tree, as the stored reference frame s08_ref does. Kuluu readback race 32.",
+    "open": "The reference look readback lists body 0 while the packet word at body 0x32 is 1. This does not change the drawn chocobo. Chocobo idle pose (reference anim chi) was not compared clip by clip."
+  },
+  "fixture_left": "Surveynat quest 3/92 Prog was set to 2 twice to replay event 821; the last replay was stopped mid-event, so Prog stays 2 (it was 3 before this hold).",
+  "scratch": "build/w-f18/z (zone 53 frames), build/w-f18/h and build/w-f18/v (zone 230 frames and scene JSON), build/w-f18/kuluu5.log and kuluu6.log (0x00E trace)"
+}

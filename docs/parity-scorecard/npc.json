@@ -3746,32 +3746,32 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "evidence": "docs/event-visibility-retrial-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 0 synthetic provider, reference pin 4cb22de1 build/reference-november; Kuluu impl-w-f18 debug build on main ac3b1aecd, baseline menu profile; fresh Kuluu frames against stored reference frames); earlier: docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
    "scenario": "Event visibility: a non-participant NPC beside the listener is hidden while the local player is in an event and drawn after it: zone 53 event 300",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.53",
-   "reason_class": "needs-fix",
-   "reason": "Stock NPC Sajhra (id 16994321, index 17) stood 2 m from the listener at (27.9,-83.2). Reference in event 300: absent in the event camera (B_pre2, F_ev3, C_ev3), drawn in the normal camera before and after (A2_end8, F_end0). Kuluu in event 300 at the same relative position: drawn beside the listener (G_ev3, G_end0). Static rule predicted bit 0x10; observed."
+   "reason_class": null,
+   "reason": "Re-trial: in the event camera Kuluu draws only the listener and Halshaob, as the reference frames J_ev3_ref and F_ev3_ref do; the Sajhra is drawn again after the event (event mode bit 0x10 participant rule)."
   },
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "evidence": "docs/event-visibility-retrial-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 0 synthetic provider, reference pin 4cb22de1 build/reference-november; Kuluu impl-w-f18 debug build on main ac3b1aecd, baseline menu profile; fresh Kuluu frames against stored reference frames); earlier: docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
    "scenario": "Event visibility: the event player's own pet is hidden while the local player is in an event and drawn after it: zone 53 event 300",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.53",
-   "reason_class": "needs-fix",
-   "reason": "FunguarFamiliar (jug pet, id 16996358) owned by the event player, 1.9 m from the listener. Reference: absent in the event camera (J_ev3, J_ev13), drawn before (I_pre) and after (K_end0). Kuluu with its own pet in the event: drawn (G_end0, event camera frame with the pet at left). The reference gives its own pet no exemption."
+   "reason_class": null,
+   "reason": "Re-trial: in the event camera Kuluu draws only the listener and Halshaob, as the reference frames J_ev3_ref and F_ev3_ref do; the own pet is drawn again after the event (event mode bit 0x10 participant rule)."
   },
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json (paired 2026-12-09, survey-8d0c-w132, local slot 1 synthetic provider, reference pin 4cb22de1, Kuluu release build of main with the other-PC hide, baseline menu profile; frames and entity-table state)",
+   "evidence": "docs/event-visibility-retrial-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 0 synthetic provider, reference pin 4cb22de1 build/reference-november; Kuluu impl-w-f18 debug build on main ac3b1aecd, baseline menu profile; fresh Kuluu frames against stored reference frames); earlier: docs/event-other-owned-pet-survey-8d0c-w132-20261209.json (paired 2026-12-09, survey-8d0c-w132, local slot 1 synthetic provider, reference pin 4cb22de1, Kuluu release build of main with the other-PC hide, baseline menu profile; frames and entity-table state)",
    "scenario": "Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.53",
-   "reason_class": "needs-fix",
-   "reason": "FunguarFamiliar owned by the other player, about 2.1 m from the listener. Reference in event 300: the pet is absent in the event camera with the other PC (rev3_ref), drawn before (pre3_ref). Kuluu in event 300 with the same placement: the other PC and nameplate are hidden but the pet is drawn at the left of the listener (ev3_kuluu). The pet does not follow the PC hide."
+   "reason_class": null,
+   "reason": "Re-trial: in the event camera Kuluu draws only the listener and Halshaob, as the reference frames J_ev3_ref and F_ev3_ref do; the other-owned pet is drawn again after the event (event mode bit 0x10 participant rule)."
   },
   {
    "family": "npc",
@@ -3942,12 +3942,12 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-821-participant-visibility-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 1 synthetic provider, reference pin 4cb22de1 build 30261102_0; Kuluu branch impl-w-f18 baseline profile; frames only)",
+   "evidence": "docs/event-visibility-retrial-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 0 synthetic provider, reference pin 4cb22de1 build/reference-november; Kuluu impl-w-f18 debug build on main ac3b1aecd plus the kind 7 race fix, baseline menu profile; fresh Kuluu frames against stored reference frames); earlier: docs/event-821-participant-visibility-w-f18-20261213.json (paired 2026-12-13, w-f18, local slot 1 synthetic provider, reference pin 4cb22de1 build 30261102_0; Kuluu branch impl-w-f18 baseline profile; frames only)",
    "scenario": "Event actors: the outdoor stable shot of zone 230 event 821 shows a chocobo left of the tree",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.68",
-   "reason_class": "undecided",
-   "reason": "Reference draws a chocobo left of the tree; Kuluu draws a blonde Hume in dark clothes there (before and after the participant change). Actor not yet identified."
+   "reason_class": null,
+   "reason": "The actor is the participant Chocobo 17719586 (index 290), sent as look kind 7 with race 32. Kuluu read race 0 and drew a Hume; with race from kind 7 header byte 0 it draws a chocobo left of the tree, as the reference does."
   }
  ]
 }
