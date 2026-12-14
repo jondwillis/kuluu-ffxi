@@ -3621,6 +3621,16 @@
   {
    "family": "npc",
    "identity": "november",
+   "evidence": "docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json (paired 2026-12-14, implement-6f5f-w16, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 39b5dfa0 debug build, baseline menu profile)",
+   "scenario": "Event entrance: the who0 white flash and the pop0 rise-and-drop when Carbuncle appears: zone 102 event 205, Carbuncle index 644",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.60",
+   "reason_class": "needs-fix",
+   "reason": "Reference: full white from 4.91 s after 0x032, fading out by 6.1 s (stage 0x72, additive); Carbuncle shown at 4.94 s and pp00 from DAT 32512 starts at 5.01 s, rising about 1.7 and dropping back by 6.4 s. Kuluu: shown at 4.94 s, but no flash (stage 0x72 unhandled) and no pp00 (only idl0). Fix kuluu-next-f6s0.67.60."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
    "evidence": "docs/event-head-look-retrial-survey-8d0c-w121-20261209.json (paired 2026-12-09, survey-8d0c-w121, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 1a4c7736 release build, baseline menu profile)",
    "scenario": "Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73",
    "status": "matched",
