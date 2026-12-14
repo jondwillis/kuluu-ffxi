@@ -270,6 +270,15 @@ impl ScreenColor {
         self.rgba
             .map(|c| f32::from(c) / f32::from(SCREEN_COLOR_UNIT))
     }
+
+    /// A [`StageKind::ScreenColorAdd`] destination as the RGB added to the scene,
+    /// 0.0 to 1.0 per unit of colour: each channel times alpha over
+    /// [`SCREEN_COLOR_UNIT`]. Values above 1.0 are kept; the screen clamps the sum.
+    pub fn added(self) -> [f32; 3] {
+        let [r, g, b, a] = self.rgba.map(f32::from);
+        let scale = a / f32::from(SCREEN_COLOR_UNIT) / f32::from(u8::MAX);
+        [r * scale, g * scale, b * scale]
+    }
 }
 
 fn effect_section_start(body: &[u8]) -> usize {
@@ -630,9 +639,10 @@ pub struct SchedulerStage {
     pub model_transform: Option<ModelTransform>,
     pub follow_points: Option<FollowPoints>,
 
-    // `Some` exactly for `ScreenColorDrive`: research/XIClient HandleTag0x0F reads
-    // destination{Red,Green,Blue,Alpha} out of the dword the generic decoder takes `id` from,
-    // so `id` is `NO_STAGE_ID` there for the same reason as a model transform.
+    // `Some` exactly for `ScreenColorDrive` and `ScreenColorAdd`: research/XIClient
+    // HandleTag0x0F reads destination{Red,Green,Blue,Alpha} out of the dword the generic
+    // decoder takes `id` from, and stage 0x72 carries its colour in the same dword, so `id`
+    // is `NO_STAGE_ID` there for the same reason as a model transform.
     pub screen_color: Option<ScreenColor>,
 
     // `Some` exactly for the two actor-fade kinds, whose +8 dword is an RGBA destination rather
@@ -742,6 +752,14 @@ pub enum StageKind {
     /// `duration_frames`, then latch there (`ScreenColorDriveTask`'s destructor
     /// snaps the field to the destination). The screen fade is one of these.
     ScreenColorDrive,
+
+    /// Stage 0x72: drive a persistent colour added over the whole screen linearly to
+    /// [`ScreenColor::added`] of [`SchedulerStage::screen_color`] over `duration_frames`,
+    /// then latch there, like [`StageKind::ScreenColorDrive`]. Event DAT 30905 `who0`
+    /// flashes the screen white with it and `whi1` clears it. The reference adds the
+    /// colour and clamps
+    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
+    ScreenColorAdd,
 
     SoundOnTarget,
 
@@ -1050,7 +1068,15 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
 /// restating the match arms.
 pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_MASK as usize;
 
+/// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
+pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
+
 impl StageKind {
+    /// Whether the stage's id dword is a [`ScreenColor`].
+    pub const fn stages_screen_color(self) -> bool {
+        matches!(self, Self::ScreenColorDrive | Self::ScreenColorAdd)
+    }
+
     pub fn from_stage(b: u8, length_words: usize) -> Self {
         match b {
             // Opcodes empirically confirmed against retail spell DATs (e.g. Cure = file 0xAF1):
@@ -1070,6 +1096,7 @@ impl StageKind {
             0x0C if length_words * 4 >= MODEL_TRANSFORM_PAYLOAD_LEN => Self::ModelTranslation,
             0x0D if length_words * 4 >= MODEL_TRANSFORM_PAYLOAD_LEN => Self::ModelRotation,
             0x0F => Self::ScreenColorDrive,
+            SCREEN_COLOR_ADD_OPCODE => Self::ScreenColorAdd,
             0x27 if length_words * 4 >= FOLLOW_POINTS_PAYLOAD_LEN => Self::FollowPoints,
             // research/xim EffectRoutineParser.kt parseSection2 — StopParticleGeneratorRoutine, id =
             // the generator DatId to stop (ROM/0/0.DAT `stbk` stops the cast aura's gn10..gn13).
@@ -1327,7 +1354,7 @@ impl Scheduler {
                     ]
                 });
                 let screen_color = payload
-                    .filter(|_| kind == StageKind::ScreenColorDrive)
+                    .filter(|_| kind.stages_screen_color())
                     .map(|rgba| ScreenColor { rgba });
                 // research/xim EffectRoutineParser.kt parseSection2 - the +8 dword of these
                 // kinds is a colour or a transition time, not a DatId.
@@ -3190,6 +3217,42 @@ mod tests {
             stage.id, NO_STAGE_ID,
             "the destination bytes must not be readable as a DatId"
         );
+    }
+
+    #[test]
+    fn screen_color_add_takes_the_id_dword_as_its_colour() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            SCREEN_COLOR_ADD_OPCODE,
+            SCREEN_COLOR_STAGE_WORDS,
+            15,
+            15,
+        ));
+        body.extend_from_slice(&[0xFF, 0xFF, 0xFF, SCREEN_COLOR_UNIT]);
+
+        let s = Scheduler::parse(*b"who0", &body).unwrap();
+        let stage = s.stages[0].stage;
+        assert_eq!(stage.kind, StageKind::ScreenColorAdd);
+        assert_eq!(stage.duration_frames, 15);
+        let color = stage.screen_color.expect("the colour dword decodes");
+        assert_eq!(color.added(), [1.0; 3], "who0's colour adds full white");
+        assert_eq!(stage.id, NO_STAGE_ID);
+    }
+
+    #[test]
+    fn screen_color_add_scales_rgb_by_alpha_over_the_unit() {
+        assert_eq!(
+            ScreenColor {
+                rgba: [0, 0, 0, 0x80]
+            }
+            .added(),
+            [0.0; 3]
+        );
+        let half = ScreenColor {
+            rgba: [0xFF, 0x00, 0xFF, 0x40],
+        }
+        .added();
+        assert_eq!(half, [0.5, 0.0, 0.5]);
     }
 
     #[test]

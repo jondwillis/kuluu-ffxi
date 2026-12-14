@@ -8,13 +8,16 @@
 //! Retail latches the fade: `ScreenColorDriveTask`'s destructor snaps the screen colour to
 //! the destination and nothing drives it back on its own, so every session exit here must
 //! end at [`SCREEN_TINT_IDENTITY`] or the player is left behind a black screen.
+//!
+//! The additive screen colour (stage 0x72, [`ScreenAdd`]) latches the same way, so every
+//! session exit also clears it.
 
 use std::collections::HashMap;
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
-use ffxi_dat::scheduler::Scheduler;
+use ffxi_dat::scheduler::{Scheduler, ScreenColor, StageKind};
 use ffxi_event::{FourCc, SCHEDULER_FADE_DAT_ID, SCHEDULER_TAG_FADE_IN};
 use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
@@ -30,7 +33,7 @@ pub const SCREEN_TINT_IDENTITY: [f32; 4] = [1.0; 4];
 /// Just above the scaled scene image (`graphics::render_scale`, `i32::MIN`) and
 /// under every HUD node. The fade colours the scene: the reference draws its
 /// chat log, party frame and event query window over an event's black screen.
-const SCREEN_FADE_Z: i32 = i32::MIN + 1;
+pub(crate) const SCREEN_FADE_Z: i32 = i32::MIN + 1;
 
 /// research/XIClient `CMoSchedulerTask::CMoSchedulerTask` — the 0x45 duration operand is a
 /// total-frame override: `speed_ratio = operand / total_frame`, except 0 (play as authored)
@@ -69,16 +72,51 @@ pub struct FadeProgram {
 
 impl FadeProgram {
     pub fn from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
+        Self::from_kind(
+            routine,
+            speed_ratio,
+            StageKind::ScreenColorDrive,
+            false,
+            |c| c.tint(),
+        )
+    }
+
+    /// The [`StageKind::ScreenColorAdd`] stages of `routine`. Each step's `dest` holds the
+    /// added RGB and 0.0 in the fourth channel.
+    ///
+    /// The stage waits out its own delay before it ramps. The reference showed no white
+    /// until Carbuncle appeared at the end of `who0`'s 30 frames (delay 15, duration 15)
+    /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
+    pub fn additive_from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
+        Self::from_kind(routine, speed_ratio, StageKind::ScreenColorAdd, true, |c| {
+            let [r, g, b] = c.added();
+            [r, g, b, 0.0]
+        })
+    }
+
+    fn from_kind(
+        routine: &Scheduler,
+        speed_ratio: f32,
+        kind: StageKind,
+        after_own_delay: bool,
+        dest: fn(ScreenColor) -> [f32; 4],
+    ) -> Self {
         let mut steps: Vec<FadeStep> = routine
             .stages
             .iter()
+            .filter(|timed| timed.stage.kind == kind)
             .filter_map(|timed| {
-                let dest = timed.stage.screen_color?;
+                let color = timed.stage.screen_color?;
+                let own_delay = if after_own_delay {
+                    u32::from(timed.stage.delay_frames)
+                } else {
+                    0
+                };
                 Some(FadeStep {
-                    start_secs: timed.frame as f32 * speed_ratio / ROUTINE_FPS,
+                    start_secs: (timed.frame + own_delay) as f32 * speed_ratio / ROUTINE_FPS,
                     duration_secs: f32::from(timed.stage.duration_frames) * speed_ratio
                         / ROUTINE_FPS,
-                    dest: dest.tint(),
+                    dest: dest(color),
                 })
             })
             .collect();
@@ -277,6 +315,78 @@ impl ScreenFade {
     }
 }
 
+/// The persistent colour added over the scene (stage 0x72), and whatever is driving it.
+///
+/// Event DAT 30905 `who0` ramps it to full white and `whi1` back to nothing. The
+/// reference adds the colour to the scene and clamps
+/// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json). Like
+/// [`ScreenFade`] it latches, so [`release_cutscene_control`] and every event exit clear it.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct ScreenAdd {
+    color: [f32; 4],
+    run: Option<FadeRun>,
+}
+
+impl ScreenAdd {
+    /// The RGB added to the scene now, 0.0 for none.
+    pub fn color(&self) -> [f32; 3] {
+        let [r, g, b, _] = self.run.as_ref().map_or(self.color, FadeRun::tint);
+        [r, g, b]
+    }
+
+    pub fn is_clear(&self) -> bool {
+        self.color().iter().all(|&c| c <= 0.0)
+    }
+
+    pub fn start(&mut self, program: &FadeProgram) {
+        if program.is_empty() {
+            return;
+        }
+        let [r, g, b] = self.color();
+        self.run = Some(FadeRun {
+            from: [r, g, b, 0.0],
+            program: program.clone(),
+            elapsed: 0.0,
+        });
+    }
+
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn tick(&mut self, dt: f32) {
+        let Some(run) = self.run.as_mut() else {
+            return;
+        };
+        run.elapsed += dt;
+        if run.finished() {
+            self.color = run.tint();
+            self.run = None;
+        }
+    }
+}
+
+/// The event scheduler DATs whose routines stage an additive screen colour. DAT 30905 holds
+/// the `who0`/`whi1` flash pair; a cue naming another DAT adds nothing.
+pub const SCREEN_ADD_DAT_IDS: [u32; 1] = [30_905];
+
+/// The additive routines of [`SCREEN_ADD_DAT_IDS`], keyed by DAT and scheduler tag.
+/// Process-wide like [`FadePrograms`].
+#[derive(Resource, Default)]
+pub struct ScreenAddPrograms {
+    by_key: HashMap<(u32, FourCc), FadeProgram>,
+}
+
+impl ScreenAddPrograms {
+    pub fn get(&self, dat_id: u32, tag: FourCc) -> Option<&FadeProgram> {
+        self.by_key.get(&(dat_id, tag))
+    }
+
+    pub fn insert(&mut self, dat_id: u32, tag: FourCc, program: FadeProgram) {
+        self.by_key.insert((dat_id, tag), program);
+    }
+}
+
 /// What the running event script has taken from the player.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct CutsceneMode {
@@ -377,10 +487,13 @@ pub fn spawn_screen_fade_overlay(mut commands: Commands) {
     ));
 }
 
-pub fn tick_screen_fade(time: Res<Time>, mut fade: ResMut<ScreenFade>) {
+pub fn tick_screen_fade(time: Res<Time>, mut fade: ResMut<ScreenFade>, mut add: ResMut<ScreenAdd>) {
     if fade.run.is_some() || fade.pending_release.is_some() {
         let dt = time.delta_secs();
         fade.tick(dt);
+    }
+    if add.run.is_some() {
+        add.tick(time.delta_secs());
     }
 }
 
@@ -467,10 +580,10 @@ pub fn apply_cutscene_hud_hide(
 
 pub fn drain_cutscene_events(
     events: Res<EventLog>,
-    programs: Res<FadePrograms>,
     mut cursor: Local<u64>,
     mut mode: ResMut<CutsceneMode>,
-    mut fade: ResMut<ScreenFade>,
+    (programs, mut fade): (Res<FadePrograms>, ResMut<ScreenFade>),
+    (add_programs, mut add): (Res<ScreenAddPrograms>, ResMut<ScreenAdd>),
     table: Res<crate::entity_table::EntityTable>,
     mut names: ResMut<EventNameOverrides>,
 ) {
@@ -481,6 +594,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::CutsceneStarted { .. } => mode.active = true,
             ViewerEvent::Cutscene { cue } => {
                 apply_cue(cue, &programs, &mut mode, &mut fade);
+                apply_screen_add_cue(cue, &add_programs, &mut add);
                 if let CutsceneCue::EntityName { actor, name } = cue {
                     if let Some(id) = cutscene_actor_server_id(table.self_id(), *actor) {
                         names.set(id, event_name_string(name));
@@ -490,6 +604,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::CutsceneEnded => {
                 mode.end();
                 fade.release(programs.fade_in());
+                add.clear();
                 names.clear();
             }
             // Belt and braces: the producer guarantees a CutsceneEnded on both of these, so
@@ -497,6 +612,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
                 mode.end();
                 fade.clear();
+                add.clear();
                 names.clear();
             }
             _ => {}
@@ -576,6 +692,36 @@ fn apply_cue(
             }
         }
         _ => {}
+    }
+}
+
+/// Starts the additive colour program of a scheduler cue whose DAT and tag stage one. The
+/// duration operand scales it the way it scales a fade.
+fn apply_screen_add_cue(cue: &CutsceneCue, programs: &ScreenAddPrograms, add: &mut ScreenAdd) {
+    let CutsceneCue::Scheduler {
+        dat_id,
+        tag,
+        duration,
+        ..
+    } = *cue
+    else {
+        return;
+    };
+    let Some(program) = programs.get(dat_id, tag) else {
+        return;
+    };
+    let ratio = scheduler_speed_ratio(duration, fade_total_frames(program));
+    debug!(
+        dat_id,
+        tag = %String::from_utf8_lossy(&tag),
+        duration,
+        ratio,
+        "cutscene: additive screen colour starts"
+    );
+    if ratio == 1.0 {
+        add.start(program);
+    } else {
+        add.start(&scaled(program, ratio));
     }
 }
 
@@ -705,11 +851,29 @@ fn scaled(program: &FadeProgram, ratio: f32) -> FadeProgram {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<FadePrograms>) {
+pub fn load_fade_programs(
+    root: Res<CutsceneFadeDatRoot>,
+    mut programs: ResMut<FadePrograms>,
+    mut add_programs: ResMut<ScreenAddPrograms>,
+) {
     *programs = FadePrograms::default();
+    *add_programs = ScreenAddPrograms::default();
     let Some(root) = root.0.as_ref() else {
         return;
     };
+    for dat_id in SCREEN_ADD_DAT_IDS {
+        let bytes = root
+            .resolve(dat_id)
+            .ok()
+            .and_then(|location| std::fs::read(location.path_under(root)).ok());
+        let Some(bytes) = bytes else {
+            warn!("cutscene: screen colour scheduler DAT {dat_id} is unreadable");
+            continue;
+        };
+        for (tag, program) in screen_add_programs_in(&bytes) {
+            add_programs.insert(dat_id, tag, program);
+        }
+    }
     let Ok(location) = root.resolve(SCHEDULER_FADE_DAT_ID) else {
         warn!("cutscene: fade scheduler DAT {SCHEDULER_FADE_DAT_ID} does not resolve");
         return;
@@ -739,6 +903,19 @@ pub fn fade_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
         .collect()
 }
 
+/// Every routine of an already-read scheduler DAT body that stages an additive screen colour.
+pub fn screen_add_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
+    ffxi_dat::walk(dat)
+        .flatten()
+        .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
+        .filter_map(|chunk| {
+            let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
+            let program = FadeProgram::additive_from_scheduler(&routine, 1.0);
+            (!program.is_empty()).then_some((chunk.name, program))
+        })
+        .collect()
+}
+
 /// Cutscene handling stages. Event control settles mode, the latched fade, and the clock
 /// before any presentation reads them.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -755,6 +932,7 @@ impl PluginGroup for CutscenePlugins {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(CutsceneEventPlugin)
             .add(ScreenFadePresentationPlugin)
+            .add(crate::screen_add_view::ScreenAddPresentationPlugin)
             .add(CutsceneHudSuppressionPlugin)
             .add(CutsceneNameplatePlugin)
             .add(crate::event_other_pcs::EventOtherPcPlugin)
@@ -777,7 +955,9 @@ impl Plugin for CutsceneEventPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
+            .init_resource::<ScreenAdd>()
             .init_resource::<FadePrograms>()
+            .init_resource::<ScreenAddPrograms>()
             .init_resource::<CutsceneFadeDatRoot>()
             .init_resource::<EventNameOverrides>()
             .configure_sets(
@@ -864,6 +1044,7 @@ fn apply_cutscene_nameplates(mode: Res<CutsceneMode>, mut names: ResMut<EventNam
 pub fn release_cutscene_control(
     mut mode: ResMut<CutsceneMode>,
     mut fade: ResMut<ScreenFade>,
+    add: Option<ResMut<ScreenAdd>>,
     mut names: ResMut<EventNameOverrides>,
     hud_hidden: Option<ResMut<HudHidden>>,
     plates: Option<ResMut<EventNameplates>>,
@@ -872,6 +1053,9 @@ pub fn release_cutscene_control(
 ) {
     *mode = CutsceneMode::default();
     fade.clear();
+    if let Some(mut add) = add {
+        add.clear();
+    }
     names.clear();
     if let Some(mut hidden) = hud_hidden {
         hidden.cutscene = false;
@@ -970,6 +1154,8 @@ mod tests {
             .init_resource::<HudHidden>()
             .init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
+            .init_resource::<ScreenAdd>()
+            .init_resource::<ScreenAddPrograms>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<EventNameOverrides>()
             .insert_resource(synthetic_programs())
@@ -1647,6 +1833,153 @@ mod tests {
         fade.start(programs.get(&SCHEDULER_TAG_FADE_IN).unwrap());
         fade.tick(FADE_FRAMES as f32 / ROUTINE_FPS);
         assert!(fade.is_clear(), "fdi0 ends clear");
+    }
+
+    const FLASH_DAT_ID: u32 = 30_905;
+    const FLASH_ON: FourCc = *b"who0";
+    const FLASH_OFF: FourCc = *b"whi1";
+    const WHITE_ADD: [u8; 4] = [0xFF, 0xFF, 0xFF, SCREEN_COLOR_UNIT];
+
+    fn screen_add_routine(name: FourCc, rgba: [u8; 4], delay: u16, frames: u16) -> Scheduler {
+        let mut routine = screen_color_routine(name, rgba);
+        let timed = &mut routine.stages[0];
+        timed.stage.delay_frames = delay;
+        timed.stage.kind = StageKind::ScreenColorAdd;
+        timed.stage.raw_type = ffxi_dat::scheduler::SCREEN_COLOR_ADD_OPCODE;
+        timed.stage.duration_frames = frames;
+        routine
+    }
+
+    fn flash_cue(tag: FourCc) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::Scheduler {
+                dat_id: FLASH_DAT_ID,
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                tag,
+                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+            },
+        }
+    }
+
+    fn flash_app() -> App {
+        let mut app = test_app();
+        let mut programs = ScreenAddPrograms::default();
+        for (tag, rgba, delay, frames) in [
+            (FLASH_ON, WHITE_ADD, 15, 15),
+            (FLASH_OFF, [0xFF, 0xFF, 0xFF, 0x00], 0, 60),
+        ] {
+            let routine = screen_add_routine(tag, rgba, delay, frames);
+            programs.insert(
+                FLASH_DAT_ID,
+                tag,
+                FadeProgram::additive_from_scheduler(&routine, 1.0),
+            );
+        }
+        app.insert_resource(programs);
+        app.update();
+        app
+    }
+
+    fn added(app: &App) -> [f32; 3] {
+        app.world().resource::<ScreenAdd>().color()
+    }
+
+    /// Steps `frames` 60 Hz frames in slices under the virtual clock's delta cap.
+    fn step_frames(app: &mut App, frames: u32) {
+        for _ in 0..frames / 5 {
+            step(app, 5.0);
+        }
+    }
+
+    #[test]
+    fn colour_stages_split_between_the_fade_and_the_additive_programs() {
+        let add = screen_add_routine(FLASH_ON, WHITE_ADD, 0, 15);
+        assert!(FadeProgram::from_scheduler(&add, 1.0).is_empty());
+        let drive = screen_color_routine(SCHEDULER_TAG_FADE_OUT, FADE_OUT_DEST);
+        assert!(FadeProgram::additive_from_scheduler(&drive, 1.0).is_empty());
+
+        let program = FadeProgram::additive_from_scheduler(&add, 1.0);
+        assert_eq!(program.steps.len(), 1);
+        assert_eq!(program.steps[0].dest, [1.0, 1.0, 1.0, 0.0]);
+    }
+
+    #[test]
+    fn who0_ramps_to_white_and_latches_until_whi1_clears_it() {
+        let mut app = flash_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
+        push(&mut app, flash_cue(FLASH_ON));
+        step_frames(&mut app, 10);
+        assert_eq!(added(&app), [0.0; 3], "who0 waits its 15-frame delay");
+        step_frames(&mut app, 15);
+        let mid = added(&app)[0];
+        assert!(mid > 0.0 && mid < 1.0, "ramping: {mid}");
+        step_frames(&mut app, 10);
+        assert_eq!(added(&app), [1.0; 3], "who0 ends at full white");
+        step_frames(&mut app, 60);
+        assert_eq!(added(&app), [1.0; 3], "the colour latches");
+
+        push(&mut app, flash_cue(FLASH_OFF));
+        step_frames(&mut app, 30);
+        let fading = added(&app)[0];
+        assert!(fading > 0.0 && fading < 1.0, "whi1 fades: {fading}");
+        step_frames(&mut app, 35);
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+    }
+
+    #[test]
+    fn a_tag_with_no_additive_program_adds_nothing() {
+        let mut app = flash_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step_frames(&mut app, 40);
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+    }
+
+    #[test]
+    fn event_end_and_session_release_clear_a_latched_flash() {
+        let mut app = flash_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
+        push(&mut app, flash_cue(FLASH_ON));
+        step_frames(&mut app, 35);
+        assert_eq!(added(&app), [1.0; 3]);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 205 });
+        push(&mut app, flash_cue(FLASH_ON));
+        step_frames(&mut app, 35);
+        assert_eq!(added(&app), [1.0; 3]);
+        app.world_mut()
+            .run_system_cached(release_cutscene_control)
+            .unwrap();
+        assert!(app.world().resource::<ScreenAdd>().is_clear());
+    }
+
+    /// Event DAT 30905 authors the cs 205 flash: `who0` waits 15 frames and ramps to full
+    /// white over 15, and `whi1` takes the colour back to nothing over 60.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_who0_and_whi1_flash_white_and_back() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let location = root.resolve(FLASH_DAT_ID).expect("DAT 30905 resolves");
+        let bytes = std::fs::read(location.path_under(&root)).expect("DAT 30905 reads");
+        let programs: HashMap<FourCc, FadeProgram> =
+            screen_add_programs_in(&bytes).into_iter().collect();
+
+        let on = programs.get(&FLASH_ON).expect("who0 stages a colour");
+        assert_eq!(on.steps.len(), 1);
+        assert_eq!(on.steps[0].start_secs, 15.0 / ROUTINE_FPS);
+        assert_eq!(on.steps[0].duration_secs, 15.0 / ROUTINE_FPS);
+        assert_eq!(on.steps[0].dest, [1.0, 1.0, 1.0, 0.0]);
+
+        let off = programs.get(&FLASH_OFF).expect("whi1 stages a colour");
+        assert_eq!(off.steps.len(), 1);
+        assert_eq!(off.steps[0].duration_secs, 60.0 / ROUTINE_FPS);
+        assert_eq!(off.steps[0].dest, [0.0; 4]);
     }
 
     /// The Bastok Markets storyline prompt (zone event 22) starts `fdo1` and

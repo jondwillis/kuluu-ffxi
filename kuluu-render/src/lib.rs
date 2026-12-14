@@ -143,6 +143,7 @@ pub mod scene;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod scene_map_camera;
 pub mod scheduler_runtime;
+pub mod screen_add_view;
 pub mod shot_dissolve;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
