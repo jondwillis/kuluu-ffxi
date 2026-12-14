@@ -100,6 +100,11 @@ impl CancelEnable {
         self.desired
     }
 
+    /// Whether event bootstrap has completed and no event end has cleared it.
+    pub fn bootstrap_ready(&self) -> bool {
+        self.bootstrap_ready
+    }
+
     /// Whether the idle late branch may query cancel input.
     /// The caller also needs an active event and no open message.
     pub fn allows_late_query(&self) -> bool {
