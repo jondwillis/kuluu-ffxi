@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.20.14"
+  ],
+  "reason_class": "needs-fix",
+  "scope": "Where the Survival Guide departure routine resolves its 0x3C link `shwh`, and how long that link holds the departure `main`.",
+  "authority": {
+    "game": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "evidence_classes": [
+      "DAT contract: routine records read from the game install (file ids below).",
+      "Identified binary: the 0x3C handler at 0x1005D9C5 and the blocking task contract, recorded in docs/reference-citation-formats-scheduler-contracts.json and docs/item-use-blocking-observations.json.",
+      "Reference observation: departure timings from the paired Survival Guide survey (Bead kuluu-next-f6s0.20.14 notes; trial frames under artifacts/survey-8409-f/cases/sg, not tracked)."
+    ],
+    "method": "Records decoded from DAT bytes with the Kuluu parser. The hold is computed with the recorded task contract. No generated C was copied."
+  },
+  "routines": {
+    "departure_main": {
+      "file_id": 2922,
+      "path": "ROM/11/2.DAT",
+      "records": [
+        "f0 0x01",
+        "f0 0x56 duration 29",
+        "f0 0x3C shwh, delay 2",
+        "f2 0x53 sound 2114, delay 1",
+        "f3 0x31, delay 1",
+        "f4 0x03 sub0, delay 12",
+        "f16 0x32, delay 222",
+        "f238 END"
+      ]
+    },
+    "departure_sub0": {
+      "file_id": 2922,
+      "records": [
+        "f0 0x20 duration 199",
+        "particles ho00 f0; gro1, gro0, sh00 f12; dis0 f14; kir0 f50; kn00 f120",
+        "f139 0x2A duration 62",
+        "f200 0x03 mdam",
+        "f229 0xB2",
+        "f230 END"
+      ]
+    },
+    "player_shwh": {
+      "where": "Each player race skeleton DAT (about 1800 model DATs carry it; for example 7072, Hume male). The departure DAT and the guide do not carry it.",
+      "records": [
+        "f0 0x03 stwh",
+        "f0 0x03 eis4",
+        "f0 0x03 shot, delay 1",
+        "f1 0x3B wash",
+        "f1 END"
+      ]
+    },
+    "global_wash": {
+      "file_id": 0,
+      "path": "ROM/0/0.DAT",
+      "records": [
+        "f0 0x59 duration 60",
+        "f0 0x56 duration 60",
+        "f0 0x2E delay 60, duration 60",
+        "f60 END"
+      ]
+    }
+  },
+  "resolution": "0x3C resolves its name through the routine's target, then the global effect dir, and starts the child on the target with caster and target swapped. The departure's target is the player, so `shwh` runs on the player from the player's skeleton DAT.",
+  "hold": {
+    "frames": 63,
+    "derivation": "The caller dispatches the link in pass 1 and the child runs its creation update in the same pass. `wash` ends its 60-unit wait in pass 61, is marked for disposal in 62 and destroyed in 63. `shwh` then consumes its END in 63, is marked in 64 and destroyed in 65. The caller misses passes 2 to 64. Nonblocking children of `shwh` (stwh, eis4, shot) do not hold the caller.",
+    "effect_on_main": "Every departure `main` record after the link moves 63 frames later: sub0 starts at frame 67, the 0x32 record at 79, END at 301."
+  },
+  "reference_timings_seconds_from_confirm": {
+    "light_shafts": [1.0, 1.5],
+    "player_fade": [3.8, 4.4],
+    "dim": 5.7,
+    "black": 6.2,
+    "zone_left": [7.4, 8.0]
+  },
+  "kuluu_before_fix_seconds_from_confirm": {
+    "light_shafts": [0.5, 3.2],
+    "dim": 4.8,
+    "black": 5.5,
+    "zone_left": 8.2,
+    "cause": "Kuluu inlined `shwh` on the guide at frame 0 with no hold, so sub0 and everything after it ran about 63 frames early."
+  },
+  "open_questions": [
+    "Opcodes 0x56 (main), 0x20 and 0xB2 (sub0) have no recorded visual contract; follow-up Beads hold them.",
+    "Fresh paired frames after the fix decide the scorecard row; this record does not score it."
+  ]
+}
