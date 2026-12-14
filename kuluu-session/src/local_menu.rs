@@ -1491,21 +1491,19 @@ mod tests {
         assert!(matches!(s.back(), Back::Close));
     }
 
-    /// Every Cancel row is the same action as Esc: one level, not the world.
+    /// The Delivery Box Cancel row is the same action as Esc: one level, not the world.
     #[test]
-    fn cancel_rows_back_out_one_level() {
-        for (row, child) in [(DELIVERY_BOX_ROW, RECEIVE_ROW)] {
-            let mut s = LocalMenuSession::new();
-            let root = s.open_mog_menu(Some(job_info()));
-            let sub = match pick(&mut s, &root, row) {
-                Advance::Frame(f) => f,
-                other => panic!("{row}: {other:?}"),
-            };
-            assert!(sub.choices.iter().any(|c| c == child), "{row}");
-            match pick(&mut s, &sub, CANCEL_ROW) {
-                Advance::Frame(f) => assert_eq!(f.choices, root.choices, "{row}"),
-                other => panic!("{row} Cancel left the tree: {other:?}"),
-            }
+    fn delivery_box_cancel_backs_out_one_level() {
+        let mut s = LocalMenuSession::new();
+        let root = s.open_mog_menu(Some(job_info()));
+        let sub = match pick(&mut s, &root, DELIVERY_BOX_ROW) {
+            Advance::Frame(f) => f,
+            other => panic!("{other:?}"),
+        };
+        assert!(sub.choices.iter().any(|c| c == RECEIVE_ROW));
+        match pick(&mut s, &sub, CANCEL_ROW) {
+            Advance::Frame(f) => assert_eq!(f.choices, root.choices),
+            other => panic!("Cancel left the tree: {other:?}"),
         }
     }
 
