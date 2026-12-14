@@ -1,0 +1,64 @@
+{
+ "actor": "implement-6f5f-w29",
+ "recorded": "2026-12-14",
+ "bead": "kuluu-next-w7r7.81",
+ "label": "synthetic provider (local slot 2; not LSB-produced behaviour). Reference pin 4cb22de1, game 30261102_0, baseline profile. Kuluu debug build of main e999a56a7 (includes the specular-element layer a68fe0f01), build/implement-6f5f-w29/kuluu-bin sha256 c4d62e287a4b1abf, --menu-profile baseline. Characters Surveyfivr (reference) and Surveyfivn (Kuluu). Host MacBookPro.lan, screen locked.",
+ "recipe": {
+  "model_437": "synthetic_provider.py local 2 synmob --zone 105 --model 437 (pool 2385); !zone 105; !pos -722 -17 113 105 sent twice. One Synmob 17209344 with look [437]. Idle: '!hide' on both sides, then the mob drops enmity. Chase and melee: the mob engages the reference player. Death: the mob is killed with a GM line.",
+  "blizzaga": "synthetic_provider.py local 2 synmob --zone 105 --model 9 --pool 437 (Black_Pudding, BLM, spell list 21); mob MP raised to 9999 with a GM line;'!exec GetMobByID(17209344):updateEnmity(player)' brings the mob next to the player; each cast is '!exec GetMobByID(17209344):castSpell(179,player)' from the reference side.",
+  "camera": "camera_view.py reference --pitch -0.25 --look-rot 0 --start-rot 0; camera_view.py kuluu --pitch -0.25 --look-rot 0 --distance 3. The Kuluu view is still framed closer and lower than the reference view.",
+  "capture": "The screen is locked, so the reference frames come from repeated control 'capture' calls (about 9.8 frames per second) and the Kuluu frames from key-drive capture (about 10.8 frames per second). Particle census: scripts/reference_particle_census.py --routines --elements (about 0.46 s per sample) and the Kuluu key-drive 'particle_census' query with elements (about 0.11 s per sample). Times are seconds after the GM line is sent. Frames and census dumps are under build/implement-6f5f-w29 (not in Git)."
+ },
+ "model_437": {
+  "measure": "Pixels in a box around the mob with B > R + 15 and B >= G; quartiles of B/R and the median luminance.",
+  "idle": {"reference_br": [1.2, 1.29, 1.35], "kuluu_br": [1.2, 1.27, 1.34], "reference_luma": 161, "kuluu_luma": 157},
+  "melee_c3": {"reference_br_median": 1.27, "kuluu_br_median": 1.25},
+  "melee_c5": {"reference_br_median": 1.23, "kuluu_br_median": 1.29},
+  "reference": "Translucent pale blue crystal with a white core and a sparkle, in idle, chase and melee. Death removes the body.",
+  "kuluu": "The same translucent pale blue crystal, core and sparkle. Death removes the body.",
+  "verdict": "Matched within the 0.9 tolerance (shape, translucency, hue and luminance agree in idle, chase and melee; death removal agrees)."
+ },
+ "blizzaga_dat": {
+  "file": "file id 2979 (ROM/11/52.DAT), directory /ice1",
+  "meshes": "gr, how, kem, pk, rin and dis are flat quads in the XY plane, extent +-2, z 0. ic0 is a diamond, +-1 by +-1.51 by +-1. ic is a spiked mesh of about +-5.8. Textures: ring1 is 32x32 with a uniform alpha of 136 and a dim ring in RGB (centre RGB about 49, corners 0); gr is 64x64 with a uniform alpha of 136; how is 64x64 with a soft round alpha (85 at the centre, 0 at the edge); ice2 (ic0, ic) is 64x64 blue with a uniform alpha of 136.",
+  "generators": [
+   {"id": "fls0", "link": "null particle", "life_frames": 8, "colour_argb": "8009090c", "note": "local y -0.2"},
+   {"id": "vib0", "link": "null particle"},
+   {"id": "gr00", "link": "gr", "billboard": "xyz", "init_scale": 0.35, "blend": "additive", "colour": "(68,68,128) alpha 31", "alpha_track": "gra0"},
+   {"id": "rin0", "link": "rin (texture ring1)", "billboard": "xyz", "init_scale": 0.14, "blend": "additive"},
+   {"id": "how0", "link": "how", "billboard": "camera", "init_scale": [0.1, 0.1, 1.0], "blend": "additive", "scale_track": "hox0 on x and y"},
+   {"id": "pk00", "link": "pk", "billboard": "camera", "init_scale": [0.04, 0.04, 1.0], "blend": "additive", "scale_track": "pkx0 on x and y"},
+   {"id": "kn00, kr00, gr01", "link": "gr", "billboard": "xyz", "blend": "additive"},
+   {"id": "kem0", "link": "kem", "billboard": "xyz", "blend": "blend 0x44"},
+   {"id": "ic00", "link": "ic0", "billboard": "none", "init_scale": 0.01, "blend": "blend 0x44", "specular_element": "flags 3", "scale_tracks": "icx0, icy0, icx0", "alpha_track": "ica0"},
+   {"id": "ic20", "link": "ic", "billboard": "xz", "init_scale": 0.02, "blend": "blend", "specular_element": true, "scale_track": "icx2", "alpha_track": "k000"},
+   {"id": "rin1", "link": "dis", "blend": "blend"}
+  ]
+ },
+ "blizzaga_census": {
+  "summary": "Both clients run the same generator set, and the per-element values agree at equal ages: colour, alpha, scale, age and local position.",
+  "samples": [
+   "ic00: reference age 22, scale [0.267, 0.307, 0.267], ARGB 4c646464; Kuluu age 19.6, scale [0.265, 0.305, 0.265], RGB (100,100,100) alpha 76.",
+   "gr00: reference age 8, scale 0.678, ARGB 1f444480; Kuluu age 6.8, scale 0.628, RGB (73,73,128) alpha 36.",
+   "rin0: reference age 4, scale 0.344, ARGB a6505097; Kuluu age 3.8, scale 0.334, RGB (80,80,151) alpha 171.",
+   "how0: reference age 48, scale x and y 1.123, ARGB 1f6464a0; Kuluu age 51.1, scale x and y 1.15, RGB (100,100,160) alpha 28.",
+   "fls0: reference age 6, ARGB 8009090c; Kuluu age 4.9, RGB (9,9,12) alpha 128."
+  ],
+  "spawn_order": "On both clients ic00 grows first above the caster. fls0, gr00, rin0 and kn00 spawn together near the end of ic00's life; how0, ic20, gr01 and kem0 follow.",
+  "minor_differences": [
+   "Kuluu keeps the camera-billboard z scale growing with x (how0 z about 10 at age 37; reference z stays 1.0). The linked meshes are flat, so this has no visible effect here.",
+   "Kuluu's gr00 colour track goes below zero in red and green late in life (-6 at age 26.6); the reference census does not show negative channels.",
+   "Kuluu's cast-start neri elements (gn10 to gn13) stay live to about +8 s; the reference's are gone by about +4.1 s.",
+   "In one capture Kuluu showed two orange dots at about +5.07 s, not seen in the reference."
+  ],
+  "timing": "Kuluu's census and frames trail the reference by about 0.8 s in two captures (cb4, cn1) and agree in one (cb3). Server send order, not the effect timeline, is the likely cause; not isolated."
+ },
+ "blizzaga_frames": {
+  "pair": "cb3, reference frames 68 and 69 (+5.49 s and +5.60 s) against Kuluu frames 202 and 204 (+5.46 s and +5.53 s).",
+  "reference": "Before the burst: a translucent dark-violet diamond crystal above the caster with a white star flare. At the burst: a translucent violet bubble with radial streaks, a bright rim and a white star at the centre; the ground stays visible through it. Then ice spikes at the target and snow.",
+  "kuluu": "Before the burst: a fainter dark diamond with a star. At the burst, for about 2 frames: a filled, opaque white disc with a soft edge over the caster (frame luma 98 with 9.1 percent of pixels saturated, against luma 98 with 1.8 percent saturated in the reference). Then a translucent bubble close to the reference's, slightly larger, then snow.",
+  "difference": "The burst draws an opaque white disc in Kuluu where the reference draws a translucent violet bubble with a bright rim. The disc appears when fls0, gr00, rin0 and kn00 spawn. Their simulated values agree with the reference, so the difference is in how Kuluu draws one of them.",
+  "leading_suspect": "rin0: additive, alpha 171 and blue 151 (both above 0x80), texture ring1 with a dim filled centre. If Kuluu's additive stage gain saturates the whole ring texture, the ring becomes a filled white disc. The reference shows a rim at the same moment. Not confirmed: gr00 (same spawn, alpha 36) and ic00's specular draw at the end of its life are the other candidates."
+ },
+ "verdict": "Pruina model 437 body: matched. Blizzaga cast flash: different (needs-fix); cause narrowed to the draw of the burst generators that spawn with fls0, not the simulation."
+}
