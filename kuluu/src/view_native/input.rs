@@ -328,6 +328,66 @@ pub fn reset_interaction_flags_on_zone_change(
     }
 }
 
+/// How recently the player moved for a follow break to leave it running.
+const FOLLOW_BREAK_MOVING_WINDOW_SECS: f32 = 0.6;
+
+/// Whether a /follow that just ended leaves the player auto-running. The reference keeps
+/// running in its last heading when the leader leaves the entity list while it chases (observed
+/// 2026-12-14, kuluu-next-f6s0.37.11). A follower standing still at the break stays still. A goal
+/// that ends with the leader still listed ended by player input or a lock, so it never latches.
+pub fn follow_break_latches_autorun(
+    followed: Option<u32>,
+    goal_is_following: bool,
+    leader_listed: bool,
+    moved_recently: bool,
+) -> bool {
+    followed.is_some() && !goal_is_following && !leader_listed && moved_recently
+}
+
+#[derive(Default)]
+pub struct FollowBreakWatch {
+    followed: Option<u32>,
+    last_pos: Option<(f32, f32)>,
+    last_move_secs: Option<f32>,
+    zone_generation: u64,
+}
+
+/// Latches auto-run when /follow ends because the leader left the entity list while the
+/// player was running.
+pub fn follow_break_autorun_system(
+    state: Res<SceneState>,
+    time: Res<Time>,
+    mut autorun: ResMut<AutoRun>,
+    mut watch: Local<FollowBreakWatch>,
+) {
+    let snap = &state.snapshot;
+    let now = time.elapsed_secs();
+    let pos = (snap.self_pos.pos.x, snap.self_pos.pos.y);
+    if watch.last_pos.is_some_and(|p| p != pos) {
+        watch.last_move_secs = Some(now);
+    }
+    watch.last_pos = Some(pos);
+    if watch.zone_generation != snap.zone_generation {
+        watch.zone_generation = snap.zone_generation;
+        watch.followed = None;
+        return;
+    }
+    let following = match snap.current_goal {
+        Some(kuluu_snapshot::ReactorGoal::Following { target_id, .. }) => Some(target_id),
+        _ => None,
+    };
+    if let Some(followed) = watch.followed {
+        let listed = snap.entities.iter().any(|e| e.id == followed);
+        let moved = watch
+            .last_move_secs
+            .is_some_and(|t| now - t <= FOLLOW_BREAK_MOVING_WINDOW_SECS);
+        if follow_break_latches_autorun(Some(followed), following.is_some(), listed, moved) {
+            autorun.phantom_forward = true;
+        }
+    }
+    watch.followed = following;
+}
+
 pub fn advance_heading_turn(
     accum_units: &mut f32,
     rate_rad_per_sec: f32,
@@ -6983,6 +7043,15 @@ mod tests {
     fn autorun_toggle_disengages_when_active() {
         assert!(!autorun_after_toggle(true, true, false));
         assert!(!autorun_after_toggle(true, true, true));
+    }
+
+    #[test]
+    fn follow_break_latches_only_for_a_running_follower_that_lost_the_leader() {
+        assert!(follow_break_latches_autorun(Some(7), false, false, true));
+        assert!(!follow_break_latches_autorun(Some(7), false, false, false));
+        assert!(!follow_break_latches_autorun(Some(7), false, true, true));
+        assert!(!follow_break_latches_autorun(Some(7), true, false, true));
+        assert!(!follow_break_latches_autorun(None, false, false, true));
     }
 
     #[test]
