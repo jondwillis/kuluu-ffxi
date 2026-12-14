@@ -1,9 +1,22 @@
-mod tooling;
+pub(super) mod features;
+mod game;
+pub(super) mod tooling;
 use super::*;
 use crate::view_native::client_options::OptionCommandIssued;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
-use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::command_surface::CommandFeedback;
+use crate::view_native::slash_commands::{DiagnosticsOutcome, MovementOutcome, StatusMenuOutcome};
 use kuluu_render::ParityValue;
+
+/// Writers for the typed outcome messages that feature plugins apply in
+/// `SlashSystems::Apply`.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct FeatureOutcomes<'w> {
+    diagnostics: MessageWriter<'w, DiagnosticsOutcome>,
+    core: MessageWriter<'w, CoreOutcome>,
+    movement: MessageWriter<'w, MovementOutcome>,
+    status_menus: MessageWriter<'w, StatusMenuOutcome>,
+}
 
 #[derive(Default)]
 pub(super) struct SlashApplyReceipt {
@@ -49,15 +62,12 @@ pub(super) fn apply_slash_outcome(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut crate::view_native::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &crate::view_native::navmesh::NavmeshState,
-    self_pos: kuluu_snapshot::Vec3,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&crate::view_native::AgentPaused>,
     session_event_tx: Option<&crate::view_native::SessionEventTx>,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) -> SlashApplyReceipt {
     #[cfg(not(unix))]
     let _ = session_event_tx;
@@ -96,130 +106,120 @@ pub(super) fn apply_slash_outcome(
         ),
         outcome => (outcome, None),
     };
-    let outcome = match tooling::apply_tooling_outcome(
+    let Some(outcome) = features::route_feature_outcome(outcome, outcomes) else {
+        return SlashApplyReceipt::default();
+    };
+    if tooling::is_tooling_outcome(&outcome) {
+        outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
+        return SlashApplyReceipt::default();
+    }
+    if attack_on.is_some() {
+        // The editor arms the engaged menu from the receipt, so a positive
+        // attack submission applies before the call returns.
+        return apply_core_outcome(
+            outcome,
+            attack_on,
+            CoreCtx {
+                target,
+                cmd_tx,
+                scene_state,
+                bindings,
+                keybinds_state,
+                #[cfg(unix)]
+                agent_paused,
+                session_event_tx,
+                slash_writers,
+            },
+        );
+    }
+    outcomes.core.write(CoreOutcome(outcome));
+    SlashApplyReceipt::default()
+}
+
+/// A parsed outcome the chat editor leaves for [`apply_core_outcomes`].
+#[derive(Message, Debug)]
+pub struct CoreOutcome(pub SlashOutcome);
+
+/// Applies the outcomes written this frame, after the chat editor parsed its line.
+pub(crate) fn apply_core_outcomes(
+    mut messages: ResMut<Messages<CoreOutcome>>,
+    cmd_tx: Res<CommandTx>,
+    mut target: ResMut<Target>,
+    mut scene_state: ResMut<SceneState>,
+    mut bindings: ResMut<Bindings>,
+    mut keybinds_state: ResMut<KeybindsStateRes>,
+    session_gates: SessionGates,
+    mut slash_writers: SlashWriters,
+) {
+    let before = target.id;
+    for CoreOutcome(outcome) in messages.drain() {
+        apply_core_outcome(
+            outcome,
+            None,
+            CoreCtx {
+                target: target.bypass_change_detection(),
+                cmd_tx: &cmd_tx.0,
+                scene_state: &mut scene_state,
+                bindings: &mut bindings,
+                keybinds_state: &mut keybinds_state,
+                #[cfg(unix)]
+                agent_paused: session_gates.agent_paused.as_deref(),
+                session_event_tx: session_gates.session_event_tx.as_deref(),
+                slash_writers: &mut slash_writers,
+            },
+        );
+    }
+    if target.id != before {
+        target.set_changed();
+    }
+}
+
+/// The state a core outcome reads and writes.
+struct CoreCtx<'a, 'w, 's> {
+    target: &'a mut Target,
+    cmd_tx: &'a Sender<AgentCommand>,
+    scene_state: &'a mut SceneState,
+    bindings: &'a mut Bindings,
+    keybinds_state: &'a mut KeybindsStateRes,
+    #[cfg(unix)]
+    agent_paused: Option<&'a crate::view_native::AgentPaused>,
+    session_event_tx: Option<&'a crate::view_native::SessionEventTx>,
+    slash_writers: &'a mut SlashWriters<'w, 's>,
+}
+
+fn apply_core_outcome(
+    outcome: SlashOutcome,
+    attack_on: Option<u32>,
+    ctx: CoreCtx,
+) -> SlashApplyReceipt {
+    let CoreCtx {
+        target,
+        cmd_tx,
+        scene_state,
+        bindings,
+        keybinds_state,
+        #[cfg(unix)]
+        agent_paused,
+        session_event_tx,
+        slash_writers,
+    } = ctx;
+    #[cfg(not(unix))]
+    let _ = session_event_tx;
+    let mut receipt = SlashApplyReceipt::default();
+    let Some(outcome) = game::apply_game_outcome(
         outcome,
         target,
         cmd_tx,
         scene_state,
-        navmesh_visible,
         slash_writers,
-        draw_distance,
-    ) {
-        None => return SlashApplyReceipt::default(),
-        Some(outcome) => outcome,
+        attack_on,
+        &mut receipt,
+    ) else {
+        return receipt;
     };
-    let mut receipt = SlashApplyReceipt::default();
     match outcome {
         SlashOutcome::AttackOnCurrentTarget { .. } | SlashOutcome::SendChatChannel { .. } => {
             unreachable!("semantic submissions lowered before dispatch")
-        }
-        SlashOutcome::FishingAttempt(gate) => {
-            if gate.clears_target() {
-                target.id = None;
-            }
-            if let (Some(message), Some(log_mode)) = (gate.refusal(), gate.refusal_mode()) {
-                slash_writers
-                    .feedback
-                    .write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
-                        log_mode,
-                        text: message.to_string(),
-                    }));
-            } else if let Some(message) = gate.refusal() {
-                push_system_chat_line(scene_state, message.to_string());
-            } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
-                push_system_chat_line(
-                    scene_state,
-                    format!("command dropped (channel issue): {err}"),
-                );
-            }
-        }
-        // The reference refuses to rest from a sit and stays seated.
-        SlashOutcome::Command(AgentCommand::Heal { .. })
-            if slash_writers.rest_stance.kind == kuluu_render::combat_stance::RestKind::Sit =>
-        {
-            slash_writers
-                .feedback
-                .write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                    MessageResource::Errors,
-                    error_message::WHILE_SITTING,
-                )));
-        }
-        SlashOutcome::Command(AgentCommand::StyleLock { mode }) => {
-            match admit_style_lock(slash_writers, mode) {
-                Some(mode) => {
-                    if let Err(e) = cmd_tx.try_send(AgentCommand::StyleLock { mode }) {
-                        push_system_chat_line(
-                            scene_state,
-                            format!("command dropped (channel issue): {e}"),
-                        );
-                    }
-                }
-                None => {
-                    slash_writers.feedback.write(CommandFeedbackEmitted(
-                        CommandFeedback::game_message(
-                            MessageResource::Errors,
-                            error_message::WAIT_BEFORE_REPEATING,
-                        ),
-                    ));
-                }
-            }
-        }
-        SlashOutcome::Command(cmd) => {
-            if let Some(request) = logout_request(&cmd) {
-                slash_writers.logout_requested.write(request);
-            }
-            mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
-            if matches!(cmd, AgentCommand::Cancel) {
-                slash_writers.lock_on.target_id = None;
-            }
-            let arms_assist_lock = matches!(
-                cmd,
-                AgentCommand::Action {
-                    kind: kuluu_session::state::ActionKind::Assist,
-                    ..
-                }
-            );
-            let send_result = super::super::slash_commands::submit_action(
-                slash_writers.item_submission.as_deref(),
-                cmd_tx,
-                cmd,
-                |_| {},
-            );
-            if let Err(e) = send_result {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
-            } else {
-                if let (true, Some(request), Some(time)) = (
-                    arms_assist_lock,
-                    slash_writers.assist_lock.as_deref_mut(),
-                    slash_writers.real_time.as_deref(),
-                ) {
-                    request.arm(time.elapsed_secs());
-                }
-                receipt.attack_on_submitted = attack_on;
-            }
-        }
-        SlashOutcome::CommandWithFeedback { command, feedback } => {
-            if let Err(e) = cmd_tx.try_send(command) {
-                push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
-            } else {
-                slash_writers
-                    .feedback
-                    .write(CommandFeedbackEmitted(feedback));
-            }
-        }
-        SlashOutcome::Commands(cmds) => {
-            for cmd in cmds {
-                mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
-                if let Some(request) = logout_request(&cmd) {
-                    slash_writers.logout_requested.write(request);
-                }
-                if let Err(e) = cmd_tx.try_send(cmd) {
-                    push_system_chat_line(
-                        scene_state,
-                        format!("command dropped (channel issue): {e}"),
-                    );
-                }
-            }
         }
         SlashOutcome::SetTarget(id) => {
             target.id = id;
@@ -260,39 +260,6 @@ pub(super) fn apply_slash_outcome(
             scene_state.snapshot.weather = Some(w);
             push_system_chat_line(scene_state, format!("weather override: {w:?}"));
         }
-        SlashOutcome::SetSitStance(toggle) => {
-            use crate::view_native::slash_commands::SitToggle;
-            use kuluu_render::combat_stance::RestKind;
-            use kuluu_session::state::HealMode;
-            // The reference refuses to sit from a rest and keeps resting. A
-            // sit or a stand prints nothing.
-            if slash_writers.rest_stance.kind == RestKind::Heal {
-                slash_writers.feedback.write(CommandFeedbackEmitted(
-                    CommandFeedback::game_message(
-                        MessageResource::Errors,
-                        error_message::WHILE_HEALING,
-                    ),
-                ));
-                return receipt;
-            }
-            let (kind, mode) = match toggle {
-                SitToggle::On => (RestKind::Sit, HealMode::On),
-                SitToggle::Off => (RestKind::None, HealMode::Off),
-                SitToggle::Toggle => match slash_writers.rest_stance.kind {
-                    RestKind::Sit => (RestKind::None, HealMode::Toggle),
-                    RestKind::Heal | RestKind::None => (RestKind::Sit, HealMode::Toggle),
-                },
-            };
-            // The server owns the pose that other players see. The reference
-            // sends the request for each command, also when the pose is the same.
-            if let Err(err) = cmd_tx.try_send(AgentCommand::Sit { mode }) {
-                push_system_chat_line(
-                    scene_state,
-                    format!("command dropped (channel issue): {err}"),
-                );
-            }
-            slash_writers.rest_stance.kind = kind;
-        }
         SlashOutcome::ClientOption(request) => {
             slash_writers
                 .option_commands
@@ -309,9 +276,6 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::ApplyKeybinds(update) => {
             apply_keybind_update(update, bindings, keybinds_state, scene_state);
         }
-        SlashOutcome::NavInfo => {
-            report_nav_info(navmesh_state, self_pos, scene_state);
-        }
         SlashOutcome::AgentControl(op) => {
             #[cfg(unix)]
             apply_agent_control(op, agent_paused, session_event_tx, scene_state);
@@ -322,22 +286,6 @@ pub(super) fn apply_slash_outcome(
                     scene_state,
                     "/agent: requires Unix-domain-socket build (non-Unix target)".into(),
                 );
-            }
-        }
-        #[cfg(debug_assertions)]
-        SlashOutcome::Widescan => {
-            let _ = cmd_tx.try_send(AgentCommand::WidescanRequest);
-            let rows = kuluu_render::hud::map_screen::widescan_rows(&scene_state.snapshot);
-            if rows.is_empty() {
-                push_system_chat_line(
-                    scene_state,
-                    "[widescan] no targets (requesting refresh…)".into(),
-                );
-            } else {
-                push_system_chat_line(scene_state, format!("[widescan] {} target(s):", rows.len()));
-                for row in rows {
-                    push_system_chat_line(scene_state, format!("  {}", row.label));
-                }
             }
         }
         SlashOutcome::OpenProviderDirect { .. }
@@ -543,7 +491,7 @@ fn apply_agent_control(
     }
 }
 
-fn report_nav_info(
+pub(super) fn report_nav_info(
     navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
     scene_state: &mut SceneState,

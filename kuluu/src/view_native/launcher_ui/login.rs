@@ -15,8 +15,9 @@ use crate::secret_store::SecretStore;
 use super::brand::{spawn_brand_mark, BrandMark};
 use super::client_era_check::{ClientEraStatus, EraVerdict};
 use super::common::{
-    chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb, spawn_panel,
-    spawn_scroll_area, spawn_settings_close_titlebar, Crumb, DefaultFocusTarget,
+    chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb,
+    spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar, Crumb,
+    DefaultFocusTarget,
 };
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
@@ -24,8 +25,8 @@ use super::{
     Credentials, DatSetupReturn, LauncherClients, LauncherState, LoginErrorMsg, LoginErrorReturn,
     LoginField, LoginForm, ServerEditForm, ServerInfo, ServerSelectForm,
 };
-use crate::view_native::widgets::text_field::{text_field, TextField, TextFieldSubmitted};
-use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use crate::view_native::widgets::text_field::{TextField, TextFieldSubmitted};
+use crate::view_native::widgets::TextFieldProps;
 use kuluu_session::auth_client::AuthFlavor;
 
 #[derive(Component)]
@@ -774,68 +775,43 @@ fn spawn_field(
     binding: LoginField,
     playonline: bool,
 ) {
-    parent
-        .spawn(Node {
-            width: Val::Percent(100.0),
-            height: Val::Px(32.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(8.0),
+    spawn_labeled_text_field(
+        parent,
+        label,
+        FIELD_LABEL_WIDTH,
+        TextFieldProps {
+            initial: initial.to_string(),
+            mask,
+            submit_on_enter: true,
             ..default()
-        })
-        .with_children(|row| {
-            row.spawn((
-                Node {
-                    width: Val::Px(FIELD_LABEL_WIDTH),
-                    ..default()
-                },
-                Text::new(label.to_string()),
-                ThemedText,
-            ));
-            row.spawn(text_field(TextFieldProps {
-                initial: initial.to_string(),
-                mask,
-                submit_on_enter: true,
-                ..default()
-            }))
-            .insert(LoginCredentialField)
-            .with_children(|tf| {
-                tf.spawn((
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
+        },
+        |field| {
+            field
+                .insert(LoginCredentialField)
+                .observe(
+                    move |ev: On<ValueChange<String>>, mut form: ResMut<LoginForm>| match binding {
+                        LoginField::User => form.user = ev.value.clone(),
+                        LoginField::Password => form.pass = ev.value.clone(),
+                        LoginField::PolId => form.pol_id = ev.value.clone(),
+                        LoginField::PolPassword => form.pol_pass = ev.value.clone(),
                     },
-                    Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
-                    TextFieldDisplay {
-                        owner: Entity::PLACEHOLDER,
+                )
+                .observe(
+                    move |_ev: On<TextFieldSubmitted>,
+                          form: Res<LoginForm>,
+                          version: Res<ServerVersionStatus>,
+                          era: Res<ClientEraStatus>,
+                          mut next: ResMut<NextState<LauncherState>>| {
+                        if login_blocked(&version, &era) {
+                            return;
+                        }
+                        if form.is_complete(playonline) {
+                            next.set(LauncherState::AuthInFlight);
+                        }
                     },
-                    ThemedText,
-                ));
-            })
-            .observe(
-                move |ev: On<ValueChange<String>>, mut form: ResMut<LoginForm>| match binding {
-                    LoginField::User => form.user = ev.value.clone(),
-                    LoginField::Password => form.pass = ev.value.clone(),
-                    LoginField::PolId => form.pol_id = ev.value.clone(),
-                    LoginField::PolPassword => form.pol_pass = ev.value.clone(),
-                },
-            )
-            .observe(
-                move |_ev: On<TextFieldSubmitted>,
-                      form: Res<LoginForm>,
-                      version: Res<ServerVersionStatus>,
-                      era: Res<ClientEraStatus>,
-                      mut next: ResMut<NextState<LauncherState>>| {
-                    if login_blocked(&version, &era) {
-                        return;
-                    }
-                    if form.is_complete(playonline) {
-                        next.set(LauncherState::AuthInFlight);
-                    }
-                },
-            );
-        });
+                );
+        },
+    );
 }
 
 pub(super) fn despawn_login_ui(mut commands: Commands, q: Query<Entity, With<LoginUiRoot>>) {

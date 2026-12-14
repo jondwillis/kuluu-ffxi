@@ -12,11 +12,10 @@ use ffxi_proto::login::{VerLock, LSB_CLIENT_VER, LSB_DEFAULT_VER_LOCK};
 use kuluu_session::auth_client;
 
 use super::common::{
-    hint, panel_node_capped, row, screen_root, spawn_breadcrumb, spawn_scroll_area, title, Crumb,
-    DefaultFocusTarget,
+    hint, panel_node_capped, row, screen_root, spawn_breadcrumb, spawn_labeled_text_field,
+    spawn_scroll_area, title, Crumb, DefaultFocusTarget,
 };
-use crate::view_native::widgets::text_field::text_field;
-use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use crate::view_native::widgets::TextFieldProps;
 
 use super::{LauncherState, ServerEditField, ServerEditForm, ServerInfo};
 
@@ -408,45 +407,18 @@ fn spawn_field(
     placeholder: &str,
     binding: ServerEditField,
 ) {
-    parent
-        .spawn(Node {
-            width: Val::Percent(100.0),
-            height: Val::Px(32.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::Center,
-            column_gap: Val::Px(8.0),
+    spawn_labeled_text_field(
+        parent,
+        label,
+        FIELD_LABEL_PX,
+        TextFieldProps {
+            initial: initial.to_string(),
+            placeholder: placeholder.to_string(),
+            submit_on_enter: false,
             ..default()
-        })
-        .with_children(|row| {
-            row.spawn((
-                Node {
-                    width: Val::Px(FIELD_LABEL_PX),
-                    ..default()
-                },
-                Text::new(label.to_string()),
-                ThemedText,
-            ));
-            row.spawn(text_field(TextFieldProps {
-                initial: initial.to_string(),
-                placeholder: placeholder.to_string(),
-                submit_on_enter: false,
-                ..default()
-            }))
-            .with_children(|tf| {
-                tf.spawn((
-                    Node {
-                        flex_grow: 1.0,
-                        ..default()
-                    },
-                    Text::new(String::new()),
-                    TextColor(Color::srgb(0.92, 0.92, 0.95)),
-                    TextFieldDisplay {
-                        owner: Entity::PLACEHOLDER,
-                    },
-                    ThemedText,
-                ));
-            })
-            .observe(
+        },
+        |field| {
+            field.observe(
                 move |ev: On<ValueChange<String>>, mut form: ResMut<ServerEditForm>| match binding {
                     ServerEditField::Name => form.name = ev.value.clone(),
                     ServerEditField::Host => form.host = ev.value.clone(),
@@ -479,7 +451,8 @@ fn spawn_field(
                     | ServerEditField::PreferredClient => {}
                 },
             );
-        });
+        },
+    );
 }
 
 fn spawn_flavor_button(

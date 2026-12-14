@@ -28,10 +28,11 @@ Source:
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
-- Wait with one `python3 scripts/wait_for.py ...` call, then check and wait again. Its default timeout fits your 5-minute prompt cache.
+- Wait with one `python3 scripts/wait_for.py ...` call and its default timeout (170 s), then check and wait again.
   Example: `python3 scripts/wait_for.py --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
   Use `wait_for.py --sleep N` for a plain pause.
-- Claude Code: pass no Bash timeout to a wait, or one of 290000 ms or more. A shorter timeout sends the wait to the background.
+- Claude Code moves any worker command to the background after 180 s, whatever its Bash timeout. Never pass `--timeout` above 170.
+  Run a build or test that can pass 170 s as `(... > build/<actor>/x.log 2>&1; echo FIN >> build/<actor>/x.log) &`, then wait on the log.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
@@ -39,7 +40,7 @@ Waits:
 
 Trials:
 - Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
-  On exit 75, run `host_capacity.py watch --slots 1 --timeout 280` and reserve again. A slot held through a build blocks other trials.
+  On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
 - Put server-lock work on your own local server: `synthetic_provider.py local any lock acquire`. This covers spawnmob, `!pos`, and `!addtime`.
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.

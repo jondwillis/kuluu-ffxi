@@ -1,0 +1,315 @@
+//! Server-to-client `entity` packet handlers.
+
+use super::super::*;
+use ffxi_proto::map::s2c;
+
+/// Opcodes this module owns.
+pub(super) const OPCODES: &[u16] = &[
+    s2c::ENTITY_UPDATE1,
+    s2c::ENTITY_UPDATE2,
+    s2c::ASSIST,
+    s2c::MOTIONMES,
+    s2c::CHAR_STATUS,
+    s2c::DEATH_MENU,
+    s2c::WPOS,
+    s2c::WPOS2,
+    s2c::SCHEDULOR,
+    s2c::MAGIC_SCHEDULOR,
+    s2c::MAP_SCHEDULOR,
+    s2c::ENTITY_VIS,
+    s2c::GRAP_LIST,
+];
+
+/// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
+pub(super) fn handle(
+    sub: &framing::SubPacket<'_>,
+    ctx: &mut MapConnectionContext,
+    _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
+    chat_receipts: &mut ChatReceiptScope,
+) -> bool {
+    let MapConnectionContext {
+        event_tx,
+        self_char_id,
+        character_name: self_char_name,
+        name_cache,
+        kind_cache,
+        current_zone_id,
+        self_pos,
+        emote_text_resolver: emote_text,
+        mog,
+        spell_recasts,
+        ..
+    } = ctx;
+    let self_char_id = *self_char_id;
+    let self_char_name = self_char_name.as_str();
+    match sub.opcode {
+        s2c::ENTITY_UPDATE1 => match sub.data.first().copied() {
+            Some(decode::EntitySetName::SUB_TYPE) => {
+                if let Ok(ent) = decode::EntitySetName::decode(sub.data)
+                    .inspect_err(|e| warn_decode_err(sub.opcode, e))
+                {
+                    let _ = event_tx.send(AgentEvent::EntityMasterSet {
+                        act_index: ent.targid,
+                        master_act_index: (ent.master_targid != 0).then_some(ent.master_targid),
+                    });
+                    if let Some(name) = ent.name {
+                        let _ = event_tx.send(AgentEvent::EntityPatched {
+                            id: Some(ent.id),
+                            act_index: Some(ent.targid),
+                            name: Some(entity_display_name(&name)),
+
+                            kind: None,
+                            hp_pct: None,
+                            allegiance: None,
+                            new_character: None,
+                            mentor: None,
+                            anonymous: None,
+                            away: None,
+                        });
+                    }
+                }
+            }
+            Some(decode::CharSync::SUB_TYPE) => {
+                if let Ok(sync) = decode::CharSync::decode(sub.data)
+                    .inspect_err(|e| warn_decode_err(sub.opcode, e))
+                {
+                    // The 2F bit is meaningful only on the SELF sync
+                    // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
+                    if sync.id == self_char_id {
+                        if let Some(unlocked) = sync.mh_2f_unlocked {
+                            mog.mh_2f_unlocked = Some(unlocked);
+                            let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });
+                        }
+                        if let Some(guest) = sync.mog_house_guest {
+                            let _ = event_tx.send(AgentEvent::MogHouseGuestUpdated { guest });
+                        }
+                    }
+                }
+            }
+            _ => {}
+        },
+        s2c::ENTITY_UPDATE2 => {
+            if let Ok(pet) =
+                decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::OwnPetSynced {
+                    targid: (pet.pet_targid != 0).then_some(pet.pet_targid),
+                });
+                if pet.pet_targid != 0 {
+                    let _ = event_tx.send(AgentEvent::EntityPatched {
+                        id: None,
+                        act_index: Some(pet.pet_targid),
+                        name: pet.name.as_deref().map(entity_display_name),
+                        kind: Some(EntityKind::Pet),
+                        hp_pct: Some(pet.hp_pct),
+                        allegiance: None,
+                        new_character: None,
+                        mentor: None,
+                        anonymous: None,
+                        away: None,
+                    });
+                }
+            }
+        }
+        s2c::ASSIST => {
+            if let Ok(a) =
+                decode::Assist::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::TargetChanged {
+                    target_id: a.target(),
+                });
+            }
+        }
+        s2c::MOTIONMES => {
+            if let Ok(m) =
+                decode::MotionMes::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::EntityEmoted {
+                    actor_id: m.cas_unique_no,
+                    actor_index: m.cas_act_index,
+                    target_id: m.tar_unique_no,
+                    target_index: m.tar_act_index,
+                    emote_id: m.mes_num,
+                    param: m.param,
+                    mode: m.mode,
+                });
+                // Bell already arrives as Motion ("No emote text for /bell",
+                // 0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES), so mode alone gates the text.
+                if m.mode != ffxi_proto::map::emote::mode::MOTION {
+                    let _ = event_tx.send(AgentEvent::ChatLine {
+                        line: emote_chat_line(
+                            &m,
+                            self_char_id,
+                            self_char_name,
+                            name_cache,
+                            kind_cache,
+                            emote_text,
+                        ),
+                    });
+                }
+            }
+        }
+        s2c::CHAR_STATUS => {
+            if let Ok(cs) =
+                decode::CharStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if cs.unique_no == self_char_id {
+                    if self_char_id != 0 {
+                        if let Some(effects) = cs.self_effects {
+                            spell_recasts.effects(cs.unique_no, effects);
+                            let _ = event_tx.send(AgentEvent::SelfStatusEffectsReceived {
+                                char_id: cs.unique_no,
+                                effects,
+                            });
+                        }
+                    }
+                    // Self speed lands here, not in CHAR_PC — including bind's 0
+                    // (vendor/server/scripts/effects/bind.lua setBaseSpeed(0)).
+                    self_pos.speed = cs.speed.min(u16::from(u8::MAX)) as u8;
+                    let _ = event_tx.send(AgentEvent::DeathTimerUpdated {
+                        seconds_until_homepoint: (cs.hpp == 0)
+                            .then(|| cs.seconds_until_homepoint()),
+                    });
+                    // The server's animation byte carries our fishing macro-state. A fresh
+                    // FISHING_START also brings the hook delay; feed both to the machine.
+                    if cs.server_status == decode::animation::FISHING_START {
+                        let _ = event_tx.send(AgentEvent::FishingCast {
+                            hook_delay: cs.fishing_timer,
+                        });
+                    }
+                    let _ = event_tx.send(AgentEvent::FishingServerPhase {
+                        phase: decode::animation::fishing_phase(cs.server_status),
+                    });
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        cs.unique_no,
+                        cs.server_status,
+                    );
+                    let _ = event_tx.send(AgentEvent::SelfServerStatus {
+                        status: cs.server_status,
+                        mount_id: cs.mount_id,
+                    });
+                    // Self allegiance rides this packet, not 0x0D — the server
+                    // skips its own char update (zone_entities.cpp), and the
+                    // nameplate's belligerence colour keys off Flags2.BallistaFlg.
+                    let _ = event_tx.send(AgentEvent::EntityPatched {
+                        id: Some(self_char_id),
+                        act_index: None,
+                        name: None,
+                        kind: None,
+                        hp_pct: None,
+                        allegiance: Some(cs.allegiance),
+                        new_character: Some(cs.new_character),
+                        mentor: Some(cs.mentor),
+                        anonymous: Some(cs.anonymous),
+                        away: Some(cs.away),
+                    });
+                }
+            }
+        }
+        s2c::DEATH_MENU => {
+            if let Ok(menu) =
+                decode::DeathMenu::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::DeathMenuUpdated { offer: menu.offer });
+            }
+        }
+        s2c::WPOS | s2c::WPOS2 => {
+            if let Ok(fm) =
+                decode::ForcedMove::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if fm.unique_no == self_char_id && fm.mode.carries_position() {
+                    *self_pos = Position {
+                        pos: Vec3 {
+                            x: fm.x,
+                            y: fm.y,
+                            z: fm.z,
+                        },
+                        heading: fm.heading,
+                        ..*self_pos
+                    };
+
+                    let duration_ms = 1000u32;
+                    let _ = event_tx.send(AgentEvent::ForcedMove {
+                        mode: fm.raw_mode,
+                        target: *self_pos,
+                        duration_ms,
+                    });
+                }
+            }
+        }
+        s2c::SCHEDULOR => {
+            if let Ok(p) =
+                decode::Schedulor::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ActorRoutineStart {
+                    caster_id: p.unique_no_cast,
+                    target_id: p.unique_no_target,
+                    key: p.fourcc,
+                    zone_id: *current_zone_id,
+                    zone_dat: false,
+                });
+            }
+        }
+        s2c::MAGIC_SCHEDULOR => {
+            if let Ok(p) = decode::MagicSchedulor::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MagicRoutineStart {
+                    caster_id: p.unique_no_cast,
+                    target_id: p.unique_no_target,
+                    kind: p.kind,
+                    file_num: p.file_num,
+                });
+            }
+        }
+        s2c::MAP_SCHEDULOR => {
+            if let Ok(p) = decode::MapSchedulor::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                // With actors named, the reference validates them as for 0x038 but
+                // searches the zone DAT, not the caster's model.
+                let _ = if p.is_zone_routine() {
+                    event_tx.send(AgentEvent::ZoneRoutineStart {
+                        key: p.fourcc,
+                        zone_id: *current_zone_id,
+                    })
+                } else {
+                    event_tx.send(AgentEvent::ActorRoutineStart {
+                        caster_id: p.unique_no_cast,
+                        target_id: p.unique_no_target,
+                        key: p.fourcc,
+                        zone_id: *current_zone_id,
+                        zone_dat: true,
+                    })
+                };
+            }
+        }
+        s2c::ENTITY_VIS => {
+            if let Ok(packet) =
+                decode::EntityVis::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if let Some(ids) = packet.replacement_list() {
+                    let _ = event_tx.send(AgentEvent::VisibilityListReplaced { ids });
+                }
+            }
+        }
+        s2c::GRAP_LIST => match decode::LookData::decode_grap_list(sub.data) {
+            Some(look) => {
+                let _ = event_tx.send(AgentEvent::SelfLookUpdated { look });
+            }
+            // Without this, a wrong body-offset assumption is invisible: self
+            // just keeps the launcher seed look with nothing in the log.
+            None => warn_decode_err(
+                sub.opcode,
+                format_args!(
+                    "GrapIDTbl at offset {} absent or zeroed in a {}-byte body",
+                    decode::LookData::GRAP_LIST_TBL_OFFSET,
+                    sub.data.len()
+                ),
+            ),
+        },
+        _ => return false,
+    }
+    true
+}

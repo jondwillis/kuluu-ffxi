@@ -162,7 +162,7 @@ const LABEL_TEXT_PX: f32 = 10.0;
 const VALUE_TEXT_PX: f32 = 13.0;
 const ARROW_TEXT_PX: f32 = 9.0;
 const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
-const VALUE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
+const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
 
 /// Spawn the control as flex children of `parent`. The plus and minus arrows
 /// share a column with the number, so they stay over and under it at any

@@ -1094,9 +1094,9 @@ fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) ->
 
 fn hp_color(pct: u8) -> Color {
     match pct {
-        76..=100 => Color::srgb(0.30, 0.85, 0.30),
-        26..=75 => Color::srgb(0.95, 0.75, 0.20),
-        _ => Color::srgb(0.95, 0.20, 0.20),
+        76..=100 => theme::HEALTH_HIGH,
+        26..=75 => theme::HEALTH_MID,
+        _ => theme::HEALTH_LOW,
     }
 }
 

@@ -13,20 +13,39 @@ pub(super) struct ChatInputDispatchSet;
 impl Plugin for ChatInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::AppPhase;
-        app.init_resource::<ChatKeyHandoff>()
-            .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
-            .add_systems(
-                Update,
-                chat_input_system
-                    .in_set(ChatInputDispatchSet)
-                    .after(super::text_input_system)
-                    .after(super::chat_availability::ChatAvailabilitySet)
-                    .before(super::mouse_nav_dispatch_system)
-                    .before(crate::view_native::client_options::OptionCommandSet)
-                    .before(crate::view_native::command_feedback::CommandFeedbackSet)
-                    .run_if(in_state(AppPhase::InGame)),
-            )
-            .add_systems(OnExit(AppPhase::InGame), release_chat_input);
+        app.configure_sets(
+            Update,
+            crate::view_native::slash_commands::SlashSystems::Apply
+                .after(crate::view_native::slash_commands::SlashSystems::Parse)
+                .before(crate::view_native::client_options::OptionCommandSet)
+                .before(crate::view_native::command_feedback::CommandFeedbackSet),
+        )
+        .add_message::<crate::view_native::slash_commands::DiagnosticsOutcome>()
+        .add_message::<super::CoreOutcome>()
+        .add_message::<crate::view_native::slash_commands::MovementOutcome>()
+        .add_message::<crate::view_native::slash_commands::StatusMenuOutcome>()
+        .init_resource::<ChatKeyHandoff>()
+        .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
+        .add_systems(
+            Update,
+            chat_input_system
+                .in_set(ChatInputDispatchSet)
+                .in_set(crate::view_native::slash_commands::SlashSystems::Parse)
+                .after(super::text_input_system)
+                .after(super::chat_availability::ChatAvailabilitySet)
+                .before(super::mouse_nav_dispatch_system)
+                .before(crate::view_native::client_options::OptionCommandSet)
+                .before(crate::view_native::command_feedback::CommandFeedbackSet)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            super::apply_core_outcomes
+                .in_set(crate::view_native::slash_commands::SlashSystems::Apply)
+                .run_if(on_message::<super::CoreOutcome>)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), release_chat_input);
     }
 }
 
@@ -157,10 +176,9 @@ fn chat_input_system(
     mut mode: ResMut<InputMode>,
     mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
-    mut navmesh: NavmeshOverlay,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
-    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
+    mut outcomes: FeatureOutcomes,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
 ) {
     let skip = slash_writers
@@ -247,8 +265,6 @@ fn chat_input_system(
             target.bypass_change_detection(),
             &cmd_tx.0,
             &mut scene_state,
-            &mut navmesh.visible,
-            &navmesh.state,
             &mut bindings,
             &mut keybinds_state,
             #[cfg(unix)]
@@ -256,7 +272,7 @@ fn chat_input_system(
             session_gates.session_event_tx.as_deref(),
             fishing_gate,
             &mut slash_writers,
-            &mut draw_distance,
+            &mut outcomes,
         );
         // Editing or submitting chat must not request a retarget when the selection stays unchanged.
         if target.id != current_target {

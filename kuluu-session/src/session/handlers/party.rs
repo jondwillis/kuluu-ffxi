@@ -1,0 +1,174 @@
+//! Server-to-client `party` packet handlers.
+
+use super::super::*;
+use ffxi_proto::map::s2c;
+
+/// Opcodes this module owns.
+pub(super) const OPCODES: &[u16] = &[
+    s2c::TRACKING_STATE,
+    s2c::TRACKING_LIST,
+    s2c::TRACKING_POS,
+    s2c::GROUP_SOLICIT_REQ,
+    s2c::GROUP_TBL,
+    s2c::GROUP_CHECKID,
+    s2c::BALLISTA,
+    s2c::GROUP_LIST,
+    s2c::GROUP_ATTR,
+];
+
+/// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
+pub(super) fn handle(
+    sub: &framing::SubPacket<'_>,
+    ctx: &mut MapConnectionContext,
+    _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
+    chat_receipts: &mut ChatReceiptScope,
+) -> bool {
+    let MapConnectionContext {
+        event_tx,
+        self_char_id,
+        current_zone_id,
+        self_pos,
+        self_pos_seeded,
+        npc_name_resolver,
+        sysmes_resolver: sysmes,
+        ..
+    } = ctx;
+    let self_char_id = *self_char_id;
+    match sub.opcode {
+        s2c::TRACKING_STATE => {
+            if let Ok(st) = decode::WidescanState::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if st.list_start {
+                    let _ = event_tx.send(AgentEvent::WidescanListStart);
+                }
+                if st.list_end {
+                    let _ = event_tx.send(AgentEvent::WidescanListEnd);
+                }
+            }
+        }
+        s2c::TRACKING_LIST => {
+            if let Ok(e) = decode::WidescanEntry::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let mut entry = crate::state::WidescanEntry::from(e);
+                // Retail resolves npc/mob wide-scan names client-side from the
+                // ActIndex; sName only overrides (research/XiPackets
+                // world/server/0x00F4). Servers send sName empty, so name the
+                // entry from the zone's NPC-name DAT.
+                if entry.name.is_empty() && entry.kind != ffxi_proto::map::tracking::kind::CHAR {
+                    if let Some(name) = npc_name_resolver
+                        .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index))
+                    {
+                        entry.name = name.to_string();
+                    }
+                }
+                entry.name = entity_display_name(&entry.name);
+                let _ = event_tx.send(AgentEvent::WidescanEntryReceived { entry });
+            }
+        }
+        s2c::TRACKING_POS => {
+            if let Ok(p) = decode::WidescanPos::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::WidescanTrackUpdated {
+                    tracked: (!p.lost).then(|| crate::state::WidescanPos::from(p)),
+                });
+            }
+        }
+        s2c::GROUP_SOLICIT_REQ => {
+            if let Some(inviter) = decode_party_invitation(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::System,
+                        sender: "<server>".into(),
+                        text: format!("{inviter} invites you to join a party."),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::PartyInvitation {
+                    from: Some(inviter),
+                });
+            }
+        }
+        s2c::GROUP_TBL => {
+            if let Ok(tbl) =
+                decode::GroupTbl::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(
+                    kind = ?tbl.kind,
+                    member_count = tbl.members.len(),
+                    zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
+                    "0x0C8 GROUP_TBL (party definition)",
+                );
+                chat_receipts
+                    .party_mut()
+                    .replace(tbl.members.iter().map(|m| m.unique_no));
+                let _ = event_tx.send(AgentEvent::PartyTableReset {
+                    members: tbl.members,
+                });
+            }
+        }
+        s2c::GROUP_CHECKID => {
+            if let Ok(id) = decode::GroupCheckId::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(group_id = id.group_id, "0x0E1 GROUP_CHECKID (party id)");
+                let _ = event_tx.send(AgentEvent::PartyGroupId {
+                    group_id: id.group_id,
+                });
+            }
+        }
+        s2c::BALLISTA => match decode::BallistaPacket::decode(sub.data) {
+            Ok(Some(decode::BallistaPacket::Scout(scout))) => {
+                let player = (*self_pos_seeded).then_some((self_pos.pos.x, self_pos.pos.y));
+                if let Some(line) = sysmes.ballista_line(&scout, player) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
+            Ok(Some(other)) => tracing::debug!(?other, "0x0E6 BALLISTA (stored by the HUD Bead)"),
+            Ok(None) => {}
+            Err(e) => warn_decode_err(sub.opcode, &e),
+        },
+        s2c::GROUP_LIST => {
+            if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(
+                    id = attrs.unique_no,
+                    is_self = attrs.unique_no == self_char_id,
+                    hp = attrs.hp,
+                    zone_no = attrs.zone_no,
+                    "0x0DD GROUP_LIST",
+                );
+                chat_receipts.party_mut().insert(attrs.unique_no);
+                let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
+                    member: party_member_from_attrs(&attrs, Some(&extra)),
+                });
+            }
+        }
+        s2c::GROUP_ATTR => {
+            if let Ok(attrs) = decode::PartyAttrs::decode_group_attr(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(
+                    id = attrs.unique_no,
+                    is_self = attrs.unique_no == self_char_id,
+                    hp = attrs.hp,
+                    hpp = attrs.hpp,
+                    zone_no = attrs.zone_no,
+                    moghouse_flg = attrs.moghouse_flg,
+                    "0x0DF GROUP_ATTR",
+                );
+                chat_receipts.party_mut().insert(attrs.unique_no);
+                let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
+                    member: party_member_from_attrs(&attrs, None),
+                });
+            }
+        }
+        _ => return false,
+    }
+    true
+}

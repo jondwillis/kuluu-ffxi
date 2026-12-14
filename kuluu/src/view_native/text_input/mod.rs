@@ -105,7 +105,12 @@ use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
 
 mod slash_apply;
+pub(crate) use slash_apply::apply_core_outcomes;
 use slash_apply::apply_slash_outcome;
+pub(crate) use slash_apply::features::{apply_movement_outcomes, apply_status_menu_outcomes};
+pub(crate) use slash_apply::tooling::apply_diagnostics_outcomes;
+pub use slash_apply::CoreOutcome;
+pub use slash_apply::FeatureOutcomes;
 
 mod trade;
 pub use trade::TradeUiPlugin;
@@ -1062,15 +1067,13 @@ fn apply_chat_action(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
     session_event_tx: Option<&super::SessionEventTx>,
     fishing_gate: kuluu_render::fishing_spot::FishingGate,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) {
     // A line opened from the Link menu leaves with the menu still under it,
     // whether the line was sent or given up, as the reference does.
@@ -1087,8 +1090,6 @@ fn apply_chat_action(
         target,
         cmd_tx,
         scene_state,
-        navmesh_visible,
-        navmesh_state,
         bindings,
         keybinds_state,
         #[cfg(unix)]
@@ -1096,7 +1097,7 @@ fn apply_chat_action(
         session_event_tx,
         fishing_gate,
         slash_writers,
-        draw_distance,
+        outcomes,
     );
     if let (Some(under), InputMode::World) = (under, &*mode) {
         *mode = InputMode::PassiveCursor(under);
@@ -1112,15 +1113,13 @@ fn apply_chat_action_in(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
     session_event_tx: Option<&super::SessionEventTx>,
     fishing_gate: kuluu_render::fishing_spot::FishingGate,
     slash_writers: &mut SlashWriters,
-    draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
+    outcomes: &mut FeatureOutcomes,
 ) {
     match action {
         ChatAction::Stay => {}
@@ -1344,16 +1343,13 @@ fn apply_chat_action_in(
                     target,
                     cmd_tx,
                     scene_state,
-                    navmesh_visible,
-                    navmesh_state,
-                    self_pos,
                     bindings,
                     keybinds_state,
                     #[cfg(unix)]
                     agent_paused,
                     session_event_tx,
                     slash_writers,
-                    draw_distance,
+                    outcomes,
                 );
                 if receipt.chat_retained {
                     if let InputMode::Chat(buffer_state) = mode {
@@ -3742,7 +3738,12 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::auction::AuctionSellInventory::default());
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
         app.add_plugins(crate::view_native::command_feedback::CommandFeedbackPlugin);
-        app.add_plugins(crate::view_native::client_options::OptionCommandsPlugin);
+        app.add_plugins((
+            crate::view_native::client_options::OptionCommandsPlugin,
+            crate::view_native::slash_commands::DiagnosticsOutcomePlugin,
+            crate::view_native::slash_commands::MovementOutcomePlugin,
+            crate::view_native::slash_commands::StatusMenuOutcomePlugin,
+        ));
         app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());

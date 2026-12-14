@@ -617,9 +617,18 @@ impl LookData {
                 if body[6] & UPDATE_MODEL == 0 || body.len() < off + 20 {
                     return None;
                 }
+                // Kind 1 takes face from header byte 0 and race from byte 1. Kind 7 takes race from
+                // byte 0 and the whole header word as its first look word, which `face` keeps the low
+                // byte of (docs/npc-kind7-equipped-storage-observations.json `wire_contract`).
+                const KIND7: u16 = 7;
+                let race = if size == KIND7 {
+                    body[off + 2]
+                } else {
+                    body[off + 3]
+                };
                 Some(LookData::Equipped {
                     face: body[off + 2],
-                    race: body[off + 3],
+                    race,
                     head: u16::from_le_bytes([body[off + 4], body[off + 5]]),
                     body: u16::from_le_bytes([body[off + 6], body[off + 7]]),
                     hands: u16::from_le_bytes([body[off + 8], body[off + 9]]),
@@ -1322,6 +1331,22 @@ mod look_data_tests {
                 ranged: 0xA008,
             })
         );
+    }
+
+    /// The stable Chocobo (server id 17719586) in zone 230 event 821 sends this kind 7 look. The pinned
+    /// reference stores race 32 and draws a yellow chocobo (docs/event-visibility-retrial-w-f18-20261213.json).
+    #[test]
+    fn kind7_equipped_look_takes_race_from_the_first_header_byte() {
+        let mut body = [0u8; 68];
+        body[6] = 0x57;
+        body[0x2C..0x34].copy_from_slice(&[0x07, 0x00, 0x20, 0x00, 0x00, 0x00, 0x01, 0x00]);
+        let Some(LookData::Equipped {
+            face, race, body, ..
+        }) = LookData::decode_char_npc(&body)
+        else {
+            panic!("kind 7 with the model update bit is an equipped look");
+        };
+        assert_eq!((face, race, body), (0x20, 32, 1));
     }
 
     #[test]

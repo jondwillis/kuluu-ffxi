@@ -1,0 +1,795 @@
+//! Agent commands for movement, the session, chat, actions, field activities and zones.
+
+use super::*;
+
+impl Keepalive<'_> {
+    /// Position, targeting and client-side commands.
+    pub(super) async fn movement_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::GroundCorrection {
+                zone_id,
+                self_id,
+                x,
+                y,
+                z,
+                ..
+            } => {
+                if zone_id == self.ctx.current_zone_id
+                    && self_id == self.self_char_id
+                    && crate::state::apply_ground_height_correction(&mut self.ctx.self_pos, x, y, z)
+                {
+                    let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                        pos: self.ctx.self_pos,
+                    });
+                }
+            }
+            AgentCommand::InjectInbound { hex } => match self.inbound_injection.queue_hex(&hex) {
+                Ok(opcodes) => tracing::info!(
+                    target: "inbound_injection",
+                    ?opcodes,
+                    "queued inbound subpackets"
+                ),
+                Err(message) => {
+                    let _ = self.event_tx.send(AgentEvent::Error { message });
+                }
+            },
+            AgentCommand::SetCursorTarget {
+                zone_id,
+                target_index,
+            } => {
+                if zone_id == self.ctx.current_zone_id {
+                    self.cursor_target_index =
+                        face_target_for(target_index, self.ctx.self_act_index);
+                }
+            }
+            AgentCommand::Move { x, y, z, heading } => {
+                // Translation (not a turn-in-place) interrupts a spell in
+                // flight — retail cancels the cast when the caster moves.
+                // Instant JA/WS/ranged locks are unaffected.
+                let moved = (x - self.ctx.self_pos.pos.x).abs() > f32::EPSILON
+                    || (y - self.ctx.self_pos.pos.y).abs() > f32::EPSILON
+                    || (z - self.ctx.self_pos.pos.z).abs() > f32::EPSILON;
+                self.ctx.self_pos = Position {
+                    pos: Vec3 { x, y, z },
+                    heading,
+                    ..self.ctx.self_pos
+                };
+                let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                    pos: self.ctx.self_pos,
+                });
+                if moved {
+                    if let Some(c) = &self.cast_in_flight {
+                        if let Some(bar) = &c.bar {
+                            if bar.started_at.is_some() {
+                                let _ = self
+                                    .event_tx
+                                    .send(AgentEvent::SelfCastEnded { interrupted: true });
+                            }
+                            self.cast_in_flight = None;
+                        }
+                    }
+                }
+            }
+            AgentCommand::StopMove => {}
+            AgentCommand::SetFps { max } => {
+                let _ = self.event_tx.send(AgentEvent::SetFps { max });
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Logout, disconnect and snapshot requests.
+    pub(super) async fn session_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::Disconnect => {
+                let _ = self.event_tx.send(AgentEvent::Disconnected {
+                    reason: "agent requested disconnect".into(),
+                });
+                return Ok(Flow::Break);
+            }
+            AgentCommand::ReqLogout { kind } => {
+                self.last_reqlogout_shutdown = matches!(
+                    kind,
+                    crate::state::ReqLogoutKind::ShutdownToggle
+                        | crate::state::ReqLogoutKind::ShutdownOn
+                        | crate::state::ReqLogoutKind::ShutdownOff
+                );
+                let (mode, kind_wire) = kind.wire_pair();
+                let payload = build_subpacket_reqlogout(self.sub_seq, mode, kind_wire);
+                tracing::info!(
+                    ?kind,
+                    mode,
+                    kind_wire,
+                    self.sub_seq,
+                    "reqlogout send (0x0E7)"
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "reqlogout send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("reqlogout send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::Snapshot => {
+                let stage = if self.pending_in_zone.is_some() {
+                    Stage::Zoning
+                } else {
+                    Stage::InZone
+                };
+                let _ = self.event_tx.send(AgentEvent::Connected {
+                    account_id: 0,
+                    char_id: self.self_char_id,
+                    character: self.character_name.clone(),
+                    zone_id: self.ctx.current_zone_id,
+                });
+                let _ = self.event_tx.send(AgentEvent::StageChanged { stage });
+                let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                    pos: self.ctx.self_pos,
+                });
+                let _ =
+                    self.event_tx.send(AgentEvent::Diagnostics {
+                        diagnostics: Diagnostics {
+                            stage: Some(stage),
+                            blowfish_status: Some(BlowfishStatus::Accepted),
+                            sync_in: Some(self.server_last_seq),
+                            sync_out: Some(datagram_header_id(self.sub_seq)),
+                            last_server_packet_age_ms: Some(
+                                self.last_recv.elapsed().as_millis() as u64
+                            ),
+                            cert_sha256: None,
+                            map_server_addr: Some(self.map.server_addr().to_string()),
+                        },
+                    });
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Chat, tells and custom menu replies.
+    pub(super) async fn chat_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::Chat { kind, text } => {
+                if is_logout_start(&text)
+                    && in_event(&self.dialog_session, &self.ctx.pending_event_end)
+                {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine {
+                        line: ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::System,
+                            sender: "<client>".into(),
+                            text: LOGOUT_REFUSED_IN_EVENT.into(),
+                            server_ts: 0,
+                            relation: None,
+                        },
+                    });
+                    return Ok(Flow::Continue);
+                }
+                report_chat_truncation(&text, &self.event_tx);
+                let payload = build_subpacket_chat(self.sub_seq, kind, &text);
+                tracing::info!(
+                    kind,
+                    len = text.len(),
+                    self.sub_seq,
+                    payload_bytes = payload.len(),
+                    "chat send (0x0B5)"
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "chat send failed");
+                }
+            }
+            AgentCommand::Tell { to, text } => {
+                report_chat_truncation(&text, &self.event_tx);
+                let payload = build_subpacket_tell(self.sub_seq, &to, &text);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "tell send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("tell send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::CustomMenuRespond { title, option } => {
+                // The customMenu is fully client-driven: the server holds
+                // the context and only awaits the `_CUSTOM_MENU` tell, so
+                // clear the prompt locally rather than waiting for an event.
+                let text = custom_menu_reply(&self.character_name, &title, option.as_deref());
+                tracing::info!(self.sub_seq, reply = %text, "custom menu reply send (0x0B6)");
+                let payload = build_subpacket_tell(self.sub_seq, CUSTOM_MENU_SENDER, &text);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "custom menu reply send failed");
+                }
+                self.ctx.cutscene.end(
+                    crate::event_dialog::EventSessionExit::ScriptEnded,
+                    &self.event_tx,
+                );
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Battle actions, emotes and dice.
+    pub(super) async fn action_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::Action {
+                target_id,
+                target_index,
+                kind,
+            } => {
+                if matches!(kind, crate::state::ActionKind::Talk) {
+                    self.ctx.shop_session.last_talk_target = target_id;
+                }
+                // The MH exit door is client-synthesized (LSB spawns no door
+                // NPC) — never let an action on it reach the wire.
+                if target_id == crate::local_menu::MH_DOOR_ENTITY_ID {
+                    if matches!(kind, crate::state::ActionKind::Talk)
+                        && self.dialog_session.active_end().is_none()
+                    {
+                        if let Some(myroom) = self.ctx.mog.myroom {
+                            let dialog = self
+                                .local_menu
+                                .open_mh_exit(&myroom, self.ctx.mog.mh_2f_unlocked);
+                            let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                        }
+                    }
+                    return Ok(Flow::Continue);
+                }
+                // Retail client cast time comes from the spell DAT, not LSB.
+                let dat_cast_ms = match &kind {
+                    crate::state::ActionKind::CastMagic { spell_id, .. } => self
+                        .spell_table
+                        .as_ref()
+                        .and_then(|t| t.lookup(*spell_id as u16))
+                        .map(|s| s.cast_time_ms)
+                        .filter(|ms| *ms > 0),
+                    _ => None,
+                };
+                // Reject a fresh action while the previous one is still
+                // locked in (retail refuses the cast/ability rather than
+                // queueing it). Non-locking actions (Attack/Talk/…) pass.
+                if kind.action_lock_ms(dat_cast_ms).is_some() {
+                    if let Some(c) = &self.cast_in_flight {
+                        if std::time::Instant::now() < c.lock_until {
+                            let text = if matches!(kind, crate::state::ActionKind::CastMagic { .. })
+                            {
+                                "Unable to cast spells at this time."
+                            } else {
+                                "You must wait longer to perform that action."
+                            };
+                            let _ = self.event_tx.send(AgentEvent::ChatLine {
+                                line: ChatLine {
+                                    spans: Vec::new(),
+                                    channel: ChatChannel::System,
+                                    sender: "<client>".into(),
+                                    text: text.into(),
+                                    server_ts: 0,
+                                    relation: None,
+                                },
+                            });
+                            return Ok(Flow::Continue);
+                        }
+                    }
+                }
+                // Outgoing throttling does not publish Next. Received counters and local reset defaults retain separate provenance.
+                if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
+                    self.ctx
+                        .spell_recasts
+                        .settle_outgoing(self.cast_in_flight.is_some());
+                    if self
+                        .ctx
+                        .spell_recasts
+                        .blocks_send(*spell_id as u16, std::time::Instant::now())
+                        .is_some()
+                    {
+                        let _ = self.event_tx.send(AgentEvent::ChatLine {
+                            line: ChatLine {
+                                spans: Vec::new(),
+                                channel: ChatChannel::System,
+                                sender: "<client>".into(),
+                                text: "Unable to cast spells at this time.".into(),
+                                server_ts: 0,
+                                relation: None,
+                            },
+                        });
+                        return Ok(Flow::Continue);
+                    }
+                }
+                let payload = match build_subpacket_action(
+                    self.sub_seq,
+                    target_id,
+                    target_index,
+                    &kind,
+                    in_event(&self.dialog_session, &self.ctx.pending_event_end),
+                ) {
+                    Ok(payload) => payload,
+                    Err(reason) => {
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("action not sent: {reason}"),
+                        });
+                        return Ok(Flow::Continue);
+                    }
+                };
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "action send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("action send: {e}"),
+                    });
+                } else {
+                    log_action_sent(target_id, target_index, &kind);
+                    if matches!(
+                        kind,
+                        crate::state::ActionKind::RaiseMenu { .. }
+                            | crate::state::ActionKind::TractorMenu { .. }
+                    ) {
+                        // LSB consumes the offer in c2s 0x01A without
+                        // sending a matching 0x0F9 reset; the retail
+                        // client closes the submenu immediately.
+                        let _ = self
+                            .event_tx
+                            .send(AgentEvent::DeathMenuUpdated { offer: None });
+                    }
+                    let now = std::time::Instant::now();
+                    // Preserve the legacy outbound throttle without publishing it as a received counter.
+                    if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
+                        if let Some(milliseconds) =
+                            ffxi_vocab::cast_time::spell_recast_time_ms(*spell_id as u16)
+                        {
+                            self.ctx
+                                .spell_recasts
+                                .outgoing(*spell_id as u16, milliseconds, now);
+                        }
+                    }
+                    // The re-issue gate is optimistic (it guards our own
+                    // send), but the bar it carries only starts when the
+                    // server echoes MagicStart — see start_self_cast_bar.
+                    if let Some(lock_ms) = kind.action_lock_ms(dat_cast_ms) {
+                        self.cast_in_flight = Some(CastInFlight {
+                            lock_until: now + std::time::Duration::from_millis(u64::from(lock_ms)),
+                            bar: kind.cast_bar(dat_cast_ms).map(|(name, total_ms)| CastBar {
+                                name,
+                                total_ms,
+                                started_at: None,
+                            }),
+                        });
+                    }
+                }
+            }
+            AgentCommand::Emote {
+                emote_id,
+                mode,
+                param,
+                target_id,
+                target_index,
+            } => {
+                // Mirror of the LSB validator (0x05d_motion.cpp
+                // validate + bell note range): a send the server would
+                // drop silently is refused client-side with a reason.
+                let in_event = in_event(&self.dialog_session, &self.ctx.pending_event_end);
+                if let Some(reason) = emote_send_block_reason(emote_id, mode, param, in_event) {
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("emote not sent: {reason}"),
+                    });
+                    return Ok(Flow::Continue);
+                }
+                let target_index = target_index.unwrap_or(0);
+                let payload = build_subpacket_motion(
+                    self.sub_seq,
+                    target_id.unwrap_or(0),
+                    target_index,
+                    emote_id,
+                    mode,
+                    param,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "emote send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("emote send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::RequestEmoteList => {
+                let payload = build_subpacket_emote_list_req(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "emote_list request send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("emote_list send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::RollDice => {
+                let payload = build_subpacket_dice(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "dice request send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("dice send: {e}"),
+                    });
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Widescan, fishing and home point requests, and reactor goal commands,
+    /// which the reactor consumes before they reach the session.
+    pub(super) async fn field_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::WidescanRequest => {
+                let payload = build_subpacket_tracking_list(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "widescan list request send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("widescan request send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::WidescanTrack { act_index } => {
+                let _ = self.event_tx.send(AgentEvent::WidescanTrackRequested);
+                let payload = build_subpacket_tracking_start(self.sub_seq, act_index);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "widescan track send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("widescan track send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::WidescanEnd => {
+                let payload = build_subpacket_tracking_end(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "widescan end send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("widescan end send: {e}"),
+                    });
+                }
+                // The server acknowledges c2s 0x0F6 with silence, not a
+                // 0x0F5 Lose, so the tracked state must clear locally
+                // like retail's client does — otherwise the compass
+                // pointer and map marker freeze on the last streamed
+                // position forever.
+                let _ = self.event_tx.send(AgentEvent::WidescanTrackStopped);
+            }
+            AgentCommand::FishingRequest { mode, para, para2 } => {
+                let payload = build_subpacket_fishing(
+                    self.sub_seq,
+                    self.self_char_id,
+                    self.ctx.self_act_index.unwrap_or(0),
+                    mode,
+                    para,
+                    para2,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "fishing request send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("fishing send: {e}"),
+                    });
+                } else {
+                    tracing::debug!(
+                        target: "kuluu_session::fishing",
+                        ?mode,
+                        para,
+                        para2,
+                        packet = ?payload,
+                        "fishing request sent"
+                    );
+                }
+            }
+            // The reactor's fishing machine consumes Fish/FishingInput and emits
+            // Action{Fish} + FishingRequest; they never reach the session directly.
+            AgentCommand::Fish | AgentCommand::FishingInput { .. } => {}
+            AgentCommand::ReturnToHomePoint => {
+                let kind = crate::state::ActionKind::HomepointMenu { status_id: 0 };
+                let act_index = self.ctx.self_act_index.unwrap_or(0);
+                let payload = match build_subpacket_action(
+                    self.sub_seq,
+                    self.self_char_id,
+                    act_index,
+                    &kind,
+                    in_event(&self.dialog_session, &self.ctx.pending_event_end),
+                ) {
+                    Ok(payload) => payload,
+                    Err(reason) => {
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("homepoint_return not sent: {reason}"),
+                        });
+                        return Ok(Flow::Continue);
+                    }
+                };
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "homepoint_return send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("homepoint_return send: {e}"),
+                    });
+                } else {
+                    log_action_sent(self.self_char_id, act_index, &kind);
+                }
+            }
+            AgentCommand::Follow { .. }
+            | AgentCommand::Engage { .. }
+            | AgentCommand::SetTargetLock { .. }
+            | AgentCommand::PathTo { .. }
+            | AgentCommand::Cancel
+            | AgentCommand::BankWhenFull { .. } => {
+                let _ = self.event_tx.send(AgentEvent::Error {
+                    message: "reactor goal command reached session loop \
+                          (reactor middleware not wired)"
+                        .into(),
+                });
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Zone changes, the Mog House, job changes, viewer reports and GUI-only
+    /// debug commands.
+    pub(super) async fn zone_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            // Lot and pass are fire-and-forget: the server answers with
+            // 0x0D3, and silently ignores a repeat on a slot this
+            // character already acted on
+            // (vendor/server/src/map/packets/c2s/0x041_trophy_entry.cpp).
+            // Fire-and-forget: the server has nothing to answer with,
+            // it just saves PChar->loc.boundary
+            // (vendor/server/src/map/packets/c2s/0x0f2_submapchange.cpp).
+            AgentCommand::ReportSubArea { sub_area } => {
+                let payload = build_subpacket_submapchange(
+                    self.sub_seq,
+                    ffxi_proto::map::submap::state::GENERAL,
+                    sub_area,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "submapchange send failed");
+                }
+            }
+            // The renderer's finish report for a 0x2C SCHEDULOR routine:
+            // releases the event VM's pending hold on it so the 0x53
+            // past it advances on the next tick. No server traffic.
+            // research/XiEvents/OpCodes/0x002C.md
+            AgentCommand::CutsceneMotionDone { actor, key } => {
+                self.dialog_session.motion_done(actor, key);
+            }
+            AgentCommand::ZoneArrivalReady => {
+                self.zone_arrival_ready = true;
+            }
+            AgentCommand::DebugDrive { .. }
+            | AgentCommand::DebugHeights
+            | AgentCommand::Screenshot { .. }
+            | AgentCommand::ParticleCensus { .. }
+            | AgentCommand::MotionTrace { .. } => {
+                // GUI-only debug driving: consumed by the native input
+                // path via DebugControlHandle (the agent-socket decoder),
+                // never the network session. No-op here (headless/mcp).
+            }
+            AgentCommand::RequestZoneChange { line_id } => {
+                // An event can walk the player across a zone line.
+                // The server ignores the request until the event ends.
+                if in_event(&self.dialog_session, &self.ctx.pending_event_end) {
+                    tracing::debug!(line_id, "zone change request dropped during an event");
+                    return Ok(Flow::Continue);
+                }
+                let Some(act_index) = self.ctx.self_act_index else {
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: "RequestZoneChange before self ActIndex \
+                              known (no CHAR_PC for self yet)"
+                            .into(),
+                    });
+                    return Ok(Flow::Continue);
+                };
+                tracing::info!(
+                    line_id,
+                    pos = format!(
+                        "({:.2},{:.2},{:.2})",
+                        self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y, self.ctx.self_pos.pos.z,
+                    ),
+                    "sending 0x05E MAPRECT",
+                );
+                let payload = build_subpacket_maprect(
+                    self.sub_seq,
+                    line_id,
+                    self.ctx.self_pos.pos.x,
+                    self.ctx.self_pos.pos.y,
+                    self.ctx.self_pos.pos.z,
+                    act_index,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "MAPRECT send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("MAPRECT send: {e}"),
+                    });
+                } else {
+                    self.pending_maprect = Some((std::time::Instant::now(), line_id));
+                }
+            }
+            AgentCommand::MogHouseExit { kind } => {
+                self.send_mog_house_exit(kind).await;
+            }
+            AgentCommand::ChangeJob { main_job, sub_job } => {
+                // Never update job state optimistically: LSB validation
+                // failures are silent drops; state refreshes via the
+                // follow-up 0x01B/0x061/0x0DF burst.
+                send_myroom_job(
+                    self.map,
+                    main_job,
+                    sub_job,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            AgentCommand::MarkKeyItemsSeen { table_index, ids } => {
+                tracing::debug!(table_index, "key-item mark-seen queued");
+                self.pending_key_items_seen.enqueue(table_index, ids);
+            }
+            AgentCommand::OpenMogMenu => {
+                if self.dialog_session.active_end().is_none() {
+                    // Soft warning only: MISC_MOGMENU zones (nomad moogles)
+                    // are legal and the client cannot see that zone flag.
+                    if self.ctx.mog.myroom.is_none() && !self.ctx.mog.mog_zone_flag {
+                        let _ = self.event_tx.send(AgentEvent::ChatLine {
+                            line: ChatLine {
+                                spans: Vec::new(),
+                                channel: ChatChannel::System,
+                                sender: "<client>".into(),
+                                text: "Mog Menu opened outside a Mog House — the \
+                                   server silently drops job changes unless \
+                                   this zone allows the Mog Menu."
+                                    .into(),
+                                server_ts: 0,
+                                relation: None,
+                            },
+                        });
+                    }
+                    self.local_menu.set_house(
+                        kuluu_snapshot::mog_house_is_home(
+                            Some(self.ctx.current_zone_id),
+                            self.ctx.mog.nation,
+                        ),
+                        self.ctx.mog.house_open,
+                    );
+                    let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
+                    let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+}

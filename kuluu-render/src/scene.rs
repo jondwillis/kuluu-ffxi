@@ -1907,7 +1907,7 @@ mod tests {
                 .id()
         };
 
-        app.insert_resource(EventOtherPcHide::with_mode(0x2013));
+        app.insert_resource(EventOtherPcHide::with_mode(0x2003));
         app.update();
         assert_eq!(vis(&app, other_actor), Visibility::Hidden);
         assert_eq!(orb(&app), invis_handle.id());

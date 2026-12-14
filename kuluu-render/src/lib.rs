@@ -87,7 +87,10 @@ pub mod original_numeric_art;
 pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
+pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod area_effect_indicator;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod camera_shake;
 pub mod elevators;
@@ -320,13 +323,16 @@ pub struct WorldPresentationPlugins;
 
 impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>()
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)
-            .add(target_ring::TargetRingPlugin)
+            .add(target_ring::TargetRingPlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(area_effect_indicator::AreaEffectIndicatorPlugin);
+        group
     }
 }
 
@@ -388,6 +394,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
+            .add(weapon_effect::WeaponEffectPlugin)
             .add(water_ripple::WaterRipplePlugin)
             .add(footmark::FootmarkPlugin)
             .add(target_strobe::TargetHighlightPlugin)

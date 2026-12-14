@@ -1013,11 +1013,10 @@
   {
    "family": "combat",
    "scenario": "Raised actor is drawn standing after Tractor zone-in and raise",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-tc14n.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps an alive actor in the K.O. pose.",
+   "evidence": "docs/trial-goldens/ko-raise-zone-stands-f6s0-20-2.json; frames build/w-f20/c1 (sdr_kuluu before fix, fix_kuluu after)",
+   "reason": "Fixed: self entity login hp_pct no longer reads dead after raise; K.O. zone-in then raise now stands (route: still-dead GM warp, then raise; Tractor not run).",
    "identity": "november"
   },
   {

@@ -488,6 +488,7 @@ impl DialogSession {
         else {
             return undriveable(UndriveableReason::NoEventEntry);
         };
+        let participants = event_participant_cues(dat, event_id, unique_no);
         if source != EventBlockSource::OwnBlock {
             tracing::info!(
                 zone = event_zone,
@@ -547,6 +548,7 @@ impl DialogSession {
         };
         self.arm_auto_advance(auto);
         self.scene_actions.extend(runner.take_scene_actions());
+        self.cues.extend(participants);
         let raw_cues = runner.take_cues();
         arm_motion_holds(
             &mut runner,
@@ -1977,6 +1979,25 @@ fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     CutsceneActor::Entity {
         server_id: lookup.server_id().unwrap_or(event_entity),
     }
+}
+
+/// One [`CutsceneCue::EventParticipant`] for each actor whose DAT block lists
+/// `event_id` or the wildcard event, and for the event's own actor `unique_no`. The zone-player
+/// block stands for the local player, who has no participant cue.
+fn event_participant_cues(
+    dat: &ffxi_dat::event_dat::EventDat,
+    event_id: u16,
+    unique_no: u32,
+) -> Vec<ResolvedCue> {
+    let mut actors = dat.actors_with_event(event_id);
+    actors.push(unique_no);
+    actors.retain(|&actor| actor != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+    actors.sort_unstable();
+    actors.dedup();
+    actors
+        .into_iter()
+        .map(|server_id| ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id }))
+        .collect()
 }
 
 /// [`resolve_actor`] down to a server id, with `player_id` for the local player.
@@ -5073,7 +5094,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
-        let cues = session.take_cues();
+        let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ExtScheduler {
             motion, actor, key, ..
         })] = cues.as_slice()
@@ -5141,7 +5162,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
-        let cues = session.take_cues();
+        let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ZoneScheduler { key, actor, .. })] = cues.as_slice()
         else {
             panic!("expected the ZoneScheduler cue: {cues:?}");
@@ -5188,6 +5209,20 @@ pub(crate) mod tests {
         session.clear();
         assert!(session.active_end().is_none());
         assert!(session.runner.is_none());
+    }
+
+    /// Drains the cues without the participant cues that every begin emits.
+    fn take_scene_cues(session: &mut DialogSession) -> Vec<ResolvedCue> {
+        session
+            .take_cues()
+            .into_iter()
+            .filter(|cue| {
+                !matches!(
+                    cue,
+                    ResolvedCue::Scene(CutsceneCue::EventParticipant { .. })
+                )
+            })
+            .collect()
     }
 
     fn schedulor_session(program: Vec<u8>) -> DialogSession {
@@ -5244,7 +5279,7 @@ pub(crate) mod tests {
             session.begin(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
-        let cues = session.take_cues();
+        let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ActorMotion { actor, key, .. })] = cues.as_slice()
         else {
             panic!("expected the ActorMotion cue: {cues:?}");
@@ -5284,7 +5319,7 @@ pub(crate) mod tests {
             session.begin(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
-        let cues = session.take_cues();
+        let cues = take_scene_cues(&mut session);
         assert_eq!(cues.len(), 2, "both 0x2C cues drain in one pass");
         let actor = CutsceneActor::Entity { server_id: NPC };
         session.motion_done(actor, KEY);
@@ -5477,7 +5512,7 @@ pub(crate) mod tests {
                     assert!(matches!(session.tick(1.0), Advance::Waiting));
                     assert!(session.active_end().is_some());
                     assert!(!session.has_pending_tag());
-                    assert!(session.take_cues().is_empty());
+                    assert!(take_scene_cues(&mut session).is_empty());
                 }
                 if clear {
                     session.clear();
@@ -5507,6 +5542,33 @@ pub(crate) mod tests {
                 assert!(session.active_end().is_none());
             }
         }
+    }
+
+    #[test]
+    fn participant_cues_name_every_listing_actor_and_the_event_actor() {
+        let listing = |actor, event_ids| ffxi_dat::event_dat::EventBlock {
+            actor,
+            event_ids,
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![0],
+        };
+        let dat = EventDat {
+            blocks: vec![
+                listing(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, vec![821]),
+                listing(0x010E_6124, vec![821]),
+                listing(0x010E_602F, vec![820]),
+                listing(0x010E_6112, vec![817, 821]),
+            ],
+        };
+        let ids: Vec<u32> = event_participant_cues(&dat, 821, 0x010E_6112)
+            .into_iter()
+            .map(|cue| match cue {
+                ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id }) => server_id,
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        assert_eq!(ids, vec![0x010E_6112, 0x010E_6124]);
     }
 
     #[test]
@@ -5553,9 +5615,21 @@ pub(crate) mod tests {
                 .unwrap(),
             Begin::Waiting
         ));
-        let cues = session.take_cues();
-        assert_eq!(cues.len(), 2);
-        assert!(cues.iter().all(|cue| matches!(
+        let (participants, hides): (Vec<_>, Vec<_>) =
+            session.take_cues().into_iter().partition(|cue| {
+                matches!(
+                    cue,
+                    ResolvedCue::Scene(CutsceneCue::EventParticipant { .. })
+                )
+            });
+        assert_eq!(
+            participants,
+            [NPC, NPC + 1]
+                .map(|server_id| ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id })),
+            "the wildcard block takes part too"
+        );
+        assert_eq!(hides.len(), 2);
+        assert!(hides.iter().all(|cue| matches!(
             cue,
             ResolvedCue::Scene(CutsceneCue::ActorHide {
                 target: CutsceneActor::Entity { server_id },
@@ -5625,7 +5699,7 @@ pub(crate) mod tests {
                     policies.push(policy);
                 }
                 assert!(session.take_published_dialogs().is_empty());
-                assert!(session.take_cues().is_empty());
+                assert!(take_scene_cues(&mut session).is_empty());
                 assert!(session.runner.as_ref().unwrap().frame_displayed());
             }
             assert_eq!(policies, vec![false, true]);

@@ -1,0 +1,303 @@
+//! Server-to-client `inventory` packet handlers.
+
+use super::super::*;
+use ffxi_proto::map::s2c;
+
+/// Opcodes this module owns.
+pub(super) const OPCODES: &[u16] = &[
+    s2c::CURRENCIES_1,
+    s2c::CURRENCIES_2,
+    s2c::TROPHY_LIST,
+    s2c::TROPHY_SOLUTION,
+    s2c::SCENARIO_ITEM,
+    s2c::ITEM_MAX,
+    s2c::ITEM_SAME,
+    s2c::ITEM_NUM,
+    s2c::ITEM_LIST,
+    s2c::ITEM_ATTR,
+    s2c::ITEM_SEARCH_RESULT,
+    s2c::EQUIP_CLEAR,
+    s2c::EQUIP_LIST,
+];
+
+/// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
+pub(super) fn handle(
+    sub: &framing::SubPacket<'_>,
+    ctx: &mut MapConnectionContext,
+    _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
+    _chat_receipts: &mut ChatReceiptScope,
+) -> bool {
+    let MapConnectionContext {
+        event_tx,
+        character_name: self_char_name,
+        name_cache,
+        sysmes_resolver: sysmes,
+        treasure_pool: pool,
+        mog,
+        ..
+    } = ctx;
+    let self_char_name = self_char_name.as_str();
+    match sub.opcode {
+        s2c::CURRENCIES_1 | s2c::CURRENCIES_2 => {
+            let page = if sub.opcode == s2c::CURRENCIES_2 {
+                2
+            } else {
+                1
+            };
+            let _ = event_tx.send(AgentEvent::CurrenciesUpdated {
+                page,
+                body: sub.data.to_vec(),
+            });
+        }
+        s2c::TROPHY_LIST => treasure::handle_trophy_list(
+            sub.data,
+            event_tx,
+            sysmes,
+            pool,
+            name_cache,
+            self_char_name,
+        ),
+        s2c::TROPHY_SOLUTION => {
+            treasure::handle_trophy_solution(sub.data, event_tx, sysmes, pool, self_char_name)
+        }
+        s2c::SCENARIO_ITEM => {
+            if let Ok(ki) = decode::ScenarioItem::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if let Some(table) = mog.key_item_tables.get_mut(ki.table_index as usize) {
+                    *table = KeyItemTableFlags {
+                        received: true,
+                        get_flags: ki.get_flags,
+                        look_flags: ki.look_flags,
+                    };
+                }
+                let _ = event_tx.send(AgentEvent::KeyItemsUpdated {
+                    table_index: ki.table_index,
+                    ids: ki.owned_key_item_ids(),
+                    seen_ids: ki.seen_key_item_ids(),
+                });
+            }
+        }
+        s2c::ITEM_MAX => {
+            if let Ok(m) =
+                decode::ItemMax::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let summary: Vec<String> = m
+                    .capacities
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, &c)| c != 0)
+                    .map(|(i, c)| format!("c{}={}", i, c))
+                    .collect();
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::Debug,
+                        sender: "client".into(),
+                        text: format!("Bag capacities: {}", summary.join(", ")),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
+                    facts: kuluu_snapshot::StorageAccessFacts {
+                        legacy_display_capacities: m.legacy_display_capacities.to_vec(),
+                        satchel_selectable: m.satchel_selectable,
+                        locker_access: m.locker_access,
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: 0,
+                    update: InventoryUpdate::Capacities {
+                        capacities: m.capacities.to_vec(),
+                    },
+                });
+            }
+        }
+        s2c::ITEM_SAME => {
+            if let Ok(s) =
+                decode::ItemSame::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if matches!(s.state, decode::ItemSameState::AllLoaded) {
+                    let _ = event_tx.send(AgentEvent::InventoryReady);
+                }
+            }
+        }
+        s2c::ITEM_NUM => {
+            if let Ok(n) =
+                decode::ItemNum::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::Debug,
+                        sender: "client".into(),
+                        text: format!(
+                            "📦 Qty: cat={} slot={} qty→{}{}",
+                            n.category,
+                            n.index,
+                            n.quantity,
+                            if n.lock_flg != 0 { " [locked]" } else { "" },
+                        ),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                if n.quantity == 0 {
+                    mog.hold(n.category, n.index, 0);
+                }
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: n.category,
+                    update: InventoryUpdate::QuantityChanged {
+                        index: n.index,
+                        quantity: n.quantity,
+                        locked: n.lock_flg != 0,
+                    },
+                });
+            }
+        }
+        s2c::ITEM_LIST => {
+            if let Ok(l) =
+                decode::ItemList::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::Debug,
+                        sender: "client".into(),
+                        text: format!(
+                            "📦 Slot: cat={} slot={} item=#{} qty={}",
+                            l.category, l.index, l.item_no, l.quantity,
+                        ),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                mog.hold(l.category, l.index, l.item_no);
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: l.category,
+                    update: InventoryUpdate::SlotChanged {
+                        slot: ItemSlot {
+                            index: l.index,
+                            item_no: l.item_no,
+                            quantity: l.quantity,
+                            locked: l.lock_flg != 0,
+                            unselectable: slot_unselectable(l.lock_flg),
+
+                            price: 0,
+                            charges_remaining: None,
+                            next_use_vana_ts: None,
+                            use_delay_end_vana_ts: None,
+                            ready: None,
+                        },
+                    },
+                });
+            }
+        }
+        s2c::ITEM_ATTR => {
+            if let Ok(a) =
+                decode::ItemAttr::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let price_tag = if a.price != 0 {
+                    format!(" price={}", a.price)
+                } else {
+                    String::new()
+                };
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::Debug,
+                        sender: "client".into(),
+                        text: format!(
+                            "📦 Attr: cat={} slot={} item=#{} qty={}{}",
+                            a.category, a.index, a.item_no, a.quantity, price_tag,
+                        ),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                mog.hold(a.category, a.index, a.item_no);
+                let ci = a.charge_info();
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: a.category,
+                    update: InventoryUpdate::SlotChanged {
+                        slot: ItemSlot {
+                            index: a.index,
+                            item_no: a.item_no,
+                            quantity: a.quantity,
+                            locked: a.lock_flg != 0,
+                            unselectable: slot_unselectable(a.lock_flg),
+                            price: a.price,
+                            charges_remaining: ci.map(|c| c.charges),
+                            next_use_vana_ts: ci.map(|c| c.next_use_vana_ts),
+                            use_delay_end_vana_ts: ci.map(|c| c.use_delay_end_vana_ts),
+                            ready: ci.map(|c| c.ready),
+                        },
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: a.category,
+                    update: InventoryUpdate::EquipmentDetailChanged {
+                        index: a.index,
+                        item_no: a.item_no,
+                        words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
+                        escutcheon: decode::EscutcheonExtdata::decode(a.item_no, &a.extdata).map(
+                            |data| kuluu_snapshot::EscutcheonProgress {
+                                hundredths: data.hundredths,
+                                penalty: data.penalty,
+                                objective: data.objective,
+                            },
+                        ),
+                    },
+                });
+                if crate::furnishing::is_furnishing_item(a.item_no) {
+                    let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                        container: a.category,
+                        update: InventoryUpdate::FurnishingChanged {
+                            index: a.index,
+                            item_no: a.item_no,
+                            placement: crate::furnishing::placement(&a),
+                        },
+                    });
+                }
+            }
+        }
+        s2c::ITEM_SEARCH_RESULT => {
+            let item = sub
+                .data
+                .get(..4)
+                .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+                .and_then(|id| u16::try_from(id).ok())
+                .unwrap_or(0);
+            for line in
+                item_search_lines(sysmes, &mog.containers_holding(item), item, self_char_name)
+            {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+        }
+        s2c::EQUIP_CLEAR => {
+            let _ = event_tx.send(AgentEvent::EquipCleared);
+        }
+        s2c::EQUIP_LIST => {
+            if let Ok(e) =
+                decode::EquipList::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::EquipUpdated {
+                    slot: e.equip_slot,
+                    container: e.container,
+                    container_index: e.container_index,
+                });
+            }
+        }
+        // Self's appearance channel: LSB skips the owning char in every
+        // ENTITY_UPDATE/SPAWN broadcast (vendor/server/src/map/zone_entities.cpp
+        // `CZoneEntities::UpdateEntityPacket`), so a player never receives a
+        // 0x00D CHAR_PC about itself. 0x051 is what it gets instead — at zone-in
+        // (packets/c2s/0x00a_login.cpp GP_CLI_COMMAND_LOGIN::process), on gameok (c2s/0x00c_gameok.cpp GP_CLI_COMMAND_GAMEOK::process)
+        // and on every equip/lockstyle/head-toggle change
+        // (entities/charentity.cpp CCharEntity::flushEquipChanges, c2s/0x053_lockstyle.cpp GP_CLI_COMMAND_LOCKSTYLE::process,
+        // c2s/0x0dc_config.cpp GP_CLI_COMMAND_CONFIG::process).
+        _ => return false,
+    }
+    true
+}

@@ -200,6 +200,9 @@ pub fn resolve_equipment_model(slot_index: u8, model_id: u16, race: u8) -> Optio
 
 /// The PC load for an equipped look. The face and slot parts come from the install's equipment table; body and
 /// weapons are also passed apart for their CIB selectors. `None` for any other look.
+///
+/// A chocobo race loads the chocobo race model instead. The pinned reference draws the zone 230 stable Chocobo,
+/// an equipped look with race 32, as a chocobo (docs/event-visibility-retrial-w-f18-20261213.json).
 pub(crate) fn equipped_subject(
     dll: &MainDll,
     entity_id: u32,
@@ -224,6 +227,9 @@ pub(crate) fn equipped_subject(
     else {
         return None;
     };
+    if crate::ffxi_actor_render::is_chocobo_race(race) {
+        return Some(crate::ffxi_actor_render::ActorSubject::Mount { race });
+    }
     let race = drawn_look_race(race);
     let mut equipment: Vec<u32> = Vec::new();
     if let Some(file_id) = face_dat_id(dll, face, race) {
@@ -402,7 +408,12 @@ fn mount_dat_id(mount_id: u8) -> u32 {
 pub fn dispatch_look_driven_models(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
-    q_changed: Query<(&WorldEntity, &LookComp, Option<&EntityModel>)>,
+    q_changed: Query<(
+        &WorldEntity,
+        &LookComp,
+        Option<&EntityModel>,
+        Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    )>,
     load_mmb_tx: MessageWriter<LoadMmbRequest>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
@@ -457,7 +468,7 @@ pub fn dispatch_look_driven_models(
         .iter()
         .map(|scale| (scale.id, scale.percent))
         .collect();
-    for (we, look, current_model) in q_changed.iter() {
+    for (we, look, current_model, render_root) in q_changed.iter() {
         let mounted = mounted_riders.contains(&we.id);
         let (graph_size, npc_motion) = appearance_by_id.get(&we.id).copied().unwrap_or_default();
         let signature = EntityModel {
@@ -535,6 +546,16 @@ pub fn dispatch_look_driven_models(
                 built.is_some()
             );
             if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
+                // The reference destroys the old model when the look changes and draws no model
+                // until the new one is built (docs/actor-appearance-rebuild-execution-20261213.json).
+                // A size, scale or seat change keeps the old model until its rebuild publishes.
+                let look_changed = current_model.is_some_and(|before| before.look != look.0);
+                if let (true, Some(old_root)) = (look_changed, render_root) {
+                    commands.entity(old_root.0).try_despawn();
+                    commands
+                        .entity(bevy_e)
+                        .try_remove::<crate::ffxi_actor_render::FfxiRenderRoot>();
+                }
                 commands.entity(bevy_e).try_insert(signature);
             }
             continue;
@@ -703,24 +724,10 @@ mod tests {
         assert_eq!(equipment_slot_dat_id(&dll.dll, 8212, 32), None);
     }
 
-    #[test]
-    fn pc_graph_size_change_redispatches_without_a_look_change() {
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
-        let fixture = fixture("pc-size-dispatch");
-        let look = EntityLook::Equipped {
-            face: 0,
-            race: 1,
-            head: 0,
-            body: 0,
-            hands: 0,
-            legs: 0,
-            feet: 0,
-            main: 0,
-            sub: 0,
-            ranged: 0,
-        };
+    /// One tracked PC wire entity with `look`, in a dispatch-only app over the test install.
+    fn pc_dispatch_app(tag: &str, look: EntityLook) -> Option<(App, Entity)> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let fixture = fixture(tag);
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<TrackedEntities>()
@@ -782,6 +789,94 @@ mod tests {
             state.snapshot.entities.push(entity);
             state.dirty = true;
         }
+        Some((app, wire))
+    }
+
+    #[test]
+    fn pc_equipment_change_releases_the_old_model_at_dispatch() {
+        use crate::ffxi_actor_render::FfxiRenderRoot;
+        let bare = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let Some((mut app, wire)) = pc_dispatch_app("pc-equip-release", bare) else {
+            return;
+        };
+        let mut published_root = |app: &mut App| {
+            let root = app.world_mut().spawn_empty().id();
+            app.world_mut()
+                .entity_mut(wire)
+                .insert(FfxiRenderRoot(root));
+            root
+        };
+        let mut dispatched = |app: &mut App| {
+            app.world_mut().resource_mut::<SceneState>().dirty = true;
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<crate::ffxi_actor_render::LoadActorRequest>>()
+                .drain()
+                .count()
+        };
+        assert_eq!(dispatched(&mut app), 1);
+        let first = published_root(&mut app);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .char_flags
+            .graph_size = 2;
+        assert_eq!(dispatched(&mut app), 1);
+        assert!(app.world().get_entity(first).is_ok());
+        assert_eq!(app.world().get::<FfxiRenderRoot>(wire).unwrap().0, first);
+
+        let tunic = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        app.world_mut().entity_mut(wire).insert(LookComp(tunic));
+        assert_eq!(dispatched(&mut app), 1);
+        assert!(app.world().get_entity(first).is_err());
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
+
+        let second = published_root(&mut app);
+        assert_eq!(dispatched(&mut app), 0);
+        assert!(app.world().get_entity(second).is_ok());
+    }
+
+    #[test]
+    fn pc_graph_size_change_redispatches_without_a_look_change() {
+        let look = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let Some((mut app, wire)) = pc_dispatch_app("pc-size-dispatch", look) else {
+            return;
+        };
         for (size, npc_motion, expected_count) in [
             (1, false, 1),
             (1, false, 0),

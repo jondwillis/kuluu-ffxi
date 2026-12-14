@@ -1,4 +1,4 @@
-#![allow(clippy::type_complexity, clippy::too_many_arguments)]
+#![allow(clippy::type_complexity)]
 
 pub mod action_receipts;
 pub mod agent_codec;

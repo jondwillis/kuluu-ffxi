@@ -77,10 +77,10 @@ class WaitForTest(unittest.TestCase):
                 "--file-exists", str(self.dir / "never"))
         self.assertEqual(r.returncode, 3)
 
-    def test_defaults_fit_the_prompt_cache_and_stay_quiet(self):
+    def test_defaults_stay_under_the_background_move_and_stay_quiet(self):
         args = wait_for.build_parser().parse_args(["--cmd", "true"])
-        self.assertEqual(args.timeout, 280)
-        self.assertLess(args.timeout, 300)
+        self.assertEqual(args.timeout, 170)
+        self.assertLess(args.timeout, 180)
         self.assertEqual(args.heartbeat, 0)
         f = self.dir / "soon"
         f.write_text("x")

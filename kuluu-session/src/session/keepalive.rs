@@ -1,0 +1,1854 @@
+//! The map session's steady-state loop: agent commands, the session and event
+//! ticks, and inbound datagrams, from the end of the zone-in drain until the
+//! connection ends.
+
+use super::*;
+
+mod character_commands;
+mod commands;
+mod event_commands;
+mod trade_commands;
+
+/// Where the loop goes after one select arm has run.
+enum Flow {
+    /// Run the end-of-iteration link checks, then wait for the next arm.
+    Next,
+    /// Wait for the next arm without the link checks.
+    Continue,
+    /// Leave the loop.
+    Break,
+}
+
+/// The pinned-event release decision taken at the start of a tick.
+struct EventEndRelease {
+    watchdog_fires: bool,
+    walked_away: bool,
+    moved_during_event: bool,
+    walk_dist: Option<f32>,
+}
+
+/// State the keepalive loop's select arms share for one map connection.
+struct Keepalive<'a> {
+    map: &'a mut MapClient,
+    ctx: MapConnectionContext,
+    pending_key_items_seen: &'a mut key_items::PendingKeyItemsSeen,
+    chat_receipts: &'a mut ChatReceiptScope,
+    sub_seq: u16,
+    group_list_deferred: bool,
+    zone_in_requests_deferred: bool,
+    zone_hop: bool,
+    event_end: EventEndPolicy,
+    pending_in_zone: Option<InZoneAnnouncement>,
+    autotranslate_names: ffxi_dat::autotranslate_names::InstalledNames,
+    spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
+    search_endpoint: crate::search_client::SearchEndpoint,
+    server_last_seq: u16,
+    enterzone_seen: bool,
+    config_flags: u32,
+    self_race: Option<u8>,
+    self_char_id: u32,
+    character_name: String,
+    event_tx: EventSender,
+    last_recv: std::time::Instant,
+    last_item_stack: std::collections::HashMap<u8, std::time::Instant>,
+    net_health: crate::net_health::NetHealth,
+    last_net_emit: std::time::Instant,
+    keepalive_send_failing: bool,
+    zone_transition_sent: bool,
+    zone_arrival_ready: bool,
+    zone_in_hold_since: Option<std::time::Instant>,
+    walk_warning_sent: bool,
+    resrdy_sent: bool,
+    server_seq_applied: Option<u16>,
+    tick: tokio::time::Interval,
+    last_tick_at: Option<std::time::Instant>,
+    event_tick: tokio::time::Interval,
+    reconnect_addr: Option<std::net::SocketAddr>,
+    reconnect_via_zoneline: Option<u32>,
+    terminal_disconnect: bool,
+    last_reqlogout_shutdown: bool,
+    pending_maprect: Option<(std::time::Instant, u32)>,
+    event_actor_load: Option<EventActorLoad>,
+    pending_event_end_since: Option<std::time::Instant>,
+    pending_event_end_anchor: Option<Vec3>,
+    auto_event_end: Vec<(u32, u16, u16, u32)>,
+    dialog_session: crate::event_dialog::DialogSession,
+    local_menu: crate::local_menu::LocalMenuSession,
+    dbox: crate::delivery_box::DeliveryBoxSession,
+    auction: crate::auction::AuctionFlow,
+    ah_search_inflight: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    awaiting_recipient: bool,
+    event_text_reply: Option<String>,
+    recipient_lookup: crate::delivery_box::RecipientLookup,
+    locked_recipient: Option<String>,
+    inv_mirror: std::collections::BTreeMap<u8, (u16, u32, bool)>,
+    is_healing: bool,
+    search_comment: [String; 3],
+    search_comment_sent: Option<[String; 3]>,
+    inbound_injection: crate::inbound_injection::InboundInjection,
+    session_started_unix: u32,
+    last_keepalive_pos: Vec3,
+    last_move_emission: Option<std::time::Instant>,
+    send_cadence: send_cadence::SendCadence,
+    last_emitted_pos: Vec3,
+    cursor_target_index: u16,
+    rubber_band_target: Option<Vec3>,
+    last_rubber_band_step: std::time::Instant,
+    zone_in_settle_until: std::time::Instant,
+    cast_in_flight: Option<CastInFlight>,
+    server_message: crate::server_message::ServerMessageFetch,
+    server_message_request_pending: bool,
+}
+
+pub(super) async fn keepalive_loop(
+    map: &mut MapClient,
+    ctx: MapConnectionContext,
+    start: KeepaliveStart,
+    cmd_rx: &mut mpsc::Receiver<AgentCommand>,
+    pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
+    chat_receipts: &mut ChatReceiptScope,
+) -> Result<MapOutcome> {
+    let mut ka = Keepalive::start(map, ctx, start, pending_key_items_seen, chat_receipts).await;
+    loop {
+        let flow = tokio::select! {
+            cmd = cmd_rx.recv() => ka.on_command(cmd).await?,
+            _ = ka.event_tick.tick() => ka.on_event_tick().await?,
+            _ = ka.tick.tick() => ka.on_tick().await?,
+            res = tokio::time::timeout(std::time::Duration::from_millis(50), ka.map.recv_decrypted()) => {
+                ka.on_datagram(res).await?
+            }
+        };
+        match flow {
+            Flow::Next => {}
+            Flow::Continue => continue,
+            Flow::Break => break,
+        }
+        if ka.link_ended() {
+            break;
+        }
+    }
+    ka.finish()
+}
+
+impl<'a> Keepalive<'a> {
+    /// Takes over the zone-in drain's context, replays its zone messages to the
+    /// chat log, and sends the server message request unless zone-in is deferred.
+    async fn start(
+        map: &'a mut MapClient,
+        mut ctx: MapConnectionContext,
+        start: KeepaliveStart,
+        pending_key_items_seen: &'a mut key_items::PendingKeyItemsSeen,
+        chat_receipts: &'a mut ChatReceiptScope,
+    ) -> Keepalive<'a> {
+        let KeepaliveStart {
+            mut sub_seq,
+            group_list_deferred,
+            zone_in_requests_deferred,
+            zone_hop,
+            event_end,
+            pending_in_zone,
+            autotranslate_names,
+            spell_table,
+            search_endpoint,
+            request_server_message,
+        } = start;
+        let server_last_seq = ctx.server_last_seq;
+        let enterzone_seen = ctx.enterzone_seen;
+        let config_flags = ctx.config_flags;
+        let self_race = ctx.self_race;
+        let flood_zone_messages = std::mem::take(&mut ctx.flood_zone_messages);
+        let self_char_id = ctx.self_char_id;
+        let character_name = ctx.character_name.clone();
+        let event_tx = ctx.event_tx.clone();
+        // The drain's shop and Mog House flags do not carry into the keepalive loop.
+        ctx.shop_session = ShopSession::default();
+        ctx.was_in_mog_house = false;
+        ctx.zoneline_spawn_fallback = None;
+        let last_recv = std::time::Instant::now();
+
+        // ITEM_STACK is rate-limited server-side: a second sort of the same container
+        // within 1s trips LSB's lightluggage counter and can force-logout the char
+        // (vendor/server/src/map/packets/c2s/0x03a_item_stack.cpp GP_CLI_COMMAND_ITEM_STACK::process). Throttle here
+        // so mashing the Sort key can never reach that.
+        let last_item_stack: std::collections::HashMap<u8, std::time::Instant> =
+            std::collections::HashMap::new();
+
+        let net_health = crate::net_health::NetHealth::new();
+        let last_net_emit = std::time::Instant::now();
+        let keepalive_send_failing = false;
+
+        let zone_transition_sent = false;
+        // A viewer's report that the zone finished streaming. Until it arrives, a player-driven
+        // session holds the zone-in ctx.cutscene; `zone_in_hold_since` times the backstop.
+        let zone_arrival_ready = false;
+        let zone_in_hold_since: Option<std::time::Instant> = None;
+
+        // One warn per pinned event when the player moves while it is held.
+        let walk_warning_sent = false;
+
+        let resrdy_sent = false;
+
+        let server_seq_applied: Option<u16> = None;
+
+        let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
+        tick.tick().await;
+        let last_tick_at: Option<std::time::Instant> = None;
+        let event_tick = tokio::time::interval(EVENT_TICK_PERIOD);
+        let reconnect_addr: Option<std::net::SocketAddr> = None;
+
+        let reconnect_via_zoneline: Option<u32> = None;
+        let terminal_disconnect = false;
+        // The kind of the last 0x0E7 REQLOGOUT the client sent: retail's /shutdown
+        // must return to the login/server-select screen while /logout returns to the
+        // character list, so the terminal 0x00B LOGOUT reason carries which one was
+        // requested (issue #156). A server-initiated logout (no client request) keeps
+        // the logout flavor.
+        // vendor/server/src/map/packets/c2s/0x0e7_reqlogout.cpp
+        let last_reqlogout_shutdown = false;
+
+        let pending_maprect: Option<(std::time::Instant, u32)> = None;
+        let event_actor_load: Option<EventActorLoad> = None;
+
+        let pending_event_end_since: Option<std::time::Instant> = None;
+        let pending_event_end_anchor: Option<Vec3> = None;
+
+        // Events the VM produced no frame for (frameless completion, unimplemented
+        // opcode, missing DAT): EVENT_END goes out on the next send tick so the
+        // server doesn't hold the character InEvent behind an empty dialog.
+        // (unique_no, act_index, event_id, end_para).
+        let auto_event_end: Vec<(u32, u16, u16, u32)> = Vec::new();
+
+        let mut dialog_session = crate::event_dialog::DialogSession::new(
+            ctx.npc_name_resolver.root.clone(),
+            character_name.clone(),
+        );
+        if let Some(race) = self_race {
+            dialog_session.set_player_race(race);
+        }
+        if let Some((game_time, at)) = ctx.vana_clock.anchor {
+            dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
+        }
+
+        for (opcode, body) in &flood_zone_messages {
+            emit_zone_message_chat(
+                *opcode,
+                body,
+                &mut dialog_session,
+                ctx.current_zone_id,
+                &ctx.name_cache,
+                &event_tx,
+            );
+        }
+
+        let local_menu = crate::local_menu::LocalMenuSession::new();
+
+        let dbox = crate::delivery_box::DeliveryBoxSession::default();
+
+        let auction = crate::auction::AuctionFlow::default();
+        let ah_search_inflight = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+
+        // Delivery-box recipient entry: `awaiting_recipient` is set while the
+        // name-entry frame is up (the next TextInput answers it);
+        // `recipient_lookup` serializes 0x04D Queries so each PBX_RESULT
+        // RecipientCheck settles only the name it answers (kuluu-next-2b4).
+        let awaiting_recipient = false;
+        // The reply to an event script's text-input window, held for the
+        // `EndEventChoice` below that carries it into the event VM.
+        let event_text_reply: Option<String> = None;
+        let recipient_lookup = crate::delivery_box::RecipientLookup::default();
+        // The recipient locked by a successful Query; the session injects it into
+        // outgoing `Set` so the dedicated screen (and relay) never re-send it.
+        let locked_recipient: Option<String> = None;
+
+        // LOC_INVENTORY mirror for the delivery-box item picker:
+        // slot -> (item_no, quantity, locked). Maintained inline from
+        // ITEM_LIST/ITEM_ATTR/ITEM_NUM before they reach handle_sub_packet.
+        let inv_mirror: std::collections::BTreeMap<u8, (u16, u32, bool)> =
+            std::collections::BTreeMap::new();
+
+        let is_healing = false;
+
+        let search_comment: [String; 3] = Default::default();
+        // The comment as last sent. The reference sent an unchanged comment
+        // again only while it was empty.
+        let search_comment_sent: Option<[String; 3]> = None;
+        let inbound_injection = crate::inbound_injection::InboundInjection::from_env();
+        let session_started_unix = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_secs() as u32);
+
+        let last_keepalive_pos: Vec3 = ctx.self_pos.pos;
+
+        let last_move_emission: Option<std::time::Instant> = None;
+        let send_cadence = send_cadence::SendCadence::default();
+        let last_emitted_pos: Vec3 = ctx.self_pos.pos;
+
+        let cursor_target_index = 0;
+
+        let rubber_band_target: Option<Vec3> = None;
+        let last_rubber_band_step: std::time::Instant = std::time::Instant::now();
+
+        let zone_in_settle_until = std::time::Instant::now() + ZONE_IN_SETTLE;
+
+        // In-flight self action: gates re-issuing another action until `lock_until`,
+        // and (for spells) drives the cast bar via Self Cast* events. Optimistic on
+        // send; cleared by the timer, by movement (spell interrupt), or on a fresh
+        // action. See ActionKind::{cast_bar, action_lock_ms}.
+        let cast_in_flight: Option<CastInFlight> = None;
+
+        let server_message = crate::server_message::ServerMessageFetch::default();
+        // Sent with the zone-in requests; a deferred zone-in defers it too.
+        let mut server_message_request_pending = request_server_message;
+        if server_message_request_pending && !zone_in_requests_deferred {
+            server_message_request_pending = false;
+            let payload = build_subpacket_server_message_request(sub_seq, 0, 0);
+            sub_seq = sub_seq.wrapping_add(1);
+            if let Err(e) = map
+                .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                .await
+            {
+                tracing::warn!(error = %e, "server message request send failed");
+            }
+        }
+
+        Keepalive {
+            map,
+            ctx,
+            pending_key_items_seen,
+            chat_receipts,
+            sub_seq,
+            group_list_deferred,
+            zone_in_requests_deferred,
+            zone_hop,
+            event_end,
+            pending_in_zone,
+            autotranslate_names,
+            spell_table,
+            search_endpoint,
+            server_last_seq,
+            enterzone_seen,
+            config_flags,
+            self_race,
+            self_char_id,
+            character_name,
+            event_tx,
+            last_recv,
+            last_item_stack,
+            net_health,
+            last_net_emit,
+            keepalive_send_failing,
+            zone_transition_sent,
+            zone_arrival_ready,
+            zone_in_hold_since,
+            walk_warning_sent,
+            resrdy_sent,
+            server_seq_applied,
+            tick,
+            last_tick_at,
+            event_tick,
+            reconnect_addr,
+            reconnect_via_zoneline,
+            terminal_disconnect,
+            last_reqlogout_shutdown,
+            pending_maprect,
+            event_actor_load,
+            pending_event_end_since,
+            pending_event_end_anchor,
+            auto_event_end,
+            dialog_session,
+            local_menu,
+            dbox,
+            auction,
+            ah_search_inflight,
+            awaiting_recipient,
+            event_text_reply,
+            recipient_lookup,
+            locked_recipient,
+            inv_mirror,
+            is_healing,
+            search_comment,
+            search_comment_sent,
+            inbound_injection,
+            session_started_unix,
+            last_keepalive_pos,
+            last_move_emission,
+            send_cadence,
+            last_emitted_pos,
+            cursor_target_index,
+            rubber_band_target,
+            last_rubber_band_step,
+            zone_in_settle_until,
+            cast_in_flight,
+            server_message,
+            server_message_request_pending,
+        }
+    }
+
+    /// Routes one agent command to its domain handler. A closed channel ends
+    /// the loop.
+    async fn on_command(&mut self, cmd: Option<AgentCommand>) -> Result<Flow> {
+        if let Some(c) = cmd.as_ref() {
+            tracing::debug!(variant = ?std::mem::discriminant(c), "cmd_rx recv");
+        }
+        // An open event text-input window takes the reply before the
+        // recipient prompt and the other text consumers see it.
+        let cmd = match cmd {
+            Some(AgentCommand::TextInput { text }) if !self.awaiting_recipient => {
+                match self.dialog_session.text_input_target() {
+                    Some((event_id, act_index, event_num)) => {
+                        self.event_text_reply = Some(text);
+                        Some(AgentCommand::EndEventChoice {
+                            event_id,
+                            act_index,
+                            event_num,
+                            choice: 0,
+                        })
+                    }
+                    None => Some(AgentCommand::TextInput { text }),
+                }
+            }
+            other => other,
+        };
+        let cmd = match cmd {
+            None => return Ok(Flow::Break),
+            // Direct session callers bypass the reactor's boundary check.
+            Some(c) if c.non_finite_field().is_some() => {
+                let field = c.non_finite_field().unwrap_or_default();
+                let _ = self
+                    .event_tx
+                    .send(crate::reactor::non_finite_rejection(field));
+                return Ok(Flow::Next);
+            }
+            Some(cmd) => cmd,
+        };
+        match cmd {
+            AgentCommand::GroundCorrection { .. }
+            | AgentCommand::InjectInbound { .. }
+            | AgentCommand::SetCursorTarget { .. }
+            | AgentCommand::Move { .. }
+            | AgentCommand::StopMove
+            | AgentCommand::SetFps { .. } => self.movement_command(cmd).await,
+            AgentCommand::EndEventBack
+            | AgentCommand::EndEvent
+            | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
+            AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
+                self.session_command(cmd).await
+            }
+            AgentCommand::Chat { .. }
+            | AgentCommand::Tell { .. }
+            | AgentCommand::CustomMenuRespond { .. } => self.chat_command(cmd).await,
+            AgentCommand::Action { .. }
+            | AgentCommand::Emote { .. }
+            | AgentCommand::RequestEmoteList
+            | AgentCommand::RollDice => self.action_command(cmd).await,
+            AgentCommand::WidescanRequest
+            | AgentCommand::WidescanTrack { .. }
+            | AgentCommand::WidescanEnd
+            | AgentCommand::FishingRequest { .. }
+            | AgentCommand::Fish
+            | AgentCommand::FishingInput { .. }
+            | AgentCommand::ReturnToHomePoint
+            | AgentCommand::Follow { .. }
+            | AgentCommand::Engage { .. }
+            | AgentCommand::SetTargetLock { .. }
+            | AgentCommand::PathTo { .. }
+            | AgentCommand::Cancel
+            | AgentCommand::BankWhenFull { .. } => self.field_command(cmd).await,
+            AgentCommand::GuildShopList { .. }
+            | AgentCommand::GuildSell { .. }
+            | AgentCommand::ShopBuy { .. }
+            | AgentCommand::ShopSellCancel
+            | AgentCommand::CloseShop
+            | AgentCommand::ShopSellReq { .. }
+            | AgentCommand::ShopSellConfirm { .. } => self.shop_command(cmd).await,
+            AgentCommand::OpenBazaar { .. }
+            | AgentCommand::BuyBazaarItem { .. }
+            | AgentCommand::CloseBazaar
+            | AgentCommand::BeginBazaarPricing
+            | AgentCommand::SetBazaarPrice { .. }
+            | AgentCommand::OpenOwnBazaar
+            | AgentCommand::SetBazaarMessage { .. } => self.bazaar_command(cmd).await,
+            AgentCommand::AhBrowse { .. }
+            | AgentCommand::AhHistory { .. }
+            | AgentCommand::AhBid { .. }
+            | AgentCommand::AhSell { .. }
+            | AgentCommand::AhSellConfirm
+            | AgentCommand::AhSalesStatus
+            | AgentCommand::AhCancelSale { .. } => self.auction_command(cmd).await,
+            AgentCommand::NpcTrade { .. }
+            | AgentCommand::TradeRequest { .. }
+            | AgentCommand::TradeRespond { .. }
+            | AgentCommand::TradeSetSlot { .. }
+            | AgentCommand::Synthesize { .. } => self.trade_command(cmd).await,
+            AgentCommand::SetConfigFlag { .. }
+            | AgentCommand::SetChatFilters { .. }
+            | AgentCommand::SetSearchCommentLine { .. }
+            | AgentCommand::RegisterSearchComment
+            | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
+            AgentCommand::PartyInvite { .. }
+            | AgentCommand::PartyRespond { .. }
+            | AgentCommand::PartyLeave
+            | AgentCommand::PartyBreakup
+            | AgentCommand::PartyKick { .. }
+            | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyMemberList
+            | AgentCommand::LinkshellName { .. }
+            | AgentCommand::LinkshellEquip { .. }
+            | AgentCommand::LinkshellUnequip { .. }
+            | AgentCommand::LinkshellCreatePearl { .. }
+            | AgentCommand::LinkshellSetRank { .. }
+            | AgentCommand::LinkshellKick { .. }
+            | AgentCommand::LinkshellRoster { .. }
+            | AgentCommand::PlayerSearch { .. }
+            | AgentCommand::SetUnityChat { .. }
+            | AgentCommand::LinkRequestCancel { .. } => self.social_command(cmd).await,
+            AgentCommand::CancelBuff { .. }
+            | AgentCommand::CheckTarget { .. }
+            | AgentCommand::RemoveObjective { .. }
+            | AgentCommand::RequestConquest
+            | AgentCommand::RequestCurrencies { .. }
+            | AgentCommand::ItemSearch { .. }
+            | AgentCommand::RequestCharacterStatus
+            | AgentCommand::Heal { .. }
+            | AgentCommand::Sit { .. } => self.status_command(cmd).await,
+            AgentCommand::StyleLock { .. }
+            | AgentCommand::Equip { .. }
+            | AgentCommand::EditAutomatonSet { .. }
+            | AgentCommand::EditBlueMagicSet { .. }
+            | AgentCommand::EditMonstrosity { .. } => self.equipment_command(cmd).await,
+            AgentCommand::StackInventory { .. }
+            | AgentCommand::MoveItem { .. }
+            | AgentCommand::DropItem { .. }
+            | AgentCommand::UseItem { .. }
+            | AgentCommand::TreasureLot { .. }
+            | AgentCommand::TreasurePass { .. } => self.inventory_command(cmd).await,
+            AgentCommand::TextInput { .. }
+            | AgentCommand::DeliveryBox { .. }
+            | AgentCommand::DeliveryTake { .. } => self.delivery_command(cmd).await,
+            AgentCommand::ReportSubArea { .. }
+            | AgentCommand::CutsceneMotionDone { .. }
+            | AgentCommand::ZoneArrivalReady
+            | AgentCommand::RequestZoneChange { .. }
+            | AgentCommand::MogHouseExit { .. }
+            | AgentCommand::ChangeJob { .. }
+            | AgentCommand::MarkKeyItemsSeen { .. }
+            | AgentCommand::OpenMogMenu
+            | AgentCommand::DebugDrive { .. }
+            | AgentCommand::DebugHeights
+            | AgentCommand::Screenshot { .. }
+            | AgentCommand::ParticleCensus { .. }
+            | AgentCommand::MotionTrace { .. } => self.zone_command(cmd).await,
+        }
+    }
+
+    async fn on_event_tick(&mut self) -> Result<Flow> {
+        // The participant load runs on the event tick: a request leaves
+        // within one event frame of its time, and the event begins on
+        // the frame its start pass ends rather than on the coarser
+        // session tick.
+        if let Some(mut load) = self.event_actor_load.take() {
+            let step = if load.trigger.event_zone != self.ctx.current_zone_id {
+                EventLoadStep::Dropped
+            } else if let Some(own) = self.ctx.self_act_index {
+                load.set_step_period(self.send_cadence.interval());
+                load.step(std::time::Instant::now(), own, |index| {
+                    entity_present(&self.ctx.kind_cache, index)
+                })
+            } else {
+                EventLoadStep::Waiting
+            };
+            match step {
+                EventLoadStep::Request(index) => {
+                    let payload = build_subpacket_actor_request(self.sub_seq, index);
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    self.event_actor_load = Some(load);
+                    match self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        Ok(()) => self
+                            .send_cadence
+                            .sent(std::time::Instant::now(), self.map.unacked_datagrams()),
+                        Err(e) => {
+                            tracing::warn!(error = %e, "event participant request send failed");
+                        }
+                    }
+                }
+                EventLoadStep::Waiting => self.event_actor_load = Some(load),
+                EventLoadStep::Ready => {
+                    self.dialog_session
+                        .set_player_position(event_transport::event_position(self.ctx.self_pos));
+                    begin_server_event(
+                        self.map,
+                        &mut self.sub_seq,
+                        self.server_last_seq,
+                        &mut self.dialog_session,
+                        load.trigger,
+                        &mut self.ctx,
+                        &mut self.auto_event_end,
+                    )
+                    .await;
+                }
+                EventLoadStep::Dropped => {
+                    // A load that outlived its zone never begins; the event
+                    // mode it opened ends with it.
+                    self.ctx.cutscene.end(
+                        crate::event_dialog::EventSessionExit::Cancelled,
+                        &self.event_tx,
+                    );
+                }
+            }
+        }
+        // An authored snap drew the player elsewhere without moving the
+        // real position; draw it back once the event is gone.
+        if self.dialog_session.take_snap_release() {
+            let _ = self.event_tx.send(AgentEvent::PositionChanged {
+                pos: self.ctx.self_pos,
+            });
+        }
+        // Carry a scene holding on a timed wait (0x1C/0x6F). Without
+        // this the VM runs a ctx.cutscene to its end in the tick the player
+        // answers, and every cue lands on one frame.
+        if let Some(step) = event_transport::prepare(
+            &mut self.dialog_session,
+            event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()),
+            self.ctx.current_zone_id,
+            &self.ctx.pending_event_end,
+            &mut self.sub_seq,
+            &mut self.ctx.self_pos,
+            &self.event_tx,
+        ) {
+            let (advance, cues, dialogs) = step
+                .send(
+                    self.map,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    &mut self.ctx.pending_event_end,
+                )
+                .await?;
+            for cue in cues {
+                self.ctx.cutscene.push(cue, &self.event_tx);
+            }
+            publish_event_dialogs(
+                dialogs,
+                &self.event_tx,
+                &self.ctx.cutscene,
+                &self.ctx.target_cache,
+                &self.ctx.name_cache,
+                self.dialog_session.item_wording(),
+            );
+            if self.dialog_session.take_frame_closed() {
+                let _ = self.event_tx.send(AgentEvent::DialogDismissed);
+            }
+            match advance {
+                crate::event_dialog::Advance::Frame(mut dialog) => {
+                    attribute_event_speaker(
+                        &mut dialog,
+                        &self.ctx.cutscene,
+                        &self.ctx.target_cache,
+                        &self.ctx.name_cache,
+                    );
+                    emit_event_speech_to_chat(
+                        &self.event_tx,
+                        &dialog,
+                        self.dialog_session.item_wording(),
+                    );
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::EventDialog { dialog: *dialog });
+                }
+                crate::event_dialog::Advance::Ended { error, .. } => {
+                    // A stalled or stopped event ends with its cancel
+                    // line in chat and the scope closed as a cancel.
+                    let stalled = error.is_some();
+                    if let Some(line) = error {
+                        let _ = self.event_tx.send(AgentEvent::Error { message: line });
+                    }
+                    self.ctx.cutscene.end(
+                        if stalled {
+                            crate::event_dialog::EventSessionExit::Cancelled
+                        } else {
+                            crate::event_dialog::EventSessionExit::ScriptEnded
+                        },
+                        &self.event_tx,
+                    );
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                }
+                crate::event_dialog::Advance::Waiting => {}
+            }
+        }
+        Ok(Flow::Next)
+    }
+
+    async fn on_tick(&mut self) -> Result<Flow> {
+        self.tick_housekeeping().await;
+        let release = self.event_end_release();
+        let mut payload = Vec::new();
+        let mut resrdy_in_payload = false;
+        self.tick_zone_in(&mut payload, &mut resrdy_in_payload)
+            .await;
+        self.tick_event_end(&mut payload, release);
+        let key_item_updates = self.tick_position(&mut payload);
+        self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
+            .await;
+        Ok(Flow::Next)
+    }
+
+    /// Timers that run every session tick before the outgoing datagram is built:
+    /// tick lateness, recast and level-up releases, recipient Query expiry, the
+    /// cast bar, network health and the map-rect reply timeout.
+    async fn tick_housekeeping(&mut self) {
+        // A tick that fires long after its slot means this task was not
+        // scheduled: OS starvation or a blocked worker, not a quiet link.
+        let now = std::time::Instant::now();
+        if let Some(prev) = self.last_tick_at.replace(now) {
+            let late = now
+                .saturating_duration_since(prev)
+                .saturating_sub(SESSION_TICK_PERIOD);
+            if late > std::time::Duration::from_secs(1) {
+                tracing::warn!(
+                    late_ms = late.as_millis() as u64,
+                    "keepalive tick fired late"
+                );
+            }
+        }
+        self.ctx.spell_recasts.publish(std::time::Instant::now());
+        self.chat_receipts.level_ups_mut().release(
+            std::time::Instant::now(),
+            |id| self.ctx.kind_cache.contains_key(&id),
+            &self.event_tx,
+        );
+        // A Query without a reply fails visibly instead of pending forever.
+        let (expired, next) = self.recipient_lookup.expire(std::time::Instant::now());
+        if let Some(name) = expired {
+            let _ = self.event_tx.send(AgentEvent::DeliveryBoxUpdated {
+                box_no: crate::state::DeliveryBoxNo::Outgoing,
+                update: crate::state::DeliveryBoxUpdate::RecipientCheck {
+                    ok: false,
+                    same_account: false,
+                },
+            });
+            // The reference prints nothing for a failed check, so the
+            // timeout goes to the dev-HUD-only debug channel.
+            tracing::warn!(%name, "no reply to the delivery recipient Query");
+            let _ = self.event_tx.send(AgentEvent::ChatLine {
+                line: ChatLine {
+                    spans: Vec::new(),
+                    channel: ChatChannel::Debug,
+                    sender: "<client>".into(),
+                    text: format!("[delivery] No reply while checking {name}."),
+                    server_ts: 0,
+                    relation: None,
+                },
+            });
+        }
+        if let Some(next) = next {
+            send_recipient_query(
+                self.map,
+                &mut self.recipient_lookup,
+                next,
+                &mut self.sub_seq,
+                self.server_last_seq,
+                &self.event_tx,
+            )
+            .await;
+        }
+
+        // Advance the cast bar and clear the action lock when it expires.
+        if let Some(c) = &self.cast_in_flight {
+            let now = std::time::Instant::now();
+            let started = c.bar.as_ref().and_then(|b| b.started_at.map(|t| (b, t)));
+            if let Some((bar, started_at)) = started {
+                let elapsed = started_at.elapsed().as_millis() as u32;
+                let _ = self.event_tx.send(AgentEvent::SelfCastProgress {
+                    elapsed_ms: elapsed.min(bar.total_ms),
+                });
+            }
+            if now >= c.lock_until {
+                if started.is_some() {
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::SelfCastEnded { interrupted: false });
+                }
+                self.cast_in_flight = None;
+            }
+        }
+
+        {
+            let (total_sent, total_recv) = self.map.traffic_totals();
+            self.net_health.tick(
+                std::time::Instant::now(),
+                self.last_recv.elapsed(),
+                total_sent,
+                total_recv,
+            );
+            if self.last_net_emit.elapsed() >= std::time::Duration::from_millis(500) {
+                self.last_net_emit = std::time::Instant::now();
+                let sample = self.net_health.snapshot();
+                let _ = self.event_tx.send(AgentEvent::NetStats {
+                    stats: crate::state::NetStats {
+                        send_bps: sample.send_bps,
+                        recv_bps: sample.recv_bps,
+                        send_health: sample.send_health,
+                        recv_health: sample.recv_health,
+                    },
+                });
+            }
+        }
+
+        if let Some((sent_at, line_id)) = self.pending_maprect {
+            if sent_at.elapsed() > std::time::Duration::from_secs(3) {
+                // Diagnostic only: retail prints no chat line here.
+                tracing::warn!(
+                    line_id,
+                    elapsed_ms = sent_at.elapsed().as_millis() as u64,
+                    "MAPRECT watchdog: no server response; a pending server \
+                     event may block 0x05E",
+                );
+                self.pending_maprect = None;
+            }
+        }
+    }
+
+    /// Ages the pinned-event watchdog and decides, from the position before this
+    /// tick moves the player, whether a pending EVENT_END is released.
+    fn event_end_release(&mut self) -> EventEndRelease {
+        match (
+            self.ctx.pending_event_end.is_empty(),
+            self.pending_event_end_since.is_some(),
+        ) {
+            (false, false) => {
+                self.pending_event_end_since = Some(std::time::Instant::now());
+                self.pending_event_end_anchor = Some(self.ctx.self_pos.pos);
+                self.walk_warning_sent = false;
+            }
+            (true, true) => {
+                self.pending_event_end_since = None;
+                self.pending_event_end_anchor = None;
+            }
+            _ => {}
+        }
+        let watchdog_fires = self.event_end.dev_release()
+            && self
+                .pending_event_end_since
+                .is_some_and(|t| t.elapsed() > PENDING_EVENT_END_GRACE);
+        let walk_dist = self.pending_event_end_anchor.map(|anchor| {
+            let dx = self.ctx.self_pos.pos.x - anchor.x;
+            let dy = self.ctx.self_pos.pos.y - anchor.y;
+            let dz = self.ctx.self_pos.pos.z - anchor.z;
+            (dx * dx + dy * dy + dz * dz).sqrt()
+        });
+        let walked_away = should_release_on_walkaway(
+            self.event_end.dev_release(),
+            self.dialog_session.controls_player_position(),
+            walk_dist,
+        );
+        // The baseline prints no client line for an open event.
+        let moved_during_event = self.event_end != EventEndPolicy::PlayerDriven
+            && !walked_away
+            && !self.dialog_session.controls_player_position()
+            && walk_dist.is_some_and(|d| d > EVENT_WALKAWAY_YALMS);
+        EventEndRelease {
+            watchdog_fires,
+            walked_away,
+            moved_during_event,
+            walk_dist,
+        }
+    }
+
+    /// Adds the zone-in announcement, the deferred zone-in requests, the zone
+    /// transition, zone-in events, automatic EVENT_ENDs and the first SendResRdy.
+    async fn tick_zone_in(&mut self, payload: &mut Vec<u8>, resrdy_in_payload: &mut bool) {
+        if self.ctx.self_pos_seeded {
+            if let Some(announcement) = self.pending_in_zone.take() {
+                tracing::info!("self position seed landed after the bootstrap; claiming InZone");
+                announcement.publish(
+                    &self.event_tx,
+                    &self.ctx.mog,
+                    self.ctx.current_zone_id,
+                    accepted_link_diagnostics(
+                        self.map,
+                        self.server_last_seq,
+                        self.sub_seq,
+                        self.last_recv.elapsed().as_millis() as u64,
+                    ),
+                );
+            }
+        }
+
+        // The same requests and order as the bootstrap sends them; one
+        // datagram carries all three under one fresh ack.
+        if self.zone_in_requests_deferred && self.server_seq_applied.is_some() {
+            self.zone_in_requests_deferred = false;
+            payload.extend(build_subpacket_gameok(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if !self.zone_hop
+                && self.ctx.pending_event_end.is_empty()
+                && !self.ctx.mog.zone_in_event_queued()
+            {
+                payload.extend(build_subpacket_group_list_req(self.sub_seq));
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+            } else if !self.zone_hop {
+                self.group_list_deferred = true;
+            }
+            payload.extend(build_subpacket_clistatus(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            payload.extend(build_subpacket_unity_chat_setting(self.sub_seq, true));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if std::mem::take(&mut self.server_message_request_pending) {
+                payload.extend(build_subpacket_server_message_request(self.sub_seq, 0, 0));
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+            }
+            tracing::info!(
+                self.sub_seq,
+                ack = self.server_last_seq,
+                "sent the deferred zone-in requests"
+            );
+        }
+
+        if self.enterzone_seen && !self.zone_transition_sent {
+            payload.extend(build_subpacket_zone_transition(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            self.zone_transition_sent = true;
+            tracing::info!(
+                self.sub_seq,
+                "sent 0x011 ZONE_TRANSITION after 0x008 ENTERZONE (GAMEOK mode)"
+            );
+        }
+
+        if self.zone_transition_sent {
+            let hold_zone_in_event = hold_zone_in_event(
+                self.ctx.mog.zone_in_event.as_ref(),
+                self.event_end.player_driven(),
+                self.zone_arrival_ready,
+                &mut self.zone_in_hold_since,
+            );
+            if hold_zone_in_event {
+                if let Some(ev) = &self.ctx.mog.zone_in_event {
+                    // The event mode starts at once; the script waits for the viewer.
+                    self.ctx.cutscene.start(
+                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
+                        &self.event_tx,
+                    );
+                }
+            } else if let Some(ev) = self.ctx.mog.zone_in_event.take() {
+                self.dialog_session
+                    .set_player_position(event_transport::event_position(self.ctx.self_pos));
+                begin_server_event(
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    EventTrigger {
+                        event_zone: ev.event_num,
+                        mode: ev.event_mode,
+                        text_zone: ev.event_num,
+                        unique_no: self.self_char_id,
+                        act_index: self.ctx.self_act_index.unwrap_or(0),
+                        event_id: ev.event_para,
+                        params: Vec::new(),
+                        npc_name: None,
+                    },
+                    &mut self.ctx,
+                    &mut self.auto_event_end,
+                )
+                .await;
+            }
+            for trigger in std::mem::take(&mut self.ctx.mog.zone_in_triggers) {
+                let Some(trigger) = self.queue_event_actor_load(trigger) else {
+                    continue;
+                };
+                self.dialog_session
+                    .set_player_position(event_transport::event_position(self.ctx.self_pos));
+                begin_server_event(
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    trigger,
+                    &mut self.ctx,
+                    &mut self.auto_event_end,
+                )
+                .await;
+            }
+        }
+        for (unique_no, act_index, event_num, end_para) in self.auto_event_end.drain(..) {
+            payload.extend(build_subpacket_event_end(
+                self.sub_seq,
+                unique_no,
+                act_index,
+                self.ctx.current_zone_id,
+                event_num,
+                end_para,
+                ffxi_proto::map::c2s::event_end_mode::END,
+            ));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+
+        // Inside the Mog House LSB spawns the Moogle NPC only in response
+        // to c2s 0x01A SendResRdy (SpawnConditionalNPCs, vendor/server/src/
+        // map/packets/c2s/0x01a_action.cpp std::clamp) — the 0x015 pos path
+        // that spawns city NPCs early-returns when inMogHouse. Outside the
+        // MH the same action pre-warms NPC/MOB/TRUST spawn lists.
+        if self.zone_transition_sent && self.ctx.self_pos_seeded && !self.resrdy_sent {
+            if let Ok(action) = build_subpacket_action(
+                self.sub_seq,
+                self.self_char_id,
+                self.ctx.self_act_index.unwrap_or(0),
+                &crate::state::ActionKind::SendResRdy,
+                in_event(&self.dialog_session, &self.ctx.pending_event_end),
+            ) {
+                self.resrdy_sent = true;
+                *resrdy_in_payload = true;
+                payload.extend(action);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                tracing::info!("queued 0x01A SendResRdy (post zone-in spawn request)");
+            }
+        }
+    }
+
+    /// Adds released EVENT_ENDs, warns once about walking while an event is
+    /// pinned, and adds the deferred group list request.
+    fn tick_event_end(&mut self, payload: &mut Vec<u8>, release: EventEndRelease) {
+        let EventEndRelease {
+            watchdog_fires,
+            walked_away,
+            moved_during_event,
+            walk_dist,
+        } = release;
+        if let Some(flush) = flush_pending_event_end(
+            EventEndFlushInputs {
+                user_driven: self.event_end.player_driven(),
+                watchdog_fires,
+                walked_away,
+                tag_in_flight: self.dialog_session.has_pending_tag(),
+            },
+            &mut self.ctx.pending_event_end,
+            self.dialog_session.active_end(),
+            self.ctx.current_zone_id,
+            self.sub_seq,
+        ) {
+            payload.extend(flush.payload);
+            self.sub_seq = flush.next_sub_seq;
+            for _ in 0..flush.released {
+                self.ctx.cutscene.end(
+                    crate::event_dialog::EventSessionExit::WatchdogReleased,
+                    &self.event_tx,
+                );
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+            }
+            if flush.clear_dialog {
+                self.dialog_session.clear();
+            }
+            if walked_away {
+                tracing::info!(
+                    moved_yalms = walk_dist.unwrap_or(0.0),
+                    "released pinned event: player walked away from dialog"
+                );
+                let _ = self.event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::System,
+                        sender: "<client>".into(),
+                        text: "Released the pinned event (you walked away from it).".into(),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+            } else if watchdog_fires {
+                tracing::warn!(
+                    grace_secs = PENDING_EVENT_END_GRACE.as_secs(),
+                    "auto-flushed pending EVENT_END (watchdog grace expired)"
+                );
+                let _ = self.event_tx.send(AgentEvent::Error {
+                    message: format!(
+                        "auto-released pinned event after {}s grace \
+                         (operator didn't /endcutscene or /release)",
+                        PENDING_EVENT_END_GRACE.as_secs()
+                    ),
+                });
+            }
+            self.pending_event_end_since = None;
+            self.pending_event_end_anchor = None;
+        }
+
+        if moved_during_event && !self.walk_warning_sent && !self.ctx.pending_event_end.is_empty() {
+            self.walk_warning_sent = true;
+            tracing::warn!(
+                moved_yalms = walk_dist.unwrap_or(0.0),
+                "player moving while a server event is pinned"
+            );
+            let _ = self.event_tx.send(AgentEvent::ChatLine {
+                line: ChatLine {
+                    spans: Vec::new(),
+                    channel: ChatChannel::System,
+                    sender: "<client>".into(),
+                    text: "You moved while a server event is pending; hold position for the ctx.cutscene."
+                        .into(),
+                    server_ts: 0,
+                    relation: None,
+                },
+            });
+        }
+
+        // Deferred 0x076 GROUP_LIST_REQ (skipped at zone-in while InEvent —
+        // LSB drops it there, vendor/server/src/map/packets/c2s/
+        // 0x076_group_list_req.cpp PacketValidator). Fire now that the event has cleared;
+        // any 0x05B this tick's flush sent precedes us in the same datagram.
+        if self.group_list_deferred
+            && self.ctx.pending_event_end.is_empty()
+            && !self.ctx.mog.zone_in_event_queued()
+        {
+            self.group_list_deferred = false;
+            payload.extend(build_subpacket_group_list_req(self.sub_seq));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            tracing::info!(
+                "sent deferred 0x076 GROUP_LIST_REQ (zone-in party request, event cleared)"
+            );
+        }
+    }
+
+    /// Steps the rubber band, ends healing on movement, and adds the position
+    /// update and key-item mark-seen requests. Returns the mark-seen updates,
+    /// which commit only once the datagram has been sent.
+    fn tick_position(&mut self, payload: &mut Vec<u8>) -> Vec<key_items::SeenUpdate> {
+        if let Some(target) = self.rubber_band_target {
+            let dt = self.last_rubber_band_step.elapsed().as_secs_f32();
+            self.last_rubber_band_step = std::time::Instant::now();
+            let max_step = 5.0 * dt;
+            let (next, reached) = lerp_toward(self.ctx.self_pos.pos, target, max_step);
+            self.ctx.self_pos.pos = next;
+            if reached {
+                self.rubber_band_target = None;
+            }
+        } else {
+            self.last_rubber_band_step = std::time::Instant::now();
+        }
+
+        if self.is_healing && self.last_keepalive_pos != self.ctx.self_pos.pos {
+            payload.extend(build_subpacket_camp(self.sub_seq, HealMode::Off));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            self.is_healing = false;
+            tracing::info!(
+                from = format!(
+                    "({:.1},{:.1},{:.1})",
+                    self.last_keepalive_pos.x, self.last_keepalive_pos.y, self.last_keepalive_pos.z
+                ),
+                to = format!(
+                    "({:.1},{:.1},{:.1})",
+                    self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y, self.ctx.self_pos.pos.z
+                ),
+                "camp auto-cancel (movement detected during heal)"
+            );
+        }
+
+        let dx = self.ctx.self_pos.pos.x - self.last_emitted_pos.x;
+        let dy = self.ctx.self_pos.pos.y - self.last_emitted_pos.y;
+        let dz = self.ctx.self_pos.pos.z - self.last_emitted_pos.z;
+        let pos_delta = (dx * dx + dy * dy + dz * dz).sqrt();
+        // Hold the position back until the zone is actually in (0x008
+        // ENTERZONE seen). Firing it on the first keepalive after the
+        // LOGIN seed lands would write the client's own position back to
+        // the server mid-login, and the server persists that to the DB —
+        // clobbering whatever the operator set before the load.
+        // A participant load sends one request per period, and those
+        // requests take the place of the periodic datagram.
+        let keepalive_due =
+            self.event_actor_load.is_none() && self.send_cadence.due(std::time::Instant::now());
+        let include_pos = self.enterzone_seen
+            && self.ctx.self_pos_seeded
+            && (self.last_move_emission.is_none() || should_emit_pos(pos_delta, keepalive_due));
+        if include_pos {
+            if let Some(pos) = build_subpacket_pos(
+                self.sub_seq,
+                self.ctx.self_pos.pos.x,
+                self.ctx.self_pos.pos.y,
+                self.ctx.self_pos.pos.z,
+                self.ctx.self_pos.heading,
+                self.cursor_target_index,
+            ) {
+                payload.extend(pos);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                self.last_keepalive_pos = self.ctx.self_pos.pos;
+                self.last_emitted_pos = self.ctx.self_pos.pos;
+                self.last_move_emission = Some(std::time::Instant::now());
+            }
+        }
+
+        let key_item_updates =
+            if self.enterzone_seen && self.ctx.self_pos_seeded && self.pending_maprect.is_none() {
+                self.pending_key_items_seen.prepare(
+                    &self.ctx.mog.key_item_tables,
+                    in_event(&self.dialog_session, &self.ctx.pending_event_end),
+                    self.ctx.self_act_index,
+                )
+            } else {
+                Vec::new()
+            };
+        for update in &key_item_updates {
+            payload.extend(build_subpacket_scenario_item(
+                self.sub_seq,
+                self.pending_key_items_seen.character_id,
+                update.act_index,
+                update.table_index,
+                &update.look_flags,
+            ));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+        key_item_updates
+    }
+
+    /// Sends the tick datagram, then commits what it carried.
+    async fn send_tick_payload(
+        &mut self,
+        payload: Vec<u8>,
+        resrdy_in_payload: bool,
+        key_item_updates: Vec<key_items::SeenUpdate>,
+    ) {
+        if !payload.is_empty() {
+            match self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                Ok(()) => {
+                    self.send_cadence
+                        .sent(std::time::Instant::now(), self.map.unacked_datagrams());
+                    for update in key_item_updates {
+                        tracing::debug!(
+                            table_index = update.table_index,
+                            "key-item mark-seen sent"
+                        );
+                        let event = self
+                            .pending_key_items_seen
+                            .commit(update, &mut self.ctx.mog.key_item_tables);
+                        let _ = self.event_tx.send(event);
+                    }
+                    if resrdy_in_payload {
+                        log_action_sent(
+                            self.self_char_id,
+                            self.ctx.self_act_index.unwrap_or(0),
+                            &crate::state::ActionKind::SendResRdy,
+                        );
+                    }
+                    if self.keepalive_send_failing {
+                        self.keepalive_send_failing = false;
+                        tracing::info!("keepalive send recovered");
+                    }
+                }
+                // A failed keepalive send (link down) must NOT tear the session
+                // down: retail holds the connection and decays the network-health
+                // % while no packets flow, disconnecting only at the silence
+                // timeout below. Hold and let last_recv age drive the decay.
+                Err(e) => {
+                    if !self.keepalive_send_failing {
+                        self.keepalive_send_failing = true;
+                        tracing::warn!(error = %e, "keepalive send failing (link down?); holding until silence timeout");
+                    }
+                }
+            }
+        }
+    }
+
+    async fn on_datagram(
+        &mut self,
+        res: std::result::Result<Result<Vec<u8>>, tokio::time::error::Elapsed>,
+    ) -> Result<Flow> {
+        if let Ok(Ok(buf)) = res {
+            self.last_recv = std::time::Instant::now();
+            let header = framing::Header::read(&buf[..framing::FFXI_HEADER_SIZE]);
+
+            self.server_last_seq = header.id_and_size;
+
+            if !is_fresh_bundle(self.server_seq_applied, self.server_last_seq) {
+                return Ok(Flow::Continue);
+            }
+            self.server_seq_applied = Some(self.server_last_seq);
+            let buf = self.inbound_injection.splice_into(buf);
+            let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
+            for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
+                let Some(body) = self
+                    .ctx
+                    .cutscene
+                    .actors()
+                    .entity_update(&sub, &self.ctx.target_cache)
+                else {
+                    continue;
+                };
+                let sub = framing::SubPacket { data: &body, ..sub };
+                if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
+                    self.on_logout_packet(sub);
+                } else if !self.sub_packet_services(sub, &mut zone_message_tail).await {
+                    self.apply_sub_packet(sub);
+                }
+            }
+            // The reference logs the datagram's zone-text lines (0x02A family) after its
+            // chat lines: a GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017
+            // chat, and the log shows the GM text first. Only the log line moves; every
+            // other packet in the datagram applies in arrival order.
+            for (opcode, body) in zone_message_tail {
+                emit_zone_message_chat(
+                    opcode,
+                    &body,
+                    &mut self.dialog_session,
+                    self.ctx.current_zone_id,
+                    &self.ctx.name_cache,
+                    &self.event_tx,
+                );
+            }
+            self.ctx.sysmes_resolver.release_held(&self.event_tx);
+        } else if let Ok(Err(e)) = res {
+            // The whole datagram is dropped; no partial bundle reaches semantic state.
+            tracing::warn!(error = %e, "discarding malformed map datagram");
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Handles a server LOGOUT: a zone change schedules the reconnect, any
+    /// other reason ends the session.
+    fn on_logout_packet(&mut self, sub: framing::SubPacket<'_>) {
+        if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
+            if logout.is_zone_change() {
+                let new_addr = parse_logout_addr(&logout, self.map.server_addr());
+                self.ctx.cutscene.end(
+                    crate::event_dialog::EventSessionExit::ZoneChanged,
+                    &self.event_tx,
+                );
+                let _ = self.event_tx.send(AgentEvent::ZoneChanged {
+                    from: None,
+                    to: kuluu_snapshot::ZONE_UNKNOWN,
+                    myroom: None,
+                    mog_zone_flag: false,
+                });
+                self.reconnect_addr = Some(new_addr);
+
+                // The crossing is answered; the watchdog must not
+                // fire while the reconnect is pending.
+                self.reconnect_via_zoneline =
+                    self.pending_maprect.take().map(|(_, line_id)| line_id);
+            } else {
+                let flavor = if self.last_reqlogout_shutdown {
+                    "server shutdown"
+                } else {
+                    "server logout"
+                };
+                let _ = self.event_tx.send(AgentEvent::Disconnected {
+                    reason: format!("{flavor} state={}", logout.logout_state),
+                });
+                self.terminal_disconnect = true;
+            }
+        } else {
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: "could not decode 0x00B LOGOUT".into(),
+            });
+            self.terminal_disconnect = true;
+        }
+    }
+
+    /// Runs the sub-packet through the services that answer it before the
+    /// state reducer: event transport, delivery box, server message, auction,
+    /// zone messages, event triggers and event strings. Returns true when one
+    /// of them consumed it.
+    async fn sub_packet_services(
+        &mut self,
+        sub: framing::SubPacket<'_>,
+        zone_message_tail: &mut Vec<(u16, Vec<u8>)>,
+    ) -> bool {
+        if !self.zone_transition_sent && sub.opcode == ffxi_proto::map::s2c::ENTERZONE {
+            self.enterzone_seen = true;
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::OPENMOGMENU {
+            // Server events own the dialog surface; LSB also
+            // blocks 0x05E/0x100 while InEvent.
+            if self.dialog_session.active_end().is_none() {
+                self.local_menu.set_house(
+                    kuluu_snapshot::mog_house_is_home(
+                        Some(self.ctx.current_zone_id),
+                        self.ctx.mog.nation,
+                    ),
+                    self.ctx.mog.house_open,
+                );
+                let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
+                let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+            }
+            return true;
+        }
+
+        event_transport::receive(
+            &mut self.dialog_session,
+            &mut self.ctx.cutscene,
+            &sub,
+            self.self_char_id,
+            self.ctx.self_pos,
+        );
+
+        if event_transport::server_ack_matches(&mut self.dialog_session, &sub) {
+            let Some(_) = self.dialog_session.active_end() else {
+                return true;
+            };
+            let Some(step) = event_transport::prepare(
+                &mut self.dialog_session,
+                event_transport::Drive::ServerAck,
+                self.ctx.current_zone_id,
+                &self.ctx.pending_event_end,
+                &mut self.sub_seq,
+                &mut self.ctx.self_pos,
+                &self.event_tx,
+            ) else {
+                return true;
+            };
+            let (advance, cues, dialogs) = match step
+                .send(
+                    self.map,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    &mut self.ctx.pending_event_end,
+                )
+                .await
+            {
+                Ok(outcome) => outcome,
+                Err(error) => {
+                    tracing::warn!(%error, "event acknowledgement send failed");
+                    return true;
+                }
+            };
+            for cue in cues {
+                self.ctx.cutscene.push(cue, &self.event_tx);
+            }
+            publish_event_dialogs(
+                dialogs,
+                &self.event_tx,
+                &self.ctx.cutscene,
+                &self.ctx.target_cache,
+                &self.ctx.name_cache,
+                self.dialog_session.item_wording(),
+            );
+            if self.dialog_session.take_frame_closed() {
+                let _ = self.event_tx.send(AgentEvent::DialogDismissed);
+            }
+            match advance {
+                crate::event_dialog::Advance::Frame(mut dialog) => {
+                    attribute_event_speaker(
+                        &mut dialog,
+                        &self.ctx.cutscene,
+                        &self.ctx.target_cache,
+                        &self.ctx.name_cache,
+                    );
+                    emit_event_speech_to_chat(
+                        &self.event_tx,
+                        &dialog,
+                        self.dialog_session.item_wording(),
+                    );
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::EventDialog { dialog: *dialog });
+                }
+                crate::event_dialog::Advance::Ended { error, .. } => {
+                    event_transport::finish_server_ack(
+                        error,
+                        &mut self.ctx.cutscene,
+                        &self.event_tx,
+                    );
+                }
+                crate::event_dialog::Advance::Waiting => {}
+            }
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::PBX_RESULT {
+            inbound_services::pbx_result(
+                &sub,
+                self.map,
+                &mut self.sub_seq,
+                self.server_last_seq,
+                &mut self.ctx,
+                inbound_services::DeliveryBoxRefs {
+                    dbox: &mut self.dbox,
+                    recipient_lookup: &mut self.recipient_lookup,
+                    locked_recipient: &mut self.locked_recipient,
+                    local_menu: &mut self.local_menu,
+                },
+            )
+            .await;
+            return true;
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::FRAGMENTS {
+            inbound_services::server_message_fragment(
+                &sub,
+                self.map,
+                &mut self.sub_seq,
+                self.server_last_seq,
+                &mut self.server_message,
+                &self.autotranslate_names,
+                &self.event_tx,
+            )
+            .await;
+            return true;
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::AUC {
+            inbound_services::auction_packet(
+                &sub,
+                self.map,
+                &mut self.sub_seq,
+                self.server_last_seq,
+                &mut self.auction,
+                &self.event_tx,
+            )
+            .await;
+            return true;
+        }
+
+        // The TALKNUM family resolves against the zone
+        // dialog DAT that dialog_session owns, so it can't
+        // live in handle_sub_packet.
+        if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
+            zone_message_tail.push((sub.opcode, sub.data.to_vec()));
+            return true;
+        }
+
+        // Event triggers (0x32/0x33/0x34) route through the
+        // event VM, never the legacy raw dialog.
+        if matches!(
+            sub.opcode,
+            ffxi_proto::map::s2c::EVENT
+                | ffxi_proto::map::s2c::EVENTSTR
+                | ffxi_proto::map::s2c::EVENTNUM
+        ) {
+            if let Some(trigger) =
+                named_event_trigger(&sub, &self.ctx.name_cache, &mut self.ctx.npc_name_resolver)
+            {
+                self.dialog_session
+                    .set_start_strings(event_start_strings(&sub));
+                let Some(trigger) = self.queue_event_actor_load(trigger) else {
+                    return true;
+                };
+                self.dialog_session
+                    .set_player_position(event_transport::event_position(self.ctx.self_pos));
+                begin_server_event(
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    trigger,
+                    &mut self.ctx,
+                    &mut self.auto_event_end,
+                )
+                .await;
+                return true;
+            }
+        }
+
+        // s2c PENDINGNUM writes the event VM's Work_Zone loop
+        // conditions from index 2; it must land before the next
+        // step even while a tag is held (research/XiPackets/
+        // world/server/0x005C GP_SERV_PENDINGNUM).
+        if sub.opcode == ffxi_proto::map::s2c::PENDINGNUM {
+            match decode::PendingNum::decode(sub.data) {
+                Ok(p) => self.dialog_session.apply_pending_num(&p.num),
+                Err(e) => warn_decode_err(sub.opcode, e),
+            }
+            return true;
+        }
+
+        // s2c PENDINGSTR copies four 16-byte strings into
+        // PTR_EventStrings, the table the event VM's 0xB4
+        // case 1 reads; it must land before the next step even
+        // while a tag is held, like PENDINGNUM above
+        // (research/XiPackets/world/server/0x005D).
+        if sub.opcode == ffxi_proto::map::s2c::PENDINGSTR {
+            match decode::PendingStr::decode(sub.data) {
+                Ok(p) => self.dialog_session.apply_pending_str(&p.strings),
+                Err(e) => warn_decode_err(sub.opcode, e),
+            }
+            return true;
+        }
+        false
+    }
+
+    /// Applies the sub-packet to session state and the loop's own mirrors.
+    fn apply_sub_packet(&mut self, sub: framing::SubPacket<'_>) {
+        // Keep the LOC_INVENTORY mirror for the delivery-box
+        // item picker current (category 0; index 0 is Gil).
+        if sub.opcode == ffxi_proto::map::s2c::ITEM_LIST {
+            if let Ok(l) = decode::ItemList::decode(sub.data) {
+                if l.category == 0 {
+                    if l.item_no == 0 || l.quantity == 0 {
+                        self.inv_mirror.remove(&l.index);
+                    } else {
+                        self.inv_mirror
+                            .insert(l.index, (l.item_no, l.quantity, l.lock_flg != 0));
+                    }
+                }
+            }
+        } else if sub.opcode == ffxi_proto::map::s2c::ITEM_ATTR {
+            if let Ok(a) = decode::ItemAttr::decode(sub.data) {
+                if a.category == 0 {
+                    if a.item_no == 0 || a.quantity == 0 {
+                        self.inv_mirror.remove(&a.index);
+                    } else {
+                        self.inv_mirror
+                            .insert(a.index, (a.item_no, a.quantity, a.lock_flg != 0));
+                    }
+                }
+            }
+        } else if sub.opcode == ffxi_proto::map::s2c::ITEM_NUM {
+            if let Ok(n) = decode::ItemNum::decode(sub.data) {
+                if n.category == 0 {
+                    if n.quantity == 0 {
+                        self.inv_mirror.remove(&n.index);
+                    } else if let Some(e) = self.inv_mirror.get_mut(&n.index) {
+                        e.1 = n.quantity;
+                        e.2 = n.lock_flg != 0;
+                    }
+                }
+            }
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::LOGIN
+            && decode::ServerLogin::decode(sub.data).is_ok()
+        {
+            self.cursor_target_index = 0;
+        }
+        if is_zone_change_denial(&sub) {
+            self.pending_maprect = None;
+            let _ = self.event_tx.send(AgentEvent::ZoneLineRefused);
+        }
+        let prev_self_pos = self.ctx.self_pos.pos;
+        handle_sub_packet(
+            &sub,
+            &mut self.ctx,
+            &self.autotranslate_names,
+            self.chat_receipts,
+        );
+
+        // The server sends 0x0E1 only in answer to c2s 0x078,
+        // so each nonzero party id answers a Member List request.
+        if sub.opcode == ffxi_proto::map::s2c::GROUP_CHECKID {
+            if let Ok(id) = decode::GroupCheckId::decode(sub.data) {
+                if id.group_id != 0 {
+                    spawn_party_list(&self.event_tx, self.search_endpoint.clone(), id.group_id);
+                }
+            }
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE {
+            release_refused_cast(self.self_char_id, sub.data, &mut self.cast_in_flight);
+            if let Some(bytes) = sub.data.get(8..12) {
+                self.dialog_session
+                    .note_basic_message_param(i32::from_le_bytes(bytes.try_into().unwrap()));
+            }
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {
+            if let Some(h) = decode_battle2_header(sub.data) {
+                apply_self_battle2_to_cast(
+                    self.self_char_id,
+                    &h,
+                    &mut self.cast_in_flight,
+                    &self.event_tx,
+                );
+            }
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
+            if let Ok(head) = decode::PosHead::decode(sub.data) {
+                if head.unique_no == self.self_char_id {
+                    let server_pos = self.ctx.self_pos.pos;
+                    let refuse_snap = self.ctx.self_pos_seeded
+                        && std::time::Instant::now() < self.zone_in_settle_until;
+                    match reconcile_self_pos(prev_self_pos, server_pos, refuse_snap) {
+                        SelfPosReconcile::KeepLocal => {
+                            self.ctx.self_pos.pos = prev_self_pos;
+                            self.rubber_band_target = None;
+                        }
+                        SelfPosReconcile::Rubberband { target } => {
+                            self.ctx.self_pos.pos = prev_self_pos;
+                            self.rubber_band_target = Some(target);
+                            self.last_rubber_band_step = std::time::Instant::now();
+                            tracing::debug!(
+                                from = format!(
+                                    "({:.1},{:.1},{:.1})",
+                                    prev_self_pos.x, prev_self_pos.y, prev_self_pos.z,
+                                ),
+                                to = format!("({:.1},{:.1},{:.1})", target.x, target.y, target.z,),
+                                "rubber-band self pos toward server",
+                            );
+                        }
+                        SelfPosReconcile::Snap => {
+                            self.rubber_band_target = None;
+                            tracing::info!(
+                                to = format!(
+                                    "({:.1},{:.1},{:.1})",
+                                    server_pos.x, server_pos.y, server_pos.z,
+                                ),
+                                "snap self pos to server (>10 yalm delta)",
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        track_config_word(sub.opcode, sub.data, &mut self.config_flags);
+        track_self_race(sub.opcode, sub.data, &mut self.self_race);
+        if let Some(race) = self.self_race {
+            self.dialog_session.set_player_race(race);
+        }
+
+        if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
+            if let Ok(head) = decode::PosHead::decode(sub.data) {
+                let send_flag = sub.data.get(6).copied().unwrap_or(0);
+                if head.unique_no == self.self_char_id && (send_flag & UPDATE_HP) != 0 {
+                    let server_healing = head.server_status == decode::animation::HEALING;
+                    if self.is_healing != server_healing {
+                        tracing::info!(
+                            was = self.is_healing,
+                            now = server_healing,
+                            animation = head.server_status,
+                            "heal state synced from CHAR_PC"
+                        );
+                        // Stand-up drops the LEAVEGAME effect
+                        // server-side with no 0x053 cancel packet, so a
+                        // heal→walk transition is the client-visible
+                        // "logout/shutdown cancelled" signal.
+                        // vendor/server/src/map/packets/s2c/0x053_systemmes.cpp
+                        if !server_healing {
+                            let _ = self.event_tx.send(AgentEvent::LogoutCountdownCancelled);
+                        }
+                        self.is_healing = server_healing;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Queues the actor load for an event trigger. Returns the trigger
+    /// unchanged while another event or load runs, or before the own actor
+    /// index is known.
+    fn queue_event_actor_load(&mut self, trigger: EventTrigger) -> Option<EventTrigger> {
+        if self.event_actor_load.is_some()
+            || in_event(&self.dialog_session, &self.ctx.pending_event_end)
+        {
+            return Some(trigger);
+        }
+        let participants = self
+            .dialog_session
+            .event_participants(trigger.event_zone, trigger.event_id);
+        let Some(own) = self.ctx.self_act_index else {
+            return Some(trigger);
+        };
+        let now = std::time::Instant::now();
+        let mut load = EventActorLoad::new(trigger, participants, now);
+        if load.all_present(own, |index| entity_present(&self.ctx.kind_cache, index)) {
+            load.schedule_start_pass(now);
+        }
+        // The reference enters event mode on the trigger: it hid the compass and
+        // clock within a second of `!cs 758`, while this load ran for six.
+        self.ctx.cutscene.start(
+            crate::event_dialog::agent_event_id(load.trigger.unique_no, load.trigger.event_id),
+            &self.event_tx,
+        );
+        self.event_actor_load = Some(load);
+        None
+    }
+
+    /// Sends the 0x05E MAPRECT that leaves the Mog House by `kind`, or reports
+    /// an error while the own actor index is unknown.
+    async fn send_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
+        let Some(act_index) = self.ctx.self_act_index else {
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: "MogHouseExit before self ActIndex known".into(),
+            });
+            return;
+        };
+        let (exit_bit, exit_mode) = kind.wire_pair();
+        tracing::info!(
+            ?kind,
+            exit_bit,
+            exit_mode,
+            pos = format!(
+                "({:.2},{:.2},{:.2})",
+                self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y, self.ctx.self_pos.pos.z,
+            ),
+            "sending 0x05E MAPRECT (zmrq mog-house exit)",
+        );
+        let payload = build_subpacket_maprect_mh_exit(
+            self.sub_seq,
+            exit_bit,
+            exit_mode,
+            self.ctx.self_pos.pos.x,
+            self.ctx.self_pos.pos.y,
+            self.ctx.self_pos.pos.z,
+            act_index,
+        );
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                &payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "mog-house exit MAPRECT send failed");
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("MogHouseExit send: {e}"),
+            });
+        } else {
+            self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
+        }
+    }
+
+    /// Whether the connection has ended: a reconnect or terminal logout is
+    /// pending, or the map server has gone silent.
+    fn link_ended(&mut self) -> bool {
+        if self.reconnect_addr.is_some() || self.terminal_disconnect {
+            return true;
+        }
+
+        if self.last_recv.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
+            let reason = if self.map.login_answered() {
+                "no server packets for 60s"
+            } else {
+                "no login reply from the map server for 60s"
+            };
+            let _ = self.event_tx.send(AgentEvent::Disconnected {
+                reason: reason.into(),
+            });
+            return true;
+        }
+        false
+    }
+
+    fn finish(mut self) -> Result<MapOutcome> {
+        // The map session outlives no cutscene: the next one starts with a fresh
+        // `CutsceneScope`, so anything still held has to be released here or it
+        // would never be (an event body that locked the camera and never issued
+        // 0x46 case 0 is the common case, not the exception).
+        self.ctx.cutscene.end(
+            crate::event_dialog::EventSessionExit::Disconnected,
+            &self.event_tx,
+        );
+
+        if let Some(addr) = self.reconnect_addr {
+            Ok(MapOutcome::Reconnect {
+                new_addr: addr,
+                via_zoneline: self.reconnect_via_zoneline,
+            })
+        } else {
+            Ok(MapOutcome::Disconnected)
+        }
+    }
+}

@@ -8,9 +8,8 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 6,
-    "kuluu-render": 19,
-    "kuluu-session": 3
+    "kuluu": 5,
+    "kuluu-render": 19
    },
    "files": {
     "ffxi-actor/src/named_motion/tests.rs": 1,
@@ -32,14 +31,11 @@
     "kuluu-render/src/sun_moon.rs": 1,
     "kuluu-render/tests/actor_pose_capture.rs": 1,
     "kuluu-render/tests/nameplate_capture.rs": 1,
-    "kuluu-session/src/session/mod.rs": 2,
-    "kuluu-session/src/state.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
     "kuluu/src/view_native/input.rs": 1,
     "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
-    "kuluu/src/view_native/text_input/auction.rs": 1,
-    "kuluu/src/view_native/text_input/slash_apply.rs": 1
+    "kuluu/src/view_native/text_input/auction.rs": 1
    }
   },
   "files_over_3000_lines": {
@@ -48,7 +44,7 @@
     "ffxi-dat": 3,
     "ffxi-event": 1,
     "kuluu": 5,
-    "kuluu-render": 13,
+    "kuluu-render": 12,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
    },
@@ -64,7 +60,6 @@
     "kuluu-render/src/dat_mzb.rs": 1,
     "kuluu-render/src/ffxi_actor_render.rs": 1,
     "kuluu-render/src/graphics/settings.rs": 1,
-    "kuluu-render/src/hud/catalogue_menu.rs": 1,
     "kuluu-render/src/hud/chat_panel.rs": 1,
     "kuluu-render/src/hud/menu.rs": 1,
     "kuluu-render/src/nameplate_billboard.rs": 1,
@@ -88,7 +83,7 @@
    "crates": {
     "kuluu": 32,
     "kuluu-render": 92,
-    "kuluu-session": 3
+    "kuluu-session": 1
    },
    "files": {
     "kuluu-render/src/actor_arrival.rs": 3,
@@ -144,8 +139,7 @@
     "kuluu-render/src/skybox.rs": 1,
     "kuluu-render/src/target_cursor.rs": 2,
     "kuluu-render/src/zone_clouds.rs": 4,
-    "kuluu-session/src/lib.rs": 2,
-    "kuluu-session/tests/common/mod.rs": 1,
+    "kuluu-session/src/lib.rs": 1,
     "kuluu/src/lib.rs": 2,
     "kuluu/src/main.rs": 2,
     "kuluu/src/view_native/input.rs": 3,
@@ -168,7 +162,7 @@
   "val_px_lines": {
    "description": "Lines that use Val::Px",
    "crates": {
-    "kuluu": 178,
+    "kuluu": 169,
     "kuluu-render": 90
    },
    "files": {
@@ -186,18 +180,16 @@
     "kuluu-render/src/ui_element_atlas/layered.rs": 8,
     "kuluu-render/tests/nameplate_capture.rs": 4,
     "kuluu/src/view_native/entity_list_hud.rs": 10,
-    "kuluu/src/view_native/launcher_ui/account_create.rs": 3,
     "kuluu/src/view_native/launcher_ui/async_work.rs": 6,
     "kuluu/src/view_native/launcher_ui/brand.rs": 4,
-    "kuluu/src/view_native/launcher_ui/change_password.rs": 3,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 5,
     "kuluu/src/view_native/launcher_ui/char_list.rs": 3,
-    "kuluu/src/view_native/launcher_ui/common.rs": 22,
+    "kuluu/src/view_native/launcher_ui/common.rs": 25,
     "kuluu/src/view_native/launcher_ui/dat_setup.rs": 21,
     "kuluu/src/view_native/launcher_ui/footer.rs": 13,
     "kuluu/src/view_native/launcher_ui/graphics.rs": 13,
-    "kuluu/src/view_native/launcher_ui/login.rs": 13,
-    "kuluu/src/view_native/launcher_ui/server_edit.rs": 4,
+    "kuluu/src/view_native/launcher_ui/login.rs": 10,
+    "kuluu/src/view_native/launcher_ui/server_edit.rs": 1,
     "kuluu/src/view_native/launcher_ui/settings.rs": 2,
     "kuluu/src/view_native/launcher_ui/updater.rs": 6,
     "kuluu/src/view_native/model_viewer/panel.rs": 13,
@@ -211,8 +203,8 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 109,
-    "kuluu-render": 194
+    "kuluu": 106,
+    "kuluu-render": 191
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -224,22 +216,21 @@
     "kuluu-render/src/hud/chat_panel.rs": 8,
     "kuluu-render/src/hud/chrome.rs": 6,
     "kuluu-render/src/hud/compass.rs": 7,
-    "kuluu-render/src/hud/delivery.rs": 3,
-    "kuluu-render/src/hud/dialog.rs": 1,
-    "kuluu-render/src/hud/digit_spinner.rs": 2,
+    "kuluu-render/src/hud/delivery.rs": 2,
+    "kuluu-render/src/hud/digit_spinner.rs": 1,
     "kuluu-render/src/hud/equipment_screen/captions.rs": 1,
     "kuluu-render/src/hud/exchange_panes.rs": 1,
     "kuluu-render/src/hud/item_screen.rs": 1,
     "kuluu-render/src/hud/map_screen.rs": 2,
     "kuluu-render/src/hud/menu_cell_art.rs": 2,
-    "kuluu-render/src/hud/network_status.rs": 3,
+    "kuluu-render/src/hud/network_status.rs": 2,
     "kuluu-render/src/hud/party_frame.rs": 17,
     "kuluu-render/src/hud/pool_marker.rs": 1,
     "kuluu-render/src/hud/quantity_capture.rs": 1,
-    "kuluu-render/src/hud/stack_count.rs": 2,
+    "kuluu-render/src/hud/stack_count.rs": 1,
     "kuluu-render/src/hud/status_ribbon.rs": 1,
-    "kuluu-render/src/hud/style.rs": 16,
-    "kuluu-render/src/hud/target_panel.rs": 7,
+    "kuluu-render/src/hud/style.rs": 21,
+    "kuluu-render/src/hud/target_panel.rs": 4,
     "kuluu-render/src/hud/trade.rs": 1,
     "kuluu-render/src/hud/zone_flash.rs": 1,
     "kuluu-render/src/minimap/overlay.rs": 10,
@@ -256,18 +247,17 @@
     "kuluu-render/tests/nameplate_capture.rs": 3,
     "kuluu/examples/zone-render-capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 5,
-    "kuluu/src/view_native/launcher_ui/account_create.rs": 4,
+    "kuluu/src/view_native/launcher_ui/account_create.rs": 3,
     "kuluu/src/view_native/launcher_ui/async_work.rs": 15,
     "kuluu/src/view_native/launcher_ui/brand.rs": 1,
-    "kuluu/src/view_native/launcher_ui/change_password.rs": 2,
+    "kuluu/src/view_native/launcher_ui/change_password.rs": 1,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create_preview.rs": 1,
-    "kuluu/src/view_native/launcher_ui/common.rs": 11,
+    "kuluu/src/view_native/launcher_ui/common.rs": 12,
     "kuluu/src/view_native/launcher_ui/dat_setup.rs": 10,
     "kuluu/src/view_native/launcher_ui/footer.rs": 1,
     "kuluu/src/view_native/launcher_ui/graphics.rs": 2,
-    "kuluu/src/view_native/launcher_ui/login.rs": 7,
-    "kuluu/src/view_native/launcher_ui/server_edit.rs": 1,
+    "kuluu/src/view_native/launcher_ui/login.rs": 6,
     "kuluu/src/view_native/launcher_ui/settings.rs": 3,
     "kuluu/src/view_native/launcher_ui/updater.rs": 2,
     "kuluu/src/view_native/model_viewer/mod.rs": 2,

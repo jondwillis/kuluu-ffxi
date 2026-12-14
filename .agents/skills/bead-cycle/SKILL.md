@@ -230,8 +230,8 @@ Workers apply the same rule inside their scope:
 
 - During a long sample, build, or lease wait, prepare the next scenario, write evidence, or read recomp source.
 - Wait with `scripts/wait_for.py`, which has a deadline and fails when the producer dies. Do not write until-loops or stack waiters on one condition.
-  Example: `python3 scripts/wait_for.py --timeout 230 --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
-- Keep each wait call under 4 minutes, then check again. A worker's prompt cache lasts 5 minutes.
+  Example: `python3 scripts/wait_for.py --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
+- Keep each worker wait call at or under 170 s, then check again. `wait_for.py` defaults to that.
   A longer silent call or `sleep` makes the next turn write the whole context again. Short checks only read it, at about a twentieth of that cost.
 - Park a wait that can last over an hour, or whose end is unknown. Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
   The coordinator watches the condition and resumes you or dispatches a fresh worker when it holds.

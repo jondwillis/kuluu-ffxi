@@ -1,6 +1,6 @@
 //! Developer-tooling slash commands, registered by the diagnostics plugins.
 
-use bevy::prelude::{App, Plugin};
+use bevy::prelude::{on_message, App, IntoScheduleConfigs, Message, Plugin, Update};
 
 use super::*;
 
@@ -188,6 +188,31 @@ pub(crate) const DIAGNOSTICS_COMMANDS: &[Command] = &[
             },
 ];
 
+/// A developer-tooling outcome the chat editor parsed. The diagnostics plugin
+/// applies it in [`SlashSystems::Apply`]; without that plugin the commands are
+/// not registered and none is written.
+#[derive(Message, Debug)]
+pub struct DiagnosticsOutcome(pub SlashOutcome);
+
+/// Applies [`DiagnosticsOutcome`] messages in [`SlashSystems::Apply`].
+pub struct DiagnosticsOutcomePlugin;
+
+impl Plugin for DiagnosticsOutcomePlugin {
+    /// The command plugin and test apps both add it.
+    fn is_unique(&self) -> bool {
+        false
+    }
+
+    fn build(&self, app: &mut App) {
+        app.add_message::<DiagnosticsOutcome>().add_systems(
+            Update,
+            crate::view_native::text_input::apply_diagnostics_outcomes
+                .in_set(SlashSystems::Apply)
+                .run_if(on_message::<DiagnosticsOutcome>),
+        );
+    }
+}
+
 /// Registers [`DIAGNOSTICS_COMMANDS`] with the shared dispatcher, once.
 pub struct DiagnosticsCommandsPlugin;
 
@@ -198,6 +223,7 @@ impl Plugin for DiagnosticsCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Debug & Tooling", DIAGNOSTICS_COMMANDS)
             .unwrap_or_else(|e| panic!("DiagnosticsCommandsPlugin: {e}"));
+        app.add_plugins(DiagnosticsOutcomePlugin);
     }
 }
 

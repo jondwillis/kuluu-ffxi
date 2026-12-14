@@ -1,0 +1,141 @@
+//! Server-to-client `status` packet handlers.
+
+use super::super::*;
+use ffxi_proto::map::s2c;
+
+/// Opcodes this module owns.
+pub(super) const OPCODES: &[u16] = &[
+    s2c::FISH,
+    s2c::CLISTATUS,
+    s2c::ROE_ACTIVELOG,
+    s2c::CLISTATUS2,
+    s2c::MISCDATA,
+];
+
+/// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
+pub(super) fn handle(
+    sub: &framing::SubPacket<'_>,
+    ctx: &mut MapConnectionContext,
+    _autotranslate_names: &ffxi_dat::autotranslate_names::InstalledNames,
+    _chat_receipts: &mut ChatReceiptScope,
+) -> bool {
+    let MapConnectionContext {
+        event_tx,
+        self_char_id,
+        mog,
+        vana_clock,
+        ..
+    } = ctx;
+    let self_char_id = *self_char_id;
+    match sub.opcode {
+        s2c::FISH => {
+            if let Ok(f) =
+                decode::FishPacket::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::FishHooked { params: f.into() });
+            }
+        }
+        s2c::CLISTATUS => {
+            if let Ok(cs) =
+                decode::CliStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if self_char_id != 0 {
+                    let _ = event_tx.send(AgentEvent::SelfCliStatusJobsReceived {
+                        char_id: self_char_id,
+                        jobs: kuluu_snapshot::CliStatusJobContext {
+                            main_job: cs.mjob_no,
+                            main_level: cs.mjob_lv,
+                            sub_job: cs.sjob_no,
+                            sub_level: cs.sjob_lv,
+                        },
+                    });
+                    let _ = event_tx.send(AgentEvent::SelfCliStatusMainJobReceived {
+                        char_id: self_char_id,
+                        main_job: cs.mjob_no,
+                    });
+                }
+                mog.nation = Some(cs.nation);
+                if let Ok(evaluation) = ffxi_proto::unity_info::UnityEvaluation::decode(sub.data) {
+                    let _ = event_tx.send(AgentEvent::UnityEvaluationReceived { evaluation });
+                }
+                let _ = event_tx.send(AgentEvent::CharStatsUpdated {
+                    stats: crate::state::CharStatsRaw {
+                        hp_max: cs.hp_max,
+                        mp_max: cs.mp_max,
+                        bp_base: cs.bp_base,
+                        bonus: cs.bp_adj,
+                        attack: cs.attack,
+                        defense: cs.defense,
+                        resist: cs.def_elem,
+                        ilvl: cs.ilvl,
+                        exp: cs.exp_now,
+                        exp_next: cs.exp_next,
+                        su_level: cs.su_lv,
+                        nation: cs.nation,
+                        rank: cs.rank,
+                        mastery_job: cs.mastery.job_no,
+                        master_level: cs.mastery.level,
+                        mastery_flags: cs.mastery.flags,
+                        exemplar_points: cs.mastery.exemplar_points,
+                        exemplar_next: cs.mastery.exemplar_next,
+                    },
+                });
+            }
+        }
+        s2c::ROE_ACTIVELOG => {
+            if let Ok(log) = decode::RoeActiveLog::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::RoeActiveLogReceived {
+                    log: roe_active_log(&log),
+                });
+            }
+        }
+        s2c::CLISTATUS2 => {
+            if let Ok(cs) =
+                decode::CliStatus2::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::SkillsUpdated {
+                    skill_base: cs.skill_base.to_vec(),
+                });
+            }
+        }
+        s2c::MISCDATA => {
+            if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
+            }
+            if let Ok(Some(merit)) = ffxi_proto::progression::MeritBalances::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::MeritBalancesReceived { merit });
+            }
+            if let Ok(Some(points)) = ffxi_proto::progression::JobPointBalances::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::JobPointBalancesReceived {
+                    points: Box::new(points),
+                });
+            }
+            if let Ok(Some(misc)) = ffxi_proto::monstrosity::MonstrosityMisc::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::MonstrosityMiscReceived {
+                    misc: Box::new(misc),
+                });
+            }
+            if self_char_id != 0 {
+                if let Some(operands) = decode::MiscDataJobOperands::decode(sub.data) {
+                    let _ = event_tx.send(AgentEvent::SelfJobSupplementReceived {
+                        char_id: self_char_id,
+                        operands: operands.words,
+                    });
+                }
+            }
+            if let Some((icons, expiries)) = decode_miscdata_status_icons(
+                sub.data,
+                vana_clock.now(std::time::Instant::now()),
+                now_unix_secs(),
+            ) {
+                let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
+            }
+        }
+        // Treasure pool: 0x0D2 places an item (and/or gil) in a slot, 0x0D3
+        // reports a lot, a win, or a loss against one.
+        _ => return false,
+    }
+    true
+}
