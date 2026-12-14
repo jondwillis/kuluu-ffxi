@@ -28,7 +28,7 @@ const SEGMENTS: usize = 96;
 const TINT_RINGS: usize = 24;
 const REBUILD_DISTANCE: f32 = 0.05;
 const PERIMETER_RGBA: [f32; 4] = [0.30, 0.32, 1.0, 1.0];
-const TINT_RGBA: [f32; 4] = [0.10, 0.16, 0.85, 0.30];
+const TINT_RGBA: [f32; 4] = [0.02, 0.04, 0.35, 0.25];
 const PERIMETER_THICKNESS: [f32; 3] = [-0.06, 0.0, 0.06];
 
 /// Applied Area Display switch. `ClientOptions` reads and writes it through its consumer slot.

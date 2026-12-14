@@ -302,12 +302,10 @@
   {
    "family": "jobs",
    "scenario": "Bard: Army’s Paeon area indicator during self-target selection",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.67",
-   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/song/{same-song-on,paired-off}-{ref,kuluu}.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With Area Display on, the reference draws a blue ground circle while selecting self. With it off, the circle disappears. Kuluu shows the target prompt and cursor but omits the circle with either setting."
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/song/{same-song-on,paired-off}-{ref,kuluu}.png; 2026-12-14 w-z67 build/w-z67/on4_kuluu.png (ON), offt_kuluu.png (OFF), commit cd8c716f1+tint: blue perimeter and tint with Area Display on, none with off, ring edge ~31% of frame height vs reference 29%; radius 10 yalms (unmeasured against reference geometry, matched by screen position)",
+   "identity": "november"
   },
   {
    "family": "jobs",
