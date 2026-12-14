@@ -130,10 +130,10 @@
    "family": "world-render",
    "scenario": "Lamp glow shape at dusk",
    "status": "different",
-   "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; star flare in the reference, round halo and dark lantern in Kuluu (kuluu-next-f6s0.31)",
+   "bead": "kuluu-next-f6s0.31.13",
+   "evidence": "Paired live trial 2026-12-14, Selbina G-11 !pos -42 -2 -62 248, Vana 18:44 and 21:49, reference pin 4cb22de1 vs Kuluu b3314a2ec: reference pier lanterns lt01..lt14 draw no star flare or halo (pale unlit face at dusk, dark at night) although the census shows live particles; Kuluu draws a star flare (~300 px) and halos. Old f19 flare not reproduced at this pose (kuluu-next-f6s0.31.13)",
    "reason_class": "needs-fix",
-   "reason": "Reference lamps at dusk show lit lantern faces with star flares; Kuluu draws dark lanterns with round halos.",
+   "reason": "Reference pier lanterns show no flare or halo at the measured pose; Kuluu draws a star flare and round halos. Which reference lamp showed the old f19 flare is unidentified.",
    "identity": "november"
   },
   {
@@ -182,11 +182,9 @@
   {
    "family": "world-render",
    "scenario": "Lantern glow in Zeruhn Mines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; artifacts/parity-survey-20261111/pairs/g6.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws wall lanterns with a small glow; Kuluu draws a large solid orange disc behind each lantern.",
+   "evidence": "Paired live trial 2026-12-14, local server, reference pin 4cb22de1 vs Kuluu with b3314a2ec, Zeruhn Mines wooden gate lamps p001/p004 at the same pose; lantern glow shape, size and wall clipping match within 0.9 (worker frames n7_ref/n7_kuluu, kuluu-next-f6s0.31.7)",
    "identity": "november"
   },
   {
@@ -267,12 +265,10 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift lever: Enter pulls it directly",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lv10.png, pairs/lv12.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference pulls the lever on Enter; Kuluu opens a one-row 'Open' menu first."
+   "evidence": "Kuluu with 993203377, baseline, Fort Ghelsba at 0.3 -28 98.5: /target Elevator Lever (id 17354999) then one Enter: no Commands menu, no chat line, target released. Stored reference: lv10/lv12 direct pull. Deck travel is scored under f6s0.31.8. Evidence: docs/zone-line-lever-paired-observations-20261214.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -325,11 +321,9 @@
   {
    "family": "world-render",
    "scenario": "Wall lamp glow size, edge and clipping at night",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58, Kuluu build 29e27e452c081f50; pairs/wx-a, wx-c",
-   "reason_class": "needs-fix",
-   "reason": "Reference wall lamps have a lit lantern face and a small soft light pool; Kuluu draws glow discs about six lamp heights wide with square texels and straight cut edges.",
+   "evidence": "build/implement-6f5f-w55/k4_kuluu.png vs stored reference artifacts/45l-r14/ref/night-burst-00.png (zone 100 pose -126 -62 273 rot 0, Vana 20:08 ref / 20:29 Kuluu, reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 2026-12-14 build with halo depth shift, Minimum profile). Pixel rows at y=60 and y=100 agree within about 15 levels; the straight-edged wedges are gone (implement-6f5f-w55, kuluu-next-f6s0.31.7)",
    "identity": "november"
   },
   {
@@ -1666,7 +1660,7 @@
    "family": "world-render",
    "scenario": "Marine Bliss item use: translucent blue sphere",
    "status": "different",
-   "bead": "kuluu-next-fk50.31",
+   "bead": "kuluu-next-fk50.31.1",
    "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.marine; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
    "reason": "Reference: a translucent blue sphere around the caster. Kuluu: vertical blue streaks and no sphere. The distortion pass is not drawn.",
    "identity": "november",
@@ -1928,7 +1922,7 @@
    "family": "world-render",
    "scenario": "Barfira shell look: blue shell brightness and orange inner sphere fill",
    "status": "different",
-   "bead": "kuluu-next-fk50.31",
+   "bead": "kuluu-next-fk50.31.1",
    "evidence": "Paired 2026-12-03 (survey-19ec-ds2), xi-trial pair sv2ref1114/sv2nat1114 (chars 11 Surveytwor reference, 12 Surveytwon Kuluu, fixture restored), Zeruhn Mines bridge !pos -107.3 -1.32 18.3 172, matched camera (pitch -0.2, look-rot 64, focal 350), reference pin 4cb22de baseline profile with FFXI_DRAWLOG, Kuluu target/debug/kuluu sha256 7ccd783d saved profile Reference Minimum 30 FPS, game 30261102_0; docs/distortion-barfira-chakra-paired-observations-ds2-20261203.json; frames under artifacts/survey-19ec-ds2/ (git-ignored). case B2; cmp3.png.",
    "reason": "Reference: bright saturated blue shell around a dark-brown gradient orange disc with an orange rim. Kuluu: dimmer blue shell and thin pink-orange rings over a bluish fill. Same phase, different colour and fill.",
    "identity": "november",
@@ -6219,13 +6213,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family indrik (Monoceros 17813923): model, idle, chase-in and melee: body colour (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "Shape, rear-up and melee motion match, but the reference body is cream and white and the Kuluu body is pale lavender and blue-grey under the same lighting.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.15"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json (trial); ref 4cb22de1 baseline profile, game 30261102_0; Kuluu debug build of branch implement-f3aa-w4 (exe sha256 72c4b3be30ca...), --menu-profile baseline; local slot 0 Mac mini synthetic provider; chars Surveythrr/Surveythrn; implement-f3aa-w4 2026-12-14",
+   "reason": "Both clients draw a cream body and white mane in idle, chase-in and melee. Kuluu now applies the 0x5E fixed ambient 0x70 grey; chest mane hue 36 vs reference 34, Kuluu about 10 percent brighter."
   },
   {
    "family": "world-render",

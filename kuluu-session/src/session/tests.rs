@@ -990,7 +990,7 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
     };
     for (row, want_bit, want_mode) in [(HOME_ROW, 1u8, 0u8), (MOG_GARDEN_ROW, 0, 127)] {
         let mut menu = LocalMenuSession::new();
-        let frame = menu.open_mh_exit(&room, None);
+        let frame = menu.open_mh_destinations(&room, None);
         let idx = frame.choices.iter().position(|c| c == row).expect(row);
         let Advance::Exit(kind) = menu.advance(Some(idx as u32)) else {
             panic!("{row} must be a terminal exit");
@@ -6218,6 +6218,15 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     .await
     .expect("bootstrap must complete within its bounded deadline");
     tokio::task::yield_now().await;
+    // The fake counts the zone-in datagram only after the I/O driver wakes it.
+    // On a loaded host one yield is not enough, so wait a bounded time for it.
+    let settle_until = tokio::time::Instant::now() + Duration::from_secs(2);
+    while answered
+        && outgoing.load(Ordering::SeqCst) <= EXPECTED_BOOTSTRAPS
+        && tokio::time::Instant::now() < settle_until
+    {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
     if matches!(scenario, BootstrapReply::DelayedSelfLogin) {
         // The fake server sleeps while it holds the delayed login. The zone-in
         // requests go out in one datagram, so the session now ends before the
@@ -7225,6 +7234,20 @@ fn party_invitation_decodes_the_inviter_name() {
         Some("Launchtwo")
     );
     assert_eq!(decode_party_invitation(&[0u8; 8]), None, "truncated body");
+}
+
+#[test]
+fn party_invitation_text_follows_the_kind_byte() {
+    let mut body = party_invitation_body();
+    assert_eq!(
+        party_invitation_text(&body, "Launchtwo"),
+        "Launchtwo invites you to join a party."
+    );
+    body[7] = 5;
+    assert_eq!(
+        party_invitation_text(&body, "Launchtwo"),
+        "Launchtwo invites you to form an alliance with their party."
+    );
 }
 
 #[test]

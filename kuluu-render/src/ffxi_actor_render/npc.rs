@@ -48,6 +48,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         rejected_routines,
         model_dat: model_dat_label(root, file_id),
         cib: dir.first_cib(),
+        fixed_light: dir.first_fixed_light(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -320,6 +321,9 @@ fn compose_npc(
             model_dat_label(root, appearance_file_id)
         ),
         cib: base.first_cib(),
+        fixed_light: base
+            .first_fixed_light()
+            .or_else(|| appearance.first_fixed_light()),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),

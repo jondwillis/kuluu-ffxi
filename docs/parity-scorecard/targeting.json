@@ -111,31 +111,28 @@
   {
    "family": "targeting",
    "scenario": "Door: Enter in range opens it with no menu and releases the target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; sheet door2 (kuluu-next-f6s0.31.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter on a door in range opens it at once with no menu and releases the target; Kuluu opens a one-row 'Open' Commands menu and keeps the menu and target.",
+   "evidence": "docs/door-direct-open-paired-observations-20261214.json; reference 4cb22de game 30261102_0 baseline, Kuluu worktree build baseline profile, local slot 2, implement-6f5f-w50 2026-12-14",
+   "reason": "Both open the door on one Enter with no menu and leave no target.",
    "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Door: Enter out of range prints a chat line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
-   "reason_class": "needs-fix",
-   "reason": "Out of range the reference prints 'Target out of range.' in the chat log and opens nothing; Kuluu opens the Commands menu and shows the text inside the 'Open' row with no chat line.",
+   "evidence": "docs/door-direct-open-paired-observations-20261214.json; reference 4cb22de game 30261102_0 baseline, Kuluu worktree build baseline profile, local slot 2, implement-6f5f-w50 2026-12-14",
+   "reason": "Kuluu prints 'Target out of range.' in the chat log and opens nothing, as the Bead's recorded reference does.",
    "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Target box for a door: no HP bar, name wrapped at spaces",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "Survey trials ref-sh28 and nat-sh28, 2026-11-13, November build, Kuluu build fdc14906, Northern San d'Oria; pair d2 (kuluu-next-f6s0.31.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference door target box shows 'Door: / Blacksmiths' / Guild' wrapped at spaces and no HP bar; Kuluu wraps inside a word ('Door:Blacksmi / ths' Guild') and draws an HP bar.",
+   "evidence": "docs/door-direct-open-paired-observations-20261214.json; reference 4cb22de game 30261102_0 baseline, Kuluu worktree build baseline profile, local slot 2, implement-6f5f-w50 2026-12-14",
+   "reason": "Both show 'Door: / Blacksmiths' / Guild' wrapped at spaces with no HP bar.",
    "identity": "november"
   },
   {
@@ -160,11 +157,10 @@
   {
    "family": "targeting",
    "scenario": "Tab skips mobs claimed by a non-party player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.3",
-   "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Tab builder has no claim filter. Left unchanged by w43: the recorded evidence comes from separate runs; a fresh paired trial must confirm first.",
+   "evidence": "docs/tab-claim-follow-break-observation-20261214.md",
+   "reason": "Paired 2026-12-14 (implement-6f5f-w48): the reference does not skip a hare claimed by a non-party player or a party member. The first Tab picks it in both clients. Kuluu needs no claim filter. A claimer that is fighting the mob is also not skipped (implement-6f5f-w52, nearest-order Tab in the reference).",
    "identity": "november"
   },
   {

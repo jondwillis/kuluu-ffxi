@@ -20,6 +20,7 @@ pub mod escutcheon_text;
 pub mod event_dat;
 pub mod event_locate;
 pub mod file_ids;
+pub mod fixed_light;
 pub mod footstep;
 pub mod ftable;
 pub mod furnishing;

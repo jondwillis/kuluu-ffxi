@@ -14,6 +14,7 @@ pub mod command_feedback;
 pub mod command_surface;
 pub mod config_pages;
 pub mod config_submenus;
+pub mod connection_lost;
 pub mod conquest;
 pub mod conquest_area_notice;
 pub mod currencies;
@@ -809,7 +810,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.add_systems(
         Update,
-        input::reset_interaction_flags_on_zone_change.run_if(in_state(AppPhase::InGame)),
+        (
+            input::reset_interaction_flags_on_zone_change,
+            input::follow_break_autorun_system,
+        )
+            .run_if(in_state(AppPhase::InGame)),
     );
     app.add_systems(
         Update,
@@ -894,6 +899,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.add_plugins((
         logout_flow::LogoutFlowPlugin,
+        connection_lost::ConnectionLostPlugin,
         idle_disconnect::IdleDisconnectPlugin,
     ));
     #[cfg(feature = "enhanced-shutdown-counter")]

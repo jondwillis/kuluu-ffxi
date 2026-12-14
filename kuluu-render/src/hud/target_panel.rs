@@ -983,6 +983,7 @@ pub fn update_target_panel_system(
         GaugePaint::Reference
     };
     let hidden = ent.target_hp_hidden_by_flags()
+        || ent.is_door()
         || crate::nameplate::model_suppresses_name(ent.look.as_ref());
     gauge.apply(!hidden, pct, paint);
 
@@ -1065,11 +1066,41 @@ pub fn pulse_engaged_badge_color_system(
 /// parentheses on a second line for a pet or charmed monster. The kind tag
 /// moves to the optional details line.
 fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
-    let name = ent.name.as_deref().unwrap_or("?");
+    let raw = ent.name.as_deref().unwrap_or("?");
+    let name = if ent.is_door() {
+        door_name_lines(raw)
+    } else {
+        break_after_colon(raw)
+    };
     match master {
         Some(master) => format!("{name}\n({master})"),
         None => name.to_string(),
     }
+}
+
+/// A door's name takes two lines in the reference: the prefix and its colon,
+/// then the place (`Door:` / `Back to Town`).
+fn door_name_lines(name: &str) -> String {
+    match name.split_once(':') {
+        Some((prefix, place)) if !place.trim().is_empty() => {
+            format!("{prefix}:\n{}", place.trim_start())
+        }
+        _ => name.to_string(),
+    }
+}
+
+/// Door names run a prefix into the place name (`Door:Blacksmiths' Guild`).
+/// The reference wraps after the colon, so a break opportunity follows it.
+fn break_after_colon(name: &str) -> String {
+    let mut out = String::with_capacity(name.len() + 2);
+    let mut chars = name.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == ':' && chars.peek().is_some_and(|n| !n.is_whitespace()) {
+            out.push('\u{200B}');
+        }
+    }
+    out
 }
 
 /// The name of the entity that controls `ent`: the player for the own pet,
@@ -1097,6 +1128,28 @@ fn hp_color(pct: u8) -> Color {
         76..=100 => theme::HEALTH_HIGH,
         26..=75 => theme::HEALTH_MID,
         _ => theme::HEALTH_LOW,
+    }
+}
+
+#[cfg(test)]
+mod header_tests {
+    use super::*;
+
+    #[test]
+    fn a_door_name_breaks_after_its_colon_into_two_lines() {
+        assert_eq!(door_name_lines("Door: Back to Town"), "Door:\nBack to Town");
+        assert_eq!(door_name_lines("Door:Mage Guild"), "Door:\nMage Guild");
+        assert_eq!(door_name_lines("Door"), "Door");
+    }
+
+    #[test]
+    fn a_colon_run_into_a_word_gets_a_break_opportunity() {
+        assert_eq!(
+            break_after_colon("Door:Blacksmiths' Guild"),
+            "Door:\u{200B}Blacksmiths' Guild"
+        );
+        assert_eq!(break_after_colon("Door: Wooden"), "Door: Wooden");
+        assert_eq!(break_after_colon("Mandy"), "Mandy");
     }
 }
 
@@ -1318,8 +1371,8 @@ mod tests {
         // reaches the caption of the panel below.
         const { assert!(LOCK_ROW_BOTTOM_PX >= -LOCK_ARROW_BOX / 4.0) };
         // A tip stands out by under half of the 42 px panel height.
-        let reach = LOCK_TIP_SIDE * std::f32::consts::FRAC_1_SQRT_2 + LOCK_TIP_OUTSET;
-        assert!(reach <= 15.0, "tip reach {reach}");
+        const REACH: f32 = LOCK_TIP_SIDE * std::f32::consts::FRAC_1_SQRT_2 + LOCK_TIP_OUTSET;
+        const { assert!(REACH <= 15.0, "tip reach") };
         // Its diagonal does not exceed the panel height.
         const { assert!(LOCK_TIP_SIDE * std::f32::consts::SQRT_2 <= 42.0) };
         // The arrows stay close to the 9 px tag text height.

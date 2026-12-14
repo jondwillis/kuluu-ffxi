@@ -24,6 +24,8 @@ pub enum ProcessedFramePass {
     LensFlare,
     /// Draws heat and water distortion over the frame.
     Distortion,
+    /// Draws the distortion-model rings, which brighten the frame behind them.
+    DistortionRing,
     /// Draws the nameplates over the finished scene.
     Nameplates,
     /// Holds the frame, nameplates included, for an event camera's shot
@@ -36,6 +38,7 @@ fn chain() -> ScheduleConfigs<InternedSystemSet> {
     (
         ProcessedFramePass::LensFlare,
         ProcessedFramePass::Distortion,
+        ProcessedFramePass::DistortionRing,
         ProcessedFramePass::Nameplates,
         ProcessedFramePass::ShotDissolve,
         ProcessedFramePass::LauncherFilter,
@@ -82,6 +85,7 @@ mod tests {
             record(ProcessedFramePass::LauncherFilter).in_set(ProcessedFramePass::LauncherFilter),
             record(ProcessedFramePass::ShotDissolve).in_set(ProcessedFramePass::ShotDissolve),
             record(ProcessedFramePass::Nameplates).in_set(ProcessedFramePass::Nameplates),
+            record(ProcessedFramePass::DistortionRing).in_set(ProcessedFramePass::DistortionRing),
             record(ProcessedFramePass::Distortion).in_set(ProcessedFramePass::Distortion),
             record(ProcessedFramePass::LensFlare).in_set(ProcessedFramePass::LensFlare),
         ));
@@ -93,6 +97,7 @@ mod tests {
                 [
                     ProcessedFramePass::LensFlare,
                     ProcessedFramePass::Distortion,
+                    ProcessedFramePass::DistortionRing,
                     ProcessedFramePass::Nameplates,
                     ProcessedFramePass::ShotDissolve,
                     ProcessedFramePass::LauncherFilter,

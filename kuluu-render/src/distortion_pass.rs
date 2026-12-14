@@ -890,6 +890,8 @@ impl Plugin for DistortionPassPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "distortion.wesl");
         embedded_asset!(app, "distortion_copy.wesl");
+        // The distortion-model ring is the other reference pass over a copy of the frame.
+        app.add_plugins(crate::distortion_ring::DistortionRingPlugin);
         app.init_resource::<DistortionDrawLog>();
         let log = app.world().resource::<DistortionDrawLog>().clone();
         app.init_resource::<ActiveDistortion>().add_systems(

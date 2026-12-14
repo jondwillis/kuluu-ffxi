@@ -89,6 +89,10 @@ pub(crate) enum DisconnectKind {
     /// launcher front is a login screen, so shutdown exits the app instead).
     Shutdown,
 
+    /// The server went silent past the session's no-packet timeout. The client
+    /// shows the connection-lost notice, then returns to the launcher front.
+    Timeout,
+
     /// A forced / unexpected disconnect: the launcher front with an error toast.
     Forced,
 }
@@ -157,6 +161,8 @@ fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
         DisconnectKind::Clean
     } else if reason.starts_with("server shutdown state=") {
         DisconnectKind::Shutdown
+    } else if reason.starts_with("no server packets") || reason.starts_with("no login reply") {
+        DisconnectKind::Timeout
     } else {
         DisconnectKind::Forced
     }
@@ -194,11 +200,20 @@ fn return_to_launcher_on_disconnect(
     });
     let mut kind = reason.map_or(DisconnectKind::Forced, classify_disconnect_reason);
     let requested_shutdown = pending.is_pending();
-    if kind == DisconnectKind::Forced && requested_shutdown {
+    if matches!(kind, DisconnectKind::Forced | DisconnectKind::Timeout) && requested_shutdown {
         kind = DisconnectKind::Shutdown;
     }
     *pending = PendingShutdown::default();
 
+    if kind == DisconnectKind::Timeout {
+        tracing::info!(
+            ?reason,
+            "disconnect-watcher: connection lost, showing notice"
+        );
+        commands.insert_resource(SessionEndHold);
+        commands.insert_resource(super::connection_lost::ConnectionLost::default());
+        return;
+    }
     if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
         err.0 = "Disconnected from server. Press Esc to return to login.".into();
     }
@@ -209,7 +224,7 @@ fn return_to_launcher_on_disconnect(
         DisconnectKind::Shutdown => {
             exit.write_default();
         }
-        DisconnectKind::Forced => {}
+        DisconnectKind::Forced | DisconnectKind::Timeout => {}
     }
     tracing::info!(
         ?kind,
@@ -223,6 +238,18 @@ fn return_to_launcher_on_disconnect(
 #[cfg(test)]
 mod tests {
     use super::{classify_disconnect_reason, DisconnectKind};
+
+    #[test]
+    fn silence_classified_timeout() {
+        assert_eq!(
+            classify_disconnect_reason("no server packets for 60s"),
+            DisconnectKind::Timeout
+        );
+        assert_eq!(
+            classify_disconnect_reason("agent requested"),
+            DisconnectKind::Forced
+        );
+    }
 
     #[test]
     fn server_logout_classified_clean() {
@@ -254,7 +281,7 @@ mod tests {
     #[test]
     fn timeout_kick_agent_classified_forced() {
         assert_eq!(
-            classify_disconnect_reason("no server packets for 60s"),
+            classify_disconnect_reason("connection reset"),
             DisconnectKind::Forced
         );
         assert_eq!(
@@ -341,8 +368,23 @@ mod tests {
         }
 
         #[test]
-        fn forced_disconnect_stays_on_the_launcher_front() {
+        fn timeout_holds_the_scene_for_the_notice() {
             let mut app = watcher_app("no server packets for 60s");
+            app.world_mut()
+                .run_system_once(return_to_launcher_on_disconnect)
+                .unwrap();
+            assert!(app.world().get_resource::<SessionEndHold>().is_some());
+            assert!(app
+                .world()
+                .get_resource::<crate::view_native::connection_lost::ConnectionLost>()
+                .is_some());
+            assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 0);
+            assert!(app.world().resource::<LoginErrorMsg>().0.is_empty());
+        }
+
+        #[test]
+        fn forced_disconnect_stays_on_the_launcher_front() {
+            let mut app = watcher_app("connection reset");
             app.world_mut()
                 .run_system_once(return_to_launcher_on_disconnect)
                 .unwrap();
@@ -442,7 +484,7 @@ mod tests {
             app.update();
             set_countdown(&mut app, Some(30));
             set_countdown(&mut app, None);
-            disconnect(&mut app, "no server packets for 60s");
+            disconnect(&mut app, "connection reset");
             assert_eq!(exits(&app), 0);
             assert!(!app.world().resource::<LoginErrorMsg>().0.is_empty());
         }
