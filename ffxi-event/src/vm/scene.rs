@@ -121,7 +121,7 @@ pub enum SceneAction {
 const OWNER_REQUEST_PRIORITY: u8 = 16;
 
 /// One participant whose entry zero waits for the staged bootstrap pass.
-pub(crate) enum StagedInit {
+pub(in crate::vm) enum StagedInit {
     Root(EventBlock),
     Owner(TaskKey, EventBlock),
 }
