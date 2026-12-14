@@ -702,6 +702,25 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Rows match. Kuluu help reads 'Mog Wardrobe 2' and 'Mog Wardrobe 8'; reference reads 'second' and 'eighth Mog Wardrobe.'"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic list window shows 12 rows; Down past row 12 scrolls one row; Up at top wraps to last row; PageDown and Right do nothing",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.58",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-14 (w-z29), reference 4cb22de, game 30261102_0, baseline profile; WHM99 Surveythrr/Surveythrn, 25+ learned white-magic rows; frames build/w-z29/f (d9-d16, e0-e3, m0-m13), not committed. Cursor labels equal row for row through 16 Downs; window of 12 rows, scroll by one at the 13th row, wrap to last on Up at top, same last-window frame on both sides.",
+   "reason": "Rows 11/12/13 and wrap observed on both clients. Page keys have no effect on either."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Auto-sort result for rank-0 spells (Paralyga, Slowga, Hastega, Silencega)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.72",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-14 (w-z29), reference 4cb22de, game 30261102_0, baseline profile; WHM99 Surveythrr/Surveythrn, 25+ learned white-magic rows; frames build/w-z29/f (d9-d16, e0-e3, m0-m13), not committed. Reference after Auto Yes: list starts with Cure and none of IDs 356-359 appears in the scrolled list; Kuluu: Paralyga, Slowga, Hastega, Silencega first, then Cure. Earlier reference trial implement-95f2 (five-row fixture) saw only Cure remain while the DB kept all five rows.",
+   "reason_class": "undecided",
+   "reason": "The reference drops rank-0 rows from the visible list after Auto (source flow: slot 0 excluded in compaction). Hiding learned, castable spells may be a reference defect (live_verified=false manifest). Decision needed: reference-defect intent (keep Kuluu showing them, place last or first) or port the drop."
   }
  ]
 }
