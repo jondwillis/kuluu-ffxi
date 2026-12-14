@@ -9,8 +9,7 @@
     "ffxi-event": 1,
     "ffxi-vocab": 1,
     "kuluu": 5,
-    "kuluu-render": 19,
-    "kuluu-session": 2
+    "kuluu-render": 19
    },
    "files": {
     "ffxi-actor/src/named_motion/tests.rs": 1,
@@ -32,8 +31,6 @@
     "kuluu-render/src/sun_moon.rs": 1,
     "kuluu-render/tests/actor_pose_capture.rs": 1,
     "kuluu-render/tests/nameplate_capture.rs": 1,
-    "kuluu-session/src/session/mod.rs": 1,
-    "kuluu-session/src/state.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
     "kuluu/src/view_native/input.rs": 1,
     "kuluu/src/view_native/launcher_ui/mod.rs": 1,

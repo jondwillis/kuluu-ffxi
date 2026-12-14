@@ -1,0 +1,1044 @@
+//! Agent event reducers for the connection, client facts, entities, positions, the party and social lists.
+
+use super::*;
+
+impl SessionState {
+    /// Connection, login stage, zone change and disconnect facts.
+    pub(super) fn apply_session_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::Connected {
+                account_id,
+                char_id,
+                character,
+                zone_id,
+            } => {
+                // Snapshot requests repeat Connected for the live self.
+                if self.char_id != Some(*char_id) || *char_id == 0 {
+                    self.self_vitals_ready = false;
+                }
+                let same_character = self.char_id == Some(*char_id) && *char_id != 0;
+                let replaced_account = *account_id != 0
+                    && self
+                        .account_id
+                        .is_some_and(|previous| previous != 0 && previous != *account_id);
+                if !same_character || replaced_account {
+                    self.chat_filter_words = None;
+                    self.clear_learned_receipts();
+                    self.received_self_server_status = None;
+                }
+                if !same_character || replaced_account || self.zone_id != Some(*zone_id) {
+                    self.clear_magic_mode_receipts();
+                    self.clear_self_effect_receipt();
+                    self.clear_spell_recasts();
+                }
+                // Same-character snapshot notifications use account zero and preserve known ownership.
+                self.account_id = if same_character && *account_id == 0 {
+                    self.account_id.filter(|id| *id != 0)
+                } else {
+                    (*account_id != 0).then_some(*account_id)
+                };
+                self.char_id = Some(*char_id);
+                self.character = Some(character.clone());
+                self.zone_id = Some(*zone_id);
+                true
+            }
+            AgentEvent::StageChanged { stage } => {
+                let learned_cleared = matches!(
+                    stage,
+                    Stage::Idle
+                        | Stage::Authenticating
+                        | Stage::LobbyHandshake
+                        | Stage::Disconnected
+                ) && self.clear_learned_receipts();
+                let clears_status = matches!(
+                    stage,
+                    Stage::Idle
+                        | Stage::Authenticating
+                        | Stage::LobbyHandshake
+                        | Stage::Disconnected
+                ) || (self.stage != *stage
+                    && matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                let status_cleared =
+                    clears_status && self.received_self_server_status.take().is_some();
+                let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
+                let recasts_cleared = clears_status && self.clear_spell_recasts();
+                let effects_cleared = clears_status && self.clear_self_effect_receipt();
+                let conquest_cleared = if clears_status {
+                    self.conquest_world.take().is_some() | self.conquest_points.take().is_some()
+                } else {
+                    false
+                };
+                // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
+                let clears_vitals = !matches!(stage, Stage::InZone)
+                    && (self.stage != *stage
+                        || !matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                let changed = self.stage != *stage
+                    || self.diagnostics.stage != Some(*stage)
+                    || learned_cleared
+                    || status_cleared
+                    || mode_receipts_cleared
+                    || recasts_cleared
+                    || effects_cleared
+                    || conquest_cleared
+                    || (clears_vitals && self.self_vitals_ready);
+                if clears_vitals {
+                    self.self_vitals_ready = false;
+                }
+                self.stage = *stage;
+                self.diagnostics.stage = Some(*stage);
+                changed
+            }
+            AgentEvent::ZoneChanged {
+                to,
+                myroom,
+                mog_zone_flag,
+                ..
+            } => {
+                self.zone_id = if *to == 0 { None } else { Some(*to) };
+
+                self.myroom = *myroom;
+                self.event_scene_zone = None;
+                self.event_scene_sub_area = None;
+                self.mog_zone_flag = *mog_zone_flag;
+                // Invalidate access conservatively; reference transition behavior remains unverified.
+                // Legacy inventory caches retain their existing lifecycle,
+                // except temporary items: the server deletes them on a zone
+                // change and sends no empty slots for them. This login packet
+                // comes before the zone-in item lists, so any it still holds
+                // arrive again (docs/items-window-observations.md).
+                if let Some(temporary) = self
+                    .inventory
+                    .containers
+                    .get_mut(&ffxi_proto::map::container::LOC_TEMPITEMS)
+                {
+                    temporary.slots.clear();
+                }
+                self.storage_access = None;
+                self.mh_2f_unlocked = None;
+                self.mh_guest = None;
+                self.sub_area = None;
+                self.voyage = None;
+
+                self.logout_countdown = None;
+                self.death_homepoint_secs = None;
+                self.death_menu_offer = None;
+
+                // Every live id is gone (vendor/server/src/map/packets/s2c/0x008_enterzone.cpp):
+                // stamp them all as removals so a delta drained before the
+                // repopulating upserts still sees the wipe, and drop pending
+                // upserts (they belong to the zone being left). The index dies
+                // with the Vec.
+                self.pending_entity_removals = self.entities.iter().map(|e| e.id).collect();
+                self.pending_entity_upserts.clear();
+                self.entity_index.clear();
+                self.entities.clear();
+                self.party.clear();
+                self.self_vitals_ready = false;
+                self.zone_generation = self.zone_generation.wrapping_add(1);
+
+                self.current_weather = None;
+                self.current_weather_transition_minutes = 0;
+                self.check_result = None;
+                self.check_message = None;
+                // The seller is a zone-local entity, so a bazaar cannot survive
+                // the warp: LSB resolves the browsed bazaar through
+                // `GetEntity(BazaarID.targid)` and drops any request once that
+                // lookup fails (0x106_bazaar_buy.cpp GP_CLI_COMMAND_BAZAAR_BUY::process).
+                self.bazaar = None;
+                // The AH counter is likewise zone-local (sendMenu from the NPC;
+                // GP_CLI_COMMAND_AUC::validate gates on the zone's MISC_AH).
+                self.auction = AuctionState::default();
+                // The delivery session restarts with each map connection
+                // (`keepalive_loop` owns a fresh `DeliveryBoxSession`), so an
+                // open box, its parcels, and the recipient cannot carry over.
+                self.delivery_box = DeliveryBoxState::default();
+                self.self_casting = None;
+                self.self_server_status = 0;
+                self.received_self_server_status = None;
+                self.clear_magic_mode_receipts();
+                self.clear_self_effect_receipt();
+                self.clear_spell_recasts();
+                self.conquest_world = None;
+                self.conquest_points = None;
+                self.cs_mount_armed = false;
+                self.clear_zone_scoped_interactions();
+
+                // Wide-scan is per-zone (server rebuilds it from the new zone's
+                // entities); drop stale entries/track on any zone change or
+                // home-point warp.
+                self.widescan = WidescanList::default();
+
+                // A lot/pass only holds while the player stays in the zone and
+                // party; the server replays the pool on zone-in
+                // (research/XiPackets/world/server/0x00D2).
+                self.treasure_pool.clear();
+                self.party_invite = None;
+                true
+            }
+            AgentEvent::Disconnected { .. } => {
+                let cleared =
+                    self.clear_zone_scoped_interactions() | self.chat_filter_words.take().is_some();
+                let learned_cleared = self.clear_learned_receipts();
+                let mode_receipts_cleared = self.clear_magic_mode_receipts();
+                let recasts_cleared = self.clear_spell_recasts();
+                let effects_cleared = self.clear_self_effect_receipt();
+                let changed = learned_cleared
+                    || mode_receipts_cleared
+                    || recasts_cleared
+                    || effects_cleared
+                    || self.received_self_server_status.is_some()
+                    || self.self_vitals_ready
+                    || self.stage != Stage::Disconnected
+                    || self.diagnostics.stage != Some(Stage::Disconnected)
+                    || self.logout_countdown.is_some()
+                    || self.voyage.is_some()
+                    || self.widescan != WidescanList::default()
+                    || self.delivery_box != DeliveryBoxState::default()
+                    || self.party_invite.is_some()
+                    || self.storage_access.is_some()
+                    || self.mh_2f_unlocked.is_some()
+                    || self.mh_guest.is_some()
+                    || self.cs_mount_armed
+                    || self.conquest_world.is_some()
+                    || self.conquest_points.is_some()
+                    || self.synthesis_result.is_some()
+                    || self.roe_active_log.is_some()
+                    || self.unity_info != Default::default();
+                self.roe_active_log = None;
+                self.unity_info = Default::default();
+                self.conquest_world = None;
+                self.conquest_points = None;
+                self.synthesis_result = None;
+                self.cs_mount_armed = false;
+                self.received_self_server_status = None;
+                self.self_vitals_ready = false;
+                self.storage_access = None;
+                self.mh_2f_unlocked = None;
+                self.mh_guest = None;
+                self.party_invite = None;
+                self.delivery_box = DeliveryBoxState::default();
+                self.stage = Stage::Disconnected;
+                self.diagnostics.stage = Some(Stage::Disconnected);
+
+                self.logout_countdown = None;
+                self.voyage = None;
+                self.widescan = WidescanList::default();
+                changed || cleared
+            }
+
+            AgentEvent::Error { message } => {
+                self.push_chat(ChatLine {
+                    spans: Vec::new(),
+                    channel: ChatChannel::System,
+                    sender: "<error>".into(),
+                    text: message.clone(),
+                    server_ts: 0,
+                    relation: None,
+                });
+                true
+            }
+            AgentEvent::Reconnected { downtime_ms } => {
+                self.self_vitals_ready = false;
+                let at_unix_ms = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_millis() as u64)
+                    .unwrap_or(0);
+                self.last_reconnect = Some(ReconnectInfo {
+                    downtime_ms: *downtime_ms,
+                    at_unix_ms,
+                });
+                true
+            }
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+
+    /// Client-side facts: chat, logout countdown, diagnostics, weather and the
+    /// events that change no state here.
+    pub(super) fn apply_client_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::SelfChatSource { .. }
+            | AgentEvent::SelfBlueMagicSource { .. }
+            | AgentEvent::BlueMagicContextStarted { .. }
+            | AgentEvent::BlueMagicContextEnded { .. }
+            | AgentEvent::ZoneLineEntered { .. }
+            | AgentEvent::ZoneLineRefused => false,
+            AgentEvent::VoyageSynced { voyage } => {
+                self.voyage = Some(*voyage);
+                true
+            }
+            AgentEvent::SubAreaSynced { sub_area } => {
+                let changed = self.sub_area != *sub_area;
+                self.sub_area = *sub_area;
+                changed
+            }
+            AgentEvent::ChatLine { line } => {
+                self.push_chat(line.clone());
+                true
+            }
+            AgentEvent::LogoutCountdown {
+                seconds_remaining,
+                shutdown,
+            } => {
+                let next = LogoutCountdown {
+                    seconds_remaining: *seconds_remaining,
+                    shutdown: *shutdown,
+                };
+                let changed = self.logout_countdown != Some(next);
+                self.logout_countdown = Some(next);
+                changed
+            }
+            AgentEvent::LogoutCountdownCancelled => {
+                let changed = self.logout_countdown.is_some();
+                self.logout_countdown = None;
+                changed
+            }
+            AgentEvent::Diagnostics { diagnostics } => {
+                let changed = self.diagnostics != *diagnostics;
+                self.diagnostics = diagnostics.clone();
+                changed
+            }
+            AgentEvent::NetStats { stats } => {
+                let changed = self.net_stats != *stats;
+                self.net_stats = *stats;
+                changed
+            }
+            AgentEvent::SetFps { max } => {
+                let changed = self.target_fps != *max;
+                self.target_fps = *max;
+                changed
+            }
+            AgentEvent::ReactorGoalChanged { goal } => {
+                let changed = self.current_goal.as_ref() != Some(goal);
+                self.current_goal = Some(goal.clone());
+                changed
+            }
+            AgentEvent::LowHp { .. }
+            | AgentEvent::PartyMemberLowHp { .. }
+            | AgentEvent::EngagedBy { .. }
+            | AgentEvent::TellReceived { .. }
+            | AgentEvent::SceneSummary { .. }
+            | AgentEvent::ActionStarted { .. }
+            | AgentEvent::EntityEmoted { .. }
+            | AgentEvent::HumanInControl { .. }
+            | AgentEvent::HumanReleased
+            | AgentEvent::MusicChanged { .. }
+            | AgentEvent::MusicVolumeChanged { .. }
+            | AgentEvent::LevelUp { .. }
+            | AgentEvent::SkillLevelUp { .. }
+            | AgentEvent::EngageRefused { .. }
+            | AgentEvent::Knockbacks { .. }
+            | AgentEvent::AdditionalEffect(_)
+            | AgentEvent::CombatPopups { .. }
+            | AgentEvent::VanaTimeSynced { .. } => false,
+            AgentEvent::ChatFilterWordsReceived { words } => {
+                self.chat_filter_words.replace(*words) != Some(*words)
+            }
+            AgentEvent::DeathTimerUpdated {
+                seconds_until_homepoint,
+            } => {
+                let changed = self.death_homepoint_secs != *seconds_until_homepoint
+                    || (seconds_until_homepoint.is_none() && self.death_menu_offer.is_some());
+                self.death_homepoint_secs = *seconds_until_homepoint;
+                if seconds_until_homepoint.is_none() {
+                    self.death_menu_offer = None;
+                }
+                changed
+            }
+            AgentEvent::DeathMenuUpdated { offer } => {
+                let changed = self.death_menu_offer != *offer;
+                self.death_menu_offer = *offer;
+                changed
+            }
+            AgentEvent::WeatherUpdated {
+                weather_number,
+                transition_minutes,
+            } => {
+                let changed = self.current_weather != Some(*weather_number);
+                self.current_weather = Some(*weather_number);
+                self.current_weather_transition_minutes = *transition_minutes;
+                changed
+            }
+            // A one-shot cue for the renderer; the session mirror keeps no state for it.
+            AgentEvent::ZoneRoutineStart { .. }
+            | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::MagicRoutineStart { .. } => false,
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+
+    /// Entity spawn, removal, pet and name facts.
+    pub(super) fn apply_entity_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::EntityUpserted {
+                entity,
+                pos_present,
+            } => {
+                let latched_self_look = (self.char_id == Some(entity.id))
+                    .then_some(self.self_look)
+                    .flatten();
+                if let Some(idx) = self.entity_index.get(&entity.id).copied() {
+                    let existing = &mut self.entities[idx];
+                    let preserved_name = entity.name.clone().or_else(|| existing.name.clone());
+                    let merged_kind = merge_kind(existing.kind, entity.kind);
+
+                    let preserved_hp_pct = entity.hp_pct.or(existing.hp_pct);
+
+                    let preserved_look = entity.look.or(existing.look).or(latched_self_look);
+                    let preserved_npc_state = entity.npc_state.or(existing.npc_state);
+                    // Flags4.JobMasterFlag refreshes on every non-despawn 0x0D
+                    // (char_update.cpp), unlike the General words — fold the
+                    // freshest value into the preserved flags so a pos-only tick
+                    // still carries it.
+                    let base_char_flags = entity.char_flags.or(existing.char_flags);
+                    let preserved_char_flags = match (base_char_flags, entity.job_master_display) {
+                        (Some(mut flags), Some(job_master)) => {
+                            flags.job_master_display = job_master;
+                            Some(flags)
+                        }
+                        // No General update has arrived yet — a spawn carries
+                        // one, so this is defensive (char_update.cpp).
+                        // Materialize the flags with just the star.
+                        (None, Some(true)) => Some(ffxi_proto::decode::CharFlags {
+                            job_master_display: true,
+                            ..Default::default()
+                        }),
+                        _ => base_char_flags,
+                    };
+                    let preserved_mount_id = entity.mount_id.or(existing.mount_id);
+                    // Model-block-gated at the source (char_update.cpp), so merge
+                    // like mount_id — never off pos_present.
+                    let preserved_monstrosity = entity.monstrosity.or(existing.monstrosity);
+                    // UPDATE_HP-gated at the source (entity_update.cpp CEntityUpdatePacket::updateWith), so
+                    // merge like char_flags — never off pos_present.
+                    let preserved_name_vis = entity.name_vis.or(existing.name_vis);
+
+                    let (
+                        preserved_pos,
+                        preserved_heading,
+                        preserved_speed,
+                        preserved_speed_base,
+                        preserved_face_target,
+                    ) = if *pos_present {
+                        (
+                            entity.pos,
+                            entity.heading,
+                            entity.speed,
+                            entity.speed_base,
+                            entity.face_target,
+                        )
+                    } else {
+                        (
+                            existing.pos,
+                            existing.heading,
+                            existing.speed,
+                            existing.speed_base,
+                            existing.face_target,
+                        )
+                    };
+                    let position_update = if *pos_present {
+                        entity
+                            .position_update
+                            .map(|stamp| kuluu_snapshot::PositionUpdate {
+                                previous_counter: existing
+                                    .position_update
+                                    .map(|previous| previous.counter),
+                                revision: existing
+                                    .position_update
+                                    .map_or(1, |previous| previous.revision.wrapping_add(1)),
+                                ..stamp
+                            })
+                    } else {
+                        existing.position_update
+                    };
+                    let merged = Entity {
+                        name: preserved_name,
+                        kind: merged_kind,
+                        hp_pct: preserved_hp_pct,
+                        look: preserved_look,
+                        npc_state: preserved_npc_state,
+                        char_flags: preserved_char_flags,
+                        mount_id: preserved_mount_id,
+                        monstrosity: preserved_monstrosity,
+                        pos: preserved_pos,
+                        heading: preserved_heading,
+                        speed: preserved_speed,
+                        speed_base: preserved_speed_base,
+                        face_target: preserved_face_target,
+                        position_update,
+                        name_vis: preserved_name_vis,
+                        ..entity.clone()
+                    };
+                    if *existing == merged {
+                        false
+                    } else {
+                        *existing = merged;
+                        self.pending_entity_upserts.insert(entity.id);
+                        true
+                    }
+                } else {
+                    let mut inserted = entity.clone();
+                    inserted.look = inserted.look.or(latched_self_look);
+                    inserted.position_update = if *pos_present {
+                        inserted
+                            .position_update
+                            .map(|stamp| kuluu_snapshot::PositionUpdate {
+                                previous_counter: None,
+                                revision: 1,
+                                ..stamp
+                            })
+                    } else {
+                        None
+                    };
+                    self.entity_index.insert(entity.id, self.entities.len());
+                    self.entities.push(inserted);
+                    self.pending_entity_upserts.insert(entity.id);
+                    self.pending_entity_removals.remove(&entity.id);
+                    true
+                }
+            }
+            AgentEvent::EntityRemoved { id } => {
+                let readiness_changed = self.char_id == Some(*id)
+                    && (self.self_vitals_ready
+                        || self.received_self_server_status.is_some()
+                        || self.received_self_login_form.is_some()
+                        || self.received_clistatus_main_job.is_some()
+                        || self.received_self_status_effects.is_some()
+                        || self.received_clistatus_jobs.is_some()
+                        || self.ability_recasts_received
+                        || self.received_miscdata_job_operands.is_some()
+                        || self.spell_recasts.is_some());
+                if self.char_id == Some(*id) {
+                    self.self_vitals_ready = false;
+                    self.received_self_server_status = None;
+                    self.clear_magic_mode_receipts();
+                    self.clear_self_effect_receipt();
+                    self.clear_spell_recasts();
+                }
+                let tracking_ended = self.end_widescan_tracking_on_nearby_despawn(*id);
+                if let Some(act_index) = self
+                    .entities
+                    .iter()
+                    .find(|e| e.id == *id)
+                    .map(|e| e.act_index)
+                {
+                    self.clear_entity_master(act_index);
+                    self.entity_masters.retain(|_, master| *master != act_index);
+                }
+                let before = self.entities.len();
+                self.entities.retain(|e| e.id != *id);
+                if self.entities.len() != before {
+                    self.entity_index = self
+                        .entities
+                        .iter()
+                        .enumerate()
+                        .map(|(i, e)| (e.id, i))
+                        .collect();
+                    self.pending_entity_upserts.remove(id);
+                    self.pending_entity_removals.insert(*id);
+                }
+                self.entities.len() != before || readiness_changed || tracking_ended
+            }
+            AgentEvent::EntityPetSet {
+                owner_act_index,
+                pet_act_index,
+            } => {
+                let previous = self.entity_masters.len();
+                self.entity_masters.retain(|pet, master| {
+                    master != owner_act_index || Some(*pet) == *pet_act_index
+                });
+                let removed = self.entity_masters.len() != previous;
+                let inserted = pet_act_index.is_some_and(|pet| {
+                    self.entity_masters.insert(pet, *owner_act_index) != Some(*owner_act_index)
+                });
+                removed || inserted
+            }
+            AgentEvent::EntityMasterSet {
+                act_index,
+                master_act_index,
+            } => match master_act_index {
+                Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
+                None => self.clear_entity_master(*act_index),
+            },
+            AgentEvent::OwnPetSynced { targid } => {
+                let changed = self.self_pet_targid != *targid;
+                self.self_pet_targid = *targid;
+                changed
+            }
+            AgentEvent::NameExtractionMiss { miss } => {
+                self.name_misses.push_back(miss.clone());
+                while self.name_misses.len() > NAME_MISSES_CAP {
+                    self.name_misses.pop_front();
+                }
+                true
+            }
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+
+    /// Entity patches, the self position, forced moves, the target and visibility.
+    pub(super) fn apply_position_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::PositionChanged { pos } => {
+                let mut changed = false;
+                if let Some(char_id) = self.char_id {
+                    if let Some(idx) = self.entity_index.get(&char_id).copied() {
+                        let ent = &mut self.entities[idx];
+                        changed = ent.pos != pos.pos
+                            || ent.heading != pos.heading
+                            || ent.speed != pos.speed
+                            || ent.speed_base != pos.speed_base;
+                        if changed {
+                            ent.pos = pos.pos;
+                            ent.heading = pos.heading;
+                            ent.speed = pos.speed;
+                            ent.speed_base = pos.speed_base;
+                            self.pending_entity_upserts.insert(char_id);
+                        }
+                    }
+                }
+                changed
+            }
+            AgentEvent::EntityPatched {
+                id,
+                act_index,
+                name,
+                kind,
+                hp_pct,
+                allegiance,
+                new_character,
+                mentor,
+                anonymous,
+                away,
+            } => {
+                let idx = match (id, act_index) {
+                    (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
+                    (None, Some(act)) => self.entities.iter().position(|e| e.act_index == *act),
+                    _ => None,
+                };
+                let existing = idx.and_then(|i| self.entities.get_mut(i));
+                let mut changed = false;
+                if let Some(existing) = existing {
+                    if let Some(n) = name {
+                        if existing.name.as_deref() != Some(n.as_str()) {
+                            existing.name = Some(n.clone());
+                            changed = true;
+                        }
+                    }
+                    if let Some(k) = kind {
+                        let merged = merge_kind(existing.kind, *k);
+                        if existing.kind != merged {
+                            existing.kind = merged;
+                            changed = true;
+                        }
+                    }
+                    if let Some(hp) = hp_pct {
+                        if existing.hp_pct != Some(*hp) {
+                            existing.hp_pct = Some(*hp);
+                            changed = true;
+                        }
+                    }
+                    if let Some(a) = allegiance {
+                        // Self's entity may still carry no flags at all (it does not
+                        // receive its own 0x0D, research/XiPackets/world/server/0x000D),
+                        // so materialize rather than skip.
+                        if existing.char_flags.as_ref().map(|f| f.allegiance) != Some(*a) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.allegiance = *a;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = new_character {
+                        if existing.char_flags.as_ref().map(|f| f.new_character) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.new_character = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = mentor {
+                        if existing.char_flags.as_ref().map(|f| f.mentor) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.mentor = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = anonymous {
+                        if existing.char_flags.as_ref().map(|f| f.anonymous) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.anonymous = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = away {
+                        if existing.char_flags.as_ref().map(|f| f.away) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.away = *n;
+                            changed = true;
+                        }
+                    }
+                    if changed {
+                        self.pending_entity_upserts.insert(existing.id);
+                    }
+                }
+                changed
+            }
+
+            AgentEvent::ForcedMove { target, .. } => {
+                let mut changed = false;
+                if let Some(char_id) = self.char_id {
+                    if let Some(idx) = self.entity_index.get(&char_id).copied() {
+                        let ent = &mut self.entities[idx];
+                        changed = ent.pos != target.pos || ent.heading != target.heading;
+                        if changed {
+                            ent.pos = target.pos;
+                            ent.heading = target.heading;
+                            self.pending_entity_upserts.insert(char_id);
+                        }
+                    }
+                }
+                changed
+            }
+            // 0x058 (GP_SERV_COMMAND_ASSIST) is pushed by
+            // vendor/server/src/map/ai/controllers/player_controller.cpp
+            // CPlayerController::Engage only after its IsValidTarget,
+            // distance and MsgBasic::WaitLonger checks pass and
+            // CController::Engage returns true. It is therefore the server's
+            // accept, and the synchronous one: 0x037 CHAR_STATUS carries the
+            // same byte from entities/char_entity.cpp CCharEntity::PostTick
+            // behind m_nextUpdateTimer. A refused engage sends neither. The
+            // write is gated on our own pending or standing engage goal
+            // because battleutils::assistTarget pushes the same packet for
+            // /assist.
+            AgentEvent::TargetChanged { target_id } => {
+                let engaged = matches!(
+                    self.current_goal,
+                    Some(
+                        ReactorGoalSnapshot::Engaging { .. } | ReactorGoalSnapshot::Engaged { .. }
+                    )
+                );
+                let status = match target_id {
+                    Some(_) if engaged => ffxi_proto::decode::animation::ATTACK,
+                    Some(_) => return false,
+                    None => ffxi_proto::decode::animation::NONE,
+                };
+                let changed = self.self_server_status != status;
+                self.self_server_status = status;
+                changed
+            }
+            AgentEvent::VisibilityListReplaced { ids } => {
+                let previous = self.visibility_list.replace(ids.clone());
+                let previous = previous.unwrap_or_default();
+                // An entity whose listing flips must reach the next delta.
+                for id in ids.iter().chain(&previous) {
+                    if ids.contains(id) != previous.contains(id)
+                        && self.entity_index.contains_key(id)
+                    {
+                        self.pending_entity_upserts.insert(*id);
+                    }
+                }
+                previous != *ids
+            }
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+
+    /// Party invitations, the party table and party member lists.
+    pub(super) fn apply_party_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::PartyInvitation { from } => {
+                let changed = self.party_invite != *from;
+                self.party_invite = from.clone();
+                changed
+            }
+            AgentEvent::PartyTableReset { members } => {
+                // An authoritative roster containing self answers the invitation.
+                let invitation_answered = self.party_invite.is_some()
+                    && members.iter().any(|member| {
+                        Some(member.unique_no) == self.char_id
+                            && member.party_no != ffxi_proto::decode::NO_PARTY
+                    });
+                if invitation_answered {
+                    self.party_invite = None;
+                }
+                // GROUP_TBL arrived. Two shapes matter:
+                //  - solo: LSB answers 0x076 with GROUP_TBL(nullptr) — Kind 0,
+                //    no entries. Self is NOT in the table, and self's only
+                //    source of stats is GROUP_ATTR (0x061 reply / UPDATE_HP),
+                //    so wiping here would leave the frame on 0/0 until the
+                //    next HP change. Self stats survive, but membership and
+                //    leadership do not.
+                //  - party: the table is the authoritative roster. Members it
+                //    no longer lists are dropped; members it still lists keep
+                //    their stats (the 0x0DD burst that follows refreshes them);
+                //    new ids get a skeleton row.
+                let self_id = self.char_id;
+                let before = self.party.clone();
+                self.party.retain(|m| {
+                    Some(m.id) == self_id || members.iter().any(|e| e.unique_no == m.id)
+                });
+                if members.is_empty() {
+                    if let Some(own) = self.party.iter_mut().find(|m| Some(m.id) == self_id) {
+                        own.party_no = ffxi_proto::decode::NO_PARTY;
+                        own.is_party_leader = false;
+                        own.is_alliance_leader = false;
+                    }
+                }
+                for entry in members {
+                    if let Some(existing) = self.party.iter_mut().find(|m| m.id == entry.unique_no)
+                    {
+                        existing.act_index = entry.act_index;
+                        existing.zone_no = entry.zone_no;
+                        existing.is_party_leader = entry.is_party_leader;
+                        existing.is_alliance_leader = entry.is_alliance_leader;
+                        existing.party_no = entry.party_no;
+                    } else {
+                        self.party.push(PartyMember {
+                            id: entry.unique_no,
+                            act_index: entry.act_index,
+                            name: None,
+                            hp: 0,
+                            mp: 0,
+                            tp: 0,
+                            hp_pct: 0,
+                            mp_pct: 0,
+                            zone_no: entry.zone_no,
+                            main_job: 0,
+                            main_job_lv: 0,
+                            sub_job: 0,
+                            sub_job_lv: 0,
+                            is_party_leader: entry.is_party_leader,
+                            is_alliance_leader: entry.is_alliance_leader,
+                            party_no: entry.party_no,
+                            in_mog_house: false,
+                        });
+                    }
+                }
+                invitation_answered || before != self.party
+            }
+            AgentEvent::PartyMemberUpdated { member } => {
+                let readiness_changed = !self.self_vitals_ready
+                    && member.id != 0
+                    && self.char_id == Some(member.id)
+                    && matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    );
+                self.self_vitals_ready |= readiness_changed;
+                if let Some(existing) = self.party.iter_mut().find(|m| m.id == member.id) {
+                    let preserved_name = if member.name.is_some() {
+                        member.name.clone()
+                    } else {
+                        existing.name.clone()
+                    };
+                    let preserved_leader = if member.name.is_none() {
+                        existing.is_party_leader
+                    } else {
+                        member.is_party_leader
+                    };
+                    let preserved_alliance = if member.name.is_none() {
+                        existing.is_alliance_leader
+                    } else {
+                        member.is_alliance_leader
+                    };
+                    let preserved_party_no = if member.name.is_none() {
+                        existing.party_no
+                    } else {
+                        member.party_no
+                    };
+                    // LSB pushes GROUP_ATTR to every alliance member on each HP
+                    // change, whatever zone they are in, and never fills its
+                    // ZoneNo (LSB 73e01519 CCharEntity::PostTick;
+                    // vendor/server/src/map/packets/s2c/0x0df_group_attr.cpp).
+                    // Its zero carries no zone, so only GROUP_LIST and
+                    // GROUP_TBL move a member between zones.
+                    let preserved_zone_no = if member.name.is_none() && member.zone_no == 0 {
+                        existing.zone_no
+                    } else {
+                        member.zone_no
+                    };
+                    let merged = PartyMember {
+                        name: preserved_name,
+                        is_party_leader: preserved_leader,
+                        is_alliance_leader: preserved_alliance,
+                        party_no: preserved_party_no,
+                        zone_no: preserved_zone_no,
+                        ..member.clone()
+                    };
+                    if *existing == merged {
+                        readiness_changed
+                    } else {
+                        *existing = merged;
+                        true
+                    }
+                } else {
+                    self.party.push(member.clone());
+                    true
+                }
+            }
+            AgentEvent::PartyMemberListRequested => {
+                let changed = self.party_member_list != PartyMemberList::Idle;
+                self.party_member_list = PartyMemberList::Idle;
+                changed
+            }
+            AgentEvent::PartyGroupId { group_id } => {
+                let next = if *group_id == 0 {
+                    PartyMemberList::Rows {
+                        group_id: 0,
+                        members: Vec::new(),
+                    }
+                } else {
+                    PartyMemberList::Pending {
+                        group_id: *group_id,
+                    }
+                };
+                let changed = self.party_member_list != next;
+                self.party_member_list = next;
+                changed
+            }
+            AgentEvent::PartyMemberListResults { group_id, members } => {
+                self.party_member_list = PartyMemberList::Rows {
+                    group_id: *group_id,
+                    members: members.clone(),
+                };
+                true
+            }
+            AgentEvent::PartyMemberListUnavailable { group_id } => {
+                self.party_member_list = PartyMemberList::Unavailable {
+                    group_id: *group_id,
+                };
+                true
+            }
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+
+    /// Trades, linkshell rosters, player search and visited zones.
+    pub(super) fn apply_social_event(&mut self, event: &AgentEvent) -> bool {
+        match event {
+            AgentEvent::TradeRequested { id, act_index } => {
+                self.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
+                    id: *id,
+                    act_index: *act_index,
+                });
+                true
+            }
+            AgentEvent::TradeResult {
+                id,
+                act_index,
+                kind,
+            } => {
+                apply_trade_result(&mut self.player_trade, *id, *act_index, *kind);
+                true
+            }
+            AgentEvent::TradeLeft => {
+                let trade = &mut self.player_trade;
+                *trade = kuluu_snapshot::PlayerTrade {
+                    slot_seq: trade.slot_seq,
+                    close_seq: trade.close_seq.wrapping_add(1),
+                    ..Default::default()
+                };
+                true
+            }
+            AgentEvent::TradeSlot {
+                mine,
+                trade_index,
+                item_no,
+                count,
+                inv_index,
+            } => {
+                let trade = &mut self.player_trade;
+                let side = if *mine {
+                    &mut trade.mine
+                } else {
+                    &mut trade.theirs
+                };
+                if let Some(slot) = side.get_mut(usize::from(*trade_index)) {
+                    *slot = kuluu_snapshot::PlayerTradeSlot {
+                        item_no: *item_no,
+                        count: *count,
+                        inv_index: *inv_index,
+                    };
+                }
+                // LSB clears both sides' Make on any slot change
+                // (player_trade.cpp PlayerTradeTransaction::setSlot).
+                trade.their_lock = false;
+                trade.slot_seq = trade.slot_seq.wrapping_add(1);
+                true
+            }
+            AgentEvent::LinkshellRosterRequested { shell_id, request } => {
+                self.linkshell_roster = LinkshellRoster::Pending {
+                    shell_id: *shell_id,
+                    request: *request,
+                };
+                true
+            }
+            AgentEvent::LinkshellRosterResults {
+                shell_id,
+                request,
+                members,
+            } => {
+                if self.linkshell_roster.pending_request() != Some((*shell_id, *request)) {
+                    return false;
+                }
+                self.linkshell_roster = LinkshellRoster::Rows {
+                    shell_id: *shell_id,
+                    request: *request,
+                    members: members.clone(),
+                };
+                true
+            }
+            AgentEvent::LinkshellRosterUnavailable { shell_id, request } => {
+                if self.linkshell_roster.pending_request() != Some((*shell_id, *request)) {
+                    return false;
+                }
+                self.linkshell_roster = LinkshellRoster::Unavailable {
+                    shell_id: *shell_id,
+                    request: *request,
+                };
+                true
+            }
+            AgentEvent::ZonesVisitedReceived { bits } => {
+                if self.zones_visited == *bits {
+                    return false;
+                }
+                self.zones_visited = bits.clone();
+                true
+            }
+            AgentEvent::PlayerSearchRequested { revision, scope } => {
+                self.player_search = PlayerSearch::Pending {
+                    revision: *revision,
+                    scope: *scope,
+                };
+                true
+            }
+            AgentEvent::PlayerSearchResults {
+                revision,
+                scope,
+                total,
+                players,
+            } => {
+                if self.player_search.pending() != Some((*revision, *scope)) {
+                    return false;
+                }
+                self.player_search = PlayerSearch::Rows {
+                    revision: *revision,
+                    scope: *scope,
+                    total: *total,
+                    players: players.clone(),
+                };
+                true
+            }
+            AgentEvent::PlayerSearchUnavailable { revision, scope } => {
+                if self.player_search.pending() != Some((*revision, *scope)) {
+                    return false;
+                }
+                self.player_search = PlayerSearch::Unavailable {
+                    revision: *revision,
+                    scope: *scope,
+                };
+                true
+            }
+            _ => unreachable!("apply_base_event routes no other event here"),
+        }
+    }
+}

@@ -1,0 +1,473 @@
+//! Agent commands that answer or dismiss an event or local menu frame.
+
+use super::*;
+
+impl Keepalive<'_> {
+    /// Event and local-menu dismissal and choices.
+    pub(super) async fn event_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::EndEventBack if self.local_menu.active() => {
+                match self.local_menu.back() {
+                    crate::local_menu::Back::Frame(dialog) => {
+                        let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                    }
+                    crate::local_menu::Back::LayoutLeft(dialog) => {
+                        let payload = build_subpacket_layout_end(self.sub_seq);
+                        self.sub_seq = self.sub_seq.wrapping_add(1);
+                        if let Err(e) = self
+                            .map
+                            .send_encrypted(
+                                &payload,
+                                datagram_header_id(self.sub_seq),
+                                self.server_last_seq,
+                            )
+                            .await
+                        {
+                            tracing::warn!(error = %e, "layout end send failed");
+                        }
+                        let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                    }
+                    crate::local_menu::Back::Close => {
+                        self.local_menu.clear();
+                        let _ = self.event_tx.send(AgentEvent::EventEnded);
+                    }
+                }
+            }
+            command @ (AgentCommand::EndEvent | AgentCommand::EndEventBack) => {
+                // Local menus first: dismissing one never involves the server.
+                if self.local_menu.active() {
+                    self.local_menu.clear();
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                // VM-driven event: cancel — the VM reports the frame's
+                // cancel result and EVENT_END carries the cancel
+                // EndPara; the server script decides what it means
+                // (OnEventFinish result, vendor/server/src/map/packets/
+                // c2s/0x05b_eventend.cpp GP_CLI_COMMAND_EVENTEND::process).
+                } else if let Some(step) = event_transport::prepare(
+                    &mut self.dialog_session,
+                    if matches!(command, AgentCommand::EndEventBack) {
+                        event_transport::Drive::BackCancel
+                    } else {
+                        event_transport::Drive::Cancel
+                    },
+                    self.ctx.current_zone_id,
+                    &self.ctx.pending_event_end,
+                    &mut self.sub_seq,
+                    &mut self.ctx.self_pos,
+                    &self.event_tx,
+                ) {
+                    let (advance, cues, dialogs) = step
+                        .send(
+                            self.map,
+                            self.server_last_seq,
+                            &mut self.dialog_session,
+                            &mut self.ctx.pending_event_end,
+                        )
+                        .await?;
+                    for cue in cues {
+                        self.ctx.cutscene.push(cue, &self.event_tx);
+                    }
+                    publish_event_dialogs(
+                        dialogs,
+                        &self.event_tx,
+                        &self.ctx.cutscene,
+                        &self.ctx.target_cache,
+                        &self.ctx.name_cache,
+                        self.dialog_session.item_wording(),
+                    );
+                    if self.dialog_session.take_frame_closed() {
+                        let _ = self.event_tx.send(AgentEvent::DialogDismissed);
+                    }
+                    match advance {
+                        crate::event_dialog::Advance::Frame(mut dialog) => {
+                            attribute_event_speaker(
+                                &mut dialog,
+                                &self.ctx.cutscene,
+                                &self.ctx.target_cache,
+                                &self.ctx.name_cache,
+                            );
+                            emit_event_speech_to_chat(
+                                &self.event_tx,
+                                &dialog,
+                                self.dialog_session.item_wording(),
+                            );
+                            let _ = self
+                                .event_tx
+                                .send(AgentEvent::EventDialog { dialog: *dialog });
+                        }
+                        crate::event_dialog::Advance::Ended { error, .. } => {
+                            if let Some(line) = error {
+                                let _ = self.event_tx.send(AgentEvent::Error { message: line });
+                            }
+                            self.ctx.cutscene.end(
+                                crate::event_dialog::EventSessionExit::Cancelled,
+                                &self.event_tx,
+                            );
+                            let _ = self.event_tx.send(AgentEvent::EventEnded);
+                        }
+                        // Esc mid-wait: the VM defers the cancel to the
+                        // next message wait; if none follows, the scene
+                        // just plays out (kuluu-bxts: cancel latch).
+                        crate::event_dialog::Advance::Waiting => {}
+                    }
+                } else if !self.ctx.pending_event_end.is_empty() {
+                    let mut payload = Vec::new();
+                    for (unique_no, act_index, event_num) in self.ctx.pending_event_end.drain(..) {
+                        payload.extend(build_subpacket_event_end(
+                            self.sub_seq,
+                            unique_no,
+                            act_index,
+                            self.ctx.current_zone_id,
+                            event_num,
+                            0,
+                            ffxi_proto::map::c2s::event_end_mode::END,
+                        ));
+                        self.sub_seq = self.sub_seq.wrapping_add(1);
+                    }
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "EVENT_END send failed");
+                    }
+                    self.ctx.cutscene.end(
+                        crate::event_dialog::EventSessionExit::ScriptEnded,
+                        &self.event_tx,
+                    );
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                } else {
+                    // Nothing outstanding server-side: every tracked
+                    // event lives in dialog_session or
+                    // ctx.pending_event_end, and LSB drops a 0x05B whose
+                    // EventPara doesn't match currentEvent->eventId
+                    // (vendor/server/src/map/packets/c2s/
+                    // validation.cpp PacketValidator::isInEvent), so there is no valid
+                    // event-finish to fabricate here.
+                    self.ctx.cutscene.end(
+                        crate::event_dialog::EventSessionExit::ScriptEnded,
+                        &self.event_tx,
+                    );
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                }
+            }
+            AgentCommand::EndEventChoice {
+                event_id,
+                act_index,
+                event_num,
+                choice,
+            } => {
+                self.end_event_choice(event_id, act_index, event_num, choice)
+                    .await?
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Feeds an event choice to the open local menu, or else to the event VM;
+    /// with neither, ends the server event at once.
+    async fn end_event_choice(
+        &mut self,
+        event_id: u32,
+        act_index: u16,
+        event_num: u16,
+        choice: u32,
+    ) -> Result<()> {
+        let text_reply = self.event_text_reply.take();
+        // Local menus consume choices before the event VM.
+        if self.local_menu.active() {
+            self.local_menu_choice(choice).await;
+        // VM-driven event: feed the selection to the script and
+        // advance; only send EVENT_END once it ends.
+        } else if let Some(step) = event_transport::prepare(
+            &mut self.dialog_session,
+            text_reply.map_or(
+                event_transport::Drive::Choice(choice),
+                event_transport::Drive::Text,
+            ),
+            self.ctx.current_zone_id,
+            &self.ctx.pending_event_end,
+            &mut self.sub_seq,
+            &mut self.ctx.self_pos,
+            &self.event_tx,
+        ) {
+            let (advance, cues, dialogs) = step
+                .send(
+                    self.map,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                    &mut self.ctx.pending_event_end,
+                )
+                .await?;
+            for cue in cues {
+                self.ctx.cutscene.push(cue, &self.event_tx);
+            }
+            publish_event_dialogs(
+                dialogs,
+                &self.event_tx,
+                &self.ctx.cutscene,
+                &self.ctx.target_cache,
+                &self.ctx.name_cache,
+                self.dialog_session.item_wording(),
+            );
+            if self.dialog_session.take_frame_closed() {
+                let _ = self.event_tx.send(AgentEvent::DialogDismissed);
+            }
+            match advance {
+                crate::event_dialog::Advance::Frame(mut dialog) => {
+                    attribute_event_speaker(
+                        &mut dialog,
+                        &self.ctx.cutscene,
+                        &self.ctx.target_cache,
+                        &self.ctx.name_cache,
+                    );
+                    emit_event_speech_to_chat(
+                        &self.event_tx,
+                        &dialog,
+                        self.dialog_session.item_wording(),
+                    );
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::EventDialog { dialog: *dialog });
+                }
+                crate::event_dialog::Advance::Ended { error, .. } => {
+                    let stalled = error.is_some();
+                    if let Some(line) = error {
+                        let _ = self.event_tx.send(AgentEvent::Error { message: line });
+                    }
+                    self.ctx.cutscene.end(
+                        if stalled {
+                            crate::event_dialog::EventSessionExit::Cancelled
+                        } else {
+                            crate::event_dialog::EventSessionExit::ScriptEnded
+                        },
+                        &self.event_tx,
+                    );
+                    let _ = self.event_tx.send(AgentEvent::EventEnded);
+                }
+                crate::event_dialog::Advance::Waiting => {}
+            }
+        } else {
+            let payload = build_subpacket_event_end(
+                self.sub_seq,
+                event_id,
+                act_index,
+                self.ctx.current_zone_id,
+                event_num,
+                choice,
+                ffxi_proto::map::c2s::event_end_mode::END,
+            );
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if let Err(e) = self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                tracing::warn!(error = %e, "EVENT_END (choice) send failed");
+            }
+
+            take_pending_event_end(&mut self.ctx.pending_event_end, event_id, event_num);
+            self.ctx.cutscene.end(
+                crate::event_dialog::EventSessionExit::ScriptEnded,
+                &self.event_tx,
+            );
+            let _ = self.event_tx.send(AgentEvent::EventEnded);
+        }
+        Ok(())
+    }
+
+    /// Advances the open local menu with the selected choice.
+    async fn local_menu_choice(&mut self, choice: u32) {
+        match self.local_menu.advance(Some(choice)) {
+            crate::local_menu::Advance::Frame(dialog) => {
+                let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+            }
+            crate::local_menu::Advance::HouseOpen { open, frame } => {
+                let payload = build_subpacket_house_open(self.sub_seq, open);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, open, "house open send failed");
+                } else {
+                    self.ctx.mog.house_open = open;
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::LayoutEntered { frame } => {
+                let _ = self.event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::GameMessage {
+                            log_mode: Some(LAYOUT_LINE_LOG_MODE),
+                        },
+                        sender: String::new(),
+                        text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
+                        server_ts: 0,
+                        relation: None,
+                    },
+                });
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::LayoutLeft { frame } => {
+                let payload = build_subpacket_layout_end(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "layout end send failed");
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::Stub { notice, frame } => {
+                // The reference prints nothing for these rows.
+                tracing::debug!(%notice, "ctx.mog menu stub row");
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::Exit(kind) => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                send_mog_house_exit(
+                    self.map,
+                    kind,
+                    self.ctx.self_pos,
+                    self.ctx.self_act_index,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.pending_maprect,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            crate::local_menu::Advance::ChangeJob { main_job, sub_job } => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                send_myroom_job(
+                    self.map,
+                    main_job,
+                    sub_job,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            // Storage bags are browsed client-side (the server
+            // already streamed every container); the native
+            // viewer opens its Storage list from the same choice.
+            crate::local_menu::Advance::OpenStorageList => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+            }
+            crate::local_menu::Advance::DeliveryOpen { box_no } => {
+                // The dedicated screen (gated on the snapshot's
+                // delivery_box) takes the display; the menu
+                // levels beneath it stay so PostClose lands back
+                // on the Receive/Send submenu rather than the
+                // world.
+                self.local_menu.suspend();
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                let op = self.dbox.request_open(box_no, false);
+                send_pbx(
+                    self.map,
+                    &op,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            crate::local_menu::Advance::DeliveryTake { box_no: _, slot } => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                match self.dbox.request_take(slot, std::time::Instant::now()) {
+                    Some(op) => {
+                        send_pbx(
+                            self.map,
+                            &op,
+                            &mut self.sub_seq,
+                            self.server_last_seq,
+                            &self.event_tx,
+                        )
+                        .await;
+                    }
+                    None => {
+                        tracing::debug!(slot, "delivery take refused: another take is in flight")
+                    }
+                }
+            }
+            crate::local_menu::Advance::Delivery { op } => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+                send_pbx(
+                    self.map,
+                    &op,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            crate::local_menu::Advance::DeliveryRecipient { frame } => {
+                // The next TextInput answers this frame.
+                self.awaiting_recipient = true;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::DeliveryPut { slot } => {
+                // Offer sendable LOC_INVENTORY stacks: skip Gil
+                // (index 0), empty slots, equipped/locked gear,
+                // and NoDelivery items without CanSendAccount
+                // (dboxutils.cpp AddItemsToBeSent).
+                let items: Vec<crate::local_menu::PickableItem> = self
+                    .inv_mirror
+                    .iter()
+                    .filter(|&(&inv_slot, &(item_no, quantity, locked))| {
+                        inv_slot != 0
+                            && item_no != 0
+                            && quantity != 0
+                            && !locked
+                            && ffxi_vocab::item_flags::deliverable(item_no)
+                    })
+                    .map(
+                        |(&inv_slot, &(item_no, quantity, _))| crate::local_menu::PickableItem {
+                            inventory_slot: inv_slot,
+                            item_no,
+                            quantity,
+                        },
+                    )
+                    .collect();
+                let dialog = self.local_menu.open_delivery_pick(slot, &items);
+                let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+            }
+            crate::local_menu::Advance::Close => {
+                let _ = self.event_tx.send(AgentEvent::EventEnded);
+            }
+        }
+    }
+}

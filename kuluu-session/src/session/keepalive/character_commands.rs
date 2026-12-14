@@ -1,0 +1,888 @@
+//! Agent commands for settings, social lists, status, equipment, inventory and the delivery box.
+
+use super::*;
+
+impl Keepalive<'_> {
+    /// Configuration flags, chat filters and search comments.
+    pub(super) async fn settings_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::SetConfigFlag { flag, change } => {
+                let raise = change.raises(flag, self.config_flags);
+                let payload = build_subpacket_config_flags(self.sub_seq, flag.bits(), raise);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
+                }
+            }
+            AgentCommand::SetChatFilters { low, high } => {
+                let payload =
+                    build_subpacket_chat_filters(self.sub_seq, self.config_flags, low, high);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, low, high, "chat filter send failed");
+                } else {
+                    // The reference filters from the words it just set; the
+                    // server's echo is not awaited.
+                    let _ = self
+                        .event_tx
+                        .send(AgentEvent::ChatFilterWordsReceived { words: [low, high] });
+                }
+            }
+            AgentCommand::SetSearchCommentLine { line, text } => {
+                if let Some(slot) = self.search_comment.get_mut(usize::from(line)) {
+                    *slot = text
+                        .chars()
+                        .filter(char::is_ascii)
+                        .take(codec::SEARCH_COMMENT_LINE_LEN)
+                        .collect();
+                }
+            }
+            AgentCommand::RegisterSearchComment => {
+                let empty = self.search_comment.iter().all(String::is_empty);
+                if empty || self.search_comment_sent.as_ref() != Some(&self.search_comment) {
+                    let payload = build_subpacket_search_comment(
+                        self.sub_seq,
+                        &self.search_comment,
+                        self.session_started_unix,
+                    );
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "search comment send failed");
+                    } else {
+                        self.search_comment_sent = Some(self.search_comment.clone());
+                    }
+                }
+            }
+            AgentCommand::SetJobMasteryDisplay { shown } => {
+                let payload = build_subpacket_job_mastery_display(self.sub_seq, shown);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, shown, "job mastery display send failed");
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Party, linkshell and player search requests.
+    pub(super) async fn social_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            command @ (AgentCommand::PartyInvite { .. }
+            | AgentCommand::PartyRespond { .. }
+            | AgentCommand::PartyLeave
+            | AgentCommand::PartyBreakup
+            | AgentCommand::PartyKick { .. }
+            | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyMemberList) => {
+                // Party commands (kuluu-next-5te). The wire layouts and the
+                // silent unknown-name case follow the reference capture.
+                let payload = match &command {
+                    AgentCommand::PartyInvite { name } => {
+                        match party_invite_target(
+                            name,
+                            &self.ctx.name_cache,
+                            Some(self.self_char_id),
+                        ) {
+                            Some(id) => Some(build_subpacket_group_invite(self.sub_seq, id)),
+                            None => {
+                                tracing::info!(%name, "party invite: name not known; nothing sent");
+                                None
+                            }
+                        }
+                    }
+                    AgentCommand::PartyRespond { accept } => {
+                        Some(build_subpacket_group_response(self.sub_seq, *accept))
+                    }
+                    AgentCommand::PartyLeave => Some(build_subpacket_group_leave(self.sub_seq)),
+                    AgentCommand::PartyKick { name } => {
+                        Some(build_subpacket_group_kick(self.sub_seq, name))
+                    }
+                    AgentCommand::PartyLeader { name } => {
+                        Some(build_subpacket_group_leader(self.sub_seq, name))
+                    }
+                    AgentCommand::PartyMemberList => {
+                        Some(build_subpacket_group_checkid(self.sub_seq))
+                    }
+                    _ => Some(build_subpacket_group_breakup(self.sub_seq)),
+                };
+                if let Some(payload) = payload {
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "party command send failed");
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("party command send: {e}"),
+                        });
+                    } else if matches!(command, AgentCommand::PartyRespond { .. }) {
+                        let _ = self
+                            .event_tx
+                            .send(AgentEvent::PartyInvitation { from: None });
+                    } else if matches!(command, AgentCommand::PartyMemberList) {
+                        let _ = self.event_tx.send(AgentEvent::PartyMemberListRequested);
+                    }
+                }
+            }
+            command @ (AgentCommand::LinkshellName { .. }
+            | AgentCommand::LinkshellEquip { .. }
+            | AgentCommand::LinkshellUnequip { .. }
+            | AgentCommand::LinkshellCreatePearl { .. }
+            | AgentCommand::LinkshellSetRank { .. }
+            | AgentCommand::LinkshellKick { .. }) => {
+                for payload in linkshell_requests(&command, self.sub_seq) {
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(error) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(%error, "linkshell request send failed");
+                    }
+                }
+            }
+            AgentCommand::LinkshellRoster { shell_id, request } => {
+                // The search server answers on its own connection; the
+                // map session only announces the pending query.
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::LinkshellRosterRequested { shell_id, request });
+                spawn_linkshell_roster(
+                    &self.event_tx,
+                    self.search_endpoint.clone(),
+                    shell_id,
+                    request,
+                );
+            }
+            AgentCommand::PlayerSearch {
+                revision,
+                scope,
+                job,
+                levels,
+                zones,
+                name,
+            } => {
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchRequested { revision, scope });
+                spawn_player_search(
+                    &self.event_tx,
+                    self.search_endpoint.clone(),
+                    revision,
+                    scope,
+                    ffxi_proto::search::PlayerSearchFilter { job, levels },
+                    self.ctx.current_zone_id,
+                    zones,
+                    name,
+                );
+            }
+            AgentCommand::SetUnityChat { active } => {
+                let payload = build_subpacket_unity_chat_setting(self.sub_seq, active);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, active, "unity chat setting send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("unity chat setting send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::LinkRequestCancel { target_id } => {
+                let payload = build_subpacket_link_request_cancel(self.sub_seq, target_id);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, target_id, "link request cancel send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("link request cancel send: {e}"),
+                    });
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Status, objective, currency and resting requests.
+    pub(super) async fn status_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::CancelBuff { icon } => {
+                let payload = build_subpacket_buffcancel(self.sub_seq, icon);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "buffcancel send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("buff cancel send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::CheckTarget {
+                target_id,
+                target_index,
+                kind,
+            } => {
+                if kind == crate::state::CheckKind::Check {
+                    let _ = self.event_tx.send(AgentEvent::CheckCleared);
+                }
+                let payload = build_subpacket_equip_inspect(
+                    self.sub_seq,
+                    target_id,
+                    target_index,
+                    kind.as_u8(),
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equip_inspect send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("check send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::RemoveObjective { id } => {
+                let payload = build_subpacket_remove_objective(self.sub_seq, id);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(error) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(%error, id, "objective removal send failed");
+                }
+            }
+            AgentCommand::RequestConquest => {
+                let payload = build_subpacket_conquest(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(error) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(%error, "conquest request send failed");
+                }
+            }
+            AgentCommand::RequestCurrencies { page } => {
+                let payload = build_subpacket_currencies(self.sub_seq, page);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, page, "currencies request send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("currencies request send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::ItemSearch { name } => {
+                let payload = build_subpacket_item_search(self.sub_seq, &name);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "item search send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("item search send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::Heal { mode } => {
+                let payload = build_subpacket_camp(self.sub_seq, mode);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, mode = ?mode, "camp send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("heal send: {e}"),
+                    });
+                } else {
+                    self.is_healing = match mode {
+                        HealMode::On => true,
+                        HealMode::Off => false,
+                        HealMode::Toggle => !self.is_healing,
+                    };
+                    tracing::info!(?mode, self.is_healing, "camp send (0x0E8)");
+                }
+            }
+            AgentCommand::Sit { mode } => {
+                let payload = build_subpacket_sit(self.sub_seq, mode);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, mode = ?mode, "sit send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("sit send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::RequestCharacterStatus => {
+                let payload = build_subpacket_clistatus(self.sub_seq);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "character status request failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("character status request: {e}"),
+                    });
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Equipment, style lock and job set edits.
+    pub(super) async fn equipment_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::StyleLock { mode } => {
+                let payload = build_subpacket_style_lock(self.sub_seq, mode);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, mode = ?mode, "style lock send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("style lock send: {e}"),
+                    });
+                } else {
+                    tracing::info!(self.sub_seq, mode = ?mode, byte = mode.as_u8(), "sent 0x053 LOCK_STYLE");
+                }
+            }
+            AgentCommand::Equip {
+                container,
+                container_index,
+                equip_slot,
+            } => {
+                let (payload, next_seq) = build_equip_and_status_request(
+                    self.sub_seq,
+                    container_index,
+                    equip_slot,
+                    container,
+                );
+                self.sub_seq = next_seq;
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equip_set send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("equip_set send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::EditAutomatonSet {
+                slot,
+                value,
+                previous,
+                sub,
+                opaque_prefix,
+            } => {
+                if let Some(edit) = ffxi_proto::automaton::SetEditRequest::new(
+                    sub,
+                    opaque_prefix,
+                    usize::from(slot),
+                    previous,
+                    value,
+                ) {
+                    let payload = build_subpacket_automaton_edit(self.sub_seq, &edit);
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "automaton set edit failed");
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("automaton set edit: {e}"),
+                        });
+                    }
+                }
+            }
+            AgentCommand::EditBlueMagicSet {
+                table,
+                opaque_prefix,
+                selected,
+                slot,
+                command,
+            } => {
+                let record = ffxi_proto::self_blue_magic::ExtendedJob {
+                    job: ffxi_proto::self_blue_magic::BLUE_MAGE_JOB,
+                    table: usize::from(table),
+                    opaque_prefix,
+                    selected,
+                };
+                let request = match slot {
+                    Some(slot) => record.slot_edit(usize::from(slot), command),
+                    None => record.remove_all(),
+                };
+                match request {
+                    Ok(request) => {
+                        let payload = build_subpacket_slot_edit(self.sub_seq, &request);
+                        self.sub_seq = self.sub_seq.wrapping_add(1);
+                        if let Err(e) = self
+                            .map
+                            .send_encrypted(
+                                &payload,
+                                datagram_header_id(self.sub_seq),
+                                self.server_last_seq,
+                            )
+                            .await
+                        {
+                            tracing::warn!(error = %e, "blue magic set edit failed");
+                            let _ = self.event_tx.send(AgentEvent::Error {
+                                message: format!("blue magic set edit: {e}"),
+                            });
+                        }
+                    }
+                    Err(e) => tracing::warn!(error = %e, "blue magic set edit refused"),
+                }
+            }
+            AgentCommand::EditMonstrosity { edit } => match edit.encode() {
+                Ok(request) => {
+                    let payload = build_subpacket_monstrosity_edit(self.sub_seq, &request);
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
+                    if let Err(e) = self
+                        .map
+                        .send_encrypted(
+                            &payload,
+                            datagram_header_id(self.sub_seq),
+                            self.server_last_seq,
+                        )
+                        .await
+                    {
+                        tracing::warn!(error = %e, "monstrosity edit failed");
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: format!("monstrosity edit: {e}"),
+                        });
+                    }
+                }
+                Err(e) => tracing::warn!(error = %e, "monstrosity edit refused"),
+            },
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Inventory moves, use, sorting and treasure lots.
+    pub(super) async fn inventory_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::StackInventory { container } => {
+                if !item_stack_allowed(
+                    &mut self.last_item_stack,
+                    container,
+                    std::time::Instant::now(),
+                ) {
+                    tracing::info!(
+                        container,
+                        "item_stack throttled (<1.1s) to avoid lightluggage kick"
+                    );
+                } else {
+                    match build_subpacket_item_stack(
+                        self.sub_seq,
+                        container,
+                        in_event(&self.dialog_session, &self.ctx.pending_event_end),
+                    ) {
+                        Err(reason) => {
+                            let _ = self.event_tx.send(AgentEvent::Error {
+                                message: format!("item_stack not sent: {reason}"),
+                            });
+                        }
+                        Ok(payload) => {
+                            tracing::info!(container, "sending 0x03A ITEM_STACK");
+                            self.sub_seq = self.sub_seq.wrapping_add(1);
+                            if let Err(e) = self
+                                .map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(self.sub_seq),
+                                    self.server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(error = %e, "item_stack send failed");
+                                let _ = self.event_tx.send(AgentEvent::Error {
+                                    message: format!("item_stack send: {e}"),
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            AgentCommand::TreasureLot {
+                slot,
+                inventory_slot,
+            } => {
+                let payload = build_subpacket_trophy_lot(self.sub_seq, slot, inventory_slot);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "treasure lot send failed");
+                }
+            }
+            AgentCommand::TreasurePass { slot } => {
+                let payload = build_subpacket_trophy_pass(self.sub_seq, slot);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "treasure pass send failed");
+                }
+            }
+            AgentCommand::MoveItem {
+                quantity,
+                from_container,
+                to_container,
+                from_slot,
+                to_slot,
+            } => {
+                let payload = build_subpacket_item_move(
+                    self.sub_seq,
+                    quantity,
+                    from_container,
+                    to_container,
+                    from_slot,
+                    to_slot,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "item_move send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("item_move send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::DropItem {
+                container,
+                index,
+                quantity,
+            } => {
+                let payload = build_subpacket_item_dump(self.sub_seq, quantity, container, index);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "item_dump send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("item_dump send: {e}"),
+                    });
+                }
+            }
+            AgentCommand::UseItem {
+                container,
+                slot,
+                item_no: _,
+                target_id,
+                target_index,
+            } => {
+                let payload = build_subpacket_item_use(
+                    self.sub_seq,
+                    target_id,
+                    target_index,
+                    container,
+                    slot,
+                );
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "use_item send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("use_item send: {e}"),
+                    });
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+
+    /// Delivery box operations and the recipient text reply.
+    pub(super) async fn delivery_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
+        match cmd {
+            AgentCommand::TextInput { text } => {
+                // Only the delivery-box recipient prompt takes free
+                // text; ignore stray input otherwise.
+                if self.awaiting_recipient {
+                    self.awaiting_recipient = false;
+                    let name = text.trim().to_string();
+                    if name.is_empty() {
+                        // Cleared entry: unlock any recipient and
+                        // re-render the Send panel.
+                        if let Some(dialog) = self.local_menu.set_recipient(None) {
+                            let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                        }
+                    } else {
+                        // Verify the name server-side (0x04D Query)
+                        // before locking it; PBX_RESULT settles it.
+                        self.locked_recipient = None;
+                        if let Some(name) = self
+                            .recipient_lookup
+                            .request(name, std::time::Instant::now())
+                        {
+                            send_recipient_query(
+                                self.map,
+                                &mut self.recipient_lookup,
+                                name,
+                                &mut self.sub_seq,
+                                self.server_last_seq,
+                                &self.event_tx,
+                            )
+                            .await;
+                        }
+                    }
+                }
+            }
+            AgentCommand::DeliveryBox { op } => {
+                // Track menu_driven=false so agent-driven flows don't
+                // re-render dialog menus on settle.
+                let mut op = op;
+                match &op {
+                    crate::state::DeliveryBoxOp::PostOpen => {
+                        self.dbox
+                            .request_open(crate::state::DeliveryBoxNo::Incoming, false);
+                        self.locked_recipient = None;
+                        self.recipient_lookup.cancel();
+                    }
+                    crate::state::DeliveryBoxOp::DeliOpen => {
+                        self.dbox
+                            .request_open(crate::state::DeliveryBoxNo::Outgoing, false);
+                        self.locked_recipient = None;
+                        self.recipient_lookup.cancel();
+                    }
+                    crate::state::DeliveryBoxOp::PostClose { .. } => {
+                        self.locked_recipient = None;
+                        self.recipient_lookup.cancel();
+                    }
+                    _ => {}
+                }
+                // The recipient Query records the name so RecipientCheck
+                // settles it, and projects "(checking…)" to the screen.
+                if let crate::state::DeliveryBoxOp::Query { recipient } = &op {
+                    let name = recipient.clone();
+                    self.locked_recipient = None;
+                    let _ = self.event_tx.send(AgentEvent::DeliveryBoxUpdated {
+                        box_no: crate::state::DeliveryBoxNo::Outgoing,
+                        update: crate::state::DeliveryBoxUpdate::RecipientPending {
+                            name: name.clone(),
+                        },
+                    });
+                    if let Some(name) = self
+                        .recipient_lookup
+                        .request(name, std::time::Instant::now())
+                    {
+                        send_recipient_query(
+                            self.map,
+                            &mut self.recipient_lookup,
+                            name,
+                            &mut self.sub_seq,
+                            self.server_last_seq,
+                            &self.event_tx,
+                        )
+                        .await;
+                    }
+                    return Ok(Flow::Continue);
+                }
+                // Inject the session-authoritative locked recipient so the
+                // viewer never has to re-supply it on Set.
+                if let crate::state::DeliveryBoxOp::Set { recipient, .. } = &mut op {
+                    if let Some(locked) = &self.locked_recipient {
+                        *recipient = locked.clone();
+                    } else if self.recipient_lookup.pending() {
+                        // An unverified name cannot address a parcel.
+                        let _ = self.event_tx.send(AgentEvent::Error {
+                            message: "[delivery] Recipient check still pending.".into(),
+                        });
+                        return Ok(Flow::Continue);
+                    }
+                }
+                send_pbx(
+                    self.map,
+                    &op,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &self.event_tx,
+                )
+                .await;
+            }
+            AgentCommand::DeliveryTake { slot } => {
+                // Accept→Get chain (Get depends on the Accept ack).
+                match self.dbox.request_take(slot, std::time::Instant::now()) {
+                    Some(op) => {
+                        send_pbx(
+                            self.map,
+                            &op,
+                            &mut self.sub_seq,
+                            self.server_last_seq,
+                            &self.event_tx,
+                        )
+                        .await;
+                    }
+                    None => {
+                        tracing::debug!(slot, "delivery take refused: another take is in flight")
+                    }
+                }
+            }
+            _ => unreachable!("on_command routes no other command here"),
+        }
+        Ok(Flow::Next)
+    }
+}
