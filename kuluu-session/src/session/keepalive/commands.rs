@@ -792,6 +792,7 @@ impl Keepalive<'_> {
                             },
                         });
                     }
+                    self.local_menu.set_nomad(self.ctx.mog.myroom.is_none());
                     self.local_menu.set_house(
                         kuluu_snapshot::mog_house_is_home(
                             Some(self.ctx.current_zone_id),
