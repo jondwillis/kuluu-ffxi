@@ -422,9 +422,25 @@ Observation (reference pin 4cb22de1, build 30261102_0, local server slot 3, 2026
   - A teal tick (18, 133, 183) is 169 px further south and 33 px east. The table gives Up id 287 as 86 units south and 18 units east of the Beginner marker. At the sheet scale of about 1.97 px per unit that is 169 px and 36 px, so the teal tick is the Up marker.
   - Both ticks are the same size, about 6 px wide at 1280x720.
   - Draw order against Home Point ticks is not observed on a map that has both.
-- Not observed: category 6 and 8 ticks (Down appears with Up at Fort Ghelsba, zone 141, and Atmos on field maps). Kuluu draws none of them, so those rows stay open.
+- Categories 6 and 8 are settled in the next subsection.
 - Kuluu draws the Up tick (`UP_CATEGORY`, `TICK_TEAL`) after the Beginner ticks.
-- Separate defect seen in this capture: for zone 26 sub-map 2 Kuluu shows the Phomiuna Aqueducts sheet where the reference shows the Tavnazian Safehold sheet.
+- The sheet-image defect seen in this capture is explained below (kuluu-next-f6s0.20.29).
+
+#### Which map a marker's sub-map names (kuluu-next-f6s0.20.29) [ref, data]
+
+- Kuluu picked the sheet as the Nth entry of the zone's map list, where N is the marker's sub-map byte. Zone 26 lists three maps with sub-zone ids 1, 2 and 3. Sub-map 2 therefore took the third map (the Phomiuna Aqueducts art) instead of the second.
+- The reference shows the Tavnazian Safehold sheet for sub-map 2. The sub-map byte is the map's sub-zone id: zone 157 has maps 4 to 9 and markers on sub-maps 4 to 9, zone 34 lists its maps as 15, 16, 1 and has markers on sub-maps 1, 15 and 16, and zone 9 has maps 1 to 16 with markers on sub-map 0 and 1 to 16 [data].
+- Rule now in `MainDll::zone_map_of_marker`: the record whose sub-zone id equals the byte. Sub-map 0 of a zone that numbers its maps from 1 takes the first record, as before.
+- Markers on a non-zero sub-map in the table that carry a Survival Guide (category 2): zones 2, 4, 26 (sub-map 2), 27, 28, 54, 62, 65, 68 (2), 79 (2), 94, 96, 138, 147, 151, 159, 161, 164, 167 (16), 169, 171, 173 (2), 174-176, 184, 190-193, 195-198, 200, 205 (4), 212. Only Tavnazian Safehold sits in a region list that was reachable in this trial; the other guides name dungeon or field maps.
+- Live check, reference and Kuluu, Tavnazian Safehold: both show the Safehold sheet with the guide label, a Home Point tick, the Beginner tick and the Up tick at matching offsets from the label.
+
+#### Categories 6 and 8 and the tick shapes (kuluu-next-f6s0.20.30) [ref, data]
+
+- The reference draws ticks as small icons: a pale grey-blue crystal for a Home Point (107, 135, 165 to 125, 159, 182), a yellow-green leaf for Beginner (225, 214, 15), a teal upward arrow for Up (18, 133, 183). Each is about 6 px wide and 14 px tall at 1280x720.
+- Fort Ghelsba (zone 141, sub-map 0): Up id 376 at (0.8, 98) and Down id 375 at (19.5, 98) draw as two teal arrows (18, 133, 183), Up pointing up and Down pointing down, the same size and colour. They sit 144 and 163 px right of the guide label at 1280x720 and 92 px above it, which matches the table offsets from the guide at (-143, 7).
+- Valkurm Dunes (zone 103, sub-map 0): Atmos id 470 at (368.98, -119.874) draws as a pale grey-white figure with a dark outline, about (190, 176, 162), 117 px right of and 107 px below the guide label (the guide is at (137, 98)). The sheet scale is about 0.5 px per unit.
+- Draw order: no sheet that was reachable puts two ticks on one spot. Tavnazian Safehold has both a Home Point (id 64, 5 units north of the guide) and an Up marker, but 125 units apart. The order stays unobserved and Kuluu keeps the table order (Home Point, Beginner, Up, Down, Atmos).
+- Kuluu draws Down in the Up teal and Atmos in tan (`TICK_TAN`), as the same upright tick as the others. The icon shapes are not copied.
 
 Kuluu behavior now:
 
