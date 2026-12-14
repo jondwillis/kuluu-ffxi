@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render::area_effect_indicator::AreaEffectDisplay;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
@@ -345,6 +346,7 @@ pub struct OptionConsumers<'w> {
     names: Option<ResMut<'w, OverheadNames>>,
     party_frame: Option<ResMut<'w, PartyFrameSettings>>,
     scene: Option<ResMut<'w, SceneState>>,
+    area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
 }
 
 impl OptionConsumers<'_> {
@@ -376,6 +378,10 @@ impl OptionConsumers<'_> {
                 .party_frame
                 .as_mut()
                 .map(|frame| &mut frame.bypass_change_detection().show_tp),
+            Switch::AreaEffect => self
+                .area_effect
+                .as_mut()
+                .map(|display| &mut display.bypass_change_detection().0),
             _ => None,
         }
     }
