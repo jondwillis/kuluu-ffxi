@@ -330,7 +330,7 @@ pub struct PartyFrameRoot {
     pub party_no: u8,
 }
 
-/// Title text ("Solo"/"Party"/"Party B"/"Party C").
+/// Title text ("Solo"/"Party"). Alliance windows have no title.
 #[derive(Component)]
 pub struct PartyTitle {
     pub party_no: u8,
@@ -1035,8 +1035,8 @@ pub fn update_party_frame_system(
                     "Solo"
                 }
             }
-            1 => "Party B",
-            2 => "Party C",
+            // The reference alliance windows carry no title
+            // (artifacts/parity-survey-61fc/w6/pairs/c-al11r.png).
             _ => "",
         };
         if **text != want {
