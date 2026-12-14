@@ -7237,6 +7237,20 @@ fn party_invitation_decodes_the_inviter_name() {
 }
 
 #[test]
+fn party_invitation_text_follows_the_kind_byte() {
+    let mut body = party_invitation_body();
+    assert_eq!(
+        party_invitation_text(&body, "Launchtwo"),
+        "Launchtwo invites you to join a party."
+    );
+    body[7] = 5;
+    assert_eq!(
+        party_invitation_text(&body, "Launchtwo"),
+        "Launchtwo invites you to form an alliance with their party."
+    );
+}
+
+#[test]
 fn party_standard_messages_use_reference_text() {
     // s2c 0x009 body from the leader capture: UniqueNo 5, ActIndex 1024, MesNo 11.
     let declined = [5, 0, 0, 0, 0x00, 0x04, 0x0B, 0x00, 0];

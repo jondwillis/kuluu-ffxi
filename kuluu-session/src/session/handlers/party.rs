@@ -83,7 +83,7 @@ pub(super) fn handle(
                         spans: Vec::new(),
                         channel: ChatChannel::System,
                         sender: "<server>".into(),
-                        text: format!("{inviter} invites you to join a party."),
+                        text: party_invitation_text(sub.data, &inviter),
                         server_ts: 0,
                         relation: None,
                     },
