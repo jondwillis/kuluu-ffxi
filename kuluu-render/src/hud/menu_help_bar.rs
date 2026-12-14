@@ -530,6 +530,9 @@ fn search_entry_help(label: &str) -> &'static str {
 fn root_help_title(label: &str) -> &str {
     match label {
         "Bazaar" => "Set Bazaar",
+        // docs/root-menu-help-observations-20261214.json: the bar title is
+        // "Magic List" while the menu row reads "Magic".
+        "Magic" => "Magic List",
         "Macros" => crate::hud::macro_menu::MACRO_HELP_TITLE,
         label => label,
     }
@@ -1884,6 +1887,10 @@ mod tests {
             root_entry_help("Missions"),
             "View list of current missions."
         );
+        assert_eq!(root_help_title("Magic"), "Magic List");
+        assert_eq!(root_help_title("Bazaar"), "Set Bazaar");
+        assert_eq!(root_help_title("Macros"), "MacroPalette");
+        assert_eq!(root_help_title("Quests"), "Quests");
         assert_eq!(root_entry_help("Quests"), "View list of current quests.");
         assert_eq!(
             root_entry_help("Bazaar"),

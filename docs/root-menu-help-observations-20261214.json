@@ -2,7 +2,7 @@
   "bead": "kuluu-next-zqlo.26",
   "observed": "2026-12-14",
   "reference": "xi-on-anything baseline profile, pin 4cb22de, game 30261102_0, Port San d'Oria (character Shadecheck), 1280x720, cursor walked over every root row with Down on each page; help bar read from internal captures",
-  "note": "Reference row labels: page 1 'Magic List' (menu row 'Magic'), page 2 'Set Bazaar' (Kuluu 'Bazaar'), 'MacroPalette' (Kuluu 'Macros'), 'Communication' truncated to 'Communicatic' in the narrow help title. Row order matches Kuluu.",
+  "note": "Menu list rows in the reference read, page 1: Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map; page 2: Missions, Quests, Key Items, View House, Bazaar, Macros, Config, Help Desk, Current Time, Communication, Shut Down, Log Out (frame build/implement-6f5f-w22/walk/p2_5_ref.png), which match Kuluu's baseline labels. Only the help bar title differs from the row: Magic reads 'Magic List', Bazaar 'Set Bazaar', Macros 'MacroPalette'. help_by_reference_label is keyed by that title.",
   "help_by_reference_label": {
     "Status": "View status.",
     "Equipment": "Equip weapons and armor.",
