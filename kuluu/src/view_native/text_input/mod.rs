@@ -104,9 +104,11 @@ use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
 
 mod slash_apply;
+pub(crate) use slash_apply::apply_core_outcomes;
 use slash_apply::apply_slash_outcome;
 pub(crate) use slash_apply::features::{apply_movement_outcomes, apply_status_menu_outcomes};
 pub(crate) use slash_apply::tooling::apply_diagnostics_outcomes;
+pub use slash_apply::CoreOutcome;
 pub use slash_apply::FeatureOutcomes;
 
 mod trade;

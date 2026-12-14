@@ -21,6 +21,7 @@ impl Plugin for ChatInputPlugin {
                 .before(crate::view_native::command_feedback::CommandFeedbackSet),
         )
         .add_message::<crate::view_native::slash_commands::DiagnosticsOutcome>()
+        .add_message::<super::CoreOutcome>()
         .add_message::<crate::view_native::slash_commands::MovementOutcome>()
         .add_message::<crate::view_native::slash_commands::StatusMenuOutcome>()
         .init_resource::<ChatKeyHandoff>()
@@ -35,6 +36,13 @@ impl Plugin for ChatInputPlugin {
                 .before(super::mouse_nav_dispatch_system)
                 .before(crate::view_native::client_options::OptionCommandSet)
                 .before(crate::view_native::command_feedback::CommandFeedbackSet)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            super::apply_core_outcomes
+                .in_set(crate::view_native::slash_commands::SlashSystems::Apply)
+                .run_if(on_message::<super::CoreOutcome>)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), release_chat_input);
