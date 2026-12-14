@@ -3412,12 +3412,11 @@
   {
    "family": "config",
    "scenario": "Chat Filters row 52 Messages from alter egos: trust speech (mode 210) with the row ON",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.4.1.1",
    "identity": "november",
-   "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked)",
-   "reason": "With the row ON the reference logged no Naji or Shantotto mode 210 line; Kuluu still admitted it. Fix committed on branch fix-w-v41e-alterego (830a2ea8a, chat_filter.rs mode 210 -> C17, unit test); not yet re-verified live.",
-   "reason_class": "needs-fix"
+   "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked); re-trial 2026-12-13 with the fix build (worktree fix-w-v41e-alterego 830a2ea8a): Kuluu row OFF shows trust lines (Kupipi, Excenmille), ON hides them (Ayame logged, not drawn); reference OFF shows (Naji), ON hides (Shantotto); frames build/w-v41e/f/c15m.png c22m.png c37k.png c42k.png",
+   "reason": "With the row ON both clients hide mode 210 trust speech; with it OFF both show it."
   }
  ]
 }
