@@ -45,7 +45,8 @@
   },
   "player_fade": {
     "observation": "The player model colour goes from 0x80808080 to 0x00808080 in 31 frames (about 1.03 s), from 3.214 s. Opacity follows it from 1.0 to 0. Entity +0x12C stays 0x20100000 (bit 26 clear), so the opacity is not forced. The guide colour does not change. Captures show the player gone and the book left from about 4.1 s.",
-    "reading": "The sub0 0x2A colour stage (frame 139, 62 units) targets the player. Kuluu's fade of the player is correct. The open question in docs/survival-guide-departure-routine-hold-20261214.json is resolved: the reference does fade the player.",
+    "reading": "The sub0 0x2A colour stage (frame 139, 62 units) targets the player in this run, and Kuluu fades the player the same way.",
+    "contradiction": "The survey reference captures sg/17-ki-tabs-accept and sg/27-ki-tabs-accept (artifacts/survey-8409-f, 2026-11-28, same build and the same 200 gil option) keep the player drawn through the black. In runs 2 to 5 the player stood on the guide (the guide book overlaps the player's hands, camera heading 0). In sg/17 the player stood 3.5 units away at x 19.5, y -111.5, camera heading -1.57, and the book is not at the player. The condition that selects the fade is not known. kuluu-next-f6s0.20.34 probes the colour at actor +0x660 in the sg/17 position.",
     "timing": "Sub0 starts at departure main frame 4, so the colour stage begins 143 units (2.38 s) after the cue starts. The cue therefore starts about 0.83 s after the Enter key-down, 0.22 s after s2c 0x052."
   },
   "event_black_to_zone": {
@@ -65,6 +66,6 @@
     "player_gone_and_shafts_end": "4.06 s. Reference: shafts gone by 4.13 to 4.31 s.",
     "dim_and_black": "Dim from 5.30 s, black from 6.31 s. Reference: dim from 5.15 to 5.40 s, black from 6.16 to 6.27 s.",
     "after_black": "Black held through the zone change; no lighter frame.",
-    "open": "Blue motes of generator ho00 do not draw in Kuluu (kuluu-next-f6s0.20.32). The 0x052 to cue wait is not modelled (kuluu-next-f6s0.20.33)."
+    "open": "Blue motes of generator ho00 do not draw in Kuluu (kuluu-next-f6s0.20.32). The 0x052 to cue wait is not modelled (kuluu-next-f6s0.20.33). The player fade condition is not known (kuluu-next-f6s0.20.34); this run matched runs 2 to 5 (player on the guide), not the sg/17 position."
   }
 }
