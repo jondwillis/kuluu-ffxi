@@ -94,7 +94,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   Before that, they wait up to 150 s (`KULUU_SESSION_WAIT`) for the server to time out a stale session on the account.
   They exit 2 when a client on this host still runs on the account. `scripts/stale_session.py --credentials FILE` reports the state.
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
-- `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
+- `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits. `check` and Clippy use two light slots of their own (`KULUU_CHECK_SLOTS`).
   Builds run at nice 10 and use every core. Clients preempt them, so builds do not wait for clients.
   Before a timing, motion, audio, or frame-pacing capture, run `python3 scripts/host_capacity.py quiet --actor A --ttl 20m`.
   New builds of other actors then wait. Run `quiet --actor A --end` after the capture; `release` also ends it.

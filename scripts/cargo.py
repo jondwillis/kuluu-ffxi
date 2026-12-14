@@ -7,7 +7,7 @@ import sys
 from build_cache import (apply_daemon_size, build_statistics, environment as cache_environment, events_mark, low_hit_notice,
                          measurement, target_is_fresh)
 import build_storage
-from build_slots import needs_slot, other_slots_idle, slot_count, target_directory
+from build_slots import light_slot_count, needs_slot, other_slots_idle, slot_count, target_directory
 from build_slots import session as slot_session
 from storage_hygiene import ROOT, managed_session
 from cargo_provenance import ProvenanceError, source_session
@@ -30,7 +30,8 @@ def main():
             fresh = measured and target_is_fresh(target_directory(options, environment))
             if measured and slot_count(environment):
                 apply_daemon_size(environment, other_slots_idle(
-                    build_storage.build_lease_directory(build_storage.ROOT), slot_count(environment)))
+                    build_storage.build_lease_directory(build_storage.ROOT), slot_count(environment),
+                    light_slot_count(environment)))
             mark = events_mark(environment) if measured else 0
             try:
                 if guarded:
