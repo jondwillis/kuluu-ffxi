@@ -1,5 +1,5 @@
 // The named-but-unparsed variants (WeightedMesh, PointList, SpellList, Path,
-// AbilityList, WeaponTrace, BumpMap, Blur, UiMenu, UiElementGroup) exist so CLIP_WARN and
+// AbilityList, WeaponTrace, BumpMap, UiMenu, UiElementGroup) exist so CLIP_WARN and
 // the loader's rejected-chunk lists can name a chunk instead of printing an unknown code.
 // Their names follow vekien/xi-model-viewer ui/js/dat/inspect.js SECTION_TYPE_NAMES;
 // ffxi-dat deliberately ships no parser for them yet.
@@ -36,6 +36,8 @@ pub enum ChunkKind {
     AbilityList = 0x53,
     WeaponTrace = 0x54,
     BumpMap = 0x5D,
+    /// A model's fixed-ambient lighting rule; only its flag byte is parsed ([`crate::fixed_light`]).
+    /// The community name Blur does not describe what the reference does with it.
     Blur = 0x5E,
 }
 

@@ -6219,13 +6219,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family indrik (Monoceros 17813923): model, idle, chase-in and melee: body colour (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
-   "reason": "Shape, rear-up and melee motion match, but the reference body is cream and white and the Kuluu body is pale lavender and blue-grey under the same lighting.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.15"
-   ]
+   "status": "matched",
+   "evidence": "docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json (trial); ref 4cb22de1 baseline profile, game 30261102_0; Kuluu debug build of branch implement-f3aa-w4 (exe sha256 72c4b3be30ca...), --menu-profile baseline; local slot 0 Mac mini synthetic provider; chars Surveythrr/Surveythrn; implement-f3aa-w4 2026-12-14",
+   "reason": "Both clients draw a cream body and white mane in idle, chase-in and melee. Kuluu now applies the 0x5E fixed ambient 0x70 grey; chest mane hue 36 vs reference 34, Kuluu about 10 percent brighter."
   },
   {
    "family": "world-render",
