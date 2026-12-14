@@ -983,6 +983,7 @@ pub fn update_target_panel_system(
         GaugePaint::Reference
     };
     let hidden = ent.target_hp_hidden_by_flags()
+        || ent.is_door()
         || crate::nameplate::model_suppresses_name(ent.look.as_ref());
     gauge.apply(!hidden, pct, paint);
 
@@ -1065,11 +1066,25 @@ pub fn pulse_engaged_badge_color_system(
 /// parentheses on a second line for a pet or charmed monster. The kind tag
 /// moves to the optional details line.
 fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
-    let name = ent.name.as_deref().unwrap_or("?");
+    let name = break_after_colon(ent.name.as_deref().unwrap_or("?"));
     match master {
         Some(master) => format!("{name}\n({master})"),
         None => name.to_string(),
     }
+}
+
+/// Door names run a prefix into the place name (`Door:Blacksmiths' Guild`).
+/// The reference wraps after the colon, so a break opportunity follows it.
+fn break_after_colon(name: &str) -> String {
+    let mut out = String::with_capacity(name.len() + 2);
+    let mut chars = name.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        if c == ':' && chars.peek().is_some_and(|n| !n.is_whitespace()) {
+            out.push('\u{200B}');
+        }
+    }
+    out
 }
 
 /// The name of the entity that controls `ent`: the player for the own pet,
@@ -1097,6 +1112,21 @@ fn hp_color(pct: u8) -> Color {
         76..=100 => theme::HEALTH_HIGH,
         26..=75 => theme::HEALTH_MID,
         _ => theme::HEALTH_LOW,
+    }
+}
+
+#[cfg(test)]
+mod header_tests {
+    use super::*;
+
+    #[test]
+    fn a_colon_run_into_a_word_gets_a_break_opportunity() {
+        assert_eq!(
+            break_after_colon("Door:Blacksmiths' Guild"),
+            "Door:\u{200B}Blacksmiths' Guild"
+        );
+        assert_eq!(break_after_colon("Door: Wooden"), "Door: Wooden");
+        assert_eq!(break_after_colon("Mandy"), "Mandy");
     }
 }
 
