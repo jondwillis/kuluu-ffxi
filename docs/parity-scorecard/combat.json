@@ -2127,6 +2127,15 @@
   },
   {
    "family": "combat",
+   "scenario": "Another player's defeat line 'X was defeated by the Y.' colour (mode 44)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19.8",
+   "evidence": "Reference: build/implement-d933-w18/f/e3_ref.png (Shadenative killed by held Forest Funguar, white 255,255,255, mode 44). Kuluu: build/implement-d933-w22/f/e3_kuluu.png, main 66c360e8c build, local slot 0, West Ronfaure, Surveythrr killed by held Forest Funguar while Surveythrn watched; chat mode 44, line drawn white. 2026-12-14 implement-d933-w22",
+   "identity": "november",
+   "reason": "Other-player defeat line draws white in both clients; fix b77e25b81."
+  },
+  {
+   "family": "combat",
    "scenario": "Own defeat: K.O. bar, help text, Time Left, Back to Home Point and Revival prompt after a mob kill",
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
