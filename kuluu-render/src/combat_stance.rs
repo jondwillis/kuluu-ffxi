@@ -1682,6 +1682,7 @@ pub fn ground_remote_movers_system(
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<crate::entity_table::EntityTable>>,
     scene: Option<Res<SceneState>>,
+    elevators: Option<Res<crate::elevators::ZoneElevators>>,
 ) {
     let window = crate::dat_mzb::RemoteGroundWindow::for_zone(
         scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
@@ -1732,6 +1733,20 @@ pub fn ground_remote_movers_system(
             .and_then(|record| record.entity.position_update)
             .is_some_and(|update| update.keeps_server_height)
         {
+            continue;
+        }
+        // The reference draws an actor inside a lift box on the deck, which is not
+        // in the static collision mesh. Bevy y is the wire's negated vertical.
+        let wire = [
+            transform.translation.x,
+            -transform.translation.z,
+            -sample.server_pos.y,
+        ];
+        if let Some(deck) = elevators
+            .as_ref()
+            .and_then(|lifts| lifts.remote_deck_height(wire))
+        {
+            transform.translation.y = -deck;
             continue;
         }
         let xz = Vec2::new(transform.translation.x, transform.translation.z);

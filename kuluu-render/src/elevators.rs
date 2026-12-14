@@ -224,6 +224,18 @@ impl ZoneElevators {
         Some(z + diff.clamp(-step, step))
     }
 
+    /// The deck height a remote actor is drawn at, or `None` when it is not in a
+    /// lift box. The reference draws every other actor inside a shaft box on the
+    /// deck, whatever its server height (`docs/lift-observations.md`, Fort Ghelsba
+    /// riders). `wire` is (x, y, z) with z the vertical, growing down.
+    pub fn remote_deck_height(&self, wire: [f32; 3]) -> Option<f32> {
+        let native = [wire[0], wire[2], wire[1]];
+        self.shafts.iter().find_map(|(four_cc, shaft)| {
+            let y = self.height(*four_cc)?;
+            shaft.rect.contains(native).then_some(y)
+        })
+    }
+
     fn clear_zone_state(&mut self) {
         self.shafts.clear();
         self.heights.clear();
@@ -789,6 +801,38 @@ mod tests {
             None
         );
         assert!(!rider.is_riding());
+    }
+
+    #[test]
+    fn remote_actor_in_the_box_is_drawn_on_the_deck_at_any_height() {
+        let mut lifts = carry_fixture();
+        let cc = u32::from_le_bytes(SHAFT);
+        lifts.set_height(cc, LOWER_FLOOR_Y);
+        // Fort Ghelsba: a server height 2.2 under the resting deck draws on it.
+        assert_eq!(
+            lifts.remote_deck_height(in_box(LOWER_FLOOR_Y + 0.2)),
+            Some(LOWER_FLOOR_Y)
+        );
+        // A server height that lags the moving deck follows the deck.
+        lifts.set_height(cc, -4.0);
+        assert_eq!(lifts.remote_deck_height(in_box(LOWER_FLOOR_Y)), Some(-4.0));
+        lifts.set_height(cc, UPPER_FLOOR_Y);
+        assert_eq!(
+            lifts.remote_deck_height(in_box(LOWER_FLOOR_Y)),
+            Some(UPPER_FLOOR_Y)
+        );
+    }
+
+    #[test]
+    fn remote_actor_outside_the_box_keeps_its_ground() {
+        let mut lifts = carry_fixture();
+        lifts.set_height(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
+        assert_eq!(
+            lifts.remote_deck_height([-70.0, -12.0, UPPER_FLOOR_Y]),
+            None
+        );
+        let empty = ZoneElevators::default();
+        assert_eq!(empty.remote_deck_height(in_box(UPPER_FLOOR_Y)), None);
     }
 
     #[test]
