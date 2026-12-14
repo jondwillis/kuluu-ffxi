@@ -47,8 +47,18 @@
   "kuluu_mapping": {
     "parse": "ffxi-dat parses op 0x3A into ParticleGeneratorDef::ring.",
     "geometry": "kuluu-render particle_sim builds the ring strips from the setup for a distortion-model ring element and emits world-space vertices with the reference diffuse each frame.",
-    "pass": "kuluu-render distortion_ring draws them after post-processing: an exact copy of the frame, a 256x256 linear downsample, then the ring triangles that add min(1, 2 * d.rgb * copy) * alpha to the copied frame in sRGB-encoded space.",
+    "pass": "kuluu-render distortion_ring draws them after post-processing: an exact copy of the frame, a 256x256 linear downsample, then the ring triangles. Each ring fragment computes min(1, encoded scene + min(1, 2 * d.rgb * copy) * alpha) in sRGB-encoded space and returns the linear change. An additive blend adds it to the frame, so HDR values the ring leaves alone stay as drawn.",
     "known_deviations": "No depth test (the pass runs after post-processing, as the 0x22 fan pass does). Overlapping rings in one frame read the same copy and do not accumulate through a second copy."
   },
-  "not_covered": "The mesh class (kind 0x1F with the same bit, Paralyze and Bind meshes) draws the same copy but twice with states not yet decoded. Bind's ring element returns through the same ring routine and uses this contract."
+  "not_covered": "The mesh class (kind 0x1F with the same bit, Paralyze and Bind meshes) draws the same copy but twice with states not yet decoded. Bind's ring element returns through the same ring routine and uses this contract.",
+  "paired_check": {
+    "setup": "Local slot 2, Batallia Downs (105) near !pos -722 -17 113. Kuluu Shadenative (baseline menu profile, commit 299ffbed2 plus the additive ring blend); reference Shadecheck on pinned 4cb22de1, game 30261102_0. synmob at level 50 with spell list 0; castSpell(179) on Shadenative sent from Kuluu. The reference sees Monster -> other PC.",
+    "captures": "burst_capture b1 (299ffbed2, replace-style write) and b13 (additive blend). Reference ScreenCaptureKit 5-15 fps scaled to 640x360; Kuluu key-drive 8-12 fps at 2560x1440. Frames stay out of Git under build/implement-6f5f-w49/.",
+    "method": "Radial profile of mean RGB change against the frame 2.2 s after send, centred on the caster, radius in frame widths, both sides resized to 640x360.",
+    "reference": "b13: purple soft disk around the caster 3.65-3.88 s after send (next frame 4.65 s, ring gone). Change at radius 0.07 is +21/+13/+28 at 3.88 s; under +5 from radius 0.11. b1: purple glow 4.2-4.6 s.",
+    "kuluu_b13": "Purple soft disk around the caster 3.57-4.40 s after send. Its peak moves from radius 0.03 to 0.09 as the element scale grows. Change at 4.06 s is about +35/+22/+34 at radius 0.04-0.07 and +5/+4/+8 at 0.12. No polygon edge and no dark band.",
+    "kuluu_b1": "Ring 4.16-4.49 s with a hard 12-sided edge and a band inside it dimmer than the glow outside. The additive blend in b13 removes both.",
+    "timing": "Impact flash: reference 4.82 s, Kuluu 4.72 s (b13). Ring start 3.65 s against 3.57 s. The reference end lies between 3.88 and 4.65 s; Kuluu ends near 4.40 s.",
+    "not_measured": "One cast on the additive build only: an outside SIGTERM ended both Kuluu launches (exit 143, 20:38:21Z and 20:41:52Z). Kuluu shows a large crystal above the caster 4.06-4.56 s; the reference frame gap 3.88-4.65 s hides whether the reference draws it."
+  }
 }

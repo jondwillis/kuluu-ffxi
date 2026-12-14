@@ -23,13 +23,14 @@ use bevy::mesh::VertexBufferLayout;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     binding_types::{sampler as smp_entry, texture_2d},
-    BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, Buffer, BufferDescriptor,
-    BufferUsages, CachedRenderPipelineId, ColorTargetState, ColorWrites, Extent3d, FilterMode,
-    FragmentState, LoadOp, MultisampleState, Operations, PipelineCache, PrimitiveState,
-    PrimitiveTopology, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
-    Sampler, SamplerBindingType, SamplerDescriptor, ShaderStages, StoreOp, Texture,
-    TextureDescriptor, TextureDimension, TextureFormat, TextureSampleType, TextureUsages,
-    TextureView, TextureViewDescriptor, VertexFormat, VertexState, VertexStepMode,
+    BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BlendComponent,
+    BlendFactor, BlendOperation, BlendState, Buffer, BufferDescriptor, BufferUsages,
+    CachedRenderPipelineId, ColorTargetState, ColorWrites, Extent3d, FilterMode, FragmentState,
+    LoadOp, MultisampleState, Operations, PipelineCache, PrimitiveState, PrimitiveTopology,
+    RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor, Sampler,
+    SamplerBindingType, SamplerDescriptor, ShaderStages, StoreOp, Texture, TextureDescriptor,
+    TextureDimension, TextureFormat, TextureSampleType, TextureUsages, TextureView,
+    TextureViewDescriptor, VertexFormat, VertexState, VertexStepMode,
 };
 use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy::render::view::{ExtractedView, ViewTarget};
@@ -231,6 +232,7 @@ fn pipeline_descriptor(
     format: TextureFormat,
     (vs, fs): (&'static str, &'static str),
     buffers: Vec<VertexBufferLayout>,
+    blend: Option<BlendState>,
 ) -> RenderPipelineDescriptor {
     RenderPipelineDescriptor {
         label: Some(label.into()),
@@ -246,10 +248,9 @@ fn pipeline_descriptor(
             shader: shader.clone(),
             entry_point: Some(fs.into()),
             shader_defs: Vec::new(),
-            // The ring pass composes the add itself from the frame copy, so no pass blends.
             targets: vec![Some(ColorTargetState {
                 format,
-                blend: None,
+                blend,
                 write_mask: ColorWrites::ALL,
             })],
         }),
@@ -265,6 +266,21 @@ fn pipeline_descriptor(
         zero_initialize_workgroup_memory: true,
     }
 }
+
+/// The ring shader returns the change to each pixel, so the frame keeps any value the add
+/// leaves alone, including HDR values above 1. Alpha stays as drawn.
+const RING_BLEND: BlendState = BlendState {
+    color: BlendComponent {
+        src_factor: BlendFactor::One,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::Add,
+    },
+    alpha: BlendComponent {
+        src_factor: BlendFactor::Zero,
+        dst_factor: BlendFactor::One,
+        operation: BlendOperation::Add,
+    },
+};
 
 fn ring_vertex_layout() -> VertexBufferLayout {
     VertexBufferLayout::from_vertex_formats(
@@ -346,6 +362,7 @@ fn draw_distortion_rings(
                 format,
                 ("vs_full", "fs_copy"),
                 full(),
+                None,
             )),
             pipeline_cache.queue_render_pipeline(pipeline_descriptor(
                 "distortion_ring_down",
@@ -354,6 +371,7 @@ fn draw_distortion_rings(
                 format,
                 ("vs_full", "fs_down"),
                 full(),
+                None,
             )),
             pipeline_cache.queue_render_pipeline(pipeline_descriptor(
                 "distortion_ring_draw",
@@ -362,6 +380,7 @@ fn draw_distortion_rings(
                 format,
                 ("vs_ring", "fs_ring"),
                 vec![ring_vertex_layout()],
+                Some(RING_BLEND),
             )),
         );
         *pipe_state = Some((format, ids));

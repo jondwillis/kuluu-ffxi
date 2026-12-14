@@ -69,7 +69,8 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
 }
 
 // The reference adds min(1, 2 * diffuse.rgb * copy) * min(1, 4 * diffuse.a * copy.a) to the
-// stored bytes. The Kuluu target is linear, so the add runs on sRGB-encoded values.
+// stored bytes. The Kuluu target is linear, so the add runs on sRGB-encoded values. The shader
+// returns the linear change, and the pipeline adds it to the frame.
 @fragment
 fn fs_ring(in: RingOut) -> @location(0) vec4f {
     let dst = textureLoad(frame_tex, vec2<i32>(in.pos.xy), 0i);
@@ -77,9 +78,9 @@ fn fs_ring(in: RingOut) -> @location(0) vec4f {
     let src = textureSampleLevel(small_tex, copy_sampler, uv, 0.0);
     let d = clamp(in.diffuse, vec4f(0.0), vec4f(1.0));
     let src_g = encode_srgb(clamp(src.rgb, vec3f(0.0), vec3f(1.0)));
-    let dst_g = encode_srgb(clamp(dst.rgb, vec3f(0.0), vec3f(1.0)));
+    let base = clamp(dst.rgb, vec3f(0.0), vec3f(1.0));
     let color = min(COLOR_GAIN * d.rgb * src_g, vec3f(1.0));
     let alpha = min(ALPHA_GAIN * d.a * COPY_ALPHA, 1.0);
-    let out_g = min(dst_g + color * alpha, vec3f(1.0));
-    return vec4f(srgb_to_linear(out_g), dst.a);
+    let out_g = min(encode_srgb(base) + color * alpha, vec3f(1.0));
+    return vec4f(max(srgb_to_linear(out_g) - base, vec3f(0.0)), 0.0);
 }
