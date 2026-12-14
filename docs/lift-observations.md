@@ -38,7 +38,26 @@ Data that does not decide direction:
 - `ElevatorTravel` stage arguments: zero apart from delay and length.
 - Deck placement: the Palborough deck and the Metalworks `@6l1` deck are authored at the lower floor, the Metalworks `@6l0` deck at the upper floor.
 
+## Fort Ghelsba riders
+
+Evidence: pin `4cb22de`, game `30261102_0`, baseline profile, local LandSandBoat server, 2026-12-14.
+Characters Surveythrr (reference) and Surveythrn (Kuluu) stood on the `@3x0` deck at the lower floor, z -28.007.
+A lever pull changed the platform from 10 to 11. Readings: the reference `FFXI_MOTIONLOG` and paired frames.
+
+- The reference rider rose linearly by 0.1343 a frame for 180 frames (6.11 s), from z -28.007 to -52.186.
+  This is a third of the Metalworks first-ascent rate (0.3982 a frame).
+- The reference camera stayed in chase: eye about 1.06 above the feet and 2.46 behind, through the ride and at the top stop.
+- The reference drew the other rider on the deck beside the player at the top stop.
+  Its actor position readback for that rider stayed at z -25.83, so the readback is not the drawn height for a lift rider.
+- A second ride ran the deck down from the upper floor with Surveythrr on it. Surveythrn stood inside the box on the pit floor, z -25.83.
+  At the lower stop the reference drew Surveythrn on the deck at z -28.007, 2.2 above its server height.
+- Rule for other actors: the reference draws every other actor inside a shaft box at the deck height, whatever its server height.
+  Both rides fit: 26.4 below the deck at the top stop, and 2.2 below it at the lower stop.
+
 ## Open questions
 
 - Travel start: Palborough `mv10` waits 480 frames before its 480-frame travel; `mv01` travels at once. The reference start delay was not timed.
-- Lifts in Davoi, Fort Ghelsba and Pso'Xja were not observed.
+- Lifts in Davoi and Pso'Xja were not observed.
+- Rider rate: the Fort Ghelsba ride (6.11 s) is shorter than its `mv01` travel stage (6.67 s), and Metalworks riders move faster than their decks.
+  No single rule from the deck motion explains both yet.
+- Own player in the box but off the deck: not observed. Kuluu boards it only within 1.5 of the deck.
