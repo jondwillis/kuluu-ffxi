@@ -13,6 +13,7 @@ use kuluu_render::ParityValue;
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct FeatureOutcomes<'w> {
     diagnostics: MessageWriter<'w, DiagnosticsOutcome>,
+    core: MessageWriter<'w, CoreOutcome>,
     movement: MessageWriter<'w, MovementOutcome>,
     status_menus: MessageWriter<'w, StatusMenuOutcome>,
 }
@@ -112,6 +113,98 @@ pub(super) fn apply_slash_outcome(
         outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
         return SlashApplyReceipt::default();
     }
+    if attack_on.is_some() {
+        // The editor arms the engaged menu from the receipt, so a positive
+        // attack submission applies before the call returns.
+        return apply_core_outcome(
+            outcome,
+            attack_on,
+            CoreCtx {
+                target,
+                cmd_tx,
+                scene_state,
+                bindings,
+                keybinds_state,
+                #[cfg(unix)]
+                agent_paused,
+                session_event_tx,
+                slash_writers,
+            },
+        );
+    }
+    outcomes.core.write(CoreOutcome(outcome));
+    SlashApplyReceipt::default()
+}
+
+/// A parsed outcome the chat editor leaves for [`apply_core_outcomes`].
+#[derive(Message, Debug)]
+pub struct CoreOutcome(pub SlashOutcome);
+
+/// Applies the outcomes written this frame, after the chat editor parsed its line.
+pub(crate) fn apply_core_outcomes(
+    mut messages: ResMut<Messages<CoreOutcome>>,
+    cmd_tx: Res<CommandTx>,
+    mut target: ResMut<Target>,
+    mut scene_state: ResMut<SceneState>,
+    mut bindings: ResMut<Bindings>,
+    mut keybinds_state: ResMut<KeybindsStateRes>,
+    session_gates: SessionGates,
+    mut slash_writers: SlashWriters,
+) {
+    let before = target.id;
+    for CoreOutcome(outcome) in messages.drain() {
+        apply_core_outcome(
+            outcome,
+            None,
+            CoreCtx {
+                target: target.bypass_change_detection(),
+                cmd_tx: &cmd_tx.0,
+                scene_state: &mut scene_state,
+                bindings: &mut bindings,
+                keybinds_state: &mut keybinds_state,
+                #[cfg(unix)]
+                agent_paused: session_gates.agent_paused.as_deref(),
+                session_event_tx: session_gates.session_event_tx.as_deref(),
+                slash_writers: &mut slash_writers,
+            },
+        );
+    }
+    if target.id != before {
+        target.set_changed();
+    }
+}
+
+/// The state a core outcome reads and writes.
+struct CoreCtx<'a, 'w, 's> {
+    target: &'a mut Target,
+    cmd_tx: &'a Sender<AgentCommand>,
+    scene_state: &'a mut SceneState,
+    bindings: &'a mut Bindings,
+    keybinds_state: &'a mut KeybindsStateRes,
+    #[cfg(unix)]
+    agent_paused: Option<&'a crate::view_native::AgentPaused>,
+    session_event_tx: Option<&'a crate::view_native::SessionEventTx>,
+    slash_writers: &'a mut SlashWriters<'w, 's>,
+}
+
+fn apply_core_outcome(
+    outcome: SlashOutcome,
+    attack_on: Option<u32>,
+    ctx: CoreCtx,
+) -> SlashApplyReceipt {
+    let CoreCtx {
+        target,
+        cmd_tx,
+        scene_state,
+        bindings,
+        keybinds_state,
+        #[cfg(unix)]
+        agent_paused,
+        session_event_tx,
+        slash_writers,
+    } = ctx;
+    #[cfg(not(unix))]
+    let _ = session_event_tx;
     let mut receipt = SlashApplyReceipt::default();
     let Some(outcome) = game::apply_game_outcome(
         outcome,
