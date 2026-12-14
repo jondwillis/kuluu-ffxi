@@ -375,7 +375,7 @@
    "bead": "kuluu-next-zqlo.28",
    "identity": "november",
    "scenario": "Synergy furnace: Difficulty line with light and dark element icons and costs",
-   "evidence": "docs/synergy-dialog-icon-observations.json (second_launch); paired frames build/implement-6f5f-w24/f/k1_ref.png and k1_kuluu.png",
+   "evidence": "docs/synergy-dialog-icon-observations.json (second_launch); paired frames build/implement-6f5f-w24/f/k1_ref.png and k1_kuluu.png; re-checked in fourth_launch at 33ced044a: icon-to-value gap 2.5 and 4 px Kuluu, 3 and 1 px reference, pitch 16 px both",
    "reason": "Synergy rank, Objective and Difficulty lines match in text, order and icon order; the item preview box is tracked by the Commence step objective row."
   },
   {
@@ -455,6 +455,15 @@
    "bead": "kuluu-next-f6s0.27.1",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png artifacts/parity-survey-61fc/w16/pairs/sv2-crop.png artifacts/parity-survey-61fc/w16/pairs/sv3.png",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Item description with an element icon (Pork cutlet, Items menu help): icon sits against its value",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.28",
+   "evidence": "docs/synergy-dialog-icon-observations.json (fourth_launch); Kuluu baseline at 33ced044a, local slot 2, reference build/reference-november; frames build/w31/f *_ref and *_kuluu, local only",
+   "identity": "november",
+   "reason": "Text, order, wrap and line pitch (16 px) match. The fire icon sits against '+20' in both: gap about 3 px reference, 2.5 px Kuluu, after the one-cell inline icon box. Icon art is a tinted glyph against multi-tone art, within tolerance."
   },
   {
    "family": "content",

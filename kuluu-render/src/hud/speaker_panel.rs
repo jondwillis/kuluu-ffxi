@@ -25,7 +25,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine};
 use super::chat_log_settings::ChatLogSettings;
 use super::chat_panel::{
     line_runs, sync_row_spans, ActiveChatTab, ChatPalette, ChatPanel, ChatPanelDecay, ChatRowSpan,
-    ZoneEntry,
+    ChatSpanItem, ZoneEntry,
 };
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD};
 use super::style::{self, theme};
@@ -310,7 +310,7 @@ pub(crate) fn present_speaker_panel(
     mut frames: Query<(&ComputedNode, &mut Node, &Children), With<SpeakerFrame>>,
     mut rows: Query<(&SpeakerRow, &Children, &mut Node), Without<SpeakerFrame>>,
     bodies: Query<Option<&Children>, With<SpeakerRowBody>>,
-    mut spans: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+    mut spans: Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
     for (mut speaker, panel_children) in &mut panels {
         let Some(frame) = panel_children.iter().find(|child| frames.contains(*child)) else {

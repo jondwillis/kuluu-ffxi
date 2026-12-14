@@ -145,17 +145,7 @@ mod tests {
             .query_filtered::<Entity, With<EventSubtitle>>()
             .single(world)
             .unwrap();
-        let spans: Vec<(String, Color)> = world
-            .get::<Children>(root)
-            .unwrap()
-            .iter()
-            .map(|k| {
-                (
-                    world.get::<TextSpan>(k).unwrap().0.clone(),
-                    world.get::<TextColor>(k).unwrap().0,
-                )
-            })
-            .collect();
+        let spans = crate::hud::icon_cell::drawn_runs(world, root);
         assert_eq!(world.get::<Text>(root).unwrap().0, "Difficulty: ");
         assert_eq!(
             spans,

@@ -152,6 +152,17 @@ class ClientProfileTests(unittest.TestCase):
             self.assertTrue(env['FFXI_AGENT_LISTEN'].endswith('.sock'))
             self.assertTrue(env['FFXI_KEY_DRIVE'].isdigit())
 
+    def test_a_deep_checkout_moves_the_agent_socket_to_a_short_path(self):
+        default_sockets = LAUNCHER['default_sockets']
+        with tempfile.TemporaryDirectory() as temp:
+            for root, deep in ((Path(temp), False), (Path(temp) / ('d' * 90), True)):
+                env = {'BEADS_ACTOR': 'implement-6f5f-w31'}
+                with patch.dict(default_sockets.__globals__, {'ROOT': root}):
+                    default_sockets(env, stream=open(os.devnull, 'w'))
+                path = env['FFXI_AGENT_LISTEN']
+                self.assertLessEqual(len(os.fsencode(path)), 103)
+                self.assertEqual(path.startswith(str(root / 'build')), not deep)
+
     def test_focus_launch_holds_the_lease_and_tags_the_title(self):
         main = LAUNCHER['main']
         held = []

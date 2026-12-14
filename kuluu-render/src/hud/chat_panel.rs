@@ -105,6 +105,7 @@ impl Plugin for ChatPanelPlugin {
         );
         #[cfg(not(target_arch = "wasm32"))]
         app.add_message::<crate::audio::SfxEvent>();
+        crate::hud::icon_cell::add_icon_cells(app);
         app.init_resource::<ActiveChatTab>()
             .init_resource::<ChatLogSettings>()
             .init_resource::<ChatAutoSwitch>()
@@ -531,7 +532,7 @@ pub struct ChatRow {
 #[derive(Component)]
 pub struct ChatRowBody;
 
-#[derive(Component)]
+#[derive(Component, Clone)]
 pub struct ChatRowSpan;
 
 // .agents/skills/retail-observe/references/2026-09-14-chat-windows.md Observed
@@ -883,7 +884,7 @@ pub fn update_chat_panel(
         ),
         With<ChatRowBody>,
     >,
-    mut span_q: Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+    mut span_q: Query<ChatSpanItem, With<ChatRowSpan>>,
     (graphics, palette, log_settings, holds): (
         Res<GraphicsSettings>,
         Option<Res<ChatPalette>>,
@@ -1139,47 +1140,37 @@ pub fn update_chat_panel(
     }
 }
 
-/// Writes `segments` into the body's span children and spawns the missing ones.
+/// The span query that [`sync_row_spans`] writes through.
+pub(crate) type ChatSpanItem = crate::hud::icon_cell::RunChild;
+
+/// Writes `segments` into the body's children through
+/// [`crate::hud::icon_cell::sync_line_runs`]. A segment that is one element
+/// icon cell becomes an icon box, so the value after it sits against it.
 pub(crate) fn sync_row_spans(
     commands: &mut Commands,
     body_child: Entity,
     span_children: Option<&Children>,
     segments: &[(String, Color)],
-    span_q: &mut Query<(&mut TextSpan, &mut TextColor), With<ChatRowSpan>>,
+    span_q: &mut Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
-    for (i, span_child) in span_children
-        .into_iter()
-        .flat_map(|children| children.iter())
-        .enumerate()
-    {
-        let Ok((mut span_text, mut span_color)) = span_q.get_mut(span_child) else {
-            continue;
-        };
-        let (want_text, want_color): (&str, Color) = segments
-            .get(i)
-            .map(|(t, c)| (t.as_str(), *c))
-            .unwrap_or(("", theme::TEXT));
-        if span_text.as_str() != want_text {
-            **span_text = want_text.to_string();
-        }
-        if span_color.0 != want_color {
-            span_color.0 = want_color;
-        }
-    }
-    let existing = span_children.map_or(0, |children| children.len());
-    if segments.len() > existing {
-        commands.entity(body_child).with_children(|body| {
-            for (text, color) in segments.iter().skip(existing) {
-                body.spawn((
-                    ChatRowSpan,
-                    TextSpan::new(text.clone()),
-                    style::text_font(style::text_size::BODY),
-                    LineHeight::Px(FALLBACK_ROW_PX),
-                    TextColor(*color),
-                ));
-            }
-        });
-    }
+    use crate::hud::icon_cell::{sync_line_runs, LineRun, RunStyle};
+    let runs: Vec<LineRun> = segments
+        .iter()
+        .map(|(text, color)| LineRun::from_segment(text, *color))
+        .collect();
+    let style = RunStyle {
+        font: style::text_font(style::text_size::BODY),
+        line_height: LineHeight::Px(FALLBACK_ROW_PX),
+    };
+    sync_line_runs(
+        commands,
+        body_child,
+        span_children,
+        &runs,
+        ChatRowSpan,
+        &style,
+        span_q,
+    );
 }
 
 /// Counts lines the panel accepts among those that arrived since `decay`
@@ -2414,6 +2405,7 @@ mod tests {
 
     fn configure_chat_layout_fixture(app: &mut App) {
         use std::time::Duration;
+        crate::hud::icon_cell::add_icon_cells(app);
         app.init_resource::<SceneState>()
             .init_resource::<GraphicsSettings>()
             .init_resource::<ActiveChatTab>()
@@ -4062,6 +4054,59 @@ mod tests {
         assert_eq!(heights[0], heights[2]);
         assert!(heights[1] >= 2.0 * heights[0]);
         assert!(heights[0] < 1.5 * FALLBACK_ROW_PX, "{heights:?}");
+    }
+
+    /// A row lays an element icon out as one cell, 16/9 of a digit, with the
+    /// value against it, and keeps the height and baseline of a plain row.
+    #[test]
+    fn an_icon_row_is_one_cell_wide_and_keeps_the_row_box() {
+        use crate::hud::icon_cell::tests::glyph_cell_left;
+        use crate::ui_font::ElementIcon;
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        let fire = char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE)).unwrap();
+        let line = |text: String| ChatLine {
+            channel: ChatChannel::Say,
+            text,
+            ..default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat =
+            vec![line(format!("{fire}99")), line("..99".into())];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let mut laid_out = Vec::new();
+        for (row, children, node) in rows.iter(world) {
+            for child in children.iter() {
+                if let Ok(info) = bodies.get(world, child) {
+                    if !info.glyphs.is_empty() {
+                        laid_out.push((row.slot, info.clone(), node.size().y));
+                    }
+                }
+            }
+        }
+        laid_out.sort_by_key(|(_, info, _)| info.inline_boxes.len());
+        let [(_, plain, plain_height), (_, icon, icon_height)] = &laid_out[..] else {
+            panic!("{} rows", laid_out.len());
+        };
+        assert_eq!(icon_height, plain_height, "the row grew");
+        assert_eq!((plain.inline_boxes.len(), icon.inline_boxes.len()), (0, 1));
+        let cell = icon.inline_boxes[0].2;
+        let digit = style::MONO_ADVANCE_EM * crate::hud::icon_cell::tests::body_px();
+        assert!(
+            (cell.width() - digit * ElementIcon::CELL_DIGITS).abs() < 0.6,
+            "cell {cell:?} digit {digit}"
+        );
+        let value = glyph_cell_left(icon, 0);
+        assert!((value.x - cell.max.x).abs() < 0.6, "{value} {cell:?}");
+        let plain_value = glyph_cell_left(plain, 2);
+        assert!((value.y - plain_value.y).abs() < 0.01, "the baseline moved");
     }
 
     #[test]

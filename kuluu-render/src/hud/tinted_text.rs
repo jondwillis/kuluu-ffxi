@@ -7,6 +7,9 @@
 
 use bevy::prelude::*;
 
+use bevy::text::LineHeight;
+
+use crate::hud::icon_cell::{add_icon_cells, sync_line_runs, LineRun, RunChild, RunStyle};
 use crate::hud::style::theme;
 use crate::ui_font::{tint_runs, TextRun};
 
@@ -31,8 +34,8 @@ impl std::ops::DerefMut for TintedText {
     }
 }
 
-/// A span that [`sync_tinted_text`] spawned under a [`TintedText`] root.
-#[derive(Component)]
+/// A span or icon that [`sync_tinted_text`] spawned under a [`TintedText`] root.
+#[derive(Component, Clone)]
 pub struct TintedSpan;
 
 /// Adds [`sync_tinted_text`]. Each consumer plugin adds it through
@@ -41,6 +44,7 @@ pub struct TintedTextPlugin;
 
 impl Plugin for TintedTextPlugin {
     fn build(&self, app: &mut App) {
+        add_icon_cells(app);
         app.add_systems(
             PostUpdate,
             sync_tinted_text.before(bevy::ui::UiSystems::Content),
@@ -72,18 +76,27 @@ type TintedRoot = (
     &'static TintedText,
     Option<&'static TextColor>,
     Option<&'static TextFont>,
+    Option<&'static LineHeight>,
     Option<&'static Children>,
 );
 
-/// Sets each changed root to its leading text run and one span for each
-/// later run. A text without an element icon stays whole in the root.
+/// Sets each changed root to its leading text run, and its children to the
+/// later runs through [`sync_line_runs`]. A text without an element icon
+/// stays whole in the root. The children take the root's font and line
+/// height, so an icon line keeps the pitch of the other lines.
 pub fn sync_tinted_text(
     mut commands: Commands,
-    roots: Query<TintedRoot, Or<(Changed<TintedText>, Changed<TextColor>)>>,
+    roots: Query<
+        TintedRoot,
+        (
+            Or<(Changed<TintedText>, Changed<TextColor>)>,
+            Without<TintedSpan>,
+        ),
+    >,
     mut texts: Query<&mut Text>,
-    spans: Query<(), With<TintedSpan>>,
+    mut spans: Query<RunChild, With<TintedSpan>>,
 ) {
-    for (entity, source, color, font, children) in &roots {
+    for (entity, source, color, font, line_height, children) in &roots {
         let base = color.map_or(theme::TEXT, |color| color.0);
         let mut runs = tint_runs(source);
         let root = match runs.first() {
@@ -98,28 +111,31 @@ pub fn sync_tinted_text(
                 text.0 = root;
             }
         }
-        for child in children.into_iter().flatten() {
-            if spans.contains(*child) {
-                commands.entity(*child).despawn();
-            }
-        }
-        let font = font.cloned().unwrap_or_default();
-        for run in runs {
-            let (text, tint) = match run {
-                TextRun::Text(text) => (text, base),
-                TextRun::Element(icon) => (icon.cell(), theme::element_icon(icon)),
-            };
-            commands.entity(entity).with_child((
-                TintedSpan,
-                TextSpan::new(text),
-                font.clone(),
-                TextColor(tint),
-            ));
-        }
+        let runs: Vec<LineRun> = runs
+            .into_iter()
+            .map(|run| match run {
+                TextRun::Text(text) => LineRun::Text(text, base),
+                TextRun::Element(icon) => LineRun::Icon(icon),
+            })
+            .collect();
+        let style = RunStyle {
+            font: font.cloned().unwrap_or_default(),
+            line_height: line_height.copied().unwrap_or_default(),
+        };
+        sync_line_runs(
+            &mut commands,
+            entity,
+            children,
+            &runs,
+            TintedSpan,
+            &style,
+            &mut spans,
+        );
     }
 }
 
-/// The whole text drawn for `root`: its own text and its spans.
+/// The whole text drawn for `root`: its own text, its spans, and each icon
+/// as its [`crate::ui_font::ElementIcon::cell`].
 #[cfg(test)]
 pub(crate) fn drawn_text(world: &World, root: Entity) -> String {
     let mut out = world
@@ -129,6 +145,8 @@ pub(crate) fn drawn_text(world: &World, root: Entity) -> String {
     for child in world.get::<Children>(root).into_iter().flatten() {
         if let Some(span) = world.get::<TextSpan>(*child) {
             out.push_str(&span.0);
+        } else if let Some(icon) = world.get::<crate::hud::icon_cell::IconCell>(*child) {
+            out.push_str(&icon.0.cell());
         }
     }
     out
@@ -146,18 +164,7 @@ mod tests {
     }
 
     fn span_colours(app: &App, root: Entity) -> Vec<(String, Color)> {
-        let world = app.world();
-        world
-            .get::<Children>(root)
-            .into_iter()
-            .flatten()
-            .filter_map(|k| {
-                Some((
-                    world.get::<TextSpan>(*k)?.0.clone(),
-                    world.get::<TextColor>(*k)?.0,
-                ))
-            })
-            .collect()
+        crate::hud::icon_cell::drawn_runs(app.world(), root)
     }
 
     #[test]
