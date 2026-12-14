@@ -492,12 +492,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Mount list with an owned mount and summoning it",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.29.28",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.77",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref a3_ref, w2_ref, w6_ref); Kuluu build/implement-6f5f-w14/kul/m4_worktree_kuluu.png, m5_mounted_worktree_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, after !addallmounts): still differs. Kuluu now enables the Mount row, but Enter opens no list and no refusal. Reference opens Chocobo to Moogle with Option Sort Manual; in San d'Oria it refuses with 'That action cannot be used in this area.', in West Ronfaure it mounts a chocobo. 2026-12-12 w32: reference Enter on Chocobo sends c2s 0x01A (category 0x1A); San d'Oria refusal is server text via s2c 0x029; see docs/mount-petcommand-observation-implement-0013-w32-20261212.json."
+   "reason": "2026-12-14 implement-6f5f-w14, Kuluu baseline worktree build (branch worktree-agent-a1191f641356faedc), local slot 0, West Ronfaure after !addallmounts: the Mount list now opens in the lower-left catalogue panel with Chocobo..Moogle in the reference order, help Calls forth your personal chocobo., Option + :Sort Manual and Next 0:00; Enter on Chocobo mounts (status 5, 44m icon) and returns to the Abilities submenu on Mount. Earlier main-build check showed the San d'Oria refusal. Remaining difference: the row icons are blank; the reference draws Magico2w paw frames 86/87 and Kuluu cannot draw Magico2w material [1,0,2,2] yet (kuluu-next-zdd.29.77)."
   },
   {
    "family": "menus-level-2",

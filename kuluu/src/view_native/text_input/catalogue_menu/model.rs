@@ -804,26 +804,51 @@ pub(super) fn pet_ordinal_origin(ordinal: u16) -> (AbilityCategory, u16) {
 
 /// The Mount list rows, one per owned mount in mount number order. A mount
 /// the install has no name or help line for gets no row. The row carries the
-/// mount number as its action.
+/// mount number as its action. `icon` gives each mount's icon frame; a row
+/// without one gets no icon.
+///
+/// The frame is in Magico2w: the reference drew the yellow and red paws that
+/// Magico2w holds at frames 86 and 87, while Magiconw holds spell art there
+/// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json,
+/// `row_icons_identified`). The reference was observed with the alternate
+/// icon option only; the primary selector repeats the frame number without
+/// evidence for that option.
 pub(super) fn mount_rows<'a>(
     text: impl Fn(u8) -> Option<(&'a str, &'a str)>,
+    icon: impl Fn(u8) -> Option<u16>,
     owned: &[u8],
-) -> Vec<MenuProviderRow> {
+) -> CategoryRows {
     let mut owned = owned.to_vec();
     owned.sort_unstable();
     owned.dedup();
-    owned
-        .into_iter()
-        .filter_map(|mount_id| {
-            let (name, help) = text(mount_id)?;
-            Some(row(
-                u64::from(mount_id),
-                name,
-                help,
-                MenuRowAction::Domain(MenuActionId(u64::from(mount_id))),
-            ))
-        })
-        .collect()
+    let (mut rows, mut icons) = (Vec::new(), std::collections::BTreeMap::new());
+    for mount_id in owned {
+        let Some((name, help)) = text(mount_id) else {
+            continue;
+        };
+        let entry_row = row(
+            u64::from(mount_id),
+            name,
+            help,
+            MenuRowAction::Domain(MenuActionId(u64::from(mount_id))),
+        );
+        let base = ffxi_dat::catalogue_icons::MAGICO2W_SELECTOR_BASE;
+        if let Some((frame, alternate)) =
+            icon(mount_id).and_then(|frame| Some((frame, base.checked_add(frame)?)))
+        {
+            let selectors = ffxi_dat::catalogue_icons::CatalogueIconSelectors {
+                primary: frame,
+                alternate,
+            };
+            icons.insert(entry_row.id, selectors);
+        }
+        rows.push(entry_row);
+    }
+    CategoryRows {
+        rows,
+        icons,
+        groups: Vec::new(),
+    }
 }
 
 pub(super) struct CategoryRows {

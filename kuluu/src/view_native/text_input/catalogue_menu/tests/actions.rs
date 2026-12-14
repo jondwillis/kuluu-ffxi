@@ -875,8 +875,11 @@ pub(super) fn mount_rows_follow_mount_number_order_with_help() {
         let at = usize::from(id);
         Some((*names.get(at)?, *help.get(at)?))
     };
+    // Chocobo has its own icon; Tiger has none in this table.
+    let icon = |id: u8| [Some(86), Some(87), None][usize::from(id).min(2)];
     // Unsorted, repeated and uninstalled mount numbers.
-    let rows = mount_rows(text, &[2, 0, 1, 0, 60]);
+    let built = mount_rows(text, icon, &[2, 0, 1, 0, 60]);
+    let rows = &built.rows;
     let shown: Vec<_> = rows
         .iter()
         .map(|r| (r.label.as_str(), r.help.as_str()))
@@ -894,7 +897,14 @@ pub(super) fn mount_rows_follow_mount_number_order_with_help() {
         [0, 1, 2].map(|id| MenuRowAction::Domain(MenuActionId(id)))
     );
     assert!(rows.iter().all(|r| r.enabled));
-    assert!(mount_rows(text, &[]).is_empty());
+    let icons: Vec<_> = built
+        .icons
+        .iter()
+        .map(|(id, selectors)| (id.0, selectors.primary, selectors.alternate))
+        .collect();
+    assert_eq!(icons, [(0, 86, 1086), (1, 87, 1087)]);
+    assert!(built.groups.is_empty());
+    assert!(mount_rows(text, icon, &[]).rows.is_empty());
 }
 
 pub(super) fn mount_scene() -> SceneState {

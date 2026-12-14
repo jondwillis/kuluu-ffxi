@@ -13,6 +13,7 @@
       "path": "Commands > Abilities (Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command) > Mount",
       "rows": ["Chocobo", "Raptor", "Tiger", "Crab", "Red Crab", "Bomb", "Sheep", "Morbol", "Crawler", "Fenrir", "Beetle", "Moogle"],
       "row_icons": "one small crown-like icon per row, the same icon on every row",
+      "row_icons_identified": "2026-12-14 implement-6f5f-w14: a closer crop of a3_ref shows paws, yellow on Chocobo and red on the other rows. The 84.DAT integer field gives 86 (Chocobo) and 87 (Raptor, Tiger). Magico2w frames 86 and 87 (ROM/324/95.DAT, 16x16) decode to a yellow paw and a red paw; Magiconw frame 86 is the Cure orb. The list therefore draws Magico2w frame <integer field> with the alternate icon option.",
       "help_line": "Abilities | Calls forth your personal chocobo. (on Chocobo); on the submenu Mount row: Call forth your mount.",
       "counters": "bottom-right Next 0:00 on the list",
       "option_panel": "top-right Option '+ :Sort' with Manual",

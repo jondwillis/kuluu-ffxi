@@ -11,6 +11,10 @@ const COMMAND_SECTION_NAME: [u8; 4] = *b"comm";
 const COMMAND_SECTION_KIND: u8 = 83;
 const COMMAND_RECORD_WIDTH: usize = 48;
 
+/// An alternate selector at or above this value names a Magico2w frame,
+/// counted from this base.
+pub const MAGICO2W_SELECTOR_BASE: u16 = 1000;
+
 /// The original choice must be supplied; no default setting is inferred.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CatalogueIconOption {
@@ -61,12 +65,13 @@ impl CatalogueIconSelectors {
             (CatalogueIconOption::Primary, _) | (CatalogueIconOption::Alternate, u16::MAX) => {
                 (CatalogueIconFamily::Magiconw, self.primary)
             }
-            (CatalogueIconOption::Alternate, alternate) if alternate < 1000 => {
+            (CatalogueIconOption::Alternate, alternate) if alternate < MAGICO2W_SELECTOR_BASE => {
                 (CatalogueIconFamily::Magiconw, alternate)
             }
-            (CatalogueIconOption::Alternate, alternate) => {
-                (CatalogueIconFamily::Magico2w, alternate - 1000)
-            }
+            (CatalogueIconOption::Alternate, alternate) => (
+                CatalogueIconFamily::Magico2w,
+                alternate - MAGICO2W_SELECTOR_BASE,
+            ),
         };
         Some(CatalogueIcon { family, frame })
     }

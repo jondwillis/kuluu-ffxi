@@ -39,12 +39,11 @@
   {
    "family": "pets",
    "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref pc1_ref, pc_stay_tgt_ref, pc_stay_ref); Kuluu build/implement-6f5f-w14/kul/p1_mainbuild_kuluu.png, p2_stay_target_kuluu.png, p3_stay_done_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired trial: reference lists Spur..Snarl with icons and help when a pet exists (Stay is job-ability action category 9 id 73); Kuluu shows No abilities available. with a charmed Forest Hare."
+   "reason": "2026-12-14 implement-6f5f-w14, Kuluu baseline main a0babfc47, local slot 0, BST99 with a charmed Forest Hare in West Ronfaure: Pet Command lists Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl in reference order with per-row icons, help (Spur: Grants \"Store TP\" effect to pets.) and Next 0:00. Stay asks Select target of ability.; confirm prints uses Stay. and returns to the Commands root; Heel and Leave also work. Only residual: the reference keeps the Abilities category submenu drawn during the target step; tracked in its own row and Bead kuluu-next-zdd.29.76."
   },
   {
    "family": "pets",
@@ -324,6 +323,16 @@
    "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json pet-no-pet; artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_ref.png, artifacts/implement-d933-w13-f6s0-22/b10_heel_no_pet_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
    "reason": "Both draw the '>> /pet \"Heel\" <me>' echo and the command error line.",
    "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Abilities > sub-target selection keeps the Abilities category submenu drawn",
+   "status": "different",
+   "bead": "kuluu-next-zdd.29.76",
+   "evidence": "build/implement-0013-w32/ref/pc_stay_tgt_ref.png; build/implement-6f5f-w14/kul/p2_stay_target_kuluu.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-14 implement-6f5f-w14: during Pet Command > Stay target selection the reference keeps the Commands root and the Abilities category submenu drawn; Kuluu draws no submenu until the command completes."
   }
  ]
 }

@@ -48,6 +48,13 @@ impl OriginalCommandText {
         (!name.is_empty()).then_some((name, help))
     }
 
+    /// The icon frame of one mount's list row, from the integer field of its
+    /// name entry. None while the table or the field is missing.
+    pub fn mount_icon(&self, mount_id: u8) -> Option<u16> {
+        let icon = self.mounts.names.number(u16::from(mount_id))?;
+        u16::try_from(icon).ok()
+    }
+
     pub fn table(&self) -> Result<&OriginalCommandTextTable, OriginalCommandTextUnavailable<'_>> {
         match self.pair.as_ref() {
             None => Err(OriginalCommandTextUnavailable::MissingSource),
