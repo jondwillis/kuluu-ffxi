@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.20.34",
+    "kuluu-next-f6s0.20.33",
+    "kuluu-next-f6s0.20.14"
+  ],
+  "scope": "Survival Guide departure (Bastok Mines to Zeruhn Mines, 200 gil, event 8500, DAT 2922 cue): which condition makes the reference fade the player model.",
+  "authority": {
+    "game": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "profile": "run-reference.py baseline profile, 1280x720, local LSB server slot 1 on the MacBook, character Surveyfivr alone in Bastok Mines.",
+    "evidence_classes": [
+      "Reference observation: a read-only Lua frame hook on the control port injected Enter at hook frame 3, stamped c2s and s2c packets with the frame number and xi.clock, and logged the player actor colour each frame.",
+      "Reference observation: control-port captures of the same runs, about 5.5 to 6.8 per second.",
+      "Identified binary: the actor colour field (actor +0x660) located in the pinned generated C, used as evidence only. No generated C was copied."
+    ],
+    "runs": "Runs A and B on 2026-12-14 (worker scratch build/implement-6f5f-w36/refA and refB, not in Git). Earlier runs 2 to 5 are in docs/survival-guide-departure-reference-timing-20261214.json."
+  },
+  "positions": {
+    "guide": "Survival Guide book at x 20, y -115 (horizontal plane), Bastok Mines.",
+    "on_guide": "Runs 2 to 5: the player stood on the guide, camera heading 0.",
+    "run_a": "x 19.45, y -111.69, heading 1.60 (facing the guide), 3.35 units from it.",
+    "run_b": "x 19.24, y -111.31, heading -1.77 (facing away from the guide), 3.7 units from it. This is the survey sg/17 pose (x 19.5, y -111.5, heading -1.57)."
+  },
+  "observation": {
+    "run_a": "c2s 0x05B answer 0.403 s, s2c 0x052 0.436 s. Player colour 0x80808080 falls 4 alpha steps a frame from 3.044 s and reaches 0x00808080 at 4.068 s (30 hook frames). Captures show the model and its shadow fading out and gone from about 4.0 s. The name plate stays.",
+    "run_b": "c2s 0x05B answer 0.129 s, s2c 0x052 0.196 s. Colour falls from 2.821 s and reaches 0x00808080 at 3.870 s (30 hook frames). The model is gone from about 3.9 s; the name plate stays.",
+    "colour_restore": "The colour returns to 0xFFFFFFFF after the zone change (7.6 s in run A, 7.7 s in run B)."
+  },
+  "fade_condition": {
+    "result": "The fade does not depend on distance to the guide or on facing. The reference fades the player in every observed pose: on the guide, 3.35 units facing it, and 3.7 units facing away.",
+    "survey_reading": "The survey captures sg/17 and sg/27-ki-tabs-accept (artifacts/survey-8409-f) were misread. In both, the Kuluu client's character Surveyfivn stood at the same position as the reference character Surveyfivr (sg/17: x 19.5, y -111.5 in both bursts; sg/27: x -10.05, y 5.81 in both). The model that stays drawn in the reference frames is Surveyfivn. Its name plate overlaps Surveyfivr's, so it reads 'Surveyfivn'. The 0x73 cue runs only in the client that runs the event, so the other character does not fade.",
+    "kuluu_spec": "The departure cue fades the player model (and its shadow) to alpha 0 over 62 units of 1/60 s, starting 143 units after the cue start. The name plate stays drawn. No pose condition applies.",
+    "fixture_rule": "In paired departure trials, keep the other client's character away from the departing character, or the reference view keeps a drawn model."
+  },
+  "cue_delay_after_0x052": {
+    "observation": "Fade start minus s2c 0x052 arrival: run 5 2.602 s, run A 2.607 s, run B 2.624 s. The fade starts 143 units (2.383 s) after the cue start, so the cue starts 0.22 to 0.24 s after 0x052 in all three runs.",
+    "reading": "The wait is constant relative to 0x052 and does not follow the answer time (0.129 to 0.473 s). It is on the client after the 0x052 arrival. Its cause in the event VM is not traced."
+  },
+  "menu_answer_send": {
+    "observation": "The c2s 0x05B answer left 3 hook frames after the Enter key-down in run B (the key-up frame), 11 frames in run A, and 13 frames in run 5.",
+    "reading": "The 13-frame hold recorded in docs/survival-guide-departure-reference-timing-20261214.json is not constant. Its condition is not known."
+  },
+  "kuluu_check": {
+    "run": "Kuluu target/debug/kuluu (branch at main 6b11835fd, no code change), baseline menu profile, local slot 1, character Surveyfivn alone in Bastok Mines, 8 fps key-drive screenshots from the Enter (worker scratch build/implement-6f5f-w36/kA and kB).",
+    "pose_a": "x 19.45, y -111.83, facing the guide. The model fades from about 3.0 s and is gone by 3.81 s; the name plate stays. Reference run A: 3.04 s to 4.07 s.",
+    "pose_b": "x 19.28, y -111.35, facing away. The model fades from about 3.0 s and is gone by 3.93 s; the name plate stays. Reference run B: 2.82 s to 3.87 s.",
+    "result": "Kuluu agrees with the reference in both poses: the player fades and the name plate stays. Start and end are within 0.3 s; the server reply time differs per run."
+  }
+}

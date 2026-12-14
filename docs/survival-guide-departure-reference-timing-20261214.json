@@ -47,6 +47,7 @@
     "observation": "The player model colour goes from 0x80808080 to 0x00808080 in 31 frames (about 1.03 s), from 3.214 s. Opacity follows it from 1.0 to 0. Entity +0x12C stays 0x20100000 (bit 26 clear), so the opacity is not forced. The guide colour does not change. Captures show the player gone and the book left from about 4.1 s.",
     "reading": "The sub0 0x2A colour stage (frame 139, 62 units) targets the player in this run, and Kuluu fades the player the same way.",
     "contradiction": "The survey reference captures sg/17-ki-tabs-accept and sg/27-ki-tabs-accept (artifacts/survey-8409-f, 2026-11-28, same build and the same 200 gil option) keep the player drawn through the black. In runs 2 to 5 the player stood on the guide (the guide book overlaps the player's hands, camera heading 0). In sg/17 the player stood 3.5 units away at x 19.5, y -111.5, camera heading -1.57, and the book is not at the player. The condition that selects the fade is not known. kuluu-next-f6s0.20.34 probes the colour at actor +0x660 in the sg/17 position.",
+    "resolution": "docs/survival-guide-departure-player-fade-20261214.json: the reference fades the player in every observed pose. In sg/17 and sg/27 the drawn model was the other client's character at the same position.",
     "timing": "Sub0 starts at departure main frame 4, so the colour stage begins 143 units (2.38 s) after the cue starts. The cue therefore starts about 0.83 s after the Enter key-down, 0.22 s after s2c 0x052."
   },
   "event_black_to_zone": {
