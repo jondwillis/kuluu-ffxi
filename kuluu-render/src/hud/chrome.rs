@@ -437,6 +437,11 @@ pub(crate) fn sync_alpha_body(
     }
 }
 
+/// Width of the bright outer bevel line and the corner radius, in logical
+/// pixels. The reference rim reads as a thicker line with softened corners.
+const BEVEL_LIGHT_WIDTH: f32 = 3.0;
+const BEVEL_RADIUS: f32 = 4.0;
+
 /// A node over the panel and its 1 px border.
 fn covering_layer() -> Node {
     Node {
@@ -601,7 +606,8 @@ pub fn apply_panel_chrome(
                             commands
                                 .spawn((
                                     layer(Node {
-                                        border: UiRect::all(px(2)),
+                                        border: UiRect::all(px(BEVEL_LIGHT_WIDTH)),
+                                        border_radius: BorderRadius::all(px(BEVEL_RADIUS)),
                                         ..covering_layer()
                                     }),
                                     BorderColor::all(light),
@@ -613,6 +619,7 @@ pub fn apply_panel_chrome(
                                 .spawn((
                                     layer(Node {
                                         border: UiRect::all(px(1)),
+                                        border_radius: BorderRadius::all(px(BEVEL_RADIUS - 1.0)),
                                         position_type: PositionType::Absolute,
                                         left: px(0),
                                         right: px(0),
