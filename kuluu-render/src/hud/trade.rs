@@ -75,6 +75,9 @@ pub struct TradeState {
     /// Inventory list cursor while an item is being chosen for the focused slot.
     pub picker: Option<usize>,
 
+    /// First list row drawn; it scrolls one row with the cursor and a page on Left/Right.
+    pub list: crate::hud::list_view::ListViewport,
+
     /// List row the cursor last held when a count was cancelled; reopening an
     /// empty slot starts there. Cleared with the rest of the pane state.
     pub remembered_row: Option<usize>,
@@ -111,6 +114,7 @@ impl TradeState {
             quantity: None,
             return_root_cursor: None,
             picker: None,
+            list: Default::default(),
             remembered_row: None,
             player: false,
             self_locked: false,
@@ -299,17 +303,21 @@ pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
         .or_else(|| state.remembered_row.filter(|&row| row < rows.len()))
         .unwrap_or(0);
     state.picker = Some(cursor);
+    state.list = Default::default();
+    state.list.follow(cursor, rows.len());
 }
 
 pub fn picker_up(state: &mut TradeState) {
     if let Some(c) = state.picker.as_mut() {
         *c = c.saturating_sub(1);
+        state.list.follow(*c, usize::MAX);
     }
 }
 
 pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
     if let Some(c) = state.picker.as_mut() {
         *c = (*c + 1).min(rows.len().saturating_sub(1));
+        state.list.follow(*c, rows.len());
     }
 }
 
@@ -317,6 +325,8 @@ pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
 pub fn picker_page(state: &mut TradeState, rows: &[TradeItemRow], forward: bool) {
     if let Some(c) = state.picker.as_mut() {
         *c = crate::hud::list_view::page_cursor(*c, rows.len(), forward);
+        state.list.page(forward, rows.len());
+        state.list.follow(*c, rows.len());
     }
 }
 
@@ -638,11 +648,6 @@ pub(crate) struct TradePartnerIcon(usize);
 pub(crate) struct TradeRowBar(usize);
 
 pub const TRADE_LIST_ROWS: usize = crate::hud::list_view::LIST_ROWS;
-
-/// First list row to draw so the picker cursor stays visible.
-pub fn list_window_start(cursor: Option<usize>) -> usize {
-    cursor.map_or(0, |c| c.saturating_sub(TRADE_LIST_ROWS - 1))
-}
 
 /// `menu    moneyctr` in the install's English menu DAT:
 /// a 366x56 frame holding the rose field numctrl#0 and the arrows numctrl#2
@@ -1425,7 +1430,7 @@ pub(crate) fn update_trade_window(
     };
     let (ok_art, cancel_art) = (art_ready(TradeFocus::Ok), art_ready(TradeFocus::Cancel));
     let rows = trade_item_rows(snap);
-    let start = list_window_start(trade.picker);
+    let start = trade.list.start;
     let table = icon_cache.table(&dat_root);
     let name_of = |item_no: u16| {
         crate::hud::bazaar_view::item_name(
@@ -1568,7 +1573,7 @@ pub(crate) fn update_trade_scrollbar(
     mut thumb_q: Query<&mut Node, (With<TradeScrollThumb>, Without<TradeScrollTrack>)>,
 ) {
     let total = trade_item_rows(&state.snapshot).len();
-    let start = list_window_start(trade.picker);
+    let start = trade.list.start;
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
         crate::hud::list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
     }
@@ -2024,6 +2029,33 @@ mod tests {
         assert_eq!(s.picker, Some(24), "stops on the last row");
         picker_page(&mut s, &rows, false);
         assert_eq!(s.picker, Some(24 - TRADE_LIST_ROWS));
+    }
+
+    #[test]
+    fn right_pages_the_window_and_puts_the_cursor_on_the_new_top_row() {
+        let rows: Vec<TradeItemRow> = (0..25u8)
+            .map(|i| TradeItemRow {
+                inv_slot: i + 1,
+                item_no: 4358,
+                quantity: 1,
+                selectable: true,
+            })
+            .collect();
+        let mut s = TradeState::open(1);
+        s.focus = TradeFocus::Slot(0);
+        open_picker(&mut s, &rows);
+        picker_page(&mut s, &rows, true);
+        assert_eq!((s.picker, s.list.start), (Some(10), 10));
+        picker_page(&mut s, &rows, true);
+        assert_eq!(
+            (s.picker, s.list.start),
+            (Some(20), 15),
+            "clamped to the last page"
+        );
+        picker_page(&mut s, &rows, false);
+        assert_eq!((s.picker, s.list.start), (Some(10), 5));
+        picker_down(&mut s, &rows);
+        assert_eq!(s.list.start, 5, "a step inside the page does not scroll");
     }
 
     #[test]
