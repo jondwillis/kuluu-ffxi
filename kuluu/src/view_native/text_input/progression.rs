@@ -236,8 +236,8 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     );
     vec![
         (MERIT_MENU, menu),
-        (MERIT_CATEGORIES, list_page("Categories", categories, true)),
-        (MERIT_HP_MP, list_page("HP/MP", hp_mp, true)),
+        (MERIT_CATEGORIES, list_page("Categories", categories, false)),
+        (MERIT_HP_MP, list_page("HP/MP", hp_mp, false)),
         (MODE_SWITCH, mode),
     ]
 }

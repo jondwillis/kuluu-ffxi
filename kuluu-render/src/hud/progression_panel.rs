@@ -248,6 +248,7 @@ fn update_list(
                 position_type: PositionType::Absolute,
                 left: space::MARGIN.val(),
                 top: space::BELOW_TOP_ROW.val(),
+                width: LIST_WIDTH.val(),
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 ..default()
