@@ -213,3 +213,27 @@ fn census_uv_equals_payload_times_age_frames() {
         }
     }
 }
+
+#[test]
+fn census_element_scale_includes_model_fit_and_reports_parent_scale() {
+    let mut g = zone_generator(b"ele_", b"ele0", 120);
+    g.model_fit = Vec3::new(2.0, 1.0, 0.5);
+    g.entity_world = GlobalTransform::from(Transform::from_scale(Vec3::splat(3.0)));
+    let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+    let z = depth_scale(&g, is_axial_camera_billboard(&g), &draw);
+    let expected = draw.scale.extend(z) * g.model_fit;
+    let factor = draw.factor_rgb.extend(draw.factor_alpha);
+    let sim = ParticleSimulator {
+        generators: vec![g],
+        ..Default::default()
+    };
+    let row = &sim.generator_census(Some(*b"ele0"))[0];
+    let e = row
+        .elements
+        .iter()
+        .find(|e| e.index == 0)
+        .expect("element 0");
+    assert!((e.scale - expected).length() < 1e-5);
+    assert!((e.parent_scale - Vec3::splat(3.0)).length() < 1e-5);
+    assert_eq!(e.factor, factor);
+}

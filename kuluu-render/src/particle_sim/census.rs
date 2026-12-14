@@ -7,8 +7,8 @@
 use bevy::prelude::*;
 
 use super::{
-    draw_distance_alpha, draw_distance_radius, particle_draw, particle_world, CelestialClock,
-    LiveGenerator, ParticleSimulator,
+    depth_scale, draw_distance_alpha, draw_distance_radius, is_axial_camera_billboard,
+    particle_draw, particle_world, CelestialClock, LiveGenerator, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -92,6 +92,15 @@ pub struct CensusElement {
     pub fade_radius: f32,
     /// The sec3 0x27/0x28 UV-translate this element adds to its template UVs.
     pub uv: Vec2,
+    /// The per-axis scale the mesh rebuild applies to the element's template: x and y from
+    /// the element scale, z from the depth-axis rule, each times the generator's model fit.
+    /// The reference counterpart is the element scale vector before the model fit.
+    pub scale: Vec3,
+    /// The scale of the transform the element's mesh inherits from its parent entity, such
+    /// as an actor root. The drawn size is `scale` times this.
+    pub parent_scale: Vec3,
+    /// The texture-factor colour and alpha the element draws with, before lighting.
+    pub factor: Vec4,
 }
 
 /// The fade fields of one element, from the same computation the mesh rebuild uses.
@@ -195,6 +204,8 @@ impl ParticleSimulator {
                     let world = particle_world(g, p);
                     let (distance_alpha, fade_radius) =
                         distance_fade(g, &self.clock, p, self.camera_pos);
+                    let draw = particle_draw(g, p, &self.clock);
+                    let z = depth_scale(g, is_axial_camera_billboard(g), &draw);
                     CensusElement {
                         instance,
                         index,
@@ -207,6 +218,9 @@ impl ParticleSimulator {
                         fade_near_far: g.def.draw_distance_near.zip(g.def.draw_distance_far),
                         fade_radius,
                         uv: p.uv,
+                        scale: draw.scale.extend(z) * g.model_fit,
+                        parent_scale: g.entity_world.scale(),
+                        factor: draw.factor_rgb.extend(draw.factor_alpha),
                     }
                 }));
         }

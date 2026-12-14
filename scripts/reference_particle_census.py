@@ -61,6 +61,12 @@ PINS = {
         # life in +0x114 (400 frames) and successive elements differ by 50. Not read from code.
         "element_remaining": 0x110,
         "element_life": 0x114,
+        # Static reading (kuluu-next-w7r7.9): the element draw builds its scale matrix from the
+        # three floats at +0xEC (VA 0x10044DCB), and the parent-colour initializer copies the
+        # D3DCOLOR at +0xF8 (VA 0x1004FE68). Checked live on 2026-12-12: the Ice Elemental
+        # ele_/ele0 element read scale [1.2, 1.2, 1.4] and colour 0x80808080, its DAT values.
+        "element_scale": 0xEC,
+        "element_color": 0xF8,
         "max_elements": 4096,
         # Generator clone (VA 0x100536C0) copies its source, names the copy 'clon', stores the
         # source's handle as the copy's parent, and registers the copy in the handle table.
@@ -116,6 +122,8 @@ PINS = {
             (0x100575C3, 0x009486D8, 0x9ED90000),  # routine elapsed at +0x94
             (0x100576CE, 0x8B08508B, 0x0000808E),  # command id at +0x8
             (0x10059AC0, 0x00009268, 0xE8E88B00),  # opcode 2 clone gate reads option 0x92
+            (0x10044DCB, 0x00EC8E8B, 0x968B0000),  # element draw: scale x at +0xEC
+            (0x1004FE68, 0x00F8918B, 0x93890000),  # parent colour copy: colour at +0xF8
         ),
     },
 }
@@ -264,7 +272,9 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
           row.elements = row.elements or {}
           row.elements[#row.elements + 1] = {
             m.read_float(elem + @POS@), m.read_float(elem + @POS@ + 4), m.read_float(elem + @POS@ + 8),
-            m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@), instance }
+            m.read_float(elem + @REMAINING@), m.read_float(elem + @LIFE@), instance,
+            m.read_float(elem + @SCALE@), m.read_float(elem + @SCALE@ + 4),
+            m.read_float(elem + @SCALE@ + 8), m.read_uint32(elem + @COLOR@) }
         end
         count = count + 1
         elem = m.read_uint32(elem + @NEXT@)
@@ -369,6 +379,8 @@ def build_code(pin, filter_id=None, want_elements=False, want_routines=False):
         "@WANT_ELEMENTS@": "true" if want_elements else "false",
         "@REMAINING@": str(pin["element_remaining"]),
         "@LIFE@": str(pin["element_life"]),
+        "@SCALE@": str(pin["element_scale"]),
+        "@COLOR@": str(pin["element_color"]),
         "@CLONE_DEPTH@": str(pin["clone_depth"]),
         "@GEN_LINKS@": str(pin["generator_links"]),
         "@LINK_FIRST@": str(pin["link_first"]),
@@ -490,6 +502,8 @@ def census_of(res, pin, want_elements=False, want_routines=False):
                     "world": [e[0], e[1], e[2]],
                     "remaining_frames": e[3],
                     "age_frames": e[4] - e[3],
+                    "scale": [e[6], e[7], e[8]] if len(e) > 9 else None,
+                    "color_argb": f"{int(e[9]):08x}" if len(e) > 9 else None,
                 })
             out["elements"] = elements
             out["instance_list"] = [
