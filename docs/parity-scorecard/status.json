@@ -478,7 +478,7 @@
    "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
    "status": "matched",
    "bead": "kuluu-next-f6s0.35.5",
-   "evidence": "Kuluu build 837f95ed6 on retail-2026-11 game 30261102_0 baseline profile, local server, Protect+Shell via !addeffect, F F / Enter / Enter, 2026-12-14: help bar title 'Protect' + 'Defense is enhanced.' then 'Shell' + 'Magic defense is enhanced.', frame on the focused icon only, timers kept, input mode returns to world and bar empties after the last cancel; compared with the recorded reference observation on the Bead (ref 4cb22de); archived frame unreadable and the live reference did not accept F F on this launch, so the reference half is the recorded text, not a fresh frame",
+   "evidence": "Live frame pair compared 2026-12-14, baseline profile, local server, Protect+Shell via !addeffect, game 30261102_0, Kuluu 837f95ed6. Reference focus came from Numpad+ (Select active window; F did not focus the status icons on the reference), pressed twice: menu 'buff'. Reference: title 'Protect' + 'Defense is enhanced.', frame on the first icon, timers kept; Enter cancels, 'Shell' + 'Magic defense is enhanced.'; Enter on the last icon sets menu '' and the bar empties. Kuluu shows the same title, text, cursor frame, timers and world return. Residue inside tolerance: reference adds a hand pointer and a thin side bracket; Kuluu uses a boxed frame",
    "reason_class": null,
    "reason": null,
    "identity": "november"

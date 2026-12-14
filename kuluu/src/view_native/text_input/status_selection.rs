@@ -1,6 +1,6 @@
 use super::*;
 
-use kuluu_render::input_mode::{PassiveCursorFocus, PassiveCursorState};
+use kuluu_render::input_mode::PassiveCursorFocus;
 
 /// Owns the status icon cursor and its cancel request: arrows move the
 /// selection over the ribbon, Enter cancels a cancelable effect with one
@@ -107,6 +107,7 @@ fn status_key(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::input_mode::PassiveCursorState;
 
     fn send(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
         std::iter::from_fn(|| rx.try_recv().ok()).collect()
