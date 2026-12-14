@@ -492,12 +492,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Mount list with an owned mount and summoning it",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.77",
-   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref a3_ref, w2_ref, w6_ref); Kuluu build/implement-6f5f-w14/kul/m4_worktree_kuluu.png, m5_mounted_worktree_kuluu.png",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref a3_ref, w2_ref, w6_ref); docs/catalogue-icon-replace-material-observations.json; Kuluu build/implement-6f5f-w18/kul/m1_mount_list_kuluu.png, build/implement-6f5f-w14/kul/m5_mounted_worktree_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-14 implement-6f5f-w14, Kuluu baseline worktree build (branch worktree-agent-a1191f641356faedc), local slot 0, West Ronfaure after !addallmounts: the Mount list now opens in the lower-left catalogue panel with Chocobo..Moogle in the reference order, help Calls forth your personal chocobo., Option + :Sort Manual and Next 0:00; Enter on Chocobo mounts (status 5, 44m icon) and returns to the Abilities submenu on Mount. Earlier main-build check showed the San d'Oria refusal. Remaining difference: the row icons are blank; the reference draws Magico2w paw frames 86/87 and Kuluu cannot draw Magico2w material [1,0,2,2] yet (kuluu-next-zdd.29.77)."
+   "reason": "2026-12-14 implement-6f5f-w18, Kuluu baseline worktree build (branch worktree-agent-a1b6d1bade83030a6), local slot 1, San d'Oria after !addallmounts: the Mount list shows the yellow Chocobo paw and red paws on Raptor..Moogle like a3_ref. Both fit S*As with zero-alpha texels discarded (replace model RMS 0.6 reference, 0.3 Kuluu). Rows, order, help, Option Sort Manual, Next 0:00 and mounting were matched by implement-6f5f-w14."
   },
   {
    "family": "menus-level-2",

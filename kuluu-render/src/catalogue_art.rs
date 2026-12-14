@@ -556,6 +556,8 @@ pub fn catalogue_blend(
         [1, 0, 1, 1] => Ok(ByteSpaceUiBlend::SourceAlphaOver),
         [1, 0, 2, 1] => Ok(ByteSpaceUiBlend::SourceAlphaAdditive),
         [1, 2, 0, 1] | [1, 1, 0, 1] => Ok(ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+        // docs/catalogue-icon-replace-material-observations.json
+        [1, 0, 2, 2] => Ok(ByteSpaceUiBlend::SourceAlphaReplace),
         _ => Err(CatalogueArtError::UnsupportedMaterial(tuple)),
     }
 }
@@ -1177,10 +1179,13 @@ fn prepare_complete(parts: Vec<PreparedUiQuad>, images: &Assets<Image>) -> Frame
         bounds.min = bounds.min.min(quad_bounds.min);
         bounds.max = bounds.max.max(quad_bounds.max);
         let blend = catalogue_blend(prepared.material)?;
+        // Replace would write zero-alpha texels as black; the reference keeps the background there.
+        let alpha_test = (blend == ByteSpaceUiBlend::SourceAlphaReplace)
+            .then_some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
         complete.push(PreparedCataloguePart {
             prepared,
             blend,
-            alpha_test: None,
+            alpha_test,
         });
     }
     Ok(PreparedCatalogueElement {
@@ -2787,17 +2792,18 @@ mod tests {
     }
 
     #[test]
-    fn material_namespace_dispatch_is_exact_and_new_icon_tuple_stays_unsupported() {
+    fn material_namespace_dispatch_is_exact() {
         for (tuple, blend) in [
             ([0, 0, 2, 1], ByteSpaceUiBlend::Opaque),
             ([1, 0, 1, 1], ByteSpaceUiBlend::SourceAlphaOver),
             ([1, 0, 2, 1], ByteSpaceUiBlend::SourceAlphaAdditive),
             ([1, 2, 0, 1], ByteSpaceUiBlend::SourceAlphaReverseSubtract),
             ([1, 1, 0, 1], ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+            ([1, 0, 2, 2], ByteSpaceUiBlend::SourceAlphaReplace),
         ] {
             assert_eq!(catalogue_blend(material(tuple)), Ok(blend));
         }
-        for tuple in [[1, 0, 2, 2], [0, 0, 1, 1], [1, 2, 2, 1], [1, 0, 1, 0]] {
+        for tuple in [[0, 0, 1, 1], [1, 2, 2, 1], [1, 0, 1, 0]] {
             assert_eq!(
                 catalogue_blend(material(tuple)),
                 Err(CatalogueArtError::UnsupportedMaterial(tuple))
@@ -2841,11 +2847,27 @@ mod tests {
         }
         assert!((complete.bounds().min - Vec2::new(0.0, -2.0)).length() < 0.00001);
         assert!((complete.bounds().max - Vec2::new(16.0, 6.0)).length() < 0.00001);
+        assert!(complete
+            .parts()
+            .iter()
+            .all(|part| part.alpha_test.is_none()));
+        let mut replace = original.clone();
+        replace[1].material = material([1, 0, 2, 2]);
+        let replace = prepare_complete(replace, &images).unwrap();
+        assert_eq!(replace.parts()[0].alpha_test, None);
+        assert_eq!(
+            replace.parts()[1].blend,
+            ByteSpaceUiBlend::SourceAlphaReplace
+        );
+        assert_eq!(
+            replace.parts()[1].alpha_test,
+            Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+        );
         let mut unsupported = original.clone();
-        unsupported[1].material = material([1, 0, 2, 2]);
+        unsupported[1].material = material([1, 2, 2, 1]);
         assert_eq!(
             prepare_complete(unsupported, &images).unwrap_err(),
-            CatalogueArtError::UnsupportedMaterial([1, 0, 2, 2])
+            CatalogueArtError::UnsupportedMaterial([1, 2, 2, 1])
         );
         assert_eq!(
             prepare_complete(Vec::new(), &images).unwrap_err(),
@@ -6249,18 +6271,25 @@ mod tests {
                 app.world().resource::<Assets<Image>>(),
             );
         }
-        let unsupported = (0..89)
-            .filter(|frame| {
-                matches!(
-                    art.icon_binding(CatalogueIcon {
-                        family: CatalogueIconFamily::Magico2w,
-                        frame: *frame
-                    }),
-                    Err(CatalogueArtError::UnsupportedMaterial([1, 0, 2, 2]))
-                )
+        let magico2w = |frame| {
+            art.icon_binding(CatalogueIcon {
+                family: CatalogueIconFamily::Magico2w,
+                frame,
             })
-            .count();
-        assert_eq!(unsupported, 88);
+        };
+        assert!(!(0..89).any(|frame| matches!(
+            magico2w(frame),
+            Err(CatalogueArtError::UnsupportedMaterial(_))
+        )));
+        for paw in [86, 87] {
+            let parts = magico2w(paw).unwrap().parts();
+            assert_eq!(parts.len(), 1);
+            assert_eq!(parts[0].blend, ByteSpaceUiBlend::SourceAlphaReplace);
+            assert_eq!(
+                parts[0].alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+        }
         let generation = art.generation();
         let selectors = art.command_selectors(CommandOrdinal(16)).unwrap();
         let initial = &art

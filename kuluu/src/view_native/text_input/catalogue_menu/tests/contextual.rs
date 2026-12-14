@@ -608,8 +608,8 @@ pub(super) fn packet_family_joins_are_bounded_and_keep_text_and_metadata_types_d
     assert!(command_row_namespaces(AbilityCategory::Mount, 0).is_none());
     assert!(command_row_namespaces(AbilityCategory::Ranged, 0).is_none());
 }
-/// The job abilities of a level 99 White Mage. Asylum has an icon in a
-/// material this client cannot draw; its row must not remove the page.
+/// The job abilities of a level 99 White Mage. A row whose icon cannot be
+/// prepared must not remove the page.
 #[test]
 #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
 pub(super) fn canonical_a_row_with_an_undrawable_icon_keeps_the_job_abilities_page() {

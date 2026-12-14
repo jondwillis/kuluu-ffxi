@@ -360,7 +360,7 @@ impl CatalogueArtAccess<'_, '_> {
                     Ok(icon) => icon,
                     // An icon in a material this client cannot draw leaves
                     // its row without an icon. The row and its page stay
-                    // usable: Asylum has such an icon.
+                    // usable.
                     Err(crate::catalogue_art::CatalogueArtError::UnsupportedMaterial(_)) => {
                         continue
                     }

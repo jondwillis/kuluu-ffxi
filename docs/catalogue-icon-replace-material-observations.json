@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.77",
+  "scope": "Emitted blend and alpha-test behaviour for serialized UI material [1,0,2,2], used by Magico2w icons such as the Mount list paws.",
+  "extends": "docs/catalogue-caption-composition-observations.json serialized_blend_mapping",
+  "identity": {
+    "game_install": "build/game-installs/30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "ROM/324/95.DAT (menu    magico2w)": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+    "ROM/280/15.DAT (menu    magiconw)": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+    "reference_frame": {
+      "path": "build/implement-0013-w32/ref/a3_ref.png (untracked trial frame; Bead notes carry the trial)",
+      "sha256": "66ae4ec79b86b4dcf17e56a2b4d7fdb548bdf423941af2dbf185adf89d21bafe",
+      "scene": "Abilities > Mount list, Chocobo selected, reference internal capture at 1280x720"
+    }
+  },
+  "dispatch": {
+    "source": "Identified binary 2026-11-02, read through the pinned reference's generated translation. The material helper takes the enable byte and the three selector bytes in serialized order.",
+    "argument_order": "enable, source selector, destination selector, operation selector; this order reproduces all four previously qualified tuples.",
+    "tuple": [1, 0, 2, 2],
+    "emitted": {
+      "blend_enable": 1,
+      "source": "SRC_ALPHA",
+      "source_value": 5,
+      "destination": "ZERO",
+      "destination_value": 1,
+      "operation": "ADD",
+      "operation_value": 1,
+      "operation_note": "The helper sets ADD on entry when the blend-operation capability is present; this branch does not change it."
+    },
+    "rgba_equation": "clamp(S * As)",
+    "kuluu_blend": "ByteSpaceUiBlend::SourceAlphaReplace"
+  },
+  "frame_check": {
+    "method": "Decode Magico2w frames 86 (mnt_chco) and 87 (mnt_mons), 16x16 at 1:1. Loaded vertex colour 127 becomes (128,128,128,192). MODULATE2X gives S = tex * 128/255 * 2 and As = texA * 192/255 * 2. Fit the frame per channel.",
+    "texture_alpha": "Opaque texels alternate alpha 0x77 and 0x88 in a checkerboard; 69 texels have alpha 0.",
+    "results": [
+      {"frame": 87, "row": "Raptor", "origin": [32, 500], "replace_rms": 0.6, "source_alpha_over_rms": 8.3},
+      {"frame": 87, "row": "Tiger", "origin": [32, 516], "replace_rms": 0.6, "source_alpha_over_rms": 8.6},
+      {"frame": 87, "row": "Crab", "origin": [32, 532], "replace_rms": 0.6, "source_alpha_over_rms": 8.9},
+      {"frame": 86, "row": "Chocobo (selected)", "origin": [31, 483], "replace_rms": 2.1, "source_alpha_over_rms": 8.2}
+    ],
+    "checkerboard": "Reference/texture ratio is about 0.80 at alpha 0x88 and 0.70 at 0x77, which is As. The background does not contribute.",
+    "zero_alpha_texels": "All 69 zero-alpha texels show the list background (mean RGB about 22,20,48), not black. The draw discards them."
+  },
+  "alpha_test": {
+    "rule": "Discard fragments whose post-stage alpha is zero (GREATER against 0), as in the retained catalogue draws in docs/catalogue-category-heading-observations.json.",
+    "kuluu": "ByteSpaceUiAlphaTest::GreaterZeroRoundedByte on every part with this material. Other authored materials keep no alpha test; a zero-alpha fragment leaves the target unchanged under them."
+  },
+  "users": [
+    {"group": "menu    magico2w", "frames": "0..87; frame 88 has no component", "components": 88, "note": "All components use this material, including the mount paws 86 and 87 and the 2habi, faith and emot icons."},
+    {"group": "menu    magiconw", "frames": [207, 208, 571, 572, 573, 574, 658, 659, 674, 675], "components": 10, "note": "Textures snap, distract, frazzle, death and fullcare. These icons drew nothing before this mapping and now draw."}
+  ],
+  "limits": [
+    "The paired frame sample covers frames 86 and 87 only. Other users follow the same helper branch.",
+    "No sampled write mask. The frame fit shows no channel left unwritten."
+  ]
+}
