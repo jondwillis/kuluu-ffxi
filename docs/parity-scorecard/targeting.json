@@ -163,7 +163,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.36.3",
    "evidence": "docs/tab-claim-follow-break-observation-20261214.md",
-   "reason": "Paired 2026-12-14 (implement-6f5f-w48): the reference does not skip a hare claimed by a non-party player or a party member. The first Tab picks it in both clients. Kuluu needs no claim filter. Not covered: a claimer that is fighting the mob.",
+   "reason": "Paired 2026-12-14 (implement-6f5f-w48): the reference does not skip a hare claimed by a non-party player or a party member. The first Tab picks it in both clients. Kuluu needs no claim filter. A claimer that is fighting the mob is also not skipped (implement-6f5f-w52, nearest-order Tab in the reference).",
    "identity": "november"
   },
   {
