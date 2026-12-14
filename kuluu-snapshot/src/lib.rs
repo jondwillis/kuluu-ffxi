@@ -5748,9 +5748,11 @@ mod unity_info_tests {
 
     #[test]
     fn an_all_zero_period_has_rank_zero() {
-        let mut values = UnityInfoValues::default();
-        values.members = [Some([1; 12]); 2];
-        values.points = [Some([0; 12]); 2];
+        let values = UnityInfoValues {
+            members: [Some([1; 12]); 2],
+            points: [Some([0; 12]); 2],
+            ..Default::default()
+        };
         let standing = values.standing(3, true).unwrap();
         assert_eq!((standing.rank, standing.points), (0, 0));
     }

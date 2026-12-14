@@ -517,9 +517,9 @@ mod tests {
         let image = dotted_edge_image(Color::srgb_u8(200, 100, 50), true);
         assert_eq!((image.width(), image.height()), (DOT_RUN * 2, 1));
         let data = image.data.unwrap();
-        let alphas: Vec<u8> = data.chunks_exact(4).map(|p| p[3]).collect();
+        let alphas: Vec<u8> = data.as_chunks::<4>().0.iter().map(|p| p[3]).collect();
         assert_eq!(alphas, [255; 8]);
-        let reds: Vec<u8> = data.chunks_exact(4).map(|p| p[0]).collect();
+        let reds: Vec<u8> = data.as_chunks::<4>().0.iter().map(|p| p[0]).collect();
         assert!(reds[0] > reds[BEAD_LEN as usize]);
         assert_eq!(reds[0], reds[1]);
         let tall = dotted_edge_image(Color::WHITE, false);
