@@ -887,6 +887,11 @@ pub fn chocobo_race_for_colour(colour: kuluu_snapshot::ChocoboColour) -> u8 {
     CHOCOBO_RACE_TABLE[index].0
 }
 
+/// Whether `race` is one of the chocobo race configs that [`load_mount_race`] loads.
+pub(crate) fn is_chocobo_race(race: u8) -> bool {
+    mount_equipment_table_index(race).is_some()
+}
+
 fn mount_equipment_table_index(race: u8) -> Option<u8> {
     CHOCOBO_RACE_TABLE
         .iter()

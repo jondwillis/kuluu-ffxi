@@ -200,6 +200,9 @@ pub fn resolve_equipment_model(slot_index: u8, model_id: u16, race: u8) -> Optio
 
 /// The PC load for an equipped look. The face and slot parts come from the install's equipment table; body and
 /// weapons are also passed apart for their CIB selectors. `None` for any other look.
+///
+/// A chocobo race loads the chocobo race model instead. The pinned reference draws the zone 230 stable Chocobo,
+/// an equipped look with race 32, as a chocobo (docs/event-visibility-retrial-w-f18-20261213.json).
 pub(crate) fn equipped_subject(
     dll: &MainDll,
     entity_id: u32,
@@ -224,6 +227,9 @@ pub(crate) fn equipped_subject(
     else {
         return None;
     };
+    if crate::ffxi_actor_render::is_chocobo_race(race) {
+        return Some(crate::ffxi_actor_render::ActorSubject::Mount { race });
+    }
     let race = drawn_look_race(race);
     let mut equipment: Vec<u32> = Vec::new();
     if let Some(file_id) = face_dat_id(dll, face, race) {
