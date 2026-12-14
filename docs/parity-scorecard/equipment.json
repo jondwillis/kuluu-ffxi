@@ -175,6 +175,15 @@
    "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w380 2026-12-08; two scripted pair_drive runs with identical WHM99 fixtures and one Robe. docs/interaction-pairs-paired-observations-survey-131d-w380-20261208.json block cast_equipment_swap; frames build/survey-131d-w380/cap (scratch)",
    "identity": "november",
    "reason": "Both clients open Equipment during the gauge, pick the Robe, and finish the Stoneskin cast with no interrupt line. The swap result agreed on both clients in each run. The result depended on keystroke timing, not on the client."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment change rebuilds the PC model: the old model goes at once, no model until the new one is built, then the new model fades in with idle from frame 0 (wearer and observer)",
+   "status": "matched",
+   "bead": "kuluu-next-2z6w.9.14",
+   "evidence": "Kuluu: branch impl-w-z914 commit 6fde50660, build sha256 d2bcdd48, --menu-profile baseline, local server slot 2, Surveythrn (Kuluu) and Surveythrr (reference) in zone 103; motion_trace both sides plus SCK and key-drive frames in build/w-z914/eq/{r_off,r_on,k_off,k_on2,fix_k_off,fix_r_off} (not committed); test look_resolver::tests::pc_equipment_change_releases_the_old_model_at_dispatch; reference record docs/actor-appearance-rebuild-execution-20261213.json and docs/actor-replacement-live-observations.json; golden docs/trial-goldens/actor-equip-rebuild-keeps-records-2z6w-9-14.json",
+   "reason": "Reference: no model for 7 frames (unequip) to about 24 frames (tunic load) after the look packet, then a new model with idle from frame 0 and a whole-actor fade-in of about 0.5 s, for self and for the observed PC. Before the fix Kuluu kept the old look for the whole load (about 0.5 s cold, self tunic equip) and then faded the new model in. After the fix Kuluu drops the model on the dispatch frame, shows none for its load time (0.04 s self, 0.14 s observer), then fades in the new model with idle from frame 0. The gap length is load latency.",
+   "identity": "november"
   }
  ]
 }
