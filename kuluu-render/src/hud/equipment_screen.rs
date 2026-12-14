@@ -6,7 +6,7 @@ mod reticle;
 mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
-use crate::hud::style::pt;
+use crate::hud::style::{self, pt};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -88,7 +88,6 @@ pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
     EQUIP_GRID[nr][nc] as u8
 }
 
-const DETAIL_ROWS: usize = 10;
 const STORAGE_ROWS: usize = super::list_view::LIST_ROWS;
 const STATUS_WIDTH: f32 = 114.0;
 const PANE_WIDTH: f32 = 184.0;
@@ -604,7 +603,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         );
                                         header.spawn((EquipDetailBadges, DetailBadges::inline()));
                                     });
-                                    for i in 0..DETAIL_ROWS {
+                                    for i in 0..style::DETAIL_ROWS {
                                         spawn_row(body, EquipRole::DetailRow(i), 12.0, theme::TEXT);
                                     }
                                 });
@@ -722,10 +721,7 @@ fn update_grid_cell_art(
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Color) {
-    p.spawn((
-        EquipText(role),
-        Text::new(""),
-        text_font(size),
+    style::spawn_text(p, EquipText(role), size, color).insert((
         bevy::text::LineHeight::Px(size + 2.0),
         TextLayout {
             justify: if matches!(role, EquipRole::StatusTitle | EquipRole::StorageTitle) {
@@ -735,7 +731,6 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
             },
             ..default()
         },
-        TextColor(color),
         Node {
             width: if role == EquipRole::StorageTitle {
                 Val::Percent(100.0)

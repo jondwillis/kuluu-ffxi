@@ -22,10 +22,10 @@ pub struct CastBarTrack;
 #[derive(Component)]
 pub struct CastBarFill;
 
-const PANEL_WIDTH_PX: f32 = 260.0;
+const CAST_BAR_PANEL_WIDTH_PX: f32 = 260.0;
 
 /// Sized so the track fits the panel inside its horizontal padding.
-const BAR_WIDTH_PX: f32 = PANEL_WIDTH_PX - 2.0 * 12.0;
+const BAR_WIDTH_PX: f32 = CAST_BAR_PANEL_WIDTH_PX - 2.0 * 12.0;
 
 const BAR_HEIGHT_PX: f32 = 12.0;
 
@@ -97,10 +97,10 @@ pub fn spawn_cast_bar(mut commands: Commands) {
                 top: pt(90.0),
                 left: Val::Percent(50.0),
                 margin: UiRect {
-                    left: pt(-PANEL_WIDTH_PX / 2.0),
+                    left: pt(-CAST_BAR_PANEL_WIDTH_PX / 2.0),
                     ..default()
                 },
-                width: pt(PANEL_WIDTH_PX),
+                width: pt(CAST_BAR_PANEL_WIDTH_PX),
                 padding: UiRect::axes(pt(12.0), pt(8.0)),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,

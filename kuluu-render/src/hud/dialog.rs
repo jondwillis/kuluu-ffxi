@@ -197,7 +197,7 @@ pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
     dialog.prompt.is_some() && !dialog.text_entry && dialog.grid.is_none() && !dialog.custom_menu
 }
 
-const PANEL_WIDTH_PX: f32 = 420.0;
+const DIALOG_PANEL_WIDTH_PX: f32 = 420.0;
 const CURSOR_MARKER: &str = "▸";
 const CONTINUE_MARKER: &str = "▶";
 /// Pooled option rows spawned once and shown/hidden per menu. The widest known
@@ -221,7 +221,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
             Node {
-                width: pt(PANEL_WIDTH_PX),
+                width: pt(DIALOG_PANEL_WIDTH_PX),
                 padding: UiRect::axes(pt(10.0), pt(8.0)),
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
