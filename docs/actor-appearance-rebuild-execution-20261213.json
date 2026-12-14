@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-2z6w.9.14.2.13",
+  "status_scope": "Original-instruction execution of the appearance packet writer, the change mask and race flag, the build-pass consumer, the old-model release and the fresh model construction. Live per-frame readback stays open.",
+  "identity": {
+    "reference_pin": "4cb22de",
+    "game_build": "30261102_0",
+    "image": "build/reference-november/generated/FFXiMain.unpacked.dll",
+    "image_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "metadata": "build/reference-november/meta/FFXiMain.2026-11-02.meta.json",
+    "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28"
+  },
+  "question": "Which packet handler writes the entity look block, which flag schedules reconstruction, and does the rebuild destroy, retain or reuse the previous model object?",
+  "provenance": {
+    "authority": "Identified November original instructions executed by the repository original-instruction interpreter. No community implementation or reconstructed source serves as authority.",
+    "local_reference_changes": "none",
+    "settings": "Controlled actor records, packet buffers, bucket chains and config words in an isolated interpreter memory. No live client or server.",
+    "predecessors": [
+      "docs/actor-component-writer-callers-20261213.json",
+      "docs/actor-component-write-observations.json",
+      "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json"
+    ]
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/w-z213-appearance-rebuild/appearance_rebuild.py",
+    "recipe": "artifacts/w-z213-appearance-rebuild/appearance_rebuild.py",
+    "recipe_sha256": "c05b985f9946f1e7ba2cd1a43733017f3052ccd0897236fb3c5f44a86962c29d",
+    "interpreter": "artifacts/source-publication-writers-20261109/interpreter.py",
+    "interpreter_sha256": "687768d1a9511903dbca630d7c0cc063bf8ce2f2bd1a65286b19df9137673580",
+    "report": "artifacts/w-z213-appearance-rebuild/appearance-rebuild-report.json",
+    "report_sha256": "3660f7b4bf932dbf17b6bf2e1a66d15b75e9bea1d9aa87db79fb9bf6de95b7be",
+    "result": "32 positive cases pass. 36 original functions and 1100 unique instructions execute. No executed instruction is in the reference patch list. The report stores a sha256 for each executed function region.",
+    "harness": "The recipe decodes whole original functions on demand. Reads fall back only to the read-only image sections. Every writable word is seeded by the case. An uninitialized read fails the case.",
+    "build_runner": "The model-build method runs on original instructions until the model pointer is published, the already-built update path starts, or the allocation-failure path ends. The runner then restores the caller registers."
+  },
+  "roles": {
+    "look_writer": "Shared entity look writer. Arguments are entity index, ten-field look block and a flag word.",
+    "pc_update_handler": "Incoming 0x00D character update handler. It calls the look writer when update-mask byte 0x0A has bit 0x10.",
+    "npc_update_handler": "Incoming 0x00E entity update handler. The same mask bit gates the look writer. Kind 8 entities use a separate writer.",
+    "local_look_handler": "Incoming 0x051 local-character look handler. It calls the look writer with the local entity index and the packet body.",
+    "build_pass": "Per-frame actor build pass. It walks the entity bucket chains in four passes under a per-frame budget.",
+    "look_consumer": "Build-pass step that consumes the change mask and race flag and destroys the current model.",
+    "consumer_gate": "Predicate that allows the consumer for the current actor state.",
+    "model_destroy": "Actor model release. It releases attachments, calls the model's deleting destructor and clears the built bit.",
+    "model_build": "Actor model build. It allocates and constructs a new model or runs the update path for a built model.",
+    "event_clone_constructor": "Event-mode clone constructor. It builds a second model object from the event look block."
+  },
+  "observations": {
+    "packet_writer": {
+      "writer": "look_writer, reached from pc_update_handler, npc_update_handler and local_look_handler. One further internal caller exists and is not executed.",
+      "block_layout": "Byte 0 is the face, zero-extended to a word. Byte 1 is the race. Words 1 to 8 are head, body, hands, legs, feet, main, sub and ranged.",
+      "compare_then_store": "Each component word is compared with the record. Only a differing word is stored. Each stored word sets one bit of the 9-bit change mask, bit 0 face to bit 8 ranged.",
+      "case_two_components": "Body and ranged differ: the mask becomes 0b100000100 and only those two words are written. The model pointer is untouched.",
+      "case_identical": "An identical block writes nothing and leaves the mask at zero.",
+      "race_flag": "A race change stores the race byte and sets the race-change flag. The same race leaves the flag clear.",
+      "race_side_flags": "The writer also updates per-index race-class flags used by later passes.",
+      "monster_form": "When the ranged word is 0xffff, the writer sets the entity kind to monster form, stores the model id in the face slot and zeroes the other components.",
+      "default_armour_option": "For a non-local character with kind 0 and a client-assigned id, a nonzero config option 0xa5 replaces head to feet with fixed default armour words 0x1000, 0x2008, 0x3008, 0x4008 and 0x5008. Value 0xffffffff also counts as enabled. A server-assigned id skips the replacement.",
+      "packet_gate": "pc_update_handler and npc_update_handler call the writer only when update-mask bit 0x10 is set. Without it the look block and mask stay unchanged."
+    },
+    "rebuild_flag": {
+      "flag": "The rebuild trigger is the nonzero 9-bit change mask or the race-change flag. The writer sets them and the look consumer clears them. No separate rebuild bit is written by the packet path.",
+      "force_flag": "A separate force-rebuild flag bypasses the consumer gate. The consumer clears it. Its writer is an event-path routine and is not executed here.",
+      "request_bit": "The event opcode 0x84 request bit is a second path. The build pass destroys the model, builds immediately and clears the request bit."
+    },
+    "consumer_gate": {
+      "allows": "Entity kinds 6, 7 and 8 always pass. The force flag always passes.",
+      "defers": "Otherwise the gate defers while a countdown is nonzero, while the event-list flag is set, while the request bit 0x20 is set, or while the motion state is 4, 0x1a to 0x1f, 0x2c or 0x31.",
+      "case_busy": "Busy states 4, 0x1a, 0x2c and 0x31 keep the old model and the mask for one frame. The rebuild runs on the first idle frame."
+    },
+    "write_order": [
+      "Packet handler: look_writer stores the differing components, then sets their mask bits, then sets the race flag on a race change.",
+      "Build pass, same or later frame: the consumer gate passes.",
+      "Consumer clears the force flag.",
+      "model_destroy releases the attachments, calls the old model's deleting destructor with flag 1, clears the model pointer and the built bit.",
+      "Consumer clears the change mask and the race flag.",
+      "model_build sets the built bit, allocates a new 0xa0c object and calls the character constructor with the record and race minus one.",
+      "The constructor links the new model to the actor record. model_build publishes the new model pointer."
+    ],
+    "old_object": {
+      "result": "Destroyed. The deleting destructor runs on the old model before the new allocation. The new model pointer differs from the old one.",
+      "retained": "No. No path keeps the old model once the consumer gate passes.",
+      "reused": "No. The model object is never reused. The actor record stays; only its model object is replaced."
+    },
+    "frame_budget": {
+      "limit": "The limit is a config word with a floor of 1. A burst flag raises it to 0x82. The default config value is 50.",
+      "counting": "Every model_build call counts, including the update-only call for a built visible actor. The budget counts visible actor updates, not rebuilds.",
+      "over_budget": "Past the limit the consumer still runs. The old model is destroyed and the mask is cleared, but no new model is built in that frame.",
+      "case_limit_one": "Frame 1: the first actor is rebuilt, the second loses its model and its mask. Frame 2: the first actor's update uses the only slot and the second stays without a model. Frame 3 with limit 2: the second actor is built.",
+      "allocation_failure": "On allocation failure the built bit is cleared again. The mask is already consumed. The next frame builds the model.",
+      "frame_effect": "A change becomes a new model on the first frame where the gate passes and the budget has a slot. A starved actor shows no model until then."
+    },
+    "not_visible": "An off-screen actor with no keep reason loses its model and its mask in the same pass. The change is applied when the actor becomes visible and is built.",
+    "event_clone": {
+      "result": "The event clone constructor reads the separate event look block, not the live look block. It sets the clone's own change bits for every differing slot and the race bit.",
+      "correction": "The earlier note that the constructor reads actor-local values applies to the event clone only. The main model reads the live look block through the record link."
+    }
+  },
+  "mutation_controls": {
+    "method": "Each control replaces one original instruction with no-ops and reruns every case in a subprocess. The control passes only when a case assertion fails without an uninitialized read.",
+    "controls": {
+      "writer_component_store": "Body word store removed. The written look differs.",
+      "writer_change_bit": "Body mask bit removed. The mask differs.",
+      "writer_race_flag": "Race-flag store removed. The race-flag check fails.",
+      "packet_mask_gate": "Update-mask bit 0x10 test removed. The gate case fails.",
+      "consumer_mask_clear": "Mask clear removed. The mask stays nonzero after the rebuild.",
+      "consumer_gate": "Gate test removed. The busy actor rebuilds early.",
+      "old_model_delete": "Deleting destructor call removed. The old model stays live.",
+      "built_bit_clear": "Built-bit clear removed. The build takes the update path and no new model appears.",
+      "budget_increment": "Budget counter increment removed. The frame build count differs.",
+      "force_flag_clear": "Force-flag clear removed. The flag survives the rebuild.",
+      "clone_change_bit": "Clone change-bit store removed. The clone mask differs.",
+      "build_bit_set": "Built-bit set before allocation removed. The record is left without the built bit."
+    }
+  },
+  "providers": {
+    "model_constructor_body": "The character and other-entity model constructors are providers. The recipe records their arguments and links the record.",
+    "allocator": "The game allocator is a provider. It can be forced to fail.",
+    "visibility_and_keep": "The visibility predicate and the off-screen keep predicate are providers.",
+    "config_query": "The config option query is a provider.",
+    "event_clone_base": "The event clone base constructor and tail are providers.",
+    "model_destructor": "The model deleting destructor is a provider that marks the object released.",
+    "build_remainder": "The model-build method after model publication is not executed. Skeleton, motion and attachment setup stay providers.",
+    "event_paths": "The force-flag writer, the event look block writer and the fourth look-writer caller stay static evidence only."
+  },
+  "kuluu_implications": {
+    "ownership": "A packet look update writes components and a change mask only. A separate per-frame build system consumes the mask and replaces the model.",
+    "replacement": "Replace the visual model with a new one. Keep the actor entity. Do not mutate the old model in place.",
+    "deferral": "Defer the replacement while the actor is in a busy motion state, unless a force request or a gated kind applies.",
+    "budget": "The reference spreads replacements under a per-frame actor budget. Kuluu may treat the budget as a presentation detail inside tolerance."
+  },
+  "limits": [
+    "No live client ran. Frame timing comes from the build-pass rules, not from a frame trace.",
+    "Model constructor and post-publication setup are providers, so skeleton and motion reset behavior is not established here.",
+    "The event look block writer and the force-flag writer are static only."
+  ],
+  "acceptance_mapping": {
+    "packet_writer_named": "observations.packet_writer with cases pc_look_changes_two_components, local_look_handler and the update mask gate cases, plus controls writer_component_store, writer_change_bit and packet_mask_gate.",
+    "flag_writer_named": "observations.rebuild_flag with cases pc_race_change_female, force_flag_overrides_busy_state and rebuild_request_bit, plus controls writer_race_flag and force_flag_clear.",
+    "write_order": "observations.write_order with case idle_visible_rebuild event order frame, model_delete, alloc, pc_construct.",
+    "change_bit_use": "observations.consumer_gate and rebuild_flag with control consumer_mask_clear and consumer_gate.",
+    "old_object_release": "observations.old_object with controls old_model_delete, built_bit_clear and build_bit_set.",
+    "frame_budget_effect": "observations.frame_budget with cases frame_budget_one, burst_budget, budget_floor_one and allocation_failure_retries_next_frame, plus control budget_increment.",
+    "providers": "providers"
+  },
+  "next": [
+    "Read back live on the reference once per frame the look block, the model pointer and the flag words across an equipment change, a zone change and a logout.",
+    "Execute the post-publication model setup to establish skeleton and motion reset after replacement."
+  ]
+}
