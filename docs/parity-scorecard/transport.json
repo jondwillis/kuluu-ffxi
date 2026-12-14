@@ -566,12 +566,11 @@
   {
    "family": "transport",
    "scenario": "Survival Guide: discounted fare departure effect and fade timing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.20.14",
-   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept and sg/27-ki-tabs-accept sheet-r.png/sheet-k.png; docs/survival-guide-departure-reference-timing-20261214.json (reference runs 2-5 and the Kuluu check of 2026-12-14); docs/survival-guide-departure-player-fade-20261214.json (reference runs A and B away from the guide, Kuluu poses A and B)",
+   "evidence": "docs/transport-paired-observations-20261128.json case survival-guide-rhapsody; artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept and sg/27-ki-tabs-accept sheet-r.png/sheet-k.png; docs/survival-guide-departure-reference-timing-20261214.json (reference runs 2-5 and the Kuluu check of 2026-12-14); docs/survival-guide-departure-player-fade-20261214.json (reference runs A and B away from the guide, Kuluu poses A and B); docs/survival-guide-departure-vm-wait-20261214.json paired_check (Kuluu d00af9fc9 poses A and B against reference runs A and B)",
    "identity": "november",
-   "reason": "Kuluu 2026-12-14 (player on the guide): menu close, gold shafts 1.2-4.1 s, monotonic dim 5.3 s, black 6.3 s, no pale frame; each within 0.25 s of reference runs 2-5. Player fade: the reference fades the player in every pose (on the guide, 3.35 units facing it, 3.7 units facing away); sg/17 and sg/27 showed the co-located Kuluu character. Kuluu fades it the same way in both poses (f6s0.20.34). Open: Kuluu draws no blue ho00 motes (f6s0.20.32); the 0.22 s wait from s2c 0x052 to the cue is not modelled (f6s0.20.33).",
-   "reason_class": "needs-fix"
+   "reason": "Paired check 2026-12-14 (implement-6f5f-w36, Kuluu d00af9fc9) in both poses: shafts, streaks, sparkles and rising blue ho00 motes (f6s0.20.32) as in the reference; player fade gone by 3.8-3.9 s, name plate kept; dim and black each within 0.3 s of reference runs A and B from Enter. The cast starts 4 frames after 0x73 as in the reference (f6s0.20.33). Matched."
   },
   {
    "family": "transport",

@@ -46,5 +46,13 @@
     "model": "ffxi-event vm.rs MAGIC_CAST_START_DELAY_SECS = 4/30 s: a 0x73 cast cue joins the drained cues after that much tick time. The VM advances and its WAIT counts as before. A finished VM releases a held cast at once.",
     "vm_release": "Kuluu's SENDTAG case 1 already advances and yields on release, as the reference does.",
     "test": "ffxi-event vm::tests::magic_schedulor_cast_starts_four_frames_after_the_opcode"
+  },
+  "reference_frame_rate": "The reference hook frames ran at about 29.2 per second in run A2: the 130-frame WAIT took 4.445 s of clock (0.203 s to 4.648 s). From s2c 0x052 to the 'fdo1' start took 4.52 s. Kuluu counts the WAIT in seconds (4.33 s), so its dim starts about 0.15 s sooner after 0x052.",
+  "paired_check": {
+    "run": "2026-12-14, Kuluu at commit d00af9fc9 (with 009527e4c, the ho00 V-offset track), local server slot from snapshot sg-departure-sv5, 8 fps key-drive screenshots from the Enter key-down (worker scratch build/implement-6f5f-w36/kA2 and kB2, not in Git). Reference: runs A and B of docs/survival-guide-departure-player-fade-20261214.json (worker scratch refA and refB, control captures with probe clock).",
+    "effect": "Both poses: gold shafts, blue streaks and sparkles as in the reference. Blue-white motes rise around the player from about 2.7 to 4.2 s (reference A 3.1 to 4.3 s, B 2.8 to 4.0 s), four to six at a time. The player fades and is gone by 3.8 to 3.9 s (reference 3.9 to 4.1 s); the name plate stays.",
+    "dim_and_black": "Kuluu A: dim from 4.85 s, black 5.8 s; B: dim from 4.9 s, black 5.9 s. Reference A: dim from 5.1 s, black 6.05 s; B: dim from 4.95 s, black 5.95 s. Each within 0.3 s from the Enter key-down.",
+    "packets": "s2c 0x052 after Enter: Kuluu 0.48 and 0.49 s, reference 0.44 and 0.20 s. s2c 0x00B: Kuluu 6.54 and 7.43 s, reference 7.15 and 7.12 s. The server's event-end to 0x00B time varies from 0.5 to 1.2 s across these runs.",
+    "zone_out": "Kuluu shows the loading text on black at once on 0x00B. The reference keeps the event black with the chat log 0.45 to 0.7 s after 0x00B, then clears the screen. This hold is outside the departure effect and is not modelled."
   }
 }
