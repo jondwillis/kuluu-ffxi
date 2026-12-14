@@ -87,6 +87,7 @@ pub mod original_numeric_art;
 pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
+pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod area_effect_indicator;
@@ -393,6 +394,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
+            .add(weapon_effect::WeaponEffectPlugin)
             .add(water_ripple::WaterRipplePlugin)
             .add(footmark::FootmarkPlugin)
             .add(target_strobe::TargetHighlightPlugin)

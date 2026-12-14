@@ -357,6 +357,9 @@ pub struct LoadedActor {
     /// The draw and sheathe this actor plays, named by its main-hand weapon's Info ([`EngageRoutines`]).
     pub engage_routines: EngageRoutines,
 
+    /// The weapon DATs' `!w01`/`!w02`/`!w11`/`!w12` routines ([`crate::weapon_effect`]).
+    pub weapon_effects: crate::weapon_effect::WeaponEffects,
+
     /// The ranged slot model's Info range byte, which names the ranged charge and release
     /// routines ([`crate::ranged_motion`]). `None` without a ranged model.
     pub ranged_info: Option<u8>,
@@ -966,6 +969,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         cib: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        weapon_effects: Default::default(),
         ranged_info: None,
     })
 }
@@ -1326,6 +1330,17 @@ pub fn load_pc_with_sub_model(
         weapon_handle_overrides(&skeleton, main_weapon_cib.as_ref(), sub_weapon_cib.as_ref());
     let engage_routines =
         EngageRoutines::for_weapons(main_weapon_cib.as_ref(), sub_weapon_cib.as_ref());
+    let weapon_effects = {
+        use crate::weapon_effect::{hand_routines, WeaponEffects, WeaponHand};
+        let hand = |file: Option<u32>, hand| {
+            file.and_then(|f| read_dat(root, f))
+                .and_then(|bytes| hand_routines(&bytes, hand))
+        };
+        WeaponEffects {
+            main: hand(main_weapon, WeaponHand::Main),
+            sub: hand(sub_weapon, WeaponHand::Sub),
+        }
+    };
     // What retail loads for the weapons in hand, then the race-wide block kuluu keeps behind them.
     let mut battle_dirs = Vec::new();
     let mut weapon_dir_count = 0;
@@ -1429,6 +1444,7 @@ pub fn load_pc_with_sub_model(
         cib: race_cib,
         weapon_handles,
         engage_routines,
+        weapon_effects,
         ranged_info: None,
     })
 }
@@ -1849,6 +1865,8 @@ pub struct FfxiRenderActor {
     /// The draw and sheathe this actor plays ([`EngageRoutines`]).
     engage_routines: EngageRoutines,
 
+    weapon_effects: crate::weapon_effect::WeaponEffects,
+
     /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
     ranged_info: Option<u8>,
 
@@ -2058,6 +2076,18 @@ impl FfxiRenderActor {
 
     // pub (not pub(crate)): the AnimationTest box reads an actor's own routine table to merge it
     // into its lookups.
+    pub(crate) fn weapon_effects(&self) -> &crate::weapon_effect::WeaponEffects {
+        &self.weapon_effects
+    }
+
+    /// Whether the weapons are out: from the draw's first frame until the sheathe begins.
+    pub(crate) fn weapons_drawn(&self) -> bool {
+        matches!(
+            self.engage,
+            EngageMachine::Drawing { .. } | EngageMachine::Engaged
+        )
+    }
+
     pub fn routines(&self) -> &HashMap<DatId, Scheduler> {
         &self.routines
     }
@@ -3201,6 +3231,7 @@ pub fn make_render_actor(
         weapon_handles: loaded.weapon_handles.clone(),
         weapon_holds: WeaponHolds::default(),
         engage_routines: loaded.engage_routines,
+        weapon_effects: loaded.weapon_effects.clone(),
         ranged_info: loaded.ranged_info,
         point_light_selection: None,
     }
@@ -3223,6 +3254,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         cib,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        weapon_effects: Default::default(),
         ranged_info: None,
     }
 }
@@ -8665,6 +8697,7 @@ mod actor_texture_tests {
             cib: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
+            weapon_effects: Default::default(),
             ranged_info: None,
         }
     }
@@ -9176,6 +9209,7 @@ mod mesh_dedup_tests {
             model_dat: "test.DAT".to_string(),
             cib: None,
             engage_routines: EngageRoutines::default(),
+            weapon_effects: Default::default(),
             ranged_info: None,
         };
         let skel_built = (0..n_parts)

@@ -50,6 +50,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         cib: dir.first_cib(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        weapon_effects: Default::default(),
         ranged_info: None,
     })
 }
@@ -321,6 +322,7 @@ fn compose_npc(
         cib: base.first_cib(),
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        weapon_effects: Default::default(),
         ranged_info: None,
     })
 }
