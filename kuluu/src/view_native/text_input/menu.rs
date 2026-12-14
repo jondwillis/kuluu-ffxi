@@ -997,6 +997,49 @@ mod menu_dispatch_tests {
         );
     }
 
+    /// Confirming a Root row Kuluu has not built shows the player nothing in
+    /// chat, and the diagnostics log names the row once.
+    #[test]
+    fn an_unbuilt_root_row_prints_no_status_text_and_is_logged_once() {
+        let trade = kuluu_render::hud::menu::root_entries()
+            .iter()
+            .position(|label| *label == "Trade")
+            .expect("Trade is a Root row");
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut scene = SceneState::default();
+        let mut stack = MenuStack::default();
+        stack.push(MenuKind::Root);
+        stack.current_mut().unwrap().cursor = trade;
+        let mut confirm = |stack: &mut MenuStack, scene: &mut SceneState| {
+            confirm_menu_at_cursor(
+                stack,
+                scene,
+                &tx,
+                &mut kuluu_render::GraphicsSettings::default(),
+                &mut kuluu_render::hud::HudPanels::default(),
+                &mut kuluu_render::hud::network_status::NetStatusVisible::default(),
+                &mut kuluu_render::audio::AudioMuteState::default(),
+                &mut kuluu_render::vana_time::VanaClock::anchored_at_hour(12.0),
+                &mut kuluu_render::hud::vana_clock::VanaClockVisible::default(),
+                &kuluu_render::hud::menu::DynamicMenu::default(),
+                None,
+                kuluu_snapshot::Vec3::default(),
+                None,
+            )
+        };
+        assert!(confirm(&mut stack, &mut scene).is_none());
+        assert_eq!(scene.local_toasts_pushed, 0);
+        assert!(scene.local_toasts.is_empty());
+        assert!(rx.try_recv().is_err());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert!(
+            !kuluu_session::unimplemented::note("Trade"),
+            "the first confirm already logged the row"
+        );
+        assert!(confirm(&mut stack, &mut scene).is_none());
+        assert!(scene.local_toasts.is_empty());
+    }
+
     /// The right-pane preview (`menu::root_child_kind`) and the drill dispatch
     /// share one Root → submenu mapping; pin that they can't drift apart.
     #[test]

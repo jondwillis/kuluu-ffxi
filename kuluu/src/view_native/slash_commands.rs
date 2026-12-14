@@ -6644,8 +6644,21 @@ pub(crate) mod tests {
         match parse_slash_t("/recast Cure", &empty_entities(), origin(), None, None) {
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { feature }) => {
                 assert_eq!(feature, "/recast");
+                let feedback = || CommandFeedback::Unimplemented {
+                    feature: feature.clone(),
+                };
+                let mut tables = crate::view_native::command_feedback::FeedbackTables::default();
+                assert!(
+                    crate::view_native::command_feedback::chat_lines(feedback(), &mut tables, None)
+                        .is_empty(),
+                    "the player sees no status text"
+                );
+                assert!(
+                    !kuluu_session::unimplemented::note(&feature),
+                    "the diagnostics log already named the command"
+                );
             }
-            other => panic!("expected a not-supported message, got {other:?}"),
+            other => panic!("expected an unimplemented outcome, got {other:?}"),
         }
         let unknown = parse_slash_t("/blargh", &empty_entities(), origin(), None, None);
         assert!(is_silent(&unknown), "{unknown:?}");
