@@ -1,0 +1,50 @@
+{
+  "id": "survival-guide-departure-vm-wait-20261214",
+  "beads": [
+    "kuluu-next-f6s0.20.33"
+  ],
+  "author": "implement-6f5f-w36",
+  "date": "2026-12-14",
+  "follows": "docs/survival-guide-departure-player-fade-20261214.json (cue_delay_after_0x052: the fade starts 2.60 to 2.62 s after s2c 0x052)",
+  "setup": {
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline launch profile at 30 fps, local trial server slot from snapshot sg-departure-sv5, character Surveyfivr",
+    "scenario": "Bastok Mines (zone 234), Survival Guide (actor slot 357, event 8500), fare menu Gustaberg > Zeruhn Mines with the cursor on 'Travel using 200 gil.', pose A (!pos 19.5 0 -110.5, face east)."
+  },
+  "method": "A read-only Lua frame hook injected Enter at hook frame 3 and logged, per frame: packets in and out, the player colour word, each event task's PC and thread with 8 code bytes, and each new effect routine in the task manager list with its resource name and directory. The event task is reached through the actor object +0x70 (entity record), record +0xD4 (task); the task layout is in docs/event-actor-12c-bits20-21-live-read-survey-131d-w511-20261209.json. The routine list layout is the one scripts/reference_particle_census.py reads. Event bytecode was listed from the zone 234 event DAT with Kuluu's opcode width table.",
+  "bytecode": {
+    "3433": "0x25 QUERYWAIT: the fare menu, parked until the answer",
+    "3514": "0x43 case 1: SENDTAG poll, parked until s2c 0x052",
+    "3516": "0x1A JUMP to 4625",
+    "4625": "0x73 MAGICSCHEDULOR: work 0x803A = 0x7A (spell effect DAT 2922, directory tele), actor1 the guide, actor2 the player",
+    "4636": "0x1C WAIT: work 0x803B = 0x104 (260 units)",
+    "4639": "0x45 scheduler 'fdo1' (directory evte), work 0x803C = 0xC8",
+    "4656": "0x1C WAIT: work 0x803D = 0x3C (60 units)",
+    "4659": "0x1B RETURN"
+  },
+  "runs": [
+    {
+      "name": "A1",
+      "frames": "0x052 in after hook frame 14; PC 3516 at frame 15; PC 4636 at frame 16 (0x73 ran); player fade from frame 91; PC 4639 at frame 146",
+      "note": "routine list not logged in this run"
+    },
+    {
+      "name": "A2",
+      "frames": "0x052 in after frame 7 (0.163 s after Enter); PC 3516 at frame 8; PC 4636 at frame 9; tele 'main' first listed at frame 13 with elapsed 2 units, tele 'sub0' at frame 15; player fade frames 84 to 114; PC 4639 at frame 139 and 'fdo1' listed at frame 140 with elapsed 2"
+    },
+    {
+      "name": "A3",
+      "frames": "0x052 in after frame 14 (0.403 s); PC 3516 at frame 15; PC 4636 at frame 16; tele 'main' first listed at frame 20 with elapsed 2, 'sub0' at frame 22; player fade from frame 91"
+    }
+  ],
+  "contract": {
+    "vm": "No opcode waits between 0x052 and the cue. The SENDTAG poll releases on the first VM step after 0x052 and ends that step. The next step runs JUMP and 0x73, then parks on the 260-unit WAIT. The 0x73 runs 2 frames after the frame that receives 0x052.",
+    "cast_start": "The 0x73 cast's 'main' routine is first listed 4 frames after the 0x73 ran, already 2 units in, in all runs that logged it. A 0x45 scheduler on the resident event DAT is listed in the same frame its opcode runs. So the extra time is in starting the spell effect DAT routine, not in the VM.",
+    "wait_clock": "The 0x1C WAIT after 0x73 counts from the opcode, not from the routine start: PC 4636 is held 130 frames (A2: frame 9 to 139), which is 260 units at 60 units per second.",
+    "total": "0x052 to the 'main' routine start is 6 frames (0.20 s at 30 fps). With the fade 71 frames into the routine (A2: 13 to 84, A3: 20 to 91), this gives the 2.60 to 2.62 s from 0x052 to the fade in the earlier record."
+  },
+  "kuluu": {
+    "model": "ffxi-event vm.rs MAGIC_CAST_START_DELAY_SECS = 4/30 s: a 0x73 cast cue joins the drained cues after that much tick time. The VM advances and its WAIT counts as before. A finished VM releases a held cast at once.",
+    "vm_release": "Kuluu's SENDTAG case 1 already advances and yields on release, as the reference does.",
+    "test": "ffxi-event vm::tests::magic_schedulor_cast_starts_four_frames_after_the_opcode"
+  }
+}
