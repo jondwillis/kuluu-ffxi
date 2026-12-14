@@ -69,5 +69,11 @@
   "next": [
     "Identify the incoming appearance packet writer of the entity look block and the flag that schedules reconstruction; execute packet write, flag, build pass and constructor on original instructions.",
     "Read back live on the reference, once per frame, the entity look block, the entity model object pointer at +0xa0 and the +0x12c and +0x120 flag words across an equipment change, a zone change and a logout. This shows whether the actor object is replaced and on which frame."
+  ],
+  "corrections": [
+    "2026-12-13 kuluu-next-2z6w.9.14.2.13: the constructor that copies the +0x250 block into actor-local storage builds the event-mode clone only. The main character model is a separate class. It reads the live look through its record link.",
+    "The live look block is record +0xfc..+0x10d: face, head, body, hands, legs, feet, main, sub and ranged as nine u16. The packet look writer writes it. The +0x250 block is the separate event look block, zero outside event mode.",
+    "Equipment intent enters through the shared packet look writer (0x00D, 0x00E and 0x051 handlers), its 9-bit change mask and race flag. The build-pass consumer destroys the model and a new one is constructed. See docs/actor-appearance-rebuild-execution-20261213.json.",
+    "The actor-local-values finding applies to the event clone. Outside event mode, a look change reaches the visible model only by reconstruction."
   ]
 }

@@ -84,5 +84,9 @@
    "frame_observer.py": "98f236d01ead424032d85bb02713aa5512369959057a531b4ed670f16c086015",
    "drive.py": "c0ab187716fc4132769f11c9cd16a3c55992bd77ba57ab59f3bbd65ccfa1daf2"
   }
- }
+ },
+ "reconciliation": [
+  "2026-12-13 kuluu-next-2z6w.9.14.2.13: an unchanged model pointer does not mean the model was kept. A one-ulp mark on two model constructor constants reset on 19 of 19 body changes, 4 of them at the same address. Each look change destroys and reconstructs the model, and the allocator often returns the same block. The caveat that a body change alone does not replace the model is withdrawn. See docs/actor-appearance-rebuild-execution-20261213.json live_reconciliation.",
+  "The nine components start at record +0xfc, not +0x100: face and head precede body at +0x100, and ranged is the last word at +0x10c."
+ ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-2z6w.9.14.2.13",
-  "status_scope": "Original-instruction execution of the appearance packet writer, the change mask and race flag, the build-pass consumer, the old-model release and the fresh model construction. Live per-frame readback stays open.",
+  "status_scope": "Original-instruction execution of the appearance packet writer, change mask, race flag, build-pass consumer, old-model release and fresh construction, reconciled with a live model-identity check on the reference.",
   "identity": {
     "reference_pin": "4cb22de",
     "game_build": "30261102_0",
@@ -80,7 +80,8 @@
     "old_object": {
       "result": "Destroyed. The deleting destructor runs on the old model before the new allocation. The new model pointer differs from the old one.",
       "retained": "No. No path keeps the old model once the consumer gate passes.",
-      "reused": "No. The model object is never reused. The actor record stays; only its model object is replaced."
+      "reused": "No. The model object is never reused. The actor record stays; only its model object is replaced.",
+      "live": "Confirmed live: 19 of 19 marked look changes reset the constructor constants. 4 of them kept the same address."
     },
     "frame_budget": {
       "limit": "The limit is a config word with a floor of 1. A burst flag raises it to 0x82. The default config value is 50.",
@@ -130,21 +131,46 @@
     "budget": "The reference spreads replacements under a per-frame actor budget. Kuluu may treat the budget as a presentation detail inside tolerance."
   },
   "limits": [
-    "No live client ran. Frame timing comes from the build-pass rules, not from a frame trace.",
     "Model constructor and post-publication setup are providers, so skeleton and motion reset behavior is not established here.",
-    "The event look block writer and the force-flag writer are static only."
+    "The event look block writer and the force-flag writer are static only.",
+    "Live frame timing comes from a 6 to 30 fps reference under load. The one-frame result is in game frames, not time.",
+    "The live check covers body changes for the player and one other PC. Monster form, race change and the force flag are not checked live."
   ],
   "acceptance_mapping": {
     "packet_writer_named": "observations.packet_writer with cases pc_look_changes_two_components, local_look_handler and the update mask gate cases, plus controls writer_component_store, writer_change_bit and packet_mask_gate.",
     "flag_writer_named": "observations.rebuild_flag with cases pc_race_change_female, force_flag_overrides_busy_state and rebuild_request_bit, plus controls writer_race_flag and force_flag_clear.",
     "write_order": "observations.write_order with case idle_visible_rebuild event order frame, model_delete, alloc, pc_construct.",
     "change_bit_use": "observations.consumer_gate and rebuild_flag with control consumer_mask_clear and consumer_gate.",
-    "old_object_release": "observations.old_object with controls old_model_delete, built_bit_clear and build_bit_set.",
+    "old_object_release": "observations.old_object with controls old_model_delete, built_bit_clear and build_bit_set. Live: live_reconciliation.",
     "frame_budget_effect": "observations.frame_budget with cases frame_budget_one, burst_budget, budget_floor_one and allocation_failure_retries_next_frame, plus control budget_increment.",
     "providers": "providers"
   },
   "next": [
-    "Read back live on the reference once per frame the look block, the model pointer and the flag words across an equipment change, a zone change and a logout.",
-    "Execute the post-publication model setup to establish skeleton and motion reset after replacement."
-  ]
+    "Execute the post-publication model setup to establish skeleton and motion reset after replacement.",
+    "Paired Kuluu comparison of equipment change stays in kuluu-next-2z6w.9.14."
+  ],
+  "live_reconciliation": {
+    "question": "docs/actor-replacement-live-observations.json saw the model pointer unchanged in 12 of 13 equipment changes. Is the model rebuilt, reused, or kept?",
+    "method": "artifacts/w-z213-appearance-rebuild/model_sentinel.py (sha256 211291bc899d61dab7bf2caa7603cad472a0569859eaa2c4df8abb347fe89e03) installs a per-frame Lua observer on the reference control port. It logs a slot row when the record, model pointer, change mask, flag word, look words, model vtable, model record link or two model constant fields change. 'mark' adds one ulp to the two constant fields of one slot's model. A driver (build/w-z213/live/drive.py, sha256 a7f852858f50bdd333c17f61f91fb89a31efe27023e5d4b621c2477d5422f3af) sends client '/equip body' lines 13 s apart and marks the observed model before each change.",
+    "sentinel_fields": "The character model constructor stores two float constants, 0.1 and 1.0, that no other code rewrote in this run. A third constructor constant was rewritten every frame and was dropped as a sentinel.",
+    "local_reference_changes": "One-ulp writes to two float fields of the observed model only. No code was patched.",
+    "setup": "Pin 4cb22de, game 30261102_0, baseline profile. Two reference clients on private local server slot 1 (ephemeral, reset on release): Surveythrr (A, control port 54300) and Surveythrn (B, control port 54301), same zone.",
+    "controls": "Without a look change, repeated marks accumulated on the player model: one-ulp steps from frame 7527 to frame 13361 with no reset (eq3, eq4). The marks survive normal frames.",
+    "player_0x051": "Player A changed body eleven times with a mark set (eq, eq2, eq4, eq5). Every change reset both marked fields to the constructor constants on the frame after packet 0x051. The model pointer changed in 8 cases and stayed the same in 3 cases (eq4 frame 13547; eq5 frames 14850 and 16383).",
+    "other_pc_0x00d": "B changed body eight times, observed from A with the mark on A's model of B (opc). Every change reset both marked fields on the frame after packet 0x00D. The pointer stayed the same once (frame 26991). Eight earlier unmarked changes (opc0-A) kept the pointer in 3 of 8.",
+    "flags": "The change mask read zero on every logged frame, and the built bit stayed set. The look write and the mask consumption happen inside one frame. The model vtable stayed the character class and the record link stayed the same record.",
+    "conclusion": "Each equipment look change destroys the model and constructs a new one. An unchanged model pointer is the game allocator returning the same block. Read statically, the allocator carves a block from the top of the first free region that fits, so the freed 0xa0c-byte block is often reused at once. The pointer is not an identity signal.",
+    "traces_sha256": {
+      "eq.jsonl": "c6423a765569244f345dc874c4259837b0056d1c4c6cbc208b18cae52e207a45",
+      "eq2.jsonl": "f32e7080834884ac527e195cacdc6f90b5e81e25df1ec3adb0b5cbe42c3faabd",
+      "eq3.jsonl": "aa9b10baa63dd01f35ef2dfae2e8be620e355dc1a61c3e842b01785bb932a09f",
+      "eq4.jsonl": "a2bf01cb25ec6f3318733fc539243cb05c6ed013505b7b3bbebd3a3b55b9c4f7",
+      "eq5.jsonl": "788c9e8554ac8b4fc5d36b235c5d6a7223be341dfe8d1d18271d3f8a5c387d30",
+      "opc.jsonl": "15556477789bf958ebd649eaac5192a0e4ae128dba9158ceec4a7df1be594482",
+      "opc0-A.jsonl": "f5e90b9f4a0a6a5f7c66ffe07c68212bd39ba8ba0292067b94b152b5a80e3a14"
+    },
+    "trace_dir": "build/w-z213/live (git-ignored)",
+    "gm_note": "Server-side equipItem GM lines often had no effect in this run. Client '/equip body' lines with Hume Tunic changed the look every time.",
+    "record_layout": "Live record layout matches the executed writer. Nine u16 components sit at record +0xfc..+0x10d: face, head, then body at +0x100 to ranged at +0x10c. The +0x250 block is the separate event look block. It is zero outside event mode."
+  }
 }
