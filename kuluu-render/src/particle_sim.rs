@@ -1,4 +1,5 @@
 mod census;
+mod draw_filter;
 mod haze;
 mod specular;
 mod weighted;
@@ -4861,6 +4862,7 @@ pub fn sync_particle_meshes(
         // intact.
         let drawable = !g.def.distortion_model
             && g.haze_offset.is_none()
+            && draw_filter::filter_draws(g)
             && (g.camera_relative
                 || frusta.is_empty()
                 || generator_bounds(g, &clock).is_some_and(|b| {

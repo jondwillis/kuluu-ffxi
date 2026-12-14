@@ -1,7 +1,9 @@
 {
   "actor": "implement-6f5f-w33",
   "date": "2026-12-14",
-  "beads": ["kuluu-next-w7r7.82"],
+  "beads": [
+    "kuluu-next-w7r7.82"
+  ],
   "provenance": "Read-only analysis of the stored implement-6f5f-w29 captures (docs/monster-paired-ice-elemental-implement-6f5f-w29-20261214.json: cb3 frames, cn1 census) and of DAT 2979 (ROM/11/52.DAT, /ice1). No new client launch.",
   "identity": {
     "reference": "Pinned xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, platform layer runtime/portable/gfx_msl.c (hand-written renderer, not generated game code).",
@@ -30,10 +32,24 @@
     "reading": "The Kuluu burst saturates red and green over about 0.6 of the bubble radius for two capture frames. The reference keeps red and green near 0.8 with blue near 1.0."
   },
   "element_isolation": {
-    "status": "not isolated",
-    "model": "With the reference gains, gr00 alone at age 0 adds about (143, 143, 184) at the texture centre (rgb 2 x 0.78 x F, alpha 4 x 0.535 x 0.43). That alone does not saturate red over a ground of about 85.",
-    "reading": "The extra light in Kuluu comes from another overlapping draw, or from a draw input that differs from the census (vertex colour, texture alpha, blend or draw count). The census cannot show these inputs."
+    "status": "isolated to gr00 (ice1); cause not yet found",
+    "method": "Kuluu live, local slot 3, zone 105, Synmob 17209344 (pool 437, setMobLevel 50 so spell list 21 allows Blizzaga), castSpell(179, player). KULUU_PARTICLE_DRAW_FILTER_FILE drew one generator per burst. Frames from capture_keydrive at about 12 fps, scored as the share of pixels with min(r,g,b) >= 245 at 640x360.",
+    "saturated_peak_percent": {
+      "all": 2.0,
+      "only gr00": 1.0,
+      "skip gr00": 0.1,
+      "only pk00": 0.06,
+      "only rin0": 0.03,
+      "only kr00": 0.02,
+      "only kn00": 0.01,
+      "only how0": 0.0,
+      "only ic00": 0.0
+    },
+    "gr00_inputs": "One gr00 draw per frame (effect_draws). Mesh gr in DAT 2979 loads at 0x80/255 on every vertex. Texture \"ice1a gr\" is DXT3 with stored alpha 136 and red 198 at the centre. These inputs match the model above.",
+    "gr00_added_light": "Kuluu gr00 alone, its first visible frame (age about 0 to 2): added (132,151,179) at the centre, (159,171,203) at 20 px, (177,182,207) at 40 px, (150,149,204) at 80 px (1280x720 scale). The disc lasts one or two frames; about 100 ms later the add is (22,22,49). Reference cb3 f0069 adds (171,173,179) at 20 px from the burst centre, so a single gr00 draw at the Kuluu gain is not brighter than the reference light there.",
+    "timing": "Kuluu ic00 (the ice crystal) is drawn until about +5.05 s and is gone at +5.29 s. gr00, kn00, rin0 and fls0 spawn at +5.05 s. In the w29 cb3 strip (disc.jpg), the reference still shows the crystal with a bright centre of about 40 px where Kuluu shows the full gr00 disc.",
+    "reading": "The white disc is the gr00 draw. Its gain and inputs match the model, so the difference is where or when the reference shows it: the reference crystal (ic00) may outlive gr00's first frames and hide it by depth, or gr00 may draw later or smaller there."
   },
-  "next_check": "Reference FFXI_DRAWLOG trace of one burst frame. Use a copy of build/reference-november with a cap_draw probe that prints render state 60 (TFACTOR), the tss1 alpha op and the first diffuse colour for FVF 0x142 draws. Re-arm <path>.go until the capture holds the gr, ring1, pk and how textures. Compare each draw's blend, ops, TFACTOR and vertex colour with the Kuluu draw of the same element.",
-  "verdict": "Blizzaga cast flash stays different (needs-fix). The reference stage gain equals the Kuluu gain. The culprit element is not yet isolated."
+  "next_check": "Reference census at the full rate (reference_particle_census.py every frame from +4.9 s to +5.4 s) for ic00 end and gr00 start; then an FFXI_DRAWLOG frame at gr00 age 0 to 2 for the ic00 Z-write and the gr00 Z-func. Compare with the Kuluu draw order and depth state for the same frame.",
+  "verdict": "Blizzaga cast flash stays different (needs-fix). The disc is the gr00 draw; its stage gain and inputs equal the reference model. The open question is the ic00 lifetime or the depth state."
 }
