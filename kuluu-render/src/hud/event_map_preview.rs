@@ -434,11 +434,9 @@ fn load_preview_map(
         return;
     };
     let map = (entry.zone, entry.sub_map);
-    let record = calib.ensure_dll(root.root()).and_then(|dll| {
-        dll.zone_maps(entry.zone)
-            .get(usize::from(entry.sub_map))
-            .copied()
-    });
+    let record = calib
+        .ensure_dll(root.root())
+        .and_then(|dll| dll.zone_map_of_marker(entry.zone, entry.sub_map));
     let ownership = MapOwnership::of(record.as_ref(), key_items);
     if ownership.no_map {
         preview.refuse(entry.zone, ownership.key_item);
