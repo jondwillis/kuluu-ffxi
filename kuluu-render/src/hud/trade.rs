@@ -75,6 +75,10 @@ pub struct TradeState {
     /// Inventory list cursor while an item is being chosen for the focused slot.
     pub picker: Option<usize>,
 
+    /// List row the cursor last held when a count was cancelled; reopening an
+    /// empty slot starts there. Cleared with the rest of the pane state.
+    pub remembered_row: Option<usize>,
+
     /// A player trade: names, the partner section, and
     /// server-driven slots. `false` is the NPC hand-over pane.
     pub player: bool,
@@ -107,6 +111,7 @@ impl TradeState {
             quantity: None,
             return_root_cursor: None,
             picker: None,
+            remembered_row: None,
             player: false,
             self_locked: false,
         }
@@ -290,6 +295,7 @@ pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
     };
     let cursor = state.slots[slot]
         .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot))
+        .or_else(|| state.remembered_row.filter(|&row| row < rows.len()))
         .unwrap_or(0);
     state.picker = Some(cursor);
 }
@@ -303,6 +309,13 @@ pub fn picker_up(state: &mut TradeState) {
 pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
     if let Some(c) = state.picker.as_mut() {
         *c = (*c + 1).min(rows.len().saturating_sub(1));
+    }
+}
+
+/// Left or Right in the list moves the cursor one page of rows.
+pub fn picker_page(state: &mut TradeState, rows: &[TradeItemRow], forward: bool) {
+    if let Some(c) = state.picker.as_mut() {
+        *c = crate::hud::list_view::page_cursor(*c, rows.len(), forward);
     }
 }
 
@@ -356,6 +369,13 @@ pub fn quantity_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
         inv_slot: row.inv_slot,
     });
     state.picker = None;
+}
+
+/// Escape from the count control: the list closes with nothing placed and the
+/// cursor returns to the offer slot. The row is kept for the next open.
+pub fn quantity_cancel(state: &mut TradeState) {
+    state.quantity = None;
+    state.remembered_row = state.picker.take();
 }
 
 /// Escape never closes the reference pane; it only parks the cursor on Cancel.
@@ -1909,6 +1929,54 @@ mod tests {
         quantity_confirm(&mut s, &rows);
         assert_eq!(s.slots[0].map(|i| (i.count, i.inv_slot)), Some((4, 3)));
         assert!(s.picker.is_none() && s.quantity.is_none());
+    }
+
+    #[test]
+    fn escape_from_the_count_returns_to_the_slot_and_remembers_the_row() {
+        let rows = vec![
+            TradeItemRow {
+                inv_slot: 2,
+                item_no: 100,
+                quantity: 1,
+                selectable: true,
+            },
+            stack_rows().remove(0),
+        ];
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        picker_down(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert!(s.quantity.is_some());
+        quantity_cancel(&mut s);
+        assert!(s.quantity.is_none() && s.picker.is_none());
+        assert_eq!(s.slots[0], None);
+        assert_eq!(s.focus, TradeFocus::Slot(0));
+        open_picker(&mut s, &rows);
+        assert_eq!(s.picker, Some(1), "reopens on the remembered row");
+        s.reset();
+        open_picker(&mut s, &rows);
+        assert_eq!(s.picker, Some(0), "reset forgets the row");
+    }
+
+    #[test]
+    fn left_and_right_page_the_list_by_one_window() {
+        let rows: Vec<TradeItemRow> = (0..25)
+            .map(|i| TradeItemRow {
+                inv_slot: i,
+                item_no: 100,
+                quantity: 1,
+                selectable: true,
+            })
+            .collect();
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        picker_page(&mut s, &rows, true);
+        assert_eq!(s.picker, Some(TRADE_LIST_ROWS));
+        picker_page(&mut s, &rows, true);
+        picker_page(&mut s, &rows, true);
+        assert_eq!(s.picker, Some(24), "stops on the last row");
+        picker_page(&mut s, &rows, false);
+        assert_eq!(s.picker, Some(24 - TRADE_LIST_ROWS));
     }
 
     #[test]

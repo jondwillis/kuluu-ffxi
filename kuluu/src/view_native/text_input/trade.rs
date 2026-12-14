@@ -637,8 +637,7 @@ pub(super) fn handle_trade_key(
             trade::quantity_confirm(trade_state, &rows);
             send_placed_slot(trade_state, scene_state, &send, &set_slot);
         } else if bindings.matches_logical(Action::NavCancel, key) {
-            // Escape returns to the list with its cursor kept.
-            trade_state.quantity = None;
+            trade::quantity_cancel(trade_state);
         } else if bindings.matches_logical(Action::NavUp, key) {
             count.up();
         } else if bindings.matches_logical(Action::NavDown, key) {
@@ -657,6 +656,10 @@ pub(super) fn handle_trade_key(
             trade::picker_up(trade_state);
         } else if bindings.matches_logical(Action::NavDown, key) {
             trade::picker_down(trade_state, &rows);
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            trade::picker_page(trade_state, &rows, false);
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            trade::picker_page(trade_state, &rows, true);
         } else if bindings.matches_logical(Action::NavConfirm, key) {
             trade::picker_confirm(trade_state, &rows);
             send_placed_slot(trade_state, scene_state, &send, &set_slot);
