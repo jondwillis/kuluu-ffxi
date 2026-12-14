@@ -2,6 +2,7 @@ use super::*;
 use crate::event_bus::EventSender;
 use crate::map_client::MapClient;
 use crate::state::{ActionKind, ChatChannel, ChatLine};
+use crate::test_support::ZONE;
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 use ffxi_proto::{decode::PosMode, framing, map};
 
@@ -11,7 +12,6 @@ const PLAYER: u32 = 17_455_719;
 pub(crate) const NPC: u32 = 17_793_078;
 const INDEX: u16 = 54;
 const EVENT: u16 = 221;
-const ZONE: u16 = 248;
 const TEXT_ZONE: u16 = 230;
 const TICK: f32 = 0.2;
 const FARE: i32 = 100;

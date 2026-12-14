@@ -83,9 +83,9 @@ impl GroupRoster {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::ZONE;
 
     const LOCAL: u32 = 0x0001_0001;
-    const ZONE: u16 = 238;
 
     fn member(identity: u32, member_number: u8, party_no: u8, zone: u16) -> GroupMember {
         GroupMember {

@@ -150,7 +150,7 @@ mod plugin_tests {
     use crate::view_native::AppPhase;
     use kuluu_snapshot::PartyMember;
 
-    const SELF_ID: u32 = 0x0100_0001;
+    use crate::test_support::SELF_ID;
 
     fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
