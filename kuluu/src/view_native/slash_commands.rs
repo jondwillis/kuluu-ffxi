@@ -223,7 +223,7 @@ fn commands(registry: &SlashCommandRegistry) -> impl Iterator<Item = &Command> {
 
 /// Command groups added by selectable plugins (kuluu-next-5te.2). Each name
 /// has one owner: a group whose name a built-in or earlier group already
-/// claims is rejected.
+/// claims on the same surface (retail `/` or extension `//`) is rejected.
 #[derive(Resource, Default)]
 pub struct SlashCommandRegistry {
     groups: Vec<(&'static str, &'static [Command])>,
@@ -237,7 +237,9 @@ impl SlashCommandRegistry {
     ) -> Result<(), String> {
         for command in group {
             for name in command.names {
-                if commands(self).any(|c| c.names.contains(name)) {
+                if commands(self)
+                    .any(|c| c.set.is_retail() == command.set.is_retail() && c.names.contains(name))
+                {
                     return Err(format!("slash command /{name} already has an owner"));
                 }
             }
@@ -1195,7 +1197,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
         "Help",
         &[
             Command {
-                names: &["help", "?"],
+                names: &["?"],
                 set: CommandSet::Retail,
                 usage: "",
                 summary: "list the retail commands this client answers",
@@ -6423,9 +6425,44 @@ pub(crate) mod tests {
             other => panic!("expected SystemMessage, got {other:?}"),
         }
     }
+    /// `/help` and `/h` send the self-directed Call for Help request and
+    /// print nothing themselves; the server line or refusal is the answer.
+    #[test]
+    fn help_sends_call_for_help_at_self() {
+        let mut me = ent(42, "Me", EntityKind::Pc, 0.0, 0.0);
+        me.act_index = 7;
+        let entities = vec![me, ent(1, "Hare", EntityKind::Mob, 3.0, 0.0)];
+        for line in ["/help", "/h"] {
+            let outcome = parse_slash(
+                line,
+                &test_surface(),
+                &entities,
+                origin(),
+                Some(1),
+                None,
+                Some(42),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            );
+            assert!(
+                matches!(
+                    outcome,
+                    SlashOutcome::Command(AgentCommand::Action {
+                        target_id: 42,
+                        target_index: 7,
+                        kind: ActionKind::Help,
+                    })
+                ),
+                "{line}"
+            );
+        }
+    }
+
     #[test]
     fn help_command_returns_multiline_listing() {
-        for slash in ["/help", "/?", "/h"] {
+        for slash in ["/?"] {
             let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
             match out {
                 SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
@@ -6731,10 +6768,6 @@ pub(crate) mod tests {
     /// Retail commands whose own lines are the subject of other open work.
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
-        (
-            "help",
-            "kuluu-next-1yjl.2: /help lists commands instead of calling for help",
-        ),
         ("?", "kuluu-next-1yjl.2"),
         (
             "clock",

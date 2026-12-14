@@ -24,6 +24,9 @@ pub mod opcode_meta;
 pub mod runner;
 pub mod vm;
 
+#[cfg(test)]
+mod test_support;
+
 pub use cancel_enable::{CancelEnable, RELEASE_BLOCK_FLAG};
 pub use cue::{
     dat_id_helper, event_motion_dat_id, tpc_b_for_waist, tpc_motion_packages, ActorLookup,

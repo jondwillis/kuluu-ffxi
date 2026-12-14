@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_support::ZONE;
 use crate::vm::OP_YIELD_FOREVER;
 
 const OWNER: u32 = 0x0100_0001;
@@ -146,7 +147,6 @@ fn priority_poll_with_an_unresolved_member_does_not_wait_on_its_owner() {
 
 const MEMBER: u32 = 0x0100_0005;
 const MEMBER_POSITION: u16 = 5;
-const ZONE: u16 = 238;
 
 fn roster(member_number: u8, party_no: u8, zone: u16) -> GroupRoster {
     let member = |identity, table_position, member_number| GroupMember {

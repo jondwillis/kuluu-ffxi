@@ -1,5 +1,6 @@
 use std::io::Read;
 
+use crate::le_read::{read_u16_le, read_u32_le};
 use crate::{DatError, Result};
 
 pub const STATUS_ICON_FILE_ID: u32 = 87;
@@ -79,7 +80,7 @@ fn parse_graphic_inner(bytes: &[u8], icon: bool) -> Result<Option<(GraphicImage,
 
     let category = read_ascii_field(&bytes[1..9]);
     let id = read_ascii_field(&bytes[9..17]);
-    let bmi_size = read_u32_le(&bytes[17..21]);
+    let bmi_size = read_u32_le(bytes, 17).unwrap_or(0);
     if bmi_size != 40 {
         return Err(DatError::Mmb(format!(
             "graphic chunk `{category}/{id}`: BITMAPINFO length {bmi_size} ≠ 40 — not a Graphic"
@@ -87,14 +88,14 @@ fn parse_graphic_inner(bytes: &[u8], icon: bool) -> Result<Option<(GraphicImage,
     }
     let width = read_i32_le(&bytes[21..25]);
     let height_signed = read_i32_le(&bytes[25..29]);
-    let planes = read_u16_le(&bytes[29..31]);
-    let bit_count = read_u16_le(&bytes[31..33]);
-    let compression = read_u32_le(&bytes[33..37]);
-    let _image_size = read_u32_le(&bytes[37..41]);
-    let _x_pels = read_u32_le(&bytes[41..45]);
-    let _y_pels = read_u32_le(&bytes[45..49]);
-    let used_colors = read_u32_le(&bytes[49..53]);
-    let _important_colors = read_u32_le(&bytes[53..57]);
+    let planes = read_u16_le(bytes, 29).unwrap_or(0);
+    let bit_count = read_u16_le(bytes, 31).unwrap_or(0);
+    let compression = read_u32_le(bytes, 33).unwrap_or(0);
+    let _image_size = read_u32_le(bytes, 37).unwrap_or(0);
+    let _x_pels = read_u32_le(bytes, 41).unwrap_or(0);
+    let _y_pels = read_u32_le(bytes, 45).unwrap_or(0);
+    let used_colors = read_u32_le(bytes, 49).unwrap_or(0);
+    let _important_colors = read_u32_le(bytes, 53).unwrap_or(0);
 
     const MAX_DIM: u32 = 16 * 1024;
     let height_abs = height_signed.unsigned_abs();
@@ -356,16 +357,6 @@ fn read_ascii_field(bytes: &[u8]) -> String {
         .map(|&b| b as char)
         .collect();
     s.trim_end().to_string()
-}
-
-#[inline]
-fn read_u32_le(b: &[u8]) -> u32 {
-    u32::from_le_bytes([b[0], b[1], b[2], b[3]])
-}
-
-#[inline]
-fn read_u16_le(b: &[u8]) -> u16 {
-    u16::from_le_bytes([b[0], b[1]])
 }
 
 #[inline]

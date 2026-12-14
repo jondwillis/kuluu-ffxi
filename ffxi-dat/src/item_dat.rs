@@ -2,6 +2,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use crate::client_profile::ItemBlockLayout;
+use crate::le_read::{read_u16_le, read_u32_le};
 use crate::map_image::{self, GraphicImage};
 
 // vendor/POLUtils/PlayOnline.FFXI/Things/Item.cs Item: per-type item arrays keyed by the
@@ -196,15 +197,15 @@ pub fn lookup(dat_bytes: &[u8], item_id: u16) -> Option<ItemStatic> {
 }
 
 fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStatic> {
-    let stored_id = read_u32_le(block.get(0x00..0x04)?);
-    let flags = read_u16_le(block.get(ITEM_FLAGS_OFFSET..ITEM_FLAGS_OFFSET + 2)?);
+    let stored_id = read_u32_le(block, 0x00)?;
+    let flags = read_u16_le(block, ITEM_FLAGS_OFFSET)?;
     let stack_off = ITEM_STACK_OFFSET + layout.header_shift();
-    let stack_size = read_u16_le(block.get(stack_off..stack_off + 2)?);
+    let stack_size = read_u16_le(block, stack_off)?;
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
-    let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
+    let item_type = read_u16_le(block, type_off)?;
     let mut preparation_scalar =
         if layout == ItemBlockLayout::Retail2026 && (0x1000..0x2000).contains(&stored_id) {
-            Some(read_u16_le(block.get(0x10..0x12)?))
+            read_u16_le(block, 0x10)
         } else {
             None
         };
@@ -212,8 +213,8 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     // The older block layout has not been qualified for these fields.
     let furnishing = if layout == ItemBlockLayout::Retail2026 && matches!(item_type, 10 | 12 | 14) {
         let off = 0x0e + layout.header_shift();
-        let element = read_u16_le(block.get(off..off + 2)?);
-        let storage = read_u16_le(block.get(off + 2..off + 4)?);
+        let element = read_u16_le(block, off)?;
+        let storage = read_u16_le(block, off + 2)?;
         u8::try_from(element)
             .ok()
             .filter(|value| *value < 8)
@@ -225,14 +226,14 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     let (slot_mask, races_mask, jobs_mask, level, superior_level, skill, max_charges, recast_base) =
         if is_equipment(stored_id) {
             let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
-            let level = read_u16_le(block.get(off..off + 2)?);
+            let level = read_u16_le(block, off)?;
             off += 2;
-            let slots = read_u16_le(block.get(off..off + 2)?);
+            let slots = read_u16_le(block, off)?;
             off += 2;
-            let races = read_u16_le(block.get(off..off + 2)?);
+            let races = read_u16_le(block, off)?;
             off += 2;
             off += layout.races_gap();
-            let jobs = read_u32_le(block.get(off..off + 4)?);
+            let jobs = read_u32_le(block, off)?;
             off += 4;
 
             // A u16 superior level, then a u16 that is nonzero on shields only.
@@ -240,7 +241,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
             // 1..=5 on level-99 equipment only (Hope Masque 4, Revelation
             // Masque 5). The Legacy layout has not been measured.
             let superior_level = match layout {
-                ItemBlockLayout::Retail2026 => read_u16_le(block.get(off..off + 2)?),
+                ItemBlockLayout::Retail2026 => read_u16_le(block, off)?,
                 ItemBlockLayout::Legacy => 0,
             };
             off += 4;
@@ -261,7 +262,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
                 preparation_scalar = Some(u16::from(*block.get(off)?));
             }
             off += 1 + 2;
-            let reuse_delay = read_u32_le(block.get(off..off + 4)?);
+            let reuse_delay = read_u32_le(block, off)?;
             (
                 slots,
                 races,
@@ -429,7 +430,7 @@ impl ItemTable {
         let offset = (item_id - file.base) as usize * stride;
         let mut block = read_at(&file.path, offset, stride)?;
         decode_bytes(&mut block);
-        (read_u32_le(block.get(0x00..0x04)?) as u16 == item_id).then_some((file.layout, block))
+        (read_u32_le(&block, 0x00)? as u16 == item_id).then_some((file.layout, block))
     }
 
     pub fn lookup(&self, item_id: u16) -> Option<ItemStatic> {
@@ -447,7 +448,7 @@ impl ItemTable {
     pub fn sort_value(&self, item_id: u16) -> Option<u16> {
         let (layout, block) = self.block(item_id)?;
         let offset = ITEM_TYPE_OFFSET + 2 + layout.header_shift();
-        Some(read_u16_le(block.get(offset..offset + 2)?))
+        read_u16_le(&block, offset)
     }
 
     pub fn name(&self, item_id: u16) -> Option<String> {
@@ -481,12 +482,12 @@ fn decode_puppet(block: &[u8], layout: ItemBlockLayout) -> Option<PuppetItem> {
     if layout != ItemBlockLayout::Retail2026 {
         return None;
     }
-    let id = read_u32_le(block.get(0x00..0x04)?);
+    let id = read_u32_le(block, 0x00)?;
     if !(0x2000..0x2200).contains(&id) {
         return None;
     }
-    let family = u8::try_from(read_u32_le(block.get(0x0c..0x10)?)).ok()?;
-    let kind = read_u32_le(block.get(0x10..0x14)?);
+    let family = u8::try_from(read_u32_le(block, 0x0c)?).ok()?;
+    let kind = read_u32_le(block, 0x10)?;
     // Head, frame and attachment blocks carry 1, 2 and 3; unused ids carry zero.
     if family > 9 || kind != [1, 2, 3][usize::from(family.min(2))] {
         return None;
@@ -507,7 +508,7 @@ fn read_at(path: &Path, offset: usize, len: usize) -> Option<Vec<u8>> {
 fn block_id_at(path: &Path, offset: usize) -> Option<u32> {
     let mut head = read_at(path, offset, 4)?;
     decode_bytes(&mut head);
-    Some(read_u32_le(&head))
+    read_u32_le(&head, 0)
 }
 
 fn decode_bytes(bytes: &mut [u8]) {
@@ -525,17 +526,17 @@ fn decoded_block(dat_bytes: &[u8], item_id: u16) -> Option<(ItemBlockLayout, Vec
     let stride = layout.stride();
     let mut head = dat_bytes.get(0..4)?.to_vec();
     decode_bytes(&mut head);
-    let base = read_u32_le(&head);
+    let base = read_u32_le(&head, 0)?;
     let index = (item_id as u32).checked_sub(base)? as usize;
     let start = index.checked_mul(stride)?;
     let end = start.checked_add(stride)?;
     let mut block = dat_bytes.get(start..end)?.to_vec();
     decode_bytes(&mut block);
-    (read_u32_le(block.get(0x00..0x04)?) == item_id as u32).then_some((layout, block))
+    (read_u32_le(&block, 0x00)? == item_id as u32).then_some((layout, block))
 }
 
 fn decode_icon(block: &[u8]) -> Option<GraphicImage> {
-    let size = read_u32_le(block.get(ITEM_ICON_OFFSET..ITEM_ICON_OFFSET + 4)?) as usize;
+    let size = read_u32_le(block, ITEM_ICON_OFFSET)? as usize;
     if size == 0 {
         return None;
     }
@@ -600,11 +601,11 @@ fn read_item_strings(block: &[u8]) -> Option<ItemStrings> {
 
     let mut probe = STRING_TABLE_PROBE_START;
     while probe + STRING_TABLE_COUNT_LEN <= table_region_end {
-        let count = read_u32_le(block.get(probe..probe + 4)?);
+        let count = read_u32_le(block, probe)?;
         if (1..=STRING_TABLE_MAX_ENTRIES).contains(&count) {
             let count = count as usize;
             let first_meta = probe + STRING_TABLE_COUNT_LEN;
-            let first_rel = read_u32_le(block.get(first_meta..first_meta + 4)?) as usize;
+            let first_rel = read_u32_le(block, first_meta)? as usize;
             let body_start = probe + string_table_body_offset(count);
             if first_rel == string_table_body_offset(count) && body_start <= table_region_end {
                 if let Some(parsed) = parse_string_table(block, probe, count) {
@@ -621,8 +622,8 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
     let mut metas = Vec::with_capacity(count);
     for i in 0..count {
         let m = table_off + STRING_TABLE_COUNT_LEN + i * STRING_TABLE_META_LEN;
-        let rel_off = read_u32_le(block.get(m..m + 4)?) as usize;
-        let kind = read_u32_le(block.get(m + 4..m + 8)?);
+        let rel_off = read_u32_le(block, m)? as usize;
+        let kind = read_u32_le(block, m + 4)?;
         metas.push((rel_off, kind));
     }
 
@@ -634,8 +635,8 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
     let name = read_at(metas.first()?.0)?;
     let article = (count == 5)
         .then(|| table_off + metas[STRING_TABLE_ARTICLE].0)
-        .and_then(|at| block.get(at..at + 4))
-        .and_then(|word| match read_u32_le(word) {
+        .and_then(|at| read_u32_le(block, at))
+        .and_then(|word| match word {
             0 => Some(LogArticle::A),
             1 => Some(LogArticle::An),
             2 => Some(LogArticle::PairOf),
@@ -669,11 +670,11 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
 }
 
 fn read_inline_string(block: &[u8], at: usize) -> Option<String> {
-    if read_u32_le(block.get(at..at + 4)?) != 1 {
+    if read_u32_le(block, at)? != 1 {
         return None;
     }
     for i in 1..=6 {
-        if read_u32_le(block.get(at + i * 4..at + i * 4 + 4)?) != 0 {
+        if read_u32_le(block, at + i * 4)? != 0 {
             return None;
         }
     }
@@ -718,16 +719,6 @@ fn decode_text(bytes: &[u8]) -> String {
 #[inline]
 fn rotate_byte_right(b: u8, shift: u32) -> u8 {
     b.rotate_right(shift)
-}
-
-#[inline]
-fn read_u32_le(b: &[u8]) -> u32 {
-    u32::from_le_bytes([b[0], b[1], b[2], b[3]])
-}
-
-#[inline]
-fn read_u16_le(b: &[u8]) -> u16 {
-    u16::from_le_bytes([b[0], b[1]])
 }
 
 #[cfg(test)]

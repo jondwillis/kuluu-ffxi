@@ -2080,7 +2080,7 @@ mod tests {
         );
     }
 
-    const SELF_ID: u32 = 0x0100_0001;
+    use crate::test_support::SELF_ID;
     const MATE_ID: u32 = 0x0100_0002;
     const STRANGER_ID: u32 = 0x0100_0003;
 

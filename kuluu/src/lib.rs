@@ -34,3 +34,6 @@ pub mod style_lock_store;
 /// integration tests can drive it headless, e.g. the walker's zz-field-walk.
 #[cfg(feature = "native-window")]
 pub mod view_native;
+
+#[cfg(all(test, feature = "native-window"))]
+mod test_support;

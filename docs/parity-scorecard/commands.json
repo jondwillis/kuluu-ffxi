@@ -30,11 +30,11 @@
   {
    "family": "commands",
    "scenario": "/help sends Call for Help (and refusal line when not allowed)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.36.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/cfh-08.png",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "docs/help-call-for-help-observations-20261214.md; artifacts/parity-survey-61fc/w2/pairs/cfh-10.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu /help lists Kuluu's commands instead.",
+   "reason": "Kuluu /help now sends Call for Help and prints the server line, and the refusal matches. The claimed mob name does not turn orange; kuluu-next-f6s0.36.1 owns the colour.",
    "identity": "november"
   },
   {
