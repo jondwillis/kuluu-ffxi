@@ -656,6 +656,9 @@ struct GeneratorTracks {
     // VelocityDampener getDampeningFactor: transform.dampeningFactor ?: dampen).
     dampening_factor: Option<KeyFrameTrack>,
     alpha: Option<KeyFrameTrack>,
+    // The sec2 0x2E/0x2F texture U/V offset tracks, resolved only for the channels section 3
+    // arms (`ParticleGeneratorDef::uv_tracks`).
+    uv: [Option<KeyFrameTrack>; 2],
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
     color: [Option<KeyFrameTrack>; 3],
@@ -706,6 +709,7 @@ impl GeneratorTracks {
                 .then(|| resolve(def.velocity_dampener_track))
                 .flatten(),
             alpha: resolve(def.alpha_track),
+            uv: def.uv_tracks.map(resolve),
             color: [def.color_r_track, def.color_g_track, def.color_b_track].map(resolve),
             tod_color: def.tod_color_tracks.map(resolve),
             tod_scale: std::array::from_fn(|axis| {
@@ -1324,6 +1328,10 @@ const WORLD_PARTICLE_VEL_BASIS: Vec3 = Vec3::new(1.0, -1.0, -1.0);
 // work": the rotateAmount accumulates into the velocity rotation at half the authored rate per
 // frame. No XIClient symbol found; flagged for retail verification.
 const VELOCITY_ROTATOR_RATE_HALF: f32 = 0.5;
+
+// Identified binary (FFXiMain.dll, reference pin 4cb22de1): the sec3 0x1C/0x1D updaters store
+// fmod(sample, 2.0) into the texture offset. Rust `%` keeps the dividend's sign, as fmod does.
+const UV_OFFSET_WRAP: f32 = 2.0;
 
 // research/xim ParticleUpdaters.kt ColorTransformApplier — the transform's shr-7 value is
 // added to the colour at half rate per frame.
@@ -4033,6 +4041,15 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
         // element's offset starts at zero when it spawns rather than at generator start.
         p.uv += uv_scroll * frames;
+        // The 0x1C/0x1D updaters replace the same offset with the track sample modulo 2.0
+        // (docs/particle-uv-offset-track-20261214.json).
+        for (axis, track) in g.tracks.uv.iter().enumerate() {
+            if let Some(track) = track {
+                let curve = g.def.uv_track_curves[axis];
+                p.uv[axis] =
+                    track.sample_curve(curve, particle_progress(p), Some(0.0)) % UV_OFFSET_WRAP;
+            }
+        }
         // A batched element's sec3 0x03 acceleration drives its sub-particles
         // (`SubParticle::at`), not the element.
         if let (Some(a), true) = (accel, p.cloud.is_empty()) {
@@ -6167,6 +6184,8 @@ mod tests {
             day_of_week_color: None,
             moon_phase_color: None,
             uv_scroll: [0.0, 0.0],
+            uv_tracks: [None; 2],
+            uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             accel: None,
             rotation_accel: None,
             scale_accel: None,
@@ -15258,6 +15277,46 @@ mod tests {
             assert!((track.sample_from(0.5, seed) - 64.0 / 255.0).abs() < 1e-6);
             assert_eq!(track.sample_from(1.0, seed), 0.0);
         }
+    }
+
+    // sec3 0x1C/0x1D replace the element's texture offset with the armed track sample taken
+    // modulo 2.0, after any 0x27/0x28 scroll, so the scroll cannot accumulate on that channel.
+    #[test]
+    fn uv_offset_track_replaces_the_offset_modulo_two() {
+        let mut d = def(100.0, 1.0, 1);
+        d.uv_scroll = [0.5, 0.5];
+        let mut g = live(d, 0.0);
+        g.tracks.uv[1] = Some(KeyFrameTrack {
+            points: vec![(0.0, 0.0), (1.0, 3.0)],
+        });
+        emit(&mut g, 100.0);
+        g.stopped = true;
+        advance_generator(&mut g, 90.0);
+        let uv = g.particles[0].uv;
+        assert!((uv.y - 0.7).abs() < 1e-4, "2.7 wraps to 0.7, got {}", uv.y);
+        assert_eq!(uv.x, 45.0, "the unarmed U channel keeps its scroll");
+    }
+
+    // Effect DAT 2922 `tele/ho00`, the Survival Guide departure motes: sec2 0x2F binds `hov0`
+    // ((0, 0), (0, 0.4), (1, -0.2)) and sec3 0x1D arms it, so the texture V offset runs from
+    // 0.4 to -0.2 over each element's life (docs/particle-uv-offset-track-20261214.json).
+    #[test]
+    fn real_dat_departure_motes_scroll_their_texture_down_the_life() {
+        let Some(assets) = retail_assets(2922) else {
+            return;
+        };
+        let def = *assets
+            .particle_def(*b"tele", b"ho00")
+            .expect("tele/ho00 generator");
+        assert_eq!(def.uv_tracks, [None, Some(*b"hov0")]);
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        emit(&mut g, 100.0);
+        g.stopped = true;
+        advance_generator(&mut g, 1.0);
+        assert!((g.particles[0].uv.y - 0.394).abs() < 1e-4);
+        advance_generator(&mut g, 49.0);
+        assert!((g.particles[0].uv.y - 0.1).abs() < 1e-4);
+        assert_eq!(g.particles[0].uv.x, 0.0);
     }
 
     // Beaucedine Glacier (zone 111) weat/bliz `~1s2`, the camera-attached Blizzards veil

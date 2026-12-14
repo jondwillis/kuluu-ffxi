@@ -1,0 +1,28 @@
+{
+  "id": "particle-uv-offset-track-20261214",
+  "beads": [
+    "kuluu-next-f6s0.20.32"
+  ],
+  "author": "implement-6f5f-w36",
+  "date": "2026-12-14",
+  "setup": {
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline launch profile, local trial server slot from snapshot sg-departure-sv5",
+    "binary": "FFXiMain.dll at reference pin 4cb22de1 (the unpacked image the recompilation translates). Read as evidence only; no generated code is copied into Kuluu.",
+    "scenario": "Survival Guide departure in Bastok Mines (zone 234, event 8500), pose A (!pos 19.5 0 -110.5, face east) and pose B (!pos 19.5 0 -113.5, face west). The departure plays spell effect DAT 2922 (ROM/11/2.DAT, directory tele)."
+  },
+  "observation": {
+    "motes": "Reference frames (refA and refB, 8 fps bursts from Enter): 5 to 8 small blue-white motes appear around the player from about 3.3 s and drift upward past the head until about 4.4 s, while the player fades. They are dots on generator ho00's mesh, not separate particles: the mesh texture 'ho  ' scrolls in V over each element's life.",
+    "kuluu_before": "Kuluu drew the same ho00 mesh with a fixed texture offset, so the dots stood still and mostly stayed off the visible part of the mesh. Kuluu dropped initializer 0x2F and updater 0x1D."
+  },
+  "contract": {
+    "provenance": "Identified binary: the section 2 initializer table at VA 0x1005247C (dispatch at 0x1004E91A) maps 0x2E to 0x10050A85 and 0x2F to 0x10050AD6; the section 3 updater table at VA 0x1004E03C (interpreter at 0x1004A980) maps 0x1C to 0x1004C85D and 0x1D to 0x1004C8E4. The element draw at VA 0x1003F79E writes the element's texture offsets into the texture transform matrix (_31, _32) with a 2-coordinate transform.",
+    "initializer_0x2E_0x2F": "Key-frame track setup for the texture U offset (0x2E) or V offset (0x2F). Payload +4 is the four-character track id and payload +8 the curve flags, the same layout as the other key-frame value setups. The key-0 seed is the element's current offset, 0 at spawn. The record marks the element for the matching updater.",
+    "updater_0x1C_0x1D": "Each frame, sample the U (0x1C) or V (0x1D) track at the element's life progress and store fmod(sample, 2.0) as the texture offset. A track without its updater does nothing, and an updater without its track does nothing.",
+    "ho00_data": "DAT 2922 generator ho00 carries 0x2F with track hov0 and updater 0x1D. hov0 keys: (0, 0), (0, 0.4), (1, -0.2). The V offset therefore runs from 0.4 to -0.2 over each element's life. ho00 has no U track."
+  },
+  "kuluu": {
+    "parse": "ffxi-dat particle_gen: GeneratorDef.uv_tracks and uv_track_curves, kept only when the matching 0x1C/0x1D updater is present.",
+    "step": "kuluu-render particle_sim: the step replaces the element's uv offset with the track sample modulo 2.0, after the constant uv scroll.",
+    "tests": "particle_gen uv_offset_tracks_need_their_updater; particle_sim uv_offset_track_replaces_the_offset_modulo_two and real_dat_departure_motes_scroll_their_texture_down_the_life (DAT-gated, DAT 2922 ho00)."
+  }
+}
