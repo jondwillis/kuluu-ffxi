@@ -1,6 +1,7 @@
 use crate::chunk::{walk_tree, ChunkNode};
 use crate::cib::Cib;
 use crate::datid::DatId;
+use crate::fixed_light::FixedLight;
 use crate::kind::ChunkKind;
 use crate::scheduler::Scheduler;
 use crate::skel::{self, Skeleton};
@@ -101,6 +102,18 @@ impl ResourceDir {
                 if let Ok(c) = Cib::parse(node.chunk.name, node.chunk.data) {
                     found = Some(c);
                 }
+            }
+        });
+        found
+    }
+
+    /// The lighting rule of the first kind 0x5E chunk, when the model carries one.
+    pub fn first_fixed_light(&self) -> Option<FixedLight> {
+        let root = self.tree();
+        let mut found = None;
+        collect(&root, ChunkKind::Blur as u8, &mut |node| {
+            if found.is_none() {
+                found = FixedLight::parse(node.chunk.data);
             }
         });
         found
