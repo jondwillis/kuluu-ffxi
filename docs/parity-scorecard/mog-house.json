@@ -1032,6 +1032,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.24.1.5"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Porter Moogle: direct login into zone 231, talk opens the greeting and menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.10",
+   "evidence": "docs/porter-moogle-paired-observations-20261214-w24.json case direct-login-talk; ref 4cb22de1 game 30261102_0, Kuluu debug build of main 66c360e8c, local slot 1",
+   "identity": "november",
+   "reason": "",
+   "reason_class": ""
   }
  ]
 }
