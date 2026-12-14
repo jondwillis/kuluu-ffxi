@@ -285,6 +285,7 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
         }
         #[cfg(not(target_arch = "wasm32"))]
         spawn_track_pointer_as_child(p);
+        super::weather_icon::spawn_weather_icon_as_child(p);
     });
 }
 

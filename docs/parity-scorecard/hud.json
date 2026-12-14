@@ -29,11 +29,10 @@
   {
    "family": "hud",
    "scenario": "Weather icon placement near the compass",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p16-walktoggle-crop.png; artifacts/parity-survey-e366/g8/n1/wx4.png; artifacts/parity-survey-20261111/sheets/wz0.png (rain); artifacts/parity-survey-61fc/g4/pairs/wx9b_66199.png (Sand Storm)",
-   "reason_class": "needs-fix",
-   "reason": "Reference icon above the compass; Kuluu text chip right of the clock.",
+   "reason": "Within tolerance: Kuluu draws icon-only owned shapes at the upper left of the compass panel with no text, as the reference does (compared with survey-485f z109r.png and the recorded p16/wx4 observations). Fresh Kuluu frames 2026-12-14 in West Ronfaure on a local server slot. The stored November reference frames sat on an offline volume, so icon size was compared only against z109r.",
    "identity": "november"
   },
   {
@@ -49,11 +48,10 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for rain, snow and thunder",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; re-observed 2026-12-01 survey-485f-w20 in Pashhow Marshlands rain: docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; ref 4cb22de baseline, game 30261102_0, Kuluu main 244b903f saved profile; frames artifacts/survey-485f/w20/ref/z109r.png, kuluu/z109k.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws only a small rain icon above the compass. Kuluu draws a bordered chip with the word Rain right of the clock. Same difference as Auroras in Nyzul, so the chip is general, not zone specific.",
+   "reason": "Within tolerance: West Ronfaure !setweather 6, 12, 14, 3 on Kuluu 2026-12-14 draw one drop, one orb, one bolt and nothing for fog, with no text, matching the recorded reference counts and icon classes. Blizzards (13) draws two orbs, Sand Storm (9) two earth orbs, clear (1) none. Art is Kuluu-owned, so shape detail differs inside the presentation tolerance.",
    "identity": "november"
   },
   {

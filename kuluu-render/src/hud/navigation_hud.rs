@@ -69,7 +69,7 @@ impl Plugin for NavigationHudPlugin {
     }
 }
 
-/// Spawns the compass above a row holding the clock and the weather icon.
+/// Spawns the compass above a row holding the clock; the weather icons sit inside the compass panel.
 pub(crate) fn fill_compass_clock_cluster(
     mut commands: Commands,
     clusters: Query<Entity, Added<CompassClockCluster>>,
@@ -86,7 +86,6 @@ pub(crate) fn fill_compass_clock_cluster(
                 })
                 .with_children(|under| {
                     vana_clock::spawn_vana_clock_as_child(under);
-                    weather_icon::spawn_weather_icon_as_child(under);
                 });
         });
     }

@@ -1,163 +1,240 @@
+//! Weather indicator drawn from Kuluu-owned shapes inside the compass panel.
+//!
+//! The reference shows icons only, at the upper left of the compass: a single
+//! weather draws one icon and its double draws two. Fine weather and fog draw
+//! none. There is no text label in the baseline profile; a text presenter
+//! would have to replace [`update_weather_icon`] as an explicit enhancement.
+
 use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::Weather;
 
-use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
-use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
-// Retail's weather indicator: "font    usgaiji " elements 0-7 are the eight
-// element icons (textures elfire..eldark, ROM/119/51.DAT); the single weather
-// of an element draws one icon, its double draws two
-// (research/xim/src/jsMain/kotlin/xim/poc/ui/Compass.kt drawWeather indices).
-const USGAIJI_GROUP: &str = "font    usgaiji ";
-const ICON_SIZE_PX: f32 = 14.0;
+const ICON_SIZE_PX: f32 = 18.0;
+const ICON_GAP_PX: f32 = 2.0;
 const MAX_ICONS: usize = 2;
 
+const fn rgb(red: f32, green: f32, blue: f32) -> Color {
+    Color::Srgba(Srgba {
+        red,
+        green,
+        blue,
+        alpha: 1.0,
+    })
+}
+
+/// The element a weather belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WeatherElement {
+    Fire,
+    Ice,
+    Wind,
+    Earth,
+    Lightning,
+    Water,
+    Light,
+    Dark,
+}
+
+/// The drawn shape of an element icon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WeatherGlyph {
+    Orb,
+    Drop,
+    Bolt,
+}
+
+impl WeatherElement {
+    pub fn glyph(self) -> WeatherGlyph {
+        match self {
+            Self::Water => WeatherGlyph::Drop,
+            Self::Lightning => WeatherGlyph::Bolt,
+            _ => WeatherGlyph::Orb,
+        }
+    }
+
+    pub fn color(self) -> Color {
+        match self {
+            Self::Fire => rgb(0.93, 0.30, 0.16),
+            Self::Ice => rgb(0.78, 0.92, 1.0),
+            Self::Wind => rgb(0.38, 0.82, 0.48),
+            Self::Earth => rgb(0.80, 0.62, 0.30),
+            Self::Lightning => rgb(0.98, 0.86, 0.20),
+            Self::Water => rgb(0.25, 0.52, 0.95),
+            Self::Light => rgb(0.98, 0.96, 0.82),
+            Self::Dark => rgb(0.30, 0.22, 0.40),
+        }
+    }
+}
+
+/// Marks the row that holds the icons.
 #[derive(Component)]
 pub struct WeatherIconPanel;
 
+/// One drawn part of an icon slot; the update shows the parts of one glyph.
 #[derive(Component)]
-pub struct WeatherIconSlot(usize);
+pub struct WeatherIconPart {
+    slot: usize,
+    glyph: WeatherGlyph,
+}
 
-#[derive(Component)]
-pub struct WeatherIconLabel;
-
-pub fn weather_sprite(w: Weather) -> Option<(usize, usize)> {
+/// The element and icon count for a weather, or `None` when none is drawn.
+pub fn weather_icons(w: Weather) -> Option<(WeatherElement, usize)> {
+    use WeatherElement::*;
     match w {
         Weather::None | Weather::Sunshine | Weather::Clouds | Weather::Fog => None,
-        Weather::HotSpell => Some((0, 1)),
-        Weather::HeatWave => Some((0, 2)),
-        Weather::Snow => Some((1, 1)),
-        Weather::Blizzards => Some((1, 2)),
-        Weather::Wind => Some((2, 1)),
-        Weather::Gales => Some((2, 2)),
-        Weather::DustStorm => Some((3, 1)),
-        Weather::SandStorm => Some((3, 2)),
-        Weather::Thunder => Some((4, 1)),
-        Weather::Thunderstorms => Some((4, 2)),
-        Weather::Rain => Some((5, 1)),
-        Weather::Squall => Some((5, 2)),
-        Weather::Auroras => Some((6, 1)),
-        Weather::StellarGlare => Some((6, 2)),
-        Weather::Gloom => Some((7, 1)),
-        Weather::Darkness => Some((7, 2)),
+        Weather::HotSpell => Some((Fire, 1)),
+        Weather::HeatWave => Some((Fire, 2)),
+        Weather::Snow => Some((Ice, 1)),
+        Weather::Blizzards => Some((Ice, 2)),
+        Weather::Wind => Some((Wind, 1)),
+        Weather::Gales => Some((Wind, 2)),
+        Weather::DustStorm => Some((Earth, 1)),
+        Weather::SandStorm => Some((Earth, 2)),
+        Weather::Thunder => Some((Lightning, 1)),
+        Weather::Thunderstorms => Some((Lightning, 2)),
+        Weather::Rain => Some((Water, 1)),
+        Weather::Squall => Some((Water, 2)),
+        Weather::Auroras => Some((Light, 1)),
+        Weather::StellarGlare => Some((Light, 2)),
+        Weather::Gloom => Some((Dark, 1)),
+        Weather::Darkness => Some((Dark, 2)),
     }
 }
 
-pub fn weather_label(w: Weather) -> &'static str {
-    match w {
-        Weather::None => "",
-        Weather::Sunshine => "Sunshine",
-        Weather::Clouds => "Clouds",
-        Weather::Fog => "Fog",
-        Weather::HotSpell => "Hot Spell",
-        Weather::HeatWave => "Heat Wave",
-        Weather::Rain => "Rain",
-        Weather::Squall => "Squall",
-        Weather::DustStorm => "Dust Storm",
-        Weather::SandStorm => "Sand Storm",
-        Weather::Wind => "Wind",
-        Weather::Gales => "Gales",
-        Weather::Snow => "Snow",
-        Weather::Blizzards => "Blizzards",
-        Weather::Thunder => "Thunder",
-        Weather::Thunderstorms => "Thunderstorms",
-        Weather::Auroras => "Auroras",
-        Weather::StellarGlare => "Stellar Glare",
-        Weather::Gloom => "Gloom",
-        Weather::Darkness => "Darkness",
+fn part(slot: usize, glyph: WeatherGlyph, node: Node, rotate_deg: f32) -> impl Bundle {
+    (
+        WeatherIconPart { slot, glyph },
+        Node {
+            position_type: PositionType::Absolute,
+            display: Display::None,
+            ..node
+        },
+        BackgroundColor(Color::WHITE),
+        UiTransform::from_rotation(Rot2::degrees(rotate_deg)),
+        bevy::picking::Pickable::IGNORE,
+    )
+}
+
+fn frac(left: f32, top: f32, width: f32, height: f32) -> Node {
+    Node {
+        left: Val::Percent(left * 100.0),
+        top: Val::Percent(top * 100.0),
+        width: Val::Percent(width * 100.0),
+        height: Val::Percent(height * 100.0),
+        ..default()
     }
 }
 
+/// Spawns the icon row at the upper left of the compass panel.
 pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
     p.spawn((
         WeatherIconPanel,
         Node {
-            flex_shrink: 0.0,
-            padding: UiRect::axes(pt(6.0), pt(2.0)),
-            border: UiRect::all(pt(1.0)),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            column_gap: pt(3.0),
+            position_type: PositionType::Absolute,
+            left: pt(0.0),
+            top: pt(0.0),
+            flex_direction: FlexDirection::Row,
+            column_gap: pt(ICON_GAP_PX),
             display: Display::None,
             ..default()
         },
-        BackgroundColor(theme::FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        bevy::picking::Pickable::IGNORE,
     ))
-    .with_children(|p| {
+    .with_children(|row| {
         for slot in 0..MAX_ICONS {
-            p.spawn((
-                WeatherIconSlot(slot),
+            row.spawn((
                 Node {
                     width: pt(ICON_SIZE_PX),
                     height: pt(ICON_SIZE_PX),
-                    display: Display::None,
                     ..default()
                 },
-                ImageNode::new(Handle::default()),
-            ));
+                bevy::picking::Pickable::IGNORE,
+            ))
+            .with_children(|cell| {
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Orb,
+                    Node {
+                        border_radius: BorderRadius::MAX,
+                        ..frac(0.08, 0.08, 0.84, 0.84)
+                    },
+                    0.0,
+                ));
+                // A rounded square turned so its square corner points up.
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Drop,
+                    Node {
+                        border_radius: BorderRadius {
+                            top_left: pt(0.0).into(),
+                            top_right: Val::Percent(50.0).into(),
+                            bottom_right: Val::Percent(50.0).into(),
+                            bottom_left: Val::Percent(50.0).into(),
+                        },
+                        ..frac(0.22, 0.32, 0.56, 0.56)
+                    },
+                    45.0,
+                ));
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Bolt,
+                    frac(0.46, 0.04, 0.24, 0.52),
+                    28.0,
+                ));
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Bolt,
+                    frac(0.30, 0.44, 0.24, 0.52),
+                    28.0,
+                ));
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Bolt,
+                    frac(0.26, 0.42, 0.50, 0.14),
+                    0.0,
+                ));
+            });
         }
-        p.spawn((
-            WeatherIconLabel,
-            Text::new(""),
-            style::text_font(14.0),
-            TextColor(theme::TEXT),
-        ));
     });
 }
 
 pub fn update_weather_icon(
     state: Res<SceneState>,
-    mut panel_q: Query<&mut Node, (With<WeatherIconPanel>, Without<WeatherIconSlot>)>,
-    mut slot_q: Query<(&WeatherIconSlot, &mut Node, &mut ImageNode)>,
-    mut text_q: Query<&mut Text, With<WeatherIconLabel>>,
-    mut atlas: ResMut<UiElementAtlas>,
-    dat_root: Res<UiElementDatRoot>,
-    mut images: ResMut<Assets<Image>>,
+    mut panel_q: Query<&mut Node, (With<WeatherIconPanel>, Without<WeatherIconPart>)>,
+    mut parts: Query<(&WeatherIconPart, &mut Node, &mut BackgroundColor)>,
 ) {
     if !state.dirty {
         return;
     }
     let weather = state.snapshot.weather.unwrap_or(Weather::None);
-
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
     };
-    let Ok(mut text) = text_q.single_mut() else {
-        return;
+    let icons = weather_icons(weather);
+    let panel_display = if icons.is_some() {
+        Display::Flex
+    } else {
+        Display::None
     };
-
-    // Retail shows no indicator at all for the non-elemental weathers
-    // (fine/sunshine/clouds/fog draw nothing, research/xim Compass.kt drawWeather).
-    let Some((index, count)) = weather_sprite(weather) else {
-        if panel.display != Display::None {
-            panel.display = Display::None;
+    if panel.display != panel_display {
+        panel.display = panel_display;
+    }
+    for (part, mut node, mut color) in &mut parts {
+        let shown = icons
+            .filter(|&(element, count)| part.slot < count && element.glyph() == part.glyph)
+            .map(|(element, _)| element.color());
+        let display = if shown.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
         }
-        return;
-    };
-
-    if panel.display != Display::Flex {
-        panel.display = Display::Flex;
-    }
-    let label = weather_label(weather);
-    if **text != label {
-        **text = label.to_string();
-    }
-
-    for (slot, mut node, mut image) in slot_q.iter_mut() {
-        let handle = (slot.0 < count)
-            .then(|| atlas.ensure(USGAIJI_GROUP, index, &dat_root, &mut images))
-            .flatten();
-        match handle {
-            Some(handle) => {
-                image.image = handle;
-                node.display = Display::Flex;
-            }
-            None => {
-                node.display = Display::None;
-            }
+        if let Some(c) = shown {
+            color.0 = c;
         }
     }
 }
@@ -174,59 +251,95 @@ mod tests {
             Weather::Clouds,
             Weather::Fog,
         ] {
-            assert_eq!(weather_sprite(w), None, "{w:?}");
+            assert_eq!(weather_icons(w), None, "{w:?}");
         }
     }
 
     #[test]
-    fn elemental_weathers_pair_single_and_double_on_one_index() {
-        // research/xim/src/jsMain/kotlin/xim/poc/ui/Compass.kt drawWeather
+    fn single_weathers_draw_one_icon_and_doubles_two() {
         let pairs = [
-            (Weather::HotSpell, Weather::HeatWave, 0),
-            (Weather::Snow, Weather::Blizzards, 1),
-            (Weather::Wind, Weather::Gales, 2),
-            (Weather::DustStorm, Weather::SandStorm, 3),
-            (Weather::Thunder, Weather::Thunderstorms, 4),
-            (Weather::Rain, Weather::Squall, 5),
-            (Weather::Auroras, Weather::StellarGlare, 6),
-            (Weather::Gloom, Weather::Darkness, 7),
+            (Weather::HotSpell, Weather::HeatWave, WeatherElement::Fire),
+            (Weather::Snow, Weather::Blizzards, WeatherElement::Ice),
+            (Weather::Wind, Weather::Gales, WeatherElement::Wind),
+            (
+                Weather::DustStorm,
+                Weather::SandStorm,
+                WeatherElement::Earth,
+            ),
+            (
+                Weather::Thunder,
+                Weather::Thunderstorms,
+                WeatherElement::Lightning,
+            ),
+            (Weather::Rain, Weather::Squall, WeatherElement::Water),
+            (
+                Weather::Auroras,
+                Weather::StellarGlare,
+                WeatherElement::Light,
+            ),
+            (Weather::Gloom, Weather::Darkness, WeatherElement::Dark),
         ];
-        for (single, double, index) in pairs {
-            assert_eq!(weather_sprite(single), Some((index, 1)), "{single:?}");
-            assert_eq!(weather_sprite(double), Some((index, 2)), "{double:?}");
-            assert!(!weather_label(single).is_empty(), "{single:?}");
-            assert!(!weather_label(double).is_empty(), "{double:?}");
+        for (single, double, element) in pairs {
+            assert_eq!(weather_icons(single), Some((element, 1)), "{single:?}");
+            assert_eq!(weather_icons(double), Some((element, 2)), "{double:?}");
         }
     }
 
     #[test]
-    fn icon_counts_fit_the_spawned_slots() {
-        let all = [
-            Weather::Sunshine,
-            Weather::Clouds,
-            Weather::Fog,
-            Weather::HotSpell,
-            Weather::HeatWave,
-            Weather::Rain,
-            Weather::Squall,
-            Weather::DustStorm,
-            Weather::SandStorm,
-            Weather::Wind,
-            Weather::Gales,
-            Weather::Snow,
-            Weather::Blizzards,
-            Weather::Thunder,
-            Weather::Thunderstorms,
-            Weather::Auroras,
-            Weather::StellarGlare,
-            Weather::Gloom,
-            Weather::Darkness,
-        ];
-        for w in all {
-            if let Some((index, count)) = weather_sprite(w) {
-                assert!(index < 8, "{w:?}");
-                assert!((1..=MAX_ICONS).contains(&count), "{w:?}");
-            }
-        }
+    fn observed_glyph_classes() {
+        assert_eq!(WeatherElement::Water.glyph(), WeatherGlyph::Drop);
+        assert_eq!(WeatherElement::Ice.glyph(), WeatherGlyph::Orb);
+        assert_eq!(WeatherElement::Lightning.glyph(), WeatherGlyph::Bolt);
+    }
+
+    fn app_with_icons() -> App {
+        let mut app = App::new();
+        app.insert_resource(SceneState::default());
+        app.add_systems(Update, update_weather_icon);
+        let world = app.world_mut();
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, world);
+        commands.spawn_empty().with_children(|p| {
+            spawn_weather_icon_as_child(p);
+        });
+        queue.apply(world);
+        app
+    }
+
+    fn shown(app: &mut App) -> Vec<(usize, WeatherGlyph)> {
+        let world = app.world_mut();
+        let mut q = world.query::<(&WeatherIconPart, &Node)>();
+        let mut got: Vec<_> = q
+            .iter(world)
+            .filter(|(_, n)| n.display != Display::None)
+            .map(|(p, _)| (p.slot, p.glyph))
+            .collect();
+        got.sort_by_key(|g| g.0);
+        got
+    }
+
+    fn set(app: &mut App, w: Option<Weather>) {
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.weather = w;
+        state.dirty = true;
+        app.update();
+    }
+
+    #[test]
+    fn rain_shows_one_drop_blizzards_two_orbs_and_fog_clears_them() {
+        let mut app = app_with_icons();
+        set(&mut app, Some(Weather::Rain));
+        assert_eq!(shown(&mut app), vec![(0, WeatherGlyph::Drop)]);
+        set(&mut app, Some(Weather::Blizzards));
+        assert_eq!(
+            shown(&mut app),
+            vec![(0, WeatherGlyph::Orb), (1, WeatherGlyph::Orb)]
+        );
+        set(&mut app, Some(Weather::Fog));
+        assert!(shown(&mut app).is_empty());
+        set(&mut app, Some(Weather::Thunder));
+        assert_eq!(shown(&mut app).len(), 3);
+        set(&mut app, None);
+        assert!(shown(&mut app).is_empty());
     }
 }
