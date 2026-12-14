@@ -51,6 +51,54 @@ fn task_retirement_aliases_leave_an_active_idle_scope() {
 }
 
 #[test]
+fn task_retirement_aliases_keep_a_pending_sibling_running() {
+    for opcode in [0, 0xca, 0xcb, 0xdb, 0xff, 0x1b] {
+        let mut vm = controller(vec![opcode], vec![OP_YIELD_FOREVER, OP_END]);
+        for _ in 0..3 {
+            assert_eq!(vm.step(), StepResult::Waiting, "opcode {opcode:#x}");
+            assert!(vm.active_requests(FIRST).is_empty());
+            assert_eq!(vm.active_requests(SECOND).len(), 1);
+            assert_eq!(phase(&vm), CompletionPhase::Running);
+            assert_eq!(vm.completion_result(), None);
+        }
+    }
+}
+
+#[test]
+fn nonempty_return_resumes_the_caller_instead_of_retiring() {
+    let call_then_execend = vec![0x1a, 0x05, 0x00, 0x21, OP_END, 0x1b];
+    let mut vm = controller(call_then_execend, vec![OP_YIELD_FOREVER, OP_END]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(phase(&vm), CompletionPhase::Reset);
+    assert_eq!(vm.active_requests(FIRST).len(), 1);
+    assert_eq!(vm.step(), StepResult::Done);
+    assert_eq!(vm.completion_result(), Some(0));
+}
+
+/// Controls: an opcode Kuluu does not implement is not the default stop
+/// handler. The root keeps its task and the sibling keeps running. A sibling
+/// that reaches one retires only itself; that is a Kuluu safety policy, not a
+/// reference-observed stop.
+#[test]
+fn unsupported_handlers_neither_alias_task_stop_nor_request_completion() {
+    let mut vm = controller(vec![0x87, 0, 0], vec![OP_YIELD_FOREVER, OP_END]);
+    for _ in 0..3 {
+        assert_eq!(vm.step(), StepResult::Unimplemented(0x87));
+        assert_eq!(vm.active_requests(FIRST).len(), 1);
+        assert_eq!(vm.active_requests(SECOND).len(), 1);
+        assert_eq!(phase(&vm), CompletionPhase::Running);
+        assert_eq!(vm.completion_result(), None);
+    }
+
+    let mut vm = controller(vec![OP_YIELD_FOREVER], vec![0x87, 0, 0]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.active_requests(FIRST).len(), 1);
+    assert!(vm.active_requests(SECOND).is_empty());
+    assert_eq!(phase(&vm), CompletionPhase::Running);
+    assert_eq!(vm.completion_result(), None);
+}
+
+#[test]
 fn execend_keeps_later_actors_running_until_the_following_reset_pass() {
     let mut vm = controller(vec![0x21], vec![OP_END, OP_END]);
     assert_eq!(vm.step(), StepResult::Waiting);
