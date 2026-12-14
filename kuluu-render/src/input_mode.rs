@@ -160,9 +160,10 @@ impl InputMode {
     }
 
     /// The Abilities category page the reference keeps drawn, unfocused,
-    /// while an ability from a list under it waits for its target. The
-    /// stored frames cover Pet Command > Stay only; a spell waiting for its
-    /// target draws no parent page.
+    /// while an ability from a list under it waits for its target. A spell
+    /// waiting for its target draws no menu window at all (see
+    /// `docs/magic-target-step-menu-observation-implement-6f5f-w23-20261214.md`),
+    /// so the Magic route returns `None`.
     pub fn ability_target_parent(&self) -> Option<MenuStack> {
         let Self::SubTarget(state) = self else {
             return None;

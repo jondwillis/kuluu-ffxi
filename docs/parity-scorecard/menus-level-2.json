@@ -720,6 +720,16 @@
    "evidence": "Paired trial 2026-12-14 (w-z29), reference 4cb22de, game 30261102_0, baseline profile; WHM99 Surveythrr/Surveythrn, 25+ learned white-magic rows; frames build/w-z29/f (d9-d16, e0-e3, m0-m13), not committed. Reference after Auto Yes: list starts with Cure and none of IDs 356-359 appears in the scrolled list; Kuluu: Paralyga, Slowga, Hastega, Silencega first, then Cure. Earlier reference trial implement-95f2 (five-row fixture) saw only Cure remain while the DB kept all five rows.",
    "reason_class": "undecided",
    "reason": "The reference drops rank-0 rows from the visible list after Auto (source flow: slot 0 excluded in compaction). Hiding learned, castable spells may be a reference defect (live_verified=false manifest). Decision needed: reference-defect intent (keep Kuluu showing them, place last or first) or port the drop."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: spell target step draws no menu windows, help 'Select target of spell.', cancel returns to the spell list, confirm to the Magic Spells category",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.78",
+   "identity": "november",
+   "evidence": "docs/magic-target-step-menu-observation-implement-6f5f-w23-20261214.md",
+   "reason_class": null,
+   "reason": "2026-12-14 implement-6f5f-w23: paired frames of Cure selected from White Magic. Reference and Kuluu both hide Commands, Magic Spells and the spell list during the target step; the help bar and Target window match; cancel and confirm outcomes match. Non-self targets not observed."
   }
  ]
 }
