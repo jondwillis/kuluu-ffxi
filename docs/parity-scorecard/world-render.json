@@ -325,11 +325,9 @@
   {
    "family": "world-render",
    "scenario": "Wall lamp glow size, edge and clipping at night",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh58 vs nat-sh58, Kuluu build 29e27e452c081f50; pairs/wx-a, wx-c",
-   "reason_class": "needs-fix",
-   "reason": "Reference wall lamps have a lit lantern face and a small soft light pool; Kuluu draws glow discs about six lamp heights wide with square texels and straight cut edges.",
+   "evidence": "build/implement-6f5f-w55/k4_kuluu.png vs stored reference artifacts/45l-r14/ref/night-burst-00.png (zone 100 pose -126 -62 273 rot 0, Vana 20:08 ref / 20:29 Kuluu, reference pin 4cb22de1 baseline, game 30261102_0, Kuluu 2026-12-14 build with halo depth shift, Minimum profile). Pixel rows at y=60 and y=100 agree within about 15 levels; the straight-edged wedges are gone (implement-6f5f-w55, kuluu-next-f6s0.31.7)",
    "identity": "november"
   },
   {

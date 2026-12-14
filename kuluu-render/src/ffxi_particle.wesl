@@ -50,6 +50,8 @@ struct ParticleUniform {
     //     set for MMB (ffxi_particle_material.rs).
     // w = the stage table selector (PATH_*), from ffxi_particle_material.rs.
     params: vec4<f32>,
+    // x = the distance along the view ray that the vertex depth moves toward the camera.
+    depth: vec4<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> data: ParticleUniform;
@@ -160,6 +162,11 @@ fn vertex(v: Vertex) -> VertexOutput {
     );
     out.world_position = world.xyz;
     out.clip_position = position_world_to_clip(world.xyz);
+    if (data.depth.x != 0.0) {
+        let toward = normalize(view_bindings::view.world_position - world.xyz);
+        let moved = position_world_to_clip(world.xyz + toward * data.depth.x);
+        out.clip_position.z = moved.z / moved.w * out.clip_position.w;
+    }
     out.uv = v.uv;
     out.color = v.color;
     out.factor = v.factor;

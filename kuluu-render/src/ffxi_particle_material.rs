@@ -55,6 +55,14 @@ fn particle_depth_bias() -> DepthBiasState {
     }
 }
 
+/// How far a lamp halo sprite's depth moves toward the camera. The generator's op 0x30 value is
+/// negative for a halo (-0.4 on the San d'Oria gate lamps), and the reference draws the sprite
+/// with that offset in its projection, so a wall nearer than the sprite plane does not cut the
+/// glow at the plane's intersection with the wall. The screen position does not move.
+pub(crate) fn halo_depth_shift(def: &ParticleGeneratorDef) -> f32 {
+    -def.sort_offset
+}
+
 impl D3mDrawPath {
     fn selector(self) -> f32 {
         match self {
@@ -118,6 +126,8 @@ impl ParticleFog {
 #[derive(Clone, Debug, ShaderType)]
 pub struct ParticleUniform {
     pub params: Vec4,
+    /// `x` is the view-ray distance that the vertex shader moves the depth toward the camera.
+    pub depth: Vec4,
 }
 
 /// The specular-element layer (`particle_sim::specular`). `params.x` is zero on every other
@@ -216,6 +226,7 @@ impl FfxiParticleMaterial {
             // The glow sheets pin in chunk order: depth-sorted, they re-sort against each other
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = crate::element_sort::pinned_order_bias(dat_offset);
+            material.data.depth.x = halo_depth_shift(def);
         }
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
             material.data.params.w = PATH_D3M_UNTEXTURED_ALPHA_2X;
@@ -254,6 +265,7 @@ impl FfxiParticleMaterial {
                     f32::from(ignore_texture_alpha),
                     path.stage_selector(blend),
                 ),
+                depth: Vec4::ZERO,
             },
             texture,
             alpha_mode,
@@ -473,6 +485,17 @@ impl Plugin for FfxiParticleMaterialPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // The San d'Oria gate lamp halos carry op 0x30 -0.4; the sprite moves 0.4 toward the camera.
+    #[test]
+    fn a_negative_op_0x30_offset_pulls_the_halo_toward_the_camera() {
+        let def = ParticleGeneratorDef {
+            sort_offset: -0.4,
+            ..Default::default()
+        };
+        assert_eq!(halo_depth_shift(&def), 0.4);
+        assert_eq!(halo_depth_shift(&ParticleGeneratorDef::default()), 0.0);
+    }
 
     #[test]
     fn only_additive_projected_elements_take_the_projected_composition() {
