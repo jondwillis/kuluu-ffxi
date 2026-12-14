@@ -119,7 +119,7 @@ A reservation holds client slots for one worker actor, so its later launches do 
 
 - Worker: reserve when the Kuluu build is ready, not before. A reservation held through a build blocks other trials.
   Run `BEADS_ACTOR=<actor> python3 scripts/host_capacity.py reserve --actor <actor> --pair --ttl 90m`. Use `--kind kuluu` or `--kind reference` for one client.
-  Exit 75 means no slot is free now. Wait with `host_capacity.py watch --slots 1 --timeout 280`, then reserve again.
+  Exit 75 means no slot is free now. Wait with `host_capacity.py watch --slots 1 --timeout 170`, then reserve again.
 - Coordinator: dispatch a paired worker when `host_capacity.py` reports a free slot. Put `<actor>` in the brief as its `BEADS_ACTOR`.
   Reserve for the worker at dispatch only when its build is already done.
 - A reservation counts as busy cores and memory for every other actor, for `check`, and for the free-slot count.
@@ -139,8 +139,8 @@ A reservation holds client slots for one worker actor, so its later launches do 
 
 - GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
 - Waiting: one `scripts/wait_for.py [--pid PID] CONDITION` call per wait, with its default timeout and no heartbeat.
-  The default fits the 5-minute prompt cache. If the call times out (exit 3), repeat the same call. `--sleep N` is a plain pause.
-  Claude Code: the project settings run a call 300 s in the foreground. Pass no Bash timeout to a wait.
+  If the call times out (exit 3), repeat the same call. `--sleep N` is a plain pause.
+  Claude Code moves a worker's command to the background after 180 s, whatever its Bash timeout. The 170 s default stays under that.
   Never use short polls or `sleep` loops. Each poll is a turn that reads the whole context again.
   `cargo.py` repeats its `build slots:` line while it queues, so no-output watchdogs stay quiet.
 - Size a worker brief to end below about 150K tokens of context: one Bead or one scenario group.

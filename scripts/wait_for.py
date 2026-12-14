@@ -7,9 +7,9 @@ Use this instead of hand-written until-loops. Usage:
 
 One call covers a whole build or test wait. It returns the moment the condition
 holds and prints one final line, so a worker spends one turn per wait.
---timeout defaults to 280 s. A worker's prompt cache lasts 5 minutes, so a longer wait
-makes the next turn write the whole context again. Repeat the same call when it exits with 3.
-Claude Code: the project settings let a call run 300 s in the foreground, so pass no Bash timeout.
+--timeout defaults to 170 s. Repeat the same call when it exits with 3.
+Claude Code moves a worker's foreground command to the background after 180 s, whatever its Bash timeout.
+A moved wait costs extra turns, so keep --timeout at or under 170 for a worker.
 
 Conditions (exactly one):
     --file-exists PATH          PATH exists.
@@ -51,7 +51,7 @@ import subprocess
 import sys
 import time
 
-DEFAULT_TIMEOUT = 280.0
+DEFAULT_TIMEOUT = 170.0
 EXIT_MET, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_FAIL = 0, 2, 3, 4, 5
 
 

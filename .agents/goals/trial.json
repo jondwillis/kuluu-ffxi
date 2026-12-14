@@ -46,6 +46,7 @@
     {"date": "2026-12-12", "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"},
     {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"},
     {"date": "2026-12-13", "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"},
+    {"date": "2026-12-13", "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"},
     {"date": "2026-12-13", "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"},
     {"date": "2026-12-13", "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"}
   ],
