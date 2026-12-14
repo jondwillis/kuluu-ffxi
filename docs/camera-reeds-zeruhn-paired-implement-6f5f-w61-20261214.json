@@ -1,0 +1,175 @@
+{
+ "bead": "kuluu-next-f6s0.31.1",
+ "actor": "implement-6f5f-w61",
+ "date": "2026-12-14",
+ "title": "Camera distance at the Carpenters' Landing reeds and a Zeruhn Mines tunnel wall, paired",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "ephemeral local server slot 0 (ports 57431, 57430, 57001)",
+  "reference": "reference/xi-on-anything 4cb22de, build/reference-november, baseline profile, FFXI_MOTIONLOG",
+  "game_install": "build/game-installs/30261102_0",
+  "kuluu": "target/debug/kuluu sha256 95e16703579b55bf8f5cf8b6ea598f0bc27b61d1d25b3317995cdd53d2cecc3b (worktree at d837e5d7c), --menu-profile baseline, Reference Minimum 30 FPS",
+  "characters": "Surveyfour (reference, xssv4ref1114) and Surveyfoun (Kuluu, xssv4nat1114), Hume"
+ },
+ "method": "Both clients get the same GM line '!pos X Y Z ZONE', which reloads the zone and leaves heading 0 on both. After 15 to 30 s the reference eye comes from the motion log and the Kuluu eye from key-drive world_input camera.view_translation. Values are game coordinates (y is height, growing down). horiz is the horizontal eye distance from the player; above_feet is the eye height over the feet. Frames stay in build/implement-6f5f-w61/shots/ on MacBookPro, not in Git.",
+ "cases": [
+  {
+   "case": "Reeds zone-in",
+   "input": "!pos -180 -1.21 -131.6 2",
+   "reading": {
+    "label": "base-zonein-180",
+    "ref": {
+     "player": [
+      -180.0,
+      -1.703,
+      -131.6
+     ],
+     "eye": [
+      -181.256,
+      -2.843,
+      -131.6
+     ],
+     "horiz": 1.256,
+     "above_feet": 1.14,
+     "bearing_deg": -180.0
+    },
+    "kuluu": {
+     "player": [
+      -180.0,
+      -1.589,
+      -131.6
+     ],
+     "eye": [
+      -181.217,
+      -2.721,
+      -131.6
+     ],
+     "horiz": 1.217,
+     "above_feet": 1.131,
+     "bearing_deg": -180.0
+    }
+   },
+   "frames": "base-zonein-180_ref.png, base-zonein-180_kuluu.png",
+   "result": "Camera placement matches: 1.256 vs 1.217 behind, 1.14 vs 1.13 above the feet, both straight behind. Both frames show a close rear view with reeds in front of the camera. The reference image is more zoomed (narrower FOV, kuluu-next-fk50.90)."
+  },
+  {
+   "case": "Reeds, bank 0.75 behind",
+   "input": "!pos -181.0 -1.9 -131.4 2",
+   "reading": {
+    "label": "pos-181.0",
+    "ref": {
+     "player": [
+      -181.0,
+      -1.935,
+      -131.4
+     ],
+     "eye": [
+      -181.468,
+      -3.075,
+      -131.4
+     ],
+     "horiz": 0.468,
+     "above_feet": 1.14,
+     "bearing_deg": -180.0
+    },
+    "kuluu": {
+     "player": [
+      -181.0,
+      -1.938,
+      -131.4
+     ],
+     "eye": [
+      -181.467,
+      -3.072,
+      -131.4
+     ],
+     "horiz": 0.467,
+     "above_feet": 1.134,
+     "bearing_deg": -180.0
+    }
+   },
+   "frames": "pos-181.0_ref.png, pos-181.0_kuluu.png",
+   "result": "Camera placement matches: 0.468 vs 0.467. Both cameras sit at the back of the body, in the near-camera fade range. Kuluu's faded body shows its far-side faces through the near side (kuluu-next-dwfc.5.35)."
+  },
+  {
+   "case": "Zeruhn Mines tunnel wall, settled pose",
+   "input": "!pos -89.688 6.585 -212.458 172",
+   "reading": {
+    "label": "zm-settled",
+    "ref": {
+     "player": [
+      -89.688,
+      6.51,
+      -212.458
+     ],
+     "eye": [
+      -91.246,
+      5.371,
+      -212.458
+     ],
+     "horiz": 1.558,
+     "above_feet": 1.139,
+     "bearing_deg": -180.0
+    },
+    "kuluu": {
+     "player": [
+      -89.688,
+      6.548,
+      -212.458
+     ],
+     "eye": [
+      -90.902,
+      5.408,
+      -212.353
+     ],
+     "horiz": 1.218,
+     "above_feet": 1.14,
+     "bearing_deg": -175.1
+    }
+   },
+   "frames": "zm-settled_ref.png, zm-settled_kuluu.png",
+   "result": "Differs. The reference eye stays straight behind at 1.558: the look-to-eye ray hit on the MZB (2.06) minus 0.5. Its x and z never leave the axis in the zone-in trace. The Kuluu eye drifts sideways to bearing 185 and settles at 1.218. The eye sits in a crack about 0.37 wide (side walls 0.18 and 0.19 from the reference eye). A headless zz-camera-replay of the reference trace shows Kuluu's side test (clear_sides through keep_clearance) moving the eye 0.33 sideways on a frame where the band push did not reach the wall."
+  },
+  {
+   "case": "Zeruhn Mines tunnel wall, nat-sh23 m7 point",
+   "input": "!pos -89.65 6.23 -212.18 172",
+   "reading": {
+    "label": "zm-m7",
+    "ref": {
+     "player": [
+      -89.688,
+      6.585,
+      -212.458
+     ],
+     "eye": [
+      -90.251,
+      5.445,
+      -212.252
+     ],
+     "horiz": 0.599,
+     "above_feet": 1.14,
+     "bearing_deg": -159.9
+    },
+    "kuluu": {
+     "player": [
+      -89.688,
+      6.548,
+      -212.458
+     ],
+     "eye": [
+      -90.982,
+      5.446,
+      -212.376
+     ],
+     "horiz": 1.297,
+     "above_feet": 1.102,
+     "bearing_deg": -176.4
+    }
+   },
+   "frames": "zm-m7_ref.png, zm-m7-late_kuluu.png",
+   "result": "Both clients end at -89.688, -212.458. The reference eye keeps its seeded z (-212.25) and sits at 0.599: the hit at bearing 200 (1.10) minus 0.5. Kuluu's sits at 1.297 at bearing 184. The difference depends on history, as in the settled case."
+  }
+ ],
+ "geometry": "MZB probe (scratch build/implement-6f5f-w61/zz-w61-probe.rs): at the Zeruhn pose Kuluu's camera triangle set equals the full collision set, and the reference eye equals hit minus 0.5 on it. No vegetation or model collision is involved at either fixture.",
+ "open": "Which reference step keeps the Zeruhn eye on its axis. Candidates: the reference side test does not run, or finds no side hit, on the frames where Kuluu's does; or the band push per frame differs. Next check: log the reference eye after each camera segment-test site (docs/furniture-camera-collision-research-20261202.md section 2) at the settled pose, and compare with keep_clearance prints in zz-camera-replay."
+}
