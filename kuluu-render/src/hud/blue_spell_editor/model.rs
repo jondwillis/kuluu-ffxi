@@ -496,9 +496,9 @@ mod tests {
         data.filter = cursor.filter;
         let rows = data.rows();
         assert_eq!(rows.len(), 2 + 15);
-        assert!(rows[2..]
-            .iter()
-            .all(|row| matches!(row, Row::Spell(id) if relative_index(*id).unwrap() % 2 == 0)));
+        assert!(rows[2..].iter().all(
+            |row| matches!(row, Row::Spell(id) if relative_index(*id).unwrap().is_multiple_of(2))
+        ));
         // The window reopens on the family it last highlighted.
         cursor.open_families();
         assert_eq!(cursor.families, Some(1));

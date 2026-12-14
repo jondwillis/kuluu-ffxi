@@ -6462,7 +6462,8 @@ pub(crate) mod tests {
 
     #[test]
     fn help_command_returns_multiline_listing() {
-        for slash in ["/?"] {
+        {
+            let slash = "/?";
             let out = parse_slash_t(slash, &empty_entities(), origin(), None, None);
             match out {
                 SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
