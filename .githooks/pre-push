@@ -1,6 +1,7 @@
 #!/bin/sh
 # Scan every push for credentials, game data, and build output, because the repository is public.
-# Each clone sets this up once; docs/hosts.md gives the command.
+# A push to kuluu-main or main then runs the CI checks of scripts/ci_gate.py on the pushed commit.
+# scripts/hub_push.py points core.hooksPath here; docs/hosts.md gives the setup.
 # The main worktree's copy of hub_push.py runs, so a stale worktree cannot weaken the scan.
 main=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd) || exit 1
 exec python3 "$main/scripts/hub_push.py" --pre-push "$1"

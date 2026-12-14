@@ -7,7 +7,8 @@ The repository is public, so every push publishes. Publishing:
   1. fetches the hub branch and merges it when both sides have new commits;
   2. scans the outgoing commits for credentials, large files, game or build output, and Rust files
      that are not in rustfmt layout (scripts/rust_format.py);
-  3. pushes `main` to the hub, and retries the merge when another machine pushed first.
+  3. runs the CI checks of scripts/ci_gate.py on the merged `main`;
+  4. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
 It never force-pushes and never stashes. A merge that would conflict, or touch uncommitted files,
 stops before it changes the tree, so concurrent sessions keep their working files.
@@ -17,7 +18,8 @@ stops before it changes the tree, so concurrent sessions keep their working file
   python3 scripts/hub_push.py --sync    fetch and merge the hub into main; do not push
   python3 scripts/hub_push.py --status  fetch and report how main and the hub differ; change nothing
 
-`.githooks/pre-push` runs the same scan on every push through `--pre-push`.
+`.githooks/pre-push` runs the same scan on every push through `--pre-push`, and the gate on a push to the hub.
+Each run sets `core.hooksPath` to the main worktree's `.githooks`, so a new clone runs that hook.
 """
 import argparse
 import os
@@ -27,6 +29,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_gate  # noqa: E402
 import rust_format  # noqa: E402
 
 REMOTE, HUB, LOCAL = "origin", "kuluu-main", "main"
@@ -65,6 +68,16 @@ def git(*args, check=True, timeout=None, env=None):
     if check and result.returncode:
         sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
     return result
+
+
+def install_hooks():
+    """Point this clone at the main worktree's .githooks, so a plain `git push` runs the scan and the CI gate."""
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir", check=False).stdout.strip()
+    hooks = Path(common).parent / ".githooks"
+    if common and (hooks / "pre-push").exists() and \
+            git("config", "--get", "core.hooksPath", check=False).stdout.strip() != str(hooks):
+        git("config", "core.hooksPath", str(hooks))
+        print(f"hub: set core.hooksPath to {hooks}")
 
 
 def is_ancestor(older, newer):
@@ -145,6 +158,7 @@ def require_main():
 def publish(check_only):
     require_main()
     rust_format.install_driver()
+    install_hooks()
     for attempt in range(ATTEMPTS):
         git("fetch", "-q", REMOTE, HUB)
         if is_ancestor("HEAD", HUB_REF):
@@ -159,6 +173,9 @@ def publish(check_only):
             print(f"scan clean: {git('rev-list', '--count', f'{HUB_REF}..HEAD').stdout.strip()} commits to publish")
             return
         integrate()
+        # Check before the push, so the gate prints its progress; the pre-push hook then finds its stamps.
+        if ci_gate.gate("HEAD"):
+            sys.exit("not pushing; scripts/ci_gate.py failed on the merged main")
         pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
         if pushed.returncode == 0:
             print(f"pushed {LOCAL} to {HUB_REF}")
@@ -172,6 +189,7 @@ def publish(check_only):
 def sync():
     require_main()
     rust_format.install_driver()
+    install_hooks()
     git("fetch", "-q", REMOTE, HUB)
     if is_ancestor(HUB_REF, "HEAD"):
         print(f"{LOCAL} already includes {HUB_REF}")
@@ -180,7 +198,8 @@ def sync():
 
 
 def status():
-    """Print where main stands against the hub. Always exit 0; hooks run this."""
+    """Print where main stands against the hub, and turn on the hooks. Always exit 0; hooks run this."""
+    install_hooks()
     lines = []
     # Without a terminal, an SSH prompt would hang the hook until its timeout.
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
@@ -214,7 +233,11 @@ def status():
 
 
 def pre_push(lines):
-    """Scan each ref of a push. Git passes `<local ref> <sha> <remote ref> <sha>` lines."""
+    """Scan each ref of a push, then run scripts/ci_gate.py on a push to the hub.
+
+    Git passes `<local ref> <sha> <remote ref> <sha>` lines.
+    """
+    lines = list(lines)
     problems = []
     for line in lines:
         fields = line.split()
@@ -230,7 +253,7 @@ def pre_push(lines):
         print("pre-push scan: not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems),
               file=sys.stderr)
         return 1
-    return 0
+    return ci_gate.pre_push(lines)
 
 
 def main():
