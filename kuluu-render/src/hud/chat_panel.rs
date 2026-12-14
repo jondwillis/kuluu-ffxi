@@ -1386,25 +1386,35 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
             // auto-translate phrase marker, so they keep the line colour.
             let prefix = format_chat_line(l.channel, &l.sender, "");
             return std::iter::once((crate::ui_font::drawable_text(&prefix).into_owned(), base))
-                .chain(segment_chat_line(
-                    &crate::ui_font::drawable_text(&l.text),
-                    base,
-                ))
+                .chain(drawable_segments(&l.text, base))
                 .collect();
         }
-        return segment_chat_line(&crate::ui_font::drawable_text(&formatted), base);
+        return drawable_segments(&formatted, base);
     }
     // The channel's name prefix still belongs in front of the spans; it is
     // empty for the unattributed channels the spanned lines actually use.
     let prefix = format_chat_line(l.channel, &l.sender, "");
     std::iter::once((prefix, base))
-        .chain(l.spans.iter().flat_map(|s| {
-            segment_chat_line(
-                &crate::ui_font::drawable_text(&s.text),
-                span_color(s.kind, base),
-            )
-        }))
+        .chain(
+            l.spans
+                .iter()
+                .flat_map(|s| drawable_segments(&s.text, span_color(s.kind, base))),
+        )
         .filter(|(t, _)| !t.is_empty())
+        .collect()
+}
+
+/// Coloured segments of decoded game text: auto-translate phrases as
+/// [`segment_chat_line`] splits them, and each element icon in its own
+/// element colour.
+fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
+    use crate::ui_font::TextRun;
+    crate::ui_font::drawable_runs(text)
+        .into_iter()
+        .flat_map(|run| match run {
+            TextRun::Text(text) => segment_chat_line(&text, base),
+            TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
+        })
         .collect()
 }
 
@@ -3327,6 +3337,44 @@ mod tests {
         assert_eq!(segment_line(&line)[0].0, " ");
         line.text = "Kupo\u{FF5E}".into();
         assert_eq!(segment_line(&line)[0].0, "Kupo~");
+    }
+
+    /// The fewell line of the Synergy furnace: each icon is its own segment
+    /// in its element colour, and the values keep the line colour.
+    #[test]
+    fn element_icons_in_a_log_line_draw_in_their_element_colours() {
+        use crate::ui_font::ElementIcon;
+        let icon = |i: u32| char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + i).unwrap();
+        let mut line = drop_line();
+        line.spans.clear();
+        line.sender.clear();
+        line.channel = ChatChannel::System;
+        line.text = format!("{}99 {}12", icon(0), icon(5));
+        let base = channel_color(ChatChannel::System);
+        assert_eq!(
+            segment_line(&line),
+            vec![
+                (
+                    ElementIcon::Fire.cell(),
+                    theme::element_icon(ElementIcon::Fire)
+                ),
+                ("99 ".to_string(), base),
+                (
+                    ElementIcon::Water.cell(),
+                    theme::element_icon(ElementIcon::Water)
+                ),
+                ("12".to_string(), base),
+            ]
+        );
+        line.spans = vec![ChatSpan {
+            kind: ChatSpanKind::Text,
+            text: format!("{}7", icon(7)),
+        }];
+        let segs = segment_line(&line);
+        assert!(segs.contains(&(
+            ElementIcon::Dark.cell(),
+            theme::element_icon(ElementIcon::Dark)
+        )));
     }
 
     #[test]

@@ -106,8 +106,8 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
         rows.push(line);
     }
     if let Some(furnishing) = s.furnishing {
-        if let Some(element) = crate::ui_font::element_stand_in_at(furnishing.element) {
-            rows.push(format!("<{element} STG:{}>", furnishing.storage));
+        if let Some(element) = crate::ui_font::ElementIcon::from_index(furnishing.element) {
+            rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
         }
     }
     rows
