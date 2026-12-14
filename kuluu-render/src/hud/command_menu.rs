@@ -256,7 +256,7 @@ impl Default for RootMenuModel {
 }
 
 impl RootMenuModel {
-    fn new(profile: CommandMenuProfile) -> Self {
+    pub(crate) fn new(profile: CommandMenuProfile) -> Self {
         let entries = ROOT_ENTRIES
             .iter()
             .copied()

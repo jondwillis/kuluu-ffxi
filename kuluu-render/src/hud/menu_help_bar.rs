@@ -1786,6 +1786,35 @@ mod tests {
     }
 
     #[test]
+    fn enhanced_profile_keeps_the_page_hint_on_root() {
+        use crate::hud::command_menu::{CommandMenuProfile, RootMenuModel};
+        use crate::input_mode::MenuStack;
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut().resource_mut::<DynamicMenu>().root =
+            RootMenuModel::new(CommandMenuProfile::Enhanced);
+        app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Root)));
+        app.update();
+        let world = app.world_mut();
+        let page = world
+            .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+            .single(world)
+            .unwrap()
+            .display;
+        assert_eq!(page, Display::Flex);
+    }
+
+    #[test]
     fn the_treasure_decision_keeps_the_pool_title_in_the_bar() {
         let decision = MenuKind::TreasureAction {
             slot: 0,
