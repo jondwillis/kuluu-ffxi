@@ -6420,7 +6420,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
