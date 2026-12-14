@@ -940,6 +940,8 @@ pub struct EventVm {
     /// Choreography cues emitted since the host last drained them — see
     /// [`Self::take_cues`].
     cues: Vec<EventCue>,
+    /// 0x73 casts waiting out [`MAGIC_CAST_START_DELAY_SECS`] before they join `cues`.
+    delayed_casts: Vec<(f32, EventCue)>,
     finished: bool,
     /// Set by the last [`step`](Self::step): whether it yielded
     /// [`StepResult::Waiting`] with none of the state [`Self::park`] names,
@@ -1143,6 +1145,12 @@ struct MoveHold {
 /// 0x0031.md divides it by 60.0 for per-second motion.
 const WAIT_UNITS_PER_SEC: f32 = 60.0;
 
+/// Reference observation (docs/survival-guide-departure-vm-wait-20261214.json):
+/// a 0x73 cast's `main` routine starts 4 frames at 30 fps after the opcode runs,
+/// while a 0x45 scheduler on a resident event DAT starts the same frame. The VM
+/// does not wait for it: a following 0x1C WAIT counts from the opcode.
+const MAGIC_CAST_START_DELAY_SECS: f32 = 4.0 / 30.0;
+
 /// `0x6F` SLEEP authors no operand and loads this fixed duration
 /// (research/XiEvents/OpCodes/0x006F.md).
 const SLEEP_WAIT_UNITS: f32 = 16.0;
@@ -1317,6 +1325,7 @@ impl EventVm {
             query_rows: Vec::new(),
             selection_made: false,
             cues: Vec::new(),
+            delayed_casts: Vec::new(),
             finished: false,
             last_waiting: false,
             force_cancelled: false,
@@ -1576,6 +1585,10 @@ impl EventVm {
     /// several), so the host drains after each step rather than reading a
     /// per-step return value.
     pub fn take_cues(&mut self) -> Vec<EventCue> {
+        // No tick reaches a finished VM, so a cast still in its start delay goes out now.
+        if self.finished {
+            self.release_delayed_casts(f32::INFINITY);
+        }
         let cues = std::mem::take(&mut self.cues);
         self.pending_action_starts.clear();
         self.pending_move_starts.clear();
@@ -2123,6 +2136,21 @@ impl EventVm {
         StepResult::Waiting
     }
 
+    /// Move each 0x73 cast whose start delay has run out into `cues`, in issue order.
+    fn release_delayed_casts(&mut self, dt_secs: f32) {
+        for (remaining, _) in &mut self.delayed_casts {
+            *remaining -= dt_secs;
+        }
+        // The slack absorbs f32 rounding when whole frames sum to the delay.
+        let ready = self
+            .delayed_casts
+            .iter()
+            .take_while(|(r, _)| *r <= 1.0e-4)
+            .count();
+        self.cues
+            .extend(self.delayed_casts.drain(..ready).map(|(_, cue)| cue));
+    }
+
     /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
     /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
@@ -2131,6 +2159,7 @@ impl EventVm {
             self.tick_scene(dt_secs);
         }
         self.tick_tasks(dt_secs);
+        self.release_delayed_casts(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         for hold in &mut self.action_holds {
             hold.remaining_units -= hold_dt;
@@ -3164,13 +3193,14 @@ impl EventVm {
                     let actor2 = ActorLookup(self.eventgetcode2(MAGICSCHEDULOR_ACTOR2_OFS));
                     if let Ok(animation) = u16::try_from(self.getworkofs(MAGICSCHEDULOR_KEY_OFS, 0))
                     {
-                        self.cues.push(EventCue::Scheduler {
+                        let cast = EventCue::Scheduler {
                             dat_id: MAGIC_DAT_ID_BASE + u32::from(animation),
                             actor1,
                             actor2,
                             tag: MAGIC_ROUTINE_TAG,
                             duration: SCHEDULER_DURATION_FROM_DAT,
-                        });
+                        };
+                        self.delayed_casts.push((MAGIC_CAST_START_DELAY_SECS, cast));
                     }
                     self.advance(op);
                 }
@@ -7188,6 +7218,56 @@ mod tests {
                 }]
             );
         }
+    }
+
+    /// The Survival Guide departure shape: 0x73 then a 0x1C WAIT. The cast joins
+    /// the cues after its 4-frame start delay, and the WAIT still counts from
+    /// the opcode (docs/survival-guide-departure-vm-wait-20261214.json).
+    #[test]
+    fn magic_schedulor_cast_starts_four_frames_after_the_opcode() {
+        const TELEPORT_ANIMATION: u32 = 0x7A;
+        const WAIT_UNITS: u32 = 0x104;
+        let frame = 1.0 / 30.0;
+        let mut data = vec![OP_MAGICSCHEDULOR];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+        data.extend_from_slice(&ActorLookup::LOCAL_PLAYER.0.to_le_bytes());
+        let wait_at = data.len();
+        data.push(OP_WAIT);
+        data.extend_from_slice(&REF1);
+        data.push(OP_END);
+        let mut e = vm(data, vec![TELEPORT_ANIMATION, WAIT_UNITS]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), wait_at);
+        for _ in 0..3 {
+            e.tick(frame);
+            e.step();
+            assert!(e.take_cues().is_empty(), "the cast is still loading");
+        }
+        e.tick(frame);
+        e.step();
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::Scheduler {
+                dat_id: MAGIC_DAT_ID_BASE + TELEPORT_ANIMATION,
+                actor1: ActorLookup::EVENT_ENTITY,
+                actor2: ActorLookup::LOCAL_PLAYER,
+                tag: MAGIC_ROUTINE_TAG,
+                duration: SCHEDULER_DURATION_FROM_DAT,
+            }]
+        );
+        // The reference held this 260-unit WAIT 130 frames from the opcode. Counting
+        // from the cast start instead would end it at frame 134 or later.
+        let mut frames = 4;
+        while e.step() != StepResult::Done {
+            assert!(frames < 134, "the WAIT counted from the cast start");
+            e.tick(frame);
+            frames += 1;
+        }
+        assert!(
+            (130..=132).contains(&frames),
+            "WAIT ended after {frames} frames"
+        );
     }
 
     /// A work operand that is not a u16 names no spell DAT: the opcode is

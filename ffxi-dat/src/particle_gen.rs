@@ -926,6 +926,13 @@ pub struct ParticleGeneratorDef {
     // texture (cascade/moat water). VelocityAccelerator 0x03/0x06/0x09 read a Vector3f at
     // payload+0 and target their own transform allocation. [0,0]/None = static.
     pub uv_scroll: [f32; 2],
+    /// sec2 0x2E/0x2F keyframe tracks for the texture U and V offset, kept only for the
+    /// channels whose sec3 0x1C/0x1D updater is present. Each frame the updater replaces the
+    /// channel with the life-progress sample (key 0 seeded with 0) taken modulo 2.0.
+    /// The offset is the same element field that the 0x27/0x28 scroll adds to.
+    /// Spec: docs/particle-uv-offset-track-20261214.json.
+    pub uv_tracks: [Option<[u8; 4]>; 2],
+    pub uv_track_curves: [KeyFrameCurve; 2],
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -1398,6 +1405,11 @@ const SEC3_OPCODE_SCALE_PROGRESS_LAST: u8 = 0x17;
 const SEC3_OPCODE_COLOR_RGB_PROGRESS_FIRST: u8 = 0x18;
 const SEC3_OPCODE_COLOR_RGB_PROGRESS_LAST: u8 = 0x1A;
 const SEC3_OPCODE_ALPHA_UPDATER: u8 = 0x1B;
+// Texture-offset updaters: they arm the sec2 0x2E/0x2F tracks (see `uv_tracks`).
+const SEC3_OPCODE_UV_U_PROGRESS: u8 = 0x1C;
+const SEC3_OPCODE_UV_V_PROGRESS: u8 = 0x1D;
+const SEC2_OPCODE_UV_U_TRACK: u8 = 0x2E;
+const SEC2_OPCODE_UV_V_TRACK: u8 = 0x2F;
 // research/xim ParticleGeneratorParser.kt sec3Handler — ProgressValueUpdater position.x/y/z.
 const SEC3_OPCODE_POSITION_X_APPLIER: u8 = 0x0F;
 const SEC3_OPCODE_POSITION_Y_APPLIER: u8 = 0x10;
@@ -1525,6 +1537,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) tod_volume_track: Option<[u8; 4]>,
     pub(crate) moon_phase_sprite: bool,
     pub(crate) uv_scroll: [f32; 2],
+    pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
+    pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -1726,6 +1740,8 @@ impl ParticleGeneratorDef {
             tod_volume_track: s.tod_volume_track,
             moon_phase_sprite: s.moon_phase_sprite,
             uv_scroll: s.uv_scroll,
+            uv_tracks: s.uv_tracks,
+            uv_track_curves: s.uv_track_curves,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -1899,6 +1915,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_y_track = None;
     let mut position_z_track = None;
     let mut position_track_curves = [KeyFrameCurve::Linear; 3];
+    let mut uv_track_ids: [Option<[u8; 4]>; 2] = [None; 2];
+    let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -2316,6 +2334,15 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 scale_z_track = track_id(body, payload + 4)
             }
             0x2D if payload + 8 <= body.len() => alpha_track = track_id(body, payload + 4),
+            // The same KeyFrameValueSetup shape bound to the texture U/V offset; the curve flags
+            // word is at payload+8 as for the position tracks.
+            SEC2_OPCODE_UV_U_TRACK | SEC2_OPCODE_UV_V_TRACK if payload + 8 <= body.len() => {
+                let channel = usize::from(opcode - SEC2_OPCODE_UV_U_TRACK);
+                uv_track_ids[channel] = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    uv_track_curves[channel] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
+            }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
             SEC2_OPCODE_COLOR_R_TRACK if payload + 8 <= body.len() => {
@@ -2538,6 +2565,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut moon_phase_sprite = false;
     let mut rotation_updater = false;
     let mut rotation_track_applied = [false; 3];
+    let mut uv_track_applied = [false; 2];
     let mut position_updater = false;
     let mut point_list_updater = false;
     let mut rumble_falloff = None;
@@ -2759,6 +2787,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // life progress, which particle_draw already does from def.alpha_track, so
                 // the block arms nothing and only consumes.
                 SEC3_OPCODE_ALPHA_UPDATER => {}
+                SEC3_OPCODE_UV_U_PROGRESS | SEC3_OPCODE_UV_V_PROGRESS => {
+                    uv_track_applied[usize::from(opcode - SEC3_OPCODE_UV_U_PROGRESS)] = true;
+                }
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
                         true;
@@ -2931,6 +2962,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             *track = None;
         }
     }
+    let mut uv_tracks = uv_track_ids;
+    for (track, applied) in uv_tracks.iter_mut().zip(uv_track_applied) {
+        if !applied {
+            *track = None;
+        }
+    }
 
     Ok(Some((
         GeneratorSections {
@@ -3017,6 +3054,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             tod_scale_driven,
             moon_phase_sprite,
             uv_scroll,
+            uv_tracks,
+            uv_track_curves,
             accel,
             rotation_accel,
             scale_accel,
@@ -5368,6 +5407,33 @@ mod tests {
         assert_eq!(def.rotation_tracks, [Some(*b"kx00"), None, Some(*b"kz00")]);
         let def = parse_with_updaters(&sec2, &op(0x13, 1, &[]));
         assert_eq!(def.rotation_tracks, [None; 3]);
+    }
+
+    // sec2 0x2E/0x2F bind the texture U/V offset tracks; only a channel whose sec3 0x1C/0x1D
+    // updater is present keeps its track, and neither block is reported as dropped.
+    #[test]
+    fn uv_offset_tracks_need_their_updater() {
+        let track = |id: &[u8; 4], flags: u32| {
+            let mut p = [0u8; 12];
+            p[4..8].copy_from_slice(id);
+            p[8..12].copy_from_slice(&flags.to_le_bytes());
+            p
+        };
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        sec2.extend(op(SEC2_OPCODE_UV_U_TRACK, 4, &track(b"hou0", 0)));
+        sec2.extend(op(SEC2_OPCODE_UV_V_TRACK, 4, &track(b"hov0", 0)));
+        let def = parse_with_updaters(&sec2, &op(SEC3_OPCODE_UV_V_PROGRESS, 1, &[]));
+        assert_eq!(def.uv_tracks, [None, Some(*b"hov0")]);
+        assert_eq!(def.uv_track_curves, [KeyFrameCurve::Linear; 2]);
+        let both = [
+            op(SEC3_OPCODE_UV_U_PROGRESS, 1, &[]),
+            op(SEC3_OPCODE_UV_V_PROGRESS, 1, &[]),
+        ]
+        .concat();
+        let def = parse_with_updaters(&sec2, &both);
+        assert_eq!(def.uv_tracks, [Some(*b"hou0"), Some(*b"hov0")]);
+        let def = parse_with_updaters(&sec2, &op(0x13, 1, &[]));
+        assert_eq!(def.uv_tracks, [None; 2]);
     }
 
     // sec3 0x15/0x16/0x17 scale.x/y/z ProgressValueUpdaters: no payload — they sample the
