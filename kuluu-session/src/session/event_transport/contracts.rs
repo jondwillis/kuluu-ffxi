@@ -201,22 +201,22 @@ impl Host {
         self.dialog
             .set_player_position(event_position(self.position));
         let mut automatic = vec![];
+        let mut ctx = super::super::MapConnectionContext::for_test(self.events.clone(), 0);
+        ctx.current_zone_id = ZONE;
+        ctx.self_pos = self.position;
+        ctx.pending_event_end = std::mem::take(&mut self.pending);
         super::super::begin_server_event(
             &mut self.map,
             &mut self.sequence,
             0,
-            ZONE,
-            &mut self.position,
             &mut self.dialog,
             trigger(gil),
-            &self.events,
-            &mut crate::event_dialog::CutsceneScope::default(),
-            &mut self.pending,
+            &mut ctx,
             &mut automatic,
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
         )
         .await;
+        self.position = ctx.self_pos;
+        self.pending = ctx.pending_event_end;
         assert!(
             automatic.is_empty(),
             "contract fixture must be driven, not auto-released"
@@ -1525,22 +1525,26 @@ async fn rejected_overlap_trigger_publishes_the_observed_warning() {
             );
             while host.receiver.try_recv().is_ok() {}
             let mut automatic = vec![];
-            super::super::begin_server_event(
-                &mut host.map,
-                &mut host.sequence,
-                0,
-                ZONE,
-                &mut host.position,
-                &mut host.dialog,
-                overlap_trigger(opcode, different),
-                &host.events,
-                &mut scope,
-                &mut host.pending,
-                &mut automatic,
-                &std::collections::HashMap::new(),
-                &std::collections::HashMap::new(),
-            )
-            .await;
+            {
+                let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+                ctx.current_zone_id = ZONE;
+                ctx.self_pos = host.position;
+                ctx.pending_event_end = std::mem::take(&mut host.pending);
+                std::mem::swap(&mut ctx.cutscene, &mut scope);
+                super::super::begin_server_event(
+                    &mut host.map,
+                    &mut host.sequence,
+                    0,
+                    &mut host.dialog,
+                    overlap_trigger(opcode, different),
+                    &mut ctx,
+                    &mut automatic,
+                )
+                .await;
+                std::mem::swap(&mut ctx.cutscene, &mut scope);
+                host.position = ctx.self_pos;
+                host.pending = ctx.pending_event_end;
+            }
             take_overlap_warning(&mut host, &context);
             assert!(
                 host.receiver.try_recv().is_err(),
@@ -1568,22 +1572,26 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
             );
             while host.receiver.try_recv().is_ok() {}
             let mut automatic = vec![];
-            super::super::begin_server_event(
-                &mut host.map,
-                &mut host.sequence,
-                0,
-                ZONE,
-                &mut host.position,
-                &mut host.dialog,
-                trigger,
-                &host.events,
-                &mut scope,
-                &mut host.pending,
-                &mut automatic,
-                &std::collections::HashMap::new(),
-                &std::collections::HashMap::new(),
-            )
-            .await;
+            {
+                let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+                ctx.current_zone_id = ZONE;
+                ctx.self_pos = host.position;
+                ctx.pending_event_end = std::mem::take(&mut host.pending);
+                std::mem::swap(&mut ctx.cutscene, &mut scope);
+                super::super::begin_server_event(
+                    &mut host.map,
+                    &mut host.sequence,
+                    0,
+                    &mut host.dialog,
+                    trigger,
+                    &mut ctx,
+                    &mut automatic,
+                )
+                .await;
+                std::mem::swap(&mut ctx.cutscene, &mut scope);
+                host.position = ctx.self_pos;
+                host.pending = ctx.pending_event_end;
+            }
             assert_eq!(host.dialog.active_end(), original, "opcode {opcode:#x}");
             assert_eq!(host.pending, pending);
             assert!(automatic.is_empty());
@@ -1665,22 +1673,24 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         let sequence = host.sequence;
         let traffic = host.map.traffic_totals();
         let mut automatic = vec![];
-        super::super::begin_server_event(
-            &mut host.map,
-            &mut host.sequence,
-            0,
-            ZONE,
-            &mut host.position,
-            &mut host.dialog,
-            trigger(FARE),
-            &host.events,
-            &mut crate::event_dialog::CutsceneScope::default(),
-            &mut host.pending,
-            &mut automatic,
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-        )
-        .await;
+        {
+            let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+            ctx.current_zone_id = ZONE;
+            ctx.self_pos = host.position;
+            ctx.pending_event_end = std::mem::take(&mut host.pending);
+            super::super::begin_server_event(
+                &mut host.map,
+                &mut host.sequence,
+                0,
+                &mut host.dialog,
+                trigger(FARE),
+                &mut ctx,
+                &mut automatic,
+            )
+            .await;
+            host.position = ctx.self_pos;
+            host.pending = ctx.pending_event_end;
+        }
         assert_eq!(host.map.traffic_totals(), traffic);
         assert_eq!(host.sequence, sequence);
         assert_eq!(host.pending, pending);
@@ -2016,22 +2026,22 @@ async fn pending_outbox_failed_initial_submission_cancels_before_showing_a_frame
             .unwrap();
     host.dialog.set_player_position(event_position(INITIAL));
     let mut automatic = vec![];
+    let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+    ctx.current_zone_id = ZONE;
+    ctx.self_pos = host.position;
+    ctx.pending_event_end = std::mem::take(&mut host.pending);
     super::super::begin_server_event(
         &mut host.map,
         &mut host.sequence,
         0,
-        ZONE,
-        &mut host.position,
         &mut host.dialog,
         trigger(FARE),
-        &host.events,
-        &mut crate::event_dialog::CutsceneScope::default(),
-        &mut host.pending,
+        &mut ctx,
         &mut automatic,
-        &std::collections::HashMap::new(),
-        &std::collections::HashMap::new(),
     )
     .await;
+    host.position = ctx.self_pos;
+    host.pending = ctx.pending_event_end;
     assert!(host.dialog.active_end().is_none());
     assert!(host.dialog.take_cues().is_empty());
     assert!(host.pending.is_empty());
@@ -2086,22 +2096,22 @@ fn publication_message(program: &mut Vec<u8>, index: u16) {
 async fn publication_begin(host: &mut Host) -> Vec<(u32, u16, u16, u32)> {
     let mut automatic = vec![];
     host.dialog.set_player_position(event_position(INITIAL));
+    let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+    ctx.current_zone_id = ZONE;
+    ctx.self_pos = host.position;
+    ctx.pending_event_end = std::mem::take(&mut host.pending);
     super::super::begin_server_event(
         &mut host.map,
         &mut host.sequence,
         0,
-        ZONE,
-        &mut host.position,
         &mut host.dialog,
         trigger(FARE),
-        &host.events,
-        &mut crate::event_dialog::CutsceneScope::default(),
-        &mut host.pending,
+        &mut ctx,
         &mut automatic,
-        &std::collections::HashMap::new(),
-        &std::collections::HashMap::new(),
     )
     .await;
+    host.position = ctx.self_pos;
+    host.pending = ctx.pending_event_end;
     automatic
 }
 

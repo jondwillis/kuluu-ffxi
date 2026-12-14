@@ -339,41 +339,21 @@ fn sub_packet_events_in_scope(
     chat: &mut ChatReceiptScope,
 ) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx.clone(), self_char_id);
+    std::mem::swap(&mut ctx.kind_cache, kinds);
+    std::mem::swap(&mut ctx.npc_name_resolver, npc_names);
     handle_sub_packet(
         &framing::SubPacket {
             opcode,
             sequence: 0,
             data: body,
         },
-        &tx,
-        &mut Vec::new(),
-        &mut crate::event_dialog::CutsceneScope::default(),
-        self_char_id,
-        "Tester",
-        &mut None,
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        kinds,
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut 0,
-        &mut Position::default(),
-        &mut false,
-        npc_names,
-        &mut EmoteTextResolver::new(None),
+        &mut ctx,
         names,
-        &mut treasure::SysMesResolver::new(None),
-        &mut MesBasicResolver::new(None),
-        &mut treasure::TreasurePool::default(),
-        &mut false,
-        &mut SelfMogState::default(),
-        &mut ShopSession::default(),
-        &mut ReceivedSpellRecasts::new(self_char_id, SpellMetadata::Missing, tx.clone()),
-        None,
         chat,
-        &mut BlueMagicReceiptScope::new(false),
-        &mut super::ServerVanaClock::default(),
     );
+    std::mem::swap(&mut ctx.kind_cache, kinds);
+    std::mem::swap(&mut ctx.npc_name_resolver, npc_names);
     let mut out = Vec::new();
     while let Ok(ev) = rx.try_recv() {
         out.push(ev);
@@ -2775,45 +2755,19 @@ fn zone_in_flood_event_is_queued_for_the_event_vm() {
     data[8..10].copy_from_slice(&ARRIVAL_EVENT.to_le_bytes());
     data[12..14].copy_from_slice(&AIRSHIP_ZONE.to_le_bytes());
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
-    let mut pending_event_end = Vec::new();
-    let mut mog = SelfMogState::default();
-    let mut current_zone = AIRSHIP_ZONE;
-    let mut name_cache = std::collections::HashMap::new();
-    name_cache.insert(PLAYER, "Tester".to_string());
+    let mut ctx = MapConnectionContext::for_test(tx.clone(), PLAYER);
+    ctx.current_zone_id = AIRSHIP_ZONE;
+    ctx.self_act_index = Some(PLAYER_INDEX);
+    ctx.name_cache.insert(PLAYER, "Tester".to_string());
     handle_sub_packet(
         &framing::SubPacket {
             opcode: ffxi_proto::map::s2c::EVENT,
             sequence: 0,
             data: &data,
         },
-        &tx,
-        &mut pending_event_end,
-        &mut crate::event_dialog::CutsceneScope::default(),
-        PLAYER,
-        "Tester",
-        &mut Some(PLAYER_INDEX),
-        &mut name_cache,
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut current_zone,
-        &mut Position::default(),
-        &mut false,
-        &mut NpcNameResolver::new(None),
-        &mut EmoteTextResolver::new(None),
+        &mut ctx,
         &ffxi_dat::autotranslate_names::InstalledNames::default(),
-        &mut treasure::SysMesResolver::new(None),
-        &mut MesBasicResolver::new(None),
-        &mut treasure::TreasurePool::default(),
-        &mut false,
-        &mut mog,
-        &mut ShopSession::default(),
-        &mut ReceivedSpellRecasts::new(PLAYER, SpellMetadata::Missing, tx.clone()),
-        None,
         &mut ChatReceiptScope::new(false),
-        &mut BlueMagicReceiptScope::new(false),
-        &mut super::ServerVanaClock::default(),
     );
     let mut events = Vec::new();
     while let Ok(ev) = rx.try_recv() {
@@ -2826,10 +2780,10 @@ fn zone_in_flood_event_is_queued_for_the_event_vm() {
         )),
         "no raw-packet dialog: {events:?}"
     );
-    assert!(pending_event_end.is_empty());
-    assert!(mog.zone_in_event_queued());
-    let [trigger] = mog.zone_in_triggers.as_slice() else {
-        panic!("one queued trigger: {:?}", mog.zone_in_triggers);
+    assert!(ctx.pending_event_end.is_empty());
+    assert!(ctx.mog.zone_in_event_queued());
+    let [trigger] = ctx.mog.zone_in_triggers.as_slice() else {
+        panic!("one queued trigger: {:?}", ctx.mog.zone_in_triggers);
     };
     assert_eq!(
         (
@@ -4790,6 +4744,8 @@ fn shop_session_events_from(
     packets: &[(u16, Vec<u8>)],
 ) -> (ShopSession, Vec<AgentEvent>) {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx.clone(), 0);
+    ctx.shop_session = std::mem::take(&mut shop);
     for (opcode, body) in packets {
         handle_sub_packet(
             &framing::SubPacket {
@@ -4797,41 +4753,16 @@ fn shop_session_events_from(
                 sequence: 0,
                 data: body,
             },
-            &tx,
-            &mut Vec::new(),
-            &mut crate::event_dialog::CutsceneScope::default(),
-            0,
-            "Tester",
-            &mut None,
-            &mut std::collections::HashMap::new(),
-            &mut std::collections::HashMap::new(),
-            &mut std::collections::HashMap::new(),
-            &mut std::collections::HashMap::new(),
-            &mut std::collections::HashMap::new(),
-            &mut 0,
-            &mut Position::default(),
-            &mut false,
-            &mut NpcNameResolver::new(None),
-            &mut EmoteTextResolver::new(None),
+            &mut ctx,
             &ffxi_dat::autotranslate_names::InstalledNames::default(),
-            &mut treasure::SysMesResolver::new(None),
-            &mut MesBasicResolver::new(None),
-            &mut treasure::TreasurePool::default(),
-            &mut false,
-            &mut SelfMogState::default(),
-            &mut shop,
-            &mut ReceivedSpellRecasts::new(0, SpellMetadata::Missing, tx.clone()),
-            None,
             &mut ChatReceiptScope::new(false),
-            &mut BlueMagicReceiptScope::new(false),
-            &mut super::ServerVanaClock::default(),
         );
     }
     let mut out = Vec::new();
     while let Ok(ev) = rx.try_recv() {
         out.push(ev);
     }
-    (shop, out)
+    (ctx.shop_session, out)
 }
 
 fn shop_open_body(expected: u16) -> Vec<u8> {
@@ -6163,7 +6094,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -6175,18 +6106,19 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     let outcome = tokio::time::timeout(
         CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -6331,7 +6263,7 @@ async fn enterzone_in_gameok_reply() {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -6341,18 +6273,19 @@ async fn enterzone_in_gameok_reply() {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -6487,7 +6420,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -6497,18 +6430,19 @@ async fn slow_zone_load(delay: std::time::Duration) {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -7474,7 +7408,7 @@ async fn key_item_late_table_scenario() {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -7485,18 +7419,19 @@ async fn key_item_late_table_scenario() {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut pending,
             &mut ChatReceiptScope::new(true),
         ),
@@ -8153,43 +8088,19 @@ fn feed_recast_packet(
     tx: &EventSender,
     owner: &mut ReceivedSpellRecasts,
 ) {
-    let self_char_id = 7;
-    let names = &ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut ctx = MapConnectionContext::for_test(tx.clone(), 7);
+    std::mem::swap(&mut ctx.spell_recasts, owner);
     handle_sub_packet(
         &framing::SubPacket {
             opcode,
             sequence: 0,
             data: body,
         },
-        tx,
-        &mut Vec::new(),
-        &mut crate::event_dialog::CutsceneScope::default(),
-        self_char_id,
-        "Tester",
-        &mut None,
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut std::collections::HashMap::new(),
-        &mut 0,
-        &mut Position::default(),
-        &mut false,
-        &mut NpcNameResolver::new(None),
-        &mut EmoteTextResolver::new(None),
-        names,
-        &mut treasure::SysMesResolver::new(None),
-        &mut MesBasicResolver::new(None),
-        &mut treasure::TreasurePool::default(),
-        &mut false,
-        &mut SelfMogState::default(),
-        &mut ShopSession::default(),
-        owner,
-        None,
+        &mut ctx,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
         &mut ChatReceiptScope::new(false),
-        &mut BlueMagicReceiptScope::new(false),
-        &mut super::ServerVanaClock::default(),
     );
+    std::mem::swap(&mut ctx.spell_recasts, owner);
 }
 
 fn recast_battle_body(actor: u32, kind: u8, id: u32, info: Option<u32>) -> Vec<u8> {
