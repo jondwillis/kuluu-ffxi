@@ -6094,7 +6094,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -6106,18 +6106,19 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     let outcome = tokio::time::timeout(
         CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -6262,7 +6263,7 @@ async fn enterzone_in_gameok_reply() {
         .await
         .unwrap();
     let cfg = fixture_config();
-    let auth = crate::auth_client::AuthSession {
+    let _auth = crate::auth_client::AuthSession {
         account_id: 1,
         session_hash: [0; 16],
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
@@ -6272,18 +6273,19 @@ async fn enterzone_in_gameok_reply() {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -6428,18 +6430,19 @@ async fn slow_zone_load(delay: std::time::Duration) {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
             &mut ChatReceiptScope::new(true),
         ),
@@ -7416,18 +7419,19 @@ async fn key_item_late_table_scenario() {
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
-            &cfg,
-            &auth,
-            &bootstrap,
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+            },
             &mut map,
-            None,
-            1,
-            "",
-            None,
             &mut command_rx,
-            &events,
-            None,
-            SpellMetadata::Missing,
             &mut pending,
             &mut ChatReceiptScope::new(true),
         ),
