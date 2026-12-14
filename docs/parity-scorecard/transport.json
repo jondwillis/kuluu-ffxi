@@ -756,7 +756,7 @@
    "family": "transport",
    "scenario": "Unity Concord: warp departure light and fade",
    "status": "different",
-   "bead": "kuluu-next-f6s0.20.14",
+   "bead": "kuluu-next-f6s0.20.37",
    "evidence": "docs/transport-paired-observations-20261128.json case unity-concord; artifacts/survey-8409-f/cases/un/14-teleport sheet-r.png/sheet-k.png",
    "identity": "november",
    "reason": "Reference: thin gold shafts, player fades and the name greys before zoning ~7 s after Enter. Kuluu: opaque glow and blue ring, effect over by 3.5 s, no fade, zone left ~1 s earlier.",
