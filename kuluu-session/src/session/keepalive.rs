@@ -1735,7 +1735,8 @@ impl<'a> Keepalive<'a> {
 
     /// Queues the actor load for an event trigger. Returns the trigger
     /// unchanged while another event or load runs, or before the own actor
-    /// index is known.
+    /// index is known. With every participant present the load still holds
+    /// the start pass, and the event tick begins it.
     fn queue_event_actor_load(&mut self, trigger: EventTrigger) -> Option<EventTrigger> {
         if self.event_actor_load.is_some()
             || in_event(&self.dialog_session, &self.ctx.pending_event_end)

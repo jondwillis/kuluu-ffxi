@@ -282,9 +282,11 @@ fn spawn_zone_overlay(
     mut fade: ResMut<ZoneOverlayFade>,
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
+    mut behind_hud: ResMut<OverlayBehindHud>,
 ) {
     *fade = ZoneOverlayFade::Holding { elapsed: 0.0 };
     *fired = PositionTimeoutFired(false);
+    *behind_hud = OverlayBehindHud(false);
     stash.0.clear();
 
     commands

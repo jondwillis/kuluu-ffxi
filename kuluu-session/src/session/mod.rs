@@ -2292,10 +2292,6 @@ fn named_event_trigger(
     Some(trigger)
 }
 
-/// Start the participant load that precedes an event, whether the server
-/// started it on the player or an NPC did. Returns the trigger only when the
-/// load cannot run, so the caller begins it at once. With every participant
-/// present the load still holds the start pass, and the event tick begins it.
 /// The longest a player-driven session holds a zone-in event for the viewer's arrival report.
 /// The reference loaded for 30 to 45 s on a loaded host before its docking cutscene
 /// (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json`).
