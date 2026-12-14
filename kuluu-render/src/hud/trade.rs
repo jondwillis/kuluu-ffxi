@@ -213,6 +213,7 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
                     close_trade_on_lifecycle_loss,
                     load_trade_art,
                     update_trade_window,
+                    update_trade_scrollbar,
                 )
                     .chain(),
             )
@@ -1336,8 +1337,6 @@ pub(crate) fn update_trade_window(
     )>,
     mut bars: Query<(&TradeRowBar, &mut Visibility)>,
     mut badges_q: Query<&mut DetailBadges, With<TradeDetailBadges>>,
-    mut track_q: Query<&mut Node, (With<TradeScrollTrack>, Without<TradeScrollThumb>)>,
-    mut thumb_q: Query<&mut Node, (With<TradeScrollThumb>, Without<TradeScrollTrack>)>,
 ) {
     use crate::hud::item_ui::set_icon;
     let want_display = if trade.open {
@@ -1459,10 +1458,6 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        crate::hud::list_view::apply_scrollbar(&mut track, &mut thumb, start, rows.len());
-    }
-
     for (bar, mut visibility) in bars.iter_mut() {
         let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
             Visibility::Inherited
@@ -1561,6 +1556,21 @@ pub(crate) fn update_trade_window(
             .then(|| icon_cache.ensure(slot.item_no, &dat_root, &mut images))
             .flatten();
         set_icon(&mut image, handle);
+    }
+}
+
+/// The item list's scrollbar, in its own system so its `&mut Node` queries stay
+/// disjoint from the window's.
+pub(crate) fn update_trade_scrollbar(
+    state: Res<SceneState>,
+    trade: Res<TradeState>,
+    mut track_q: Query<&mut Node, (With<TradeScrollTrack>, Without<TradeScrollThumb>)>,
+    mut thumb_q: Query<&mut Node, (With<TradeScrollThumb>, Without<TradeScrollTrack>)>,
+) {
+    let total = trade_item_rows(&state.snapshot).len();
+    let start = list_window_start(trade.picker);
+    if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
+        crate::hud::list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
     }
 }
 
@@ -2182,6 +2192,53 @@ mod tests {
         assert_eq!(counts, TRADE_LIST_ROWS);
         assert_eq!(world.query::<&TradeScrollTrack>().iter(&world).count(), 1);
         assert_eq!(world.query::<&TradeScrollThumb>().iter(&world).count(), 1);
+    }
+
+    #[test]
+    fn the_scrollbar_system_shows_the_bar_only_for_a_long_list() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Assets::<Image>::default());
+        world.insert_resource(SceneState::default());
+        world.insert_resource(TradeState::default());
+        world.run_system_once(spawn_trade_window).unwrap();
+        let shown = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<TradeScrollTrack>>()
+                .single(world)
+                .unwrap()
+                .display
+        };
+        world.run_system_once(update_trade_scrollbar).unwrap();
+        assert_eq!(shown(&mut world), Display::None);
+        let mut scene = SceneState::default();
+        let mut items = Vec::new();
+        for i in 0..(TRADE_LIST_ROWS as u8 * 2) {
+            items.push(kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: i + 1,
+                item_no: 4358,
+                quantity: 1,
+                locked: false,
+                unselectable: false,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            });
+        }
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items,
+            });
+        world.insert_resource(scene);
+        world.run_system_once(update_trade_scrollbar).unwrap();
+        assert_eq!(shown(&mut world), Display::Flex);
     }
 
     #[test]
