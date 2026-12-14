@@ -33,6 +33,7 @@
 //! | 52, other PC | starts-casting by a character outside the party | Special actions started on/by others (C3) |
 //! | 65, own | the player's "uses <ability> on" line | Special action effects on/by you (B5) |
 //! | 65, other PC | ability use by a character outside the party | Special action effects on/by others (C2) |
+//! | 210 | trust speech | Messages from alter egos (C17) |
 //!
 //! The mode 40 and 41 rows are the bits in implement-ec11-w6's notes on
 //! kuluu-next-fljh (docs/chat-filters-paired-observations-20261202.json
@@ -100,6 +101,7 @@ const fn battle_row_bit(log_mode: u8, relation: Option<ActorRelation>) -> Option
         (52, Some(ActorRelation::OtherPc)) => RowBit::High(3),
         (65, None) => RowBit::Low(5),
         (65, Some(ActorRelation::OtherPc)) => RowBit::High(2),
+        (210, _) => RowBit::High(17),
         _ => return None,
     })
 }
@@ -152,6 +154,14 @@ mod tests {
             assert!(policy(1 << bit).hides(&line(Some(mode))), "mode {mode}");
             assert!(!policy(!(1 << bit)).hides(&line(Some(mode))), "mode {mode}");
         }
+    }
+
+    #[test]
+    fn row_52_alone_hides_trust_speech() {
+        let speech = line(Some(210));
+        assert!(words(0, 1 << 17).hides(&speech));
+        assert!(!words(!0, !(1 << 17)).hides(&speech));
+        assert!(!words(0, 1 << 17).hides(&line(Some(20))));
     }
 
     #[test]

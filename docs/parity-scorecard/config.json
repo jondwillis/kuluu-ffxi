@@ -3390,6 +3390,33 @@
    "evidence": "docs/interaction-pairs-config-engaged-survey-131d-w471-20261208.json; golden docs/trial-goldens/config-engaged-menu-key-w471.json (survey-131d-w471, pin 4cb22de1 baseline game 30261102_0, local slot 0, Kuluu build of main 5fd0fbe22, 2026-12-08)",
    "scenario": "Interaction pair: Config menu opened and a setting changed while engaged (menu key over the engaged list, Equipment swap, Config > Gameplay Auto-target, Esc back)",
    "reason": "Both engaged (status 1). The menu key opens Commands beside the engaged list; Equipment swap and the Auto-target OFF change with the same help text complete, and Esc returns to the engaged list on both. Presentation differences only (page title and hint)."
+  },
+  {
+   "family": "config",
+   "scenario": "Log chooser: Say routed per window under Multi-window Vertical (hidden when both windows OFF, appears in Window 1 retroactively when Window 1 Say ON)",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.1.1",
+   "identity": "november",
+   "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked)",
+   "reason": "Both clients hide the say line with Say OFF in both windows and show it, including earlier lines, in Window 1 once Window 1 Say is ON."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters row 51 Job-specific emote: partner /jobemote line with the row OFF and ON",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.1.1",
+   "identity": "november",
+   "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked)",
+   "reason": "Both clients keep showing the partner's job emote line with the row OFF and ON; neither suppresses. The reference logs the line at mode 15, Kuluu at mode 7; routing is not affected."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters row 52 Messages from alter egos: trust speech (mode 210) with the row ON",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.1.1",
+   "identity": "november",
+   "evidence": "ref 4cb22de game 30261102_0 baseline profile, Kuluu debug build, paired run 2026-12-13 actor w-v41e, local server slot 0, chars Surveyref/Surveynat; frames build/w-v41e/f (untracked); re-trial 2026-12-13 with the fix build (worktree fix-w-v41e-alterego 830a2ea8a): Kuluu row OFF shows trust lines (Kupipi, Excenmille), ON hides them (Ayame logged, not drawn); reference OFF shows (Naji), ON hides (Shantotto); frames build/w-v41e/f/c15m.png c22m.png c37k.png c42k.png",
+   "reason": "With the row ON both clients hide mode 210 trust speech; with it OFF both show it."
   }
  ]
 }
