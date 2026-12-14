@@ -160,11 +160,10 @@
   {
    "family": "targeting",
    "scenario": "Tab skips mobs claimed by a non-party player",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.36.1",
-   "evidence": "artifacts/parity-survey-61fc/w6/nat2/tb11.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Tab builder has no claim filter. Left unchanged by w43: the recorded evidence comes from separate runs; a fresh paired trial must confirm first.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36.3",
+   "evidence": "docs/tab-claim-follow-break-observation-20261214.md",
+   "reason": "Paired 2026-12-14 (implement-6f5f-w48): the reference does not skip a hare claimed by a non-party player or a party member. The first Tab picks it in both clients. Kuluu needs no claim filter. Not covered: a claimer that is fighting the mob.",
    "identity": "november"
   },
   {

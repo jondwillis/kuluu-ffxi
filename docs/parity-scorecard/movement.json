@@ -138,22 +138,20 @@
   {
    "family": "movement",
    "scenario": "Follow: boosted leader leaves the local entity list",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.37.2",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.11",
+   "evidence": "docs/tab-claim-follow-break-observation-20261214.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now cancels with Follow canceled. when the leader leaves its entity list (verified at 50+ yalms, unboosted). The boosted-leader scene at about 31.6 yalms was not re-driven, so this row stays different until a paired boosted run."
+   "reason": "Paired 2026-12-14 (implement-6f5f-w48): both clients print one Follow canceled. line once the leader passes the 50 yalm publication limit (reference 46-55 yalms true distance, Kuluu 60-63 with view latency)."
   },
   {
    "family": "movement",
    "scenario": "Follow: continued movement after boosted leader leaves local view",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.37.2",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref3/fo03.png, notes.md, fdist2.py and fdist4.py",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.11",
+   "evidence": "docs/tab-claim-follow-break-observation-20261214.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stops in place after the cancel; the reference keeps running. Not implemented, not measured beyond the survey w6 frames."
+   "reason": "Paired 2026-12-14 (implement-6f5f-w48): after the cancel the reference follower keeps running in its heading. Kuluu on the new build did the same, past the stopped leader, still running 30 s later. A still follower stays still."
   },
   {
    "family": "movement",
