@@ -142,6 +142,13 @@ pub const LOCOMOTION_XFADE_IN: f32 = RETAIL_LOCOMOTION_XFADE_IN / 2.0;
 
 pub const LOCOMOTION_XFADE_OUT: f32 = 7.5;
 
+/// Whether an entity's wire `hp_pct` marks it dead. The self entity never receives its own 0x00D,
+/// so its `hp_pct` keeps the login value after a Raise; its death comes from
+/// [`crate::snapshot::self_knocked_out`] instead.
+fn entity_hp_reads_dead(hp_pct: Option<u8>, is_self: bool) -> bool {
+    !is_self && hp_pct == Some(0)
+}
+
 fn special_log_enabled() -> bool {
     tracing::enabled!(target: "special", tracing::Level::DEBUG)
 }
@@ -7170,7 +7177,7 @@ pub fn tick_live_ffxi_actors(
             if matches!(prev_hp, Some(Some(0))) && e.hp_pct.is_some_and(|p| p > 0) {
                 frame_scratch.raised.insert(e.id);
             }
-            if e.hp_pct == Some(0) {
+            if entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)) {
                 dead_now.insert(e.id);
             }
             let mounted = state.snapshot.mount_of(e).is_some();
@@ -7221,7 +7228,7 @@ pub fn tick_live_ffxi_actors(
                     animation: e.animation,
                     face_target: e.face_target,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
-                    dead: e.hp_pct == Some(0),
+                    dead: entity_hp_reads_dead(e.hp_pct, self_id == Some(e.id)),
                     fishing_phase: ffxi_proto::decode::animation::fishing_phase(e.animation),
                     rest: observed_rest_kind(e.animation),
                     mount_or_chocobo: mounted,
@@ -17636,3 +17643,20 @@ mod role_admission_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/waiting_routine_tests.rs"]
 mod waiting_routine_tests;
+
+#[cfg(test)]
+mod entity_hp_death_tests {
+    use super::entity_hp_reads_dead;
+
+    #[test]
+    fn a_remote_entity_at_zero_hp_reads_dead() {
+        assert!(entity_hp_reads_dead(Some(0), false));
+        assert!(!entity_hp_reads_dead(Some(40), false));
+        assert!(!entity_hp_reads_dead(None, false));
+    }
+
+    #[test]
+    fn the_self_entity_login_hp_never_reads_dead() {
+        assert!(!entity_hp_reads_dead(Some(0), true));
+    }
+}

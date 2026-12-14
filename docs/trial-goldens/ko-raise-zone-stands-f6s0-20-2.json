@@ -1,0 +1,14 @@
+{
+ "name": "ko-raise-zone-stands-f6s0-20-2",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797213616,
+ "ref": {
+  "player.status": 0
+ },
+ "ref_missing": []
+}
