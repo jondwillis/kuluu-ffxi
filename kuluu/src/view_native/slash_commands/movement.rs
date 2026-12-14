@@ -1,6 +1,6 @@
 //! The `Movement & Navigation` slash commands, registered by [`MovementCommandsPlugin`].
 
-use bevy::prelude::{App, Plugin};
+use bevy::prelude::{on_message, App, IntoScheduleConfigs, Message, Plugin, Update};
 
 use super::*;
 
@@ -104,6 +104,29 @@ pub(crate) const MOVEMENT_COMMANDS: &[Command] = &[
 ];
 
 /// Registers [`MOVEMENT_COMMANDS`] with the shared dispatcher, once.
+/// A movement outcome the chat editor parsed, applied in [`SlashSystems::Apply`].
+#[derive(Message, Debug)]
+pub struct MovementOutcome(pub SlashOutcome);
+
+/// Applies [`MovementOutcome`] messages in [`SlashSystems::Apply`].
+pub struct MovementOutcomePlugin;
+
+impl Plugin for MovementOutcomePlugin {
+    /// The command plugin and test apps both add it.
+    fn is_unique(&self) -> bool {
+        false
+    }
+
+    fn build(&self, app: &mut App) {
+        app.add_message::<MovementOutcome>().add_systems(
+            Update,
+            crate::view_native::text_input::apply_movement_outcomes
+                .in_set(SlashSystems::Apply)
+                .run_if(on_message::<MovementOutcome>),
+        );
+    }
+}
+
 pub struct MovementCommandsPlugin;
 
 impl Plugin for MovementCommandsPlugin {
@@ -113,6 +136,7 @@ impl Plugin for MovementCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Movement & Navigation", MOVEMENT_COMMANDS)
             .unwrap_or_else(|e| panic!("MovementCommandsPlugin: {e}"));
+        app.add_plugins(MovementOutcomePlugin);
     }
 }
 

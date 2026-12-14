@@ -21,6 +21,8 @@ impl Plugin for ChatInputPlugin {
                 .before(crate::view_native::command_feedback::CommandFeedbackSet),
         )
         .add_message::<crate::view_native::slash_commands::DiagnosticsOutcome>()
+        .add_message::<crate::view_native::slash_commands::MovementOutcome>()
+        .add_message::<crate::view_native::slash_commands::StatusMenuOutcome>()
         .init_resource::<ChatKeyHandoff>()
         .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
         .add_systems(
@@ -166,7 +168,6 @@ fn chat_input_system(
     mut mode: ResMut<InputMode>,
     mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
-    mut navmesh: NavmeshOverlay,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
@@ -256,8 +257,6 @@ fn chat_input_system(
             target.bypass_change_detection(),
             &cmd_tx.0,
             &mut scene_state,
-            &mut navmesh.visible,
-            &navmesh.state,
             &mut bindings,
             &mut keybinds_state,
             #[cfg(unix)]

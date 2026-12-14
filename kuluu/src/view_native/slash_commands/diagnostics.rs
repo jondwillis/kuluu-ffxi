@@ -198,6 +198,11 @@ pub struct DiagnosticsOutcome(pub SlashOutcome);
 pub struct DiagnosticsOutcomePlugin;
 
 impl Plugin for DiagnosticsOutcomePlugin {
+    /// The command plugin and test apps both add it.
+    fn is_unique(&self) -> bool {
+        false
+    }
+
     fn build(&self, app: &mut App) {
         app.add_message::<DiagnosticsOutcome>().add_systems(
             Update,

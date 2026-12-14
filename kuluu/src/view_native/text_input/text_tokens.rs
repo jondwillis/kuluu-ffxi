@@ -27,7 +27,7 @@ use kuluu_snapshot::SceneSnapshot;
 
 use super::{
     apply_chat_action, gather_filtered_sub_targets, ChatAction, CommandTx, FeatureOutcomes,
-    KeyEventStreams, KeybindsStateRes, NavmeshOverlay, SessionGates, SlashWriters,
+    KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::SlashOutcome;
 use kuluu_session::state::AgentCommand;
@@ -138,7 +138,6 @@ struct HeldLinePick<'w, 's> {
     mode: ResMut<'w, InputMode>,
     target: ResMut<'w, Target>,
     scene_state: ResMut<'w, SceneState>,
-    navmesh: NavmeshOverlay<'w>,
     session_gates: SessionGates<'w>,
     slash_writers: SlashWriters<'w, 's>,
     outcomes: FeatureOutcomes<'w>,
@@ -160,7 +159,6 @@ fn held_line_pick_system(
         mut mode,
         mut target,
         mut scene_state,
-        mut navmesh,
         session_gates,
         mut slash_writers,
         mut outcomes,
@@ -231,8 +229,6 @@ fn held_line_pick_system(
                     &mut target,
                     &cmd_tx.0,
                     &mut scene_state,
-                    &mut navmesh.visible,
-                    &navmesh.state,
                     &mut bindings,
                     &mut keybinds_state,
                     #[cfg(unix)]

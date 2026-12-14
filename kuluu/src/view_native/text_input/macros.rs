@@ -307,7 +307,6 @@ pub(super) fn macro_run_system(
     mut mode: ResMut<InputMode>,
     mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
-    mut navmesh: NavmeshOverlay,
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
@@ -338,8 +337,6 @@ pub(super) fn macro_run_system(
             &mut target,
             &cmd_tx.0,
             &mut scene_state,
-            &mut navmesh.visible,
-            &navmesh.state,
             &mut bindings,
             &mut keybinds_state,
             #[cfg(unix)]

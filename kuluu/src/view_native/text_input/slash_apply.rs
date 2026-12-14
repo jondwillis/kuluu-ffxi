@@ -1,10 +1,11 @@
+pub(super) mod features;
 mod game;
 pub(super) mod tooling;
 use super::*;
 use crate::view_native::client_options::OptionCommandIssued;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::CommandFeedback;
-use crate::view_native::slash_commands::DiagnosticsOutcome;
+use crate::view_native::slash_commands::{DiagnosticsOutcome, MovementOutcome, StatusMenuOutcome};
 use kuluu_render::ParityValue;
 
 /// Writers for the typed outcome messages that feature plugins apply in
@@ -12,6 +13,8 @@ use kuluu_render::ParityValue;
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct FeatureOutcomes<'w> {
     diagnostics: MessageWriter<'w, DiagnosticsOutcome>,
+    movement: MessageWriter<'w, MovementOutcome>,
+    status_menus: MessageWriter<'w, StatusMenuOutcome>,
 }
 
 #[derive(Default)]
@@ -58,8 +61,6 @@ pub(super) fn apply_slash_outcome(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    navmesh_state: &crate::view_native::navmesh::NavmeshState,
-    self_pos: kuluu_snapshot::Vec3,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&crate::view_native::AgentPaused>,
@@ -103,6 +104,9 @@ pub(super) fn apply_slash_outcome(
             Some(target_id),
         ),
         outcome => (outcome, None),
+    };
+    let Some(outcome) = features::route_feature_outcome(outcome, outcomes) else {
+        return SlashApplyReceipt::default();
     };
     if tooling::is_tooling_outcome(&outcome) {
         outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
@@ -179,9 +183,6 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::ApplyKeybinds(update) => {
             apply_keybind_update(update, bindings, keybinds_state, scene_state);
         }
-        SlashOutcome::NavInfo => {
-            report_nav_info(navmesh_state, self_pos, scene_state);
-        }
         SlashOutcome::AgentControl(op) => {
             #[cfg(unix)]
             apply_agent_control(op, agent_paused, session_event_tx, scene_state);
@@ -192,22 +193,6 @@ pub(super) fn apply_slash_outcome(
                     scene_state,
                     "/agent: requires Unix-domain-socket build (non-Unix target)".into(),
                 );
-            }
-        }
-        #[cfg(debug_assertions)]
-        SlashOutcome::Widescan => {
-            let _ = cmd_tx.try_send(AgentCommand::WidescanRequest);
-            let rows = kuluu_render::hud::map_screen::widescan_rows(&scene_state.snapshot);
-            if rows.is_empty() {
-                push_system_chat_line(
-                    scene_state,
-                    "[widescan] no targets (requesting refresh…)".into(),
-                );
-            } else {
-                push_system_chat_line(scene_state, format!("[widescan] {} target(s):", rows.len()));
-                for row in rows {
-                    push_system_chat_line(scene_state, format!("  {}", row.label));
-                }
             }
         }
         SlashOutcome::OpenProviderDirect { .. }
@@ -413,7 +398,7 @@ fn apply_agent_control(
     }
 }
 
-fn report_nav_info(
+pub(super) fn report_nav_info(
     navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
     scene_state: &mut SceneState,

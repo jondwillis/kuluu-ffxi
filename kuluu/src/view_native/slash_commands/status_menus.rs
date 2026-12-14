@@ -1,6 +1,6 @@
 //! The `Status & Menus` slash commands, registered by [`StatusMenuCommandsPlugin`].
 
-use bevy::prelude::{App, Plugin};
+use bevy::prelude::{on_message, App, IntoScheduleConfigs, Message, Plugin, Update};
 
 use super::*;
 
@@ -133,6 +133,29 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
 ];
 
 /// Registers [`STATUS_MENU_COMMANDS`] with the shared dispatcher, once.
+/// A status-menu outcome the chat editor parsed, applied in [`SlashSystems::Apply`].
+#[derive(Message, Debug)]
+pub struct StatusMenuOutcome(pub SlashOutcome);
+
+/// Applies [`StatusMenuOutcome`] messages in [`SlashSystems::Apply`].
+pub struct StatusMenuOutcomePlugin;
+
+impl Plugin for StatusMenuOutcomePlugin {
+    /// The command plugin and test apps both add it.
+    fn is_unique(&self) -> bool {
+        false
+    }
+
+    fn build(&self, app: &mut App) {
+        app.add_message::<StatusMenuOutcome>().add_systems(
+            Update,
+            crate::view_native::text_input::apply_status_menu_outcomes
+                .in_set(SlashSystems::Apply)
+                .run_if(on_message::<StatusMenuOutcome>),
+        );
+    }
+}
+
 pub struct StatusMenuCommandsPlugin;
 
 impl Plugin for StatusMenuCommandsPlugin {
@@ -142,6 +165,7 @@ impl Plugin for StatusMenuCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Status & Menus", STATUS_MENU_COMMANDS)
             .unwrap_or_else(|e| panic!("StatusMenuCommandsPlugin: {e}"));
+        app.add_plugins(StatusMenuOutcomePlugin);
     }
 }
 
