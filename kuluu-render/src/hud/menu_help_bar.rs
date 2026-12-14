@@ -72,7 +72,7 @@ impl Plugin for MenuHelpBarPlugin {
 #[derive(Component)]
 pub struct MenuHelpHint;
 
-/// The native "- : page" segment retains legacy menu policy, including root pages and Map pane switching.
+/// The enhanced-profile "- : page" segment. The reference help bar draws no page hint, so baseline hides it.
 /// Provider-managed pages consume that key without a transition, so their hint stays hidden.
 #[derive(Component)]
 pub struct MenuHelpPaneSwitch;
@@ -1087,7 +1087,8 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let no_page_action = matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = !dynamic.root.page_hint()
+        || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1767,7 +1768,7 @@ mod tests {
             );
         }
         for (kind, expected) in [
-            (MenuKind::Root, Display::Flex),
+            (MenuKind::Root, Display::None),
             // The reference Map help bar carries no page key hint
             // (artifacts/parity-survey-20261111/ref-sh104/ws-a.png).
             (MenuKind::Map, Display::None),
@@ -1795,6 +1796,35 @@ mod tests {
                 .display,
             Display::None
         );
+    }
+
+    #[test]
+    fn enhanced_profile_keeps_the_page_hint_on_root() {
+        use crate::hud::command_menu::{CommandMenuProfile, RootMenuModel};
+        use crate::input_mode::MenuStack;
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut().resource_mut::<DynamicMenu>().root =
+            RootMenuModel::new(CommandMenuProfile::Enhanced);
+        app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Root)));
+        app.update();
+        let world = app.world_mut();
+        let page = world
+            .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+            .single(world)
+            .unwrap()
+            .display;
+        assert_eq!(page, Display::Flex);
     }
 
     #[test]

@@ -246,6 +246,7 @@ fn project_root_context(
 pub(crate) struct RootMenuModel {
     entries: Vec<&'static str>,
     config_entries: Vec<&'static str>,
+    page_hint: bool,
 }
 
 impl Default for RootMenuModel {
@@ -255,7 +256,7 @@ impl Default for RootMenuModel {
 }
 
 impl RootMenuModel {
-    fn new(profile: CommandMenuProfile) -> Self {
+    pub(crate) fn new(profile: CommandMenuProfile) -> Self {
         let entries = ROOT_ENTRIES
             .iter()
             .copied()
@@ -271,7 +272,13 @@ impl RootMenuModel {
         Self {
             entries,
             config_entries,
+            page_hint: profile == CommandMenuProfile::Enhanced,
         }
+    }
+
+    /// The reference help bar never draws a page-key hint, so only the enhanced profile does.
+    pub(crate) fn page_hint(&self) -> bool {
+        self.page_hint
     }
 
     pub(crate) fn entries(&self) -> &[&'static str] {
