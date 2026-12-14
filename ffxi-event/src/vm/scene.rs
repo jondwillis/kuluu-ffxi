@@ -1675,6 +1675,7 @@ impl EventVm {
                 tag: self.byte_at(DEFER_TAG_OFS),
             })
         });
+        tracing::info!(target: "event_deferred", ?actor, ?result, "deferred task request");
         if result == Some(DeferredTaskResult::Occupied) {
             self.update_yielded = true;
             return Some(StepResult::Waiting);

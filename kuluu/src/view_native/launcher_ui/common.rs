@@ -1125,7 +1125,6 @@ pub(super) fn home_dir_fallback() -> Option<std::path::PathBuf> {
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(std::path::PathBuf::from)
 }
-
 /// Spawns one launcher form row: a fixed-width label and a text field.
 /// `configure` adds the caller's observers and markers to the field entity.
 pub(super) fn spawn_labeled_text_field(
