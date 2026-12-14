@@ -41,6 +41,8 @@ mod event_routine_tests;
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod caster_link_tests;
 #[cfg(test)]
 mod model_condition_tests;
 #[cfg(not(target_arch = "wasm32"))]
@@ -48,8 +50,6 @@ mod routine_colour;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod routine_colour_tests;
 mod routine_tasks;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-mod target_link_tests;
 #[cfg(not(target_arch = "wasm32"))]
 pub use routine_colour::{RoutineActorColour, RoutineColourSystems};
 pub mod routine_tree;
@@ -379,15 +379,15 @@ impl ActiveScheduler {
         Self::flatten(lookup, name, MotionStages::Play, None)
     }
 
-    /// [`Self::from_routine`] for a routine whose target is known, with `target` the target's
-    /// routine tiers. A 0x3C link then starts its child on the target and holds this routine
-    /// until the child ends (see [`TARGET_BLOCKING_LINK_OPCODE`]).
-    pub fn from_routine_with_target(
+    /// [`Self::from_routine`] for a file routine whose caster is known, with `caster` the
+    /// caster's own routines. A 0x3C link then resolves only there and holds this routine
+    /// until its child ends (see [`CASTER_BLOCKING_LINK_OPCODE`]).
+    pub fn from_routine_with_caster(
         lookup: &RoutineLookup,
-        target: &RoutineLookup,
+        caster: &RoutineLookup,
         name: &[u8; 4],
     ) -> Option<Self> {
-        Self::flatten(lookup, name, MotionStages::Play, Some(target))
+        Self::flatten(lookup, name, MotionStages::Play, Some(caster))
     }
 
     pub fn effects_only(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
@@ -438,12 +438,12 @@ impl ActiveScheduler {
         lookup: &RoutineLookup,
         name: &[u8; 4],
         motion: MotionStages,
-        target: Option<&RoutineLookup>,
+        caster: Option<&RoutineLookup>,
     ) -> Option<Self> {
         lookup.get(name)?;
         let mut branches = Branches::default();
         let mut compiled = Vec::new();
-        compile_root(lookup, target, name, motion, &mut branches, &mut compiled);
+        compile_root(lookup, caster, name, motion, &mut branches, &mut compiled);
         compiled.sort_by_key(|(stage, _)| stage.frame);
         let (stages, guards) = compiled.into_iter().unzip();
         branches.stage_guards = guards;
@@ -1411,7 +1411,7 @@ fn selected_stages(s: &Scheduler) -> impl Iterator<Item = &TimedStage> {
 
 fn compile_root(
     lookup: &RoutineLookup,
-    target: Option<&RoutineLookup>,
+    caster: Option<&RoutineLookup>,
     name: &[u8; 4],
     motion: MotionStages,
     branches: &mut Branches,
@@ -1419,7 +1419,7 @@ fn compile_root(
 ) {
     RoutineCompiler {
         lookup,
-        target,
+        caster,
         motion,
         path: Vec::new(),
         branches,
@@ -1434,19 +1434,19 @@ fn compile_root(
 /// routine it starts is inlined with its branches kept live.
 const START_SUBROUTINE_OPCODE: u8 = 0x57;
 
-/// Opcode 0x3C is a blocking link on the routine's target. The pinned handler (game 30261102_0,
-/// 0x1005D9C5) resolves the named routine through the target actor, then the global resource.
-/// It starts the child on the target with caster and target swapped, as 0x09 does, and then
-/// holds the caller like 0x3B (docs/reference-citation-formats-scheduler-contracts.json).
-/// The Survival Guide departure links the player's `shwh` this way
-/// (docs/survival-guide-departure-routine-hold-20261214.json).
-pub(crate) const TARGET_BLOCKING_LINK_OPCODE: u8 = 0x3C;
+/// Opcode 0x3C is a blocking link resolved on the caster actor. The pinned handler (game
+/// 30261102_0, 0x1005D9C5) looks the name up through the actor that the 0x29 caster fade
+/// colours, not the routine's file and not the target. An unresolved name runs nothing and
+/// holds nothing; a resolved child holds the caller like 0x3B
+/// (docs/survival-guide-departure-routine-hold-20261214.json). The handler also swaps caster
+/// and target for the child; the flatten keeps the child on the caster.
+pub(crate) const CASTER_BLOCKING_LINK_OPCODE: u8 = 0x3C;
 
 struct RoutineCompiler<'a, 'd> {
     lookup: &'a RoutineLookup<'d>,
-    /// The target's routine tiers. When present, a 0x3C link runs on the target and holds the
-    /// caller; when absent, the link inlines on the caster as every other link does.
-    target: Option<&'a RoutineLookup<'d>>,
+    /// The caster's own routines. When present, a 0x3C link resolves only there and holds the
+    /// caller; when absent, the link inlines through `lookup` as every other link does.
+    caster: Option<&'a RoutineLookup<'d>>,
     motion: MotionStages,
     path: Vec<[u8; 4]>,
     branches: &'a mut Branches,
@@ -1473,22 +1473,23 @@ impl RoutineCompiler<'_, '_> {
         } else {
             stages.map(|t| (t, outer.to_vec())).collect()
         };
-        // Frames a target-side blocking link holds this routine. Every later record waits for it.
+        // Frames a 0x3C link holds this routine. Every later record waits for it.
         let mut hold = 0;
         for (mut timed, guards) in items {
             timed.frame += hold;
-            if let Some(target) = self.target.filter(|_| {
+            if let Some(caster) = self.caster.filter(|_| {
                 timed.stage.kind == StageKind::BlockingSubRoutine
-                    && timed.stage.raw_type == TARGET_BLOCKING_LINK_OPCODE
+                    && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
             }) {
-                // An unresolved link takes the no-child path: nothing runs and nothing holds.
-                if target.get(&timed.stage.id).is_some() {
-                    hold +=
-                        routine_tasks::RoutineTasks::blocking_hold_frames(target, timed.stage.id)
-                            .unwrap_or(0);
-                    // The 0x09 dispatch starts the child on the target in the swapped context.
-                    timed.stage.kind = StageKind::SubRoutineOnTarget;
-                    self.out.push((timed, guards));
+                // An unresolved link takes the no-child path: nothing runs and nothing holds. A
+                // resolved child's own links reach past the caster, so it runs through `lookup`.
+                if caster.get(&timed.stage.id).is_some() {
+                    self.inline(&timed.stage.id, timed.frame, &guards);
+                    hold += routine_tasks::RoutineTasks::blocking_hold_frames(
+                        self.lookup,
+                        timed.stage.id,
+                    )
+                    .unwrap_or(0);
                 }
                 continue;
             }
@@ -2503,44 +2504,27 @@ fn actor_routines_via_mut<'a>(
 ///
 /// Links resolve through the file, then the caster's own routines, then the global effect dir.
 /// A spell DAT's `main`, for example, links the caster's invoke routine out of its skeleton DAT.
-/// A 0x3C link resolves where a 0x09 dispatch runs its child: the target's own routines (the
-/// caster's when the routine has no other target), then the global effect dir. The Survival
-/// Guide departure links the player's `shwh` this way.
+/// A 0x3C link resolves only in the caster's own routines. The Survival Guide departure's guide
+/// carries no `shwh`, so that link runs nothing and holds nothing.
 #[cfg(not(target_arch = "wasm32"))]
 fn flatten_file_routine(
     file: &[Scheduler],
     routine: &[u8; 4],
     caster: Entity,
-    target: Option<Entity>,
     q_children: &Query<&Children>,
     q_actors: &Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     global: Option<&GlobalEffectDir>,
 ) -> Option<ActiveScheduler> {
-    fn scope<'a>(
-        mut lookup: RoutineLookup<'a>,
-        entity: Entity,
-        q_children: &Query<&Children>,
-        q_actors: &'a Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
-        global: Option<&'a GlobalEffectDir>,
-    ) -> RoutineLookup<'a> {
-        if let Some(r) = actor_routines_via_mut(entity, q_children, q_actors) {
-            lookup = lookup.with_actor(r);
-        }
-        match global {
-            Some(g) => lookup.with_dat(&g.schedulers),
-            None => lookup,
-        }
+    let mut own = RoutineLookup::new();
+    let mut lookup = RoutineLookup::new().with_dat(file);
+    if let Some(r) = actor_routines_via_mut(caster, q_children, q_actors) {
+        own = own.with_actor(r);
+        lookup = lookup.with_actor(r);
     }
-    let lookup = scope(
-        RoutineLookup::new().with_dat(file),
-        caster,
-        q_children,
-        q_actors,
-        global,
-    );
-    let target = target.unwrap_or(caster);
-    let target_lookup = scope(RoutineLookup::new(), target, q_children, q_actors, global);
-    ActiveScheduler::from_routine_with_target(&lookup, &target_lookup, routine)
+    if let Some(g) = global {
+        lookup = lookup.with_dat(&g.schedulers);
+    }
+    ActiveScheduler::from_routine_with_caster(&lookup, &own, routine)
 }
 
 /// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
@@ -2980,7 +2964,6 @@ pub fn poll_action_dat_tasks(
                     &parsed.schedulers,
                     &routine,
                     actor_entity,
-                    target_entity,
                     &q_children,
                     &q_actors,
                     global.as_deref(),
@@ -3073,7 +3056,6 @@ pub fn poll_action_dat_tasks(
                     &parsed.schedulers,
                     &routine,
                     actor_entity,
-                    target_entity,
                     &q_children,
                     &q_actors,
                     global.as_deref(),

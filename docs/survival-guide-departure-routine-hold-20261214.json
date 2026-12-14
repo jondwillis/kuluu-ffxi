@@ -1,7 +1,9 @@
 {
   "schema_version": 1,
   "beads": [
-    "kuluu-next-f6s0.20.14"
+    "kuluu-next-f6s0.20.14",
+    "kuluu-next-f6s0.20.26",
+    "kuluu-next-f6s0.20.27"
   ],
   "reason_class": "needs-fix",
   "scope": "Where the Survival Guide departure routine resolves its 0x3C link `shwh`, and how long that link holds the departure `main`.",
@@ -62,11 +64,34 @@
       ]
     }
   },
-  "resolution": "0x3C resolves its name through the routine's target, then the global effect dir, and starts the child on the target with caster and target swapped. The departure's target is the player, so `shwh` runs on the player from the player's skeleton DAT.",
+  "event_cue": {
+    "event_dat": "Zone 234 event DAT, file id 6054 (ROM/21/43.DAT), block 260, event 8500.",
+    "script": [
+      "ip 4625: 0x73 MAGICSCHEDULOR, animation 122 (DAT 2800 + 122 = 2922), actor1 0x010ea165 (the Survival Guide NPC, server id 17736037), actor2 0x7ffffff0 (the player)",
+      "ip 4636: 0x1C WAIT 260 (1/60 s units)",
+      "ip 4639: 0x45 LOADEVENTSCHEDULER2 fdo1, file 200",
+      "then 0x1C WAIT 60"
+    ],
+    "caster": "actor1, the Survival Guide NPC",
+    "target": "actor2, the player"
+  },
+  "resolution": {
+    "rule": "0x3C resolves its name only on the caster actor. It does not search the routine's file, the target, or the global effect dir. An unresolved name takes the no-child path: nothing runs and nothing holds. A resolved child is started with caster and target swapped, and the caller blocks until it ends.",
+    "static_evidence": [
+      "A scheduler task's link at +0x34 holds two actor references: A, the caster (read at 0x1003b6d0, field +0x1c), and B, the target (read at 0x1003b700, field +0x28).",
+      "0x29 caster fade (0x1005BD1C) colours A. 0x2A target fade (0x1005BD7A) colours B. 0x09 (0x100597EF) resolves on B, then the global dir at [0x1047d128].",
+      "0x3C (0x1005D9C5) resolves on A only: first 0x100ce480 when A's vfunc +0x118 returns 1, then A's vfunc +0x1EC(name, 7). It reads neither the file at [esi+0x80] nor the global dir.",
+      "Not found: 0x1005ac96, no child and no hold. Found: spawn through 0x10056bb0 with the roles from 0x10057be0 and 0x10057bf0 exchanged, then the blocking tail at 0x1005dbea."
+    ],
+    "departure": "The caster is the guide, whose model DAT carries no `shwh`. The link runs nothing and holds nothing. No ring or arm-raise appears on the player.",
+    "frame_evidence": "In sg/17 and sg/27 the light shafts (sub0 particles) start about 5.0 s before full black. With a 63-frame hold that gap would be about 4.0 s. The reference frames therefore show no hold.",
+    "superseded": "An earlier version of this record (commit 0f9d22ad0) resolved 0x3C on the target. That put the player's `shwh` ring on the player and delayed sub0 by 63 frames; the reference draws neither."
+  },
   "hold": {
-    "frames": 63,
+    "applies_when": "Only when the caster carries the linked routine. It does not apply to the departure.",
+    "frames_for_a_player_caster": 63,
     "derivation": "The caller dispatches the link in pass 1 and the child runs its creation update in the same pass. `wash` ends its 60-unit wait in pass 61, is marked for disposal in 62 and destroyed in 63. `shwh` then consumes its END in 63, is marked in 64 and destroyed in 65. The caller misses passes 2 to 64. Nonblocking children of `shwh` (stwh, eis4, shot) do not hold the caller.",
-    "effect_on_main": "Every departure `main` record after the link moves 63 frames later: sub0 starts at frame 67, the 0x32 record at 79, END at 301."
+    "effect_on_main": "With a player caster every later `main` record moves 63 frames later (sub0 at 67, END at 301). With the guide as caster, `main` keeps its authored frames (sub0 at 4, END at 238)."
   },
   "reference_timings_seconds_from_confirm": {
     "light_shafts": [1.0, 1.5],
@@ -80,9 +105,10 @@
     "dim": 4.8,
     "black": 5.5,
     "zone_left": 8.2,
-    "cause": "Kuluu inlined `shwh` on the guide at frame 0 with no hold, so sub0 and everything after it ran about 63 frames early."
+    "cause": "Kuluu applied no hold, as the reference does (see resolution); its shaft-to-black gap of about 5.0 s already matched. The whole cue started earlier after confirm than in the reference."
   },
   "open_questions": [
+    "sub0 0x2A (colour 80 80 80 00, frame 139, 62 frames) fades its target to alpha 0. In sg/17 and sg/27 neither the player nor the guide's book fades during that window, so the reference 0x2A target for this cue is not a drawn actor, or the colour is not applied. Kuluu applies it to the player, which vanishes. The 0x73 handler's target assignment for actor2 0x7ffffff0 is the next static read.",
     "Opcodes 0x56 (main), 0x20 and 0xB2 (sub0) have no recorded visual contract; follow-up Beads hold them.",
     "Fresh paired frames after the fix decide the scorecard row; this record does not score it."
   ]
