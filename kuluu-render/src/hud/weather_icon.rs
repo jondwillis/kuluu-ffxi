@@ -11,8 +11,11 @@ use kuluu_snapshot::Weather;
 
 use crate::snapshot::SceneState;
 
-const ICON_SIZE_PX: f32 = 18.0;
-const ICON_GAP_PX: f32 = 2.0;
+const ICON_SIZE_PX: f32 = 16.0;
+const ICON_GAP_PX: f32 = 0.0;
+/// Offset of the icon row from the compass panel's upper left corner.
+const ICON_OFFSET_LEFT_PX: f32 = 4.0;
+const ICON_OFFSET_TOP_PX: f32 = -17.0;
 const MAX_ICONS: usize = 2;
 
 const fn rgb(red: f32, green: f32, blue: f32) -> Color {
@@ -43,6 +46,7 @@ pub enum WeatherGlyph {
     Orb,
     Drop,
     Bolt,
+    Gem,
 }
 
 impl WeatherElement {
@@ -50,20 +54,21 @@ impl WeatherElement {
         match self {
             Self::Water => WeatherGlyph::Drop,
             Self::Lightning => WeatherGlyph::Bolt,
+            Self::Earth => WeatherGlyph::Gem,
             _ => WeatherGlyph::Orb,
         }
     }
 
     pub fn color(self) -> Color {
         match self {
-            Self::Fire => rgb(0.93, 0.30, 0.16),
-            Self::Ice => rgb(0.78, 0.92, 1.0),
-            Self::Wind => rgb(0.38, 0.82, 0.48),
-            Self::Earth => rgb(0.80, 0.62, 0.30),
-            Self::Lightning => rgb(0.98, 0.86, 0.20),
-            Self::Water => rgb(0.25, 0.52, 0.95),
-            Self::Light => rgb(0.98, 0.96, 0.82),
-            Self::Dark => rgb(0.30, 0.22, 0.40),
+            Self::Fire => rgb(0.96, 0.50, 0.14),
+            Self::Ice => rgb(0.55, 0.58, 0.95),
+            Self::Wind => rgb(0.20, 0.80, 0.68),
+            Self::Earth => rgb(0.92, 0.76, 0.18),
+            Self::Lightning => rgb(0.66, 0.30, 0.86),
+            Self::Water => rgb(0.18, 0.70, 0.74),
+            Self::Light => rgb(0.92, 0.92, 0.94),
+            Self::Dark => rgb(0.58, 0.28, 0.68),
         }
     }
 }
@@ -133,8 +138,8 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
         WeatherIconPanel,
         Node {
             position_type: PositionType::Absolute,
-            left: pt(0.0),
-            top: pt(0.0),
+            left: pt(ICON_OFFSET_LEFT_PX),
+            top: pt(ICON_OFFSET_TOP_PX),
             flex_direction: FlexDirection::Row,
             column_gap: pt(ICON_GAP_PX),
             display: Display::None,
@@ -175,6 +180,13 @@ pub fn spawn_weather_icon_as_child(p: &mut ChildSpawnerCommands) {
                         },
                         ..frac(0.22, 0.32, 0.56, 0.56)
                     },
+                    45.0,
+                ));
+                // A square turned on its corner.
+                cell.spawn(part(
+                    slot,
+                    WeatherGlyph::Gem,
+                    frac(0.22, 0.22, 0.56, 0.56),
                     45.0,
                 ));
                 cell.spawn(part(
@@ -290,6 +302,7 @@ mod tests {
         assert_eq!(WeatherElement::Water.glyph(), WeatherGlyph::Drop);
         assert_eq!(WeatherElement::Ice.glyph(), WeatherGlyph::Orb);
         assert_eq!(WeatherElement::Lightning.glyph(), WeatherGlyph::Bolt);
+        assert_eq!(WeatherElement::Earth.glyph(), WeatherGlyph::Gem);
     }
 
     fn app_with_icons() -> App {

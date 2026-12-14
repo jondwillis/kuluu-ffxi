@@ -397,12 +397,11 @@
   {
    "family": "world-render",
    "scenario": "Thunderstorms weather indicator while the weather is thunderstorms",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "artifacts/parity-survey-61fc/g6/tb-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "!setweather 15: reference shows the thunderstorm icon above the compass with no text; Kuluu shows the icon plus the word Thunderstorms in a chip beside the clock."
+   "reason": "Within tolerance: thunderstorms draw two purple bolts in both clients; count and class match. Paired live trial 2026-12-14 in West Ronfaure (docs/weather-icon-paired-observations-20261214.json)."
   },
   {
    "family": "world-render",
