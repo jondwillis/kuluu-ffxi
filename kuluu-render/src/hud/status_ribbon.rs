@@ -7,7 +7,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use ffxi_dat::map_image::{status_icon_at, STATUS_ICON_FILE_ID};
+use ffxi_dat::map_image::{status_description_at, status_icon_at, STATUS_ICON_FILE_ID};
 use ffxi_dat::DatRoot;
 
 use crate::hud::style::{self, theme};
@@ -26,6 +26,11 @@ pub struct StatusIconCache {
 }
 
 impl StatusIconCache {
+    /// The effect's help text once the ribbon has loaded the status DAT.
+    pub fn description(&self, status_id: u16) -> Option<String> {
+        status_description_at(self.dat.as_ref()?, status_id)
+    }
+
     fn ensure(
         &mut self,
         status_id: u16,
@@ -422,15 +427,14 @@ pub fn update_status_ribbon(
     }
 }
 
-/// Highlights the status ribbon while it holds the active-window cursor: a
-/// frame border on the ribbon and a cursor border on the selected chip — bright
-/// (`CURSOR`) when that buff is player-cancelable, muted otherwise, so the
-/// player can see which buffs Confirm will click off (retail's status window).
+/// Frames only the selected chip while the ribbon holds the active-window
+/// cursor: bright (`CURSOR`) when that buff is player-cancelable, muted
+/// otherwise, so the player can see which buffs Confirm will click off. The
+/// reference draws no frame around the ribbon itself.
 pub fn update_status_ribbon_selection(
     mode: Res<crate::input_mode::InputMode>,
     state: Res<SceneState>,
-    mut ribbon_q: Query<&mut BorderColor, (With<StatusRibbon>, Without<StatusChip>)>,
-    mut chips: Query<(&StatusChip, &mut BorderColor), Without<StatusRibbon>>,
+    mut chips: Query<(&StatusChip, &mut BorderColor)>,
 ) {
     use crate::input_mode::{InputMode, PassiveCursorFocus};
 
@@ -444,17 +448,6 @@ pub fn update_status_ribbon_selection(
         }
         _ => (false, usize::MAX),
     };
-
-    let ribbon_border = if focused {
-        theme::FRAME_EDGE
-    } else {
-        Color::NONE
-    };
-    for mut border in ribbon_q.iter_mut() {
-        if border.left != ribbon_border {
-            *border = BorderColor::all(ribbon_border);
-        }
-    }
 
     let icons = &state.snapshot.status_icons;
     for (chip, mut border) in chips.iter_mut() {

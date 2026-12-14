@@ -476,11 +476,11 @@
   {
    "family": "status",
    "scenario": "Manual cancel: help bar, icon cursor and focus exit after the last cancel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.5",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/mc-cancel.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'Status 1/2 | Protect' without the description, hides timers, and stays focused on an empty box",
+   "evidence": "Live frame pair compared 2026-12-14, baseline profile, local server, Protect+Shell via !addeffect, game 30261102_0, Kuluu 837f95ed6. Reference focus came from Numpad+ (Select active window; F did not focus the status icons on the reference), pressed twice: menu 'buff'. Reference: title 'Protect' + 'Defense is enhanced.', frame on the first icon, timers kept; Enter cancels, 'Shell' + 'Magic defense is enhanced.'; Enter on the last icon sets menu '' and the bar empties. Kuluu shows the same title, text, cursor frame, timers and world return. Residue inside tolerance: reference adds a hand pointer and a thin side bracket; Kuluu uses a boxed frame",
+   "reason_class": null,
+   "reason": null,
    "identity": "november"
   },
   {
