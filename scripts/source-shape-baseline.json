@@ -42,7 +42,7 @@
    "crates": {
     "ffxi-dat": 3,
     "ffxi-event": 1,
-    "kuluu": 5,
+    "kuluu": 4,
     "kuluu-render": 12,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
@@ -72,7 +72,6 @@
     "kuluu-snapshot/src/lib.rs": 1,
     "kuluu/src/view_native/input.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 1,
-    "kuluu/src/view_native/text_input/catalogue_menu.rs": 1,
     "kuluu/src/view_native/text_input/mod.rs": 1,
     "kuluu/src/view_native/text_input/view_house.rs": 1
    }
@@ -145,7 +144,9 @@
     "kuluu/src/view_native/launcher_ui/settings.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 2,
     "kuluu/src/view_native/text_input/auction.rs": 2,
-    "kuluu/src/view_native/text_input/catalogue_menu.rs": 5,
+    "kuluu/src/view_native/text_input/catalogue_menu/input.rs": 3,
+    "kuluu/src/view_native/text_input/catalogue_menu/publish_ability.rs": 1,
+    "kuluu/src/view_native/text_input/catalogue_menu/publish_magic.rs": 1,
     "kuluu/src/view_native/text_input/delivery.rs": 1,
     "kuluu/src/view_native/text_input/equipment_menu.rs": 1,
     "kuluu/src/view_native/text_input/macros.rs": 2,
