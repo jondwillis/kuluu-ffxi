@@ -37,7 +37,7 @@
     "result": "31233 items scanned, 1222 carry an element icon (private-use code point U+E000..U+E007) in the description, for example 4557 Steamed Catfish, 6394 Pork Cutlet ('HP+40 STR+7 INT-7 <fire icon>+20'), 8193 Harlequin Head (the description is eight icon plus value pairs). The acceptance point is therefore not void."
   },
   "open": [
-    "Item description icon gap in TintedText consumers (see third_launch.fix); Commence state comparison (see third_launch.commence). Golden not applicable: dialog text is not a shared state path."
+    "Icon art only: reference multi-tone icon art against the Kuluu tinted glyph, as in the dialog rows. Golden not applicable: dialog text is not a shared state path."
   ],
   "artifacts": "Local frames under build/implement-6f5f-w24/f (a0..h1, _ref and _kuluu). Not committed.",
   "third_launch": {
@@ -47,5 +47,14 @@
     "fix": "Chat panel rows draw the icon glyph alone at ElementIcon::TINTED_GLYPH_SCALE (16/9) times body size; verified live on Kuluu: glyph about 28 px, value against it, row pitch unchanged. The same change in sync_tinted_text (event dialog, item detail) grew the icon line box by about 6 px even with a 1 px span line height, so it was reverted. Next: a TintedText layout that fills the icon cell without changing the line box.",
     "commence": "Not run. Needs the trade UI route in both clients; out of budget. Ingredients: 2 Excalipoor (20713, recipe 2). Next check: pair_drive trade (reference_trade.py --index 166 --slot ...) and the Kuluu NPC trade menu at !pos -189 2 -145 235, then read synergyFurnaceState.",
     "fixture_revert": "Local slot 0 was released, which resets its database. Changes made there: !delitem 12883 and 4097 (Kuluu), !delitem 20713, !additem 6394 and 20713 2 (both)."
+  },
+  "fourth_launch": {
+    "server": "local slot 2, fixture synergy-enable-settings; 2026-12-14 implement-6f5f-w31; reference (build/reference-november) and Kuluu baseline at 33ced044a; !pos -189 2 -145 235 on both",
+    "fix": "Element icons in chat rows and every TintedText consumer are one inline image box: 16/9 of a digit wide, font-ascent tall, on the baseline. One shared run-sync path (kuluu-render/src/hud/icon_cell.rs). Unit tests check the cell width, the value against the cell, an equal baseline and an equal line box on both paths.",
+    "difficulty_line": "startEvent 4521 Difficulty line in the log, 1280 px equivalent: reference icon ink 12 and 14 px, gap to the value 3 and 1 px; Kuluu icon ink 10.5 and 6.5 px (sun and crescent glyphs), gap 2.5 and 4 px. Row pitch 16 px in both, the icon row included.",
+    "item_description": "Item 6394 Pork Cutlet help in the Items menu: same text and wrap. Gap from the fire icon to '+20': reference about 3 px, Kuluu about 2.5 px (was one blank cell). Line pitch 16 px in both; the icon line does not move the next line.",
+    "commence": "Furnace A is one NPC (17739942) on one server, so the clients ran one after the other. Reference: talk claims; trade 2 Excalipoor; lines 'Synergy rank: Amateur / Objective: 1 Excalipoor II / Difficulty: <light>5 <dark>5'; prompt 'Commence synergy? Yes/No'; Yes gives 'Commencing synergy process.' and synergyFurnaceState 2. The claim was then relinquished with xi.synergy.relinquishFurnaceClaim (state 0). Kuluu: /targetnpc + Enter claims; Commands Trade with 2 Excalipoor; the same three lines and prompt; Yes gives 'Commencing synergy process.' and state 2. Equal on equal inputs, so no c2s log was needed. A furnace claimed by the other client ignores talk and trade with no message (server onTrigger, CLAIMED by another player). That shared claim explains the earlier 'stays CLAIMED' note.",
+    "socket_path": "run-client.py already moves the agent socket to the temp dir when build/<actor>/kuluu-<pid>.sock exceeds 103 bytes; this launch used /var/folders/.../T/kuluu-17579.sock. Test test_a_deep_checkout_moves_the_agent_socket_to_a_short_path added.",
+    "artifacts": "Frames under build/w31/f (b0, c4, d8, e3, e5, f2 to f4; _ref and _kuluu). Not committed."
   }
 }
