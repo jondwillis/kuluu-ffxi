@@ -29,11 +29,10 @@
   {
    "family": "hud",
    "scenario": "Weather icon placement near the compass",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p16-walktoggle-crop.png; artifacts/parity-survey-e366/g8/n1/wx4.png; artifacts/parity-survey-20261111/sheets/wz0.png (rain); artifacts/parity-survey-61fc/g4/pairs/wx9b_66199.png (Sand Storm)",
-   "reason_class": "needs-fix",
-   "reason": "Reference icon above the compass; Kuluu text chip right of the clock.",
+   "reason": "Within tolerance: icon-only row at the upper left of the compass panel, no text, about 16 px cells touching, matching the live reference position within a few px. Paired live trial 2026-12-14 in West Ronfaure (docs/weather-icon-paired-observations-20261214.json).",
    "identity": "november"
   },
   {
@@ -49,11 +48,10 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for rain, snow and thunder",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh83/nat-sh83 pairs/wx-zoom2.png; re-observed 2026-12-01 survey-485f-w20 in Pashhow Marshlands rain: docs/config-distance-pitch-paired-observations-20261201.json case weather_chip; ref 4cb22de baseline, game 30261102_0, Kuluu main 244b903f saved profile; frames artifacts/survey-485f/w20/ref/z109r.png, kuluu/z109k.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws only a small rain icon above the compass. Kuluu draws a bordered chip with the word Rain right of the clock. Same difference as Auroras in Nyzul, so the chip is general, not zone specific.",
+   "reason": "Within tolerance: rain one drop, snow one orb, thunder one bolt, fog none; counts, element classes and hues match the live reference. Flat vector detail differs inside tolerance. Paired live trial 2026-12-14 in West Ronfaure (docs/weather-icon-paired-observations-20261214.json).",
    "identity": "november"
   },
   {
@@ -128,11 +126,10 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for Gloom and Blizzards",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.39.1",
    "evidence": "ref-sh89/nat-sh89 pairs/gl-a.png, gl-b.png, gl-zoom.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the weather icon above the compass with no text for Gloom and Blizzards; Kuluu draws a text chip beside the clock.",
+   "reason": "Within tolerance: gloom one dark orb, blizzards two ice orbs; counts and classes match the live reference. Paired live trial 2026-12-14 in West Ronfaure (docs/weather-icon-paired-observations-20261214.json).",
    "identity": "november"
   },
   {

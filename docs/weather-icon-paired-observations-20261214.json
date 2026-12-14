@@ -1,0 +1,60 @@
+{
+  "bead": "kuluu-next-f6s0.39.1",
+  "date": "2026-12-14",
+  "scenario": "West Ronfaure, baseline profile, one local server slot, reference and Kuluu both at 1280x720 logical, !setweather one id at a time, about 8 s settle, both clients captured per id",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de, baseline profile, game install 30261102_0",
+    "kuluu": "worktree branch of b3cbf09c8 plus the per-element art change in the follow-up commit, native-window debug build"
+  },
+  "frame_storage": "Reference and Kuluu frames are in the worker scratch build/implement-6f5f-w35/pair and pair_a. They are not in Git. This record holds the numbers.",
+  "reference_observations": {
+    "text": "No text beside any icon for any weather.",
+    "placement": "Icons sit at the upper left of the compass, about 14 px above the compass ellipse top edge and left of its left end. Icon center is about 62 px left of the compass center and about 34 px above it.",
+    "size": "Each icon is about 16 px square at 720p. Two icons touch: pitch about 16 px, gap 0.",
+    "compass_width": "Compass ellipse about 75 px wide at 720p.",
+    "counts": {
+      "1_sunny": 0,
+      "3_fog": 0,
+      "6_rain": 1,
+      "12_snow": 1,
+      "14_thunder": 1,
+      "15_thunderstorms": 2,
+      "13_blizzards": 2,
+      "18_gloom": 1,
+      "8_dust": 1,
+      "9_sand": 2,
+      "4_hot": 1,
+      "10_wind": 1,
+      "16_aurora": 1
+    },
+    "classes_by_element": {
+      "water": "teal drop",
+      "ice": "violet-blue faceted orb",
+      "lightning": "purple jagged bolt",
+      "dark": "purple swirl orb",
+      "earth": "yellow-gold diamond gem, not an orb",
+      "fire": "orange flame orb",
+      "wind": "teal-green swirl, a small tornado",
+      "light": "white-grey glowing orb"
+    },
+    "class_rule": "The class follows the weather element. A double weather draws two of the same class. Each of the six elements has distinct art, so one shared orb is not enough."
+  },
+  "kuluu_observations_after_change": {
+    "size": "16 pt cell, no gap. Pitch of two icons is about 16 px at 720p, the same as the reference.",
+    "placement": "Row offset 4 pt right and 17 pt above the compass panel corner. Icons sit in the same band above and left of the compass as the reference.",
+    "counts_and_classes": "Same counts as the reference for all 13 ids. Water drop, ice orb, lightning bolt, dark orb, earth diamond, fire orb, wind orb, light orb, in the reference hue per element.",
+    "known_detail_difference": "Kuluu draws flat vector shapes. The reference draws bitmap art with facets, a swirl, a flame and a tornado. The Kuluu bolt and drop are thinner and smaller than the reference. This is a presentation difference inside the 0.9 tolerance."
+  },
+  "compass_visibility": {
+    "reference": "Opening the Map from the main menu hides the compass, the clock and the weather icons. Closing it restores all three, icon included, while the weather is still set.",
+    "kuluu": "Same behavior, since the icons are children of the compass panel."
+  },
+  "zone_change": "Kuluu with rain set in West Ronfaure: !zone 101 to East Ronfaure drew no icon, so the stale weather cleared. !zone 100 back to West Ronfaure drew the rain drop again while the server weather there was still rain.",
+  "rows_scored": [
+    "hud: Weather icon placement near the compass",
+    "hud: Weather indicator for rain, snow and thunder",
+    "hud: Weather indicator for Gloom and Blizzards",
+    "world-render: Thunderstorms weather indicator while the weather is thunderstorms"
+  ],
+  "restored": "Weather set to sunshine (1) before the slot was released."
+}
