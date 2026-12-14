@@ -237,7 +237,8 @@ fn root_entry_help(label: &str) -> &'static str {
     // Greyed rows still show a help line in the reference; only observed
     // texts are listed, so unobserved greyed rows stay empty.
     match label {
-        "Magic" => "Cast magic.",
+        // docs/root-menu-help-observations-20261214.json.
+        "Magic" => "View spell and song lists.",
         // docs/mighty-strikes-menu-observations.json, capture 07.
         "Abilities" => "View job abilities, weapon skills, etc.",
         // docs/config-client-local-paired-observations-20261130.json.
@@ -250,16 +251,21 @@ fn root_entry_help(label: &str) -> &'static str {
         // 17f frame 03.
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
-        "Map" => "Display the map.",
+        "Map" => "View map of current area.",
         // build/implement-6f5f-w11/r2/pair_ref.png (root page 2, cursor on Missions).
         "Missions" => "View list of current missions.",
+        "Quests" => "View list of current quests.",
+        "Bazaar" => super::own_bazaar::ROOT_HELP,
         "Mog House" => "Open the Mog House menu.",
-        menu::ROOT_COMMUNICATION => "Communicate with other players.",
+        menu::ROOT_COMMUNICATION => "Display the Friend List and the Emote List.",
         "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
         "Graphics" => "Adjust graphics settings.",
         // artifacts/rmo-config-20261030 frame 04.
         "Config" => "Change the game's options.",
-        menu::ROOT_CURRENT_TIME => "Check the current time.",
+        menu::ROOT_CURRENT_TIME => {
+            "Display current time in Vana'diel and on Earth. \
+             Also toggles the on-screen clock and weekday display."
+        }
         "Debug" => "Toggle debug panels.",
         // The reference shows one help line for both rows (kuluu-next-vtci).
         menu::ROOT_LOG_OUT => LOG_OUT_HELP,
@@ -524,6 +530,9 @@ fn search_entry_help(label: &str) -> &'static str {
 fn root_help_title(label: &str) -> &str {
     match label {
         "Bazaar" => "Set Bazaar",
+        // docs/root-menu-help-observations-20261214.json: the bar title is
+        // "Magic List" while the menu row reads "Magic".
+        "Magic" => "Magic List",
         "Macros" => crate::hud::macro_menu::MACRO_HELP_TITLE,
         label => label,
     }
@@ -1878,6 +1887,22 @@ mod tests {
             root_entry_help("Missions"),
             "View list of current missions."
         );
+        assert_eq!(root_help_title("Magic"), "Magic List");
+        assert_eq!(root_help_title("Bazaar"), "Set Bazaar");
+        assert_eq!(root_help_title("Macros"), "MacroPalette");
+        assert_eq!(root_help_title("Quests"), "Quests");
+        assert_eq!(root_entry_help("Quests"), "View list of current quests.");
+        assert_eq!(
+            root_entry_help("Bazaar"),
+            "Select merchandise from your inventory to place on sale in your bazaar."
+        );
+        assert_eq!(root_entry_help("Magic"), "View spell and song lists.");
+        assert_eq!(root_entry_help("Map"), "View map of current area.");
+        assert_eq!(
+            root_entry_help(menu::ROOT_COMMUNICATION),
+            "Display the Friend List and the Emote List."
+        );
+        assert!(root_entry_help(menu::ROOT_CURRENT_TIME).ends_with("weekday display."));
     }
 
     #[test]

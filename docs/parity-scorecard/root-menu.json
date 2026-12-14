@@ -287,6 +287,24 @@
    "reason_class": "needs-fix",
    "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index; Kuluu keeps the page and row. Same fix as kuluu-next-vxne.56.",
    "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu help lines, both pages",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.26",
+   "evidence": "docs/root-menu-help-observations-20261214.json",
+   "reason": "Reference cursor walked over all 24 root rows; Kuluu baseline help text and bar title now equal the reference (Quests live-checked in Kuluu).",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Root menu and Magic Auto/Manual rows drawn as pills",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.3.16",
+   "evidence": "docs/root-menu-help-observations-20261214.json",
+   "reason": "Root rows: fresh reference frame 2026-12-14 against Kuluu baseline frames. Auto/Manual: the reference half is the stored frame of 2026-12-12 (artifacts/zqlo3-catalogue-pointer-20261212/lp.png). Kuluu draws owned gradient pills in the same order with the cursor row emphasised.",
+   "identity": "november"
   }
  ]
 }

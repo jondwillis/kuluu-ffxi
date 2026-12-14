@@ -1,0 +1,50 @@
+{
+  "bead": "kuluu-next-zqlo.26",
+  "observed": "2026-12-14",
+  "reference": "xi-on-anything baseline profile, pin 4cb22de, game 30261102_0, Port San d'Oria (character Shadecheck), 1280x720, cursor walked over every root row with Down on each page; help bar read from internal captures",
+  "note": "Menu list rows in the reference read, page 1: Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map; page 2: Missions, Quests, Key Items, View House, Bazaar, Macros, Config, Help Desk, Current Time, Communication, Shut Down, Log Out (frame build/implement-6f5f-w22/walk/p2_5_ref.png), which match Kuluu's baseline labels. Only the help bar title differs from the row: Magic reads 'Magic List', Bazaar 'Set Bazaar', Macros 'MacroPalette'. help_by_reference_label is keyed by that title.",
+  "help_by_reference_label": {
+    "Status": "View status.",
+    "Equipment": "Equip weapons and armor.",
+    "Magic List": "View spell and song lists.",
+    "Items": "View current inventory.",
+    "Synthesis": "View the list of synthesis-related options.",
+    "Abilities": "View job abilities, weapon skills, etc.",
+    "Party": "Organize party settings.",
+    "Trade": "Trade items or money with current target.",
+    "Search": "Search for other players according to various conditions.",
+    "Linkshell": "Set up and equip linkshell items.",
+    "Region Info": "View the balance of power for each region.",
+    "Map": "View map of current area.",
+    "Missions": "View list of current missions.",
+    "Quests": "View list of current quests.",
+    "Key Items": "View list of key items. Key items cannot be traded or dropped.",
+    "View House": "View contents of Mog House, Mog Case, and other such storage.",
+    "Set Bazaar": "Select merchandise from your inventory to place on sale in your bazaar.",
+    "MacroPalette": "Edit equipment sets and the user-defined macros in your macro palettes.",
+    "Config": "Change the game's options.",
+    "Help Desk": "Search for solutions to past problems or report new instances of trouble.",
+    "Current Time": "Display current time in Vana'diel and on Earth. Also toggles the on-screen clock and weekday display.",
+    "Communication": "Display the Friend List and the Emote List.",
+    "Shut Down": "Log out from FINAL FANTASY XI and PlayOnline.",
+    "Log Out": "Quit FINAL FANTASY XI and return to title screen."
+  },
+  "kuluu_before": {
+    "blank": [
+      "Quests",
+      "Bazaar (greyed)"
+    ],
+    "different": {
+      "Magic": "Cast magic.",
+      "Map": "Display the map.",
+      "Communication": "Communicate with other players.",
+      "Current Time": "Check the current time."
+    }
+  },
+  "pill_rows": {
+    "bead": "kuluu-next-zqlo.3.16",
+    "reference": "root menu rows and Magic List Options rows (Auto, Manual) are glossy pills (artifacts/zqlo3-catalogue-pointer-20261212/lp.png; w22 frame build/implement-6f5f-w22/c0/menu_ref.png)",
+    "kuluu_before": "plain outlined text with a cursor bar, no row shape",
+    "kuluu_after": "MenuListRow::pill on root rows and the Auto/Manual/Set Spells rows (owned gradient art); live frames in build/implement-6f5f-w22/n read as matching in order, emphasis and shape"
+  }
+}
