@@ -9,6 +9,7 @@ fn app(enabled: bool, capacity: usize) -> (App, Receiver<AgentCommand>) {
     let (tx, rx) = channel(capacity);
     let mut app = cs_input_lock_tests::gate_app(tx);
     app.insert_resource(SlashCommandRegistry::default());
+    app.add_plugins(crate::view_native::slash_commands::CombatCommandsPlugin);
     app.add_plugins(bevy::state::app::StatesPlugin)
         .init_state::<crate::view_native::AppPhase>()
         .add_plugins(chat::ChatInputPlugin);

@@ -601,6 +601,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::SocialStatusPlugin)
         .add_plugins(slash_commands::StorageCommandsPlugin)
         .add_plugins((
+            slash_commands::EmoteCommandsPlugin,
+            slash_commands::ChatCommandsPlugin,
+            slash_commands::MovementCommandsPlugin,
+            slash_commands::CombatCommandsPlugin,
+            slash_commands::StatusMenuCommandsPlugin,
             slash_commands::ActionShorthandPlugin,
             slash_commands::ItemActionDispatchPlugin,
             player_screenshot::PlayerScreenshotPlugin,
