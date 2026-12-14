@@ -113,9 +113,10 @@ pub(super) fn apply_slash_outcome(
         outcomes.diagnostics.write(DiagnosticsOutcome(outcome));
         return SlashApplyReceipt::default();
     }
-    if attack_on.is_some() {
+    if attack_on.is_some() || matches!(outcome, SlashOutcome::SetTarget(_)) {
         // The editor arms the engaged menu from the receipt, so a positive
-        // attack submission applies before the call returns.
+        // attack submission applies before the call returns. A macro's later
+        // `<t>` lines read the target that its `/target` line set.
         return apply_core_outcome(
             outcome,
             attack_on,

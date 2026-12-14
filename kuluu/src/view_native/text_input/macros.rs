@@ -47,6 +47,7 @@ impl Plugin for MacroExecutionPlugin {
             .add_systems(
                 Update,
                 macro_run_system
+                    .in_set(crate::view_native::slash_commands::SlashSystems::Parse)
                     .after(super::text_input_system)
                     .before(super::mouse_nav_dispatch_system)
                     .run_if(in_state(AppPhase::InGame)),
@@ -495,7 +496,7 @@ fn macro_grid_options_system(
     }
 }
 
-/// One key on the editor grid arrows move the
+/// One key on the editor grid: arrows move the
 /// slot and page sets, Enter opens the slot's edit window. Escape and the
 /// page keys stay with the shared menu, which pops the grid or ignores them.
 /// Returns whether the key was used.

@@ -65,7 +65,7 @@ pub(crate) fn apply_status_menu_outcomes(
                             error_message::WHILE_HEALING,
                         ),
                     ));
-                    return;
+                    continue;
                 }
                 let (kind, mode) = match toggle {
                     SitToggle::On => (RestKind::Sit, HealMode::On),

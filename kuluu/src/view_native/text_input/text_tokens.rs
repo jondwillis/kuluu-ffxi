@@ -45,6 +45,7 @@ impl Plugin for TextTokenPlugin {
             .add_systems(
                 Update,
                 held_line_pick_system
+                    .in_set(crate::view_native::slash_commands::SlashSystems::Parse)
                     .after(super::text_input_system)
                     .after(super::chat::ChatInputDispatchSet)
                     .after(super::macros::macro_run_system)
