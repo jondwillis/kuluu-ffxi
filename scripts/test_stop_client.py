@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Check the bounded client stop with a fake process and one real child process."""
+
+import contextlib
+import io
+import signal
+import subprocess
+import sys
+import unittest
+
+import stop_client
+
+
+class Fake:
+    def __init__(self, dies_on=None, dies_after=None):
+        self.now, self.signals, self.sent, self.dead = 0.0, [], 0, False
+        self.dies_on, self.dies_after = dies_on, dies_after
+
+    def clock(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def alive(self, _pid):
+        if self.dies_after is not None and self.sent and self.now >= self.dies_after:
+            self.dead = True
+        return not self.dead
+
+    def send(self):
+        self.sent += 1
+
+    def kill(self, pid, sig):
+        self.signals.append((pid, sig))
+        if sig == self.dies_on:
+            self.dead = True
+
+    def run(self, **options):
+        return stop_client.stop(77, self.send, alive=self.alive, kill=self.kill, clock=self.clock,
+                                sleep=self.sleep, **options)
+
+
+class StopClient(unittest.TestCase):
+    def test_a_client_that_obeys_the_request_gets_no_signal(self):
+        fake = Fake(dies_after=3)
+        self.assertEqual(fake.run(), "exited")
+        self.assertEqual((fake.sent, fake.signals), (1, []))
+
+    def test_term_then_kill_go_to_the_one_pid_in_order(self):
+        fake = Fake(dies_on=signal.SIGTERM)
+        self.assertEqual(fake.run(), "terminated")
+        self.assertEqual(fake.signals, [(77, signal.SIGTERM)])
+        self.assertGreaterEqual(fake.now, stop_client.DEFAULT_WAIT)
+        fake = Fake(dies_on=signal.SIGKILL)
+        self.assertEqual(fake.run(wait=1), "killed")
+        self.assertEqual(fake.signals, [(77, signal.SIGTERM), (77, signal.SIGKILL)])
+        self.assertEqual(Fake().run(wait=1), "stuck")
+
+    def test_a_pid_that_is_not_a_client_is_never_signalled(self):
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(stop_client.main(["--pid", str(child.pid)], clients=lambda: {}), 2)
+            self.assertIn("not a Kuluu or reference client", errors.getvalue())
+            self.assertIsNone(child.poll())
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                code = stop_client.main(["--pid", str(child.pid), "--wait", "0.2"], clients=lambda: {child.pid: "kuluu"})
+            child.wait(timeout=5)
+            self.assertEqual((code, child.returncode), (0, -signal.SIGTERM))
+            self.assertIn("terminated", output.getvalue())
+        finally:
+            if child.poll() is None:
+                child.kill()
+
+
+if __name__ == "__main__":
+    unittest.main()

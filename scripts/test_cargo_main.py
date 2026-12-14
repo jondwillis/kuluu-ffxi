@@ -50,5 +50,23 @@ class CargoMain(unittest.TestCase):
             self.assertIn("fresh_target", entry)
 
 
+class LibHint(unittest.TestCase):
+    def test_a_filtered_package_test_without_a_target_kind_gets_the_hint(self):
+        for options in (["test", "-p", "kuluu-render", "menu_help"],
+                        ["test", "--features", "native-window", "-p", "kuluu", "chat", "--no-fail-fast"],
+                        ["+nightly", "t", "-p", "ffxi-event", "magic"]):
+            self.assertIn("--lib", cargo.lib_hint(options) or "", options)
+
+    def test_scoped_unfiltered_and_other_commands_get_no_hint(self):
+        for options in (["test", "-p", "kuluu-render", "--lib", "menu_help"],
+                        ["test", "-p", "kuluu-render", "--test", "pins", "menu"],
+                        ["test", "-p", "kuluu-render"],
+                        ["test", "--workspace", "menu"],
+                        ["test", "menu"],
+                        ["check", "-p", "kuluu-render"],
+                        ["build", "-p", "kuluu", "--features", "relay"]):
+            self.assertIsNone(cargo.lib_hint(options), options)
+
+
 if __name__ == "__main__":
     unittest.main()

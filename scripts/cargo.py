@@ -13,6 +13,38 @@ from storage_hygiene import ROOT, managed_session
 from cargo_provenance import ProvenanceError, source_session
 
 
+TEST_SCOPES = ("--lib", "--test", "--tests", "--doc", "--bins", "--bin", "--example", "--examples", "--bench",
+               "--benches", "--all-targets", "--workspace", "--all")
+# Cargo options that take a separate value, so the value is not mistaken for a test filter.
+VALUED = {"-p", "--package", "--features", "-F", "--target", "--target-dir", "--profile", "-j", "--jobs", "--exclude",
+          "--manifest-path", "--color", "--message-format", "--config", "-Z"}
+
+
+def lib_hint(options):
+    """The hint for a filtered `test -p` run that names no target kind, or None.
+
+    Such a run also builds every integration test binary of the crate before it runs the filter.
+    """
+    if not ({"test", "t"} & set(options)) or not ({"-p", "--package"} & set(options)):
+        return None
+    if any(option.split("=", 1)[0] in TEST_SCOPES for option in options):
+        return None
+    start = min(options.index(name) for name in ("test", "t") if name in options) + 1
+    position, filters = start, []
+    while position < len(options):
+        option = options[position]
+        if option in VALUED:
+            position += 2
+            continue
+        if not option.startswith("-"):
+            filters.append(option)
+        position += 1
+    if not filters:
+        return None
+    return (f"cargo.py: `test {filters[0]}` with no target kind builds every integration test binary of the crate. "
+            "Add --lib for unit tests or --test <file> for one integration test.")
+
+
 def main():
     if not sys.argv[1:]:
         raise SystemExit("Usage: python3 scripts/cargo.py <cargo arguments>")
@@ -22,6 +54,9 @@ def main():
     guarded = enabled and any(arg in {"build", "b", "check", "c", "test", "t", "run", "r",
                                       "clippy", "bench", "doc", "rustc", "rustdoc"} for arg in options)
     extras = {}
+    hint = lib_hint(options) if enabled else None
+    if hint:
+        print(hint, file=sys.stderr)
     try:
         with managed_session(sys.argv[1:], enabled=enabled), \
                 slot_session(options if enabled else [], extras=extras) as environment:

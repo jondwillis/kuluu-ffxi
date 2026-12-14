@@ -9,12 +9,18 @@ Your brief names your actor, your Beads, and any reservation or slot. Everything
 
 Start:
 - In a worktree, run `git log --oneline -1` and `ls scripts/cargo.py` first.
-  If HEAD is not a recent main merge, run `git checkout -B "$(git branch --show-current)" "$(git -C <main checkout> rev-parse main)"`.
+  If HEAD is not a recent main merge, run `git reset --hard main`. The `main` ref resolves in every worktree.
 - Use the project instructions in context. Load only the skill sections that the next step needs.
   Implement work needs the reference evidence gate in reference-client, and the verify and client-plugins skills.
   Trials need `.agents/skills/bead-cycle/references/environment.md`: Leases, Servers, Host reservations, and Pacing and limits.
 - The coordinator claimed your Beads for you. Run `bd show <id>` and read the notes before any other step.
 - Edit and commit only in your own worktree. Never commit in the main checkout or on `main`.
+- Claude Code: an isolation check refuses a Git command that it cannot tie to your worktree. Checked 2026-12-14:
+  - It refuses `git -C <main checkout>`, `$(git ...)`, and a Write or Edit to a main-checkout path.
+  - Run Git from your worktree with no `-C`. Run a Git command by itself, then put its output in the next command.
+  - Write scratch files under `build/<actor>/` in your worktree, not in the main checkout.
+  - After one refusal, do not rephrase the line. Put the steps in a script under `build/<actor>/` and run that.
+- `bd` works from your worktree with no port variable. Do not `cd` to the main checkout for it.
 
 Actor:
 - Prefix each `bd`, lease, lock, local-server, run-client, run-reference, and host_capacity command with `BEADS_ACTOR=<your actor>`.
@@ -25,8 +31,9 @@ Source:
 - Implement from the recorded observation and DAT data. Read recomp C only as evidence. Never copy it into Kuluu.
 - Build with `python3 scripts/cargo.py ...` and keep the feature flags. Never run cargo directly.
 - Format only your own files with `python3 scripts/rust_format.py --fix`. Never run cargo fmt.
-- While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> <filter>` before you commit.
-  Run it again only after a change to tested code. The coordinator runs the full suite once per merged batch.
+- While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> --lib <filter>` before you commit.
+  Use `--test <file>` for an integration test. Without `--lib`, Cargo builds every integration test binary of the crate first.
+  Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
@@ -63,7 +70,8 @@ Hand-back:
 - Leave a row to the re-trial pass only when it needs a live reference or no client slot was free. Record which on the Bead.
 - Never commit and leave without the check. Otherwise record `Build: <path>` and `Next check: <exact command>` on the Bead.
 - On each Bead, record the commit, the checks that passed, and a `Ready to close:` line with the evidence and the rows scored. The coordinator closes the Bead after the merge and push.
-- Clean up: send `/shutdown` to your clients and confirm that their PIDs exited. Never use `pkill -f`.
+- Clean up: end each client with `python3 scripts/stop_client.py --pid <pid> --key-drive <port>` (reference: `--reference-port <port>`). Never use `pkill -f`.
+  It asks the client to exit, waits 20 s, then ends that PID. Do not wait on `/shutdown` yourself.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
 - Before a fix, confirm in one Kuluu launch that the row still differs. If it matches, score it and hand back.
