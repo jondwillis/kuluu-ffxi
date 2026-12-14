@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "beads": ["kuluu-next-f6s0.20.37", "kuluu-next-f6s0.20.14"],
+  "scope": "Unity Concord warp (Igsli, Bastok Markets, Wanted encounter area, South Gustaberg, 100 accolades): departure light, player fade, dim and black, measured from the Enter key-down on 'Teleport anyway? Yes, please.'",
+  "run": "2026-12-14, implement-6f5f-w47, Kuluu at main 32d81c579 (debug build), local server slot 0 (baseline database, accounts xssv7nat1114 and xssv7ref1114, characters Surveysevn and Surveysevr). Staged with !exec player:setEminenceCompleted(1..10) and player:setUnityLeader(1), !addcurrency unity_accolades 150, !zone 235, !gotoname Igsli. Scratch build/implement-6f5f-w47, not in Git.",
+  "method": {
+    "kuluu": "Key-drive Enter tap, then 8 fps key-drive screenshots (kdep.py) for 10 s. Run 1: player co-located with Igsli. Run 2: player 1.7 units from Igsli, nearer the camera, so the fading figure is the player.",
+    "reference": "Control-port Lua frame hook injected Enter at hook frame 3 and logged the player actor colour (actor +0x660) and packets with xi.clock; control captures back to back at about 5 per second. Player co-located with Igsli, probe colour identifies the player."
+  },
+  "reference_s_from_enter": {
+    "player_colour_alpha_falls": "3.80 to 4.82 (0x80808080 to 0x00808080 in 30 hook frames)",
+    "c2s_0x05B_event_end": 4.816,
+    "s2c_0x052": 4.954,
+    "s2c_0x00B": 5.332,
+    "player_gone": 4.82,
+    "dim_start": "5.8 (flat frame at 5.92)",
+    "black": 6.0,
+    "colour_restore": 5.9,
+    "effect": "Ring 0.5 to 1.9 s, gold shafts from 1.8 to 4.8 s, sparkles 2.8 to 4.5 s. Menu closes at once on Enter."
+  },
+  "kuluu_s_from_enter": {
+    "run_1": {"player_fade": "not separable (co-located with Igsli)", "dim_start": 5.6, "black": 5.9, "effect": "ring 0.8 to 1.9 s, shafts 1.2 to 4.8 s, sparkles, no opaque glow"},
+    "run_2": {"player_opaque_through": 3.8, "player_translucent": "4.05 to 4.56", "player_gone": "4.6 to 4.8", "dim_start": 5.95, "black": 6.3, "effect": "ring 0.8 to 1.9 s, shafts 1.2 to 4.7 s, sparkles, blue-white motes from 4.2 s"}
+  },
+  "comparison": {
+    "player_gone": "within 0.2 s",
+    "dim_and_black": "black 5.9 and 6.3 s against 6.0 s; each within 0.3 s. The server's event-end to 0x00B delay varies by 0.5 to 1.2 s between runs.",
+    "layers": "Ring, shafts, streaks and sparkles agree; motes appear in Kuluu and are not separable in the reference frames at its higher camera. The 2026-11-28 differences (opaque glow, blue ring, effect over by 3.5 s, no fade) are gone.",
+    "camera": "Reference default camera is higher and farther than Kuluu's; compared by timing and layer content, not pixel position."
+  },
+  "result": "matched",
+  "fixture_notes": "Menu path: Enter, Down, Enter (Bring me to a Wanted encounter area), Down, Enter (Content level 99 and below), Down, Down, Enter (South Gustaberg), Enter (advance), Enter (Yes, Cost: 100 accolades), then Enter on 'Yes, please.' is t = 0. A stray Enter after Down+Enter picks 'Return to previous selection'. The local baseline database has no tp pair accounts; the sv7 pair works. Reference control port 54300 was busy; XI_CONTROL_PORT=54347 was leased."
+}
