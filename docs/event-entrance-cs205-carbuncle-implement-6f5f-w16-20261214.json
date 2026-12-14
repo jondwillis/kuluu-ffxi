@@ -1,0 +1,75 @@
+{
+  "id": "event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214",
+  "beads": ["kuluu-next-f6s0.67.60", "kuluu-next-f6s0.67.46"],
+  "author": "implement-6f5f-w16",
+  "date": "2026-12-14",
+  "fixture": "Local server slot 1, zone 102 (La Theine Plateau), GM `!cs 205`. Reference Surveythrr on the pinned baseline build (reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, 30 fps, control port 54316), standing at (-176, 252). Kuluu Surveythrn on /Users/jon/src/kuluu/target/debug/kuluu (built 2026-12-13 22:43 from main), baseline menu profile, 30 fps, after `!pos -176 9 252 102`. One side ran at a time.",
+  "clocks": "All times are seconds after the 0x032 event start. Reference: the reference_packet_tap.py 0x032 t_mono. Kuluu: the 0x032 'recv' log line, mapped to time.monotonic. Reference frames are internal screenshots at about 5 Hz; a frame lies between its request and completion stamps.",
+  "sources": {
+    "event_bytecode": "Zone 102 event DAT, event 205, master block (actor 0x7ffffff0). Listing from scripts/event_dat_flag_scan.py helpers: 7992 0x4A spawn Carbuncle 0x01066284 (index 644); 8001 0x45 LOADEVENTSCHEDULER2 'who0' on 0x7ffffff8; 8018 0x55 wait who0; 8033 0x4E show; 8039 0x80 LOADWAIT Carbuncle; 8044 0x27 REQSET Carbuncle tag 6; 8051 0x1C wait; 8054 0x45 'whi1'; 8071 0x1C wait; 8074 0x52 wait s000; then 'ovl1' and s001 (c001).",
+    "carbuncle_block": "Carbuncle block (actor 0x01066284), ordinal 6: 0x5B LOADEXTSCHEDULER, file ref 0x198 (408) -> event motion DAT 32512 (ROM/122/44.DAT), actor1 = actor2 = 0x7ffffff8, key 'pop0'.",
+    "dat_30905": "ROM/62/111.DAT scheduler routines (Scheduler::parse): who0 = sound 8159 + stage 0x72 at delay 15, duration 15 frames, rgba [255,255,255,128]; whi1 = stage 0x72 duration 60, rgba [0,0,0,128]; who1 = sound 8158 + 0x72 duration 60 white; whi0 = 0x72 duration 15 to 0. Routine frames are 60 Hz. Stage 0x72 is 3 dwords; the colour is the +8 dword.",
+    "dat_32512_pop0": "pop0 = Motion 'pp0?' 180 frames (3 s), loop limit 1, transition in 0; then TransitionToIdle 30 frames."
+  },
+  "reference": {
+    "screen": [
+      {"t": [1.45, 2.9], "luma": "80 -> 13 -> 95", "note": "c000 opens from black"},
+      {"t": [4.56, 4.91], "luma": 95.1, "note": "no flash yet"},
+      {"t": [4.91, 5.35], "luma": [252.5, 254.2, 254.1], "note": "full white"},
+      {"t": [5.35, 5.60], "luma": 247.5},
+      {"t": [5.60, 5.78], "luma": 195.6},
+      {"t": [5.78, 5.97], "luma": 152.9},
+      {"t": [5.97, 6.24], "luma": 96.2, "note": "flash gone"},
+      {"t": [6.81, 7.47], "note": "c000 -> c001 cross-dissolve, two frames show both shots"},
+      {"t": [7.47, 7.69], "note": "c001 fully shown"}
+    ],
+    "carbuncle_644": [
+      {"t": [1.20, 4.91], "state": "spawned and hidden; motion_trace joint world at (-149.769, 62.647, -36.954), idl0 playing"},
+      {"t": 4.942, "state": "placed at (-180.649, 5.367, 248.574) (y down); shown"},
+      {"t": 5.010, "state": "pp00 starts on slot 0, whole clip, loop limit 1"},
+      {"t": [5.04, 5.42], "joint2_world_y": "5.977 -> 3.629 (rises about 1.74 above the root)"},
+      {"t": [5.42, 6.00], "joint2_world_y": "3.63 .. 4.10, hovering"},
+      {"t": [6.00, 6.41], "joint2_world_y": "3.98 -> 5.39 (drops to the ground)"},
+      {"t": 8.052, "state": "pp00 finishes (3.04 s), idl0 resumes"},
+      {"t": 9.143, "state": "mou4 on slot 4, repeats about every 2.46 s"}
+    ],
+    "joint1_world": "Joint 1 stays at (-180.648, 5.373, 248.574) from the placement on. The rise and drop are in the pp00 clip, not in the actor position.",
+    "files": "build/implement-6f5f-w16/ref-mtrace1.json, tap1.json, r1/ (frames and stamps.json), ref-ptrace-cs1.txt. Scratch, not tracked."
+  },
+  "kuluu": {
+    "log": [
+      {"t": 4.494, "line": "WAIT* hold from dat_id=30905 tag=who0 units=15"},
+      {"t": 4.531, "line": "WARN effect DAT 30905: routine who3 stage opcode 0x72 (3 dwords) has no handler"},
+      {"t": 4.634, "line": "sfx 8159"},
+      {"t": 4.894, "line": "WAIT* hold from dat_id=32512 tag=pop0 units=180"},
+      {"t": 4.937, "line": "cutscene actor show id=17195652"},
+      {"t": 4.959, "line": "WAIT* hold from dat_id=30905 tag=whi1 units=60"},
+      {"t": 6.510, "line": "camera route s001 c001 (hard cut)"}
+    ],
+    "screen": "Frame luma stays 99..115 from 3.5 to 8 s. No white flash.",
+    "carbuncle_644": "Only idl0 plays from 0.94 s on. pp00 never starts; no rise or drop. No mou4 layer.",
+    "files": "build/implement-6f5f-w16/k1.log, k-mtrace1.json, k1shots/. Scratch, not tracked."
+  },
+  "specification": {
+    "flash": "Stage 0x72 drives a persistent additive screen colour, the way stage 0x0F drives the multiplicative one. Each stage moves the added colour linearly from its current value to rgb * alpha / 0x80 over duration_frames (60 Hz), after its delay, and latches there. who0 ramps to full white over 0.25 s after a 0.25 s delay; whi1 returns it to 0 over 1 s. The reference adds in gamma space and clamps, so the screen stays saturated for about the first 40 % of the whi1 fade.",
+    "flash_fit": "Additive fit to the reference frames: whi1 starts at 5.09 +- 0.05 s and ends at 6.09 s. Full white from 4.94 s. The fit predicts luma 195 at 5.69 s and 153 at 5.88 s; observed 195.6 (5.60..5.78) and 152.9 (5.78..5.97). An alpha-over white overlay does not fit: it predicts a visible decline from the first whi1 frame.",
+    "entrance": "0x4E shows Carbuncle at its event position at 4.94 s. The REQSET child then runs 0x5B 'pop0' from DAT 32512 on Carbuncle itself (0x7ffffff8 in that child resolves to the block actor), and pp00 starts 2 frames after the show. The clip carries the rise, hover and drop; the root does not move.",
+    "order": ["who0 starts (about 4.44 s, inferred from the 0.5 s who0 wait)", "white ramp 4.69 .. 4.94 s", "Carbuncle shown 4.942 s", "pp00 starts 5.010 s", "whi1 fade 5.09 .. 6.09 s", "c000 -> c001 cross-dissolve 6.8 .. 7.5 s", "pp00 ends 8.05 s"]
+  },
+  "kuluu_gaps": {
+    "flash": "ffxi-dat StageKind::from_stage leaves 0x72 Unknown, and kuluu-render cutscene.rs applies Scheduler cues only for DAT 30904 (SCHEDULER_FADE_DAT_ID). The who0/whi1 cues (DAT 30905) reach scheduler_runtime, which skips stage 0x72.",
+    "entrance": "The 0x5B cue reaches the host (the pop0 hold is armed at 4.894 s), but no pp00 layer starts on Carbuncle. kuluu-render scheduler_runtime.rs dispatch_cutscene_motion ExtScheduler branch: candidate causes are (a) the 'owned routine' branch taking a model-owned 'pop0' in place of DAT 32512, which logs nothing, (b) the cue landing before the show, while the actor entity is hidden or untracked, or (c) a silent `continue` on resolve or tracked.by_id. Not yet isolated: that branch logs only on the DAT path, and no DAT-path log appeared.",
+    "c001": "Kuluu hard-cuts to c001 at 6.51 s. The reference cross-dissolves over about 6.8 .. 7.5 s. Separate from this Bead."
+  },
+  "tolerances": {
+    "flash_window": "Start of full white and end of the flash (luma back within 5 of the pre-flash scene) within 0.13 s of the reference.",
+    "entrance_y": "Carbuncle joint 2 world y within 0.3 over c000 .. c001+2 s, on the same 0x032 clock, after a shift of at most 0.13 s.",
+    "head_look_46": "Talker head yaw and pitch at c001+0, 1, 2, 3 s per kuluu-next-f6s0.67.46."
+  },
+  "uncertainty": [
+    "who0 start time is inferred from the show time and the 0.5 s who0 wait; it is not logged on the reference.",
+    "The additive model and the gamma-space sum come from the frame luma fit, not from a recorded blend state.",
+    "Frames are about 5 Hz, so each screen time has about 0.2 s of slack. The joint traces are per frame (30 Hz).",
+    "This run's 0x032-relative times sit about 1.2 s later than the 2026-12-11 readback record. That record used a different time base."
+  ]
+}
