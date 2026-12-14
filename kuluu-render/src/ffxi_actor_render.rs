@@ -31,6 +31,7 @@ use ffxi_actor::skeleton_instance::{
 use ffxi_actor::skeleton_instance::pose_world_mounted_into;
 use ffxi_dat::cib::{Cib, MovementType};
 use ffxi_dat::datid::DatId;
+use ffxi_dat::fixed_light::FixedLight;
 use ffxi_dat::resource_dir::ResourceDir;
 use ffxi_dat::scheduler::{HandStage, Scheduler, StageKind, WeaponHand};
 use ffxi_dat::skel::Skeleton;
@@ -349,6 +350,10 @@ pub struct LoadedActor {
     /// the `mount` variant, whose +0x0A byte is a pose type, not a scale (research/xim
     /// resource/InfoSection.kt readMountDefinition).
     cib: Option<Cib>,
+
+    /// The fixed-ambient rule of the primary model DAT's kind 0x5E chunk
+    /// ([`ffxi_dat::fixed_light`]). `None` keeps the area lighting.
+    fixed_light: Option<FixedLight>,
 
     /// Each equipped weapon's handle joint and the hand bone it re-parents onto while that hand holds it; see
     /// [`weapon_handle_overrides`] and [`WeaponHolds`].
@@ -967,6 +972,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so mounts carry no CIB.
         cib: None,
+        fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -1442,6 +1448,7 @@ pub fn load_pc_with_sub_model(
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         cib: race_cib,
+        fixed_light: None,
         weapon_handles,
         engage_routines,
         weapon_effects,
@@ -1871,6 +1878,10 @@ pub struct FfxiRenderActor {
     ranged_info: Option<u8>,
 
     point_light_selection: Option<ActorPointLightSelection>,
+
+    /// The model's fixed-ambient rule ([`LoadedActor::fixed_light`]), applied by
+    /// [`update_ffxi_render_actor_lighting`] and [`update_ffxi_actor_point_lights`].
+    fixed_light: Option<FixedLight>,
 }
 
 /// A role profile is fixed once any motion or pose execution begins.
@@ -3234,6 +3245,7 @@ pub fn make_render_actor(
         weapon_effects: loaded.weapon_effects.clone(),
         ranged_info: loaded.ranged_info,
         point_light_selection: None,
+        fixed_light: loaded.fixed_light,
     }
 }
 
@@ -3252,6 +3264,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_routines: Vec::new(),
         model_dat: String::new(),
         cib,
+        fixed_light: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
@@ -8385,10 +8398,24 @@ pub fn update_ffxi_render_actor_lighting(
             lighting.dir1_dir = Vec4::ZERO;
             lighting.dir1_color = Vec4::ZERO;
         }
+        if let Some(fixed) = actor.fixed_light {
+            apply_fixed_light(&mut lighting, fixed);
+        }
         registry.set_skin_lighting(actor.skin_slot, &lighting);
         for &slot in &actor.instance_slots {
             registry.set_instance_lighting_flags(slot, realistic, receive);
         }
+    }
+}
+
+/// A model with a kind 0x5E chunk draws with a fixed grey ambient in place of the area ambient,
+/// and with no directional light unless the chunk keeps the lights
+/// (docs/actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214.json). Fog is unchanged.
+fn apply_fixed_light(lighting: &mut FfxiLightingUniform, fixed: FixedLight) {
+    lighting.ambient = Vec3::splat(ffxi_dat::fixed_light::FIXED_AMBIENT).extend(1.0);
+    if !fixed.keeps_lights {
+        lighting.dir0_color = Vec4::ZERO;
+        lighting.dir1_color = Vec4::ZERO;
     }
 }
 
@@ -8445,6 +8472,9 @@ pub fn update_ffxi_actor_point_lights(
     }
     let count = settings.model_light_count as usize;
     for (mut actor, gt) in &mut q_actors {
+        if actor.fixed_light.is_some_and(|fixed| !fixed.keeps_lights) {
+            continue;
+        }
         let pos = gt.translation();
         let ground = ground_memo.lighting_at(&collision, pos);
         let cached_valid = actor
@@ -8695,6 +8725,7 @@ mod actor_texture_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            fixed_light: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
@@ -9208,6 +9239,7 @@ mod mesh_dedup_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             cib: None,
+            fixed_light: None,
             engage_routines: EngageRoutines::default(),
             weapon_effects: Default::default(),
             ranged_info: None,
@@ -17680,6 +17712,10 @@ mod role_admission_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/waiting_routine_tests.rs"]
 mod waiting_routine_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/fixed_light_tests.rs"]
+mod fixed_light_tests;
 
 #[cfg(test)]
 mod entity_hp_death_tests {

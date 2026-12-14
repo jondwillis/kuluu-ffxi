@@ -1,0 +1,36 @@
+{
+ "id": "actor-fixed-ambient-0x5e-implement-f3aa-w4-20261214",
+ "beads": [
+  "kuluu-next-w7r7.74",
+  "kuluu-next-w7r7.15"
+ ],
+ "author": "implement-f3aa-w4",
+ "date": "2026-12-14",
+ "evidence_class": "Identified binary: the FFXiMain build behind reference pin 4cb22de1 (reference/xi-on-anything/generated/FFXiMain.unpacked.dll, image base 0x10000000), read as evidence only. The ambient value is also a reference observation: docs/actor-glow-reading-implement-0013-w22-20261212.json.",
+ "game": "30261102_0",
+ "rule": {
+  "resource": "A model DAT chunk of kind 0x5E (ffxi-dat ChunkKind::Blur). Monoceros model 2227 (ROM/213/28.DAT) names it 'effe'; avatar model ROM/97/66.DAT names it 'carv'.",
+  "copy": "The resource switch case for kind 0x5E (0x100714ed, vtable 0x1032d7a4, init 0x10071e00) copies the whole chunk, 16-byte header included, to object+0x20. Object+0x30 is therefore payload byte 0.",
+  "draw": "Actor draw setup (0x100cb8e5..0x100cb939): when the actor holds a 0x5E resource, the ambient render state is 0x80707070 instead of the area entity ambient. When bit 0x02 of payload byte 0 is clear, the five actor lights (one directional, four point) are switched off for the actor. When the bit is set they stay.",
+  "observed_ambient": "w22 control-port reading in zone 253: [0x10458388] = 0x80707070 while Monoceros is drawn, zone ambient 0x004e4479 otherwise.",
+  "translucency_pass": "0x1001d240 / 0x1001d3b0 draw the actor to an offscreen target and composite it with MODULATE2X by the actor colour (0x80808080 when opaque) and SRCALPHA/INVSRCALPHA. The pass runs for a 0x5E actor or for any actor whose colour alpha is not 0x80. For an opaque actor it does not change colour, so it is not a glow. Kuluu does not add it for this rule."
+ },
+ "payloads": {
+  "ROM/213/28.DAT effe (Monoceros 2227)": "byte 0 = 0x0b: lights stay, ambient fixed",
+  "ROM/97/66.DAT carv": "byte 0 = 0x09: lights off, ambient fixed"
+ },
+ "kuluu": "ffxi_dat::fixed_light parses byte 0. update_ffxi_render_actor_lighting sets ambient 112/255 per channel for such actors and zeroes their directional light when bit 0x02 is clear; update_ffxi_actor_point_lights leaves their point lights at zero in that case.",
+ "unobserved": [
+  "0x10194e20(0xc8) gates the 0x5E lookup at draw; it is assumed on in the baseline profile.",
+  "Bit 0x02 is read statically, not by a per-draw log.",
+  "The other payload bytes (8 colour and size pairs on Monoceros) have no reader on the draw path found here."
+ ],
+ "acceptance": "Paired idle frame of Monoceros 17813923 in Abyssea - Uleguerand (253): body hue within the 0.9 tolerance of the reference frame.",
+ "trial": {
+  "date": "2026-12-14",
+  "setup": "local slot 0 on the Mac mini (synthetic provider, not LSB-produced behaviour); Surveythrr (reference, pin 4cb22de1 baseline, game 30261102_0) and Surveythrn (Kuluu worktree implement-f3aa-w4 debug build, --menu-profile baseline) at setPos(354.5,0.7,-375.9,rot 64) in 253; !spawnmob 17813923 held with NO_MOVE, setPos(354.5,0.7,-380.4,192); chase leg: NO_MOVE 0 plus updateEnmity",
+  "frames": "build/implement-f3aa-w4/frames/idle1_ref.png, idle1_kuluu.png, idle_body.png, chase1..4 pairs and chase_sheet.jpg (git-ignored)",
+  "result": "Both clients draw a cream body with a white mane; no lavender shell in Kuluu in idle, chase-in or melee. Chest mane mean RGB: reference 147,126,97 (hue 34, sat 0.20); Kuluu 163,142,110 (hue 36, sat 0.22). Kuluu is about 10 percent brighter, within the 0.9 tolerance.",
+  "status": "matched"
+ }
+}
