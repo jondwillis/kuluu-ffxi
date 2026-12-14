@@ -19,7 +19,9 @@ use bevy::prelude::*;
 use ffxi_dat::mzb::TerrainType;
 
 use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::scheduler_runtime::GlobalEffectDir;
 
 /// The Config > Misc. 2 Footstep Effects field.
@@ -67,6 +69,7 @@ pub struct LiveFootmarks {
     emitting: Vec<(Entity, u8)>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn place_footmarks(
     mut landed: MessageReader<FootLanded>,
     values: Option<Res<ConfigFieldValues>>,
@@ -123,8 +126,10 @@ fn place_footmarks(
 }
 
 /// Baseline footprint puffs on snow. Omit it from the viewer composition to draw none.
+#[cfg(not(target_arch = "wasm32"))]
 pub struct FootmarkPlugin;
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Plugin for FootmarkPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<FootLanded>()

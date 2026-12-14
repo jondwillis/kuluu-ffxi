@@ -5,6 +5,7 @@
 
 use bevy::prelude::*;
 
+#[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderActor;
 use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
 
@@ -110,6 +111,7 @@ pub(crate) fn apply_animation_frame_rate(
 }
 
 /// Gives each new actor the least-used of the four phase buckets.
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn assign_pose_phases(mut actors: Query<&mut FfxiRenderActor>) {
     let mut counts = [0u32; PHASES];
     let mut unassigned = false;

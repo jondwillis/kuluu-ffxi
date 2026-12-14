@@ -87,6 +87,7 @@ pub mod original_numeric_art;
 pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
 #[cfg(not(target_arch = "wasm32"))]

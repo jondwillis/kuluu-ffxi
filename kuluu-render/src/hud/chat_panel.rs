@@ -103,12 +103,13 @@ impl Plugin for ChatPanelPlugin {
             self.spawn_schedule,
             fill_chat_stack.after(crate::hud::spawn_bottom_left_stack),
         );
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_message::<crate::audio::SfxEvent>();
         app.init_resource::<ActiveChatTab>()
             .init_resource::<ChatLogSettings>()
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatActivityTracker>()
-            .add_message::<crate::audio::SfxEvent>()
             .init_resource::<ChatScroll>()
             .init_resource::<BattleScroll>()
             .init_resource::<DebugScroll>()
@@ -1546,7 +1547,7 @@ pub fn chat_wheel_scroll_system(
     ),
     mut pointer: ResMut<MousePointer>,
     (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
-    (table, mut sfx): (
+    #[cfg(not(target_arch = "wasm32"))] (table, mut sfx): (
         Option<Res<crate::audio::SystemSfxTable>>,
         MessageWriter<crate::audio::SfxEvent>,
     ),
@@ -1587,6 +1588,7 @@ pub fn chat_wheel_scroll_system(
     } else {
         carry
     };
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(se_id) = table.as_deref().and_then(|t| t.ui_menu_move) {
         for _ in 0..moved {
             sfx.write(crate::audio::SfxEvent::new(se_id));
