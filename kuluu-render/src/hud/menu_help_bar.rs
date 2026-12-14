@@ -1309,6 +1309,19 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
 mod tests {
     use super::*;
 
+    /// No help line, for any Root row, carries development status or a
+    /// tracker identifier.
+    #[test]
+    fn root_help_lines_carry_no_placeholder_text() {
+        let dynamic = DynamicMenu::default();
+        for cursor in 0..menu::root_entries().len() {
+            let help = entry_help(MenuKind::Root, cursor, &dynamic).to_lowercase();
+            for banned in ["yet", "not available", "not implemented", "kuluu-"] {
+                assert!(!help.contains(banned), "row {cursor}: {help}");
+            }
+        }
+    }
+
     #[test]
     fn view_house_root_help_requires_an_available_provider() {
         use super::super::menu_navigation::{
