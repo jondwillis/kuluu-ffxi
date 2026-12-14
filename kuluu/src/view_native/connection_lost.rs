@@ -25,7 +25,7 @@ use super::AppPhase;
 pub const NOTICE_LINES: [&str; 3] = [
     "Error code: FFXI-4001",
     "No response from the FINAL FANTASY XI server.\nConnection timed out.",
-    "Press OK to return to the title menu.",
+    "Press OK to shut down.",
 ];
 
 /// Present while the notice owns the screen.
