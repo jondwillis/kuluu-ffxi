@@ -1554,6 +1554,8 @@ fn datagram_header_id(next_sub_sync: u16) -> u16 {
 /// only the `lock_until` re-issue gate.
 struct CastInFlight {
     lock_until: std::time::Instant,
+    /// The server's MagicFinish arrived while the gauge still runs.
+    server_finished: bool,
     bar: Option<CastBar>,
 }
 
@@ -1619,7 +1621,9 @@ fn apply_self_battle2_to_cast(
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
                     // The reference gauge outlasts the server's cast: keep the
                     // gate and bar until the keepalive tick ends them.
-                    if !(started && now < c.lock_until) {
+                    if started && now < c.lock_until {
+                        c.server_finished = true;
+                    } else {
                         end(false);
                         clear = true;
                     }

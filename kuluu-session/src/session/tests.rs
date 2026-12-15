@@ -1932,6 +1932,7 @@ fn a_zone_message_item_prints_its_article_and_log_name() {
 
 fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
     Some(CastInFlight {
+        server_finished: false,
         lock_until: std::time::Instant::now() + std::time::Duration::from_millis(5_000),
         bar: Some(CastBar {
             name: "Poison".into(),
@@ -2235,6 +2236,7 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
     let lock = std::time::Instant::now() + std::time::Duration::from_secs(5);
     for armed in [false, true] {
         let mut cast = armed.then_some(CastInFlight {
+            server_finished: false,
             lock_until: lock,
             bar: None,
         });

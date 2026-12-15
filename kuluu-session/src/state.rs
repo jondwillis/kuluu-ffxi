@@ -5074,12 +5074,24 @@ impl ActionKind {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
-            .map(|ms| (u64::from(ms) * GAUGE_MS_PER_CAST_MS_X10000 / 10_000) as u32)
+            .map(|ms| gauge_ms_for_cast_ms(ms))
     }
 }
 
-/// Reference gauge length per millisecond of spell record cast time, times 10000.
-const GAUGE_MS_PER_CAST_MS_X10000: u64 = 13_712;
+/// Spell record cast time scalar step.
+const CAST_SCALAR_STEP_MS: u64 = 250;
+/// Gauge budget units per scalar step (docs/spell-preparation-budget-observations.json).
+const GAUGE_UNITS_PER_SCALAR: u64 = 20;
+/// Units the reference drains per frame at its capped clock.
+const GAUGE_UNITS_PER_FRAME: u64 = 2;
+/// Reference frame interval in microseconds (about 29.2 frames per second).
+const GAUGE_FRAME_US: u64 = 34_200;
+
+/// Gauge milliseconds for a record cast time: budget units divided by the drain per frame.
+fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
+    let units = u64::from(cast_ms) * GAUGE_UNITS_PER_SCALAR / CAST_SCALAR_STEP_MS;
+    (units * GAUGE_FRAME_US / GAUGE_UNITS_PER_FRAME / 1000) as u32
+}
 
 /// Client-side animation lock for instant actions (job abilities, weapon skills,
 /// ranged attack): retail plays a short action animation during which the next
