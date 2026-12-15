@@ -23,9 +23,11 @@ const FOOTER_LINK_RADIUS_PX: f32 = 4.0;
 const FOOTER_FONT_PX: f32 = 12.0;
 
 /// Bottom inset the launcher screens reserve so a centered panel never slides
-/// under the footer. Consumed by `common::screen_root` and `char_list`.
+/// under the footer. Consumed by `common::screen_root`, `char_list` and the
+/// lobby screens.
 pub(super) const FOOTER_RESERVED_PX: f32 = FOOTER_HEIGHT_PX;
 const _: () = assert!(FOOTER_RESERVED_PX >= FOOTER_HEIGHT_PX);
+pub(super) const FOOTER_RESERVED: Val = Val::Px(FOOTER_RESERVED_PX);
 
 /// Above the launcher screen roots and the update banner (both implicit 0),
 /// below the in-game HUD overlays at 10.

@@ -165,6 +165,7 @@ pub(super) fn poll_auth_system(
     clients: Res<LauncherClients>,
     agreement: Res<super::agreement::AgreementAccepted>,
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
+    route: super::SignInRoute,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
@@ -217,7 +218,11 @@ pub(super) fn poll_auth_system(
             creds.pol_id = ok.pol.0;
             creds.pol_pass = ok.pol.1;
             commands.remove_resource::<AuthInFlightChan>();
-            next_state.set(super::lobby_dialog::after_sign_in(*agreement, &notice));
+            next_state.set(super::lobby_dialog::after_sign_in(
+                *agreement,
+                &notice,
+                route.landing(),
+            ));
         }
         Ok(Err(e)) => {
             tracing::error!(error = %e, "auth failed");

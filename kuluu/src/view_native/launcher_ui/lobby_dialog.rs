@@ -70,11 +70,12 @@ impl PendingLobbyNotice {
 pub(crate) fn after_sign_in(
     accepted: super::agreement::AgreementAccepted,
     notice: &PendingLobbyNotice,
+    landing: LauncherState,
 ) -> LauncherState {
     if notice.0.is_some() {
         LauncherState::LobbyNotice
     } else {
-        super::agreement::after_sign_in(accepted)
+        super::agreement::after_sign_in(accepted, landing)
     }
 }
 
@@ -311,15 +312,15 @@ mod tests {
         let none = PendingLobbyNotice(None);
         let some = PendingLobbyNotice(Some(PendingLobbyNotice::unused_content_ids(None)));
         assert_eq!(
-            after_sign_in(AgreementAccepted(true), &none),
+            after_sign_in(AgreementAccepted(true), &none, LauncherState::CharList),
             LauncherState::CharList
         );
         assert_eq!(
-            after_sign_in(AgreementAccepted(true), &some),
+            after_sign_in(AgreementAccepted(true), &some, LauncherState::CharList),
             LauncherState::LobbyNotice
         );
         assert_eq!(
-            after_sign_in(AgreementAccepted(false), &none),
+            after_sign_in(AgreementAccepted(false), &none, LauncherState::CharList),
             LauncherState::Agreement
         );
     }
