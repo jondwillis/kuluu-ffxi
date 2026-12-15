@@ -563,6 +563,7 @@ impl<'a> Keepalive<'a> {
         // within one event frame of its time, and the event begins on
         // the frame its start pass ends rather than on the coarser
         // session tick.
+        let mut began_this_tick = false;
         if let Some(mut load) = self.event_actor_load.take() {
             let step =
                 if load.zone_in.unwrap_or(load.trigger.event_zone) != self.ctx.current_zone_id {
@@ -630,6 +631,7 @@ impl<'a> Keepalive<'a> {
                         &mut self.auto_event_end,
                     )
                     .await;
+                    began_this_tick = true;
                 }
                 EventLoadStep::Dropped => {
                     // A load that outlived its zone never begins; the event
@@ -651,32 +653,16 @@ impl<'a> Keepalive<'a> {
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.
-        if let Some(step) = event_transport::prepare(
-            &mut self.dialog_session,
-            event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()),
-            self.ctx.current_zone_id,
-            &self.ctx.pending_event_end,
+        drive_event_tick(
+            self.map,
             &mut self.sub_seq,
-            &mut self.ctx.self_pos,
+            self.server_last_seq,
+            &mut self.dialog_session,
+            &mut self.ctx,
             &self.event_tx,
-        ) {
-            let (advance, cues, dialogs) = step
-                .send(
-                    self.map,
-                    self.server_last_seq,
-                    &mut self.dialog_session,
-                    &mut self.ctx.pending_event_end,
-                )
-                .await?;
-            publish_event_step(
-                advance,
-                cues,
-                dialogs,
-                &mut self.ctx,
-                &mut self.dialog_session,
-                &self.event_tx,
-            );
-        }
+            began_this_tick,
+        )
+        .await?;
         Ok(Flow::Next)
     }
 
