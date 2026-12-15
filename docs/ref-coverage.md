@@ -49,6 +49,27 @@ Keep dumps and `hits.json` out of Git. Commit only the summarized report.
 `merge` refuses dumps from different builds unless `--allow-mixed` is given.
 Without symbol names, `merge --symbols <nm -n output>` resolves `@0x` lines.
 
+## Replay corpus
+
+`scripts/ref_coverage_corpus.py` emits the fixed corpus as `pair_drive.py script` steps. `--digest` prints the sha1 of the steps, to compare corpus versions.
+Triage and numbers: [reference-coverage-triage-2026-12-15.md](reference-coverage-triage-2026-12-15.md).
+
+```
+python3 scripts/synthetic_provider.py local any lock acquire     # slot N
+python3 scripts/synthetic_provider.py local N creds jw-ref-login.json $PWD/build/<actor>/ref-creds.json
+XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --coverage --accept-agreement \
+    --credentials $PWD/build/<actor>/ref-creds.json --character <name> --server-ports <ports of slot N>
+python3 scripts/ref_coverage_corpus.py > build/<actor>/corpus.jsonl
+python3 scripts/pair_drive.py --side ref --ref-port <leased> script build/<actor>/corpus.jsonl
+python3 scripts/stop_client.py --reference-port <leased>
+```
+
+- Start from a fresh login with the main menu closed. The menu cursor is shared by both pages and starts on row 0.
+- The corpus covers the main menu pages, chat and slash commands, a held-mob fight, a Norg NPC talk, three zone changes and `/logout`.
+  It leaves out Shut Down and Log Out menu rows.
+- The run takes about 9 minutes. The `/ma Cure` and Zurim steps answer with error lines in the baseline; they stay as error paths.
+- The character needs `gmlevel` 5 for `!pos`, `!spawnmob`, `!mobhere` and `!despawnmob`.
+
 ## Report
 
 - Unexecuted set is every generated function minus the hit set.
@@ -84,5 +105,5 @@ Without symbol names, `merge --symbols <nm -n output>` resolves `@0x` lines.
 - Uncalled subtrees still hold 5170 functions. Tables reached through other tables, and host-registered handlers, would need more edges.
 - On Linux, link with `-rdynamic` or use `--symbols`. Only macOS is checked.
 - Produce the census-linked function list from the census surfaces.
-- Record the fixed replay corpus run, the first accumulated report, and hand triage.
+- Add jobs, shops, events, synthesis and Mog House visits to the corpus, then rerun it.
 - Later: basic-block coverage for subsystems that look complete.
