@@ -1,4 +1,5 @@
-//! Merit and Job Point balances: s2c 0x063 MISCDATA types 2 and 5.
+//! Merit and Job Point balances: s2c 0x063 MISCDATA types 2 and 5. Merit
+//! levels: s2c 0x08C. Merit Raise and Lower: c2s 0x0BE.
 //!
 //! Offsets count from the start of the sub-packet body, which excludes the
 //! 4-byte header. The layouts are the server's packet definitions; the
@@ -97,9 +98,87 @@ impl JobPointBalances {
     }
 }
 
+const MERIT_COUNT: usize = 0;
+const MERIT_ENTRIES: usize = 4;
+const MERIT_ENTRY_BYTES: usize = 4;
+const MERIT_SPEND_BYTES: usize = 8;
+const MERIT_SPEND_KIND: u8 = 0x03;
+
+/// One merit of s2c 0x08C: its id, the cost of its next level, and its level.
+///
+/// The reference received the whole list in several packets at zone-in, and
+/// one packet with only the changed merit after each Raise or Lower
+/// (docs/merit-spend-packets-20261214.md).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeritEntry {
+    pub id: u16,
+    pub next_cost: u8,
+    pub level: u8,
+}
+
+impl MeritEntry {
+    /// The body of s2c 0x08C: u16 count, two pad bytes, then `count` entries
+    /// of [u16 id][u8 next cost][u8 level].
+    pub fn decode_list(body: &[u8]) -> Result<Vec<Self>, DecodeError> {
+        if body.len() < MERIT_ENTRIES {
+            return Err(DecodeError::Truncated(MERIT_ENTRIES, body.len()));
+        }
+        let count = usize::from(u16::from_le_bytes([
+            body[MERIT_COUNT],
+            body[MERIT_COUNT + 1],
+        ]));
+        let need = MERIT_ENTRIES + count * MERIT_ENTRY_BYTES;
+        if body.len() < need {
+            return Err(DecodeError::Truncated(need, body.len()));
+        }
+        Ok(body[MERIT_ENTRIES..need]
+            .chunks_exact(MERIT_ENTRY_BYTES)
+            .map(|entry| Self {
+                id: u16::from_le_bytes([entry[0], entry[1]]),
+                next_cost: entry[2],
+                level: entry[3],
+            })
+            .collect())
+    }
+}
+
+/// The body of c2s 0x0BE for one merit Raise or Lower. The reference sent
+/// 0x03, 1 for Raise or 0 for Lower, the merit id halved as u16, and four
+/// zero bytes (Max HP, id 0x0040, sends 0x0020).
+pub fn merit_spend_body(merit_id: u16, raise: bool) -> [u8; MERIT_SPEND_BYTES] {
+    let mut body = [0u8; MERIT_SPEND_BYTES];
+    body[0] = MERIT_SPEND_KIND;
+    body[1] = u8::from(raise);
+    body[2..4].copy_from_slice(&(merit_id / 2).to_le_bytes());
+    body
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The 0x08C the reference received after Raise Max HP:
+    /// `8c08d100 01000000 40000201 00000000`.
+    #[test]
+    fn merit_list_reads_the_changed_entry() {
+        let body = [1, 0, 0, 0, 0x40, 0, 2, 1, 0, 0, 0, 0];
+        assert_eq!(
+            MeritEntry::decode_list(&body).unwrap(),
+            vec![MeritEntry {
+                id: 0x40,
+                next_cost: 2,
+                level: 1
+            }]
+        );
+        assert!(MeritEntry::decode_list(&[2, 0, 0, 0, 0x40, 0, 2, 1]).is_err());
+    }
+
+    /// Raise Max MP sent `03 01 2100 00000000`; Lower Max HP `03 00 2000 00000000`.
+    #[test]
+    fn merit_spend_matches_the_reference_bytes() {
+        assert_eq!(merit_spend_body(0x42, true), [3, 1, 0x21, 0, 0, 0, 0, 0]);
+        assert_eq!(merit_spend_body(0x40, false), [3, 0, 0x20, 0, 0, 0, 0, 0]);
+    }
 
     #[test]
     fn merits_read_limit_points_balance_and_cap() {
