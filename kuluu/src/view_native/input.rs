@@ -319,8 +319,8 @@ pub fn reset_interaction_flags_on_zone_change(
             chase.pitch = kuluu_render::camera::first_person_default_pitch();
         }
         _ => {
-            chase.pitch = ChaseCamera::resting_pitch();
-            chase.distance = ChaseCamera::RESTING_STANDOFF;
+            (chase.distance, chase.pitch) =
+                ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
         }
     }
     chase.snap_to_anchor = true;
@@ -1975,8 +1975,8 @@ pub fn dispatch_movement_system(
             // (observed for GM `!pos`; event placements are not yet compared).
             chase.yaw = kuluu_render::yaw_for_heading(heading);
             if matches!(*camera_mode, CameraMode::Chase) {
-                chase.pitch = ChaseCamera::resting_pitch();
-                chase.distance = ChaseCamera::RESTING_STANDOFF;
+                (chase.distance, chase.pitch) =
+                    ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
             }
             chase.snap_to_anchor = true;
             // A run held through the placement re-aims behind the new facing.
