@@ -3127,12 +3127,15 @@ impl EventVm {
                 // 0x0066.md): load an event motion resource into actor1, then
                 // SetAction(actor1, key, actor2) unless the key is empty. Retail
                 // yields until the resource read completes; that is load latency
-                // the host handles asynchronously, so the cue carries the request
-                // and execution moves on. 0x66 is the Tpc form: the package number
-                // names two containers (A + a CIB-waist-selected B) instead of one
-                // banded file id, and an out-of-range package loads nothing.
-                // Each load is additionally gated on actor1's entity Type byte
-                // (0x5B: {1,2,7,8}, 0x66: {0,1,6}); a refused load arms nothing.
+                // the host handles asynchronously, so the cue carries the request.
+                // 0x66 is the Tpc form: the package number names two containers
+                // (A + a CIB-waist-selected B) instead of one banded file id, and
+                // an out-of-range package loads nothing. Each load is additionally
+                // gated on actor1's entity Type byte (0x5B: {1,2,7,8}, 0x66:
+                // {0,1,6}); a refused load arms nothing. A ready or refused load
+                // still ends the frame after the op: event 821 stopped one frame
+                // after each 0x5B and 0x66
+                // (docs/event-start-pass-model-wait-20261215.json).
                 OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2 => {
                     let tpc = op == OP_LOADEXTSCHEDULER2;
                     let operand = self.getworkofs(LOADEXTSCHEDULER_FILE_OFS, 0);
@@ -3159,6 +3162,8 @@ impl EventVm {
                         });
                     }
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
+                    self.update_yielded = true;
+                    return StepResult::Waiting;
                 }
                 // XiEvent WAITSCHEDULOR (research/XiEvents/OpCodes/0x0053.md):
                 // hold while IsMovingAction(key, actor1, actor2) is true on
@@ -5353,8 +5358,9 @@ mod tests {
         }
     }
 
-    /// An empty key emits no cue but still advances the full width; a real
-    /// key's cue is pinned by the dedicated tests below.
+    /// An empty key emits no cue but still advances the full width and ends
+    /// the frame, as event 821 did after each 0x5B and 0x66; a real key's cue
+    /// is pinned by the dedicated tests below.
     #[test]
     fn loadextscheduler_family_advances_by_size_with_an_empty_key() {
         for op in [OP_LOADEXTSCHEDULER, OP_LOADEXTSCHEDULER2] {
@@ -5369,10 +5375,16 @@ mod tests {
             let mut e = vm(data, vec![]);
             assert_eq!(
                 e.step(),
-                StepResult::Done,
-                "op 0x{op:02X} should run to END"
+                StepResult::Waiting,
+                "op 0x{op:02X} should end the frame"
             );
             assert_eq!(e.exec_pointer(), size, "op 0x{op:02X} advanced wrong size");
+            assert_eq!(e.park(), Park::Yield);
+            assert_eq!(
+                e.step(),
+                StepResult::Done,
+                "op 0x{op:02X} should run to END on the next frame"
+            );
         }
     }
 
@@ -7443,7 +7455,12 @@ mod tests {
         data.push(OP_END);
         let mut e = vm(data, references);
         e.set_actor_types(types);
-        assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X} must run to END");
+        let mut result = e.step();
+        if matches!(op, OP_LOADEXTSCHEDULER | OP_LOADEXTSCHEDULER2) {
+            assert_eq!(result, StepResult::Waiting, "op 0x{op:02X} ends the frame");
+            result = e.step();
+        }
+        assert_eq!(result, StepResult::Done, "op 0x{op:02X} must run to END");
         assert_eq!(e.exec_pointer(), width, "op 0x{op:02X} advanced wrong size");
         e.take_cues()
     }
@@ -7466,6 +7483,14 @@ mod tests {
         data.push(OP_END);
         let mut e = vm(data, vec![]);
         e.set_actor_types(types);
+        assert_eq!(e.step(), StepResult::Waiting, "the loader ends the frame");
+        // The loader's frame ends before the wait runs, so the wait sees only
+        // the hold the host arms from the drained cue.
+        for cue in e.take_cues() {
+            if let EventCue::ExtScheduler { actor1, key, .. } = cue {
+                e.hold_action_pending(actor1, key);
+            }
+        }
         e.step() == StepResult::Waiting
     }
 

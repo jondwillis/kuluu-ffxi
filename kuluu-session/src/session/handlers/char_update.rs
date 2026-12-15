@@ -63,12 +63,14 @@ pub(super) fn handle(
                         }
                         existing.act_index = head.act_index;
                         existing.spawn_bits |= head.send_flag;
+                        existing.cutscene_only &= spawned_cutscene_only(op, sub.data);
                     })
                     .or_insert(CachedEntityKind {
                         kind,
                         trust: trust.unwrap_or(false),
                         act_index: head.act_index,
                         spawn_bits: head.send_flag,
+                        cutscene_only: spawned_cutscene_only(op, sub.data),
                     });
                 if op == s2c::CHAR_PC && head.unique_no == self_char_id {
                     *self_act_index = Some(head.act_index);
@@ -303,6 +305,13 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Whether this update gives an NPC the status `CUTSCENE_ONLY`.
+fn spawned_cutscene_only(op: u16, body: &[u8]) -> bool {
+    op == s2c::CHAR_NPC
+        && decode::NpcState::decode_char_npc_status(body)
+            == Some(kuluu_snapshot::status_type::CUTSCENE_ONLY)
 }
 
 /// Classifies the entity a CHAR_PC or CHAR_NPC update describes.
