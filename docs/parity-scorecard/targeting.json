@@ -566,12 +566,11 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.3.1",
-   "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json trial_B_spell_target_prompt; ref pin baseline game 30261102_0, Kuluu repo 83e93b71 exe sha256 504a7ded, local lock server slot 0 MacBookPro (synthetic provider), survey-131d-w23 2026-12-05; loaded host",
+   "evidence": "Kuluu-only check on 63a2e5f83, local slot 0, baseline profile and enhanced: Magic>Dia prompt, GM kill setHP(0): input_mode menu, Magic list on Dia within 1.5 s. Recorded reference: prompt closes to Magic list (docs/trial-goldens/spell-prompt-target-lost.json, migrated to menu_stack paths).",
    "identity": "november",
-   "reason": "At the kill the reference closes the Select target of spell prompt and returns to the Magic spell list with the Target box cleared. Kuluu stays in sub_target with the help line and the Funguar Target box on screen for 5 s."
+   "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): general windows close at a zone change and when a spell target prompt loses its target."
   },
   {
    "family": "targeting",
@@ -714,21 +713,19 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: spell target prompt (Magic > Dia) open when the target despawns: the prompt closes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.35",
-   "evidence": "build/survey-7861-w8/f (q0,t1); local LSB slot 2, West Ronfaure, jw pair both WHM99 with Dia, Forest Hare held in front, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/spell-prompt-target-lost.json. Reference: prompt 'Select target of spell.' closes to the Magic List and the target window disappears. Kuluu: prompt stays open, no target.",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns to the Magic List with the target gone. Kuluu leaves the prompt open with no target.",
+   "evidence": "Kuluu-only check on 63a2e5f83, local slot 0, baseline: Dia prompt on a targeted mob; !despawnmob and setPos 80 yalms away each return input_mode menu with menu_stack top Magic; golden spell-prompt-target-lost --require-match exit 0. Ability prompt row not run (character is RDM, no Provoke).",
+   "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): general windows close at a zone change and when a spell target prompt loses its target.",
    "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "Interaction pair: spell target prompt open when the target moves beyond 50 yalms: the prompt closes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.35",
-   "evidence": "build/survey-7861-w8/f (q0,t1); local LSB slot 2, West Ronfaure, jw pair both WHM99 with Dia, Forest Hare held in front, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/spell-prompt-target-lost.json. Reference: prompt 'Select target of spell.' closes to the Magic List and the target window disappears. Kuluu: prompt stays open, no target.",
-   "reason_class": "needs-fix",
-   "reason": "Same end state as the despawn case: reference closes the prompt, Kuluu keeps it open (the entity is removed from Kuluu at that range).",
+   "evidence": "Kuluu-only check on 63a2e5f83, local slot 0, baseline: Dia prompt on a targeted mob; !despawnmob and setPos 80 yalms away each return input_mode menu with menu_stack top Magic; golden spell-prompt-target-lost --require-match exit 0. Ability prompt row not run (character is RDM, no Provoke).",
+   "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): general windows close at a zone change and when a spell target prompt loses its target.",
    "identity": "november"
   },
   {

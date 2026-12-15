@@ -9,7 +9,7 @@ use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
 /// Owns NPC dialogue and event-frame input (kuluu-next-7m8.4): mode
 /// reconciliation with the session's dialog frame, per-menu cursor memory,
 /// key and pointer answers, the cutscene input lock, Auto-Enter CS, and
-/// logout cleanup. The session keeps the event VM and packet state; the HUD
+/// logout cleanup. It also adds `WindowLockPlugin`. The session keeps the event VM and packet state; the HUD
 /// keeps presentation. Without this plugin the client never enters
 /// `InputMode::Dialog`, and locked cutscene frames get no manual answers.
 pub struct DialogUiPlugin;
@@ -17,7 +17,8 @@ pub struct DialogUiPlugin;
 impl Plugin for DialogUiPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::dispatch_target_change_system, AppPhase};
-        app.init_resource::<DialogCursors>()
+        app.add_plugins(super::WindowLockPlugin)
+            .init_resource::<DialogCursors>()
             .init_resource::<MoogleStorageRequest>()
             .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
             .add_message::<DialogChoiceActivated>()
