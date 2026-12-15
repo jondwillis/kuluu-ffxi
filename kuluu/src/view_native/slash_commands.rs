@@ -1365,6 +1365,12 @@ pub enum SlashOutcome {
         channel: kuluu_render::input_mode::ChatComposeChannel,
         text: String,
     },
+    /// `/linkshellmes` and `/linkshell2mes`. The linkshell item in the slot
+    /// decides the answer, so the apply step resolves it. `slot` is zero-based.
+    LinkshellMessage {
+        slot: usize,
+        line: String,
+    },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
     /// A command whose line the client prints itself as it sends.
