@@ -76,6 +76,10 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
   A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and 0.85 VM cores idle (measured 2026-12-15).
   `local any lock acquire --zones 230,231` loads only those zones: 3 zones idle at 3% of a core and 0.2 GiB, 30 zones at 24% and 0.5 GiB.
+  A visit to a zone outside the `--zones` list drops the client to the launcher, so name every zone the trial visits.
+  `--lazy` loads each zone at its first entry instead: 1% of a core and 0.2 GiB idle, 4% with 3 zones (checked with both clients 2026-12-15).
+  In lazy mode ships and transports do not run, a loaded zone never unloads, and `GetNPCByID` or `GetMobByID` in an unvisited zone returns nil.
+  Weather, instances, battlefields, and zoneline walks are not checked under `--lazy`. Use a full stack for those and for transport work.
   Name every zone the trial visits. A client cannot enter a zone that is not loaded.
   The memory, disk, and CPU guards refuse when a host is full.
   `--from <snapshot>` or `--from trial` picks the starting state. `local N snapshot save <name>` saves a prepared state for later holds.
