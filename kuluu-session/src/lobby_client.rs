@@ -499,21 +499,37 @@ impl LobbyHandle {
         tracing::info!(char_id, "lobby: 0x07 select sent");
 
         let mut ack = [0u8; 5];
-        let mut view_replied = false;
+        let mut view_prefix: Option<([u8; 4], usize)> = None;
         lobby_io("0x02 ack (data)", async {
-            tokio::select! {
-                read = self.data.read_exact(&mut ack) => {
-                    read.context("reading 0x07 ack on data port")?;
+            let data_read = self.data.read_exact(&mut ack);
+            tokio::pin!(data_read);
+            loop {
+                tokio::select! {
+                    read = &mut data_read => {
+                        read.context("reading 0x07 ack on data port")?;
+                        return Ok(());
+                    }
+                    ready = self.view.readable() => {
+                        ready?;
+                        // Readiness can be stale; only bytes count as a reply.
+                        let mut probe = [0u8; 4];
+                        match self.view.try_read(&mut probe) {
+                            Ok(n) => {
+                                view_prefix = Some((probe, n));
+                                return Ok(());
+                            }
+                            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+                            Err(err) => return Err(err.into()),
+                        }
+                    }
                 }
-                _ = self.view.readable() => view_replied = true,
             }
-            Ok(())
         })
         .await?;
-        if view_replied {
+        if let Some((prefix, n)) = view_prefix {
             // A refusal arrives on the view socket and the data port never
             // acknowledges, so waiting for the ack would only time out.
-            return Err(read_view_refusal(&mut self.view, "select").await);
+            return Err(read_view_refusal(&mut self.view, prefix, n, "select").await);
         }
         if ack[0] != DATA_RESP_SELECT_ACK {
             bail!("expected 0x02 ack after view select, got {ack:?}");
@@ -1020,10 +1036,22 @@ impl LobbyRefusal {
 
 /// The error a view reply that arrived instead of the data-port ack becomes:
 /// the server's refusal when it is an error frame, else a protocol error.
-async fn read_view_refusal(stream: &mut TcpStream, stage: &str) -> anyhow::Error {
-    let mut size_bytes = [0u8; 4];
-    if let Err(err) = stream.read_exact(&mut size_bytes).await {
-        return anyhow::Error::from(err).context(format!("{stage}: reading the view reply"));
+async fn read_view_refusal(
+    stream: &mut TcpStream,
+    mut size_bytes: [u8; 4],
+    have: usize,
+    stage: &str,
+) -> anyhow::Error {
+    if have == 0 {
+        return anyhow::anyhow!("{stage}: the lobby closed the view socket");
+    }
+    let rest_of_size = lobby_io("view reply", async {
+        stream.read_exact(&mut size_bytes[have..]).await?;
+        Ok(())
+    })
+    .await;
+    if let Err(err) = rest_of_size {
+        return err.context(format!("{stage}: reading the view reply"));
     }
     let size = u32::from_le_bytes(size_bytes) as usize;
     if size != VIEW_REPLY_ERROR_SIZE {
@@ -1032,8 +1060,13 @@ async fn read_view_refusal(stream: &mut TcpStream, stage: &str) -> anyhow::Error
         );
     }
     let mut rest = [0u8; VIEW_REPLY_ERROR_SIZE - 4];
-    if let Err(err) = stream.read_exact(&mut rest).await {
-        return anyhow::Error::from(err).context(format!("{stage}: reading the error reply"));
+    let read = lobby_io("view error reply", async {
+        stream.read_exact(&mut rest).await?;
+        Ok(())
+    })
+    .await;
+    if let Err(err) = read {
+        return err.context(format!("{stage}: reading the error reply"));
     }
     match decode_view_error(&rest, stage) {
         Ok(refusal) => {
