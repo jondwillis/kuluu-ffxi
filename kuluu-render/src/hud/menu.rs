@@ -1865,9 +1865,29 @@ fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// The Job Points list keeps the Status rows that opened it drawn.
+fn retained_progression_status(stack: &MenuStack) -> Option<PaneView> {
+    let top = stack.current()?;
+    if !matches!(
+        top.kind,
+        MenuKind::Provided {
+            route: super::menu_navigation::MenuRoute::Progression,
+            ..
+        }
+    ) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    (level.kind == MenuKind::Status).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     retained_currency_status(stack)
+        .or_else(|| retained_progression_status(stack))
         .or_else(|| retained_friend_list(stack))
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_root_backdrop(stack, dynamic))
