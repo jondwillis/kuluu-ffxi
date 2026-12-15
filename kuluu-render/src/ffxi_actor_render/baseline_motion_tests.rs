@@ -235,3 +235,61 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         0
     );
 }
+
+/// The baseline pose of `loaded` after a few pose passes in `state`, with the body clip the queue
+/// holds. With `clips` false the actor has no clips, so its queue stays empty and the pose is the
+/// bind pose.
+fn installed_baseline_pose(
+    loaded: &LoadedActor,
+    state: PoseState,
+    clips: bool,
+) -> (Vec<Mat4>, Vec<String>) {
+    let mut actor = make_render_actor(loaded, 0, Vec::new(), 1, 0.0, 1.0);
+    if !clips {
+        actor.animations = Arc::new(Vec::new());
+        actor.battle_clips = Arc::new(Vec::new());
+    }
+    actor.apply_motion_producer(MotionProducer::Baseline);
+    assert!(
+        actor.baseline_rejection().is_none(),
+        "baseline admits {state:?}"
+    );
+    actor.inputs = inputs_for_pose(state, false);
+    for sequence in 1..=6 {
+        step(&mut actor, sequence);
+    }
+    assert_no_native_layers(&actor);
+    (actor.world_pose().to_vec(), body_clips(&actor))
+}
+
+#[test]
+fn installed_bee_and_hume_idle_and_run_leave_the_bind_pose() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let bee = load_npc(&root, 1572).expect("load bee candidate model");
+    let hume = load_pc(&root, 1, false, &[], None, None, None).expect("load Hume M");
+    for (name, loaded) in [("bee", &bee), ("Hume M", &hume)] {
+        let (bind, none) = installed_baseline_pose(loaded, PoseState::Idle, false);
+        assert!(none.is_empty(), "{name}: no clips request nothing");
+        for state in [PoseState::Idle, PoseState::Run] {
+            let (pose, body) = installed_baseline_pose(loaded, state, true);
+            assert!(
+                !body.is_empty(),
+                "{name} {state:?}: the queue holds a body clip"
+            );
+            assert_eq!(pose.len(), bind.len());
+            assert!(pose.iter().all(Mat4::is_finite), "{name} {state:?}");
+            let moved = pose
+                .iter()
+                .zip(&bind)
+                .filter(|(posed, rest)| !posed.abs_diff_eq(**rest, 1e-3))
+                .count();
+            assert!(
+                moved > pose.len() / 4,
+                "{name} {state:?} ({body:?}): only {moved} of {} joints left the bind pose",
+                pose.len()
+            );
+        }
+    }
+}
