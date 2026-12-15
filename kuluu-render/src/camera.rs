@@ -537,11 +537,6 @@ impl ViewFov {
     /// 6 × 60 = **360 focal per second** at any refresh rate (`tick` is `delta_secs × 60`, M29).
     pub const FOCAL_STEP_PER_TICK: f32 = 6.0;
 
-    /// The focal length the reference holds on entering the own Mog House: projection m22 1.5104
-    /// at 1280x720 (543.75 px) against the 350 outdoor start. It stays after a zone change, as
-    /// every zoom does.
-    pub const MOG_HOUSE_FOCAL: f32 = 290.0;
-
     /// `1/60 s` ticks the mouse-wheel accumulator owes per notch. Retail owes 2 game frames per
     /// notch (`FFXiMain.dll retail-2026-09` RVA `0x25E210`: `acc += notches * 2`, fed by the raw
     /// zDelta/120 at RVA `0x1DD8`), draining one per rendered frame (RVA `0x25E240`), and each frame

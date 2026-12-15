@@ -289,7 +289,6 @@ pub fn reset_interaction_flags_on_zone_change(
     mut target: ResMut<Target>,
     mut rest: ResMut<kuluu_render::combat_stance::RestStance>,
     mut chase: ResMut<ChaseCamera>,
-    view_fov: Option<ResMut<kuluu_render::ViewFov>>,
 ) {
     let zone = state.snapshot.zone_id;
     let switched = matches!(*prev_zone, Some(p) if p != zone);
@@ -325,9 +324,6 @@ pub fn reset_interaction_flags_on_zone_change(
         }
     }
     chase.snap_to_anchor = true;
-    if let Some(mut fov) = view_fov.filter(|_| state.snapshot.myroom.is_some()) {
-        fov.focal_length = kuluu_render::ViewFov::MOG_HOUSE_FOCAL;
-    }
     // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
     if switched {
         chase.seat_rise = 0.0;

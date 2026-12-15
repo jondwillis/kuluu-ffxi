@@ -399,11 +399,12 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.24.25",
+   "status": "different",
+   "bead": "kuluu-next-ray3",
    "evidence": "docs/mog-house-job-change-effect-observations-20261214.json (reference) and docs/kuluu-only-checks-f3aa-w17-20261214.json (Kuluu, batch 6 build) ; docs/mog-house-job-change-moogle-motion-20261215.json (live off-axis reference confirmation, implement-9e1d-w4) ; docs/mog-house-camera-framing-observations-20261215.json (framing paired at rest, implement-9e1d-w5)",
-   "reason": "Kuluu plays the job-change effect (ring, light pillar, bubbles, player hidden about 3 s, fade-in, total about 5.3 s; reference 4.6-6 s) with the Moogle unmoving, as the reference does (docs/mog-house-job-change-moogle-motion-20261215.json). The own Mog House zone-in camera now seats 3.0 behind and 1.0 above the anchor at focal 290, as the reference reads, and the rest frames match (carpet edge, beams, mantel placement). The effect frames were not re-captured at the new camera.",
-   "identity": "november"
+   "reason": "Kuluu plays the job-change effect (ring, light pillar, bubbles, player hidden about 3 s, fade-in, total about 5.3 s; reference 4.6-6 s) with the Moogle unmoving, as the reference does (docs/mog-house-job-change-moogle-motion-20261215.json). The own Mog House zone-in camera now seats 3.0 behind and 1.0 above the anchor as the reference reads (docs/mog-house-camera-framing-observations-20261215.json). The reference frames were read at focal 290, Shadecheck's saved zoom, against Kuluu's 350, so the frames differ in size by about 18%. kuluu-next-ray3 owns restoring the saved zoom; the row stays different until a paired frame at equal focal.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
