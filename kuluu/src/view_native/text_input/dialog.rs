@@ -499,6 +499,8 @@ mod plugin_tests {
                 sub_map: 0,
             });
         }
+        // Arrive before the menu opens: a zone change closes open windows.
+        app.update();
         if with_model {
             app.add_plugins(CommandMenuModelPlugin::default());
             app.configure_sets(

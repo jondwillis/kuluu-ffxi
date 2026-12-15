@@ -52,6 +52,26 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         },
     },
     Command {
+        names: &["linkshellmes"],
+        set: CommandSet::Retail,
+        usage: "[set <text>]",
+        summary: "show the linkshell message",
+        handler: |c| SlashOutcome::LinkshellMessage {
+            slot: 0,
+            line: c.line.to_owned(),
+        },
+    },
+    Command {
+        names: &["linkshell2mes"],
+        set: CommandSet::Retail,
+        usage: "[set <text>]",
+        summary: "show the second linkshell message",
+        handler: |c| SlashOutcome::LinkshellMessage {
+            slot: 1,
+            line: c.line.to_owned(),
+        },
+    },
+    Command {
         names: &["assistj"],
         set: CommandSet::Retail,
         usage: "<text>",

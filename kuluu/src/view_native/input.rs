@@ -2689,7 +2689,8 @@ pub fn note_server_reposition_system(
 /// does not warp from origin.
 pub fn apply_self_prediction_system(
     mut prediction: ResMut<LocalPlayerPrediction>,
-    cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
+    cadence: Option<ResMut<kuluu_render::scene::SelfMotionCadence>>,
+    intent: Option<Res<kuluu_render::combat_stance::SelfMoveIntent>>,
     mut q_self: Query<
         (
             &mut kuluu_render::PrevRenderPos,
@@ -2715,10 +2716,14 @@ pub fn apply_self_prediction_system(
     if teleported || (prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO) {
         prev.0 = target;
         curr.0 = target;
-    } else if cadence
-        .as_ref()
-        .is_none_or(|cadence| !cadence.enabled || cadence.advanced)
-    {
+    } else if let Some(mut cadence) = cadence.filter(|cadence| cadence.enabled) {
+        if cadence.advanced {
+            prev.0 = curr.0;
+            curr.0 = target;
+            let requested = intent.map_or(bevy::math::Vec2::ZERO, |intent| intent.travel);
+            cadence.record(bevy::math::Vec2::new(target.x, target.z), requested);
+        }
+    } else {
         prev.0 = curr.0;
         curr.0 = target;
     }
