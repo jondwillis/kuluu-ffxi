@@ -132,6 +132,8 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
    On a shard conflict at merge, keep both sides' rows.
    Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
    Without the check, record `Build: <path>` and `Next check: <command>`.
+   A landed Bead that stays open after its check gets a note `<actor> <YYYY-MM-DD> landed check ...` with the reason.
+   `next_batch.py` then leaves it out of the landed list until a newer commit cites it.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
 Launch it when the observation is missing, stale against the pin, or too thin to implement from.

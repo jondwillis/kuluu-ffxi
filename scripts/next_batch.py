@@ -530,7 +530,8 @@ def main(argv=None):
                                          actor, census_wait.live_lease_owners()))
 
     if args.mode == 'implement':
-        landed = [item for item in scorecard.landed_queue(scorecard.cited_beads(), records, rows)
+        cited = scorecard.cited_beads()
+        landed = [item for item in scorecard.landed_queue(cited, records, rows, scorecard.commit_dates(cited))
                   if within(item, args.parent)]
         free = [item for item in landed if item['assignee'] in ('', actor)]
         print(f'Landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites; '
