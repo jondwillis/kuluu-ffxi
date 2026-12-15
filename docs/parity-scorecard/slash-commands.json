@@ -1643,11 +1643,10 @@
   {
    "family": "slash-commands",
    "scenario": "/breakli, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients print no chat line and open no menu for /breakli.",
    "identity": "november"
   },
   {
@@ -1661,11 +1660,10 @@
   {
    "family": "slash-commands",
    "scenario": "/breaklinkshell, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients print no chat line and open no menu for /breaklinkshell.",
    "identity": "november"
   },
   {
@@ -1815,11 +1813,10 @@
   {
    "family": "slash-commands",
    "scenario": "/ls2mes with no argument and slot 2 empty",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
-   "reason_class": "needs-fix",
-   "reason": "With slot 2 empty, the reference reported that no linkshell item was equipped. Kuluu displayed an unsupported-command line. Packet behavior is outside this paired observation.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients print 'No linkshell items equipped.' in mode 123 with slot 2 empty and a shell in slot 1.",
    "identity": "november"
   },
   {
@@ -1833,11 +1830,10 @@
   {
    "family": "slash-commands",
    "scenario": "/makeli, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients print no chat line and open no menu for /makeli.",
    "identity": "november"
   },
   {
@@ -1851,11 +1847,10 @@
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients print no chat line and open no menu for /makelinkpearl.",
    "identity": "november"
   },
   {

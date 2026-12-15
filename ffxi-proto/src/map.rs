@@ -15,6 +15,8 @@ pub mod c2s {
     pub const LINKSHELL_CREATE_PEARL: u16 = 0x0C3;
     pub const LINKSHELL_ITEM: u16 = 0x0C4;
     pub const LINKSHELL_SLOT_REQUEST: u16 = 0x0E1;
+    /// Stores the shell message; the server answers with s2c 0x0CC.
+    pub const LINKSHELL_SET_MESSAGE: u16 = 0x0E2;
 
     // GP_CLI_COMMAND_CLISTATUS, vendor/server/src/map/packets/c2s/0x061_clistatus.h.
     // Requests the local player's status block; the server answers with
@@ -857,6 +859,9 @@ pub mod s2c {
 
     // GP_SERV_COMMAND_GROUP_CHECKID: the party id, [`crate::decode::GroupCheckId`].
     pub const GROUP_CHECKID: u16 = 0x0E1;
+
+    // The linkshell message, [`crate::decode::LinkshellMessage`].
+    pub const LINKSHELL_MESSAGE: u16 = 0x0CC;
 
     // GP_SERV_COMMAND_BALLISTA, [`crate::decode::BallistaPacket`].
     pub const BALLISTA: u16 = 0x0E6;

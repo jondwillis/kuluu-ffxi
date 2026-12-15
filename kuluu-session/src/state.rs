@@ -927,6 +927,9 @@ pub struct SessionState {
     #[serde(default)]
     pub party_member_list: PartyMemberList,
     pub linkshell_roster: LinkshellRoster,
+    /// A `/lsmes` request awaits its s2c 0x0CC answer. Other 0x0CC packets print nothing.
+    #[serde(skip)]
+    pub linkshell_message_wanted: bool,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
     pub player_search: PlayerSearch,
@@ -2451,6 +2454,8 @@ impl SessionState {
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
             | AgentEvent::PartyMemberListRequested
+            | AgentEvent::LinkshellMessageRequested
+            | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
             AgentEvent::TradeRequested { .. }
@@ -3059,6 +3064,14 @@ pub enum AgentEvent {
     /// vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp) packets.
     PartyTableReset {
         members: Vec<ffxi_proto::decode::GroupTblEntry>,
+    },
+
+    /// A `/lsmes` request left the client; the next linkshell message prints.
+    LinkshellMessageRequested,
+
+    /// s2c 0x0CC: the linkshell message. It prints only after a request.
+    LinkshellMessage {
+        message: ffxi_proto::decode::LinkshellMessage,
     },
 
     /// A Member List request left the client. Rows of an earlier request no
@@ -4435,6 +4448,19 @@ pub enum AgentCommand {
     /// Create a linkpearl from the shell equipped as No.1, or as No.2 when `second` (c2s 0x0C3).
     LinkshellCreatePearl {
         second: bool,
+    },
+
+    /// Ask for the message of the shell at inventory `index`, equipped as No.1
+    /// (c2s 0x0E1). The reply prints as the `/lsmes` lines.
+    LinkshellMessage {
+        index: u8,
+    },
+
+    /// Store `text` as the message of the shell at inventory `index`,
+    /// equipped as No.1 (c2s 0x0E2). The reply prints as the `/lsmes` lines.
+    LinkshellSetMessage {
+        index: u8,
+        text: String,
     },
 
     /// Give the named member of the No.1 linkshell a new item kind (c2s 0x077).

@@ -143,11 +143,10 @@
   {
    "family": "communication",
    "scenario": "Equipped linkshell: read the stored message with /lsmes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17); artifacts/parity-survey-61fc/w6/notes.md and pairs/c-ls06n.png; docs/linkshell-observations.md",
-   "reason_class": "needs-fix",
-   "reason": "With the shell equipped, the reference displayed its stored message. Kuluu reported that the message command was unsupported.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients send the message request and print '[1]< Surveyls: <poster> >' then '<text> (2026, Dec. 15 h:mm:ss)' in chat mode 205; '/lsmes set text' prints the same two lines.",
    "identity": "november"
   },
   {

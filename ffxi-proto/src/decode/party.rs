@@ -359,6 +359,63 @@ impl GroupCheckId {
     }
 }
 
+/// s2c 0x0CC: the message of a linkshell. The server sends it after c2s 0x0E1
+/// and 0x0E2, and the reference prints it for `/lsmes` (reference capture,
+/// pin 4cb22de, game 30261102_0). Body layout from that capture: flags u32 at
+/// 0, the message text at 4 (128 bytes), the post time as a Unix time at 132,
+/// the poster's name at 136 (16 bytes), a u32 at 152, and the shell name at
+/// 156 (16 bytes) in the packing of an item's name field.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct LinkshellMessage {
+    pub message: String,
+    pub posted_unix: u32,
+    pub poster: String,
+    /// The shell name; `None` when the encoded name is malformed or empty.
+    pub shell: Option<String>,
+}
+
+impl LinkshellMessage {
+    pub const BODY_LEN: usize = 172;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::BODY_LEN {
+            return Err(DecodeError::Truncated(Self::BODY_LEN, body.len()));
+        }
+        let text = |range: std::ops::Range<usize>| {
+            let field = &body[range];
+            let end = field.iter().position(|b| *b == 0).unwrap_or(field.len());
+            String::from_utf8_lossy(&field[..end]).into_owned()
+        };
+        Ok(Self {
+            message: text(4..132),
+            posted_unix: u32::from_le_bytes(body[132..136].try_into().unwrap()),
+            poster: text(136..152),
+            shell: crate::linkshell_name::decode_present(&body[156..172]),
+        })
+    }
+}
+
+#[cfg(test)]
+mod linkshell_message_tests {
+    use super::*;
+
+    #[test]
+    fn linkshell_message_decodes_the_reference_capture_layout() {
+        let mut body = vec![0u8; LinkshellMessage::BODY_LEN];
+        body[0..4].copy_from_slice(&0x0670u32.to_le_bytes());
+        body[4..15].copy_from_slice(b"fourth line");
+        body[132..136].copy_from_slice(&1_797_346_311u32.to_le_bytes());
+        body[136..145].copy_from_slice(b"Surveyref");
+        body[156..163].copy_from_slice(&[0xb5, 0x54, 0x96, 0x15, 0x93, 0x13, 0xfc]);
+        let decoded = LinkshellMessage::decode(&body).unwrap();
+        assert_eq!(decoded.message, "fourth line");
+        assert_eq!(decoded.posted_unix, 1_797_346_311);
+        assert_eq!(decoded.poster, "Surveyref");
+        assert_eq!(decoded.shell.as_deref(), Some("Surveyls"));
+        assert!(LinkshellMessage::decode(&body[..100]).is_err());
+    }
+}
+
 #[cfg(test)]
 mod party_attrs_tests {
     use super::*;
