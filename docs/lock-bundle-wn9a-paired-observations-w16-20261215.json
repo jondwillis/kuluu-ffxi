@@ -7,7 +7,7 @@
     "label": "synthetic provider (not LSB-produced behaviour)",
     "actors": "implement-e684-w16",
     "pair": "jwref1102 (reference, control port 54320) and jwnat1102 (Kuluu, key-drive 54303)",
-    "evidence_dir": "build/implement-e684-w16/ (git-ignored scratch)"
+    "evidence_dir": "artifacts/wn9a-trove-e684w16 (published)"
   },
   "blocks": {
     "B4_chest_open_tiers": "matched: tier lines 1-4 and chest looks (969, 2426) same text in both clients",
