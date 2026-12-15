@@ -564,6 +564,7 @@ mod tests {
             app.add_plugins(bevy::state::app::StatesPlugin)
                 .init_state::<AppPhase>()
                 .init_resource::<Time>()
+                .init_resource::<Time<Real>>()
                 .init_resource::<SceneState>()
                 .init_resource::<EventLog>()
                 .init_resource::<LoginErrorMsg>()
