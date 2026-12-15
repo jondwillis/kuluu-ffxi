@@ -2425,6 +2425,7 @@ impl SessionState {
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
@@ -2927,6 +2928,12 @@ pub enum AgentEvent {
         key: [u8; 4],
         zone_id: u16,
         zone_dat: bool,
+    },
+
+    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// player. The session sends it with the c2s 0x100 request, not on the server reply.
+    JobChangeEffectStart {
+        player_id: u32,
     },
 
     /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on

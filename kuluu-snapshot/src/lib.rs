@@ -221,7 +221,8 @@ pub use self_chat::*;
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
 // v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
 // v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
-pub const PROTOCOL_VERSION: u32 = 129;
+// v130: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
+pub const PROTOCOL_VERSION: u32 = 130;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3582,6 +3583,13 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
+    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// `player_id` when it sends the request, before the server answers
+    /// (docs/mog-house-job-change-effect-observations-20261214.json).
+    JobChangeEffectStarted {
+        player_id: u32,
+    },
+
     VanaTimeSynced {
         game_time: u32,
     },
@@ -3950,7 +3958,6 @@ mod tests {
         assert_eq!(flags.word_12c(), 0x20_0000);
     }
 
-    /// An actor without an entry reads every bit clear.
     #[test]
     fn deferred_task_sets_its_word_bits_until_event_end() {
         let mut flags = EventActorFlags::default();
@@ -3960,6 +3967,7 @@ mod tests {
         assert_eq!(flags.word_120(), 0);
     }
 
+    /// An actor without an entry reads every bit clear.
     #[test]
     fn event_actor_flags_of_defaults_to_clear() {
         let snapshot = SceneSnapshot {
@@ -4590,7 +4598,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 129;
+        const VERSION: u32 = 130;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
