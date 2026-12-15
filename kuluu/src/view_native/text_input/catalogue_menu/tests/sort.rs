@@ -1134,4 +1134,28 @@ pub(super) fn canonical_catalogues_project_real_rows_refuse_mp_and_preserve_targ
         "Job traits are always active."
     );
     assert!(rx.try_recv().is_err());
+    // Ranged Atk. with the player as the current target refuses on the
+    // category menu and starts no target step.
+    press(&mut app, Key::Escape);
+    for _ in 0..3 {
+        press(&mut app, Key::ArrowDown);
+    }
+    app.world_mut().insert_resource(Target { id: Some(7) });
+    let categories = kind(&app);
+    let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+        panic!()
+    };
+    assert_eq!(stack.current().unwrap().cursor, 3);
+    press(&mut app, Key::Enter);
+    assert_eq!(kind(&app), categories);
+    assert_eq!(
+        app.world()
+            .resource::<SceneState>()
+            .local_toasts
+            .last()
+            .unwrap()
+            .text,
+        "You must specify a valid target."
+    );
+    assert!(rx.try_recv().is_err());
 }
