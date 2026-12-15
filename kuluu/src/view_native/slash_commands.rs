@@ -6035,6 +6035,47 @@ pub(crate) mod tests {
         }
     }
 
+    /// A server-side engage sets the player's engaged status with no battle
+    /// target and no local /attack; the reference accepts /ws then.
+    #[test]
+    fn weaponskill_follows_the_server_engaged_status() {
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
+        let parse = |attack_stance: bool| {
+            parse_slash_with(
+                "/ws \"Fast Blade\" <t>",
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                Some(7),
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    attack_stance,
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            parse(true),
+            SlashOutcome::Command(AgentCommand::Action {
+                kind: ActionKind::Weaponskill { .. },
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse(false),
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                index: error_message::ONLY_DURING_BATTLE,
+                ..
+            })
+        ));
+    }
+
     /// /ws takes a skill name and the current-target token. A monster-only TP
     /// move shares no name space with the command, so it reports as unknown.
     #[test]
