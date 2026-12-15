@@ -5,6 +5,7 @@ import contextlib
 import json
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -20,6 +21,8 @@ COMPILING = {"build", "b", "check", "c", "test", "t", "clippy", "bench", "doc", 
 # they do not queue behind full builds.
 LIGHT = {"check", "c", "clippy"}
 DEFAULT_LIGHT_SLOTS = 2
+# Well inside the 30-minute worker lease TTL.
+LEASE_RENEW_PERIOD = 300.0
 BUILD_LANE = "build-slot"
 LIGHT_LANE = "check-slot"
 
@@ -172,8 +175,29 @@ def mark_building(environment):
         marker = host_capacity.building(environment.get("BEADS_ACTOR", ""))
     except Exception:  # A capacity failure must never block a build.
         marker = contextlib.nullcontext()
-    with marker:
-        yield
+    stop = threading.Event()
+    try:
+        threading.Thread(target=_renew_leases, args=(environment.get("BEADS_ACTOR", ""), stop),
+                         daemon=True).start()
+    except Exception:  # Renewal is best effort.
+        pass
+    try:
+        with marker:
+            yield
+    finally:
+        stop.set()
+
+
+def _renew_leases(actor, stop):
+    """Renew the actor's leases every `LEASE_RENEW_PERIOD` seconds until `stop`, so a long build keeps them."""
+    if not actor:
+        return
+    while not stop.wait(LEASE_RENEW_PERIOD):
+        try:
+            import lease
+            lease.renew_owned(actor)
+        except BaseException:  # A lease failure must never affect the build.
+            pass
 
 
 @contextlib.contextmanager
