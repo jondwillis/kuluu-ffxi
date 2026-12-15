@@ -1,0 +1,14 @@
+{
+ "name": "combat-rdm5-after-ws-kill-status",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "f6s0.19 e684-w30: after Fast Blade kill both idle (status 0); engage via /attack gave status 1 on both",
+ "recorded_at": 1797341892,
+ "ref": {
+  "player.status": 0
+ },
+ "ref_missing": []
+}

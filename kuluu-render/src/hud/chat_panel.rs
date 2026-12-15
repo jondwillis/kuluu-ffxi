@@ -604,7 +604,10 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // A third party's hits and misses (40, 41) were Battle lines and keep
         // the battle colour; their colour was not observed.
         // The starts-casting (52) and ability-use (65) lines keep it too.
-        Some(40 | 41 | 52 | 65) => ACTION_TEXT_COLOR,
+        // The player's own starts casting on a monster (50) and weapon-skill
+        // readies (110) draw the same yellow as 52
+        // (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json).
+        Some(40 | 41 | 50 | 52 | 65 | 110) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => OWN_DEFEAT_COLOR,
