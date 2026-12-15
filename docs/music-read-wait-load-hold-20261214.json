@@ -1,0 +1,35 @@
+{
+  "title": "0x9A MUSICREADWAIT holds an event for the music load a song change starts",
+  "bead": "kuluu-next-f6s0.18.69",
+  "evidence_class": "reference observation",
+  "reference": {
+    "pin": "4cb22de",
+    "game": "30261102_0",
+    "profile": "baseline (30 fps frame-rate divisor 2, audio no-device)",
+    "server": "local LSB slot 0",
+    "character": "Surveyref (charid 9)",
+    "observed": "2026-12-14 by implement-f3aa-w11"
+  },
+  "scenario": "Southern San d'Oria (zone 230) event 908, Kipopo (17719381, index 85). Staging: !addkeyitem 1052, char var sayItWithAHandbagCS=1, show the torn patches (row 1), accept the repair (row 1), then Enter on the materials line.",
+  "bytecode": "Kipopo block after the materials line: 0x2B MESSAGE, 0x23 MESWAIT, 0x66 tlk1, 0x1C WAIT, 0x45 fdo1 on the player, 0x1C WAIT, 0x52, 0x46, 0x5C slot 0 and 0x5C slot 1 to the zone song (107), 0x9A, 0x45 fdi1, 0x20, 0x21.",
+  "method": "A read-only control-port Lua frame observer logged changes of the music-load words the 0x9A handler (0x100b6df0) tests: requested song 0x10464af4 and loaded song 0x10464af0. Raw frames came from the control capture call every 0.1-0.2 s. xi.clock runs 120.34 s behind the host monotonic clock; times below are seconds after the Enter.",
+  "observations": {
+    "song_loads": [
+      {"from": 107, "to": 159, "frames": 38},
+      {"from": 159, "to": 151, "frames": 38},
+      {"from": 151, "to": 107, "frames": 38}
+    ],
+    "load_seconds_at_30fps": 1.27,
+    "closing_fade": {
+      "fade_out_starts": 1.3,
+      "black_from": 2.24,
+      "song_107_requested": 2.06,
+      "song_107_loaded": 3.37,
+      "fade_in_starts": 3.55,
+      "fade_in_done": 4.6,
+      "status_4_until": 5.4
+    }
+  },
+  "contract": "A song change starts a music load of 38 frames at the 30 fps baseline (1.27 s). 0x9A yields in place while the requested song differs from the loaded one, then advances. The same song set again starts no load.",
+  "limits": "Kuluu does not know the song playing at event start, so it starts a load only when a song the event set before changes. Load length at other frame rates is not observed."
+}
