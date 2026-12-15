@@ -1,4 +1,6 @@
-use crate::particle_gen::{LINKED_DATA_SOUND, OPCODE_END, OPCODE_STANDARD_SETUP, SIZE_WORDS_MASK};
+use crate::particle_gen::{
+    GENERATOR_HEADER_LEN, LINKED_DATA_SOUND, OPCODE_END, OPCODE_STANDARD_SETUP, SIZE_WORDS_MASK,
+};
 use crate::{DatError, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,11 +18,10 @@ impl Generator {
     }
 
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Option<Self>> {
-        const HEADER_LEN: usize = 0x80;
-        if body.len() < HEADER_LEN {
+        if body.len() < GENERATOR_HEADER_LEN {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
-                needed: HEADER_LEN,
+                needed: GENERATOR_HEADER_LEN,
                 available: body.len(),
             });
         }
@@ -142,11 +143,10 @@ impl Generator {
     // (sec1 op 0x01) carries the config word (camFollow bit), the linked model id
     // and the base position; the chunk-body attachment nibble is body[0] & 0x0F.
     pub fn parse_cloud_generator(name: [u8; 4], body: &[u8]) -> Result<Option<CloudGeneratorDef>> {
-        const HEADER_LEN: usize = 0x80;
-        if body.len() < HEADER_LEN {
+        if body.len() < GENERATOR_HEADER_LEN {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
-                needed: HEADER_LEN,
+                needed: GENERATOR_HEADER_LEN,
                 available: body.len(),
             });
         }
@@ -309,11 +309,10 @@ impl Generator {
     /// scale/tint a billboard emitter needs. Its misses are that narrow intent, not coverage
     /// gaps, and counting them would double every initializer block in the stream.
     pub fn parse_particle_emitter(body: &[u8]) -> Result<Option<ParticleEmitter>> {
-        const HEADER_LEN: usize = 0x80;
-        if body.len() < HEADER_LEN {
+        if body.len() < GENERATOR_HEADER_LEN {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
-                needed: HEADER_LEN,
+                needed: GENERATOR_HEADER_LEN,
                 available: body.len(),
             });
         }
@@ -444,11 +443,10 @@ impl Generator {
     const LINKED_DATA_MODEL: u8 = 0x0B;
 
     pub fn parse_model_spawn(body: &[u8]) -> Result<Option<ModelSpawnDef>> {
-        const HEADER_LEN: usize = 0x80;
-        if body.len() < HEADER_LEN {
+        if body.len() < GENERATOR_HEADER_LEN {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
-                needed: HEADER_LEN,
+                needed: GENERATOR_HEADER_LEN,
                 available: body.len(),
             });
         }
@@ -571,11 +569,10 @@ impl Generator {
     const LINKED_DATA_POINT_LIGHT: u8 = 0x47;
 
     pub fn parse_point_light(body: &[u8]) -> Result<Option<PointLightDef>> {
-        const HEADER_LEN: usize = 0x80;
-        if body.len() < HEADER_LEN {
+        if body.len() < GENERATOR_HEADER_LEN {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
-                needed: HEADER_LEN,
+                needed: GENERATOR_HEADER_LEN,
                 available: body.len(),
             });
         }

@@ -410,3 +410,55 @@ fn only_spell_and_item_completions_run_task_graphs() {
         );
     }
 }
+
+/// The record shape of the installed Cure IV and Stoneskin completions: `main` blocks on the
+/// caster's `shwh`, which blocks on the global 60-unit `wash`, then links `tgt0`, whose `mdam`
+/// link carries the damage callback. `tgt0` links `mdam` at unit `mdam_at`.
+fn spell_completion(mdam_at: u16) -> RoutineTasks {
+    graph(&[
+        (
+            *b"main",
+            vec![
+                marker(*b"strt", 0),
+                blocking(*b"shwh", 2),
+                marker(*b"snd!", 1),
+                marker(*b"lbl!", 1),
+                link(*b"tgt0", 3),
+                marker(*b"nxt!", 189),
+                end(),
+            ],
+        ),
+        (
+            *b"shwh",
+            vec![
+                marker(*b"strt", 0),
+                link(*b"eis4", 1),
+                blocking(*b"wash", 0),
+                end(),
+            ],
+        ),
+        (*b"wash", vec![marker(*b"lock", 60), end()]),
+        (
+            *b"tgt0",
+            vec![marker(*b"srn2", mdam_at), link(*b"mdam", 14), end()],
+        ),
+        (*b"mdam", vec![marker(*b"dam!", 0), end()]),
+    ])
+}
+
+/// The reference advances routines two units per rendered frame. Its traces show the damage
+/// callback on the 133rd routine pass for Cure IV and the 95th for Stoneskin, counting the creation
+/// pass (`docs/battle-log-release-damage-callback-e684-w31-20261215.json`, rows Cure IV #2 and
+/// Stoneskin #1: routines start at frames 301 and 1379, `mdam` runs at 433 and 1473). The END,
+/// disposal and destruction passes of `wash` and `shwh` supply the hand-off between each blocking
+/// child and its caller, so the task graph reaches the same passes without an added delay.
+#[test]
+fn spell_completions_reach_the_damage_callback_on_the_reference_pass() {
+    for (spell, mdam_at, reference_pass) in [("Cure IV", 196, 133), ("Stoneskin", 120, 95)] {
+        let mut tasks = spell_completion(mdam_at);
+        let pass = (1..=400)
+            .find(|_| ids(tasks.tick(2.0)).contains(b"dam!"))
+            .unwrap_or_else(|| panic!("{spell}: mdam runs"));
+        assert_eq!(pass, reference_pass, "{spell}");
+    }
+}
