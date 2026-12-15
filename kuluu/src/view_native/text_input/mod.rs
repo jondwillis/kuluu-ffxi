@@ -68,7 +68,9 @@ pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
 mod dialog;
+mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
+pub use window_lock::WindowLockPlugin;
 
 mod event_map;
 pub use event_map::event_map_sync_system;
@@ -1647,7 +1649,9 @@ fn gather_sub_target_entities(
                         && self_allegiance.is_some_and(|a| e.char_flags.allegiance & 7 != a)),
                 is_npc: matches!(e.kind, EntityKind::Npc),
                 is_own_pet: self_pet.is_some_and(|t| e.act_index == t),
-                is_dead: e.hp_pct == Some(0),
+                // A mob killed by the server keeps its last hp percent; its
+                // status byte (2 or 3) marks it dead.
+                is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
                 dist_sq: dx * dx + dy * dy + dz * dz,
                 bearing: (dx * cam_rx + dy * cam_ry)
                     .atan2(dx * cam_fx + dy * cam_fy)

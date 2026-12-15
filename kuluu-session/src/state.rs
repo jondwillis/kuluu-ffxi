@@ -5071,10 +5071,24 @@ impl ActionKind {
     /// (2 units per 34.2 ms frame), so it runs longer than the record's time:
     /// Stoneskin fills in 9.6 s and Cure IV in 3.4 s.
     fn spell_cast_ms(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
+        self.record_cast_ms_of(spell_id, dat_cast_ms)
+            .map(gauge_ms_for_cast_ms)
+    }
+
+    /// The spell record's cast time, before the gauge rate applies.
+    pub fn record_cast_ms(&self, dat_cast_ms: Option<u32>) -> Option<u32> {
+        match self {
+            ActionKind::CastMagic { spell_id, .. } => {
+                self.record_cast_ms_of(*spell_id, dat_cast_ms)
+            }
+            _ => None,
+        }
+    }
+
+    fn record_cast_ms_of(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
-            .map(gauge_ms_for_cast_ms)
     }
 }
 
