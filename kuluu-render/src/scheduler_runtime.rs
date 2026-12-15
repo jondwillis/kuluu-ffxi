@@ -8706,7 +8706,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn stopped_rotation_with_a_matching_interval_cannot_keep_publishing() {
-        const SELF_ID: u32 = 11;
+        use crate::test_support::SELF_ID;
         const FIRST_ANGLE: f32 = 30.0;
         const SECOND_ANGLE: f32 = -90.0;
         let mut app = App::new();
@@ -8841,7 +8841,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn turn_toward_uses_its_routine_target_instead_of_another_actions_target() {
-        const SELF_ID: u32 = 11;
+        use crate::test_support::SELF_ID;
         const STEP_DEGREES: f32 = 45.0;
         for has_target in [true, false] {
             let mut app = App::new();
@@ -12634,7 +12634,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn actor_transform_cues_place_the_actor_and_move_requests_do_not() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         let npc = spawn_tracked_actor(&mut app, NPC);
         let start = app.world().get::<Transform>(npc).unwrap().translation;
@@ -13199,7 +13199,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn actor_hide_cue_hides_the_entity_and_unhide_releases_it() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         let npc = spawn_tracked_actor(&mut app, NPC);
 
@@ -13337,7 +13337,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn cutscene_ended_releases_cutscene_hidden_models() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         app.init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, release_cutscene_actors);
@@ -13368,7 +13368,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn transpar_cue_inserts_the_fade_and_end_drops_it() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         app.init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, release_cutscene_actors);
