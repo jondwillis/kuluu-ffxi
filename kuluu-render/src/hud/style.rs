@@ -597,8 +597,9 @@ pub fn spawn_text<'a>(
     parent.spawn((marker, Text::new(""), text_font(size), TextColor(color)))
 }
 
-/// Detail rows in the tall item cards (equipment and item screens).
-pub const DETAIL_ROWS: usize = 10;
+/// Detail rows below the name in the tall item cards (equipment and item
+/// screens). The reference card holds 12 lines with the name.
+pub const DETAIL_ROWS: usize = 11;
 /// Detail rows in the compact cards (auction, check, delivery).
 pub const DETAIL_ROWS_COMPACT: usize = 8;
 

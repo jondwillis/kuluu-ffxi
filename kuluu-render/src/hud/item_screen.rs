@@ -1126,8 +1126,8 @@ pub(crate) fn update_item_screen(
 
     let focused_item = row_item_no(&rows, cursor);
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
-    let (detail_name, mut detail_rows) =
-        item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
+    let (detail_name, card, _) =
+        item_ui::focus_card(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
     let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
     let focused_instance = focused_slot
         .zip(focused_item)
@@ -1153,16 +1153,14 @@ pub(crate) fn update_item_screen(
         let line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
         (None, line.into_iter().collect())
     };
-    let has_second_page = !second_page.is_empty();
+    let has_second_page = card.has_second_page(style::DETAIL_ROWS, &second_page);
     let page = presentation.page.resolve(focused_instance, has_second_page);
-    let mut extra_rows = 0..0;
-    let mut summary_row = None;
-    if page == 1 {
-        let first = detail_rows.len().min(1);
-        detail_rows = item_detail::augment_page_rows(&detail_rows, second_page);
-        extra_rows = first..detail_rows.len();
-    } else if let Some(summary) = summary {
-        summary_row = Some(detail_rows.len());
+    let card_page = card.page(page, style::DETAIL_ROWS, second_page);
+    let extra_rows = card_page.extra.clone();
+    let mut summary_row = card_page.right_aligned;
+    let mut detail_rows = card_page.rows;
+    if let Some(summary) = summary.filter(|_| page == 0) {
+        summary_row = summary_row.or(Some(detail_rows.len()));
         detail_rows.push(format!("<{summary}>"));
     }
     for mut node in &mut presentation.continuation {

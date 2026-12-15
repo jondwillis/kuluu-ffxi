@@ -72,8 +72,22 @@ pub(crate) fn focus_detail_with_footer(
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
 ) -> (String, Vec<String>, Option<usize>) {
+    let (name, card, furnishing) = focus_card(item_no, focused_slot, snap, dat_root, icon_cache);
+    let footer = card.rows.len().checked_sub(1).filter(|_| furnishing);
+    (name, card.rows, footer)
+}
+
+/// The name and paged card text for a focused item, for the windows that
+/// page a long card. The flag is true for a furnishing.
+pub(crate) fn focus_card(
+    item_no: Option<u16>,
+    focused_slot: Option<(u8, u8)>,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> (String, item_detail::DetailCard, bool) {
     let Some(item_no) = item_no else {
-        return (NO_ITEM_PROMPT.to_string(), Vec::new(), None);
+        return (NO_ITEM_PROMPT.to_string(), Default::default(), false);
     };
     let dat = icon_cache
         .table(dat_root)
@@ -87,12 +101,8 @@ pub(crate) fn focus_detail_with_footer(
         .filter(|n| !n.is_empty())
         .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
         .unwrap_or_else(|| format!("Item #{item_no}"));
-    let rows = item_detail::detail_rows(&detail);
-    let footer = dat
-        .as_ref()
-        .and_then(|s| s.furnishing)
-        .and_then(|_| rows.len().checked_sub(1));
-    (name, rows, footer)
+    let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
+    (name, item_detail::detail_card(&detail), furnishing)
 }
 
 /// The focused item's DAT flags for its detail badges; 0 without an item.

@@ -15,6 +15,8 @@ pub struct ItemStatic {
 
     pub races_mask: u16,
     pub level: u16,
+    /// The `<Item Level:N>` value; 0 when the card prints no item-level row.
+    pub item_level: u8,
     /// A weapon's combat skill id; 0 for everything else.
     pub skill: u8,
 

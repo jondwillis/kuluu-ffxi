@@ -49,6 +49,7 @@ pub(crate) fn lookup_static(
         jobs_mask: s.jobs_mask,
         races_mask: s.races_mask,
         level: s.level as u16,
+        item_level: s.item_level,
         skill: s.skill,
         flags: s.flags,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
@@ -77,11 +78,43 @@ pub(crate) fn stack_size(table: Option<&ffxi_dat::item_dat::ItemTable>, item_no:
         .unwrap_or_else(|| ffxi_vocab::item_flags::stack_size(item_no) as u16)
 }
 
+/// The detail rows of every item card, in reference order. A window that
+/// pages a long card uses [`detail_card`] instead.
 pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
+    detail_card(detail).rows
+}
+
+/// One item's card text: the rows below the name, and where the description
+/// and the item-level row sit among them.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct DetailCard {
+    pub rows: Vec<String>,
+    /// The description lines. Only these move to the second page.
+    pub description: std::ops::Range<usize>,
+    /// The `<Item Level:N>` row, which is always last and drawn right-aligned.
+    pub item_level: Option<usize>,
+}
+
+/// One page of a [`DetailCard`], as a window draws it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct CardPage {
+    pub rows: Vec<String>,
+    /// The row a window draws right-aligned.
+    pub right_aligned: Option<usize>,
+    /// The instance lines (augments, escutcheon objectives) on this page.
+    pub extra: std::ops::Range<usize>,
+    /// The card has another page, so the window shows the page arrow.
+    pub continues: bool,
+}
+
+pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
     let mut rows = Vec::new();
     let Some(s) = &detail.static_ else {
         rows.push("(no item DAT — names only)".to_string());
-        return rows;
+        return DetailCard {
+            rows,
+            ..Default::default()
+        };
     };
 
     // Rare/Ex are badges beside the title, not a row (hud::detail_badges).
@@ -94,13 +127,15 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
             format_races(s.races_mask)
         ));
     }
+    let start = rows.len();
     rows.extend(
         s.description
             .lines()
             .map(|line| crate::ui_font::drawable_text(line).into_owned()),
     );
+    let description = start..rows.len();
     if equipment && s.skill != FISHING_SKILL {
-        rows.push(format!("Lv.{} {}", s.level, format_jobs(s.jobs_mask)));
+        rows.extend(jobs_lines(s.level, &format_jobs(s.jobs_mask)));
     }
     if let Some(line) = format_charge_line(detail) {
         rows.push(line);
@@ -110,17 +145,117 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
             rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
         }
     }
-    rows
+    let item_level = (equipment && s.item_level != 0).then(|| {
+        rows.push(format!("<Item Level:{}>", s.item_level));
+        rows.len() - 1
+    });
+    DetailCard {
+        rows,
+        description,
+        item_level,
+    }
 }
 
-/// The second page keeps the equipment header above the instance-specific lines.
-pub(crate) fn augment_page_rows(
-    rows: &[String],
-    lines: impl IntoIterator<Item = String>,
-) -> Vec<String> {
-    let mut out: Vec<String> = rows.iter().take(1).cloned().collect();
-    out.extend(lines);
-    out
+/// The widest level-and-jobs line. The reference card breaks
+/// "Lv.99 WAR/RDM/THF/PLD/DRK/BST/" (30 characters) before "BRD/".
+const JOBS_LINE_CHARS: usize = 32;
+
+/// The level-and-jobs text, broken after a `/` where a line would pass
+/// [`JOBS_LINE_CHARS`].
+fn jobs_lines(level: u16, jobs: &str) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut line = format!("Lv.{level} ");
+    for (i, job) in jobs.split('/').enumerate() {
+        let sep = if i == 0 { "" } else { "/" };
+        if i > 0 && line.chars().count() + sep.len() + job.chars().count() > JOBS_LINE_CHARS {
+            line.push('/');
+            lines.push(std::mem::take(&mut line));
+        } else {
+            line.push_str(sep);
+        }
+        line.push_str(job);
+    }
+    lines.push(line);
+    lines
+}
+
+impl DetailCard {
+    /// How many description lines the first page keeps when the card has
+    /// `capacity` rows below the name; `None` when every row fits.
+    fn first_page_description(&self, capacity: usize) -> Option<usize> {
+        if self.rows.len() <= capacity {
+            return None;
+        }
+        let fixed = self.rows.len() - self.description.len();
+        // With no right-aligned row the page arrow takes a line of its own.
+        let arrow = usize::from(self.item_level.is_none());
+        Some(capacity.saturating_sub(fixed + arrow))
+    }
+
+    pub fn has_second_page(&self, capacity: usize, extra: &[String]) -> bool {
+        !extra.is_empty() || self.first_page_description(capacity).is_some()
+    }
+
+    /// Page `page` (0 or 1) of the card. The second page repeats the
+    /// equipment header, then shows the description lines the first page
+    /// cut, then `extra`. Both pages end with the item-level row.
+    pub fn page(&self, page: usize, capacity: usize, extra: Vec<String>) -> CardPage {
+        let kept = self.first_page_description(capacity);
+        let continues = !extra.is_empty() || kept.is_some();
+        let cut = self.description.start + kept.unwrap_or(self.description.len());
+        let tail_end = self.item_level.unwrap_or(self.rows.len());
+        let mut rows: Vec<String>;
+        let mut extra_rows = 0..0;
+        if page == 0 || !continues {
+            rows = self.rows[..cut].to_vec();
+            rows.extend_from_slice(&self.rows[self.description.end..tail_end]);
+        } else {
+            rows = self.rows[..self.description.start].to_vec();
+            rows.extend_from_slice(&self.rows[cut..self.description.end]);
+            let start = rows.len();
+            rows.extend(extra);
+            extra_rows = start..rows.len();
+        }
+        let right_aligned = self.item_level.map(|row| {
+            rows.push(self.rows[row].clone());
+            rows.len() - 1
+        });
+        CardPage {
+            rows,
+            right_aligned,
+            extra: extra_rows,
+            continues,
+        }
+    }
+}
+
+impl CardPage {
+    /// The rows of a window that draws no separate page arrow: the arrow
+    /// follows the right-aligned row, or ends the card on a row of its own.
+    pub fn rows_with_arrow(&self) -> Vec<String> {
+        let mut rows = self.rows.clone();
+        if self.continues {
+            let arrow = crate::hud::chat_panel::PROMPT_MARKER;
+            match self.right_aligned.and_then(|row| rows.get_mut(row)) {
+                Some(row) => {
+                    row.push(' ');
+                    row.push_str(arrow);
+                }
+                None => rows.push(arrow.to_string()),
+            }
+        }
+        rows
+    }
+
+    /// The row a window right-aligns once [`Self::rows_with_arrow`] adds the
+    /// arrow.
+    pub fn right_aligned_with_arrow(&self) -> Option<usize> {
+        match self.right_aligned {
+            Some(row) => Some(row),
+            None if self.continues => Some(self.rows.len()),
+            None => None,
+        }
+    }
 }
 
 /// Which page of the focused item's description shows. The numpad Minus key
@@ -724,16 +859,22 @@ mod tests {
 
     #[test]
     fn the_augment_page_keeps_the_equipment_header() {
-        let rows = vec![
-            "[Head]All Races".to_string(),
-            "DEF:2".to_string(),
-            "Lv.1 WAR".to_string(),
-        ];
-        assert_eq!(
-            augment_page_rows(&rows, ["HP+11".into()]),
-            ["[Head]All Races", "HP+11"]
-        );
-        assert_eq!(augment_page_rows(&[], ["HP+11".into()]), ["HP+11"]);
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                description: "DEF:2".into(),
+                slot_mask: 0x0010,
+                races_mask: 0x01FE,
+                jobs_mask: 1 << 1,
+                level: 1,
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        assert!(card.has_second_page(11, &["HP+11".into()]));
+        let page = card.page(1, 11, vec!["HP+11".into()]);
+        assert_eq!(page.rows, ["[Head]All Races", "HP+11"]);
+        assert_eq!(page.extra, 1..2);
+        assert_eq!(page.right_aligned, None);
     }
 
     #[test]
@@ -1055,6 +1196,111 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(detail_of(unobserved_slot)[0], "All Races");
+    }
+
+    /// A Naegling-shaped weapon: nine description lines, thirteen jobs and
+    /// item level 119.
+    fn long_weapon() -> ItemStatic {
+        let jobs = [1, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 22]
+            .iter()
+            .fold(0u32, |mask, job| mask | (1 << job));
+        ItemStatic {
+            description: (1..=9)
+                .map(|i| format!("line {i}"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+            slot_mask: 0x0003,
+            races_mask: 0x01FE,
+            jobs_mask: jobs,
+            level: 99,
+            item_level: 119,
+            skill: 3,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn item_level_row_follows_the_wrapped_jobs_lines() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(long_weapon()),
+            ..Default::default()
+        });
+        assert_eq!(card.description, 1..10);
+        assert_eq!(
+            card.rows[10..],
+            [
+                "Lv.99 WAR/RDM/THF/PLD/DRK/BST/",
+                "BRD/RNG/NIN/DRG/BLU/COR/RUN",
+                "<Item Level:119>",
+            ]
+        );
+        assert_eq!(card.item_level, Some(12));
+        let short = ItemStatic {
+            item_level: 0,
+            ..long_weapon()
+        };
+        assert!(!detail_of(short).iter().any(|row| row.starts_with("<Item")));
+    }
+
+    #[test]
+    fn a_long_card_moves_its_last_description_lines_to_the_second_page() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(long_weapon()),
+            ..Default::default()
+        });
+        // Eleven rows below the name: slot, two jobs lines and the item level
+        // leave seven description lines on the first page.
+        assert!(card.has_second_page(11, &[]));
+        let first = card.page(0, 11, Vec::new());
+        assert_eq!(first.rows.len(), 11);
+        assert_eq!(first.rows[7], "line 7");
+        assert_eq!(first.rows[8], "Lv.99 WAR/RDM/THF/PLD/DRK/BST/");
+        assert_eq!(first.right_aligned, Some(10));
+        assert!(first.continues);
+        let second = card.page(1, 11, vec!["DMG+5".into()]);
+        assert_eq!(
+            second.rows,
+            [
+                "(Sword)All Races",
+                "line 8",
+                "line 9",
+                "DMG+5",
+                "<Item Level:119>"
+            ]
+        );
+        assert_eq!(second.extra, 3..4);
+        assert_eq!(second.right_aligned, Some(4));
+        assert_eq!(
+            first.rows_with_arrow()[10],
+            format!("<Item Level:119> {}", crate::hud::chat_panel::PROMPT_MARKER)
+        );
+    }
+
+    #[test]
+    fn a_card_that_fits_has_one_page_without_an_arrow() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                description: "DEF:1".into(),
+                ..long_weapon()
+            }),
+            ..Default::default()
+        });
+        assert!(!card.has_second_page(11, &[]));
+        let page = card.page(0, 11, Vec::new());
+        assert_eq!(page.rows, card.rows);
+        assert_eq!(page.rows_with_arrow(), card.rows);
+        // Without an item-level row the arrow takes a row of its own.
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                item_level: 0,
+                ..long_weapon()
+            }),
+            ..Default::default()
+        });
+        let first = card.page(0, 11, Vec::new());
+        assert_eq!(first.rows.len(), 10);
+        assert_eq!(first.right_aligned_with_arrow(), Some(10));
+        assert_eq!(first.rows_with_arrow().len(), 11);
     }
 
     #[test]
