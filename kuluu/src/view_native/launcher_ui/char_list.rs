@@ -441,6 +441,16 @@ fn countdown_line(seconds: u32) -> String {
     )
 }
 
+/// The cursor starts on the non-destructive answer, so that answer carries
+/// the emphasis and the destructive one stays plain.
+fn delete_answer_variant(non_destructive: bool) -> ButtonVariant {
+    if non_destructive {
+        ButtonVariant::Primary
+    } else {
+        ButtonVariant::Normal
+    }
+}
+
 /// Whether the gate's hold is down: the D key or a pad's left stick button.
 fn delete_hold_down(keys: &ButtonInput<KeyCode>, pads: &Query<&Gamepad>) -> bool {
     keys.pressed(KeyCode::KeyD) || pads.iter().any(|pad| pad.pressed(GamepadButton::LeftThumb))
@@ -507,7 +517,7 @@ pub(super) fn delete_stage_ui_system(
                         r.spawn_empty()
                             .apply_scene(bsn! {
                                 @FeathersButton {
-                                    @variant: ButtonVariant::Primary,
+                                    @variant: delete_answer_variant(false),
                                     @caption: bsn! {
                                         Text::new(confirm)
                                         ThemedText
@@ -538,6 +548,7 @@ pub(super) fn delete_stage_ui_system(
                     r.spawn_empty()
                         .apply_scene(bsn! {
                             @FeathersButton {
+                                @variant: delete_answer_variant(true),
                                 @caption: bsn! {
                                     Text::new(cancel)
                                     ThemedText
@@ -650,6 +661,12 @@ mod tests {
         enter(&mut app);
         app.update();
         assert!(pending(&app));
+    }
+
+    #[test]
+    fn the_delete_prompt_emphasises_the_non_destructive_answer() {
+        assert_eq!(delete_answer_variant(true), ButtonVariant::Primary);
+        assert_eq!(delete_answer_variant(false), ButtonVariant::Normal);
     }
 
     #[test]
