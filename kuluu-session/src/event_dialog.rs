@@ -707,12 +707,13 @@ impl DialogSession {
     }
 
     /// Apply the player's response (dismiss, or `Some(index)` choice) and return
-    /// the next frame or [`Advance::Ended`]. Call only while [`active_end`] is
-    /// `Some`.
+    /// the next frame or [`Advance::Ended`]. A dismissal returns
+    /// [`Advance::Waiting`]; the next tick runs the script on. Call only while
+    /// [`active_end`] is `Some`.
     ///
     /// [`active_end`]: Self::active_end
     fn advance(&mut self, choice: Option<u32>) -> Advance {
-        self.drive(|runner, strings| runner.advance(choice, strings))
+        self.drive(|runner, strings| runner.answer(choice, strings))
     }
 
     /// Answer the open text-input window. An empty line is the cancel
@@ -5082,8 +5083,12 @@ pub(crate) mod tests {
             matches!(session.tick(2.0), Advance::Waiting),
             "3 s of the 5 s remain"
         );
-        let Advance::Frame(dialog) = session.tick(3.0) else {
-            panic!("the auto line must dismiss itself at 5 s");
+        assert!(
+            matches!(session.tick(3.0), Advance::Waiting),
+            "the auto line dismisses itself at 5 s"
+        );
+        let Advance::Frame(dialog) = session.tick(0.0) else {
+            panic!("the next tick runs on to the npc line");
         };
         assert_eq!(dialog.auto_advance, None, "the npc line is manual");
         assert!(
@@ -5091,17 +5096,20 @@ pub(crate) mod tests {
             "a manual frame outlives any tick"
         );
         assert!(matches!(session.advance(Some(0)), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert!(
             matches!(session.tick(0.0), Advance::Ended { .. }),
             "the player's key press ends the event"
         );
 
-        // A line with no continue-prompt code runs on at the next tick.
+        // A line with no continue-prompt code closes at the next tick, and the
+        // tick after it runs on.
         let (mut session, trigger) = session_with(&[b"menu preface\x00", b"npc line\x7f\x31\x00"]);
         let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the unprompted line should open on a frame");
         };
         assert_eq!(dialog.auto_advance, Some(0));
+        assert!(matches!(session.tick(0.02), Advance::Waiting));
         let Advance::Frame(dialog) = session.tick(0.02) else {
             panic!("the unprompted line must not hold for input");
         };
@@ -6109,6 +6117,7 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
         assert!(matches!(session.advance(None), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert!(matches!(
             session.tick(0.0),
             Advance::Ended { error: None, .. }

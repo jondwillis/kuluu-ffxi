@@ -373,6 +373,8 @@ async fn numeric_contract() {
             .unwrap()
             .contains(&format!("Balance {gil}, fare {FARE}")));
         let step = host.step(Drive::Choice(0));
+        assert!(matches!(step.advance, Advance::Waiting));
+        let step = host.step(Drive::Tick(0.0));
         let Advance::Frame(frame) = step.advance else {
             panic!("missing decision frame")
         };
@@ -450,6 +452,10 @@ async fn nested_player_position_contract() {
         ));
         assert!(matches!(
             host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+            Advance::Waiting
+        ));
+        assert!(matches!(
+            host.step(Drive::Tick(0.0)).advance,
             Advance::Waiting
         ));
         let step = host.step(Drive::Tick(0.0));
@@ -884,7 +890,9 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
             .unwrap();
         host.step(Drive::Tick(0.0))
     } else {
-        host.step(Drive::Choice(0))
+        let dismissal = host.step(Drive::Choice(0));
+        assert!(matches!(dismissal.advance, Advance::Waiting));
+        host.step(Drive::Tick(0.0))
     };
     let Advance::Frame(frame) = step.advance else {
         panic!("event did not continue after rejected submap reply");
@@ -1057,6 +1065,10 @@ async fn owner_child_server_acknowledgement_contract() {
     assert!(matches!(step.advance, Advance::Frame(_)));
     assert!(matches!(
         host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+        Advance::Waiting
+    ));
+    assert!(matches!(
+        host.step(Drive::Tick(0.0)).advance,
         Advance::Waiting
     ));
     let step = host.step(Drive::Tick(0.0));
@@ -1673,10 +1685,16 @@ async fn overlapping_server_triggers_preserve_the_original_event() {
                 host.receiver.try_recv().is_err(),
                 "the existing scope stays open"
             );
-            let decision = host.step(Drive::Choice(0));
+            let dismissal = host.step(Drive::Choice(0));
+            assert!(matches!(dismissal.advance, Advance::Waiting));
+            let decision = host.step(Drive::Tick(0.0));
             assert!(matches!(decision.advance, Advance::Frame(_)));
             assert!(matches!(
                 host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+                Advance::Waiting
+            ));
+            assert!(matches!(
+                host.step(Drive::Tick(0.0)).advance,
                 Advance::Waiting
             ));
             let end = host.step(Drive::Tick(0.0));
@@ -2493,6 +2511,10 @@ fn completion_submission_dat() -> EventDat {
 fn completion_submission_request(host: &mut Host) {
     assert!(matches!(
         host.dialog.step(Drive::Choice(0), &DrivePermit(())),
+        Advance::Waiting
+    ));
+    assert!(matches!(
+        host.dialog.step(Drive::Tick(0.0), &DrivePermit(())),
         Advance::Frame(_)
     ));
     assert!(!host.dialog.completion_is_prepared());
