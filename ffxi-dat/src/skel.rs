@@ -1,4 +1,5 @@
 use crate::datid::DatId;
+use crate::le_read::{read_u16_le_zero_fill, read_u32_le_zero_fill};
 
 // research/xim resource/SkeletonSection.kt StandardPosition
 pub mod standard_position {
@@ -110,17 +111,7 @@ impl Skeleton {
 }
 
 fn read_f32(data: &[u8], off: usize) -> f32 {
-    f32::from_bits(read_f32_bits(data, off))
-}
-
-fn read_f32_bits(data: &[u8], off: usize) -> u32 {
-    let b = |i: usize| data.get(off + i).copied().unwrap_or(0);
-    u32::from_le_bytes([b(0), b(1), b(2), b(3)])
-}
-
-fn read_u16(data: &[u8], off: usize) -> u16 {
-    let b = |i: usize| data.get(off + i).copied().unwrap_or(0);
-    u16::from_le_bytes([b(0), b(1)])
+    f32::from_bits(read_u32_le_zero_fill(data, off))
 }
 
 fn read_u8(data: &[u8], off: usize) -> u8 {
@@ -161,13 +152,13 @@ pub fn parse(id: DatId, data: &[u8]) -> Skeleton {
         });
     }
 
-    let num_references = read_u16(data, pos) as usize;
+    let num_references = read_u16_le_zero_fill(data, pos) as usize;
     pos += 2;
     pos += 2;
 
     let mut references = Vec::with_capacity(num_references);
     for _ in 0..num_references {
-        let index = read_u16(data, pos) as usize;
+        let index = read_u16_le_zero_fill(data, pos) as usize;
         let rotation = [
             read_f32(data, pos + 2),
             read_f32(data, pos + 6),
@@ -197,7 +188,7 @@ pub fn parse(id: DatId, data: &[u8]) -> Skeleton {
     'boxes: while pos + BOUNDING_BOX_BYTES <= box_limit {
         let mut vals = [0f32; 6];
         for v in vals.iter_mut() {
-            if read_f32_bits(data, pos) == CDCD_SENTINEL {
+            if read_u32_le_zero_fill(data, pos) == CDCD_SENTINEL {
                 break 'boxes;
             }
             *v = read_f32(data, pos);
@@ -220,7 +211,8 @@ pub fn parse(id: DatId, data: &[u8]) -> Skeleton {
         }
         let mut pos = look_at_base;
         loop {
-            if pos + LOOK_AT_RECORD_BYTES > data.len() || read_f32_bits(data, pos) == CDCD_SENTINEL
+            if pos + LOOK_AT_RECORD_BYTES > data.len()
+                || read_u32_le_zero_fill(data, pos) == CDCD_SENTINEL
             {
                 break;
             }

@@ -1045,6 +1045,7 @@ mod tests {
     }
 
     use super::*;
+    use crate::test_support::ZONE_WINDURST_WOODS;
     use ffxi_dat::event_dat::{EventDat, ZONE_PLAYER_ACTOR};
     use ffxi_dat::DatRoot;
 
@@ -1934,17 +1935,18 @@ mod tests {
             eprintln!("skipping: no FFXI install");
             return;
         };
-        const ZONE: u16 = 241;
         const HARARA: u32 = 17_764_543; // 0x010F10BF
         const TALK_EVENT: u16 = 32759; // guardEvent (Harara_WW.lua), sent as EventPara
         const ACT_INDEX: u16 = 0xBF;
 
         let eloc = root
-            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(
+                ZONE_WINDURST_WOODS,
+            ))
             .expect("resolve event DAT");
         let ebytes = std::fs::read(eloc.path_under(&root)).expect("read event dat");
         let edat = EventDat::parse(&ebytes).expect("parse event dat");
-        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE_WINDURST_WOODS);
         let sloc = root.resolve(sfid).expect("resolve string dat");
         let sbytes = std::fs::read(sloc.path_under(&root)).expect("read string dat");
         let strings = StringDat::parse(&sbytes).expect("parse string dat");
@@ -1993,17 +1995,18 @@ mod tests {
             eprintln!("skipping: no FFXI install");
             return;
         };
-        const ZONE: u16 = 241;
         const HARARA: u32 = 17_764_543;
         const TALK_EVENT: u16 = 32759;
         const ACT_INDEX: u16 = 0xBF;
 
         let eloc = root
-            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(
+                ZONE_WINDURST_WOODS,
+            ))
             .expect("resolve event DAT");
         let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).expect("read"))
             .expect("parse event dat");
-        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE_WINDURST_WOODS);
         let sloc = root.resolve(sfid).expect("resolve string dat");
         let strings =
             StringDat::parse(&std::fs::read(sloc.path_under(&root)).expect("read string dat"))

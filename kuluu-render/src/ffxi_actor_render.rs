@@ -1898,6 +1898,11 @@ pub struct RoleAdmissionChangeError {
 }
 
 impl FfxiRenderActor {
+    /// The main-hand weapon's Info byte 0x03 this model loaded with, None with no main-hand weapon.
+    pub fn main_weapon_motion_index(&self) -> Option<u8> {
+        self.engage_routines.main_motion_index
+    }
+
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
     pub fn configure_role_admission(
         &mut self,
@@ -2470,6 +2475,9 @@ pub struct EngageRoutines {
     sheathe: DatId,
     main_option: u8,
     sub_option: u8,
+    /// The main-hand weapon's Info byte 0x03 ([`Cib::motion_index`]), None with no main-hand weapon. /hurray picks
+    /// its routine from it ([`ffxi_vocab::emote_anim::hurray_routine`]).
+    main_motion_index: Option<u8>,
 }
 
 impl EngageRoutines {
@@ -2481,12 +2489,16 @@ impl EngageRoutines {
             sheathe: DatId::from_name(&[b'o', b'u', b't', number]),
             main_option: motion_option,
             sub_option: 0,
+            main_motion_index: None,
         }
     }
 
     /// The pair the equipped main-hand weapon's Info names.
     pub fn for_main_weapon(main_weapon: Option<&Cib>) -> Self {
-        Self::for_motion_option(main_weapon.map_or(0, |info| info.motion_option))
+        Self {
+            main_motion_index: main_weapon.map(|info| info.motion_index),
+            ..Self::for_motion_option(main_weapon.map_or(0, |info| info.motion_option))
+        }
     }
 
     /// The pair the main-hand weapon's Info names, keeping the sub weapon's Info byte 0x04 for its hand's routines.
