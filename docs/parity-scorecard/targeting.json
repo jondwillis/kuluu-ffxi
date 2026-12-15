@@ -741,11 +741,10 @@
   {
    "family": "targeting",
    "scenario": "Interaction pair: ability target prompt (Abilities > Job Abilities > Provoke) open when the target despawns: the prompt closes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.35",
-   "evidence": "build/survey-7861-w13/f (p1 prompt open, d1 after despawn); local LSB slot 1, Northern San d'Oria, jw pair both WAR99, 2026-12-13, kuluu-next-f6s0.72.34; golden docs/trial-goldens/ability-prompt-target-lost.json. Reference: prompt 'Select target of ability.' closes to the Job Abilities list (cursor on Provoke), the target window disappears. Kuluu: prompt stays open (input_mode sub_target) and the Target window still shows Goblin Digger. Setpos 80 yalms variant not run.",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns to the ability list when the target is lost. Kuluu keeps the prompt open, same as the spell prompt cases.",
+   "evidence": "Kuluu-only check on 63a2e5f83, local slot 1, baseline, WAR99 (DB UPDATE on the ephemeral slot): Abilities > Job Abilities > Provoke prompt on a targeted mob, !despawnmob: input_mode menu with Abilities list on Provoke; golden ability-prompt-target-lost (menu_stack paths) --require-match exit 0. Recorded reference: prompt closes to the Job Abilities list.",
+   "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): windows close at the fishing lock; a target prompt closes when its target is lost.",
    "identity": "november"
   },
   {
