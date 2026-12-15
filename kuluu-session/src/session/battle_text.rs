@@ -854,7 +854,7 @@ pub(super) fn mes_basic_resource_name(
 ) -> String {
     match kind {
         sysmes::MesBasicResource::CombatSkill => tables
-            .check_phrase(id)
+            .combat_skill_name(id)
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
@@ -896,8 +896,8 @@ pub(crate) struct MesBasicTables {
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
-    /// The install's combat-skill name table, whose upper entries are the
-    /// `/check` difficulty phrases.
+    /// The install's combat-skill name table: the lower-case skill names the
+    /// skill-up lines print, then the `/check` difficulty phrases.
     skill_names: Option<sysmes::SkillNameDat>,
     /// The install's monster TP move names, for action ids from 256.
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
@@ -962,10 +962,11 @@ impl MesBasicTables {
         self.mob_skill_names.as_ref()?.name(id)
     }
 
-    /// The `/check` difficulty phrase the combat-skill tag names for ids
-    /// 64..=71, from the install table.
-    pub(super) fn check_phrase(&self, id: u32) -> Option<String> {
-        self.skill_names.as_ref()?.check_phrase(id as usize)
+    /// What the combat-skill tag names for `id` in the install table: a
+    /// skill's lower-case name ("hand-to-hand"), or for ids 64..=71 a `/check`
+    /// difficulty phrase.
+    pub(super) fn combat_skill_name(&self, id: u32) -> Option<String> {
+        self.skill_names.as_ref()?.name(id as usize)
     }
 
     /// A status effect's noun form ("stun") from the install table.
