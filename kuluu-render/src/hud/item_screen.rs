@@ -142,6 +142,7 @@ impl Plugin for ItemsWindowPlugin {
                         update_item_scrollbar,
                         update_item_companion,
                         yield_compass_and_clock
+                            .after(crate::hud::trade::update_trade_window)
                             .after(ItemsWindowSet::Layout)
                             .after(menu_list::MenuListSet),
                     )
