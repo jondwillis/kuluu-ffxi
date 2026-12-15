@@ -174,13 +174,13 @@ fn spawn_owned_arrow(cursor: &mut ChildSpawnerCommands, role: CursorRole) {
             BackgroundColor(color),
         ));
     };
-    for step in 0..POINTER_FRAMES {
+    for (step, bob) in OWNED_BOB.into_iter().enumerate() {
         cursor
             .spawn((
                 TargetCursorFrame(step, role),
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Length::points(-OWNED_BOB[step]).val(),
+                    top: Length::points(-bob).val(),
                     ..default()
                 },
                 Visibility::Hidden,
@@ -192,7 +192,6 @@ fn spawn_owned_arrow(cursor: &mut ChildSpawnerCommands, role: CursorRole) {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn load_target_cursor(
     mut commands: Commands,
     art: Option<Res<HudCursorArt>>,
