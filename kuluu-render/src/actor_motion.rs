@@ -148,6 +148,49 @@ impl Plugin for ActorMotionClockPlugin {
     }
 }
 
+/// Reads one monotonic millisecond timestamp per frame for the capped driver, the default original
+/// timer contract in `docs/original-capped-clock-observations.json`. The counter starts when the
+/// plugin builds, so the driver's initial timestamp of zero is the same instant.
+/// A frame shorter than the divisor's sixtieths of a second publishes nothing; the original pacer
+/// waits there instead, and the next reading carries the elapsed time. Requires
+/// `ActorMotionClockPlugin` with capped settings.
+pub struct PlatformMotionClockPlugin;
+
+#[derive(Resource)]
+struct PlatformClockOrigin(std::time::Instant);
+
+impl Plugin for PlatformMotionClockPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(PlatformClockOrigin(std::time::Instant::now()))
+            .add_systems(
+                Update,
+                submit_platform_readings
+                    .in_set(ActorMotionSystems::PrepareClock)
+                    .before(prepare_clock),
+            );
+    }
+
+    fn finish(&self, app: &mut App) {
+        assert!(
+            app.world().contains_resource::<CappedClockDriver>(),
+            "PlatformMotionClockPlugin requires ActorMotionClockPlugin with capped settings"
+        );
+    }
+}
+
+fn submit_platform_readings(
+    origin: Res<PlatformClockOrigin>,
+    mut readings: ResMut<MotionClockReadings>,
+) {
+    // The original counter is 32 bits wide; truncation is its unsigned rollover.
+    let now = MotionTimestamp(origin.0.elapsed().as_millis() as u32);
+    let _ = readings.submit(ClockReadings {
+        sample: now,
+        budget: now,
+        reset: now,
+    });
+}
+
 fn prepare_clock(
     mut driver: ResMut<CappedClockDriver>,
     mut input: ResMut<MotionClockReadings>,

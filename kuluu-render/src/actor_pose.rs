@@ -1,6 +1,8 @@
 //! Skeletal matrix and root-motion selection for the existing actor pose systems.
 
-use crate::actor_motion::{ActorMotionClockPlugin, MotionPublication, SharedMotionClock};
+use crate::actor_motion::{
+    ActorMotionClockPlugin, MotionPublication, PlatformMotionClockPlugin, SharedMotionClock,
+};
 use bevy::app::PluginGroupBuilder;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -14,26 +16,56 @@ impl PluginGroup for ActorPosePlugins {
         PluginGroupBuilder::start::<Self>()
             .add(ActorPosePlugin::default())
             .add(ActorMotionClockPlugin::default())
+            .add(PlatformMotionClockPlugin)
+            .disable::<PlatformMotionClockPlugin>()
     }
+}
+
+/// Which owner turns actor motion requests into the published pose.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MotionProducer {
+    /// The native clip chooser with its held crossfades, matched idle settling and look correction.
+    #[default]
+    Native,
+    /// The prepared seven-role queue for every actor. The native chooser and its crossfades do not
+    /// compose any pose. This selection requires a shared clock publication.
+    Baseline,
 }
 
 #[derive(Default)]
 pub struct ActorPosePlugin {
     pub policy: PosePolicy,
     pub role_admission: AnimationRoleAdmission,
+    pub producer: MotionProducer,
 }
 
 #[derive(Resource)]
-struct ActorPoseSettings(PosePolicy, AnimationRoleAdmission);
+struct ActorPoseSettings {
+    policy: PosePolicy,
+    role_admission: AnimationRoleAdmission,
+    producer: MotionProducer,
+}
 
 impl Plugin for ActorPosePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ActorPoseSettings(self.policy, self.role_admission));
+        app.insert_resource(ActorPoseSettings {
+            policy: self.policy,
+            role_admission: self.role_admission,
+            producer: self.producer,
+        });
         app.add_systems(
             PostUpdate,
             (suppress_invalid_pose_meshes, ApplyDeferred)
                 .chain()
                 .before(bevy::camera::visibility::VisibilitySystems::CalculateBounds),
+        );
+    }
+
+    fn finish(&self, app: &mut App) {
+        assert!(
+            self.producer == MotionProducer::Native
+                || app.world().contains_resource::<SharedMotionClock>(),
+            "the baseline motion producer requires ActorMotionClockPlugin"
         );
     }
 }
@@ -135,12 +167,19 @@ impl ActorPoseContext<'_> {
     pub(crate) fn role_admission(&self) -> AnimationRoleAdmission {
         self.settings
             .as_ref()
-            .map_or(AnimationRoleAdmission::ObservedSeven, |settings| settings.1)
+            .map_or(AnimationRoleAdmission::ObservedSeven, |settings| {
+                settings.role_admission
+            })
     }
     pub(crate) fn policy(&self) -> PosePolicy {
         self.settings
             .as_ref()
-            .map_or(PosePolicy::ACTOR_BASELINE, |settings| settings.0)
+            .map_or(PosePolicy::ACTOR_BASELINE, |settings| settings.policy)
+    }
+    pub(crate) fn producer(&self) -> MotionProducer {
+        self.settings
+            .as_ref()
+            .map_or(MotionProducer::Native, |settings| settings.producer)
     }
 }
 
@@ -214,7 +253,7 @@ mod tests {
                 policy,
                 ..Default::default()
             }));
-            assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
+            assert_eq!(app.world().resource::<ActorPoseSettings>().policy, policy);
             assert!(app.is_plugin_added::<ActorPosePlugin>());
             assert!(app.is_plugin_added::<ActorMotionClockPlugin>());
         }
@@ -237,14 +276,15 @@ mod tests {
         app.add_plugins(ActorPosePlugin {
             policy,
             role_admission: AnimationRoleAdmission::NativeEight,
+            ..Default::default()
         });
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             app.add_plugins(ActorPosePlugins);
         }));
         assert!(result.is_err());
-        assert_eq!(app.world().resource::<ActorPoseSettings>().0, policy);
+        assert_eq!(app.world().resource::<ActorPoseSettings>().policy, policy);
         assert_eq!(
-            app.world().resource::<ActorPoseSettings>().1,
+            app.world().resource::<ActorPoseSettings>().role_admission,
             AnimationRoleAdmission::NativeEight
         );
     }
@@ -261,7 +301,10 @@ mod tests {
                 role_admission: admission,
                 ..Default::default()
             }));
-            assert_eq!(app.world().resource::<ActorPoseSettings>().1, admission);
+            assert_eq!(
+                app.world().resource::<ActorPoseSettings>().role_admission,
+                admission
+            );
         }
         assert_eq!(
             crate::ViewerCorePlugin::<()>::default().role_admission,
