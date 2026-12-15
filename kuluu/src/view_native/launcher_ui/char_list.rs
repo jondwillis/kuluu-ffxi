@@ -9,8 +9,8 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 
 use super::common::{
-    chip_group, hint, overlay_root, row, screen_root, spawn_back_titlebar, spawn_breadcrumb,
-    spawn_panel, Crumb, DefaultFocusTarget,
+    chip_group, hint, overlay_root, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
+    DefaultFocusTarget,
 };
 use super::{
     CharListData, Credentials, DefaultCharName, LauncherState, OpenedLobby, SelectedChar,
