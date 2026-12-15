@@ -305,21 +305,19 @@
   {
    "family": "lobby",
    "scenario": "Delete Character: list with warning help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-i.png; Kuluu has a Delete button per row; confirm not driven",
-   "reason_class": "needs-fix",
-   "reason": "Reference Delete Character shows the character list with a warning help line; Kuluu has a Delete button on its launcher row.",
+   "evidence": "2026-12-14 paired: Kuluu delete roster (no Options panel, warning help, Surveysevn info block, 16 slots) matches reference r05 delete roster; FFXI logo is remaster presentation.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-k.png",
+   "evidence": "2026-12-14 paired: Kuluu Config window has the six reference rows, order, help lines (245-257,270) and cursor; Escape closes; Logout Destination choice is stored. Title music, volume and aspect are stored without a consumer; Gamepad and Display buttons do nothing; cross-launch persistence not shown (isolated settings dir).",
    "reason_class": "needs-fix",
-   "reason": "The reference title Config opened music, volume, logout destination, aspect ratio, gamepad and display settings. The Kuluu launcher had no title Config window.",
+   "reason": "needs-fix",
    "identity": "november"
   },
   {

@@ -688,17 +688,27 @@ impl SignInLanding {
     }
 }
 
+/// The screen the next sign-in opens after a `/logout`, chosen by the title
+/// Config Logout Destination. It replaces the sign-in landing until the next
+/// fresh login.
+#[derive(Resource, Clone, Debug, PartialEq, Eq)]
+pub(crate) struct LogoutLanding(pub LauncherState);
+
 /// The sign-in landing as a system parameter, so each screen that ends
 /// sign-in reads one rule.
 #[derive(bevy::ecs::system::SystemParam)]
 pub(crate) struct SignInRoute<'w> {
     landing: Res<'w, SignInLanding>,
+    after_logout: Option<Res<'w, LogoutLanding>>,
     direct: Option<Res<'w, DirectModeAutostart>>,
 }
 
 impl SignInRoute<'_> {
     pub(crate) fn landing(&self) -> LauncherState {
-        self.landing.target(self.direct.is_some())
+        match &self.after_logout {
+            Some(logout) if self.direct.is_none() => logout.0.clone(),
+            _ => self.landing.target(self.direct.is_some()),
+        }
     }
 }
 
@@ -1245,11 +1255,19 @@ fn resume_char_list_after_logout(
     creds: Res<Credentials>,
     mut form: ResMut<LoginForm>,
     mut next: ResMut<NextState<LauncherState>>,
+    title_settings: Option<Res<lobby::TitleSettings>>,
 ) {
     if resume.is_none() {
         return;
     }
     commands.remove_resource::<super::logout_flow::ResumeCharListAfterLogout>();
+    match title_settings.map(|settings| settings.logout_destination()) {
+        Some(lobby::LogoutDestination::SelectCharacter) => {
+            commands.insert_resource(LogoutLanding(LauncherState::CharList));
+            commands.insert_resource(lobby::RosterMode::Play);
+        }
+        _ => commands.remove_resource::<LogoutLanding>(),
+    }
     if !err.0.is_empty() || creds.user.is_empty() || creds.pass.is_empty() {
         return;
     }

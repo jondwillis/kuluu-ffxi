@@ -279,6 +279,46 @@ impl Settings {
     }
 }
 
+/// The title Config values, kept with the launcher store. Title music,
+/// volume and aspect ratio are stored only; the logout destination decides
+/// the screen after `/logout`.
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct TitleConfig {
+    /// 0 is the newest title song, 1 to 6 are the numbered songs, 7 is random.
+    #[serde(default)]
+    pub music: u8,
+    /// Percent of the slider.
+    #[serde(default = "TitleConfig::full")]
+    pub volume: u8,
+    /// Percent of the slider.
+    #[serde(default = "TitleConfig::default_aspect")]
+    pub aspect: u8,
+    /// `/logout` returns to the character roster, not the title menu.
+    #[serde(default)]
+    pub logout_to_roster: bool,
+}
+
+impl TitleConfig {
+    fn full() -> u8 {
+        100
+    }
+
+    fn default_aspect() -> u8 {
+        55
+    }
+}
+
+impl Default for TitleConfig {
+    fn default() -> Self {
+        Self {
+            music: 0,
+            volume: Self::full(),
+            aspect: Self::default_aspect(),
+            logout_to_roster: false,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct LauncherStore {
     #[serde(default)]
@@ -289,6 +329,8 @@ pub struct LauncherStore {
     pub last_used: Option<(String, String)>,
     #[serde(default)]
     pub settings: Settings,
+    #[serde(default)]
+    pub title_config: TitleConfig,
 }
 
 impl LauncherStore {
