@@ -6,6 +6,11 @@
 //! [`PreparationScope`] and [`PreparationAdmissionSource`] that the receipt
 //! publisher requires. A receipt without facts from the current scope is not
 //! admitted, so the publisher ends any gauge it owns instead of guessing.
+//!
+//! A source gap ends the scope even when the receipt identity is unchanged. A
+//! lagged folded stream invalidates the log and then restates the same scope
+//! in one frame, so the identity alone cannot show the gap. The log's receipt
+//! revision can.
 
 use std::collections::HashMap;
 
@@ -43,21 +48,24 @@ impl Plugin for PreparationAdmissionPlugin {
     }
 }
 
-/// The current receipt identity and the scope number it was given.
+/// The current receipt identity, the log's receipt revision, and the scope
+/// number they were given.
 #[derive(Resource, Default)]
 struct ScopeCursor {
-    current: Option<ReceiptScope>,
+    current: Option<(ReceiptScope, u64)>,
     scope: u64,
     first_event: u64,
 }
 
 impl ScopeCursor {
-    /// The scope number for `identity`, advancing on any identity change so
-    /// a reconnect or zone change never reuses one.
-    fn enter(&mut self, identity: ReceiptScope, pushed_total: u64) -> u64 {
+    /// The scope number for `identity` at receipt `revision`. It advances on
+    /// any identity change, so a reconnect or zone change never reuses one. It
+    /// also advances on a revision change, so a source gap or a catalog
+    /// change ends the scope before later receipts.
+    fn enter(&mut self, identity: ReceiptScope, revision: u64, pushed_total: u64) -> u64 {
         if !self
             .current
-            .is_some_and(|current| current.same_identity(&identity))
+            .is_some_and(|(current, seen)| current.same_identity(&identity) && seen == revision)
         {
             self.scope = self
                 .scope
@@ -65,7 +73,7 @@ impl ScopeCursor {
                 .expect("preparation scope exhausted");
             self.first_event = pushed_total;
         }
-        self.current = Some(identity);
+        self.current = Some((identity, revision));
         self.scope
     }
 }
@@ -100,7 +108,7 @@ fn publish(
         }
         return;
     };
-    let number = cursor.enter(identity, events.pushed_total);
+    let number = cursor.enter(identity, events.receipt_revision(), events.pushed_total);
     if scope.0 != Some(number) {
         scope.0 = Some(number);
     }
@@ -138,6 +146,7 @@ fn publish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::source::SourceEventUpdate;
 
     fn identity(zone_generation: u64) -> ReceiptScope {
         ReceiptScope {
@@ -153,11 +162,58 @@ mod tests {
     #[test]
     fn a_new_zone_generation_starts_a_new_scope_from_the_current_event() {
         let mut cursor = ScopeCursor::default();
-        assert_eq!(cursor.enter(identity(1), 10), 1);
-        assert_eq!(cursor.enter(identity(1), 14), 1);
+        assert_eq!(cursor.enter(identity(1), 0, 10), 1);
+        assert_eq!(cursor.enter(identity(1), 0, 14), 1);
         assert_eq!(cursor.first_event, 10);
-        assert_eq!(cursor.enter(identity(2), 20), 2);
+        assert_eq!(cursor.enter(identity(2), 0, 20), 2);
         assert_eq!(cursor.first_event, 20);
+    }
+
+    #[test]
+    fn a_receipt_revision_change_ends_the_scope_under_the_same_identity() {
+        let mut cursor = ScopeCursor::default();
+        assert_eq!(cursor.enter(identity(1), 3, 10), 1);
+        assert_eq!(cursor.enter(identity(1), 4, 16), 2);
+        assert_eq!(cursor.first_event, 16);
+        assert_eq!(cursor.enter(identity(1), 4, 18), 2);
+        assert_eq!(cursor.first_event, 16);
+    }
+
+    /// A lagged stream invalidates and restates the same scope in one frame.
+    /// The admission still moves to a new scope that starts after the gap.
+    #[test]
+    fn a_same_frame_source_gap_moves_admission_to_a_new_scope() {
+        let mut app = App::new();
+        app.add_plugins(PreparationAdmissionPlugin);
+        let mut log = EventLog::default();
+        log.set_receipt_context(Some((1, 1)));
+        log.admit_source_updates(vec![SourceEventUpdate::Scope(identity(1))]);
+        app.insert_resource(log);
+        app.update();
+        let before = app
+            .world()
+            .resource::<PreparationAdmissionSource>()
+            .0
+            .clone();
+        let before = before.expect("an in-zone scope admits");
+
+        let mut log = app.world_mut().resource_mut::<EventLog>();
+        log.admit_source_updates(vec![
+            SourceEventUpdate::Invalidate,
+            SourceEventUpdate::Scope(identity(1)),
+        ]);
+        app.update();
+        let after = app
+            .world()
+            .resource::<PreparationAdmissionSource>()
+            .0
+            .clone();
+        let after = after.expect("the restated scope admits");
+        assert_ne!(after.scope, before.scope);
+        assert_eq!(
+            app.world().resource::<PreparationScope>().0,
+            Some(after.scope)
+        );
     }
 
     #[test]
