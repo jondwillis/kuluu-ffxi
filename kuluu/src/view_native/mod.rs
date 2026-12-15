@@ -290,6 +290,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .map_err(anyhow::Error::msg)?,
         Err(_) => kuluu_render::actor_pose::MotionProducer::Native,
     };
+    // Comparison selection: KULUU_HUD_ART=client-dat draws supported chrome from client art.
+    let client_dat_art = match std::env::var("KULUU_HUD_ART").as_deref() {
+        Err(_) | Ok("owned") => false,
+        Ok("client-dat") => true,
+        Ok(other) => anyhow::bail!("KULUU_HUD_ART must be owned or client-dat, not {other:?}"),
+    };
     let NativeRunArgs {
         server,
         ports,
@@ -672,8 +678,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     text_input::add_event_dialog_presentation(&mut app, menu_profile);
     if menu_profile == CommandMenuProfile::Baseline {
+        let art = kuluu_render::hud::HudArtPlugins.build();
+        let art = if client_dat_art {
+            art.disable::<kuluu_render::hud::OwnedVectorArtPlugin>()
+                .add(kuluu_render::hud::ClientDatArtPlugin)
+        } else {
+            art
+        };
         app.add_plugins((
-            kuluu_render::hud::HudArtPlugins,
+            art,
             kuluu_render::nameplate_billboard::NameplateLetteringPlugins,
             kuluu_render::cutscene::BaselineEventHudPlugin,
         ));
