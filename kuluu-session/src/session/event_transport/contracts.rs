@@ -215,12 +215,57 @@ impl Host {
             &mut automatic,
         )
         .await;
+        self.ready_with(&mut ctx).await;
         self.position = ctx.self_pos;
         self.pending = ctx.pending_event_end;
         assert!(
             automatic.is_empty(),
             "contract fixture must be driven, not auto-released"
         );
+    }
+    /// Run the session's next event tick when it still owes the readiness update.
+    /// The tick carries no elapsed time, so fixture clocks count from the selected pass.
+    async fn ready_with(&mut self, ctx: &mut super::super::MapConnectionContext) {
+        if !self.dialog.readiness_pending() {
+            return;
+        }
+        let step = prepare(
+            &mut self.dialog,
+            Drive::Tick(0.0),
+            ZONE,
+            &ctx.pending_event_end,
+            &mut self.sequence,
+            &mut ctx.self_pos,
+            &self.events,
+        )
+        .unwrap();
+        let (advance, cues, dialogs) = step
+            .send(
+                &mut self.map,
+                0,
+                &mut self.dialog,
+                &mut ctx.pending_event_end,
+            )
+            .await
+            .unwrap();
+        super::super::publish_event_step(
+            advance,
+            cues,
+            dialogs,
+            ctx,
+            &mut self.dialog,
+            &self.events,
+        );
+    }
+    /// The readiness tick after [`publication_begin`], which admits without it.
+    async fn ready(&mut self) {
+        let mut ctx = super::super::MapConnectionContext::for_test(self.events.clone(), 0);
+        ctx.current_zone_id = ZONE;
+        ctx.self_pos = self.position;
+        ctx.pending_event_end = std::mem::take(&mut self.pending);
+        self.ready_with(&mut ctx).await;
+        self.position = ctx.self_pos;
+        self.pending = ctx.pending_event_end;
     }
     fn step(&mut self, drive: Drive) -> PreparedStep {
         prepare(
@@ -1824,6 +1869,8 @@ async fn pending_outbox_submits_once_across_repeated_polls() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
+    // The initialization pass and the readiness pass each submit their output once.
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     for _ in 0..3 {
         let step = host.step(Drive::Tick(0.0));
@@ -1851,6 +1898,8 @@ async fn pending_outbox_sends_before_a_nonpoll_yield() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
+    // The initialization pass and the readiness pass each submit their output once.
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let step = host.step(Drive::Tick(0.0));
     assert!(step.payload.is_empty());
@@ -1892,6 +1941,8 @@ async fn pending_outbox_preserves_identical_consecutive_commands() {
     });
     host.begin(FARE).await;
     let mut bytes = [0; 4096];
+    // The initialization pass and the readiness pass each submit their output once.
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
     assert!(listener.recv(&mut bytes).unwrap() > 0);
     let release = host.step(Drive::ServerAck);
     assert!(release.payload.is_empty());
@@ -2022,7 +2073,17 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
             .iter()
             .map(|packet| u32::from_le_bytes(packet.data[4..8].try_into().unwrap()))
             .collect::<Vec<_>>(),
-        [42, 99, 42, 99]
+        [42, 99],
+        "initialization runs each entry zero"
+    );
+    let ready = host.step(Drive::Tick(0.0));
+    assert_eq!(
+        packets(&ready)
+            .iter()
+            .map(|packet| u32::from_le_bytes(packet.data[4..8].try_into().unwrap()))
+            .collect::<Vec<_>>(),
+        [42, 99],
+        "the readiness tick runs each selected entry"
     );
     let again = prepare_initial(
         &mut host.dialog,
@@ -2188,13 +2249,18 @@ async fn message_publication_begin_emits_every_frame_after_one_start() {
     });
     let _automatic = publication_begin(&mut host).await;
     let mut order = Vec::new();
-    while let Ok(event) = host.receiver.try_recv() {
-        match event {
-            AgentEvent::EventStart { .. } => order.push("start"),
-            AgentEvent::EventDialog { .. } => order.push("dialog"),
-            _ => {}
+    let mut take = |host: &mut Host| {
+        while let Ok(event) = host.receiver.try_recv() {
+            match event {
+                AgentEvent::EventStart { .. } => order.push("start"),
+                AgentEvent::EventDialog { .. } => order.push("dialog"),
+                _ => {}
+            }
         }
-    }
+    };
+    take(&mut host);
+    host.ready().await;
+    take(&mut host);
     assert_eq!(order, ["start", "dialog", "dialog", "dialog", "dialog"]);
     let step = host.step(Drive::Tick(0.0));
     assert!(step.dialogs.is_empty());
@@ -2228,7 +2294,14 @@ async fn selecting_the_initial_entry_publishes_both_passes_to_the_session() {
     assert!(publication_begin(&mut host).await.is_empty());
     assert_eq!(
         take_published_prompt_prefixes(&mut host),
-        ["Balance", "Accepted:", "Balance", "Accepted:"]
+        ["Balance", "Accepted:"],
+        "initialization publishes each entry zero"
+    );
+    host.ready().await;
+    assert_eq!(
+        take_published_prompt_prefixes(&mut host),
+        ["Balance", "Accepted:"],
+        "the readiness tick publishes each selected entry"
     );
     assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
     host.dialog.clear();
@@ -2265,8 +2338,10 @@ async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
     assert!(publication_begin(&mut host).await.is_empty());
     assert_eq!(
         take_published_prompt_prefixes(&mut host),
-        ["Balance", "Insufficient:", "Accepted:"]
+        ["Balance", "Insufficient:"]
     );
+    host.ready().await;
+    assert_eq!(take_published_prompt_prefixes(&mut host), ["Accepted:"]);
     assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
     host.dialog.clear();
     assert!(host.dialog.take_published_dialogs().is_empty());

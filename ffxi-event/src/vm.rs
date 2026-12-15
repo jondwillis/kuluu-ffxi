@@ -919,6 +919,17 @@ struct ActorMovement {
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
 
+/// Ordinary dispatch around staged initialization
+/// (`docs/event-global-init-observations.json`, `readiness_handoff`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DispatchGate {
+    Open,
+    /// Initialization ran; the next update dispatches nothing.
+    Held,
+    /// The held update ran; the next update dispatches.
+    Opening,
+}
+
 /// Event interpreter with actor-local work and one scene task scheduler.
 pub struct EventVm {
     scene: Option<scene::Scene>,
@@ -980,9 +991,8 @@ pub struct EventVm {
     bootstrap_elapsed_secs: f32,
     /// Entry-zero passes held until every admitted participant context exists.
     staged_bootstrap: Option<Vec<scene::StagedInit>>,
-    /// The readiness gate for ordinary dispatch. An update that initialized
-    /// participants does not dispatch; the next update opens the gate.
-    dispatch_ready: bool,
+    /// The readiness gate for ordinary dispatch after staged initialization.
+    dispatch_gate: DispatchGate,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
@@ -1375,7 +1385,7 @@ impl EventVm {
             initial_tag: 0,
             bootstrap_elapsed_secs: 0.0,
             staged_bootstrap: None,
-            dispatch_ready: true,
+            dispatch_gate: DispatchGate::Open,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             update_yielded: false,
@@ -2253,9 +2263,9 @@ impl EventVm {
         }
     }
 
-    /// Whether ordinary dispatch is open. It closes for the update after staged initialization.
-    pub(crate) fn dispatch_ready(&self) -> bool {
-        self.dispatch_ready
+    /// Whether the readiness update after staged initialization has yet to run.
+    pub(crate) fn readiness_pending(&self) -> bool {
+        self.dispatch_gate != DispatchGate::Open
     }
 
     pub fn is_waiting(&self) -> bool {
@@ -2522,7 +2532,7 @@ impl EventVm {
     /// A match starts the reset phase from any phase, including a deferred one;
     /// a later pass then reports the cancelled result for submission.
     fn apply_server_cancel(&mut self) {
-        let ready = self.staged_bootstrap.is_none() && self.dispatch_ready;
+        let ready = self.staged_bootstrap.is_none() && self.dispatch_gate != DispatchGate::Held;
         let mut signals = self.event_signals.lock().unwrap();
         let active = signals.completion.active;
         let ready = ready && signals.cancel_enable.bootstrap_ready();
@@ -2552,7 +2562,7 @@ impl EventVm {
     /// `late_input_cancellation`.
     fn apply_cancel_input(&mut self) {
         let pressed = std::mem::take(&mut self.cancel_input);
-        let staged = self.staged_bootstrap.is_some() || !self.dispatch_ready;
+        let staged = self.staged_bootstrap.is_some() || self.dispatch_gate == DispatchGate::Held;
         let mut signals = self.event_signals.lock().unwrap();
         let queried = signals.completion.active
             && signals.cancel_enable.allows_late_query()
@@ -2590,7 +2600,7 @@ impl EventVm {
             self.advance_completion_phase();
         }
         // The update that ran initialization returns not ready, so no actor dispatches.
-        let mut result = if owner && !self.dispatch_ready {
+        let mut result = if owner && self.dispatch_gate == DispatchGate::Held {
             StepResult::Waiting
         } else if self.owns_scheduler() {
             self.step_scene()
@@ -2606,7 +2616,10 @@ impl EventVm {
             self.apply_server_cancel();
             self.apply_cancel_input();
             // The next update finds no new initialization and opens dispatch.
-            self.dispatch_ready = true;
+            self.dispatch_gate = match self.dispatch_gate {
+                DispatchGate::Held => DispatchGate::Opening,
+                _ => DispatchGate::Open,
+            };
         }
         if owner && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();
