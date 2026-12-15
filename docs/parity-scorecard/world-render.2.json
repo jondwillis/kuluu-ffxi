@@ -2,6 +2,16 @@
  "rows": [
   {
    "family": "world-render",
+   "bead": "kuluu-next-f6s0.38.6",
+   "identity": "november",
+   "scenario": "Campfire flame (hit8 sprite, projection bias -10) occlusion by the character body and logs, North Gustaberg 106 Quadav camp",
+   "status": "matched",
+   "evidence": "docs/particle-bias-hit8-paired-observations-20261215-implement-e684-w15.json | local slot 1 (synthetic provider), ref baseline game 30261102_0, Kuluu target/debug/kuluu cb45eefe7, implement-e684-w15 2026-12-15",
+   "reason": "Flame behind the character and the logs in both clients; the -10 bias shift does not draw it over the body. Camera angle differs slightly.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family ghos (model 369) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
