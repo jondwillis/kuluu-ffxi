@@ -196,6 +196,10 @@ pub struct DialogSession {
     /// Frames ordered before the scalar outcome, including after normal event finish.
     published_dialogs: Vec<DialogState>,
     cancel_policy_update: Option<bool>,
+    /// The event-cancel enable. It outlives each event and resets on zone change.
+    cancel_enable: ffxi_event::CancelEnable,
+    /// Flags a 0x38 local-mode write left; with 0x2000 set they block an idle release.
+    secondary_flags: u32,
     dat_root: Option<Arc<DatRoot>>,
     item_wording: ItemWording,
     /// The first parameter of the latest basic message (0x029), or 0 before
@@ -303,6 +307,8 @@ impl DialogSession {
             completion_prepared: false,
             published_dialogs: Vec::new(),
             cancel_policy_update: None,
+            cancel_enable: ffxi_event::CancelEnable::default(),
+            secondary_flags: 0,
             item_wording: ItemWording::new(dat_root.clone()),
             last_basic_param: 0,
             dat_root,
@@ -507,6 +513,9 @@ impl DialogSession {
                 "event program resolved on another participating actor"
             );
         }
+        let mut enable = self.cancel_enable;
+        enable.begin_setup();
+        enable.complete_setup();
         let Some(mut runner) = DialogRunner::start_staged(
             block,
             event_id,
@@ -514,6 +523,7 @@ impl DialogSession {
             params,
             crate::session::EVENT_TICK_PERIOD,
             |runner| {
+                runner.set_cancel_enable(enable);
                 runner.set_actor_types(&self.entity_types);
                 runner.set_entity_positions(&self.entity_positions);
                 if let Some(forecast) = self.weather_forecast.clone() {
@@ -562,6 +572,8 @@ impl DialogSession {
         self.scene_actions.extend(runner.take_scene_actions());
         self.cues.extend(participants);
         let raw_cues = runner.take_cues();
+        self.cancel_enable = runner.cancel_enable();
+        note_local_mode(&mut self.secondary_flags, &raw_cues);
         arm_motion_holds(
             &mut runner,
             &raw_cues,
@@ -607,10 +619,12 @@ impl DialogSession {
                 Begin::Frame(Box::new(dialog))
             }
             DialogStep::Ended { end_para } => {
+                self.cancel_enable.end();
                 self.finish();
                 Begin::Ended { end_para }
             }
             DialogStep::Stopped(op) => {
+                self.cancel_enable.end();
                 self.finish();
                 Begin::Undriveable {
                     stopped_op: Some(op),
@@ -1013,6 +1027,8 @@ impl DialogSession {
         let final_position = runner.controlled_position();
         self.scene_actions.extend(runner.take_scene_actions());
         let raw_cues = runner.take_cues();
+        self.cancel_enable = runner.cancel_enable();
+        note_local_mode(&mut self.secondary_flags, &raw_cues);
         let zone = self.loaded_event_zone.unwrap_or(0);
         arm_motion_holds(
             runner,
@@ -1377,6 +1393,33 @@ impl DialogSession {
         release
     }
 
+    /// The session-lifetime cancel enable.
+    pub fn cancel_enable(&self) -> ffxi_event::CancelEnable {
+        self.cancel_enable
+    }
+
+    /// An accepted interaction request clears the current enable.
+    pub fn request_interaction(&mut self) {
+        self.cancel_enable.request_interaction();
+    }
+
+    /// A zone change or scene load drops the enable and the local-mode flags.
+    pub fn reset_cancel_enable(&mut self) {
+        self.cancel_enable.reset();
+        self.secondary_flags = 0;
+    }
+
+    /// Incoming 0x052 case 0. A server event in progress carries the block flag.
+    pub fn release_cancel(&mut self) {
+        let event_flags = if self.active.is_some() {
+            ffxi_event::RELEASE_BLOCK_FLAG
+        } else {
+            0
+        };
+        self.cancel_enable
+            .release(event_flags, self.secondary_flags);
+    }
+
     pub fn clear(&mut self) {
         self.submission_scope = self.submission_scope.wrapping_add(1);
         self.published_dialogs.clear();
@@ -1386,6 +1429,12 @@ impl DialogSession {
     }
 
     fn finish(&mut self) {
+        if self.active.is_some() {
+            if let Some(runner) = &self.runner {
+                self.cancel_enable = runner.cancel_enable();
+            }
+            self.cancel_enable.end();
+        }
         self.cancel_policy_update = None;
         self.staged_end = None;
         self.completion_prepared = false;
@@ -1607,6 +1656,15 @@ impl DialogSession {
             .expect("entry inserted above")
             .server = server;
         chat
+    }
+}
+
+/// Keep the flags a 0x38 local-mode write sets, for the idle release gate.
+fn note_local_mode(flags: &mut u32, cues: &[EventCue]) {
+    for cue in cues {
+        if let EventCue::LocalMode { mode } = cue {
+            *flags = u32::from(*mode);
+        }
     }
 }
 
@@ -4790,6 +4848,78 @@ pub(crate) mod tests {
             dialog.cancel_armed,
             "without the disarm opcode the program stays cancellable"
         );
+    }
+
+    fn session_with_program(program: Vec<u8>) -> (DialogSession, EventTrigger) {
+        const NPC: u32 = 0x010E_6032;
+        const EVENT: u16 = 503;
+        const ZONE: u16 = 248;
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![EVENT],
+            event_offsets: vec![0],
+            references: vec![900],
+            event_data: program,
+        };
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 54,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        };
+        (session, trigger)
+    }
+
+    /// Opcode 0x30 keeps the session cancel enable past the event end; without
+    /// it the end clears the current value. Opcode 0x42 stays cleared either way.
+    #[test]
+    fn session_cancel_enable_survives_the_end_only_with_the_keep_opcode() {
+        for (program, kept, desired) in [
+            (vec![0x30, 0x1D, 0x00, 0x80, 0x23, 0x21], true, true),
+            (vec![0x1D, 0x00, 0x80, 0x23, 0x21], false, true),
+            (vec![0x30, 0x42, 0x1D, 0x00, 0x80, 0x23, 0x21], false, false),
+        ] {
+            let (mut session, trigger) = session_with_program(program);
+            assert!(matches!(session.begin(trigger), Ok(Begin::Frame(_))));
+            assert_eq!(session.cancel_enable().desired(), desired);
+            session.clear();
+            assert_eq!(session.cancel_enable().current(), kept);
+        }
+    }
+
+    /// 0x052 case 0 enables cancellation with no event active, and a 0x38
+    /// local-mode write or a live server event blocks it.
+    #[test]
+    fn release_enables_cancel_outside_events_and_honours_the_block_flag() {
+        let mut session = DialogSession::new(None, "Test".into());
+        assert!(!session.cancel_enable().current());
+        session.release_cancel();
+        assert!(session.cancel_enable().current());
+
+        let mut session = DialogSession::new(None, "Test".into());
+        session.secondary_flags = 0x2003;
+        session.release_cancel();
+        assert!(!session.cancel_enable().current());
+
+        let (mut session, trigger) = session_with_program(vec![0x1D, 0x00, 0x80, 0x23, 0x21]);
+        assert!(matches!(session.begin(trigger), Ok(Begin::Frame(_))));
+        session.request_interaction();
+        session.release_cancel();
+        assert!(!session.cancel_enable().current(), "server event blocks");
+
+        session.reset_cancel_enable();
+        assert!(!session.cancel_enable().desired());
     }
 
     /// Retail's auto-prompt frames (the `7F 34/35/36 NN` continue-prompt code,

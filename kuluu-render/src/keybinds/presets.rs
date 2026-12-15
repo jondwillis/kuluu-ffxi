@@ -213,6 +213,15 @@ pub fn standard() -> Bindings {
     bindings.set_alternate(Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract));
     // The reference also opens the Log Window on F with the full keyboard.
     bindings.set_alternate(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF));
+    // Window cancel and confirm also answer Ctrl or Alt with N and Y (w46 spec,
+    // docs/event-cancel-input-implement-0013-w43-20261212.json). Bare N and Y do not.
+    for (action, key) in [
+        (Action::NavCancel, KeyCode::KeyN),
+        (Action::NavConfirm, KeyCode::KeyY),
+    ] {
+        bindings.add_logical_chord(action, KeyBind::with(key, Modifiers::CTRL));
+        bindings.add_logical_chord(action, KeyBind::with(key, Modifiers::ALT));
+    }
     bindings
 }
 
@@ -575,6 +584,40 @@ mod tests {
         keys.press(mod_key);
         keys.press(letter);
         keys
+    }
+
+    #[test]
+    fn standard_ctrl_alt_n_cancel_and_y_confirm_but_bare_keys_do_not() {
+        use bevy::input::keyboard::Key;
+        let b = standard();
+        let held = |mods: &[KeyCode]| {
+            let mut keys = bevy::input::ButtonInput::<KeyCode>::default();
+            for m in mods {
+                keys.press(*m);
+            }
+            keys
+        };
+        let chord = |mods: &[KeyCode], key| b.logical_chord_action(key, &held(mods));
+        assert_eq!(
+            chord(&[KeyCode::ControlLeft], KeyCode::KeyN),
+            Some(Action::NavCancel)
+        );
+        assert_eq!(
+            chord(&[KeyCode::AltRight], KeyCode::KeyN),
+            Some(Action::NavCancel)
+        );
+        assert_eq!(
+            chord(&[KeyCode::ControlLeft], KeyCode::KeyY),
+            Some(Action::NavConfirm)
+        );
+        assert_eq!(
+            chord(&[KeyCode::AltLeft], KeyCode::KeyY),
+            Some(Action::NavConfirm)
+        );
+        assert_eq!(chord(&[], KeyCode::KeyN), None);
+        assert_eq!(chord(&[], KeyCode::KeyY), None);
+        assert_eq!(chord(&[KeyCode::ShiftLeft], KeyCode::KeyN), None);
+        assert!(!b.matches_logical(Action::NavCancel, &Key::Character("n".into())));
     }
 
     #[test]

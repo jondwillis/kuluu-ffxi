@@ -1,0 +1,18 @@
+{
+ "name": "homepoint-choice-chord-nav-e684-w5",
+ "specs": [
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Home Point 'What will you do?' menu open, reference; plain n/y/ctrl+n/ctrl+y/alt+n results are in docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+ "recorded_at": 1797318231,
+ "ref": {
+  "menu_stack.top.title": "query",
+  "menu_stack.top.row": 0,
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}
