@@ -2307,7 +2307,7 @@
    "family": "slash-commands",
    "scenario": "/breaklinkshell by the shell owner: bare, unknown name and member name",
    "status": "different",
-   "bead": "kuluu-next-1yjl.23",
+   "bead": "kuluu-next-1yjl.84",
    "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-bl1.png; reference chat log",
    "reason_class": "needs-fix",
    "reason": "The reference is silent for bare and unknown names and sends c2s 0x071 for a member name, printing no kicker line. Kuluu prints '/breaklinkshell: not supported yet' for all three.",
