@@ -2453,6 +2453,7 @@ mod tests {
             spans: vec![],
             stamp: String::new(),
             relation: None,
+            result: None,
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = std::iter::once(line(
             "A fixed older message wraps across several text lines in this narrow chat panel and must remain measured while clipped."))
@@ -3260,6 +3261,7 @@ mod tests {
             ],
             stamp: String::new(),
             relation: None,
+            result: None,
         }
     }
 
@@ -3317,6 +3319,7 @@ mod tests {
             spans: Vec::new(),
             stamp: String::new(),
             relation: None,
+            result: None,
         };
         let segs = segment_line(&l);
         assert_eq!(segs.len(), 1);

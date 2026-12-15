@@ -418,6 +418,7 @@ mod tests {
                 text: "hello world".into(),
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
         let scene = SceneSummary::from_state(&s);
@@ -441,6 +442,7 @@ mod tests {
                 text: long,
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
         let scene = SceneSummary::from_state(&s);

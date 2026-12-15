@@ -238,6 +238,7 @@ impl SessionState {
                     text: message.clone(),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 });
                 true
             }

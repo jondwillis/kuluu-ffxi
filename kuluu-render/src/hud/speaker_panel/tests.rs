@@ -13,6 +13,7 @@ fn say(text: &str) -> ChatLine {
         spans: vec![],
         stamp: String::new(),
         relation: None,
+        result: None,
     }
 }
 
