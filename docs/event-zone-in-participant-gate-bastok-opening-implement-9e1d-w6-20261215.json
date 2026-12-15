@@ -1,0 +1,96 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.75",
+ "actor": "implement-9e1d-w6",
+ "date": "2026-12-15",
+ "question": "What holds the reference on a static camera for 50 to 115 s at the start of the new-character opening (Bastok Markets zone 235, zone-in event 0, 0x00A EventMode 0x83).",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "profile": "baseline (launch baseline-8vw20k6a)",
+  "host": "Mac mini (JonathaMini8044.lan); host load about 22 on 8 CPUs during run 1",
+  "server": "local server slot 1 (xi-local-1) on the Mac mini, released after the trial",
+  "character": "Shadecheck (charid 7, account jwref1102 on the local slot), GM level 5",
+  "event_dat": "zone 235 event DAT, file id 6055, ROM/21/44.DAT"
+ },
+ "fixture": {
+  "changes": [
+   "char_vars HQuest[newCharacterCS]notSeen = 1 for charid 7, by SQL on the local slot before login; set again with !exec setCharVar before run 2.",
+   "Runtime override '!exec xi.settings.main.NEW_CHARACTER_CUTSCENE = 1'; chat read-back printed NCC=1."
+  ],
+  "revert": "The whole local slot was removed at release; no shared fixture changed."
+ },
+ "method": "A Lua frame listener over the control port. It records, once per frame and on change only, the event flag u8 [0x10488ff8], the event load stage u32 [0x1048aabc], the 0x67 sentinel u8 [0x10489179] and the post-gate flag u8 [0x10489cb0]. A packet_out listener records c2s 0x016, and a packet_in listener records s2c 0x00A, 0x00E, 0x032 and 0x034 with the first 16 bytes. Run 2 also recorded the id and sync of every other packet. Times are the reference xi.clock in seconds.",
+ "stage_values": {
+  "note": "Guest addresses of the 30261102_0 image locate evidence only. They are not a Kuluu contract.",
+  "3": "Both DATs loaded; the participant walk runs this frame.",
+  "6": "A participant is absent; the client sent or will send c2s 0x016 for it.",
+  "4": "Every participant present; one settling pass.",
+  "5": "Released; the event VM runs. The post-gate flag becomes 1 on the same frame."
+ },
+ "participants_zone_235_event_0": {
+  "dat_order": "player (block actor 0x7FFFFFF0), then actor indexes 1, 28, 19, 51, 42, 41, 37, 25, 12, 6, 7, 43, 52, 20, 22, 54",
+  "observed_request_order": "1024 (own index), 1, 28, 19, 51, 42, 37, 25, 12, 6, 7, 43, 52, 54",
+  "skipped_as_present": "41, 20, 22 arrived in the zone's first s2c 0x00E burst, so the walk sent no request for them.",
+  "match": "The request order equals the absent subset in DAT order, as in docs/event-participant-load-gate-static-research-20261207.json."
+ },
+ "runs": [
+  {
+   "id": "run1_zone_in",
+   "trigger": "'!zone 235' from La Theine Plateau. Tap file build/implement-9e1d-w6/ref/tap1.json to tap4.json (host-local).",
+   "timeline": [
+    "317.42: s2c 0x00A for zone 235 (three copies).",
+    "318.64: event flag 1, stage 3, and the 0x67 sentinel 1 on the same frame (the EventMode bit 0x80 pre-hide).",
+    "318.74 to 342.2: stage 6. The client requested its own index 1024 with c2s 0x016 about every 0.5 to 2 s while the zone loaded (23.5 s).",
+    "341.56: first s2c 0x00E burst (15 entities). The own entity became present before 342.2.",
+    "342.2 to 395.55: stage 6 to 3 to 6 cycles. Each of 13 NPC participants was requested in DAT order and answered 1.6 to 5.0 s later (median about 4.3 s).",
+    "395.68: stage 4. 395.80: stage 5 and post-gate flag 1. The event VM started.",
+    "475.41: 0x67 sentinel 0 (SHOW_HUD near the end of the director script). 477.57: event flag 0."
+   ],
+   "gate_seconds": 77.2,
+   "vm_seconds": 81.8
+  },
+  {
+   "id": "run1_event_7",
+   "trigger": "Server-started event 7 (s2c 0x032 at 479.67) from onEventFinish of event 0.",
+   "timeline": [
+    "479.68: stage 3, then 6. Requests for 5, 11, 10 and 60, each answered in 0.5 to 1.1 s.",
+    "483.45: stage 5. Gate 3.8 s."
+   ]
+  },
+  {
+   "id": "run1_in_zone_event_0",
+   "trigger": "'!exec player:startEvent(0)' in Bastok Markets after event 7, every participant already loaded.",
+   "timeline": [
+    "35.94: s2c 0x032. 35.95: stage 3. 36.02: stage 4. 36.07: stage 5 and the 0x67 sentinel 1 on the same frame.",
+    "Gate 0.13 s with no c2s 0x016. The director's first opcode 0x67 ran at once."
+   ]
+  },
+  {
+   "id": "run2_zone_in",
+   "trigger": "'!zone 235' from Bastok Markets after resetting notSeen. Tap file build/implement-9e1d-w6/ref/zin2a.json (host-local).",
+   "timeline": [
+    "56.91: s2c 0x00A. 58.19: event flag 1, stage 3. 58.32: stage 6.",
+    "59.05 to 85.95: requests for own index 1024 while the zone-in packets arrived (0x063 x120, 0x056 x84, 0x01D x73, 0x020 x54 and others). The own 0x037 arrived at 85.95 (27.6 s).",
+    "86.3 to 110.19: 13 NPC participants in DAT order, 0.4 to 4.3 s each (about 2 s median).",
+    "110.18: stage 4. 110.28: stage 5 and post-gate flag 1."
+   ],
+   "gate_seconds": 52.1
+  }
+ ],
+ "findings": [
+  "No opcode of event 0 holds the static camera. The director script (block of actor 0x010EB001, event 0 at offset 0x001) starts with 0x67 HIDE_HUD and reaches its first narration after about 130 VM ticks, with no wait over about 2 s.",
+  "The hold is the event participant load gate before the VM. The client waits in stage 6 for each absent participant in DAT order. It sends c2s 0x016 for the first absent one, and it advances only when the server's s2c 0x00E or 0x037 makes that actor present.",
+  "At a zone-in, the own index 1024 is the first absent participant. The gate waits until the own entity update arrives after the zone-in packet flood. That took 23.5 s and 27.6 s.",
+  "Release is stage 4 then stage 5 when the last absent participant (index 54) arrives. There is no timeout.",
+  "The gate time is the sum of server round trips, one participant after the other. It was 77.2 s and 52.1 s for the same zone-in on the same host, 3.8 s for event 7 and 0.13 s for event 0 with every actor loaded.",
+  "The f3aa-r3 zone-in (docs/event-hud-hide-triggers-paired-20261215.json, zin2) held about 111 s by the same mechanism. Its first narration came at about 114 s, over the tunnel shot, not at 141 s."
+ ],
+ "environment_dependence": "Round trips of 0x016 to 0x00E varied from 0.4 to 5.0 s in this session. The client re-sent unanswered requests with the same c2s sync. The local server shared a host at load about 22. A retail server's round trip is unknown. The gate mechanism is reference behavior; its total length on a trial server is not a fixed reference value.",
+ "kuluu_difference": {
+  "reason_class": "needs-fix",
+  "observed": "Kuluu starts the 0x00A zone-in event without the participant gate. kuluu-session/src/session/keepalive.rs tick_zone_in takes ctx.mog.zone_in_event and calls begin_server_event directly. Only zone_in_triggers go through queue_event_actor_load (EventActorLoad in kuluu-session/src/session/mod.rs). hold_zone_in_event waits only for the arrival report, capped by ZONE_IN_EVENT_HOLD_MAX.",
+  "effect": "Kuluu log build/implement-9e1d/f72/client.log resolved the program 0.1 s after zone-in Ready and showed the first narration about 7 s after zone-in. The reference first narrated 50 to 115 s after zone-in on the trial server.",
+  "expected": "The zone-in event should wait in the same gate: request the own index and each absent participant in DAT order with c2s 0x016, one at a time, and start the VM after the last one is present and one settling pass ends."
+ }
+}
