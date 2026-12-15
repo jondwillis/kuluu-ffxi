@@ -4881,14 +4881,14 @@ pub(crate) mod tests {
     /// it the end clears the current value. Opcode 0x42 stays cleared either way.
     #[test]
     fn session_cancel_enable_survives_the_end_only_with_the_keep_opcode() {
-        for (program, kept) in [
-            (vec![0x30, 0x1D, 0x00, 0x80, 0x23, 0x21], true),
-            (vec![0x1D, 0x00, 0x80, 0x23, 0x21], false),
-            (vec![0x30, 0x42, 0x1D, 0x00, 0x80, 0x23, 0x21], false),
+        for (program, kept, desired) in [
+            (vec![0x30, 0x1D, 0x00, 0x80, 0x23, 0x21], true, true),
+            (vec![0x1D, 0x00, 0x80, 0x23, 0x21], false, true),
+            (vec![0x30, 0x42, 0x1D, 0x00, 0x80, 0x23, 0x21], false, false),
         ] {
             let (mut session, trigger) = session_with_program(program);
             assert!(matches!(session.begin(trigger), Ok(Begin::Frame(_))));
-            assert!(session.cancel_enable().desired());
+            assert_eq!(session.cancel_enable().desired(), desired);
             session.clear();
             assert_eq!(session.cancel_enable().current(), kept);
         }
