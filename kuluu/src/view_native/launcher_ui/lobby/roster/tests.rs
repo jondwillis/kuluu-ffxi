@@ -82,3 +82,11 @@ fn count_lines_match_the_observed_roster() {
         ]
     );
 }
+
+#[test]
+fn the_slot_pointer_hides_while_a_prompt_is_open() {
+    use super::view::pointer_shown;
+    assert!(pointer_shown(true, false));
+    assert!(!pointer_shown(true, true));
+    assert!(!pointer_shown(false, false));
+}

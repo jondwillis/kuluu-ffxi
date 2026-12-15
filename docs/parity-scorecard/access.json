@@ -14,11 +14,9 @@
   {
    "family": "access",
    "scenario": "Title menu Back exits the client",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n6c.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference title Back quits the client; Kuluu has no title menu yet (owned by the title-menu Bead). Kuluu Decline on the agreement already exits through the same AppExit path.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, Kuluu sv7nat1114 baseline menu profile: sign in, title menu, Down x4 to Back (help 'Return to the previous screen.', same text as the reference), Enter: the process exited (exit-watchdog teardown logged, PID gone). Reference Back help observed with the same text.",
    "identity": "november"
   },
   {
