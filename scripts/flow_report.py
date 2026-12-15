@@ -1138,7 +1138,7 @@ def server_stats(first, last, servers=None, launches=None):
     """
     servers = flow_events(SERVER_TIMES) if servers is None else servers
     launches = flow_events(CLIENT_LAUNCHES) if launches is None else launches
-    hosts, reasons, opened = {}, collections.Counter(), {}
+    hosts, reasons, zones, opened = {}, collections.Counter(), collections.Counter(), {}
 
     def cell(host):
         return hosts.setdefault(str(host).split('.')[0], {'stack_h': 0.0, 'idle_h': 0.0, 'start_min': 0.0, 'holds': 0,
@@ -1161,6 +1161,8 @@ def server_stats(first, last, servers=None, launches=None):
                 entry['holds'] += 1
                 entry['start_min'] += (event.get('start_s') or 0) / 60
                 reasons[event.get('why') or 'unstated'] += 1
+                if event.get('zones'):
+                    zones[event['zones']] += 1
         elif event.get('event') == 'stop':
             close(key, at)
             if first <= at < last:
@@ -1181,7 +1183,8 @@ def server_stats(first, last, servers=None, launches=None):
             actors.setdefault(event['actor'], set()).add(event.get('server') or 'other')
     mix = collections.Counter('local' if 'local' in used else 'lock' if 'lock' in used else
                               'shared' if 'shared' in used else 'other' for used in actors.values())
-    return {'hosts': hosts, 'reasons': dict(reasons.most_common()), 'actors': dict(mix)}
+    return {'hosts': hosts, 'reasons': dict(reasons.most_common()), 'zones': dict(zones.most_common()),
+            'actors': dict(mix)}
 
 
 def servers_text(stats):
@@ -1190,10 +1193,12 @@ def servers_text(stats):
         f"{name} {cell['stack_h']:.1f} stack-h in {cell['holds']} holds (mean {cell['mean']:.1f}, peak {cell['peak']}), "
         f"idle {cell['idle_h']:.1f} h, starts {cell['start_min']:.0f} min" for name, cell in sorted(stats['hosts'].items()))
     reasons = ', '.join(f'{name} {count}' for name, count in stats['reasons'].items())
+    zones = ', '.join(f'{name} {count}' for name, count in stats.get('zones', {}).items())
     total = sum(stats['actors'].values())
     mix = ', '.join(f"{name} {stats['actors'][name] / total:.0%}" for name in ('shared', 'local', 'lock', 'other')
                     if stats['actors'].get(name)) if total else 'no launches recorded'
     return (f"FLOW servers today: {hosts or 'no local stacks'}" + (f'; why: {reasons}' if reasons else '')
+            + (f'; zones: {zones}' if zones else '')
             + f'; actors that launched a client ({total}): {mix}')
 
 

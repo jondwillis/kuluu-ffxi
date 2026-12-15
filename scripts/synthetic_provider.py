@@ -124,11 +124,16 @@ SHARED_MESHES = {'navmeshes': 'xi-trial_navmeshes', 'ximeshes': 'xi-trial_ximesh
 # when the running map servers would need more than the VM has. A hold with `--zones` uses far less
 # (3 zones: 3%, 30 zones: 24%), but the guard still counts a full server for it.
 MAP_SERVER_CORES = 0.85
+# A --lazy map server: 0.01 cores with no zone loaded and 0.04 with three (measured 2026-12-15).
+LAZY_MAP_SERVER_CORES = 0.1
 # A zone_settings port no map process serves. A zone on it is not loaded.
 UNUSED_ZONE_PORT = 1
 SERVER_TIMES = 'server-times.jsonl'
 # Why a hold needs a private stack. The flow report counts these to show whether shared-first holds.
-LOCAL_REASONS = ('time', 'weather', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy', 'other')
+LOCAL_REASONS = ('time', 'weather', 'transport', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy',
+                 'other')
+# Causes that start every zone. A lazy map server runs no ships, and its weather is not checked.
+FULL_REASONS = ('weather', 'transport')
 LOCAL_IDLE_MINUTES = 20
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
@@ -1490,14 +1495,37 @@ def on_shared_host():
 
 
 def running_map_servers():
-    out = run_cmd(['docker', 'ps', '-q', '--filter', 'name=-map-1'], capture_output=True)
-    return len(out.stdout.split()) if out.returncode == 0 else 0
+    """Running map servers as (all zones or a zone list, lazy)."""
+    out = run_cmd(['docker', 'ps', '--no-trunc', '--filter', 'name=-map-1', '--format', '{{.Command}}'],
+                  capture_output=True)
+    lines = out.stdout.splitlines() if out.returncode == 0 else []
+    lazy = sum('--lazy' in line for line in lines)
+    return len(lines) - lazy, lazy
+
+
+def zone_mode(args):
+    """How a local hold loads zones: 'subset' (--zones), 'full' (every zone), or 'lazy' (at first entry).
+
+    Lazy is the default. --full, or a cause in FULL_REASONS, starts every zone; --lazy overrides the cause.
+    """
+    full, lazy = getattr(args, 'full', False), getattr(args, 'lazy', False)
+    if getattr(args, 'zones', ''):
+        if full or lazy:
+            raise ValueError('--zones excludes --full and --lazy')
+        return 'subset'
+    if full and lazy:
+        raise ValueError('--full and --lazy exclude each other')
+    if full or (not lazy and getattr(args, 'why', None) in FULL_REASONS):
+        return 'full'
+    return 'lazy'
 
 
 def cpu_guard():
     """Refuse to start when the running map servers and this one would need more cores than the Docker VM has."""
     cpus = float(run_cmd(['docker', 'info', '-f', '{{.NCPU}}'], capture_output=True, check=True).stdout.strip())
-    need = (running_map_servers() + 1) * MAP_SERVER_CORES
+    full, lazy = running_map_servers()
+    mine = LAZY_MAP_SERVER_CORES if lazy_zones() else MAP_SERVER_CORES
+    need = full * MAP_SERVER_CORES + lazy * LAZY_MAP_SERVER_CORES + mine
     if need > cpus:
         raise LockError(f'refusing to start: map servers would need {need:.1f} of {cpus:.0f} Docker VM cores')
     print(f'cpu guard ok: map servers need {need:.1f} of {cpus:.0f} Docker VM cores')
@@ -1582,8 +1610,11 @@ def local_acquire(args):
     if getattr(args, 'zones', ''):
         os.environ['XI_SURVEY_ZONES'] = args.zones
         selected_zones()
-    if getattr(args, 'lazy', False):
-        os.environ['XI_SURVEY_LAZY'] = '1'
+    try:
+        mode = zone_mode(args)
+    except ValueError as error:
+        raise SystemExit(f'error: {error}') from None
+    os.environ['XI_SURVEY_LAZY'] = '1' if mode == 'lazy' else '0'
     lazy_zones()
     source = getattr(args, 'source', 'baseline')
     snapshot = None if source in FROM_SOURCES else snapshot_dir(source)
@@ -1623,7 +1654,7 @@ def local_acquire(args):
         print(f'local server start seconds: {time.time() - began:.1f}')
         STAGE.mkdir(parents=True, exist_ok=True)
         started_marker().write_text(f'{time.time():.0f}\n')
-        log_server('start', owner=owner, start_s=round(time.time() - began, 1), why=why)
+        log_server('start', owner=owner, start_s=round(time.time() - began, 1), why=why, zones=mode)
     except BaseException:
         try:
             local_remove()
@@ -1635,6 +1666,9 @@ def local_acquire(args):
           f"(Kuluu: {ports},{PORTS['search']})")
     print(f'local slot {LOCAL_SLOT}: run later commands as `synthetic_provider.py local {LOCAL_SLOT} ...`')
     print(f'a slot with no logged-in client for {LOCAL_IDLE_MINUTES} min is released; acquire again when that happens')
+    if mode == 'lazy':
+        print('zones load at first entry; ships and transports do not run. If a trial needs them, release and '
+              'acquire with --full, and record it: friction.py add --kind lazy-server')
 
 
 def local_release(args):
@@ -2145,8 +2179,11 @@ def add_lock_parser(sub):
                              help='comma-separated zone ids this hold loads; the map server then idles near '
                                   'one core less than with all 300 (measured, see MAP_SERVER_CORES)')
         acquire.add_argument('--lazy', action='store_true',
-                             help='start xi_map --lazy: zones load on first entry and stay loaded (LSB: "for '
-                                  'development only"); excludes --zones')
+                             help='the default: xi_map --lazy loads a zone at its first entry and keeps it loaded; '
+                                  'no ships or transports run. Pass it to override a cause that starts every zone')
+        acquire.add_argument('--full', action='store_true',
+                             help='start every zone, as the shared server does; the default for --why '
+                                  + ' and '.join(FULL_REASONS))
         acquire.add_argument('--from', dest='source', default='baseline',
                              help='start from the lock baseline (default), a snapshot name, or `trial`: '
                                   'a read-only copy of xi-trial')

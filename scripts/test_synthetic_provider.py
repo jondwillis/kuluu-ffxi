@@ -3282,8 +3282,9 @@ class LocalServer(unittest.TestCase):
         self.local.local_acquire(self.args)
         self.holder, self.present, self.idle = 'me', True, 300
         self.local.local_release(self.args)
-        self.assertEqual([(event, fields.get('why'), fields.get('idle_s')) for event, fields in self.logged],
-                         [('start', 'weather', None), ('stop', None, 300)])
+        self.assertEqual([(event, fields.get('why'), fields.get('zones'), fields.get('idle_s'))
+                          for event, fields in self.logged],
+                         [('start', 'weather', 'full', None), ('stop', None, None, 300)])
 
     def test_an_idle_stack_is_released_whoever_holds_it_and_a_used_one_is_kept(self):
         self.local.local_acquire(self.args)
@@ -3396,10 +3397,32 @@ class LocalServer(unittest.TestCase):
         local = load_local_provider()
         ncpu = mock.Mock(returncode=0, stdout='2\n')
         with mock.patch.object(local, 'run_cmd', return_value=ncpu):
-            with mock.patch.object(local, 'running_map_servers', return_value=1):
-                local.cpu_guard()
-            with mock.patch.object(local, 'running_map_servers', return_value=2):
-                self.assertRaises(local.LockError, local.cpu_guard)
+            with mock.patch.dict(os.environ, {'XI_SURVEY_LAZY': '0'}):
+                with mock.patch.object(local, 'running_map_servers', return_value=(1, 0)):
+                    local.cpu_guard()
+                with mock.patch.object(local, 'running_map_servers', return_value=(2, 0)):
+                    self.assertRaises(local.LockError, local.cpu_guard)
+            with mock.patch.dict(os.environ, {'XI_SURVEY_LAZY': '1'}):
+                with mock.patch.object(local, 'running_map_servers', return_value=(2, 2)):
+                    local.cpu_guard()
+
+    def test_running_map_servers_splits_lazy_from_full(self):
+        local = load_local_provider()
+        listed = mock.Mock(returncode=0, stdout='"/server/xi_map --lazy"\n"/server/xi_map"\n"/server/xi_map --ip 1.2.3.4"\n')
+        with mock.patch.object(local, 'run_cmd', return_value=listed):
+            self.assertEqual(local.running_map_servers(), (2, 1))
+
+    def test_a_local_hold_is_lazy_unless_the_cause_or_a_flag_needs_every_zone(self):
+        local = load_local_provider()
+        mode = lambda **given: local.zone_mode(argparse.Namespace(**given))
+        self.assertEqual(mode(why='db'), 'lazy')
+        self.assertEqual(mode(why='transport'), 'full')
+        self.assertEqual(mode(why='weather'), 'full')
+        self.assertEqual(mode(why='weather', lazy=True), 'lazy')
+        self.assertEqual(mode(why='db', full=True), 'full')
+        self.assertEqual(mode(why='db', zones='230'), 'subset')
+        for bad in ({'full': True, 'lazy': True}, {'zones': '230', 'lazy': True}, {'zones': '230', 'full': True}):
+            self.assertRaises(ValueError, mode, why='db', **bad)
 
     def test_slots_get_their_own_names_and_ports(self):
         slots = [self.local] + [load_local_provider(n) for n in range(1, self.local.LOCAL_SLOTS)]

@@ -88,9 +88,11 @@ Never run isolated work on the shared server. It changes the state that other se
 Run it on an ephemeral local server.
 
 - Each worker or bundle takes its own local slot, so sessions do not wait for each other.
-- Give the cause on every local acquire: `--why time`, `weather`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
+- Give the cause on every local acquire: `--why time`, `weather`, `transport`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
   The flow report counts the causes; they show whether shared-first holds.
 - The reaper releases a local server that has had no logged-in client for 20 minutes, whoever holds it. Acquire again when you need one.
+- A local server loads zones at first entry and runs no ships. `--why weather`, `--why transport`, or `--full` starts every zone.
+  When a lazy server lacks something the trial needs, run `friction.py add --kind lazy-server` and acquire again with `--full`.
 - When another session changes shared state under your trial, run `friction.py add --kind contamination` and repeat the trial.
 - Use the shared lock server only when no host with a free paired slot can start a local server.
 - Do not queue for `server:lock` while a local server can start.

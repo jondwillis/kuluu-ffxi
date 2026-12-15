@@ -71,16 +71,19 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
   A bundle is finite. Its member list is fixed, and `docs/feature-census-bundles.json` records when its acceptance holds.
 - Local servers: `python3 scripts/synthetic_provider.py local any lock acquire --why <cause>` starts an ephemeral lock-server copy in the first free slot.
-  `--why` is required: `time`, `weather`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
+  `--why` is required: `time`, `weather`, `transport`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
   A slot with no logged-in client for 20 minutes is released by any later acquire or reap, whoever holds it.
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
-  A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and 0.85 VM cores idle (measured 2026-12-15).
-  `local any lock acquire --zones 230,231` loads only those zones: 3 zones idle at 3% of a core and 0.2 GiB, 30 zones at 24% and 0.5 GiB.
-  A visit to a zone outside the `--zones` list drops the client to the launcher, so name every zone the trial visits.
-  `--lazy` loads each zone at its first entry instead: 1% of a core and 0.2 GiB idle, 4% with 3 zones (checked with both clients 2026-12-15).
+  A host runs up to 8 slots, the Mac mini included.
+  A local stack is lazy by default: its map server loads each zone at the first entry.
+  It idles at 1% of a VM core and 0.2 GiB, and at 4% with 3 zones loaded (checked with both clients 2026-12-15).
   In lazy mode ships and transports do not run, a loaded zone never unloads, and `GetNPCByID` or `GetMobByID` in an unvisited zone returns nil.
-  Weather, instances, battlefields, and zoneline walks are not checked under `--lazy`. Use a full stack for those and for transport work.
-  Name every zone the trial visits. A client cannot enter a zone that is not loaded.
+  `--full` starts every zone, as the shared server does: 0.85 VM cores idle and about 3 GiB. `--why weather` and `--why transport` select it.
+  Weather, instances, battlefields, and zoneline walks are not checked in lazy mode. Pass `--full` for instance and battlefield work.
+  When a lazy stack lacks something the trial needs, acquire again with `--full` and run `friction.py add --kind lazy-server`.
+  The flow report counts lazy and full holds. Those counts and the `lazy-server` notes decide if the shared server can go lazy.
+  `--zones 230,231` loads only those zones at start: 3 zones idle at 3% of a core and 0.2 GiB, 30 zones at 24% and 0.5 GiB.
+  A visit to a zone outside the `--zones` list drops the client to the launcher, so name every zone the trial visits.
   The memory, disk, and CPU guards refuse when a host is full.
   `--from <snapshot>` or `--from trial` picks the starting state. `local N snapshot save <name>` saves a prepared state for later holds.
   [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports, sources, and limits.

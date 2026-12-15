@@ -515,13 +515,16 @@ class Servers(unittest.TestCase):
         servers = [
             {'at': 0, 'host': 'a.lan', 'event': 'start', 'project': 'xi-local', 'start_s': 60},      # before the window
             {'at': 5400, 'host': 'a.lan', 'event': 'stop', 'project': 'xi-local', 'idle_s': 1800},
-            {'at': 4500, 'host': 'a.lan', 'event': 'start', 'project': 'xi-local-1', 'start_s': 120, 'why': 'weather'},
-            {'at': 9000, 'host': 'b.lan', 'event': 'start', 'project': 'xi-local', 'start_s': 30, 'why': 'zone-busy'}]
+            {'at': 4500, 'host': 'a.lan', 'event': 'start', 'project': 'xi-local-1', 'start_s': 120, 'why': 'weather',
+             'zones': 'full'},
+            {'at': 9000, 'host': 'b.lan', 'event': 'start', 'project': 'xi-local', 'start_s': 30, 'why': 'zone-busy', 'zones': 'lazy'}]
         stats = flow_report.server_stats(3600, 10800, servers, [])
         self.assertEqual(stats['hosts']['a'], {'stack_h': 2.25, 'idle_h': 0.5, 'start_min': 2.0, 'holds': 1, 'peak': 2,
                                                'mean': 1.12})
         self.assertEqual(stats['hosts']['b']['stack_h'], 0.5)
         self.assertEqual(stats['reasons'], {'weather': 1, 'zone-busy': 1})
+        self.assertEqual(stats['zones'], {'full': 1, 'lazy': 1})
+        self.assertIn('; zones: full 1, lazy 1;', flow_report.servers_text(stats))
 
     def test_an_actor_counts_once_and_as_local_when_any_launch_used_a_local_stack(self):
         launches = [{'at': 10, 'actor': 'w1', 'server': 'shared'}, {'at': 11, 'actor': 'w1', 'server': 'shared'},

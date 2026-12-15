@@ -27,7 +27,8 @@ import flow_report  # noqa: E402
 LOG = 'friction.jsonl'
 REVIEWED = 'friction-reviewed.json'
 # `contamination`: another session changed shared server state under a trial, or this one did.
-KINDS = ('wait', 'build', 'capacity', 'tool', 'rule', 'blocker', 'redo', 'contamination', 'other')
+# `lazy-server`: a trial on a lazy local stack needed something only a full map server runs.
+KINDS = ('wait', 'build', 'capacity', 'tool', 'rule', 'blocker', 'redo', 'contamination', 'lazy-server', 'other')
 
 
 def notes(since=0.0):
