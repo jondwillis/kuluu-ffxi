@@ -1037,11 +1037,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell: owner Drop of the linkshell item: confirmation prompts",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.84",
-   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr6.png; reference frame rd5.png from survey-e1c4-wu",
-   "reason_class": "needs-fix",
-   "reason": "The reference asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No. Kuluu asks one generic 'Dispose of this item?' prompt.",
+   "evidence": "docs/linkshell-break-drop-kuluu-check-20261215-implement-e684-w42.json; Kuluu build 49bb287eb, local trial server slot 2, owner Surveyref (char 9) and pearl holder Surveythrn (char 14), 2026-12-15; frames build/implement-e684-w42/p1, p3; reference half from survey-e1c4-wz and the 1yjl.23 static spec survey-e1c4-wr",
+   "reason_class": null,
+   "reason": "Kuluu asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No, as in the reference; No at the second prompt returns to the item list and keeps the shell.",
    "identity": "november"
   },
   {
