@@ -515,6 +515,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
 
     launcher_ui::register(&mut app, &server, auth, lobby, defaults, runtime);
+    launcher_ui::add_lobby_screens(&mut app, menu_profile == CommandMenuProfile::Baseline);
 
     app.add_plugins((
         session_bridge::SessionBridgePlugin,

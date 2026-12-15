@@ -1,0 +1,123 @@
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
+use bevy::input::ButtonState;
+use bevy::prelude::*;
+use bevy::state::app::StatesPlugin;
+use kuluu_session::lobby_client::CharSlot;
+
+use super::super::input::LobbyKey;
+use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
+use super::model::{Choice, ConfirmPrompt, LoginConfirm, LoginConfirmState, Outcome};
+use super::LoginConfirmPlugin;
+use crate::view_native::launcher_ui::{LauncherState, SelectedChar};
+use crate::view_native::AppPhase;
+
+fn shadecheck() -> CharSlot {
+    CharSlot {
+        name: "Shadecheck".into(),
+        ..CharSlot::default()
+    }
+}
+
+#[test]
+fn the_login_prompt_names_the_character_and_defaults_to_yes() {
+    let prompt = ConfirmPrompt::login("Shadecheck");
+    assert_eq!(prompt.text, "Log in with \"Shadecheck\"?");
+    assert_eq!(prompt.choices, [Choice::Yes, Choice::No]);
+    assert_eq!(prompt.default_choice, Choice::Yes);
+    assert_eq!(LoginConfirm::open(shadecheck()).cursor, Choice::Yes);
+}
+
+#[test]
+fn enter_on_yes_logs_in_and_right_then_enter_cancels() {
+    let mut confirm = LoginConfirm::open(shadecheck());
+    assert_eq!(
+        confirm.clone().apply(LobbyKey::Confirm),
+        Some(Outcome::LogIn(shadecheck()))
+    );
+    assert_eq!(confirm.apply(LobbyKey::Right), None);
+    assert_eq!(confirm.cursor, Choice::No);
+    assert_eq!(confirm.apply(LobbyKey::Right), None);
+    assert_eq!(confirm.cursor, Choice::No);
+    assert_eq!(confirm.apply(LobbyKey::Confirm), Some(Outcome::Cancel));
+}
+
+#[test]
+fn escape_cancels() {
+    let mut confirm = LoginConfirm::open(shadecheck());
+    assert_eq!(confirm.apply(LobbyKey::Cancel), Some(Outcome::Cancel));
+}
+
+fn confirm_app() -> App {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, StatesPlugin))
+        .insert_state(AppPhase::Launcher)
+        .add_sub_state::<LauncherState>()
+        .add_message::<KeyboardInput>()
+        .add_message::<crate::view_native::gamepad_input::LauncherNav>()
+        .init_resource::<SelectedChar>()
+        .add_plugins((LobbyContractsPlugin, LoginConfirmPlugin));
+    app.world_mut()
+        .resource_mut::<NextState<LauncherState>>()
+        .set(LauncherState::CharList);
+    app.update();
+    app
+}
+
+fn press(app: &mut App, key_code: KeyCode) {
+    app.world_mut().write_message(KeyboardInput {
+        key_code,
+        logical_key: Key::Unidentified(NativeKey::Unidentified),
+        state: ButtonState::Pressed,
+        text: None,
+        repeat: false,
+        window: Entity::PLACEHOLDER,
+    });
+}
+
+fn state(app: &App) -> LauncherState {
+    app.world().resource::<State<LauncherState>>().get().clone()
+}
+
+/// The Enter that chose the slot opens the prompt and does not answer it.
+/// The next Enter answers Yes and is the only login submission.
+#[test]
+fn a_request_opens_the_prompt_and_the_next_enter_logs_in() {
+    let mut app = confirm_app();
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    press(&mut app, KeyCode::Enter);
+    app.update();
+    assert!(app.world().resource::<LobbyPromptOpen>().0);
+    assert!(app.world().resource::<LoginConfirmState>().0.is_some());
+    assert_eq!(state(&app), LauncherState::CharList);
+
+    press(&mut app, KeyCode::Enter);
+    app.update();
+    app.update();
+    assert_eq!(state(&app), LauncherState::ConnectInFlight);
+    assert_eq!(
+        app.world()
+            .resource::<SelectedChar>()
+            .0
+            .as_ref()
+            .map(|c| c.name.as_str()),
+        Some("Shadecheck")
+    );
+    assert!(!app.world().resource::<LobbyPromptOpen>().0);
+}
+
+/// No closes the prompt and stays on the roster without a login.
+#[test]
+fn no_closes_the_prompt_without_logging_in() {
+    let mut app = confirm_app();
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    app.update();
+    press(&mut app, KeyCode::ArrowRight);
+    app.update();
+    press(&mut app, KeyCode::Enter);
+    app.update();
+    app.update();
+    assert_eq!(state(&app), LauncherState::CharList);
+    assert!(app.world().resource::<LoginConfirmState>().0.is_none());
+    assert!(!app.world().resource::<LobbyPromptOpen>().0);
+    assert!(app.world().resource::<SelectedChar>().0.is_none());
+}

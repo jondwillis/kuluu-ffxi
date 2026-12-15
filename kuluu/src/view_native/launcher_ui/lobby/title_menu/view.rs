@@ -1,0 +1,142 @@
+//! Title menu view: the brand mark, the five rows centred under it and the
+//! help bar.
+
+use bevy::picking::events::{PointerClick, PointerOver};
+use bevy::prelude::*;
+use kuluu_render::hud::style::space;
+
+use super::super::help_bar;
+use super::super::text::{label, lobby_entry};
+use super::input::perform;
+use super::model::{TitleCursor, TitleRow};
+use crate::view_native::launcher_ui::brand::{spawn_brand_mark, BrandMark};
+use crate::view_native::launcher_ui::LauncherState;
+use crate::view_native::DatRootRes;
+
+#[derive(Component)]
+pub(super) struct TitleMenuRoot;
+
+/// A title row, by its index in [`TitleRow::ALL`].
+#[derive(Component)]
+pub(super) struct TitleRowNode(usize);
+
+#[derive(Component)]
+pub(super) struct TitleRowPointer;
+
+/// The soft bar behind the cursor row.
+const FOCUS_BAR: Color = kuluu_render::hud::style::theme::CURSOR_BG;
+const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
+
+pub(super) fn spawn_title_menu(
+    mut commands: Commands,
+    cursor: Res<TitleCursor>,
+    mark: Option<Res<BrandMark>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let help = lobby_entry(dat.as_deref(), cursor.row().help());
+    commands
+        .spawn((TitleMenuRoot, super::super::screen_root()))
+        .with_children(|root| {
+            root.spawn(Node {
+                flex_grow: 1.0,
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                row_gap: space::GUTTER.times(2.0).val(),
+                ..default()
+            })
+            .with_children(|column| {
+                if let Some(mark) = mark.as_deref() {
+                    spawn_brand_mark(column, mark);
+                }
+                for (index, row) in TitleRow::ALL.into_iter().enumerate() {
+                    spawn_row(column, index, row);
+                }
+            });
+            help_bar::spawn(root, &help);
+        });
+}
+
+fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
+    column
+        .spawn((
+            TitleRowNode(index),
+            Node {
+                width: space::PANEL_WIDTH.times(1.5).val(),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(Color::NONE),
+        ))
+        .with_children(|cell| {
+            cell.spawn((
+                TitleRowPointer,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: -space::MARGIN.val(),
+                    width: space::GUTTER.times(5.0).val(),
+                    height: space::GUTTER.times(3.0).val(),
+                    border_radius: BorderRadius::right(Val::Percent(50.0)),
+                    ..default()
+                },
+                BackgroundColor(POINTER_COLOR),
+                Visibility::Hidden,
+                Pickable::IGNORE,
+            ));
+            cell.spawn((label(row.label()), Pickable::IGNORE));
+        })
+        .observe(move |_: On<PointerOver>, mut cursor: ResMut<TitleCursor>| {
+            cursor.set_if_neq(TitleCursor(index));
+        })
+        .observe(
+            move |_: On<PointerClick>,
+                  mut cursor: ResMut<TitleCursor>,
+                  mut commands: Commands,
+                  mut next: ResMut<NextState<LauncherState>>,
+                  mut exit: MessageWriter<AppExit>| {
+                cursor.set_if_neq(TitleCursor(index));
+                perform(row.action(), &mut commands, &mut next, &mut exit);
+            },
+        );
+}
+
+/// Moves the focus bar, the pointer and the help line to the cursor row.
+pub(super) fn redraw_title_menu_system(
+    cursor: Res<TitleCursor>,
+    dat: Option<Res<DatRootRes>>,
+    mut rows: Query<(&TitleRowNode, &mut BackgroundColor, &Children)>,
+    mut pointers: Query<&mut Visibility, With<TitleRowPointer>>,
+    mut help: Query<&mut Text, With<help_bar::LobbyHelpText>>,
+    added: Query<(), Added<TitleMenuRoot>>,
+) {
+    if !cursor.is_changed() && added.is_empty() {
+        return;
+    }
+    for (row, mut fill, children) in &mut rows {
+        let on = row.0 == cursor.0;
+        fill.set_if_neq(BackgroundColor(if on { FOCUS_BAR } else { Color::NONE }));
+        for child in children {
+            if let Ok(mut visibility) = pointers.get_mut(*child) {
+                visibility.set_if_neq(if on {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+    }
+    help_bar::show(&mut help, &lobby_entry(dat.as_deref(), cursor.row().help()));
+}
+
+pub(super) fn despawn_title_menu(
+    mut commands: Commands,
+    roots: Query<Entity, With<TitleMenuRoot>>,
+) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
