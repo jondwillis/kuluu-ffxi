@@ -4553,7 +4553,7 @@ fn own_skill_up_lines_use_the_installed_skill_names_in_mode_129() {
         return;
     };
     let names: HashMap<u32, String> = [(1u32, "Me".to_string())].into();
-    let kinds = HashMap::new();
+    let kinds: HashMap<u32, CachedEntityKind> = [(1u32, EntityKind::Pc.into())].into();
     let decode = |message: u16, skill: u32, value: u32| -> Vec<(String, ChatChannel)> {
         super::decode_battle_message(
             &check_message(message, skill, value, 1, 1),
