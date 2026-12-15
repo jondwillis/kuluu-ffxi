@@ -136,8 +136,8 @@ const MISS_BOUNCE: [f32; 11] = [
     0.055, 0.0, -0.025, -0.017, 0.009, 0.055, 0.092, 0.108, 0.106, 0.087, 0.074,
 ];
 
-/// The baseline combat presentation that rides on the action routines: the skillchain effect
-/// and the floating combat text. Each member can be disabled on its own.
+/// The baseline combat presentation that rides on the action routines: the skillchain effect,
+/// the floating combat text and the battle-log release. Each member can be disabled on its own.
 pub struct CombatPresentationPlugins;
 
 impl PluginGroup for CombatPresentationPlugins {
@@ -145,6 +145,7 @@ impl PluginGroup for CombatPresentationPlugins {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(crate::scheduler_runtime::additional_effect::SkillchainEffectPlugin)
             .add(CombatPopupPlugin)
+            .add(BattleLogReleasePlugin)
     }
 }
 
@@ -320,11 +321,7 @@ impl PendingCombatPopups {
         let (chain, main): (Vec<_>, Vec<_>) = results.iter().partition(|r| r.skillchain);
         if !main.is_empty() {
             let swings = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
-            let wait = match action_kind {
-                ffxi_proto::melee::CATEGORY_BASIC_ATTACK => CALLBACK_FALLBACK_SECS,
-                ffxi_proto::melee::CATEGORY_RANGED_FINISH => RANGED_RELEASE_SECS,
-                _ => ACTION_CALLBACK_FALLBACK_SECS,
-            };
+            let wait = callback_wait(action_kind);
             self.batches
                 .entry(actor_id)
                 .or_default()
@@ -398,6 +395,16 @@ impl PendingCombatPopups {
     }
 }
 
+/// How long a 0x028 of category `action_kind` waits for its attacker's damage callback before
+/// its results show anyway.
+fn callback_wait(action_kind: u8) -> f32 {
+    match action_kind {
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK => CALLBACK_FALLBACK_SECS,
+        ffxi_proto::melee::CATEGORY_RANGED_FINISH => RANGED_RELEASE_SECS,
+        _ => ACTION_CALLBACK_FALLBACK_SECS,
+    }
+}
+
 /// Parks each 0x028's popups on its attacker. A zone change or a disconnect drops pending
 /// results and removes every live popup.
 fn collect_combat_popups(
@@ -432,7 +439,7 @@ fn collect_combat_popups(
 
 /// The routine stage that hands a hit to the damage callback: the 0x2B stage, or the `dada`
 /// impact marker some melee routines link instead.
-fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
+pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
     let stage = &ev.stage.stage;
     stage.kind == StageKind::DamageCallback
         || matches!(
@@ -661,7 +668,10 @@ fn layout_combat_popups(
     }
 }
 
+mod battle_log;
 mod raster;
+
+pub use battle_log::{BattleLogReleasePlugin, HeldBattleLog};
 
 #[cfg(test)]
 mod tests;

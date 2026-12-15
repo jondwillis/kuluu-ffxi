@@ -506,6 +506,7 @@ mod tests {
             server_ts: 0,
             spans: Vec::new(),
             relation: None,
+            result: None,
         };
         let mut lines = [line(ChatChannel::Battle), line(ChatChannel::System)];
         classify(

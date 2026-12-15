@@ -187,9 +187,10 @@ pub struct SceneState {
     /// [`LOCAL_TOAST_CAP`]; the chat log counts new lines from it.
     pub local_toasts_pushed: u64,
 
-    /// Absolute history indices of session lines the Chat Filters policy
-    /// dropped on arrival. A line is judged once; a later toggle leaves the
-    /// log as it is.
+    /// Absolute history indices of session lines not drawn where they
+    /// arrived: those the Chat Filters policy dropped on arrival, and battle
+    /// results the battle-log hold redraws as local lines when it releases
+    /// them. A line is judged once; a later toggle leaves the log as it is.
     pub chat_hidden: std::collections::BTreeSet<u64>,
 
     /// Session chat lines already judged by the policy, in absolute history
@@ -222,6 +223,7 @@ pub fn system_chat_line(text: String) -> ChatLine {
         local_seq: 0,
         stamp: String::new(),
         relation: None,
+        result: None,
     }
 }
 
@@ -275,6 +277,7 @@ pub fn debug_chat_line(text: String) -> ChatLine {
         local_seq: 0,
         stamp: String::new(),
         relation: None,
+        result: None,
     }
 }
 
@@ -1078,6 +1081,7 @@ mod tests {
             local_seq: 0,
             stamp: String::new(),
             relation: None,
+            result: None,
         }
     }
 
@@ -1156,6 +1160,7 @@ mod tests {
                 local_seq: 0,
                 stamp: String::new(),
                 relation: None,
+                result: None,
             });
         }
         assert_eq!(state.local_toasts.len(), LOCAL_TOAST_CAP);
@@ -1176,6 +1181,7 @@ mod tests {
             local_seq: 0,
             stamp: String::new(),
             relation: None,
+            result: None,
         };
         let delta = SceneDelta {
             chat_appended: vec![line; CHAT_HISTORY_CAP + 5],
@@ -1220,6 +1226,7 @@ mod tests {
                 local_seq: 0,
                 stamp: String::new(),
                 relation: None,
+                result: None,
             });
 
         let mut s = SceneSnapshot::default();
@@ -1233,6 +1240,7 @@ mod tests {
                 local_seq: 0,
                 stamp: String::new(),
                 relation: None,
+                result: None,
             });
         }
         app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(s));

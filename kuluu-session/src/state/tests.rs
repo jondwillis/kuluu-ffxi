@@ -2489,6 +2489,7 @@ fn apply_event_caps_chat_history() {
                 text: format!("msg {i}"),
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
     }
