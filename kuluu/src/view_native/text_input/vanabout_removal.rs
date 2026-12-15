@@ -458,11 +458,14 @@ mod tests {
     fn objective(id: u16, name: &str, required: u32) -> ffxi_dat::roe_objective::RoeObjective {
         ffxi_dat::roe_objective::RoeObjective {
             id,
+            date: 0,
+            repeatable: false,
             name: name.into(),
             description: "Special Reward: 30 plaudits.".into(),
             required,
             sparks: 1000,
             exp: 5000,
+            capacity_points: 0,
             accolades: 0,
         }
     }
