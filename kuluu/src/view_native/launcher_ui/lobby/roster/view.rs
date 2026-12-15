@@ -18,7 +18,7 @@ use crate::view_native::launcher_ui::char_list::CharCursor;
 use crate::view_native::launcher_ui::settings_mgmt::{
     focused_button_help, spawn_list_button_pair, ListButton,
 };
-use crate::view_native::launcher_ui::{CharListData, DefaultCharName, OpenedLobby};
+use crate::view_native::launcher_ui::{CharListData, DefaultCharName, LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
 
 #[derive(Component)]
@@ -47,12 +47,17 @@ const OPTIONS_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
 
 pub(super) fn spawn_roster(
     mut commands: Commands,
+    existing: Query<(), With<RosterRoot>>,
     chars: Res<CharListData>,
     default_name: Res<DefaultCharName>,
     opened: Res<OpenedLobby>,
     mode: Res<RosterMode>,
     dat: Option<Res<DatRootRes>>,
 ) {
+    // Cancelling the delete prompt returns to a roster that stayed drawn.
+    if !existing.is_empty() {
+        return;
+    }
     let cursor = RosterCursor::initial(&chars.0, default_name.0.as_deref());
     commands.insert_resource(cursor);
     commands.insert_resource(CharCursor(list_cursor(&chars.0, cursor.0)));
@@ -335,6 +340,31 @@ fn spawn_info(column: &mut ChildSpawnerCommands, block: &InfoBlock) {
                 grid.spawn(label(value.clone()));
             }
         });
+}
+
+/// Leaves the roster drawn behind the delete prompt.
+pub(super) fn despawn_roster_unless_prompting(
+    next: Res<NextState<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<RosterRoot>>,
+) {
+    if matches!(*next, NextState::Pending(LauncherState::CharDeleteConfirm)) {
+        return;
+    }
+    despawn_roster(commands, roots);
+}
+
+/// Removes the roster the delete prompt left drawn, unless the prompt
+/// returns to the roster.
+pub(super) fn despawn_roster_after_prompt(
+    next: Res<NextState<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<RosterRoot>>,
+) {
+    if matches!(*next, NextState::Pending(LauncherState::CharList)) {
+        return;
+    }
+    despawn_roster(commands, roots);
 }
 
 pub(super) fn despawn_roster(mut commands: Commands, roots: Query<Entity, With<RosterRoot>>) {

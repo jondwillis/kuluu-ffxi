@@ -132,6 +132,8 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
    On a shard conflict at merge, keep both sides' rows.
    Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
    Without the check, record `Build: <path>` and `Next check: <command>`.
+   A landed Bead that stays open after its check gets a note `<actor> <YYYY-MM-DD> landed check ...` with the reason.
+   `next_batch.py` then leaves it out of the landed list until a newer commit cites it.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.
 Launch it when the observation is missing, stale against the pin, or too thin to implement from.
@@ -140,9 +142,10 @@ Merge worker branches as a batch. Each worker already ran its filtered test, so 
 1. Merge every ready worker branch into `main` first.
 2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
    The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
-   Test only the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
+   Test only the unit tests of the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
+   It prints `-p <crate> ... --lib`. Do not add integration tests: their build took most of a 12-minute pass and held a build slot.
    It prints `--workspace` when the batch changed `kuluu-snapshot`, `ffxi-proto`, a vendored crate, or a manifest.
-   Otherwise, do not pass `--workspace` to the batch test: that pass holds a build slot for about 14 minutes.
+   Otherwise, do not pass `--workspace` to the batch test.
    Clippy with `--workspace --all-targets` still compiles the tests of every dependent crate.
    When a merged branch touched `SceneSnapshot`, include the snapshot pin and DAT-gated render tests in that pass.
    Run one `cargo.py test --workspace` at wrap-up.
@@ -189,10 +192,15 @@ Assign integration and closure explicitly. The worker reports commits, checks, e
 Tell each worker to record friction outside its Bead with `scripts/friction.py add`: waits, slow tools, unclear rules, and redone work.
 Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
+Claude Code: spawn `kuluu-worker` without `isolation`; a hook denies `isolation: worktree`.
+The worker makes its worktree with `python3 scripts/worker_worktree.py --actor <actor>`, on branch `<actor>`. Merge that branch.
+Codex and pi: give the worker a worktree, or tell it to run the same script.
 Wait for running subagents to report before you close a Bead.
 Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
 After two dispatches of a Bead without a verified fix, stop. Record the cause and the next check on it and take other work.
 A later dispatch must ask one measurable question, such as a value to read in both clients. It must not ask for a fix.
+`next_batch.py --mode implement` lists a Bead under `Held` after two workers in three days with no commit on `main`.
+To dispatch the question, run `bd update <id> --add-label measurable-question`. Remove the label when the worker returns.
 
 Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.
 Claude Code: run `scripts/cargo.py` with Bash `run_in_background`, and hold `host_capacity.py watch` the same way. Codex and pi: use a background shell.
@@ -252,10 +260,13 @@ Choose each worker's capability from the expected difficulty of its task, not fr
 - `light`: read-only sweeps across many files or logs, and mechanical edits with an exact recipe. Low reasoning effort.
 - `standard`: scoped implementation, re-trials, or verification from a written specification. Medium effort. This is the default.
 - `deep`: binary or recomp research, multi-crate design, or a fidelity question with conflicting evidence. High effort.
+- Each effort above is the default. `standard` also takes low and high effort; `deep` also takes low and medium. State the reason in the brief.
+  - Lower effort: the task has an exact recipe or one narrow question. Do not lower the effort of a re-trial.
+  - `standard` at high effort: only for a second dispatch of a Bead whose medium worker returned no fix.
 - `frontier`: the most capable model, used rarely. Use it only after a `deep` worker failed on the same question, or on user request. High effort.
 
 Start the task description with the bucket, for example `[standard] implement fk50.61`.
-Move a stuck worker up one bucket rather than starting high.
+For a stuck worker, raise the effort inside its bucket first, then move up one bucket. Do not start high.
 Each harness maps buckets to its own models. Keep model names out of Beads and harness-agnostic text.
 [Harnesses](references/environment.md#harnesses) gives each harness's mapping and the hooks that enforce these rules.
 

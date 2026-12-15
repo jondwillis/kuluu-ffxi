@@ -38,6 +38,10 @@ pub mod c2s {
     // (kuluu-next-0v2r.5): body u32 target character id, then 00 00 01 00.
     pub const LINK_REQUEST_CANCEL: u16 = 0x11C;
 
+    // Sent by the pinned reference after the second Yes of a merit Raise or Lower
+    // (docs/merit-spend-packets-20261214.md); see [`crate::progression::merit_spend_body`].
+    pub const MERIT_SPEND: u16 = 0x0BE;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;
@@ -757,6 +761,10 @@ pub mod s2c {
     pub const AUC: u16 = 0x04C;
 
     pub const MISCDATA: u16 = 0x063;
+
+    // Merit levels and next costs, observed on the pinned reference
+    // (docs/merit-spend-packets-20261214.md); see [`crate::progression::MeritEntry`].
+    pub const MERIT_LIST: u16 = 0x08C;
 
     pub const SYSTEMMES: u16 = 0x053;
 

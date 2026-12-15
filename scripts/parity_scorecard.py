@@ -166,6 +166,21 @@ def commit_dates(cited):
     return dict(line.split() for line in result.stdout.splitlines() if line.strip())
 
 
+LANDED_CHECK = re.compile(r'(20\d\d-\d\d-\d\d)([^\n]*?landed[ -]check[^\n]*)', re.IGNORECASE)
+
+
+def checked_since(bead, commit, date):
+    """Report whether the Bead's notes record a landed check that ran on a build holding `commit`.
+
+    A check dated after the commit holds it. A check on the commit's own day holds it only when its line names the
+    commit, because a later commit that day can postdate the check.
+    """
+    for day, line in LANDED_CHECK.findall((bead or {}).get('notes') or ''):
+        if day > date or (day == date and commit in line):
+            return True
+    return False
+
+
 def landed_queue(cited, records, rows, dates=None):
     """List the cited Beads that hold landed work, each with its count of unsettled rows.
 
@@ -174,6 +189,8 @@ def landed_queue(cited, records, rows, dates=None):
     An epic is cited by commits for its children and is left out.
     With `dates` (hash to commit date), a commit older than the newest evidence date of the
     Bead's unsettled rows is left out: a later check already ran on a build that holds it.
+    A commit that a dated `landed check` note postdates is left out for the same reason. Such a Bead waits on its
+    children, a dependency or a live trial, and its own notes carry that next check.
     """
     unsettled = collections.Counter(
         row['bead'] for row in rows
@@ -185,6 +202,8 @@ def landed_queue(cited, records, rows, dates=None):
             continue
         newest = latest_evidence_date(rows, name) if dates else ''
         if newest and dates.get(commit, '9999') < newest:
+            continue
+        if dates and checked_since(bead, commit, dates.get(commit, '9999')):
             continue
         queue.append({'id': name, 'status': bead['status'], 'assignee': bead.get('assignee') or '',
                       'commit': commit, 'title': bead.get('title', ''), 'rows': unsettled[name]})

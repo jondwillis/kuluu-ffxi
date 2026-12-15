@@ -221,7 +221,10 @@ pub use self_chat::*;
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
 // v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
 // v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
-pub const PROTOCOL_VERSION: u32 = 129;
+// v130: ViewerEvent::EntityEmoted.event_actor - the event cue actor of an emote from 0x6E.
+// v131: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
+// v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
+pub const PROTOCOL_VERSION: u32 = 132;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3542,12 +3545,17 @@ pub enum ViewerEvent {
 
     /// One-shot emote broadcast (s2c 0x05A MOTIONMES): `emote_id` is the wire
     /// MesNum (job emotes arrive as 74..=95), `mode` the EmoteMode byte.
+    /// An event's 0x6E emote rides the same event with `event_actor` set to the
+    /// cue's actor. The renderer then reports the end of the emote routine
+    /// under that actor and the routine name, which ends the event's 0x99 wait.
+    /// `None` for a 0x05A.
     EntityEmoted {
         actor_id: u32,
         target_id: u32,
         emote_id: u16,
         param: u16,
         mode: u8,
+        event_actor: Option<CutsceneActor>,
     },
 
     /// Server-started actor routine: run Scheduler routine `key` on `actor_id`, aimed
@@ -3580,6 +3588,13 @@ pub enum ViewerEvent {
     ZoneRoutineStarted {
         key: FourCc,
         zone_id: u16,
+    },
+
+    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// `player_id` when it sends the request, before the server answers
+    /// (docs/mog-house-job-change-effect-observations-20261214.json).
+    JobChangeEffectStarted {
+        player_id: u32,
     },
 
     VanaTimeSynced {
@@ -4590,7 +4605,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 129;
+        const VERSION: u32 = 132;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5674,6 +5689,38 @@ pub struct ProgressionValues {
     pub merit: Option<MeritValues>,
     /// Indexed by job id; slot 0 is unused.
     pub job_points: Option<JobPointValues>,
+    /// The merits of s2c 0x08C in arrival order, one entry per merit id.
+    #[serde(default)]
+    pub merit_levels: Vec<MeritLevel>,
+}
+
+impl ProgressionValues {
+    /// Stores one merit's level and next cost. True when it changed.
+    pub fn set_merit_level(&mut self, next: MeritLevel) -> bool {
+        match self.merit_levels.iter_mut().find(|m| m.id == next.id) {
+            Some(held) if *held == next => false,
+            Some(held) => {
+                *held = next;
+                true
+            }
+            None => {
+                self.merit_levels.push(next);
+                true
+            }
+        }
+    }
+
+    pub fn merit_level(&self, id: u16) -> Option<&MeritLevel> {
+        self.merit_levels.iter().find(|m| m.id == id)
+    }
+}
+
+/// One merit of s2c 0x08C.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeritLevel {
+    pub id: u16,
+    pub next_cost: u8,
+    pub level: u8,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

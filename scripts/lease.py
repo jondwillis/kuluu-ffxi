@@ -680,6 +680,23 @@ def renew(args):
     return 0
 
 
+def renew_owned(owner, default_ttl=1800):
+    """Extend every live lease `owner` holds by its own TTL and return the names.
+
+    An expired lease is pruned before this runs, so it is never revived, and a lease that another
+    owner took stays theirs. Queue entries have their own heartbeat and are skipped.
+    """
+    with locked_state(lease_dir()) as state:
+        now = time.time()
+        names = [name for name, lease in state.items()
+                 if lease.get("owner") == owner and not name.startswith(QUEUE_PREFIX)]
+        for name in names:
+            lease = state[name]
+            lease["beat"] = now
+            lease["expires"] = now + lease.get("ttl", default_ttl)
+        return names
+
+
 def beat(args):
     """Record that the owner is alive, without changing any expiry. `reap` reads this heartbeat."""
     with locked_state(lease_dir()) as state:

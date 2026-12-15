@@ -12,7 +12,8 @@ Checks:
                    scores its rows later. Report only; the owner rewrites the text.
   merged worktrees registered worktrees with no commits ahead of main, no local
                    changes, no lock, and no process using them as its working
-                   directory. --apply removes them; their branches stay.
+                   directory. --apply runs `claim_reap.py worktrees --prune-merged`,
+                   which archives their ignored files first; branches stay.
   missing worktrees registrations whose directory is gone, such as removed /tmp
                    worktrees. --apply runs `git worktree prune`.
 
@@ -160,8 +161,11 @@ def main(argv=None):
     print(f"Merged clean worktrees: {len(trees)}")
     for entry in trees:
         print(f"  {entry['worktree']}  {entry.get('branch', 'detached')}")
-        if args.apply:
-            run("git", "worktree", "remove", entry["worktree"])
+    if args.apply and trees:
+        # `git worktree remove` deletes ignored files, and worker scratch frames there may exist nowhere else.
+        # claim_reap.py archives them first and keeps leased or recently used trees.
+        print(run(sys.executable, str(ROOT / "scripts" / "claim_reap.py"), "worktrees", "--prune-merged",
+                  check=False).rstrip())
 
     # `git worktree prune --dry-run --verbose` lists the registrations on stderr.
     listed = subprocess.run(["git", "worktree", "prune", "--dry-run", "--verbose"],

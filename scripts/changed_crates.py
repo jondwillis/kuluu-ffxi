@@ -4,8 +4,10 @@
 Usage: python3 scripts/changed_crates.py [<base>]     (default base: origin/kuluu-main)
 Pass the printed arguments to `python3 scripts/cargo.py test`.
 
-The output is `-p <crate>` for each workspace crate with a changed file in `<base>..HEAD`.
-It is `--workspace` when the change can alter other crates' test results: a workspace manifest,
+The output is `-p <crate>` for each workspace crate with a changed file in `<base>..HEAD`, then `--lib`.
+The batch pass runs unit tests only: building every integration test binary took most of its 12 minutes,
+and hub CI and the wrap-up pass run those tests.
+It is `--workspace` alone when the change can alter other crates' test results: a workspace manifest,
 the lock file, a vendored crate, or a crate in WIDE. It is empty, with exit 3, when no crate changed.
 """
 
@@ -43,7 +45,8 @@ def arguments(files, crates):
             changed.add(top)
     if changed & WIDE:
         return ["--workspace"]
-    return [part for crate in sorted(changed) for part in ("-p", crate)]
+    packages = [part for crate in sorted(changed) for part in ("-p", crate)]
+    return packages + ["--lib"] if packages else []
 
 
 def main(argv=None):

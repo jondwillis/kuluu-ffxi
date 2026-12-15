@@ -11,10 +11,11 @@ use ffxi_dat::event_dat::EventBlock;
 use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
-    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE,
-    MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
-    SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE,
-    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
+    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
+    LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
+    NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
+    STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET, OP_MENU,
@@ -473,7 +474,7 @@ const TRANSPAR_FRAMES_OFS: usize = 7;
 /// has no frame clock to spend the first two on.
 const MAPLOAD_SIZE: usize = 3;
 /// 0x0058.md is `ExecPointer++; RetFlag = 1`; 0x009A.md yields only while the
-/// music server is mid-read, which nothing here triggers.
+/// music server is mid-read, which [`MUSIC_LOAD_UNITS`] models.
 const YIELD_SIZE: usize = 1;
 /// 0x0025.md / 0x007F.md: one byte, `ExecPointer += 1` on every exit that
 /// advances (selection taken, or no talk window open).
@@ -586,6 +587,12 @@ const ENTITY_VALID_TARGET_OFS: usize = 3;
 const ACTOR_NOP_ACTOR_OFS: usize = 1;
 // 0x00C1: the actor at +1 (research/XiEvents/OpCodes/0x00C1.md).
 const KILL_LAST_ACTION_ACTOR_OFS: usize = 1;
+// 0x006E: the actor at +1 and the emote work operand at +5; 0x0099: the actor
+// at +1. Read from the gathering events 901 of zones 101, 115 and 117
+// (docs/gathering-event-emote-observations-20261215.json).
+const EMOT_ACTOR_OFS: usize = 1;
+const EMOT_VALUE_OFS: usize = 5;
+const ANIMWAIT_ACTOR_OFS: usize = 1;
 const MAPSCHEDULOR_KEY_OFS: usize = 9; // 0x002D, same layout as the WAIT family
 const MAPSCHEDULOR_ACTOR2_OFS: usize = 5; // 0x002D partner slot of that layout
                                           // 0x0020: the flag byte at +1 (research/XiEvents/OpCodes/0x0020.md).
@@ -952,6 +959,9 @@ pub struct EventVm {
     /// [`step`](Self::step) reports [`StepResult::Cancelled`] whatever the VM
     /// was parked on.
     force_cancelled: bool,
+    /// A fresh press of the event cancel input that the next owner
+    /// [`step`](Self::step) reads after its actor pass, then drops.
+    cancel_input: bool,
     /// Diagnostics: execution ran off the end of the bytecode without an
     /// END/EXECEND opcode. Kuluu ends the event here as a safety policy; it
     /// usually signals a decode or entry-point bug — see [`Self::ran_past_end`].
@@ -1078,6 +1088,14 @@ struct EventSignals {
     /// The 0x9D case 2 tables. The master and its request tasks share them;
     /// event start clears them.
     string_tables: [Option<RegisteredTable>; STRING_TABLE_COUNT],
+    /// The last song an 0x5C MUSIC case set in this event, or `None` before
+    /// the first. The reference has one music server for the client, so every
+    /// actor task sees the same song. It starts a load only when the song
+    /// changes, and the song playing at event start is not known here.
+    music_track: Option<u16>,
+    /// Wait units left on the music load the last song change started.
+    /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
+    music_load_units: f32,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1103,6 +1121,8 @@ impl Default for EventSignals {
             text_reply: [0; TEXT_INPUT_LEN],
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
+            music_track: None,
+            music_load_units: 0.0,
         }
     }
 }
@@ -1151,6 +1171,13 @@ struct MoveHold {
 /// second: research/XiEvents/OpCodes/0x005A.md scales it by `0.016666668` and
 /// 0x0031.md divides it by 60.0 for per-second motion.
 const WAIT_UNITS_PER_SEC: f32 = 60.0;
+
+/// Reference observation (docs/music-read-wait-load-hold-20261214.json): after
+/// a song change, the music server's loaded song caught up with the requested
+/// one 38 frames later at the 30 fps baseline, three times in Southern San
+/// d'Oria event 908. 0x9A MUSICREADWAIT held the closing fade to black for
+/// that load.
+const MUSIC_LOAD_UNITS: f32 = 38.0 / 30.0 * WAIT_UNITS_PER_SEC;
 
 /// Reference observation (docs/survival-guide-departure-vm-wait-20261214.json):
 /// a 0x73 cast's `main` routine starts 4 frames at 30 fps after the opcode runs,
@@ -1337,6 +1364,7 @@ impl EventVm {
             finished: false,
             last_waiting: false,
             force_cancelled: false,
+            cancel_input: false,
             ran_past_end: false,
             wait: None,
             initial_tag: 0,
@@ -2099,7 +2127,13 @@ impl EventVm {
     /// entity: retail's `AnimationPlay` is a per-entity "any animation" flag
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
     fn entity_animation_running(&self) -> bool {
-        let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
+        self.actor_animation_running(ActorLookup::EVENT_ENTITY)
+    }
+
+    /// The per-actor form of [`Self::entity_animation_running`], which 0x99
+    /// polls for the actor its operand names.
+    fn actor_animation_running(&self, actor: ActorLookup) -> bool {
+        let actor = self.resolve_hold_actor(actor);
         self.action_holds
             .iter()
             .any(|h| h.actor == actor && h.remaining_units > 0.0)
@@ -2133,6 +2167,16 @@ impl EventVm {
             });
         }
         StepResult::Waiting
+    }
+
+    /// Record the song an 0x5C MUSIC case sets, and start a music load when it
+    /// changes a song this event set before.
+    fn start_music_load(&mut self, track: u16) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if signals.music_track.is_some_and(|last| last != track) {
+            signals.music_load_units = MUSIC_LOAD_UNITS;
+        }
+        signals.music_track = Some(track);
     }
 
     /// Preserve legacy host-delay callers until their record-clock contracts are qualified.
@@ -2169,6 +2213,12 @@ impl EventVm {
         self.tick_tasks(dt_secs);
         self.release_delayed_casts(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
+        // Child task VMs tick too; only the scheduler owner drains the shared
+        // load, so it drains once a frame.
+        if self.scene.is_none() || self.owns_scheduler() {
+            let mut signals = self.event_signals.lock().unwrap();
+            signals.music_load_units = (signals.music_load_units - hold_dt).max(0.0);
+        }
         for hold in &mut self.action_holds {
             hold.remaining_units -= hold_dt;
         }
@@ -2462,6 +2512,49 @@ impl EventVm {
         }
     }
 
+    /// A fresh press of the event cancel input, logical binding 15.
+    /// The next owner [`Self::step`] reads it after the actor pass and drops it.
+    pub fn press_cancel_input(&mut self) {
+        self.cancel_input = true;
+    }
+
+    /// Whether a cancel input press waits for the next owner pass.
+    pub fn cancel_input_pending(&self) -> bool {
+        self.cancel_input
+    }
+
+    /// The late input branch after the actor pass.
+    /// It reads the input only for an active event with cancellation enabled,
+    /// bootstrap ready and no message open. A press cancels from any phase and
+    /// consumes a stored server cancellation. Without a press nothing changes.
+    /// Specification: `docs/event-external-provider-observations.json`,
+    /// `late_input_cancellation`.
+    fn apply_cancel_input(&mut self) {
+        let pressed = std::mem::take(&mut self.cancel_input);
+        let staged = self.staged_bootstrap.is_some();
+        let mut signals = self.event_signals.lock().unwrap();
+        let queried = signals.completion.active
+            && signals.cancel_enable.allows_late_query()
+            && signals.message_open == MESSAGE_OPEN_NONE
+            && !staged;
+        if pressed {
+            tracing::debug!(
+                queried,
+                active = signals.completion.active,
+                cancel_enabled = signals.cancel_enable.current(),
+                bootstrap_ready = signals.cancel_enable.bootstrap_ready(),
+                message_open = signals.message_open,
+                staged,
+                "event cancel input read after the actor pass"
+            );
+        }
+        if queried && pressed {
+            signals.completion.request(true);
+            signals.completion.phase = CompletionPhase::Reset;
+            signals.server_cancel.clear();
+        }
+    }
+
     /// Run one actor pass, applying completion control before task selection.
     /// Drain [`Self::take_message_publications`] after every pass, including terminal results.
     pub fn step(&mut self) -> StepResult {
@@ -2470,6 +2563,7 @@ impl EventVm {
         if owner {
             if !self.event_signals.lock().unwrap().completion.active {
                 self.apply_server_cancel();
+                self.apply_cancel_input();
                 return StepResult::Idle;
             }
             self.advance_completion_phase();
@@ -2486,6 +2580,7 @@ impl EventVm {
         }
         if owner {
             self.apply_server_cancel();
+            self.apply_cancel_input();
         }
         if owner && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();
@@ -3097,7 +3192,42 @@ impl EventVm {
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
                     return StepResult::Waiting;
                 }
-                OP_EMOT | OP_PLAYANIM | OP_ANIMWAIT => self.advance(op),
+                // 0x6E plays an emote on the named actor. The gathering events
+                // run it on the player and then wait with 0x99; the emote's
+                // routine is the motion the player sees. The same-pass bridge
+                // lets a 0x99 in this pass see the emote as running before the
+                // host arms its hold from the drained cue.
+                OP_EMOT => {
+                    let actor = ActorLookup(self.eventgetcode2(EMOT_ACTOR_OFS));
+                    if self.actor_resolved(actor) {
+                        // The gathering events hold the emote id in the low
+                        // byte and 0 above it. Reading the next byte as the
+                        // emote param is unverified.
+                        let value = self.getworkofs(EMOT_VALUE_OFS, 0) as u32;
+                        self.pending_action_starts
+                            .push((self.resolve_hold_actor(actor), EMOTE_ANIMATION_KEY));
+                        self.cues.push(EventCue::Emote {
+                            actor,
+                            emote_id: (value & 0xFF) as u16,
+                            param: ((value >> 8) & 0xFF) as u16,
+                        });
+                    }
+                    self.advance(op);
+                }
+                // 0x99 yields while any hold on the named actor runs. Like 0x9B
+                // it names no routine key, so it waits on the actor alone.
+                OP_ANIMWAIT => {
+                    let actor = ActorLookup(self.eventgetcode2(ANIMWAIT_ACTOR_OFS));
+                    if self.actor_animation_running(actor) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
+                    self.advance(op);
+                }
+                // No recorded event plays 0x63 yet, so its operand layout is
+                // unobserved and it still advances without a cue.
+                OP_PLAYANIM => self.advance(op),
 
                 // XiEvent MAPSCHEDULOR (research/XiEvents/OpCodes/0x002D.md): start the
                 // zone-level routine `key`, waited on by 0x54. Kuluu resolves `key` out
@@ -3722,17 +3852,21 @@ impl EventVm {
                     let sub = self.byte_at(1);
                     match sub {
                         0x00..=0x07 => {
+                            let track = self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16;
+                            self.start_music_load(track);
                             self.cues.push(EventCue::MusicSong {
                                 slot: sub,
-                                track: self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16,
+                                track,
                                 volume: MUSIC_VOLUME_MAX,
                             });
                             self.exec_pointer += 4;
                         }
                         0x80..=0x87 => {
+                            let track = self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16;
+                            self.start_music_load(track);
                             self.cues.push(EventCue::MusicSong {
                                 slot: sub & MUSIC_SONG_SLOT_MASK,
-                                track: self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16,
+                                track,
                                 volume: self.getworkofs(MUSIC_SONG_VOLUME_OFS, 0).clamp(0, 255)
                                     as u8,
                             });
@@ -3827,6 +3961,12 @@ impl EventVm {
                 OP_MAPLOAD_KEEP => {
                     self.cues.push(EventCue::SceneMapRestore);
                     self.exec_pointer += MAPLOAD_SIZE;
+                }
+                // 0x9A yields in place until the music load runs out, then
+                // advances (docs/reference-citation-events-vm3-contracts.json).
+                OP_MUSICREADWAIT if self.event_signals.lock().unwrap().music_load_units > 0.0 => {
+                    self.update_yielded = true;
+                    return StepResult::Waiting;
                 }
                 OP_MUSICREADWAIT | OP_YIELD => self.exec_pointer += YIELD_SIZE,
                 // 0x98 yields while the zone is reading ext data; an event
@@ -5048,6 +5188,31 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done, "the clock accumulated");
     }
 
+    /// Southern San d'Oria event 908 sets the zone song back before its fade in,
+    /// and the reference holds the black screen on 0x9A until the music load
+    /// ends (docs/music-read-wait-load-hold-20261214.json). A repeat of the
+    /// same song starts no load.
+    #[test]
+    fn music_read_wait_holds_for_the_load_a_song_change_starts() {
+        const SONG: [u8; 4] = [OP_MUSIC, 0x00, 0x00, 0x80];
+        const NEXT: [u8; 4] = [OP_MUSIC, 0x00, 0x01, 0x80];
+        let script = [&SONG[..], &NEXT[..], &[OP_MUSICREADWAIT, OP_END]].concat();
+        let mut e = vm(script, vec![151, 107]);
+        assert_eq!(e.step(), StepResult::Waiting, "the change to 107 loads");
+        e.tick(1.0);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "38 frames at 30 fps is 1.27 s"
+        );
+        e.tick(0.3);
+        assert_eq!(e.step(), StepResult::Done);
+
+        let script = [&SONG[..], &SONG[..], &[OP_MUSICREADWAIT, OP_END]].concat();
+        let mut e = vm(script, vec![107]);
+        assert_eq!(e.step(), StepResult::Done, "the same song starts no load");
+    }
+
     /// A zero-length wait still yields once — retail sets RetFlag before
     /// testing the timer — so the tick cost applies at zero length too.
     /// Expiry is strictly `< 0.0` as in retail, so clearing takes a real
@@ -5469,14 +5634,52 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done, "an expired hold falls through");
     }
 
+    /// The zone 101 Logging Point event 901 shape: 0x6E plays reference 0
+    /// (emote 40, logging) on the player, then 0x99 waits on the player until
+    /// the host releases the routine's hold.
     #[test]
-    fn skipped_emote_does_not_arm_animation_yield() {
+    fn gathering_emote_plays_on_the_player_and_waits_for_its_routine() {
+        const LOGGING_EMOTE: u32 = 40;
+        let player = ActorLookup(0x7FFF_FFF0);
         let mut data = vec![OP_EMOT];
-        data.extend_from_slice(&ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+        data.extend_from_slice(&player.0.to_le_bytes());
         data.extend_from_slice(&REF0);
-        data.push(OP_ANIM_YIELD);
+        data.push(OP_ANIMWAIT);
+        data.extend_from_slice(&player.0.to_le_bytes());
         data.push(OP_END);
-        let mut e = vm(data, vec![7]);
+        let mut e = vm(data, vec![LOGGING_EMOTE, 1021]);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "0x99 sees the emote this pass started"
+        );
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::Emote {
+                actor: player,
+                emote_id: LOGGING_EMOTE as u16,
+                param: 0,
+            }]
+        );
+        e.hold_action_pending(player, *b"em00");
+        assert_eq!(e.step(), StepResult::Waiting, "the host's hold parks 0x99");
+        e.release_action_hold(player, *b"em00");
+        assert_eq!(
+            e.step(),
+            StepResult::Done,
+            "the routine's end releases 0x99"
+        );
+    }
+
+    #[test]
+    fn emote_on_an_unpublished_actor_plays_nothing_and_does_not_wait() {
+        let mut data = vec![OP_EMOT];
+        data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.push(OP_ANIMWAIT);
+        data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![40]);
         assert_eq!(e.step(), StepResult::Done);
         assert!(e.take_cues().is_empty());
     }
@@ -7716,16 +7919,14 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_event_emotes_preserve_baseline_skip() {
-        for op in [OP_EMOT, OP_PLAYANIM, OP_ANIMWAIT] {
-            let size = OPCODE_META[op as usize].size as usize;
-            let mut data = vec![op];
-            data.resize(size, 0);
-            data.push(OP_END);
-            let mut event = vm(data, vec![]);
-            assert_eq!(event.step(), StepResult::Done);
-            assert!(event.take_cues().is_empty());
-        }
+    fn playanim_still_advances_without_a_cue() {
+        let size = OPCODE_META[OP_PLAYANIM as usize].size as usize;
+        let mut data = vec![OP_PLAYANIM];
+        data.resize(size, 0);
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert!(event.take_cues().is_empty());
     }
 
     /// 0x2C's third operand is an ASCII action key, not a numeric id

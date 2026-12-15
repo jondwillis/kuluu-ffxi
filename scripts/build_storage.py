@@ -147,12 +147,25 @@ def eligible_workspaces(config):
     return owners, skipped
 
 
+def worker_targets(owner):
+    """The `build/<name>/target*` paths of `owner`, without a stat through a symlinked `build/<name>`.
+
+    Tiered artifact directories are symlinks into the store, which can be a network share. A stat of
+    each one took most of a 30 s scan on a host with 860 of them.
+    """
+    try:
+        entries = [entry.path for entry in os.scandir(owner / 'build') if entry.is_dir(follow_symlinks=False)]
+    except OSError:
+        return []
+    return [target for entry in entries for target in Path(entry).glob('target*')]
+
+
 def discover(config, arguments=None):
     """Enroll Cargo profiles without following worktree target symlinks."""
     owners, skipped = eligible_workspaces(config)
     protected = protected_paths(config)
     # A worker can set its target directory to `build/<worker>/target`. No other rule enrolls that directory.
-    targets_by_owner = {owner: {*owner.glob('target*'), *owner.glob('build/*/target*')} for owner in owners}
+    targets_by_owner = {owner: {*owner.glob('target*'), *worker_targets(owner)} for owner in owners}
     for target in hygiene.cargo_roots(arguments or (), owners=owners):
         owner = max((owner for owner in owners if target.is_relative_to(owner)),
                     key=lambda owner: len(owner.parts))

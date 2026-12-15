@@ -132,6 +132,7 @@ pub(super) fn handle(
                     emote_id: m.mes_num,
                     param: m.param,
                     mode: m.mode,
+                    event_actor: None,
                 });
                 // Bell already arrives as Motion ("No emote text for /bell",
                 // 0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES), so mode alone gates the text.

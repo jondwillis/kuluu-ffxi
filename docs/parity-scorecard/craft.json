@@ -48,11 +48,10 @@
   {
    "family": "craft",
    "scenario": "Gathering: point effect and tool prop during the motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no dome at the point and a hatchet in the hand during the motion; Kuluu draws a large pale yellow half-dome and a thin vertical line instead of the tool.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
+   "reason": "Both draw a hatchet in the hand during the chop and no dome at the point. The Kuluu hatchet is darker in a darker Vana'diel hour.",
    "identity": "november"
   },
   {

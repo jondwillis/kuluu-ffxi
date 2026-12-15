@@ -2426,6 +2426,7 @@ impl SessionState {
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
@@ -2465,6 +2466,7 @@ impl SessionState {
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
+            | AgentEvent::MeritLevelsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
@@ -2606,6 +2608,10 @@ pub enum AgentEvent {
     /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
+    },
+    /// An s2c 0x08C list: the level and next cost of some or all merits.
+    MeritLevelsReceived {
+        entries: Vec<ffxi_proto::progression::MeritEntry>,
     },
     /// An s2c 0x063 type 5 block: the Job Point balances of every job.
     JobPointBalancesReceived {
@@ -2930,6 +2936,12 @@ pub enum AgentEvent {
         zone_dat: bool,
     },
 
+    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// player. The session sends it with the c2s 0x100 request, not on the server reply.
+    JobChangeEffectStart {
+        player_id: u32,
+    },
+
     /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on
     /// `caster_id`, aimed at `target_id`.
     MagicRoutineStart {
@@ -2995,7 +3007,9 @@ pub enum AgentEvent {
 
     /// s2c 0x05A MOTIONMES: an entity performed an emote. `emote_id` is the
     /// wire MesNum (job emotes arrive rebased to 74..=95), `mode` the EmoteMode
-    /// byte, `target_id` 0 when untargeted.
+    /// byte, `target_id` 0 when untargeted. An event's 0x6E emote sends the
+    /// same event with `event_actor` set to the cue's actor, so the renderer
+    /// reports the routine's end to the event's 0x99 wait; `None` for a 0x05A.
     EntityEmoted {
         actor_id: u32,
         actor_index: u16,
@@ -3004,6 +3018,7 @@ pub enum AgentEvent {
         emote_id: u16,
         param: u16,
         mode: u8,
+        event_actor: Option<CutsceneActor>,
     },
 
     /// s2c 0x11A EMOTE_LIST: job-emote/chair unlock bitfields.
@@ -3810,6 +3825,12 @@ pub enum AgentCommand {
     /// [`AgentCommand::EndEvent`] does.
     EndEventBack,
 
+    /// A fresh press of the event cancel input while no event frame is shown:
+    /// Escape without Ctrl or Alt, or the pad Cancel function. The running
+    /// event decides after its next actor pass whether the press cancels it.
+    /// Specification: `docs/event-cancel-input-implement-0013-w43-20261212.json`.
+    EventCancelInput,
+
     EndEventChoice {
         event_id: u32,
         act_index: u16,
@@ -4257,6 +4278,13 @@ pub enum AgentCommand {
     /// Set the Unity chat setting (c2s 0x118). The server confirms through s2c 0x061.
     SetUnityChat {
         active: bool,
+    },
+
+    /// Raise or Lower one merit by a level (c2s 0x0BE). The server answers
+    /// with the new level in s2c 0x08C and the new balance in s2c 0x063.
+    SpendMerit {
+        merit_id: u16,
+        raise: bool,
     },
 
     /// Cancel the request to join the party of `target_id` (c2s 0x11C), from

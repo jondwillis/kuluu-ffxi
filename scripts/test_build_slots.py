@@ -7,11 +7,61 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
 import build_slots as slots
 import storage_hygiene as hygiene
+
+import lease
+
+
+class RenewLeasesDuringBuild(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        for target in (patch.dict("os.environ", {"KULUU_LEASE_DIR": self.temp.name}),
+                       patch.object(slots, "LEASE_RENEW_PERIOD", 0.05),
+                       patch("host_capacity.building", side_effect=lambda actor: __import__("contextlib").nullcontext())):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def put(self, name, owner, expires, ttl=1800):
+        with lease.locked_state(lease.lease_dir()) as state:
+            state[name] = {"owner": owner, "note": "", "acquired": 0, "expires": expires, "beat": 0,
+                           "ttl": ttl, "host": "h", "pid": 1}
+
+    def expiry(self, name):
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            return state[name]["expires"] if name in state else None
+
+    def test_renews_own_leases_while_building_and_stops_after(self):
+        soon = time.time() + 60
+        self.put("account:a", "w1", soon)
+        self.put("account:b", "w2", soon)
+        with slots.mark_building({"BEADS_ACTOR": "w1"}):
+            time.sleep(0.4)
+            self.assertGreater(self.expiry("account:a"), time.time() + 1000)
+        self.assertEqual(self.expiry("account:b"), soon)
+        self.put("account:a", "w1", soon)
+        time.sleep(0.2)
+        self.assertEqual(self.expiry("account:a"), soon)
+
+    def test_does_not_revive_expired_or_taken_leases(self):
+        self.put("account:a", "w1", time.time() - 5)
+        self.put("account:c", "w2", time.time() + 60)
+        with slots.mark_building({"BEADS_ACTOR": "w1"}):
+            time.sleep(0.3)
+        self.assertIsNone(self.expiry("account:a"))
+        self.assertLess(self.expiry("account:c"), time.time() + 100)
+
+    def test_failures_and_missing_actor_do_not_break_the_build(self):
+        with patch.object(lease, "renew_owned", side_effect=RuntimeError("boom")):
+            with slots.mark_building({"BEADS_ACTOR": "w1"}):
+                time.sleep(0.2)
+        with slots.mark_building({}):
+            pass
 
 
 class BuildSlots(unittest.TestCase):

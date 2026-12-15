@@ -1,0 +1,58 @@
+{
+  "bead": "kuluu-next-f6s0.18.22",
+  "title": "Event idle cancel input (binding 15, late branch): paired Kuluu and reference trial",
+  "date": "2026-12-15",
+  "actor": "implement-f3aa-w12",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "baseline",
+    "control": "scripts/pair_drive.py Reference control port, keys escape hold 80 ms"
+  },
+  "kuluu": {
+    "branch": "implement-f3aa-w12",
+    "commit": "e0b042683",
+    "executable": "target/debug/kuluu built from e0b042683",
+    "profile": "baseline (--menu-profile baseline), Standard keyboard, 30 fps cap",
+    "input": "key-drive escape"
+  },
+  "host": "JonathaMini8044.lan",
+  "server": "local lock-server copy, slot 0 (synthetic_provider local any lock acquire, baseline database); a fresh stack for each half",
+  "characters": {
+    "kuluu": "Surveythrn (private copy of survey3-nat)",
+    "reference": "Surveythrr (private copy of survey3-ref)"
+  },
+  "fixture": "Log in at the baseline position in zone 103, then '!zone 236' (Port Bastok). Events started with '!exec player:startEvent(N)' on the same spot.",
+  "probes": {
+    "kuluu": "Session log: 'cutscene session opened/closed' (kuluu_session::event_dialog) and the debug guard line 'event cancel input read after the actor pass' (ffxi_event::vm).",
+    "reference": "Server answer to '!exec player:printToPlayer(\"inEvent=\"..tostring(player:isInEvent()))' sent at fixed delays after the press; read from the control chat_log. Resolution is the query delay; server status packets lag several seconds and were not used."
+  },
+  "cases": [
+    {
+      "case": "event 74, no frame, Escape about 3 s after start",
+      "kuluu": "Three runs (events 74, 75, 76): queried=true, cancel_enabled=true, message_open=0; session closed 33-43 ms after the press.",
+      "reference": "isInEvent false at the first query after the press (about 0.6 s and 1.4 s after the press started, two runs). Control run without a press: isInEvent true at 4.1 s and 6.1 s after start.",
+      "result": "match: the press ends the event in both clients"
+    },
+    {
+      "case": "event 73 (script disables cancellation), Escape about 3 s after start",
+      "kuluu": "Press latched; queried=false, cancel_enabled=false; the event ran to its own end (closed 12.8 s after it opened, 10.1 s after its program resolved).",
+      "reference": "isInEvent true 1.4 s, 3.4 s and 12.4 s after the press; false at a query about 25 s after start.",
+      "result": "match: the press does not end the event in either client",
+      "note": "The natural end time differs (Kuluu about 13 s after open, reference between 15.5 s and 25 s after the start command). That is outside this binding; it is not scored here."
+    },
+    {
+      "case": "event 74 left idle over 17 s with no frame, then Escape",
+      "kuluu": "Open with no frame for 17 s (frame build/implement-f3aa-w12/shots/ev74_idle_kuluu.png, not in Git); Escape closed it 40 ms later.",
+      "reference": "Idle about 30 s with no event frame (frame build/implement-f3aa-w12/shots/ref_ev74_idle_ref.png, not in Git; the log window shows the probe system messages); isInEvent true 2 s before the press, false 1.0 s after it.",
+      "result": "match"
+    }
+  ],
+  "not_covered": [
+    "Ctrl/Alt+N keyboard slot and its config toggle (not implemented in Kuluu)",
+    "Ctrl+Escape and Alt+Escape rejection on the reference (covered only by Kuluu unit tests)",
+    "pad Cancel (East) on the reference",
+    "press timing finer than the server query delay on the reference"
+  ]
+}

@@ -1480,12 +1480,11 @@
   {
    "family": "combat",
    "scenario": "Defeat line order against the killing hit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.12",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json (reference half) and docs/kuluu-only-checks-f3aa-w17-20261214.json (Kuluu half, batch 6 build)",
    "identity": "november",
-   "reason": "When a monster defeats the player, the reference prints the defeat line before the killing hit line; Kuluu prints the hit line first. A player-kills-monster trial (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json) prints hit then defeat in both clients and does not cover this case.",
-   "reason_class": "needs-fix"
+   "reason": "Fixed in 928d7fae9. Kuluu now prints the defeat line before the killing hit line, as the reference does."
   },
   {
    "family": "combat",
@@ -1646,32 +1645,38 @@
   },
   {
    "family": "combat",
-   "scenario": "Gathering body motion: logging (turn, hatchet drawn, chop motion)",
-   "status": "different",
+   "scenario": "Gathering body motion: logging (hatchet drawn, chop motion)",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns, draws the hatchet and chops for about 2 s; Kuluu accepts the trade but plays no turn, tool or motion (event session closes at once). Regression against the 2026-11-12 native trial.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
+   "reason": "Paired at the East Ronfaure Logging Point: both draw the hatchet and chop. The motion runs about 2.2 s on the reference and 2.0 s on Kuluu; the event lasts 4.0-4.4 s and 3.2-4.1 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: logging, turn to the point before the motion",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Retraded at the East Ronfaure Logging Point with both characters facing away from the point (heading 1.562 rad on the reference, byte 95 on Kuluu). Neither client changed heading after the trade and neither character visibly turned; both drew the hatchet and chopped facing away. The 2026-12-02 survey's reference turn did not recur.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Gathering body motion: excavation (pickaxe drawn, dig motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference crouches and digs with a pickaxe; Kuluu accepts the trade and plays no motion.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Paired at a Tahrongi Canyon Excavation Point, facing away: both draw the pickaxe and dig, both end with 'Your pickaxe breaks!', heading unchanged on both.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Gathering body motion: harvesting (turn, sickle drawn, cut motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns and cuts with the sickle for about 2.4 s; Kuluu accepts the trade and stays idle for 8 s.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Paired at a West Sarutabaruta Harvesting Point, facing away: both crouch and cut with the sickle; heading unchanged on both. The reference ended with an inventory-full line (fixture), Kuluu with 'You successfully harvest a flax flower!'.",
    "identity": "november"
   },
   {

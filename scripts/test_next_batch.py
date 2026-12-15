@@ -45,6 +45,30 @@ class NextBatch(unittest.TestCase):
         observe = [b['id'] for b in next_batch.candidates(ready, 'survey', 'survey-1')]
         self.assertEqual(observe, ['k-a.2'])
 
+    def test_beads_with_two_recent_dispatches_are_held_unless_labelled(self):
+        counts = collections.Counter({'f6s0.1': 2, 'f6s0.2': 3, 'f6s0.3': 1})
+        kept = [bead('kuluu-next-f6s0.1'), bead('kuluu-next-f6s0.2', labels=['measurable-question']),
+                bead('kuluu-next-f6s0.3'), bead('kuluu-next-zzzz')]
+        free, held = next_batch.split_held(kept, counts)
+        self.assertEqual([b['id'] for b in free], ['kuluu-next-f6s0.2', 'kuluu-next-f6s0.3', 'kuluu-next-zzzz'])
+        self.assertEqual([(b['id'], n) for b, n in held], [('kuluu-next-f6s0.1', 2)])
+        free, held = next_batch.split_held(kept, counts, landed={'kuluu-next-f6s0.1'})
+        self.assertEqual(held, [])
+
+    def test_dispatch_counts_read_recent_workers_and_fail_open(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, 'h.state.json').write_text(json.dumps({'agents': {
+                'a': {'ids': ['x1'], 'at': 400000, 'type': 'kuluu-worker'},
+                'b': {'ids': ['x1', 'y2'], 'at': 400000, 'type': 'kuluu-worker'},
+                'r': {'ids': ['x1'], 'at': 400000, 'type': 'general-purpose'}, 'old': {'ids': ['x1'], 'at': 400000},
+                'c': {'ids': ['x1'], 'at': 1, 'type': 'kuluu-worker'}}}))
+            Path(folder, 'bad.state.json').write_text('{')
+            counts = next_batch.dispatch_counts(now=400000 + 86400, directory=folder)
+            self.assertEqual(dict(counts), {'x1': 2, 'y2': 1})
+        self.assertEqual(dict(next_batch.dispatch_counts(directory='/nonexistent/none')), {})
+
     def test_a_scope_keeps_the_bead_and_its_descendants(self):
         ready = [bead('k-a.1'), bead('k-a.1.2'), bead('k-ab.1'), bead('k-b.1')]
         kept = [b['id'] for b in next_batch.candidates(ready, 'implement', '', scope='k-a')]

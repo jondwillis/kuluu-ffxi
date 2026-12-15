@@ -1174,17 +1174,25 @@ fn transfer(
 }
 
 /// The item under the focused pane's cursor and the container Enter moves it
-/// to. Locked and unselectable items do not move.
+/// to. Locked and unselectable items do not move. Nothing moves into a full
+/// pane: with the inventory at 30/30 the reference opened no count control
+/// for a Mog Safe stack and moved nothing (kuluu-next-f6s0.24.1.6).
 fn moved_item(view: &StorageView) -> Option<(&InventoryItem, u8)> {
     let inventory = ffxi_proto::map::container::LOC_INVENTORY;
-    let (item, to_container) = match view.focused {
-        StoragePane::Storage => (view.storage.get(view.storage_cursor)?, inventory),
-        StoragePane::Inventory if view.storage_capacity != 0 => {
-            (view.inventory.get(view.inventory_cursor)?, view.container)
-        }
+    let (item, to_container, room) = match view.focused {
+        StoragePane::Storage => (
+            view.storage.get(view.storage_cursor)?,
+            inventory,
+            view.inventory.len() < usize::from(view.inventory_capacity),
+        ),
+        StoragePane::Inventory if view.storage_capacity != 0 => (
+            view.inventory.get(view.inventory_cursor)?,
+            view.container,
+            view.storage.len() < usize::from(view.storage_capacity),
+        ),
         StoragePane::Inventory => return None,
     };
-    (!item.locked && !item.unselectable).then_some((item, to_container))
+    (room && !item.locked && !item.unselectable).then_some((item, to_container))
 }
 
 /// Moves a list cursor one row up or down. Both lists beside the window wrap
@@ -2031,6 +2039,25 @@ mod tests {
         press(&mut app, Key::Enter, KeyCode::Enter);
         press(&mut app, Key::Escape, KeyCode::Escape);
         assert!(count(&app).is_none());
+        assert!(moves(&mut rx).is_empty());
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// With the inventory full, Enter on a Mog Safe stack opens no count
+    /// control and moves nothing (kuluu-next-f6s0.24.1.6).
+    #[test]
+    fn enter_on_a_safe_stack_does_nothing_while_the_inventory_is_full() {
+        let mut data = safe_with_items();
+        data.containers[0].items = (1..=30).map(|index| item(index, 12544)).collect();
+        data.containers[1].items[0].quantity = 12;
+        let (mut app, path) = command_app(data);
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert!(count(&app).is_none(), "no count control opens");
+        press(&mut app, Key::Enter, KeyCode::Enter);
         assert!(moves(&mut rx).is_empty());
         assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
         std::fs::remove_dir_all(path).unwrap();

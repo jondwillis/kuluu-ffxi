@@ -458,6 +458,8 @@ def worker_meta(path, entry):
     if not isinstance(meta, dict):
         return
     description = str(meta.get('description') or '')
+    entry['type'] = str(meta.get('agentType') or '')
+    entry['effort'] = str(meta.get('effort') or '')
     tag = BUCKET_TAG.match(description)
     entry['bucket'] = tag.group(1).lower() if tag else 'untagged'
     entry['ids'] = sorted({found for found in BEAD_ID.findall(description.lower())

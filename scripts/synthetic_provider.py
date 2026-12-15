@@ -118,9 +118,11 @@ LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
 # On the host that runs xi-trial, local slots mount its mesh volumes read-only instead of a copy.
 SHARED_MESHES = {'navmeshes': 'xi-trial_navmeshes', 'ximeshes': 'xi-trial_ximeshes'}
-# The memory guard cannot see Docker VM CPUs. An idle map server uses 36% to 62% of one core,
-# so a local acquire refuses when the running map servers would need more than the VM has.
-MAP_SERVER_CORES = 0.5
+# The memory guard cannot see Docker VM CPUs. An idle map server used 84% to 112% of one core
+# (2026-12-14, amd64 image under Rosetta), so a local acquire refuses when the running map servers
+# would need more than the VM has.
+MAP_SERVER_CORES = 1.0
+SERVER_TIMES = 'server-times.jsonl'
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
 SNAPSHOT_NAME = re.compile(r'[a-z0-9][a-z0-9._-]{0,39}')
@@ -1147,6 +1149,7 @@ def lock_acquire(args):
         if not login_probe():
             raise LockError('login probe failed: auth/data ports did not accept connections')
         print(f'lock server start seconds: {time.time() - began:.1f}')
+        log_server('start', owner=owner, start_s=round(time.time() - began, 1))
         after = restart_count()
         if after is None or after > before:
             raise LockError(f'{SHARED_MAP} RestartCount is {after} after {before}: '
@@ -1288,7 +1291,10 @@ def lock_release(args):
     else:
         print('no private database; nothing to reset')
     clear_overlays()
+    running = stack_running()
     stop_stack()
+    if running:
+        log_server('stop', owner=args.owner)
     if failure is not None:
         print(f'lock release failed, lease {LOCK_RESOURCE} kept: {failure}', file=sys.stderr)
         raise LockError(1)
@@ -1339,22 +1345,47 @@ def other_containers_running():
     return out.returncode != 0 or bool(out.stdout.strip())
 
 
-def local_remove():
+def local_remove(owner=''):
     """Remove the local stack, its database volume and its staged files. Keep the images and the mesh cache.
 
     It also stops the Docker daemon when this tool started it and no other container runs.
     """
     stop_docker = docker_marker().exists()
     if docker_up():
+        present = stack_present()
         compose('down', '-v', '--remove-orphans', check=False)
+        if present:
+            log_server('stop', owner=owner)
     shutil.rmtree(STAGE, ignore_errors=True)
     if stop_docker and docker_up() and not other_containers_running():
         run_cmd(['orbctl', 'stop'], capture_output=True)
 
 
 def local_leftover():
-    """True when a local stack or its staged files exist. The staging root exists only during a hold."""
-    return STAGE.exists()
+    """True when a local stack or its staged files exist. The staging root exists only during a hold.
+
+    Containers can outlive the staging root, so both are checked.
+    """
+    return STAGE.exists() or stack_present()
+
+
+def stack_present():
+    """True when a container of this stack exists, running or stopped."""
+    try:
+        out = run_cmd(['docker', 'ps', '-aq', '--filter', f'label=com.docker.compose.project={PROJECT}'],
+                      capture_output=True)
+    except OSError:
+        return False
+    return out.returncode == 0 and bool(out.stdout.strip())
+
+
+def log_server(event, **fields):
+    """Append a stack start or stop to the flow log, so a survey can measure how long stacks stay up."""
+    try:
+        import flow_report
+        flow_report.append_event(SERVER_TIMES, event=event, project=PROJECT, **fields)
+    except Exception:  # The log must never fail a server command.
+        pass
 
 
 def on_shared_host():
@@ -1488,6 +1519,7 @@ def local_acquire(args):
         if not login_probe():
             raise LockError('login probe failed: auth/data ports did not accept connections')
         print(f'local server start seconds: {time.time() - began:.1f}')
+        log_server('start', owner=owner, start_s=round(time.time() - began, 1))
     except BaseException:
         try:
             local_remove()
@@ -1503,7 +1535,7 @@ def local_acquire(args):
 def local_release(args):
     """Remove the local stack and free the lease. --force cleans up when nobody holds the lease."""
     held = require_holder(args.owner, args.force, 'release')
-    local_remove()
+    local_remove(args.owner)
     if held and not lease_release(args.owner):
         print(f'{LOCK_RESOURCE} was not held by {args.owner}')
     print('local server removed')

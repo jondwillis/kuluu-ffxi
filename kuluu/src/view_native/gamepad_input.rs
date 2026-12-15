@@ -114,11 +114,26 @@ pub struct PadStickIntent {
 #[derive(Resource, Default, Debug)]
 pub struct PadPressed {
     fired: BTreeSet<Action>,
+    cancel: bool,
 }
 
 impl PadPressed {
     pub fn just_pressed(&self, action: Action) -> bool {
         self.fired.contains(&action)
+    }
+
+    /// The pad Cancel function went down this frame, in any input mode.
+    /// The event cancel input reads it whatever the mode-specific effect is.
+    pub fn cancel_just_pressed(&self) -> bool {
+        self.cancel
+    }
+
+    #[cfg(test)]
+    pub(crate) fn cancel_pressed() -> Self {
+        Self {
+            cancel: true,
+            ..Self::default()
+        }
     }
 }
 
@@ -454,6 +469,7 @@ pub(super) fn gamepad_action_system(
     windows: Query<Entity, With<PrimaryWindow>>,
 ) {
     pad_pressed.fired.clear();
+    pad_pressed.cancel = false;
     let Ok(window) = windows.single() else {
         return;
     };
@@ -470,6 +486,7 @@ pub(super) fn gamepad_action_system(
         if !gamepad.just_pressed(button) {
             continue;
         }
+        pad_pressed.cancel |= pad_action == PadAction::Cancel;
         let effect = pad_action_effect(pad_action, in_world);
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
@@ -510,6 +527,7 @@ pub(super) fn gamepad_action_system(
 pub(super) fn drain_pad_state(mut intent: ResMut<PadStickIntent>, mut pressed: ResMut<PadPressed>) {
     *intent = PadStickIntent::default();
     pressed.fired.clear();
+    pressed.cancel = false;
 }
 
 #[cfg(test)]
@@ -973,6 +991,28 @@ mod tests {
             .resource::<PadPressed>()
             .just_pressed(Action::ConfirmAction));
         assert!(!launcher_messages(&mut app).contains(&LauncherNav::Confirm));
+    }
+
+    /// The Cancel function reports a fresh press in every mode for the event
+    /// cancel input, alongside its mode-specific effect.
+    #[test]
+    fn cancel_press_is_reported_in_every_mode_for_one_frame() {
+        for mode in [
+            InputMode::World,
+            InputMode::Menu(kuluu_render::MenuStack::root()),
+        ] {
+            let mut app = virtual_input_app();
+            app.insert_resource(mode);
+            let pad = app.world_mut().spawn_empty().id();
+            connect(&mut app, pad);
+            let cancel =
+                pad_button(app.world().resource::<PadBindings>(), PadAction::Cancel).unwrap();
+            virtual_button(&mut app, pad, cancel, 1.0);
+            app.update();
+            assert!(app.world().resource::<PadPressed>().cancel_just_pressed());
+            app.update();
+            assert!(!app.world().resource::<PadPressed>().cancel_just_pressed());
+        }
     }
 
     #[test]

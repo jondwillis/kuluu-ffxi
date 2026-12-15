@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 
 use super::common::{
-    chip_group, hint, row, screen_root, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
+    chip_group, hint, overlay_root, row, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
     DefaultFocusTarget,
 };
 use super::{
@@ -222,6 +222,7 @@ pub(super) fn spawn_char_list_ui(
                                 Node { flex_grow: 1.0 }
                                 InheritableFont { font: {Handle::<Font>::default()} }
                             })
+                            .insert(DeleteAnswer(0))
                             .observe(
                                 move |_ev: On<Activate>,
                                       chars: Res<CharListData>,
@@ -409,9 +410,8 @@ pub(super) fn handle_click_system() {}
 pub(super) struct DeleteConfirmRoot;
 
 /// Seconds the deletion countdown starts from. A reference frame caught
-/// "deleted in 24 seconds" shortly after the start, and a timed reference
-/// run took about 27 s; the exact start is unobserved.
-pub(super) const DELETE_COUNTDOWN_SECS: f64 = 27.0;
+/// 25 seconds about 4 s after the start, so the countdown starts near 30 s.
+pub(super) const DELETE_COUNTDOWN_SECS: f64 = 30.0;
 
 /// The reference's three delete steps: a Yes/No question, a Delete/Cancel
 /// gate that needs D or the left stick button held, then a cancellable
@@ -426,6 +426,25 @@ pub(super) enum DeleteStage {
 #[derive(Component)]
 pub(super) struct DeleteCountdownText;
 
+/// One answer button of the prompt: 0 is the confirming answer, 1 the
+/// cancelling one.
+#[derive(Component, Clone, Copy)]
+pub(super) struct DeleteAnswer(usize);
+
+/// Where an arrow key moves the focus among `count` answers, or `None` for
+/// any other key. Left and Up step back, Right and Down step forward, and
+/// the ends wrap.
+fn answer_after_arrow(current: usize, count: usize, key: &Key) -> Option<usize> {
+    if count == 0 {
+        return None;
+    }
+    match key {
+        Key::ArrowLeft | Key::ArrowUp => Some((current + count - 1) % count),
+        Key::ArrowRight | Key::ArrowDown => Some((current + 1) % count),
+        _ => None,
+    }
+}
+
 pub(super) fn spawn_delete_confirm_ui(mut commands: Commands) {
     commands.insert_resource(DeleteStage::Ask);
 }
@@ -439,6 +458,16 @@ fn countdown_line(seconds: u32) -> String {
     format!(
         "Your character will be deleted in {seconds} seconds.\nSelect cancel to terminate the deletion process."
     )
+}
+
+/// The answer under the cursor carries the emphasis and the other stays
+/// plain.
+fn delete_answer_variant(has_cursor: bool) -> ButtonVariant {
+    if has_cursor {
+        ButtonVariant::Primary
+    } else {
+        ButtonVariant::Normal
+    }
 }
 
 /// Whether the gate's hold is down: the D key or a pad's left stick button.
@@ -482,13 +511,20 @@ pub(super) fn delete_stage_ui_system(
                 ends_at,
                 time.map_or(0.0, |time| time.elapsed_secs_f64()),
             )),
-            None,
+            Some("Delete"),
             "Cancel",
         ),
     };
+    // The cursor sits on Delete once the countdown runs, and on the
+    // non-destructive answer before.
+    let cursor_on_confirm = matches!(*stage, DeleteStage::Countdown { .. });
     let stage = *stage;
     commands
-        .spawn((DeleteConfirmRoot, screen_root()))
+        .spawn((
+            DeleteConfirmRoot,
+            // The roster stays drawn behind the prompt.
+            overlay_root(),
+        ))
         .with_children(|root| {
             spawn_panel(root, 520.0, |panel| {
                 let mut text = panel.spawn((
@@ -504,10 +540,11 @@ pub(super) fn delete_stage_ui_system(
                 }
                 panel.spawn(row()).with_children(|r| {
                     if let Some(confirm) = confirm {
-                        r.spawn_empty()
+                        let mut confirm_button = r.spawn_empty();
+                        confirm_button
                             .apply_scene(bsn! {
                                 @FeathersButton {
-                                    @variant: ButtonVariant::Primary,
+                                    @variant: delete_answer_variant(cursor_on_confirm),
                                     @caption: bsn! {
                                         Text::new(confirm)
                                         ThemedText
@@ -516,6 +553,7 @@ pub(super) fn delete_stage_ui_system(
                                 Node { flex_grow: 1.0 }
                                 InheritableFont { font: {Handle::<Font>::default()} }
                             })
+                            .insert(DeleteAnswer(0))
                             .observe(
                                 move |_ev: On<Activate>,
                                       mut stage: ResMut<DeleteStage>,
@@ -534,10 +572,15 @@ pub(super) fn delete_stage_ui_system(
                                     }
                                 },
                             );
+                        if cursor_on_confirm {
+                            confirm_button.insert(DefaultFocusTarget);
+                        }
                     }
-                    r.spawn_empty()
+                    let mut cancel_button = r.spawn_empty();
+                    cancel_button
                         .apply_scene(bsn! {
                             @FeathersButton {
+                                @variant: delete_answer_variant(!cursor_on_confirm),
                                 @caption: bsn! {
                                     Text::new(cancel)
                                     ThemedText
@@ -546,12 +589,15 @@ pub(super) fn delete_stage_ui_system(
                             Node { flex_grow: 1.0 }
                             InheritableFont { font: {Handle::<Font>::default()} }
                         })
-                        .insert(DefaultFocusTarget)
+                        .insert(DeleteAnswer(1))
                         .observe(
                             |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
                                 next.set(LauncherState::CharList);
                             },
                         );
+                    if !cursor_on_confirm {
+                        cancel_button.insert(DefaultFocusTarget);
+                    }
                 });
             });
         });
@@ -593,6 +639,9 @@ pub(super) fn despawn_delete_confirm_ui(
 pub(super) fn delete_confirm_keyboard_system(
     mut events: MessageReader<KeyboardInput>,
     mut next_state: ResMut<NextState<LauncherState>>,
+    answers: Query<(Entity, &DeleteAnswer)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
 ) {
     for ev in events.read() {
         if ev.state != ButtonState::Pressed {
@@ -602,12 +651,44 @@ pub(super) fn delete_confirm_keyboard_system(
             next_state.set(LauncherState::CharList);
             return;
         }
+        let mut ordered: Vec<(usize, Entity)> = answers.iter().map(|(e, a)| (a.0, e)).collect();
+        ordered.sort_by_key(|(index, _)| *index);
+        let current = focus
+            .get()
+            .and_then(|f| ordered.iter().position(|(_, e)| *e == f))
+            .unwrap_or(0);
+        if let Some(next) = answer_after_arrow(current, ordered.len(), &ev.logical_key) {
+            focus.set(ordered[next].1, FocusCause::Navigated);
+            visible.0 = true;
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arrows_move_focus_between_the_two_answers() {
+        assert_eq!(answer_after_arrow(0, 2, &Key::ArrowRight), Some(1));
+        assert_eq!(answer_after_arrow(1, 2, &Key::ArrowRight), Some(0));
+        assert_eq!(answer_after_arrow(0, 2, &Key::ArrowLeft), Some(1));
+        assert_eq!(answer_after_arrow(1, 2, &Key::ArrowUp), Some(0));
+        assert_eq!(answer_after_arrow(0, 2, &Key::Enter), None);
+        assert_eq!(answer_after_arrow(0, 0, &Key::ArrowLeft), None);
+    }
+
+    #[test]
+    fn the_countdown_starts_near_thirty_seconds() {
+        assert_eq!(countdown_seconds(DELETE_COUNTDOWN_SECS, 0.0), 30);
+        assert_eq!(countdown_seconds(DELETE_COUNTDOWN_SECS, 4.2), 26);
+    }
+
+    #[test]
+    fn the_cursor_answer_carries_the_emphasis() {
+        assert_eq!(delete_answer_variant(true), ButtonVariant::Primary);
+        assert_eq!(delete_answer_variant(false), ButtonVariant::Normal);
+    }
 
     /// The Enter that closed the previous screen is still buffered when the
     /// list opens. It must not select a character; a later Enter does.
@@ -650,6 +731,12 @@ mod tests {
         enter(&mut app);
         app.update();
         assert!(pending(&app));
+    }
+
+    #[test]
+    fn the_delete_prompt_emphasises_the_non_destructive_answer() {
+        assert_eq!(delete_answer_variant(true), ButtonVariant::Primary);
+        assert_eq!(delete_answer_variant(false), ButtonVariant::Normal);
     }
 
     #[test]

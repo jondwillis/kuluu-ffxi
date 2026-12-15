@@ -7,8 +7,8 @@ skill, section "Worker capability", defines the buckets. Its deployment file,
 effort for each one. Keep BUCKETS below in step with that line.
 
 A spawn of `general-purpose` or of a project agent must start its description
-with a bucket tag and pass the matching `model` and `effort`. Otherwise the hook
-denies the spawn and states the values to use. The hook never edits the input:
+with a bucket tag and pass the bucket's `model` and one of its `effort` levels.
+Otherwise the hook denies the spawn and states the values to use. The hook never edits the input:
 in auto mode a changed Agent call is denied or skips the safety review.
 Built-in specialist agents and forks are not checked.
 """
@@ -20,13 +20,14 @@ import sys
 from pathlib import Path
 
 # Claude Code's mapping. Other harnesses map the buckets themselves.
+# Each bucket: model, default effort, other efforts the skill allows as stated exceptions.
 BUCKETS = {
-    "light": ("haiku", "low"),
-    "standard": ("sonnet", "medium"),
-    "deep": ("opus", "high"),
-    "frontier": ("fable", "high"),
+    "light": ("haiku", "low", ()),
+    "standard": ("sonnet", "medium", ("low", "high")),
+    "deep": ("opus", "high", ("low", "medium")),
+    "frontier": ("fable", "high", ()),
 }
-MAPPING = ", ".join(f"[{name}] {model} {effort}" for name, (model, effort) in BUCKETS.items())
+MAPPING = ", ".join(f"[{name}] {model} {effort}" for name, (model, effort, _) in BUCKETS.items())
 BUCKET_TAG = re.compile(r"^\s*\[(" + "|".join(BUCKETS) + r")\]", re.IGNORECASE)
 
 
@@ -39,6 +40,12 @@ def is_checked(agent_type: str) -> bool:
 
 def problem(tool_input: dict) -> str | None:
     agent_type = tool_input.get("subagent_type") or "general-purpose"
+    if agent_type == "kuluu-worker" and tool_input.get("isolation") == "worktree":
+        # Claude Code's isolation check refuses many ordinary worker commands, such as heredocs and `cd` prefixes.
+        return (
+            "Spawn kuluu-worker without `isolation`. The worker runs "
+            "`python3 scripts/worker_worktree.py --actor <actor>` and works in the path it prints."
+        )
     if not is_checked(agent_type):
         return None
     match = BUCKET_TAG.search(tool_input.get("description", ""))
@@ -50,12 +57,13 @@ def problem(tool_input: dict) -> str | None:
             'Default: description "[standard] ...", model "sonnet", effort "medium".'
         )
     bucket = match.group(1).lower()
-    model, effort = BUCKETS[bucket]
+    model, effort, others = BUCKETS[bucket]
     passed_model = (tool_input.get("model") or "").lower()
     passed_effort = (tool_input.get("effort") or "").lower()
-    if passed_model != model or passed_effort != effort:
+    if passed_model != model or passed_effort not in (effort, *others):
+        allowed = f"effort {effort}" + (f" (or {', '.join(others)} as a stated exception)" if others else "")
         return (
-            f"[{bucket}] spawns use model {model} and effort {effort}; this one passed "
+            f"[{bucket}] spawns use model {model} and {allowed}; this one passed "
             f"model {passed_model or 'unset'} and effort {passed_effort or 'unset'}. "
             "Spawn again with both parameters set to the matching values, or retag the task."
         )

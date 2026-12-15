@@ -622,6 +622,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             emote_id,
             param,
             mode,
+            event_actor,
             ..
         } => Some(wire::ViewerEvent::EntityEmoted {
             actor_id,
@@ -629,6 +630,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             emote_id,
             param,
             mode,
+            event_actor: event_actor.map(cutscene_actor_to_wire),
         }),
         AgentEvent::ZoneRoutineStart { key, zone_id } => {
             Some(wire::ViewerEvent::ZoneRoutineStarted { key, zone_id })
@@ -657,6 +659,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             kind,
             file_num,
         }),
+        AgentEvent::JobChangeEffectStart { player_id } => {
+            Some(wire::ViewerEvent::JobChangeEffectStarted { player_id })
+        }
         AgentEvent::VanaTimeSynced { game_time } => {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }

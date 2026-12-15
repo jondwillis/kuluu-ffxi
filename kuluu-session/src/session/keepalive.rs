@@ -432,6 +432,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetFps { .. } => self.movement_command(cmd).await,
             AgentCommand::EndEventBack
             | AgentCommand::EndEvent
+            | AgentCommand::EventCancelInput
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await
@@ -512,6 +513,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestCurrencies { .. }
             | AgentCommand::ItemSearch { .. }
             | AgentCommand::RequestCharacterStatus
+            | AgentCommand::SpendMerit { .. }
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,
             AgentCommand::StyleLock { .. }
@@ -1281,7 +1283,10 @@ impl<'a> Keepalive<'a> {
             self.server_seq_applied = Some(self.server_last_seq);
             let buf = self.inbound_injection.splice_into(buf);
             let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
-            for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
+            let subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
+                .flatten()
+                .collect();
+            for sub in super::battle_log_mode::defeat_messages_first(subs) {
                 let Some(body) = self
                     .ctx
                     .cutscene

@@ -1380,6 +1380,40 @@ fn direct_mode_charlist_autoselect(
 #[cfg(test)]
 mod tests {
 
+    fn logout_resume_app(to_roster: bool) -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin);
+        app.init_state::<LauncherState>();
+        app.init_resource::<LoginErrorMsg>();
+        app.init_resource::<LoginForm>();
+        app.insert_resource(Credentials {
+            user: "u".into(),
+            pass: "p".into(),
+            ..default()
+        });
+        let mut settings = lobby::TitleSettings::default();
+        settings.0.logout_to_roster = to_roster;
+        app.insert_resource(settings);
+        app.insert_resource(super::super::logout_flow::ResumeCharListAfterLogout);
+        app.add_systems(Update, resume_char_list_after_logout);
+        app.update();
+        app
+    }
+
+    /// Logout Destination Select Character lands the next sign-in on the
+    /// roster in play mode; Title Screen leaves the default landing.
+    #[test]
+    fn logout_destination_chooses_the_landing_after_logout() {
+        let app = logout_resume_app(true);
+        assert_eq!(
+            app.world().resource::<LogoutLanding>().0,
+            LauncherState::CharList
+        );
+        assert!(app.world().get_resource::<lobby::RosterMode>().is_some());
+        let app = logout_resume_app(false);
+        assert!(app.world().get_resource::<LogoutLanding>().is_none());
+    }
+
     /// A client started with the local trial's ports that then picks the
     /// HorizonXI profile must send its session and search traffic to the
     /// profile's ports. The trial search port 58002 drops connections on

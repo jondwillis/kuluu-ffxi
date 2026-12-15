@@ -52,6 +52,13 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            // A client-local menu is not an event, so the press has no reader.
+            AgentCommand::EventCancelInput => {
+                if !self.local_menu.active() {
+                    let latched = self.dialog_session.press_cancel_input();
+                    tracing::debug!(latched, "event cancel input");
+                }
+            }
             command @ (AgentCommand::EndEvent | AgentCommand::EndEventBack) => {
                 // Local menus first: dismissing one never involves the server.
                 if self.local_menu.active() {
@@ -458,6 +465,13 @@ impl Keepalive<'_> {
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
+                // The reference starts the effect with the request. It was observed
+                // in the player's own Mog House only, so a Nomad Moogle pick plays none.
+                if self.ctx.mog.myroom.is_some() {
+                    let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
+                        player_id: self.self_char_id,
+                    });
+                }
                 send_myroom_job(
                     self.map,
                     main_job,

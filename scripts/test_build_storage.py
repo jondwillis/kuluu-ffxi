@@ -689,6 +689,15 @@ print('granted', flush=True)
                          ['build/worker-1/target/debug', 'target/debug'])
         self.assertEqual(len(roots), 2)
 
+    def test_symlinked_build_directory_is_not_scanned(self):
+        (self.root / 'Cargo.toml').write_text('[workspace]\n')
+        (self.root / 'store/target/debug').mkdir(parents=True)
+        (self.root / 'store/target/debug/.cargo-lock').touch()
+        (self.root / 'build').mkdir()
+        (self.root / 'build/tiered').symlink_to(self.root / 'store')
+        self.assertEqual(storage.worker_targets(self.root), [])
+        self.assertEqual(storage.worker_targets(self.root / 'absent'), [])
+
     def test_protected_target_profile_and_deep_child_survive_direct_apply(self):
         for index, suffix in enumerate(['', 'debug', 'debug/deps/libfixture.rlib']):
             with self.subTest(protected=suffix):

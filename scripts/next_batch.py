@@ -57,6 +57,10 @@ BUNDLE_LABEL = 'lock-bundle'
 LOCK_RESOURCE = 'server:lock'
 REFERENCE_PATH = 'reference/xi-on-anything'
 SURVEY_DUE_EXIT = 10
+QUESTION_LABEL = 'measurable-question'
+DISPATCH_LIMIT = 2
+DISPATCH_WINDOW_DAYS = 3
+WORKER_TYPE = 'kuluu-worker'
 # Provider reachability from census triage, easiest first. Unknown values sort next and `no-provider` last.
 PROVIDER_ORDER = ('reachable', 'client-local', 'reachable-with-staging', 'synthetic-provider')
 
@@ -214,6 +218,61 @@ def self_observable(blocked, requests, actor, scope=''):
             kept.append((bead, blockers))
     kept.sort(key=lambda item: (item[0].get('priority', 4), item[0]['id']))
     return kept
+
+
+def dispatch_counts(now=None, directory=None):
+    """Count recent worker dispatches per Bead from the flow state, or {} when it cannot be read.
+
+    `flow_report.py` records each subagent with its agent type and the Bead ids in its description.
+    Only `kuluu-worker` subagents from the last DISPATCH_WINDOW_DAYS count, so a count resets when its
+    workers age out. Reviewers and other subagents that name a Bead are not dispatches of it.
+    """
+    try:
+        import time
+        if directory is None:
+            import flow_report
+            directory = flow_report.flow_dir()
+        since = (time.time() if now is None else now) - DISPATCH_WINDOW_DAYS * 86400
+        counts = collections.Counter()
+        for path in Path(directory).glob('*.state.json'):
+            try:
+                workers = (json.loads(path.read_text()).get('agents') or {}).values()
+                for worker in workers:
+                    if worker.get('type') == WORKER_TYPE and worker.get('at', 0) >= since:
+                        counts.update(set(worker.get('ids') or []))
+            except (OSError, ValueError, AttributeError, TypeError):
+                continue
+        return counts
+    except Exception:  # A failed read must not change a batch pick.
+        return collections.Counter()
+
+
+def landed_beads(root=ROOT):
+    """The Beads named by a `Bead:` trailer on `main` in the window, or an empty set when Git cannot say."""
+    try:
+        log = subprocess.run(['git', 'log', 'main', f'--since={DISPATCH_WINDOW_DAYS}.days',
+                              '--format=%(trailers:key=Bead,valueonly)'],
+                             capture_output=True, text=True, cwd=root, timeout=20)
+        return set(log.stdout.split()) if log.returncode == 0 else set()
+    except (OSError, subprocess.SubprocessError):
+        return set()
+
+
+def split_held(kept, counts, landed=()):
+    """Split Beads into (free, held).
+
+    A held Bead had DISPATCH_LIMIT workers in the window, no commit on `main` in the window, and no question label.
+    A landed commit is the nearest available sign of progress; it does not prove a verified fix.
+    """
+    free, held = [], []
+    for bead in kept:
+        total = counts.get(bead['id'].rsplit('-', 1)[-1], 0)
+        if (total >= DISPATCH_LIMIT and bead['id'] not in landed
+                and QUESTION_LABEL not in (bead.get('labels') or [])):
+            held.append((bead, total))
+        else:
+            free.append(bead)
+    return free, held
 
 
 def candidates(ready, mode, actor, scope=''):
@@ -471,7 +530,8 @@ def main(argv=None):
                                          actor, census_wait.live_lease_owners()))
 
     if args.mode == 'implement':
-        landed = [item for item in scorecard.landed_queue(scorecard.cited_beads(), records, rows)
+        cited = scorecard.cited_beads()
+        landed = [item for item in scorecard.landed_queue(cited, records, rows, scorecard.commit_dates(cited))
                   if within(item, args.parent)]
         free = [item for item in landed if item['assignee'] in ('', actor)]
         print(f'Landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites; '
@@ -508,6 +568,10 @@ def main(argv=None):
 
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
+    held = []
+    if args.mode == 'implement':
+        counts = dispatch_counts()
+        kept, held = split_held(kept, counts, landed_beads() if counts else ())
     busy = busy_parents(records, actor, census_wait.live_lease_owners())
     grouped = batches(kept, unsettled, busy)
     shared = sum(1 for parent, _ in grouped if parent in busy)
@@ -521,6 +585,13 @@ def main(argv=None):
             print(f"  P{bead.get('priority', '?')} {bead['id']:24} rows {unsettled[bead['id']]:2}  {shown_title(bead)[:70]}")
         if len(members) > args.limit:
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
+
+    if held:
+        print(f'Held: {len(held)} Beads had {DISPATCH_LIMIT} or more workers in {DISPATCH_WINDOW_DAYS} days and no commit on main; '
+              f'needs one measurable question. Record the cause, then `bd update <id> --add-label {QUESTION_LABEL}` '
+              'to dispatch a question-only worker; remove the label after it.')
+        for bead, total in held[:args.limit]:
+            print(f"  P{bead.get('priority', '?')} {bead['id']:24} {total} dispatches  {shown_title(bead)[:60]}")
 
     # Either mode runs lock bundles; each takes its own local server.
     registry = census_wait.load_bundles(ROOT)
