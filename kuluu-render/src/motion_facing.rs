@@ -65,8 +65,12 @@ impl MotionFacing {
             self.filtered_step
         };
         let desired = aim.y.atan2(aim.x);
-        let error = (desired - yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
-            - std::f32::consts::PI;
+        // An exact half turn wraps to +pi, the sign the reference turns in the head-on push
+        // release of docs/parity-scorecard/movement.json.
+        let mut error = (desired - yaw).rem_euclid(std::f32::consts::TAU);
+        if error > std::f32::consts::PI {
+            error -= std::f32::consts::TAU;
+        }
         Some(yaw + error * alpha)
     }
 }
