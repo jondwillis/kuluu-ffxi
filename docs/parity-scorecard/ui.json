@@ -39,11 +39,10 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: fishing begins (/fish cast) while the main menu is open: the menu closes at the lock",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.38",
-   "evidence": "build/survey-7861-w12/f (c1a/c1b/c1c main menu, c3a-c3d Items list with card); local LSB slot 2, West Ronfaure bank, Surveythrr/Surveythrn, 2026-12-13, kuluu-next-f6s0.72.33; fishing cast by /fish (ref) and agent fish (Kuluu)",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes the Commands menu when the cast starts (status 56) and nothing reopens at lock end. Kuluu keeps the Commands menu open through the fishing phase.",
+   "evidence": "Kuluu-only check on 63a2e5f83, local slot 1, baseline: Willow rod and Little Worm equipped by DB, West Ronfaure bank, Commands (or Items list with Use submenu) open, agent {cmd:fish}: player.status 56 and menu_stack.open false at once; golden interaction-pairs-fishing-menu-blocked-w372 --require-match exit 0. Recorded reference: menus closed at status 56.",
+   "reason": "Fixed by WindowLockPlugin (commit 63a2e5f83): windows close at the fishing lock; a target prompt closes when its target is lost.",
    "identity": "november"
   }
  ]
