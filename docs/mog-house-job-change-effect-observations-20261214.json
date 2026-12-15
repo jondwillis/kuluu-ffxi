@@ -1,0 +1,88 @@
+{
+  "bead": "kuluu-next-f6s0.98",
+  "date": "2026-12-14",
+  "actor": "implement-f3aa-r2",
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "zone": 230, "fps_divisor": 2, "resolution": "1280x720"},
+  "scenario": "Own Mog House, Mog House menu, Change Jobs, Main Job grid, pick a job with Enter",
+  "effect_resource": {
+    "dat": "ROM/16/100.DAT",
+    "dat_size": 53760,
+    "directory_name": "jobc",
+    "note": "Only DAT whose first chunk is a directory named jobc. Chunk layout: 4-byte name, u32 with type in low 7 bits and size in 16-byte units from bit 7.",
+    "chunks": {
+      "generators_type_0x05": "g000-g010 (11)",
+      "scheduler_type_0x07": "main (416 bytes)",
+      "keyframes_type_0x19": "k000-k006",
+      "meshes_type_0x1f": "mog1-mog5",
+      "textures_type_0x20": "mog1-mog5",
+      "sound_ids_type_0x3d": ["6017", "8243"]
+    }
+  },
+  "scheduler_main": {
+    "caster": "player (index 1024)",
+    "target": "Moogle (index 141)",
+    "starts": "when the job is picked in the grid, same instant as the c2s 0x053 and 0x100 packets",
+    "measured_seconds": [4.55, 4.74, 4.97, 5.475, 5.98],
+    "script_ticks": "about 313 (145 of spawn waits, 142 fade-out, 26 fade-in)",
+    "sequence": [
+      "three 250-tick state ops (ops 0x1f, 0x07, 0x2e): player lock, about 4.3 s",
+      "spawn g001 (duration 90 ticks), play sound 6017",
+      "op 0x2a arg 9 colour 80808080",
+      "spawns g002, g003, g000, g010 (waits 10,10,10,5)",
+      "play sound 8243",
+      "spawns g006, g007, g009, g008, g004 (waits 15,1,9,5,55)",
+      "op 0x29 fade-out, 142 ticks, colour alpha 0",
+      "op 0x29 fade-in, 26 ticks, colour 80808080",
+      "end"
+    ]
+  },
+  "packets": {
+    "c2s_on_pick": [
+      {"id": "0x053", "bytes": 136, "note": "sent twice, about 0.67 s apart; payload not captured"},
+      {"id": "0x100", "bytes": 8, "note": "probably the job-change request; payload not captured"}
+    ],
+    "s2c_reply": {
+      "delay_after_main_start_seconds": 4.0,
+      "ids": ["0x09","0x51","0x67","0x1b (132, job info)","0x37 (96, x2)","0x61","0x62","0x119","0xac","0x63 (x3)","0xdf (40)"]
+    },
+    "conclusion": "The effect is client-side and starts on the pick. The server reply arrives late in the effect."
+  },
+  "player_hide_mechanism": {
+    "where": "player actor struct (pointer from entity ActorPointer), not entity SpawnFlags or Render.Flags0..8, which stay unchanged",
+    "fields": [
+      {"offset": "0x660", "type": "u32 colour", "idle": "0x80808080", "hidden": "0x00808080 (alpha byte steps 0x80 to 0 in about 1.1 s, then back in about 0.45 s)"},
+      {"offset": "0x664", "type": "float", "idle": 1.0, "hidden": 0.0, "note": "alpha multiplier, follows the colour alpha"},
+      {"offset": "0x66c", "type": "u32 flag", "idle": "0x80", "hidden": 0, "note": "clears when alpha reaches 0, restored when the fade-in starts"},
+      {"offset": "0x80 and 0xFC", "type": "u32", "value": "1 while the 250-tick lock runs, then 0"},
+      {"offset": "entity+0x11C / 0x11E", "type": "u16", "note": "ActionTimer1 0 to 1; ActionTimer2 counts down from 1800"}
+    ],
+    "timeline_seconds_from_main_start": {
+      "fade_out_begins": 1.6, "fully_hidden": 2.7, "fade_in_begins": 4.2, "visible_again": 4.7,
+      "note": "timing from a 3-frame poll with fps divisor 2; the earlier burst capture saw the player hidden by about 4.2 to 4.8 s from the first light, so the offset depends on the start mark"
+    }
+  },
+  "moogle_motion": {
+    "status": "undetermined",
+    "observed": "Moogle floats down in front of the fireplace during the hidden phase and returns to the head position as the player reappears",
+    "ruled_out": "entity position, MogMotionId, SpawnFlags, Render.Flags are unchanged during the effect",
+    "candidates": "model-level motion driven by main's keyframes k000-k006 and the mog1-5 models in the effect DAT, or the earlier job0 routine (about 4.5 s, directory not identified)"
+  },
+  "difference_from_kuluu": {
+    "kuluu": "no job-change effect: player stays visible, no ring, light pillar, bubbles, Moogle motion or sounds",
+    "reason_class": "needs-fix",
+    "status": "different"
+  },
+  "fixture": {
+    "character": "Shadecheck charid 7 (account jwref1102)",
+    "changes": "moghouse=7 and pos_zone=230 for the trial; main job changed several times",
+    "restored": "UPDATE of chars (moghouse, pos columns), char_stats and char_jobs from the saved pre-trial rows; readback matched"
+  },
+  "uncertain": [
+    "payload of c2s 0x100 and 0x053",
+    "meaning of scheduler ops 1, 0x1f, 0x07, 0x2e, 0x2a",
+    "origin and directory of the job0 routine",
+    "source of the Moogle motion",
+    "tick rate, inferred as about 60 per second"
+  ],
+  "frames": "burst captures cap/c000-c059.xif in build/implement-f3aa-r2 (not committed)"
+}
