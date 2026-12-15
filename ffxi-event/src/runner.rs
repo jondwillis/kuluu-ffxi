@@ -281,32 +281,6 @@ impl DialogRunner {
         self.run(strings)
     }
 
-    /// Run the first updates after [`Self::finish_bootstrap`].
-    /// The original holds selected dispatch for the update that ran initialization,
-    /// then dispatches on the next one (`docs/event-global-init-observations.json`,
-    /// `readiness_handoff`). The session still runs both updates when it admits a
-    /// trigger, so the selected dispatch arrives one event tick early.
-    pub fn start_dispatch(&mut self, strings: &StringDat) -> DialogStep {
-        let held = !self.vm.dispatch_ready();
-        let step = self.run(strings);
-        if !held {
-            return step;
-        }
-        match step {
-            DialogStep::Waiting => self.run(strings),
-            DialogStep::Frame(frame) => {
-                self.published_frames.push(*frame);
-                match self.run(strings) {
-                    DialogStep::Waiting => {
-                        DialogStep::Frame(Box::new(self.published_frames.pop().unwrap()))
-                    }
-                    step => step,
-                }
-            }
-            step => step,
-        }
-    }
-
     /// Answer the open text-input window with the player's text, or `None`
     /// for the cancel path, and run to the next step.
     pub fn submit_text(&mut self, text: Option<&str>, strings: &StringDat) -> DialogStep {
@@ -421,7 +395,10 @@ impl DialogRunner {
     /// Advance a held wait by `dt_secs` of host clock and run on if it expired.
     /// Cheap to call every tick: it is a no-op unless a wait is actually held.
     pub fn tick(&mut self, dt_secs: f32, strings: &StringDat) -> DialogStep {
-        if !self.vm.is_waiting()
+        // After staged initialization the next tick is the readiness update,
+        // which opens selected dispatch (`docs/event-global-init-observations.json`).
+        if !self.vm.readiness_pending()
+            && !self.vm.is_waiting()
             && !self.vm.server_cancel_pending()
             && !self.vm.cancel_input_pending()
         {
@@ -440,6 +417,12 @@ impl DialogRunner {
             DialogStep::TextInput(_) if input_shown => DialogStep::Waiting,
             step => step,
         }
+    }
+
+    /// Whether the readiness update after staged initialization has yet to run.
+    /// The host's next [`Self::tick`] runs it and opens selected dispatch.
+    pub fn readiness_pending(&self) -> bool {
+        self.vm.readiness_pending()
     }
 
     /// The server acknowledged the pending tag (s2c PENDINGNUM/PENDINGSTR):

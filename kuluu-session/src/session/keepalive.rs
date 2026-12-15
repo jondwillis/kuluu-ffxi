@@ -639,56 +639,14 @@ impl<'a> Keepalive<'a> {
                     &mut self.ctx.pending_event_end,
                 )
                 .await?;
-            for cue in cues {
-                self.ctx.cutscene.push(cue, &self.event_tx);
-            }
-            publish_event_dialogs(
+            publish_event_step(
+                advance,
+                cues,
                 dialogs,
+                &mut self.ctx,
+                &mut self.dialog_session,
                 &self.event_tx,
-                &self.ctx.cutscene,
-                &self.ctx.target_cache,
-                &self.ctx.name_cache,
-                self.dialog_session.item_wording(),
             );
-            if self.dialog_session.take_frame_closed() {
-                let _ = self.event_tx.send(AgentEvent::DialogDismissed);
-            }
-            match advance {
-                crate::event_dialog::Advance::Frame(mut dialog) => {
-                    attribute_event_speaker(
-                        &mut dialog,
-                        &self.ctx.cutscene,
-                        &self.ctx.target_cache,
-                        &self.ctx.name_cache,
-                    );
-                    emit_event_speech_to_chat(
-                        &self.event_tx,
-                        &dialog,
-                        self.dialog_session.item_wording(),
-                    );
-                    let _ = self
-                        .event_tx
-                        .send(AgentEvent::EventDialog { dialog: *dialog });
-                }
-                crate::event_dialog::Advance::Ended { error, .. } => {
-                    // A stalled or stopped event ends with its cancel
-                    // line in chat and the scope closed as a cancel.
-                    let stalled = error.is_some();
-                    if let Some(line) = error {
-                        let _ = self.event_tx.send(AgentEvent::Error { message: line });
-                    }
-                    self.ctx.cutscene.end(
-                        if stalled {
-                            crate::event_dialog::EventSessionExit::Cancelled
-                        } else {
-                            crate::event_dialog::EventSessionExit::ScriptEnded
-                        },
-                        &self.event_tx,
-                    );
-                    let _ = self.event_tx.send(AgentEvent::EventEnded);
-                }
-                crate::event_dialog::Advance::Waiting => {}
-            }
         }
         Ok(Flow::Next)
     }
