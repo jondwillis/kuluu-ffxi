@@ -50,28 +50,7 @@ pub(super) fn handle(
 
                 let trust = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
                     .then(|| decode::CharFlags::from_pos_head(&head, None).trust);
-                kind_cache
-                    .entry(head.unique_no)
-                    .and_modify(|existing| {
-                        if !matches!(kind, EntityKind::Other) {
-                            existing.kind = kind;
-                        }
-                        if op == s2c::CHAR_PC {
-                            existing.trust = false;
-                        } else if let Some(trust) = trust {
-                            existing.trust = trust;
-                        }
-                        existing.act_index = head.act_index;
-                        existing.spawn_bits |= head.send_flag;
-                        existing.cutscene_only &= spawned_cutscene_only(op, sub.data);
-                    })
-                    .or_insert(CachedEntityKind {
-                        kind,
-                        trust: trust.unwrap_or(false),
-                        act_index: head.act_index,
-                        spawn_bits: head.send_flag,
-                        cutscene_only: spawned_cutscene_only(op, sub.data),
-                    });
+                cache_entity_kind(kind_cache, op, sub.data, &head, kind, trust);
                 if op == s2c::CHAR_PC && head.unique_no == self_char_id {
                     *self_act_index = Some(head.act_index);
                     *self_pos_seeded = true;
@@ -357,6 +336,52 @@ fn update_entity_kind(
 }
 
 /// Seeds the own position from the first CHAR_PC update for the own character.
+/// Record what an entity update says about the entity's kind, trust flag,
+/// index, update flags, and heading.
+fn cache_entity_kind(
+    kind_cache: &mut std::collections::HashMap<u32, CachedEntityKind>,
+    op: u16,
+    data: &[u8],
+    head: &decode::PosHead,
+    kind: EntityKind,
+    trust: Option<bool>,
+) {
+    kind_cache
+        .entry(head.unique_no)
+        .and_modify(|existing| {
+            if !matches!(kind, EntityKind::Other) {
+                existing.kind = kind;
+            }
+            if op == s2c::CHAR_PC {
+                existing.trust = false;
+            } else if let Some(trust) = trust {
+                existing.trust = trust;
+            }
+            existing.act_index = head.act_index;
+            existing.heading = positioned_heading(&head, existing.heading);
+            existing.spawn_bits |= head.send_flag;
+            existing.cutscene_only &= spawned_cutscene_only(op, data);
+        })
+        .or_insert(CachedEntityKind {
+            kind,
+            trust: trust.unwrap_or(false),
+            act_index: head.act_index,
+            heading: head.dir,
+            spawn_bits: head.send_flag,
+            cutscene_only: spawned_cutscene_only(op, data),
+        });
+}
+
+/// The heading a position update carries, or `kept` when it has no position.
+fn positioned_heading(head: &decode::PosHead, kept: u8) -> u8 {
+    const UPDATE_POS: u8 = 0x01;
+    if head.send_flag & UPDATE_POS != 0 {
+        head.dir
+    } else {
+        kept
+    }
+}
+
 fn seed_self_position(
     head: &decode::PosHead,
     current: Position,

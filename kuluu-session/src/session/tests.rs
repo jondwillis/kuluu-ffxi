@@ -10305,3 +10305,21 @@ fn compass_word_names_the_eight_point_sector() {
         assert_eq!(compass_word(heading), word, "heading {heading}");
     }
 }
+
+/// A remote caster's /point direction comes from the last heading its entity
+/// update carried (kuluu-next-f6s0.83.16).
+#[test]
+fn remote_caster_point_heading_is_the_last_cached_heading() {
+    use super::battle_text::emote_caster_heading;
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        20,
+        CachedEntityKind {
+            heading: 192,
+            ..CachedEntityKind::from(EntityKind::Pc)
+        },
+    );
+    assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
+    assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
+    assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
+}
