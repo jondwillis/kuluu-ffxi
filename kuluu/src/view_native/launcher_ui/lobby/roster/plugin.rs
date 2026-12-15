@@ -3,8 +3,8 @@ use bevy::prelude::*;
 use super::super::LobbyInputSet;
 use super::input::roster_keys_system;
 use super::view::{
-    despawn_roster, redraw_roster_help_system, redraw_roster_info_system,
-    redraw_roster_slots_system, spawn_roster,
+    despawn_roster_after_prompt, despawn_roster_unless_prompting, redraw_roster_help_system,
+    redraw_roster_info_system, redraw_roster_slots_system, spawn_roster,
 };
 use crate::view_native::launcher_ui::LauncherState;
 
@@ -17,7 +17,14 @@ pub(crate) struct CharacterRosterPlugin;
 impl Plugin for CharacterRosterPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(LauncherState::CharList), spawn_roster)
-            .add_systems(OnExit(LauncherState::CharList), despawn_roster)
+            .add_systems(
+                OnExit(LauncherState::CharList),
+                despawn_roster_unless_prompting,
+            )
+            .add_systems(
+                OnExit(LauncherState::CharDeleteConfirm),
+                despawn_roster_after_prompt,
+            )
             .add_systems(
                 Update,
                 (
