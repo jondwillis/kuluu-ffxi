@@ -971,7 +971,7 @@ pub fn handle_input_system(
     }
 
     let nearest = if just(Action::TargetNearestNpc) {
-        Some(super::nearest_target::Candidates::NonPlayers)
+        Some(super::nearest_target::Candidates::F8)
     } else if enter_acquire {
         Some(super::nearest_target::Candidates::Everyone)
     } else {
