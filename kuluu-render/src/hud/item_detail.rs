@@ -78,12 +78,6 @@ pub(crate) fn stack_size(table: Option<&ffxi_dat::item_dat::ItemTable>, item_no:
         .unwrap_or_else(|| ffxi_vocab::item_flags::stack_size(item_no) as u16)
 }
 
-/// The detail rows of every item card, in reference order. A window that
-/// pages a long card uses [`detail_card`] instead.
-pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
-    detail_card(detail).rows
-}
-
 /// One item's card text: the rows below the name, and where the description
 /// and the item-level row sit among them.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -156,8 +150,9 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
     }
 }
 
-/// The widest level-and-jobs line. The reference card breaks
-/// "Lv.99 WAR/RDM/THF/PLD/DRK/BST/" (30 characters) before "BRD/".
+/// The widest level-and-jobs line. On the reference Naegling card
+/// (docs/parity-scorecard/items.json) the line breaks after
+/// "Lv.99 WAR/RDM/THF/PLD/DRK/BST/" (30 characters), before "BRD/".
 const JOBS_LINE_CHARS: usize = 32;
 
 /// The level-and-jobs text, broken after a `/` where a line would pass
@@ -187,7 +182,8 @@ impl DetailCard {
             return None;
         }
         let fixed = self.rows.len() - self.description.len();
-        // With no right-aligned row the page arrow takes a line of its own.
+        // With no right-aligned row the page arrow takes a line of its own
+        // (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
         let arrow = usize::from(self.item_level.is_none());
         Some(capacity.saturating_sub(fixed + arrow))
     }
@@ -1145,10 +1141,11 @@ mod tests {
     }
 
     fn detail_of(s: ItemStatic) -> Vec<String> {
-        detail_rows(&ItemDetail {
+        detail_card(&ItemDetail {
             static_: Some(s),
             ..Default::default()
         })
+        .rows
     }
 
     #[test]

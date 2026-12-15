@@ -30,7 +30,8 @@ const LINE_PX: f32 = 16.0;
 const NAME_PX: f32 = style::text_size::NAME.pt();
 const BODY_PX: f32 = style::text_size::VALUE.pt();
 /// The reference card here shows the Items window's card rows, through the
-/// item-level row and its page arrow: the first page of
+/// item-level row and its page arrow (Smithy Moogle reforge preview,
+/// docs/parity-scorecard/npc.json): the first page of
 /// [`crate::hud::item_detail::DetailCard`].
 const CARD_ROWS: usize = style::DETAIL_ROWS;
 

@@ -404,12 +404,11 @@
   {
    "family": "items",
    "scenario": "Weapon description card for a long item-level weapon: level/jobs line and <Item Level:N>",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.17",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h07-weapon-description",
+   "evidence": "Fresh Kuluu build/implement-9e1d-w1/shots/naegling_kuluu.png (Equipment > Main, Naegling highlighted) against the recorded reference artifacts/survey-8409-h/ref/e03-naegling.png; Kuluu commit 60a27533b target/debug/kuluu (branch worktree-agent-a02d805e8244ea9df), baseline menu profile, minimal-ui, Surveynat (svnat1111) on xi-trial, 2026-12-14, implement-9e1d-w1.",
    "identity": "november",
-   "reason": "Naegling card: reference shows 'Lv.99 WAR/RDM/…/' wrapped jobs and '<Item Level:119>' with a down arrow after Sword skill +250; Kuluu shows Parrying skill and Magic Accuracy skill rows instead and no level/jobs or item-level line. Short cards (Butterfly axe, Pole grip, Maple shield) match.",
-   "reason_class": "needs-fix"
+   "reason": "Same 12 lines in the same order: name, (Sword)All Races, seven stat lines through Sword skill +250, 'Lv.99 WAR/RDM/THF/PLD/DRK/BST/' and 'BRD/RNG/NIN/DRG/BLU/COR/RUN', then a right-aligned '<Item Level:119>' with the down arrow. The remaining description lines (Parrying skill, Magic Accuracy skill) sit on page 2 in Kuluu; reference page 2 is not yet observed."
   },
   {
    "family": "items",

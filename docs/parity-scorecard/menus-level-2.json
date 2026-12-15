@@ -675,11 +675,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Items: armor card with a long description (Mpaca's cap, Inyanga dastanas): Lv./jobs row, <Item Level:N> row and page arrow",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.17",
-   "evidence": "docs/static-alias-retry-survey-8d0c-w65-20261208.json (itemx10i); build/survey-8d0c-w65/shots/it2_{ref,kuluu}.png, it3_{ref,kuluu}.png; reference 4cb22de baseline, game 30261102_0, Kuluu target/debug build 2026-12-08, chars Cleanup (ref) and Launchone (Kuluu) on xi-trial, survey-8d0c-w65",
-   "reason_class": "needs-fix",
-   "reason": "Reference armor cards fill a 10-line page: name, [Slot]race, stat lines, then the 'Lv.99 JOBS' row, and an extra right-aligned '<Item Level:119>' row (Mpaca's cap also shows a down arrow, the rest on page 2). Kuluu drops the Lv./jobs row and the item-level row, and fills the page with further description rows (Killer effects +2, Magic skills) with no arrow. Same defect as the recorded weapon row (Naegling), now seen on armor.",
+   "evidence": "Fresh Kuluu build/implement-9e1d-w1/shots/mpaca3_kuluu.png and inyanga_kuluu.png (Items window) against the recorded reference build/survey-8d0c-w65/shots/it3_ref.png and it2_ref.png; Kuluu commit 60a27533b target/debug/kuluu (branch worktree-agent-a02d805e8244ea9df), baseline menu profile, minimal-ui, Surveynat (svnat1111) on xi-trial, 2026-12-14, implement-9e1d-w1.",
+   "reason": "Mpaca's cap: name, [Head]All Races, eight stat lines through Haste+6% \"Triple Attack\"+3%, Lv.99 MNK/SAM/NIN/PUP, right-aligned <Item Level:119> with the down arrow, as in the reference. Inyanga dastanas: name, [Hands]All Races, seven stat lines through Magic Damage taken-2%, Lv.99 WHM/BRD/SMN, right-aligned <Item Level:119> and no arrow, as in the reference. Kuluu page 2 of Mpaca's cap (mpaca_p2_kuluu.png) holds the rest; reference page 2 is not yet observed.",
    "identity": "november"
   },
   {
