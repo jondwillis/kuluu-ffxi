@@ -623,6 +623,35 @@ pub(super) fn canonical_weapon_skill_page_rebuilds_when_the_known_set_changes() 
 }
 #[test]
 #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+pub(super) fn canonical_ability_category_row_survives_a_zone_change_but_not_a_new_character() {
+    let (mut app, _rx) = sort_dispatch_app();
+    let reopen = |app: &mut App| {
+        app.insert_resource(InputMode::World);
+        app.update();
+        root(app, "Abilities");
+        sort_key(app, Key::Enter, KeyCode::Enter);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu expected");
+        };
+        stack.current().unwrap().cursor
+    };
+    assert_eq!(reopen(&mut app), 0);
+    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .zone_generation += 1;
+    assert_eq!(reopen(&mut app), 2, "the reference kept Weapon Skl.");
+    let id = app.world().resource::<SceneState>().snapshot.self_char_id;
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = id.map(|id| id + 1);
+    assert_eq!(reopen(&mut app), 0);
+}
+#[test]
+#[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
 pub(super) fn canonical_job_ability_options_open_on_the_sort_key_and_manual_move_persists() {
     let (mut app, mut rx) = sort_dispatch_app();
     app.world_mut()
@@ -643,12 +672,13 @@ pub(super) fn canonical_job_ability_options_open_on_the_sort_key_and_manual_move
     };
     assert_eq!(kind(&app), at(job));
     let first = selection(&app).row;
-    // Weapon Skl. draws no Option box; Job Abil. draws the Manual row only.
+    // Weapon Skl. draws the Manual row from the Commands menu and no Option
+    // box from the world-command menu; Job Abil. draws the Manual row only.
     let models = app.world().resource::<CatalogueModels>();
-    assert_eq!(
-        models.abilities[&AbilityCategory::Weapon.page()].options,
-        CatalogueOptions::None
-    );
+    let weapon = &models.abilities[&AbilityCategory::Weapon.page()];
+    assert_eq!(weapon.options, CatalogueOptions::Manual);
+    assert_eq!(weapon.world_options, Some(CatalogueOptions::None));
+    assert_eq!(models.abilities[&job].world_options, None);
     assert_eq!(models.abilities[&job].options, CatalogueOptions::Manual);
     sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
     let options = sort_page_of(job, MagicSortPage::Options);
