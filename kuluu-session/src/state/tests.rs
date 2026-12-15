@@ -2954,6 +2954,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::EndEvent { .. } => (),
         AgentCommand::ZoneArrivalReady => (),
         AgentCommand::EndEventBack { .. } => (),
+        AgentCommand::EventCancelInput => (),
         AgentCommand::EndEventChoice { .. } => (),
         AgentCommand::CustomMenuRespond { .. } => (),
         AgentCommand::Disconnect { .. } => (),

@@ -1092,6 +1092,20 @@ impl DialogSession {
         }
     }
 
+    /// A fresh press of the event cancel input for the running event. The next
+    /// event tick reads it after the actor pass. With cancellation enabled and
+    /// no message open, the event ends with the cancel result, even when every
+    /// actor task has retired. Returns whether an event received the press.
+    pub fn press_cancel_input(&mut self) -> bool {
+        match (&self.active, &mut self.runner) {
+            (Some(_), Some(runner)) => {
+                runner.press_cancel_input();
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Set the start strings of the next event: the four strings of an s2c
     /// 0x033 trigger, or `None` for the triggers that carry none.
     pub fn set_start_strings(&mut self, strings: Option<[[u8; 16]; 4]>) {
@@ -5803,13 +5817,17 @@ pub(crate) mod tests {
     }
 
     fn yield_forever_session(event: u16) -> (DialogSession, EventTrigger) {
+        script_session(event, vec![0x26])
+    }
+
+    fn script_session(event: u16, event_data: Vec<u8>) -> (DialogSession, EventTrigger) {
         use crate::test_support::{NPC, ZONE};
         let block = ffxi_dat::event_dat::EventBlock {
             actor: NPC,
             event_ids: vec![event],
             event_offsets: vec![0],
             references: vec![],
-            event_data: vec![0x26],
+            event_data,
         };
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(ZONE);
@@ -5881,6 +5899,38 @@ pub(crate) mod tests {
             panic!("the staged request cancels on the next reset pass");
         };
         assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+    }
+
+    /// A cancel input press with no frame shown ends the parked event with the
+    /// cancel result on the tick after the post-actor check.
+    #[test]
+    fn cancel_input_ends_an_event_with_no_frame() {
+        let (mut session, trigger) = yield_forever_session(7);
+        assert!(!session.press_cancel_input(), "no event yet");
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(session.press_cancel_input());
+        assert!(session.active_end().is_some(), "the press does not close");
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Ended {
+            end_para, error, ..
+        } = session.tick(0.0)
+        else {
+            panic!("the reset pass reports the cancelled result");
+        };
+        assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+        assert_eq!(error, None);
+    }
+
+    /// Opcode 0x42 disables cancellation, so the press is read and dropped.
+    #[test]
+    fn cancel_input_is_ignored_while_cancellation_is_disabled() {
+        let (mut session, trigger) = script_session(7, vec![0x42, 0x26]);
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(session.press_cancel_input());
+        for _ in 0..3 {
+            assert!(matches!(session.tick(0.0), Advance::Waiting));
+        }
+        assert!(session.active_end().is_some());
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past

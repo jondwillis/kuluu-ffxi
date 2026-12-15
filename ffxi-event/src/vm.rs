@@ -952,6 +952,9 @@ pub struct EventVm {
     /// [`step`](Self::step) reports [`StepResult::Cancelled`] whatever the VM
     /// was parked on.
     force_cancelled: bool,
+    /// A fresh press of the event cancel input that the next owner
+    /// [`step`](Self::step) reads after its actor pass, then drops.
+    cancel_input: bool,
     /// Diagnostics: execution ran off the end of the bytecode without an
     /// END/EXECEND opcode. Kuluu ends the event here as a safety policy; it
     /// usually signals a decode or entry-point bug — see [`Self::ran_past_end`].
@@ -1337,6 +1340,7 @@ impl EventVm {
             finished: false,
             last_waiting: false,
             force_cancelled: false,
+            cancel_input: false,
             ran_past_end: false,
             wait: None,
             initial_tag: 0,
@@ -2462,6 +2466,38 @@ impl EventVm {
         }
     }
 
+    /// A fresh press of the event cancel input, logical binding 15.
+    /// The next owner [`Self::step`] reads it after the actor pass and drops it.
+    pub fn press_cancel_input(&mut self) {
+        self.cancel_input = true;
+    }
+
+    /// Whether a cancel input press waits for the next owner pass.
+    pub fn cancel_input_pending(&self) -> bool {
+        self.cancel_input
+    }
+
+    /// The late input branch after the actor pass.
+    /// It reads the input only for an active event with cancellation enabled,
+    /// bootstrap ready and no message open. A press cancels from any phase and
+    /// consumes a stored server cancellation. Without a press nothing changes.
+    /// Specification: `docs/event-external-provider-observations.json`,
+    /// `late_input_cancellation`.
+    fn apply_cancel_input(&mut self) {
+        let pressed = std::mem::take(&mut self.cancel_input);
+        let staged = self.staged_bootstrap.is_some();
+        let mut signals = self.event_signals.lock().unwrap();
+        let queried = signals.completion.active
+            && signals.cancel_enable.allows_late_query()
+            && signals.message_open == MESSAGE_OPEN_NONE
+            && !staged;
+        if queried && pressed {
+            signals.completion.request(true);
+            signals.completion.phase = CompletionPhase::Reset;
+            signals.server_cancel.clear();
+        }
+    }
+
     /// Run one actor pass, applying completion control before task selection.
     /// Drain [`Self::take_message_publications`] after every pass, including terminal results.
     pub fn step(&mut self) -> StepResult {
@@ -2470,6 +2506,7 @@ impl EventVm {
         if owner {
             if !self.event_signals.lock().unwrap().completion.active {
                 self.apply_server_cancel();
+                self.apply_cancel_input();
                 return StepResult::Idle;
             }
             self.advance_completion_phase();
@@ -2486,6 +2523,7 @@ impl EventVm {
         }
         if owner {
             self.apply_server_cancel();
+            self.apply_cancel_input();
         }
         if owner && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();

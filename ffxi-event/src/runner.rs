@@ -395,7 +395,10 @@ impl DialogRunner {
     /// Advance a held wait by `dt_secs` of host clock and run on if it expired.
     /// Cheap to call every tick: it is a no-op unless a wait is actually held.
     pub fn tick(&mut self, dt_secs: f32, strings: &StringDat) -> DialogStep {
-        if !self.vm.is_waiting() && !self.vm.server_cancel_pending() {
+        if !self.vm.is_waiting()
+            && !self.vm.server_cancel_pending()
+            && !self.vm.cancel_input_pending()
+        {
             return DialogStep::Waiting;
         }
         self.vm.tick(dt_secs);
@@ -495,6 +498,12 @@ impl DialogRunner {
 
     pub fn server_cancel_pending(&self) -> bool {
         self.vm.server_cancel_pending()
+    }
+
+    /// A fresh press of the event cancel input; see [`EventVm::press_cancel_input`](crate::vm::EventVm::press_cancel_input).
+    /// The next [`Self::tick`] reads it after the actor pass.
+    pub fn press_cancel_input(&mut self) {
+        self.vm.press_cancel_input();
     }
 
     /// Force-cancel the event from the host side (the liveness stall): the

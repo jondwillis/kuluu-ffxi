@@ -3809,6 +3809,12 @@ pub enum AgentCommand {
     /// [`AgentCommand::EndEvent`] does.
     EndEventBack,
 
+    /// A fresh press of the event cancel input while no event frame is shown:
+    /// Escape without Ctrl or Alt, or the pad Cancel function. The running
+    /// event decides after its next actor pass whether the press cancels it.
+    /// Specification: `docs/event-cancel-input-implement-0013-w43-20261212.json`.
+    EventCancelInput,
+
     EndEventChoice {
         event_id: u32,
         act_index: u16,
