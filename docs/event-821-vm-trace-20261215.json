@@ -1,0 +1,66 @@
+{
+ "id": "event-821-vm-trace-20261215",
+ "bead": "kuluu-next-f6s0.18.11.11",
+ "author": "implement-e684-w24",
+ "date": "2026-12-15",
+ "scenario": "Zone 230 event 821 (Chocobo on the Loose, Hantileon): the event VM from the s2c 0x032 to the first message window, traced frame by frame in both clients, and the paired timing measured again from the same anchor on both sides.",
+ "pin": {
+  "reference": "reference/xi-on-anything 4cb22de1",
+  "game": "30261102_0",
+  "kuluu": "debug build native-window,relay of main 7f9b22d2f (branch implement-e684-w24 at 857c48d08 adds only docs), baseline menu profile, minimal-ui Reference Minimum, 30 FPS"
+ },
+ "host": "MacBook (10 cores), load about 26, local synthetic server slot 2. Both clients ran on one host; the reference ran at about 29.4 fps (34 ms frames).",
+ "fixture": "Local slot 2. Reference Shadecheck (charid 7) and Kuluu Shadenative (charid 8) placed by SQL UPDATE at zone 230 (-2.7, 0, -101.5). One `!addquest 3 92` per character, then `!setquestvar <Name> 3 92 Prog 2` before every talk. One cold talk per client before the runs. Kuluu ended each event with agent end_event; the reference with GM `!release`.",
+ "anchor_correction": "docs/event-821-first-frame-timing-20261215.json timed Kuluu from the agent event_start event. That event fires when the event program begins (kuluu-session/src/session/mod.rs, AgentEvent::EventStart after the begin pass), 0.34 to 0.36 s after the 0x032 receipt, not at the receipt. The 0x032 receipt is the agent cutscene_started event (log line 'cutscene session opened', same millisecond as the 0x032 recv line). The 0.42 s gap of that record is this anchor offset, not a short VM wait.",
+ "method": {
+  "reference": "Read-only Lua frame hook on the control port (non-default port 54417). Each frame it read the event-flagged actors (actor +0x120 bit 0x80) from the actor table, the VM at actor +0xD4, and the VM exec pointer, selected thread and opcode. It stamped s2c 0x032 and the menu name; the first message window is the first frame with menu 'rem4li2'. Addresses come from the pinned generated C, read as evidence only.",
+  "kuluu": "RUST_LOG event_trace=trace: one 'prepared event step' line per event tick with park and exec_pointer, timed from the 0x032 recv line. Timing: agent socket timestamps of cutscene_started (0x032 receipt) and event_start to the first event_dialog."
+ },
+ "aligned_trace": {
+  "note": "The main event VM is the player's (reference actor slot 1025). Reference frames counted from the 0x032 frame, identical in all three traced warm talks. Kuluu frames are elapsed time over 33.3 ms, from one warm talk; three talks agree within 0.6 frame.",
+  "columns": ["exec_pointer", "opcode", "reference_frame", "reference_s", "kuluu_frame", "kuluu_s"],
+  "rows": [
+   ["47601", "0x03", 6, 0.193, null, null],
+   ["47640", "0x55", 7, 0.233, 10.7, 0.357],
+   ["47685", "0x29", 38, 1.280, 41.7, 1.389],
+   ["47692", "0x29", 40, 1.341, 43.7, 1.457],
+   ["47714", "0x92", 42, 1.410, null, null],
+   ["47726", "0x29", 43, 1.444, 45.7, 1.523],
+   ["47748", "0x29", 45, 1.513, 47.7, 1.590],
+   ["47770", "0x2F", 48, 1.615, null, null],
+   ["47852", "0x29", 49, 1.650, 49.7, 1.658],
+   ["47859", "0x29", 51, 1.720, 51.7, 1.722],
+   ["47866", "0x29", 53, 1.788, 53.7, 1.791],
+   ["47873", "0x29", 55, 1.858, 55.7, 1.856],
+   ["47933", "0x1C", 57, 1.927, 57.7, 1.923],
+   ["47936", "0x45", 86, 2.915, 87.7, 2.923],
+   ["47953", "0x1C", 87, 2.950, 88.7, 2.957],
+   ["47956", "0x66", 116, 3.944, 118.8, 3.958],
+   ["47971", "0x2B", 117, 3.979, null, null],
+   ["47978", "0x23", 118, 4.013, 119.7, 3.990]
+  ],
+  "first_window": "Reference menu 'rem4li2' and the first text line at frame 119 (4.048 s). Kuluu publishes the first event_dialog on the 47978 step (3.990 s)."
+ },
+ "spans": {
+  "start": "0x032 to the first VM step: reference 0.233 s (participants flagged one per frame on frames 2 to 5, VM starts frame 6, reaches 47640 frame 7). Kuluu 0.357 s: about 0.12 s (3.7 frames) late.",
+  "fade_hold_0x55": "47640 to 47685: reference 31 frames (1.047 s), Kuluu 31 frames (1.032 s). Equal.",
+  "request_span": "47685 to 47933: reference 19 frames (0.647 s), Kuluu 16 frames (0.534 s): about 0.11 s short. The reference stops one frame on 0x92 at 47714 and one frame on 0x2F at 47770; Kuluu runs both without a frame. The 0x29 request at 47748 to actor 42 takes 3 frames in the reference (the participant thread starts one frame after the request) against 2 in Kuluu. Every other 0x29 takes 2 frames in both.",
+  "timed_waits_0x1C": "47933 to 47936 and 47953 to 47956: reference 29 frames each (0.988 and 0.994 s), Kuluu 30 frames each (1.000 s). Equal in time within one frame.",
+  "tail": "47956 to 47978: reference 2 frames (0x66 then 0x2B), Kuluu 1."
+ },
+ "finding": "No VM wait in Kuluu is 12 frames short. Every wait (0x55 hold, both 0x1C waits) matches the reference within one frame. Two smaller differences cancel: Kuluu starts the VM about 0.12 s late and runs the request span about 0.11 s short. Each is near the 0.13 s tolerance by itself.",
+ "kuluu_0x032_to_dialog_ms": [3968.7, 3974.4, 3987.1, 3973.2, 3998.9, 3991.9, 3977.1, 3989.8, 3970.9, 3985.5, 3997.3],
+ "kuluu_0x032_summary": {"n": 11, "min": 3968.7, "max": 3998.9, "median": 3985.5},
+ "kuluu_event_start_to_dialog_ms": [3636.2, 3634.1, 3632.4, 3635.4, 3636.6, 3632.3, 3636.6, 3633.7, 3631.9, 3632.4, 3629.6],
+ "reference_ms": [4054.9, 4040.3, 4050.5, 4036.6, 4042.4, 4059.6, 4047.5, 4044.1, 4043.2, 4055.2, 4043.4],
+ "reference_frames": [119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119],
+ "reference_summary": {"n": 11, "min": 4036.6, "max": 4059.6, "median": 4044.1, "median_frames": 119},
+ "result": {
+  "difference_ms": "Kuluu median 59 ms earlier (3985.5 against 4044.1); the largest pairwise gap of the medians is under two frames. Kuluu is about 119.6 frames at 30 Hz against 119 reference frames.",
+  "tolerance": "0.13 s, the event timing tolerance of docs/event-camera-cs205-timing-implement-0013-w12-20261212.json",
+  "status": "matched"
+ },
+ "next": "kuluu-next-f6s0.18.11.12: the start pass (0.12 s late) and the request span (0.11 s short, 0x92 and 0x2F frame stops) differ and cancel in this event. Fix them together, or another event can show either alone.",
+ "golden": "No golden recorded: timing has no pair_drive state path. The raw distributions and the aligned trace above are the stored reference half.",
+ "scratch": "build/implement-e684-w24/ (rvm.py, rmeasure2.py, kmeasure2.py, ktrace.py, rtrace3.json, ref_meas.json, kuluu_meas.json, k.log); not in Git."
+}
