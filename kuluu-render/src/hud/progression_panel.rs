@@ -215,7 +215,7 @@ fn update_list(
             } else {
                 let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
                 let rows = projection.rows.iter().map(|row| row.label.clone());
-                (rows.collect(), Some(projection.key.clone()))
+                (rows.collect(), Some(projection.key))
             };
             Some((page, level.cursor, rows, key))
         })
