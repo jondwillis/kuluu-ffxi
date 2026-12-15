@@ -608,6 +608,45 @@ fn item_arrived(before: &[(u8, u16, u32)], now: &[(u8, u16, u32)]) -> bool {
     })
 }
 
+/// Puts each item that landed in a new slot last in the display order. An empty
+/// order means slot order, so it is written out only when an arrival would not
+/// already be last by slot. The reference lists an item moved in from the Mog
+/// Safe last (docs/mogsafe-order-survey-8d0c-w85-20261208.json).
+fn append_arrivals_to_order(
+    order: &mut Vec<u8>,
+    before: &[(u8, u16, u32)],
+    now: &[(u8, u16, u32)],
+    vacated: &[u8],
+) {
+    let arrived: Vec<u8> = now
+        .iter()
+        .map(|&(index, ..)| index)
+        .filter(|index| !before.iter().any(|&(i, ..)| i == *index))
+        .collect();
+    if arrived.is_empty() {
+        return;
+    }
+    if order.is_empty() {
+        let kept: Vec<u8> = before
+            .iter()
+            .map(|&(index, ..)| index)
+            .filter(|index| !vacated.contains(index))
+            .collect();
+        let last = kept.iter().copied().max().unwrap_or(0);
+        if arrived.iter().all(|&index| index > last) {
+            return;
+        }
+        let mut seeded = kept;
+        seeded.sort_unstable();
+        *order = seeded;
+    }
+    for index in arrived {
+        if !order.contains(&index) {
+            order.push(index);
+        }
+    }
+}
+
 /// Inventory Sort ON: each item arrival sends ITEM_STACK (c2s 0x03A), and
 /// Type 1 also rewrites the display order to the Auto order. With Sort OFF
 /// the new item follows the saved order, at the end of the list, also when
@@ -655,6 +694,7 @@ pub fn sort_arriving_items_system(
     if sort.order.iter().any(|slot| vacated.contains(slot)) {
         sort.order.retain(|slot| !vacated.contains(slot));
     }
+    append_arrivals_to_order(&mut sort.order, &before, &now, &vacated);
     let auto_sort = auto_sort.map(|auto_sort| *auto_sort).unwrap_or_default();
     if !auto_sort.enabled || !item_arrived(&before, &now) {
         return;
@@ -912,8 +952,43 @@ mod tests {
         assert_eq!(app.world().resource::<SortOptions>().order, [2]);
         set_inventory(&mut app, &[slot(1, 4097, 1), slot(2, 640, 1)]);
         app.update();
-        assert_eq!(app.world().resource::<SortOptions>().order, [2]);
+        assert_eq!(app.world().resource::<SortOptions>().order, [2, 1]);
         assert_eq!(sort_requests(&mut app), 0);
+    }
+
+    #[test]
+    fn an_item_arriving_before_the_last_slot_is_listed_last() {
+        let mut app = arrival_app(ItemAutoSort::default());
+        // The inventory holds slots 1 and 2; slot 5 fills, then slot 3.
+        set_inventory(
+            &mut app,
+            &[slot(1, 12631, 1), slot(2, 640, 1), slot(5, 4096, 1)],
+        );
+        app.update();
+        assert!(app.world().resource::<SortOptions>().order.is_empty());
+        set_inventory(
+            &mut app,
+            &[
+                slot(1, 12631, 1),
+                slot(2, 640, 1),
+                slot(3, 4097, 1),
+                slot(5, 4096, 1),
+            ],
+        );
+        app.update();
+        assert_eq!(app.world().resource::<SortOptions>().order, [1, 2, 5, 3]);
+        set_inventory(
+            &mut app,
+            &[
+                slot(1, 12631, 1),
+                slot(2, 640, 1),
+                slot(3, 4097, 1),
+                slot(4, 4098, 1),
+                slot(5, 4096, 1),
+            ],
+        );
+        app.update();
+        assert_eq!(app.world().resource::<SortOptions>().order, [1, 2, 5, 3, 4]);
     }
 
     #[test]
