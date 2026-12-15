@@ -17,8 +17,12 @@ const SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 /// Which actors a nearest-target choice may pick.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Candidates {
-    /// NPCs, objects and mobs: F8.
+    /// NPCs, objects, mobs and gathering points: `/targetnpc`.
     NonPlayers,
+    /// [`Candidates::NonPlayers`] without gathering points: F8. In East Ronfaure the
+    /// reference F8 skipped a Logging Point 1.56 yalms ahead for a mob 25 yalms away,
+    /// while `/targetnpc` and Tab selected the point.
+    F8,
     /// Every actor, PCs included: Enter with no target.
     Everyone,
 }
@@ -48,6 +52,7 @@ where
         .iter()
         .filter(|e| Some(e.id) != viewer.self_id && e.is_cycle_candidate())
         .filter(|e| candidates == Candidates::Everyone || e.kind != EntityKind::Pc)
+        .filter(|e| candidates != Candidates::F8 || !e.is_gathering_point())
         .filter_map(|e| {
             let feet = ffxi_to_bevy(e.pos);
             let offset = feet - origin;
@@ -197,6 +202,38 @@ mod tests {
             nearest_target(&actors, viewer(232), Candidates::Everyone, everywhere),
             Some(7)
         );
+    }
+
+    #[test]
+    fn f8_skips_gathering_points_and_targetnpc_takes_them() {
+        for name in [
+            "Logging Point",
+            "Harvesting Point",
+            "Mining Point",
+            "Excavation Point",
+            "Clamming Point",
+        ] {
+            let mut point = npc(80, 53.72, 0.87, -99.73);
+            point.name = Some(name.to_string());
+            let mut actors = bastok();
+            actors.push(point);
+            let pick = |c| nearest_target(&actors, viewer(232), c, everywhere);
+            assert_eq!(pick(Candidates::F8), Some(170), "{name}: F8");
+            assert_eq!(pick(Candidates::NonPlayers), Some(80), "{name}: /targetnpc");
+            assert_eq!(pick(Candidates::Everyone), Some(80), "{name}: Enter");
+        }
+    }
+
+    #[test]
+    fn f8_still_takes_doors_and_other_named_npcs() {
+        let mut door = npc(81, 53.72, 0.87, -99.73);
+        door.name = Some("Door:House".to_string());
+        let mut near = npc(82, 53.0, 0.87, -99.5);
+        near.name = Some("Goal Point".to_string());
+        let pick =
+            |actors: &[Entity]| nearest_target(actors, viewer(232), Candidates::F8, everywhere);
+        assert_eq!(pick(&[door.clone()]), Some(81));
+        assert_eq!(pick(&[door, near]), Some(82));
     }
 
     #[test]

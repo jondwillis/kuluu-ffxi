@@ -20,11 +20,9 @@
   {
    "family": "trade",
    "scenario": "HUD elements hidden while the trade window is open",
-   "status": "different",
-   "bead": "kuluu-next-18or",
-   "evidence": "docs/player-trade-stack-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides its compass and target panel during the trade. Kuluu now hides the target panel (2026-12-14, kuluu-next-f6s0.29.1) but still draws the compass and its ground ring.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "kuluu-next-f6s0.29.1 notes 2026-12-15 implement-6f5f-w76: paired NPC trade at the East Ronfaure Logging Point, local slot 3, Shadecheck(ref)/Shadenative(Kuluu), baseline; frames build/implement-6f5f-w76/obs d3 (ref) and k1 (Kuluu), kept out of Git; Kuluu build kuluu-render the_trade_window_hides_the_compass_and_clock",
    "identity": "november"
   },
   {
