@@ -1040,7 +1040,12 @@ mod tests {
             .unwrap();
         let mut buf = vec![0u8; 2048];
         let mut count = 0;
-        while server.try_recv_from(&mut buf).is_ok() {
+        // An awaited receive lets the reactor flag a queued datagram;
+        // try_recv_from can miss one that it has not flagged yet.
+        while matches!(
+            tokio::time::timeout(period * 4, server.recv_from(&mut buf)).await,
+            Ok(Ok(_))
+        ) {
             count += 1;
         }
         assert_eq!(count, 5, "one datagram per resend");
