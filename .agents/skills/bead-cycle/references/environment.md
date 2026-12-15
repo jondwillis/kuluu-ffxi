@@ -71,7 +71,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   A bundle is finite. Its member list is fixed, and `docs/feature-census-bundles.json` records when its acceptance holds.
 - Local servers: `python3 scripts/synthetic_provider.py local any lock acquire` starts an ephemeral lock-server copy in the first free slot.
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
-  A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and half a VM core.
+  A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and one VM core.
   The memory, disk, and CPU guards refuse when a host is full.
   `--from <snapshot>` or `--from trial` picks the starting state. `local N snapshot save <name>` saves a prepared state for later holds.
   [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports, sources, and limits.

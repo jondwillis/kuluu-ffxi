@@ -2835,6 +2835,7 @@ class LockLifecycle(unittest.TestCase):
             'table_checksum': lambda: self.checksum,
             'lock_holder': lambda: self.holder,
             'stack_running': lambda: self.running,
+            'log_server': lambda event, **fields: None,
             'write_baseline': rec('write_baseline'),
         }
         for name, value in patches.items():
@@ -3173,6 +3174,8 @@ class LocalServer(unittest.TestCase):
     def setUp(self):
         self.local = load_local_provider()
         self.calls = []
+        self.present = False
+        self.logged = []
         self.holder = None
         self.docker = True
         self.tmp = tempfile.TemporaryDirectory()
@@ -3212,6 +3215,8 @@ class LocalServer(unittest.TestCase):
             'wait_map': rec('wait_map', True),
             'login_probe': rec('login', True),
             'run_cmd': rec('run_cmd'),
+            'stack_present': lambda: self.present,
+            'log_server': lambda event, **fields: self.logged.append((event, fields)),
         }
         for name, value in patches.items():
             patcher = mock.patch.object(self.local, name, value)
@@ -3322,7 +3327,7 @@ class LocalServer(unittest.TestCase):
 
     def test_cpu_guard_counts_running_map_servers(self):
         local = load_local_provider()
-        ncpu = mock.Mock(returncode=0, stdout='1\n')
+        ncpu = mock.Mock(returncode=0, stdout='2\n')
         with mock.patch.object(local, 'run_cmd', return_value=ncpu):
             with mock.patch.object(local, 'running_map_servers', return_value=1):
                 local.cpu_guard()
@@ -3397,6 +3402,12 @@ class LocalServer(unittest.TestCase):
         self.local.local_reap(self.args)
         self.assertEqual(self.calls, ['ensure_docker', 'compose down'])
         self.assertFalse(self.stage.exists())
+
+    def test_reap_removes_containers_that_outlived_the_staging_root(self):
+        self.present = True
+        self.local.local_reap(self.args)
+        self.assertEqual(self.calls, ['ensure_docker', 'compose down'])
+        self.assertEqual(self.logged, [('stop', {'owner': ''})])
 
     def test_the_local_lease_does_not_queue(self):
         seen = []
