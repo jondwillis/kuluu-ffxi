@@ -3970,11 +3970,14 @@
    "family": "npc",
    "scenario": "Home Point choice menu: bare N cancels and bare Y confirms",
    "status": "different",
-   "bead": "kuluu-next-f6s0.18.65",
+   "bead": "kuluu-next-f6s0.18.76",
    "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
    "identity": "november",
    "reason": "The reference closes on bare N and advances on bare Y under control-port key delivery. Kuluu ignores both. Whether a real keyboard does the same is not checked.",
-   "reason_class": "undecided"
+   "reason_class": "undecided",
+   "needs": [
+    "kuluu-next-f6s0.18.76"
+   ]
   },
   {
    "family": "npc",
