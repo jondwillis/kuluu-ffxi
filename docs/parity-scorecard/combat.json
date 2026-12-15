@@ -24,7 +24,7 @@
    "bead": null,
    "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
    "identity": "november",
-   "reason": "Hit (20), miss (21), damage taken (28), monster miss (29), defeat (36), EXP (131) lines equal in text and mode at WAR 20 vs level 20 hare. Skill-rise text is scored in its own row."
+   "reason": "Hit (20), miss (21), damage taken (28), monster miss (29), defeat (36), EXP (131) lines equal in text and mode at WAR 20 vs level 20 hare. Skill-rise text is scored in its own row. Reconfirmed at WAR 1 vs level-1 hare on the 855e807e2 build (implement-f3aa-w13, docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json): own hit 20, miss 21, mob hit 28, defeat 36, EXP 131 equal in text and mode."
   },
   {
    "family": "combat",
@@ -69,7 +69,7 @@
    "bead": "kuluu-next-ynvc",
    "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints \"sword skill reaches level 150.\" in lower case; Kuluu prints 'Sword skill'. Re-observed on the November pin (survey-131d-w429).",
+   "reason": "Reference prints \"sword skill reaches level 150.\" in lower case; Kuluu prints 'Sword skill'. Re-observed on the November pin (survey-131d-w429). Reobserved at WAR1 (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json): reference mode 129 \"hand-to-hand skill rises 0.1 points.\"; Kuluu \"Hand-to-Hand skill rises 0.1 points.\" with chat_log mode null.",
    "identity": "november"
   },
   {
@@ -1480,12 +1480,11 @@
   {
    "family": "combat",
    "scenario": "Defeat line order against the killing hit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.12",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu debug 855e807e2, local slot 0, WAR1 kills a Wild Rabbit, 2026-12-14 (older: docs/solo-combat-paired-observations-20261128.json)",
    "identity": "november",
-   "reason": "Reference prints the defeat line before the killing hit line; Kuluu prints the hit line first.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients print the killing hit line (20), then the defeat line (36), then EXP (131). The 2026-11-28 observation of defeat-before-hit is not reproduced on the November pin with Damage Display Both."
   },
   {
    "family": "combat",
