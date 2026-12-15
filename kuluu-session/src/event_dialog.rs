@@ -563,7 +563,7 @@ impl DialogSession {
         if let Some(key) = server_cancel {
             runner.receive_server_cancel(key);
         }
-        let step = runner.advance(None, strings);
+        let step = runner.start_dispatch(strings);
         let auto = match &step {
             DialogStep::Frame(frame) => frame.prompt.auto_seconds(),
             _ => None,
