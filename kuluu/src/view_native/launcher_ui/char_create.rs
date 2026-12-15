@@ -161,7 +161,7 @@ pub(super) fn spawn_ui(
                                     ..default()
                                 },
                                 Text::new(String::new()),
-                                TextColor(Color::srgb(0.92, 0.92, 0.95)),
+                                TextColor(crate::view_native::widgets::BODY_TEXT),
                                 TextFieldDisplay {
                                     owner: Entity::PLACEHOLDER,
                                 },

@@ -11,7 +11,7 @@ const MARK_GAP_PX: f32 = 8.0;
 const MARK_BOTTOM_MARGIN_PX: f32 = 16.0;
 /// Matches `common::title`, so the wordmark reads as the same family as the
 /// screen headings below it.
-const WORDMARK_COLOR: Color = Color::srgb(0.0, 1.0, 1.0);
+const WORDMARK_COLOR: Color = crate::view_native::widgets::ACCENT_CYAN;
 
 const WORDMARK: &str = "KULUU";
 

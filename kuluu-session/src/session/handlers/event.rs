@@ -15,8 +15,6 @@ pub(super) fn handle(
 ) -> bool {
     let MapConnectionContext {
         event_tx,
-        pending_event_end,
-        cutscene,
         name_cache,
         npc_name_resolver,
         mog,
@@ -24,7 +22,7 @@ pub(super) fn handle(
     } = ctx;
     match sub.opcode {
         s2c::EVENTUCOFF => {
-            handle_eventucoff(sub.data, pending_event_end, cutscene, event_tx);
+            handle_eventucoff(sub.data, event_tx);
         }
         s2c::EVENT | s2c::EVENTSTR | s2c::EVENTNUM => {
             if let Some(trigger) = named_event_trigger(sub, name_cache, npc_name_resolver) {

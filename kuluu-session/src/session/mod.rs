@@ -2693,35 +2693,27 @@ fn event_speech_item_spans(
 /// sub-header); CancelEvent packs the cancelled event id in the high bits
 /// (vendor/server/src/map/packets/s2c/0x052_eventucoff.cpp GP_SERV_COMMAND_EVENTUCOFF::GP_SERV_COMMAND_EVENTUCOFF).
 fn eventucoff_mode_of(data: &[u8]) -> Option<u32> {
-    let bytes: [u8; 4] = data.get(0..4)?.try_into().ok()?;
-    Some(u32::from_le_bytes(bytes) & ffxi_proto::map::eventucoff_mode::MODE_MASK)
+    Some(u32::from(eventucoff_control(data)?.case))
 }
 
-/// s2c 0x052 EVENTUCOFF releases the client from an event user-control lock
-/// (vendor/server/src/map/packets/s2c/0x052_eventucoff.h GP_SERV_COMMAND_EVENTUCOFF_MODE). CancelEvent
-/// arrives only after the server already dropped the event (release()/skipEvent
-/// call endCurrentEvent — vendor/server/src/map/lua/lua_base_entity.cpp CLuaBaseEntity::release,
-/// vendor/server/src/map/entities/char_entity.cpp CCharEntity::skipEvent), so no 0x05B goes
-/// back; the local event state is dropped instead. Fishing release = a rejected
-/// cast (no rod / bait / fishing spot) or the end of fishing. EventRecvPending —
-/// the ack after every processed 0x05B (0x05b_eventend.cpp GP_CLI_COMMAND_EVENTEND::process) — must NOT clear
+/// The full s2c 0x052 control word: case and unsigned 24-bit event key.
+fn eventucoff_control(data: &[u8]) -> Option<ffxi_event::EventControl> {
+    let bytes: [u8; 4] = data.get(0..4)?.try_into().ok()?;
+    Some(ffxi_event::EventControl::from_word(u32::from_le_bytes(
+        bytes,
+    )))
+}
+
+/// s2c 0x052 EVENTUCOFF cases that this shared handler owns. Fishing release
+/// is a rejected cast (no rod, bait or fishing spot) or the end of fishing.
+/// CancelEvent belongs to the event driver: receipt only stores a scoped
+/// request, and the driver cancels and submits 0x05B after its actor pass
+/// (docs/event-external-provider-observations.json, `packet_control`).
+/// EventRecvPending, the ack after every processed 0x05B, must not clear
 /// anything: a chained event's 0x032 trigger can precede it.
-fn handle_eventucoff(
-    data: &[u8],
-    pending_event_end: &mut Vec<(u32, u16, u16)>,
-    cutscene: &mut crate::event_dialog::CutsceneScope,
-    event_tx: &EventSender,
-) {
-    match eventucoff_mode_of(data) {
-        Some(ffxi_proto::map::eventucoff_mode::FISHING) => {
-            let _ = event_tx.send(AgentEvent::FishingEnded);
-        }
-        Some(ffxi_proto::map::eventucoff_mode::CANCEL_EVENT) => {
-            pending_event_end.clear();
-            cutscene.end(crate::event_dialog::EventSessionExit::Cancelled, event_tx);
-            let _ = event_tx.send(AgentEvent::EventEnded);
-        }
-        _ => {}
+fn handle_eventucoff(data: &[u8], event_tx: &EventSender) {
+    if eventucoff_mode_of(data) == Some(ffxi_proto::map::eventucoff_mode::FISHING) {
+        let _ = event_tx.send(AgentEvent::FishingEnded);
     }
 }
 
@@ -3265,6 +3257,9 @@ struct EventActorLoad {
     /// Spacing of requests: the interval of the periodic datagram, which
     /// each request takes the place of.
     period: std::time::Duration,
+    /// A 0x52 case 2 key admitted while the event was active but not yet
+    /// bootstrapped. The event's first post-actor check decides it.
+    server_cancel: Option<u32>,
 }
 
 impl EventActorLoad {
@@ -3278,7 +3273,18 @@ impl EventActorLoad {
             cursor: 0,
             start_at: None,
             period: EVENT_ACTOR_STEP_PERIOD,
+            server_cancel: None,
         }
+    }
+
+    /// Incoming 0x52 case 2 during the load: admit only the loading event's key.
+    /// A rejected request keeps any earlier admitted one.
+    fn receive_server_cancel(&mut self, incoming_key: u32) -> bool {
+        if incoming_key != u32::from(self.trigger.event_id) {
+            return false;
+        }
+        self.server_cancel = Some(incoming_key);
+        true
     }
 
     fn set_step_period(&mut self, period: std::time::Duration) {

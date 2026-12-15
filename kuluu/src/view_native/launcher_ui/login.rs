@@ -937,7 +937,7 @@ pub(super) fn spawn_error_ui(
                         font_size: 22.0.into(),
                         ..default()
                     },
-                    TextColor(Color::srgb(0.95, 0.20, 0.20)),
+                    TextColor(kuluu_render::hud::style::theme::HEALTH_LOW),
                     ThemedText,
                 ));
                 panel.spawn((

@@ -233,7 +233,7 @@ fn build_banner(commands: &mut Commands, latest: &str) {
                         font_size: 13.0.into(),
                         ..default()
                     },
-                    TextColor(Color::srgb(0.0, 1.0, 1.0)),
+                    TextColor(crate::view_native::widgets::ACCENT_CYAN),
                     ThemedText,
                 ));
                 bar.spawn_empty()

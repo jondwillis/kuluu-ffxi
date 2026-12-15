@@ -586,6 +586,8 @@ impl<'a> Keepalive<'a> {
                 EventLoadStep::Waiting => self.event_actor_load = Some(load),
                 EventLoadStep::Ready => {
                     self.dialog_session
+                        .set_start_server_cancel(load.server_cancel);
+                    self.dialog_session
                         .set_player_position(event_transport::event_position(self.ctx.self_pos));
                     begin_server_event(
                         self.map,
@@ -1389,6 +1391,15 @@ impl<'a> Keepalive<'a> {
             return true;
         }
 
+        if sub.opcode == ffxi_proto::map::s2c::EVENTUCOFF {
+            if let (Some(load), Some(control)) =
+                (self.event_actor_load.as_mut(), eventucoff_control(sub.data))
+            {
+                if control.case == ffxi_event::SERVER_CANCEL_CASE {
+                    load.receive_server_cancel(control.key);
+                }
+            }
+        }
         event_transport::receive(
             &mut self.dialog_session,
             &mut self.ctx.cutscene,

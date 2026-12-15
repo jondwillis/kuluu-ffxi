@@ -22,6 +22,7 @@ pub mod cancel_enable;
 pub mod cue;
 pub mod opcode_meta;
 pub mod runner;
+pub mod server_cancel;
 pub mod vm;
 
 #[cfg(test)]
@@ -40,6 +41,7 @@ pub use runner::{
     clean_display, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame, DialogRunner,
     DialogStep, EVENT_CANCELLED_END_PARA,
 };
+pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{
     EventChoice, EventMessage, EventTextInput, EventVm, MapMarkerRef, Park, PendingTag, StepResult,
     OPCODE_BUDGET_PER_STEP,

@@ -1146,18 +1146,40 @@ async fn abort_contract() {
         assert_eq!(host.position, INITIAL);
         assert!(host.dialog.drain_scene_actions(&DrivePermit(())).is_empty());
     }
+    // 0x52 case 2 with another key is not admitted; with the event's key the
+    // receipt only stores the request. The driver cancels after its actor pass
+    // and the next pass submits the cancelled result.
     let mut host = Host::new(position_dat(false), FARE).await;
     host.request();
     host.position_ack(PLAYER, PosMode::Event);
-    host.packet(
-        map::s2c::EVENTUCOFF,
-        &map::eventucoff_mode::CANCEL_EVENT.to_le_bytes(),
+    for key in [0, u32::from(EVENT) | 0x1_0000, u32::from(EVENT)] {
+        host.packet(
+            map::s2c::EVENTUCOFF,
+            &(map::eventucoff_mode::CANCEL_EVENT | key << 8).to_le_bytes(),
+        );
+        assert!(host.dialog.active_end().is_some(), "receipt never closes");
+    }
+    let step = host.step(Drive::Tick(TICK));
+    assert!(matches!(step.advance, Advance::Waiting));
+    assert!(packets(&step)
+        .iter()
+        .all(|p| p.opcode != map::c2s::EVENT_END));
+    let step = host.step(Drive::Tick(TICK));
+    let Advance::Ended { end_para, .. } = step.advance else {
+        panic!("the reset pass ends the event");
+    };
+    assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+    // Like any driver completion, the final position report precedes EVENT_END.
+    let opcodes: Vec<_> = packets(&step).iter().map(|p| p.opcode).collect();
+    assert_eq!(opcodes.last(), Some(&map::c2s::EVENT_END));
+    assert_eq!(
+        opcodes
+            .iter()
+            .filter(|&&op| op == map::c2s::EVENT_END)
+            .count(),
+        1
     );
-    assert!(host.dialog.active_end().is_none());
     assert!(host.dialog.drain_scene_actions(&DrivePermit(())).is_empty());
-    host.begin(FARE).await;
-    host.request();
-    assert_eq!(host.position, INITIAL);
 }
 
 /// Every [`ActionKind`] paired with the answer

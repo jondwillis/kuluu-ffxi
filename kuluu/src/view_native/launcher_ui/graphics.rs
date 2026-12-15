@@ -436,7 +436,7 @@ fn spawn_field_row(
     dlss_open: bool,
     default_focus: bool,
 ) {
-    let value_color = Color::srgb(0.92, 0.92, 0.95);
+    let value_color = crate::view_native::widgets::BODY_TEXT;
     let owners = settings.owners();
     let dlss_supported = settings.dlss_supported;
     let visible = match group {
