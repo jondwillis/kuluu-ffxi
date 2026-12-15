@@ -1399,6 +1399,7 @@ async fn begin_server_event(
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
         return;
@@ -1513,6 +1514,7 @@ async fn begin_server_event(
                     },
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -2014,6 +2016,7 @@ fn zone_message_chat_line(
             ),
             server_ts: 0,
             relation: None,
+            result: None,
         };
     };
 
@@ -2065,6 +2068,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }
 }
 
@@ -2679,6 +2683,7 @@ fn emit_event_speech_to_chat(
             text: text.clone(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
 }
@@ -2815,6 +2820,7 @@ fn decode_chat_std(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     })
 }
 
@@ -3184,6 +3190,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             text: text.into(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
     *was = now_in_mog;

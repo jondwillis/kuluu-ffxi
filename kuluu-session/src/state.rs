@@ -147,6 +147,7 @@ pub use kuluu_snapshot::speed::{
 };
 
 pub use kuluu_snapshot::ActorRelation;
+pub use kuluu_snapshot::BattleResultTag;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
@@ -279,6 +280,10 @@ pub struct ChatLine {
     /// The actor relation of a third-party hit or miss line.
     #[serde(default)]
     pub relation: Option<ActorRelation>,
+
+    /// The 0x028 action and result a battle-log line reports.
+    #[serde(default)]
+    pub result: Option<BattleResultTag>,
 }
 
 /// Whether the local player has acted on a pool item

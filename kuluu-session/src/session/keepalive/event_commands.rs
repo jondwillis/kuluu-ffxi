@@ -403,6 +403,7 @@ impl Keepalive<'_> {
                         text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 let _ = self
@@ -450,6 +451,7 @@ impl Keepalive<'_> {
                             text: text.into(),
                             server_ts: 0,
                             relation: None,
+                            result: None,
                         },
                     });
                 }

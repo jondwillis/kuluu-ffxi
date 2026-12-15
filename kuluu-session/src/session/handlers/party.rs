@@ -87,6 +87,7 @@ pub(super) fn handle(
                         text: party_invitation_text(sub.data, &inviter),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::PartyInvitation {

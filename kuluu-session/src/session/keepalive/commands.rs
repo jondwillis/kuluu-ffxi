@@ -171,6 +171,7 @@ impl Keepalive<'_> {
                             text: LOGOUT_REFUSED_IN_EVENT.into(),
                             server_ts: 0,
                             relation: None,
+                            result: None,
                         },
                     });
                     return Ok(Flow::Continue);
@@ -317,6 +318,7 @@ impl Keepalive<'_> {
                                     text: text.into(),
                                     server_ts: 0,
                                     relation: None,
+                                    result: None,
                                 },
                             });
                             return Ok(Flow::Continue);
@@ -342,6 +344,7 @@ impl Keepalive<'_> {
                                 text: "Unable to cast spells at this time.".into(),
                                 server_ts: 0,
                                 relation: None,
+                                result: None,
                             },
                         });
                         return Ok(Flow::Continue);
@@ -805,6 +808,7 @@ impl Keepalive<'_> {
                                     .into(),
                                 server_ts: 0,
                                 relation: None,
+                                result: None,
                             },
                         });
                     }

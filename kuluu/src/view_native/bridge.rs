@@ -489,6 +489,7 @@ mod tests {
                 text: format!("line {i}"),
                 server_ts: 1000 + i,
                 relation: None,
+                result: None,
             })
             .collect();
 
@@ -804,6 +805,7 @@ mod tests {
                     text: "hi".into(),
                     server_ts: 1,
                     relation: None,
+                    result: None,
                 },
             });
             let (upserts, removals) = s.take_pending_entities();

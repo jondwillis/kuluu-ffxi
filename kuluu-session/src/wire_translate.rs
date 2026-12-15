@@ -1120,6 +1120,7 @@ pub fn chat_to_wire(c: &ChatLine) -> wire::ChatLine {
         local_seq: 0,
         stamp: String::new(),
         relation: c.relation,
+        result: c.result,
     }
 }
 
