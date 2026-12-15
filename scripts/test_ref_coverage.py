@@ -53,19 +53,88 @@ class T(unittest.TestCase):
         self.assertEqual(f["f_20000001"], {"f_20000002_body"})
         self.assertEqual(f["f_20000002_body"], {"ffxi_10000001"})
 
-    def test_report_clusters(self):
-        f = rc.census(self.d)
-        rep = rc.build_report(f, {"ffxi_10000001", "ffxi_10000002"}, {"ffxi_10000005"})
-        self.assertEqual(rep["unexecuted"], 4)
-        sizes = sorted(c["size"] for c in rep["clusters"])
-        self.assertEqual(sizes, [1, 3])
-        big = [c for c in rep["clusters"] if c["size"] == 3][0]
-        self.assertTrue(big["dead_candidate"] is True)
-        self.assertEqual(big["uncalled_roots"], ["ffxi_10000006"])
-        self.assertEqual(big["census_linked_count"], 1)
-        live = [c for c in rep["clusters"] if c["size"] == 1][0]
-        self.assertFalse(live["dead_candidate"])
-        self.assertEqual(live["reached_from_hit"], ["ffxi_10000002"])
+    def test_report_split_by_nearest_hit_caller(self):
+        f = {
+            "f_10000001": {"f_10000003", "f_10000005"},  # hit
+            "f_10000002": {"f_10000003"},                # hit; ties go to the lower address
+            "f_10000003": {"f_10000004"},
+            "f_10000004": set(),
+            "f_10000005": {"f_10000006"},
+            "f_10000006": {"f_10000007"},
+            "f_10000008": {"f_10000007"},                # hit; nearer to 7 than 1 is
+            "f_10000007": set(),
+            "f_10000009": {"f_1000000a"},                # uncalled root
+            "f_1000000a": set(),
+            "f_1000000b": {"f_1000000c"},                # a cycle no root reaches
+            "f_1000000c": {"f_1000000b"},
+            "f_1000000d": set(),                         # reached only by a ref edge
+        }
+        hit = {"f_10000001", "f_10000002", "f_10000008"}
+        rep = rc.build_report(f, hit, {"f_10000004"}, extra={"f_10000002": {"f_1000000d"}})
+        self.assertEqual(rep["unexecuted"], 10)
+        live = {c["root"]: c for c in rep["live_subtrees"]}
+        self.assertEqual(live["f_10000001"]["functions"], ["f_10000003", "f_10000004", "f_10000005", "f_10000006"])
+        self.assertEqual(live["f_10000001"]["entries"], ["f_10000003", "f_10000005"])
+        self.assertEqual(live["f_10000001"]["depth"], 2)
+        self.assertEqual(live["f_10000001"]["census_linked"], ["f_10000004"])
+        self.assertEqual(live["f_10000008"]["functions"], ["f_10000007"])
+        self.assertEqual(live["f_10000002"]["functions"], ["f_1000000d"])
+        self.assertEqual(rep["live_subtrees"][0]["root"], "f_10000001")
+        self.assertEqual([(c["root"], c["size"]) for c in rep["uncalled_subtrees"]], [("f_10000009", 2)])
+        self.assertEqual(rep["unreached_cycles"], ["f_1000000b", "f_1000000c"])
+        self.assertEqual(rep["edges"], {"call": 10, "ref": 1})
+
+    def test_ref_edges_from_constants_and_tables(self):
+        """A stored table address reaches every slot up to the first non-slot; an entry is a callback."""
+        gen = os.path.join(self.d, "generated")
+        os.makedirs(os.path.join(gen, "all"))
+        with open(os.path.join(gen, "all", "funcs_000.c"), "w") as f:
+            f.write("void f_10000100(Guest* g)\n{\n    wr32(A, (uint32_t)((0x10001000u + RD)));\n}\n"
+                    "void f_10000200(Guest* g)\n{\n    { uint32_t v = (0x10005020u + RD); }\n}\n"
+                    + "".join("void f_%08x(Guest* g)\n{\n}\n" % a for a in (0x10005000, 0x10005010, 0x10005020)))
+        with open(os.path.join(gen, "build.json"), "w") as f:
+            json.dump({"build": "b1"}, f)
+        os.makedirs(os.path.join(self.d, "meta"))
+        with open(os.path.join(self.d, "meta", "FFXiMain.b1.meta.json"), "w") as f:
+            json.dump({"functions": [{"entry": a} for a in (0x10000100, 0x10000200, 0x10005000, 0x10005010, 0x10005020)]}, f)
+        with open(os.path.join(gen, "FFXiMain.unpacked.dll"), "wb") as f:
+            f.write(tiny_pe([0x10005000, 0x10005010, 0x12345678, 0x10005020], relocated=[0, 4, 8, 12]))
+        refs = {}
+        funcs = rc.census(self.d, refs)
+        edges = rc.ref_edges(self.d, funcs, refs)
+        self.assertEqual(edges["f_10000100"], {"f_10005000", "f_10005010"})
+        self.assertEqual(edges["f_10000200"], {"f_10005020"})
+
+
+def tiny_pe(dwords, relocated):
+    """A PE32 image with one data section at RVA 0x1000 and its base relocations at RVA 0x2000."""
+    import struct
+    img = bytearray(0x600)
+    struct.pack_into("<I", img, 0x3C, 0x40)
+    img[0x40:0x44] = b"PE\0\0"
+    struct.pack_into("<HH", img, 0x44, 0x14C, 2)  # machine, sections
+    struct.pack_into("<H", img, 0x54, 224)       # optional header size
+    opt = 0x58
+    struct.pack_into("<I", img, opt + 28, 0x10000000)
+    block = struct.pack("<II", 0x1000, 8 + 2 * len(relocated)) + b"".join(
+        struct.pack("<H", 0x3000 | o) for o in relocated)
+    struct.pack_into("<II", img, opt + 96 + 5 * 8, 0x2000, len(block))
+    for i, (name, va, raw) in enumerate(((b".data", 0x1000, 0x200), (b".reloc", 0x2000, 0x400))):
+        o = opt + 224 + 40 * i
+        img[o:o + 8] = name.ljust(8, b"\0")
+        struct.pack_into("<IIII", img, o + 8, 0x200, va, 0x200, raw)
+    for i, v in enumerate(dwords):
+        struct.pack_into("<I", img, 0x200 + 4 * i, v)
+    img[0x400:0x400 + len(block)] = block
+    return bytes(img)
+
+
+class Probe(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
 
     def compile_probe(self, main):
         """Compile a small instrumented program with the real header; returns the executable."""

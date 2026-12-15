@@ -188,26 +188,127 @@ XI_COV_WEAK void __sanitizer_cov_trace_pc_guard(xi_cov_u32* guard) {
 ALLOWLIST = "src:*generated/all/*\nsrc:*generated/ffxi/*\nfun:*\n"
 
 
-def census(ref=REF):
-    """Map function name -> set of direct callees, from generated/{all,ffxi}/funcs_*.c."""
+# Module directory -> (name prefix, DLL stem in generated/ and meta/).
+MODULE_DLL = {"all": ("f_", "FFXiMain"), "ffxi": ("ffxi_", "FFXi")}
+DATA_REF_RE = re.compile(r"\b0x([0-9A-Fa-f]{8})u \+ RD\b")
+IMAGE_RELOC_HIGHLOW = 3
+
+
+def census(ref=REF, refs=None):
+    """Map function name -> set of direct callees, from generated/{all,ffxi}/funcs_*.c.
+
+    When `refs` is a dict, it also gets name -> (module, set of guest addresses) that the function
+    uses as constants: data it reads and code addresses it passes or stores.
+    """
     funcs = {}
-    paths = []
     for module in MODULES:
-        paths += sorted(glob.glob(os.path.join(ref, "generated", module, "funcs_*.c")))
-    for path in paths:
-        cur = None
-        with open(path, errors="replace") as f:
-            for line in f:
-                m = DEF_RE.match(line.rstrip("\n"))
-                if m:
-                    cur = m.group(1)
-                    funcs[cur] = set()
-                    continue
-                if cur:
+        for path in sorted(glob.glob(os.path.join(ref, "generated", module, "funcs_*.c"))):
+            cur = None
+            with open(path, errors="replace") as f:
+                for line in f:
+                    m = DEF_RE.match(line.rstrip("\n"))
+                    if m:
+                        cur = m.group(1)
+                        funcs[cur] = set()
+                        if refs is not None:
+                            refs[cur] = (module, set())
+                        continue
+                    if not cur:
+                        continue
                     for c in CALL_RE.findall(line):
                         if c != cur:
                             funcs[cur].add(c)
+                    if refs is not None and "u + RD" in line:
+                        refs[cur][1].update(int(x, 16) for x in DATA_REF_RE.findall(line))
     return funcs
+
+
+def pe_slots(dll, entries):
+    """Relocated data dwords of an image whose value is a function entry: {address: entry}.
+
+    Only the base relocations name pointer slots, so a constant that happens to equal an entry
+    is not counted. The relocation directory of the unpacked images covers data sections only.
+    """
+    import struct
+    with open(dll, "rb") as f:
+        d = f.read()
+    pe = struct.unpack_from("<I", d, 0x3C)[0]
+    nsec, optsz = struct.unpack_from("<H", d, pe + 6)[0], struct.unpack_from("<H", d, pe + 20)[0]
+    opt = pe + 24
+    base = struct.unpack_from("<I", d, opt + 28)[0]
+    rel_rva, rel_size = struct.unpack_from("<II", d, opt + 96 + 5 * 8)
+    secs = []
+    for i in range(nsec):
+        o = opt + optsz + 40 * i
+        vsize, va, rsize, rptr = struct.unpack_from("<IIII", d, o + 8)
+        secs.append((va, max(vsize, rsize), rptr, rsize))
+
+    def offset(rva):
+        for va, size, rptr, rsize in secs:
+            if va <= rva < va + size and rva - va < rsize:
+                return rptr + rva - va
+        return None
+
+    slots = {}
+    o = offset(rel_rva)
+    end = o + rel_size if o is not None else 0
+    while o is not None and o + 8 <= end:
+        page, block = struct.unpack_from("<II", d, o)
+        if block < 8:
+            break
+        for k in range((block - 8) // 2):
+            e = struct.unpack_from("<H", d, o + 8 + 2 * k)[0]
+            if e >> 12 != IMAGE_RELOC_HIGHLOW:
+                continue
+            fo = offset(page + (e & 0xFFF))
+            if fo is not None and fo + 4 <= len(d):
+                v = struct.unpack_from("<I", d, fo)[0]
+                if v in entries:
+                    slots[base + page + (e & 0xFFF)] = v
+        o += block
+    return slots
+
+
+def ref_edges(ref, funcs, refs):
+    """Edges from a function to the code its constants name, directly or through a pointer table.
+
+    A constant equal to a function entry is a callback edge. A constant at a pointer slot is a
+    table: every slot from there up to the first address that is not a slot is an edge. This
+    covers a constructor that stores a vtable, but not a table reached through another table.
+    """
+    edges = collections.defaultdict(set)
+    for module, (prefix, stem) in MODULE_DLL.items():
+        meta = os.path.join(ref, "meta", "%s.%s.meta.json" % (stem, game_build(ref)))
+        dll = os.path.join(ref, "generated", "%s.unpacked.dll" % stem)
+        if not (os.path.exists(meta) and os.path.exists(dll)):
+            continue
+        with open(meta) as f:
+            entries = {fn["entry"] for fn in json.load(f)["functions"]}
+        slots = pe_slots(dll, entries)
+        name = lambda addr: "%s%08x" % (prefix, addr)
+        for fn, (mod, addrs) in refs.items():
+            if mod != module:
+                continue
+            for x in addrs:
+                targets = []
+                if x in entries:
+                    targets.append(x)
+                while x in slots:
+                    targets.append(slots[x])
+                    x += 4
+                for t in targets:
+                    if name(t) in funcs and name(t) != fn:
+                        edges[fn].add(name(t))
+    return edges
+
+
+def game_build(ref):
+    """The game build date the generated tree was translated from (generated/build.json)."""
+    try:
+        with open(os.path.join(ref, "generated", "build.json")) as f:
+            return json.load(f)["build"]
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def cmd_prepare(a):
@@ -326,67 +427,97 @@ def load_set(path):
     return out
 
 
-def components(nodes, edges):
-    adj = collections.defaultdict(set)
-    for a, bs in edges.items():
-        for b in bs:
-            if a in nodes and b in nodes:
-                adj[a].add(b)
-                adj[b].add(a)
-    seen, comps = set(), []
-    for n in sorted(nodes):
-        if n in seen:
-            continue
-        stack, comp = [n], []
-        seen.add(n)
-        while stack:
-            x = stack.pop()
-            comp.append(x)
-            for y in adj[x]:
-                if y not in seen:
-                    seen.add(y)
-                    stack.append(y)
-        comps.append(sorted(comp))
-    return comps
+def addr_key(name):
+    """Sort key: guest address, then name, so `f_` and `ffxi_` names at one address stay ordered."""
+    return int(name.split("_")[1][:8], 16), name
 
 
-def build_report(funcs, hit, linked=None, trials=None):
+def nearest_owner(edges, sources, nodes):
+    """Multi-source BFS over `edges`, entering only `nodes`: {node: (owner source, distance)}.
+
+    A node reached from several sources goes to the nearest one; a tie goes to the lowest address.
+    """
+    owner = {}
+    layer = {s: s for s in sources}
+    depth = 0
+    while layer:
+        depth += 1
+        nxt = {}
+        for u, o in layer.items():
+            for v in edges.get(u, ()):
+                if v in nodes and v not in owner and (v not in nxt or addr_key(o) < addr_key(nxt[v])):
+                    nxt[v] = o
+        for v, o in nxt.items():
+            owner[v] = (o, depth)
+        layer = nxt
+    return owner
+
+
+def subtrees(owner, edges, linked, limit=50):
+    """Group `owner` by source into subtrees, largest first."""
+    groups = collections.defaultdict(list)
+    for v, (o, d) in owner.items():
+        groups[o].append((v, d))
+    out = []
+    for o, members in groups.items():
+        names = sorted((v for v, _ in members), key=addr_key)
+        entries = sorted((v for v, d in members if d == 1), key=addr_key)
+        sub = {
+            "root": o,
+            "size": len(members),
+            "depth": max(d for _, d in members),
+            "entries": entries[:20],
+            "functions": names[:limit],
+        }
+        if linked is not None:
+            sub["census_linked"] = sorted(set(names) & linked, key=addr_key)[:limit]
+        out.append(sub)
+    out.sort(key=lambda c: (-c["size"], addr_key(c["root"])))
+    return out
+
+
+def build_report(funcs, hit, linked=None, trials=None, extra=None):
+    """Unexecuted functions split into subtrees under the nearest hit caller.
+
+    `extra` adds edges that are not direct calls (ref_edges). Unexecuted functions that no hit
+    function reaches go under their nearest uncalled root; the rest lie on cycles no root reaches.
+    """
+    edges = collections.defaultdict(set)
+    for a, bs in funcs.items():
+        edges[a] |= bs
+    for a, bs in (extra or {}).items():
+        edges[a] |= bs
     hit = hit & set(funcs)
     miss = set(funcs) - hit
     inbound = collections.defaultdict(set)
-    for a, bs in funcs.items():
+    for a, bs in edges.items():
         for b in bs:
             inbound[b].add(a)
-    clusters = []
-    for comp in components(miss, funcs):
-        cs = set(comp)
-        entries = [f for f in comp if inbound[f] - cs]
-        from_hit = sorted({c for f in comp for c in inbound[f] if c in hit})
-        roots = [f for f in comp if not inbound[f]]
-        c = {
-            "size": len(comp),
-            "reached_from_hit": from_hit[:20],
-            "reach": len(from_hit),
-            "entry_points": entries[:20],
-            "dead_candidate": not entries and not from_hit,
-            "functions": comp[:50],
-            "uncalled_roots": roots[:20],
-        }
-        if linked is not None:
-            c["census_linked"] = sorted(cs & linked)[:50]
-            c["census_linked_count"] = len(cs & linked)
-        if trials:
-            near = {t for t, names in trials.items() if set(names) & set(from_hit)}
-            c["neighbour_trials"] = sorted(near)[:20]
-        clusters.append(c)
-    # live clusters first (called from something that ran), then by size
-    clusters.sort(key=lambda c: (c["dead_candidate"], -c["reach"], -c["size"]))
+    live = nearest_owner(edges, sorted(hit, key=addr_key), miss)
+    rest = miss - set(live)
+    roots = sorted((f for f in rest if not inbound[f]), key=addr_key)
+    under_roots = nearest_owner(edges, roots, rest - set(roots))
+    for r in roots:
+        under_roots[r] = (r, 0)
+    cycles = sorted(rest - set(under_roots), key=addr_key)
+    live_trees = subtrees(live, edges, linked)
+    if trials:
+        for c in live_trees:
+            c["trials"] = sorted(t for t, names in trials.items() if c["root"] in names)[:20]
     rep = {
         "date": datetime.date.today().isoformat(),
         "total": len(funcs), "hit": len(hit), "unexecuted": len(miss),
-        "clusters": clusters,
-        "note": "direct calls only; calls through the dispatch table are not edges, so a "
-                "dead_candidate may be reached indirectly",
+        "edges": {"call": sum(len(b) for b in funcs.values()),
+                  "ref": sum(len(b - funcs.get(a, set())) for a, b in (extra or {}).items())},
+        "live_unexecuted": len(live),
+        "uncalled_unexecuted": len(under_roots),
+        "cycle_unexecuted": len(cycles),
+        "live_subtrees": live_trees,
+        "uncalled_subtrees": subtrees(under_roots, edges, linked),
+        "unreached_cycles": cycles[:50],
+        "note": "live subtree: unexecuted functions under the nearest hit caller (root). Uncalled "
+                "subtree: no edge reaches its root, so it runs only through an untracked dispatch "
+                "or not at all. Ref edges come from code constants and relocated pointer tables.",
     }
     if linked is not None:
         rep["census_linked_total"] = len(linked & set(funcs))
@@ -395,24 +526,31 @@ def build_report(funcs, hit, linked=None, trials=None):
 
 
 def cmd_report(a):
-    funcs = census(a.ref)
+    refs = None if a.no_refs else {}
+    funcs = census(a.ref, refs)
+    extra = ref_edges(a.ref, funcs, refs) if refs is not None else None
     with open(a.hits) as f:
         data = json.load(f)
     linked = load_set(a.linked) if a.linked else None
-    rep = build_report(funcs, set(data["hit"]), linked, data.get("trials"))
+    rep = build_report(funcs, set(data["hit"]), linked, data.get("trials"), extra)
     rep["build"] = data.get("build")
     rep["dumps"] = sorted(data.get("trials") or [])
-    rep["clusters_total"] = len(rep["clusters"])
-    written = dict(rep, clusters=rep["clusters"][:a.clusters] if a.clusters else rep["clusters"])
+    written = dict(rep)
+    for key in ("live_subtrees", "uncalled_subtrees"):
+        written[key + "_total"] = len(rep[key])
+        if a.clusters:
+            written[key] = rep[key][:a.clusters]
     text = json.dumps(written, indent=1)
     if a.out:
         with open(a.out, "w") as f:
             f.write(text + "\n")
-    print("total %d hit %d unexecuted %d clusters %d" %
-          (rep["total"], rep["hit"], rep["unexecuted"], len(rep["clusters"])))
-    for c in rep["clusters"][:a.top]:
-        print("  size %-5d reach %-3d %s %s" % (c["size"], c["reach"],
-              "dead?" if c["dead_candidate"] else "live", " ".join(c["functions"][:3])))
+    print("total %d hit %d unexecuted %d (live %d, uncalled %d, cycles %d); edges call %d ref %d" %
+          (rep["total"], rep["hit"], rep["unexecuted"], rep["live_unexecuted"], rep["uncalled_unexecuted"],
+           rep["cycle_unexecuted"], rep["edges"]["call"], rep["edges"]["ref"]))
+    print("live subtrees %d, uncalled subtrees %d" % (len(rep["live_subtrees"]), len(rep["uncalled_subtrees"])))
+    for c in rep["live_subtrees"][:a.top]:
+        print("  under %-16s size %-5d depth %-3d entries %s" %
+              (c["root"], c["size"], c["depth"], " ".join(c["entries"][:3])))
 
 
 def main():
@@ -441,7 +579,9 @@ def main():
     p.add_argument("--linked", help="census-linked functions: JSON list or one name/address per line")
     p.add_argument("--out", help="e.g. docs/reference-coverage-<date>.json")
     p.add_argument("--top", type=int, default=15)
-    p.add_argument("--clusters", type=int, default=0, help="write only the first N ranked clusters (default: all)")
+    p.add_argument("--clusters", type=int, default=0,
+                   help="write only the first N live and N uncalled subtrees (default: all)")
+    p.add_argument("--no-refs", action="store_true", help="direct calls only; no code-constant or table edges")
     p.set_defaults(fn=cmd_report)
     a = ap.parse_args()
     a.fn(a)

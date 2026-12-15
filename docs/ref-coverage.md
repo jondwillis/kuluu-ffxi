@@ -46,29 +46,36 @@ Without symbol names, `merge --symbols <nm -n output>` resolves `@0x` lines.
 ## Report
 
 - Unexecuted set is every generated function minus the hit set.
-- Clusters are connected components of direct-call edges among unexecuted functions.
-- A cluster with a caller in the hit set is live. It ranks above dead candidates, then by reach from hit functions, then by size.
-- A cluster with no inbound edge at all is a dead-code candidate.
-- Calls through the dispatch table are not edges. A dead candidate may be reached indirectly.
+- Edges are direct calls plus ref edges. `--no-refs` keeps direct calls only.
+- A ref edge comes from a constant `0x<addr>u + RD` in a function's generated C:
+  - A constant equal to a function entry (`meta/<dll>.<build>.meta.json`) is a callback edge.
+  - A constant at a pointer slot starts a table. Every slot up to the first non-slot is an edge, so a constructor that stores a vtable reaches its methods.
+  - Pointer slots are the relocated dwords of `generated/<dll>.unpacked.dll` whose value is a function entry.
+- A live subtree is the unexecuted functions under their nearest hit caller, found by BFS from the hit set. A tie goes to the lowest address.
+  Live subtrees rank by size. `entries` are the root's direct unexecuted callees.
+- An uncalled subtree hangs from a function with no inbound edge. It runs only through an untracked dispatch, or not at all.
+- `unreached_cycles` lists functions on cycles that neither the hit set nor an uncalled root reaches.
 - `--linked` marks census-linked functions, one name or address per line or as a JSON list.
+- Untracked dispatch: a table reached only through another table or a computed address, and handlers that the host registers.
+  The unpacked images' relocation directories cover data sections only, so code relocations do not help. Code constants cover them instead.
 
 ## Verified
 
-- Unit tests cover the census parse of both modules, clustering, ranking, and compiled programs using the real header.
+- Unit tests cover the census parse of both modules, the nearest-caller split, ref edges from a small PE image, and compiled programs using the real header.
   They also check the `SIGTERM` dump and that a source's own static `dup` still compiles with the header.
 - 2026-12-15, MacBook: `recipe --run` built `build/coverage/tree` from `build/reference-november` (pin `4cb22de`, game `30261102_0`).
   The binary has 22532 generated functions: 22133 `f_` and 399 `ffxi_`.
 - `dladdr` names the functions in the macOS host64 PIE, through its `-export_dynamic` link. The first dump has 5094 names and no `@0x` lines.
 - `stop_client.py --reference-port` sent `/shutdown` in West Ronfaure. The client exited by itself (`exit code -14`) and wrote the dump.
 - One login run (title, lobby, character select, zone-in to West Ronfaure) hit 5094 of 22532 functions.
-  [reference-coverage-2026-12-15.json](reference-coverage-2026-12-15.json) holds the totals and the first 25 of 5899 clusters.
+  [reference-coverage-2026-12-15.json](reference-coverage-2026-12-15.json) holds the totals and the first 25 subtrees of each kind.
+- That run has 44701 call edges and 43065 ref edges. 12264 unexecuted functions sit in 1116 live subtrees; the largest has 704.
+  5170 sit in 3332 uncalled subtrees, 2778 of them single functions. 4 lie on unreached cycles.
+  Without ref edges, only 4472 are live and 12963 are uncalled.
 
 ## Remaining
 
-- Clustering joins all unexecuted functions linked by direct calls. One component holds 9698 functions, so it does not rank anything.
-  Split clusters by dominator or by the nearest hit caller before triage.
-- 4617 clusters (5680 functions) have no direct caller. Most are probably virtual methods reached through the dispatch table.
-  Add indirect edges from vtables or the dispatch table before calling them dead.
+- Uncalled subtrees still hold 5170 functions. Tables reached through other tables, and host-registered handlers, would need more edges.
 - On Linux, link with `-rdynamic` or use `--symbols`. Only macOS is checked.
 - Produce the census-linked function list from the census surfaces.
 - Hook the verify launch profile to opt into the coverage binary and write per-trial dumps.
