@@ -5296,16 +5296,22 @@ pub(crate) mod tests {
     #[test]
     fn checkparam_reads_the_players_own_parameters_for_me() {
         let entities = vec![ent(7, "Me", EntityKind::Pc, 0.0, 0.0)];
-        for line in ["/checkparam <me>"] {
-            match parse_slash_as(line, &entities, None, Some(7), &[], None, None) {
-                SlashOutcome::Command(AgentCommand::CheckTarget {
-                    target_id, kind, ..
-                }) => {
-                    assert_eq!(target_id, 7, "{line}");
-                    assert_eq!(kind, CheckKind::CheckParam, "{line}");
-                }
-                other => panic!("{line}: expected CheckTarget, got {other:?}"),
+        match parse_slash_as(
+            "/checkparam <me>",
+            &entities,
+            None,
+            Some(7),
+            &[],
+            None,
+            None,
+        ) {
+            SlashOutcome::Command(AgentCommand::CheckTarget {
+                target_id, kind, ..
+            }) => {
+                assert_eq!(target_id, 7);
+                assert_eq!(kind, CheckKind::CheckParam);
             }
+            other => panic!("expected CheckTarget, got {other:?}"),
         }
         let out = parse_slash_as("/check", &entities, None, Some(7), &[], None, None);
         assert!(is_command_error(&out, "/check"), "{out:?}");
