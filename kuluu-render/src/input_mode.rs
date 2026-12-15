@@ -160,21 +160,29 @@ impl InputMode {
     }
 
     /// The Abilities category page the reference keeps drawn, unfocused,
-    /// while an ability from a list under it waits for its target. A spell
-    /// waiting for its target draws no menu window at all (see
-    /// `docs/magic-target-step-menu-observation-implement-6f5f-w23-20261214.md`),
-    /// so the Magic route returns `None`.
+    /// while a Pet Command waits for its target. A Job Abil. or spell target
+    /// step draws no menu window, so every other list returns `None`. See
+    /// `docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md`.
     pub fn ability_target_parent(&self) -> Option<MenuStack> {
+        use crate::hud::catalogue_menu::AbilityCategory;
+        use crate::hud::menu_navigation::MenuRoute;
         let Self::SubTarget(state) = self else {
             return None;
         };
         let origin = state.provider_origin.as_ref()?;
-        if origin.selection.projection.route != crate::hud::menu_navigation::MenuRoute::Abilities {
+        if origin.selection.projection.route != MenuRoute::Abilities {
             return None;
         }
         let Self::Menu(list) = &*state.return_to else {
             return None;
         };
+        let pet_list = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: AbilityCategory::Pet.page(),
+        };
+        if list.current()?.kind != pet_list {
+            return None;
+        }
         let mut parent = list.clone();
         parent.pop().then_some(parent)
     }
