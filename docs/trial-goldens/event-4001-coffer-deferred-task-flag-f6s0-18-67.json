@@ -1,0 +1,21 @@
+{
+ "name": "event-4001-coffer-deferred-task-flag-f6s0-18-67",
+ "specs": [],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Zone 230 event 4001 (Mystrix 17719641), deferred target Treasure Coffer 17719642 index 346, synS=5, local slot. Path actors[index=346].words.0x120. Reference reads 1077936640 idle and 1077937024 (+0x180) from the first dialog line until event end, then back; Kuluu owns only the event bits, reads 0 idle and 384 (0x180) over the same window and returns to 0 at event end. Delta 0x180 matches on both sides; absolute idle differs because Kuluu holds no other bits. Sampled every 2 s; both sides set at t=4 s (first dialog) and clear at t=26 s, twice in a row (second talk set again at t=42 s). Kuluu sets the mark when the 0x7A opcode stores the deferred task, which fell within the same 2 s sample as the reference mark; finer timing not measured. This file records the observation and is not a pair_drive golden check.",
+ "recorded_at": 1797297669,
+ "observed": {
+  "ref": {
+   "idle": 1077936640,
+   "event": 1077937024,
+   "after": 1077936640
+  },
+  "kuluu": {
+   "idle": 0,
+   "event": 384,
+   "after": 0
+  },
+  "delta_bits": "0x180"
+ }
+}

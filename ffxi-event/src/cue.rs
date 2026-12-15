@@ -376,6 +376,8 @@ pub enum EventActorFlag {
     LookAtPoint { pitch: i16, yaw: i16 },
     /// 0x7B: release the actor's talk or look state. Event end releases it too.
     TalkStopped,
+    /// 0x7A case 4 stored a deferred task on the actor. Event end clears the mark.
+    DeferredTask,
 }
 
 /// One staging effect the running event asked for. Emitted in execution order.
