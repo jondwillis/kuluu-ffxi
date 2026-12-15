@@ -6,8 +6,8 @@ use bevy::prelude::*;
 use kuluu_render::hud::style::space;
 
 use super::super::help_bar;
-use super::super::title_config::TitleConfigOpen;
 use super::super::text::{label, lobby_entry};
+use super::super::title_config::TitleConfigOpen;
 use super::input::perform;
 use super::model::{TitleCursor, TitleRow};
 use crate::view_native::launcher_ui::brand::{spawn_brand_mark, BrandMark};
