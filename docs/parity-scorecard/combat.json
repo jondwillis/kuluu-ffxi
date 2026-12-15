@@ -1921,12 +1921,11 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: /ja during Casting Time (refusal line, cast completes)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.9",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T4; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "evidence": "Kuluu-only check by implement-e684-w27 on target/debug/kuluu from 32e3517ed (local slot 1, WHM99 Shadenative, West Ronfaure; build/implement-e684-w27/t45.log): /ja Divine Seal 0.4 s into Cure IV printed the line at +0.40 s, cast completed. Reference half: docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json g2 T4. Identity november.",
    "identity": "november",
-   "reason": "Reference prints 'Unable to use job ability.' at once; Kuluu prints 'You must wait longer to perform that action.'. Divine Seal was ready on both (idle control). The cast completes in both.",
-   "reason_class": "needs-fix"
+   "reason": "Fixed in 32e3517ed: /ja while a spell gauge runs prints 'Unable to use job ability.' at once with no action sent, and the cast completes, as in the recorded reference. The later 'casts' line timing is scored on the gauge-duration row (kuluu-next-f6s0.72.31, f6s0.19.13)."
   },
   {
    "family": "combat",
