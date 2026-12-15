@@ -1019,8 +1019,13 @@ fn update_equipment_screen(
         equipped(selected_slot)
     };
 
-    let (mut detail_name, detail_rows) =
-        item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    let (mut detail_name, card, _) =
+        item_ui::focus_card(focused_item, None, snap, &dat_root, &mut icon_cache);
+    // This window does not turn the card's page; it shows the first page and
+    // its arrow.
+    let card_page = card.page(0, style::DETAIL_ROWS, Vec::new());
+    let detail_rows = card_page.rows_with_arrow();
+    let right_row = card_page.right_aligned_with_arrow();
     if focused_item.is_none() {
         detail_name.clear();
     }
@@ -1093,6 +1098,16 @@ fn update_equipment_screen(
         };
         if node.display != display {
             node.display = display;
+        }
+        if let EquipRole::DetailRow(i) = tag.0 {
+            let align = if right_row == Some(i) {
+                AlignSelf::FlexEnd
+            } else {
+                AlignSelf::Auto
+            };
+            if node.align_self != align {
+                node.align_self = align;
+            }
         }
         if visible {
             write_game_text(&mut text, ti.as_mut(), want);

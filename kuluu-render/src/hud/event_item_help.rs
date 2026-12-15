@@ -29,10 +29,11 @@ const ICON: style::Length = style::Length::points(32.0);
 const LINE_PX: f32 = 16.0;
 const NAME_PX: f32 = style::text_size::NAME.pt();
 const BODY_PX: f32 = style::text_size::VALUE.pt();
-/// The reference card lists every detail row of an equipment item: type and
-/// races, DEF, stat lines, set effect and level line made five rows. The cap
-/// only bounds the window height.
-const BODY_LINES: usize = 6;
+/// The reference card here shows the Items window's card rows, through the
+/// item-level row and its page arrow (Smithy Moogle reforge preview,
+/// docs/parity-scorecard/npc.json): the first page of
+/// [`crate::hud::item_detail::DetailCard`].
+const CARD_ROWS: usize = style::DETAIL_ROWS;
 
 /// The help window's root, a child of the query window.
 #[derive(Component)]
@@ -46,6 +47,10 @@ pub struct EventItemHelpName;
 
 #[derive(Component)]
 pub struct EventItemHelpBody;
+
+/// The right-aligned last row: `<Item Level:N>` or the page arrow.
+#[derive(Component)]
+pub struct EventItemHelpFooter;
 
 #[derive(Component)]
 struct EventItemHelpBadges;
@@ -68,6 +73,16 @@ pub(super) struct HelpParts<'w, 's> {
         's,
         &'static mut crate::hud::tinted_text::TintedText,
         (With<EventItemHelpBody>, Without<EventItemHelpName>),
+    >,
+    footers: Query<
+        'w,
+        's,
+        (&'static mut Text, &'static mut Node),
+        (
+            With<EventItemHelpFooter>,
+            Without<EventItemHelpName>,
+            Without<EventItemHelp>,
+        ),
     >,
     icons: Query<'w, 's, &'static mut ImageNode, With<EventItemHelpIcon>>,
     badges: Query<'w, 's, &'static mut DetailBadges, With<EventItemHelpBadges>>,
@@ -157,6 +172,19 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                     LineHeight::Px(LINE_PX),
                     TextColor(theme::TEXT),
                 ));
+                text.spawn((
+                    EventItemHelpFooter,
+                    Text::new(String::new()),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TEXT),
+                    TextLayout::no_wrap(),
+                    Node {
+                        align_self: AlignSelf::FlexEnd,
+                        display: Display::None,
+                        ..default()
+                    },
+                ));
             });
         });
 }
@@ -198,24 +226,31 @@ pub(super) fn update_event_item_help(
     let snap = &state.snapshot;
     let (name, rows, flags, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
         (Some(root), Some(cache)) => {
-            let (name, rows) = item_ui::focus_detail(Some(item), None, snap, root, cache);
+            let (name, card, _) = item_ui::focus_card(Some(item), None, snap, root, cache);
+            let page = card.page(0, CARD_ROWS, Vec::new());
+            let mut rows = page.rows_with_arrow();
+            let footer = page
+                .right_aligned_with_arrow()
+                .and_then(|row| (row < rows.len()).then(|| rows.remove(row)));
             let flags = item_ui::focus_flags(Some(item), root, cache);
-            (name, rows, flags, cache.ensure(item, root, &mut art.images))
+            (
+                name,
+                (rows, footer),
+                flags,
+                cache.ensure(item, root, &mut art.images),
+            )
         }
         _ => (
             ffxi_vocab::item_names::lookup(item)
                 .map(str::to_string)
                 .unwrap_or_else(|| format!("Item #{item}")),
-            Vec::new(),
+            (Vec::new(), None),
             0,
             None,
         ),
     };
-    let body = rows
-        .into_iter()
-        .take(BODY_LINES)
-        .collect::<Vec<_>>()
-        .join("\n");
+    let (rows, footer) = rows;
+    let body = rows.join("\n");
     let name = crate::ui_font::drawable_text(&name).into_owned();
     for mut text in &mut parts.names {
         if text.0 != name {
@@ -225,6 +260,20 @@ pub(super) fn update_event_item_help(
     for mut text in &mut parts.bodies {
         if text.0 != body {
             text.0.clone_from(&body);
+        }
+    }
+    let footer_display = if footer.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    let footer = footer.unwrap_or_default();
+    for (mut text, mut node) in &mut parts.footers {
+        if node.display != footer_display {
+            node.display = footer_display;
+        }
+        if text.0 != footer {
+            text.0.clone_from(&footer);
         }
     }
     for mut image in &mut parts.icons {

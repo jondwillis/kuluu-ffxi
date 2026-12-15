@@ -570,7 +570,9 @@ pub(super) fn handle_menu_key(
     // input system chained just before this one) also arrives here on the same
     // frame; absorb it once so it doesn't immediately flip Root to page 2
     // (kuluu-bi1s.2). Clear the one-shot flag on the first menu key regardless.
-    if stack.take_absorb_open_minus() && key_code == KeyCode::Minus {
+    let menu_key =
+        key_code == KeyCode::Minus || bindings.matches_keycode(Action::OpenMenu, key_code);
+    if stack.take_absorb_open_minus() && menu_key {
         return None;
     }
 
@@ -610,13 +612,12 @@ pub(super) fn handle_menu_key(
     let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, graphics.dlss_supported);
 
     // Menu context (not text input), so reading the raw keycode is correct.
-    // "-" flips the Command menu's two pages (unverified lead: seen on a private-server client, not the pinned executable); single-list
+    // The main menu key ("-" or its numpad alternate) flips the Command menu's two
+    // pages, keeping the row (reference: Items to View House and back); single-list
     // submenus have no pages, and the Map screen handles "-" in its own path.
-    if key_code == KeyCode::Minus {
-        if kind == MenuKind::Root {
-            if let Some(level) = stack.current_mut() {
-                level.cursor = dynamic.root_other_page_cursor(level.cursor);
-            }
+    if menu_key {
+        if let Some(level) = stack.current_mut().filter(|_| kind == MenuKind::Root) {
+            level.cursor = dynamic.root_other_page_cursor(level.cursor);
         }
         return None;
     }

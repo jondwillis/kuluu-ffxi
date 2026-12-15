@@ -151,6 +151,11 @@ pub struct ItemStatic {
     /// 0 when it requires none, and always 0 on [`ItemBlockLayout::Legacy`].
     pub superior_level: u8,
 
+    /// The item level an equipment item's detail card prints as
+    /// `<Item Level:N>`; 0 when the card prints no such row, and always 0 on
+    /// [`ItemBlockLayout::Legacy`].
+    pub item_level: u8,
+
     /// A weapon's combat skill id (3 = Sword); 0 for everything else.
     pub skill: u8,
 
@@ -223,59 +228,80 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         None
     };
 
-    let (slot_mask, races_mask, jobs_mask, level, superior_level, skill, max_charges, recast_base) =
-        if is_equipment(stored_id) {
-            let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
-            let level = read_u16_le(block, off)?;
-            off += 2;
-            let slots = read_u16_le(block, off)?;
-            off += 2;
-            let races = read_u16_le(block, off)?;
-            off += 2;
-            off += layout.races_gap();
-            let jobs = read_u32_le(block, off)?;
-            off += 4;
+    let (
+        slot_mask,
+        races_mask,
+        jobs_mask,
+        level,
+        superior_level,
+        item_level,
+        skill,
+        max_charges,
+        recast_base,
+    ) = if is_equipment(stored_id) {
+        let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
+        let level = read_u16_le(block, off)?;
+        off += 2;
+        let slots = read_u16_le(block, off)?;
+        off += 2;
+        let races = read_u16_le(block, off)?;
+        off += 2;
+        off += layout.races_gap();
+        let jobs = read_u32_le(block, off)?;
+        off += 4;
 
-            // A u16 superior level, then a u16 that is nonzero on shields only.
-            // Measured on the retail-2026-11 item DATs: the first word holds
-            // 1..=5 on level-99 equipment only (Hope Masque 4, Revelation
-            // Masque 5). The Legacy layout has not been measured.
-            let superior_level = match layout {
-                ItemBlockLayout::Retail2026 => read_u16_le(block, off)?,
-                ItemBlockLayout::Legacy => 0,
-            };
-            off += 4;
-
-            // Damage, delay and DPS (u16 each), then the skill byte, the jug
-            // size and four unknown bytes.
-            let mut skill = 0;
-            if is_weapon(stored_id) {
-                skill = *block.get(off + 6)?;
-                off += 6 + 1 + 1 + 4;
-            }
-            let max_charges = *block.get(off)?;
-            off += 1;
-
-            // The casting time byte, then a u16 use delay. Equipment with
-            // charges is usable, and this byte is its preparation scalar.
-            if layout == ItemBlockLayout::Retail2026 && max_charges > 0 {
-                preparation_scalar = Some(u16::from(*block.get(off)?));
-            }
-            off += 1 + 2;
-            let reuse_delay = read_u32_le(block, off)?;
-            (
-                slots,
-                races,
-                jobs,
-                (level.min(u8::MAX as u16)) as u8,
-                (superior_level.min(u8::MAX as u16)) as u8,
-                skill,
-                max_charges,
-                reuse_delay,
-            )
-        } else {
-            (0, 0, 0, 0, 0, 0, 0, 0)
+        // A u16 superior level, then a u16 that is nonzero on shields only.
+        // Measured on the retail-2026-11 item DATs: the first word holds
+        // 1..=5 on level-99 equipment only (Hope Masque 4, Revelation
+        // Masque 5). The Legacy layout has not been measured.
+        let superior_level = match layout {
+            ItemBlockLayout::Retail2026 => read_u16_le(block, off)?,
+            ItemBlockLayout::Legacy => 0,
         };
+        off += 4;
+
+        // Damage, delay and DPS (u16 each), then the skill byte, the jug
+        // size and four unknown bytes.
+        let mut skill = 0;
+        if is_weapon(stored_id) {
+            skill = *block.get(off + 6)?;
+            off += 6 + 1 + 1 + 4;
+        }
+        let max_charges = *block.get(off)?;
+        off += 1;
+
+        // The casting time byte, then a u16 use delay. Equipment with
+        // charges is usable, and this byte is its preparation scalar.
+        if layout == ItemBlockLayout::Retail2026 && max_charges > 0 {
+            preparation_scalar = Some(u16::from(*block.get(off)?));
+        }
+        off += 1 + 2;
+        let reuse_delay = read_u32_le(block, off)?;
+        off += 4;
+
+        // A u16, then the item level byte: block 0x36 on weapons and 0x2A
+        // on armor. Identified binary FFXiMain 2026-11-02: the weapon and
+        // armor record setups (0x1015dc60, 0x1015dab5) point the card's
+        // item-level field here, and the card reads it as a byte
+        // (0x1013ed45). The Legacy layout has not been measured.
+        let item_level = match layout {
+            ItemBlockLayout::Retail2026 => *block.get(off + 2)?,
+            ItemBlockLayout::Legacy => 0,
+        };
+        (
+            slots,
+            races,
+            jobs,
+            (level.min(u8::MAX as u16)) as u8,
+            (superior_level.min(u8::MAX as u16)) as u8,
+            item_level,
+            skill,
+            max_charges,
+            reuse_delay,
+        )
+    } else {
+        (0, 0, 0, 0, 0, 0, 0, 0, 0)
+    };
 
     let strings = read_item_strings(block).unwrap_or_default();
     let icon = decode_icon(block);
@@ -290,6 +316,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         races_mask,
         level,
         superior_level,
+        item_level,
         skill,
         flags,
         max_charges,
@@ -869,6 +896,65 @@ mod tests {
                 .superior_level,
             0
         );
+    }
+
+    #[test]
+    fn item_level_follows_the_reuse_delay() {
+        let mut block = vec![0; 0x1400];
+        // Armor: reuse delay 0x24, a u16 at 0x28, the item level at 0x2A.
+        block[0..4].copy_from_slice(&23758u32.to_le_bytes());
+        block[0x2A] = 119;
+        block[0x2B] = 1;
+        let armor = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+        assert_eq!(armor.item_level, 119);
+        // Weapons carry 12 more tail bytes, so the byte moves to 0x36.
+        block[0..4].copy_from_slice(&21621u32.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Retail2026)
+                .unwrap()
+                .item_level,
+            0
+        );
+        block[0x36] = 119;
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Retail2026)
+                .unwrap()
+                .item_level,
+            119
+        );
+        let legacy = &block[..0xc00];
+        assert_eq!(
+            decode_item_static(legacy, ItemBlockLayout::Legacy)
+                .unwrap()
+                .item_level,
+            0
+        );
+    }
+
+    #[test]
+    #[ignore = "requires the qualified November game install"]
+    fn installed_item_levels_match_reference_cards() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        // Naegling, Flametongue, Mpaca's Cap and Inyanga Dastanas show
+        // <Item Level:119> on the reference card; Maple Shield and Bronze
+        // Sword show no item-level row.
+        for (id, item_level) in [
+            (21621, 119),
+            (20664, 119),
+            (23758, 119),
+            (25806, 119),
+            (12290, 0),
+            (16535, 0),
+        ] {
+            assert_eq!(
+                table.lookup(id).unwrap().item_level,
+                item_level,
+                "item {id}"
+            );
+        }
     }
 
     #[test]

@@ -648,6 +648,7 @@ impl DialogSession {
     }
 
     /// Whether the admitted event still waits for its readiness tick.
+    #[cfg(test)]
     pub(crate) fn readiness_pending(&self) -> bool {
         self.runner
             .as_ref()
@@ -2207,6 +2208,22 @@ impl CutsceneScope {
             "cutscene session opened (player pinned until CutsceneEnded)"
         );
         let _ = event_tx.send(AgentEvent::CutsceneStarted { event_id });
+    }
+
+    /// Open the session for a zone-in event. When `hide_hud` is set, the HUD
+    /// hide cue goes out with the session start so no zone frame shows the HUD.
+    /// Idempotent while the session is open.
+    pub fn start_zone_in(&mut self, event_id: u32, hide_hud: bool, event_tx: &EventSender) {
+        if self.open {
+            return;
+        }
+        self.start(event_id, event_tx);
+        if hide_hud {
+            self.push(
+                ResolvedCue::Scene(CutsceneCue::HudHide { hide: true }),
+                event_tx,
+            );
+        }
     }
 
     /// Publish one resolved cue, recording the scope-owned state it takes.

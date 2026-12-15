@@ -900,12 +900,20 @@ impl<'a> Keepalive<'a> {
             if hold_zone_in_event {
                 if let Some(ev) = &self.ctx.mog.zone_in_event {
                     // The event mode starts at once; the script waits for the viewer.
-                    self.ctx.cutscene.start(
+                    self.ctx.cutscene.start_zone_in(
                         crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
+                        ev.hides_hud(),
                         &self.event_tx,
                     );
                 }
             } else if let Some(ev) = self.ctx.mog.zone_in_event.take() {
+                if ev.hides_hud() {
+                    self.ctx.cutscene.start_zone_in(
+                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
+                        true,
+                        &self.event_tx,
+                    );
+                }
                 self.dialog_session
                     .set_player_position(event_transport::event_position(self.ctx.self_pos));
                 begin_server_event(

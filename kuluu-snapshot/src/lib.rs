@@ -2771,6 +2771,10 @@ pub struct LogoutCountdown {
 pub const MH_DOOR_NPC_ID: u32 = 0xFFFF_FF01;
 /// [`DialogState::prompt`] of the exit door's Yes / No confirm.
 pub const MH_EXIT_CONFIRM_PROMPT: &str = "Heading outside, kupo?";
+/// [`DialogState::prompt`] of the exit door's destination list.
+pub const MH_EXIT_DESTINATIONS_PROMPT: &str = "Which area do you want to exit to?";
+/// Help bar title and line of the exit door's destination list.
+pub const MH_EXIT_DESTINATIONS_HELP: (&str, &str) = ("Area", "Select area to exit to.");
 /// [`DialogState::npc_id`] of the client-local Mog House menus.
 pub const MOG_MENU_NPC_ID: u32 = 0xFFFF_FF02;
 /// [`DialogState::prompt`] of the Mog House root menu frame.
@@ -2840,6 +2844,11 @@ impl DialogState {
     /// horizontal row.
     pub fn is_exit_confirm(&self) -> bool {
         self.npc_id == MH_DOOR_NPC_ID && self.prompt.as_deref() == Some(MH_EXIT_CONFIRM_PROMPT)
+    }
+
+    /// Whether this frame is the exit door's destination list.
+    pub fn is_exit_destinations(&self) -> bool {
+        self.npc_id == MH_DOOR_NPC_ID && self.prompt.as_deref() == Some(MH_EXIT_DESTINATIONS_PROMPT)
     }
 
     /// Whether this frame is the client-local Delivery Box chooser.

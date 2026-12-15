@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
-use bevy::prelude::{DetectChanges, ResMut, Resource};
+use bevy::prelude::{DetectChanges, Res, ResMut, Resource};
 use kuluu_render::hud::map_screen::{MapMarker, MapMarkers};
-use kuluu_render::snapshot::{system_chat_line, SceneState};
+use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
 
 pub const MARKER_FILE_VERSION: u32 = 1;
@@ -128,15 +128,9 @@ impl MarkerStore {
         let mut all = self.load_all()?;
         all.version = MARKER_FILE_VERSION;
         all.chars.insert(char_id, by_zone.clone());
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)
-                .with_context(|| format!("create dir {}", parent.display()))?;
-        }
         let bytes = serde_json::to_vec_pretty(&all).context("serialize markers")?;
-        let tmp = self.path.with_extension("json.tmp");
-        std::fs::write(&tmp, &bytes).with_context(|| format!("write {}", tmp.display()))?;
-        std::fs::rename(&tmp, &self.path)
-            .with_context(|| format!("rename {} → {}", tmp.display(), self.path.display()))?;
+        crate::atomic_file::write_atomically(&self.path, &bytes)
+            .with_context(|| format!("write {}", self.path.display()))?;
         Ok(())
     }
 }
@@ -167,10 +161,10 @@ pub fn load_or_default() -> MarkerStoreRes {
 /// overwriting stored markers with an empty set; a failed load clears the map
 /// display and parks in `MarkerLoad::Failed`, which never saves and never
 /// retries, so a damaged file is left for the player to inspect rather than
-/// overwritten. Any state that blocks or fails saving is surfaced once in the
-/// chat log instead of discarding edits silently.
+/// overwritten. Any state that blocks or fails saving is logged once per session
+/// through `tracing`; the reference prints no chat line for it.
 pub fn sync_markers(
-    mut scene_state: ResMut<SceneState>,
+    scene_state: Res<SceneState>,
     mut markers: ResMut<MapMarkers>,
     mut store: ResMut<MarkerStoreRes>,
 ) {
@@ -182,7 +176,6 @@ pub fn sync_markers(
                 Ok(by_zone) => {
                     markers.by_zone = by_zone;
                     store.loaded = MarkerLoad::Loaded(id);
-                    store.save_issue_notified = false;
                 }
                 Err(e) => {
                     tracing::warn!(path = %store.store.path().display(), error = %e, "markers: load failed");
@@ -217,20 +210,17 @@ pub fn sync_markers(
     match blocked {
         Some(reason) => {
             if !store.save_issue_notified {
-                scene_state.push_local_toast(system_chat_line(format!("Map markers: {reason}")));
+                tracing::warn!("markers: {reason}");
                 store.save_issue_notified = true;
             }
         }
         None => {
             if let Some(id) = store.loaded.saveable_char_id() {
                 match store.store.save_for(id, &markers.by_zone) {
-                    Ok(()) => store.save_issue_notified = false,
+                    Ok(()) => {}
                     Err(e) => {
-                        tracing::warn!(path = %store.store.path().display(), error = %e, "markers: save failed");
                         if !store.save_issue_notified {
-                            scene_state.push_local_toast(system_chat_line(format!(
-                                "Map markers: save failed ({e:#})"
-                            )));
+                            tracing::warn!(path = %store.store.path().display(), error = %e, "markers: save failed");
                             store.save_issue_notified = true;
                         }
                     }
@@ -476,7 +466,7 @@ mod tests {
     }
 
     #[test]
-    fn failed_load_edit_toasts_once_not_per_edit() {
+    fn failed_load_edit_pushes_no_chat_line() {
         let path = tmp_path();
         std::fs::write(&path, br#"not json at all"#).unwrap();
 
@@ -494,13 +484,13 @@ mod tests {
         app.update();
 
         let toasts = toasts(&app);
-        assert_eq!(toasts.len(), 1, "{toasts:?}");
-        assert!(toasts[0].contains("read-only this session"), "{toasts:?}");
+        assert!(toasts.is_empty(), "{toasts:?}");
+        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
         std::fs::remove_file(&path).ok();
     }
 
     #[test]
-    fn read_only_store_toasts_once_and_never_writes() {
+    fn read_only_store_pushes_no_chat_line_and_never_writes() {
         let path = tmp_path();
         let mut app = sync_app(path.clone(), 7);
         app.world_mut().resource_mut::<MarkerStoreRes>().read_only = true;
@@ -518,9 +508,46 @@ mod tests {
         app.update();
 
         let toasts = toasts(&app);
-        assert_eq!(toasts.len(), 1, "{toasts:?}");
-        assert!(toasts[0].contains("not saved this session"), "{toasts:?}");
+        assert!(toasts.is_empty(), "{toasts:?}");
+        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
         assert!(!path.exists(), "read-only store must not write");
+    }
+
+    #[test]
+    fn save_into_missing_directory_succeeds() {
+        let dir = tmp_path().with_extension("dir");
+        let path = dir.join("nested").join("markers.json");
+        let mut app = sync_app(path.clone(), 7);
+
+        app.update();
+        app.world_mut()
+            .resource_mut::<MapMarkers>()
+            .by_zone
+            .insert(100, vec![marker(1.0, 1.0, "AH")]);
+        app.update();
+
+        assert!(path.exists());
+        assert!(toasts(&app).is_empty());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn failed_save_pushes_no_chat_line() {
+        let dir = tmp_path().with_extension("dir");
+        let path = dir.join("markers.json");
+        std::fs::create_dir_all(path.join("blocker")).unwrap();
+        let mut app = sync_app(path, 7);
+
+        app.update();
+        app.world_mut()
+            .resource_mut::<MapMarkers>()
+            .by_zone
+            .insert(100, vec![marker(1.0, 1.0, "AH")]);
+        app.update();
+
+        assert!(toasts(&app).is_empty());
+        assert!(app.world().resource::<MarkerStoreRes>().save_issue_notified);
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

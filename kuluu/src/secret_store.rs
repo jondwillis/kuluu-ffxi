@@ -163,30 +163,12 @@ impl FileSecrets {
     }
 
     fn try_write(&self, map: &SecretMap) -> std::io::Result<()> {
-        use std::io::Write;
-
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
         let bytes = serde_json::to_vec_pretty(map)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        let tmp = self.path.with_extension("json.tmp");
-        let mut opts = std::fs::OpenOptions::new();
-        opts.write(true).create(true).truncate(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(OWNER_ONLY_MODE);
-        }
-        let mut f = opts.open(&tmp)?;
-        f.write_all(&bytes)?;
-        f.sync_all()?;
-        drop(f);
-        std::fs::rename(&tmp, &self.path)
+        crate::atomic_file::write_atomically_with_mode(&self.path, &bytes, Some(OWNER_ONLY_MODE))
     }
 }
 
-#[cfg(unix)]
 const OWNER_ONLY_MODE: u32 = 0o600;
 
 #[cfg(test)]

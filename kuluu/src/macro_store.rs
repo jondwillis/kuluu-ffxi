@@ -191,10 +191,7 @@ pub fn save_dirty_sets(dat_root: Res<ItemDatRoot>, mut library: ResMut<MacroLibr
             continue;
         };
         let path = dir.join(set_file_name(index));
-        let tmp = path.with_extension("dat.tmp");
-        let written = std::fs::create_dir_all(&dir)
-            .and_then(|()| std::fs::write(&tmp, encode_set(set)))
-            .and_then(|()| std::fs::rename(&tmp, &path));
+        let written = crate::atomic_file::write_atomically(&path, &encode_set(set));
         if let Err(e) = written {
             tracing::warn!(path = %path.display(), error = %e, "macros: save failed");
         }
