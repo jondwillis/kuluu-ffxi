@@ -318,3 +318,55 @@ fn one_publication_advances_multiple_queues_without_duplicating_clock_history() 
     assert_eq!(clock.frame_counter, 1);
     assert_eq!(queues[1].nodes(role).len(), 1);
 }
+
+/// Publishes host frames at `frame_ms` intervals from zero through the paced boundary.
+fn paced_publications(frame_ms: f64, frames: u32) -> Vec<(u32, f32)> {
+    let settings = CappedClockSettings::default();
+    let mut clock = CappedMotionClock::new(MotionTimestamp(0));
+    let mut published = Vec::new();
+    for frame in 1..=frames {
+        let now = MotionTimestamp((f64::from(frame) * frame_ms) as u32);
+        if let Some(boundary) = clock.paced_boundary(now, settings).unwrap() {
+            let delta = clock.publish(readings(boundary.0), settings).unwrap();
+            published.push((boundary.0, delta.stored_delta));
+        }
+    }
+    published
+}
+
+#[test]
+fn a_fast_host_publishes_at_the_first_ready_millisecond() {
+    let published = paced_publications(1000.0 / 60.0, 600);
+    assert!(published.len() >= 290, "{} publications", published.len());
+    for pair in published.windows(2) {
+        assert_eq!(pair[1].0 - pair[0].0, 34, "{pair:?}");
+    }
+    assert!(published.iter().all(|&(_, delta)| delta == 2.0));
+}
+
+#[test]
+fn a_slow_host_trails_its_frames_by_at_most_one_step() {
+    let published = paced_publications(37.0, 300);
+    assert_eq!(published.len(), 300);
+    let last = published.last().unwrap().0;
+    assert!((300 * 37 - last) <= 34, "boundary {last}");
+    assert!(published.iter().all(|&(_, delta)| delta == 2.0));
+}
+
+#[test]
+fn a_host_inside_the_step_waits() {
+    let clock = CappedMotionClock::new(MotionTimestamp(1000));
+    let settings = CappedClockSettings::default();
+    assert_eq!(
+        clock
+            .paced_boundary(MotionTimestamp(1033), settings)
+            .unwrap(),
+        None
+    );
+    assert_eq!(
+        clock
+            .paced_boundary(MotionTimestamp(1050), settings)
+            .unwrap(),
+        Some(MotionTimestamp(1034))
+    );
+}

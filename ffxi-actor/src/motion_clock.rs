@@ -6,6 +6,10 @@ use crate::motion_queue::OriginalMotionDelta;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MotionTimestamp(pub u32);
 
+/// The longest paced step [`CappedMotionClock::paced_boundary`] searches. A slower setting
+/// publishes at the host time instead.
+const MAX_PACED_STEP_MS: u32 = 2000;
+
 #[derive(Debug, Clone, Copy)]
 pub struct ClockReadings {
     pub sample: MotionTimestamp,
@@ -106,6 +110,35 @@ impl CappedMotionClock {
         self.last_reset = timestamp;
         self.fractional_carry = 0.0;
         self.frame_counter = 0;
+    }
+
+    /// The measurement boundary a host frame at `now` publishes at, or None while the original
+    /// pacer would still wait. The original waits in one-millisecond requests until the derived
+    /// delta reaches the divisor, so a host that runs sooner publishes at that first ready
+    /// millisecond, not at its own later time. A host that runs more than one paced step late
+    /// publishes one step before `now`, so the boundary trails the host by at most one step.
+    pub fn paced_boundary(
+        &self,
+        now: MotionTimestamp,
+        settings: CappedClockSettings,
+    ) -> Result<Option<MotionTimestamp>, ClockError> {
+        let elapsed = now.0.wrapping_sub(self.last_reset.0);
+        let mut step = None;
+        for candidate in 1..=elapsed.min(MAX_PACED_STEP_MS) {
+            let at = MotionTimestamp(self.last_reset.0.wrapping_add(candidate));
+            if self.pacing_at(at, settings)? == PacingDecision::Ready {
+                step = Some(candidate);
+                break;
+            }
+        }
+        Ok(match step {
+            Some(step) => Some(MotionTimestamp(
+                self.last_reset
+                    .0
+                    .wrapping_add(step.max(elapsed.saturating_sub(step))),
+            )),
+            None => (elapsed > MAX_PACED_STEP_MS).then_some(now),
+        })
     }
 
     pub fn pacing_at(
