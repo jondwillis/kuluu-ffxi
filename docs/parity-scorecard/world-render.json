@@ -218,11 +218,10 @@
   {
    "family": "world-render",
    "scenario": "Lift: other player drawn on the deck",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the other player on the deck with only the head above the planks; the reference draws the player standing on the deck.",
+   "evidence": "build/implement-6f5f-w74/ride.jsonl + f/{rest,mid1,mid2}_{ref,kuluu}.png, Fort Ghelsba zone 141 @3x0 lever ride, local server slot 0, pin 4cb22de, game 30261102_0, baseline, Kuluu build of 321a31d0d (implement-6f5f-w74 2026-12-15)",
+   "reason": "At rest on the lower deck Kuluu draws the other player at height 28.007 (model_draws), the deck height; the reference frame draws the other player standing on the deck (its actor_pos readback of the remote is the server height 25.811, not the drawn height). Top-stop frames of both clients show the second player standing on the deck beside the player. Fixed by remote_deck_height (4bce429eb).",
    "identity": "november"
   },
   {
@@ -311,12 +310,11 @@
   {
    "family": "world-render",
    "scenario": "Lift ride: other player drawn on the moving deck",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lwr6.png",
+   "evidence": "build/implement-6f5f-w74/ride.jsonl + f/{rest,mid1,mid2}_{ref,kuluu}.png, Fort Ghelsba zone 141 @3x0 lever ride, local server slot 0, pin 4cb22de, game 30261102_0, baseline, Kuluu build of 321a31d0d (implement-6f5f-w74 2026-12-15)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the other player below the deck during travel"
+   "reason": "Kuluu draws the remote rider 1025 on the deck for the whole ride: 28.0 to 52.186 in about 6.7 s, tracking the deck within 0.5; the reference's own rider on the same deck rises 28.0 to 52.186 on the same curve. The remote never drops to the pit floor. Own-player rate (Kuluu 2.1 s vs reference 6.1 s) and camera lag remain separate differences."
   },
   {
    "family": "world-render",
@@ -18347,16 +18345,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 371) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same round dark-brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.16 s against 4.09 s). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
