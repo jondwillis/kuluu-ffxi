@@ -81,7 +81,7 @@ pub struct SpecialPose {
     /// actor instead of destroying/rebuilding, so the resurface's `init` runs on our actor.
     pub hidden: bool,
 
-    /// The routine last triggered for this entity: table[sub] when a sub change landed while
+    /// The routine that owns the pose: table[sub] when a change to a named routine landed while
     /// visible, 'init' when the entity resurfaced (retail's create path). The pose pass
     /// resolves it against the model DAT. It persists after the wire sub clears so the pose
     /// can stay held for the routine's AnimationLock before falling to idle; None = nothing
@@ -126,21 +126,24 @@ pub struct SpecialPoseStep {
 
 /// Advance one entity's special-pose state from last frame to this snapshot, mirroring retail's
 /// two triggers:
-///   * animationsub changing to a named routine while the actor is visible plays that routine;
-///     the wire slot holds the pose until the sub clears.
+///   * animationsub changing while the actor is visible plays table[sub]. A named routine is
+///     then held by the wire slot until the sub clears. A change from a named routine to a zero
+///     selector plays 'init', which the model's mode routines read as a return from the earlier
+///     mode (Mhaura's ferry sign flips back to its blue face this way). A change between 0 and
+///     the spawn-flagged 4 plays nothing.
 ///   * a hidden->visible transition runs 'init' (the DAT's load routine) on retail's fresh
 ///     actor, which has no slot: the pose is held only for the routine's AnimationLock length,
 ///     then falls to idle even if the server keeps the sub set.
 ///
-/// A sub change to zero clears the slot but leaves the last-triggered routine selected, so the
-/// pose pass can hold it for the routine's lock before settling. While hidden nothing triggers:
-/// retail has no live actor to run it on; the resurface replays 'init'.
+/// A sub change to zero clears the slot but leaves the earlier routine selected as the pose, so
+/// the pose pass can hold it for the routine's lock before settling. While hidden nothing
+/// triggers: retail has no live actor to run it on; the resurface replays 'init'.
 ///
 /// The server (vendor/server/src/map/ai/controllers/mob_controller.cpp) drives the worm cycle:
 /// dig sets `animationsub = 1` while still visible, then flips `status -> INVISIBLE` ~3s later;
 /// pop-up sends an explicit position update (which carries the still-INVISIBLE status byte) and
 /// then flips `status` back to visible with `animationsub` still set for ~2s before it returns to
-/// 0. A sub-clear arriving mid-routine does nothing in retail: the routine's lock runs its
+/// 0. A sub-clear arriving mid-routine does not cut the held pose: the routine's lock runs its
 /// natural length and only then does the pose settle - the server never has to stop the
 /// animation.
 ///
@@ -160,7 +163,11 @@ pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> Sp
     } else if animationsub != prev.sub {
         match special_routine(animationsub) {
             Some(routine) => (Some(routine), true, Some(routine)),
-            None => (prev.active_routine, false, None),
+            None => (
+                prev.active_routine,
+                false,
+                special_routine(prev.sub).map(|_| LOAD_ROUTINE),
+            ),
         }
     } else if special_routine(animationsub).is_none() {
         (prev.active_routine, false, None)
@@ -1337,7 +1344,7 @@ mod tests {
         let s = step(&digging, 0, 0);
         assert_eq!(s.pose.active_routine, Some(*b"ini1"));
         assert!(!s.pose.slot_held);
-        assert_eq!(s.triggered, None);
+        assert_eq!(s.triggered, Some(*b"init"));
 
         let settled = SpecialPose {
             sub: 1,
@@ -1392,7 +1399,25 @@ mod tests {
         let s = step(&pose, 0, 0);
         assert_eq!(s.pose.active_routine, Some(*b"init"));
         assert!(!s.pose.slot_held);
-        assert_eq!(s.triggered, None);
+        assert_eq!(s.triggered, Some(*b"init"));
+    }
+
+    #[test]
+    fn special_pose_change_to_a_zero_selector_plays_init() {
+        // Mhaura's ferry sign: the server moves sub 4 -> 1 -> 0 -> 4 across the day.
+        let seen = step(&first_sight(), 1, 4).pose;
+        let knot = step(&seen, 1, 1);
+        assert_eq!(knot.triggered, Some(*b"ini1"));
+        let blue = step(&knot.pose, 1, 0);
+        assert_eq!(blue.triggered, Some(*b"init"));
+        assert_eq!(blue.pose.previous_mode, Some(1));
+        let flagged = step(&blue.pose, 1, 4);
+        assert_eq!(flagged.triggered, None, "0 and 4 select the same mode");
+        let knot_again = step(&flagged.pose, 1, 1);
+        assert_eq!(knot_again.triggered, Some(*b"ini1"));
+        let flagged_from_knot = step(&knot_again.pose, 1, 4);
+        assert_eq!(flagged_from_knot.triggered, Some(*b"init"));
+        assert_eq!(flagged_from_knot.pose.previous_mode, Some(1));
     }
 
     fn first_sight() -> SpecialPose {
