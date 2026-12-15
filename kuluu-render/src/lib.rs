@@ -91,6 +91,7 @@ pub mod teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
+pub mod afterimage;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod area_effect_indicator;
 #[cfg(not(target_arch = "wasm32"))]
@@ -351,9 +352,9 @@ impl PluginGroup for WorldPresentationPlugins {
 }
 
 /// Self-contained viewer features that read shared scene state and that no
-/// other system needs: lens flare, and on native also camera rumble, the
-/// DAT celestial particles, weather particles, zone clouds and retail
-/// character ground shadows. Disable a member to omit it; the zone particle,
+/// other system needs: lens flare, the scheduler afterimage, and on native
+/// also camera rumble, the DAT celestial particles, weather particles, zone
+/// clouds and retail character ground shadows. Disable a member to omit it; the zone particle,
 /// zone sound and debug chat owners stay in [`ViewerCorePlugin`] because the
 /// native teardown resets their state.
 pub struct ViewerFeaturePlugins;
@@ -362,6 +363,7 @@ impl PluginGroup for ViewerFeaturePlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(lens_flare::LensFlarePlugin)
+            .add(afterimage::AfterimagePlugin)
             .add(fishing_spot::FishingEligibilityPlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -1151,6 +1153,7 @@ mod world_presentation_tests {
     fn viewer_features_are_members_that_can_be_disabled_alone() {
         let group = ViewerFeaturePlugins.build();
         assert!(group.enabled::<lens_flare::LensFlarePlugin>());
+        assert!(group.enabled::<afterimage::AfterimagePlugin>());
         #[cfg(not(target_arch = "wasm32"))]
         {
             assert!(group.enabled::<zone_clouds::ZoneCloudsPlugin>());

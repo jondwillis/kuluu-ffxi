@@ -33,6 +33,7 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
             model_transform: None,
             follow_points: None,
             screen_color: None,
+            afterimage: None,
             actor_fade: Some(to),
             idle_transition_time: None,
             flinch_duration: None,

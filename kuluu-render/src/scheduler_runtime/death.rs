@@ -398,6 +398,7 @@ mod tests {
                 model_transform: None,
                 follow_points: None,
                 screen_color: None,
+                afterimage: None,
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,

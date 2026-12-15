@@ -28,6 +28,9 @@ pub enum ProcessedFramePass {
     DistortionRing,
     /// Draws the nameplates over the finished scene.
     Nameplates,
+    /// Mixes the previous displayed frame over this one for scheduler stage 0x0E, nameplates
+    /// included, and keeps the result as the next frame's history.
+    Afterimage,
     /// Holds the frame, nameplates included, for an event camera's shot
     /// dissolve, and draws the held frame over a later one.
     ShotDissolve,
@@ -40,6 +43,7 @@ fn chain() -> ScheduleConfigs<InternedSystemSet> {
         ProcessedFramePass::Distortion,
         ProcessedFramePass::DistortionRing,
         ProcessedFramePass::Nameplates,
+        ProcessedFramePass::Afterimage,
         ProcessedFramePass::ShotDissolve,
         ProcessedFramePass::LauncherFilter,
     )
@@ -84,6 +88,7 @@ mod tests {
         schedule.add_systems((
             record(ProcessedFramePass::LauncherFilter).in_set(ProcessedFramePass::LauncherFilter),
             record(ProcessedFramePass::ShotDissolve).in_set(ProcessedFramePass::ShotDissolve),
+            record(ProcessedFramePass::Afterimage).in_set(ProcessedFramePass::Afterimage),
             record(ProcessedFramePass::Nameplates).in_set(ProcessedFramePass::Nameplates),
             record(ProcessedFramePass::DistortionRing).in_set(ProcessedFramePass::DistortionRing),
             record(ProcessedFramePass::Distortion).in_set(ProcessedFramePass::Distortion),
@@ -99,6 +104,7 @@ mod tests {
                     ProcessedFramePass::Distortion,
                     ProcessedFramePass::DistortionRing,
                     ProcessedFramePass::Nameplates,
+                    ProcessedFramePass::Afterimage,
                     ProcessedFramePass::ShotDissolve,
                     ProcessedFramePass::LauncherFilter,
                 ]
