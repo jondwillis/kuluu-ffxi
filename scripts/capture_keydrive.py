@@ -17,6 +17,7 @@ It needs a visible window; the per-request route above stays the fallback for an
 """
 import argparse, json, os, socket, struct, sys, time, zlib
 
+import client_pacing
 from focus_cue import hold
 
 
@@ -149,6 +150,7 @@ def main():
     ap.add_argument("--check-all", action="store_true", help="burst verdict reads every frame for blank content")
     a = ap.parse_args()
     if a.burst:
+        client_pacing.require([a.port], min(a.fps, a.min_fps), "capture_keydrive --burst")
         # An occluded or unfocused window drops burst frames, so the host must stay hands-off.
         with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip()):
             doc = run_burst("127.0.0.1", a.port, a.out, a.fps, a.seconds)

@@ -31,6 +31,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import client_pacing  # noqa: E402
 from reference_packet_tap import Control, clock_offset  # noqa: E402
 from reference_readback import ReadbackError, guard, read_stamp_commit  # noqa: E402
 
@@ -614,6 +615,8 @@ def main(argv=None):
     p.add_argument("--out")
     kops.add_parser("stop")
     args = ap.parse_args(argv)
+    if args.op in ("install", "start"):
+        client_pacing.require([args.port if args.client == "reference" else args.socket], client_pacing.TIMING_FPS, "motion_trace")
     try:
         (run_reference if args.client == "reference" else run_kuluu)(args)
     except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:

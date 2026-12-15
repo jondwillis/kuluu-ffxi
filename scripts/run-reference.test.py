@@ -13,6 +13,7 @@ import json
 REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
 # Launches under test stay out of the real flow logs.
 REFERENCE['main'].__globals__['log_launch'] = lambda *a, **k: None
+REFERENCE['main'].__globals__['record_pacing'] = lambda *a, **k: None
 
 
 class ReferenceProfileTests(unittest.TestCase):
@@ -487,6 +488,12 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual((target / 'replacement.dds').read_text(), 'test')
             self.assertEqual(list((runtime / 'empty-overrides').iterdir()), [])
             self.assertNotIn(str(target), flags)
+
+    def test_pacing_default_is_15_fps_and_follows_the_environment(self):
+        self.assertEqual(REFERENCE['pacing_default']({}), 4)
+        self.assertEqual(REFERENCE['pacing_default']({'FFXI_VERIFICATION_FPS_DIVISOR': '1'}), 1)
+        with self.assertRaises(ValueError):
+            REFERENCE['pacing_default']({'FFXI_VERIFICATION_FPS_DIVISOR': '5'})
 
     def test_baseline_pacing_divisor_reaches_settings_flags_and_manifest(self):
         with tempfile.TemporaryDirectory() as temp:

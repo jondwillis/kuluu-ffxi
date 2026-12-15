@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import burst_capture  # noqa: E402
 import capture_keydrive  # noqa: E402
+import client_pacing  # noqa: E402
 import pair_drive  # noqa: E402
 import reference_packet_tap  # noqa: E402
 from focus_cue import hold  # noqa: E402
@@ -419,6 +420,8 @@ def main(argv=None):
     ap.add_argument("--kuluu-pid", type=int, help="Kuluu pid: raise its window before the burst (an occluded window gives blank frames)")
     ap.add_argument("--no-focus", action="store_true", help="do not hold the focus lease")
     a = ap.parse_args(argv)
+    client_pacing.require([a.ref_port], a.fps, "cast_capture")
+    client_pacing.require([a.key_drive, a.agent_socket], a.kuluu_fps or a.fps, "cast_capture")
     # A burst drops frames when the Kuluu window is occluded, so the host stays hands-off during the run.
     lease = contextlib.nullcontext() if a.no_focus else hold(f"cast_capture {os.environ.get('BEADS_ACTOR', '')}".strip())
     with lease:

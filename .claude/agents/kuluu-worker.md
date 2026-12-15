@@ -55,6 +55,8 @@ Trials:
   On exit 3 do not wait: use a local server with `--why zone-busy`.
 - Use your own local server only for server time, weather, a map restart, a Lua overlay, injected packets, wider database edits, or an empty zone.
   Start it with `synthetic_provider.py local any lock acquire --why <cause>`. A local server with no logged-in client for 20 minutes is released.
+- Clients launch at 15 FPS. Pass `--timing` to `run-client.py` and `run-reference.py` for timing, motion, animation, particle, audio, or packet-order work.
+  For a performance or frame-rate row, use `--fps-cap 60` and `--fps-divisor 1`. Capture tools refuse a client launched too slow.
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.
 - Keep GM lines at 129 bytes or less, and send them 2 s apart.

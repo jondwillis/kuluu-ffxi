@@ -11,7 +11,7 @@ LAUNCHER = runpy.run_path(str(Path(__file__).with_name('run-client.py')))
 
 
 # Keep launches under test away from the Beads link and the flow logs of the real checkout.
-QUIET = {'link_beads': lambda root: None, 'log_launch': lambda *a, **k: None, 'resolve': lambda rel, root: Path(root) / rel}
+QUIET = {'link_beads': lambda root: None, 'log_launch': lambda *a, **k: None, 'record_pacing': lambda *a, **k: None, 'resolve': lambda rel, root: Path(root) / rel}
 
 
 class ClientProfileTests(unittest.TestCase):

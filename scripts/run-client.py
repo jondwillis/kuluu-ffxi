@@ -141,6 +141,17 @@ def default_sockets(env, stream=sys.stdout):
     print(f"[run-client] FFXI_AGENT_LISTEN={env['FFXI_AGENT_LISTEN']} FFXI_KEY_DRIVE={env['FFXI_KEY_DRIVE']}", file=stream, flush=True)
 
 
+def record_pacing(env, fps):
+    """Tell the capture tools this client's frame rate (None: the saved profile sets it). A failure never blocks the launch."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import client_pacing
+        for key in (env['FFXI_KEY_DRIVE'], env['FFXI_AGENT_LISTEN']):
+            client_pacing.record(key, 'kuluu', fps)
+    except Exception:
+        pass
+
+
 def parse_ports(parser, text, count):
     ports = text.split(',')
     if len(ports) != count or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -159,7 +170,7 @@ def main():
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER', 'native'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER or native).')
-    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
+    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
@@ -169,15 +180,21 @@ def main():
     parser.add_argument('--config-set', action='append', default=[], metavar='NAME=VALUE', help='Seed one Config field (for example effect_you_to_you=1) for the --character into the isolated profile. Repeatable.')
     parser.add_argument('--chat-char-id', type=int, default=None, help='charid for --chat-keep-visible when the character is not in docs/trial-characters.json.')
     parser.add_argument('--server-ports', default='58431,58430,58001,58002', help='Loopback auth,data,view,search ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001,59002.')
-    parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
+    parser.add_argument('--fps-cap', type=int, help='Frame cap for the minimal-ui profile, 10 to 120 (default 15, or KULUU_VERIFICATION_FPS). Pass --timing for the baseline 30, or a higher cap for a performance row. Unfocused windows update at most 60 times a second.')
+    parser.add_argument('--timing', action='store_true', help='Run at 30 FPS, the baseline rate. Use it for timing, motion, animation, particle, audio, and packet-order trials.')
     args = parser.parse_args()
+    explicit_cap = args.fps_cap is not None
+    if args.timing and explicit_cap and args.fps_cap < 30:
+        parser.error('--timing needs 30 FPS or more; drop --fps-cap or raise it.')
+    if not explicit_cap:
+        args.fps_cap = 30 if args.timing else int(os.environ.get('KULUU_VERIFICATION_FPS', '15'))
     if not 0.5 <= args.ui_scale <= 2.0:
         parser.error('--ui-scale must be between 0.5 and 2.0.')
     if args.ui_scale != 1.0 and args.graphics_profile == 'saved':
         parser.error('--ui-scale applies to the minimal-ui profile; the saved profile keeps its own UI Scale.')
     if not 10 <= args.fps_cap <= 120:
         parser.error('--fps-cap must be between 10 and 120.')
-    if args.fps_cap != 30 and args.graphics_profile == 'saved':
+    if explicit_cap and args.graphics_profile == 'saved':
         parser.error('--fps-cap applies to the minimal-ui profile; the saved profile keeps its own frame cap.')
     chat_char_id = None
     if args.chat_keep_visible:
@@ -225,7 +242,8 @@ def main():
     exe = args.executable.resolve()
     os.chdir(ROOT)
     auth, data, view, search = parse_ports(parser, args.server_ports, 4)
-    log_launch('kuluu', auth, fps=args.fps_cap)
+    launch_fps = args.fps_cap if args.graphics_profile == 'minimal-ui' else None
+    log_launch('kuluu', auth, fps=launch_fps)
     command = [str(exe), '--server', '127.0.0.1', '--auth-port', auth, '--data-port', data, '--view-port', view, '--search-port', search, 'play']
     if not args.sound:
         command.append('--mute')
@@ -240,6 +258,7 @@ def main():
     print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; use --menu-profile baseline for paired trials'), flush=True)
     print(f'[run-client] motion producer: {args.motion_producer}', flush=True)
     default_sockets(env)
+    record_pacing(env, launch_fps)
     if args.credentials:
         # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
         prepare_login(int(auth), credentials_user(args.credentials))

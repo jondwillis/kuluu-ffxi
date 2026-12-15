@@ -22,6 +22,8 @@ The helper is stopped and no process stays behind, also on error.
 import argparse, hashlib, json, os, signal, socket, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import client_pacing  # noqa: E402
 CAPTURE = os.path.join(HERE, "capture_windows.py")
 KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
 KEYDRIVE_LABEL = "keydrive"
@@ -213,6 +215,7 @@ def main(argv=None):
         ap.error("--ref needs --ref-port and --kuluu needs --agent-socket")
     if not (a.ref or a.kuluu):
         ap.error("give --ref, --kuluu, or both")
+    client_pacing.require([a.ref_port if a.ref else None, a.agent_socket if a.kuluu else None], a.fps, "burst_capture")
     sends, labels = run(a)
     rep = write_report(a.out, sends, labels, a.window)
     for label, w in rep["windows"].items():

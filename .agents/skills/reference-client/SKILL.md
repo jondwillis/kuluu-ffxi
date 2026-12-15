@@ -25,7 +25,9 @@ Baseline is the launcher's default. Enhanced reference trials require explicit `
 Each launch owns `build/milestone-evidence/launches/<profile>-<unique>/runtime` settings and a sibling `windowed.reg`.
 Baseline uses generated settings and an empty texture/DAT override directory.
 It disables known scene/post effects, replacement packs, automatic addon loading, nameplate reshaping, extended draw distance, and forced near LOD.
-It requests the game's 30 FPS pacing, unit nameplate scale, and unmodified interface shape.
+It requests unit nameplate scale and unmodified interface shape.
+The launcher paces it at 15 FPS (`--fps-divisor 4`) to save CPU. Pass `--timing` for the game's 30 FPS pacing.
+Timing, motion, animation, particle, audio, and packet-order evidence needs `--timing`; `reference-profile.json` records the pacing.
 The existing window/UI resolution options still control capture dimensions.
 Necessary host/control adapters remain; this profile does not prove all port differences are eliminated.
 

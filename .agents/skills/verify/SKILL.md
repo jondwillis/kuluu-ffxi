@@ -276,9 +276,15 @@ Do not replace a running application's executable.
 
 ### Frame cap and CPU
 
-The default `minimal-ui` profile runs Reference Minimum at 30 FPS. One dev-build client then uses about 0.6 to 0.7 of a core.
-For static UI, menu, text, and state checks, pass `--fps-cap 15` or set `KULUU_VERIFICATION_FPS=15`. This roughly halves client CPU.
-Keep 30 FPS, or `--graphics-profile saved`, for timing, motion, animation, particle, audio, and packet-order trials.
+Both launchers default to 15 FPS: `run-client.py` caps `minimal-ui` at 15, and `run-reference.py` uses `--fps-divisor 4`.
+Measured 2026-12-15 on a loaded host: Kuluu 38% of a core at 15 FPS against 89% at 30; the reference 14 to 21% against 41%.
+Use the default for static UI, menu, text, and state checks. The reference keeps real-time game speed at any divisor.
+Pass `--timing` to both launchers for timing, motion, animation, particle, audio, and packet-order trials. It selects 30 FPS, the baseline rate.
+For a performance or frame-rate row, go above it: `run-client.py --fps-cap 60` (up to 120) and `run-reference.py --fps-divisor 1` (60 FPS).
+Divisor 1 is the reference's documented 60 FPS setting; it is not yet checked live through this launcher.
+`burst_capture.py`, `capture_keydrive.py --burst`, `cast_capture.py`, and `motion_trace.py` refuse a client launched below the rate they need.
+They read the rate the launcher recorded (`scripts/client_pacing.py show <port or socket>`). Relaunch the client; do not lower the capture rate to pass.
+At 15 FPS a dialog can take 2 to 4 s to open, so wait on state (`input_mode`), not on a fixed sleep.
 An unfocused window updates at most 60 times a second, whatever its cap.
 For frame-rate trials above 60 FPS, set `KULUU_UNFOCUSED_CONTINUOUS=1`. The window then keeps its cap without keyboard focus.
 With `--graphics-profile saved` and no `KULUU_UNFOCUSED_CONTINUOUS=1`, window capture can show a stale zone-entry frame that is not blank. Set `KULUU_UNFOCUSED_CONTINUOUS=1` for saved-profile captures (survey-fx4).
