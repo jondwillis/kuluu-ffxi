@@ -12,7 +12,7 @@ pub struct MotionStageSample {
     pub unlimited: bool,
 }
 
-/// The newest clip in one coordinator slot.
+/// The newest clip in one coordinator slot, or one node of a prepared queue role.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MotionLayerSample {
     pub slot: u8,
@@ -39,7 +39,14 @@ pub struct MotionPlaybackSample {
 
 impl FfxiRenderActor {
     /// The completion stage and each occupied coordinator slot, in slot order.
+    /// While the prepared queue owns the actor, the layers are its nodes by role, oldest first.
     pub fn motion_playback(&self) -> MotionPlaybackSample {
+        if let Some(queue) = self.prepared_motions() {
+            return MotionPlaybackSample {
+                stage: None,
+                layers: prepared_layers(queue),
+            };
+        }
         let stage = self.action.as_ref().map(|action| MotionStageSample {
             clip: action.clip_id,
             loop_limit: action.num_loops,
@@ -68,6 +75,41 @@ impl FfxiRenderActor {
             .collect();
         MotionPlaybackSample { stage, layers }
     }
+}
+
+fn prepared_layers(queue: &ffxi_actor::motion_queue::MotionQueue) -> Vec<MotionLayerSample> {
+    use ffxi_actor::motion_queue::{MotionRole, WeightPhase, MOTION_ROLE_COUNT};
+    let mut layers = Vec::new();
+    for index in 0..MOTION_ROLE_COUNT {
+        let Ok(role) = MotionRole::try_from(index) else {
+            continue;
+        };
+        let nodes = queue.node_extents(role);
+        let blending = nodes.len() > 1;
+        for (state, extent) in nodes {
+            let requested = u32::try_from(state.requested_loops).ok().filter(|&n| n > 0);
+            let finished = state.remaining_loops < 0;
+            let loops_completed = requested.map_or(0, |limit| {
+                if finished {
+                    limit
+                } else {
+                    limit.saturating_sub(state.remaining_loops.max(0) as u32)
+                }
+            });
+            layers.push(MotionLayerSample {
+                slot: index as u8,
+                clip: state.clip,
+                frame: state.key_clock,
+                extent,
+                custom_extent: state.clock_limit > 0.0,
+                loops_completed,
+                loop_limit: requested,
+                finished,
+                blending: blending || state.phase != WeightPhase::Steady,
+            });
+        }
+    }
+    layers
 }
 
 #[cfg(test)]

@@ -141,6 +141,8 @@ pub struct MotionNodeState {
     pub key_clock: f32,
     pub speed: f32,
     pub remaining_loops: i32,
+    /// The registered loop count after the low signed byte conversion; it never changes.
+    pub requested_loops: i32,
     pub retirement_remaining: f32,
     pub ramp_remaining: f32,
     pub slope: f32,
@@ -234,16 +236,21 @@ impl QueuedMotion {
         }
     }
 
+    /// The key clock where the node wraps or completes.
+    fn extent(&self) -> f32 {
+        if self.state.clock_limit > 0.0 {
+            self.state.clock_limit
+        } else {
+            (self.clip.num_frames - 1) as f32
+        }
+    }
+
     fn advance_clock(&mut self, delta: f32) -> Result<bool, QueueError> {
+        let extent = self.extent();
         let state = &mut self.state;
         if !state.ready || state.remaining_loops < 0 {
             return Ok(false);
         }
-        let extent = if state.clock_limit > 0.0 {
-            state.clock_limit
-        } else {
-            (self.clip.num_frames - 1) as f32
-        };
         let increment = if extent == 2.0 && self.clip.key_frame_duration == 1.0 {
             1.0
         } else {
@@ -284,6 +291,16 @@ pub struct MotionQueue {
 impl MotionQueue {
     pub fn nodes(&self, role: MotionRole) -> impl ExactSizeIterator<Item = MotionNodeState> + '_ {
         self.roles[role.index()].iter().map(|node| node.state)
+    }
+
+    /// Each node of `role` in registration order, with the key clock where it wraps or completes.
+    pub fn node_extents(
+        &self,
+        role: MotionRole,
+    ) -> impl ExactSizeIterator<Item = (MotionNodeState, f32)> + '_ {
+        self.roles[role.index()]
+            .iter()
+            .map(|node| (node.state, node.extent()))
     }
 
     pub fn drain_events(&mut self) -> impl Iterator<Item = MotionQueueEvent> + '_ {
@@ -328,6 +345,7 @@ impl MotionQueue {
                 key_clock: start,
                 speed: request.speed,
                 remaining_loops: i32::from(request.loops as i8),
+                requested_loops: i32::from(request.loops as i8),
                 retirement_remaining: 0.0,
                 ramp_remaining: duration,
                 slope,

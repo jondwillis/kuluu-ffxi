@@ -269,6 +269,8 @@ pub struct ViewerPlugins<S> {
     position_derived_sub_areas: bool,
     #[cfg(not(target_arch = "wasm32"))]
     byte_space_particles: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    motion_producer: actor_pose::MotionProducer,
 }
 
 impl<S> Default for ViewerPlugins<S> {
@@ -280,6 +282,8 @@ impl<S> Default for ViewerPlugins<S> {
             position_derived_sub_areas: false,
             #[cfg(not(target_arch = "wasm32"))]
             byte_space_particles: true,
+            #[cfg(not(target_arch = "wasm32"))]
+            motion_producer: actor_pose::MotionProducer::Native,
         }
     }
 }
@@ -314,6 +318,13 @@ impl<S> ViewerPlugins<S> {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_linear_particle_blending(mut self) -> Self {
         self.byte_space_particles = false;
+        self
+    }
+
+    /// Selects the actor motion producer of the contained [`ViewerCorePlugin`].
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_motion_producer(mut self, producer: actor_pose::MotionProducer) -> Self {
+        self.motion_producer = producer;
         self
     }
 }
@@ -384,8 +395,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
     for ViewerPlugins<S>
 {
     fn build(self) -> bevy::app::PluginGroupBuilder {
+        let core = ViewerCorePlugin::<S>::default();
+        #[cfg(not(target_arch = "wasm32"))]
+        let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
-            .add(ViewerCorePlugin::<S>::default())
+            .add(core)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);

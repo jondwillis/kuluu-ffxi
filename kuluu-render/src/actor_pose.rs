@@ -32,6 +32,21 @@ pub enum MotionProducer {
     Baseline,
 }
 
+impl std::str::FromStr for MotionProducer {
+    type Err = String;
+
+    /// Parses the launch selection `native` or `baseline`.
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "native" => Ok(Self::Native),
+            "baseline" => Ok(Self::Baseline),
+            other => Err(format!(
+                "motion producer must be native or baseline, not {other:?}"
+            )),
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct ActorPosePlugin {
     pub policy: PosePolicy,
