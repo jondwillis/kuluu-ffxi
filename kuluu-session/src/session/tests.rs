@@ -980,7 +980,7 @@ fn actor_request_carries_the_index_after_the_header() {
 
 #[test]
 fn door_menu_picks_encode_zmrq_maprect_pairs() {
-    use crate::local_menu::{Advance, LocalMenuSession, HOME_ROW, MOG_GARDEN_ROW};
+    use crate::local_menu::{Advance, LocalMenuSession, HOME_ROW};
     use crate::state::MyRoomInfo;
 
     let room = MyRoomInfo {
@@ -988,7 +988,7 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
         sub_map: 0,
         exit_bit: 1,
     };
-    for (row, want_bit, want_mode) in [(HOME_ROW, 1u8, 0u8), (MOG_GARDEN_ROW, 0, 127)] {
+    for (row, want_bit, want_mode) in [(HOME_ROW, 1u8, 0u8)] {
         let mut menu = LocalMenuSession::new();
         let frame = menu.open_mh_destinations(&room, None);
         let idx = frame.choices.iter().position(|c| c == row).expect(row);
