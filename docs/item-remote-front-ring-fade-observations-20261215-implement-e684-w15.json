@@ -1,0 +1,69 @@
+{
+ "bead": "kuluu-next-f6s0.38.7",
+ "worker": "implement-e684-w15",
+ "date": "2026-12-15",
+ "evidence": "artifacts/item-remote-e684w15",
+ "setup": "Local server slot 1, zone 106. Reference character Surveyref at (660,306); Kuluu character Surveynat placed with !pos. Reference captured in process with capture.lua (xi.ui.capture, 29 fps) and 0x28 packet times; Kuluu captured with key-drive screenshot bursts (about 14 fps). Finish is the second 0x28 packet in each client.",
+ "front_view_and_remote": {
+  "apple_pie": "B3: reference own front view vs Kuluu remote observer; same phase order, burst at Finish+2.0 s, flash +4.0 s, motes +5.0 s.",
+  "potion": "B4 and B2: same, rings and star at +2.0 s."
+ },
+ "ring_fade_s": {
+  "reference_last_violet": 5.24,
+  "reference_gone": 5.51,
+  "kuluu_last_violet": 5.25,
+  "kuluu_gone": 5.5,
+  "difference_under": 0.1,
+  "rule": 0.2,
+  "fps": {
+   "reference": 29,
+   "kuluu": 14
+  },
+  "verdict": "matched"
+ },
+ "reference_remote_observer": "A2, A9, P3, A10, A11 and one Potion run at 9 yalms: reference shows the remote use animation and no burst. Reference own-character use (B1 to B4) shows the burst. Row is different/undecided; follow-up kuluu-next-f6s0.38.8.",
+ "enwa_une0_trace": {
+  "files": {
+   "87340": [
+    "une0",
+    "une1",
+    "enw0",
+    "enw1",
+    "pika",
+    "enwa",
+    "jyuj"
+   ],
+   "87341": [
+    "une0",
+    "une1",
+    "enw0",
+    "enw1",
+    "pika",
+    "enwa",
+    "jyuj"
+   ],
+   "87342": [
+    "enw0",
+    "enw1",
+    "pika",
+    "enwa",
+    "jyuj"
+   ],
+   "87353": [
+    "enw0",
+    "enw1",
+    "pika",
+    "enwa"
+   ],
+   "87356": [
+    "enw0",
+    "enw1",
+    "pika",
+    "enwa",
+    "jyuj"
+   ]
+  },
+  "note": "enw0/enw1 and une0/une1 are textures (chunk kind 5); enwa, pika, jyuj, une0 are generators under /itm_. 87341 (the Potion file, jyuj on kir0) holds all of them, so the Potion front and remote frames above already exercise enwa and une0 occlusion over the body; no separate item was needed.",
+  "tool": "throwaway ffxi-dat example, not committed"
+ }
+}

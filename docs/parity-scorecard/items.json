@@ -774,6 +774,43 @@
    "evidence": "artifacts/item-star-e684w10",
    "identity": "november",
    "reason": "Kuluu artifacts/item-star-e684w10/sr2.png (implement-e684-w10 build 3a847489b): a bright violet star core sits over the torso, and the body no longer hides it. Reference: kuluu-next-f6s0.38.5 recorded observation (artifacts/ranged-pair-dd85/captures/remote-potion, pin 4cb22de): a white-core violet star with radial glow over the torso. Reference frames sit on the unmounted Sidecar tier and were not re-viewed."
+  },
+  {
+   "family": "items",
+   "scenario": "Apple Pie use (front view, observer of another player): white star core over the torso, flash at +4 s, violet motes at +5 s",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.7",
+   "evidence": "artifacts/item-remote-e684w15",
+   "identity": "november",
+   "reason": "Paired in one local-server session (implement-e684-w15). Reference: Surveyref uses Apple Pie, own-character front view at 29 fps (B3_s.png). Kuluu: Surveynat observes Surveyref as a remote actor at about 14 fps. Both show the arm raise, a white-blue star core over the torso at Finish+2.0 s, a large star flash at +4.0 s and violet motes at +5.0 s. Kuluu is smaller on screen (remote distance), the same phase order."
+  },
+  {
+   "family": "items",
+   "scenario": "Potion use (front view): violet star core and swirl rings over the torso",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.7",
+   "evidence": "artifacts/item-remote-e684w15",
+   "identity": "november",
+   "reason": "Reference own-character front view at 29 fps against Kuluu remote observer at 14 fps (B4_s.png, B4_end.png). Both show the rings and star at Finish+2.0 s, the star over the torso at +3 to +4 s, and the last violet dot at +5.25 s. The body does not hide the star in either client; Potion file 87341 holds the enwa, une0 and jyuj generators, so this fixture covers them."
+  },
+  {
+   "family": "items",
+   "scenario": "Potion swirl ring fade: time from Finish to the last violet ring",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.7",
+   "evidence": "artifacts/item-remote-e684w15",
+   "identity": "november",
+   "reason": "Reference last violet dot at Finish+5.24 s, gone by +5.51 s (29 fps). Kuluu last violet dot at +5.25 s, gone by +5.50 s (14 fps, step 0.07 s; below the 30 fps asked for, which the locked screen and ScreenCaptureKit blank frames prevented). Difference under 0.1 s, inside the 0.2 s rule, in two runs (B2, B4). The earlier Kuluu estimate of 2.8 s after Finish was a different clock anchor."
+  },
+  {
+   "family": "items",
+   "scenario": "Item burst on a remote player as seen by the reference observer (Surveynat uses Potion or Apple Pie)",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-f6s0.38.8",
+   "evidence": "artifacts/item-remote-e684w15",
+   "identity": "november",
+   "reason": "Six paired runs (A2, A9, P3, A10, A11 and Potion at 4.4 and 9 yalms): the reference shows the use animation of the remote player but no burst, rings or star, even with that player targeted. The same reference shows the burst when its own character uses the item (B1 to B4), and Kuluu shows the burst on the remote player. This contradicts the recorded remote-potion observation. Cause is not found; kuluu-next-f6s0.38.8 holds the next check."
   }
  ]
 }
