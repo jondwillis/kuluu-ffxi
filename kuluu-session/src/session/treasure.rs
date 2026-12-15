@@ -108,17 +108,19 @@ impl SysMesResolver {
             .as_ref()
     }
 
-    /// Chat-log item name (unverified lead: lower case, as in "fire crystal", not "Fire Crystal") from
-    /// the item DAT, falling back to the display name without an install.
-    fn log_name(&mut self, item_id: u16) -> String {
-        let root = self.root.as_ref();
-        self.items
-            .get_or_insert_with(|| root.map(|r| ffxi_dat::item_dat::ItemTable::open(r.root())))
-            .as_ref()
-            .and_then(|t| t.lookup(item_id))
-            .map(|i| i.log_name)
-            .filter(|n| !n.is_empty())
-            .unwrap_or_else(|| item_name(item_id))
+    /// The forms a treasure-pool line prints for `item_id`: the item DAT's
+    /// log names and article ("an x-potion"). Without the install, the
+    /// display name stands in and the article follows its spelling.
+    fn pool_item(&mut self, item_id: u16) -> ItemForms {
+        let mut forms = self.item_forms(item_id).unwrap_or(ItemForms {
+            singular: String::new(),
+            plural: String::new(),
+            article: None,
+        });
+        if forms.singular.is_empty() {
+            forms.singular = item_name(item_id);
+        }
+        forms
     }
 
     /// A server system message composed from the game's own table, one chat
@@ -313,7 +315,7 @@ pub(super) fn handle_trophy_list(
     }
 
     let item_name = item_name(t.item_no);
-    let log_name = sysmes.log_name(t.item_no);
+    let item = sysmes.pool_item(t.item_no);
     let dropper = name_cache
         .get(&t.target_unique_no)
         .cloned()
@@ -327,7 +329,7 @@ pub(super) fn handle_trophy_list(
     // prints nothing in the reference.
     if t.entry == TrophyEntryKind::None && !dropper.is_empty() {
         let mut params = SysMesParams::default();
-        params.items[0] = Some(&log_name);
+        item.fill(&mut params, 0);
         let index = if t.is_container {
             params.strings[1] = Some(&dropper);
             sysmes::treasure::FIND_IN
@@ -376,17 +378,16 @@ pub(super) fn handle_trophy_solution(
     else {
         return;
     };
-    let log_name = pool
-        .item_id(t.slot)
-        .map(|id| sysmes.log_name(id))
-        .unwrap_or_default();
+    let item = pool.item_id(t.slot).map(|id| sysmes.pool_item(id));
 
     let mut params = SysMesParams::default();
-    params.items[0] = Some(&log_name);
+    if let Some(item) = &item {
+        item.fill(&mut params, 0);
+    }
 
     match t.judge {
         TrophyJudge::Pending => {
-            announce_lot(&t, event_tx, sysmes, &log_name);
+            announce_lot(&t, event_tx, sysmes, item.as_ref());
             if let Some(Some(s)) = pool.slots.get_mut(t.slot as usize) {
                 s.winner = t.loot_name.clone();
                 s.winner_lot = t.loot_point.max(0) as u16;
@@ -401,7 +402,7 @@ pub(super) fn handle_trophy_solution(
             return;
         }
         TrophyJudge::Won => {
-            announce_lot(&t, event_tx, sysmes, &log_name);
+            announce_lot(&t, event_tx, sysmes, item.as_ref());
             // Under a Won verdict the client reads LootUniqueNo as a message
             // selector, not an entity id: 0 means the local player won
             // (research/XiPackets/world/server/0x00D3).
@@ -466,13 +467,15 @@ fn announce_lot(
     t: &TrophySolution,
     event_tx: &EventSender,
     sysmes: &mut SysMesResolver,
-    log_name: &str,
+    item: Option<&ItemForms>,
 ) {
     if !t.announces_lot() {
         return;
     }
     let mut params = SysMesParams::default();
-    params.items[0] = Some(log_name);
+    if let Some(item) = item {
+        item.fill(&mut params, 0);
+    }
     if t.judge == TrophyJudge::Won && t.entry_unique_no == 0 {
         emit(event_tx, sysmes, sysmes::treasure::YOU_CAST_LOTS, &params);
         return;
@@ -564,6 +567,34 @@ mod tests {
         let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
         let line = resolver.title_line("Shadenative", 0xCE).unwrap();
         assert_eq!(line.text, "Shadenative's title: New Adventurer");
+    }
+
+    /// The reference printed "You find an x-potion in the Terminal Coffer."
+    /// and "... obtains an x-potion." (lock bundle wn9a, block B8). The item
+    /// DAT gives X-Potion the article "an", which the spelling alone does not.
+    #[test]
+    fn pool_lines_take_the_article_from_the_item_dat() {
+        const X_POTION: u16 = 4120;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let item = resolver.pool_item(X_POTION);
+        let mut line = |index, slot: usize, name| {
+            let mut params = SysMesParams::default();
+            item.fill(&mut params, 0);
+            params.strings[slot] = Some(name);
+            let line = resolver.table()?.message(index, &params)?;
+            Some(chat_lines(&line).remove(0).text)
+        };
+        assert_eq!(
+            line(sysmes::treasure::FIND_IN, 1, "Terminal Coffer").as_deref(),
+            Some("You find an x-potion in the Terminal Coffer.")
+        );
+        assert_eq!(
+            line(sysmes::treasure::OBTAINS_ITEM, 2, "Shadecheck").as_deref(),
+            Some("Shadecheck obtains an x-potion.")
+        );
     }
 
     /// The reference printed both lines in mode 121 with the item name green
