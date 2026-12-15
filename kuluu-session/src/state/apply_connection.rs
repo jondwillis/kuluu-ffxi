@@ -366,7 +366,8 @@ impl SessionState {
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
             AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
-            | AgentEvent::MagicRoutineStart { .. } => false,
+            | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::JobChangeEffectStart { .. } => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
     }

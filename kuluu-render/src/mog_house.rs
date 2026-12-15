@@ -26,12 +26,15 @@ use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 use crate::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
-/// furniture; the Layout editor joins this group when it exists.
+/// furniture and plays the job-change effect; the Layout editor joins this
+/// group when it exists.
 pub struct MogHousePlugins;
 
 impl PluginGroup for MogHousePlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>().add(PlacedFurnitureViewPlugin)
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(PlacedFurnitureViewPlugin)
+            .add(crate::scheduler_runtime::JobChangeEffectPlugin)
     }
 }
 

@@ -220,7 +220,8 @@ pub use self_chat::*;
 // v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
 // v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
-pub const PROTOCOL_VERSION: u32 = 128;
+// v129: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
+pub const PROTOCOL_VERSION: u32 = 129;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3559,6 +3560,13 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
+    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// `player_id` when it sends the request, before the server answers
+    /// (docs/mog-house-job-change-effect-observations-20261214.json).
+    JobChangeEffectStarted {
+        player_id: u32,
+    },
+
     VanaTimeSynced {
         game_time: u32,
     },
@@ -4558,7 +4566,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 128;
+        const VERSION: u32 = 129;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

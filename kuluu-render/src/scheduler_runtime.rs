@@ -35,6 +35,8 @@ pub mod additional_effect;
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
+mod job_change;
+pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]
 mod event_routine_tests;
 #[cfg(not(target_arch = "wasm32"))]
