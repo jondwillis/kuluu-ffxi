@@ -952,12 +952,11 @@
   {
    "family": "npc",
    "scenario": "Smithy Moogle synthetic reforge preview: item detail follows selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.91",
-   "evidence": "artifacts/retrial-2okx-c5c6/smithy/{r,s}_{ref,kuluu}.png; !cs 1058 Metalworks",
+   "evidence": "artifacts/retrial-f6s0-91/{r,s}_kuluu_kuluu.png against artifacts/retrial-2okx-c5c6/smithy/{r,s}_ref.png; Kuluu main 9f849fa7f target/debug/kuluu sha256 36d2ed41c01f653e, --menu-profile baseline --chat-keep-visible, local server slot 0 on JonathaMini8044.lan (synthetic provider, not LSB-produced behaviour); reference half from the 2026-12-12 paired retrial, pin 4cb22de baseline, game 30261102_0; implement-9e1d 2026-12-15",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "List placement and follow-selection now match (card moves Ice brand to Flametongue). Kuluu card omits the weapon stat rows, Lv/jobs and Item Level that the reference shows. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour)."
+   "reason": "Kuluu-only check against the stored reference half: Ice brand and Flametongue cards show the same 11 rows in the same order as the reference (name, type, DMG/Delay, stat lines, skills, Lv.99 jobs, <Item Level:119> with the down arrow); the card sits on the 3-row green list and follows the cursor. The taller chat box comes from the --chat-keep-visible launch seed, not from this row."
   },
   {
    "family": "npc",
