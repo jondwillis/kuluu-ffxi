@@ -535,7 +535,7 @@ pub struct ChatRowBody;
 #[derive(Component, Clone)]
 pub struct ChatRowSpan;
 
-// .agents/skills/retail-observe/references/2026-09-14-chat-windows.md Observed
+// untracked note 2026-09-14-chat-windows.md Observed
 const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
 const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
 const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
@@ -1239,7 +1239,7 @@ fn new_panel_lines(
 }
 
 pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> String {
-    // A blank sender is the "No speaker object displayed" (NS_*) case: retail
+    // A blank sender is the "No speaker object displayed" (NS_*) case: unverified lead, the reference
     // renders the text with no name prefix, keeping the channel's color.
     if sender.is_empty()
         && matches!(
@@ -1289,7 +1289,7 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         | ChatChannel::GameMessage { .. } => text.to_string(),
 
         // Canned emotes arrive fully composed (empty sender); /em free text
-        // arrives as (sender, body) and retail renders "Name body".
+        // arrives as (sender, body) and the reference renders (unverified lead) "Name body".
         ChatChannel::Emote => {
             if sender.is_empty() {
                 text.to_string()
@@ -1304,7 +1304,7 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
 
 const BLANK_ROW: &str = " ";
 
-/// Split one chat line into coloured runs. A line that carries retail's
+/// Split one chat line into coloured runs. A line that carries the reference client's (unverified lead)
 /// per-substitution spans keeps them (the item name in a treasure line renders
 /// green against the channel colour); anything else takes the channel colour
 /// with autotranslate phrases picked out.
@@ -1431,7 +1431,7 @@ fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
         .collect()
 }
 
-// .agents/skills/retail-observe/references/2026-09-14-chat-windows.md Observed
+// untracked note 2026-09-14-chat-windows.md Observed
 const ITEM_NAME_COLOR: Color = Color::srgb(0.65, 1.00, 0.15);
 
 /// Key-item names in log lines: the modal text-body pixel of the reference's
@@ -3234,7 +3234,7 @@ mod tests {
 
     fn drop_line() -> ChatLine {
         // What kuluu's treasure handler emits for s2c 0x0D2, composed
-        // from the retail system-message table.
+        // from the system-message table of the FFXiMain.dll build.
         ChatLine {
             channel: ChatChannel::System,
             sender: String::new(),

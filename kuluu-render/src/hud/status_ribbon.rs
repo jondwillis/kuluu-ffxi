@@ -787,7 +787,7 @@ pub mod timers {
     }
 }
 
-/// Enhanced (non-retail) hover tooltip for the status ribbon: shows the buff's
+/// Enhanced (non-reference) hover tooltip for the status ribbon: shows the buff's
 /// name from the scraped status-effect table when the pointer is over a chip.
 #[cfg(feature = "enhanced-buff-tooltips")]
 pub mod tooltip {

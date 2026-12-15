@@ -189,7 +189,7 @@ fn all_fields() -> impl Iterator<Item = &'static ConfigField> {
 }
 
 /// An entry of the install's menu help table (`ffxi_dat::menu_text`
-/// `MENU_HELP_FILE_ID`, `ROM/165/75.DAT` on the retail-2026-11 install).
+/// `MENU_HELP_FILE_ID`, `ROM/165/75.DAT` on the identified retail-2026-11 install).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HelpEntry(pub u16);
 

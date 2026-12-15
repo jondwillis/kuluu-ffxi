@@ -231,8 +231,8 @@ pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
 }
 
 /// One-line help for the highlighted entry. "Use an item." / "Select an item."
-/// are retail-confirmed (kuluu-5ndh capture); the rest are provisional
-/// retail-style phrasing pending captures (tracked on kuluu-5ndh).
+/// are reference-confirmed (kuluu-5ndh capture); the rest are provisional
+/// provisional phrasing pending captures (tracked on kuluu-5ndh).
 fn root_entry_help(label: &str) -> &'static str {
     // Greyed rows still show a help line in the reference; only observed
     // texts are listed, so unobserved greyed rows stay empty.
@@ -356,8 +356,8 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                     .unwrap_or("Mog Wardrobe")
             }
         ),
-        // Use / Drop wording per .agents/skills/retail-observe/references/2026-09-11-items-window.md;
-        // the move rows have no retail counterpart in that capture's bag layout.
+        // Use / Drop wording per docs/items-window-observations.md;
+        // the move rows have no reference counterpart in that capture's bag layout.
         MenuKind::ItemAction { .. } => match menu::entry_action(kind, cursor, dynamic) {
             Some(DynamicMenuAction::UseItem { .. }) => "Use an item.".to_string(),
             Some(DynamicMenuAction::DropItem { .. }) => ITEM_DROP_HELP.to_string(),
@@ -442,7 +442,7 @@ pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
 const ITEM_TARGET_HINT: &str = "Select target to use item on.";
 
 /// Help-bar title and hint while the Items window's Options box has focus
-/// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+/// (docs/items-window-observations.md).
 const SORT_CONFIRM_HINT: &str = "Sort items?";
 const MOVE_ITEM_HINT: &str = "Select item to move.";
 
@@ -538,7 +538,7 @@ fn root_help_title(label: &str) -> &str {
     }
 }
 
-/// The bar keeps the list's title while the per-item submenu is up (retail:
+/// The bar keeps the list's title while the per-item submenu is up (unverified lead:
 /// `Items | Use an item.`), even though the submenu pane itself says "Item".
 /// The Cast Lot / Pass submenu likewise keeps "Treasure Pool".
 fn help_bar_title(kind: MenuKind) -> &'static str {

@@ -203,7 +203,7 @@ impl MapSubMode {
     }
 }
 
-/// The command submenu rows, in retail order. Confirm on each drills into the
+/// The command submenu rows, in reference order (unverified lead). Confirm on each drills into the
 /// matching submode.
 /// The actions offered for a chosen Wide Scan row, in menu order. The
 /// reference shows them in the side menu in place of the Map commands.
@@ -714,7 +714,7 @@ pub struct WidescanRow {
 /// starts Nonterene (1), Guilerme (5), Bacherume (6). Names come from the entry itself
 /// (server `sName` or the session's zone NPC-name DAT enrichment), then the
 /// local entity keyed on `act_index`, then a generic kind label — except CHAR
-/// entries, which retail hides entirely when unnamed (research/XiPackets
+/// entries, which the reference hides (unverified lead) entirely when unnamed (research/XiPackets
 /// world/server/0x00F4; `widescan_entry_hidden`).
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
     snap.widescan
@@ -1004,7 +1004,7 @@ pub(crate) fn refresh_change_map_catalog(
     calib: Option<ResMut<crate::minimap::retail::MapCalibration>>,
     mut catalog: ResMut<ChangeMapCatalog>,
 ) {
-    // Without the retail map backend there is no catalog to list.
+    // Without the minimap DAT backend there is no catalog to list.
     let (Some(dat_root), Some(mut calib)) = (dat_root, calib) else {
         return;
     };
@@ -1344,7 +1344,7 @@ pub(crate) fn load_viewed_map(
     mut viewed: ResMut<ViewedMap>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    // Change Map previews are retail maps; without that backend none load.
+    // Change Map previews are reference maps; without that backend none load.
     let (true, Some(dat_root), Some(mut calib)) = (map_open(&mode), dat_root, calib) else {
         return;
     };
@@ -2162,7 +2162,7 @@ mod tests {
     fn widescan_unnamed_entries_get_generic_kind_labels() {
         // No name and no local entity (beyond spawn range): npc/mob entries
         // must still be listed and trackable (kuluu-iw58), while an unnamed
-        // CHAR entry is hidden like retail (XiPackets 0x00F4 Type note).
+        // CHAR entry is hidden like the reference (unverified lead) (XiPackets 0x00F4 Type note).
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
@@ -2326,7 +2326,7 @@ mod tests {
         assert_eq!(widescan_entry_focus(&snap, 11), None);
     }
 
-    /// Gated on a retail install (self-skips). Every floor the Change Map list
+    /// Gated on an identified retail-2026 install (self-skips). Every floor the Change Map list
     /// offers must resolve the way `load_viewed_map` resolves it, by indexing
     /// the zone's DLL records, or it previews blank. A player holding every map
     /// key item sees every region the install lists.
@@ -2898,7 +2898,7 @@ mod tests {
             assert_eq!(placed_label(app.world_mut()), "Ailevia");
         }
 
-        /// Event 503's A6 HIDE_HUD is live through the map beat; retail's 0x67 only
+        /// Event 503's A6 HIDE_HUD is live through the map beat; the reference 0x67 only
         /// repositions the event-message boxes and sets CompassDraw
         /// (research/XiEvents/OpCodes/0x0067.md), so both map roots must survive
         /// `apply_hud_hidden` while a plain HUD root hides.

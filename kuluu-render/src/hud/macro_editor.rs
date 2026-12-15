@@ -36,7 +36,7 @@ pub const LINE_EDIT_HELP: &[&str] = &[
 pub const OPTION_COPY: usize = 0;
 pub const OPTION_PASTE: usize = 1;
 pub const OPTION_DELETE: usize = 2;
-/// Unobserved limits (kuluu-next-zdd.8.3): the retail name and line fields.
+/// Unobserved limits (kuluu-next-zdd.8.3): the reference name and line fields.
 pub const NAME_MAX: usize = 8;
 pub const LINE_MAX: usize = 60;
 

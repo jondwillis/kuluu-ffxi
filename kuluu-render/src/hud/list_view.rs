@@ -1,4 +1,4 @@
-//! The paged row list retail's item windows draw: a fixed page of fixed-height
+//! The paged row list the reference item windows draw: a fixed page of fixed-height
 //! rows, a page offset that is state rather than a function of the cursor, and
 //! a scrollbar that reports where in the list the page sits.
 
@@ -14,8 +14,8 @@ use bevy::prelude::*;
 use super::art::ClientDatCellArt;
 use crate::hud::item_ui::theme;
 
-/// Rows one page of a retail item list draws
-/// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+/// Rows one page of a reference item list draws
+/// (docs/items-window-observations.md).
 pub const LIST_ROWS: usize = 10;
 
 /// The icon plate on a list row.
@@ -70,7 +70,7 @@ impl ListViewport {
     }
 }
 
-/// Up/Down in a list: one row, clamped at both ends (retail: Up on the first
+/// Up/Down in a list: one row, clamped at both ends (reference: Up on the first
 /// row and Down on the last stay put).
 pub fn step_cursor(cursor: usize, total: usize, down: bool) -> usize {
     if down {
