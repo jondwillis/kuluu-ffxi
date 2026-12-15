@@ -100,6 +100,8 @@ pub struct DispatchLocals {
     /// A server seed not yet placed on its floor. The reference shows the player on the floor from
     /// the first frame after a zone-in, even when the server's point is above it.
     ground_seed: bool,
+    /// How long the placement has waited for a lift deck height under the player.
+    deck_wait_secs: f32,
     /// The placement has floors only beyond the seed's reach above or below. The reference keeps
     /// the server height and ignores travel until the next placement or zone change.
     floorless_hold: bool,
@@ -2023,7 +2025,19 @@ pub fn dispatch_movement_system(
             locals.ground_seed = false;
             locals.floorless_hold = true;
             locals.grounding_failure = None;
+        } else if matches!(resolution, kuluu_render::dat_mzb::SeedResolution::Floor(_))
+            && locals.deck_wait_secs < DECK_WAIT_SECS
+            && env.elevators.deck_pending(
+                [basis_pos.x, basis_pos.y, basis_pos.z],
+                kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
+            )
+        {
+            // A player placed on a resting lift deck stands on the deck, whose height arrives
+            // with the platform actor. Grounding now would drop it to the pit floor.
+            locals.deck_wait_secs += time.delta_secs();
         } else if let kuluu_render::dat_mzb::SeedResolution::Floor(floor_z) = resolution {
+            locals.deck_wait_secs = 0.0;
+            let floor_z = seed_floor_on_deck(&env.elevators, basis_pos, floor_z);
             locals.ground_seed = false;
             locals.grounding_failure = None;
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
@@ -2385,6 +2399,21 @@ pub fn dispatch_movement_system(
     });
 
     prediction.pos = Vec3::new(final_x, final_y, final_z);
+}
+
+/// The longest a placement waits for the deck under the player before it grounds on the floor.
+const DECK_WAIT_SECS: f32 = 5.0;
+
+/// A player placed on a resting lift deck stands on the deck, not on the floor of the pit under
+/// it, so the placement seed keeps the deck height.
+fn seed_floor_on_deck(
+    elevators: &kuluu_render::elevators::ZoneElevators,
+    placed: Vec3,
+    floor_z: f32,
+) -> f32 {
+    elevators
+        .ride_height([placed.x, placed.y, placed.z])
+        .unwrap_or(floor_z)
 }
 
 /// A rider's feet sit on the lift platform, whatever the walker's column probe
@@ -4800,6 +4829,35 @@ mod tests {
                 .is_some(),
             "the platform at the far floor carries nobody here"
         );
+    }
+
+    #[test]
+    fn placement_on_a_resting_deck_keeps_the_deck_height() {
+        use ffxi_dat::zone_interaction::ZoneInteraction;
+        use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+        const SHAFT: [u8; 4] = *b"@3x0";
+        let mut lifts = ZoneElevators::default();
+        lifts.insert_shaft(Shaft {
+            rect: ZoneInteraction {
+                position: [0.0, -10.0, 0.0],
+                rect_class: 0,
+                orientation: [0.0; 3],
+                size: [4.0, 40.0, 4.0],
+                source_id: ffxi_dat::datid::DatId(SHAFT),
+                dest_id: None,
+                param: 0,
+                terrain_flags: 0,
+                map_id: 0,
+                elevator_bottom_y: 0.0,
+                elevator_top_y: -12.0,
+            },
+            dir: ShaftDir::default(),
+        });
+        lifts.set_height(u32::from_le_bytes(SHAFT), -28.0);
+        let on_deck = Vec3::new(0.0, 0.0, -28.0);
+        assert_eq!(seed_floor_on_deck(&lifts, on_deck, -25.8), -28.0);
+        let outside = Vec3::new(30.0, 0.0, -28.0);
+        assert_eq!(seed_floor_on_deck(&lifts, outside, -25.8), -25.8);
     }
 
     #[test]
