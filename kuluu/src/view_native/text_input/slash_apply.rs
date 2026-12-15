@@ -119,22 +119,34 @@ pub(super) fn apply_slash_outcome(
             echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, text.clone());
             SlashOutcome::Command(AgentCommand::Chat { kind, text })
         }
-        // Only the no-item answer is observed. With an item held, or before the
-        // chat source is current, the command stays silent.
+        // An empty slot answers with a mode 123 line. A held item sends the
+        // message request, and the server reply prints the lines.
         SlashOutcome::LinkshellMessage { slot, line } => {
-            let empty = slash_writers
-                .chat_availability
-                .as_deref()
-                .is_some_and(|source| source.linkshell(slot) == Some(false));
-            let feedback = if empty {
-                CommandFeedback::ModeLine {
+            let source = slash_writers.chat_availability.as_deref();
+            if source.is_some_and(|source| source.linkshell(slot) == Some(false)) {
+                SlashOutcome::Feedback(CommandFeedback::ModeLine {
                     log_mode: 123,
                     text: "No linkshell items equipped.".into(),
-                }
+                })
+            } else if let Some(index) = source.and_then(|source| source.linkshell_index(slot)) {
+                SlashOutcome::Command(match linkshell_message_text(&line) {
+                    Some(text) => AgentCommand::LinkshellSetMessage { index, text },
+                    None => AgentCommand::LinkshellMessage { index },
+                })
             } else {
-                CommandFeedback::Unimplemented { feature: line }
-            };
-            SlashOutcome::Feedback(feedback)
+                return SlashApplyReceipt::default();
+            }
+        }
+        SlashOutcome::LinkshellMake { slot } => {
+            let held = slash_writers
+                .chat_availability
+                .as_deref()
+                .is_some_and(|source| source.linkshell(slot) == Some(true));
+            if held {
+                SlashOutcome::Command(AgentCommand::LinkshellCreatePearl { second: slot == 1 })
+            } else {
+                SlashOutcome::Feedback(CommandFeedback::Silent)
+            }
         }
         outcome => outcome,
     };
@@ -711,9 +723,30 @@ fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance
     rest.kind = next;
 }
 
+/// The text after `set` in a `/linkshellmes set <text>` line. None means the bare form.
+fn linkshell_message_text(line: &str) -> Option<String> {
+    let mut words = line.trim().splitn(3, char::is_whitespace);
+    words.next()?;
+    if !words.next()?.eq_ignore_ascii_case("set") {
+        return None;
+    }
+    Some(words.next().unwrap_or("").trim().to_owned())
+}
+
 #[cfg(test)]
 mod reqlogout_ack_tests {
     use super::*;
+
+    #[test]
+    fn linkshell_message_text_reads_the_set_form() {
+        assert_eq!(linkshell_message_text("/lsmes"), None);
+        assert_eq!(
+            linkshell_message_text("/lsmes set hi there").as_deref(),
+            Some("hi there")
+        );
+        assert_eq!(linkshell_message_text("/lsmes SET x").as_deref(), Some("x"));
+        assert_eq!(linkshell_message_text("/lsmes other"), None);
+    }
 
     /// Starts write one logout-flow intent with their flavor; cancels and
     /// unrelated commands write none.

@@ -20,6 +20,9 @@ impl SelfChatAvailability {
     pub fn linkshell(&self, slot: usize) -> Option<bool> {
         self.0.as_ref()?.linkshell(slot)
     }
+    pub fn linkshell_index(&self, slot: usize) -> Option<u8> {
+        self.0.as_ref()?.linkshell_index(slot)
+    }
     pub fn linkshell_name(&self, slot: usize) -> Option<&str> {
         self.0.as_ref()?.linkshell_name(slot)
     }

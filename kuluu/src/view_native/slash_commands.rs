@@ -1417,6 +1417,10 @@ pub enum SlashOutcome {
         slot: usize,
         line: String,
     },
+    /// The make words. A held shell makes the pearl; otherwise the command is silent.
+    LinkshellMake {
+        slot: usize,
+    },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
     /// A command whose line the client prints itself as it sends.

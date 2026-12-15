@@ -17,6 +17,10 @@ use super::style::{self, space, theme};
 /// The pane's caption.
 const CAPTION: &str = "Casting Time";
 
+/// The reference pane body, 128 by 24 at the 720-line design size (docs/casting-time-geometry-observations.json).
+const PANE_WIDTH: style::Length = style::Length::points(128.0);
+const PANE_HEIGHT: style::Length = style::Length::points(24.0);
+
 /// Owned presentation for [`PreparationGauge`].
 pub struct CastingTimePanePlugin;
 
@@ -76,7 +80,8 @@ fn update_pane(
 
 fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
     let (mut node, background, border) = super::chrome::menu_frame();
-    node.width = space::PANEL_WIDTH.val();
+    node.width = PANE_WIDTH.val();
+    node.height = PANE_HEIGHT.val();
     node.flex_direction = FlexDirection::Row;
     node.align_items = AlignItems::Center;
     node.column_gap = space::PANEL_COLUMN_GAP.times(4.0).val();
