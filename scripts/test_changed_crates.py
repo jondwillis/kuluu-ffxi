@@ -16,10 +16,10 @@ class ChangedCrates(unittest.TestCase):
     def test_no_crate_change_gives_nothing(self):
         self.assertEqual(changed_crates.arguments(["docs/x.md", "scripts/goal", "kuluu"], CRATES), [])
 
-    def test_wide_crates_and_workspace_files_give_the_workspace(self):
+    def test_wide_crates_and_workspace_files_give_the_workspace_unit_tests(self):
         for files in (["kuluu/src/a.rs", "kuluu-snapshot/src/lib.rs"], ["ffxi-proto/src/x.rs"],
                       ["Cargo.lock"], ["vendor/bevy_ui/src/lib.rs"], ["Cargo.toml", "kuluu/src/a.rs"]):
-            self.assertEqual(changed_crates.arguments(files, CRATES), ["--workspace"], files)
+            self.assertEqual(changed_crates.arguments(files, CRATES), ["--workspace", "--lib"], files)
 
     def test_members_come_from_the_workspace_manifest(self):
         self.assertIn("kuluu-render", changed_crates.members())
