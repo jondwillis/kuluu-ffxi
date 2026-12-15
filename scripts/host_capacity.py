@@ -129,6 +129,22 @@ def settings(environment=os.environ):
     }
 
 
+def swap_used_mb():
+    """Swap in use, in MB, or None when the host does not report it. Growth across a build shows memory pressure."""
+    try:
+        with open("/proc/meminfo") as meminfo:
+            fields = dict(line.split(":", 1) for line in meminfo)
+        return (int(fields["SwapTotal"].split()[0]) - int(fields["SwapFree"].split()[0])) // 1024
+    except (OSError, KeyError, ValueError):
+        pass
+    try:
+        text = subprocess.run(["sysctl", "-n", "vm.swapusage"], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    match = re.search(r"used = ([\d.]+)M", text)
+    return round(float(match.group(1))) if match else None
+
+
 def available_memory_mb():
     """Memory the kernel can hand out without swapping: free, inactive, speculative and purgeable pages."""
     try:

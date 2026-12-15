@@ -234,6 +234,15 @@ def target_directory(options, environment):
     return str(Path(environment.get("CARGO_TARGET_DIR") or storage.ROOT / "target").absolute())
 
 
+def host_memory():
+    """Memory readings at the end of a compilation. A failed reading leaves the fields out."""
+    try:
+        import host_capacity
+        return {"available_mb": host_capacity.available_memory_mb(), "swap_mb": host_capacity.swap_used_mb()}
+    except Exception:  # noqa: BLE001 - a reading must never fail the build
+        return {}
+
+
 def record_times(directory, options, environment, waited, ran, *, load_wait=0.0, nice=0, extras=None):
     """Append one line per compilation: how long it waited and how long it held a slot.
 
@@ -241,6 +250,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
     the part spent queued for a slot. `jobs` is "1" for a build that a quiet hold did not admit in time.
     `worktree` and `target` show whether a build reused a warm target. A failed write never fails the build.
     `lane` is "light" for a check or Clippy run that took a light slot.
+    `available_mb` and `swap_mb` are the host's readings when the compilation ended.
     `extras` adds fields. The compiler cache adds `cache_hits`, `cache_misses`, `cache_hit_rate` (null with no
     cacheable crate), `cache_miss_compile_s`, and `fresh_target` (the target directory was empty at the start).
     """
@@ -251,6 +261,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
         "waited_s": round(waited, 1), "load_wait_s": round(load_wait, 1), "slot_wait_s": round(waited - load_wait, 1),
         "ran_s": round(ran, 1), "jobs": environment.get("CARGO_BUILD_JOBS", ""), "nice": nice,
     }
+    entry.update(host_memory())
     entry.update(extras or {})
     try:
         with open(directory / TIMES, "a", encoding="utf-8") as log:
