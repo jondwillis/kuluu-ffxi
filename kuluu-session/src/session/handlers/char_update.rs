@@ -358,7 +358,7 @@ fn cache_entity_kind(
                 existing.trust = trust;
             }
             existing.act_index = head.act_index;
-            existing.heading = positioned_heading(&head, existing.heading);
+            existing.heading = positioned_heading(head, existing.heading);
             existing.spawn_bits |= head.send_flag;
             existing.cutscene_only &= spawned_cutscene_only(op, data);
         })
