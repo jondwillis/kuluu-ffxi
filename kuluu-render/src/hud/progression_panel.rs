@@ -19,7 +19,6 @@ const LIST_WIDTH: Length = Length::points(366.0);
 const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
 const DESCRIPTION_WIDTH: Length = Length::points(330.0);
-const VALUE_INSET: Length = Length::points(130.0);
 const SCROLLBAR_WIDTH: Length = Length::points(6.0);
 /// The cursor row text, sampled from the reference Categories list.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
@@ -305,6 +304,8 @@ fn update_list(
                             list.spawn(Node {
                                 height: ROW_HEIGHT.val(),
                                 flex_shrink: 0.0,
+                                justify_content: JustifyContent::SpaceBetween,
+                                column_gap: space::GUTTER.val(),
                                 ..default()
                             })
                             .with_children(|line| {
@@ -319,11 +320,6 @@ fn update_list(
                                         Text::new(value.clone()),
                                         style::text_font(text_size::SMALL),
                                         TextColor(color),
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            left: VALUE_INSET.val(),
-                                            ..default()
-                                        },
                                     ));
                                 }
                             });
