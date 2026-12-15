@@ -1,0 +1,36 @@
+{
+ "actor": "implement-f3aa-w17",
+ "date": "2026-12-14",
+ "binary": "build/implement-f3aa/batch6/kuluu sha256 bef2a7e1293125fe, main da77a1767, baseline profile",
+ "host": "Mac mini, 8 cores, load averages 17 to 56 during the run (other builds)",
+ "server": "local slot 0, character Shadenative (charid 8) restored by UPDATE and read back",
+ "kuluu-next-0x8c.12": {
+  "recipe": "WAR1 hp 40, West Ronfaure, !mobhere 17186849, updateEnmity(player), !hp 1",
+  "kuluu_own_death": [
+   {"mode": 29, "text": "The Wild Rabbit misses Shadenative."},
+   {"mode": 38, "text": "Shadenative was defeated by the Wild Rabbit."},
+   {"mode": 28, "text": "The Wild Rabbit hits Shadenative for 2 points of damage."}
+  ],
+  "reference": "docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json: defeat (38) then killing hit (28)",
+  "result": "order equals the reference: matched"
+ },
+ "kuluu-next-f6s0.98": {
+  "fixture": "moghouse=8, zone 230, Mog menu > Change Jobs > Main Job > Warrior (from Corsair), 10 s capture_burst on the key connection, 9.4 fps under load",
+  "timeline_client_clock_s": {"pick_enter": 1.0, "fade_out_begins": 2.4, "hidden": "3.1 to 5.5", "fade_in_visible": "5.8 to 6.5"},
+  "seen": "ground ring, light pillar, bubbles, player hidden, job changed to WAR (server mjob 1)",
+  "total_from_pick_s": 5.3,
+  "reference_total_s": "4.6 to 6",
+  "differs": "Moogle stays above the player's head; the reference floats it down in front of the fireplace while the player is hidden and back at fade-in",
+  "result": "different (Moogle motion gap)"
+ },
+ "kuluu-next-f6s0.18.69": {
+  "fixture": "zone 230, key item 1052, sayItWithAHandbagCS=1, Kipopo 17719381, Show the torn patches, That'd be greataru!",
+  "load": "16.9 to 18.2 during the measurement (about 2.2 per core)",
+  "timeline_client_clock_s": {"enter": 1.0, "fade_out_begins": 2.07, "black": "2.97 to 4.5", "fade_in_ends": 5.7},
+  "from_enter_s": {"fade_out_begins": 1.1, "black_reached": 2.0, "black_ends": 3.5, "fade_in_ends": 4.7},
+  "reference_from_enter_s": {"fade_out_begins": 1.3, "black_reached": 2.24, "black_ends": 3.5, "fade_in_ends": 4.6},
+  "event_end": "one cutscene session opened and closed; charvar sayItWithAHandbagCS = 2",
+  "result": "within the 0.9 tolerance"
+ },
+ "frames": "build/implement-f3aa-w17 (private, not committed)"
+}

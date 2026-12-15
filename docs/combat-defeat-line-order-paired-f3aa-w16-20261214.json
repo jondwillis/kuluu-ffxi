@@ -1,0 +1,72 @@
+{
+ "bead": "kuluu-next-0x8c.12",
+ "actor": "implement-f3aa-w16",
+ "date": "2026-12-14",
+ "setup": "Local slot 1, West Ronfaure (-355,-59.9,440). Reference Shadecheck (char 7) and Kuluu Shadenative (char 8), UPDATE to WAR1 (mjob 1, mlvl 1, hp 40), gmlevel 5. Kuluu built from main 50623540e (debug). Reference pin 4cb22de baseline. Reference Config > Misc. Damage Display read as Both (underlined) before the trial; the fresh local server carried that setting.",
+ "recipe": "!mobhere <id>; !exec GetMobByID(<id>):updateEnmity(player); !hp 1 (sent from the dying character's own client). Wild Rabbit ids 17186849 and 17186856.",
+ "reference_own_death": [
+  {
+   "mode": 129,
+   "text": "Shadecheck's evasion skill rises 0.3 points."
+  },
+  {
+   "mode": 38,
+   "text": "Shadecheck was defeated by the Wild Rabbit."
+  },
+  {
+   "mode": 28,
+   "text": "The Wild Rabbit hits Shadecheck for 2 points of damage."
+  }
+ ],
+ "reference_other_pc_death_seen_by_reference": [
+  {
+   "mode": 40,
+   "text": "The Tunnel Worm hits Shadenative for 2 points of damage."
+  },
+  {
+   "mode": 41,
+   "text": "The Tunnel Worm misses Shadenative."
+  },
+  {
+   "mode": 44,
+   "text": "Shadenative was defeated by the Tunnel Worm."
+  },
+  {
+   "mode": 40,
+   "text": "The Tunnel Worm hits Shadenative for 2 points of damage."
+  }
+ ],
+ "kuluu_own_death": [
+  {
+   "mode": 28,
+   "text": "The Tunnel Worm hits Shadenative for 2 points of damage."
+  },
+  {
+   "mode": 29,
+   "text": "The Tunnel Worm misses Shadenative."
+  },
+  {
+   "mode": 28,
+   "text": "The Tunnel Worm hits Shadenative for 2 points of damage."
+  },
+  {
+   "mode": 38,
+   "text": "Shadenative was defeated by the Tunnel Worm."
+  }
+ ],
+ "kuluu_other_pc_death_seen_by_kuluu": [
+  {
+   "mode": 40,
+   "text": "The Wild Rabbit hits Shadecheck for 2 points of damage."
+  },
+  {
+   "mode": 44,
+   "text": "Shadecheck was defeated by the Wild Rabbit."
+  }
+ ],
+ "result": "The 2026-11-28 observation holds with Damage Display Both. The reference logs the defeat line (mode 38 own, 44 other) before the killing hit line, for the own character and for another character. Kuluu logs the killing hit first. Modes and texts are equal.",
+ "reference_packet_tap": "Second reference death with tap ids 0x028 and 0x029 and payload: the killing 0x028 decoded as message 1, value 1 with no proc or react block. The ring repeated each record across frames and no defeat 0x029 payload was isolated, so the datagram composition of the defeat message is unverified. Kuluu prints in arrival order and shows the hit first, so the defeat message is assumed to arrive after the 0x028 in the same datagram.",
+ "fix": "kuluu-session defeat_messages_first moves a datagram's defeat messages (id 97) ahead of its first 0x028 packet before the sub-packets apply.",
+ "status": "fix built (cargo check -p kuluu-session passed; unit test defeat_messages_first not yet run). The Kuluu binary rebuild starved of a build slot for over 60 minutes, so the Kuluu recheck is pending.",
+ "frames": "build/implement-f3aa-w16 (private, not committed)"
+}

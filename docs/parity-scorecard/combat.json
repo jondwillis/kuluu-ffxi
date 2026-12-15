@@ -1480,12 +1480,11 @@
   {
    "family": "combat",
    "scenario": "Defeat line order against the killing hit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.12",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json (reference half) and docs/kuluu-only-checks-f3aa-w17-20261214.json (Kuluu half, batch 6 build)",
    "identity": "november",
-   "reason": "When a monster defeats the player, the reference prints the defeat line before the killing hit line; Kuluu prints the hit line first. A player-kills-monster trial (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json) prints hit then defeat in both clients and does not cover this case.",
-   "reason_class": "needs-fix"
+   "reason": "Fixed in 928d7fae9. Kuluu now prints the defeat line before the killing hit line, as the reference does."
   },
   {
    "family": "combat",

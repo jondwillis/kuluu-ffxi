@@ -399,11 +399,11 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.98",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g",
-   "reason_class": "needs-fix",
-   "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation. Still not implemented in Kuluu (2026-12-14).",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.24.23",
+   "evidence": "docs/mog-house-job-change-effect-observations-20261214.json (reference) and docs/kuluu-only-checks-f3aa-w17-20261214.json (Kuluu, batch 6 build)",
+   "reason_class": "undecided",
+   "reason": "Kuluu now plays the job-change effect (ring, light pillar, bubbles, player hidden about 3 s, fade-in, total about 5.3 s from the pick; reference 4.6-6 s). The apparent Moogle float-down is likely occlusion: routine 5038 has no actor motion and the server sends none; the whole Moogle shows only while the player is faded out (docs/mog-house-job-change-moogle-motion-20261215.json). Kuluu frames the Mog House camera higher and farther back. Undecided until a live reference check with the Moogle in full view.",
    "identity": "november"
   },
   {

@@ -2425,6 +2425,7 @@ impl SessionState {
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
+            | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
@@ -2927,6 +2928,12 @@ pub enum AgentEvent {
         key: [u8; 4],
         zone_id: u16,
         zone_dat: bool,
+    },
+
+    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// player. The session sends it with the c2s 0x100 request, not on the server reply.
+    JobChangeEffectStart {
+        player_id: u32,
     },
 
     /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on
@@ -3811,6 +3818,12 @@ pub enum AgentCommand {
     /// A server-driven event has no levels, so this ends it exactly as
     /// [`AgentCommand::EndEvent`] does.
     EndEventBack,
+
+    /// A fresh press of the event cancel input while no event frame is shown:
+    /// Escape without Ctrl or Alt, or the pad Cancel function. The running
+    /// event decides after its next actor pass whether the press cancels it.
+    /// Specification: `docs/event-cancel-input-implement-0013-w43-20261212.json`.
+    EventCancelInput,
 
     EndEventChoice {
         event_id: u32,

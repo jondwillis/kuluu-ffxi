@@ -1,0 +1,57 @@
+{
+  "bead": "kuluu-next-f6s0.24.23",
+  "date": "2026-12-15",
+  "actor": "implement-f3aa-r4",
+  "status": "partial: static reading and re-measured existing reference frames; the live off-axis trial was not run (coordinator wrap-up)",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "effect_dat": "build/game-installs/30261102_0/ROM/16/100.DAT (file 5038, 53760 bytes, directory jobc)",
+    "host": "Mac mini (JonathaMini8044.lan)",
+    "frames_source": "burst captures c000-c059.xif and cap/times.json in build/implement-f3aa-r2/cap (actor implement-f3aa-r2, 2026-12-14, baseline profile, 1280x720, fps divisor 2, own Mog House zone 230, Shadecheck charid 7); untracked",
+    "kuluu_frames": "build/implement-f3aa-w17/jc1_montage.png (Kuluu batch 6 sha256 bef2a7e1293125fe, baseline profile); untracked"
+  },
+  "question": "What moves the Moogle during the job-change effect, with what path and timing?",
+  "static_reading": {
+    "tool": "Kuluu's own chunk walk and stage layout (ffxi-dat scheduler parser layout; dump script build/implement-f3aa-r4/dump.py) and ffxi-dat example effect-generators",
+    "main_stage_opcodes_in_order": ["0x01", "0x1f", "0x07", "0x2e", "0x02 g001", "0x0b sound 6017", "0x2a colour 80808080", "0x02 g002", "0x02 g003", "0x02 g000", "0x02 g010", "0x0a sound 8243", "0x02 g006", "0x02 g007", "0x02 g009", "0x02 g008", "0x02 g004", "0x29 colour 80808000 (alpha 0)", "0x29 colour 80808080", "0x00 end"],
+    "motion_stages_present": "none: no motion (0x05), model translation (0x0c), model rotation (0x0d), follow-points (0x27), actor rotation, turn-toward or knockback stage",
+    "stages_aimed_at_target": "only the sound 6017 (0x0b, target-sited) and the target colour set to 80808080 (0x2a, duration 0: the Moogle stays fully opaque)",
+    "generators": "g000-g003 attach to the target actor, g004 and g006-g010 to the source actor, g005 (not started by main) to none. None of them carries an actor-moving field; the meshes mog1-mog5 are quads, a ring and pillar shapes (bounds at most 1 unit), not a Moogle model",
+    "conclusion": "The routine data does not move the Moogle."
+  },
+  "frame_measurement": {
+    "method": "Centroid of the Moogle's orange pompom pixels (R>200, 110<G<190, B<60, R-G>60) in screen box x 560-740, y 200-340, per burst frame; script build/implement-f3aa-r4/pompom.py",
+    "camera": "fixed (fireplace and both name labels do not move across the burst)",
+    "pompom_y_px": {
+      "before_effect_frames_0_to_20": "251 to 260",
+      "player_hidden_frames_37_to_52": "253 to 262",
+      "after_reappearance_frames_53_to_59": "251 to 258"
+    },
+    "pompom_x_px": "604 to 680 in all phases; the same sequence of positions repeats about every 11 frames (about 1.1 s), before, during and after the effect",
+    "moogle_label": "the 'Moogle' name label stays at the same screen place in every frame",
+    "occlusion": "Before and after the effect the player's head and body hide the Moogle's body, so only its head, pompom and a wing show beside the player's head. While the player is faded out (about 3.9 to 5.4 s on the burst clock), the whole Moogle shows in front of the fireplace."
+  },
+  "finding": {
+    "owner": "none: no routine key and no server packet moves the Moogle. The earlier record already found the entity position, MogMotionId, SpawnFlags and Render.Flags unchanged during the effect",
+    "path": "none: the Moogle's head height on screen stays within about 10 px through the whole effect, and its sway cycle continues unchanged",
+    "timing": "not applicable",
+    "explanation": "The reported 'floats down in front of the fireplace and returns to the head position' is the Moogle's body becoming visible while the player is faded out, and hidden again when the player fades back in. The Moogle keeps its idle float and turn loop (about 1.1 s per cycle in screen x) throughout.",
+    "confidence": "high for 'no translation' at this camera, from a fixed-camera burst with a vertical spread of 11 px; not yet checked with the Moogle unoccluded before the effect"
+  },
+  "expected_kuluu_output": {
+    "moogle": "Stays at its server position and keeps its idle loop through the effect. Kuluu needs no Moogle motion for this effect.",
+    "player": "Unchanged from the landed effect: fade out, hidden, fade in, so the Moogle behind the player becomes visible during the hidden phase.",
+    "target": "The routine's target should stay the house Moogle, because sound 6017 and generators g000-g003 are sited on the target."
+  },
+  "difference_from_kuluu": {
+    "kuluu": "docs/kuluu-only-checks-f3aa-w17-20261214.json (branch implement-f3aa-w17): 'Moogle stays above the player's head'. In jc1_montage.png the Kuluu camera is higher and farther back than the reference camera, so the Moogle shows above the player's head instead of behind it.",
+    "moogle_motion": {"status": "no difference expected: both clients leave the Moogle in place; the needs-fix premise of the Bead does not hold, pending the next check"},
+    "camera_framing": {"status": "different", "reason_class": "undecided", "note": "Mog House camera distance and height differ; see docs/mog-house-camera-paired-observations-20261203-w53.json before opening a new Bead"}
+  },
+  "uncertain": [
+    "Not confirmed live with a camera that shows the whole Moogle before the effect starts (off-axis view, rotate the camera about 20 degrees with Arrow Left/Right).",
+    "The actor's render position (separate from the entity position) was not sampled; the frame measurement covers it only at the head and pompom."
+  ],
+  "next_check": "Reserve a reference slot, take a local server, stage Shadecheck (charid 7) with moghouse=7 and pos_zone=230 by UPDATE, rotate the camera so the Moogle is beside the player, burst-capture the job pick at about 10 Hz for 7 s, and confirm the Moogle's full silhouette keeps the same screen height before, during and after the hidden phase. Restore by UPDATE."
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.55",
+  "scope": "Reference owner of the whole-HUD hide during events: the writer and readers of byte +0x48 of the object at [0x10579384], the UI of window objects 0x104e3308/0x104e330c, and live order of event start, 0x67, hide, camera cut, 0x68 and event end.",
+  "identities": {
+    "reference_pin": "4cb22de (reference/xi-on-anything)",
+    "game": "30261102_0",
+    "kuluu_head_at_observation": "865066695",
+    "host": "JonathaMini8044.lan (Mac mini)",
+    "actor": "implement-f3aa-r3",
+    "profile": "baseline (reference/xi-on-anything/build/milestone-evidence/launches/baseline-mjttyqwt/runtime/reference-profile.json)",
+    "server": "ephemeral local LSB server, slot 1 (local-server:1), ports 57441/57440/57011; released after the trial",
+    "control_port": 54320,
+    "reference_pid": 79449
+  },
+  "fixture": {
+    "account": "local-slot copy of xssv3ref1114 (credentials stay in build/implement-f3aa-r3/ref-login.json, not in Git)",
+    "character": "Surveythrr",
+    "zone": "235 (Bastok Markets) after GM !zone 235",
+    "restore": "local server removed at release; no shared-server state changed"
+  },
+  "probes": {
+    "ev": "u8 0x10488ff8 (event-running flag; cleared by event end 0x100ae3f0)",
+    "w67": "u8 0x10489179 (set by 0x67, cleared by 0x68; no direct reader)",
+    "cam": "u8 0x10489130 (written by event camera-mode setter 0x100a8cc0; stayed 0 in every run, so not a camera-lock indicator)",
+    "cst": "u8 [0x1066803c]+0xd (compass fade state)",
+    "hide": "u8 [[0x10579384]+0x48] (rem4line enable byte = whole-HUD hide)",
+    "hide2": "u8 [[0x10579388]+0x48] (rem4li2 enable byte)",
+    "sampler": "build/implement-f3aa-r3/sampler.py and sampler2.py, about 20 ms poll plus Lua latency, one JSON line per change; t is host epoch seconds"
+  },
+  "static_findings": {
+    "window_objects": "f_10166640 (UI setup) builds [0x10579384] with ctor 0x10137d50, vtable 0x10334a50, menu name 'menu    rem4line' (0x10370924), and [0x10579388] with ctor 0x10137dc0, vtable 0x10334aa0, menu name 'menu    rem4li2' (0x10370938). [0x104e3308] is a window controller (ctor 0x10127be0 -> 0x10127c20) that wraps rem4line at +0x30; [0x104e330c] wraps rem4li2. These are the two event message windows.",
+    "enable_setter": "0x10137c70(enable, x, y) on a message-window object writes enable at +0x48, X at +0x4a, Y at +0x4c; a negative coordinate is a percent-scaled screen position. Every caller writes both rem4line and rem4li2. So the 'whole-HUD hide' byte is the rem4line narration-window enable, not a separate HUD flag. This corrects the d933 note that neither 0x67 nor 0x68 writes +0x48.",
+    "writers": [
+      {
+        "site": "0x67 handler 0x100b79c0",
+        "effect": "enable=1, position from operand words 1 and 3; sets 0x10489179=1; width 5"
+      },
+      {
+        "site": "0x68 handler 0x100b7a20",
+        "effect": "enable=0, position 0,0; clears 0x10489179; width 1"
+      },
+      {
+        "site": "event end f_100ae3f0 (0x100ae8ee)",
+        "effect": "enable=0; the same function clears 0x10488ff8 (0x100ae82b)"
+      },
+      {
+        "site": "zone-in init f_10094190 (0x1009530d)",
+        "effect": "enable=1 at position 0,0 when the stored zone-in EventNum (0x00A offset 0x62, copied by f_100fae40) is nonzero and the EventMode low byte (0x00A offset 0x66) has bit 0x80 set; also sets 0x104871a4=1, 0x10489179=1, 0x10488ff8=1 and calls the camera-mode setter 0x100a8cc0(0)"
+      },
+      {
+        "site": "event message formatter f_100c1650 (from f_100c33d0 via singleton f_100bd760)",
+        "effect": "text control code 0x02 stores an X word (0x1048ab60); code 0x03 stores a Y word (0x1048ab62) and calls the setter with enable=1 at (X,Y), so a placed message line enables both windows and the hide"
+      },
+      {
+        "site": "game-mode handler f_10014ad0 (0x10014b8a), 'menu    chdummy' path",
+        "effect": "enable=0"
+      }
+    ],
+    "readers": "Predicate 0x1015f2b0 (true while rem4line enable is set) gates many UI paths: f_10150880, f_101267f0, f_10158f90, f_1015f2d0, f_10160c70, f_10163cb0, f_101a49b0, f_101af5e0, f_101b1630, f_10240db0 and the compass tick f_102203a0. The per-window draw f_10118c60 (called at 0x10160cf9) skips every window except rem4line's own window and windows with flag 0x40 at +0x34 while it is set. f_10160d60 also checks it.",
+    "behavior": "While rem4line is enabled the client draws only the event message windows, as frameless text at the script-placed position, and suppresses every other window (compass, clock, chat log, party, network, status icons). Enabling happens by 0x67, by a zone-in event whose mode has bit 0x80, and by message control code 0x03; disabling happens by 0x68, by event end, and by the chdummy game-mode path. A camera lock alone does not enable it."
+  },
+  "inputs": [
+    {
+      "run": "ev0",
+      "trigger_t": 1797303737.401,
+      "input": "GM chat '!exec player:startEvent(0)' in zone 235; Enter presses to advance",
+      "static_scan": "0x67 reached at camera mode 0 (no lock), 0x68 reached under camera lock"
+    },
+    {
+      "run": "ev7",
+      "trigger_t": 1797303907.464,
+      "input": "GM chat '!exec player:startEvent(7)'; no 0x67 in the script, 0x68 under camera lock (scan min_steps 6)"
+    },
+    {
+      "run": "ev7c",
+      "trigger_t": 1797304305.072,
+      "input": "w67 sentinel 2 written to 0x10489179 before the start (mutates a byte with no direct reader), then '!exec player:startEvent(7)' and 39 Enter presses to the end"
+    }
+  ],
+  "samples": {
+    "ev0": [
+      {
+        "t": 1797303734.521,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0,
+        "cst": 3,
+        "hide": 0,
+        "hide2": 0
+      },
+      {
+        "t": 1797303743.142,
+        "w67": 0,
+        "ev": 1,
+        "cam": 0,
+        "cst": 4,
+        "hide": 0,
+        "hide2": 0
+      },
+      {
+        "t": 1797303743.583,
+        "w67": 0,
+        "ev": 1,
+        "cam": 0,
+        "cst": 0,
+        "hide": 0,
+        "hide2": 0
+      },
+      {
+        "t": 1797303786.391,
+        "cst": 0,
+        "hide": 1,
+        "hide2": 1,
+        "ev": 1,
+        "w67": 1,
+        "cam": 0
+      },
+      {
+        "t": 1797303865.061,
+        "cst": 0,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797303867.431,
+        "cst": 2,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797303867.794,
+        "cst": 3,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      }
+    ],
+    "ev7": [
+      {
+        "t": 1797303904.603,
+        "cst": 3,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797303913.641,
+        "cst": 4,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797303914.182,
+        "cst": 0,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 0,
+        "cam": 0
+      }
+    ],
+    "ev7c": [
+      {
+        "t": 1797304302.371,
+        "cst": 3,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 2,
+        "cam": 0
+      },
+      {
+        "t": 1797304308.087,
+        "cst": 4,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 2,
+        "cam": 0
+      },
+      {
+        "t": 1797304308.84,
+        "cst": 0,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 2,
+        "cam": 0
+      },
+      {
+        "t": 1797304310.741,
+        "cst": 0,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 1,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797304421.926,
+        "cst": 1,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797304422.047,
+        "cst": 2,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      },
+      {
+        "t": 1797304422.565,
+        "cst": 3,
+        "hide": 0,
+        "hide2": 0,
+        "ev": 0,
+        "w67": 0,
+        "cam": 0
+      }
+    ]
+  },
+  "frames": {
+    "root": "/Volumes/Kuluu/src/kuluu/build/implement-f3aa-r3/ref/",
+    "idle_ref.png": "before events: compass, clock, chat log, party, network and status icons shown",
+    "ev0_21_ref.png": "capture start 785.04 (~0.7 s to land): event running, world camera, compass and clock already hidden, chat collapsed, party, network and status icons shown",
+    "ev0_22_ref.png": "capture start 786.88, after hide=1 at 786.391: cutscene camera, whole HUD gone, nameplate only",
+    "ev0_50_ref.png": "0x67 mode: frameless narration text placed mid-left over the scene, no HUD",
+    "ev0_75_ref.png": "after 0x68 at 865.061 (hide=0, event still running): black fade, chat log (Window 2) expanded, party and network back; compass, clock and status icons hidden",
+    "ev0_76_ref.png": "after event end 867.431: compass, clock, status icons, chat, party and network shown",
+    "ev7_12_ref.png": "event 7 fade: status icons, network and party shown; compass and clock hidden",
+    "ev7_now_ref.png": "event 7 camera-locked dialogue in rem4li2 framed page: chat dialogue, party, network shown; compass, clock, status icons hidden",
+    "ev7_adv_ref.png": "event 7 camera-locked dialogue, chat log expanded: party and network shown; whole HUD not hidden",
+    "ev7c_3_ref.png": "event 7 rerun before 0x68: world camera, chat collapsed, party and network shown",
+    "ev7c_4_ref.png": "~0.8 s after 0x68 cleared the w67 sentinel at 310.741: camera already cut to the cutscene shot during a fade-in; party, network and collapsed chat shown",
+    "ev7c_5_ref.png": "cutscene camera, camera locked: party, network and collapsed chat shown; compass, clock and status icons hidden",
+    "ev7_adv2_ref.png": "after event 7 end: full HUD back",
+    "frame_logs": [
+      "ev0.frames.jsonl",
+      "ev7.frames.jsonl",
+      "ev7c.frames.jsonl"
+    ]
+  },
+  "findings": [
+    "Owner: the whole-HUD hide is the enable byte of the event narration window rem4line ([0x10579384]+0x48, mirrored on rem4li2), written by 0x10137c70. It is not a camera-lock or event-running state.",
+    "Event 0 order: event start 743.142 (ev 0->1, compass fades out at once) -> 43 s of dialogue with partial HUD -> 0x67 at 786.391 sets w67, hide and hide2 together, in the same window as the camera cut -> 0x68 at 865.061 clears all three while the event still runs and the partial HUD (chat, party, network) returns -> event end 867.431 clears ev and the compass fades in.",
+    "Event 7 (0x68 under a camera lock, no 0x67): hide stayed 0 through the whole event; 0x68 ran at 310.741, 2.65 s after start, and cleared the w67 sentinel; the camera cut followed within about 0.8 s. With the camera locked, party, network and chat log stayed shown and only compass, clock and status icons were hidden.",
+    "A camera lock alone never hides the whole HUD in the reference; compass and clock hiding at event start follows the event-running state (Finding 1 of the earlier d933 run, not redone here)."
+  ],
+  "differences": [
+    {
+      "id": "D1",
+      "row": "Whole-HUD hide on 0x67, restored by 0x68 and event end",
+      "status": "matched-equivalent",
+      "reason_class": null,
+      "note": "Kuluu ffxi-event OP_HIDE_HUD/OP_SHOW_HUD push EventCue::HudHide and kuluu-render cutscene.rs apply_cutscene_hud_hide applies it; CutsceneMode::end resets at event end. Same triggers as the reference writer for these two opcodes."
+    },
+    {
+      "id": "D3",
+      "row": "Camera lock alone does not hide the whole HUD",
+      "status": "matched in baseline",
+      "reason_class": null,
+      "note": "BaselineEventHudPlugin selects EventHudDefault::Shown; HiddenWhileCameraLocked is the non-baseline default and has no reference counterpart."
+    },
+    {
+      "id": "D4",
+      "row": "Zone-in event with EventMode bit 0x80 enables the narration windows and hides the whole HUD from zone-in",
+      "status": "different (static evidence)",
+      "reason_class": "needs-fix",
+      "note": "Kuluu begins the zone-in event (kuluu-session keepalive begin_server_event with ev.event_mode) but nothing reads mode bit 0x80. A live zone-in case with the bit set is still needed for frames."
+    },
+    {
+      "id": "D5",
+      "row": "Message control code 0x03 places the line and enables the narration windows (whole-HUD hide)",
+      "status": "different (static evidence)",
+      "reason_class": "needs-fix",
+      "note": "Kuluu ffxi-dat dmsg.rs decode skips CC_SET_X/CC_SET_Y operands and drops the placement and the enable. A live event whose text carries code 0x03 outside a 0x67 block is still needed."
+    },
+    {
+      "id": "D6",
+      "row": "Frameless placed narration text while hidden",
+      "status": "not compared here",
+      "reason_class": null,
+      "note": "Reference frame ev0_50_ref.png; presentation owner is kuluu-next-f6s0.18.30 (closed)."
+    }
+  ]
+}

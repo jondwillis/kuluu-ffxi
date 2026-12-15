@@ -659,6 +659,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             kind,
             file_num,
         }),
+        AgentEvent::JobChangeEffectStart { player_id } => {
+            Some(wire::ViewerEvent::JobChangeEffectStarted { player_id })
+        }
         AgentEvent::VanaTimeSynced { game_time } => {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }
