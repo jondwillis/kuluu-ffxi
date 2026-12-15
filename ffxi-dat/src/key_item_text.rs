@@ -34,6 +34,7 @@ const STRING_PREFIX_LEN: usize = 28;
 const FIELD_ID: usize = 0;
 const FIELD_CATEGORY: usize = 1;
 const FIELD_NAME: usize = 4;
+const FIELD_PLURAL: usize = 5;
 const FIELD_DESCRIPTION: usize = 6;
 
 /// Rows with id 0 are column headers and list separators, not key items.
@@ -65,6 +66,9 @@ pub struct KeyItemText {
     pub section: Option<u8>,
     /// The in-text name, as the game writes it mid-sentence ("job gesture: warrior").
     pub name: String,
+    /// The in-text plural ("moglophones II"), as the table's column after the name.
+    /// Empty when the row carries none.
+    pub plural: String,
     /// Lines split at the table's explicit newlines; a leading empty line is kept.
     pub description: Vec<String>,
 }
@@ -199,6 +203,7 @@ pub fn parse_key_item_text(dat_bytes: &[u8]) -> Result<KeyItemTextTable, KeyItem
                 category,
                 section: None,
                 name,
+                plural: text(entry, FIELD_PLURAL).unwrap_or_default(),
                 description: description.split('\n').map(str::to_string).collect(),
             },
         );
@@ -396,6 +401,7 @@ mod tests {
             category,
             section: None,
             name: String::new(),
+            plural: String::new(),
             description: Vec::new(),
         };
         assert_eq!(row(1).article(), Some("the"));

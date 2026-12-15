@@ -11,8 +11,8 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME,
-    MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_KEY_ITEM_PLURAL, MARKER_LINE_STRING, MARKER_NUM,
+    MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -2801,8 +2801,13 @@ fn frame_to_dialog(
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
-    let markers =
-        [MARKER_ITEM, MARKER_KEY_ITEM, MARKER_KEY_ITEM_ARTICLED].map(|m| format!("{{{m}:"));
+    let markers = [
+        MARKER_ITEM,
+        MARKER_KEY_ITEM,
+        MARKER_KEY_ITEM_ARTICLED,
+        MARKER_KEY_ITEM_PLURAL,
+    ]
+    .map(|m| format!("{{{m}:"));
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
@@ -3215,6 +3220,23 @@ impl ItemWording {
         })
     }
 
+    /// A key item's plural name as the install writes it ("moglophones II").
+    /// A row without one is logged and left unresolved, never printed empty.
+    pub fn key_item_plural_name(&self, key_item_id: u16) -> Option<String> {
+        let plural = self
+            .key_item_table()
+            .get(key_item_id)
+            .map(|row| row.plural.clone())
+            .filter(|name| !name.is_empty());
+        if plural.is_none() {
+            tracing::warn!(
+                key_item_id,
+                "key item has no plural name; tag left unresolved"
+            );
+        }
+        plural
+    }
+
     /// A key item's name as the install writes it in a line ("job breaker"),
     /// else the scraped display name.
     pub fn key_item_name(&self, key_item_id: u16) -> Option<String> {
@@ -3409,6 +3431,9 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
         Some(format!("{article} {name}"))
     });
+    let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
+        items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
+    });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
         items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
     });
@@ -3533,8 +3558,9 @@ pub fn spanned_entity_names(
 ) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 5] = [
+    const MARKERS: [(&str, SpanKind); 6] = [
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
+        (MARKER_KEY_ITEM_PLURAL, SpanKind::KeyItem),
         (MARKER_KEY_ITEM_ARTICLED, SpanKind::KeyItem),
         (MARKER_ITEM, SpanKind::Item),
         (MARKER_ITEM_LOG, SpanKind::Item),
@@ -3580,6 +3606,9 @@ pub fn spanned_entity_names(
                 _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => {
                     let (article, name) = items.articled_key_item(id)?;
                     (Some(article), name)
+                }
+                _ if open.contains(MARKER_KEY_ITEM_PLURAL) => {
+                    (None, items.key_item_plural_name(id)?)
                 }
                 SpanKind::KeyItem => (None, items.key_item_name(id)?),
                 _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
@@ -7153,6 +7182,7 @@ pub(crate) mod tests {
             category: 2,
             section: None,
             name: "chocobo license".to_string(),
+            plural: String::new(),
             description: Vec::new(),
         };
         ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
@@ -7165,6 +7195,7 @@ pub(crate) mod tests {
             category: 1,
             section: None,
             name: name.to_string(),
+            plural: String::new(),
             description: Vec::new(),
         };
         ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
@@ -7527,6 +7558,35 @@ pub(crate) mod tests {
         assert!(male.starts_with("Hey, mister. You look like"), "{male}");
         assert!(greeting(Some(7)).starts_with("Hey, lady. You look"));
         assert!(greeting(None).starts_with("Hey, [mister/lady]. You look"));
+    }
+
+    /// The Pilgrim Moogle's Gaol line (zone 247 entry 12230 of the November
+    /// build) opens with a plural key-item tag. The reference prints
+    /// "Moglophones II" there; Kuluu dropped the tag and printed no name.
+    #[test]
+    fn installed_gaol_line_names_the_plural_key_item() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let mut session = DialogSession::new(Some(root.clone()), "Zeid".into());
+        let (text, _) = session.zone_chat_text(247, 12230, &[]).expect("gaol line");
+        assert!(text.contains("{KeyItemPlural:0}"), "{text}");
+        let wording = ItemWording::new(Some(root));
+        let line =
+            substitute_entity_names(ffxi_event::clean_display(&text, &[]), &[3234], &wording);
+        assert!(
+            line.starts_with("Moglophones II are designed to withstand"),
+            "{line}"
+        );
+        let spans = spanned_entity_names(&text, &[3234], &wording);
+        assert_eq!(spans[0].text, "Moglophones II");
+        assert_eq!(spans[0].kind, ffxi_dat::sysmes::SpanKind::KeyItem);
     }
 
     #[test]

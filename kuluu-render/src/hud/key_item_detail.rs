@@ -75,6 +75,7 @@ mod tests {
                 category: 2,
                 section: Some(1),
                 name: "job gesture: warrior".into(),
+                plural: String::new(),
                 description: vec!["Strike a pose befitting a mighty".into(), "warrior.".into()],
             },
         );
