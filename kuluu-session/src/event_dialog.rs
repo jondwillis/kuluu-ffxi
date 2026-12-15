@@ -3680,6 +3680,7 @@ fn substitute_param_marker(
 // `ensure_strings` only call these when their loaded zone changes, and cache the
 // (None) result (kuluu-zkuf).
 
+#[cfg(test)]
 fn load_event_dat(root: Option<&DatRoot>, zone: u16) -> Option<EventDat> {
     load_event_dat_for(root, zone, None)
 }
@@ -3957,6 +3958,7 @@ fn arm_pending_motion_hold(
     entry.2 = std::time::Instant::now();
 }
 
+#[cfg(test)]
 fn load_strings(root: Option<&DatRoot>, zone: u16) -> Option<StringDat> {
     load_strings_for(root, zone, None)
 }
