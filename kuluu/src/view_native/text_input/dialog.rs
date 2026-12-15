@@ -227,8 +227,8 @@ pub(crate) fn dialog_input_system(
             InputMode::Dialog(cursor) => cursor,
             _ if locked => lock_cursor.reconcile(scene_state.snapshot.dialog.as_ref()),
             _ => {
-                cancel_input |=
-                    event_without_frame && is_event_cancel_key(ev, events.held.as_deref());
+                cancel_input |= event_without_frame
+                    && is_event_cancel_key(ev, events.held.as_deref(), &bindings);
                 continue;
             }
         };
@@ -256,19 +256,28 @@ pub(crate) fn dialog_input_system(
 ///
 /// That binding is a fresh Escape press with neither Ctrl nor Alt held. Shift is
 /// not checked. Layout remaps and the binding setters keep Escape. It differs
-/// from window cancel, which also accepts Ctrl+Escape. The Ctrl or Alt plus N
-/// slot is not implemented.
+/// from window cancel, which also accepts Ctrl+Escape. Its second slot, N with
+/// Ctrl or Alt held, is shared with window cancel through the logical chords.
 /// Spec: `docs/event-cancel-input-implement-0013-w43-20261212.json`.
-fn is_event_cancel_key(ev: &KeyboardInput, held: Option<&ButtonInput<KeyCode>>) -> bool {
-    let ctrl_or_alt = held.is_some_and(|held| {
-        held.any_pressed([
-            KeyCode::ControlLeft,
-            KeyCode::ControlRight,
-            KeyCode::AltLeft,
-            KeyCode::AltRight,
-        ])
-    });
-    ev.key_code == KeyCode::Escape && !ev.repeat && !ctrl_or_alt
+fn is_event_cancel_key(
+    ev: &KeyboardInput,
+    held: Option<&ButtonInput<KeyCode>>,
+    bindings: &Bindings,
+) -> bool {
+    if ev.repeat {
+        return false;
+    }
+    let Some(held) = held else {
+        return ev.key_code == KeyCode::Escape;
+    };
+    let ctrl_or_alt = held.any_pressed([
+        KeyCode::ControlLeft,
+        KeyCode::ControlRight,
+        KeyCode::AltLeft,
+        KeyCode::AltRight,
+    ]);
+    (ev.key_code == KeyCode::Escape && !ctrl_or_alt)
+        || bindings.logical_chord_action(ev.key_code, held) == Some(Action::NavCancel)
 }
 
 /// Whether a key-repeat event is dropped before it reaches a choice frame.
@@ -653,6 +662,42 @@ mod plugin_tests {
         let (mut world, mut rx) = app(true);
         press_escape(&mut world, false);
         assert!(sent(&mut rx).is_empty(), "no event, no cancel input");
+    }
+
+    /// The idle cancel binding shares its second slot with window cancel:
+    /// N with Ctrl or Alt held cancels, bare N does not.
+    #[test]
+    fn ctrl_or_alt_n_is_the_event_cancel_input_and_bare_n_is_not() {
+        for (held, sends) in [
+            (Some(KeyCode::ControlLeft), true),
+            (Some(KeyCode::AltRight), true),
+            (None, false),
+        ] {
+            let (mut event, mut rx) = event_without_frame();
+            let mut keys = ButtonInput::<KeyCode>::default();
+            if let Some(held) = held {
+                keys.press(held);
+            }
+            event.insert_resource(keys);
+            event
+                .world_mut()
+                .resource_mut::<Messages<KeyboardInput>>()
+                .write(KeyboardInput {
+                    key_code: KeyCode::KeyN,
+                    logical_key: Key::Character("n".into()),
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            event.update();
+            let expected: &[AgentCommand] = if sends {
+                &[AgentCommand::EventCancelInput]
+            } else {
+                &[]
+            };
+            assert_eq!(sent(&mut rx), expected, "{held:?}");
+        }
     }
 
     /// A shown frame keeps Escape as its window cancel.
