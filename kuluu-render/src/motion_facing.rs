@@ -3,8 +3,9 @@ use bevy::prelude::Vec2;
 /// Motion history for visible facing; it never changes travel direction.
 ///
 /// The model is fitted to per-frame reference traces of free runs, releases and wall contact
-/// (the `testdata/motion_facing_*.json` fixtures). The filtered step is the 30 Hz frame displacement,
-/// low-passed with the observed factor 0.765625. Facing turns toward its angle by the same fraction.
+/// (the `testdata/motion_facing_*.json` fixtures). The filtered step is the displacement of one
+/// reference frame, low-passed with the observed factor 0.765625 per frame. Facing turns toward its
+/// angle by the same fraction. Other frame lengths scale both to [`REFERENCE_FRAME_SECONDS`].
 /// Wall contact makes the resolved position alternate between a penetrating step and an ejection.
 /// When the filtered step then points against the requested travel, facing aims at the request instead,
 /// so a head-on push holds its heading and an oblique slide keeps turning toward the wall tangent.
@@ -17,8 +18,14 @@ pub struct MotionFacing {
     previously_requested: bool,
 }
 
-/// A displacement below this, in yalms per 30 Hz frame, counts as a blocked body.
+/// A displacement below this, in yalms per reference frame, counts as a blocked body.
 const BLOCKED_STEP: f32 = 0.001;
+
+/// The paced length of one reference world frame at its 30 fps setting.
+/// The pinned reference's frame pacer (FFXiMain 0x10012b7b) waits until a frame spans two sixtieths.
+/// Its traced frames last 34 ms and never 33, so a 5.0 yalm/s run steps 0.170 a frame (kuluu-next-0cy.33).
+/// The filter factor and the 0.01 guard count these frames, so a 1/30 s frame is 0.98 of one.
+pub const REFERENCE_FRAME_SECONDS: f32 = 0.034;
 
 impl MotionFacing {
     /// Discards motion from the previous actor, zone, or movement owner.
@@ -37,9 +44,9 @@ impl MotionFacing {
             return None;
         }
         let previous = self.previous_position.replace(position)?;
-        let ticks = dt * 30.0;
-        let alpha = 1.0 - 0.765625_f32.powf(ticks);
-        let displacement = (position - previous) / ticks;
+        let frames = dt / REFERENCE_FRAME_SECONDS;
+        let alpha = 1.0 - 0.765625_f32.powf(frames);
+        let displacement = (position - previous) / frames;
         self.filtered_step = self.filtered_step.lerp(displacement, alpha);
         let requesting = requested != Vec2::ZERO;
         let continued_request = requesting && self.previously_requested;
@@ -94,7 +101,7 @@ mod tests {
                         Vec2::from_array(sample.position),
                         Vec2::ZERO,
                         yaw,
-                        1.0 / 30.0,
+                        REFERENCE_FRAME_SECONDS,
                     )
                     .unwrap_or(yaw);
                 assert!(
@@ -136,7 +143,7 @@ mod tests {
                         Vec2::from_array(sample.position),
                         Vec2::from_array(sample.requested),
                         yaw,
-                        1.0 / 30.0,
+                        REFERENCE_FRAME_SECONDS,
                     )
                     .unwrap_or(yaw);
                 assert!(
@@ -185,7 +192,7 @@ mod tests {
                     step
                 };
                 yaw = facing
-                    .step(position, requested, yaw, 1.0 / 30.0)
+                    .step(position, requested, yaw, REFERENCE_FRAME_SECONDS)
                     .unwrap_or(yaw);
                 let error = (yaw - heading + std::f32::consts::PI)
                     .rem_euclid(std::f32::consts::TAU)
