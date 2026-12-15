@@ -72,6 +72,13 @@ class BudgetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             triage.review_ledger.validate('{"time": "2026-12-12T21:00:00", "cost_usd": 1}')
 
+    def test_only_quick_and_deep_rows_count_as_reviewed(self):
+        text = '{"time":"2026-12-12T20:00:00+00:00","cost_usd":3.5,"unit":"a","depth":"deep"}\n' \
+               '{"time":"2026-12-12T20:00:00+00:00","cost_usd":0.45,"unit":"b","depth":"quick"}\n' \
+               '{"time":"2026-12-12T20:00:00+00:00","cost_usd":0,"unit":"c","depth":"deferred"}\n' \
+               '{"time":"2026-12-12T20:00:00+00:00","cost_usd":0,"unit":"run","depth":"none"}\n'
+        self.assertEqual(triage.reviewed(text), {"a", "b"})
+
     def test_a_ledger_time_without_an_offset_counts_as_utc(self):
         now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
         self.assertEqual(triage.spent('{"time":"2026-12-12T19:00:00","cost_usd":3}\n', now), (3.0, 3.0))
