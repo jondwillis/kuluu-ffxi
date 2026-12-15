@@ -687,6 +687,7 @@ pub struct SessionState {
     /// The Unity Information values; cleared on disconnect.
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
+    #[serde(default)]
     pub progression: kuluu_snapshot::ProgressionValues,
     /// The map marker registration masks; cleared on disconnect.
     #[serde(default)]

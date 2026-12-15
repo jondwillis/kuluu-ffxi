@@ -453,8 +453,12 @@ impl DialogSession {
 
     /// Admit a server trigger only when no event owns this session.
     /// Rejection preserves the runner, queued output and completion identity.
+    /// It drops the start strings and the cancel key that were staged for the
+    /// refused trigger, so that a later begin does not take them.
     pub fn begin(&mut self, trigger: EventTrigger) -> Result<Begin, EventAlreadyActive> {
         if self.active.is_some() {
+            self.start_strings = None;
+            self.start_server_cancel = None;
             return Err(EventAlreadyActive);
         }
         Ok(self.begin_admitted(trigger))

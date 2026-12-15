@@ -223,7 +223,7 @@ impl Keepalive<'_> {
             }
             return Ok(());
         }
-        self.feed_event_choice(event_id, act_index, event_num, choice)
+        self.feed_event_choice(event_id, act_index, event_num, choice, false)
             .await
     }
 
@@ -240,18 +240,21 @@ impl Keepalive<'_> {
         if !self.dialog_session.menu_displayed() {
             return Ok(());
         }
-        self.feed_event_choice(d.event_id, d.act_index, d.event_num, d.choice)
+        // The answer already sent the dismissal when it closed the menu.
+        self.feed_event_choice(d.event_id, d.act_index, d.event_num, d.choice, true)
             .await
     }
 
     /// Feeds an event choice to the open local menu, or else to the event VM;
-    /// with neither, ends the server event at once.
+    /// with neither, ends the server event at once. With `dismissed`, the
+    /// closed frame sends no second `DialogDismissed`.
     async fn feed_event_choice(
         &mut self,
         event_id: u32,
         act_index: u16,
         event_num: u16,
         choice: u32,
+        dismissed: bool,
     ) -> Result<()> {
         let text_reply = self.event_text_reply.take();
         // Local menus consume choices before the event VM.
@@ -290,7 +293,7 @@ impl Keepalive<'_> {
                 &self.ctx.name_cache,
                 self.dialog_session.item_wording(),
             );
-            if self.dialog_session.take_frame_closed() {
+            if self.dialog_session.take_frame_closed() && !dismissed {
                 let _ = self.event_tx.send(AgentEvent::DialogDismissed);
             }
             match advance {
