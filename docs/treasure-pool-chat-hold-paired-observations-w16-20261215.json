@@ -9,11 +9,40 @@
   },
   "reference_rule": "The reference holds the pool 'You find X in the Terminal Coffer' (mode 121) and 'obtains X' (mode 127) chat lines for about 10.3 s after the 0x0D2/0x0D3 packet arrives. The hold is a fixed timer, not bound to the open event: an addTreasure with no event prints its find line 10.31 s after 0x0D2.",
   "timings_s": {
-    "reference_coffer": {"enter": 235187.44, "pool_packets": 235187.98, "gil_lines": "235188.00-235188.17", "find_and_obtains_lines": 235198.27, "clear_time": 235204.46},
-    "reference_no_event": {"pool_packet": 235332.48, "find_line": 235342.79, "delta": 10.31},
-    "kuluu_after_fix_no_event": {"add_treasure_sent": 236442.26, "find_line": 236452.65, "delta": 10.39},
-    "kuluu_after_fix_coffer": {"enter": 236713.96, "gil_lines_after_enter": 0.32, "find_line_after_enter": 10.42, "reference_find_line_after_enter": 10.83, "clear_time_after_enter": 17.8, "reference_clear_time_after_enter": 17.0}
+    "reference_coffer": {
+      "enter": 235187.44,
+      "pool_packets": 235187.98,
+      "gil_lines": "235188.00-235188.17",
+      "find_and_obtains_lines": 235198.27,
+      "clear_time": 235204.46
+    },
+    "reference_no_event": {
+      "pool_packet": 235332.48,
+      "find_line": 235342.79,
+      "delta": 10.31
+    },
+    "kuluu_after_fix_no_event": {
+      "add_treasure_sent": 236442.26,
+      "find_line": 236452.65,
+      "delta": 10.39
+    },
+    "kuluu_after_fix_coffer": {
+      "enter": 236713.96,
+      "gil_lines_after_enter": 0.32,
+      "find_line_after_enter": 10.42,
+      "reference_find_line_after_enter": 10.83,
+      "clear_time_after_enter": 17.8,
+      "reference_clear_time_after_enter": 17.0
+    }
   },
   "wv7a": "Kuluu prints 'You find an x-potion in the Terminal Coffer.' (item DAT article), matching the reference.",
-  "limits": "Kuluu does not print the mode 127 'obtains' line at the 10 s mark: its 0x0D3 packet arrives minutes late or not at all, while the reference gets 0x0D3 in the same frame as 0x0D2. Tracked in kuluu-next-2xil."
+  "limits": "The mode 127 obtains line is absent in Kuluu only when the character bag is full (see bag_space_cause). The coffer open was not rerun after freeing the bag; the obtains hold was measured with GM addTreasure on a bag with room.",
+  "bag_space_cause": {
+    "finding": "The server awards a solo pool item at once (0x0D3 in the frame of 0x0D2) only when the character has a free bag slot. With a full bag it sends 0x0D2 only and the item waits.",
+    "reference_free_bag": "9 x addTreasure with 28 of 31 rows used: 3 pairs 0x0D2+0x0D3 in the same frame (tapx1.json), 3 obtains lines.",
+    "reference_full_bag": "1 x addTreasure with a full bag: 0x0D2 only, no 0x0D3 (tapx3.json).",
+    "kuluu_full_bag": "Kuluu char had 31 of 31 rows: 0x0D2 only, no obtains line.",
+    "kuluu_free_bag": "2 slots freed: 0x0D2 and 0x0D3 in one datagram, obtains line 'Surveynat obtains an x-potion.' about +10.0 s after the packet (reference about +10.3 s).",
+    "c2s": "Kuluu sends no lot or pass in any of these runs; the award is server-side, so no c2s difference exists."
+  }
 }
