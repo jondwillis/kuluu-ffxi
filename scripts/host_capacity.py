@@ -66,14 +66,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EX_TEMPFAIL = 75
 
-# `cpu` is the load one client adds, in cores.
-# Measured on the Mac mini (M1, 8 logical CPUs), 2026-12-01: Kuluu Minimum/30 FPS used 50–105% CPU
-# and 240–400 MB RSS; the reference used 4–25% CPU and 100–130 MB RSS.
-# On the MacBook (M1 Max), 2026-12-02, one Kuluu dev build used 62% CPU.
-# On the Mac mini at load 19–41, 2026-12-02, Kuluu dev builds used 97–159% CPU, with about 30 threads each.
+# `cpu` is the load one client adds, in cores; `memory_mb` is its resident memory.
+# Measured on the MacBook (M1 Max), 2026-12-15, debug builds, Lower Jeuno, 6 to 9 cores idle:
+# Kuluu used 0.41 cores at the default 15 FPS and 0.55 with --timing (30 FPS). Its launch peaked at
+# 2.0 cores for 1 s and 0.72 to 0.84 over 10 s, and it held 2.2 to 2.3 GB.
+# The reference used 0.25 cores at 15 FPS and 0.47 with --timing, peaked at 0.5 to 0.7, and held 300 MB.
+# One budget covers both rates: a --timing pair ran at 1.02 cores.
+# Earlier, at 30 FPS: the Mac mini (M1) at load 19 to 41 ran Kuluu at 0.97 to 1.59 cores (2026-12-02).
 COST = {
-    "kuluu": {"cpu": 1.3, "memory_mb": 600},
-    "reference": {"cpu": 0.25, "memory_mb": 300},
+    "kuluu": {"cpu": 0.8, "memory_mb": 2300},
+    "reference": {"cpu": 0.3, "memory_mb": 300},
 }
 # A client admitted `age` seconds ago still counts as pending by the share exp(-age / RAMP_S).
 # The minute-long idle window, and the 1-minute load in the fallback, show a new client over about this time.

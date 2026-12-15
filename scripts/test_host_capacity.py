@@ -47,8 +47,8 @@ class Admission(unittest.TestCase):
 
     def test_pending_load_fades_as_the_average_catches_up(self):
         records = [{"kind": "kuluu", "at": 100.0}, {"kind": "reference", "at": 100.0}]
-        self.assertAlmostEqual(capacity.pending_load(records, 100.0), 1.55)
-        self.assertAlmostEqual(capacity.pending_load(records, 160.0), 1.55 / 2.718281828, places=3)
+        self.assertAlmostEqual(capacity.pending_load(records, 100.0), 1.1)
+        self.assertAlmostEqual(capacity.pending_load(records, 160.0), 1.1 / 2.718281828, places=3)
         self.assertLess(capacity.pending_load(records, 700.0), 0.001)
 
     def test_actor_with_one_client_may_finish_its_pair_only(self):
@@ -65,11 +65,12 @@ class Admission(unittest.TestCase):
         self.assertIn("memory", capacity.refusal(state(available_mb=1800), "kuluu"))
 
     def test_paired_slots(self):
-        self.assertEqual(capacity.paired_slots(state()), 7)
+        self.assertEqual(capacity.paired_slots(state()), 2)  # memory: (8000 - 1536) // 2600
+        self.assertEqual(capacity.paired_slots(state(available_mb=40000)), 10)  # load: (12 - 1) // 1.1
         self.assertEqual(capacity.paired_slots(state(load1=10)), 1)
         self.assertEqual(capacity.paired_slots(state(load1=10, pending_load=1.05)), 0)
         self.assertEqual(capacity.paired_slots(state(load1=20)), 0)
-        self.assertEqual(capacity.paired_slots(state(available_mb=2500)), 1)
+        self.assertEqual(capacity.paired_slots(state(available_mb=4200)), 1)
 
     def test_hook_denies_only_client_workers_when_no_slot_is_free(self):
         client = {"description": "[standard] trial", "prompt": "Launch with scripts/run-client.py"}
@@ -102,7 +103,7 @@ class Admission(unittest.TestCase):
         busy = state(load1=10, idle_cores=1.0)
         self.assertIsNotNone(capacity.refusal(busy, "kuluu"))
         self.assertIsNone(capacity.refusal(dict(busy, yielding_cores=6.0), "kuluu"))
-        self.assertEqual(capacity.paired_slots(dict(busy, yielding_cores=6.0)), 3)
+        self.assertEqual(capacity.paired_slots(dict(busy, yielding_cores=6.0, available_mb=40000)), 4)
         self.assertIn("plus 6 that niced builds yield", capacity.summary(dict(busy, yielding_cores=6.0)))
 
     def test_quiet_hold_stops_other_actors_builds_only(self):
@@ -174,7 +175,7 @@ class Reservations(unittest.TestCase):
         return capacity.reserve(actor, list(kinds), ttl, directory=self.directory, stream=io.StringIO())
 
     def test_reservation_counts_as_busy_for_everyone_else(self):
-        self.host["idle"] = 6.0  # 6 - reserve 2 = 4 cores: two pairs of 1.55 fit, three do not
+        self.host["idle"] = 4.9  # 4.9 - reserve 2 = 2.9 cores: two pairs of 1.1 fit, three do not
         self.assertEqual(self.reserve("w1"), 0)
         self.assertEqual(self.reserve("w2"), 0)
         self.assertEqual(self.reserve("w3"), capacity.EX_TEMPFAIL)
@@ -258,7 +259,7 @@ class Reservations(unittest.TestCase):
         self.assertEqual(capacity.measure(self.directory)["reservations"], {})
 
     def test_reserving_actor_is_admitted_at_once_and_nothing_counts_twice(self):
-        self.host["idle"] = 3.6
+        self.host["idle"] = 3.3
         self.assertEqual(self.reserve("w1"), 0)
         busy = capacity.measure(self.directory)
         self.assertEqual(capacity.decision(busy, "kuluu", "w1"), (None, "reserved"))
@@ -274,7 +275,7 @@ class Reservations(unittest.TestCase):
         self.assertIn("Reserved: w1 holds reference", capacity.summary(converted))
 
     def test_admit_uses_the_reservation_and_logs_it(self):
-        self.host["idle"] = 4.0
+        self.host["idle"] = 3.5
         self.reserve("w1")
         stream = io.StringIO()
         capacity.admit("kuluu", wait=0, environment={"BEADS_ACTOR": "w1"}, stream=stream)
