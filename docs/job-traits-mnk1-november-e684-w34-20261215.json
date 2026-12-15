@@ -1,0 +1,105 @@
+{
+ "bead": "kuluu-next-f6s0.83.15",
+ "row": "menus-level-2: Abilities > Job Traits for MNK1 (kuluu-next-zdd.29.28.2)",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "game": "30261102_0",
+  "profile": "baseline (run-reference.py --reference-profile baseline)",
+  "character": "Shadecheck (charid 7, staged MNK1: char_stats mjob=2 mlvl=1 sjob=0 slvl=0; original mjob=3 mlvl=99 sjob=0 slvl=0, restored and verified)",
+  "server": "local slot 1 (ephemeral, released)",
+  "zone": "La Theine Plateau (102)",
+  "host": "MacBookPro.lan",
+  "actor": "implement-e684-w34",
+  "date": "2026-12-15"
+ },
+ "route": "Commands opened with subtract; cursor (remembered across opens) moved to Abilities; Enter opened the six-category menu with Job Traits selected; Enter opened the list; Enter on Martial Arts; Escape x3.",
+ "states": {
+  "mnk1-martial-arts-traits-list": {
+   "reference_november": {
+    "input_mode": null,
+    "menu_stack.depth": 3,
+    "menu_stack.top.title": "ability",
+    "menu_stack.top.label": null
+   },
+   "hand_written_golden": {
+    "input_mode": "menu",
+    "menu_stack.depth": 3,
+    "menu_stack.top.title": "Abilities",
+    "menu_stack.top.label": "Martial Arts"
+   },
+   "depth_matches": true,
+   "visual": "sole pink Martial Arts row with selected pointer; help \"Increases speed of hand-to-hand attacks.\"; category column visible"
+  },
+  "mnk1-martial-arts-after-enter": {
+   "reference_november": {
+    "input_mode": null,
+    "menu_stack.depth": 3,
+    "menu_stack.top.title": "ability",
+    "menu_stack.top.label": null
+   },
+   "hand_written_golden": {
+    "input_mode": "menu",
+    "menu_stack.depth": 3,
+    "menu_stack.top.title": "Abilities",
+    "menu_stack.top.label": "Martial Arts"
+   },
+   "depth_matches": true,
+   "visual": "list and row kept; chat strip \"Job traits are always active.\""
+  },
+  "mnk1-martial-arts-esc1-category": {
+   "reference_november": {
+    "input_mode": null,
+    "menu_stack.depth": 2,
+    "menu_stack.top.title": "abimenu",
+    "menu_stack.top.label": null
+   },
+   "hand_written_golden": {
+    "input_mode": "menu",
+    "menu_stack.depth": 2,
+    "menu_stack.top.title": "Abilities",
+    "menu_stack.top.label": "Job Traits"
+   },
+   "depth_matches": true,
+   "visual": "six-category Abilities column, Job Traits selected, help \"View bonuses and other traits of current jobs.\""
+  },
+  "mnk1-martial-arts-esc2-commands": {
+   "reference_november": {
+    "input_mode": null,
+    "menu_stack.depth": 1,
+    "menu_stack.top.title": "menuwind",
+    "menu_stack.top.label": "Abilities"
+   },
+   "hand_written_golden": {
+    "input_mode": "menu",
+    "menu_stack.depth": 1,
+    "menu_stack.top.title": "Commands",
+    "menu_stack.top.label": "Abilities"
+   },
+   "depth_matches": true,
+   "visual": "Commands menu with Abilities selected (depth 1)"
+  },
+  "mnk1-martial-arts-esc3-world": {
+   "reference_november": {
+    "input_mode": null,
+    "menu_stack.depth": 0,
+    "menu_stack.top.title": null,
+    "menu_stack.top.label": null
+   },
+   "hand_written_golden": {
+    "input_mode": "world",
+    "menu_stack.depth": 0
+   },
+   "depth_matches": true,
+   "visual": "no menu (depth 0)"
+  }
+ },
+ "agrees_with_october": true,
+ "notes": [
+  "Reference menu_stack depths 3,3,2,1,0 equal the goldens. Frames for the list, confirm notice and Escape 1 show the same rows, help text and notice as the October record.",
+  "The reference exposes internal window names (abimenu, ability, menuwind) and null labels for list rows, and no input_mode; the goldens use Kuluu vocabulary. The check is on depth, visible rows and help text, not on title strings.",
+  "The Commands cursor was remembered from an earlier open, so the Down count to Abilities differs from the October five (a Synthesis row sits between Items and Abilities in focus order). Cursor memory is observed, not compared.",
+  "Kuluu half not rerun in this pass: the row stays on the existing Kuluu goldens.",
+  "Raw captures stayed under build/implement-e684-w34 and are not committed."
+ ]
+}
