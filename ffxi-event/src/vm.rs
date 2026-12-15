@@ -2491,6 +2491,17 @@ impl EventVm {
             && signals.cancel_enable.allows_late_query()
             && signals.message_open == MESSAGE_OPEN_NONE
             && !staged;
+        if pressed {
+            tracing::debug!(
+                queried,
+                active = signals.completion.active,
+                cancel_enabled = signals.cancel_enable.current(),
+                bootstrap_ready = signals.cancel_enable.bootstrap_ready(),
+                message_open = signals.message_open,
+                staged,
+                "event cancel input read after the actor pass"
+            );
+        }
         if queried && pressed {
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Reset;
