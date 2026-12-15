@@ -60,34 +60,22 @@ pub const RIDE_CAPTURE_YALMS: f32 = 1.5;
 /// [`RIDER_FRAME_HZ`], for the lifts whose rides were measured. The rate is a
 /// property of the shaft, not of the leg:
 ///
-/// - Metalworks (`@6l0`, `@6l1`): the first descent falls 0.1991 a frame, the
-///   first ascent rises 0.3982 a frame (docs/rid-door-lift-contact-reference-w-res-t-20261213.json,
-///   S2b and S2g). The leg is 11.95 yalms, so 2 s down and 1 s up, though the
-///   deck's own routine takes 8 s.
 /// - Fort Ghelsba (`@3x0`): 0.13434 a frame both ways, 180 frames for the 24.18
 ///   yalm leg (docs/lift-observations.md, Fort Ghelsba riders). The deck's
 ///   routine takes 6.67 s and the server states 7 s; neither sets the rate.
 ///
 /// The ride length, the deck's speed over the leg and the frame rate do not
-/// predict these. Metalworks and Fort Ghelsba legs differ by a factor 2 in
-/// length and by 2.7 to 5 in rider speed, and the deck of a lift whose rider rate
-/// is unmeasured (Palborough Mines rode as fast as its deck, 7.1 to 8.1 s for
-/// 33.14 yalms) is followed by the rider instead.
-pub const RIDER_DESCENT_PER_FRAME: f32 = 0.1991;
-pub const RIDER_ASCENT_PER_FRAME: f32 = 0.3982;
+/// predict this rate. The rider of a lift with no measured rate follows the drawn
+/// deck: Palborough Mines rode as fast as its deck (7.1 to 8.1 s for 33.14 yalms)
+/// and so did Metalworks (11.95 yalms in about 8 s, 1.46 yalm/s both ways, paired
+/// ride 2026-12-15).
 pub const FORT_GHELSBA_RIDER_PER_FRAME: f32 = 0.13434;
 pub const RIDER_FRAME_HZ: f32 = 30.0;
 
-/// The measured rider rate of a lift's shaft tag, per reference frame, for a
-/// rider whose feet are `descending` (z grows down) or not. `None` for a lift
-/// whose ride was not measured against its deck.
-fn measured_rider_rate(tag: [u8; 4], descending: bool) -> Option<f32> {
+/// The measured rider rate of a lift's shaft tag, per reference frame. `None`
+/// for a lift whose rider follows the drawn deck.
+fn measured_rider_rate(tag: [u8; 4]) -> Option<f32> {
     match &tag {
-        b"@6l0" | b"@6l1" => Some(if descending {
-            RIDER_DESCENT_PER_FRAME
-        } else {
-            RIDER_ASCENT_PER_FRAME
-        }),
         b"@3x0" => Some(FORT_GHELSBA_RIDER_PER_FRAME),
         _ => None,
     }
@@ -232,7 +220,7 @@ impl ZoneElevators {
                 return None;
             }
             let tag = four_cc.to_le_bytes();
-            let target = if measured_rider_rate(tag, false).is_some() {
+            let target = if measured_rider_rate(tag).is_some() {
                 self.destinations
                     .get(four_cc)
                     .copied()
@@ -252,7 +240,7 @@ impl ZoneElevators {
         }
         rider.riding = true;
         let diff = deck - z;
-        let Some(per_frame) = measured_rider_rate(tag, diff > 0.0) else {
+        let Some(per_frame) = measured_rider_rate(tag) else {
             return Some(deck);
         };
         let step = per_frame * RIDER_FRAME_HZ * dt_secs.max(0.0);
@@ -782,53 +770,33 @@ mod tests {
     }
 
     #[test]
-    fn rider_descends_at_the_observed_rate_when_the_deck_jumps() {
-        let mut lifts = carry_fixture();
-        let cc = u32::from_le_bytes(SHAFT);
-        lifts.set_height(cc, UPPER_FLOOR_Y);
-        let mut rider = LiftRider::default();
-        let mut z = UPPER_FLOOR_Y;
-        assert_eq!(lifts.carry(&mut rider, in_box(z), 1.0 / 30.0), Some(z));
-        lifts.set_height(cc, LOWER_FLOOR_Y);
-        let first = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
-        assert!((first - z - RIDER_DESCENT_PER_FRAME).abs() < 1e-4);
-        z = first;
-        for _ in 0..59 {
-            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
-        }
-        assert!((z - LOWER_FLOOR_Y).abs() < 1e-3, "{z}");
-        assert!(rider.is_riding());
-    }
-
-    #[test]
-    fn rider_follows_the_leg_destination_not_the_drawn_deck() {
+    fn metalworks_rider_follows_the_drawn_deck_down_and_up() {
+        // Paired ride 2026-12-15: the reference rider fell with its deck at 1.46 yalm/s,
+        // not at a faster rate of its own.
         let mut lifts = carry_fixture();
         let cc = u32::from_le_bytes(SHAFT);
         lifts.set_height(cc, UPPER_FLOOR_Y);
         lifts.set_destination(cc, UPPER_FLOOR_Y);
         let mut rider = LiftRider::default();
-        let mut z = UPPER_FLOOR_Y;
-        lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+        assert_eq!(
+            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 1.0 / 30.0),
+            Some(UPPER_FLOOR_Y)
+        );
         lifts.set_destination(cc, LOWER_FLOOR_Y);
-        for _ in 0..60 {
-            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
-        }
-        assert!((z - LOWER_FLOOR_Y).abs() < 1e-3, "{z}");
-    }
-
-    #[test]
-    fn rider_ascends_twice_as_fast_and_is_not_dropped() {
-        let mut lifts = carry_fixture();
-        let cc = u32::from_le_bytes(SHAFT);
+        lifts.set_height(cc, -8.0);
+        assert_eq!(
+            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 1.0 / 30.0),
+            Some(-8.0),
+            "the rider is on the deck, not ahead of it at the leg's end"
+        );
         lifts.set_height(cc, LOWER_FLOOR_Y);
-        let mut rider = LiftRider::default();
-        let mut z = LOWER_FLOOR_Y;
-        lifts.carry(&mut rider, in_box(z), 1.0 / 60.0).unwrap();
-        lifts.set_height(cc, UPPER_FLOOR_Y);
-        for _ in 0..60 {
-            z = lifts.carry(&mut rider, in_box(z), 1.0 / 60.0).unwrap();
-        }
-        assert!((z - UPPER_FLOOR_Y).abs() < 1e-3, "{z}");
+        lifts.set_destination(cc, UPPER_FLOOR_Y);
+        lifts.set_height(cc, -2.0);
+        assert_eq!(
+            lifts.carry(&mut rider, in_box(-8.0), 1.0 / 30.0),
+            Some(-2.0)
+        );
+        assert!(rider.is_riding());
     }
 
     #[test]
@@ -996,19 +964,6 @@ mod tests {
         let (mut lifts, cc) = tagged_fixture(*b"@3x0");
         assert_eq!(ride_frames(&mut lifts, cc, FORT_LOWER, FORT_UPPER), 180);
         assert_eq!(ride_frames(&mut lifts, cc, FORT_UPPER, FORT_LOWER), 180);
-    }
-
-    #[test]
-    fn metalworks_rider_takes_60_frames_down_and_30_up() {
-        let (mut lifts, cc) = tagged_fixture(*b"@6l1");
-        assert_eq!(
-            ride_frames(&mut lifts, cc, UPPER_FLOOR_Y, LOWER_FLOOR_Y),
-            60
-        );
-        assert_eq!(
-            ride_frames(&mut lifts, cc, LOWER_FLOOR_Y, UPPER_FLOOR_Y),
-            30
-        );
     }
 
     #[test]

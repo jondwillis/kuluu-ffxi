@@ -104,9 +104,9 @@
    "scenario": "Sliding along a closed gate while pushing",
    "status": "different",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; side coordinate drifts in the reference only",
-   "reason_class": "needs-fix",
-   "reason": "Pushing against the closed lift gate, the reference character slides along it; Kuluu's character does not move.",
+   "evidence": "build/implement-6f5f-w81 ride logs 2026-12-15 paired Metalworks west lift, pin 4cb22de: straight push stops at x -52.3 in both; diagonal push: reference side jitters 11.9 to 12.4 around 12.0, Kuluu holds side 13.1 to 13.3 after one step; neither passes the gate",
+   "reason_class": "undecided",
+   "reason": "The 2026-11-13 reference slide (side 12.0 to 13.2 over 25 s) did not reproduce in a fresh paired run; neither client walks through the closed gate. Kept different until the slide is reproduced or ruled a one-off.",
    "identity": "november"
   },
   {

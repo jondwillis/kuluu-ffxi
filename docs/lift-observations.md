@@ -60,15 +60,15 @@ What sets the reference rider's rate, from the stored rides and a Kuluu re-ride 
 
 | Lift | Leg (yalms) | Rider time | Rate | Deck routine |
 | --- | --- | --- | --- | --- |
-| Metalworks, first descent | 11.95 | 60 frames (2 s) | 0.1991 a frame | 8 s |
-| Metalworks, first ascent | 11.95 | 30 frames (1 s) | 0.3982 a frame | 8 s |
+| Metalworks, paired ride 2026-12-15 (every ride) | 11.95 | about 7.4 s down and up | follows the deck, about 1.5 yalm/s | 7 to 8 s |
 | Fort Ghelsba, ascent and descent | 24.18 | 180 frames (6.1 s wall) | 0.1343 a frame, both ways | 6.67 s (server states 7 s) |
 | Palborough Mines | 33.14 | 7.1 s up, 8.1 s down (wall) | about 4.1 to 4.7 yalm/s | 8 s |
 
 - The ride length does not set it: the longest leg has the middle rate.
-- The deck's routine speed does not set it: the Metalworks rider is 4 to 8 times faster than its deck, the Fort Ghelsba rider 1.1 times, the Palborough rider about 1.
+- The deck's routine speed does not set it: the Fort Ghelsba rider is 1.1 times its deck, the Palborough rider about 1.
+- Metalworks: the earlier first-ride rates (0.1991 and 0.3982 a frame) did not reproduce. In a paired ride the reference rider fell with the deck at 1.46 to 1.5 yalm/s in both directions, on later rides too. Kuluu now follows the drawn deck there.
 - The frame rate does not set it: Fort Ghelsba holds one per-frame rate in both directions.
-- The rate is a per-shaft constant. Kuluu holds the three measured ones (`kuluu-render/src/elevators.rs`, `measured_rider_rate`). A lift with none follows the drawn deck.
+- The rate is a per-shaft constant. Kuluu holds the measured Fort Ghelsba rate (`kuluu-render/src/elevators.rs`, `measured_rider_rate`). A lift with none follows the drawn deck.
 - Kuluu Fort Ghelsba re-ride after the change: ascent 6.0 s, descent about 6.2 s, against 6.1 s in the reference.
 - Kuluu before the camera change: ascent eye 1.01 above the feet at rest, down to 0.6 below mid-ride, 1.14 above at the top stop.
   On the descent the eye stayed about 3.5 above the feet, because the free eye ignores drops.
