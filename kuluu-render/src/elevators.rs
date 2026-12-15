@@ -57,12 +57,41 @@ const LEG_TO_LOWER: u8 = animation::ELEVATOR_UP;
 pub const RIDE_CAPTURE_YALMS: f32 = 1.5;
 
 /// How fast a rider's feet follow the deck, per reference frame at
-/// [`RIDER_FRAME_HZ`]: the first descent of docs/rid-door-lift-contact-reference-w-res-t-20261213.json
-/// (S2b) falls 0.1991 a frame, the first ascent (S2g) rises 0.3982 a frame.
-/// The rate does not depend on how fast the deck's own height changes.
+/// [`RIDER_FRAME_HZ`], for the lifts whose rides were measured. The rate is a
+/// property of the shaft, not of the leg:
+///
+/// - Metalworks (`@6l0`, `@6l1`): the first descent falls 0.1991 a frame, the
+///   first ascent rises 0.3982 a frame (docs/rid-door-lift-contact-reference-w-res-t-20261213.json,
+///   S2b and S2g). The leg is 11.95 yalms, so 2 s down and 1 s up, though the
+///   deck's own routine takes 8 s.
+/// - Fort Ghelsba (`@3x0`): 0.13434 a frame both ways, 180 frames for the 24.18
+///   yalm leg (docs/lift-observations.md, Fort Ghelsba riders). The deck's
+///   routine takes 6.67 s and the server states 7 s; neither sets the rate.
+///
+/// The ride length, the deck's speed over the leg and the frame rate do not
+/// predict these. Metalworks and Fort Ghelsba legs differ by a factor 2 in
+/// length and by 2.7 to 5 in rider speed, and the deck of a lift whose rider rate
+/// is unmeasured (Palborough Mines rode as fast as its deck, 7.1 to 8.1 s for
+/// 33.14 yalms) is followed by the rider instead.
 pub const RIDER_DESCENT_PER_FRAME: f32 = 0.1991;
 pub const RIDER_ASCENT_PER_FRAME: f32 = 0.3982;
+pub const FORT_GHELSBA_RIDER_PER_FRAME: f32 = 0.13434;
 pub const RIDER_FRAME_HZ: f32 = 30.0;
+
+/// The measured rider rate of a lift's shaft tag, per reference frame, for a
+/// rider whose feet are `descending` (z grows down) or not. `None` for a lift
+/// whose ride was not measured against its deck.
+fn measured_rider_rate(tag: [u8; 4], descending: bool) -> Option<f32> {
+    match &tag {
+        b"@6l0" | b"@6l1" => Some(if descending {
+            RIDER_DESCENT_PER_FRAME
+        } else {
+            RIDER_ASCENT_PER_FRAME
+        }),
+        b"@3x0" => Some(FORT_GHELSBA_RIDER_PER_FRAME),
+        _ => None,
+    }
+}
 
 /// Whether the local player is carried by a lift deck. Held across ticks so a
 /// rider stays captured while the deck runs ahead of the feet.
@@ -193,19 +222,27 @@ impl ZoneElevators {
 
     /// Where a rider's feet go this tick, or `None` when the player is not on a
     /// lift. A player boards when their feet are within [`RIDE_CAPTURE_YALMS`] of
-    /// the deck, then follows it at the observed rider rates until they leave the
-    /// shaft box. `wire` is (x, y, z) as c2s 0x015 carries them.
+    /// the deck, then follows it until they leave the shaft box: at the measured
+    /// rider rate of the shaft ([`measured_rider_rate`]), or with the drawn deck
+    /// where none was measured. `wire` is (x, y, z) as c2s 0x015 carries them.
     pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3], dt_secs: f32) -> Option<f32> {
         let native = [wire[0], wire[2], wire[1]];
-        let deck = self.shafts.iter().find_map(|(four_cc, shaft)| {
-            let y = self
-                .destinations
-                .get(four_cc)
-                .copied()
-                .or_else(|| self.height(*four_cc))?;
-            shaft.rect.contains(native).then_some(y)
+        let found = self.shafts.iter().find_map(|(four_cc, shaft)| {
+            if !shaft.rect.contains(native) {
+                return None;
+            }
+            let tag = four_cc.to_le_bytes();
+            let target = if measured_rider_rate(tag, false).is_some() {
+                self.destinations
+                    .get(four_cc)
+                    .copied()
+                    .or_else(|| self.height(*four_cc))?
+            } else {
+                self.height(*four_cc)?
+            };
+            Some((tag, target))
         });
-        let Some(deck) = deck else {
+        let Some((tag, deck)) = found else {
             rider.riding = false;
             return None;
         };
@@ -215,10 +252,8 @@ impl ZoneElevators {
         }
         rider.riding = true;
         let diff = deck - z;
-        let per_frame = if diff > 0.0 {
-            RIDER_DESCENT_PER_FRAME
-        } else {
-            RIDER_ASCENT_PER_FRAME
+        let Some(per_frame) = measured_rider_rate(tag, diff > 0.0) else {
+            return Some(deck);
         };
         let step = per_frame * RIDER_FRAME_HZ * dt_secs.max(0.0);
         Some(z + diff.clamp(-step, step))
@@ -911,6 +946,77 @@ mod tests {
         assert_eq!(
             rest(shaft_6l1, 10),
             lifts.shaft(shaft_6l1).unwrap().rect.elevator_bottom_y
+        );
+    }
+
+    /// A box at the Fort Ghelsba and Palborough tags, so the carry reads their rates.
+    fn tagged_fixture(tag: [u8; 4]) -> (ZoneElevators, u32) {
+        let mut rect = shaft_rect();
+        rect.source_id = ffxi_dat::datid::DatId(tag);
+        rect.position[1] = -20.0;
+        rect.size[1] = 80.0;
+        let mut lifts = ZoneElevators::default();
+        lifts.insert_shaft(Shaft {
+            rect,
+            dir: ShaftDir::default(),
+        });
+        (lifts, u32::from_le_bytes(tag))
+    }
+
+    /// Frames a rider needs to cover `from` to `to` at the 30 Hz reference rate.
+    fn ride_frames(lifts: &mut ZoneElevators, cc: u32, from: f32, to: f32) -> u32 {
+        lifts.set_height(cc, from);
+        lifts.set_destination(cc, from);
+        let mut rider = LiftRider::default();
+        lifts.carry(&mut rider, in_box(from), 1.0 / 30.0).unwrap();
+        lifts.set_height(cc, to);
+        lifts.set_destination(cc, to);
+        let mut z = from;
+        let mut frames = 0;
+        while (z - to).abs() > 1e-4 && frames < 1000 {
+            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
+            frames += 1;
+        }
+        frames
+    }
+
+    #[test]
+    fn fort_ghelsba_rider_takes_180_frames_both_ways() {
+        // Reference ride, both directions: 180 frames at 0.1343, z -28.007 to -52.186.
+        const FORT_LOWER: f32 = -28.0067;
+        const FORT_UPPER: f32 = -52.1864;
+        let (mut lifts, cc) = tagged_fixture(*b"@3x0");
+        assert_eq!(ride_frames(&mut lifts, cc, FORT_LOWER, FORT_UPPER), 180);
+        assert_eq!(ride_frames(&mut lifts, cc, FORT_UPPER, FORT_LOWER), 180);
+    }
+
+    #[test]
+    fn metalworks_rider_takes_60_frames_down_and_30_up() {
+        let (mut lifts, cc) = tagged_fixture(*b"@6l1");
+        assert_eq!(
+            ride_frames(&mut lifts, cc, UPPER_FLOOR_Y, LOWER_FLOOR_Y),
+            60
+        );
+        assert_eq!(
+            ride_frames(&mut lifts, cc, LOWER_FLOOR_Y, UPPER_FLOOR_Y),
+            30
+        );
+    }
+
+    #[test]
+    fn unmeasured_lift_rider_keeps_pace_with_the_drawn_deck() {
+        // Palborough Mines: the reference rider rode in 7.1 to 8.1 s, the deck's 8 s.
+        let (mut lifts, cc) = tagged_fixture(*b"@3z0");
+        let mut rider = LiftRider::default();
+        lifts.set_height(cc, LOWER_FLOOR_Y);
+        lifts
+            .carry(&mut rider, in_box(LOWER_FLOOR_Y), 1.0 / 30.0)
+            .unwrap();
+        lifts.set_destination(cc, UPPER_FLOOR_Y);
+        lifts.set_height(cc, -4.0);
+        assert_eq!(
+            lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y), 1.0 / 30.0),
+            Some(-4.0)
         );
     }
 }
