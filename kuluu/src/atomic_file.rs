@@ -18,13 +18,14 @@ fn temp_path(path: &Path) -> PathBuf {
     path.with_file_name(name)
 }
 
-/// Replaces `path` with `bytes`, creating the parent directory.
+/// Replaces `path` with `bytes`. Creates the parent directory, writes and
+/// syncs a unique temp file, then renames it over `path`.
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     write_atomically_with_mode(path, bytes, None)
 }
 
-/// Like [`write_atomically`]; on Unix a `Some(mode)` sets the temp file mode,
-/// and the data is synced before the rename.
+/// [`write_atomically`] with a Unix file mode for the new file, such as
+/// `0o600` for secrets. Other platforms ignore the mode.
 pub fn write_atomically_with_mode(
     path: &Path,
     bytes: &[u8],
