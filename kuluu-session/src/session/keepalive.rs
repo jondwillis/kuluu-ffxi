@@ -432,6 +432,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetFps { .. } => self.movement_command(cmd).await,
             AgentCommand::EndEventBack
             | AgentCommand::EndEvent
+            | AgentCommand::EventCancelInput
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await

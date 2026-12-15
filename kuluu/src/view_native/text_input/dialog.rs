@@ -196,7 +196,8 @@ pub fn dialog_mode_sync_system(
 /// input lock, in any mode: Enter advances the event even with the map open
 /// in Menu(Map) mode, and ESC respects cancel_armed instead of closing
 /// whatever window is up. Keys after the one that hands input elsewhere are
-/// dropped for that frame.
+/// dropped for that frame. In World mode during an event with no frame shown,
+/// a cancel input press goes to the session; see [`is_event_cancel_key`].
 pub(crate) fn dialog_input_system(
     mut events: KeyEventStreams,
     mut mode: ResMut<InputMode>,
@@ -206,8 +207,16 @@ pub(crate) fn dialog_input_system(
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
+    pad_pressed: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
 ) {
     let mut unowned = MoogleStorageRequest::default();
+    let event_without_frame = matches!(*mode, InputMode::World)
+        && cutscene_mode.active
+        && scene_state.snapshot.dialog.is_none();
+    let mut cancel_input = event_without_frame
+        && pad_pressed
+            .as_deref()
+            .is_some_and(|pad| pad.cancel_just_pressed());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     for ev in events.keyboard.read().chain(pad_synth.iter()) {
         if ev.state != ButtonState::Pressed {
@@ -217,7 +226,11 @@ pub(crate) fn dialog_input_system(
         let cursor = match &mut *mode {
             InputMode::Dialog(cursor) => cursor,
             _ if locked => lock_cursor.reconcile(scene_state.snapshot.dialog.as_ref()),
-            _ => return,
+            _ => {
+                cancel_input |=
+                    event_without_frame && is_event_cancel_key(ev, events.held.as_deref());
+                continue;
+            }
         };
         if ev.repeat && repeat_is_ignored(&ev.logical_key, &bindings, &scene_state) {
             continue;
@@ -234,6 +247,28 @@ pub(crate) fn dialog_input_system(
         }
     }
     warn_unowned_storage_request(&unowned);
+    if cancel_input {
+        let _ = cmd_tx.0.try_send(AgentCommand::EventCancelInput);
+    }
+}
+
+/// Whether a key press is the keyboard event cancel input, logical binding 15.
+///
+/// That binding is a fresh Escape press with neither Ctrl nor Alt held. Shift is
+/// not checked. Layout remaps and the binding setters keep Escape. It differs
+/// from window cancel, which also accepts Ctrl+Escape. The Ctrl or Alt plus N
+/// slot is not implemented.
+/// Spec: `docs/event-cancel-input-implement-0013-w43-20261212.json`.
+fn is_event_cancel_key(ev: &KeyboardInput, held: Option<&ButtonInput<KeyCode>>) -> bool {
+    let ctrl_or_alt = held.is_some_and(|held| {
+        held.any_pressed([
+            KeyCode::ControlLeft,
+            KeyCode::ControlRight,
+            KeyCode::AltLeft,
+            KeyCode::AltRight,
+        ])
+    });
+    ev.key_code == KeyCode::Escape && !ev.repeat && !ctrl_or_alt
 }
 
 /// Whether a key-repeat event is dropped before it reaches a choice frame.
@@ -558,6 +593,90 @@ mod plugin_tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         app.update();
         assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    fn press_escape(app: &mut App, repeat: bool) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: KeyCode::Escape,
+                logical_key: Key::Escape,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn event_without_frame() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (mut app, rx) = app(true);
+        app.insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        app.update();
+        (app, rx)
+    }
+
+    /// With an event running and no frame shown, a fresh Escape is the event
+    /// cancel input. A repeat, Ctrl or Alt held, or no event sends nothing.
+    /// Shift does not block it.
+    #[test]
+    fn fresh_escape_without_ctrl_or_alt_is_the_event_cancel_input() {
+        let (mut event, mut rx) = event_without_frame();
+        press_escape(&mut event, false);
+        assert_eq!(sent(&mut rx), [AgentCommand::EventCancelInput]);
+        press_escape(&mut event, true);
+        assert!(sent(&mut rx).is_empty(), "a repeat is not a fresh press");
+
+        for (held, sends) in [
+            (KeyCode::ControlLeft, false),
+            (KeyCode::ControlRight, false),
+            (KeyCode::AltLeft, false),
+            (KeyCode::AltRight, false),
+            (KeyCode::ShiftLeft, true),
+        ] {
+            let (mut event, mut rx) = event_without_frame();
+            let mut keys = ButtonInput::<KeyCode>::default();
+            keys.press(held);
+            event.insert_resource(keys);
+            press_escape(&mut event, false);
+            let expected: &[AgentCommand] = if sends {
+                &[AgentCommand::EventCancelInput]
+            } else {
+                &[]
+            };
+            assert_eq!(sent(&mut rx), expected, "{held:?}");
+        }
+
+        let (mut world, mut rx) = app(true);
+        press_escape(&mut world, false);
+        assert!(sent(&mut rx).is_empty(), "no event, no cancel input");
+    }
+
+    /// A shown frame keeps Escape as its window cancel.
+    #[test]
+    fn a_shown_frame_keeps_escape_as_window_cancel() {
+        let (mut app, mut rx) = event_without_frame();
+        open_frame(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .dialog
+            .as_mut()
+            .unwrap()
+            .cancel_armed = true;
+        press_escape(&mut app, false);
+        assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+    }
+
+    #[test]
+    fn pad_cancel_is_the_event_cancel_input() {
+        let (mut app, mut rx) = event_without_frame();
+        app.insert_resource(crate::view_native::gamepad_input::PadPressed::cancel_pressed());
+        app.update();
+        assert_eq!(sent(&mut rx), [AgentCommand::EventCancelInput]);
     }
 
     fn press_repeat(app: &mut App, key: Key) {

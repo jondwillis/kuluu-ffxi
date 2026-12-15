@@ -2253,6 +2253,9 @@ mod completion_tests;
 mod server_cancel_tests;
 
 #[cfg(test)]
+mod cancel_input_tests;
+
+#[cfg(test)]
 mod forecast_tests;
 
 #[cfg(test)]
