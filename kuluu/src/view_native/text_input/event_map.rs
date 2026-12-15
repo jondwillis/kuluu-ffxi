@@ -1,9 +1,7 @@
 use super::*;
 
 use ffxi_dat::main_dll::ZoneMapRecord;
-use kuluu_render::hud::map_screen::{
-    EventMapSelection, MapMarker, MapMarkers, MapScreenState, MARKER_SLOT_ROWS,
-};
+use kuluu_render::hud::map_screen::{EventMapSelection, MapMarker, MapMarkers, MapScreenState};
 use kuluu_render::minimap::retail::{event_marker_world, MapCalibration, MinimapDatRoot};
 
 /// Applies event map requests in the order published by the VM.
@@ -136,8 +134,7 @@ fn store_event_marker(
     position: Option<kuluu_snapshot::Vec3>,
     label: &str,
 ) -> Option<kuluu_snapshot::Vec3> {
-    let slots = markers.slots(zone);
-    let event_slots = &slots[MARKER_SLOT_ROWS..2 * MARKER_SLOT_ROWS];
+    let event_slots = markers.landmark_slots(zone);
     let index = match slot {
         Some(index) => usize::from(index),
         // Previous snapshots omitted the slot. Keep repeated labels on the same event page.
@@ -148,9 +145,9 @@ fn store_event_marker(
     };
     let previous = event_slots.get(index)?;
     let world = position.or_else(|| previous.and_then(|marker| marker.world));
-    markers.set_slot(
+    markers.set_landmark(
         zone,
-        MARKER_SLOT_ROWS + index,
+        index,
         Some(MapMarker {
             world,
             label: label.to_owned(),
@@ -313,11 +310,12 @@ mod tests {
             store_event_marker(&mut markers, 234, Some(2), None, "Empty"),
             None
         );
-        let slots = markers.slots(234);
-        assert!(slots[0].is_none());
-        assert_eq!(slots[MARKER_SLOT_ROWS].unwrap().label, "Changed");
-        assert_eq!(slots[MARKER_SLOT_ROWS + 1].unwrap().label, "Arva");
-        assert_eq!(slots[MARKER_SLOT_ROWS + 2].unwrap().world, None);
+        assert!(markers.slots(234).iter().all(Option::is_none));
+        assert!(markers.for_zone(234).is_empty());
+        let slots = markers.landmark_slots(234);
+        assert_eq!(slots[0].unwrap().label, "Changed");
+        assert_eq!(slots[1].unwrap().label, "Arva");
+        assert_eq!(slots[2].unwrap().world, None);
         assert_eq!(
             store_event_marker(&mut markers, 234, Some(u16::MAX), position, "Outside"),
             None
@@ -428,10 +426,12 @@ mod tests {
         run(&mut world);
 
         let markers = world.resource::<MapMarkers>();
-        assert_eq!(markers.for_zone(230).len(), 1);
-        assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, 0.625);
+        assert_eq!(markers.landmarks[&230].len(), 1);
+        assert_eq!(markers.landmarks[&230][0].label, "Ailevia");
+        assert_eq!(markers.landmarks[&230][0].world.unwrap().x, -9.375);
+        assert_eq!(markers.landmarks[&230][0].world.unwrap().z, 0.625);
+        assert!(markers.for_zone(230).is_empty());
+        assert!(markers.slots(230).iter().all(Option::is_none));
 
         push(
             &mut world,
@@ -445,8 +445,8 @@ mod tests {
         run(&mut world);
 
         let markers = world.resource::<MapMarkers>();
-        assert_eq!(markers.for_zone(230).len(), 1);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
+        assert_eq!(markers.landmarks[&230].len(), 1);
+        assert_eq!(markers.landmarks[&230][0].world.unwrap().x, -9.375);
     }
 
     #[test]
@@ -513,12 +513,12 @@ mod tests {
         assert!(mode_is_world(&world), "the burst ends back in World mode");
         let markers = world.resource::<MapMarkers>();
         assert_eq!(
-            markers.for_zone(230).len(),
+            markers.landmarks[&230].len(),
             1,
             "the marker persists for the player's later /map"
         );
-        assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -9.375);
-        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, 0.625);
+        assert_eq!(markers.landmarks[&230][0].label, "Ailevia");
+        assert_eq!(markers.landmarks[&230][0].world.unwrap().x, -9.375);
+        assert_eq!(markers.landmarks[&230][0].world.unwrap().z, 0.625);
     }
 }

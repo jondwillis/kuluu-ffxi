@@ -119,9 +119,9 @@ fn foreign_event_map_and_roster_follow_the_marker_while_change_map_shows_the_who
     state.enter_event_view();
     state.focus = Some(Vec2::new(303.0, 392.0));
     let mut markers = world.resource_mut::<MapMarkers>();
-    markers.set_slot(
+    markers.set_landmark(
         236,
-        13,
+        3,
         Some(MapMarker::at(
             Vec3 {
                 x: 303.0,
@@ -131,7 +131,7 @@ fn foreign_event_map_and_roster_follow_the_marker_while_change_map_shows_the_who
             "Gwinar",
         )),
     );
-    markers.set_slot(234, 10, Some(MapMarker::at(Vec3::default(), "Arva")));
+    markers.set_landmark(234, 0, Some(MapMarker::at(Vec3::default(), "Arva")));
 
     for (event, width, left, top) in [
         (true, 175.0, 39.0625, 50.0),

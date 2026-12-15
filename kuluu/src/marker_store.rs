@@ -28,6 +28,9 @@ pub struct MarkerFile {
     pub version: u32,
     #[serde(default)]
     pub chars: MarkersByChar,
+    /// Event landmarks per character, kept apart from the user's slots.
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub landmarks: MarkersByChar,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,6 +95,7 @@ impl MarkerStore {
                 return Ok(MarkerFile {
                     version: MARKER_FILE_VERSION,
                     chars: MarkersByChar::new(),
+                    landmarks: MarkersByChar::new(),
                 });
             }
             Err(e) => return Err(e).with_context(|| format!("read {}", self.path.display())),
@@ -102,6 +106,7 @@ impl MarkerStore {
                 .map(|chars| MarkerFile {
                     version: MARKER_FILE_VERSION_LEGACY,
                     chars,
+                    landmarks: MarkersByChar::new(),
                 })
                 .map_err(|_| versioned_err)
                 .with_context(|| format!("parse {}", self.path.display()))?,
@@ -125,9 +130,35 @@ impl MarkerStore {
     /// to write when the existing file can't be read, so an unreadable file
     /// never costs another character their markers.
     pub fn save_for(&self, char_id: u32, by_zone: &HashMap<u16, Vec<MapMarker>>) -> Result<()> {
+        self.save_all_for(char_id, by_zone, None)
+    }
+
+    /// Landmarks for one character, empty if absent.
+    pub fn load_landmarks_for(&self, char_id: u32) -> Result<HashMap<u16, Vec<MapMarker>>> {
+        Ok(self
+            .load_all()?
+            .landmarks
+            .remove(&char_id)
+            .unwrap_or_default())
+    }
+
+    /// Like [`Self::save_for`], and replaces the character's landmarks when given.
+    pub fn save_all_for(
+        &self,
+        char_id: u32,
+        by_zone: &HashMap<u16, Vec<MapMarker>>,
+        landmarks: Option<&HashMap<u16, Vec<MapMarker>>>,
+    ) -> Result<()> {
         let mut all = self.load_all()?;
         all.version = MARKER_FILE_VERSION;
         all.chars.insert(char_id, by_zone.clone());
+        if let Some(landmarks) = landmarks {
+            if landmarks.is_empty() {
+                all.landmarks.remove(&char_id);
+            } else {
+                all.landmarks.insert(char_id, landmarks.clone());
+            }
+        }
         let bytes = serde_json::to_vec_pretty(&all).context("serialize markers")?;
         crate::atomic_file::write_atomically(&self.path, &bytes)
             .with_context(|| format!("write {}", self.path.display()))?;
@@ -175,11 +206,13 @@ pub fn sync_markers(
             match store.store.load_for(id) {
                 Ok(by_zone) => {
                     markers.by_zone = by_zone;
+                    markers.landmarks = store.store.load_landmarks_for(id).unwrap_or_default();
                     store.loaded = MarkerLoad::Loaded(id);
                 }
                 Err(e) => {
                     tracing::warn!(path = %store.store.path().display(), error = %e, "markers: load failed");
                     markers.by_zone = HashMap::new();
+                    markers.landmarks = HashMap::new();
                     store.loaded = MarkerLoad::Failed(id);
                 }
             }
@@ -216,7 +249,10 @@ pub fn sync_markers(
         }
         None => {
             if let Some(id) = store.loaded.saveable_char_id() {
-                match store.store.save_for(id, &markers.by_zone) {
+                match store
+                    .store
+                    .save_all_for(id, &markers.by_zone, Some(&markers.landmarks))
+                {
                     Ok(()) => {}
                     Err(e) => {
                         if !store.save_issue_notified {

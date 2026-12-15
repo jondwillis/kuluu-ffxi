@@ -3,8 +3,8 @@
 use bevy::prelude::*;
 
 use super::{
-    MapPlaceCursor, MapPlacedLabel, MapPlacedMarker, MARKER_LIT_MIX, MARKER_PAGE_ICONS,
-    MARKER_SLOTS, MARKER_SLOT_ROWS,
+    MapPlaceCursor, MapPlacedLabel, MapPlacedMarker, MARKER_LIT_MIX, MARKER_PAGES,
+    MARKER_PAGE_ICONS, MARKER_SLOTS, MARKER_SLOT_ROWS,
 };
 
 /// Marker placement cursor: a pink bead with a dark rim, drawn the size of the
@@ -57,9 +57,9 @@ pub(super) fn spawn_placed_markers(overlay_layer: &mut ChildSpawnerCommands) {
         BorderColor::all(PLACE_CURSOR_RIM),
     ));
     let mhalf = PLACED_MARKER_PX * 0.5;
-    for slot in 0..MARKER_SLOTS {
+    for slot in 0..MARKER_SLOTS + MARKER_SLOT_ROWS {
         // A slot keeps its page color wherever the marker is drawn.
-        let tint = MARKER_PAGE_ICONS[slot / MARKER_SLOT_ROWS];
+        let tint = MARKER_PAGE_ICONS[(slot / MARKER_SLOT_ROWS).min(MARKER_PAGES - 1)];
         let lit = tint.mix(&Color::WHITE, MARKER_LIT_MIX);
         overlay_layer
             .spawn((
