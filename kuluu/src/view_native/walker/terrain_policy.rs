@@ -63,6 +63,7 @@ fn publish_cadence(
     }
     cadence.enabled = locals.walker.reference.active;
     cadence.advanced = locals.walker.reference.advanced;
+    cadence.frames += u64::from(cadence.advanced);
     cadence.elapsed = locals.walker.reference.elapsed as f32;
     cadence.period = super::reference_motion::FRAME_SECONDS as f32;
 }
@@ -250,6 +251,7 @@ mod tests {
             advanced: false,
             elapsed: 0.01,
             period: 1.0 / 30.0,
+            frames: 0,
         });
         let actor = app
             .world_mut()

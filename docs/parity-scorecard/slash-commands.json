@@ -1213,6 +1213,15 @@
   },
   {
    "family": "slash-commands",
+   "scenario": "/point from another player, observed outdoors",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.83.16",
+   "evidence": "docs/slash-command-f6s0-83-16-remote-point-observations-20261215.json",
+   "reason": "Paired 2026-12-15 with two characters on one server: both observers print '<Name> points <compass word>.' (mode 15) for the caster's heading.",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
    "scenario": "/bow with no argument, outdoors",
    "status": "matched",
    "bead": null,

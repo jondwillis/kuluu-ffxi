@@ -1452,6 +1452,8 @@ pub(super) struct CachedEntityKind {
     /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
     /// no other status since. The reference builds no model for such an NPC.
     pub(super) cutscene_only: bool,
+    /// Heading byte of the last update that carried a position.
+    pub(super) heading: u8,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1462,6 +1464,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             act_index: 0,
             spawn_bits: 0,
             cutscene_only: false,
+            heading: 0,
         }
     }
 }
@@ -1528,7 +1531,8 @@ pub(super) fn emote_chat_line(
     emote_text: &mut EmoteTextResolver,
     self_heading: u8,
 ) -> ChatLine {
-    let direction = (m.cas_unique_no == self_char_id).then(|| compass_word(self_heading));
+    let direction = emote_caster_heading(m.cas_unique_no, self_char_id, self_heading, kind_cache)
+        .map(compass_word);
     let name_of = |id: u32| -> String {
         if id == self_char_id {
             self_char_name.to_string()
@@ -1563,6 +1567,21 @@ pub(super) fn emote_chat_line(
         text,
         server_ts: 0,
         relation: None,
+    }
+}
+
+/// The heading the /point line names: the player's own, or a remote caster's
+/// last position update.
+pub(super) fn emote_caster_heading(
+    caster: u32,
+    self_char_id: u32,
+    self_heading: u8,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> Option<u8> {
+    if caster == self_char_id {
+        Some(self_heading)
+    } else {
+        kind_cache.get(&caster).map(|c| c.heading)
     }
 }
 
