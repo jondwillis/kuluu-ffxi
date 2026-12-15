@@ -22,7 +22,6 @@ const PROBE_CEILING: f32 = 0.01;
 #[derive(Debug)]
 pub struct ReferenceMotion {
     pub(crate) elapsed: f64,
-    pending: Vec3,
     fall_step: f32,
     grounded: bool,
     first_frame: bool,
@@ -65,7 +64,6 @@ impl Default for ReferenceMotion {
     fn default() -> Self {
         Self {
             elapsed: 0.0,
-            pending: Vec3::ZERO,
             fall_step: 0.0,
             grounded: true,
             first_frame: true,
@@ -145,7 +143,7 @@ impl ReferenceMotion {
         *self = Self::default();
     }
 
-    /// Consume time and displacement proportionally across terrain frames.
+    /// Consume time across terrain frames. Each frame moves at the rate of the call that closes it.
     pub fn advance(
         &mut self,
         source: &impl ContactSource,
@@ -157,6 +155,11 @@ impl ReferenceMotion {
     }
 
     /// [`Self::advance`] with an actor gate asked once per terrain frame, idle frames included.
+    ///
+    /// A frame's move is this call's displacement rate times the frame's time, not a sum of the
+    /// shares of the calls the frame spans. The pinned reference reads the movement input once per
+    /// actor update (`f_100a6240`, kuluu-next-0cy.34), so a key released between two updates gives
+    /// the next update a whole step or none.
     ///
     /// The gate receives the frame's start position and its requested horizontal move, both in
     /// Bevy space. It returns true to drop that frame's horizontal move. The gate sees the move the
@@ -184,7 +187,11 @@ impl ReferenceMotion {
             } else {
                 remaining.min(FRAME_SECONDS - self.elapsed)
             };
-            self.pending += displacement * (slice / seconds as f64) as f32;
+            let span = if hitch_interval.is_some() {
+                self.elapsed + slice
+            } else {
+                FRAME_SECONDS
+            };
             self.elapsed += slice;
             remaining -= slice;
             if hitch_interval.is_none() && self.elapsed + 1e-9 < FRAME_SECONDS {
@@ -197,7 +204,7 @@ impl ReferenceMotion {
             };
             let (dt, hold_ended, in_hold) = self.update_dt(hitch_interval);
             self.advanced = true;
-            let mut requested = std::mem::take(&mut self.pending);
+            let mut requested = displacement * (span / seconds as f64) as f32;
             if actor_blocks(feet, requested) {
                 requested = Vec3::ZERO;
             }
@@ -470,6 +477,39 @@ mod tests {
             frozen, start,
             "an actor placed over a hole neither falls nor walks"
         );
+    }
+    #[test]
+    fn a_release_between_sixtieth_ticks_moves_a_whole_frame_step_or_none() {
+        let step = 5.0 / 30.0;
+        for held_ticks in 1..=9 {
+            let mut motion = ReferenceMotion::default();
+            let mut feet = Vec3::ZERO;
+            let mut moves = vec![];
+            for tick in 0..12 {
+                let request = if tick < held_ticks {
+                    Vec3::X * (step / 2.0)
+                } else {
+                    Vec3::ZERO
+                };
+                let (next, _, _) = motion.advance(&Empty, feet, request, 1.0 / 60.0);
+                if motion.advanced {
+                    moves.push(next.x - feet.x);
+                }
+                feet = next;
+            }
+            assert!(
+                moves
+                    .iter()
+                    .all(|m| m.abs() < 1e-6 || (m - step).abs() < 1e-5),
+                "{held_ticks}: {moves:?}"
+            );
+            // The frame closes on every second tick and takes that tick's input.
+            let whole = (held_ticks / 2) as f32;
+            assert!(
+                (feet.x - whole * step).abs() < 1e-5,
+                "{held_ticks}: {feet:?}"
+            );
+        }
     }
     #[test]
     fn reset_discards_pending_input_and_fall() {
