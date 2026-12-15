@@ -370,6 +370,8 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                 ],
                 description,
                 list: true,
+                menu: vec!["Categories".to_owned(), "Mode Switch".to_owned()],
+                menu_cursor: 0,
                 values: if page == MERIT_HP_MP {
                     vec!["0".to_owned(); HP_MP_ROWS.len()]
                 } else {
@@ -550,6 +552,16 @@ mod tests {
                 "Adjust various abilities for WAR lv. 99 or above."
             ]
         );
+    }
+
+    #[test]
+    fn merit_lists_keep_the_merit_menu_drawn_and_job_points_does_not() {
+        for page in [MERIT_CATEGORIES, MERIT_HP_MP] {
+            let panel = panel_for(&snap(), page, 0);
+            assert_eq!(panel.menu, ["Categories", "Mode Switch"]);
+            assert_eq!(panel.menu_cursor, 0);
+        }
+        assert!(panel_for(&snap(), JOB_LIST, 0).menu.is_empty());
     }
 
     #[test]
