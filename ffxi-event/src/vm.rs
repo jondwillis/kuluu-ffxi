@@ -930,9 +930,6 @@ pub struct EventVm {
     event_data: Vec<u8>,
     references: Vec<u32>,
     actor_state: SharedActorState,
-    /// String work retains its existing task scope. Its aliasing with integer
-    /// work and other contexts remains unqualified.
-    work_local_str: [[u8; 16]; WORK_LOCAL_LEN],
     work_zone: SharedWorkZone,
     /// Alias the local player's canonical actor state, including from non-player tasks.
     shared_player: Option<SharedActorState>,
@@ -1361,7 +1358,6 @@ impl EventVm {
             event_data: block.event_data.clone(),
             references: block.references.clone(),
             actor_state: Arc::new(Mutex::new(ActorExecutionState::default())),
-            work_local_str: [[0u8; 16]; WORK_LOCAL_LEN],
             work_zone,
             shared_player: None,
             exec_pointer,
@@ -4574,29 +4570,45 @@ impl EventVm {
         }
     }
 
-    /// `XiEvent::getworkstrofs`: the WorkLocal string slot the bytecode operand
-    /// at `index` selects (research/XiEvents/Event VM Functions.md). A
-    /// References-flagged or out-of-range operand reads the global zero array
-    /// retail returns — an empty string here.
+    /// `XiEvent::getworkstrofs`: the 16 bytes at integer slot `n` of WorkLocal,
+    /// where `n` is the bytecode operand at `index`. String slot `n` covers
+    /// integer slots `n..n + 4` in little-endian order
+    /// (docs/venture-roll-research-20261202.md, Operand conventions). A
+    /// References-flagged or out-of-range operand reads as an empty string.
+    /// Bytes past the 80-slot table also read as zero; the reference's value
+    /// there is not observed.
     fn getworkstr(&self, index: usize) -> [u8; 16] {
         let val = self.eventgetcode(index) as u32;
+        let mut text = [0u8; 16];
         if val & REFERENCE_FLAG == 0 && (val as usize) < WORK_LOCAL_LEN {
-            self.work_local_str[val as usize]
-        } else {
-            [0u8; 16]
+            let state = self.actor_state.lock().unwrap();
+            for (chunk, word) in text
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&state.work_local[val as usize..])
+            {
+                *chunk = word.to_le_bytes();
+            }
         }
+        text
     }
 
-    /// `XiEvent::setworkstrofs`: write `src` into the slot the operand at
-    /// `index` selects; References are read-only and the write bound is
-    /// [`WORK_STR_WRITE_LEN`], past which retail refuses the store.
+    /// `XiEvent::setworkstrofs`: write `src` over integer slots `n..n + 4` of
+    /// WorkLocal, the layout [`getworkstr`](Self::getworkstr) reads. References
+    /// are read-only, and a slot at [`WORK_STR_WRITE_LEN`] or above stores
+    /// nothing.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
-        if val & REFERENCE_FLAG != 0 {
+        if val & REFERENCE_FLAG != 0 || val as usize >= WORK_STR_WRITE_LEN {
             return;
         }
-        if (val as usize) < WORK_STR_WRITE_LEN {
-            self.work_local_str[val as usize] = src;
+        let mut state = self.actor_state.lock().unwrap();
+        for (word, chunk) in state.work_local[val as usize..]
+            .iter_mut()
+            .zip(src.as_chunks::<4>().0)
+        {
+            *word = u32::from_le_bytes(*chunk);
         }
     }
 
@@ -4712,6 +4724,32 @@ mod tests {
     /// Execute an instruction fixture independently of event initialization.
     fn vm(event_data: Vec<u8>, references: Vec<u32>) -> EventVm {
         EventVm::start_at(&block(event_data, references), 0, 5, vec![])
+    }
+
+    /// The 16-byte string view of WorkLocal at integer slot `slot`.
+    fn work_str(e: &EventVm, slot: usize) -> [u8; 16] {
+        let state = e.actor_state.lock().unwrap();
+        let mut text = [0u8; 16];
+        for (chunk, word) in text
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
+            .zip(&state.work_local[slot..])
+        {
+            *chunk = word.to_le_bytes();
+        }
+        text
+    }
+
+    /// Fill WorkLocal from integer slot `slot` with the 16 bytes of `text`.
+    fn set_work_str(e: &EventVm, slot: usize, text: [u8; 16]) {
+        let mut state = e.actor_state.lock().unwrap();
+        for (word, chunk) in state.work_local[slot..]
+            .iter_mut()
+            .zip(text.as_chunks::<4>().0)
+        {
+            *word = u32::from_le_bytes(*chunk);
+        }
     }
 
     #[test]
@@ -8655,7 +8693,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
         let mut ace = [0u8; 16];
         ace[..3].copy_from_slice(b"Ace");
-        assert_eq!(e.work_local_str[0x37], ace);
+        assert_eq!(work_str(&e, 0x37), ace);
         let slots = e.event_strings();
         assert_eq!(slots[1], ace);
         assert_eq!(slots[0], ace);
@@ -8667,9 +8705,9 @@ mod tests {
         let mut data = vec![OP_STRINGOPS, STRING_TABLE_READ, 0x00, 0x80, 0x37, 0x00];
         data.extend_from_slice(&[0x00, 0x80, OP_END]);
         let mut e = vm(data, vec![5]);
-        e.work_local_str[0x37] = *b"keep\0\0\0\0\0\0\0\0\0\0\0\0";
+        set_work_str(&e, 0x37, *b"keep\0\0\0\0\0\0\0\0\0\0\0\0");
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(&e.work_local_str[0x37][..4], b"keep");
+        assert_eq!(&work_str(&e, 0x37)[..4], b"keep");
     }
 
     /// A request task registers the table in its own block, and the master
@@ -10581,7 +10619,7 @@ mod tests {
         let mut e = vm(data, vec![]);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 20);
-        assert_eq!(e.work_local_str[3], literal);
+        assert_eq!(work_str(&e, 3), literal);
     }
 
     /// 0xB6 case 0 sets the event entity's NPC model id from its work operand.
@@ -10614,7 +10652,7 @@ mod tests {
         data.push(OP_END);
         let mut e = vm(data, vec![]);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(&e.work_local_str[0], b"Invincible@Shie\0");
+        assert_eq!(&work_str(&e, 0), b"Invincible@Shie\0");
     }
 
     /// 0xB4 case 0x13: as case 0, and each '@' in the 15 visible bytes becomes
@@ -10655,7 +10693,7 @@ mod tests {
         let mut e = vm(data, vec![0, 0, 0, 0, 0, 0, 0, 2]);
         e.apply_pending_str(&pending);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(e.work_local_str[3], pending[2]);
+        assert_eq!(work_str(&e, 3), pending[2]);
     }
 
     /// The `OP_WINDOW` case 1 with a literal index past the four-entry table:
@@ -10672,10 +10710,7 @@ mod tests {
         let mut e = vm(data, vec![]);
         e.apply_pending_str(&pending);
         assert_eq!(e.step(), StepResult::Done);
-        assert_eq!(
-            e.work_local_str[3], pending[0],
-            "out of range lands on entry 0"
-        );
+        assert_eq!(work_str(&e, 3), pending[0], "out of range lands on entry 0");
     }
 
     /// 0xB5 case 0: the event entity's display name becomes the work string the
@@ -10700,6 +10735,47 @@ mod tests {
                 name: literal,
             }]
         );
+    }
+
+    /// A string at slot n shares WorkLocal with integer slots n..n+4. Zone 104
+    /// event 31 clears integer slot 4, writes a name literal to string slot 4,
+    /// and renames the actor only when integer slot 4 is then nonzero.
+    #[test]
+    fn work_string_fills_the_integer_slots_a_rename_guard_tests() {
+        let literal: [u8; 16] = *b"Feliz\0\0\0\0\0\0\0\0\0\0\0";
+        let mut data = vec![OP_GET_STORE, 0x04, 0x00, 0x00, 0x80];
+        data.extend_from_slice(&[OP_WINDOW, 0x00, 0x04, 0x00]);
+        data.extend_from_slice(&literal);
+        data.extend_from_slice(&[OP_IF, 0x04, 0x00, 0x00, 0x80, 0x01, 37, 0x00]);
+        data.extend_from_slice(&[OP_NAMESET, 0x00, 0x04, 0x00]);
+        assert_eq!(data.len(), 37);
+        data.push(OP_END);
+        let mut e = vm(data, vec![0]);
+        assert_eq!(e.step(), StepResult::Done);
+        let work_local = e.actor_state.lock().unwrap().work_local;
+        assert_eq!(
+            &work_local[4..8],
+            &[u32::from_le_bytes(*b"Feli"), u32::from(b'z'), 0, 0]
+        );
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::EntityName {
+                actor: ActorLookup::EVENT_ENTITY,
+                name: literal,
+            }]
+        );
+    }
+
+    /// An integer store inside a string slot changes the string read there.
+    #[test]
+    fn integer_store_shows_through_the_string_view() {
+        let mut e = vm(
+            vec![OP_GET_STORE, 0x05, 0x00, 0x00, 0x80, OP_END],
+            vec![u32::from_le_bytes(*b"abcd")],
+        );
+        set_work_str(&e, 4, *b"0123456789ABCDE\0");
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(&work_str(&e, 4), b"0123abcd89ABCDE\0");
     }
 
     /// 0xDA stores provider entry 67 through the operand at +1 and advances 3.
@@ -10768,6 +10844,39 @@ mod tests {
         assert_eq!(e.exec_pointer(), 39908);
     }
 
+    /// Zone 104 event 31: actor 17203881's entry at offset 17 names the actor
+    /// "Feliz" when parameter 7 is zero. Its guard reads the name back through
+    /// integer slot 4, so the rename needs the shared WorkLocal view.
+    #[test]
+    fn zone_104_event_31_actor_entry_renames_the_actor_feliz() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(ffxi_dat::event_locate::event_dat_file_id(104)) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let Ok(dat) = ffxi_dat::event_dat::EventDat::parse(&bytes) else {
+            return;
+        };
+        let Some(src) = dat.block_for_actor(17_203_881) else {
+            return;
+        };
+        if src.event_offsets.get(2) != Some(&17) {
+            return;
+        }
+        let mut e = EventVm::start_at(src, 17, 5, vec![]);
+        let _ = e.step();
+        let mut feliz = [0u8; 16];
+        feliz[..5].copy_from_slice(b"Feliz");
+        assert!(e.take_cues().contains(&EventCue::EntityName {
+            actor: ActorLookup::EVENT_ENTITY,
+            name: feliz,
+        }));
+    }
+
     /// setworkstrofs refuses both stores: a References-flagged operand is
     /// read-only, and the write bound is slot 64 even though the int view runs
     /// to 80 (research/XiEvents/Event VM Functions.md).
@@ -10782,7 +10891,8 @@ mod tests {
             let mut e = vm(data, vec![0, 0, 0, 0]);
             assert_eq!(e.step(), StepResult::Done);
             assert_eq!(
-                e.work_local_str, [[0u8; 16]; WORK_LOCAL_LEN],
+                e.actor_state.lock().unwrap().work_local,
+                [0; WORK_LOCAL_LEN],
                 "dest 0x{dest:04X} must not store"
             );
         }
