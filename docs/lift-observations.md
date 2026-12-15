@@ -70,13 +70,29 @@ What sets the reference rider's rate, from the stored rides and a Kuluu re-ride 
 - The frame rate does not set it: Fort Ghelsba holds one per-frame rate in both directions.
 - The rate is a per-shaft constant. Kuluu holds the three measured ones (`kuluu-render/src/elevators.rs`, `measured_rider_rate`). A lift with none follows the drawn deck.
 - Kuluu Fort Ghelsba re-ride after the change: ascent 6.0 s, descent about 6.2 s, against 6.1 s in the reference.
-- Camera on the Kuluu ascent: eye 1.01 above the feet at rest, down to 0.6 below mid-ride (the reference stays 1.06 above), 1.14 above at the top stop.
-  On the descent the eye stays about 3.5 above the feet, because the free eye ignores drops.
+- Kuluu before the camera change: ascent eye 1.01 above the feet at rest, down to 0.6 below mid-ride, 1.14 above at the top stop.
+  On the descent the eye stayed about 3.5 above the feet, because the free eye ignores drops.
+
+## Fort Ghelsba camera
+
+Evidence: pin `4cb22de`, game `30261102_0`, baseline profile, local server, 2026-12-15, one reference character.
+Readings: `FFXI_MOTIONLOG` eye and feet heights every frame, from a ride started at each lever (indices 247 and 248).
+
+| Phase | Eye above the feet | Eye behind the feet |
+| --- | --- | --- |
+| At rest on the lower deck | 1.142 | 2.03 |
+| Ascent, mid-ride (0.1343 a frame) | 0.967, steady | 2.03 |
+| Ascent, top stop | 0.97 rising back to 1.140 within about 1.5 s | 2.03 |
+| Descent, whole ride | 1.140 exactly | unchanged |
+| Descent, lower stop | 1.140 | unchanged |
+
+- The reference eye rides the deck in both directions. It keeps its offset from the rider, with a 0.17 dip on the ascent.
+- Kuluu carries the whole camera rig by the rider's rise while a deck carries the player (`lift_carry` in `view_native/camera_collision.rs`).
+  Ordinary falls off ledges keep the free eye's height hold.
 
 ## Open questions
 
 - Travel start: Palborough `mv10` waits 480 frames before its 480-frame travel; `mv01` travels at once. The reference start delay was not timed.
 - Lifts in Davoi and Pso'Xja were not observed.
 - Rider rate in an unmeasured lift: Davoi and Pso'Xja riders follow the drawn deck in Kuluu until a ride is timed.
-- Reference camera eye on a Fort Ghelsba descent: not recorded (only the ascent: eye 1.06 above the feet throughout).
 - Own player in the box but off the deck: not observed. Kuluu boards it only within 1.5 of the deck.

@@ -52,9 +52,7 @@ impl TitleRow {
             Self::SelectCharacter => TitleAction::Roster(RosterMode::Play),
             Self::CreateCharacter => TitleAction::Open(LauncherState::CharCreate),
             Self::DeleteCharacter => TitleAction::Roster(RosterMode::Delete),
-            // Title Config is a later screen of this lobby; until it exists
-            // the row stays selectable and does nothing.
-            Self::Config => TitleAction::None,
+            Self::Config => TitleAction::OpenConfig,
             Self::Back => TitleAction::Exit,
         }
     }
@@ -65,9 +63,10 @@ pub(crate) enum TitleAction {
     /// Open the roster in this mode.
     Roster(RosterMode),
     Open(LauncherState),
+    /// Open the title Config window over the menu.
+    OpenConfig,
     /// Close the client, as Back does in the reference.
     Exit,
-    None,
 }
 
 /// The title menu cursor. It survives a visit to the roster, so Escape from

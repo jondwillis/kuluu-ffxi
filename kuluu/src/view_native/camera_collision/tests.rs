@@ -2037,3 +2037,41 @@ fn a_lock_or_a_manual_turn_drops_an_owed_rotate_turn() {
         "a manual turn takes the camera"
     );
 }
+
+#[test]
+fn lift_deck_carries_the_rig_down_as_well_as_up() {
+    use ffxi_dat::zone_interaction::ZoneInteraction;
+    use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+    const SHAFT: [u8; 4] = *b"@3x0";
+    let mut lifts = ZoneElevators::default();
+    lifts.insert_shaft(Shaft {
+        rect: ZoneInteraction {
+            position: [0.0, -10.0, 0.0],
+            rect_class: 0,
+            orientation: [0.0; 3],
+            size: [4.0, 40.0, 4.0],
+            source_id: ffxi_dat::datid::DatId(SHAFT),
+            dest_id: None,
+            param: 0,
+            terrain_flags: 0,
+            map_id: 0,
+            elevator_bottom_y: 0.0,
+            elevator_top_y: -12.0,
+        },
+        dir: ShaftDir::default(),
+    });
+    // Bevy feet: up is +y, and the deck stands at wire z -28 (28 up).
+    lifts.set_height(u32::from_le_bytes(SHAFT), -27.5);
+    let rise = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.5, 0.0));
+    assert!((rise - 0.1).abs() < 1e-5, "{rise}");
+    lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
+    let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0));
+    assert!((drop + 0.1).abs() < 1e-5, "{drop}");
+    // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
+    let outside = lift_carry(
+        &lifts,
+        Vec3::new(30.0, 27.4, 0.0),
+        Vec3::new(30.0, 27.0, 0.0),
+    );
+    assert_eq!(outside, 0.0);
+}

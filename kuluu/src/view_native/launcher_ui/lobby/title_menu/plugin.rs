@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+use super::super::LobbyInputSet;
 use super::input::title_keys_system;
 use super::model::TitleCursor;
 use super::view::{despawn_title_menu, redraw_title_menu_system, spawn_title_menu};
@@ -18,7 +19,10 @@ impl Plugin for TitleMenuPlugin {
             .add_systems(OnExit(LauncherState::TitleMenu), despawn_title_menu)
             .add_systems(
                 Update,
-                (title_keys_system, redraw_title_menu_system)
+                (
+                    title_keys_system.in_set(LobbyInputSet::Screen),
+                    redraw_title_menu_system,
+                )
                     .chain()
                     .run_if(in_state(LauncherState::TitleMenu)),
             );

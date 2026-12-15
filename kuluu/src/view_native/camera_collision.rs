@@ -136,6 +136,8 @@ pub struct LeashState {
     swing: bool,
     /// Ticks the focus still follows the seed's anchor rather than the body ([`SEAT_HOLD_TICKS`]).
     seat_hold: f32,
+    /// The player's feet last frame, so a lift deck's carry since then is known.
+    feet: Option<Vec3>,
 }
 
 /// The reference's last four look points with a clear line to the free eye, newest first. An eye
@@ -280,6 +282,17 @@ fn follow_free_eye(
             holdoff,
         },
     )
+}
+
+/// The rise of a rider's feet since last frame, when a lift deck under them carried them.
+/// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
+fn lift_carry(elevators: &kuluu_render::elevators::ZoneElevators, last: Vec3, now: Vec3) -> f32 {
+    let wire = |p: Vec3| [p.x, -p.z, -p.y];
+    if elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)) {
+        now.y - last.y
+    } else {
+        0.0
+    }
 }
 
 /// A lock in play: the target and the locked camera.
@@ -497,7 +510,11 @@ pub fn resolve_camera(
     time: Res<Time>,
     scene_state: Res<SceneState>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
-    (zone_bvh, door_boxes): (Res<ZoneCollisionBvh>, Option<Res<CameraDoorBoxes>>),
+    (zone_bvh, door_boxes, elevators): (
+        Res<ZoneCollisionBvh>,
+        Option<Res<CameraDoorBoxes>>,
+        Option<Res<kuluu_render::elevators::ZoneElevators>>,
+    ),
     self_q: Query<
         (&Transform, Option<&BakedActor>, Option<&Children>),
         (With<IsSelf>, Without<OperatorCamera>),
@@ -570,8 +587,16 @@ pub fn resolve_camera(
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
     // instead of the follow treating it as player motion that the eye's height hold ignores.
+    // A lift deck carries the whole rig: the reference eye keeps its offset from the rider through
+    // a rise and a drop, where the free eye alone would ignore the drop.
+    let carried = elevators
+        .as_deref()
+        .zip(leash_state.feet)
+        .map_or(0.0, |(elevators, last)| {
+            lift_carry(elevators, last, player_pos)
+        });
     if let Some(last) = leash_state.anchor_rise {
-        let reseat = Vec3::Y * (anchor_rise - last);
+        let reseat = Vec3::Y * (anchor_rise - last + carried);
         let state = &mut *leash_state;
         for point in [
             &mut state.lead_focus,
@@ -1042,6 +1067,7 @@ pub fn resolve_camera(
         player: Some(pivot_xz),
         swing,
         seat_hold,
+        feet: Some(player_pos),
     };
     chase.snap_to_anchor = false;
 }

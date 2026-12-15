@@ -4,6 +4,7 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
 use super::super::input;
+use super::super::title_config::TitleConfigOpen;
 use super::super::RosterMode;
 use super::model::{TitleAction, TitleCursor};
 use crate::view_native::gamepad_input::LauncherNav;
@@ -16,8 +17,13 @@ pub(super) fn title_keys_system(
     mut commands: Commands,
     mut next: ResMut<NextState<LauncherState>>,
     mut exit: MessageWriter<AppExit>,
+    config: Option<Res<TitleConfigOpen>>,
 ) {
-    for key in input::read(&mut keys, &mut pad) {
+    let pressed = input::read(&mut keys, &mut pad);
+    if config.is_some() {
+        return;
+    }
+    for key in pressed {
         if let Some(action) = cursor.apply(key) {
             perform(action, &mut commands, &mut next, &mut exit);
             return;
@@ -41,9 +47,11 @@ pub(super) fn perform(
             commands.insert_resource(RosterMode::Play);
             next.set(state);
         }
+        TitleAction::OpenConfig => {
+            commands.insert_resource(TitleConfigOpen);
+        }
         TitleAction::Exit => {
             exit.write(AppExit::Success);
         }
-        TitleAction::None => {}
     }
 }
