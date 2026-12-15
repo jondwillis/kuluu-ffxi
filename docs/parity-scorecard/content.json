@@ -3268,6 +3268,16 @@
    "bead": "kuluu-next-f6s0.27.22.7",
    "evidence": "docs/trove-venus-mimic-survey-84df-w16.json, member_venus_mimic",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer pool lines for an item whose log name takes 'an' in the item DAT: 'You find an x-potion in the Terminal Coffer.' and '<name> obtains an x-potion.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-wv7a",
+   "evidence": "docs/lock-bundle-wn9a-paired-observations-w16-20261215.json (B8_coffer; artifacts/wn9a-trove-e684w16 coffer1, ref.log, kul.log)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'an x-potion' in mode 121 and 127; Kuluu printed 'a x-potion'. Kuluu's 0x0D2 and 0x0D3 lines passed only the log name, so the article followed the spelling. The item DAT marks X-Potion (4120) with article 'an'. Fix passes the DAT article; the Kuluu re-check on the Trove fixture moves the row.",
+   "identity": "november"
   }
  ]
 }

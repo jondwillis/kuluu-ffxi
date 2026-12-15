@@ -2550,6 +2550,62 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
 /// lines) stays blank. An unresolvable index prints "???", retail's
 /// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
 /// kuluu-next-yxn4.13 notes).
+/// Publish one sent event step as the session tick does: cues, queued dialogs,
+/// a dismissed frame, then the step's frame or end.
+fn publish_event_step(
+    advance: crate::event_dialog::Advance,
+    cues: Vec<crate::event_dialog::ResolvedCue>,
+    dialogs: Vec<crate::state::DialogState>,
+    ctx: &mut MapConnectionContext,
+    dialog_session: &mut crate::event_dialog::DialogSession,
+    event_tx: &EventSender,
+) {
+    for cue in cues {
+        ctx.cutscene.push(cue, event_tx);
+    }
+    publish_event_dialogs(
+        dialogs,
+        event_tx,
+        &ctx.cutscene,
+        &ctx.target_cache,
+        &ctx.name_cache,
+        dialog_session.item_wording(),
+    );
+    if dialog_session.take_frame_closed() {
+        let _ = event_tx.send(AgentEvent::DialogDismissed);
+    }
+    match advance {
+        crate::event_dialog::Advance::Frame(mut dialog) => {
+            attribute_event_speaker(
+                &mut dialog,
+                &ctx.cutscene,
+                &ctx.target_cache,
+                &ctx.name_cache,
+            );
+            emit_event_speech_to_chat(event_tx, &dialog, dialog_session.item_wording());
+            let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
+        }
+        crate::event_dialog::Advance::Ended { error, .. } => {
+            // A stalled or stopped event ends with its cancel
+            // line in chat and the scope closed as a cancel.
+            let stalled = error.is_some();
+            if let Some(line) = error {
+                let _ = event_tx.send(AgentEvent::Error { message: line });
+            }
+            ctx.cutscene.end(
+                if stalled {
+                    crate::event_dialog::EventSessionExit::Cancelled
+                } else {
+                    crate::event_dialog::EventSessionExit::ScriptEnded
+                },
+                event_tx,
+            );
+            let _ = event_tx.send(AgentEvent::EventEnded);
+        }
+        crate::event_dialog::Advance::Waiting => {}
+    }
+}
+
 fn attribute_event_speaker(
     dialog: &mut crate::state::DialogState,
     cutscene: &crate::event_dialog::CutsceneScope,

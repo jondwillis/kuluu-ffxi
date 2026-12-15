@@ -563,7 +563,8 @@ impl DialogSession {
         if let Some(key) = server_cancel {
             runner.receive_server_cancel(key);
         }
-        let step = runner.start_dispatch(strings);
+        // The initialization update dispatches nothing; the next session tick opens dispatch.
+        let step = runner.advance(None, strings);
         let auto = match &step {
             DialogStep::Frame(frame) => frame.prompt.auto_seconds(),
             _ => None,
@@ -644,6 +645,42 @@ impl DialogSession {
                 Begin::Waiting
             }
         }
+    }
+
+    /// Whether the admitted event still waits for its readiness tick.
+    #[cfg(test)]
+    pub(crate) fn readiness_pending(&self) -> bool {
+        self.runner
+            .as_ref()
+            .is_some_and(DialogRunner::readiness_pending)
+    }
+
+    /// Admit a trigger, then run the readiness tick that delivers the first selected dispatch.
+    /// A bootstrap frame from the admission moves to the published dialogs when the
+    /// readiness tick shows a newer frame.
+    #[cfg(test)]
+    pub(crate) fn begin_ready(
+        &mut self,
+        trigger: EventTrigger,
+    ) -> Result<Begin, EventAlreadyActive> {
+        let begin = self.begin(trigger)?;
+        if !self.readiness_pending() {
+            return Ok(begin);
+        }
+        Ok(
+            match (
+                begin,
+                self.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32()),
+            ) {
+                (Begin::Frame(shown), Advance::Frame(dialog)) => {
+                    self.published_dialogs.push(*shown);
+                    Begin::Frame(dialog)
+                }
+                (_, Advance::Frame(dialog)) => Begin::Frame(dialog),
+                (_, Advance::Ended { end_para, .. }) => Begin::Ended { end_para },
+                (begin, Advance::Waiting) => begin,
+            },
+        )
     }
 
     pub(crate) fn step(
@@ -4619,7 +4656,7 @@ pub(crate) mod tests {
             );
             session.set_player_position(Default::default());
             let Begin::Frame(dialog) = session
-                .begin(EventTrigger {
+                .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
                     text_zone: 248,
@@ -4691,7 +4728,7 @@ pub(crate) mod tests {
                     params: vec![123],
                     npc_name: Some("Original".into()),
                 };
-                assert!(session.begin(trigger()).is_ok());
+                assert!(session.begin_ready(trigger()).is_ok());
                 let runner = session.runner.as_ref().unwrap();
                 assert_eq!(runner.park(), expected_park);
                 let execution = (
@@ -4726,7 +4763,10 @@ pub(crate) mod tests {
                     incoming.params = vec![456];
                     incoming.npc_name = Some("Replacement".into());
                 }
-                assert!(matches!(session.begin(incoming), Err(EventAlreadyActive)));
+                assert!(matches!(
+                    session.begin_ready(incoming),
+                    Err(EventAlreadyActive)
+                ));
                 assert_eq!(session.active_end(), identity);
                 assert_eq!(
                     session.active.as_ref().unwrap().npc_name.as_deref(),
@@ -4754,7 +4794,7 @@ pub(crate) mod tests {
                 assert_eq!(session.auto_advance_remaining, Some(7.5));
                 assert_eq!(session.liveness, liveness);
                 session.clear();
-                assert!(session.begin(trigger()).is_ok());
+                assert!(session.begin_ready(trigger()).is_ok());
             }
         }
     }
@@ -4807,6 +4847,59 @@ pub(crate) mod tests {
         (session, trigger)
     }
 
+    /// The admission update runs initialization only; the session's next event
+    /// tick runs the readiness update, which dispatches the selected entry
+    /// (`docs/event-global-init-observations.json`, `readiness_handoff`).
+    #[test]
+    fn the_first_selected_frame_waits_for_the_next_session_tick() {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 503;
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![0, EVENT],
+            event_offsets: vec![0, 1],
+            references: vec![900],
+            event_data: vec![0x00, 0x1D, 0x00, 0x80, 0x23, 0x21],
+        };
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        session.set_player_position(Default::default());
+        let begin = session
+            .begin(EventTrigger {
+                mode: 0,
+                event_zone: ZONE,
+                text_zone: ZONE,
+                unique_no: NPC,
+                act_index: 54,
+                event_id: EVENT,
+                params: vec![],
+                npc_name: None,
+            })
+            .unwrap();
+        let kind = match &begin {
+            Begin::Frame(_) => "frame",
+            Begin::Ended { .. } => "ended",
+            Begin::Undriveable { reason, .. } => reason.as_str(),
+            Begin::Waiting => "waiting",
+        };
+        assert_eq!(kind, "waiting");
+        assert!(session.readiness_pending());
+        assert!(session.take_published_dialogs().is_empty());
+        assert!(
+            matches!(
+                session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32()),
+                Advance::Frame(_)
+            ),
+            "the readiness tick must dispatch the selected entry"
+        );
+        assert!(!session.readiness_pending());
+    }
+
     /// Event 503's master block runs 0x42 as its second opcode (the VM's cancel
     /// disarm). The first dialog frame must carry cancel_armed=false so the
     /// client's ESC gate holds; a program without it stays cancellable.
@@ -4842,7 +4935,7 @@ pub(crate) mod tests {
                 params: vec![],
                 npc_name: None,
             };
-            session.begin(trigger).unwrap()
+            session.begin_ready(trigger).unwrap()
         }
 
         // 0x42 disarm, then a chat line (0x1D, ref[0]) + MESWAIT.
@@ -4980,7 +5073,7 @@ pub(crate) mod tests {
 
         let (mut session, trigger) =
             session_with(&[b"narration line\x7f\x34\x05\x00", b"npc line\x7f\x31\x00"]);
-        let Begin::Frame(dialog) = session.begin(trigger).unwrap() else {
+        let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the narration should open on a frame");
         };
         assert_eq!(dialog.auto_advance, Some(5));
@@ -5005,7 +5098,7 @@ pub(crate) mod tests {
 
         // A line with no continue-prompt code runs on at the next tick.
         let (mut session, trigger) = session_with(&[b"menu preface\x00", b"npc line\x7f\x31\x00"]);
-        let Begin::Frame(dialog) = session.begin(trigger).unwrap() else {
+        let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the unprompted line should open on a frame");
         };
         assert_eq!(dialog.auto_advance, Some(0));
@@ -5046,7 +5139,7 @@ pub(crate) mod tests {
             params: vec![],
             npc_name: None,
         };
-        let Begin::Frame(dialog) = session.begin(trigger).unwrap() else {
+        let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the manual line should open on a frame");
         };
         assert_eq!(dialog.auto_advance, None);
@@ -5100,7 +5193,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
 
-        let Begin::Frame(_dialog) = session.begin(trigger).unwrap() else {
+        let Begin::Frame(_dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the program produced no first frame");
         };
         assert!(
@@ -5179,7 +5272,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
 
-        let Begin::Frame(_menu) = session.begin(trigger).unwrap() else {
+        let Begin::Frame(_menu) = session.begin_ready(trigger).unwrap() else {
             panic!("the program produced no menu frame");
         };
         assert!(!session.take_frame_closed(), "no close before any answer");
@@ -5316,7 +5409,10 @@ pub(crate) mod tests {
             params: vec![],
             npc_name: None,
         };
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ExtScheduler {
             motion, actor, key, ..
@@ -5384,7 +5480,10 @@ pub(crate) mod tests {
             params: vec![],
             npc_name: None,
         };
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Scene(CutsceneCue::ZoneScheduler { key, actor, .. })] = cues.as_slice()
         else {
@@ -5499,7 +5598,7 @@ pub(crate) mod tests {
                             // research/XiEvents/OpCodes/0x002C.md
         let mut session = schedulor_session(program);
         assert!(matches!(
-            session.begin(schedulor_trigger()).unwrap(),
+            session.begin_ready(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
         let cues = take_scene_cues(&mut session);
@@ -5549,7 +5648,10 @@ pub(crate) mod tests {
             event_id: EVENT,
             ..schedulor_trigger()
         };
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         let cues = take_scene_cues(&mut session);
         let [ResolvedCue::Emote {
             wire,
@@ -5590,7 +5692,7 @@ pub(crate) mod tests {
         program.push(0x21); // END @39 — research/XiEvents/OpCodes/0x0021.md
         let mut session = schedulor_session(program);
         assert!(matches!(
-            session.begin(schedulor_trigger()).unwrap(),
+            session.begin_ready(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
         let cues = take_scene_cues(&mut session);
@@ -5635,7 +5737,7 @@ pub(crate) mod tests {
                             // research/XiEvents/OpCodes/0x002C.md
         let mut session = schedulor_session(program);
         assert!(matches!(
-            session.begin(schedulor_trigger()).unwrap(),
+            session.begin_ready(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
         let _ = session.take_cues();
@@ -5653,7 +5755,10 @@ pub(crate) mod tests {
     #[test]
     fn position_update_resumes_only_after_both_server_acknowledgements() {
         let (mut session, trigger) = position_update_session();
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         let actions = session.take_scene_actions();
         let [ffxi_event::vm::scene::SceneAction::PositionUpdate { position, .. }] =
             actions.as_slice()
@@ -5876,7 +5981,7 @@ pub(crate) mod tests {
         session.set_player_position(Default::default());
         assert!(matches!(
             session
-                .begin(EventTrigger {
+                .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
                     text_zone: 248,
@@ -5949,7 +6054,7 @@ pub(crate) mod tests {
             session.note_actor_table_position(NPC + 1, 55);
             session.set_player_position(Default::default());
             let Begin::Frame(initial) = session
-                .begin(EventTrigger {
+                .begin_ready(EventTrigger {
                     mode: 0,
                     event_zone: 248,
                     text_zone: 248,
@@ -5993,7 +6098,7 @@ pub(crate) mod tests {
         program.extend([0x23, 0x21]);
         let mut session = schedulor_session(program);
         assert!(matches!(
-            session.begin(schedulor_trigger()).unwrap(),
+            session.begin_ready(schedulor_trigger()).unwrap(),
             Begin::Frame(_)
         ));
         assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
@@ -6017,7 +6122,7 @@ pub(crate) mod tests {
         program.push(0x21);
         let mut session = schedulor_session(program);
         assert!(matches!(
-            session.begin(schedulor_trigger()).unwrap(),
+            session.begin_ready(schedulor_trigger()).unwrap(),
             Begin::Waiting
         ));
         assert_eq!(
@@ -6121,7 +6226,10 @@ pub(crate) mod tests {
     fn server_cancel_staged_before_begin_cancels_after_the_first_pass() {
         let (mut session, trigger) = yield_forever_session(7);
         session.set_start_server_cancel(Some(7));
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         let Advance::Ended { end_para, .. } = session.tick(0.0) else {
             panic!("the staged request cancels on the next reset pass");
         };
@@ -6400,7 +6508,7 @@ pub(crate) mod tests {
             npc_name: None,
         };
         assert!(
-            matches!(session.begin(trigger).unwrap(), Begin::Frame(_)),
+            matches!(session.begin_ready(trigger).unwrap(), Begin::Frame(_)),
             "the menu opens on a frame"
         );
         for _ in 0..120 {
@@ -6424,7 +6532,10 @@ pub(crate) mod tests {
         companion.actor += 1;
         dat.blocks[0].event_data.fill(0);
         dat.blocks.push(companion);
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         assert_eq!(session.active_end(), Some(original));
         assert_eq!(session.take_scene_actions().len(), 1);
     }
@@ -6432,7 +6543,10 @@ pub(crate) mod tests {
     #[test]
     fn stall_discards_unsent_position_updates() {
         let (mut session, trigger) = position_update_session();
-        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
         assert_eq!(session.scene_actions.len(), 1);
         assert!(matches!(session.tick(0.0), Advance::Waiting));
         session.age_liveness_for_test(std::time::Duration::from_secs(3600));

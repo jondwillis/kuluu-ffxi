@@ -1317,7 +1317,7 @@ impl EventVm {
                 StagedInit::Owner(block, ordinal) => self.initialize_owner(&block, ordinal),
             }
         }
-        self.dispatch_ready = false;
+        self.dispatch_gate = super::DispatchGate::Held;
     }
 
     /// Run the root's entry zero in record zero, then reseed its selected entry.
