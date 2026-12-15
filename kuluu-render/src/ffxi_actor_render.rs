@@ -1759,6 +1759,9 @@ pub struct FfxiRenderActor {
     prepared_motion: Option<crate::actor_motion::PreparedActorMotion>,
     prepared_publication: Option<crate::actor_motion::MotionPublication>,
     prepared_error: Option<crate::actor_motion::PreparedMotionError>,
+    /// Set when the baseline producer cannot admit this model's motion resources. The actor then
+    /// keeps its last pose: legacy composition never stands in for the selected producer.
+    baseline_rejection: Option<MotionAdmissionError>,
     skin_slot: u32,
     instance_slots: Vec<u32>,
     /// Config Animation Frame Rate schedule: whether this frame's pose is published.
@@ -1968,9 +1971,35 @@ impl FfxiRenderActor {
 
     /// Returns ownership to native selection; resolved requests and their clip references are released.
     pub fn disable_prepared_motion(&mut self) {
+        self.baseline_rejection = None;
         if self.prepared_motion.take().is_some() {
             self.clear_motion_owner();
         }
+    }
+
+    /// Applies the app's producer selection before this actor's pose pass. Baseline hands an
+    /// unowned actor to the prepared queue once; native selection leaves an explicit owner alone.
+    fn apply_motion_producer(&mut self, producer: crate::actor_pose::MotionProducer) {
+        if producer != crate::actor_pose::MotionProducer::Baseline
+            || self.prepared_motion.is_some()
+            || self.baseline_rejection.is_some()
+        {
+            return;
+        }
+        if let Err(error) = self.enable_prepared_motion() {
+            tracing::warn!(
+                world_id = self.world_id,
+                model = %self.model_dat,
+                ?error,
+                "baseline motion cannot admit this model; its pose stays unchanged"
+            );
+            self.clear_motion_owner();
+            self.baseline_rejection = Some(error);
+        }
+    }
+
+    pub fn baseline_rejection(&self) -> Option<&MotionAdmissionError> {
+        self.baseline_rejection.as_ref()
     }
 
     fn clear_motion_owner(&mut self) {
@@ -2207,7 +2236,7 @@ impl FfxiRenderActor {
     /// Prepared requests belong to their explicit provider and never pass this gate.
     /// Legacy provenance: research/xim EffectRoutineInterpolatedEffects.kt `currentlyIdle`.
     pub fn is_pose_idle(&self) -> bool {
-        if self.prepared_motion.is_some() {
+        if self.prepared_motion.is_some() || self.baseline_rejection.is_some() {
             return false;
         }
         self.coordinator.animations.iter().flatten().all(|a| {
@@ -3200,6 +3229,7 @@ pub fn make_render_actor(
         prepared_motion: None,
         prepared_publication: None,
         prepared_error: None,
+        baseline_rejection: None,
         skin_slot,
         instance_slots,
         pose_schedule: Default::default(),
@@ -3515,6 +3545,7 @@ pub fn tick_ffxi_render_actors(
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();
     let role_admission = context.role_admission();
+    let producer = context.producer();
     let publication = context.publication();
     q_actors.par_iter_mut().for_each(|mut actor| {
         if let Err(error) = actor.configure_role_admission(role_admission) {
@@ -3526,6 +3557,7 @@ pub fn tick_ffxi_render_actors(
             return;
         }
         actor.set_pose_policy(policy);
+        actor.apply_motion_producer(producer);
         actor.prepared_publication = publication;
         advance_actor_pose(
             &mut actor,
@@ -4148,6 +4180,9 @@ fn advance_actor_pose(
     actor.motion_roles_started = true;
     if actor.prepared_motion.is_some() {
         advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
+        return;
+    }
+    if actor.baseline_rejection.is_some() {
         return;
     }
     let FfxiRenderActor {
@@ -7185,6 +7220,7 @@ pub fn tick_live_ffxi_actors(
     let time = &context.time;
     let policy = context.policy();
     let role_admission = context.role_admission();
+    let producer = context.producer();
     let publication = context.publication();
     let pose_gate = context.pose_gate();
 
@@ -7689,6 +7725,7 @@ pub fn tick_live_ffxi_actors(
                 return;
             }
             actor.set_pose_policy(policy);
+            actor.apply_motion_producer(producer);
             actor.prepared_publication = publication;
             let is_self = Some(world_id) == self_id;
             if zone_changed {
@@ -17693,6 +17730,10 @@ mod actor_dat_root_tests {
 #[cfg(test)]
 #[path = "ffxi_actor_render/prepared_motion_tests.rs"]
 mod prepared_motion_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/motion_producer_tests.rs"]
+mod motion_producer_tests;
 
 #[cfg(test)]
 #[path = "ffxi_actor_render/pose_graph_tests.rs"]

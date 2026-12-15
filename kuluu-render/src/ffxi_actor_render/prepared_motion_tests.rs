@@ -9,7 +9,7 @@ use ffxi_actor::motion_clock::{
 use ffxi_actor::motion_queue::{MotionRequest, MotionRole};
 use ffxi_dat::skel::Joint;
 
-fn actor_with_membership(membership: Option<Vec<u16>>) -> FfxiRenderActor {
+pub(super) fn actor_with_membership(membership: Option<Vec<u16>>) -> FfxiRenderActor {
     let skeleton = Skeleton {
         id: DatId::from_str("test"),
         joints: vec![Joint {
@@ -30,7 +30,7 @@ fn actor_with_membership(membership: Option<Vec<u16>>) -> FfxiRenderActor {
     }];
     make_render_actor(&loaded, 0, Vec::new(), 42, 0.0, 1.0)
 }
-fn clip(id: &str) -> Arc<SkeletonAnimation> {
+pub(super) fn clip(id: &str) -> Arc<SkeletonAnimation> {
     Arc::new(SkeletonAnimation {
         id: DatId::from_str(id),
         num_joints: 1,
@@ -50,7 +50,7 @@ fn clip(id: &str) -> Arc<SkeletonAnimation> {
         channel_markers: HashMap::new(),
     })
 }
-fn role(index: usize) -> MotionRole {
+pub(super) fn role(index: usize) -> MotionRole {
     MotionRole::try_from(index).unwrap()
 }
 fn register(actor: &mut FfxiRenderActor, animation: Arc<SkeletonAnimation>) {

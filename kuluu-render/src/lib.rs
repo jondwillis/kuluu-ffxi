@@ -456,6 +456,8 @@ pub struct ViewerCorePlugin<S> {
     role_admission: ffxi_actor::animation::AnimationRoleAdmission,
     #[cfg(not(target_arch = "wasm32"))]
     motion_clock: Option<(ffxi_actor::motion_clock::CappedClockSettings, u32)>,
+    #[cfg(not(target_arch = "wasm32"))]
+    motion_producer: actor_pose::MotionProducer,
 }
 
 impl<S> Default for ViewerCorePlugin<S> {
@@ -468,6 +470,8 @@ impl<S> Default for ViewerCorePlugin<S> {
             role_admission: ffxi_actor::animation::AnimationRoleAdmission::ObservedSeven,
             #[cfg(not(target_arch = "wasm32"))]
             motion_clock: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            motion_producer: actor_pose::MotionProducer::Native,
         }
     }
 }
@@ -493,10 +497,49 @@ impl<S> ViewerCorePlugin<S> {
         self
     }
 
+    /// Baseline selection also publishes the capped clock from the platform millisecond counter,
+    /// using the settings from `with_capped_motion_clock` when given and starting at timestamp zero.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_motion_producer(mut self, producer: actor_pose::MotionProducer) -> Self {
+        self.motion_producer = producer;
+        self
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_pose_policy(mut self, policy: ffxi_actor::skeleton_instance::PosePolicy) -> Self {
         self.pose_policy = policy;
         self
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl<S> ViewerCorePlugin<S> {
+    fn actor_pose_plugins(&self) -> bevy::app::PluginGroupBuilder {
+        let baseline = self.motion_producer == actor_pose::MotionProducer::Baseline;
+        let clock = if baseline {
+            Some((
+                self.motion_clock.map(|value| value.0).unwrap_or_default(),
+                0,
+            ))
+        } else {
+            self.motion_clock
+        };
+        let group = actor_pose::ActorPosePlugins
+            .build()
+            .set(actor_pose::ActorPosePlugin {
+                policy: self.pose_policy,
+                role_admission: self.role_admission,
+                producer: self.motion_producer,
+            })
+            .set(actor_motion::ActorMotionClockPlugin {
+                capped: clock.map(|value| value.0),
+                initial_timestamp: clock.map_or(0, |value| value.1),
+            });
+        if baseline {
+            group.enable::<actor_motion::PlatformMotionClockPlugin>()
+        } else {
+            group
+        }
     }
 }
 
@@ -568,18 +611,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.set_error_handler(tolerate_command_entity_despawn);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(
-            actor_pose::ActorPosePlugins
-                .build()
-                .set(actor_pose::ActorPosePlugin {
-                    policy: self.pose_policy,
-                    role_admission: self.role_admission,
-                })
-                .set(actor_motion::ActorMotionClockPlugin {
-                    capped: self.motion_clock.map(|value| value.0),
-                    initial_timestamp: self.motion_clock.map_or(0, |value| value.1),
-                }),
-        );
+        app.add_plugins(self.actor_pose_plugins());
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
