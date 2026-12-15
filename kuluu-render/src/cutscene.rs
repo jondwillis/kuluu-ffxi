@@ -1624,8 +1624,10 @@ mod tests {
 
     #[test]
     fn a_half_fade_shows_half_the_displayed_brightness() {
-        let mut fade = ScreenFade::default();
-        fade.tint = [0.5, 0.5, 0.5, 1.0];
+        let mut fade = ScreenFade {
+            tint: [0.5, 0.5, 0.5, 1.0],
+            ..Default::default()
+        };
         // Black over a white pixel at the overlay alpha, blended in linear light, then shown.
         let shown = Srgba::gamma_function_inverse(1.0 - fade.overlay_alpha());
         assert!((shown - 0.5).abs() < 0.005, "shown {shown}");
