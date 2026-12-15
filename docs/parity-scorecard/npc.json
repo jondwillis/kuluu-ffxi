@@ -4016,7 +4016,7 @@
    "bead": "kuluu-next-f6s0.18.11.11",
    "evidence": "docs/event-821-vm-trace-20261215.json",
    "reason": "Paired 2026-12-15, 11 warm talks each from the s2c 0x032 receipt on both sides (reference pin 4cb22de1, Kuluu main 7f9b22d2f, local slot 2). Reference 119 frames every run (4037 to 4060 ms, median 4044); Kuluu 3969 to 3999 ms (median 3986), inside the 0.13 s tolerance. The earlier 0.42 s gap timed Kuluu from event_start, which fires at VM begin, 0.35 s after the 0x032. The aligned VM trace shows two smaller differences that cancel here; kuluu-next-f6s0.18.11.12 tracks them.",
-   "identity": "implement-e684-w24"
+   "identity": "november"
   }
  ]
 }
