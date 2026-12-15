@@ -49,11 +49,9 @@
   {
    "family": "lobby",
    "scenario": "Title menu: Select / Create / Delete Character, Config, Back with help bar",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/00-world.png; docs/lobby-roster-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened its five-row title menu with selection help. Kuluu opened the character-selection panel directly after sign-in.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 01-title_ref vs 31-title-v4_kuluu: same five rows in order, cursor on Select Character, help \"Select a character to log on with.\"; the reference expansion banners are a separate row",
    "identity": "november"
   },
   {
@@ -249,31 +247,25 @@
   {
    "family": "lobby",
    "scenario": "Character list: World, Race, Job, Level, Area info block",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference roster displayed the selected character’s world, race, job, level and area. Kuluu displayed a name and identifier without that information block.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 02-roster_ref vs 32-roster-v4_kuluu: Nameless, Hume Male, Scholar, 99, EschaRuAun in both",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Character list: 16-slot grid and character count lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference displayed a two-by-eight slot grid and purchased, registered and remaining counts. Kuluu showed a compact list without those counts.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 02-roster_ref vs 32-roster-v4_kuluu: 2x8 grid with the character top-left; count lines 16 / 1 / 15 more",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Character list: Settings Management Load / Save affordances",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png; docs/lobby-roster-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference roster offered Load and Save under Settings Management. Those controls were absent from the tested Kuluu roster. 2026-12-01 survey-e1c4-xl: Kuluu source now has Settings Management Slots A-D (kuluu/src/settings_backup.rs, kuluu-next-7m8.27.5 closed); the rendered UI was not driven, so the row awaits a Kuluu capture before its status changes.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 02-roster_ref vs 32-roster-v4_kuluu: Options box at top right, \"+ : Settings Management\", Load stacked above Save",
    "identity": "november"
   },
   {
@@ -287,11 +279,9 @@
   {
    "family": "lobby",
    "scenario": "Login confirm 'Log in with \"Name\"?' Yes / No",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-n.png; docs/lobby-roster-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference asked whether to log in with the selected name, with Yes focused. Kuluu entered the world immediately.",
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 03-confirm_ref vs 33-confirm-v4_kuluu: prompt text and Yes / No at the lower right, cursor on Yes by default; 07-yes and 08-world: Yes enters the world on both",
    "identity": "november"
   },
   {
@@ -416,12 +406,10 @@
   {
    "family": "lobby",
    "scenario": "Character login confirmation: No restores the occupied slot without logging in",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-roster-observations-20261122.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference No choice returns to the selected roster entry without entering the world. Kuluu activates the character immediately and has no confirmation to cancel."
+   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 04-confirm-no-cursor_ref, 05-after-no_ref vs 34-confirm-no-v4_kuluu, 35-after-no-v4_kuluu: No closes the prompt and the roster keeps the cursor on the slot",
+   "identity": "november"
   },
   {
    "family": "lobby",
