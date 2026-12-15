@@ -2169,6 +2169,14 @@
    "evidence": "docs/ranged-ammo-pet-commands-register-f6s0-22-implement-d933-w13-20261213.json ranged-no-ammo-pc; artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_ref.png, artifacts/implement-d933-w13-f6s0-22/r10_no_ammo_pc_kuluu.png (shared xi-trial, Mac mini, ref pin 4cb22de1 baseline game 30261102_0, Kuluu f88af83c3 baseline)",
    "reason": "Both print the same refusal line.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack on a distant target: out-of-range line repeat interval",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.7",
+   "evidence": "Paired trial 2026-12-14 (implement-e684-w9; local server slot 0; reference pin 4cb22de1 baseline, game 30261102_0, FFXiMain d809ebe3; Kuluu debug binary sha256 f01965efbf4b3ccd..., menu profile baseline, minimal-ui; West Ronfaure, Carrion Worm 17186884 at about 12-14 y, both players still, facing it, typed '/attack <t>' once). The server sends the line; both clients only display it, with no client filter or throttle. Reference chat_log mode 122 'The Carrion Worm is out of range.': 8.08 s apart (fine poll), and 5 lines in 42.3 s (8.5 s mean, coarse poll). Kuluu: 8.49, 8.05, 7.88 s (run 1), 8.04 s (fine poll), 5 intervals in 42.3 s (run 2). First line 4.3 s (reference) and 4.6 s (Kuluu) after the command. Lines stop when the shared worm despawns (about 25-45 s after mobhere); not a client interval. Engaged stance and Locked tag are matched under f6s0.22.6. Poll logs in build/implement-e684-w9/poll*.jsonl (not committed); no golden, since an interval is not a state path.",
+   "identity": "november"
   }
  ]
 }
