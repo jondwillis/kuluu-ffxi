@@ -654,3 +654,106 @@ fn frame_response_keys_survive_retirement_and_reuse_of_another_record() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert!(vm.active_requests(FIRST).is_empty());
 }
+
+/// Sixteen unused records leave every slot free for active work, and active
+/// capacity still stops at sixteen.
+#[test]
+fn unused_records_do_not_consume_active_capacity() {
+    let mut vm = waiting_root(vec![block(FIRST, vec![OP_YIELD_FOREVER], vec![0; 64])]);
+    for tag in 0..16 {
+        assert!(vm.push_request(FIRST, 255, 40 + tag));
+    }
+    assert!(vm.active_requests(FIRST).is_empty());
+    assert!(!vm.request_stack_full(FIRST));
+    for tag in 0..16 {
+        assert!(vm.push_request(FIRST, 8, tag), "active tag {tag}");
+    }
+    assert_eq!(vm.active_requests(FIRST).len(), 16);
+    assert!(vm.request_stack_full(FIRST));
+    assert!(!vm.push_request(FIRST, 8, 16));
+    assert_eq!(vm.active_requests(FIRST).len(), 16);
+}
+
+/// Opcode 0x27 publishes an unused record without blocking: the caller
+/// advances at once, and the record neither runs nor emits a cue.
+#[test]
+fn nonblocking_request_with_the_unused_priority_advances_without_running_the_target() {
+    let mut program = request(OP_REQSET, FIRST, 1);
+    program[1] = 255;
+    program.extend(hud());
+    let mut vm = controller(
+        block(ZONE_PLAYER_ACTOR, program, vec![0]),
+        vec![block(FIRST, hud(), vec![0, 0])],
+    );
+    assert_eq!(vm.step(), StepResult::Idle);
+    assert_eq!(vm.request_phase(), RequestPhase::New);
+    assert!(vm.active_requests(FIRST).is_empty());
+    assert_ne!(vm.tag_status(FIRST, 1), TagStatus::Absent);
+    assert_eq!(
+        vm.take_cues(),
+        [EventCue::HudHide { hide: true }],
+        "only the caller's own HUD op runs"
+    );
+    assert_eq!(vm.step(), StepResult::Idle);
+    assert!(vm.take_cues().is_empty());
+}
+
+/// Opcode 0x27 inserts and continues in the same step; 0x28 and 0x29 hold
+/// the caller at the request until a later poll.
+#[test]
+fn only_the_nonblocking_request_continues_in_the_inserting_step() {
+    for opcode in [OP_REQSET, OP_REQSET_CHECKED, OP_REQUEST_WAIT] {
+        let mut program = request(opcode, FIRST, 1);
+        program.extend(hud());
+        let mut vm = controller(
+            block(ZONE_PLAYER_ACTOR, program, vec![0]),
+            vec![block(FIRST, vec![OP_YIELD_FOREVER], vec![0, 0])],
+        );
+        vm.step();
+        assert!(vm.request_queued(FIRST, 1));
+        if opcode == OP_REQSET {
+            assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
+            assert_eq!(vm.request_phase(), RequestPhase::New);
+        } else {
+            assert!(vm.take_cues().is_empty());
+            assert_eq!(vm.exec_pointer(), 0);
+            assert_eq!(vm.request_phase(), RequestPhase::AwaitSelection);
+        }
+    }
+}
+
+/// A high tag is inserted and runs, but the signed status compare never
+/// finds it. Opcode 0x28 then releases on its first poll; opcode 0x29 moves
+/// to the absence phase and releases on the poll after.
+#[test]
+fn high_tag_requests_release_through_the_absent_status() {
+    for tag in [128, 255] {
+        for opcode in [OP_REQSET_CHECKED, OP_REQUEST_WAIT] {
+            let mut program = request(opcode, FIRST, tag);
+            program.extend(hud());
+            let mut vm = controller(
+                block(ZONE_PLAYER_ACTOR, program, vec![0]),
+                vec![block(FIRST, vec![OP_YIELD_FOREVER], vec![0; 256])],
+            );
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.request_phase(), RequestPhase::AwaitSelection);
+            assert_eq!(vm.active_requests(FIRST), vec![(8, tag)]);
+            assert_eq!(vm.tag_status(FIRST, tag), TagStatus::Absent);
+            assert_eq!(vm.step(), StepResult::Waiting);
+            if opcode == OP_REQUEST_WAIT {
+                assert_eq!(vm.request_phase(), RequestPhase::AwaitAbsence);
+                assert!(vm.take_cues().is_empty());
+                assert_eq!(vm.step(), StepResult::Waiting);
+            }
+            assert_eq!(vm.request_phase(), RequestPhase::New);
+            assert_eq!(
+                vm.take_cues(),
+                [EventCue::HudHide { hide: true }],
+                "tag {tag} op 0x{opcode:02X}"
+            );
+            assert_eq!(vm.active_requests(FIRST), vec![(8, tag)]);
+            vm.force_cancel();
+            assert_eq!(vm.step(), StepResult::Cancelled);
+        }
+    }
+}
