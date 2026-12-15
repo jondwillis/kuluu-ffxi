@@ -1205,7 +1205,7 @@ pub const OPCODE_META: &[OpMeta] = &[
         valid: true,
     }, // 0x00C3
     OpMeta {
-        size: 11,
+        size: 12,
         jumps: false,
         sets_ret: false,
         valid: true,
@@ -1345,6 +1345,21 @@ pub const OPCODE_META: &[OpMeta] = &[
         valid: true,
     }, // 0x00DA
 ];
+
+/// Widths taken from the reference handlers (docs/event-vm-query-opcodes-observations-implement-9e1d-w9-20261215.json,
+/// `width_cross_check`).
+/// 0x60 advances 4 for subs 0 and 1, 6 for sub 2 and 2 otherwise. 0xC4 advances
+/// 12 for cases 0..2 and holds on any other case, so it has no width.
+fn reference_sub_size(op: u8, sub: u8) -> Option<u8> {
+    match op {
+        OP_SUB60 => Some(match sub {
+            0 | 1 => 4,
+            2 => 6,
+            _ => 2,
+        }),
+        _ => (sub <= 2).then_some(12),
+    }
+}
 
 /// Width of a *variable*-width opcode, selected by its sub byte
 /// (`EventData[ExecPointer + 1]`).
@@ -1579,10 +1594,8 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         },
         // 0x00B5.md: sub 0 renames the event entity (4); any other sub sets
         // RetFlag without advancing, so authored data cannot hold one.
-        OP_NAMESET => match sub {
-            0 => Some(4),
-            _ => None,
-        },
+        OP_NAMESET => (sub == 0).then_some(4),
+        OP_SUB60 | OP_MAGIC_TWIN => reference_sub_size(op, sub),
         // 0x005F.md: each case steps one byte then delegates to another opcode
         // handler, so the widths are 1 + the delegate's: 0xC1's 5, 0x5B's 15/17,
         // 0x53's 13.
@@ -1710,6 +1723,8 @@ pub(crate) const OP_REQRESET: u8 = 0x7A;
 pub(crate) const OP_NAMESET: u8 = 0xB5;
 pub(crate) const OP_SUBSCHED: u8 = 0x5F;
 pub(crate) const OP_STRINGOPS: u8 = 0x9D;
+const OP_SUB60: u8 = 0x60;
+const OP_MAGIC_TWIN: u8 = 0xC4;
 const OP_AE: u8 = 0xAE;
 const OP_B7: u8 = 0xB7;
 const OP_D8: u8 = 0xD8;
@@ -1727,6 +1742,20 @@ pub(crate) const OP_RECIPE: u8 = 0x8C;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reference_widths_for_0x60_and_0xc4() {
+        let widths = |op| (0..=4).map(|sub| sub_size(op, sub)).collect::<Vec<_>>();
+        assert_eq!(
+            widths(OP_SUB60),
+            [Some(4), Some(4), Some(6), Some(2), Some(2)]
+        );
+        assert_eq!(
+            widths(OP_MAGIC_TWIN),
+            [Some(12), Some(12), Some(12), None, None]
+        );
+        assert_eq!(OPCODE_META[OP_MAGIC_TWIN as usize].size, 12);
+    }
 
     // Widths transcribed from the retail pseudo-code in atom0s/XiEvents. Each of
     // these opcodes has a single `OpMeta::size` holding its WIDEST case, so a
