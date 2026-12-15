@@ -2177,6 +2177,64 @@
    "bead": "kuluu-next-f6s0.22.7",
    "evidence": "Paired trial 2026-12-14 (implement-e684-w9; local server slot 0; reference pin 4cb22de1 baseline, game 30261102_0, FFXiMain d809ebe3; Kuluu debug binary sha256 f01965efbf4b3ccd..., menu profile baseline, minimal-ui; West Ronfaure, Carrion Worm 17186884 at about 12-14 y, both players still, facing it, typed '/attack <t>' once). The server sends the line; both clients only display it, with no client filter or throttle. Reference chat_log mode 122 'The Carrion Worm is out of range.': 8.08 s apart (fine poll), and 5 lines in 42.3 s (8.5 s mean, coarse poll). Kuluu: 8.49, 8.05, 7.88 s (run 1), 8.04 s (fine poll), 5 intervals in 42.3 s (run 2). First line 4.3 s (reference) and 4.6 s (Kuluu) after the command. Lines stop when the shared worm despawns (about 25-45 s after mobhere); not a client interval. Engaged stance and Locked tag are matched under f6s0.22.6. Poll logs in build/implement-e684-w9/poll*.jsonl (not committed); no golden, since an interval is not a state path.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own offensive spell on a monster (Stone): starts-casting line mode",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.11",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason_class": "needs-fix",
+   "reason": "Same text 'starts casting Stone on the Wild Rabbit.', yellow in both. Reference chat_log mode 50; Kuluu 52 (the Cure case is 52 in both).",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own offensive spell on a monster (Stone): casts and damage result lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.12",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason_class": "needs-fix",
+   "reason": "Reference: one entry 'casts Stone.\\nThe Wild Rabbit takes 16 points of damage.', mode 20, drawn white. Kuluu: two entries, mode null, drawn yellow. Same damage and order.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own weapon skill by command (Fast Blade): readies line mode",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.11",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason_class": "needs-fix",
+   "reason": "Same text 'readies Fast Blade.', yellow in both. Reference mode 110; Kuluu mode null.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own weapon skill by command (Fast Blade): uses and damage result lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.12",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason_class": "needs-fix",
+   "reason": "Reference: one entry 'uses Fast Blade.\\nThe Wild Rabbit takes 29 points of damage.', mode 20, drawn white. Kuluu: two entries, mode null, drawn yellow. Order with defeat and EXP lines equal.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaged by /attack with the mob beside the player: no turn to face, out-of-sight swing and weapon-skill refusals",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "Neither client turns the player (heading 0 kept); both print 'Unable to see the Wild Rabbit.' per swing and 'You cannot see the Wild Rabbit.' for /ws, yellow. Mode differs (reference 122, Kuluu null), tracked by kuluu-next-f6s0.19.11. /ws works in both once the mob is in front.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Natural melee kill one EXP short of RDM5: defeat, EXP and attains-level lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "Both: 'defeats the Wild Rabbit.' (36), 'gains 120 experience points.' (131), 'attains level 5!' (121), same order. Kuluu also prints Records of Eminence lines for its own objective (kuluu-next-0x8c.5).",
+   "identity": "november"
   }
  ]
 }
