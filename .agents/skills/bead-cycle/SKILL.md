@@ -69,16 +69,29 @@ Trial characters and accounts are cheap. When a pool is empty, provision more in
 
 ### Shared resources
 
+Use the shared server unless the trial is on the isolation list below.
+One shared map server serves every session. Each local stack costs its host about one core and 3 GiB.
+
 Classify each trial before you start it, by what it changes:
 
-- Shared-server work touches only your leased characters: UI, menus, inventory, chat inside a leased pair, and GM commands on those characters.
-- Lock-server work changes the world for every player or needs an empty world. Examples are server time and weather, shared-zone spawns, and map restarts.
-  Lua overlays, synthetic packets, timing and packet-order trials, and database edits beyond your fixture are lock-server work too.
+- Shared-server work changes only your leased characters and your own fixture rows.
+  It covers UI, menus, inventory, chat inside a leased pair, `!pos`, GM commands on those characters, and most timing captures.
+- Zone work changes one zone for every player in it: a spawned mob, an NPC or door state, or a zone-wide `!exec`.
+  Run it on the shared server under a zone lease.
+- Isolated work needs a private server. The isolation list is fixed:
+  server time, weather, a map restart, a Lua overlay, injected packets, and database edits beyond your own characters and fixture rows.
+  A trial that needs an empty zone is isolated work too.
 
-Never run lock-server work on the shared server. It changes the state that other sessions' trials depend on.
-Run it on an isolated server: an ephemeral local server, or the shared lock server.
+Zone lease: `python3 scripts/lease.py acquire zone:<id> --ttl 30m --note <bead>`. Release it when the trial ends.
+Never wait for a zone lease. On exit 3, start a local server with `--why zone-busy`. A waiting worker can deadlock; a second stack cannot.
+Never run isolated work on the shared server. It changes the state that other sessions' trials depend on.
+Run it on an ephemeral local server.
 
-- Start a local server first. Each worker or bundle takes its own slot, so sessions do not wait for each other.
+- Each worker or bundle takes its own local slot, so sessions do not wait for each other.
+- Give the cause on every local acquire: `--why time`, `weather`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
+  The flow report counts the causes; they show whether shared-first holds.
+- The reaper releases a local server that has had no logged-in client for 20 minutes, whoever holds it. Acquire again when you need one.
+- When another session changes shared state under your trial, run `friction.py add --kind contamination` and repeat the trial.
 - Use the shared lock server only when no host with a free paired slot can start a local server.
 - Do not queue for `server:lock` while a local server can start.
 - Host memory and disk decide how many local servers run. The acquire guards refuse when a host is full.
@@ -118,7 +131,7 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 
 1. Confirm the Bead meets the handoff contract. If it does not, collect the missing observation yourself, usually with a `reference-researcher` worker.
    Implement never waits for a survey session. Keep other ready Beads moving while the observation runs.
-   This includes lock-server cases: start an ephemeral local server as [Shared resources](#shared-resources) describes.
+   This includes isolated cases: start an ephemeral local server as [Shared resources](#shared-resources) describes.
    Create a `survey-request` only for a new discovery surface. Never make it block a Bead you can observe yourself.
    `next_batch.py` lists Beads whose only blockers are free `survey-request` Beads. Claim the request, do the observation, close it, then implement.
    Its batches also hold ready `survey-request` Beads, marked `[observe]`. Each one is evidence to collect, not a fix.

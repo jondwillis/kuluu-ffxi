@@ -26,7 +26,8 @@ import flow_report  # noqa: E402
 
 LOG = 'friction.jsonl'
 REVIEWED = 'friction-reviewed.json'
-KINDS = ('wait', 'build', 'capacity', 'tool', 'rule', 'blocker', 'redo', 'other')
+# `contamination`: another session changed shared server state under a trial, or this one did.
+KINDS = ('wait', 'build', 'capacity', 'tool', 'rule', 'blocker', 'redo', 'contamination', 'other')
 
 
 def notes(since=0.0):

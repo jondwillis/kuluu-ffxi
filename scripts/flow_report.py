@@ -1075,6 +1075,8 @@ def collect(since, now=None):
               'days': days, 'flags': flags, 'unit_usd': UNIT_USD,
               'bd_probe': {name.split('.')[0]: probe_stats(host.get('probes'), now) for name, host in hosts.items()
                            if host.get('probes')}}
+    midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    report['servers'] = server_stats(midnight, now)
     report['trial'] = trial_status(report, now)
     report['decisions'] = decision_log(report['trial'])
     return report
@@ -1088,6 +1090,111 @@ def decision_log(trial):
         entries.append({'date': change.get('date'), 'kind': 'workflow change', 'text': change.get('change', ''),
                         'source': 'trial.json'})
     return sorted(entries, key=lambda entry: (entry.get('date') or '', entry.get('n') or 0), reverse=True)
+
+
+# --- servers -------------------------------------------------------------------------------------
+
+SERVER_TIMES = 'server-times.jsonl'
+CLIENT_LAUNCHES = 'client-launches.jsonl'
+SHARED_AUTH_PORT, LOCK_AUTH_PORT, LOCAL_AUTH_PORT, LOCAL_SLOTS = 58431, 59431, 57431, 8
+
+
+def server_class(auth_port):
+    """Name the server behind a loopback auth port: `shared`, `lock`, `local`, or `other`."""
+    try:
+        port = int(auth_port)
+    except (TypeError, ValueError):
+        return 'other'
+    if port == SHARED_AUTH_PORT:
+        return 'shared'
+    if port == LOCK_AUTH_PORT:
+        return 'lock'
+    slot, rest = divmod(port - LOCAL_AUTH_PORT, 10)
+    return 'local' if rest == 0 and 0 <= slot < LOCAL_SLOTS else 'other'
+
+
+def log_launch(side, auth_port, **fields):
+    """Record one client launch and its server class. The launchers call this; it never raises."""
+    append_event(CLIENT_LAUNCHES, side=side, server=server_class(auth_port), actor=os.environ.get('BEADS_ACTOR'), **fields)
+
+
+def flow_events(name):
+    """Return the records of one flow log from this host and each peer host."""
+    events = []
+    for directory in [flow_dir(), *peer_dirs()]:
+        for raw in read_lines(Path(directory) / name):
+            try:
+                events.append(json.loads(raw))
+            except ValueError:
+                continue
+    return events
+
+
+def server_stats(first, last, servers=None, launches=None):
+    """Summarize local server stacks and client launches between two Unix times.
+
+    A hold runs from a `start` record to the next `stop` of the same project on the same host.
+    A hold with no `stop` counts up to `last`.
+    """
+    servers = flow_events(SERVER_TIMES) if servers is None else servers
+    launches = flow_events(CLIENT_LAUNCHES) if launches is None else launches
+    hosts, reasons, opened = {}, collections.Counter(), {}
+
+    def cell(host):
+        return hosts.setdefault(str(host).split('.')[0], {'stack_h': 0.0, 'idle_h': 0.0, 'start_min': 0.0, 'holds': 0,
+                                                          'edges': []})
+
+    def close(key, end):
+        begin = opened.pop(key, None)
+        if begin is not None and end > first and begin < last:
+            entry = cell(key[0])
+            entry['stack_h'] += (min(end, last) - max(begin, first)) / 3600
+            entry['edges'] += [(max(begin, first), 1), (min(end, last), -1)]
+
+    for event in sorted(servers, key=lambda item: item.get('at', 0)):
+        key, at = (event.get('host'), event.get('project')), event.get('at', 0)
+        if event.get('event') == 'start':
+            close(key, at)
+            opened[key] = at
+            if first <= at < last:
+                entry = cell(key[0])
+                entry['holds'] += 1
+                entry['start_min'] += (event.get('start_s') or 0) / 60
+                reasons[event.get('why') or 'unstated'] += 1
+        elif event.get('event') == 'stop':
+            close(key, at)
+            if first <= at < last:
+                cell(key[0])['idle_h'] += (event.get('idle_s') or 0) / 3600
+    for key in list(opened):
+        close(key, last)
+    for entry in hosts.values():
+        level = peak = 0
+        for _, step in sorted(entry.pop('edges')):
+            level += step
+            peak = max(peak, level)
+        entry.update(peak=peak, mean=round(entry['stack_h'] * 3600 / (last - first), 2) if last > first else 0,
+                     stack_h=round(entry['stack_h'], 2), idle_h=round(entry['idle_h'], 2),
+                     start_min=round(entry['start_min'], 1))
+    actors = {}
+    for event in launches:
+        if first <= event.get('at', 0) < last and event.get('actor'):
+            actors.setdefault(event['actor'], set()).add(event.get('server') or 'other')
+    mix = collections.Counter('local' if 'local' in used else 'lock' if 'lock' in used else
+                              'shared' if 'shared' in used else 'other' for used in actors.values())
+    return {'hosts': hosts, 'reasons': dict(reasons.most_common()), 'actors': dict(mix)}
+
+
+def servers_text(stats):
+    """Return the FLOW servers line for one day."""
+    hosts = '; '.join(
+        f"{name} {cell['stack_h']:.1f} stack-h in {cell['holds']} holds (mean {cell['mean']:.1f}, peak {cell['peak']}), "
+        f"idle {cell['idle_h']:.1f} h, starts {cell['start_min']:.0f} min" for name, cell in sorted(stats['hosts'].items()))
+    reasons = ', '.join(f'{name} {count}' for name, count in stats['reasons'].items())
+    total = sum(stats['actors'].values())
+    mix = ', '.join(f"{name} {stats['actors'][name] / total:.0%}" for name in ('shared', 'local', 'lock', 'other')
+                    if stats['actors'].get(name)) if total else 'no launches recorded'
+    return (f"FLOW servers today: {hosts or 'no local stacks'}" + (f'; why: {reasons}' if reasons else '')
+            + f'; actors that launched a client ({total}): {mix}')
 
 
 # --- trial ---------------------------------------------------------------------------------------
@@ -1263,6 +1370,8 @@ def summary_lines(report):
         lines.append(f"FLOW builds today: {builds['builds']} compilations queued {builds['build_wait_s'] / 60:.0f} min and ran "
                      f"{builds['build_s'] / 60:.0f} min, {builds['one_job']} with one job"
                      + (f'; mean load per core, {load}' if load else ''))
+    if report.get('servers'):
+        lines.append(servers_text(report['servers']))
     lines.append('FLOW trial: ' + trial_text(report['trial']))
     flags = report['flags']
     lines.append(f"FLOW flags: {len(flags)}" + (': ' + '; '.join(item['text'] for item in flags[:4]) if flags else ''))

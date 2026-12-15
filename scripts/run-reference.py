@@ -161,6 +161,15 @@ NO_FOCUS_HINTS = {'SDL_MAC_BACKGROUND_APP': '1', 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN
                   'SDL_WINDOW_ACTIVATE_WHEN_RAISED': '0'}
 
 
+def log_launch(auth_port, fps):
+    """Record the launch and its server class for the flow report. A failure never blocks the launch."""
+    try:
+        import flow_report
+        flow_report.log_launch('reference', auth_port, fps=fps)
+    except Exception:
+        pass
+
+
 def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
     """Snapshot host settings per launch; enhanced addon installations remain shared.
 
@@ -660,6 +669,7 @@ def main():
     if not args.focus:
         keep_user_focus()
     auth, data, view = parse_ports(ap, args.server_ports)
+    log_launch(auth, 60 // args.fps_divisor)
     command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', auth,
                '--dataport', data, '--viewport', view, '--user', credentials['user'],
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]

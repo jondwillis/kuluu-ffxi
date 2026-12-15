@@ -27,6 +27,7 @@ When servers, hosts, limits, or harnesses change, update this file and leave the
 python3 scripts/lease.py acquire --pool pair --note kuluu-next-abcd   # one reference and one Kuluu account
 python3 scripts/lease.py acquire --pool kuluu --note kuluu-next-abcd  # one Kuluu account
 python3 scripts/lease.py acquire reference-port:54300 --ttl 30m
+python3 scripts/lease.py acquire zone:230 --ttl 30m --note kuluu-next-abcd  # zone work on the shared server; on exit 3 go local, never wait
 python3 scripts/lease.py acquire server:lock --wait --wait-timeout 30m --note "!addtime for dusk lighting"
 python3 scripts/lease.py queue
 python3 scripts/lease.py list
@@ -64,12 +65,14 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - The `server-clock` lease is retired; `lease.py` refuses it.
 - Lock holds: `python3 scripts/synthetic_provider.py lock acquire` leases `server:lock`, queues FIFO, and starts the server.
   `lock release` resets the database from the baseline. `lock status` shows the holder and queue.
-  Send world-state commands such as `!addtime` and `!setweather` only to the lock server.
+  Send world-state commands such as `!addtime` and `!setweather` only to a local server or the lock server.
 - GM command gotchas and server staging recipes: [trial server and GM notes](../../../../docs/trial-server-gm-notes.md).
 - Lock bundles are Beads with label `lock-bundle`. Members are bundle children or Beads linked with `bd dep add <bundle> <member> -t tracks`.
   A `tracks` link keeps the member's parent and does not block. `scripts/next_batch.py` lists bundles and tags them `[lock]`.
   A bundle is finite. Its member list is fixed, and `docs/feature-census-bundles.json` records when its acceptance holds.
-- Local servers: `python3 scripts/synthetic_provider.py local any lock acquire` starts an ephemeral lock-server copy in the first free slot.
+- Local servers: `python3 scripts/synthetic_provider.py local any lock acquire --why <cause>` starts an ephemeral lock-server copy in the first free slot.
+  `--why` is required: `time`, `weather`, `restart`, `overlay`, `inject`, `db`, `empty-zone`, `zone-busy`, or `other`.
+  A slot with no logged-in client for 20 minutes is released by any later acquire or reap, whoever holds it.
   It prints the slot N and the client ports. Run later commands as `local N ...`, and end with `local N lock release`.
   A host runs up to 8 slots, the Mac mini included. Each stack needs about 3 GiB of Docker VM memory and one VM core.
   The memory, disk, and CPU guards refuse when a host is full.

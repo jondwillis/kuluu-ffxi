@@ -27,6 +27,7 @@ A host that does not run the shared servers can start a short-lived copy of the 
     python3 scripts/synthetic_provider.py local place Surveythrr <fixture>   # every command accepts `local`
     python3 scripts/synthetic_provider.py local lock release                 # remove containers, volume and files
     python3 scripts/synthetic_provider.py local lock reap                    # remove a stack whose lease is gone
+    python3 scripts/synthetic_provider.py local lock idle-reap               # release stacks with no client for 20 min
 
 The word `local` selects Compose project `xi-local` on loopback ports 57xxx and the host lease `local-server`.
 Several local servers can run on one host, one per slot. `local 2 ...` selects slot 2: project `xi-local-2`,
@@ -123,6 +124,9 @@ SHARED_MESHES = {'navmeshes': 'xi-trial_navmeshes', 'ximeshes': 'xi-trial_ximesh
 # would need more than the VM has.
 MAP_SERVER_CORES = 1.0
 SERVER_TIMES = 'server-times.jsonl'
+# Why a hold needs a private stack. The flow report counts these to show whether shared-first holds.
+LOCAL_REASONS = ('time', 'weather', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy', 'other')
+LOCAL_IDLE_MINUTES = 20
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
 SNAPSHOT_NAME = re.compile(r'[a-z0-9][a-z0-9._-]{0,39}')
@@ -1007,7 +1011,9 @@ def require_holder(owner, force, action):
         raise LockError(f'{LOCK_RESOURCE} is held by {holder}, not {owner}; refusing to {action}')
     if not force:
         raise LockError(f'{LOCK_RESOURCE} is not held by {owner}; refusing to {action} '
-                        '(an operator can use --force when no one holds the lock)')
+                        '(an operator can use --force when no one holds the lock)'
+                        + (f'. A local server with no logged-in client for {LOCAL_IDLE_MINUTES} min is released; '
+                           'acquire again' if LOCAL else ''))
     return False
 
 
@@ -1345,7 +1351,28 @@ def other_containers_running():
     return out.returncode != 0 or bool(out.stdout.strip())
 
 
-def local_remove(owner=''):
+def started_marker():
+    return STAGE / 'started-at'
+
+
+def idle_seconds(now=None):
+    """Seconds since this local stack last had a logged-in client, or None when that cannot be read.
+
+    A stack with a session row is in use: 0. Otherwise the newest character save bounds the idle time.
+    The stack's own age caps it, because the starting database carries old save times.
+    """
+    try:
+        age = (now or time.time()) - float(started_marker().read_text())
+        out = private_sql('SELECT (SELECT COUNT(*) FROM accounts_sessions), '
+                          'COALESCE((SELECT TIMESTAMPDIFF(SECOND, MAX(lastupdate), NOW()) FROM chars), 999999999)',
+                          capture=True)
+        sessions, quiet = (int(value) for value in out.stdout.split()[-2:])
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return None
+    return 0 if sessions else round(max(0, min(age, quiet)))
+
+
+def local_remove(owner='', **stop_fields):
     """Remove the local stack, its database volume and its staged files. Keep the images and the mesh cache.
 
     It also stops the Docker daemon when this tool started it and no other container runs.
@@ -1353,9 +1380,11 @@ def local_remove(owner=''):
     stop_docker = docker_marker().exists()
     if docker_up():
         present = stack_present()
+        if present and 'idle_s' not in stop_fields:
+            stop_fields['idle_s'] = idle_seconds()
         compose('down', '-v', '--remove-orphans', check=False)
         if present:
-            log_server('stop', owner=owner)
+            log_server('stop', owner=owner, **stop_fields)
     shutil.rmtree(STAGE, ignore_errors=True)
     if stop_docker and docker_up() and not other_containers_running():
         run_cmd(['orbctl', 'stop'], capture_output=True)
@@ -1488,6 +1517,7 @@ def local_acquire(args):
     snapshot = None if source in FROM_SOURCES else snapshot_dir(source)
     if snapshot and not baseline_files(snapshot)[0].exists():
         raise LockError(f'no snapshot {source!r} on this host; see `local snapshot list`')
+    why = getattr(args, 'why', None) or 'other'
     lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
     try:
         started = ensure_docker()
@@ -1519,7 +1549,9 @@ def local_acquire(args):
         if not login_probe():
             raise LockError('login probe failed: auth/data ports did not accept connections')
         print(f'local server start seconds: {time.time() - began:.1f}')
-        log_server('start', owner=owner, start_s=round(time.time() - began, 1))
+        STAGE.mkdir(parents=True, exist_ok=True)
+        started_marker().write_text(f'{time.time():.0f}\n')
+        log_server('start', owner=owner, start_s=round(time.time() - began, 1), why=why)
     except BaseException:
         try:
             local_remove()
@@ -1530,6 +1562,7 @@ def local_acquire(args):
     print(f'{LOCK_RESOURCE} held by {owner}; launch clients with --server-ports {ports} '
           f"(Kuluu: {ports},{PORTS['search']})")
     print(f'local slot {LOCAL_SLOT}: run later commands as `synthetic_provider.py local {LOCAL_SLOT} ...`')
+    print(f'a slot with no logged-in client for {LOCAL_IDLE_MINUTES} min is released; acquire again when that happens')
 
 
 def local_release(args):
@@ -1554,6 +1587,22 @@ def local_reap(args):
     if started:
         docker_marker().write_text('started by synthetic_provider.py\n')
     local_remove()
+
+
+def local_idle_reap(args):
+    """Release this slot when it has had no logged-in client for the idle limit, whoever holds it."""
+    if not docker_up() or not stack_present():
+        return
+    idle = idle_seconds()
+    limit = args.minutes * 60
+    if idle is None or idle < limit:
+        return
+    holder = lock_holder()
+    print(f'{LOCK_RESOURCE}: no logged-in client for {idle / 60:.0f} min; releasing it'
+          + (f' from {holder}' if holder else ''))
+    local_remove(holder or '', idle_s=idle, reaped='idle')
+    if holder:
+        lease_release(holder)
 
 
 def snapshot_dir(name):
@@ -2018,6 +2067,8 @@ def add_lock_parser(sub):
     acquire.add_argument('--settings', default='',
                          help='comma-separated settings fixture ids to stage for this hold (registry kind settings-overlay)')
     if LOCAL:
+        acquire.add_argument('--why', required=True, choices=LOCAL_REASONS,
+                             help='what needs a private stack; work off this list belongs on the shared server')
         acquire.add_argument('--from', dest='source', default='baseline',
                              help='start from the lock baseline (default), a snapshot name, or `trial`: '
                                   'a read-only copy of xi-trial')
@@ -2029,6 +2080,9 @@ def add_lock_parser(sub):
     release.set_defaults(func=local_release if LOCAL else lock_release)
     if LOCAL:
         group.add_parser('reap', help='remove a local stack whose lease is gone').set_defaults(func=local_reap)
+        idle = group.add_parser('idle-reap', help='release a local stack that no client has used for the idle limit')
+        idle.add_argument('--minutes', type=float, default=LOCAL_IDLE_MINUTES)
+        idle.set_defaults(func=local_idle_reap)
     else:
         baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
         owned(baseline)
@@ -2070,11 +2124,14 @@ def local_dispatch(argv):
     def env(n):
         return {**os.environ, 'XI_SURVEY_LOCAL': '1', 'XI_LOCAL_SLOT': str(n)}
 
-    if slot is None and argv[:2] == ['lock', 'reap']:
+    if slot is None and argv[:2] in (['lock', 'reap'], ['lock', 'idle-reap']):
         sys.exit(max(subprocess.run(script, env=env(n)).returncode for n in range(LOCAL_SLOTS)))
     if slot == 'any':
         if argv[:2] != ['lock', 'acquire']:
             sys.exit('`local any` works only with `lock acquire`; name the slot for other commands')
+        if '--help' not in argv and '-h' not in argv:
+            for n in range(LOCAL_SLOTS):  # free the slots that nobody uses before this hold takes a new one
+                subprocess.run([*script[:2], 'lock', 'idle-reap'], env=env(n))
         for n in range(LOCAL_SLOTS):
             code = subprocess.run(script, env=env(n)).returncode
             if code != EXIT_SLOT_HELD:
