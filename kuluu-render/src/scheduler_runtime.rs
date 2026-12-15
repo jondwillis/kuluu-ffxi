@@ -6543,7 +6543,7 @@ pub fn dispatch_entity_emoted(
         }
         let actor_entity = tracked.by_id.get(&actor_id).copied();
         let main_weapon = actor_entity
-            .and_then(|entity| main_weapon_motion_index(entity, &q_children, &q_actors));
+            .and_then(|entity| main_weapon_motion_index(entity, &q_look, &q_children, &q_actors));
         let Some((file_offset, routine)) =
             ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)
         else {
@@ -6661,16 +6661,26 @@ pub struct VfxTrace(pub bool);
 #[derive(Message, Debug, Clone)]
 pub struct ParticleSpawnTrace(pub String);
 
-// NPC casters (lua sendEmote) and PCs whose emote DAT lacks the routine:
-// play the actor's own em0N clip when it has one; silent no-op
-// otherwise (XIM findLocalAnimationRoutine, Actor.kt).
-#[cfg(not(target_arch = "wasm32"))]
 /// The main-hand weapon motion index of the model under `actor_entity`, None with no weapon or no model yet.
+///
+/// Main-hand look model 0 is the bare hand. It still resolves to a model file whose Info names motion index 10, but
+/// the reference plays the unarmed /hurray for it, seen from both an own and an observer view
+/// (`docs/emote-motion-routine-observations-20261215-implement-e684-w37.json`).
+#[cfg(not(target_arch = "wasm32"))]
 fn main_weapon_motion_index(
     actor_entity: Entity,
+    q_look: &Query<&crate::components::LookComp>,
     q_children: &Query<&Children>,
     q_actors: &Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
 ) -> Option<u8> {
+    let Ok(crate::components::LookComp(kuluu_snapshot::EntityLook::Equipped { main, .. })) =
+        q_look.get(actor_entity)
+    else {
+        return None;
+    };
+    if main & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK == 0 {
+        return None;
+    }
     q_children
         .get(actor_entity)
         .ok()?
@@ -6679,6 +6689,10 @@ fn main_weapon_motion_index(
         .and_then(|actor| actor.main_weapon_motion_index())
 }
 
+// NPC casters (lua sendEmote) and PCs whose emote DAT lacks the routine:
+// play the actor's own em0N clip when it has one; silent no-op
+// otherwise (XIM findLocalAnimationRoutine, Actor.kt).
+#[cfg(not(target_arch = "wasm32"))]
 fn play_local_emote_clip(
     routine: &[u8; 4],
     actor_entity: Entity,
