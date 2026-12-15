@@ -924,7 +924,7 @@ mod tests {
         );
     }
 
-    /// Gated on a retail install (self-skips): a cell's art loads in both
+    /// Gated on an identified retail-2026 install (self-skips): a cell's art loads in both
     /// states, the focused one tinted, and the cell drops its flat fill.
     #[test]
     fn real_dat_slot_art_loads_both_states_and_clears_the_fill() {

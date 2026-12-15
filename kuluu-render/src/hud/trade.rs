@@ -1114,7 +1114,7 @@ pub(crate) struct TradeCounterDat;
 pub(crate) struct TradeCounterArrow;
 
 /// Owned counter chrome in the moneyctr layout: a focus-filled digit well and
-/// four spin arrows, placed from the same button origins as the retail groups.
+/// four spin arrows, placed from the same button origins as the reference groups (unverified lead).
 const COUNTER_ARROWS: [(&str, f32, f32); 4] = [
     ("\u{25c4}", 20.0, 22.0),
     ("\u{25ba}", 137.0, 22.0),
@@ -1417,7 +1417,7 @@ pub(crate) fn update_trade_window(
             *cursor = want_cursor;
         }
         let focused = cursor_on(cell.focus);
-        // With retail art, focus shows through each cell's tinted variant
+        // With reference art, focus shows through each cell's tinted variant
         // and the pointer's frame.
         let want_border = match (focused, art, cell.focus) {
             (true, false, _) => theme::CURSOR,
@@ -1600,7 +1600,7 @@ pub(crate) fn update_trade_scrollbar(
 mod tests {
     use super::*;
 
-    /// Gated on a retail install (self-skips): the trade pane's menu DAT
+    /// Gated on an identified retail-2026 install (self-skips): the trade pane's menu DAT
     /// groups resolve with the sizes the menu definition places them at.
     #[test]
     fn real_dat_trade_art_resolves() {

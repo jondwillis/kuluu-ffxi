@@ -1,8 +1,8 @@
 //! The one numeric-amount picker. Retail draws `All <arrow> <digits> <arrow>`
 //! for every amount it asks for — an auction price
-//! (.agents/skills/retail-observe/references/auction-house.md "Price Set") and
+//! (untracked note auction-house.md "Price Set") and
 //! a stack quantity
-//! (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
+//! (untracked note 2026-07-17-moghouse-menu.md
 //! "Send flow" step 4) are the same control over different bounds. Model here,
 //! cell layout here; each screen only places the cells.
 //!
@@ -81,7 +81,7 @@ pub fn cells() -> impl Iterator<Item = SpinnerSlot> {
     (0..SPINNER_CELLS).map(SpinnerSlot::Cell)
 }
 
-/// The whole row on one line, the retail stack quantity's shape
+/// The whole row on one line, the reference stack quantity's shape
 /// (`All < 1 / 2 >`).
 pub fn slots() -> impl Iterator<Item = SpinnerSlot> {
     [SpinnerSlot::All, SpinnerSlot::Less]
@@ -92,8 +92,8 @@ pub fn slots() -> impl Iterator<Item = SpinnerSlot> {
 
 /// The row minus its cap, for a box too narrow to hold a nine-digit cap beside
 /// the amount. That layout draws [`SpinnerSlot::Cap`] on the line below, which
-/// is how retail's Price Set fits `/999,999,999 G` under the price
-/// (.agents/skills/retail-observe/references/auction-house.md).
+/// is how the reference Price Set fits `/999,999,999 G` under the price
+/// (untracked note auction-house.md).
 pub fn slots_without_cap() -> impl Iterator<Item = SpinnerSlot> {
     [SpinnerSlot::All, SpinnerSlot::Less]
         .into_iter()
@@ -221,7 +221,7 @@ pub struct DigitSpinner {
     pub min: u32,
     /// Active decimal place; 0 is the ones digit.
     pub place: u32,
-    /// Bitmask of 10^p places the user has stepped (retail tints just-edited
+    /// Bitmask of 10^p places the user has stepped (unverified lead: the reference tints just-edited
     /// digits orange).
     pub edited: u16,
     pub mode: SpinnerMode,
@@ -243,7 +243,7 @@ pub fn digit_count(n: u32) -> u32 {
 }
 
 impl DigitSpinner {
-    /// A spinner over `0..=cap`, parked on the ones digit at 0 (retail opens
+    /// A spinner over `0..=cap`, parked on the ones digit at 0 (unverified lead: the reference opens
     /// showing `[0]`).
     pub fn new(cap: u32) -> Self {
         Self {
@@ -489,8 +489,8 @@ pub fn digit_style(spinner: &DigitSpinner, power: u32) -> (String, Color, Color)
     )
 }
 
-/// The chrome retail brackets the digits with, and the unit it writes after a
-/// gil amount (.agents/skills/retail-observe/references/auction-house.md
+/// The chrome the reference brackets the digits with, and the unit it writes after a
+/// gil amount (untracked note auction-house.md
 /// "Price Set"). Drawn with the HUD font, which has both triangles.
 const ARROW_LEFT: &str = "\u{25c4}";
 const ARROW_RIGHT: &str = "\u{25ba}";
@@ -571,8 +571,8 @@ mod tests {
         );
     }
 
-    /// The retail stack-quantity picker, spelled out
-    /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
+    /// The reference stack-quantity picker, spelled out
+    /// (untracked note 2026-07-17-moghouse-menu.md
     /// "Send flow" step 4 shows `All < 1 / 2 >` for a stack of two).
     #[test]
     fn a_quantity_row_reads_like_the_retail_one() {

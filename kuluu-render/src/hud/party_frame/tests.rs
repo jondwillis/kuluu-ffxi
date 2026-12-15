@@ -3,7 +3,7 @@ use crate::hud::gauge::{GaugeFill, GaugeTrack};
 use crate::hud::style::pt;
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
-/// Gated on a retail install (self-skips): the marker shows on the main
+/// Gated on an identified retail-2026 install (self-skips): the marker shows on the main
 /// target's row only and hides with no target.
 #[test]
 fn real_dat_row_pointer_follows_the_target() {
@@ -274,7 +274,7 @@ fn party_title_survives_member_departure_until_breakup() {
     assert_eq!(marks(&mut app), 0);
 }
 
-/// The retail colour table can land after the first party draw; its content
+/// The reference colour table can land after the first party draw; its content
 /// version has to be part of the key or late-loaded colours sit stale until
 /// an unrelated field happens to change.
 #[test]

@@ -16,7 +16,7 @@ const PLATE: f32 = 32.0;
 pub(super) struct OwnedCellPlate;
 
 /// The selected plate provider. Without a selection the comparison plates
-/// stay, because the retail cell captions blend over their material.
+/// stay, because the reference cell captions (unverified lead) blend over their material.
 pub(super) fn selection(selection: Option<Res<HudCursorArt>>) -> HudCursorArt {
     selection
         .as_deref()

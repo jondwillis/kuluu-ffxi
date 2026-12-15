@@ -35,7 +35,7 @@ use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use crate::snapshot::SceneState;
 
-/// `ShopNo` in c2s 0x083 SHOP_BUY. The retail client never sets it and the
+/// `ShopNo` in c2s 0x083 SHOP_BUY. The reference client never (unverified lead) sets it and the
 /// server never reads it (research/XiPackets client 0x0083 ShopNo).
 pub const SHOP_NO: u16 = 0;
 
@@ -45,7 +45,7 @@ pub const SHOP_NO: u16 = 0;
 /// the conversation that opened the shop could not have started either.
 pub const VENDOR_RANGE_YALMS: f32 = 6.0;
 
-/// Which side of the shop the ware list is showing (retail's `shopbuy` /
+/// Which side of the shop the ware list is showing (unverified lead: the reference's `shopbuy` /
 /// `shopsell`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ShopMode {
@@ -246,7 +246,7 @@ impl ShopScreenState {
         self.dismissed = true;
     }
 
-    /// Up/Down: one row, clamped at both ends (retail's item lists do not
+    /// Up/Down: one row, clamped at both ends (the reference item lists do not
     /// wrap). Leaving the drawn page scrolls it by a single row, leaving the
     /// cursor on the edge row.
     pub fn move_cursor(&mut self, dy: i32, len: usize) {
@@ -1099,7 +1099,7 @@ pub(crate) fn update_shop_scrollbar(
 }
 
 /// Keep every quote the server sends while the list is up, so each row can go on
-/// showing its price the way retail's does.
+/// showing its price the way the reference does (unverified lead).
 pub(crate) fn record_shop_appraisals(state: Res<SceneState>, mut screen: ResMut<ShopScreenState>) {
     let Some(sale) = state
         .snapshot
@@ -1483,9 +1483,9 @@ mod tests {
         assert_eq!(s.focus, ShopFocus::Confirm);
     }
 
-    /// The observed retail sequence, 0-based (cursor/page start):
+    /// The observed reference sequence, 0-based (cursor/page start):
     /// 10/1 -> 20/11 -> 30/21 -> 40/31 -> 50/41 -> 58/49 (clamped) -> Left -> 48/39
-    /// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+    /// (docs/items-window-observations.md).
     #[test]
     fn left_right_page_the_list_the_way_retail_does() {
         const LEN: usize = 59;

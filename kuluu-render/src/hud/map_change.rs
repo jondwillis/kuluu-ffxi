@@ -53,7 +53,7 @@ pub struct CatalogRegion {
 
 /// What the Change Map list may offer, read once from the install.
 ///
-/// `zones` and `zone_keys` come from the retail DLL's zone-map table rather
+/// `zones` and `zone_keys` come from the FFXiMain.dll build's zone-map table rather
 /// than POLUtils' map table, because [`crate::hud::map_screen::load_viewed_map`]
 /// resolves a row by indexing the DLL's records and the two tables disagree in
 /// both directions: POLUtils lists pre-CoP maps the DLL dropped (zone 238: 3

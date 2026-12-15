@@ -1720,7 +1720,7 @@ mod tests {
         }
     }
 
-    /// Gated on a retail install (self-skips): the '?' shows only while the
+    /// Gated on an identified retail-2026 install (self-skips): the '?' shows only while the
     /// target has the New Adventurer flag.
     #[test]
     fn real_dat_marker_follows_the_new_adventurer_flag() {

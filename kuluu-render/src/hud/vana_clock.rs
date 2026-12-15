@@ -182,7 +182,7 @@ pub fn apply_vana_clock_visibility(
     }
 }
 
-// Line wording is provisional pending a retail capture of the Current Time
+// Line wording is provisional pending a reference capture of the Current Time
 // menu output (bead kuluu-y5hq retail_unknowns); correct it here in one place.
 pub const VANA_TIME_LINE_PREFIX: &str = "Vana'diel Time: ";
 pub const EARTH_TIME_LINE_PREFIX: &str = "Earth Time: ";

@@ -494,7 +494,7 @@ pub mod text_size {
 
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
 /// edge, pale-blue title text, near-white body text, and a golden cursor
-/// highlight on the focused row/slot. These are deliberate tunings (retail
+/// highlight on the focused row/slot. These are deliberate tunings (unverified lead: reference
 /// ships no palette file to scrape), named here per no-magic-numbers.
 pub mod theme {
     use bevy::color::palettes::css;

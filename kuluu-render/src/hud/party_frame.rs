@@ -177,7 +177,7 @@ pub struct PartyFrameSettings {
     pub selection_box: bool,
     /// HP value display mode: 0 number, 1 percent, 2 current/max.
     pub hp_display_mode: u8,
-    /// Empty placeholder rows kept under the live members (retail-style).
+    /// Empty placeholder rows kept under the live members (unverified lead: reference style).
     pub min_rows: u8,
     /// Uniform scale applied to all bar/entry dimensions.
     pub scale: f32,
@@ -206,7 +206,7 @@ impl Default for PartyFrameSettings {
     }
 }
 
-/// Single activity marker per member, retail priority order (XIUI mirrors
+/// Single activity marker per member, reference priority order (unverified lead) (XIUI mirrors
 /// FFXI's player-icon rule: only one at a time):
 /// link-dead > GM > mentor > new-adv > away > LFP/LFG > bazaar.
 /// Sync is omitted: it needs buff data (0x076, vendor/server/src/map/packets/s2c/0x076_group_effects.cpp),
@@ -769,7 +769,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
 /// char id over resolve_self's party.first() fallback: on a zone-in the group
 /// list can land before our own entry, and pulling a stranger into window A as
 /// "self" miscolours their row. Window show/hide is a client HUD, not XIUI:
-/// missing party data keeps window A up; retail hides the frame only while a
+/// missing party data keeps window A up; the reference hides (unverified lead) the frame only while a
 /// map-server transition is in flight (Stage::Zoning), and its first draw
 /// after load is the self row with name + 0/0 until group data lands. Rows
 /// rebuild per window by clear-and-respawn (row counts are tiny); window A
@@ -1128,7 +1128,7 @@ pub struct PartyContentKey {
     /// change: after a zone transition the key differs even when the actual
     /// party data is byte-identical, forcing the UI to rebuild.
     zone_generation: u64,
-    /// NameColorTable content version (0 until the retail table loads). The
+    /// NameColorTable content version (0 until the reference table loads). The
     /// table can land after the first draw and its colours feed every row's
     /// name tint — without it in the key, late-loaded colours would sit stale
     /// until some unrelated field happened to change.
@@ -1619,7 +1619,7 @@ fn spawn_row_ref(
 /// L1 compact vertical (Party A): [icon slot | HP bar / MP bar], with the
 /// name line overlaid on the HP bar's top edge and distance right-aligned.
 /// Retail+ gate: with the job column off the row is just the bars, no icon
-/// slot, no gap (retail's party frame has no jobs). The row root is relative
+/// slot, no gap (unverified lead: the reference party frame has no jobs). The row root is relative
 /// so the absolute name line anchors to it; uniform padding on every row, the
 /// selection box toggles colors, not geometry. The job icon slot is
 /// placeholder text until icon textures land, with no background box: the

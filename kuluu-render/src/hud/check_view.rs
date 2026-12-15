@@ -2,7 +2,7 @@
 //! 4x4 equipment grid over a View Wares entry — with the target's name and jobs in
 //! the top menu bar and the focused slot's item card in a panel underneath;
 //! an unverified lead with no pinned-executable observation; notes in
-//! (.agents/skills/retail-observe/references/vanilla-menu-spec.md,
+//! (untracked note vanilla-menu-spec.md,
 //! "`/check` on a player → wares + gear").
 //!
 //! The grid layout is [`equipment_screen::EQUIP_GRID`] — the same one our own
@@ -97,7 +97,7 @@ const SHELL_ICON_SIZE: crate::hud::style::Length = crate::hud::style::Length::po
 /// Stand-in while the checked entity is not (or no longer) in the scene.
 const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
-/// The item card sits under the window, as wide as retail's description panel.
+/// The item card sits under the window, as wide as the reference description panel.
 const CARD_PX: f32 = 300.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -315,7 +315,7 @@ pub fn target_name(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> Stri
 }
 
 /// Whether View Wares is live for `target_id`. The target's own bazaar flag is
-/// the retail gate: LSB sets `Flags1.BazaarFlag` from `PChar->hasBazaar()`, i.e.
+/// the reference gate (unverified lead): LSB sets `Flags1.BazaarFlag` from `PChar->hasBazaar()`, i.e.
 /// from having any priced inventory slot
 /// (vendor/server/src/map/packets/char_update.cpp CCharUpdatePacket::updateWith). Shared with the input
 /// layer so the rendered state and the key that fires cannot disagree.
@@ -554,7 +554,7 @@ fn role_value(
 pub const UNKNOWN_JOB_RIBBON: &str = "?  ?  ?";
 
 /// `Lv.75 Black Mage / Lv.37 White Mage` — the `Lv.N Job` form is recorded in
-/// .agents/skills/retail-observe/references/vanilla-menu-spec.md
+/// untracked note vanilla-menu-spec.md
 /// ("`/check` on a player → wares + gear"); the ` / Lv.M Sub` half and its
 /// spacing are an unverified lead from a private-server client (horizonxi-2023).
 pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {

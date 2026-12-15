@@ -176,7 +176,7 @@ pub fn update_entity_hover_card_system(
     }
 }
 
-/// Hovering your own body still click-targets it, but retail draws no
+/// Hovering your own body still click-targets it, but the reference draws (unverified lead) no
 /// mouse-over card for yourself; the current target's card is likewise
 /// suppressed in favor of the target frame.
 fn hover_card_id(hovered: Option<u32>, target: Option<u32>, self_id: Option<u32>) -> Option<u32> {
