@@ -2184,11 +2184,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-2xil",
-   "evidence": "docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json",
-   "reason_class": "needs-fix",
-   "reason": "Order and find-line timing now match (find line after tier and gil, +10.4 s vs +10.8 s). Residual: Kuluu prints no mode 127 obtains line at the 10 s mark because 0x0D3 arrives late; tracked in kuluu-next-2xil.",
+   "evidence": "docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json (bag_space_cause)",
+   "reason_class": null,
+   "reason": "Order and timing match: find line after tier and gil at +10.4 s (reference +10.8 s). The obtains line is missing only when the Kuluu character bag is full; with room it prints at +10.0 s (reference +10.3 s). Same server rule in both clients.",
    "identity": "november"
   },
   {
