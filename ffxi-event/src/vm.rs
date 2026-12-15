@@ -315,20 +315,12 @@ const OP_LOCAL_PLAYER_SCHEDULER: u8 = 0x7D;
 const OP_MAIN_SPEED: u8 = 0x32;
 // research/XiEvents/OpCodes/0x0031.md CodeSMOVE requires player movement and MoveTime support.
 const OP_SMOVE: u8 = 0x31;
-// 0xDA: a batch motion loader beyond the 0x00..=0xD9 meta range. A 6-byte
-// header followed by 28-byte records, each naming (actor1, actor2, key);
-// the VM emits one ActorMotion cue per record and advances past them all.
-// Single-site in the retail corpus (zone 112 event 68), so the layout is
-// pinned by that block's bytes, not a doc.
+// 0xDA stores the event-data provider's entry 67 through the operand at +1
+// (docs/event-dispatch-control-observations.json, opcode_da_retrial). The
+// entry's gameplay meaning is not established, so it is named by number.
 const OP_DA: u8 = 0xDA;
-// 0xDA record geometry: 6-byte header, then 28-byte records; within a record
-// actor1 is the u32 at +8, actor2 at +12, the key 4cc at +16.
-const OP_DA_HEADER: usize = 6;
-const OP_DA_RECORD: usize = 28;
-const OP_DA_ACTOR1: usize = 8;
-const OP_DA_ACTOR2: usize = 12;
-const OP_DA_KEY: usize = 16;
-const OP_DA_MAX_RECORDS: usize = 64;
+const OP_DA_PROVIDER_ENTRY: u8 = 67;
+const OP_DA_MISSING: u32 = 0xFFFF_FFFF;
 // 0x72 GETWEATHER: read the global forecast table into Work_Zone[2..5).
 // Sub-byte: mode 0 is 4 bytes, mode 1 is 6 (research/XiEvents/OpCodes/0x0072.md).
 const OP_GETWEATHER: u8 = 0x72;
@@ -1057,6 +1049,8 @@ pub struct EventVm {
     /// The client game clock 0x83 reads. `None` in a host that never syncs
     /// it, where 0x83 advances without writing.
     game_clock: Option<ClientGameClock>,
+    /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
+    event_data_entry_67: Option<u32>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
     /// (research/XiEvents/OpCodes/0x0082.md): every RID chunk of the event
     /// zone's resource DAT (ffxi-dat zone_interaction). The host loads it once
@@ -1412,6 +1406,7 @@ impl EventVm {
             parked_on_move_hold: false,
             weather_forecast: None,
             game_clock: None,
+            event_data_entry_67: None,
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
             dat_root: None,
@@ -1765,6 +1760,23 @@ impl EventVm {
         self.game_clock = Some(clock);
         let mut land = |child: &mut EventVm| child.set_game_clock(clock);
         self.for_each_child_vm(&mut land);
+    }
+
+    /// Install event-data provider entry 67, the value 0xDA stores. Without it
+    /// 0xDA stores 0xFFFFFFFF.
+    pub fn set_event_data_entry_67(&mut self, value: Option<u32>) {
+        self.event_data_entry_67 = value;
+        let mut land = |child: &mut EventVm| child.set_event_data_entry_67(value);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Typed event-data provider query: the value of entry `entry`, or `None`
+    /// for an unknown entry or an absent provider.
+    fn event_data_entry(&self, entry: u8) -> Option<u32> {
+        match entry {
+            OP_DA_PROVIDER_ENTRY => self.event_data_entry_67,
+            _ => None,
+        }
     }
 
     /// Install the zone's range rects 0x82 RANGE_RECT hit-tests against
@@ -3322,30 +3334,13 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                // 0xDA: a batch motion loader (see the constant). Scan the
-                // 28-byte records and emit one ActorMotion cue per record that
-                // carries a printable 4cc key; stop at the first record whose
-                // key field is not a 4cc, so the advance lands on the next real
-                // instruction. Single-site in the corpus, so the record count
-                // comes from the scan, not a header count.
+                // 0xDA: store provider entry 67, or 0xFFFFFFFF when the
+                // provider or its entry is absent.
                 OP_DA => {
-                    let mut n = 0;
-                    while n < OP_DA_MAX_RECORDS {
-                        let rec = OP_DA_HEADER + n * OP_DA_RECORD;
-                        let key = self.fourcc_at(rec + OP_DA_KEY);
-                        if !key.iter().all(|&b| b != 0 && (0x20..=0x7e).contains(&b)) {
-                            break;
-                        }
-                        let actor1 = ActorLookup(self.eventgetcode2(rec + OP_DA_ACTOR1));
-                        let actor2 = ActorLookup(self.eventgetcode2(rec + OP_DA_ACTOR2));
-                        self.cues.push(EventCue::ActorMotion {
-                            actor1,
-                            actor2,
-                            key,
-                        });
-                        n += 1;
-                    }
-                    self.exec_pointer += OP_DA_HEADER + n * OP_DA_RECORD;
+                    let value = self
+                        .event_data_entry(OP_DA_PROVIDER_ENTRY)
+                        .unwrap_or(OP_DA_MISSING);
+                    self.store_unary(value as i32, OPCODE_META[op as usize].size as usize);
                 }
                 OP_LOADEVENTSCHEDULER2 => {
                     let file = dat_id_helper(self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0));
@@ -10707,44 +10702,70 @@ mod tests {
         );
     }
 
-    /// 0xDA: the single retail site (zone 112 event 68) is a 6-byte header and
-    /// six 28-byte records, each naming (event entity, event entity, "senN").
-    /// The VM emits one ActorMotion cue per record and advances past all of
-    /// them, landing on the next real instruction.
+    /// 0xDA stores provider entry 67 through the operand at +1 and advances 3.
     #[test]
-    fn da_batch_motion_loader_emits_one_cue_per_record_and_advances_past_them() {
-        let actor = 0x7FFFFFF8u32.to_le_bytes();
-        let mut data = vec![0xDA, 0x0C, 0x00, 0x02, 0x0C, 0x00];
-        for i in 0..6u8 {
-            let mut rec = [0u8; 28];
-            rec[8..12].copy_from_slice(&actor);
-            rec[12..16].copy_from_slice(&actor);
-            rec[16..20].copy_from_slice(&[b's', b'e', b'n', b'0' + i]);
-            data.extend_from_slice(&rec);
+    fn da_stores_provider_entry_67_and_advances_three() {
+        for (provider, expected) in [(Some(0x8000_0001u32), 0x8000_0001u32), (None, u32::MAX)] {
+            let mut e = vm(vec![0xDA, 0x02, 0x00, OP_END], vec![]);
+            e.set_event_data_entry_67(provider);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.exec_pointer(), 3);
+            assert!(e.take_cues().is_empty());
+            assert_eq!(e.actor_state.lock().unwrap().work_local[2], expected);
         }
-        // The scan must stop at the first record whose key is not a printable
-        // 4cc: this one's key field is 0x80 0x27 0x10 0xF0.
-        let mut term = [0u8; 28];
-        term[16..20].copy_from_slice(&[0x80, 0x27, 0x10, 0xF0]);
-        data.extend_from_slice(&term);
-        let mut e = vm(data, vec![]);
+    }
+
+    /// A References-flagged destination is read-only, so 0xDA stores nothing.
+    #[test]
+    fn da_honors_read_only_destination() {
+        let mut e = vm(vec![0xDA, 0x00, 0x80, OP_END], vec![0]);
+        e.set_event_data_entry_67(Some(5));
         assert_eq!(e.step(), StepResult::Done);
-        let cues = e.take_cues();
-        assert_eq!(cues.len(), 6, "six records, six cues");
-        for (i, cue) in cues.iter().enumerate() {
-            match cue {
-                EventCue::ActorMotion {
-                    actor1,
-                    actor2,
-                    key,
-                } => {
-                    assert_eq!(*actor1, ActorLookup::EVENT_ENTITY);
-                    assert_eq!(*actor2, ActorLookup::EVENT_ENTITY);
-                    assert_eq!(*key, [b's', b'e', b'n', b'0' + i as u8]);
-                }
-                other => panic!("expected ActorMotion, got {other:?}"),
-            }
+        assert_eq!(e.exec_pointer(), 3);
+        assert!(e
+            .actor_state
+            .lock()
+            .unwrap()
+            .work_local
+            .iter()
+            .all(|&v| v == 0));
+    }
+
+    /// Zone 112 event 68, actor 17236375, offset 39905: 0xDA is a three-byte
+    /// instruction, not a batch motion loader; the next instruction is 0x02.
+    #[test]
+    fn da_in_zone_112_event_68_emits_no_motion_cues() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(ffxi_dat::event_locate::event_dat_file_id(112)) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let Ok(dat) = ffxi_dat::event_dat::EventDat::parse(&bytes) else {
+            return;
+        };
+        let Some(src) = dat.block_for_actor(17_236_375) else {
+            return;
+        };
+        if src.event_data.get(39905) != Some(&0xDA) {
+            return;
         }
+        assert_eq!(src.event_data[39908], 0x02);
+        let mut b = src.clone();
+        // Cut the bytecode before the 0x02 so the step ends where 0xDA left the cursor.
+        b.event_data.truncate(39908);
+        b.event_ids = vec![68];
+        b.event_offsets = vec![39905];
+        let mut e = EventVm::start_at(&b, 39905, 5, vec![]);
+        let _ = e.step();
+        assert!(e
+            .take_cues()
+            .iter()
+            .all(|c| !matches!(c, EventCue::ActorMotion { .. })));
+        assert_eq!(e.exec_pointer(), 39908);
     }
 
     /// setworkstrofs refuses both stores: a References-flagged operand is
