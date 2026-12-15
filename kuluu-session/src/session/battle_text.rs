@@ -120,7 +120,10 @@ pub(super) fn decode_battle_message(
             tar_id,
             self_id,
             party,
-            entity_kind(cas_id, kind_cache),
+            battle_log_mode::ActorKinds {
+                caster: entity_kind(cas_id, kind_cache),
+                target: entity_kind(tar_id, kind_cache),
+            },
         );
     }
     lines
@@ -547,8 +550,12 @@ pub(super) fn decode_battle2_action(
                     target_id as u32,
                     self_id,
                     party,
-                    entity_kind(actor_id, kind_cache),
+                    battle_log_mode::ActorKinds {
+                        caster: entity_kind(actor_id, kind_cache),
+                        target: entity_kind(target_id as u32, kind_cache),
+                    },
                 );
+                battle_log_mode::join_own_damage_entry(&mut lines, num);
                 out.extend(lines);
             }
         }

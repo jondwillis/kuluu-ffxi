@@ -33,6 +33,13 @@
 //! [`ActorRelation::OtherPc`], and the Chat Filters row follows it. Party
 //! members, monsters, NPCs and pets were not observed and stay
 //! unclassified.
+//!
+//! A paired RDM trial (docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json)
+//! refines the player's own lines. Starts casting on a monster is mode 50;
+//! the beneficial casts above stay 52. "<player> readies <weapon skill>." is
+//! 110. "Unable to see <target>." on a swing and "You cannot see <target>."
+//! on a weapon skill are 122. "casts <spell>." or "uses <weapon skill>." with
+//! the damage line under it is one log entry in mode 20, as own hits are.
 
 use crate::state::{ActorRelation, ChatChannel, ChatLine, EntityKind};
 use std::collections::HashSet;
@@ -103,6 +110,12 @@ const MSG_OBTAINS_GIL: u16 = 565;
 const MSG_OBTAINS_TABS: u16 = 566;
 /// "<caster> starts casting <spell> on <target>."
 const MSG_STARTS_CASTING: u16 = 327;
+/// "<entity> readies <skill>.", the start of a weapon skill.
+const MSG_READIES: u16 = 43;
+/// "Unable to see <target>.", an auto-attack swing refused out of sight.
+const MSG_UNABLE_TO_SEE: u16 = 5;
+/// "You cannot see <target>.", a weapon skill refused out of sight.
+const MSG_CANNOT_SEE: u16 = 217;
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
 
@@ -148,6 +161,32 @@ const THIRD_PARTY_MISS_MODE: u8 = 41;
 const STARTS_CASTING_MODE: u8 = 52;
 /// An ability-use line of the player or a character outside the party.
 const ABILITY_USE_MODE: u8 = 65;
+/// The player's own starts-casting line on a monster.
+const OWN_CAST_ON_MONSTER_MODE: u8 = 50;
+/// The player's own weapon-skill readies line.
+const OWN_READIES_MODE: u8 = 110;
+/// The player's own action refused because the target is out of sight.
+const OUT_OF_SIGHT_MODE: u8 = 122;
+/// The player's own hits, and own spell and weapon-skill damage, on another.
+const OWN_HIT_MODE: u8 = 20;
+
+/// What the session knows of the kinds of a line's caster and target.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) struct ActorKinds {
+    pub(super) caster: Option<EntityKind>,
+    pub(super) target: Option<EntityKind>,
+}
+
+impl From<Option<EntityKind>> for ActorKinds {
+    /// The caster's kind alone, for a line whose mode does not follow the
+    /// target's kind.
+    fn from(caster: Option<EntityKind>) -> Self {
+        Self {
+            caster,
+            target: None,
+        }
+    }
+}
 
 /// The relation of a third-party hit or miss line, from the acting entity's
 /// kind. Pets, NPCs and entities of unknown kind have none, so their lines
@@ -161,16 +200,18 @@ fn third_party_relation(caster_kind: Option<EntityKind>) -> Option<ActorRelation
 }
 
 /// The mode of a line for `message_num` between `caster` and `target`, as the
-/// player `self_id` sees it. `caster_kind` is what the session knows of the
-/// caster entity.
+/// player `self_id` sees it. `kinds` is what the session knows of the caster
+/// and target entities.
 pub(super) fn battle_log_mode(
     message_num: u16,
     caster: u32,
     target: u32,
     self_id: u32,
     party: &PartyRoster,
-    caster_kind: Option<EntityKind>,
+    kinds: impl Into<ActorKinds>,
 ) -> Option<u8> {
+    let kinds = kinds.into();
+    let caster_kind = kinds.caster;
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
     }
@@ -178,6 +219,16 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if caster == self_id {
+        match message_num {
+            MSG_STARTS_CASTING if kinds.target == Some(EntityKind::Mob) => {
+                return Some(OWN_CAST_ON_MONSTER_MODE)
+            }
+            MSG_READIES => return Some(OWN_READIES_MODE),
+            MSG_UNABLE_TO_SEE | MSG_CANNOT_SEE => return Some(OUT_OF_SIGHT_MODE),
+            _ => {}
+        }
+    }
     if matches!(message_num, MSG_STARTS_CASTING | MSG_USES_ABILITY_ON) {
         let observed_actor =
             caster == self_id || (!party.contains(caster) && caster_kind == Some(EntityKind::Pc));
@@ -226,7 +277,7 @@ pub(super) fn battle_log_mode(
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
         (MSG_MAGIC_RECOVERS_HP, true, _) if caster == self_id => 31,
-        (MSG_HIT | MSG_CRITICAL_HIT, _, true) => 20,
+        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE, _, true) => OWN_HIT_MODE,
         (MSG_MISS, _, true) => 21,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if target_in_party => 32,
@@ -251,7 +302,8 @@ pub(super) fn battle_log_mode(
 }
 
 /// Moves the battle lines of one message onto its log mode. Lines on another
-/// channel, such as a refusal on the system channel, keep it.
+/// channel, such as a refusal on the system channel, keep it, except the
+/// out-of-sight refusals, whose mode the reference observes.
 pub(super) fn classify(
     lines: &mut [ChatLine],
     message_num: u16,
@@ -259,25 +311,69 @@ pub(super) fn classify(
     target: u32,
     self_id: u32,
     party: &PartyRoster,
-    caster_kind: Option<EntityKind>,
+    kinds: impl Into<ActorKinds>,
 ) {
-    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id, party, caster_kind)
-    else {
+    let kinds = kinds.into();
+    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id, party, kinds) else {
         return;
     };
     let relation = match log_mode {
-        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(caster_kind),
+        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(kinds.caster),
         STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
         _ => None,
     };
     for line in lines {
-        if line.channel == ChatChannel::Battle {
+        let moves = line.channel == ChatChannel::Battle
+            || (line.channel == ChatChannel::System && log_mode == OUT_OF_SIGHT_MODE);
+        if moves {
             line.relation = relation;
             line.channel = ChatChannel::GameMessage {
                 log_mode: Some(log_mode),
             };
         }
     }
+}
+
+/// Joins the classified lines of the player's own spell or weapon-skill
+/// damage into one log entry, rows split by a line break. The reference
+/// stores "casts <spell>." or "uses <skill>." and the damage line under it as
+/// one mode-20 entry. Other two-row messages keep one line per row.
+pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
+    let own_hit = ChatChannel::GameMessage {
+        log_mode: Some(OWN_HIT_MODE),
+    };
+    let joins = matches!(message_num, MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE)
+        && lines.len() > 1
+        && lines.iter().all(|line| line.channel == own_hit);
+    if !joins {
+        return;
+    }
+    use crate::state::{ChatSpan, ChatSpanKind};
+    let rows = std::mem::take(lines);
+    let spanned = rows.iter().any(|row| !row.spans.is_empty());
+    let text_span = |text: &str| ChatSpan {
+        text: text.to_string(),
+        kind: ChatSpanKind::Text,
+    };
+    let mut entry = ChatLine {
+        text: String::new(),
+        spans: Vec::new(),
+        ..rows[0].clone()
+    };
+    for (index, row) in rows.into_iter().enumerate() {
+        if index > 0 {
+            entry.text.push('\n');
+            if spanned {
+                entry.spans.push(text_span("\n"));
+            }
+        }
+        if spanned && row.spans.is_empty() {
+            entry.spans.push(text_span(&row.text));
+        }
+        entry.text.push_str(&row.text);
+        entry.spans.extend(row.spans);
+    }
+    lines.push(entry);
 }
 
 #[cfg(test)]
@@ -467,8 +563,7 @@ mod tests {
         assert_eq!(mode(MSG_SKILL_DAMAGE_SECONDARY, MOB, ME), Some(28));
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ALLY), Some(32));
         assert_eq!(mode(MSG_SKILL_DAMAGE_SECONDARY, MOB, ALLY), Some(32));
-        // The player's or a member's own skill on a monster was not observed.
-        assert_eq!(mode(MSG_SKILL_DAMAGE, ME, MOB), None);
+        // A member's own skill on a monster was not observed.
         assert_eq!(mode(MSG_SKILL_DAMAGE, ALLY, MOB), None);
     }
 
@@ -587,5 +682,103 @@ mod tests {
         assert_eq!(other.relation, Some(ActorRelation::OtherPc));
         let monster = run(MSG_STARTS_CASTING, MOB, Some(EntityKind::Mob));
         assert_eq!(monster.channel, ChatChannel::Battle);
+    }
+
+    #[test]
+    fn own_offensive_cast_readies_and_out_of_sight_lines_take_the_paired_modes() {
+        let party = PartyRoster::default();
+        let kinds = |target| ActorKinds {
+            caster: Some(EntityKind::Pc),
+            target: Some(target),
+        };
+        let mode = |message, caster, target, target_kind| {
+            battle_log_mode(message, caster, target, ME, &party, kinds(target_kind))
+        };
+        assert_eq!(mode(MSG_STARTS_CASTING, ME, MOB, EntityKind::Mob), Some(50));
+        assert_eq!(mode(MSG_STARTS_CASTING, ME, ME, EntityKind::Pc), Some(52));
+        assert_eq!(mode(MSG_STARTS_CASTING, 21, MOB, EntityKind::Mob), Some(52));
+        assert_eq!(mode(MSG_READIES, ME, MOB, EntityKind::Mob), Some(110));
+        assert_eq!(mode(MSG_UNABLE_TO_SEE, ME, MOB, EntityKind::Mob), Some(122));
+        assert_eq!(mode(MSG_CANNOT_SEE, ME, MOB, EntityKind::Mob), Some(122));
+        assert_eq!(mode(MSG_SPELL_DAMAGE, ME, MOB, EntityKind::Mob), Some(20));
+        assert_eq!(mode(MSG_SKILL_DAMAGE, ME, MOB, EntityKind::Mob), Some(20));
+        // A monster's readies and another's refusals were not observed.
+        assert_eq!(mode(MSG_READIES, MOB, ME, EntityKind::Pc), None);
+        assert_eq!(mode(MSG_UNABLE_TO_SEE, 21, MOB, EntityKind::Mob), None);
+    }
+
+    #[test]
+    fn an_out_of_sight_refusal_leaves_the_system_channel_for_mode_122() {
+        let mut lines = [ChatLine {
+            channel: ChatChannel::System,
+            ..Default::default()
+        }];
+        classify(
+            &mut lines,
+            MSG_UNABLE_TO_SEE,
+            ME,
+            MOB,
+            ME,
+            &PartyRoster::default(),
+            None,
+        );
+        assert_eq!(
+            lines[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(122)
+            }
+        );
+    }
+
+    #[test]
+    fn own_spell_and_weapon_skill_damage_is_one_mode_20_entry() {
+        use crate::state::{ChatSpan, ChatSpanKind};
+        let row = |text: &str| ChatLine {
+            channel: ChatChannel::Battle,
+            sender: "Shadecheck".into(),
+            text: text.into(),
+            spans: vec![ChatSpan {
+                text: text.into(),
+                kind: ChatSpanKind::Text,
+            }],
+            ..Default::default()
+        };
+        let party = PartyRoster::default();
+        for (message, first) in [
+            (MSG_SPELL_DAMAGE, "Shadecheck casts Stone."),
+            (MSG_SKILL_DAMAGE, "Shadecheck uses Fast Blade."),
+        ] {
+            let mut lines = vec![
+                row(first),
+                row("The Wild Rabbit takes 16 points of damage."),
+            ];
+            classify(&mut lines, message, ME, MOB, ME, &party, None);
+            join_own_damage_entry(&mut lines, message);
+            let [entry] = lines.as_slice() else {
+                panic!("one entry: {lines:?}");
+            };
+            let text = format!("{first}\nThe Wild Rabbit takes 16 points of damage.");
+            assert_eq!(entry.text, text);
+            assert_eq!(
+                entry
+                    .spans
+                    .iter()
+                    .map(|s| s.text.as_str())
+                    .collect::<String>(),
+                text
+            );
+            assert_eq!(
+                entry.channel,
+                ChatChannel::GameMessage { log_mode: Some(20) }
+            );
+        }
+        // A monster's skill on the player keeps one line per row.
+        let mut lines = vec![
+            row("The Wild Rabbit uses Foot Kick."),
+            row("Shadecheck takes 5 points of damage."),
+        ];
+        classify(&mut lines, MSG_SKILL_DAMAGE, MOB, ME, ME, &party, None);
+        join_own_damage_entry(&mut lines, MSG_SKILL_DAMAGE);
+        assert_eq!(lines.len(), 2);
     }
 }
