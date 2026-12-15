@@ -226,6 +226,13 @@ impl FfxiParticleMaterial {
             // The glow sheets pin in chunk order: depth-sorted, they re-sort against each other
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = crate::element_sort::pinned_order_bias(dat_offset);
+        }
+        if crate::particle_sim::is_lamp_halo_def(def)
+            || (def.projection_bias.is_some() && def.sort_offset < 0.0)
+        {
+            // A lamp halo, or an element with a negative projection bias (sec2 0x72, the
+            // item-use star), draws nearer the camera than its origin. A wall or a body around
+            // the origin then does not cut it.
             material.data.depth.x = halo_depth_shift(def);
         }
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -495,6 +502,38 @@ mod tests {
         };
         assert_eq!(halo_depth_shift(&def), 0.4);
         assert_eq!(halo_depth_shift(&ParticleGeneratorDef::default()), 0.0);
+    }
+
+    // Potion kir0 and kira carry sec2 0x72 projection bias -1.0: the star draws 1.0 nearer the
+    // camera, so the torso around its origin does not hide it.
+    #[test]
+    fn a_negative_projection_bias_pulls_the_element_toward_the_camera() {
+        let biased = ParticleGeneratorDef {
+            sort_offset: -1.0,
+            projection_bias: Some([-1.0, 0.5]),
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&biased, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 1.0);
+        let sort_only = ParticleGeneratorDef {
+            sort_offset: -1.0,
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&sort_only, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 0.0);
+    }
+
+    // The hit8 sprite carries bias -10. The material passes the full amount on; the vertex
+    // shader limits the shift to 0.9 of the eye distance, so the clip w stays positive.
+    #[test]
+    fn a_large_projection_bias_passes_through_to_the_shader_clamp() {
+        let def = ParticleGeneratorDef {
+            sort_offset: -10.0,
+            projection_bias: Some([-10.0, 0.0]),
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 10.0);
     }
 
     #[test]
