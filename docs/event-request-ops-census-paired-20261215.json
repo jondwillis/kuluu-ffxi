@@ -1,0 +1,116 @@
+{
+ "id": "event-request-ops-census-paired-20261215",
+ "beads": [
+  "kuluu-next-f6s0.18.13",
+  "kuluu-next-f6s0.18.14",
+  "kuluu-next-f6s0.18.15"
+ ],
+ "author": "implement-e684-w24",
+ "date": "2026-12-15",
+ "scope": "Which retail events reach the request opcodes 0x27, 0x28 and 0x29, with which priority and tag bytes, and a paired reference/Kuluu VM trace of the 0x29 calls that zone 230 event 821 reaches.",
+ "spec": "docs/event-scheduler-request-observations.json (original spans: request_insert 0x100b3720, tag_status 0x100b36d0, priority_status 0x100b3690, enqueue_wait_start 0x100b3e50, enqueue_wait_absent 0x100b3ff0, priority_wait 0x100b4280, scheduler 0x100bcd10, yield_pass 0x100afc70).",
+ "census": {
+  "game": "30261102_0",
+  "method": "Every event entry of every zone event DAT, walked on all branches with scripts/event_dat_flag_scan.py and the Kuluu width table. Each reachable 0x27/0x28/0x29 is counted with its priority byte (operand 1) and tag byte (operand 6). Bytecode was read as evidence only; none is stored.",
+  "reachable_sites": {
+   "0x27": {
+    "tag_below_128": 60730,
+    "tag_128_or_more": 959,
+    "priority_255": 0
+   },
+   "0x28": {
+    "tag_below_128": 454,
+    "tag_128_or_more": 4,
+    "priority_255": 0
+   },
+   "0x29": {
+    "tag_below_128": 66509,
+    "tag_128_or_more": 837,
+    "priority_255": 0
+   }
+  },
+  "events_with_0x28": 135,
+  "finding": "No retail event publishes priority 255 through a request opcode, so the unused-priority contract has no scripted reference trace; only the crafted original vectors and the Kuluu unit matrix pair it. High tags (128 or more) are reachable for all three opcodes.",
+  "0x28_candidates_in_zone_230": "Events 13 (pc 13926, tag 29), 21 (pc 9472, tag 23) and 22 (pc 3049, tag 10) of the zone block (actor index 0xFF0)."
+ },
+ "paired_0x29_event_821": {
+  "fixture": "Same run as docs/event-start-pass-model-wait-20261215.json paired_trace (local slot 1, warm talks, reference pin 4cb22de1, Kuluu branch implement-e684-w24 at c65e6d99d).",
+  "calls": "Eight 0x29 calls, priority 5, tags 2 to 4, targets 0x10E6122, 0x10E602C, 0x10E602A, 0x10E6124, 0x10E6112, 0x10E6123 and 0x10E6125.",
+  "columns": [
+   "exec_pointer",
+   "opcode",
+   "reference_frame",
+   "kuluu_frame"
+  ],
+  "rows": [
+   [
+    "47685",
+    "0x29",
+    38,
+    37.2
+   ],
+   [
+    "47692",
+    "0x29",
+    40,
+    39.3
+   ],
+   [
+    "47714",
+    "0x92",
+    42,
+    41.2
+   ],
+   [
+    "47726",
+    "0x29",
+    43,
+    42.2
+   ],
+   [
+    "47748",
+    "0x29",
+    45,
+    44.2
+   ],
+   [
+    "47770",
+    "0x2F",
+    48,
+    47.2
+   ],
+   [
+    "47852",
+    "0x29",
+    49,
+    48.2
+   ],
+   [
+    "47859",
+    "0x29",
+    51,
+    50.2
+   ],
+   [
+    "47866",
+    "0x29",
+    53,
+    52.2
+   ],
+   [
+    "47873",
+    "0x29",
+    55,
+    54.2
+   ],
+   [
+    "47933",
+    "0x1C",
+    57,
+    56.2
+   ]
+  ],
+  "result": "Every 0x29 call spans 2 frames on both sides; the 47748 call spans 3 on both, because the 0x2F after it stops a frame. Kuluu is a uniform 0.8 frame earlier, which is the start-pass offset. Six reference talks gave the same frames (one talk 1 frame earlier from 47714 on)."
+ },
+ "limits": "The census does not prove an event is reachable in play. The 0x28 checked request has no paired live trace yet."
+}
