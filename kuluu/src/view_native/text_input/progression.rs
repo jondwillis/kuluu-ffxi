@@ -645,7 +645,9 @@ fn apply_actions(
             }
             Effect::Send(request) => {
                 if let Some(command) = command.as_deref() {
-                    let _ = command.0.try_send(request);
+                    if let Err(error) = command.0.try_send(request) {
+                        tracing::warn!(%error, "merit point spend not queued");
+                    }
                 }
             }
         }
