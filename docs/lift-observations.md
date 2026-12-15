@@ -54,10 +54,45 @@ A lever pull changed the platform from 10 to 11. Readings: the reference `FFXI_M
 - Rule for other actors: the reference draws every other actor inside a shaft box at the deck height, whatever its server height.
   Both rides fit: 26.4 below the deck at the top stop, and 2.2 below it at the lower stop.
 
+## Rider rate
+
+What sets the reference rider's rate, from the stored rides and a Kuluu re-ride (2026-12-15):
+
+| Lift | Leg (yalms) | Rider time | Rate | Deck routine |
+| --- | --- | --- | --- | --- |
+| Metalworks, first descent | 11.95 | 60 frames (2 s) | 0.1991 a frame | 8 s |
+| Metalworks, first ascent | 11.95 | 30 frames (1 s) | 0.3982 a frame | 8 s |
+| Fort Ghelsba, ascent and descent | 24.18 | 180 frames (6.1 s wall) | 0.1343 a frame, both ways | 6.67 s (server states 7 s) |
+| Palborough Mines | 33.14 | 7.1 s up, 8.1 s down (wall) | about 4.1 to 4.7 yalm/s | 8 s |
+
+- The ride length does not set it: the longest leg has the middle rate.
+- The deck's routine speed does not set it: the Metalworks rider is 4 to 8 times faster than its deck, the Fort Ghelsba rider 1.1 times, the Palborough rider about 1.
+- The frame rate does not set it: Fort Ghelsba holds one per-frame rate in both directions.
+- The rate is a per-shaft constant. Kuluu holds the three measured ones (`kuluu-render/src/elevators.rs`, `measured_rider_rate`). A lift with none follows the drawn deck.
+- Kuluu Fort Ghelsba re-ride after the change: ascent 6.0 s, descent about 6.2 s, against 6.1 s in the reference.
+- Kuluu before the camera change: ascent eye 1.01 above the feet at rest, down to 0.6 below mid-ride, 1.14 above at the top stop.
+  On the descent the eye stayed about 3.5 above the feet, because the free eye ignores drops.
+
+## Fort Ghelsba camera
+
+Evidence: pin `4cb22de`, game `30261102_0`, baseline profile, local server, 2026-12-15, one reference character.
+Readings: `FFXI_MOTIONLOG` eye and feet heights every frame, from a ride started at each lever (indices 247 and 248).
+
+| Phase | Eye above the feet | Eye behind the feet |
+| --- | --- | --- |
+| At rest on the lower deck | 1.142 | 2.03 |
+| Ascent, mid-ride (0.1343 a frame) | 0.967, steady | 2.03 |
+| Ascent, top stop | 0.97 rising back to 1.140 within about 1.5 s | 2.03 |
+| Descent, whole ride | 1.140 exactly | unchanged |
+| Descent, lower stop | 1.140 | unchanged |
+
+- The reference eye rides the deck in both directions. It keeps its offset from the rider, with a 0.17 dip on the ascent.
+- Kuluu carries the whole camera rig by the rider's rise while a deck carries the player (`lift_carry` in `view_native/camera_collision.rs`).
+  Ordinary falls off ledges keep the free eye's height hold.
+
 ## Open questions
 
 - Travel start: Palborough `mv10` waits 480 frames before its 480-frame travel; `mv01` travels at once. The reference start delay was not timed.
 - Lifts in Davoi and Pso'Xja were not observed.
-- Rider rate: the Fort Ghelsba ride (6.11 s) is shorter than its `mv01` travel stage (6.67 s), and Metalworks riders move faster than their decks.
-  No single rule from the deck motion explains both yet.
+- Rider rate in an unmeasured lift: Davoi and Pso'Xja riders follow the drawn deck in Kuluu until a ride is timed.
 - Own player in the box but off the deck: not observed. Kuluu boards it only within 1.5 of the deck.

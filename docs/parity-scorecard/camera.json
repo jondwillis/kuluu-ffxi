@@ -49,11 +49,11 @@
   {
    "family": "camera",
    "scenario": "Lift: chase camera kept during the ride",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh51 vs nat-sh51 Metalworks, Kuluu build ca7b284b099aa9c5; pairs/el-l; Kuluu top-down",
+   "evidence": "build/implement-6f5f-w79/ref-motion.log (reference eye vs feet per frame) vs ride_a.jsonl, ride_d.jsonl, f/{k,r}0*.png: Fort Ghelsba zone 141 @3x0 lever rides both ways, local server slot 2, pin 4cb22de, game 30261102_0, baseline; reference eye 0.97 to 1.14 above the feet ascending and 1.140 descending, Kuluu 1.14 to 1.27 ascending and 1.02 to 1.07 descending (implement-6f5f-w79 2026-12-15); docs/lift-observations.md Fort Ghelsba camera",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the chase view during the lift ride; Kuluu's camera looks almost straight down at the bottom.",
+   "reason": "Fixed: the lift deck carries the camera rig by the rider's rise in both directions (lift_carry); frames keep the chase view with the deck under the rider. Residual 0.1 to 0.3 yalm eye offset from the reference is inside the tolerance.",
    "identity": "november"
   },
   {

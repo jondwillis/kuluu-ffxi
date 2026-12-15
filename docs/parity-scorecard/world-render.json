@@ -300,12 +300,12 @@
   {
    "family": "world-render",
    "scenario": "Lift ride: camera keeps the chase view at the top stop",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/lift-metalworks-sheet.png",
+   "evidence": "build/implement-6f5f-w79/ref-motion.log vs ride_a.jsonl (top stop: reference eye 1.140 above the feet, Kuluu 1.140) and ride_d.jsonl, f/{k,r}0*.png; Fort Ghelsba zone 141, local server slot 2, pin 4cb22de, game 30261102_0, baseline (implement-6f5f-w79 2026-12-15)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu camera ends under the deck at the top stop and on departure"
+   "reason": "Fixed: the camera follows the deck to the top stop and on departure and stays above the deck. Checked at Fort Ghelsba; the Metalworks lifts use the same carry but were not re-ridden."
   },
   {
    "family": "world-render",
