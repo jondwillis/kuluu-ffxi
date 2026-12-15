@@ -564,6 +564,7 @@ mod tests {
             app.add_plugins(bevy::state::app::StatesPlugin)
                 .init_state::<AppPhase>()
                 .init_resource::<Time>()
+                .init_resource::<Time<Real>>()
                 .init_resource::<SceneState>()
                 .init_resource::<EventLog>()
                 .init_resource::<LoginErrorMsg>()
@@ -573,6 +574,9 @@ mod tests {
                 .add_plugins(LogoutCountdownPlugin {
                     spawn_schedule: OnEnter(AppPhase::InGame),
                 });
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(std::time::Duration::ZERO);
             app.world_mut()
                 .resource_mut::<NextState<AppPhase>>()
                 .set(AppPhase::InGame);
