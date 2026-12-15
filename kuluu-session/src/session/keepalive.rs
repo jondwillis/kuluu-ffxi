@@ -226,6 +226,8 @@ impl<'a> Keepalive<'a> {
         if let Some(race) = self_race {
             dialog_session.set_player_race(race);
         }
+        // The zone-in 0x00A reached the handlers before this loop began.
+        dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {
             dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
         }
@@ -566,6 +568,7 @@ impl<'a> Keepalive<'a> {
                 };
             match step {
                 EventLoadStep::Request(index) => {
+                    tracing::debug!(index, zone_in = ?load.zone_in, "event participant request");
                     let payload = build_subpacket_actor_request(self.sub_seq, index);
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     self.event_actor_load = Some(load);
@@ -600,6 +603,7 @@ impl<'a> Keepalive<'a> {
                     self.event_actor_load = Some(load);
                 }
                 EventLoadStep::Ready => {
+                    tracing::debug!(zone_in = ?load.zone_in, "event participants present");
                     if load.zone_in.is_some() {
                         self.ctx.mog.zone_in_event = None;
                     }

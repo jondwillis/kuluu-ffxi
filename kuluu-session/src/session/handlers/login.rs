@@ -22,6 +22,7 @@ pub(super) fn handle(
         target_cache,
         kind_cache,
         current_zone_id,
+        current_zone_sub_no,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -53,6 +54,7 @@ pub(super) fn handle(
                 // Presence for an event's participant load is per zone.
                 kind_cache.clear();
                 *current_zone_id = login.zone_no;
+                *current_zone_sub_no = login.zone_sub_no;
                 npc_name_resolver.set_zone_sub_no(login.zone_no, login.zone_sub_no);
                 mog.house_open = false;
                 let head = login.pos_head;

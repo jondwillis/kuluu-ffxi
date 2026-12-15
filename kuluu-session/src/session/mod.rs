@@ -743,6 +743,7 @@ async fn run_map_session(
         claim_cache,
         name_miss_dedup,
         current_zone_id,
+        current_zone_sub_no: None,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
