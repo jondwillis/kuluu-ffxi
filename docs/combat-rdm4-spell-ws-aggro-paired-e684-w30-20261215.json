@@ -9,15 +9,36 @@
   "spell_on_mob": {
    "inputs": "Tab to Wild Rabbit; /ma \"Stone\" <t>",
    "reference": [
-    {"mode": 50, "text": "Shadecheck starts casting Stone on the Wild Rabbit."},
-    {"mode": 129, "text": "Shadecheck's elemental magic skill rises 0.2 points."},
-    {"mode": 20, "text": "Shadecheck casts Stone.\nThe Wild Rabbit takes 16 points of damage."}
+    {
+     "mode": 50,
+     "text": "Shadecheck starts casting Stone on the Wild Rabbit."
+    },
+    {
+     "mode": 129,
+     "text": "Shadecheck's elemental magic skill rises 0.2 points."
+    },
+    {
+     "mode": 20,
+     "text": "Shadecheck casts Stone.\nThe Wild Rabbit takes 16 points of damage."
+    }
    ],
    "kuluu": [
-    {"mode": 52, "text": "Shadenative starts casting Stone on the Wild Rabbit."},
-    {"mode": null, "text": "Shadenative's Elemental Magic skill rises 0.2 points."},
-    {"mode": null, "text": "Shadenative casts Stone."},
-    {"mode": null, "text": "The Wild Rabbit takes 16 points of damage."}
+    {
+     "mode": 52,
+     "text": "Shadenative starts casting Stone on the Wild Rabbit."
+    },
+    {
+     "mode": null,
+     "text": "Shadenative's Elemental Magic skill rises 0.2 points."
+    },
+    {
+     "mode": null,
+     "text": "Shadenative casts Stone."
+    },
+    {
+     "mode": null,
+     "text": "The Wild Rabbit takes 16 points of damage."
+    }
    ],
    "presentation": "Reference draws the 'Casting Time' gauge top left (d_refcast1_ref.png). Start line yellow in both. Reference draws the casts and takes rows white; Kuluu draws them yellow (d_refafter_ref.png, d_cast2_kuluu.png). Reference shows a '16' popup over the mob; the Kuluu frame after the cast shows none, but its capture time against the popup life is unknown, so the popup is not scored. Both keep the target on the Wild Rabbit after the cast and the target HP bar drops. Same damage, 16, in both.",
    "result": "different: start mode 50 vs 52 (kuluu-next-f6s0.19.11); result pair one mode-20 white entry vs two null-mode yellow entries (kuluu-next-f6s0.19.12); skill-rise mode and case owned by kuluu-next-f6s0.19.10 and kuluu-next-ynvc."
@@ -25,17 +46,44 @@
   "weapon_skill": {
    "inputs": "!tp 1000; Tab to Wild Rabbit; /attack <t>; rabbit moved in front with setPos; /ws \"Fast Blade\" <t>",
    "reference": [
-    {"mode": 110, "text": "Shadecheck readies Fast Blade."},
-    {"mode": 20, "text": "Shadecheck uses Fast Blade.\nThe Wild Rabbit takes 29 points of damage."},
-    {"mode": 36, "text": "Shadecheck defeats the Wild Rabbit."},
-    {"mode": 131, "text": "Shadecheck gains 100 experience points."}
+    {
+     "mode": 110,
+     "text": "Shadecheck readies Fast Blade."
+    },
+    {
+     "mode": 20,
+     "text": "Shadecheck uses Fast Blade.\nThe Wild Rabbit takes 29 points of damage."
+    },
+    {
+     "mode": 36,
+     "text": "Shadecheck defeats the Wild Rabbit."
+    },
+    {
+     "mode": 131,
+     "text": "Shadecheck gains 100 experience points."
+    }
    ],
    "kuluu": [
-    {"mode": null, "text": "Shadenative readies Fast Blade."},
-    {"mode": null, "text": "Shadenative uses Fast Blade."},
-    {"mode": null, "text": "The Wild Rabbit takes 26 points of damage."},
-    {"mode": 36, "text": "Shadenative defeats the Wild Rabbit."},
-    {"mode": 131, "text": "Shadenative gains 100 experience points."}
+    {
+     "mode": null,
+     "text": "Shadenative readies Fast Blade."
+    },
+    {
+     "mode": null,
+     "text": "Shadenative uses Fast Blade."
+    },
+    {
+     "mode": null,
+     "text": "The Wild Rabbit takes 26 points of damage."
+    },
+    {
+     "mode": 36,
+     "text": "Shadenative defeats the Wild Rabbit."
+    },
+    {
+     "mode": 131,
+     "text": "Shadenative gains 100 experience points."
+    }
    ],
    "presentation": "Path: typed /ws. Readies line yellow in both. Reference draws 'uses' and 'takes' white; Kuluu yellow (o_ws1_ref.png, o_ws1_kuluu.png). Reference engaged HUD TP 1075 before and 82 after the kill (o_ws1_ref.png). Kuluu engaged gauge TP 1070 before; Kuluu removes the engaged gauge at the kill, so its reset value is not in a frame. Reference shows a '29' popup over the mob 1 s after the WS. In Kuluu frame q_k1 the log already has 'takes 17' while the only popup is the earlier melee '10'; that is suggestive but not scored (no burst capture).",
    "result": "different: readies mode 110 vs null (kuluu-next-f6s0.19.11); result pair entry, mode and colour (kuluu-next-f6s0.19.12). Order equal."
@@ -53,16 +101,40 @@
   "level_up": {
    "inputs": "Natural melee kill at 1249/1250 EXP (RDM4)",
    "reference": [
-    {"mode": 36, "text": "Shadecheck defeats the Wild Rabbit."},
-    {"mode": 131, "text": "Shadecheck gains 120 experience points."},
-    {"mode": 121, "text": "Shadecheck attains level 5!"}
+    {
+     "mode": 36,
+     "text": "Shadecheck defeats the Wild Rabbit."
+    },
+    {
+     "mode": 131,
+     "text": "Shadecheck gains 120 experience points."
+    },
+    {
+     "mode": 121,
+     "text": "Shadecheck attains level 5!"
+    }
    ],
    "kuluu": [
-    {"mode": 36, "text": "Shadenative defeats the Wild Rabbit."},
-    {"mode": null, "text": "Records of Eminence: <record>."},
-    {"mode": null, "text": "Progress: 1/20."},
-    {"mode": 131, "text": "Shadenative gains 120 experience points."},
-    {"mode": 121, "text": "Shadenative attains level 5!"}
+    {
+     "mode": 36,
+     "text": "Shadenative defeats the Wild Rabbit."
+    },
+    {
+     "mode": null,
+     "text": "Records of Eminence: <record>."
+    },
+    {
+     "mode": null,
+     "text": "Progress: 1/20."
+    },
+    {
+     "mode": 131,
+     "text": "Shadenative gains 120 experience points."
+    },
+    {
+     "mode": 121,
+     "text": "Shadenative attains level 5!"
+    }
    ],
    "result": "matched: defeat, EXP and level-up text, modes and order equal. The Records of Eminence lines come from a Kuluu-character objective that the reference character lacks; the unresolved '<record>' is owned by kuluu-next-0x8c.5. In the reference the /ws sent after the kill printed 'You can only use that command during battle.' (123) before the level-up line."
   }
@@ -73,6 +145,54 @@
   "Spell and WS damage popups in Kuluu: capture timing unknown (see above). Re-trial with a burst capture.",
   "Kuluu chat_log carries debug lines with mode null ('📦 Attr: ...', '📦 Slot: ...'); not checked whether they draw."
  ],
- "goldens": ["docs/trial-goldens/combat-rdm5-after-ws-kill-status.json (player.status 0 on both after the WS kill and /attack off)"],
- "frames": "build/implement-e684-w30/f (private, not committed)"
+ "goldens": [
+  "docs/trial-goldens/combat-rdm5-after-ws-kill-status.json (player.status 0 on both after the WS kill and /attack off)"
+ ],
+ "frames": "build/implement-e684-w30/f (private, not committed)",
+ "kuluu_recheck_after_fix": {
+  "beads": [
+   "kuluu-next-f6s0.19.11",
+   "kuluu-next-f6s0.19.12"
+  ],
+  "build": "Kuluu debug build of branch implement-e684-w30 commit 58278dafb (target/debug/kuluu sha256 0dae185eead8), baseline profile",
+  "setup": "Local slot 0 restored from baseline, Shadenative (char 8) staged by UPDATE as in setup (RDM4, Onion Sword, Dia and Stone, sword skill 100, gmlevel 5). Kuluu only; the reference half is the stored paired observation above.",
+  "inputs": "!mobhere 17186849; !exec updateEnmity(player); setPos(149.5,-49.7,116,128) in front; Tab; /ma \"Stone\" <t>. Escape; !tp 1000; setPos(147,-49.7,118.5,128) beside; Tab; /attack <t>; /ws \"Fast Blade\" <t>. setPos in front; /ws \"Fast Blade\" <t>.",
+  "kuluu_chat_log": [
+   {
+    "mode": 50,
+    "text": "Shadenative starts casting Stone on the Wild Rabbit."
+   },
+   {
+    "mode": 20,
+    "text": "Shadenative casts Stone.\nThe Wild Rabbit takes 8 points of damage."
+   },
+   {
+    "mode": 122,
+    "text": "Unable to see the Wild Rabbit."
+   },
+   {
+    "mode": 122,
+    "text": "You cannot see the Wild Rabbit."
+   },
+   {
+    "mode": 110,
+    "text": "Shadenative readies Fast Blade."
+   },
+   {
+    "mode": 20,
+    "text": "Shadenative uses Fast Blade.\nThe Wild Rabbit takes 16 points of damage."
+   },
+   {
+    "mode": 36,
+    "text": "Shadenative defeats the Wild Rabbit."
+   },
+   {
+    "mode": 131,
+    "text": "Shadenative gains 120 experience points."
+   }
+  ],
+  "frames": "build/implement-e684-w30/f2/stone_log.png and ws_log.png (private): starts casting and readies yellow; the casts or uses row and the damage row white, flush left, one under the other, as in d_refafter_ref_log.png and o_ws1_ref.png.",
+  "result": "matched: start 50, readies 110, both refusals 122, and one mode-20 white entry for each result, equal to the reference. Damage values differ by roll.",
+  "golden": "not recorded: pair_drive golden paths split on '.', so a chat[text=...] selector cannot name these lines, which end in a period."
+ }
 }
