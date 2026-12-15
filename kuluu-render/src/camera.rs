@@ -459,6 +459,25 @@ impl ChaseCamera {
     pub fn resting_pitch() -> f32 {
         Self::RESTING_RISE.atan2(Self::RESTING_STANDOFF)
     }
+
+    /// The reference seats the zone-in eye this far behind the anchor inside a Mog House.
+    /// Measured at every yaw in the own 1F room, where it matches [`Self::MIN_XZ_STANDOFF`].
+    pub const MOG_HOUSE_STANDOFF: f32 = 3.0;
+
+    /// The Mog House zone-in eye's height above the anchor: 18.43 degrees down at the standoff.
+    pub const MOG_HOUSE_RISE: f32 = 1.0;
+
+    /// The zone-in eye's horizontal standoff and polar pitch for a room of this kind.
+    pub fn zone_in_seat(in_mog_house: bool) -> (f32, f32) {
+        if in_mog_house {
+            (
+                Self::MOG_HOUSE_STANDOFF,
+                Self::MOG_HOUSE_RISE.atan2(Self::MOG_HOUSE_STANDOFF),
+            )
+        } else {
+            (Self::RESTING_STANDOFF, Self::resting_pitch())
+        }
+    }
 }
 
 impl Default for ChaseCamera {
@@ -517,6 +536,11 @@ impl ViewFov {
     /// Because the tick counts elapsed frames, multiplying by it keeps the focal moving at
     /// 6 × 60 = **360 focal per second** at any refresh rate (`tick` is `delta_secs × 60`, M29).
     pub const FOCAL_STEP_PER_TICK: f32 = 6.0;
+
+    /// The focal length the reference holds on entering the own Mog House: projection m22 1.5104
+    /// at 1280x720 (543.75 px) against the 350 outdoor start. It stays after a zone change, as
+    /// every zoom does.
+    pub const MOG_HOUSE_FOCAL: f32 = 290.0;
 
     /// `1/60 s` ticks the mouse-wheel accumulator owes per notch. Retail owes 2 game frames per
     /// notch (`FFXiMain.dll retail-2026-09` RVA `0x25E210`: `acc += notches * 2`, fed by the raw
@@ -1666,6 +1690,19 @@ mod tests {
         chase.pitch = 1.6;
         toggle_camera_mode(&mut mode, &mut chase);
         assert_eq!(chase.pitch, ChaseCamera::PITCH_MAX);
+    }
+
+    /// The own Mog House zone-in eye read 3.0 behind and 1.0 above the anchor at every yaw
+    /// (implement-9e1d-w5, local server, 2026-12-15).
+    #[test]
+    fn mog_house_zone_in_seat_is_nearer_and_lower() {
+        let (standoff, pitch) = ChaseCamera::zone_in_seat(true);
+        assert_eq!(standoff, 3.0);
+        assert!((standoff * pitch.tan() - 1.0).abs() < 1e-5);
+        assert_eq!(
+            ChaseCamera::zone_in_seat(false),
+            (ChaseCamera::RESTING_STANDOFF, ChaseCamera::resting_pitch())
+        );
     }
 
     /// The reference's tilt envelope from the resting eye (Selbina, 2026-11-06): the standoff

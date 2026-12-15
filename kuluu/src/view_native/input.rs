@@ -289,6 +289,7 @@ pub fn reset_interaction_flags_on_zone_change(
     mut target: ResMut<Target>,
     mut rest: ResMut<kuluu_render::combat_stance::RestStance>,
     mut chase: ResMut<ChaseCamera>,
+    view_fov: Option<ResMut<kuluu_render::ViewFov>>,
 ) {
     let zone = state.snapshot.zone_id;
     let switched = matches!(*prev_zone, Some(p) if p != zone);
@@ -319,11 +320,14 @@ pub fn reset_interaction_flags_on_zone_change(
             chase.pitch = kuluu_render::camera::first_person_default_pitch();
         }
         _ => {
-            chase.pitch = ChaseCamera::resting_pitch();
-            chase.distance = ChaseCamera::RESTING_STANDOFF;
+            (chase.distance, chase.pitch) =
+                ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
         }
     }
     chase.snap_to_anchor = true;
+    if let Some(mut fov) = view_fov.filter(|_| state.snapshot.myroom.is_some()) {
+        fov.focal_length = kuluu_render::ViewFov::MOG_HOUSE_FOCAL;
+    }
     // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
     if switched {
         chase.seat_rise = 0.0;
@@ -1975,8 +1979,8 @@ pub fn dispatch_movement_system(
             // (observed for GM `!pos`; event placements are not yet compared).
             chase.yaw = kuluu_render::yaw_for_heading(heading);
             if matches!(*camera_mode, CameraMode::Chase) {
-                chase.pitch = ChaseCamera::resting_pitch();
-                chase.distance = ChaseCamera::RESTING_STANDOFF;
+                (chase.distance, chase.pitch) =
+                    ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
             }
             chase.snap_to_anchor = true;
             // A run held through the placement re-aims behind the new facing.
