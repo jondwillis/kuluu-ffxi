@@ -42,11 +42,10 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs chooser and job grid",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
-   "reason_class": "needs-fix",
-   "reason": "Reference Change Jobs is a Main Job / Support Job menu and a two-column grid of 22 slots with 'L.n' and '???'; Kuluu shows a dialog with Main Job, Support Job and Cancel, then a one-column list of 15 jobs with levels.",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "Main Job / Support Job menu, then a two-column 22-cell grid with 'L.n' and '???'.",
    "identity": "november"
   },
   {
@@ -320,21 +319,19 @@
   {
    "family": "mog-house",
    "scenario": "Change Jobs: Main/Support menu and Moogle line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Change Jobs opens a 'Main Job' / 'Support Job' menu with help and prints 'Moogle : Chaaange...job! Kupopopooo!'; Kuluu shows a dialog box with 'Main Job' and 'Cancel', no Moogle line and a hidden log.",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "Change Jobs opens a Main Job / Support Job menu with help and prints the Moogle line in an own Mog House.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Change Jobs: two-column job grid with levels and ??? cells",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "Survey trials ref-sh42 and nat-sh42, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; sheet job (kuluu-next-f6s0.24.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Main Job is a two-column grid of 22 cells with levels ('Warrior L.2') and '???' for locked jobs; Kuluu shows a one-column list of unlocked jobs only ('Warrior Lv.2').",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "Two-column grid of 22 cells with levels, '???' for locked jobs and the Change Jobs help.",
    "identity": "november"
   },
   {
@@ -403,40 +400,37 @@
    "family": "mog-house",
    "scenario": "Change Jobs: job-change effect (player hidden, bubbles, Moogle motion)",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.24.2",
+   "bead": "kuluu-next-f6s0.98",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g",
    "reason_class": "needs-fix",
-   "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation.",
+   "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation. Still not implemented in Kuluu (2026-12-14).",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Change Jobs: menu stays open on Main Job / Support Job after a change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-i; Kuluu closes every menu",
-   "reason_class": "needs-fix",
-   "reason": "After a job change the reference returns to the Main Job / Support Job menu with the cursor kept; Kuluu closes every menu.",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "A job pick returns to the Main Job / Support Job menu, which stays open with the cursor kept.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Change Jobs: locked Support Job shown as a dim row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-e; Kuluu omits the row",
-   "reason_class": "needs-fix",
-   "reason": "With the support job locked the reference shows a dim 'Support Job' row that refuses Enter; Kuluu omits the row.",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "A locked Support Job is a dim row that refuses Enter.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Change Jobs: Support Job grid",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m48-c2; Kuluu one-column list",
-   "reason_class": "needs-fix",
-   "reason": "Reference Support Job grid is the same 22-cell grid with the main job level in yellow; Kuluu lists one column under 'Select a support job.' and appends '(main)' to the current job.",
+   "evidence": "docs/mog-house-change-jobs-observations-20261214.json; Kuluu commit ee5fe20e4 baseline profile, local slot 0, implement-6f5f-w64 2026-12-14, paired with a live reference (pin 4cb22de, game 30261102_0)",
+   "reason": "The Support Job grid shows the same cells with the main job's level in yellow and the support job's in blue.",
    "identity": "november"
   },
   {

@@ -20,7 +20,9 @@ use crate::hud::style;
 use crate::hud_hide::HudHidden;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
-use kuluu_snapshot::MogHouseMenuLevel;
+use kuluu_snapshot::{
+    ChoiceColorRun, MogHouseMenuLevel, JOB_RUN_DIM, JOB_RUN_MAIN_LEVEL, JOB_RUN_SUB_LEVEL,
+};
 
 /// Row slots. The observed root has seven rows; a longer frame is clipped.
 pub const MOG_MENU_ROWS: usize = 8;
@@ -64,6 +66,21 @@ const LAYOUT_ROWS: [(&str, &str); 3] = [
     ),
     ("Back", "Quit rearranging the furniture."),
 ];
+
+/// Help bar title and line of the Main Job and Support Job rows. The help
+/// title of both rows is the row's own name.
+const JOB_TYPE_HELP: [(&str, &str); 2] = [
+    ("Main Job", "Set your main job."),
+    ("Support Job", "Set your support job."),
+];
+
+/// Help of the job grid, which names the Change Jobs row for every cell.
+const JOB_GRID_HELP: (&str, &str) = ("Change Jobs", "Select the job you want to change to.");
+
+/// Level colours of the job grid: the main job's level is yellow and the
+/// support job's level is blue.
+const MAIN_LEVEL_TINT: Color = Color::srgb_u8(255, 214, 51);
+const SUB_LEVEL_TINT: Color = Color::srgb_u8(84, 168, 255);
 
 /// Help of the Layout view while no menu is drawn.
 const LAYOUT_PLACE_HELP: &str = "Select furniture to place in your room.";
@@ -137,6 +154,19 @@ pub struct MogHouseMenuWindow;
 #[derive(Component)]
 pub struct MogSafeChooserWindow;
 
+/// The job grid: a framed window that holds one list for each column.
+#[derive(Component)]
+pub struct JobGridWindow;
+
+/// A column of the job grid. Cell `n` is in column `n % 2`, row `n / 2`.
+#[derive(Component)]
+pub struct JobGridColumn(pub usize);
+
+/// Cells of the job grid in a row.
+const JOB_GRID_COLUMNS: usize = 2;
+/// Cells the job grid can draw: 22 jobs, 11 rows of two.
+const JOB_GRID_SLOTS: usize = 11;
+
 #[derive(Component)]
 pub struct MogHouseMenuRow {
     pub slot: usize,
@@ -163,6 +193,43 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
                     },
                 ));
             });
+        });
+    let (frame, fill, border) = crate::hud::chrome::menu_frame();
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            JobGridWindow,
+            HudPlace::at(HudRegion::LeftStack),
+            Node {
+                display: Display::None,
+                flex_direction: FlexDirection::Row,
+                padding: UiRect::vertical(menu_list::FRAME_PADDING.val()),
+                ..frame
+            },
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|window| {
+            for column in 0..JOB_GRID_COLUMNS {
+                window
+                    .spawn((
+                        JobGridColumn(column),
+                        MenuList::default(),
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            min_width: style::space::PANEL_WIDTH.val(),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|list| {
+                        menu_list::spawn_slots(list, JOB_GRID_SLOTS, |row, slot| {
+                            row.insert(DialogChoiceButton {
+                                choice: (slot * JOB_GRID_COLUMNS + column) as u32,
+                            });
+                        });
+                    });
+            }
         });
     commands
         .spawn((
@@ -199,12 +266,15 @@ fn plain_rows<'a>(
 struct Presentation {
     lower: Option<MenuList>,
     chooser: Option<MenuList>,
+    /// The two columns of the job grid.
+    grid: Option<[MenuList; JOB_GRID_COLUMNS]>,
     help: Option<(String, String)>,
 }
 
 fn presentation(
     level: MogHouseMenuLevel,
     choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
     cursor: Option<usize>,
     home_house: bool,
 ) -> Presentation {
@@ -224,11 +294,25 @@ fn presentation(
             lower: Some(menu_rows(choices, cursor, home_house)),
             chooser: None,
             help: label.map(|label| row_help(label)),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::JobType => Presentation {
+            lower: Some(job_type_rows(choices, colors, cursor)),
+            help: cursor
+                .and_then(|row| JOB_TYPE_HELP.get(row))
+                .map(|(title, line)| (title.to_string(), line.to_string())),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::JobGrid => Presentation {
+            grid: Some(job_grid_columns(choices, colors, cursor)),
+            help: Some((JOB_GRID_HELP.0.to_string(), JOB_GRID_HELP.1.to_string())),
+            ..Presentation::default()
         },
         MogHouseMenuLevel::GardeningSafe => Presentation {
             lower: None,
             chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
+            ..Presentation::default()
         },
         MogHouseMenuLevel::Layout => Presentation {
             lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
@@ -239,19 +323,91 @@ fn presentation(
                     .find(|(row, _)| row == label)
                     .map(|(_, line)| ("Layout".to_string(), line.to_string()))
             }),
+            ..Presentation::default()
         },
         // The Layout menu stays behind the chooser with its first row marked.
         MogHouseMenuLevel::LayoutSafe => Presentation {
             lower: Some(plain_rows(layout_rows(), Some(0), false)),
             chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
+            ..Presentation::default()
         },
         MogHouseMenuLevel::LayoutPlace => Presentation {
             lower: None,
             chooser: None,
             help: Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string())),
+            ..Presentation::default()
         },
     }
+}
+
+/// Whether `row` of a frame has a run of colour `code`.
+fn has_run(colors: &[Vec<ChoiceColorRun>], row: usize, code: u8) -> bool {
+    colors
+        .get(row)
+        .is_some_and(|runs| runs.iter().any(|run| run.code == code))
+}
+
+/// The Main Job and Support Job rows, with a locked Support Job dim.
+fn job_type_rows(
+    choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
+    cursor: Option<usize>,
+) -> MenuList {
+    MenuList {
+        question: None,
+        rows: choices
+            .iter()
+            .enumerate()
+            .map(|(row, label)| MenuListRow {
+                enabled: !has_run(colors, row, JOB_RUN_DIM),
+                pill: true,
+                ..MenuListRow::new(label.as_str())
+            })
+            .collect(),
+        cursor,
+        focused: cursor.is_some(),
+    }
+}
+
+/// The cells of the job grid dealt into its two columns. A cell reads its job
+/// at the left and its level, in the colour of the job's role, at the right.
+fn job_grid_columns(
+    choices: &[String],
+    colors: &[Vec<ChoiceColorRun>],
+    cursor: Option<usize>,
+) -> [MenuList; JOB_GRID_COLUMNS] {
+    let mut columns: [MenuList; JOB_GRID_COLUMNS] = Default::default();
+    for (cell, label) in choices
+        .iter()
+        .take(JOB_GRID_SLOTS * JOB_GRID_COLUMNS)
+        .enumerate()
+    {
+        let (name, level) = label
+            .rsplit_once(' ')
+            .filter(|(_, level)| level.starts_with("L."))
+            .unwrap_or((label.as_str(), ""));
+        let tint = if has_run(colors, cell, JOB_RUN_MAIN_LEVEL) {
+            Some(MAIN_LEVEL_TINT)
+        } else if has_run(colors, cell, JOB_RUN_SUB_LEVEL) {
+            Some(SUB_LEVEL_TINT)
+        } else {
+            None
+        };
+        columns[cell % JOB_GRID_COLUMNS].rows.push(MenuListRow {
+            note: (!level.is_empty()).then(|| level.to_string()),
+            note_tint: tint,
+            pill: true,
+            ..MenuListRow::new(name)
+        });
+    }
+    for (column, list) in columns.iter_mut().enumerate() {
+        if let Some(cursor) = cursor.filter(|cursor| cursor % JOB_GRID_COLUMNS == column) {
+            list.cursor = Some(cursor / JOB_GRID_COLUMNS);
+            list.focused = true;
+        }
+    }
+    columns
 }
 
 /// The rows of the menu, with the rows the reference drew dim disabled.
@@ -299,6 +455,23 @@ fn update_mog_house_menu(
         (With<MogHouseMenuWindow>, Without<MogSafeChooserWindow>),
     >,
     mut choosers: Query<(&mut Node, &mut MenuList), With<MogSafeChooserWindow>>,
+    mut grids: Query<
+        &mut Node,
+        (
+            With<JobGridWindow>,
+            Without<MogHouseMenuWindow>,
+            Without<MogSafeChooserWindow>,
+            Without<JobGridColumn>,
+        ),
+    >,
+    mut columns: Query<
+        (&JobGridColumn, &mut Node, &mut MenuList),
+        (
+            Without<MogHouseMenuWindow>,
+            Without<MogSafeChooserWindow>,
+            Without<JobGridWindow>,
+        ),
+    >,
 ) {
     let snap = &state.snapshot;
     let hidden = hud_hidden.as_deref().is_some_and(HudHidden::any);
@@ -312,6 +485,7 @@ fn update_mog_house_menu(
     let Presentation {
         lower,
         chooser,
+        grid,
         help: want_help,
     } = frame
         .and_then(|dialog| Some((dialog.mog_house_menu_level()?, dialog)))
@@ -319,6 +493,7 @@ fn update_mog_house_menu(
             presentation(
                 level,
                 &dialog.choices,
+                &dialog.choice_colors,
                 cursor,
                 snap.mog_house_in_home_nation(),
             )
@@ -329,6 +504,20 @@ fn update_mog_house_menu(
     }
     for (mut node, mut list) in &mut choosers {
         menu_list::present(&mut node, &mut list, chooser.clone());
+    }
+    for mut node in &mut grids {
+        let display = if grid.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (JobGridColumn(column), mut node, mut list) in &mut columns {
+        let want = grid.as_ref().map(|columns| columns[*column].clone());
+        menu_list::present(&mut node, &mut list, want);
     }
     if help.0 != want_help {
         help.0 = want_help;
@@ -365,7 +554,7 @@ mod tests {
             |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
         let safes = labels(&["Mog Safe", "Mog Safe 2"]);
 
-        let gardening = presentation(MogHouseMenuLevel::GardeningSafe, &safes, Some(1), true);
+        let gardening = presentation(MogHouseMenuLevel::GardeningSafe, &safes, &[], Some(1), true);
         assert!(gardening.lower.is_none());
         assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
         assert_eq!(
@@ -377,7 +566,7 @@ mod tests {
         );
 
         let layout_rows = labels(&["Layout", "Remove All", "Back"]);
-        let layout = presentation(MogHouseMenuLevel::Layout, &layout_rows, Some(2), true);
+        let layout = presentation(MogHouseMenuLevel::Layout, &layout_rows, &[], Some(2), true);
         assert!(layout.chooser.is_none());
         assert!(layout.lower.unwrap().focused);
         assert_eq!(
@@ -385,7 +574,7 @@ mod tests {
             Some(("Layout".into(), "Quit rearranging the furniture.".into()))
         );
 
-        let chooser = presentation(MogHouseMenuLevel::LayoutSafe, &safes, Some(0), true);
+        let chooser = presentation(MogHouseMenuLevel::LayoutSafe, &safes, &[], Some(0), true);
         let behind = chooser.lower.unwrap();
         assert_eq!(behind.rows.len(), 3);
         assert!(!behind.focused);
@@ -394,6 +583,7 @@ mod tests {
         let place = presentation(
             MogHouseMenuLevel::LayoutPlace,
             &labels(&[""]),
+            &[],
             Some(0),
             true,
         );
@@ -403,6 +593,64 @@ mod tests {
             Some((
                 "Layout".into(),
                 "Select furniture to place in your room.".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn the_job_chooser_dims_a_locked_support_row_and_helps_each_row() {
+        let rows: Vec<String> = ["Main Job", "Support Job"].map(String::from).into();
+        let dim = vec![
+            Vec::new(),
+            vec![ChoiceColorRun {
+                start: 0,
+                end: 11,
+                code: JOB_RUN_DIM,
+            }],
+        ];
+        let locked = presentation(MogHouseMenuLevel::JobType, &rows, &dim, Some(1), true);
+        let list = locked.lower.expect("the chooser draws in the menu window");
+        assert!(list.rows[0].enabled && !list.rows[1].enabled);
+        assert_eq!(
+            locked.help,
+            Some(("Support Job".into(), "Set your support job.".into()))
+        );
+        let open = presentation(MogHouseMenuLevel::JobType, &rows, &[], Some(0), true);
+        assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
+        assert_eq!(
+            open.help,
+            Some(("Main Job".into(), "Set your main job.".into()))
+        );
+    }
+
+    #[test]
+    fn the_job_grid_deals_cells_into_two_columns_with_tinted_levels() {
+        let cells: Vec<String> = ["Warrior L.75", "???", "White Mage L.37", "???"]
+            .map(String::from)
+            .into();
+        let run = |code, start, end| vec![ChoiceColorRun { start, end, code }];
+        let colors = vec![
+            run(JOB_RUN_MAIN_LEVEL, 8, 12),
+            Vec::new(),
+            run(JOB_RUN_SUB_LEVEL, 11, 15),
+            Vec::new(),
+        ];
+        let grid = presentation(MogHouseMenuLevel::JobGrid, &cells, &colors, Some(2), true);
+        assert!(grid.lower.is_none() && grid.chooser.is_none());
+        let [left, right] = grid.grid.expect("the grid window");
+        assert_eq!(left.rows.len(), 2);
+        assert_eq!(left.rows[0].label, "Warrior");
+        assert_eq!(left.rows[0].note.as_deref(), Some("L.75"));
+        assert_eq!(left.rows[0].note_tint, Some(MAIN_LEVEL_TINT));
+        assert_eq!(left.rows[1].note_tint, Some(SUB_LEVEL_TINT));
+        assert_eq!(right.rows[0].label, "???");
+        assert_eq!(right.rows[0].note, None);
+        assert_eq!((left.cursor, right.cursor), (Some(1), None));
+        assert_eq!(
+            grid.help,
+            Some((
+                "Change Jobs".into(),
+                "Select the job you want to change to.".into()
             ))
         );
     }
