@@ -4159,6 +4159,8 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     if let Some(prepared) = actor.prepared_motion.as_mut() {
         prepared.reset();
     }
+    // The reset queue holds no baseline node, so the next pass asks again.
+    actor.baseline_motion = Default::default();
     actor.prepared_error = None;
     // A carried record belongs to the clip that wrote it, so a reset drops them with the layers: the
     // next pose pass starts from the bind pose again. What the bones were still owed goes with them.
