@@ -431,12 +431,20 @@
   {
    "family": "movement",
    "scenario": "Port San d’Oria flat wall: oblique contact (rot 215) slide heading held after the slide",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json; artifacts/0cy9-w19/{ref-oblique1,kul-oblique1,kul-oblique2}.txt",
+   "evidence": "artifacts/0cy9-w19/{ref-obl2,kul-oblique4}.txt and chase_run_request fixture (reference pin 4cb22de, Kuluu 49b9ee132, local server, 2026-12-15)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference rerun 2026-12-15: the slide ends blocked in a corner pocket and facing snaps to the requested step (-49.6 in 1/256 turn). Kuluu 5ad963ffb has that rule and snaps to its own request (-39.8), but its request stays latched at the run start while the reference request follows the live camera, and its body rests 0.36 yalm further along x. One run per client."
+   "reason": "Both slide to the same side (reference peak -64.0, Kuluu -64.9 in 1/256 turn) with the run request following the swinging camera (reference -39.7 to -49.5, Kuluu -39.7 to -49.7). Both rest in the corner at (23.48,-128.79) vs (23.46,-128.77) facing -49.5 vs -49.7, published heading 206 on both. Kuluu eases the last 15 units over about 0.3 s where the reference snaps. One run per client."
+  },
+  {
+   "family": "movement",
+   "scenario": "Port San d’Oria open field: a held run follows the live camera (S run toward the camera, W run after a camera turn)",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.31",
+   "evidence": "artifacts/0cy9-w19/{ref-back,ref-fwd,kul-back,kul-fwd}.txt (reference pin 4cb22de with FFXI_MOTIONLOG, Kuluu 49b9ee132, local server, 2026-12-15)",
+   "reason": "S run from the corner: request 78.5 to 67.4 (reference) and 78.3 to 67.9 (Kuluu) as the camera drifts; both stop at about (20.0,-139.7). W run after a camera turn: request stays at the camera (-99.0 reference, -99.2 Kuluu) while the body turns about half a turn; the camera does not drag the run.",
+   "identity": "november"
   },
   {
    "family": "movement",
