@@ -1655,31 +1655,28 @@
   {
    "family": "combat",
    "scenario": "Gathering body motion: logging, turn to the point before the motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions; recheck docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
-   "reason": "The 2026-12-02 survey saw the reference turn and Kuluu stay still. The 2026-12-15 trial could not recheck it: both characters already faced the point. Retrade from a heading away from the point.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Retraded at the East Ronfaure Logging Point with both characters facing away from the point (heading 1.562 rad on the reference, byte 95 on Kuluu). Neither client changed heading after the trade and neither character visibly turned; both drew the hatchet and chopped facing away. The 2026-12-02 survey's reference turn did not recur.",
+   "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Gathering body motion: excavation (pickaxe drawn, dig motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference crouches and digs with a pickaxe; Kuluu accepts the trade and plays no motion.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Paired at a Tahrongi Canyon Excavation Point, facing away: both draw the pickaxe and dig, both end with 'Your pickaxe breaks!', heading unchanged on both.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Gathering body motion: harvesting (turn, sickle drawn, cut motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns and cuts with the sickle for about 2.4 s; Kuluu accepts the trade and stays idle for 8 s.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json turn_and_other_gathering_trials (implement-6f5f-w84, 2026-12-15)",
+   "reason": "Paired at a West Sarutabaruta Harvesting Point, facing away: both crouch and cut with the sickle; heading unchanged on both. The reference ended with an inventory-full line (fixture), Kuluu with 'You successfully harvest a flax flower!'.",
    "identity": "november"
   },
   {
