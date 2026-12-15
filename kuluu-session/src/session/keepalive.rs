@@ -1644,10 +1644,12 @@ impl<'a> Keepalive<'a> {
             }
         }
 
-        if sub.opcode == ffxi_proto::map::s2c::LOGIN
-            && decode::ServerLogin::decode(sub.data).is_ok()
-        {
-            self.cursor_target_index = 0;
+        if sub.opcode == ffxi_proto::map::s2c::LOGIN {
+            if let Ok(login) = decode::ServerLogin::decode(sub.data) {
+                self.cursor_target_index = 0;
+                self.dialog_session
+                    .set_zone_sub_no(login.zone_no, login.zone_sub_no);
+            }
         }
         if is_zone_change_denial(&sub) {
             self.pending_maprect = None;

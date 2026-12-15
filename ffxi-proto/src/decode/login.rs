@@ -104,6 +104,11 @@ pub struct ServerLogin {
     /// sub-area id (sub-areas run 293..640).
     pub sub_area: Option<u16>,
 
+    /// `ZoneSubNo`: instance overlay selector. Values 1000..=1299 pick the
+    /// overlay text, NPC-name and event tables in place of the zone's own.
+    /// `None` when the body stops short of the field.
+    pub zone_sub_no: Option<u16>,
+
     pub zone_in_event: Option<ZoneInEvent>,
 
     /// The character's own appearance. LSB never sends a 0x00D CHAR_PC about a
@@ -262,6 +267,17 @@ impl ServerLogin {
 
     pub(crate) const SUB_AREA_OFFSET: usize = 0x5C;
 
+    pub(crate) const ZONE_SUB_NO_OFFSET: usize = 0x9A;
+
+    /// Overlay selector range of `ZoneSubNo`.
+    pub const OVERLAY_SUB_NO_RANGE: std::ops::RangeInclusive<u16> = 1000..=1299;
+
+    /// The overlay selector, when `ZoneSubNo` is in [`Self::OVERLAY_SUB_NO_RANGE`].
+    pub fn overlay_sub_no(&self) -> Option<u16> {
+        self.zone_sub_no
+            .filter(|n| Self::OVERLAY_SUB_NO_RANGE.contains(n))
+    }
+
     pub const SELF_LOGIN_FORM_OFFSET: usize = 0x7A;
 
     pub(crate) const EVENT_NUM_OFFSET: usize = 0x5E;
@@ -340,6 +356,13 @@ impl ServerLogin {
                     .unwrap(),
             )
         });
+        let zone_sub_no = (body.len() >= Self::ZONE_SUB_NO_OFFSET + 2).then(|| {
+            u16::from_le_bytes(
+                body[Self::ZONE_SUB_NO_OFFSET..Self::ZONE_SUB_NO_OFFSET + 2]
+                    .try_into()
+                    .unwrap(),
+            )
+        });
         let zone_in_event = (pos_head.server_status == Self::SERVER_STATUS_EVENT
             && body.len() >= Self::EVENT_MODE_OFFSET + 2)
             .then(|| ZoneInEvent {
@@ -390,6 +413,7 @@ impl ServerLogin {
             music_num,
             myroom: ServerLoginMyroom::decode(body),
             sub_area,
+            zone_sub_no,
             zone_in_event,
             look: LookData::decode_grap_id_tbl(body, Self::GRAP_ID_TBL_OFFSET),
             dead_counter,
@@ -436,6 +460,11 @@ pin_s2c_offset!(
     ServerLogin::SUB_AREA_OFFSET,
     lsb::SUB_MAP_NUMBER,
     "GP_SERV_COMMAND_LOGIN.SubMapNumber"
+);
+pin_s2c_offset!(
+    ServerLogin::ZONE_SUB_NO_OFFSET,
+    lsb::ZONE_SUB_NO,
+    "GP_SERV_COMMAND_LOGIN.ZoneSubNo"
 );
 pin_s2c_offset!(
     ServerLogin::EVENT_NUM_OFFSET,
@@ -724,6 +753,17 @@ mod server_login_tests {
             .copy_from_slice(&400u16.to_le_bytes());
         let l = ServerLogin::decode(&buf).unwrap();
         assert_eq!(l.sub_area, Some(400));
+    }
+
+    #[test]
+    fn server_login_decodes_zone_sub_no_overlay() {
+        let mut buf = vec![0u8; ServerLogin::ZONE_SUB_NO_OFFSET + 2];
+        buf[ServerLogin::ZONE_SUB_NO_OFFSET..].copy_from_slice(&1025u16.to_le_bytes());
+        let l = ServerLogin::decode(&buf).unwrap();
+        assert_eq!(l.zone_sub_no, Some(1025));
+        assert_eq!(l.overlay_sub_no(), Some(1025));
+        buf[ServerLogin::ZONE_SUB_NO_OFFSET..].copy_from_slice(&7u16.to_le_bytes());
+        assert_eq!(ServerLogin::decode(&buf).unwrap().overlay_sub_no(), None);
     }
 
     #[test]
