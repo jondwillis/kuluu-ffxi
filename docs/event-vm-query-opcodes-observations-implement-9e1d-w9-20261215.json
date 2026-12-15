@@ -1,0 +1,3054 @@
+{
+ "schema": "event-vm-query-opcodes-observations/1",
+ "date": "2026-12-15",
+ "actor": "implement-9e1d-w9",
+ "bead": "kuluu-next-f6s0.18.53",
+ "label": "static research of the pinned reference image and the pinned game DATs; no client was launched",
+ "identities": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": {
+   "root": "reference/xi-on-anything",
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "one untracked file named '1' at the submodule root; no tracked changes",
+   "generated_build_json": {
+    "build": "2026-11-02",
+    "game": "build/game-installs/30261102_0"
+   },
+   "retail_image": "generated/FFXiMain.retail.dll sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (equal to the game install FFXiMain.dll)",
+   "unpacked_image": "generated/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "image_note": "docs/event-vm-opcodes-spell-keys-static-research-20261202.md read a different unpacked image. Event VM handler addresses are equal in both. Data addresses on this host are 0x11B0 higher (for example World Pass pending 0x1048557a there, 0x1048672a here); packet helpers are 0x150 higher (send allocator 100fc3c0 there, 100fc510 here). Use the addresses below only with the unpacked image named here."
+  },
+  "game": {
+   "install": "build/game-installs/30261102_0",
+   "version": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "settings": "not applicable: no client launched; the coordinator reported no free paired slot on the host",
+  "kuluu_use": "Kuluu named the four opcodes only (ffxi-event/src/vm.rs OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RECIPE, OP_RANKING return StepResult::Unimplemented). Kuluu is not evidence of behaviour here."
+ },
+ "method": {
+  "dat_layout_contract": {
+   "provenance": "pinned game DATs, cross-checked by parsing every event DAT without error; same layout as ffxi-dat/src/event_dat.rs",
+   "event_dat_file_id": "5820+zone for zone < 256, else 84735+zone",
+   "npc_name_file_id": "6720+zone for zone < 256, else 86235+zone; 32-byte records: 28-byte name then u32 actor id",
+   "file_resolution": "ROM n uses VTABLE{n}.DAT and FTABLE{n}.DAT (no suffix for n=1); VTABLE[id]==n selects the ROM; FTABLE u16 v gives directory v>>7 and file v&0x7F",
+   "event_dat_body": "u32 block count, u32 block sizes; per block: u32 actor, u32 tag count, u16 entry offsets, u16 event ids, u32 immediate count, u32 immediates, u32 data size, data"
+  },
+  "decoder": "Control-flow walk from every event entry (not a byte search). Widths come from the reference dispatcher (f_100bc280, jump table 0x100bc960, opcodes 0x00..0xDA). Kuluu ffxi-event/src/opcode_meta.rs was used as the starting width table and then corrected where the recomp handler disagrees (see width_cross_check).",
+  "control_flow_followed": [
+   "0x01 jump to u16 at +1",
+   "0x02 conditional: fall through +8, else u16 at +6",
+   "0x1A call: push return pc+3, jump to u16 at +1; 0x1B return",
+   "0x3E and 0x82: fall through +7, else u16 at +5",
+   "0x44: fall through +5, else u16 at +3",
+   "0x9D sub 7 indexed call through a u16 table at the address in +2 (table entries walked and marked indirect); sub 8 +23 else u16 at +21; sub 9 +9 else u16 at +7",
+   "0x00, 0xCA, 0xCB, 0x21 and 0x26 end the path; a jump to the data length ends the event"
+  ],
+  "scratch": "build/implement-9e1d-w9/ (tools/*.py, scan.json, orphans.json, strict.json); not in Git",
+  "coverage_check": {
+   "unreached_bytes": "4,895,988 of 42,082,806 event data bytes (about 12%) are not on any walked path",
+   "raw_candidates_in_unreached_bytes": {
+    "0x87": 547,
+    "0x88": 559,
+    "0x8C": 387,
+    "0xB3": 115
+   },
+   "strict_test": "Each unreached run was decoded linearly from its first byte. 4,252 runs of 8 bytes or more decode cleanly; only 4 target candidates sit in a clean run, all 0xB3 subs 5 and 7 inside already-listed events (zone 243 Marshal actor 17772658 pc 3906/3910; zone 248 Chenon actor 17793134 pc 1641/1645). All other candidates are table or operand bytes.",
+   "conclusion": "No baseline event reaches the four opcodes outside the events listed below, within the limits stated in coverage_limits."
+  },
+  "hit_format": "Each hit is [pc, \"op/sub\", operand hex, indirect]. pc is the byte offset in the actor block data. Operand hex runs from the sub byte at +1 to the end of the instruction. indirect is true only when the path needs a 0x9D sub 7 table.",
+  "scan_totals": {
+   "event_dats": 299,
+   "event_dat_set_sha256": "bddf485c5d60157449e86de6f87443e8bab94b67fd4b081f60ec6c386ab4bf50",
+   "events_walked": 209146,
+   "target_hits": 319,
+   "hits_only_via_indirect_tables": 0,
+   "path_stops": {
+    "unknown-width-B1-04": 96,
+    "op-DA": 2,
+    "indirect-call-tables": 17,
+    "unknown-width-5C-B0": 4,
+    "unknown-width-B2-80": 2,
+    "invalid-op-E2": 1,
+    "invalid-op-FF": 6,
+    "unknown-width-31-31": 1,
+    "unknown-width-31-1D": 1,
+    "invalid-op-F8": 3,
+    "invalid-op-F0": 3,
+    "invalid-op-EE": 1,
+    "unknown-width-31-02": 1,
+    "invalid-op-F1": 1,
+    "invalid-op-F5": 2,
+    "unknown-width-5A-80": 1,
+    "invalid-op-F3": 1,
+    "unknown-width-31-38": 1
+   }
+  }
+ },
+ "width_cross_check": {
+  "summary": "Every fixed-width opcode with a constant advance matched the Kuluu table, except the four below.",
+  "differences": [
+   {
+    "op": "0x60",
+    "reference": "sub 0 and 1 advance 4, sub 2 advances 6, other subs advance 2 (f_100b73f0)",
+    "kuluu_opcode_meta": "fixed 6",
+    "reached_in_baseline": "sub 2 only (77 sites, e.g. zone 51 actor 16986846 event 518 pc 680)",
+    "effect": "none on baseline content",
+    "reason_class": "undecided"
+   },
+   {
+    "op": "0xBF",
+    "reference": "sub 0x00 and 0x60 advance 8, sub 0x20 and 0x40 advance 10, other subs do not advance (f_100bbd80)",
+    "kuluu_opcode_meta": "fixed 10",
+    "reached_in_baseline": "subs 0x00, 0x20, 0x40, 0x60 (zone 70)",
+    "effect": "owned by kuluu-next-f6s0.27.8.2",
+    "reason_class": "needs-fix"
+   },
+   {
+    "op": "0xC4",
+    "reference": "case 0..2 advance 12; other cases do not advance (f_100b4550)",
+    "kuluu_opcode_meta": "fixed 11",
+    "kuluu_vm": "vm.rs OP_MAGIC_TWIN advances MAGIC_TWIN_SIZE = 12",
+    "reached_in_baseline": "cases 0, 1, 2 only",
+    "effect": "the VM is right for reached cases; only static decoders that read OPCODE_META (ffxi-event tests ancestry_moogle_decode, probe_evt_time_refute) step 11",
+    "reason_class": "needs-fix"
+   },
+   {
+    "op": "0xB1",
+    "reference": "sub 0..2 write a small state value to work +2 and advance 4; other subs neither advance nor set the yield byte (f_100bba70)",
+    "kuluu_opcode_meta": "fixed 4",
+    "reached_in_baseline": "sub 0 (11), sub 2 (32); sub 4 on 96 static paths behind a conditional (e.g. zone 26 actor 16883823 event 342 pc 705)",
+    "effect": "unknown: whether the sub 4 paths run in play, and what the dispatcher does with a handler that does not yield, were not read",
+    "reason_class": "undecided"
+   }
+  ]
+ },
+ "families": {
+  "world_pass": {
+   "opcodes": "0x87 and 0x88",
+   "verdict": "reached",
+   "reachability": {
+    "summary": "Three dealer events with the same layout. On each: 0x87 sub 0 at pc 42 and sub 1 at 44; 0x87 sub 2 at 60 and sub 1 at 62; 0x88 sub 0 at 1720, sub 1 at 1722, sub 2 at 1727, sub 1 at 1729. Operand bytes are the sub byte only.",
+    "hits": [
+     {
+      "zone": 232,
+      "event_dat_file_id": 6052,
+      "actor": 17727573,
+      "name": "Ambleon",
+      "event": 710,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        42,
+        "87/0",
+        "00",
+        false
+       ],
+       [
+        44,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        60,
+        "87/2",
+        "02",
+        false
+       ],
+       [
+        62,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        1720,
+        "88/0",
+        "00",
+        false
+       ],
+       [
+        1722,
+        "88/1",
+        "01",
+        false
+       ],
+       [
+        1727,
+        "88/2",
+        "02",
+        false
+       ],
+       [
+        1729,
+        "88/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 236,
+      "event_dat_file_id": 6056,
+      "actor": 17743934,
+      "name": "Kachada",
+      "event": 96,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        42,
+        "87/0",
+        "00",
+        false
+       ],
+       [
+        44,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        60,
+        "87/2",
+        "02",
+        false
+       ],
+       [
+        62,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        1720,
+        "88/0",
+        "00",
+        false
+       ],
+       [
+        1722,
+        "88/1",
+        "01",
+        false
+       ],
+       [
+        1727,
+        "88/2",
+        "02",
+        false
+       ],
+       [
+        1729,
+        "88/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 242,
+      "event_dat_file_id": 6062,
+      "actor": 17768473,
+      "name": "Gamimi",
+      "event": 10000,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        42,
+        "87/0",
+        "00",
+        false
+       ],
+       [
+        44,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        60,
+        "87/2",
+        "02",
+        false
+       ],
+       [
+        62,
+        "87/1",
+        "01",
+        false
+       ],
+       [
+        1720,
+        "88/0",
+        "00",
+        false
+       ],
+       [
+        1722,
+        "88/1",
+        "01",
+        false
+       ],
+       [
+        1727,
+        "88/2",
+        "02",
+        false
+       ],
+       [
+        1729,
+        "88/1",
+        "01",
+        false
+       ]
+      ]
+     }
+    ],
+    "event_count": 3
+   },
+   "handler_locators": {
+    "0x87": "f_100b9140 (generated/all/funcs_012.c near line 97652)",
+    "0x88": "f_100b9220 (generated/all/funcs_012.c near line 98084)",
+    "reply_0x059": "1009fa00 (generated/all/funcs_011.c line 9), registered in 10094190",
+    "event_reset": "100aed00 (generated/all/funcs_012.c near line 24051)",
+    "send_helpers": "allocate 100fc510(id, 0, 0), send 100fc620(packet, size, 0)"
+   },
+   "contract": {
+    "inputs": "the sub byte at +1 only; no work operands are read",
+    "subs": [
+     {
+      "sub": 0,
+      "width": 2,
+      "behaviour": "send c2s 0x01B, size argument 0x1C (28 bytes), u16 at +4 = mode; set the World Pass pending flag; advance 2; yield"
+     },
+     {
+      "sub": 1,
+      "width": 2,
+      "behaviour": "yield; advance 2 only when the pending flag is clear, else stay on this instruction"
+     },
+     {
+      "sub": 2,
+      "width": 2,
+      "behaviour": "as sub 0 with the second mode"
+     },
+     {
+      "sub": "3..255",
+      "width": null,
+      "behaviour": "yield without advance (the event holds forever)"
+     }
+    ],
+    "modes": {
+     "0x87 sub 0": 0,
+     "0x87 sub 2": 2,
+     "0x88 sub 0": 1,
+     "0x88 sub 2": 3
+    },
+    "send_failure": "when the allocator returns no buffer (per-id rate limit), the handler yields without advance and retries on the next step",
+    "packet_contract_c2s_0x01B": {
+     "provenance": "recomp handler f_100b9140/f_100b9220 on the image named above",
+     "size_bytes": 28,
+     "fields": {
+      "+4 u16": "mode 0..3"
+     },
+     "other_bytes": "not written by the handler"
+    },
+    "reply_s2c_0x059": {
+     "provenance": "recomp handler 1009fa00",
+     "writes": {
+      "zone work 0x1002": "signed byte at +0x20",
+      "zone work 0x1003, 0x1004, 0x1005": "u32 at +0x04, +0x08, +0x0C",
+      "zone work 0x1006": "signed byte at +0x21",
+      "event string buffer": "16 bytes from +0x10..+0x1F, then a zero terminator (the same buffer other event replies fill)"
+     },
+     "pending": "cleared by the reply"
+    },
+    "vm_writes": "none by the opcode; all results arrive through the 0x059 reply into zone work 0x1002..0x1006 and the string buffer",
+    "timing": "one yield per step; sub 1 waits for the reply with no timeout",
+    "cleanup": "event start (100aed00) clears the World Pass pending flag; no other timeout or cancel path clears it"
+   },
+   "live_evidence": [
+    "Ambleon zone 232 event 710: reference dialogue (outstanding pass, price quote, purchase) recorded in docs/gold-world-pass-rewards-paired-observations-20261202.json, docs/gold-world-pass-remainder-paired-observations-20261202.json and kuluu-next-yxn4.65 (artifacts/survey-e1c4-xh/).",
+    "Kuluu stalls on the same event at 0x87 offset 60 (kuluu-next-yxn4.65). The scan puts 0x87 sub 2 (mode 2) at pc 60 on that event."
+   ],
+   "not_yet_observed_live": "the c2s 0x01B bytes and the s2c 0x059 reply bytes per mode; zone work values after each reply",
+   "next_check": {
+    "route": "talk route, not !cs: Ambleon (zone 232, event 710) with the gold-world-pass staging in docs/lock-bundle-2xn8-runsheet-20261203.md L3 (codes 3000000000 + charid*100). Kachada (zone 236 event 96) and Gamimi (zone 242 event 10000) run the same bytes.",
+    "capture": "python3 scripts/reference_packet_tap.py --port <port> install --direction c2s --ids 0x01B --payload, then a second tap with --direction s2c --ids 0x059 --payload; talk; answer each prompt; read both taps",
+    "expected": "one c2s 0x01B (28 bytes, u16 mode at +4) per request instruction on the taken path, each followed by one s2c 0x059 before the dialogue continues; the quote text uses the reply values",
+    "runsheet_correction": "L3 step 8 of docs/lock-bundle-2xn8-runsheet-20261203.md taps 0x04D; the reply for these opcodes is 0x059"
+   },
+   "kuluu_difference": {
+    "status": "different",
+    "reason_class": "needs-fix",
+    "owner": "kuluu-next-yxn4.65",
+    "what": "Kuluu cancels the event at the first 0x87; the reference sends 0x01B, waits for 0x059 and continues"
+   }
+  },
+  "recipe": {
+   "opcodes": "0x8C",
+   "verdict": "reached",
+   "reachability": {
+    "summary": "59 events: guild recipe NPCs in zones 48, 50, 230, 231, 234, 235, 237, 238, 241; Mischief Marker zone 256 events 5045..5051; Adjutants zone 80 and 87 event 304 and zone 94 event 305 (the only users of subs 4 and 5). Guild NPCs and the Mischief Marker use subs 0..3.",
+    "hits": [
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974306,
+      "name": "Numaaf",
+      "event": 222,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974311,
+      "name": "Nudahaal",
+      "event": 224,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974312,
+      "name": "Zwaluh",
+      "event": 226,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974313,
+      "name": "Gidappa",
+      "event": 228,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974314,
+      "name": "Rajaaha",
+      "event": 230,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974315,
+      "name": "Macici",
+      "event": 232,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 48,
+      "event_dat_file_id": 5868,
+      "actor": 16974316,
+      "name": "Yudi Yolhbi",
+      "event": 234,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 50,
+      "event_dat_file_id": 5870,
+      "actor": 16982119,
+      "name": "Sulbahn",
+      "event": 636,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 50,
+      "event_dat_file_id": 5870,
+      "actor": 16982120,
+      "name": "Hadayah",
+      "event": 638,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 50,
+      "event_dat_file_id": 5870,
+      "actor": 16982121,
+      "name": "Shahau",
+      "event": 640,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 50,
+      "event_dat_file_id": 5870,
+      "actor": 16982122,
+      "name": "Kemha Flasehp",
+      "event": 642,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        318,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        330,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        654,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        664,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        939,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        947,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 80,
+      "event_dat_file_id": 5900,
+      "actor": 17105368,
+      "name": "Adjutant",
+      "event": 304,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        531,
+        "8C/4",
+        "040d00030004000e00",
+        false
+       ],
+       [
+        541,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        9668,
+        "8C/5",
+        "0503000d0004000c000e004010",
+        false
+       ],
+       [
+        9685,
+        "8C/5",
+        "0503000d0004000c000e000080",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 87,
+      "event_dat_file_id": 5907,
+      "actor": 17134090,
+      "name": "Adjutant",
+      "event": 304,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        531,
+        "8C/4",
+        "040d00030004000e00",
+        false
+       ],
+       [
+        541,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        9668,
+        "8C/5",
+        "0503000d0004000c000e004010",
+        false
+       ],
+       [
+        9685,
+        "8C/5",
+        "0503000d0004000c000e000080",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 94,
+      "event_dat_file_id": 5914,
+      "actor": 17162838,
+      "name": "Adjutant",
+      "event": 305,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        531,
+        "8C/4",
+        "040d00030004000e00",
+        false
+       ],
+       [
+        541,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        9668,
+        "8C/5",
+        "0503000d0004000c000e004010",
+        false
+       ],
+       [
+        9685,
+        "8C/5",
+        "0503000d0004000c000e000080",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 230,
+      "event_dat_file_id": 6050,
+      "actor": 17719379,
+      "name": "Faulpie",
+      "event": 648,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1373,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1385,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1717,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1727,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 230,
+      "event_dat_file_id": 6050,
+      "actor": 17719380,
+      "name": "Orechiniel",
+      "event": 650,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        147,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        155,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 230,
+      "event_dat_file_id": 6050,
+      "actor": 17719381,
+      "name": "Kipopo",
+      "event": 651,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 230,
+      "event_dat_file_id": 6050,
+      "actor": 17719382,
+      "name": "Tek Lengyon",
+      "event": 652,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723427,
+      "name": "Cheupirudaux",
+      "event": 621,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1386,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1398,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1730,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1740,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723428,
+      "name": "Ulycille",
+      "event": 623,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        147,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        155,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723429,
+      "name": "Amarefice",
+      "event": 624,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723430,
+      "name": "Ramua",
+      "event": 625,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723435,
+      "name": "Mevreauche",
+      "event": 626,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1386,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1398,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1730,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1740,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723436,
+      "name": "Greubaque",
+      "event": 628,
+      "entry_pc": 2,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        148,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        156,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723437,
+      "name": "Pinok-Morok",
+      "event": 629,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 231,
+      "event_dat_file_id": 6051,
+      "actor": 17723438,
+      "name": "Beadurinc",
+      "event": 630,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 234,
+      "event_dat_file_id": 6054,
+      "actor": 17735710,
+      "name": "Abd-al-Raziq",
+      "event": 120,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1431,
+        "8C/2",
+        "0204000500060008000900",
+        false
+       ],
+       [
+        1443,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1775,
+        "8C/3",
+        "030400050006000700",
+        false
+       ],
+       [
+        1785,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 234,
+      "event_dat_file_id": 6054,
+      "actor": 17735711,
+      "name": "Azima",
+      "event": 122,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        172,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        180,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 234,
+      "event_dat_file_id": 6054,
+      "actor": 17735711,
+      "name": "Azima",
+      "event": 541,
+      "entry_pc": 465,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        615,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        623,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 234,
+      "event_dat_file_id": 6054,
+      "actor": 17735712,
+      "name": "Titus",
+      "event": 123,
+      "entry_pc": 2124,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        2225,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        2233,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 234,
+      "event_dat_file_id": 6054,
+      "actor": 17735713,
+      "name": "Sieglinde",
+      "event": 124,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 235,
+      "event_dat_file_id": 6055,
+      "actor": 17739790,
+      "name": "Reinberta",
+      "event": 300,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1373,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1385,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1717,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1727,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 235,
+      "event_dat_file_id": 6055,
+      "actor": 17739791,
+      "name": "Fatimah",
+      "event": 302,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        172,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        180,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 235,
+      "event_dat_file_id": 6055,
+      "actor": 17739792,
+      "name": "Wulfnoth",
+      "event": 303,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 235,
+      "event_dat_file_id": 6055,
+      "actor": 17739793,
+      "name": "Ulrike",
+      "event": 304,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 237,
+      "event_dat_file_id": 6057,
+      "actor": 17747971,
+      "name": "Ghemp",
+      "event": 101,
+      "entry_pc": 151,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1521,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1533,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1865,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1875,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 237,
+      "event_dat_file_id": 6057,
+      "actor": 17747972,
+      "name": "Wise Owl",
+      "event": 103,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        147,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        155,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 237,
+      "event_dat_file_id": 6057,
+      "actor": 17747973,
+      "name": "Hugues",
+      "event": 104,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 237,
+      "event_dat_file_id": 6057,
+      "actor": 17747974,
+      "name": "Romero",
+      "event": 105,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        214,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        226,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        550,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        560,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 238,
+      "event_dat_file_id": 6058,
+      "actor": 17752134,
+      "name": "Piketo-Puketo",
+      "event": 10013,
+      "entry_pc": 29,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1462,
+        "8C/2",
+        "0203000400050007000800",
+        false
+       ],
+       [
+        1474,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1806,
+        "8C/3",
+        "030300040005000600",
+        false
+       ],
+       [
+        1816,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 238,
+      "event_dat_file_id": 6058,
+      "actor": 17752135,
+      "name": "Kipo-Opo",
+      "event": 10015,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        147,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        155,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 238,
+      "event_dat_file_id": 6058,
+      "actor": 17752136,
+      "name": "Jacodaut",
+      "event": 10016,
+      "entry_pc": 29,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        130,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        138,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 238,
+      "event_dat_file_id": 6058,
+      "actor": 17752137,
+      "name": "Hakeem",
+      "event": 10017,
+      "entry_pc": 29,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        237,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        249,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        573,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        583,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764393,
+      "name": "Ponono",
+      "event": 10011,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1532,
+        "8C/2",
+        "0204000500060008000900",
+        false
+       ],
+       [
+        1544,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1876,
+        "8C/3",
+        "030400050006000700",
+        false
+       ],
+       [
+        1886,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764394,
+      "name": "Terude-Harude",
+      "event": 10013,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        147,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        155,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764395,
+      "name": "Anillah",
+      "event": 10015,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764396,
+      "name": "Nikkoko",
+      "event": 10014,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764402,
+      "name": "Peshi Yohnts",
+      "event": 10016,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1532,
+        "8C/2",
+        "0204000500060008000900",
+        false
+       ],
+       [
+        1544,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1876,
+        "8C/3",
+        "030400050006000700",
+        false
+       ],
+       [
+        1886,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764403,
+      "name": "Lih Pituu",
+      "event": 10018,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        167,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        175,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764404,
+      "name": "Ronana",
+      "event": 10019,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        102,
+        "8C/0",
+        "00081003100410",
+        false
+       ],
+       [
+        110,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764405,
+      "name": "Kyaa Taali",
+      "event": 763,
+      "entry_pc": 845,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1130,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        1142,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        1535,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        1545,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 241,
+      "event_dat_file_id": 6061,
+      "actor": 17764405,
+      "name": "Kyaa Taali",
+      "event": 10020,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        209,
+        "8C/2",
+        "0203000500040006000700",
+        false
+       ],
+       [
+        221,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        545,
+        "8C/3",
+        "030300050004000800",
+        false
+       ],
+       [
+        555,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5045,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5046,
+      "entry_pc": 3507,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5047,
+      "entry_pc": 5734,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5048,
+      "entry_pc": 7929,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5049,
+      "entry_pc": 10724,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5050,
+      "entry_pc": 11628,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 256,
+      "event_dat_file_id": 84991,
+      "actor": 17826009,
+      "name": "Mischief Marker",
+      "event": 5051,
+      "entry_pc": 12532,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        13436,
+        "8C/2",
+        "0201000300020004000500",
+        false
+       ],
+       [
+        13448,
+        "8C/1",
+        "01",
+        false
+       ],
+       [
+        13721,
+        "8C/3",
+        "030100030002000600",
+        false
+       ],
+       [
+        13731,
+        "8C/1",
+        "01",
+        false
+       ]
+      ]
+     }
+    ],
+    "event_count": 59
+   },
+   "handler_locators": {
+    "0x8C": "f_100b98e0 (generated/all/funcs_012.c near line 101245), sub jump table 0x100b9b4c",
+    "reply_0x031": "1009f7c0 (generated/all/funcs_010.c near line 187596), mode table 0x1009f8d0; helpers 1009f960 and 1009f8e0",
+    "operand_read": "100af4b0 (work operand at the given byte offset; < 0x50 local work, 0x1000.. zone work, 0x1700.. parameter extension)"
+   },
+   "contract": {
+    "packet": "every sending sub sends c2s 0x058 with size argument 0x14 (20 bytes) and u16 mode at +0x0A",
+    "subs": [
+     {
+      "sub": 0,
+      "width": 8,
+      "mode": 1,
+      "fields": "+4 = W(2), +6 = W(4), +8 = W(6)",
+      "pending": "set"
+     },
+     {
+      "sub": 1,
+      "width": 2,
+      "behaviour": "yield; advance 2 only when the recipe pending flag is clear"
+     },
+     {
+      "sub": 2,
+      "width": 12,
+      "mode": 2,
+      "fields": "+4 = W(2), +6 = W(4), +8 = 0, +0x12 = W(6), +0x0C = W(8), +0x0E = W(10)",
+      "pending": "set"
+     },
+     {
+      "sub": 3,
+      "width": 10,
+      "mode": 3,
+      "fields": "+4 = W(2), +6 = W(4), +8 = 0, +0x12 = W(6), +0x10 = W(8)",
+      "pending": "set"
+     },
+     {
+      "sub": 4,
+      "width": 10,
+      "mode": 4,
+      "fields": "as sub 3",
+      "pending": "set"
+     },
+     {
+      "sub": 5,
+      "width": 14,
+      "mode": 5,
+      "fields": "+0x0C = W(2), +4 = W(4), +6 = W(6), +0x12 = W(8), +0x10 = W(10), +8 = W(12)",
+      "pending": "not set (no wait follows)"
+     },
+     {
+      "sub": "6..255",
+      "width": null,
+      "behaviour": "yield without advance"
+     }
+    ],
+    "operand_note": "W(n) is the work operand named by the u16 at byte n after the opcode",
+    "send_failure": "no buffer: yield without advance, retry next step",
+    "reply_s2c_0x031": {
+     "provenance": "recomp handler 1009f7c0",
+     "selector": "u16 at +0x30",
+     "mode_1_and_3": "zone work 0x1040..0x1044 = u16 at +0x04..+0x0C; 0x1045..0x104C = u16 at +0x10..+0x1E; 0x104D..0x1054 = u16 at +0x20..+0x2E; 0x1055 = u16 at +0x0E",
+     "mode_2": "zone work 0x1002..0x1009 = u16 at +0x10..+0x1E; parameter extension 0x1700..0x1707 = u16 at +0x20..+0x2E; 0x1708 = u16 at +0x32",
+     "mode_4": "header as mode 1; then up to 8 (id at +0x10+2i, count at +0x20+2i) pairs expand into 0x1045..0x104C, each id repeated count times with 1 in the matching 0x104D..0x1054 slot; the rest zero; 0x1055 = u16 at +0x0E",
+     "other_modes": "no work writes",
+     "pending": "cleared for every mode"
+    },
+    "timing": "one yield per step; sub 1 waits with no timeout",
+    "cleanup": "event start does not clear the recipe pending flag; only an 0x031 reply clears it. A lost reply can hold sub 1 in a later event (trial question, not a verified defect)"
+   },
+   "live_evidence": [
+    "Orechiniel zone 230 event 650 (sub 0 path, needs Guild_Member bit 32): reference menu and leather vest recipe text in docs/guild-recipe-tab-skirt-paired-observations-20261202.json case A_guild_recipe_0x8C_sub0; Kuluu stops at op 0x8C.",
+    "Ramua zone 231 event 625 (subs 1..3): paired in kuluu-next-oapa."
+   ],
+   "not_yet_observed_live": "the c2s 0x058 bytes and s2c 0x031 reply bytes; subs 4 and 5 (Adjutants) and reply mode 4",
+   "next_check": {
+    "route": "talk route: Orechiniel (zone 230, event 650, Guild_Member 32) for sub 0; Ramua (zone 231, event 625) for subs 1..3",
+    "capture": "reference_packet_tap.py install --direction c2s --ids 0x058 --payload and --direction s2c --ids 0x031 --payload",
+    "expected": "one 20-byte 0x058 per sending sub with mode at +0x0A and the operand values at the listed offsets; one 0x031 per request before the recipe text",
+    "adjutant": "no provider route is known for the Adjutants (zones 80, 87, 94); subs 4 and 5 stay static-only"
+   },
+   "kuluu_difference": {
+    "status": "different",
+    "reason_class": "needs-fix",
+    "owner": "kuluu-next-oapa",
+    "what": "Kuluu cancels at 0x8C; the reference sends 0x058, waits for 0x031 and prints the recipe"
+   }
+  },
+  "ranking": {
+   "opcodes": "0xB3",
+   "verdict": "reached",
+   "reachability": {
+    "summary": "Chenon zone 248 events 10006 and 10007 (fishing ranking), Marshal zones 104, 109, 119, 243, 244, Mhaura Debug Book event 381 and Coordinator Moogle event 404 in zone 249.",
+    "hits": [
+     {
+      "zone": 104,
+      "event_dat_file_id": 5924,
+      "actor": 17203827,
+      "name": "Marshal",
+      "event": 26,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1333,
+        "B3/3",
+        "031c00",
+        false
+       ],
+       [
+        1337,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ],
+       [
+        1707,
+        "B3/0",
+        "001c00",
+        false
+       ],
+       [
+        1711,
+        "B3/1",
+        "011a0016001500170019001800",
+        false
+       ],
+       [
+        3659,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        3661,
+        "B3/9",
+        "090100",
+        false
+       ],
+       [
+        3967,
+        "B3/7",
+        "071c00",
+        false
+       ],
+       [
+        3971,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 109,
+      "event_dat_file_id": 5929,
+      "actor": 17224305,
+      "name": "Marshal",
+      "event": 24,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1333,
+        "B3/3",
+        "031c00",
+        false
+       ],
+       [
+        1337,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ],
+       [
+        1707,
+        "B3/0",
+        "001c00",
+        false
+       ],
+       [
+        1711,
+        "B3/1",
+        "011a0016001500170019001800",
+        false
+       ],
+       [
+        3659,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        3661,
+        "B3/9",
+        "090100",
+        false
+       ],
+       [
+        3967,
+        "B3/7",
+        "071c00",
+        false
+       ],
+       [
+        3971,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 119,
+      "event_dat_file_id": 5939,
+      "actor": 17265250,
+      "name": "Marshal",
+      "event": 41,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1333,
+        "B3/3",
+        "031c00",
+        false
+       ],
+       [
+        1337,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ],
+       [
+        1707,
+        "B3/0",
+        "001c00",
+        false
+       ],
+       [
+        1711,
+        "B3/1",
+        "011a0016001500170019001800",
+        false
+       ],
+       [
+        3659,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        3661,
+        "B3/9",
+        "090100",
+        false
+       ],
+       [
+        3967,
+        "B3/7",
+        "071c00",
+        false
+       ],
+       [
+        3971,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 243,
+      "event_dat_file_id": 6063,
+      "actor": 17772658,
+      "name": "Marshal",
+      "event": 44,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1347,
+        "B3/3",
+        "031c00",
+        false
+       ],
+       [
+        1351,
+        "B3/5",
+        "051a00160015001700190018001b001400",
+        false
+       ],
+       [
+        1677,
+        "B3/0",
+        "001c00",
+        false
+       ],
+       [
+        1681,
+        "B3/1",
+        "011a0016001500170019001800",
+        false
+       ],
+       [
+        3598,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        3600,
+        "B3/9",
+        "090100",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 244,
+      "event_dat_file_id": 6064,
+      "actor": 17776806,
+      "name": "Marshal",
+      "event": 92,
+      "entry_pc": 31,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        443,
+        "B3/0",
+        "000f80",
+        false
+       ],
+       [
+        447,
+        "B3/1",
+        "010a000b000c000d000e000f00",
+        false
+       ],
+       [
+        494,
+        "B3/3",
+        "030f80",
+        false
+       ],
+       [
+        498,
+        "B3/5",
+        "050a000b000c000d000e000f0010001100",
+        false
+       ],
+       [
+        1049,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        1051,
+        "B3/9",
+        "090400",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 248,
+      "event_dat_file_id": 6068,
+      "actor": 17793134,
+      "name": "Chenon",
+      "event": 10006,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        37,
+        "B3/7",
+        "070080",
+        false
+       ],
+       [
+        41,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        1048,
+        "B3/7",
+        "070080",
+        false
+       ],
+       [
+        1052,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        1164,
+        "B3/7",
+        "070080",
+        false
+       ],
+       [
+        1168,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        1284,
+        "B3/4",
+        "040080",
+        false
+       ],
+       [
+        1288,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        1434,
+        "B3/0",
+        "000080",
+        false
+       ],
+       [
+        1438,
+        "B3/1",
+        "01000001000200030004000500",
+        false
+       ],
+       [
+        1465,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        1467,
+        "B3/9",
+        "090210",
+        false
+       ],
+       [
+        1479,
+        "B3/9",
+        "090210",
+        false
+       ],
+       [
+        1486,
+        "B3/7",
+        "070080",
+        false
+       ],
+       [
+        1490,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 248,
+      "event_dat_file_id": 6068,
+      "actor": 17793134,
+      "name": "Chenon",
+      "event": 10007,
+      "entry_pc": 1827,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        1874,
+        "B3/6",
+        "060080",
+        false
+       ],
+       [
+        1878,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        2030,
+        "B3/3",
+        "030080",
+        false
+       ],
+       [
+        2034,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ],
+       [
+        2067,
+        "B3/7",
+        "070080",
+        false
+       ],
+       [
+        2071,
+        "B3/5",
+        "0500000100020003000400050006000700",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 249,
+      "event_dat_file_id": 6069,
+      "actor": 17797275,
+      "name": "Debug Book",
+      "event": 381,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        441,
+        "B3/0",
+        "000700",
+        false
+       ],
+       [
+        445,
+        "B3/1",
+        "01080009000a000b000c000d00",
+        false
+       ],
+       [
+        489,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        508,
+        "B3/9",
+        "090400",
+        false
+       ],
+       [
+        536,
+        "B3/3",
+        "030700",
+        false
+       ],
+       [
+        540,
+        "B3/5",
+        "05080009000a000b000c000d000e000f00",
+        false
+       ],
+       [
+        588,
+        "B3/0",
+        "000700",
+        false
+       ],
+       [
+        592,
+        "B3/1",
+        "01080009000a000b000c000d00",
+        false
+       ],
+       [
+        636,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        655,
+        "B3/9",
+        "090400",
+        false
+       ]
+      ]
+     },
+     {
+      "zone": 249,
+      "event_dat_file_id": 6069,
+      "actor": 17797321,
+      "name": "Coordinator Moogle",
+      "event": 404,
+      "entry_pc": 1,
+      "hits_pc_opsub_operandhex_indirect": [
+       [
+        2720,
+        "B3/0",
+        "003200",
+        false
+       ],
+       [
+        2724,
+        "B3/1",
+        "01330034003500360037003800",
+        false
+       ],
+       [
+        2754,
+        "B3/2",
+        "02",
+        false
+       ],
+       [
+        2769,
+        "B3/9",
+        "093b00",
+        false
+       ],
+       [
+        2820,
+        "B3/7",
+        "073200",
+        false
+       ],
+       [
+        2824,
+        "B3/5",
+        "0533003400350036003700380039003a00",
+        false
+       ],
+       [
+        2965,
+        "B3/3",
+        "033200",
+        false
+       ],
+       [
+        2969,
+        "B3/5",
+        "0533003400350036003700380039003a00",
+        false
+       ]
+      ]
+     }
+    ],
+    "event_count": 9
+   },
+   "handler_locators": {
+    "0xB3": "f_100bbaf0 (generated/all/funcs_012.c near line 117681), sub jump table 0x100bbd4c",
+    "request_helper": "100a3310 (generated/all/funcs_011.c near line 29381)",
+    "reply_0x04D": "100a2f70 (generated/all/funcs_011.c near line 27423): byte at +4 selects one of two copy routines (100a2dd0, 100a2d20); ignored when no transfer is active",
+    "descriptor": "0x10481c58: kind, status (+1), page selector (+2), argument (+3); u16 at +0x18, u32 at +0x34 and +0x38 on this image",
+    "row_buffer": "0x104881e8, 0xE10 bytes",
+    "window_object": "pointer at 0x106655fc"
+   },
+   "contract": {
+    "subs": [
+     {
+      "sub": 0,
+      "width": 4,
+      "behaviour": "request kind 1 with argument W(2)"
+     },
+     {
+      "sub": 3,
+      "width": 4,
+      "behaviour": "request kind 10 with argument W(2)"
+     },
+     {
+      "sub": 4,
+      "width": 4,
+      "behaviour": "request kind 11 with argument W(2)"
+     },
+     {
+      "sub": 6,
+      "width": 4,
+      "behaviour": "request kind 12 with argument W(2)"
+     },
+     {
+      "sub": 7,
+      "width": 4,
+      "behaviour": "request kind 13 with argument W(2)"
+     },
+     {
+      "sub": 1,
+      "width": 14,
+      "behaviour": "yield without advance while status is 0; then write work +2 = status, +4 = descriptor u16 +0x18, +6, +8, +10, +12 = four more descriptor fields, advance 14"
+     },
+     {
+      "sub": 5,
+      "width": 18,
+      "behaviour": "yield without advance while kind or status is 0; then the six sub 1 writes plus +14 and +16 = two descriptor u32 values, advance 18"
+     },
+     {
+      "sub": 2,
+      "width": 2,
+      "behaviour": "if the ranking window exists, open the list; the title is the argument when the page selector is 2 and the argument is 1..7, else 0"
+     },
+     {
+      "sub": 8,
+      "width": 2,
+      "behaviour": "if the ranking window exists, close or refresh it"
+     },
+     {
+      "sub": 9,
+      "width": 4,
+      "behaviour": "work +2 = 1 when the window exists and is active, else 0"
+     },
+     {
+      "sub": "10..255",
+      "width": 2,
+      "behaviour": "advance only"
+     }
+    ],
+    "request_helper": "Arguments outside 1..7 become 0. Only kinds 1 and 10..13 send. Nothing is sent while a transfer is active. The request sub advances 4 whether or not it sent; the following sub 1 or 5 does the wait.",
+    "packet_contract_c2s_0x04B": {
+     "provenance": "live capture docs/lock-bundle-vw15-paired-observations-20261204.json block B1_chenon plus helper 100a3310",
+     "size_bytes": 24,
+     "fields": {
+      "+4 byte": "kind",
+      "+5 byte": "0",
+      "+6 byte": "page selector (2 from the event request)",
+      "+7 byte": "argument 1..7 or 0"
+     },
+     "observed": "Chenon kind 13, selector 2, argument 4"
+    },
+    "reply_s2c_0x04D": "fragments of the ranking data (212 bytes each in the Chenon capture, seven fragments); the copy routines set status from the reply and fill the descriptor and row buffer",
+    "timing": "request subs yield once; the wait subs yield each step until the reply sets status; no timeout",
+    "cleanup": "not re-read on this image; the transfer object is released by its own callbacks (100a33e0, 100a33d0)"
+   },
+   "live_evidence": [
+    "Chenon zone 248 event 10006 with contest status 4: reference menu, 'View the ranking board?' prompt, c2s 0x04B and seven s2c 0x04D fragments in docs/lock-bundle-vw15-paired-observations-20261204.json (B1_chenon; artifacts/vw15-w36/tap-*.json). Kuluu unpaired (kuluu-next-yxn4.50)."
+   ],
+   "not_yet_observed_live": "work outputs after sub 1 and sub 5; title selection; Marshal, Debug Book and Coordinator Moogle request kinds",
+   "next_check": {
+    "route": "talk route: Chenon (zone 248, event 10006) with the contest row at status 4; the map server reads the row at zone load, so restart the map server after the SQL change (vw15 stage_note)",
+    "expected": "Kuluu sends the same 24-byte 0x04B, consumes the 0x04D fragments, and opens a ranking list with the same rows and title",
+    "unrouted": "Marshal, Mhaura Debug Book and Coordinator Moogle: no provider route is known; static-only"
+   },
+   "kuluu_difference": {
+    "status": "different",
+    "reason_class": "needs-fix",
+    "owner": "kuluu-next-yxn4.50",
+    "what": "Kuluu cancels at 0xB3; the reference requests the ranking, waits for 0x04D, writes work and opens the board"
+   }
+  }
+ },
+ "coverage_limits": [
+  "Path stops: 96 at 0xB1 sub 4, 17 indirect-call tables (walked and marked), 22 invalid or data-like bytes, 2 at 0xDA, and 10 single sub cases without a known width (5C/B0, B2/80, 31/xx, 5A/80). The unreached-byte test bounds what these stops could hide.",
+  "0x9D sub 7 tables were walked up to 64 entries until a zero or out-of-range entry; no target hit is reachable only through them.",
+  "Reply-handler field meanings (what the numbers are in play) are not named; only their placement into work is.",
+  "The 0x04D copy routines and the ranking cleanup were taken from the 2026-12-02 doc and re-located by address shift, not re-read in full."
+ ],
+ "open_items": [
+  "Live packet capture of 0x01B/0x059 at Ambleon and 0x058/0x031 at Orechiniel or Ramua (next_check entries).",
+  "0xB1 sub > 2: whether the static paths run and how the dispatcher treats a handler that neither advances nor yields.",
+  "Kuluu opcode_meta 0xC4 width 11 versus 12; 0x60 fixed 6 versus sub-selected widths (no baseline effect).",
+  "The unpacked image on this host differs from the one in the 2026-12-02 doc; data addresses there are 0x11B0 lower.",
+  "Adjutant (0x8C subs 4, 5) and Marshal / Debug Book / Coordinator Moogle (0xB3) have no live route."
+ ]
+}
