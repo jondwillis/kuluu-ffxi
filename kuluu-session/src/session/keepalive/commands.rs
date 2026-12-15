@@ -291,11 +291,23 @@ impl Keepalive<'_> {
                 if kind.action_lock_ms(dat_cast_ms).is_some() {
                     if let Some(c) = &self.cast_in_flight {
                         if std::time::Instant::now() < c.lock_until {
-                            let text = if matches!(kind, crate::state::ActionKind::CastMagic { .. })
-                            {
-                                "Unable to cast spells at this time."
-                            } else {
-                                "You must wait longer to perform that action."
+                            // The reference drops a spell request silently until the
+                            // server's finish arrives, then refuses it while the gauge
+                            // runs; an ability is refused with its own line.
+                            let casting = c.bar.is_some();
+                            let text = match &kind {
+                                crate::state::ActionKind::CastMagic { .. }
+                                    if casting && !c.server_finished =>
+                                {
+                                    return Ok(Flow::Continue);
+                                }
+                                crate::state::ActionKind::CastMagic { .. } => {
+                                    "Unable to cast spells at this time."
+                                }
+                                crate::state::ActionKind::JobAbility { .. } if casting => {
+                                    "Unable to use job ability."
+                                }
+                                _ => "You must wait longer to perform that action.",
                             };
                             let _ = self.event_tx.send(AgentEvent::ChatLine {
                                 line: ChatLine {
@@ -394,6 +406,7 @@ impl Keepalive<'_> {
                     // server echoes MagicStart — see start_self_cast_bar.
                     if let Some(lock_ms) = kind.action_lock_ms(dat_cast_ms) {
                         self.cast_in_flight = Some(CastInFlight {
+                            server_finished: false,
                             lock_until: now + std::time::Duration::from_millis(u64::from(lock_ms)),
                             bar: kind.cast_bar(dat_cast_ms).map(|(name, total_ms)| CastBar {
                                 name,
