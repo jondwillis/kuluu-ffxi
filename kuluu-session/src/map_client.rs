@@ -43,7 +43,8 @@ pub struct MapClient {
 
     pub seed: [u8; 20],
 
-    /// Set once any datagram decodes; stops the login resend task.
+    /// Set once any datagram of the current connection decodes; stops the
+    /// login resend task.
     heard: std::sync::Arc<std::sync::atomic::AtomicBool>,
     login_retry: Option<tokio::task::JoinHandle<()>>,
 }
@@ -193,22 +194,27 @@ impl MapClient {
         Ok(())
     }
 
-    /// True once any datagram from the map server has decoded.
+    /// True once a datagram from the current map server has decoded.
     pub fn login_answered(&self) -> bool {
         self.heard.load(std::sync::atomic::Ordering::Relaxed)
     }
 
-    /// Resend the login datagram with the retry counter at 1 every `period`
-    /// until a datagram decodes or `window` elapses. The server drops every
-    /// other packet from an address it has no session for, so a login that
-    /// reaches the map server before its pending session exists is only
-    /// recovered by this resend; the retail client resends about every 2 s
-    /// for about 60 s (server-side observation, kuluu-next-lg9.18.10).
+    /// Resend the login datagram with the retry word at 1 every `period`, at
+    /// most `resends` times, and stop at the first datagram that decodes.
+    ///
+    /// The server drops every packet but the login from an address it has no
+    /// session for, so a login that reaches the map server before its pending
+    /// session exists is recovered only by this resend. The reference sends
+    /// the login once with the retry word at 0, then resends it with the word
+    /// at 1 about every 2 s, 60 times, at login and at a zone change
+    /// (reference observation, `docs/map-login-retry-observation-20261215.json`).
+    /// [`Self::retarget`] clears the answered state, so each connection
+    /// resends until its own server answers.
     pub fn start_login_retry(
         &mut self,
         args: &BootstrapArgs<'_>,
         period: std::time::Duration,
-        window: std::time::Duration,
+        resends: u32,
     ) -> Result<()> {
         let datagram = build_bootstrap_packet(args, 1)?;
         let socket = self.socket.clone();
@@ -218,12 +224,9 @@ impl MapClient {
             old.abort();
         }
         self.login_retry = Some(tokio::spawn(async move {
-            let deadline = tokio::time::Instant::now() + window;
-            loop {
+            for _ in 0..resends {
                 tokio::time::sleep(period).await;
-                if heard.load(std::sync::atomic::Ordering::Relaxed)
-                    || tokio::time::Instant::now() >= deadline
-                {
+                if heard.load(std::sync::atomic::Ordering::Relaxed) {
                     return;
                 }
                 match socket.send_to(&datagram, server).await {
@@ -343,6 +346,10 @@ impl MapClient {
         if let Some(task) = self.login_retry.take() {
             task.abort();
         }
+        // A late datagram from the old zone fails to decode under the new key,
+        // so only the new server's answer sets this again.
+        self.heard
+            .store(false, std::sync::atomic::Ordering::Relaxed);
         self.server = new_server;
         self.seed = new_seed;
         self.blowfish = derive_blowfish(&new_seed);
@@ -989,7 +996,7 @@ mod tests {
                 .unwrap();
         let period = std::time::Duration::from_millis(40);
         client
-            .start_login_retry(&fixture_args(), period, std::time::Duration::from_secs(30))
+            .start_login_retry(&fixture_args(), period, 60)
             .unwrap();
         let word = framing::FFXI_HEADER_SIZE + 6;
         let mut buf = vec![0u8; 2048];
@@ -1017,7 +1024,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn login_retry_gives_up_after_window() {
+    async fn login_retry_stops_after_its_resend_count() {
         let server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let mut client =
             MapClient::connect_with_local(server.local_addr().unwrap(), [4u8; 20], "0.0.0.0:0")
@@ -1025,16 +1032,62 @@ mod tests {
                 .unwrap();
         let period = std::time::Duration::from_millis(30);
         client
-            .start_login_retry(&fixture_args(), period, period * 5)
+            .start_login_retry(&fixture_args(), period, 5)
             .unwrap();
-        tokio::time::sleep(period * 12).await;
+        tokio::time::timeout(period * 40, client.login_retry.as_mut().unwrap())
+            .await
+            .expect("the resend task ends after its count")
+            .unwrap();
         let mut buf = vec![0u8; 2048];
         let mut count = 0;
         while server.try_recv_from(&mut buf).is_ok() {
             count += 1;
         }
-        assert!((3..=5).contains(&count), "resends within window: {count}");
-        assert!(client.login_retry.as_ref().unwrap().is_finished());
+        assert_eq!(count, 5, "one datagram per resend");
         assert!(!client.login_answered());
+    }
+
+    /// A zone change keeps the socket, and the old server has answered on it.
+    /// The new connection must still resend its login until the new server answers.
+    #[tokio::test]
+    async fn login_retry_resends_again_after_a_zone_change() {
+        let old_server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let new_server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let old_seed = [5u8; 20];
+        let mut client =
+            MapClient::connect_with_local(old_server.local_addr().unwrap(), old_seed, "0.0.0.0:0")
+                .await
+                .unwrap();
+        let local = client.socket.local_addr().unwrap();
+        let old_peer = MapClient::connect_with_local(
+            SocketAddr::from(([127, 0, 0, 1], local.port())),
+            old_seed,
+            "0.0.0.0:0",
+        )
+        .await
+        .unwrap();
+        old_peer.send_encrypted(&[], 1, 0).await.unwrap();
+        client.recv_decrypted().await.unwrap();
+        assert!(client.login_answered());
+
+        client.retarget(new_server.local_addr().unwrap(), [6u8; 20]);
+        assert!(
+            !client.login_answered(),
+            "a new connection starts unanswered"
+        );
+        let period = std::time::Duration::from_millis(30);
+        client
+            .start_login_retry(&fixture_args(), period, 60)
+            .unwrap();
+        let word = framing::FFXI_HEADER_SIZE + 6;
+        let mut buf = vec![0u8; 2048];
+        for _ in 0..2 {
+            let (n, _) = tokio::time::timeout(period * 20, new_server.recv_from(&mut buf))
+                .await
+                .expect("the login is resent to the new server")
+                .unwrap();
+            assert_eq!(n, BOOTSTRAP_DATAGRAM_SIZE);
+            assert_eq!(&buf[word..word + 2], &[1, 0], "retry word");
+        }
     }
 }

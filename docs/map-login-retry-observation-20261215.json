@@ -1,0 +1,26 @@
+{
+ "bead": "kuluu-next-pw0f",
+ "worker": "implement-e684-w18",
+ "date": "2026-12-15",
+ "evidence_class": "reference observation (server side): the pinned reference client's login datagrams as the xi-trial map server logged them",
+ "source": "docker --context xi-trial logs xi-trial-map-1, lines 'recv_parse: 0x00A for charid N from IP:PORT ignored, ... (retry R)' (LSB 73e01519 src/map/map_networking.cpp MapNetworking::recv_parse prints R = GP_CLI_LOGIN unknown00, body offset 6)",
+ "attribution": "Flows with retry 1 dated before 2026-12-08 01:19 UTC are the reference: Kuluu then sent exactly two retry-0 logins and never a retry-1 one (its resend landed in f943303c3, merged 2026-12-08 01:19 UTC). Only Kuluu and the reference log in to xi-trial.",
+ "flows": [
+  {"charid": 7, "from": "192.168.97.1:58817", "start": "12/03/26 08:29:41.892", "datagrams": 53, "retry0": 1, "span_s": 105.5, "median_gap_s": 2.02, "note": "pending session appeared only at 08:31:49; flow ends before 60 resends"},
+  {"charid": 11, "from": "192.168.97.1:53410", "start": "12/03/26 17:10", "datagrams": 61, "retry0": 1, "span_s": 121.3, "median_gap_s": 2.02},
+  {"charid": 9, "from": "192.168.97.1:36909", "start": "12/03/26 22:48", "datagrams": 69, "retry0": 1, "span_s": 138.5, "median_gap_s": 2.02, "note": "longer than 61; may join two attempts"},
+  {"charid": 15, "from": "192.168.97.1:52423", "start": "12/03/26 23:00", "datagrams": 61, "retry0": 1, "span_s": 121.1, "median_gap_s": 1.93},
+  {"charid": 7, "from": "192.168.97.1:35421", "start": "12/05/26 09:26", "datagrams": 61, "retry0": 1, "span_s": 121.3, "median_gap_s": 1.99}
+ ],
+ "zone_change": "12/13/26 06:26:59.8 charid 13 leaves West_Ronfaure; 06:27:03.938 'session for charid 13 moved from 192.168.97.1:60679 to 192.168.97.1:38354 (retry 1)', then zone Southern_San_dOria. The client opened a new local port at the zone change, which Kuluu does not, and its accepted login carried retry 1, so the reference also resends the login at a zone change. The retry-0 datagram of this change left no log line; its fate is not established.",
+ "spec": {
+  "trigger": "the map login (c2s 0x00A, plain datagram) has no decoded server answer",
+  "first_send": "one datagram with the retry word (GP_CLI_LOGIN body offset 6, u16) at 0",
+  "resend": "the same login with the retry word at 1; never 2 or higher across all logged flows; only the word and the MD5 trailer change",
+  "period": "about 2.0 s (gaps 1.6-2.23 s, median 2.02 s)",
+  "count": "60 resends after the first send (61 datagrams over about 121 s) when nothing answers",
+  "stop": "the server answers; otherwise after the 60th resend",
+  "scope": "login and zone change (each new map connection)"
+ },
+ "not_established": "Whether the reference also resends unacknowledged encrypted subpackets in general. The login retry is separate from any such rule: it sends a plain datagram before any session key exists, and it changes the retry word, so it is not a byte-for-byte resend of a queued packet."
+}

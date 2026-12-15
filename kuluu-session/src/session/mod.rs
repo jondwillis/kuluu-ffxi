@@ -579,10 +579,11 @@ pub async fn run(
     }
 }
 
-/// Retail resends the login about every 2 s for about 60 s when the map
-/// server has not answered (server-side observation, kuluu-next-lg9.18.10).
+/// The reference resends an unanswered login about every 2 s, 60 times
+/// (reference observation, `docs/map-login-retry-observation-20261215.json`).
+/// The keepalive loop's silence timeout can end the session first.
 const LOGIN_RETRY_PERIOD: std::time::Duration = std::time::Duration::from_secs(2);
-const LOGIN_RETRY_WINDOW: std::time::Duration = std::time::Duration::from_secs(60);
+const LOGIN_RESENDS: u32 = 60;
 
 /// What one map connection starts from.
 struct MapSessionArgs<'a> {
@@ -615,10 +616,9 @@ async fn run_map_session(
         spell_table,
         spell_metadata,
     } = args;
+    // The resend task owns every later copy of the login, as in the reference.
     map.send_bootstrap(bootstrap).await?;
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-    map.send_bootstrap(bootstrap).await?;
-    map.start_login_retry(bootstrap, LOGIN_RETRY_PERIOD, LOGIN_RETRY_WINDOW)?;
+    map.start_login_retry(bootstrap, LOGIN_RETRY_PERIOD, LOGIN_RESENDS)?;
 
     if iteration == 1 {
         let _ = event_tx.send(AgentEvent::Connected {
