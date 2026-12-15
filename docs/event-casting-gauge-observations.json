@@ -1,0 +1,143 @@
+{
+  "schema": "event-casting-gauge-observations/1",
+  "date": "2026-12-15",
+  "actor": "implement-9e1d-w12",
+  "bead": "kuluu-next-f6s0.18.1",
+  "label": "static research of the pinned reference image and the pinned game DATs; no client or server was launched",
+  "identity": {
+    "host": "JonathaMini8044.lan (Mac mini)",
+    "reference": {
+      "root": "reference/xi-on-anything",
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "local_changes": "one untracked file named '1' at the submodule root; no tracked changes",
+      "generated_build_json": {
+        "build": "2026-11-02",
+        "game": "build/game-installs/30261102_0"
+      },
+      "unpacked_image": "generated/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+    },
+    "game": {
+      "install": "build/game-installs/30261102_0",
+      "version": "30261102_0"
+    },
+    "kuluu": "main d9343d890c8754c4f3345152357f528b3a354747 (ffxi-event/src/vm.rs, ffxi-event/src/opcode_meta.rs, kuluu-render/src/hud/preparation_gauge.rs, kuluu-render/src/hud/casting_time_pane.rs)",
+    "prior_artifact": "artifacts/spell-preparation-lifecycle-20261108 is not in the shared artifact index (artifact_store fetch refused); this research re-derived the opcode identities from the generated C."
+  },
+  "method": {
+    "handler_reading": "Read the event VM dispatcher, the window-family handler and its sub table, the shared Casting Time pane object, its initializer, per-update and draw routines, and every other initializer, remover and reader of that object in the generated C. Addresses stay in build/implement-9e1d-w12/addresses.json (not in Git).",
+    "dat_layout_contract": "Same event DAT layout and file-id mapping as docs/event-vm-query-opcodes-observations-implement-9e1d-w9-20261215.json (ffxi-dat/src/event_dat.rs).",
+    "scan": "Control-flow walk from every event entry of all 299 zone event DATs (209,146 entries), with the w9 width table and jump rules. Targets: opcode 0xB4 subs 0x07, 0x08, 0x09 (Casting Time pane) and, for contrast, subs 0x0A, 0x0B, 0x0C (separate event timer pane).",
+    "unreached_bytes": "Raw 0xB4 0x07..0x09 byte pairs in bytes no walk covers were listed, then each unreached run was decoded linearly from its first byte (w9 strict test).",
+    "non_zone_files": "Every other resolvable DAT whose header and block sizes form an event table (35 files) was parsed and walked the same way.",
+    "scratch": "build/implement-9e1d-w12/ (tools/*.py, scan.json sha256 791bfe5c2b7b43919a976dc163e269634a42c26dbc2736879c83fc4cf8bfd4e6, orphans.json, strict.json, nonzone.json, addresses.json); not in Git"
+  },
+  "findings": {
+    "opcodes": [
+      {
+        "opcode": "0xB4 sub 0x07",
+        "role": "initialize the shared Casting Time pane in kind 4",
+        "operands": "+2 u16 value operand (budget), resolved by the same work/reference resolver as other value operands (Kuluu getworkofs). Width 4.",
+        "behavior": "If the Casting Time pane is already open, nothing happens and the operand is not read. Otherwise the shared gauge state is set to kind 4, total and remaining both equal the budget (a negative budget becomes 0), and the pane is opened.",
+        "units": "Game-clock units, 60 per second at normal speed scale. The budget is used directly; spell and item budgets are their DAT values times 20 in the same units."
+      },
+      {
+        "opcode": "0xB4 sub 0x08",
+        "role": "remove the Casting Time pane",
+        "operands": "none. Width 2.",
+        "behavior": "Closes the pane by name, whatever kind or owner opened it. The stored kind, total and remaining are left as they were."
+      },
+      {
+        "opcode": "0xB4 sub 0x09",
+        "role": "read remaining gauge units",
+        "operands": "+2 u16 destination operand (Kuluu setworkofs target). Width 4.",
+        "behavior": "If the pane is open, writes the remaining units truncated toward zero to the destination. If the pane is not open, writes 0. The read ignores the kind, so it also returns a spell or item gauge's remaining units."
+      }
+    ],
+    "common": [
+      "All three subs, like every other 0xB4 sub, set the VM yield flag after the advance: the task's pass ends and the next instruction runs on a later update.",
+      "Subs 0x0A, 0x0B and 0x0C are the same three operations on a separate event timer pane with its own state object. They do not touch the Casting Time pane."
+    ],
+    "kind4_presentation": [
+      "Each update: if remaining is 0 or less at the start, the pane is closed. Otherwise the clock factor is subtracted, remaining clamps at 0, and fraction = (total - remaining) / total. This is the same update for every kind.",
+      "Kinds 0 to 3 draw the filling track and the whole percent. Kind 4 draws neither. It draws one decimal number, remaining divided by 60 and truncated, in the percent area of the same pane frame. So it is a whole-seconds countdown.",
+      "Example: budget 600 shows 10 for the frame before the first decrement, then 9 down to 0, and the pane closes on the update after remaining reaches 0.",
+      "A budget of 0 opens the pane showing 0 and closes it on the first update.",
+      "Kinds in use in this image: 0 spell, 1 item, 4 script. No initializer passes 2 or 3. Kinds outside 0 to 4 would draw no readout."
+    ],
+    "ownership_interactions": [
+      "Script start while a spell or item gauge is open: no effect. The spell or item gauge keeps its kind, budget and progress.",
+      "Spell or item start while a script gauge is open: the spell or item initializer overwrites kind, total and remaining and reopens the same pane, so the readout switches to track and percent. There is no check of the previous owner.",
+      "Script removal closes a spell or item pane. Received spell-end and item-end handling close a script pane. All removals are by pane name with no owner check.",
+      "Script query returns the remaining units of whichever owner holds the pane, or 0 when it is closed.",
+      "A local action command that opens the skill/spell target menu is refused while the pane is open, for any kind, including kind 4.",
+      "A separate local command branch tests for an open pane of item kind only. A kind-4 pane does not satisfy it. The user-visible role of that branch is not identified.",
+      "Event end, actor-task loss and zone change do not call the Casting Time removal from the event VM. Whether general menu teardown closes the pane on zone change was not read."
+    ],
+    "reachability": {
+      "result": "No event in game 30261102_0 reaches 0xB4 subs 0x07, 0x08 or 0x09.",
+      "walked": "0 hits on walked paths in 299 zone event DATs (209,146 entries) and 0 in the 35 other event-table DATs.",
+      "unreached_bytes": "17 raw byte pairs lie in unreached bytes (zones 166, 243, 256, 280). None lies in a linearly decodable run; all are table or operand bytes. Strict candidates: 0.",
+      "contrast": "The event timer subs 0x0A to 0x0C are reachable in 16 zones (master blocks, Game Table actors and others), so the walk does reach this opcode family.",
+      "server_route": "The server sends only an event number and parameters. Neither `!cs` nor an NPC trigger can add bytecode, so no GM input reaches these subs with shipped data."
+    }
+  },
+  "ranked_sites": [
+    {
+      "rank": 1,
+      "route": "Patched event DAT copy outside Git (asset edit)",
+      "site": "Zone 241 master block (actor 0x7ffffff0), event 31, whose shipped body is a single END. Append a short program to that block and point the event 31 entry at it. Fallback host: zone 230 master event 724 (straight-line, ends with 0x21).",
+      "input": "`!zone 241`, then bare `!cs 31 <budget> <wait>`",
+      "ease": "One GM command after the patch; needs a user decision on asset-edit witnesses and an untested check that the reference accepts a patched event DAT.",
+      "fidelity_note": "Runs the original handlers with bytes no shipped event contains. It shows handler behavior, not shipped content behavior."
+    },
+    {
+      "rank": 2,
+      "route": "Shipped content",
+      "site": "none",
+      "input": "none",
+      "ease": "Not reachable: no shipped event uses these subs."
+    }
+  ],
+  "kuluu_comparison": [
+    {
+      "item": "0xB4 subs 0x07 and 0x08",
+      "kuluu": "Widths 4 and 2 match. Both advance with no effect. No event provider publishes PreparationGauge inputs.",
+      "reason_class": "undecided",
+      "note": "Dormant in shipped content, so no baseline parity row can observe it. Implement only after the patched-DAT check and a decision on dormant opcodes."
+    },
+    {
+      "item": "0xB4 sub 0x09",
+      "kuluu": "Advances 4 without writing the destination. The reference writes 0 when no pane is open, or the remaining units.",
+      "reason_class": "needs-fix",
+      "note": "VM state differs even without a pane (stale variable instead of 0). Dormant in shipped content; low priority."
+    },
+    {
+      "item": "Yield after every 0xB4 sub",
+      "kuluu": "The sub-dispatched family arm advances and keeps running in the same pass.",
+      "reason_class": "needs-fix",
+      "note": "Already tracked by kuluu-next-dwfc.3.10, which names the 0xB4 sub table."
+    },
+    {
+      "item": "Kind-4 seconds readout",
+      "kuluu": "The Casting Time pane has one presentation: caption, track and percent. There is no kind input and no seconds readout.",
+      "reason_class": "undecided",
+      "note": "Needed only if script control is implemented."
+    },
+    {
+      "item": "Ownership and removal",
+      "kuluu": "PreparationEvent::End removes only the matching action; Begin with a newer action replaces the sample. The reference removes by pane name with no owner check, and a script start yields to any open pane.",
+      "reason_class": "undecided",
+      "note": "A script provider would need: script Begin ignored while any action is active; script removal ending any active action; spell or item Begin replacing a script action. Record this arbitration before any implementation."
+    }
+  ],
+  "coverage_limits": [
+    "Walk stops (96 at 0xB1 sub 4, 17 indirect tables, a few invalid or unknown-width bytes) are bounded by the unreached-byte strict test, as in w9.",
+    "The kind-4 pane frame caption was not read; the draw routine adds only the number, so the caption comes from the shared frame resource.",
+    "The open-pane test may or may not treat a pane in its closing transition as open.",
+    "Re-initializing an already open pane reuses the open instance through the generic menu opener; its exact re-show effects were not read."
+  ],
+  "open_items": [
+    "Live patched-DAT check (Bead Next check) for kind-4 visibility, countdown, query value, removal, spell arbitration and event-end or zone cleanup.",
+    "User decision: accept a patched event DAT as a witness for dormant opcodes, or score these subs by handler reading only."
+  ]
+}
