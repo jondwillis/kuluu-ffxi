@@ -132,7 +132,9 @@ impl MeritEntry {
             return Err(DecodeError::Truncated(need, body.len()));
         }
         Ok(body[MERIT_ENTRIES..need]
-            .chunks_exact(MERIT_ENTRY_BYTES)
+            .as_chunks::<MERIT_ENTRY_BYTES>()
+            .0
+            .iter()
             .map(|entry| Self {
                 id: u16::from_le_bytes([entry[0], entry[1]]),
                 next_cost: entry[2],
