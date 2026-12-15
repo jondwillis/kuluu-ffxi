@@ -24,7 +24,7 @@
    "bead": "kuluu-next-18or",
    "evidence": "docs/player-trade-stack-observations-20261122.json",
    "reason_class": "needs-fix",
-   "reason": "The reference hides its compass and target panel during the trade. Kuluu retains both and its ground ring.",
+   "reason": "The reference hides its compass and target panel during the trade. Kuluu now hides the target panel (2026-12-14, kuluu-next-f6s0.29.1) but still draws the compass and its ground ring.",
    "identity": "november"
   },
   {
@@ -93,11 +93,10 @@
   {
    "family": "trade",
    "scenario": "Trade item list: Left/Right paging, stack counts and scroll bar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference trade item list pages with Left/Right and draws stack counts and a scroll bar; Kuluu ignores Left/Right and shows neither.",
+   "evidence": "build/implement-6f5f-w69/obs (a2, pg, h1, q, e; ref and Kuluu pairs), local LSB slot 1, Southern San d'Oria NPC Aravoge trade, Surveyref/Surveynat, 2026-12-14, kuluu-next-f6s0.29.1 commit f18e92289",
+   "reason": "Paired 2026-12-14: stack counts and scroll bar on both; Right pages the window and puts the cursor on the new top row; the last page puts it on the bottom row; Escape from the count keeps the window.",
    "identity": "november"
   },
   {
@@ -167,12 +166,11 @@
   {
    "family": "trade",
    "scenario": "Trade with a Logging Point: quantity control replaces Current Gil",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "docs/logging-trade-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference replaces the Current Gil block with quantity controls. Kuluu leaves the gil label and value visible under that control."
+   "evidence": "build/implement-6f5f-w69/obs (a2, pg, h1, q, e; ref and Kuluu pairs), local LSB slot 1, Southern San d'Oria NPC Aravoge trade, Surveyref/Surveynat, 2026-12-14, kuluu-next-f6s0.29.1 commit f18e92289",
+   "reason": "Paired 2026-12-14 on an NPC trade (the Logging Point was not spawned on the local server): the count control replaces the Current Gil box on both and Escape restores the Current Gil box."
   },
   {
    "family": "trade",
