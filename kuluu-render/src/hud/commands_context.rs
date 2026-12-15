@@ -5,6 +5,10 @@ use crate::input_mode::{EngagedActionMenuToken, WorldCommandsEntry};
 /// The reach of the rows that act on a nearby target.
 pub const NPC_INTERACT_YALMS: f32 = 6.0;
 
+/// Reach of a door-look object, which covers doors and the lift levers. The
+/// reference pulled the Fort Ghelsba lever at 3.9 yalms and refused it at 4.1.
+pub const DOOR_INTERACT_YALMS: f32 = 4.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CommandsTargetKind {
     /// No target, or one that adds no rows, such as a pet.
@@ -72,7 +76,12 @@ impl CommandsContext {
                 };
                 let here = snapshot.self_pos.pos;
                 let (dx, dy, dz) = (e.pos.x - here.x, e.pos.y - here.y, e.pos.z - here.z);
-                let reach = NPC_INTERACT_YALMS * NPC_INTERACT_YALMS;
+                let yalms = if kind == CommandsTargetKind::Door {
+                    DOOR_INTERACT_YALMS
+                } else {
+                    NPC_INTERACT_YALMS
+                };
+                let reach = yalms * yalms;
                 (kind, dx * dx + dy * dy + dz * dz <= reach)
             }
             None => (CommandsTargetKind::None, false),

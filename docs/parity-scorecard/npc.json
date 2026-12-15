@@ -232,11 +232,9 @@
   {
    "family": "npc",
    "scenario": "Palborough lever: direct prompt and Target box suppression",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.6",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-e",
-   "reason_class": "needs-fix",
-   "reason": "Reference Enter on a lever opens 'Pull lever?' at once with no target box; Kuluu first opens a one-row 'Open' action menu and shows the lever with an HP bar.",
+   "evidence": "One Enter opens 'Pull lever?' with no Target box in both clients (Kuluu target released, dialog mode). Paired 2026-12-15 on local slot 0, reference 4cb22de baseline vs Kuluu worktree build. Evidence: docs/lever-direct-prompt-reach-paired-observations-20261215.json",
    "identity": "november"
   },
   {

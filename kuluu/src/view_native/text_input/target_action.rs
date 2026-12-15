@@ -229,7 +229,7 @@ mod tests {
             });
             e
         };
-        let scene = scene(vec![door(8, 2.0), door(9, 40.0)]);
+        let scene = scene(vec![door(8, 2.0), door(9, 40.0), door(10, 5.0)]);
         let (next, sent) = confirm(&scene, Some(8), false);
         assert!(next.is_none());
         assert!(matches!(
@@ -241,6 +241,10 @@ mod tests {
             })
         ));
         let (next, sent) = confirm(&scene, Some(9), false);
+        assert!(next.is_none() && sent.is_none());
+        // The reference refused a lever at 4.1 yalms: a door-look object has a
+        // shorter reach than an NPC.
+        let (next, sent) = confirm(&scene, Some(10), false);
         assert!(next.is_none() && sent.is_none());
     }
 
