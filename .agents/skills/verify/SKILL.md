@@ -287,6 +287,11 @@ It logs, under target `perf`, the source lines that change image, mesh, and UI l
 Measure CPU and energy on a `--release` build, and on the reference's optimized build. The dev profile adds about 20% CPU.
 Compare variants in alternating runs of one binary. Baseline CPU on one scene can drift by 10 points over a session.
 
+### Reference coverage opt-in
+
+Add `--coverage` to `run-reference.py` to run the coverage build and write a per-trial dump under `build/coverage/<build-id>/`.
+Stop the client with `stop_client.py --reference-port`; see [reference coverage](../../../docs/ref-coverage.md).
+
 ### Host capacity
 
 `scripts/run-client.py` and `scripts/run-reference.py` call `scripts/host_capacity.py` before they start a client.

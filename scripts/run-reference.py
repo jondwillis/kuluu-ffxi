@@ -10,9 +10,10 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 from host_capacity import admit
-from checkout_root import link_beads, resolve
+from checkout_root import link_beads, main_checkout, resolve
 from stale_session import prepare_login
 from focus_cue import hold
 from launch_focus import keep_user_focus
@@ -399,6 +400,26 @@ def supervise_silent_audio(command, manifest_path, startup_seconds=60.0):
         os.close(master)
 
 
+def coverage_setup(root, baseline, actor, now=None):
+    """Select the coverage build under the main checkout; return (tree, XI_COV_* environment).
+
+    Raises ValueError when the build is missing or its identity differs from the baseline pin and game.
+    """
+    main = main_checkout(root)
+    build_id = f"cov-{baseline['source_commit'][:7]}-{baseline['game_version']}"
+    tree = main / 'build/coverage/tree'
+    app = tree / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+    if not app.is_file():
+        raise ValueError(f'no coverage build at {tree}; run scripts/ref_coverage.py recipe --run (docs/ref-coverage.md).')
+    out_dir = main / 'build/coverage' / build_id
+    if not out_dir.is_dir():
+        raise ValueError(f'coverage build id {build_id} (baseline pin and game) has no {out_dir}; '
+                         'rebuild the coverage tree for the selected baseline.')
+    stamp = time.strftime('%Y%m%dT%H%M%S', time.gmtime(now))
+    trial = f"{re.sub(r'[^A-Za-z0-9_.-]', '_', actor) or 'trial'}-{stamp}-{os.getpid()}"
+    return tree, {'XI_COV_OUT': str(out_dir / f'{trial}.txt'), 'XI_COV_BUILD': build_id}
+
+
 def parse_ports(parser, text):
     ports = text.split(',')
     if len(ports) != 3 or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -450,6 +471,9 @@ def main():
                     help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json '
                          'when that tree exists, else reference/xi-on-anything). '
                          'An instrumented worktree can run here while another client keeps the submodule app.')
+    ap.add_argument('--coverage', action='store_true', default=os.environ.get('XI_COVERAGE') == '1',
+                    help='Run the coverage build (build/coverage/tree of the main checkout) and write a per-trial dump '
+                         '(XI_COVERAGE=1 also enables it). See docs/ref-coverage.md.')
     ap.add_argument('--pol-status', choices=('stdio',), default=None,
                     help='Pass --pol-status stdio for scripts/pol_stub.py run. Needs a host that keeps game hosts '
                          'on --server with a session; the pinned host sends the lobby to ffxi00.pol.com by DNS.')
@@ -457,6 +481,15 @@ def main():
                     help='UI resolution, WIDTHxHEIGHT (registry 0037/0038; default: the window size).')
     args = ap.parse_args()
     args.game = args.game.resolve()
+    if args.coverage:
+        if '--reference-root' in sys.argv[1:] or os.environ.get('XI_REFERENCE_ROOT'):
+            ap.error('--coverage selects the reference root itself; drop --reference-root and XI_REFERENCE_ROOT.')
+        try:
+            args.reference_root, coverage_env = coverage_setup(ROOT, baseline, os.environ.get('BEADS_ACTOR', ''))
+        except ValueError as error:
+            ap.error(str(error))
+        os.environ.update(coverage_env)
+        print(f"coverage dump: {coverage_env['XI_COV_OUT']}", file=sys.stderr)
     ref = args.reference_root.resolve()
     data = ref / 'build/milestone-evidence'
     try:
