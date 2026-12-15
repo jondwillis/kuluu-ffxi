@@ -134,7 +134,8 @@ mod tests {
             })
             .unwrap();
         let mut dots = world.query::<(&MapPlacedMarker, &BackgroundGradient)>();
-        assert_eq!(dots.iter(&world).count(), MARKER_SLOTS);
+        // The user slots, then one dot for each event landmark slot.
+        assert_eq!(dots.iter(&world).count(), MARKER_SLOTS + MARKER_SLOT_ROWS);
         for (marker, body) in dots.iter(&world) {
             let Gradient::Linear(fill) = &body.0[0] else {
                 panic!("expected a shaded marker body");
