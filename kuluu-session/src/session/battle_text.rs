@@ -1656,6 +1656,11 @@ pub(super) fn substitute_battle_placeholders(
         s = s.replace("<status>", &name);
     }
 
+    if matches!(message_num, 380 | 381) {
+        s = s.replace("<merit>", &merit_name(data1));
+        s = s.replace("<level>", &data2.to_string());
+    }
+
     if message_num == 253 {
         s = replace_marker_nth(&s, '#', 0, &data2.to_string());
         s = replace_marker_nth(&s, '#', 0, &data1.to_string());
@@ -1670,6 +1675,16 @@ pub(super) fn substitute_battle_placeholders(
     };
     s = replace_marker_all(&s, 'X', &x_value);
     s
+}
+
+/// The category a merit message names, from the half-id in its first parameter.
+fn merit_name(half_id: u32) -> String {
+    match half_id {
+        0x20 => "Max HP".to_owned(),
+        0x21 => "Max MP".to_owned(),
+        0x22 => "Maximum Merit Points".to_owned(),
+        other => format!("merit #{other}"),
+    }
 }
 
 pub(super) fn format_decimal_tenths(tenths: u32) -> String {

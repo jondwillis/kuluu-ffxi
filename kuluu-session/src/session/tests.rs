@@ -10045,3 +10045,21 @@ fn a_zone_in_event_waits_for_the_viewer_only_when_one_is_attached() {
     );
     assert!(!hold_zone_in_event(Some(&event), true, false, &mut since));
 }
+
+#[test]
+fn substitute_merit_message_names_category_and_level() {
+    let s = substitute_battle_placeholders(
+        "Your <merit> modification has risen to level <level>.",
+        BattleNames {
+            cas: "cas",
+            tar: "tar",
+            cas_articleless: false,
+            tar_articleless: false,
+        },
+        0x20,
+        1,
+        380,
+        None,
+    );
+    assert_eq!(s, "Your Max HP modification has risen to level 1.");
+}
