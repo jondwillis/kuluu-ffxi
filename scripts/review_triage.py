@@ -114,23 +114,39 @@ def units(base, head):
     for sha in commits(base, head):
         message = git("show", "-s", "--format=%B", sha)
         key = owner.get(sha) or bead_of(message) or sha
-        unit = grouped.setdefault(key, {"key": key, "commits": [], "files": {}, "unsafe": False})
+        unit = grouped.setdefault(key, {"key": key, "commits": [], "names": [], "files": {}, "unsafe": False})
         unit["commits"].append(sha)
+        # Every key the commit can have had: its worker, its Bead, or itself.
+        unit["names"].append(sorted({n for n in (owner.get(sha), bead_of(message), sha) if n}))
         for path, lines in numstat(sha):
             unit["files"][path] = unit["files"].get(path, 0) + lines
         unit["unsafe"] = unit["unsafe"] or any(UNSAFE.match(l) for l in git("show", "--format=", sha).splitlines())
     result = []
     for unit in grouped.values():
         depth, reasons, rust = classify(list(unit["files"].items()), unit["unsafe"])
-        result.append({"key": unit["key"], "commits": unit["commits"], "depth": depth,
-                       "reasons": reasons, "rust_lines": rust, "files": len(unit["files"])})
+        result.append({"key": unit["key"], "commits": unit["commits"], "names": unit["names"],
+                       "depth": depth, "reasons": reasons, "rust_lines": rust,
+                       "files": len(unit["files"])})
     return result
 
 
 def reviewed(text):
-    """Keys of the units that have a quick or deep review row in the ledger."""
-    return {row["unit"] for row in review_ledger.rows(text)
-            if row.get("depth") in ("quick", "deep") and row.get("unit")}
+    """Keys and commits of the units that have a quick or deep review row in the ledger."""
+    done = set()
+    for row in review_ledger.rows(text):
+        if row.get("depth") in ("quick", "deep") and row.get("unit"):
+            done.add(row["unit"])
+            done.update(row.get("commits", []))
+    return done
+
+
+def is_reviewed(unit, done):
+    """True when each commit of the unit was reviewed under one of its keys.
+
+    The grouping rules can change, so a commit counts as reviewed when its worker,
+    its Bead or its own hash names a reviewed unit.
+    """
+    return unit["key"] in done or all(any(n in done for n in names) for names in unit["names"])
 
 
 def spent(text, now):
@@ -178,7 +194,9 @@ def main():
     base = args.base or review_ledger.last_head(text)
     done = reviewed(text)
     every = units(base, args.head)
-    found = [unit for unit in every if unit["key"] not in done]
+    found = [unit for unit in every if not is_reviewed(unit, done)]
+    for unit in found:
+        del unit["names"]
     day, week = spent(text, now)
     left = budget(found, args.day_cap - day, args.week_cap - week)
     head = git("rev-parse", args.head).strip()

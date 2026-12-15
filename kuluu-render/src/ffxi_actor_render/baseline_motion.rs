@@ -106,6 +106,14 @@ pub(super) fn request_baseline_motion(
 ) {
     let selection = select_motion(actor, elapsed_frames, animation_locked, name);
     step_weapon_holds(actor, elapsed_frames);
+    let action = actor
+        .action
+        .as_ref()
+        .filter(|action| action.clip_id == selection.id);
+    // An action's authored rate holds on every frame, not only on the frame it is asked for.
+    let paced = action
+        .and_then(|action| action.authored_rate)
+        .unwrap_or_else(|| selection_speed(&selection, &actor.inputs));
     let speed = selection_speed(&selection, &actor.inputs);
     let key = (selection.id, selection.use_battle);
     let Some(prepared) = actor.prepared_motion.as_mut() else {
@@ -115,14 +123,10 @@ pub(super) fn request_baseline_motion(
     if state.requested == Some(key) {
         for &node in &state.nodes {
             // A retired node has nothing left to pace.
-            let _ = prepared.queue.set_speed(node, speed);
+            let _ = prepared.queue.set_speed(node, paced);
         }
         return;
     }
-    let action = actor
-        .action
-        .as_ref()
-        .filter(|action| action.clip_id == selection.id);
     let request = selection_request(&selection, action, speed);
     ResourceSet::refresh(&mut state.own, &actor.animations);
     ResourceSet::refresh(&mut state.battle, &actor.battle_clips);

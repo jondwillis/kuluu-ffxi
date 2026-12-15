@@ -2577,12 +2577,6 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
     out
 }
 
-/// Attribute a VM frame to its speaker for the dialog header and chat. The
-/// speaker's name is the one an event script last gave that actor (0xB5 case
-/// 0), else the entity's own name. A speakerless frame (retail's no-speaker
-/// lines) stays blank. An unresolvable index prints "???", retail's
-/// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
-/// kuluu-next-yxn4.13 notes).
 /// Publish one sent event step as the session tick does: cues, queued dialogs,
 /// a dismissed frame, then the step's frame or end.
 fn publish_event_step(
@@ -2639,6 +2633,12 @@ fn publish_event_step(
     }
 }
 
+/// Attribute a VM frame to its speaker for the dialog header and chat. The
+/// speaker's name is the one an event script last gave that actor (0xB5 case
+/// 0), else the entity's own name. A speakerless frame (retail's no-speaker
+/// lines) stays blank. An unresolvable index prints "???", retail's
+/// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
+/// kuluu-next-yxn4.13 notes).
 fn attribute_event_speaker(
     dialog: &mut crate::state::DialogState,
     cutscene: &crate::event_dialog::CutsceneScope,

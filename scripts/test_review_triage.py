@@ -79,6 +79,16 @@ class BudgetTests(unittest.TestCase):
                '{"time":"2026-12-12T20:00:00+00:00","cost_usd":0,"unit":"run","depth":"none"}\n'
         self.assertEqual(triage.reviewed(text), {"a", "b"})
 
+    def test_a_commit_reviewed_under_an_older_key_counts_as_reviewed(self):
+        unit = {"key": "impl-w3", "names": [["bead-a", "impl-w3", "s1"], ["impl-w3", "s2"]]}
+        self.assertFalse(triage.is_reviewed(unit, {"bead-a"}))
+        self.assertTrue(triage.is_reviewed(unit, {"bead-a", "s2"}))
+        self.assertTrue(triage.is_reviewed(unit, {"impl-w3"}))
+
+    def test_reviewed_rows_add_their_commits(self):
+        text = '{"time":"2026-12-12T20:00:00+00:00","cost_usd":3.5,"unit":"a","depth":"deep","commits":["s1"]}\n'
+        self.assertEqual(triage.reviewed(text), {"a", "s1"})
+
     def test_a_ledger_time_without_an_offset_counts_as_utc(self):
         now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
         self.assertEqual(triage.spent('{"time":"2026-12-12T19:00:00","cost_usd":3}\n', now), (3.0, 3.0))

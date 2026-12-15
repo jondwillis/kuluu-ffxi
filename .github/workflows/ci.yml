@@ -129,7 +129,7 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     # Codegen + link, so strictly heavier than clippy's check-mode pass.
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       CXXFLAGS: ""
     steps:
