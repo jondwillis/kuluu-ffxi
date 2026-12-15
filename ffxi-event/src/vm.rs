@@ -995,6 +995,12 @@ pub struct EventVm {
     dispatch_gate: DispatchGate,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
+    /// A 0x45 scheduler (or a twin) ran earlier in this update's run.
+    /// Reference observation (docs/event-wait-arm-after-scheduler-20261215.json):
+    /// a 0x1C WAIT armed in the same run after a 0x45 already reads two frame
+    /// deltas less than its operand; one armed after any other opcode reads one.
+    /// The reference mechanism behind the second delta is not identified yet.
+    scheduler_started_in_run: bool,
     update_yielded: bool,
     /// Transport payload metadata; the shared SENDTAG marker owns its instruction gate.
     pending_ack: Option<PendingTag>,
@@ -1388,6 +1394,7 @@ impl EventVm {
             dispatch_gate: DispatchGate::Open,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
+            scheduler_started_in_run: false,
             update_yielded: false,
             pending_ack: None,
             a7_result: 0,
@@ -2169,7 +2176,12 @@ impl EventVm {
             remaining = initial(self);
         }
         if let Some(elapsed) = self.step_elapsed.take() {
-            remaining -= elapsed * WAIT_UNITS_PER_SEC;
+            let deltas = if self.scheduler_started_in_run {
+                2.0
+            } else {
+                1.0
+            };
+            remaining -= elapsed * WAIT_UNITS_PER_SEC * deltas;
         }
         self.set_task_wait_remaining(remaining);
         self.update_yielded = true;
@@ -2654,6 +2666,7 @@ impl EventVm {
         self.pending_action_starts.clear();
         self.pending_move_starts.clear();
         self.parked_on_request = false;
+        self.scheduler_started_in_run = false;
         if self.finished {
             return self.finish_result();
         }
@@ -3347,6 +3360,7 @@ impl EventVm {
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
+                    self.scheduler_started_in_run = true;
                     self.advance(op);
                 }
                 // The 0x45 twins: the same helper and layout, but each on its
@@ -3368,6 +3382,7 @@ impl EventVm {
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
+                    self.scheduler_started_in_run = true;
                     self.advance(op);
                 }
                 // The end-scheduler family: kill the tag-named action on
@@ -7504,6 +7519,31 @@ mod tests {
         o.extend_from_slice(&tag);
         o.extend_from_slice(&[0x01, 0x80]);
         o
+    }
+
+    /// Zone 230 event 821 arms both 0x1C waits after a 0x45, and the reference
+    /// releases each one a frame sooner than a wait armed after another opcode
+    /// (docs/event-wait-arm-after-scheduler-20261215.json). With half-second
+    /// updates, a one-second wait then ends an update sooner.
+    #[test]
+    fn a_wait_armed_after_a_scheduler_in_the_same_run_counts_one_more_update() {
+        let updates_to_finish = |mut e: EventVm| {
+            (1..=8)
+                .find(|_| {
+                    e.tick(0.5);
+                    e.step() == StepResult::Done
+                })
+                .expect("the wait ends")
+        };
+        let one_second = WAIT_UNITS_PER_SEC as u32;
+        let plain = vm(vec![OP_WAIT, 0x00, 0x80, OP_END], vec![one_second]);
+        let mut script = vec![OP_LOADEVENTSCHEDULER2];
+        script.extend(fade_operands(*b"s220"));
+        script.extend([OP_WAIT, 0x02, 0x80, OP_END]);
+        let after_scheduler = vm(script, vec![200, 0, one_second]);
+
+        assert_eq!(updates_to_finish(plain), 4, "arm, hold, release, end");
+        assert_eq!(updates_to_finish(after_scheduler), 3, "arm, release, end");
     }
 
     /// Guard for the emitter/matcher contract: 0x45's tag operand is four raw

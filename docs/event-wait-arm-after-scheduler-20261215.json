@@ -1,0 +1,43 @@
+{
+ "id": "event-wait-arm-after-scheduler-20261215",
+ "beads": ["kuluu-next-f6s0.18.11.13", "kuluu-next-f6s0.18.14"],
+ "author": "implement-e684-w26",
+ "date": "2026-12-15",
+ "pin": "reference 4cb22de1, game 30261102_0, identity november",
+ "host": "MacBookPro.lan, local server slot 1 (ports 57441, 57440, 57011, 57012)",
+ "fixture": "Reference Shadecheck (charid 7) and Kuluu Shadenative (charid 8), zone 230 at (-2.7, 0, -101.5), gmlevel 5, `!addquest 3 92`, `!setquestvar <Name> 3 92 Prog 2` before each talk to Hantileon (index 274). `!cs 22` for event 22. Cold talks re-zone with `!pos -2.7 0 -101.5 230` first.",
+ "method": "Reference: control-port Lua frame hook recording, for each event-flagged actor, the VM exec pointer, opcode, thread list and the selected thread's wait remainder (VM +0x3c + 32 * selected thread), plus the frames of s2c 0x032 and 0x00E (with the entity index) and the menu name. Frames count from the frame that receives 0x032. Kuluu: RUST_LOG event_trace=trace step lines (main VM park and exec pointer, child scene task steps); frames are seconds since the 0x032 receipt divided by 33.33 ms, so an opcode run in update k after the receipt shows as f(k-1) to f(k).",
+ "bytecode": {
+  "event_821": {"47916": "0x45 scheduler 's220'", "47933": "0x1C WAIT 60 units (ref 0x801E)", "47936": "0x45 scheduler 'fdi1'", "47953": "0x1C WAIT 60 units", "47956": "0x66 motion 'tlk0' for 0x010E6112", "47971": "0x2B"},
+  "event_22": {"2700": "0x76", "2705": "0x97", "2710": "0x1C WAIT 60 units", "2996": "0x45 'ovl1'", "3013": "0x45 'w004'", "3030": "0x1C WAIT 20 units (ref 0x8042)", "3041": "0x2B", "3049": "0x28 priority 3, target 0x010E605F, tag 0x0A", "3063": "0x23 message"}
+ },
+ "wait_arm": {
+  "rule": "The wait remainder the reference shows on the update that arms a 0x1C is the operand less two frame deltas (2.0 units each at 30 fps) when a 0x45 ran earlier in the same VM run, and less one delta otherwise. Later updates subtract one delta each, and the wait advances on the update that takes it below zero.",
+  "sites": [
+   {"event": 821, "pc": 47933, "previous_opcode": "0x45", "remainder_on_arm": 56.0, "frames_arm_to_advance": 29, "runs": "3 warm, 3 rezone-cold, 1 login-cold"},
+   {"event": 821, "pc": 47953, "previous_opcode": "0x45", "remainder_on_arm": 56.0, "frames_arm_to_advance": 29, "runs": "same"},
+   {"event": 22, "pc": 3030, "previous_opcode": "0x45", "remainder_on_arm": 16.0, "frames_arm_to_advance": 9, "runs": 1},
+   {"event": 22, "pc": 2710, "previous_opcode": "0x97", "remainder_on_arm": 58.0, "frames_arm_to_advance": 30, "runs": 1},
+   {"event": 22, "pc": 361, "thread": "0x010E605F", "previous_opcode": "not 0x45", "remainder_on_arm": 28.0, "frames_arm_to_advance": 15, "runs": 1}
+  ],
+  "mechanism": "Not identified. The 0x1C handler subtracts the frame delta once per execution and sets the yield flag; the 0x45 handler (same helper for its twins) advances 17 bytes without yielding; the scheduler runs the selected thread's run loop once per actor update. Which call supplies the second delta is open.",
+  "kuluu_before": "event 821 warm: 30 frames per wait; ep 47933 f56.0, ep 47953 f87.0, ep 47971 f118.0 against reference 57, 87, 117",
+  "kuluu_after": "event 821 warm, 3 talks: ep 47640 f6.1 to 6.2, ep 47933 f56.2, ep 47953 f86.1 to 86.2, ep 47956 f115.1 to 115.2, ep 47971 f116.1 to 116.2, ep 47978 f117.1 to 117.2. Reference (rtalk_w and the .12 record): 7, 57, 87, 116, 117, 118. Each Kuluu value is in the update the reference counts, so each matches.",
+  "wall_time": "The reference ran at about 34.2 ms per frame on this host (119 frames in 4.04 s), Kuluu at 33.3 ms. Kuluu's first event 821 dialog came 3903 ms after 0x032 against 4038 to 4060 ms in the reference; the difference is the reference's frame pace, since its wait clock counts frames."
+ },
+ "request_0x28": {
+  "reference": "Event 22: the main VM reaches pc 3049 on frame 637 (the frame after the message closes) and the target's thread record [15:3@346] appears that frame. On frame 638 the main VM is at 3063 and thread 0x010E605F (index 95) has run 346 to 361. Its 0x1C at 361 arms on 639 (28.0) and advances on 654.",
+  "kuluu": "RequestWait ep3049 at T; at T+1 the target task 0x010E605F/15 runs 346 to 361 and the main VM shows Frame ep3063; the 361 wait arms at T+2 and advances at T+17. Same on the build with the wait-arm change.",
+  "result": "matched to the frame: 0x28 held one update, target thread start one update after the 0x28, wait advance at +17"
+ },
+ "cold_talk": {
+  "start_pass": "Rezone-cold reference talks start the VM 2 frames after the last participant 0x00E arrives (entity 293: frame 54 to 56, 57 to 59). Kuluu resolves the program 66 ms (2 frames) after the last participant 0x00E (2.075 s to 2.141 s). The absolute start time follows the server's 400 ms spawn pacing on both sides. Matched.",
+  "after_start": "Reference ep 47640 to first message ep 47978: 117 frames (rezone-cold, 5 runs). Kuluu: 110 to 111 frames. The reference holds the 0x5B at 47699 for 3 frames and the 0x66 at 47956 for 4 frames on cold talks (1 frame each warm), and the 0x55 at 47640 for 31 frames (30 warm). Kuluu holds each one 1 frame (30 for 0x55) cold or warm. Kuluu's first cold message is about 0.2 s early. Different."
+ },
+ "dismissal_wait": {
+  "reference": "Event 22 pc 3030: the message closes on frame 552, the VM runs 0x45, 0x45 and arms the 0x1C on 553 (16.0) and advances on 562: 9 frames from arm to advance.",
+  "kuluu": "The step that consumes the dismissal runs to TimedWait ep3030 and the wait advances 10.8 frames later (two runs, before and after the wait-arm change). That step carries no frame delta, so the arm subtracts nothing.",
+  "result": "different: about 2 frames long"
+ },
+ "artifacts": "build/implement-e684-w26/ in worktree implement-e684-w26 (rtalk_w.json, rtalk_cold.json, rtalk_cold2.json, rtalk_login.json, rcs22.json, k.log, k2.log, kcold.log, kcs22.txt, kcs22b.txt)"
+}
