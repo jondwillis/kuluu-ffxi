@@ -18,9 +18,12 @@ pub(super) fn roster_keys_system(
     mut focus: ResMut<InputFocus>,
     mut cursor: ResMut<RosterCursor>,
     mut chosen: ChosenSlot,
+    entered: Query<(), Added<super::view::RosterRoot>>,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
-    if prompt.0 {
+    // A message lives until its buffer swaps, which can be frames later. On
+    // the roster's first frame the reader still holds the title menu's Enter.
+    if prompt.0 || !entered.is_empty() {
         return;
     }
     for key in pressed {

@@ -203,7 +203,12 @@ fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, name: String) {
             cell.spawn((RosterSlotName, label(name), Pickable::IGNORE));
         })
         .observe(
-            move |_: On<PointerOver>, mut cursor: ResMut<RosterCursor>| {
+            move |_: On<PointerOver>,
+                  prompt: Res<super::super::LobbyPromptOpen>,
+                  mut cursor: ResMut<RosterCursor>| {
+                if prompt.0 {
+                    return;
+                }
                 cursor.set_if_neq(RosterCursor(slot));
             },
         )

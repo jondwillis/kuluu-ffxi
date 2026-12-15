@@ -50,8 +50,9 @@ pub(super) fn from_pad(nav: &LauncherNav) -> Option<LobbyKey> {
     }
 }
 
-/// Every lobby key pressed since the reader last ran. Each screen reads every
-/// frame, so its readers never hold a press from an earlier screen.
+/// Every lobby key pressed since the reader last ran. A screen whose reader is
+/// gated on its state can still read, on its first frame, a press made on the
+/// screen before it, so such a screen drops the keys of that frame.
 pub(super) fn read(
     keys: &mut MessageReader<KeyboardInput>,
     pad: &mut MessageReader<LauncherNav>,

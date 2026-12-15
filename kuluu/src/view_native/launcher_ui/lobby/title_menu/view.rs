@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use kuluu_render::hud::style::space;
 
 use super::super::help_bar;
+use super::super::title_config::TitleConfigOpen;
 use super::super::text::{label, lobby_entry};
 use super::input::perform;
 use super::model::{TitleCursor, TitleRow};
@@ -89,15 +90,27 @@ fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
             ));
             cell.spawn((label(row.label()), Pickable::IGNORE));
         })
-        .observe(move |_: On<PointerOver>, mut cursor: ResMut<TitleCursor>| {
-            cursor.set_if_neq(TitleCursor(index));
-        })
+        // The open Config window owns the pointer, as it owns the keys.
+        .observe(
+            move |_: On<PointerOver>,
+                  config: Option<Res<TitleConfigOpen>>,
+                  mut cursor: ResMut<TitleCursor>| {
+                if config.is_some() {
+                    return;
+                }
+                cursor.set_if_neq(TitleCursor(index));
+            },
+        )
         .observe(
             move |_: On<PointerClick>,
+                  config: Option<Res<TitleConfigOpen>>,
                   mut cursor: ResMut<TitleCursor>,
                   mut commands: Commands,
                   mut next: ResMut<NextState<LauncherState>>,
                   mut exit: MessageWriter<AppExit>| {
+                if config.is_some() {
+                    return;
+                }
                 cursor.set_if_neq(TitleCursor(index));
                 perform(row.action(), &mut commands, &mut next, &mut exit);
             },
