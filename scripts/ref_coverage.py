@@ -4,7 +4,7 @@
 Subcommands:
   prepare   write the Kuluu-owned runtime header and allowlist into build/coverage/ (outside Git)
   recipe    print (or --run) the instrumented build of a CLONE of the reference tree
-  census    list the generated ffxi_<addr> functions
+  census    list the generated f_<addr> (FFXiMain.dll) and ffxi_<addr> (FFXi.dll) functions
   merge     OR hit dumps into one accumulated hit set
   report    unexecuted functions, clustered by direct-call edges, ranked
 
@@ -24,79 +24,155 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REF = os.path.join(ROOT, "reference", "xi-on-anything")
-COV = os.path.join(ROOT, "build", "coverage")
-DEF_RE = re.compile(r"^void (ffxi_[0-9a-f]{8})\(Guest\* ?g\)\s*$")
-CALL_RE = re.compile(r"\b(ffxi_[0-9a-f]{8})\(g\)")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import checkout_root  # noqa: E402
+
+MAIN = str(checkout_root.main_checkout(ROOT))
+# untracked trees live in the main checkout, so a worktree run shares one coverage build
+COV = os.environ.get("XI_COV_DIR") or os.path.join(MAIN, "build", "coverage")
+
+
+def default_ref():
+    """The baseline reference root (reference/baseline.json), else the submodule."""
+    try:
+        with open(os.path.join(ROOT, "reference", "baseline.json")) as f:
+            rel = json.load(f).get("reference_root")
+    except (OSError, ValueError):
+        rel = None
+    if rel and os.path.isdir(os.path.join(MAIN, rel)):
+        return os.path.join(MAIN, rel)
+    return os.path.join(MAIN, "reference", "xi-on-anything")
+
+
+REF = default_ref()
+# generated/all holds FFXiMain.dll as f_<addr>; generated/ffxi holds FFXi.dll as ffxi_<addr>.
+# Patched and split variants carry a suffix (f_<addr>_body, _sel, _p_<addon>).
+MODULES = ("all", "ffxi")
+NAME = r"(?:f|ffxi)_[0-9a-f]{8}\w*"
+DEF_RE = re.compile(r"^void (%s)\(Guest\* ?g\)\s*$" % NAME)
+CALL_RE = re.compile(r"\b(%s)\(g\)" % NAME)
+GEN_NAME_RE = re.compile(r"(?:f|ffxi)_[0-9a-f]{8}")
 
 RUNTIME_HEADER = r'''/* Kuluu-owned coverage runtime. Force-included with -include; every definition is weak so
  * translation units that include it link together. Function-level: each guard is cleared on
- * its first hit and the hit function is named through dladdr. */
+ * its first hit and the hit function is named through dladdr.
+ * It includes no system header: a force-included declaration such as unistd.h's dup() collides
+ * with a source's own static function of that name. Libc calls go through asm-labelled names. */
 #ifndef KULUU_COV_RT_H
 #define KULUU_COV_RT_H
-#include <dlfcn.h>
-#include <signal.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <fcntl.h>
-#include <unistd.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+#ifdef __APPLE__
+#define XI_COV_SYM(n) "_" n
+#define XI_COV_SIGUSR1 30
+#else
+#define XI_COV_SYM(n) n
+#define XI_COV_SIGUSR1 10
+#endif
+#define XI_COV_SIGINT 2
+#define XI_COV_SIGTERM 15
 #define XI_COV_MAX 262144u
-#define XI_WEAK __attribute__((weak))
-XI_WEAK volatile uint32_t xi_cov_next_guard;
-XI_WEAK volatile uint32_t xi_cov_count;
-XI_WEAK volatile uint32_t xi_cov_armed;
-XI_WEAK const char* xi_cov_name[XI_COV_MAX];
-XI_WEAK uintptr_t xi_cov_off[XI_COV_MAX];
+#define XI_COV_WEAK __attribute__((weak, no_sanitize("coverage")))
+#define XI_COV_WEAK_DATA __attribute__((weak))
+typedef __UINT32_TYPE__ xi_cov_u32;
+typedef __UINTPTR_TYPE__ xi_cov_uptr;
+typedef void (*xi_cov_handler)(int);
+typedef struct { const char* fname; void* fbase; const char* sname; void* saddr; } xi_cov_dl_info;
+extern char* xi_cov_c_getenv(const char*) __asm__(XI_COV_SYM("getenv"));
+extern int xi_cov_c_creat(const char*, unsigned short) __asm__(XI_COV_SYM("creat"));
+extern long xi_cov_c_write(int, const void*, unsigned long) __asm__(XI_COV_SYM("write"));
+extern int xi_cov_c_close(int) __asm__(XI_COV_SYM("close"));
+extern int xi_cov_c_atexit(void (*)(void)) __asm__(XI_COV_SYM("atexit"));
+extern xi_cov_handler xi_cov_c_signal_set(int, xi_cov_handler) __asm__(XI_COV_SYM("signal"));
+extern int xi_cov_c_raise(int) __asm__(XI_COV_SYM("raise"));
+extern int xi_cov_c_dladdr(const void*, xi_cov_dl_info*) __asm__(XI_COV_SYM("dladdr"));
 
-XI_WEAK void xi_cov_dump(void) {
-    const char* path = getenv("XI_COV_OUT");
+XI_COV_WEAK_DATA volatile xi_cov_u32 xi_cov_next_guard;
+XI_COV_WEAK_DATA volatile xi_cov_u32 xi_cov_count;
+XI_COV_WEAK_DATA volatile xi_cov_u32 xi_cov_armed;
+XI_COV_WEAK_DATA const char* xi_cov_name[XI_COV_MAX];
+XI_COV_WEAK_DATA xi_cov_uptr xi_cov_off[XI_COV_MAX];
+
+XI_COV_WEAK int xi_cov_put(int fd, const char* s) {
+    unsigned long n = 0;
+    while (s[n]) n++;
+    return xi_cov_c_write(fd, s, n) == (long)n;
+}
+/* f_<8 hex> (FFXiMain.dll) or ffxi_<8 hex> (FFXi.dll), with any suffix */
+XI_COV_WEAK int xi_cov_generated(const char* s) {
+    if (s[0] == 'f' && s[1] == 'f' && s[2] == 'x' && s[3] == 'i' && s[4] == '_') s += 5;
+    else if (s[0] == 'f' && s[1] == '_') s += 2;
+    else return 0;
+    for (int i = 0; i < 8; i++)
+        if (!((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'f'))) return 0;
+    return 1;
+}
+XI_COV_WEAK void xi_cov_dump(void) {
+    const char* path = xi_cov_c_getenv("XI_COV_OUT");
     if (!path || !*path) return;
-    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    int fd = xi_cov_c_creat(path, 0644);
     if (fd < 0) return;
-    char line[256];
-    const char* build = getenv("XI_COV_BUILD");
-    int n = snprintf(line, sizeof line, "# build %s\n", build ? build : "unknown");
-    if (write(fd, line, (size_t)n) < 0) { close(fd); return; }
-    uint32_t count = xi_cov_count;
-    if (count > XI_COV_MAX) count = XI_COV_MAX;
-    for (uint32_t i = 0; i < count; i++) {
-        if (xi_cov_name[i]) n = snprintf(line, sizeof line, "%s\n", xi_cov_name[i]);
-        else n = snprintf(line, sizeof line, "@0x%llx\n", (unsigned long long)xi_cov_off[i]);
-        if (write(fd, line, (size_t)n) < 0) break;
+    const char* build = xi_cov_c_getenv("XI_COV_BUILD");
+    if (!xi_cov_put(fd, "# build ") || !xi_cov_put(fd, build ? build : "unknown") || !xi_cov_put(fd, "\n")) {
+        xi_cov_c_close(fd);
+        return;
     }
-    close(fd);
+    xi_cov_u32 count = xi_cov_count;
+    if (count > XI_COV_MAX) count = XI_COV_MAX;
+    for (xi_cov_u32 i = 0; i < count; i++) {
+        int ok;
+        if (xi_cov_name[i]) {
+            ok = xi_cov_put(fd, xi_cov_name[i]) && xi_cov_put(fd, "\n");
+        } else {
+            char hex[24] = "@0x";
+            int n = 3, shift = 60;
+            xi_cov_uptr v = xi_cov_off[i];
+            while (shift > 0 && !((v >> shift) & 15)) shift -= 4;
+            for (; shift >= 0; shift -= 4) hex[n++] = "0123456789abcdef"[(v >> shift) & 15];
+            hex[n++] = '\n';
+            hex[n] = 0;
+            ok = xi_cov_put(fd, hex);
+        }
+        if (!ok) break;
+    }
+    xi_cov_c_close(fd);
 }
-XI_WEAK void xi_cov_signal(int sig) { (void)sig; xi_cov_dump(); }
-XI_WEAK void xi_cov_arm(void) {
+/* SIGUSR1 dumps and runs on. SIGTERM and SIGINT dump, then end the process as before. */
+XI_COV_WEAK void xi_cov_signal(int sig) {
+    xi_cov_dump();
+    if (sig == XI_COV_SIGUSR1) return;
+    xi_cov_c_signal_set(sig, (xi_cov_handler)0);
+    xi_cov_c_raise(sig);
+}
+/* Armed before main: the host's SDL then leaves SIGTERM and SIGINT to these handlers. SDL's own
+ * handlers end in _Exit, which skips atexit and so the dump. */
+XI_COV_WEAK __attribute__((constructor)) void xi_cov_arm(void) {
     if (__sync_lock_test_and_set(&xi_cov_armed, 1)) return;
-    atexit(xi_cov_dump);
-    signal(SIGUSR1, xi_cov_signal);
+    xi_cov_c_atexit(xi_cov_dump);
+    xi_cov_c_signal_set(XI_COV_SIGUSR1, xi_cov_signal);
+    xi_cov_c_signal_set(XI_COV_SIGTERM, xi_cov_signal);
+    xi_cov_c_signal_set(XI_COV_SIGINT, xi_cov_signal);
 }
-XI_WEAK void __sanitizer_cov_trace_pc_guard_init(uint32_t* start, uint32_t* stop) {
+XI_COV_WEAK void __sanitizer_cov_trace_pc_guard_init(xi_cov_u32* start, xi_cov_u32* stop) {
     if (start == stop || *start) return;
-    for (uint32_t* p = start; p < stop; p++) *p = __sync_add_and_fetch(&xi_cov_next_guard, 1);
+    for (xi_cov_u32* p = start; p < stop; p++) *p = __sync_add_and_fetch(&xi_cov_next_guard, 1);
 }
-XI_WEAK void __sanitizer_cov_trace_pc_guard(uint32_t* guard) {
+XI_COV_WEAK void __sanitizer_cov_trace_pc_guard(xi_cov_u32* guard) {
     if (!*guard) return;
     *guard = 0;
-    xi_cov_arm();
-    Dl_info info;
+    xi_cov_dl_info info;
     void* pc = __builtin_return_address(0);
     const char* name = 0;
-    uintptr_t off = (uintptr_t)pc;
-    if (dladdr(pc, &info)) {
-        const char* s = info.dli_sname;
+    xi_cov_uptr off = (xi_cov_uptr)pc;
+    if (xi_cov_c_dladdr(pc, &info)) {
+        const char* s = info.sname;
         while (s && *s == '_') s++;
-        if (s && strncmp(s, "ffxi_", 5)) return; /* a named non-generated function */
+        if (s && !xi_cov_generated(s)) return; /* a named non-generated function */
         name = s;
-        off = (uintptr_t)pc - (uintptr_t)info.dli_fbase;
+        off = (xi_cov_uptr)pc - (xi_cov_uptr)info.fbase;
     }
-    uint32_t i = __sync_fetch_and_add(&xi_cov_count, 1);
+    xi_cov_u32 i = __sync_fetch_and_add(&xi_cov_count, 1);
     if (i >= XI_COV_MAX) return;
     xi_cov_name[i] = name;
     xi_cov_off[i] = off;
@@ -107,13 +183,18 @@ XI_WEAK void __sanitizer_cov_trace_pc_guard(uint32_t* guard) {
 #endif
 '''
 
-ALLOWLIST = "src:*/generated/ffxi/*\nfun:*\n"  # fun:* is needed for src: to enable anything
+# relative paths (generated/all/funcs_000.c) and absolute ones both match; fun:* is needed for
+# src: to enable anything
+ALLOWLIST = "src:*generated/all/*\nsrc:*generated/ffxi/*\nfun:*\n"
 
 
 def census(ref=REF):
-    """Map function name -> set of direct callees, from generated/ffxi/funcs_*.c."""
+    """Map function name -> set of direct callees, from generated/{all,ffxi}/funcs_*.c."""
     funcs = {}
-    for path in sorted(glob.glob(os.path.join(ref, "generated", "ffxi", "funcs_*.c"))):
+    paths = []
+    for module in MODULES:
+        paths += sorted(glob.glob(os.path.join(ref, "generated", module, "funcs_*.c")))
+    for path in paths:
         cur = None
         with open(path, errors="replace") as f:
             for line in f:
@@ -148,22 +229,27 @@ def recipe_cflags():
 
 def cmd_recipe(a):
     tree = os.path.join(COV, "tree")
-    clone = ["rsync", "-a", "--delete", "--exclude", "/build/", "--exclude", ".git",
-             REF + "/", tree + "/"]
-    env_note = {"XI_CFLAGS": recipe_cflags(),
-                "XI_TP_DIR": os.path.join(REF, "build", "third_party")}
-    build = [sys.executable, "tools/build_posix.py", "host64", "--game", a.game]
-    print("# 1. clone the tree (the submodule stays untouched)")
+    ref = os.path.abspath(a.ref)
+    # the build reuses the source tree's third-party archives; its other build/ output is not copied
+    clone = ["rsync", "-a", "--delete", "--exclude", ".git",
+             "--include", "/build/", "--include", "/build/third_party/***",
+             "--include", "/build/milestone-evidence/", "--include", "/build/milestone-evidence/cache/***",
+             "--exclude", "/build/*", ref + "/", tree + "/"]
+    env_note = {"XI_CFLAGS": recipe_cflags()}
+    target = "app" if sys.platform == "darwin" else "host64"
+    # recomp.py needs capstone and pefile
+    build = ["nice", "-n", "10", a.python, "tools/build_posix.py", target, "--game", os.path.abspath(a.game)]
+    print("# 1. clone %s (the source tree stays untouched)" % ref)
     print(shlex.join(clone))
-    print("# 2. build there; third-party archives are reused (XI_TP_CFLAGS is separate from XI_CFLAGS)")
+    print("# 2. build there (XI_TP_CFLAGS, not XI_CFLAGS, reaches the third-party archives)")
     print("cd %s && %s %s" % (shlex.quote(tree),
                               " ".join("%s=%s" % (k, shlex.quote(v)) for k, v in env_note.items()),
                               shlex.join(build)))
-    print("# 3. run the binary with XI_COV_OUT=build/coverage/<build-id>/<trial-id>.txt and XI_COV_BUILD=<id>;")
+    print("# 3. run it with XI_COV_OUT=build/coverage/<build-id>/<trial-id>.txt and XI_COV_BUILD=<id>;")
     print("#    send SIGUSR1 to dump while running (also dumps at exit)")
     if a.run:
-        prep = argparse.Namespace()
-        cmd_prepare(prep)
+        cmd_prepare(argparse.Namespace())
+        os.makedirs(tree, exist_ok=True)
         subprocess.run(clone, check=True)
         env = dict(os.environ, **env_note)
         subprocess.run(build, cwd=tree, env=env, check=True)
@@ -183,7 +269,7 @@ def read_dump(path):
             line = line.strip()
             if line.startswith("# build "):
                 build = line[8:]
-            elif line.startswith("ffxi_"):
+            elif GEN_NAME_RE.match(line):
                 names.add(line)
             elif line.startswith("@0x"):
                 offs.add(line)
@@ -204,7 +290,7 @@ def resolve_offsets(offs, symfile):
     out = set()
     for o in offs:
         i = bisect.bisect_right(keys, int(o[1:], 16)) - 1
-        if i >= 0 and syms[i][1].startswith("ffxi_"):
+        if i >= 0 and GEN_NAME_RE.match(syms[i][1]):
             out.add(syms[i][1])
     return out
 
@@ -315,7 +401,10 @@ def cmd_report(a):
     linked = load_set(a.linked) if a.linked else None
     rep = build_report(funcs, set(data["hit"]), linked, data.get("trials"))
     rep["build"] = data.get("build")
-    text = json.dumps(rep, indent=1)
+    rep["dumps"] = sorted(data.get("trials") or [])
+    rep["clusters_total"] = len(rep["clusters"])
+    written = dict(rep, clusters=rep["clusters"][:a.clusters] if a.clusters else rep["clusters"])
+    text = json.dumps(written, indent=1)
     if a.out:
         with open(a.out, "w") as f:
             f.write(text + "\n")
@@ -333,6 +422,9 @@ def main():
     r = sub.add_parser("recipe")
     r.add_argument("--game", required=True)
     r.add_argument("--run", action="store_true")
+    r.add_argument("--ref", default=REF, help="reference tree to clone (default: the baseline root)")
+    r.add_argument("--python", default=os.environ.get("XI_PY", sys.executable),
+                   help="Python with capstone and pefile for recomp.py (default: XI_PY, else this one)")
     r.set_defaults(fn=cmd_recipe)
     c = sub.add_parser("census")
     c.add_argument("--ref", default=REF)
@@ -349,6 +441,7 @@ def main():
     p.add_argument("--linked", help="census-linked functions: JSON list or one name/address per line")
     p.add_argument("--out", help="e.g. docs/reference-coverage-<date>.json")
     p.add_argument("--top", type=int, default=15)
+    p.add_argument("--clusters", type=int, default=0, help="write only the first N ranked clusters (default: all)")
     p.set_defaults(fn=cmd_report)
     a = ap.parse_args()
     a.fn(a)

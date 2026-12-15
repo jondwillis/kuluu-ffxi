@@ -1,0 +1,963 @@
+{
+ "date": "2026-12-15",
+ "total": 22532,
+ "hit": 5094,
+ "unexecuted": 17438,
+ "clusters": [
+  {
+   "size": 9698,
+   "reached_from_hit": [
+    "f_10001520",
+    "f_100024f0",
+    "f_10005130",
+    "f_10005320",
+    "f_10005490",
+    "f_10005a40",
+    "f_100088f0",
+    "f_100106c0",
+    "f_100108b0",
+    "f_10011a00",
+    "f_10013ad0",
+    "f_10014390",
+    "f_10015290",
+    "f_10019060",
+    "f_1001a420",
+    "f_1001ad00",
+    "f_1001b0f0",
+    "f_1001ee60",
+    "f_10022120",
+    "f_100286b0"
+   ],
+   "reach": 407,
+   "entry_points": [
+    "f_100016c0",
+    "f_10014ad0",
+    "f_100152b0",
+    "f_100152c0",
+    "f_10017d30",
+    "f_100182c0",
+    "f_100182e0",
+    "f_100276a0",
+    "f_1002ac60",
+    "f_10033490",
+    "f_10036020",
+    "f_10036c70",
+    "f_10036fa0",
+    "f_10037020",
+    "f_10037a70",
+    "f_10037b30",
+    "f_10037bf0",
+    "f_10037c50",
+    "f_10037dd0",
+    "f_10037e30"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_100016c0",
+    "f_10001d20",
+    "f_10001d90",
+    "f_10002040",
+    "f_10002130",
+    "f_10002440",
+    "f_10002f00",
+    "f_10004060",
+    "f_10004760",
+    "f_10004830",
+    "f_100048d0",
+    "f_10004970",
+    "f_10004a10",
+    "f_10004a80",
+    "f_10004bd0",
+    "f_10004cc0",
+    "f_10004d00",
+    "f_10004d40",
+    "f_10004d80",
+    "f_10004dd0",
+    "f_100057d0",
+    "f_10007860",
+    "f_100087d0",
+    "f_10008ab0",
+    "f_1000d0f0",
+    "f_1000d100",
+    "f_1000d120",
+    "f_1000d150",
+    "f_1000d230",
+    "f_1000d2e0",
+    "f_1000d2f0",
+    "f_1000d300",
+    "f_1000d310",
+    "f_1000d340",
+    "f_10010d10",
+    "f_10014ad0",
+    "f_100151d0",
+    "f_100151f0",
+    "f_100152b0",
+    "f_100152c0",
+    "f_100164b0",
+    "f_10016590",
+    "f_100165a0",
+    "f_10017010",
+    "f_10017630",
+    "f_10017660",
+    "f_10017690",
+    "f_10017700",
+    "f_100177e0",
+    "f_10017c20"
+   ],
+   "uncalled_roots": [
+    "f_10004060",
+    "f_10004760",
+    "f_10004830",
+    "f_100048d0",
+    "f_10004970",
+    "f_10004a10",
+    "f_10004a80",
+    "f_10004cc0",
+    "f_10004d00",
+    "f_10004d40",
+    "f_10004d80",
+    "f_100057d0",
+    "f_1000d2e0",
+    "f_1000d2f0",
+    "f_1000d300",
+    "f_1000d310",
+    "f_1000d340",
+    "f_10016590",
+    "f_100165a0",
+    "f_100177e0"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 223,
+   "reached_from_hit": [
+    "ffxi_100031c0",
+    "ffxi_10003a00",
+    "ffxi_10003b20",
+    "ffxi_10003d90",
+    "ffxi_10003fe0",
+    "ffxi_10004180",
+    "ffxi_100047d0",
+    "ffxi_1000748b",
+    "ffxi_100075c1",
+    "ffxi_100075ed",
+    "ffxi_10007a5f",
+    "ffxi_10007cf0",
+    "ffxi_10007df0",
+    "ffxi_10007e42",
+    "ffxi_10008018",
+    "ffxi_10008160",
+    "ffxi_10009b60",
+    "ffxi_1000acb4",
+    "ffxi_1000b452",
+    "ffxi_1000b5a0"
+   ],
+   "reach": 27,
+   "entry_points": [
+    "ffxi_10007480",
+    "ffxi_100074f5",
+    "ffxi_1000754d",
+    "ffxi_10007654",
+    "ffxi_100076b3",
+    "ffxi_10007a18",
+    "ffxi_10007ace",
+    "ffxi_10007c25",
+    "ffxi_10007d70",
+    "ffxi_10007fb8",
+    "ffxi_10007feb",
+    "ffxi_10008337",
+    "ffxi_1000837f",
+    "ffxi_100083aa",
+    "ffxi_100086d3",
+    "ffxi_100092a0",
+    "ffxi_100094fc",
+    "ffxi_10009553",
+    "ffxi_10009598",
+    "ffxi_10009bc1"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "ffxi_10001000",
+    "ffxi_100010f0",
+    "ffxi_10001300",
+    "ffxi_10001330",
+    "ffxi_10001360",
+    "ffxi_10001390",
+    "ffxi_10001490",
+    "ffxi_100014e0",
+    "ffxi_10001810",
+    "ffxi_10001830",
+    "ffxi_10001890",
+    "ffxi_10001940",
+    "ffxi_10001990",
+    "ffxi_10001a40",
+    "ffxi_10001a80",
+    "ffxi_10001ab0",
+    "ffxi_10001b00",
+    "ffxi_10001c60",
+    "ffxi_100026a0",
+    "ffxi_100026c0",
+    "ffxi_10002730",
+    "ffxi_10002780",
+    "ffxi_100028d0",
+    "ffxi_100028f0",
+    "ffxi_10002940",
+    "ffxi_10002d30",
+    "ffxi_10002d80",
+    "ffxi_10002e30",
+    "ffxi_10002fb0",
+    "ffxi_10003c10",
+    "ffxi_10003e30",
+    "ffxi_10004150",
+    "ffxi_100042e0",
+    "ffxi_100044f0",
+    "ffxi_10004640",
+    "ffxi_10004710",
+    "ffxi_10004740",
+    "ffxi_10007480",
+    "ffxi_100074f5",
+    "ffxi_1000754d",
+    "ffxi_10007654",
+    "ffxi_100076b0",
+    "ffxi_100076b3",
+    "ffxi_100076e9",
+    "ffxi_1000786c",
+    "ffxi_10007874",
+    "ffxi_100079bc",
+    "ffxi_100079c2",
+    "ffxi_10007a18",
+    "ffxi_10007a26"
+   ],
+   "uncalled_roots": [
+    "ffxi_10001000",
+    "ffxi_100010f0",
+    "ffxi_10002fb0",
+    "ffxi_10003c10",
+    "ffxi_10003e30",
+    "ffxi_100042e0",
+    "ffxi_100044f0",
+    "ffxi_100076b0",
+    "ffxi_1000786c",
+    "ffxi_100079bc",
+    "ffxi_10007a26",
+    "ffxi_10007c30",
+    "ffxi_10008284",
+    "ffxi_10009dc0",
+    "ffxi_1000a145",
+    "ffxi_1000b6e0",
+    "ffxi_1000b6f1",
+    "ffxi_1000c608",
+    "ffxi_1000cb77",
+    "ffxi_1000cd83"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 4,
+   "reached_from_hit": [
+    "f_1003aaf0",
+    "f_1003ab10",
+    "f_1003abb0",
+    "f_1003ac40",
+    "f_1003ac80",
+    "f_1003acd0",
+    "f_1003ad40",
+    "f_1003aea0",
+    "f_1003af10",
+    "f_10075520",
+    "f_10075690",
+    "f_101712a0"
+   ],
+   "reach": 12,
+   "entry_points": [
+    "f_1003aab0",
+    "f_1003adc0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1003aab0",
+    "f_1003aac0",
+    "f_1003adc0",
+    "f_1003ae50"
+   ],
+   "uncalled_roots": [
+    "f_1003aac0",
+    "f_1003ae50"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 9,
+   "reached_from_hit": [
+    "f_1017cae0",
+    "f_1017de80",
+    "f_1017df90",
+    "f_10184d30",
+    "f_10186260",
+    "f_101865b0",
+    "f_10187270",
+    "f_10189760",
+    "f_1018a3d0"
+   ],
+   "reach": 9,
+   "entry_points": [
+    "f_101789d0",
+    "f_1017f3f0",
+    "f_10188570",
+    "f_1018a570"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_100431b0",
+    "f_100c4c20",
+    "f_101789d0",
+    "f_10179d30",
+    "f_1017f3f0",
+    "f_10184a60",
+    "f_10185a90",
+    "f_10188570",
+    "f_1018a570"
+   ],
+   "uncalled_roots": [
+    "f_100431b0",
+    "f_100c4c20"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 5,
+   "reached_from_hit": [
+    "f_10010d20",
+    "f_10011a00",
+    "f_100139e0",
+    "f_10013ad0",
+    "f_10013df0",
+    "f_100141c0",
+    "f_10014200",
+    "f_100142a0",
+    "f_100142b0"
+   ],
+   "reach": 9,
+   "entry_points": [
+    "f_10009640",
+    "f_10010d00",
+    "f_10013f10",
+    "f_10014030",
+    "f_10014120"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10009640",
+    "f_10010d00",
+    "f_10013f10",
+    "f_10014030",
+    "f_10014120"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 24,
+   "reached_from_hit": [
+    "f_1003fcf0",
+    "f_1003fee0",
+    "f_10040220",
+    "f_100412b0",
+    "f_10043f40",
+    "f_10044010",
+    "f_10044130",
+    "f_100441a0"
+   ],
+   "reach": 8,
+   "entry_points": [
+    "f_1003fce0",
+    "f_10043de0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1003ee70",
+    "f_1003f130",
+    "f_1003fcb0",
+    "f_1003fce0",
+    "f_10040670",
+    "f_10040e70",
+    "f_10042d00",
+    "f_10043110",
+    "f_10043320",
+    "f_10043590",
+    "f_10043720",
+    "f_10043de0",
+    "f_10044070",
+    "f_100440a0",
+    "f_100440f0",
+    "f_10054d70",
+    "f_10054f80",
+    "f_10063c80",
+    "f_1006a420",
+    "f_1006a450",
+    "f_1006a4a0",
+    "f_1006bc10",
+    "f_1006bc80",
+    "f_10183cd0"
+   ],
+   "uncalled_roots": [
+    "f_1003ee70",
+    "f_1003f130",
+    "f_10040e70",
+    "f_10043110",
+    "f_10043320",
+    "f_10043590",
+    "f_10043720"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 3,
+   "reached_from_hit": [
+    "f_10057fb0",
+    "f_10188970",
+    "f_10189ee0",
+    "f_10189f10",
+    "f_10189f40",
+    "f_10189f70",
+    "f_10189f90",
+    "f_1018cc70"
+   ],
+   "reach": 8,
+   "entry_points": [
+    "f_10189ed0",
+    "f_1018c5e0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10189ed0",
+    "f_1018bd30",
+    "f_1018c5e0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 13,
+   "reached_from_hit": [
+    "f_100a4ed0",
+    "f_100c63d0",
+    "f_100c9810",
+    "f_100c9c10",
+    "f_100ca310",
+    "f_100ca730"
+   ],
+   "reach": 6,
+   "entry_points": [
+    "f_100aaee0",
+    "f_100c8ed0",
+    "f_100c9330",
+    "f_100caa60",
+    "f_100caf90"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10022290",
+    "f_100222b0",
+    "f_100aaee0",
+    "f_100c8ed0",
+    "f_100c9330",
+    "f_100caa60",
+    "f_100cae60",
+    "f_100caf90",
+    "f_100cf180",
+    "f_100cf1c0",
+    "f_100cf1d0",
+    "f_100d6060",
+    "f_100d61f0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 4,
+   "reached_from_hit": [
+    "f_1003c8a0",
+    "f_1003cc80",
+    "f_1003d220",
+    "f_10057fb0",
+    "f_100a5e10",
+    "f_100a6240"
+   ],
+   "reach": 6,
+   "entry_points": [
+    "f_10021110",
+    "f_10021280",
+    "f_1003c970"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10020ba0",
+    "f_10021110",
+    "f_10021280",
+    "f_1003c970"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 3,
+   "reached_from_hit": [
+    "f_1021d460",
+    "f_1021d620",
+    "f_1021d820",
+    "f_1021d8f0",
+    "f_1021d990",
+    "f_1021e8e0"
+   ],
+   "reach": 6,
+   "entry_points": [
+    "f_1021d960",
+    "f_1021e860",
+    "f_1021e880"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1021d960",
+    "f_1021e860",
+    "f_1021e880"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 6,
+   "reached_from_hit": [
+    "f_10314614",
+    "f_10314710",
+    "f_10318bf0",
+    "f_1031cace",
+    "f_1031cc16"
+   ],
+   "reach": 5,
+   "entry_points": [
+    "f_1031caa1",
+    "f_1031cded",
+    "f_1031dd56",
+    "f_1031e04e"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1031caa1",
+    "f_1031cd3a",
+    "f_1031cded",
+    "f_1031dd56",
+    "f_1031e04e",
+    "f_1031e256"
+   ],
+   "uncalled_roots": [
+    "f_1031cd3a"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 1,
+   "reached_from_hit": [
+    "f_100dbe50",
+    "f_100dbf20",
+    "f_100dc150",
+    "f_100dc1f0",
+    "f_100dc210"
+   ],
+   "reach": 5,
+   "entry_points": [
+    "f_100dbe00"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_100dbe00"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 1,
+   "reached_from_hit": [
+    "f_101643d0",
+    "f_101643f0",
+    "f_10164430",
+    "f_10164460",
+    "f_10164470"
+   ],
+   "reach": 5,
+   "entry_points": [
+    "f_101644c0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_101644c0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 16,
+   "reached_from_hit": [
+    "f_10028930",
+    "f_100289f0",
+    "f_10028aa0",
+    "f_10028fd0"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_10028730",
+    "f_10028850",
+    "f_10028b90"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10028730",
+    "f_10028850",
+    "f_10028a50",
+    "f_10028a80",
+    "f_10028ac0",
+    "f_10028b70",
+    "f_10028b90",
+    "f_10028cd0",
+    "f_10028e50",
+    "f_10028e70",
+    "f_10028e90",
+    "f_10028eb0",
+    "f_10028ed0",
+    "f_100293c0",
+    "f_100294b0",
+    "f_100295a0"
+   ],
+   "uncalled_roots": [
+    "f_10028a80",
+    "f_10028b70",
+    "f_10028e70",
+    "f_10028e90",
+    "f_10028eb0",
+    "f_10028ed0",
+    "f_100293c0",
+    "f_100294b0"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 3,
+   "reached_from_hit": [
+    "f_10019730",
+    "f_1001d800",
+    "f_1002d7f0",
+    "f_10034140"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_10017d50"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10017d50",
+    "f_1001cfa0",
+    "f_10071a20"
+   ],
+   "uncalled_roots": [
+    "f_10071a20"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 3,
+   "reached_from_hit": [
+    "f_10057fb0",
+    "f_10074740",
+    "f_10074790",
+    "f_10074920"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_10043bb0",
+    "f_100749f0",
+    "f_100abea0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10043bb0",
+    "f_100749f0",
+    "f_100abea0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 2,
+   "reached_from_hit": [
+    "f_1003be10",
+    "f_1004e8d0",
+    "f_100c63d0",
+    "f_100c8280"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_1003ba20",
+    "f_10182b60"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1003ba20",
+    "f_10182b60"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 2,
+   "reached_from_hit": [
+    "f_100fa710",
+    "f_100fae40",
+    "f_100fb980",
+    "f_100fba70"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_100faa90",
+    "f_100fbb90"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_100faa90",
+    "f_100fbb90"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 1,
+   "reached_from_hit": [
+    "f_10003110",
+    "f_10011a00",
+    "f_100157e0",
+    "f_10015f80"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_100164c0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_100164c0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 1,
+   "reached_from_hit": [
+    "f_1004a980",
+    "f_1004e8d0",
+    "f_10189760",
+    "f_1018a3d0"
+   ],
+   "reach": 4,
+   "entry_points": [
+    "f_101884f0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_101884f0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 9,
+   "reached_from_hit": [
+    "f_10011a00",
+    "f_10013ad0",
+    "f_100daf30"
+   ],
+   "reach": 3,
+   "entry_points": [
+    "f_10016400",
+    "f_10017670"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10014ce0",
+    "f_10016400",
+    "f_10017670",
+    "f_100182a0",
+    "f_100d9990",
+    "f_100d99b0",
+    "f_100f03f0",
+    "f_10103590",
+    "f_1019dab0"
+   ],
+   "uncalled_roots": [
+    "f_100d99b0",
+    "f_1019dab0"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 6,
+   "reached_from_hit": [
+    "f_10057fb0",
+    "f_100c5c00",
+    "f_100d6550"
+   ],
+   "reach": 3,
+   "entry_points": [
+    "f_100543a0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_10054360",
+    "f_10054380",
+    "f_10054390",
+    "f_100543a0",
+    "f_10085570",
+    "f_100d6370"
+   ],
+   "uncalled_roots": [
+    "f_10054360",
+    "f_10054380",
+    "f_10054390",
+    "f_100d6370"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 5,
+   "reached_from_hit": [
+    "f_103203ea",
+    "f_1032050d",
+    "f_103205c0"
+   ],
+   "reach": 3,
+   "entry_points": [
+    "f_10320578",
+    "f_1032057a",
+    "f_10320607"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_103204fe",
+    "f_10320578",
+    "f_1032057a",
+    "f_103205b2",
+    "f_10320607"
+   ],
+   "uncalled_roots": [
+    "f_103204fe",
+    "f_103205b2"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 5,
+   "reached_from_hit": [
+    "ffxi_1000a7be",
+    "ffxi_1000a8e1",
+    "ffxi_1000a994"
+   ],
+   "reach": 3,
+   "entry_points": [
+    "ffxi_1000a94c",
+    "ffxi_1000a94e",
+    "ffxi_1000a9db"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "ffxi_1000a8d2",
+    "ffxi_1000a94c",
+    "ffxi_1000a94e",
+    "ffxi_1000a986",
+    "ffxi_1000a9db"
+   ],
+   "uncalled_roots": [
+    "ffxi_1000a8d2",
+    "ffxi_1000a986"
+   ],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  },
+  {
+   "size": 4,
+   "reached_from_hit": [
+    "f_100873b0",
+    "f_1013b3b0",
+    "f_10222640"
+   ],
+   "reach": 3,
+   "entry_points": [
+    "f_1013b340",
+    "f_1013b3e0",
+    "f_1013b3f0"
+   ],
+   "dead_candidate": false,
+   "functions": [
+    "f_1013b340",
+    "f_1013b390",
+    "f_1013b3e0",
+    "f_1013b3f0"
+   ],
+   "uncalled_roots": [],
+   "neighbour_trials": [
+    "f6s0.69-login1.txt"
+   ]
+  }
+ ],
+ "note": "direct calls only; calls through the dispatch table are not edges, so a dead_candidate may be reached indirectly",
+ "build": [
+  "cov-4cb22de-30261102_0"
+ ],
+ "dumps": [
+  "f6s0.69-login1.txt"
+ ],
+ "clusters_total": 5899
+}
