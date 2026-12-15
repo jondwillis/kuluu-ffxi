@@ -31,13 +31,19 @@ python3 scripts/ref_coverage.py report build/coverage/<build-id>/hits.json \
 ```
 
 `recipe --run` builds the `app` target on macOS (`host64` elsewhere) at nice 10. A full build took about 6 min on the MacBook.
-Launch the build through the gated launcher with its root, a leased port, and the dump path:
+Launch the build with the opt-in `--coverage` (or `XI_COVERAGE=1`) on `scripts/run-reference.py`:
 
 ```
-XI_CONTROL_PORT=<leased> XI_COV_OUT=<abs>/build/coverage/<build-id>/<trial-id>.txt XI_COV_BUILD=<build-id> \
-    python3 scripts/run-reference.py --reference-root build/coverage/tree --credentials <leased> --character <name>
+XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --coverage --credentials <leased> --character <name>
 python3 scripts/stop_client.py --reference-port <leased>
 ```
+
+- It runs `build/coverage/tree` of the main checkout, also from a worktree, and prints `coverage dump: <path>`.
+- It sets `XI_COV_BUILD` to `cov-<pin>-<game>` from `reference/baseline.json`.
+- It sets `XI_COV_OUT` to `build/coverage/<build-id>/<actor>-<UTC time>-<pid>.txt`, one file for each launch.
+- It refuses to start when the tree or the `<build-id>` folder is missing, or when `--reference-root` or `XI_REFERENCE_ROOT` is also set.
+  The existing game-hash check refuses a `--game` that does not match the tree.
+- Without the opt-in, nothing changes.
 
 Keep dumps and `hits.json` out of Git. Commit only the summarized report.
 `merge` refuses dumps from different builds unless `--allow-mixed` is given.
@@ -78,6 +84,5 @@ Without symbol names, `merge --symbols <nm -n output>` resolves `@0x` lines.
 - Uncalled subtrees still hold 5170 functions. Tables reached through other tables, and host-registered handlers, would need more edges.
 - On Linux, link with `-rdynamic` or use `--symbols`. Only macOS is checked.
 - Produce the census-linked function list from the census surfaces.
-- Hook the verify launch profile to opt into the coverage binary and write per-trial dumps.
 - Record the fixed replay corpus run, the first accumulated report, and hand triage.
 - Later: basic-block coverage for subsystems that look complete.

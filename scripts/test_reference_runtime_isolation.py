@@ -201,5 +201,42 @@ with patch.dict(main.__globals__, {'ROOT': Path(fixture), 'capture_stderr': cont
                     self.assertTrue((runtime / 'reference-profile.json').is_file())
 
 
+class CoverageSetup(unittest.TestCase):
+    BASELINE = {'source_commit': '4cb22de1a9997df324e0b25e77bd2eda1dac0ef2', 'game_version': '30261102_0'}
+
+    def tree(self, root, dumps=True):
+        app = root / 'build/coverage/tree/build/Final Fantasy XI.app/Contents/MacOS'
+        app.mkdir(parents=True)
+        (app / 'Final Fantasy XI').write_bytes(b'')
+        if dumps:
+            (root / 'build/coverage/cov-4cb22de-30261102_0').mkdir(parents=True)
+
+    def test_selects_tree_and_names_unique_dump(self):
+        setup = REFERENCE['coverage_setup']
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            self.tree(root)
+            tree, env = setup(root, self.BASELINE, 'w1', now=0)
+            self.assertEqual(tree, root / 'build/coverage/tree')
+            self.assertEqual(env['XI_COV_BUILD'], 'cov-4cb22de-30261102_0')
+            out = Path(env['XI_COV_OUT'])
+            self.assertEqual(out.parent, root / 'build/coverage/cov-4cb22de-30261102_0')
+            self.assertTrue(out.name.startswith('w1-19700101T000000-'))
+            self.assertEqual(out.suffix, '.txt')
+            self.assertNotEqual(env['XI_COV_OUT'], setup(root, self.BASELINE, 'w2', now=0)[1]['XI_COV_OUT'])
+
+    def test_refuses_missing_build_and_identity_mismatch(self):
+        setup = REFERENCE['coverage_setup']
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            with self.assertRaisesRegex(ValueError, 'no coverage build'):
+                setup(root, self.BASELINE, 'w1')
+            self.tree(root)
+            with self.assertRaisesRegex(ValueError, 'cov-4cb22de-30261103_0'):
+                setup(root, {**self.BASELINE, 'game_version': '30261103_0'}, 'w1')
+            with self.assertRaisesRegex(ValueError, 'cov-1111111-30261102_0'):
+                setup(root, {**self.BASELINE, 'source_commit': '1' * 40}, 'w1')
+
+
 if __name__ == '__main__':
     unittest.main()
