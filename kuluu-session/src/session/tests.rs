@@ -4575,15 +4575,12 @@ fn own_skill_up_lines_use_the_installed_skill_names_in_mode_129() {
         decode(38, 1, 1),
         [(
             "Me's hand-to-hand skill rises 0.1 points.".to_string(),
-            mode_129.clone()
+            mode_129
         )]
     );
     assert_eq!(
         decode(38, 29, 3),
-        [(
-            "Me's evasion skill rises 0.3 points.".to_string(),
-            mode_129.clone()
-        )]
+        [("Me's evasion skill rises 0.3 points.".to_string(), mode_129)]
     );
     assert_eq!(
         decode(53, 53, 40),
