@@ -19,12 +19,15 @@ use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute,
     MenuRowSelection, MenuSurface,
 };
+use super::stack_count::{self, StackCount, StackCountPart};
 use super::{item_meta, list_view, style};
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
 
 const LIST_WIDTH: f32 = 182.0;
 const DETAIL_WIDTH: f32 = 366.0;
+/// The count control's box, which the detail card yields room to.
+const QUANTITY_WIDTH: f32 = 112.0;
 const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
 /// The Options box's header lines.
@@ -99,6 +102,9 @@ pub struct StorageView {
     pub options: Option<StorageOptionsFocus>,
     /// The Switch list's rows, which native policy enables.
     pub switch_rows: Vec<StorageSwitchRow>,
+    /// Some while the count control (No. of Items) has the input for the
+    /// stack under the focused pane's cursor (kuluu-next-f6s0.24.1.4).
+    pub quantity: Option<StackCount>,
 }
 
 /// Which list beside a storage window holds the input
@@ -139,7 +145,7 @@ impl StorageView {
             && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
     }
 
-    fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
+    pub fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
         match pane {
             StoragePane::Storage => (&self.storage, self.storage_cursor, self.storage_start),
             StoragePane::Inventory => {
@@ -231,6 +237,7 @@ impl Plugin for ViewHousePresentationPlugin {
                     update_rows,
                     update_scrollbars,
                     update_detail,
+                    update_quantity,
                 )
                     .in_set(ViewHousePresentationSet),
             );
@@ -246,7 +253,16 @@ enum Surface {
     Options,
     Switch,
     Detail,
+    Quantity,
 }
+
+/// One part of the count control's box under the panes.
+#[derive(Component)]
+struct StorageCount(StackCountPart);
+
+/// The title and help bar text while the count control has the input.
+pub const QUANTITY_TITLE: &str = "No. of Items";
+pub const QUANTITY_HELP: &str = "Set the number of items.";
 
 #[derive(Component)]
 struct ContainerRow {
@@ -455,6 +471,27 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .with_children(|list| {
             menu_list::spawn_slots(list, SWITCH_ROWS, |_, _| {});
         });
+    let (mut quantity, bg, border) = menu_frame();
+    quantity.position_type = PositionType::Absolute;
+    quantity.left = pt(16.0);
+    quantity.width = pt(QUANTITY_WIDTH);
+    quantity.min_height = pt(56.0);
+    quantity.top = pt(240.0);
+    quantity.display = Display::None;
+    quantity.align_items = AlignItems::Center;
+    quantity.justify_content = JustifyContent::Center;
+    quantity.padding = UiRect::axes(pt(14.0), pt(8.0));
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface::Quantity,
+            quantity,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
     let (_, bg, border) = menu_frame();
     let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
     detail.min_height = pt(56.0);
@@ -608,6 +645,7 @@ fn update_surface(
         });
         let show = match surface {
             Surface::Storage | Surface::Detail => view.is_some(),
+            Surface::Quantity => view.is_some_and(|v| v.quantity.is_some()),
             Surface::Inventory => view.is_some_and(|v| v.composition == StorageComposition::Bank),
             Surface::Options => {
                 view.is_some_and(|v| v.composition == StorageComposition::Bank) && switch.is_none()
@@ -663,6 +701,11 @@ fn update_surface(
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
             want.top = if bank { pt(240.0) } else { Val::Auto };
+            want.left = if view.is_some_and(|v| v.quantity.is_some()) {
+                pt(16.0 + QUANTITY_WIDTH + 5.0)
+            } else {
+                pt(16.0)
+            };
             want.bottom = if bank {
                 Val::Auto
             } else {
@@ -954,6 +997,34 @@ fn update_detail(
     }
 }
 
+fn update_quantity(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut parts: Query<(
+        &StorageCount,
+        &mut Text,
+        &mut TextColor,
+        &mut BackgroundColor,
+    )>,
+) {
+    let count = owned_projection(mode.as_deref(), dynamic.as_deref())
+        .and(screen.active.as_ref())
+        .and_then(|view| view.quantity);
+    for (part, mut text, mut color, mut fill) in &mut parts {
+        let (label, tint, background) = stack_count::part_style(count.as_ref(), part.0);
+        if text.0 != label {
+            text.0 = label;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+        if fill.0 != background {
+            fill.0 = background;
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn pointer_intents(
     screen: Res<ViewHouseScreen>,
@@ -1183,6 +1254,7 @@ mod tests {
                 inventory_start: 0,
                 options: None,
                 switch_rows: Vec::new(),
+                quantity: None,
             }),
             ..default()
         }
