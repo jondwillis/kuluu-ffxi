@@ -648,6 +648,7 @@ impl DialogSession {
     }
 
     /// Whether the admitted event still waits for its readiness tick.
+    #[cfg(test)]
     pub(crate) fn readiness_pending(&self) -> bool {
         self.runner
             .as_ref()
