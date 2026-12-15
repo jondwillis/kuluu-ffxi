@@ -1,6 +1,9 @@
 mod completion;
 use completion::{CompletionPhase, EventCompletion};
 
+mod recipe;
+pub use recipe::{RecipeReply, RecipeRequest};
+
 pub mod scene;
 
 use std::sync::{Arc, Mutex};
@@ -1117,6 +1120,9 @@ struct EventSignals {
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
+    /// Set by a sending 0x8C case and cleared by the s2c 0x031 reply. The
+    /// reference keeps it across events; Kuluu starts each event clear.
+    recipe_pending: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1144,6 +1150,7 @@ impl Default for EventSignals {
             string_tables: std::array::from_fn(|_| None),
             music_track: None,
             music_load_units: 0.0,
+            recipe_pending: false,
         }
     }
 }
@@ -1570,6 +1577,9 @@ impl EventVm {
         }
         if self.wait.is_some() {
             return Park::TimedWait;
+        }
+        if let Some(park) = self.recipe_park() {
+            return park;
         }
         if self.update_yielded {
             return Park::Yield;
@@ -2983,7 +2993,8 @@ impl EventVm {
                     }
                     _ => self.exec_pointer += 2,
                 },
-                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RECIPE | OP_RANKING => {
+                OP_RECIPE => return self.step_recipe(),
+                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RANKING => {
                     return StepResult::Unimplemented(op);
                 }
                 OP_JUMP => {
@@ -8941,7 +8952,7 @@ mod tests {
 
     #[test]
     fn unsupported_query_workflows_do_not_send_or_fabricate_results() {
-        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RECIPE, OP_RANKING] {
+        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RANKING] {
             for case in 0..=10 {
                 let mut data = vec![op, case];
                 for _ in 0..9 {

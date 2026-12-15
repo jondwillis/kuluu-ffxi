@@ -563,6 +563,26 @@ pub fn build_subpacket_reqsubmapnum(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::REQSUBMAPNUM, 1, sync).to_vec()
 }
 
+/// c2s 0x058 GP_CLI_COMMAND_RECIPE (vendor/server/src/map/packets/c2s/
+/// 0x058_recipe.h): 20 bytes, eight u16 fields from +0x04 in wire order.
+/// Event opcode 0x8C sends it; the server answers with s2c 0x031.
+pub fn build_subpacket_recipe(sync: u16, request: &ffxi_event::RecipeRequest) -> Vec<u8> {
+    let mut buf = build_subpacket_header(ffxi_proto::map::c2s::RECIPE, 5, sync).to_vec();
+    for field in [
+        request.skill,
+        request.level,
+        request.param0,
+        request.mode,
+        request.param1,
+        request.param2,
+        request.param3,
+        request.param4,
+    ] {
+        buf.extend_from_slice(&field.to_le_bytes());
+    }
+    buf
+}
+
 pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -2015,6 +2035,38 @@ mod tests {
             "State"
         );
         assert_eq!(u16::from_le_bytes([buf[6], buf[7]]), 400, "SubMapNumber");
+    }
+
+    #[test]
+    fn recipe_request_places_each_field_at_its_wire_offset() {
+        let request = ffxi_event::RecipeRequest {
+            skill: 1,
+            level: 8,
+            param0: 3,
+            mode: 2,
+            param1: 4,
+            param2: 16,
+            param3: 5,
+            param4: 6,
+        };
+        let buf = build_subpacket_recipe(9, &request);
+        assert_eq!(buf.len(), 20);
+        assert_eq!(buf[0], 0x58);
+        assert_eq!(buf[1] >> 1, 5, "five 4-byte words");
+        let word = |ofs: usize| u16::from_le_bytes([buf[ofs], buf[ofs + 1]]);
+        assert_eq!(word(2), 9, "sync");
+        for (ofs, value) in [
+            (4, 1),
+            (6, 8),
+            (8, 3),
+            (0x0A, 2),
+            (0x0C, 4),
+            (0x0E, 16),
+            (0x10, 5),
+            (0x12, 6),
+        ] {
+            assert_eq!(word(ofs), value, "+{ofs:#x}");
+        }
     }
 
     #[test]

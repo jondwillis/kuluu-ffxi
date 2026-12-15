@@ -212,6 +212,11 @@ pub mod c2s {
     // vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.h GP_CLI_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::C2S_REQSUBMAPNUM;
 
+    // GP_CLI_COMMAND_RECIPE, vendor/server/src/map/packets/c2s/0x058_recipe.h.
+    // Event opcode 0x8C sends it; the server answers with s2c RECIPE (0x031).
+    // The number collides with s2c ASSIST; different directions, intentional.
+    pub const RECIPE: u16 = 0x058;
+
     // GP_CLI_COMMAND_SUBMAPCHANGE, vendor/server/src/map/packets/c2s/
     // 0x0f2_submapchange.h. Sent whenever the client crosses into a different
     // sub-area within the current zone (State/SubMapNumber below); the server
@@ -824,6 +829,10 @@ pub mod s2c {
     // the client copies into Work_Zone from index 2. The opcode number collides
     // with c2s EVENT_END_XZY; different directions, intentional.
     pub const PENDINGNUM: u16 = 0x05C;
+
+    // GP_SERV_COMMAND_RECIPE, vendor/server/src/map/packets/s2c/0x031_recipe.h:
+    // the answer to c2s RECIPE, which event opcode 0x8C reads from Work_Zone.
+    pub const RECIPE: u16 = 0x031;
 
     // GP_SERV_PENDINGSTR (repurposed), research/XiPackets/world/server/0x005D:
     // int32 num[9] the client ignores plus four 16-byte strings copied into
