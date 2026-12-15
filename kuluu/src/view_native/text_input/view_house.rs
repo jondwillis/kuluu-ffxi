@@ -11,6 +11,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
+use kuluu_render::hud::stack_count::StackCount;
 use kuluu_render::hud::view_house::{
     StorageComposition, StorageOptionsFocus, StorageOrigin, StoragePane, StorageSelector,
     StorageSwitchRow, StorageView, ViewHouseItemIdentity, ViewHousePresentationAvailable,
@@ -446,6 +447,7 @@ fn storage_view(
         inventory_start: 0,
         options: None,
         switch_rows: switch_rows(snapshot, container.id),
+        quantity: None,
     })
 }
 
@@ -588,6 +590,15 @@ fn reconcile(
             );
             next.storage_start = clamp_start(next.storage_cursor, previous.storage_start);
             next.inventory_start = clamp_start(next.inventory_cursor, previous.inventory_start);
+            // The count control survives a refresh while its stack stays.
+            next.quantity = previous.quantity.and_then(|count| {
+                let (rows, cursor, _) = next.rows(next.focused);
+                let max = rows.get(cursor)?.quantity;
+                (bank && max > 1).then(|| StackCount {
+                    value: count.value.min(max),
+                    ..StackCount::new(max)
+                })
+            });
             next
         });
         if screen.active != next {
@@ -616,7 +627,13 @@ fn publish(
     let active = screen.active.as_ref();
     let (title, counter, active_help) = active
         .map(|view| {
-            if let Some((title, help)) = options_help(view, moogle) {
+            if view.quantity.is_some() {
+                (
+                    kuluu_render::hud::view_house::QUANTITY_TITLE.into(),
+                    None,
+                    Some(kuluu_render::hud::view_house::QUANTITY_HELP.into()),
+                )
+            } else if let Some((title, help)) = options_help(view, moogle) {
                 (title.into(), None, Some(help.into()))
             } else if view.focused == StoragePane::Inventory {
                 (
@@ -685,7 +702,8 @@ fn publish(
                 },
                 presentation: MenuPresentation {
                     surface: MenuSurface::FeatureOwned,
-                    retain_root_backdrop: false,
+                    // The container list leaves the Commands box showing behind it.
+                    retain_root_backdrop: active.is_none(),
                     counter,
                 },
             },
@@ -1064,22 +1082,77 @@ fn navigate_storage(
     false
 }
 
+/// What a key did in a bank window's transfer step.
+enum Transfer {
+    /// The key is not a transfer key; the panes handle it.
+    Ignored,
+    /// The transfer step took the key. It may ask for a move.
+    Handled(Option<AgentCommand>),
+}
+
 /// The move that Enter asks for in a bank window: the item under the focused
 /// pane's cursor goes to the other pane's container. The reference moved a
-/// single item at once, with no prompt, in both directions
-/// (kuluu-next-f6s0.24.1.1). A stack moves whole; whether the reference asks
-/// for a quantity first was not observed. Locked items stay, because the
-/// server refuses to move them.
+/// single item at once, with no prompt, and opened the count control
+/// (`No. of Items`) for a stack of two or more
+/// (kuluu-next-f6s0.24.1.1, kuluu-next-f6s0.24.1.4). Locked items stay,
+/// because the server refuses to move them. Escape inside the count control
+/// is not observed; it returns to the panes and moves nothing.
 fn transfer(
-    view: &StorageView,
+    view: &mut StorageView,
     key: &bevy::input::keyboard::Key,
     bindings: &Bindings,
-) -> Option<AgentCommand> {
-    if view.composition != StorageComposition::Bank
-        || !bindings.matches_logical(Action::NavConfirm, key)
-    {
-        return None;
+) -> Transfer {
+    if view.composition != StorageComposition::Bank {
+        return Transfer::Ignored;
     }
+    if let Some(count) = view.quantity.as_mut() {
+        if bindings.matches_logical(Action::NavUp, key) {
+            count.up();
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            count.down();
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            count.left();
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            count.right();
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            view.quantity = None;
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            let chosen = count.value;
+            view.quantity = None;
+            return Transfer::Handled(moved_item(view).map(|(item, to_container)| {
+                AgentCommand::MoveItem {
+                    quantity: chosen.min(item.quantity),
+                    from_container: item.container,
+                    to_container,
+                    from_slot: item.index,
+                    to_slot: None,
+                }
+            }));
+        }
+        return Transfer::Handled(None);
+    }
+    if !bindings.matches_logical(Action::NavConfirm, key) {
+        return Transfer::Ignored;
+    }
+    let Some((item, to_container)) = moved_item(view) else {
+        return Transfer::Handled(None);
+    };
+    if item.quantity > 1 {
+        view.quantity = Some(StackCount::new(item.quantity));
+        return Transfer::Handled(None);
+    }
+    Transfer::Handled(Some(AgentCommand::MoveItem {
+        quantity: item.quantity,
+        from_container: item.container,
+        to_container,
+        from_slot: item.index,
+        to_slot: None,
+    }))
+}
+
+/// The item under the focused pane's cursor and the container Enter moves it
+/// to. Locked and unselectable items do not move.
+fn moved_item(view: &StorageView) -> Option<(&InventoryItem, u8)> {
     let inventory = ffxi_proto::map::container::LOC_INVENTORY;
     let (item, to_container) = match view.focused {
         StoragePane::Storage => (view.storage.get(view.storage_cursor)?, inventory),
@@ -1088,13 +1161,7 @@ fn transfer(
         }
         StoragePane::Inventory => return None,
     };
-    (!item.locked && !item.unselectable).then_some(AgentCommand::MoveItem {
-        quantity: item.quantity,
-        from_container: item.container,
-        to_container,
-        from_slot: item.index,
-        to_slot: None,
-    })
+    (!item.locked && !item.unselectable).then_some((item, to_container))
 }
 
 /// Moves a list cursor one row up or down. Both lists beside the window wrap
@@ -1241,12 +1308,15 @@ fn storage_keys(
                 }
             } else if focus_options(view, &key, &bindings, &runtime) {
                 bump(&mut screen);
-            } else if let Some(command) = transfer(view, &key, &bindings) {
+            } else if let Transfer::Handled(command) = transfer(view, &key, &bindings) {
                 // The panes follow the server's inventory update.
-                if let Some(commands) = commands.as_ref() {
+                if let (Some(command), Some(commands)) = (command, commands.as_ref()) {
                     if commands.0.try_send(command).is_err() {
                         warn!("view house: command channel full; item move dropped");
                     }
+                }
+                if screen.active.as_ref() != Some(&before) {
+                    bump(&mut screen);
                 }
             } else if navigate_storage(view, &key, &bindings) {
                 // A command window closes to the world; one opened from the
@@ -1840,7 +1910,7 @@ mod tests {
 
     /// Enter moves the item under the cursor to the other pane at once, in
     /// both directions, as the reference did (ref-sh41 a5 to b3). A stack
-    /// moves whole.
+    /// asks for a count first.
     #[test]
     fn enter_moves_the_selected_item_between_the_panes() {
         let (mut app, path) = command_app(safe_with_items());
@@ -1863,16 +1933,82 @@ mod tests {
         press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
         press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
         press(&mut app, Key::Enter, KeyCode::Enter);
+        assert!(moves(&mut rx).is_empty(), "a stack opens the count control");
+        press(&mut app, Key::Enter, KeyCode::Enter);
         assert_eq!(
             moves(&mut rx),
             vec![AgentCommand::MoveItem {
-                quantity: 12,
+                quantity: 1,
                 from_container: 0,
                 to_container: 1,
                 from_slot: 2,
                 to_slot: None,
             }]
         );
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    fn count(app: &App) -> Option<StackCount> {
+        app.world()
+            .resource::<ViewHouseScreen>()
+            .active
+            .as_ref()
+            .unwrap()
+            .quantity
+    }
+
+    /// Up and Down step the count, Left takes All, Right returns to 1 and
+    /// Enter moves the chosen count (kuluu-next-f6s0.24.1.4).
+    #[test]
+    fn a_stack_moves_the_count_chosen_in_the_quantity_step() {
+        let (mut app, path) = command_app(safe_with_items());
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(count(&app).map(|c| (c.value, c.max)), Some((1, 12)));
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(count(&app).map(|c| c.value), Some(3));
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            moves(&mut rx),
+            vec![AgentCommand::MoveItem {
+                quantity: 3,
+                from_container: 0,
+                to_container: 1,
+                from_slot: 2,
+                to_slot: None,
+            }]
+        );
+        assert!(count(&app).is_none());
+
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        press(&mut app, Key::ArrowLeft, KeyCode::ArrowLeft);
+        assert_eq!(count(&app).map(|c| c.value), Some(12));
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        assert_eq!(count(&app).map(|c| c.value), Some(1));
+        press(&mut app, Key::ArrowLeft, KeyCode::ArrowLeft);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            moves(&mut rx).first(),
+            Some(&AgentCommand::MoveItem {
+                quantity: 12,
+                from_container: 0,
+                to_container: 1,
+                from_slot: 2,
+                to_slot: None,
+            })
+        );
+
+        // Escape leaves the step with nothing moved and the window open.
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(count(&app).is_none());
+        assert!(moves(&mut rx).is_empty());
         assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
         std::fs::remove_dir_all(path).unwrap();
     }
