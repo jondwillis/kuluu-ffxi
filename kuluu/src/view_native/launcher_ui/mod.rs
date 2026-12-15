@@ -13,6 +13,7 @@ mod common;
 mod dat_setup;
 mod footer;
 mod graphics;
+pub(crate) mod lobby;
 mod lobby_dialog;
 mod login;
 mod server_edit;
@@ -118,6 +119,8 @@ pub(crate) enum LauncherState {
     AuthInFlight,
     /// The user agreement, once per launch after the first sign-in.
     Agreement,
+    /// The baseline lobby's title menu, between sign-in and the roster.
+    TitleMenu,
     CharList,
 
     CharCreate,
@@ -653,6 +656,52 @@ pub(crate) struct DefaultCharName(pub Option<String>);
 #[derive(Resource)]
 pub(crate) struct DirectModeAutostart;
 
+/// The enhanced profile's screens after sign-in: the compact character list.
+pub(crate) struct CompactLauncherPlugins;
+
+impl PluginGroup for CompactLauncherPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>().add(char_list::CompactCharListPlugin)
+    }
+}
+
+/// The screen a completed sign-in opens. The compact launcher keeps the
+/// character list; the baseline lobby sets the title menu.
+#[derive(Resource, Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SignInLanding(pub LauncherState);
+
+impl Default for SignInLanding {
+    fn default() -> Self {
+        Self(LauncherState::CharList)
+    }
+}
+
+impl SignInLanding {
+    /// A `--character` launch goes straight to the character list, where it
+    /// enters the world without the title menu or a prompt.
+    pub(crate) fn target(&self, direct: bool) -> LauncherState {
+        if direct {
+            LauncherState::CharList
+        } else {
+            self.0.clone()
+        }
+    }
+}
+
+/// The sign-in landing as a system parameter, so each screen that ends
+/// sign-in reads one rule.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct SignInRoute<'w> {
+    landing: Res<'w, SignInLanding>,
+    direct: Option<Res<'w, DirectModeAutostart>>,
+}
+
+impl SignInRoute<'_> {
+    pub(crate) fn landing(&self) -> LauncherState {
+        self.landing.target(self.direct.is_some())
+    }
+}
+
 #[derive(Resource)]
 pub(crate) struct CliOverridesPresent;
 
@@ -672,6 +721,17 @@ pub(crate) struct LauncherCamera;
 /// One pad-driven focus model for every launcher screen: the producer in
 /// `gamepad_input` writes `LauncherNav` earlier in the same `Update`, so the
 /// ring moves on the frame the pad was read.
+/// Adds the screens after sign-in: the reference lobby on the baseline
+/// profile, the compact character list otherwise. Call it after
+/// [`register`], whose default sign-in landing the baseline lobby replaces.
+pub(crate) fn add_lobby_screens(app: &mut App, baseline: bool) {
+    if baseline {
+        app.add_plugins(lobby::LobbyPlugins);
+    } else {
+        app.add_plugins(CompactLauncherPlugins);
+    }
+}
+
 pub(crate) fn register(
     app: &mut App,
     server: &str,
@@ -943,32 +1003,25 @@ pub(crate) fn register(
         async_work::poll_auth_system.run_if(in_state(LauncherState::AuthInFlight)),
     );
 
-    app.add_systems(
-        OnEnter(LauncherState::CharList),
-        (char_list::spawn_char_list_ui, char_preview::spawn_preview).chain(),
-    )
-    .add_systems(
-        OnExit(LauncherState::CharList),
-        (
-            char_list::despawn_char_list_ui,
-            char_preview::despawn_preview,
-        ),
-    )
-    .add_systems(
-        Update,
-        (
-            direct_mode_charlist_autoselect,
-            char_list::handle_click_system,
-            char_list::handle_keyboard_system,
-            char_list::keyboard_nav_system,
-            char_list::sync_cursor_to_focus_system
-                .after(char_list::keyboard_nav_system)
-                .before(char_list::redraw_char_list_system),
-            char_list::redraw_char_list_system,
-            char_preview::poll_pending_preview,
+    // The roster screen itself comes from the profile's group: the compact
+    // list or the baseline lobby. The character models are shared.
+    app.init_resource::<SignInLanding>()
+        .add_systems(
+            OnEnter(LauncherState::CharList),
+            char_preview::spawn_preview,
         )
-            .run_if(in_state(LauncherState::CharList)),
-    );
+        .add_systems(
+            OnExit(LauncherState::CharList),
+            char_preview::despawn_preview,
+        )
+        .add_systems(
+            Update,
+            (
+                direct_mode_charlist_autoselect,
+                char_preview::poll_pending_preview,
+            )
+                .run_if(in_state(LauncherState::CharList)),
+        );
 
     app.add_systems(
         Update,

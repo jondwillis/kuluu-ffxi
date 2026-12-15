@@ -106,7 +106,7 @@ pub struct CharList {
     pub characters: Vec<CharListEntry>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CharSlot {
     /// Position in the account roster, including unoccupied content IDs.
     pub roster_index: usize,
@@ -130,6 +130,9 @@ pub struct CharSlot {
     pub ranged: u16,
 
     pub zone_id: u16,
+    /// Main job id, 1 for Warrior; 0 when the lobby sends none.
+    pub main_job: u8,
+    pub main_job_level: u8,
 }
 
 #[derive(Debug, Clone)]
@@ -321,6 +324,11 @@ impl LobbyHandle {
     /// Content IDs on the account that hold no character.
     pub fn unused_content_ids(&self) -> usize {
         self.content_ids.saturating_sub(self.chars.len())
+    }
+
+    /// Every content ID on the account, used or not.
+    pub fn content_ids(&self) -> usize {
+        self.content_ids
     }
 
     pub fn key(&self) -> LobbyKey {
@@ -1102,6 +1110,12 @@ const CHR_INFO2_FACE_MASK: u16 = 0x00FF;
 const GRAP_ID_MODEL_MASK: u16 = 0x0FFF;
 const GRAP_ID_SLOT_SHIFT: u32 = 12;
 const ZONE_NO2_HIGH_BIT: u8 = 0x01;
+/// The TC_OPERATION_MAKE look record inside a slot.
+const CHR_INFO2_SLOT_MAKE_OFFSET: usize = 44;
+/// Main job id and its level inside the look record. Checked against the
+/// account database on the local LandSandBoat lobby (kuluu-next-f6s0.32.1).
+const CHR_INFO2_MAKE_MAIN_JOB_OFFSET: usize = 2;
+const CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET: usize = 29;
 
 async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
     tracing::debug!("lobby: waiting for chr_info2 packet on view socket");
@@ -1153,70 +1167,64 @@ async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
             .join("\n");
         tracing::trace!(count, total_bytes = rest.len(), "chr_info2 raw:\n{hex}");
     }
-    let mut slots = Vec::with_capacity(count);
-    for i in 0..count {
-        let off = CHR_INFO2_SLOTS_OFFSET + i * CHR_INFO2_SLOT_SIZE;
-        let char_id = u32::from_le_bytes(rest[off..off + 4].try_into().unwrap());
-        let status = u16::from_le_bytes(rest[off + 8..off + 10].try_into().unwrap());
-        let text_at = |field: usize| {
-            let bytes = &rest[off + field..off + field + CHR_INFO2_SLOT_NAME_LEN];
-            let nul = bytes
-                .iter()
-                .position(|&b| b == 0)
-                .unwrap_or(CHR_INFO2_SLOT_NAME_LEN);
-            String::from_utf8_lossy(&bytes[..nul]).into_owned()
-        };
-        let name = text_at(CHR_INFO2_SLOT_NAME_OFFSET);
-        let world_name = text_at(CHR_INFO2_SLOT_WORLD_NAME_OFFSET);
-
-        let tc = off + 44;
-        let mon_no = u16::from_le_bytes(rest[tc..tc + 2].try_into().unwrap());
-        let race = (mon_no & CHR_INFO2_RACE_MASK) as u8;
-        let face_u16 = u16::from_le_bytes(rest[tc + 4..tc + 6].try_into().unwrap());
-        let face = (face_u16 & CHR_INFO2_FACE_MASK) as u8;
-        let grap = |i: usize| -> u16 {
-            let o = tc + 12 + i * 2;
-            u16::from_le_bytes(rest[o..o + 2].try_into().unwrap())
-        };
-
-        let tag = |slot_idx: u16, raw: u16| -> u16 {
-            (slot_idx << GRAP_ID_SLOT_SHIFT) | (raw & GRAP_ID_MODEL_MASK)
-        };
-
-        let head = tag(1, grap(1));
-        let body = tag(2, grap(2));
-        let hands = tag(3, grap(3));
-        let legs = tag(4, grap(4));
-        let feet = tag(5, grap(5));
-        let main = tag(6, grap(6));
-        let sub = tag(7, grap(7));
-
-        let ranged = 0u16;
-
-        let zone_no = rest[tc + 28];
-        let zone_no2 = rest[tc + 34];
-        let zone_id = (zone_no as u16) | (((zone_no2 & ZONE_NO2_HIGH_BIT) as u16) << 8);
-
-        slots.push(CharSlot {
-            roster_index: i,
-            char_id,
-            name,
-            world_name,
-            status,
-            race,
-            face,
-            head,
-            body,
-            hands,
-            legs,
-            feet,
-            main,
-            sub,
-            ranged,
-            zone_id,
-        });
+    let slots = (0..count)
+        .map(|i| {
+            let off = CHR_INFO2_SLOTS_OFFSET + i * CHR_INFO2_SLOT_SIZE;
+            decode_chr_info2_slot(&rest[off..off + CHR_INFO2_SLOT_SIZE], i)
+        })
+        .collect::<Vec<_>>();
+    for slot in &slots {
+        tracing::debug!(
+            char_id = slot.char_id,
+            main_job = slot.main_job,
+            main_job_level = slot.main_job_level,
+            zone_id = slot.zone_id,
+            "chr_info2 slot"
+        );
     }
     Ok(slots)
+}
+
+/// One `chr_info2_sub2` record at roster position `roster_index`.
+fn decode_chr_info2_slot(record: &[u8], roster_index: usize) -> CharSlot {
+    let u16_at = |o: usize| u16::from_le_bytes([record[o], record[o + 1]]);
+    let char_id = u32::from_le_bytes(record[0..4].try_into().unwrap());
+    let status = u16_at(8);
+    let text_at = |field: usize| {
+        let bytes = &record[field..field + CHR_INFO2_SLOT_NAME_LEN];
+        let nul = bytes
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(CHR_INFO2_SLOT_NAME_LEN);
+        String::from_utf8_lossy(&bytes[..nul]).into_owned()
+    };
+    let tc = CHR_INFO2_SLOT_MAKE_OFFSET;
+    let grap = |i: usize| u16_at(tc + 12 + i * 2);
+    let tag = |slot_idx: u16, raw: u16| -> u16 {
+        (slot_idx << GRAP_ID_SLOT_SHIFT) | (raw & GRAP_ID_MODEL_MASK)
+    };
+    let zone_no = record[tc + 28];
+    let zone_no2 = record[tc + 34];
+    CharSlot {
+        roster_index,
+        char_id,
+        name: text_at(CHR_INFO2_SLOT_NAME_OFFSET),
+        world_name: text_at(CHR_INFO2_SLOT_WORLD_NAME_OFFSET),
+        status,
+        race: (u16_at(tc) & CHR_INFO2_RACE_MASK) as u8,
+        face: (u16_at(tc + 4) & CHR_INFO2_FACE_MASK) as u8,
+        head: tag(1, grap(1)),
+        body: tag(2, grap(2)),
+        hands: tag(3, grap(3)),
+        legs: tag(4, grap(4)),
+        feet: tag(5, grap(5)),
+        main: tag(6, grap(6)),
+        sub: tag(7, grap(7)),
+        ranged: 0,
+        zone_id: u16::from(zone_no) | (u16::from(zone_no2 & ZONE_NO2_HIGH_BIT) << 8),
+        main_job: record[tc + CHR_INFO2_MAKE_MAIN_JOB_OFFSET],
+        main_job_level: record[tc + CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET],
+    }
 }
 
 /// Field offsets of the 0x0B lpkt_next_login the view socket answers the select
@@ -1397,6 +1405,8 @@ mod tests {
             sub: 0,
             ranged: 0,
             zone_id: 0,
+            main_job: 0,
+            main_job_level: 0,
         }
     }
 
@@ -1436,8 +1446,30 @@ mod tests {
             let world = s.world_name.as_bytes();
             let world_off = off + CHR_INFO2_SLOT_WORLD_NAME_OFFSET;
             body[world_off..world_off + world.len()].copy_from_slice(world);
+            let make = off + CHR_INFO2_SLOT_MAKE_OFFSET;
+            body[make + CHR_INFO2_MAKE_MAIN_JOB_OFFSET] = s.main_job;
+            body[make + CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET] = s.main_job_level;
+            body[make + 28] = (s.zone_id & 0xFF) as u8;
         }
         buf
+    }
+
+    #[test]
+    fn a_slot_reads_its_main_job_level_and_area() {
+        let mut want = slot(9, "Shadecheck");
+        want.main_job = 3;
+        want.main_job_level = 99;
+        want.zone_id = 248;
+        let packet = chr_info2_packet(std::slice::from_ref(&want));
+        let body = &packet[4..];
+        let got = decode_chr_info2_slot(
+            &body[CHR_INFO2_SLOTS_OFFSET..CHR_INFO2_SLOTS_OFFSET + CHR_INFO2_SLOT_SIZE],
+            0,
+        );
+        assert_eq!(got.name, "Shadecheck");
+        assert_eq!(got.world_name, ROSTER_WORLD);
+        assert_eq!((got.main_job, got.main_job_level), (3, 99));
+        assert_eq!(got.zone_id, 248);
     }
 
     fn charlist_packet(count: u8) -> Vec<u8> {

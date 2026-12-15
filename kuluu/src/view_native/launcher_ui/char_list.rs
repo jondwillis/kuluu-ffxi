@@ -66,10 +66,35 @@ fn expansions_line(names: &[&str]) -> Option<String> {
 /// stays visible beside it.
 const CHAR_LIST_RIGHT_INSET_PX: f32 = 40.0;
 
+/// The enhanced profile's compact character list: one panel of character
+/// rows with Delete, New character and the settings buttons. Selecting a
+/// row enters the world without a prompt.
+pub(crate) struct CompactCharListPlugin;
+
+impl Plugin for CompactCharListPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(OnEnter(LauncherState::CharList), spawn_char_list_ui)
+            .add_systems(OnExit(LauncherState::CharList), despawn_char_list_ui)
+            .add_systems(
+                Update,
+                (
+                    handle_click_system,
+                    handle_keyboard_system,
+                    keyboard_nav_system,
+                    sync_cursor_to_focus_system
+                        .after(keyboard_nav_system)
+                        .before(redraw_char_list_system),
+                    redraw_char_list_system,
+                )
+                    .run_if(in_state(LauncherState::CharList)),
+            );
+    }
+}
+
 #[derive(Component)]
 pub(super) struct CharListRoot;
 
-#[derive(Resource, Default)]
+#[derive(Resource, Default, PartialEq, Eq)]
 pub(crate) struct CharCursor(pub usize);
 
 #[derive(Component)]
@@ -120,7 +145,7 @@ pub(super) fn spawn_char_list_ui(
                     Val::ZERO,
                     Val::Px(CHAR_LIST_RIGHT_INSET_PX),
                     Val::ZERO,
-                    Val::Px(super::footer::FOOTER_RESERVED_PX),
+                    super::footer::FOOTER_RESERVED,
                 ),
                 ..default()
             },

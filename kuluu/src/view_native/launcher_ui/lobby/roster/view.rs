@@ -1,0 +1,321 @@
+//! Roster view. The count lines and the Options box sit at the top right,
+//! the info block at the left, the slot grid at the lower right and the help
+//! bar across the bottom, as in the reference roster.
+
+use bevy::input_focus::InputFocus;
+use bevy::picking::events::{PointerClick, PointerOver};
+use bevy::prelude::*;
+use kuluu_render::hud::style::{space, text_size};
+
+use super::super::help_bar::{self, LobbyHelpText};
+use super::super::text::{entry, label, lobby_entry, RosterNames};
+use super::super::RosterMode;
+use super::input::ChosenSlot;
+use super::model::{
+    character_at, count_lines, list_cursor, InfoBlock, RosterCursor, SLOTS_PER_COLUMN, SLOT_COUNT,
+};
+use crate::view_native::launcher_ui::char_list::CharCursor;
+use crate::view_native::launcher_ui::settings_mgmt::{
+    focused_button_help, spawn_list_button_pair, ListButton,
+};
+use crate::view_native::launcher_ui::{CharListData, DefaultCharName, OpenedLobby};
+use crate::view_native::DatRootRes;
+
+#[derive(Component)]
+pub(super) struct RosterRoot;
+
+#[derive(Component)]
+pub(super) struct RosterInfo;
+
+#[derive(Component)]
+pub(super) struct RosterSlot(usize);
+
+#[derive(Component)]
+pub(super) struct RosterSlotPointer;
+
+#[derive(Component)]
+pub(super) struct RosterSlotName;
+
+/// Install names, read once per roster visit.
+#[derive(Resource, Default)]
+pub(super) struct RosterNameCache(RosterNames);
+
+const SLOT_FILL: Color = kuluu_render::hud::style::theme::CELL_BG;
+const SLOT_CURSOR_FILL: Color = kuluu_render::hud::style::theme::CURSOR_BG;
+const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
+const OPTIONS_FILL: Color = kuluu_render::hud::style::theme::FRAME_BG;
+
+pub(super) fn spawn_roster(
+    mut commands: Commands,
+    chars: Res<CharListData>,
+    default_name: Res<DefaultCharName>,
+    opened: Res<OpenedLobby>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let cursor = RosterCursor::initial(&chars.0, default_name.0.as_deref());
+    commands.insert_resource(cursor);
+    commands.insert_resource(CharCursor(list_cursor(&chars.0, cursor.0)));
+    commands.insert_resource(RosterNameCache(RosterNames::load(dat.as_deref())));
+    let content_ids = opened
+        .0
+        .lock()
+        .ok()
+        .and_then(|slot| slot.handle.as_ref().map(|h| h.content_ids()))
+        .unwrap_or(SLOT_COUNT);
+    let counts = count_lines(content_ids, chars.0.len());
+
+    commands
+        .spawn((RosterRoot, super::super::screen_root()))
+        .with_children(|root| {
+            root.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                padding: UiRect::all(space::MARGIN.val()),
+                row_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|top| {
+                for line in counts {
+                    top.spawn((label(line), Pickable::IGNORE));
+                }
+                spawn_options(top);
+            });
+            root.spawn(Node {
+                flex_grow: 1.0,
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::FlexEnd,
+                padding: UiRect::all(space::MARGIN.val()),
+                ..default()
+            })
+            .with_children(|middle| {
+                middle.spawn((
+                    RosterInfo,
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        align_self: AlignSelf::Center,
+                        row_gap: space::GUTTER.val(),
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                ));
+                spawn_grid(middle, &chars);
+            });
+            help_bar::spawn(root, "");
+        });
+}
+
+fn spawn_options(top: &mut ChildSpawnerCommands) {
+    top.spawn((
+        Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Stretch,
+            padding: UiRect::all(space::GUTTER.times(2.0).val()),
+            row_gap: space::GUTTER.val(),
+            border_radius: BorderRadius::all(space::GUTTER.times(2.0).val()),
+            ..default()
+        },
+        BackgroundColor(OPTIONS_FILL),
+    ))
+    .with_children(|options| {
+        options.spawn((
+            label("Options"),
+            Node {
+                align_self: AlignSelf::Center,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ));
+        options.spawn((label("+ : Settings Management"), Pickable::IGNORE));
+        spawn_list_button_pair(options, ["Load", "Save"]);
+    });
+}
+
+fn spawn_grid(middle: &mut ChildSpawnerCommands, chars: &CharListData) {
+    middle
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            column_gap: space::MARGIN.times(2.0).val(),
+            ..default()
+        })
+        .with_children(|grid| {
+            for column in 0..SLOT_COUNT / SLOTS_PER_COLUMN {
+                grid.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: space::GUTTER.val(),
+                    ..default()
+                })
+                .with_children(|cells| {
+                    for row in 0..SLOTS_PER_COLUMN {
+                        let slot = column * SLOTS_PER_COLUMN + row;
+                        let name = character_at(&chars.0, slot)
+                            .map(|i| chars.0[i].name.clone())
+                            .unwrap_or_default();
+                        spawn_slot(cells, slot, name);
+                    }
+                });
+            }
+        });
+}
+
+fn spawn_slot(cells: &mut ChildSpawnerCommands, slot: usize, name: String) {
+    cells
+        .spawn((
+            RosterSlot(slot),
+            Node {
+                width: space::PANEL_WIDTH.times(1.25).val(),
+                min_height: text_size::BODY.plus(space::GUTTER.times(2.0)).val(),
+                align_items: AlignItems::Center,
+                padding: UiRect::horizontal(space::GUTTER.times(2.0).val()),
+                border_radius: BorderRadius::all(space::GUTTER.val()),
+                ..default()
+            },
+            BackgroundColor(SLOT_FILL),
+        ))
+        .with_children(|cell| {
+            cell.spawn((
+                RosterSlotPointer,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: -space::MARGIN.val(),
+                    width: space::GUTTER.times(5.0).val(),
+                    height: space::GUTTER.times(3.0).val(),
+                    border_radius: BorderRadius::right(Val::Percent(50.0)),
+                    ..default()
+                },
+                BackgroundColor(POINTER_COLOR),
+                Visibility::Hidden,
+                Pickable::IGNORE,
+            ));
+            cell.spawn((RosterSlotName, label(name), Pickable::IGNORE));
+        })
+        .observe(
+            move |_: On<PointerOver>, mut cursor: ResMut<RosterCursor>| {
+                cursor.set_if_neq(RosterCursor(slot));
+            },
+        )
+        .observe(
+            move |_: On<PointerClick>,
+                  mut cursor: ResMut<RosterCursor>,
+                  prompt: Res<super::super::LobbyPromptOpen>,
+                  mut chosen: ChosenSlot| {
+                if prompt.0 {
+                    return;
+                }
+                cursor.set_if_neq(RosterCursor(slot));
+                chosen.choose(slot);
+            },
+        );
+}
+
+/// Shows the focused Load or Save hint, else the roster mode's help line.
+pub(super) fn redraw_roster_help_system(
+    mode: Res<RosterMode>,
+    focus: Res<InputFocus>,
+    list_buttons: Query<&ListButton>,
+    dat: Option<Res<DatRootRes>>,
+    mut help: Query<&mut Text, With<LobbyHelpText>>,
+    added: Query<(), Added<RosterRoot>>,
+) {
+    if added.is_empty() && !focus.is_changed() && !mode.is_changed() {
+        return;
+    }
+    let line = focused_button_help(&focus, &list_buttons, dat.as_deref()).unwrap_or_else(|| {
+        let help = match *mode {
+            RosterMode::Play => entry::PLAY_ROSTER_HELP,
+            RosterMode::Delete => entry::DELETE_ROSTER_HELP,
+        };
+        lobby_entry(dat.as_deref(), help)
+    });
+    help_bar::show(&mut help, &line);
+}
+
+/// Moves the cursor fill and pointer, and keeps the character list cursor in
+/// step for the backdrop scene and Settings Management.
+pub(super) fn redraw_roster_slots_system(
+    cursor: Res<RosterCursor>,
+    chars: Res<CharListData>,
+    mut list_cursor_res: ResMut<CharCursor>,
+    mut slots: Query<(&RosterSlot, &mut BackgroundColor, &Children)>,
+    mut pointers: Query<&mut Visibility, With<RosterSlotPointer>>,
+    added: Query<(), Added<RosterRoot>>,
+) {
+    if added.is_empty() && !cursor.is_changed() {
+        return;
+    }
+    list_cursor_res.set_if_neq(CharCursor(list_cursor(&chars.0, cursor.0)));
+    for (slot, mut fill, children) in &mut slots {
+        let on = slot.0 == cursor.0;
+        fill.set_if_neq(BackgroundColor(if on {
+            SLOT_CURSOR_FILL
+        } else {
+            SLOT_FILL
+        }));
+        for child in children {
+            if let Ok(mut visibility) = pointers.get_mut(*child) {
+                visibility.set_if_neq(if on {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+    }
+}
+
+/// Refills the info block with the character under the cursor, or empties
+/// it on an unoccupied slot.
+pub(super) fn redraw_roster_info_system(
+    cursor: Res<RosterCursor>,
+    chars: Res<CharListData>,
+    names: Res<RosterNameCache>,
+    info: Query<Entity, With<RosterInfo>>,
+    added: Query<(), Added<RosterRoot>>,
+    mut commands: Commands,
+) {
+    if added.is_empty() && !cursor.is_changed() {
+        return;
+    }
+    let block = character_at(&chars.0, cursor.0).map(|i| InfoBlock::of(&chars.0[i], &names.0));
+    for info in &info {
+        commands.entity(info).despawn_related::<Children>();
+        if let Some(block) = &block {
+            commands.entity(info).with_children(|column| {
+                spawn_info(column, block);
+            });
+        }
+    }
+}
+
+/// The name, a blank line, then label and value rows.
+fn spawn_info(column: &mut ChildSpawnerCommands, block: &InfoBlock) {
+    column.spawn((
+        label(block.name.clone()),
+        Node {
+            margin: UiRect::bottom(text_size::BODY.val()),
+            ..default()
+        },
+    ));
+    column
+        .spawn(Node {
+            display: Display::Grid,
+            grid_template_columns: vec![GridTrack::auto(), GridTrack::auto()],
+            column_gap: space::MARGIN.val(),
+            row_gap: space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|grid| {
+            for (name, value) in &block.rows {
+                grid.spawn(label(*name));
+                grid.spawn(label(value.clone()));
+            }
+        });
+}
+
+pub(super) fn despawn_roster(mut commands: Commands, roots: Query<Entity, With<RosterRoot>>) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+    commands.remove_resource::<CharCursor>();
+    commands.remove_resource::<RosterNameCache>();
+}
