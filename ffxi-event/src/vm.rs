@@ -4700,6 +4700,7 @@ impl EventVm {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::NPC;
     use ffxi_dat::event_dat::EventBlock;
 
     /// Build a one-event block: `event_data` bytecode entered at offset 0.
@@ -5894,7 +5895,6 @@ mod tests {
 
     #[test]
     fn entity_valid_branches_on_the_pool() {
-        const NPC: u32 = 0x0100_02C5;
         let program = |references: Vec<u32>| {
             let mut data = vec![OP_ENTITY_VALID];
             data.extend_from_slice(&REF0);
@@ -5939,7 +5939,6 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x00C1.md).
     #[test]
     fn kill_last_action_stops_the_resolved_actor_and_yields() {
-        const NPC: u32 = 0x0100_02C5;
         let program = |actor: u32| {
             let mut data = vec![OP_KILL_LAST_ACTION];
             data.extend_from_slice(&actor.to_le_bytes());
@@ -6949,7 +6948,6 @@ mod tests {
     #[test]
     fn actor_retention_uses_the_lock_operand_and_requests_the_released_actor() {
         use crate::cue::ActorRetention::*;
-        const NPC: u32 = 0x0100_02C5;
         let mut program = Vec::new();
         for (case, operand) in [
             (2, None),
@@ -7661,7 +7659,6 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x0050.md).
     #[test]
     fn end_schedulor_emits_the_stop_action_cue() {
-        const NPC: u32 = 0x0100_02C5;
         let operands = |tag: FourCc| {
             let mut o = NPC.to_le_bytes().to_vec();
             o.extend_from_slice(&NPC.to_le_bytes());
@@ -7692,7 +7689,6 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x0052.md).
     #[test]
     fn end_loads_scheduler_main_emits_the_stop_action_cue() {
-        const NPC: u32 = 0x0100_02C5;
         let mut operands = REF0.to_vec();
         operands.extend_from_slice(&NPC.to_le_bytes());
         operands.extend_from_slice(&NPC.to_le_bytes());
@@ -7710,7 +7706,6 @@ mod tests {
     /// (research/XiEvents/OpCodes/0x00A3.md).
     #[test]
     fn end_loads_scheduler_twin_emits_the_stop_action_cue() {
-        const NPC: u32 = 0x0100_02C5;
         let mut operands = REF0.to_vec();
         operands.extend_from_slice(&NPC.to_le_bytes());
         operands.extend_from_slice(&NPC.to_le_bytes());
