@@ -18,6 +18,7 @@ class GoalHygieneTest(unittest.TestCase):
         self.assertIn("tidy_host", loop)
         body = text[text.index("tidy_host() {"):text.index("while sleep 900")]
         self.assertIn("host_capacity.py reap", body)
+        self.assertIn("synthetic_provider.py local lock idle-reap", body)
         self.assertIn("claim_reap.py worktrees --prune-merged", body)
         self.assertIn("stamp_due.py", body)
         self.assertNotIn("--include-equivalent", body)

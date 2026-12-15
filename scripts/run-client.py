@@ -44,6 +44,15 @@ def seed_chat_window(config, char_id, values=CHAT_KEEP_VISIBLE):
     path.chmod(0o600)
 
 
+def log_launch(side, auth_port, **fields):
+    """Record the launch and its server class for the flow report. A failure never blocks the launch."""
+    try:
+        import flow_report
+        flow_report.log_launch(side, auth_port, **fields)
+    except Exception:
+        pass
+
+
 def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None):
     """Isolate UI verification settings without changing the player's files.
 
@@ -214,6 +223,7 @@ def main():
     exe = args.executable.resolve()
     os.chdir(ROOT)
     auth, data, view, search = parse_ports(parser, args.server_ports, 4)
+    log_launch('kuluu', auth, fps=args.fps_cap)
     command = [str(exe), '--server', '127.0.0.1', '--auth-port', auth, '--data-port', data, '--view-port', view, '--search-port', search, 'play']
     if not args.sound:
         command.append('--mute')

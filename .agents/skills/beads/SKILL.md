@@ -127,6 +127,8 @@ Prefer updating existing Beads over creating new ones.
 - Split a Bead that mixes independent outcomes into subtasks under it. Merge true duplicates with `bd duplicate`.
 - Mark replaced Beads with `bd supersede <old> --with <new>`. Add real ordering with `bd dep add`; hierarchy alone does not block.
 - Keep the hierarchy shallow: epic, task, subtask.
+- Give each Bead one goal that a named check decides, such as a test, a paired trial, or a golden.
+  Loops close work only on a measurable result. A vague goal makes the next session guess. See the north star in `AGENTS.md`.
 
 ## What Belongs In Beads
 

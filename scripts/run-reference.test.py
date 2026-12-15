@@ -11,6 +11,8 @@ from unittest.mock import patch
 import json
 
 REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
+# Launches under test stay out of the real flow logs.
+REFERENCE['main'].__globals__['log_launch'] = lambda *a, **k: None
 
 
 class ReferenceProfileTests(unittest.TestCase):

@@ -27,6 +27,7 @@ A host that does not run the shared servers can start a short-lived copy of the 
     python3 scripts/synthetic_provider.py local place Surveythrr <fixture>   # every command accepts `local`
     python3 scripts/synthetic_provider.py local lock release                 # remove containers, volume and files
     python3 scripts/synthetic_provider.py local lock reap                    # remove a stack whose lease is gone
+    python3 scripts/synthetic_provider.py local lock idle-reap               # release stacks with no client for 20 min
 
 The word `local` selects Compose project `xi-local` on loopback ports 57xxx and the host lease `local-server`.
 Several local servers can run on one host, one per slot. `local 2 ...` selects slot 2: project `xi-local-2`,
@@ -118,11 +119,17 @@ LOCAL_DISK_FLOOR_GIB = 5.0
 SHARED_MAP = 'xi-trial-map-1'
 # On the host that runs xi-trial, local slots mount its mesh volumes read-only instead of a copy.
 SHARED_MESHES = {'navmeshes': 'xi-trial_navmeshes', 'ximeshes': 'xi-trial_ximeshes'}
-# The memory guard cannot see Docker VM CPUs. An idle map server used 84% to 112% of one core
-# (2026-12-14, amd64 image under Rosetta), so a local acquire refuses when the running map servers
-# would need more than the VM has.
-MAP_SERVER_CORES = 1.0
+# The memory guard cannot see Docker VM CPUs. An idle map server with all 300 zones used 83% of one
+# core (mean of 5 minutes, 2026-12-15, amd64 image under Rosetta, peak 126%), so a local acquire refuses
+# when the running map servers would need more than the VM has. A hold with `--zones` uses far less
+# (3 zones: 3%, 30 zones: 24%), but the guard still counts a full server for it.
+MAP_SERVER_CORES = 0.85
+# A zone_settings port no map process serves. A zone on it is not loaded.
+UNUSED_ZONE_PORT = 1
 SERVER_TIMES = 'server-times.jsonl'
+# Why a hold needs a private stack. The flow report counts these to show whether shared-first holds.
+LOCAL_REASONS = ('time', 'weather', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy', 'other')
+LOCAL_IDLE_MINUTES = 20
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
 SNAPSHOT_NAME = re.compile(r'[a-z0-9][a-z0-9._-]{0,39}')
@@ -260,8 +267,10 @@ def shim_image_lines():
     image = shim_image()
     if not image:
         return [], []
-    return ([f'    image: {image}'],
-            ['  connect:', f'    image: {image}', '    volumes:',
+    platform = os.environ.get('XI_SURVEY_SHIM_PLATFORM')
+    extra = [f'    platform: {platform}'] if platform else []
+    return ([f'    image: {image}', *extra],
+            ['  connect:', f'    image: {image}', *extra, '    volumes:',
              '      - ${XI_SURVEY_ROOT}/packets:/server/synthetic:ro'])
 
 
@@ -288,6 +297,42 @@ def settings_lines(registry):
     for item in selected_settings(registry):
         env.update(item['settings'])
     return ['    environment:', *[f'      {key}: "{value}"' for key, value in env.items()]] if env else []
+
+
+def selected_zones():
+    """Return the zone ids a local hold loads, or None for all of them.
+
+    The map process loads the zones whose zone_settings row holds its address, so a list lets the other rows
+    point at an unused port. XI_SURVEY_ZONES (comma-separated ids) wins; stage keeps it in STAGE/zones.
+    """
+    text = os.environ.get('XI_SURVEY_ZONES')
+    if text is None and (STAGE / 'zones').exists():
+        text = (STAGE / 'zones').read_text()
+    if not text or not text.strip():
+        return None
+    try:
+        ids = sorted({int(part) for part in text.split(',') if part.strip()})
+    except ValueError:
+        raise ValueError(f'--zones takes comma-separated zone ids, got {text!r}') from None
+    if not ids or ids[0] < 0 or ids[-1] > 0xFFFF:
+        raise ValueError(f'--zones takes zone ids from 0 to 65535, got {text!r}')
+    return ids
+
+
+def zone_command_lines():
+    """Compose lines that give the map process its address, so it loads only the selected zones."""
+    if not selected_zones():
+        return []
+    return [f'    command: ["/server/xi_map", "--ip", "{survey_host()}", "--port", "{DATA_PORT}"]']
+
+
+def zone_address_sql():
+    """SQL that points every zone at the map server, or the unselected ones at an unused port."""
+    sql = f"UPDATE zone_settings SET zoneip='{survey_host()}', zoneport={DATA_PORT};"
+    ids = selected_zones()
+    if ids:
+        sql += f" UPDATE zone_settings SET zoneport={UNUSED_ZONE_PORT} WHERE zoneid NOT IN ({','.join(map(str, ids))});"
+    return sql
 
 
 def stage(registry):
@@ -324,8 +369,11 @@ def stage(registry):
             shutil.copy2(source, target)
             mounts.append(f"      - {target}:{overlay['mount']}:ro")
     map_image, connect_block = shim_image_lines()
+    zones = selected_zones()
+    if zones:
+        (STAGE / 'zones').write_text(','.join(map(str, zones)))
     lines = ['# Generated by scripts/synthetic_provider.py stage. One read-only mount per Lua overlay.',
-             'services:', '  map:', *map_image, *settings_lines(registry), '    volumes:', *mounts, *connect_block]
+             'services:', '  map:', *map_image, *zone_command_lines(), *settings_lines(registry), '    volumes:', *mounts, *connect_block]
     (STAGE / 'overlays.compose.yaml').write_text('\n'.join(lines) + '\n')
     (STAGE / 'manifest.json').write_text(json.dumps({
         'label': registry['label'],
@@ -925,16 +973,17 @@ def build_image(args):
         source = Path(work) / 'server'
         run_cmd(['git', 'clone', '-q', str(origin), str(source)], check=True)
         run_cmd(['git', '-C', str(source), 'checkout', '-q', LSB_REVISION], check=True)
-        for patch in LSB_PATCHES:
+        patches, modules_to_add = ([], []) if getattr(args, 'stock', False) else (LSB_PATCHES, LSB_MODULES)
+        for patch in patches:
             run_cmd(['git', '-C', str(source), 'apply', str(PROVIDER / patch)], check=True)
-        for module in LSB_MODULES:
+        for module in modules_to_add:
             target = source / 'modules/custom/cpp' / Path(module).name
             shutil.copy2(PROVIDER / module, target)
             with (source / 'modules/init.txt').open('a') as init:
                 init.write(f'custom/cpp/{target.name}\n')
         # The label lets a command check that the staged image holds the module it needs.
-        modules = ','.join(Path(module).name for module in LSB_MODULES)
-        run_cmd(['docker', 'build', '--platform', 'linux/amd64', '-f', 'docker/ubuntu.Dockerfile',
+        modules = ','.join(Path(module).name for module in modules_to_add)
+        run_cmd(['docker', 'build', '--platform', getattr(args, 'platform', None) or 'linux/amd64', '-f', 'docker/ubuntu.Dockerfile',
                  '--target', 'service', '--label', f'{SHIM_MODULES_LABEL}={modules}', '-t', tag, '.'],
                 cwd=source, check=True)
     print(f'built {tag}; stage with XI_SURVEY_SHIM_IMAGE={tag}')
@@ -1007,7 +1056,9 @@ def require_holder(owner, force, action):
         raise LockError(f'{LOCK_RESOURCE} is held by {holder}, not {owner}; refusing to {action}')
     if not force:
         raise LockError(f'{LOCK_RESOURCE} is not held by {owner}; refusing to {action} '
-                        '(an operator can use --force when no one holds the lock)')
+                        '(an operator can use --force when no one holds the lock)'
+                        + (f'. A local server with no logged-in client for {LOCAL_IDLE_MINUTES} min is released; '
+                           'acquire again' if LOCAL else ''))
     return False
 
 
@@ -1058,7 +1109,7 @@ def ensure_zone_address():
     """Point every zone at the survey host. The map server binds only there, so clients must use it."""
     compose('up', '-d', 'database')
     wait_healthy(f'{PROJECT}-database-1')
-    private_sql(f"UPDATE zone_settings SET zoneip='{survey_host()}', zoneport={DATA_PORT};")
+    private_sql(zone_address_sql())
 
 
 def start_stack(first_time=False):
@@ -1345,7 +1396,28 @@ def other_containers_running():
     return out.returncode != 0 or bool(out.stdout.strip())
 
 
-def local_remove(owner=''):
+def started_marker():
+    return STAGE / 'started-at'
+
+
+def idle_seconds(now=None):
+    """Seconds since this local stack last had a logged-in client, or None when that cannot be read.
+
+    A stack with a session row is in use: 0. Otherwise the newest character save bounds the idle time.
+    The stack's own age caps it, because the starting database carries old save times.
+    """
+    try:
+        age = (now or time.time()) - float(started_marker().read_text())
+        out = private_sql('SELECT (SELECT COUNT(*) FROM accounts_sessions), '
+                          'COALESCE((SELECT TIMESTAMPDIFF(SECOND, MAX(lastupdate), NOW()) FROM chars), 999999999)',
+                          capture=True)
+        sessions, quiet = (int(value) for value in out.stdout.split()[-2:])
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return None
+    return 0 if sessions else round(max(0, min(age, quiet)))
+
+
+def local_remove(owner='', **stop_fields):
     """Remove the local stack, its database volume and its staged files. Keep the images and the mesh cache.
 
     It also stops the Docker daemon when this tool started it and no other container runs.
@@ -1353,9 +1425,11 @@ def local_remove(owner=''):
     stop_docker = docker_marker().exists()
     if docker_up():
         present = stack_present()
+        if present and 'idle_s' not in stop_fields:
+            stop_fields['idle_s'] = idle_seconds()
         compose('down', '-v', '--remove-orphans', check=False)
         if present:
-            log_server('stop', owner=owner)
+            log_server('stop', owner=owner, **stop_fields)
     shutil.rmtree(STAGE, ignore_errors=True)
     if stop_docker and docker_up() and not other_containers_running():
         run_cmd(['orbctl', 'stop'], capture_output=True)
@@ -1484,10 +1558,14 @@ def local_acquire(args):
     if getattr(args, 'settings', ''):
         os.environ['XI_SURVEY_SETTINGS'] = args.settings
         selected_settings(load_registry())
+    if getattr(args, 'zones', ''):
+        os.environ['XI_SURVEY_ZONES'] = args.zones
+        selected_zones()
     source = getattr(args, 'source', 'baseline')
     snapshot = None if source in FROM_SOURCES else snapshot_dir(source)
     if snapshot and not baseline_files(snapshot)[0].exists():
         raise LockError(f'no snapshot {source!r} on this host; see `local snapshot list`')
+    why = getattr(args, 'why', None) or 'other'
     lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
     try:
         started = ensure_docker()
@@ -1519,7 +1597,9 @@ def local_acquire(args):
         if not login_probe():
             raise LockError('login probe failed: auth/data ports did not accept connections')
         print(f'local server start seconds: {time.time() - began:.1f}')
-        log_server('start', owner=owner, start_s=round(time.time() - began, 1))
+        STAGE.mkdir(parents=True, exist_ok=True)
+        started_marker().write_text(f'{time.time():.0f}\n')
+        log_server('start', owner=owner, start_s=round(time.time() - began, 1), why=why)
     except BaseException:
         try:
             local_remove()
@@ -1530,6 +1610,7 @@ def local_acquire(args):
     print(f'{LOCK_RESOURCE} held by {owner}; launch clients with --server-ports {ports} '
           f"(Kuluu: {ports},{PORTS['search']})")
     print(f'local slot {LOCAL_SLOT}: run later commands as `synthetic_provider.py local {LOCAL_SLOT} ...`')
+    print(f'a slot with no logged-in client for {LOCAL_IDLE_MINUTES} min is released; acquire again when that happens')
 
 
 def local_release(args):
@@ -1554,6 +1635,22 @@ def local_reap(args):
     if started:
         docker_marker().write_text('started by synthetic_provider.py\n')
     local_remove()
+
+
+def local_idle_reap(args):
+    """Release this slot when it has had no logged-in client for the idle limit, whoever holds it."""
+    if not docker_up() or not stack_present():
+        return
+    idle = idle_seconds()
+    limit = args.minutes * 60
+    if idle is None or idle < limit:
+        return
+    holder = lock_holder()
+    print(f'{LOCK_RESOURCE}: no logged-in client for {idle / 60:.0f} min; releasing it'
+          + (f' from {holder}' if holder else ''))
+    local_remove(holder or '', idle_s=idle, reaped='idle')
+    if holder:
+        lease_release(holder)
 
 
 def snapshot_dir(name):
@@ -2018,6 +2115,11 @@ def add_lock_parser(sub):
     acquire.add_argument('--settings', default='',
                          help='comma-separated settings fixture ids to stage for this hold (registry kind settings-overlay)')
     if LOCAL:
+        acquire.add_argument('--why', required=True, choices=LOCAL_REASONS,
+                             help='what needs a private stack; work off this list belongs on the shared server')
+        acquire.add_argument('--zones', default='',
+                             help='comma-separated zone ids this hold loads; the map server then idles near '
+                                  'one core less than with all 300 (measured, see MAP_SERVER_CORES)')
         acquire.add_argument('--from', dest='source', default='baseline',
                              help='start from the lock baseline (default), a snapshot name, or `trial`: '
                                   'a read-only copy of xi-trial')
@@ -2029,6 +2131,9 @@ def add_lock_parser(sub):
     release.set_defaults(func=local_release if LOCAL else lock_release)
     if LOCAL:
         group.add_parser('reap', help='remove a local stack whose lease is gone').set_defaults(func=local_reap)
+        idle = group.add_parser('idle-reap', help='release a local stack that no client has used for the idle limit')
+        idle.add_argument('--minutes', type=float, default=LOCAL_IDLE_MINUTES)
+        idle.set_defaults(func=local_idle_reap)
     else:
         baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
         owned(baseline)
@@ -2070,11 +2175,14 @@ def local_dispatch(argv):
     def env(n):
         return {**os.environ, 'XI_SURVEY_LOCAL': '1', 'XI_LOCAL_SLOT': str(n)}
 
-    if slot is None and argv[:2] == ['lock', 'reap']:
+    if slot is None and argv[:2] in (['lock', 'reap'], ['lock', 'idle-reap']):
         sys.exit(max(subprocess.run(script, env=env(n)).returncode for n in range(LOCAL_SLOTS)))
     if slot == 'any':
         if argv[:2] != ['lock', 'acquire']:
             sys.exit('`local any` works only with `lock acquire`; name the slot for other commands')
+        if '--help' not in argv and '-h' not in argv:
+            for n in range(LOCAL_SLOTS):  # free the slots that nobody uses before this hold takes a new one
+                subprocess.run([*script[:2], 'lock', 'idle-reap'], env=env(n))
         for n in range(LOCAL_SLOTS):
             code = subprocess.run(script, env=env(n)).returncode
             if code != EXIT_SLOT_HELD:
@@ -2188,6 +2296,8 @@ def main():
     shim_sub.add_parser('status').set_defaults(func=shim_status)
     build = sub.add_parser('build-image', help='build the derived LSB image that holds the shims')
     build.add_argument('tag', help='image tag, for example xi-survey-shim:73e01519')
+    build.add_argument('--platform', default='linux/amd64', help='target platform; the stack images are amd64')
+    build.add_argument('--stock', action='store_true', help='build the pinned revision without shim patches or modules')
     build.set_defaults(func=build_image)
     add_lock_parser(sub)
     if LOCAL:

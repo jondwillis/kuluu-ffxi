@@ -226,8 +226,10 @@ Store credentials in an ignored private JSON file with `user` and `password`; us
 Never print passwords or pass them through command arguments.
 Stop on an already-logged-in error. Preserve other clients and shared containers.
 
-Trials that change server time (`!addtime`), need zone interaction, or need no other players run on an isolated server. Never run them on `xi-trial`.
-Start an ephemeral local server with `python3 scripts/synthetic_provider.py local any lock acquire`, and free it with `local N lock release`.
+Run trials on `xi-trial` unless they are on the isolation list in the bead-cycle skill, section Shared resources.
+Trials that change server time (`!addtime`) or weather, or that need no other players, run on an isolated server. Never run them on `xi-trial`.
+Trials that change one zone for other players run on `xi-trial` under a `zone:<id>` lease.
+Start an ephemeral local server with `python3 scripts/synthetic_provider.py local any lock acquire --why <cause>`, and free it with `local N lock release`.
 Use the shared lock server (`xi-survey`, ports 59xxx, `lock acquire`) only when no host can start a local server.
 To spawn a killable mob with a chosen model in a zone without spawn rows, run `python3 scripts/synthetic_provider.py local N synmob --zone Z --model M`. Then run `!zone Z` and `!synmob` in the client. See [the synmob section](../../../docs/synthetic-provider.md#dynamic-mob-with-a-chosen-model-synmob-dynamic-mob-kuluu-next-w7r7.17).
 The bead-cycle skill, section Shared resources, gives the classification. See [the synthetic provider](../../../docs/synthetic-provider.md).
