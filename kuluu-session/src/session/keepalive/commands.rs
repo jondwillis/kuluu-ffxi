@@ -292,12 +292,12 @@ impl Keepalive<'_> {
                     if let Some(c) = &self.cast_in_flight {
                         if std::time::Instant::now() < c.lock_until {
                             // The reference drops a spell request silently until the
-                            // server's finish arrives, then refuses it while the gauge
-                            // runs; an ability is refused with its own line.
+                            // spell record's cast time has passed, then refuses it while
+                            // the gauge runs; an ability is refused with its own line.
                             let casting = c.bar.is_some();
                             let text = match &kind {
                                 crate::state::ActionKind::CastMagic { .. }
-                                    if casting && !c.server_finished =>
+                                    if casting && silent_window(c) =>
                                 {
                                     return Ok(Flow::Continue);
                                 }
@@ -406,11 +406,11 @@ impl Keepalive<'_> {
                     // server echoes MagicStart — see start_self_cast_bar.
                     if let Some(lock_ms) = kind.action_lock_ms(dat_cast_ms) {
                         self.cast_in_flight = Some(CastInFlight {
-                            server_finished: false,
                             lock_until: now + std::time::Duration::from_millis(u64::from(lock_ms)),
                             bar: kind.cast_bar(dat_cast_ms).map(|(name, total_ms)| CastBar {
                                 name,
                                 total_ms,
+                                record_ms: kind.record_cast_ms(dat_cast_ms).unwrap_or(total_ms),
                                 started_at: None,
                             }),
                         });
@@ -824,4 +824,15 @@ impl Keepalive<'_> {
         }
         Ok(Flow::Next)
     }
+}
+
+/// Whether a second spell request is still dropped without a line: the armed cast has not reached
+/// the spell record's cast time since the server started it.
+fn silent_window(c: &super::super::CastInFlight) -> bool {
+    c.bar.as_ref().is_some_and(|bar| match bar.started_at {
+        Some(started) => {
+            started.elapsed() < std::time::Duration::from_millis(u64::from(bar.record_ms))
+        }
+        None => true,
+    })
 }
