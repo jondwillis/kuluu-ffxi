@@ -1,0 +1,9 @@
+{
+ "bead": "kuluu-next-f6s0.88",
+ "actor": "implement-9e1d-w2",
+ "date": "2026-12-14",
+ "reference_half": "docs/main-menu-cursor-reopen-paired-observations-implement-c5c6-w28-20261213.json side_observation: with the main menu open, numpad minus moves the cursor Items to View House and back to Items (pages flip, row kept).",
+ "kuluu_before": "Numpad minus left the cursor on Items: handle_menu_key tested KeyCode::Minus only, not the numpad alternate of Action::OpenMenu.",
+ "kuluu_after": "Kuluu build 181bcde1f, baseline menu profile, Surveythrn: menu open, cursor on Items; numpad minus gives View House; numpad minus again gives Items. From row 0: Status to Missions and back.",
+ "rule": "The main menu key, main-row or numpad, flips the root Command menu page while open and keeps the row index."
+}

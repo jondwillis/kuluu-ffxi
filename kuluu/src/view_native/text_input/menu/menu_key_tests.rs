@@ -1522,3 +1522,25 @@ fn a_marker_label_takes_the_zoom_keys_as_text() {
     );
     assert_eq!(harness.map_state.marker_entry.as_deref(), Some("E-8,."));
 }
+
+#[test]
+fn numpad_menu_key_flips_the_root_page_like_the_main_row_key() {
+    let mut harness = Harness::new();
+    let mut world = marker_world();
+    let mut stack = MenuStack::root();
+    stack.take_absorb_open_minus();
+    stack.current_mut().unwrap().cursor = 3;
+    for expected_other_page in [true, false] {
+        harness.key(
+            &Key::Character("-".into()),
+            KeyCode::NumpadSubtract,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        let (start, _) = harness
+            .dynamic
+            .root_page_bounds(stack.current().unwrap().cursor);
+        assert_eq!(start != 0, expected_other_page);
+        assert_eq!(stack.current().unwrap().cursor % 12, 3);
+    }
+}

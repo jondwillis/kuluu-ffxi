@@ -24,7 +24,16 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.87",
    "evidence": "docs/main-menu-cursor-reopen-paired-observations-implement-c5c6-w28-20261213.json",
-   "reason": "Reference and Kuluu both keep the cursor on the row it had (Items) when the main menu is reopened after Escape, including after opening and leaving a submenu. A fresh login starts on Status on both. The earlier survey claim of a reset to Status was not reproduced. The numpad minus key while open moves the reference cursor and not Kuluu's; that key case is not scored.",
+   "reason": "Reference and Kuluu both keep the cursor on the row it had (Items) when the main menu is reopened after Escape, including after opening and leaving a submenu. A fresh login starts on Status on both. The earlier survey claim of a reset to Status was not reproduced. The numpad minus key case is its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Main menu key (numpad minus) while the menu is open flips the Command menu page and keeps the row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.88",
+   "evidence": "docs/main-menu-key-while-open-observations-implement-9e1d-w2-20261214.json",
+   "reason": "Reference: numpad minus moves the cursor Items to View House and back. Kuluu after the fix gives the same sequence (Items, View House, Items). Reference half stored from implement-c5c6-w28; Kuluu half fresh.",
    "identity": "november"
   },
   {
