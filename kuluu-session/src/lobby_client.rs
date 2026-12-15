@@ -1113,9 +1113,12 @@ const ZONE_NO2_HIGH_BIT: u8 = 0x01;
 /// The TC_OPERATION_MAKE look record inside a slot.
 const CHR_INFO2_SLOT_MAKE_OFFSET: usize = 44;
 /// Main job id and its level inside the look record. Checked against the
-/// account database on the local LandSandBoat lobby (kuluu-next-f6s0.32.1).
+/// account database on the local LandSandBoat lobby: Scholar 99 read as 20 and 99.
 const CHR_INFO2_MAKE_MAIN_JOB_OFFSET: usize = 2;
 const CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET: usize = 29;
+/// Bit 0 of this byte is bit 8 of the zone id. The local LandSandBoat lobby
+/// sent 289 (Escha - Ru'Aun) as 33 at offset 28 and 1 here.
+const CHR_INFO2_MAKE_ZONE_HIGH_OFFSET: usize = 35;
 
 async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
     tracing::debug!("lobby: waiting for chr_info2 packet on view socket");
@@ -1204,7 +1207,7 @@ fn decode_chr_info2_slot(record: &[u8], roster_index: usize) -> CharSlot {
         (slot_idx << GRAP_ID_SLOT_SHIFT) | (raw & GRAP_ID_MODEL_MASK)
     };
     let zone_no = record[tc + 28];
-    let zone_no2 = record[tc + 34];
+    let zone_no2 = record[tc + CHR_INFO2_MAKE_ZONE_HIGH_OFFSET];
     CharSlot {
         roster_index,
         char_id,
@@ -1450,6 +1453,7 @@ mod tests {
             body[make + CHR_INFO2_MAKE_MAIN_JOB_OFFSET] = s.main_job;
             body[make + CHR_INFO2_MAKE_MAIN_JOB_LEVEL_OFFSET] = s.main_job_level;
             body[make + 28] = (s.zone_id & 0xFF) as u8;
+            body[make + CHR_INFO2_MAKE_ZONE_HIGH_OFFSET] = (s.zone_id >> 8) as u8;
         }
         buf
     }
@@ -1459,7 +1463,7 @@ mod tests {
         let mut want = slot(9, "Shadecheck");
         want.main_job = 3;
         want.main_job_level = 99;
-        want.zone_id = 248;
+        want.zone_id = 289;
         let packet = chr_info2_packet(std::slice::from_ref(&want));
         let body = &packet[4..];
         let got = decode_chr_info2_slot(
@@ -1469,7 +1473,7 @@ mod tests {
         assert_eq!(got.name, "Shadecheck");
         assert_eq!(got.world_name, ROSTER_WORLD);
         assert_eq!((got.main_job, got.main_job_level), (3, 99));
-        assert_eq!(got.zone_id, 248);
+        assert_eq!(got.zone_id, 289);
     }
 
     fn charlist_packet(count: u8) -> Vec<u8> {

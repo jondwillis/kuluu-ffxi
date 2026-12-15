@@ -17,6 +17,7 @@ const BOX_EDGE: Color = kuluu_render::hud::style::theme::FRAME_EDGE;
 const ANSWER_FILL: Color = kuluu_render::hud::style::theme::CELL_BG;
 const ANSWER_CURSOR_FILL: Color = kuluu_render::hud::style::theme::CURSOR_BG;
 const MARK_FILL: Color = kuluu_render::hud::style::theme::WARN;
+const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
 
 /// Rebuilds the box whenever the prompt opens, closes or moves its cursor.
 pub(super) fn sync_login_confirm_view(
@@ -135,6 +136,25 @@ fn spawn_answer(answers: &mut ChildSpawnerCommands, choice: Choice, on: bool) {
             BackgroundColor(if on { ANSWER_CURSOR_FILL } else { ANSWER_FILL }),
         ))
         .with_children(|answer| {
+            // The pointer at the answer's left edge, as on the title rows.
+            answer.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: -space::MARGIN.val(),
+                    width: space::GUTTER.times(5.0).val(),
+                    height: space::GUTTER.times(3.0).val(),
+                    align_self: AlignSelf::Center,
+                    border_radius: BorderRadius::right(Val::Percent(50.0)),
+                    ..default()
+                },
+                BackgroundColor(POINTER_COLOR),
+                if on {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
+                Pickable::IGNORE,
+            ));
             answer.spawn((label(choice.label()), Pickable::IGNORE));
         })
         .observe(

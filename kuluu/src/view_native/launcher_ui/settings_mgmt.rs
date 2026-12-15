@@ -189,14 +189,18 @@ impl Plugin for SettingsManagementPlugin {
 /// The Load and Save pair under the roster, the reference's Settings
 /// Management Options. They act on the highlighted character.
 pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
-    spawn_list_button_pair(panel, ["Load settings", "Save settings"]);
+    spawn_list_button_pair(panel, ["Load settings", "Save settings"], row());
     panel.spawn((ListHelp, hint(String::new())));
 }
 
 /// The Load and Save buttons alone, labelled `labels` in that order. A caller
 /// that shows their help elsewhere reads it with [`focused_button_help`].
-pub(super) fn spawn_list_button_pair(panel: &mut ChildSpawnerCommands, labels: [&'static str; 2]) {
-    panel.spawn(row()).with_children(|r| {
+pub(super) fn spawn_list_button_pair(
+    panel: &mut ChildSpawnerCommands,
+    labels: [&'static str; 2],
+    container: impl Bundle,
+) {
+    panel.spawn(container).with_children(|r| {
         for (mode, label) in [SettingsMode::Load, SettingsMode::Save]
             .into_iter()
             .zip(labels)

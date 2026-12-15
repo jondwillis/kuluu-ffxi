@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use ffxi_dat::menu_text::{MenuTextTable, JOB_NAME_FILE_ID};
 use ffxi_dat::xistring::XiStringTable;
-use ffxi_dat::zone_short_names::ZONE_SHORT_NAMES_FILE_ID;
+use ffxi_dat::zone_short_names::{read_area_short_names, ZONE_SHORT_NAMES_FILE_ID};
 
 use crate::view_native::DatRootRes;
 
@@ -52,7 +52,10 @@ pub(super) fn race_label(race: u8) -> &'static str {
 #[derive(Default)]
 pub(super) struct RosterNames {
     jobs: Option<MenuTextTable>,
+    /// The short area names of the `d_msg` table, which name zones above 255.
     areas: Vec<String>,
+    /// File 66 short names, for installs whose `d_msg` table is not read.
+    legacy_areas: Vec<String>,
 }
 
 impl RosterNames {
@@ -62,7 +65,8 @@ impl RosterNames {
         };
         Self {
             jobs: Some(MenuTextTable::open_from_root(root, JOB_NAME_FILE_ID)),
-            areas: XiStringTable::open(root, ZONE_SHORT_NAMES_FILE_ID)
+            areas: read_area_short_names(root),
+            legacy_areas: XiStringTable::open(root, ZONE_SHORT_NAMES_FILE_ID)
                 .map(|table| table.texts())
                 .unwrap_or_default(),
         }
@@ -78,10 +82,12 @@ impl RosterNames {
 
     /// The short area name, such as "Selbina" or "SSandOria".
     pub(super) fn area(&self, zone_id: u16) -> String {
-        self.areas
-            .get(usize::from(zone_id))
-            .cloned()
-            .unwrap_or_default()
+        let table = if self.areas.is_empty() {
+            &self.legacy_areas
+        } else {
+            &self.areas
+        };
+        table.get(usize::from(zone_id)).cloned().unwrap_or_default()
     }
 }
 

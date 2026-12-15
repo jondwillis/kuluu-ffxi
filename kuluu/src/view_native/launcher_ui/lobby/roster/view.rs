@@ -127,7 +127,16 @@ fn spawn_options(top: &mut ChildSpawnerCommands) {
             Pickable::IGNORE,
         ));
         options.spawn((label("+ : Settings Management"), Pickable::IGNORE));
-        spawn_list_button_pair(options, ["Load", "Save"]);
+        // Load above Save, as the reference stacks them.
+        spawn_list_button_pair(
+            options,
+            ["Load", "Save"],
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: space::GUTTER.val(),
+                ..default()
+            },
+        );
     });
 }
 

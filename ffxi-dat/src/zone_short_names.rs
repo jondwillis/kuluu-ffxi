@@ -19,11 +19,27 @@ pub const ZONE_NAMES_FILE_ID: u32 = 65;
 /// Ru'Aun"), which file 65 does not name.
 pub const AREA_NAMES_FILE_ID: u32 = 55465;
 
+/// DAT file id of the short area-name `d_msg` table (ROM/165/85.DAT on game
+/// 30261102_0). Its entry number is the zone id, and it names zones above
+/// 255, which file 66 does not. The reference roster printed its "EschaRuAun"
+/// for zone 289.
+pub const AREA_SHORT_NAMES_FILE_ID: u32 = 55466;
+
 /// Area names indexed by zone id from the `d_msg` table, read from the
 /// install at `root`. Empty when the install's build is unsupported or the
 /// table is missing.
 pub fn read_area_names(root: &crate::archive::DatRoot) -> Vec<String> {
-    let table = crate::menu_text::MenuTextTable::open_from_root(root, AREA_NAMES_FILE_ID);
+    read_msg_table(root, AREA_NAMES_FILE_ID)
+}
+
+/// Short area names indexed by zone id from the `d_msg` table, read from the
+/// install at `root`. Empty when the table is missing.
+pub fn read_area_short_names(root: &crate::archive::DatRoot) -> Vec<String> {
+    read_msg_table(root, AREA_SHORT_NAMES_FILE_ID)
+}
+
+fn read_msg_table(root: &crate::archive::DatRoot, file_id: u32) -> Vec<String> {
+    let table = crate::menu_text::MenuTextTable::open_from_root(root, file_id);
     (0..table.len())
         .map(|i| {
             u16::try_from(i)
@@ -84,6 +100,27 @@ mod tests {
             (285, "Feretory"),
             (289, "Escha - Ru'Aun"),
             (291, "Reisenjima"),
+        ] {
+            assert_eq!(names[zone], name, "zone {zone}");
+        }
+    }
+
+    #[test]
+    fn install_short_area_names_cover_zones_above_255() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let names = read_area_short_names(&root);
+        if names.is_empty() {
+            eprintln!("SKIP: short area-name table unavailable for this build");
+            return;
+        }
+        for (zone, name) in [
+            (132, "AbysLaThein"),
+            (230, "SSandOria"),
+            (243, "RuLudeGard"),
+            (256, "WestAdoulin"),
+            (289, "EschaRuAun"),
         ] {
             assert_eq!(names[zone], name, "zone {zone}");
         }
