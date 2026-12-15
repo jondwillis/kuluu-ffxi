@@ -1650,12 +1650,14 @@ pub enum ResolvedCue {
     /// UI state, not scene state.
     /// research/XiEvents/OpCodes/0x00C8.md
     Map(MapOp),
-    /// 0x6E/0x63 ride the existing [`AgentEvent::EntityEmoted`] (the same event
-    /// a server MOTIONMES sends): the renderer's emote dispatcher already plays
-    /// the DAT routine, so no new wire shape is needed
-    /// (research/XiEvents/OpCodes/0x006E.md, 0x0063.md).
+    /// 0x6E rides the existing [`AgentEvent::EntityEmoted`] (the same event a
+    /// server MOTIONMES sends), so the renderer's emote dispatcher plays the
+    /// DAT routine (research/XiEvents/OpCodes/0x006E.md). `wire` is the cue's
+    /// actor as the renderer reports the routine's end, the key of the pending
+    /// hold [`arm_motion_holds`] arms for the 0x99 wait.
     Emote {
         actor_id: u32,
+        wire: CutsceneActor,
         emote_id: u16,
         param: u16,
     },
@@ -1984,6 +1986,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             let actor_id = resolve_actor_id(actor, event_entity, player_id);
             return ResolvedCue::Emote {
                 actor_id,
+                wire: resolve_actor(actor, event_entity),
                 emote_id,
                 param,
             };
@@ -2210,6 +2213,7 @@ impl CutsceneScope {
             }
             ResolvedCue::Emote {
                 actor_id,
+                wire,
                 emote_id,
                 param,
             } => {
@@ -2221,6 +2225,7 @@ impl CutsceneScope {
                     emote_id,
                     param,
                     mode: ffxi_proto::map::emote::mode::MOTION,
+                    event_actor: Some(wire),
                 });
             }
         }
@@ -3646,6 +3651,26 @@ fn arm_motion_holds(
                     key,
                     None,
                 );
+            }
+            // 0x6E: the renderer plays the emote's routine out of the actor's
+            // race emote file and reports its end under the routine name. An
+            // emote with no body routine plays nothing, so it arms no hold and
+            // the 0x99 after it passes.
+            EventCue::Emote {
+                actor,
+                emote_id,
+                param,
+            } => {
+                if let Some((_, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param) {
+                    arm_pending_motion_hold(
+                        runner,
+                        pending,
+                        actor,
+                        resolve_actor(actor, event_entity),
+                        routine,
+                        None,
+                    );
+                }
             }
             EventCue::Scheduler {
                 dat_id,
@@ -5330,6 +5355,57 @@ pub(crate) mod tests {
             matches!(session.tick(0.0), Advance::Ended { .. }),
             "the renderer's finish report releases it; the 0x53 advances next tick"
         );
+    }
+
+    /// The gathering event 901 opens with 0x6E on the player and 0x99 after it
+    /// (docs/gathering-event-emote-observations-20261215.json). The emote goes
+    /// out with its cue actor, and the 0x99 parks until the renderer reports
+    /// the emote routine's end.
+    #[test]
+    fn gathering_emote_parks_until_the_renderer_reports_its_routine() {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 901;
+        const LOGGING: u16 = 40;
+        const PLAYER: u32 = 0x7FFF_FFF0;
+        let mut program = vec![0x6E];
+        program.extend(PLAYER.to_le_bytes()); // actor @1
+        program.extend(0x8000u16.to_le_bytes()); // emote @5 -> references[0]
+        program.push(0x99); // ANIMWAIT @7
+        program.extend(PLAYER.to_le_bytes()); // actor @8
+        program.push(0x21); // END @12
+        let block = selected_event(NPC, EVENT, program, vec![u32::from(LOGGING)]);
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            event_id: EVENT,
+            ..schedulor_trigger()
+        };
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        let cues = take_scene_cues(&mut session);
+        let [ResolvedCue::Emote {
+            wire,
+            emote_id,
+            param,
+            ..
+        }] = cues.as_slice()
+        else {
+            panic!("expected the Emote cue: {cues:?}");
+        };
+        assert_eq!(*wire, CutsceneActor::LocalPlayer);
+        assert_eq!((*emote_id, *param), (LOGGING, 0));
+        let (_, routine) = ffxi_vocab::emote_anim::emote_routine(LOGGING, 0).unwrap();
+        assert!(
+            matches!(session.tick(5.0), Advance::Waiting),
+            "the 0x99 waits on the emote routine, not on a clock"
+        );
+        session.motion_done(CutsceneActor::LocalPlayer, routine);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
     #[test]
@@ -7526,6 +7602,7 @@ pub(crate) mod tests {
             player_emote,
             ResolvedCue::Emote {
                 actor_id: PLAYER,
+                wire: CutsceneActor::LocalPlayer,
                 emote_id: 7,
                 param: 0,
             }
@@ -7544,6 +7621,9 @@ pub(crate) mod tests {
             npc_emote,
             ResolvedCue::Emote {
                 actor_id: EVENT_ENTITY,
+                wire: CutsceneActor::Entity {
+                    server_id: EVENT_ENTITY,
+                },
                 emote_id: 1,
                 param: 0,
             }

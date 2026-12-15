@@ -221,7 +221,8 @@ pub use self_chat::*;
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
 // v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
 // v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
-pub const PROTOCOL_VERSION: u32 = 129;
+// v130: ViewerEvent::EntityEmoted.event_actor - the event cue actor of an emote from 0x6E.
+pub const PROTOCOL_VERSION: u32 = 130;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3542,12 +3543,17 @@ pub enum ViewerEvent {
 
     /// One-shot emote broadcast (s2c 0x05A MOTIONMES): `emote_id` is the wire
     /// MesNum (job emotes arrive as 74..=95), `mode` the EmoteMode byte.
+    /// An event's 0x6E emote rides the same event with `event_actor` set to the
+    /// cue's actor. The renderer then reports the end of the emote routine
+    /// under that actor and the routine name, which ends the event's 0x99 wait.
+    /// `None` for a 0x05A.
     EntityEmoted {
         actor_id: u32,
         target_id: u32,
         emote_id: u16,
         param: u16,
         mode: u8,
+        event_actor: Option<CutsceneActor>,
     },
 
     /// Server-started actor routine: run Scheduler routine `key` on `actor_id`, aimed
