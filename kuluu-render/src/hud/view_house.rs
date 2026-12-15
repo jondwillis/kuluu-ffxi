@@ -812,25 +812,31 @@ fn update_rows(
         ));
         let blocked = tag.pane == StoragePane::Inventory
             && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
-        color.set_if_neq(TextColor(
-            if item.is_some_and(|item| {
-                blocked
-                    || item.unselectable
-                    || dim_locked_safe_furnishing(
-                        item,
-                        metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
-                    )
-                    || (tag.pane == StoragePane::Inventory
-                        && scene.as_ref().is_some_and(|s| {
-                            item_ui::is_equipped(item, &s.snapshot)
-                                || item_ui::is_equipped_linkshell(item, &s.snapshot)
-                        }))
-            }) {
-                theme::MUTED
-            } else {
-                theme::TEXT
-            },
-        ));
+        let counting = active.is_some_and(|v| {
+            let (_, cursor, start) = v.rows(tag.pane);
+            v.quantity.is_some()
+                && v.focused == tag.pane
+                && start.saturating_add(tag.slot) == cursor
+        });
+        color.set_if_neq(TextColor(if counting && item.is_some() {
+            item_ui::PENDING_EQUIPMENT
+        } else if item.is_some_and(|item| {
+            blocked
+                || item.unselectable
+                || dim_locked_safe_furnishing(
+                    item,
+                    metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                )
+                || (tag.pane == StoragePane::Inventory
+                    && scene.as_ref().is_some_and(|s| {
+                        item_ui::is_equipped(item, &s.snapshot)
+                            || item_ui::is_equipped_linkshell(item, &s.snapshot)
+                    }))
+        }) {
+            theme::MUTED
+        } else {
+            theme::TEXT
+        }));
     }
     for (tag, mut image) in &mut icons {
         let item = active
@@ -872,6 +878,7 @@ fn update_rows(
             // The reference drew no pane cursor while Options held the input.
             v.focused == tag.pane
                 && v.options.is_none()
+                && v.quantity.is_none()
                 && start.saturating_add(tag.slot) == cursor
                 && (cursor < rows.len() || (rows.is_empty() && cursor == 0))
         });
@@ -1206,6 +1213,35 @@ mod tests {
         assert!(bar_shown(&mut app));
         set_options(&mut app, Some(StorageOptionsFocus::Options(0)));
         assert!(!bar_shown(&mut app));
+    }
+
+    /// The count step hides the pane cursor and colours the picked row.
+    #[test]
+    fn the_quantity_step_hides_the_cursor_and_colours_the_row() {
+        let mut app = presented_app(true);
+        set_options(&mut app, None);
+        let state = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut bars = world.query::<(&RowBar, &Visibility)>();
+            let bar = bars.iter(world).any(|(bar, v)| {
+                bar.pane == StoragePane::Storage && bar.slot == 0 && *v == Visibility::Inherited
+            });
+            let mut labels = world.query::<(&RowLabel, &TextColor)>();
+            let color = labels
+                .iter(world)
+                .find(|(tag, _)| tag.pane == StoragePane::Storage && tag.slot == 0)
+                .map(|(_, color)| color.0);
+            (bar, color)
+        };
+        let (bar, plain) = state(&mut app);
+        assert!(bar);
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        screen.active.as_mut().unwrap().quantity = Some(StackCount::new(12));
+        let (bar, picked) = state(&mut app);
+        assert!(!bar);
+        assert_eq!(picked, Some(item_ui::PENDING_EQUIPMENT));
+        assert_ne!(picked, plain);
     }
 
     fn item() -> InventoryItem {
