@@ -1,0 +1,196 @@
+//! Baseline request provider: each pose selection change becomes one named motion request on the
+//! prepared queue. Routing follows docs/named-motion-request-observations.json and
+//! docs/named-motion-source-observations.json. The queue then owns blending, loop counting and
+//! completion; nothing registers into the native coordinator.
+
+use super::*;
+use ffxi_actor::motion_queue::{MotionNodeId, MotionRole};
+use ffxi_actor::named_motion::{
+    route_named_motion, MotionDirectory, MotionResource, MotionSource, NamedMotionPolicy,
+    NamedMotionRequest, NamedMotionSources,
+};
+
+/// What the provider last asked the queue for, and the resources it asks from.
+#[derive(Default)]
+pub(super) struct BaselineMotion {
+    /// The selection the queue holds: its id and whether the battle set joined the lookup.
+    requested: Option<(DatId, bool)>,
+    /// The nodes the last request registered, one for each role it resolved.
+    nodes: Vec<MotionNodeId>,
+    own: Option<ResourceSet>,
+    battle: Option<ResourceSet>,
+}
+
+/// One clip set as queue resources. `from` keeps the set it was built from, so a replaced set
+/// rebuilds its resources.
+struct ResourceSet {
+    from: Arc<Vec<SkeletonAnimation>>,
+    resources: Vec<MotionResource>,
+}
+
+impl ResourceSet {
+    fn refresh(slot: &mut Option<Self>, clips: &Arc<Vec<SkeletonAnimation>>) {
+        if slot
+            .as_ref()
+            .is_none_or(|set| !Arc::ptr_eq(&set.from, clips))
+        {
+            *slot = Some(Self {
+                from: Arc::clone(clips),
+                resources: motion_resources(clips),
+            });
+        }
+    }
+}
+
+/// A clip's role is its id's final digit, as the original resolver derives it for requested
+/// roles below five. A clip without a role digit is not a queue resource.
+fn motion_resources(clips: &[SkeletonAnimation]) -> Vec<MotionResource> {
+    clips
+        .iter()
+        .filter_map(|clip| {
+            let role = MotionRole::try_from(clip.id.final_digit()? as usize).ok()?;
+            Some(MotionResource {
+                clip: Arc::new(clip.clone()),
+                role,
+            })
+        })
+        .collect()
+}
+
+fn source(resources: &[MotionResource]) -> [MotionDirectory<'_>; 1] {
+    [MotionDirectory { resources }]
+}
+
+/// The clip rate a selection plays at. As on the native path, the wire's AnimationSpeed
+/// (`ActorAnimInputs::playback_rate`) scales only a winning non-idle locomotion clip. Whether the
+/// original request carries it as clip speed is not observed yet.
+pub(super) fn selection_speed(selection: &MotionSelection, inputs: &ActorAnimInputs) -> f32 {
+    if matches!(selection.tier, PoseTier::Locomotion) && !selection.is_idle {
+        inputs.playback_rate
+    } else {
+        1.0
+    }
+}
+
+/// The named request for one selection. An action's routine supplies its own transition
+/// durations and clip rate; every other selection keeps the request defaults, because the
+/// original application's durations for them are not observed yet. One-shot selections play a
+/// single finite pass and hold on completion; loops request zero, the queue's endless count.
+pub(super) fn selection_request(
+    selection: &MotionSelection,
+    action: Option<&ActionPlayback>,
+    speed: f32,
+) -> NamedMotionRequest {
+    let mut request = NamedMotionRequest::new(selection.id);
+    request.loops = selection
+        .finite_loops(action)
+        .map_or(0, |loops| loops.min(i8::MAX as u32) as i32);
+    request.speed = speed;
+    if let Some(action) = action {
+        request.incoming_duration = action.transition_in.max(0.0);
+        request.outgoing_duration = action.transition_out.max(0.0);
+        if let Some(rate) = action.authored_rate {
+            request.speed = rate;
+        }
+    }
+    request
+}
+
+/// Steps the selection state and, on a selection change, routes the new pose into the prepared
+/// queue. Runs before the queue is prepared, so the request takes effect this frame.
+pub(super) fn request_baseline_motion(
+    actor: &mut FfxiRenderActor,
+    elapsed_frames: f32,
+    animation_locked: bool,
+    name: Option<&str>,
+) {
+    let selection = select_motion(actor, elapsed_frames, animation_locked, name);
+    step_weapon_holds(actor, elapsed_frames);
+    let speed = selection_speed(&selection, &actor.inputs);
+    let key = (selection.id, selection.use_battle);
+    let Some(prepared) = actor.prepared_motion.as_mut() else {
+        return;
+    };
+    let state = &mut actor.baseline_motion;
+    if state.requested == Some(key) {
+        for &node in &state.nodes {
+            // A retired node has nothing left to pace.
+            let _ = prepared.queue.set_speed(node, speed);
+        }
+        return;
+    }
+    let action = actor
+        .action
+        .as_ref()
+        .filter(|action| action.clip_id == selection.id);
+    let request = selection_request(&selection, action, speed);
+    ResourceSet::refresh(&mut state.own, &actor.animations);
+    ResourceSet::refresh(&mut state.battle, &actor.battle_clips);
+    let action_resources = motion_resources(&actor.action_clips);
+    let action_directories = source(&action_resources);
+    let battle_directories = source(
+        state
+            .battle
+            .as_ref()
+            .map_or(&[][..], |set| &set.resources[..]),
+    );
+    let own_directories = source(state.own.as_ref().map_or(&[][..], |set| &set.resources[..]));
+    // Skill-DAT clips first, then the battle set while it is selected; the actor's own set
+    // fills each role neither of them resolves.
+    let mut locals = Vec::with_capacity(2);
+    if !action_resources.is_empty() {
+        locals.push(MotionSource {
+            ready: true,
+            directories: &action_directories,
+        });
+    }
+    if selection.use_battle {
+        locals.push(MotionSource {
+            ready: true,
+            directories: &battle_directories,
+        });
+    }
+    let sources = NamedMotionSources {
+        primary: None,
+        locals: &locals,
+        fallback: Some(MotionSource {
+            ready: true,
+            directories: &own_directories,
+        }),
+        explicit: None,
+    };
+    let outcome = route_named_motion(
+        &mut prepared.queue,
+        &request,
+        &sources,
+        NamedMotionPolicy::default(),
+    );
+    if !outcome.errors.is_empty() {
+        tracing::warn!(
+            world_id = actor.world_id,
+            selected = %selection.id.as_str(),
+            errors = ?outcome.errors,
+            "baseline motion request rejected"
+        );
+    }
+    // A selection no source resolves keeps the previous pose, and asks again next frame.
+    if outcome.attempted_roles == 0 {
+        return;
+    }
+    state.requested = Some(key);
+    state.nodes = outcome.registered;
+    actor.current_clip = Some(key);
+}
+
+impl FfxiRenderActor {
+    /// Whether the body node the baseline provider last requested has played its finite passes.
+    /// None when no baseline request is active.
+    pub fn baseline_body_completed(&self) -> Option<bool> {
+        let queue = &self.prepared_motion.as_ref()?.queue;
+        let body = MotionRole::try_from(0).expect("body role");
+        let node = queue
+            .nodes(body)
+            .find(|node| self.baseline_motion.nodes.contains(&node.id))?;
+        Some(node.remaining_loops < 0)
+    }
+}
