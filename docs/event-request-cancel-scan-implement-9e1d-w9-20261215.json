@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.7",
+  "parents": ["kuluu-next-f6s0.18"],
+  "follows": "docs/event-request-slot-order-implement-0013-w38-20261212.json",
+  "actor": "implement-9e1d-w9",
+  "date": "2026-12-15",
+  "scope": "Installed event DAT reachability of opcode 0x7A cases 0 and 1 and of equal-priority request reuse; the self-target case 0 program counter rule; candidate paired scenarios. No client was launched.",
+  "identity": {
+    "game_install": "build/game-installs/30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_evidence": "reference/xi-on-anything/generated/all/funcs_012.c, read only: opcode table 0x100bc960 entry 0x7A, stub 0x100bc65f, handler 0x100b3a50, sub table 0x100b3ca8, target cancel 0x100b3dc0, context cancel 0x100b3830, cancel all 0x100b38a0."
+  },
+  "method": {
+    "scan_script": "build/implement-9e1d-w9/scan_7a.py in the implement-9e1d-w9 worktree (ignored scratch). It reuses the walker of scripts/event_dat_flag_scan.py.",
+    "scan_script_sha256": "e527740e98efc5c64e1102cb1b2aec95baf152c8fbcb77ee480760c45132eab0",
+    "scan_report_sha256": "89c0a2bb267cc7d034eba277a48d26f0253d546e0f2040d9279fa2bb0e8d8720",
+    "widths": "Output of the ffxi-event example event-op-widths, regenerated 2026-12-15; identical to build/implement-9e1d-w6/widths.json.",
+    "walk": "Every entry of every event DAT block, following reachable successors. A request (0x27, 0x28, 0x29) and a cancel (0x7A) record the target selector at offset 2, resolved to the running block, the local player, a party member or an entity id.",
+    "coverage": {"zones": 299, "entries": 209146},
+    "walk_limits": "286 program counters left the block, 22 walks hit the state limit, 13 hit the call depth limit, and about 100 sites had an opcode or sub with no known width. Those paths end there."
+  },
+  "results": {
+    "case_1_tag_cancel": "No reachable site in installed content.",
+    "case_0_cancel_all": "3085 reachable sites in 113 zones. 2822 name another entity; 263 name the local player from an entity block.",
+    "case_0_self_target": "No reachable site names the running block's own actor, including the 17 sites in master-block events.",
+    "equal_priority_reuse": "Many entries queue three or more equal-priority requests on one target. Chains that also reset that target with case 0 exist in towns. Whether a newer request lands in a recycled higher slot ahead of an older equal one depends on run-time timing and is not decidable from bytecode."
+  },
+  "self_target_case_0": {
+    "observation": "Case 0 resets the whole target context, including the program counter, cursor and return stack, before the handler adds the case width 6 to the running context's program counter. The program counter is relative to the running block's bytecode base. When the target context is the running one, execution resumes at offset 6 of the block, with an empty return stack.",
+    "case_1": "Tag cancel does not touch the program counter, so a self-target case 1 continues after its 7 bytes.",
+    "before": "Kuluu advanced 6 bytes from the cancel instruction.",
+    "decision": "needs-fix, matched in ffxi-event because the rule is small and exact. It is unreachable in installed content, so no paired trial can show it.",
+    "change": "ffxi-event scene opcode 0x7A: a case 0 whose resolved target is the running actor sets the program counter to 6 instead of advancing.",
+    "test": "ffxi-event/src/vm/scene/request_slot_tests.rs: a_task_resetting_its_own_actor_resumes_at_offset_six_of_its_block."
+  },
+  "cancel_all_record_words": "Cancel all copies four constant dwords from 0x1035dfe0 through 0x1035dfec into record offsets 4 through 0x10. Their meaning is still not established; Kuluu has no corresponding field.",
+  "scenarios": [
+    {
+      "rank": 1,
+      "zone": "Bastok Markets (235)",
+      "start": "Master-block event 473 (the Too Many Chefs completion event, LSB Umberto). From !exec the finish goes to the zone handler, which has no entry for 473, so no quest state changes.",
+      "requests": "Ida 0x010EB09F tag 2 at priority 5, then case 0 on Ida, then Ida tags 3 and 4 at priority 5. Bruna 0x010EB09E and Aileen 0x010EB0A0 also take priority 5 requests.",
+      "risk": "Ida, Bruna and Aileen have no LSB NPC script and may be hidden until spawned."
+    },
+    {
+      "rank": 2,
+      "zone": "Southern San d'Oria (230); Bastok Mines (234) and Windurst Woods (241) are the same pattern",
+      "start": "Niscoliette 0x010E616C events 988, 989 and 990 (Prycillia 600 to 602 in 234, Chabobo 841 to 843 in 241). No LSB script exists for these NPCs, so only !exec reaches them.",
+      "requests": "Request-only controller blocks 0x010E6170 and 0x010E6171 loop: case 0 on a Chocobo (0x010E616D or 0x010E616F), then tag 11 at priority 128, then another tag at priority 128.",
+      "risk": "The controller loop needs the chocobo entities spawned; equal-priority reuse is repeated each cycle."
+    },
+    {
+      "rank": 3,
+      "zone": "Bastok Markets [S] (87) event 19, Jugner Forest [S] (82) event 105, La Vaule [S] (85) event 6",
+      "requests": "Priority 5 requests on one NPC around a case 0, the same shape as rank 1, in past zones."
+    }
+  ],
+  "gaps": [
+    "No request-slot state path exists on either side. The Kuluu agent and event_state report no records. The reference context at entity offset 0xd4 holds the records (offset 0x24 + 0x20 * slot: priority word, entry +2, tag +0x16, phase +0x17), cursor +0x258 and program counter +0x256; reference_readback has no reader for them.",
+    "Strict reuse ordering in live content needs that readback, or frame-by-frame NPC action order as a proxy.",
+    "The meaning of the four constant record words."
+  ]
+}

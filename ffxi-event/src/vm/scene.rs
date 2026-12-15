@@ -76,6 +76,21 @@ const CANCEL_ALL_SUB: u8 = 0;
 const CANCEL_TAG_SUB: u8 = 1;
 const CANCEL_ACTOR_OFS: usize = 2;
 const CANCEL_TAG_OFS: usize = 6;
+/// Width of case 0, which is also where a task that cancels all of its own
+/// actor's requests resumes: offset 6 from the start of its block's bytecode.
+/// See self_target_case_0 in
+/// docs/event-request-cancel-scan-implement-9e1d-w9-20261215.json.
+const CANCEL_ALL_WIDTH: usize = 6;
+
+/// Whether a 0x7A cancel reset the running actor's own context.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CancelScope {
+    /// No reset, or a reset of another actor's context.
+    Other,
+    /// Case 0 named the running actor and zeroed its program counter.
+    OwnContext,
+}
+
 /// Case 0 goal: x @2, z @4, y @6 (research/XiEvents/OpCodes/0x001F.md).
 const MOVE_GOAL_OFS: usize = 2;
 /// x @1, z @3, y @5, heading @7 (research/XiEvents/OpCodes/0x0037.md).
@@ -1549,8 +1564,13 @@ impl EventVm {
             }
             OP_REQRESET if self.byte_at(1) == DEFER_SUB => return self.deferred_request_opcode(op),
             OP_REQRESET => {
-                self.cancel_request_opcode();
-                self.advance(op);
+                if self.cancel_request_opcode() == CancelScope::OwnContext {
+                    // The reset zeroed this task's program counter before the
+                    // handler's own advance, so execution resumes at that width.
+                    self.exec_pointer = CANCEL_ALL_WIDTH;
+                } else {
+                    self.advance(op);
+                }
             }
             OP_REQWAIT => {
                 let priority = self.byte_at(REQWAIT_PRIORITY_OFS);
@@ -1820,22 +1840,36 @@ impl EventVm {
     /// Only the target identity must be current; the invoking actor is not checked.
     /// A miss is silent. Neither case yields, and unsigned case 1 tags 128
     /// through 255 match no stored tag.
-    fn cancel_request_opcode(&mut self) {
+    ///
+    /// Case 0 resets the target's whole context, program counter included. When
+    /// the target is the running actor, that is this task's own counter, which
+    /// [`CancelScope::OwnContext`] reports. Case 1 clears only a record, so the
+    /// running task's counter is never touched.
+    fn cancel_request_opcode(&mut self) -> CancelScope {
         let Some(actor) = self.reqset_actor(ActorLookup(self.eventgetcode2(CANCEL_ACTOR_OFS)))
         else {
-            return;
+            return CancelScope::Other;
         };
         if !self.actor_has_current_publication(actor) {
-            return;
+            return CancelScope::Other;
         }
         let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
-            return;
+            return CancelScope::Other;
         };
         let mut scheduler = scheduler.lock().unwrap();
-        if self.byte_at(1) == CANCEL_ALL_SUB {
-            scheduler.cancel_all(actor);
-        } else {
+        if self.byte_at(1) != CANCEL_ALL_SUB {
             scheduler.cancel_tag(actor, self.byte_at(CANCEL_TAG_OFS));
+            return CancelScope::Other;
+        }
+        scheduler.cancel_all(actor);
+        if self
+            .scene
+            .as_ref()
+            .is_some_and(|scene| scene.actor == actor)
+        {
+            CancelScope::OwnContext
+        } else {
+            CancelScope::Other
         }
     }
 
