@@ -127,12 +127,10 @@ pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
         && crate::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
-/// Key item Limit Breaker: the reference enables Merit Points while the
-/// player holds it (docs/merit-job-master-level-register-20261213.md).
-pub const KEY_ITEM_LIMIT_BREAKER: u16 = 606;
-/// Key item Job Breaker: the reference enables Job Points while the player
-/// holds it.
-pub const KEY_ITEM_JOB_BREAKER: u16 = 2544;
+/// The reference enables Merit Points while the player holds Limit Breaker,
+/// and Job Points while the player holds Job Breaker
+/// (docs/merit-job-master-level-register-20261213.md).
+pub use ffxi_vocab::key_item_names::{KEY_ITEM_JOB_BREAKER, KEY_ITEM_LIMIT_BREAKER};
 
 pub fn merit_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
     snap.key_items.contains(&KEY_ITEM_LIMIT_BREAKER)

@@ -1,4 +1,5 @@
 include!(concat!(env!("OUT_DIR"), "/key_item_names_table.rs"));
+include!(concat!(env!("OUT_DIR"), "/key_item_ids.rs"));
 
 pub fn lookup(id: u16) -> Option<&'static str> {
     KEY_ITEM_NAMES
@@ -15,6 +16,12 @@ mod tests {
     fn well_known_key_items_resolve() {
         assert_eq!(lookup(1), Some("Zeruhn Report"));
         assert_eq!(lookup(8), Some("Airship Pass"));
+    }
+
+    #[test]
+    fn scraped_breaker_ids_name_their_key_items() {
+        assert_eq!(lookup(KEY_ITEM_LIMIT_BREAKER), Some("Limit Breaker"));
+        assert_eq!(lookup(KEY_ITEM_JOB_BREAKER), Some("Job Breaker"));
     }
 
     #[test]

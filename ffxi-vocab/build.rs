@@ -172,7 +172,23 @@ fn main() -> Result<()> {
 
     let key_item_src = fs::read_to_string(LSB_KEY_ITEM_YAML)
         .with_context(|| format!("reading {LSB_KEY_ITEM_YAML}"))?;
-    let key_item_entries: Vec<_> = parse_yaml_enum_values(&key_item_src)?
+    let key_item_values = parse_yaml_enum_values(&key_item_src)?;
+    let mut key_item_ids =
+        String::from("// Generated from vendor/server/data/enums/key_item.yaml.\n");
+    for (key, name) in [
+        ("limit_breaker", "KEY_ITEM_LIMIT_BREAKER"),
+        ("job_breaker", "KEY_ITEM_JOB_BREAKER"),
+    ] {
+        let (_, value) = key_item_values
+            .iter()
+            .find(|(entry, _)| entry == key)
+            .with_context(|| format!("missing {key} in {LSB_KEY_ITEM_YAML}"))?;
+        let value =
+            u16::try_from(*value).with_context(|| format!("{key} id {value} exceeds u16"))?;
+        key_item_ids.push_str(&format!("pub const {name}: u16 = {value};\n"));
+    }
+    fs::write(out_dir.join("key_item_ids.rs"), key_item_ids)?;
+    let key_item_entries: Vec<_> = key_item_values
         .into_iter()
         .map(|(name, id)| (id, prettify_snake_case(&name)))
         .collect();
