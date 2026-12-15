@@ -81,7 +81,7 @@ impl TitleCursor {
 
     /// Applies one key. Up and Down wrap; Enter returns the row's action.
     /// Unverified lead: whether the reference wraps at the ends.
-    pub(crate) fn apply(&mut self, key: LobbyKey) -> Option<TitleAction> {
+    pub(super) fn apply(&mut self, key: LobbyKey) -> Option<TitleAction> {
         let count = TitleRow::ALL.len();
         match key {
             LobbyKey::Up => self.0 = (self.0 + count - 1) % count,

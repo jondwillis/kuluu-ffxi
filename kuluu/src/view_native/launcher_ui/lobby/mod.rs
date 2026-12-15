@@ -20,7 +20,7 @@ use bevy::ui::Node;
 pub(crate) use login_confirm::LoginConfirmPlugin;
 pub(crate) use roster::CharacterRosterPlugin;
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
-pub(crate) use title_menu::TitleMenuPlugin;
+pub(crate) use title_menu::{TitleCursor, TitleMenuPlugin};
 
 /// The baseline lobby. Each screen is its own plugin, so a profile can
 /// replace one screen and keep the others.

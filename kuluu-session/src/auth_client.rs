@@ -23,8 +23,12 @@ use ffxi_proto::login::login_result::*;
 pub struct AuthRejected(pub String);
 
 pub fn is_auth_rejected(err: &anyhow::Error) -> bool {
-    err.chain()
-        .any(|cause| cause.downcast_ref::<AuthRejected>().is_some())
+    err.chain().any(|cause| {
+        cause.downcast_ref::<AuthRejected>().is_some()
+            || cause
+                .downcast_ref::<crate::lobby_client::LobbyRefusal>()
+                .is_some()
+    })
 }
 
 /// vendor/server/src/login/auth_session.cpp auth_session::read_func: a

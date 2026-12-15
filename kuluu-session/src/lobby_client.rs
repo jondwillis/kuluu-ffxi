@@ -9,7 +9,7 @@ use ffxi_proto::login::{
     LSB_CLIENT_VER,
 };
 
-use crate::auth_client::{AuthRejected, AuthSession, LOBBY_AUTH_CODE_LEN};
+use crate::auth_client::{AuthSession, LOBBY_AUTH_CODE_LEN};
 use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
 const DATA_CHARLIST_SIZE: usize = 0x148;
@@ -85,12 +85,22 @@ async fn lobby_io<T>(
                 secs = LOBBY_IO_TIMEOUT.as_secs(),
                 "lobby step timed out waiting for server"
             );
-            bail!(
-                "lobby {step}: server did not respond within {}s",
-                LOBBY_IO_TIMEOUT.as_secs()
-            )
+            Err(LobbyTimedOut {
+                step,
+                secs: LOBBY_IO_TIMEOUT.as_secs(),
+            }
+            .into())
         }
     }
+}
+
+/// A lobby step got no answer in time. The reference shows this as
+/// FFXI-3113 ("Protocol time out error.").
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("lobby {step}: server did not respond within {secs}s")]
+pub struct LobbyTimedOut {
+    pub step: &'static str,
+    pub secs: u64,
 }
 
 #[derive(Debug, Clone)]
@@ -489,14 +499,38 @@ impl LobbyHandle {
         tracing::info!(char_id, "lobby: 0x07 select sent");
 
         let mut ack = [0u8; 5];
+        let mut view_prefix: Option<([u8; 4], usize)> = None;
         lobby_io("0x02 ack (data)", async {
-            self.data
-                .read_exact(&mut ack)
-                .await
-                .context("reading 0x07 ack on data port")?;
-            Ok(())
+            let data_read = self.data.read_exact(&mut ack);
+            tokio::pin!(data_read);
+            loop {
+                tokio::select! {
+                    read = &mut data_read => {
+                        read.context("reading 0x07 ack on data port")?;
+                        return Ok(());
+                    }
+                    ready = self.view.readable() => {
+                        ready?;
+                        // Readiness can be stale; only bytes count as a reply.
+                        let mut probe = [0u8; 4];
+                        match self.view.try_read(&mut probe) {
+                            Ok(n) => {
+                                view_prefix = Some((probe, n));
+                                return Ok(());
+                            }
+                            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+                            Err(err) => return Err(err.into()),
+                        }
+                    }
+                }
+            }
         })
         .await?;
+        if let Some((prefix, n)) = view_prefix {
+            // A refusal arrives on the view socket and the data port never
+            // acknowledges, so waiting for the ack would only time out.
+            return Err(read_view_refusal(&mut self.view, prefix, n, "select").await);
+        }
         if ack[0] != DATA_RESP_SELECT_ACK {
             bail!("expected 0x02 ack after view select, got {ack:?}");
         }
@@ -786,8 +820,8 @@ fn parse_key_reply(buf: &[u8; KEY_PACKET_SIZE]) -> Result<LobbyKey> {
 }
 
 /// The 0x26 is answered with the 0x28-byte key on success or LSB's 0x24-byte
-/// error frame when the version lock rejects the client; the latter is a
-/// verdict on this install, so it is an [`AuthRejected`], not a retry.
+/// error frame when the server refuses the login. The refusal is a verdict, so
+/// [`crate::auth_client::is_auth_rejected`] reports it and nothing retries it.
 async fn read_key_reply(stream: &mut TcpStream) -> Result<LobbyKey> {
     let mut size_bytes = [0u8; 4];
     stream
@@ -811,20 +845,9 @@ async fn read_key_reply(stream: &mut TcpStream) -> Result<LobbyKey> {
                 .read_exact(&mut rest)
                 .await
                 .context("reading 0x26 error reply body")?;
-            let term = u32::from_le_bytes(rest[0..4].try_into().unwrap());
-            if term != IXFF_TERMINATOR {
-                bail!("0x26 error reply: bad terminator {term:#x}");
-            }
-            if rest[4] != VIEW_REPLY_ERROR_RESULT {
-                bail!("0x26 error reply: unexpected result {:#x}", rest[4]);
-            }
-            let at = VIEW_ERROR_CODE_OFFSET - 4;
-            let code = u16::from_le_bytes(rest[at..at + 2].try_into().unwrap());
-            Err(AuthRejected(format!(
-                "lobby login: server rejected the client version with loginErrors code {code} ({})",
-                lobby_error::name(code).unwrap_or("unknown")
-            ))
-            .into())
+            let refusal = decode_view_error(&rest, "0x26")?;
+            tracing::warn!(code = refusal.code, "lobby: lobby login refused");
+            Err(refusal.into())
         }
         other => bail!("0x26 reply: implausible size {other:#x} (want 0x28 or 0x24)"),
     }
@@ -1009,6 +1032,63 @@ impl LobbyRefusal {
     pub fn ffxi_error_number(self) -> u32 {
         3000 + u32::from(self.code)
     }
+}
+
+/// The error a view reply that arrived instead of the data-port ack becomes:
+/// the server's refusal when it is an error frame, else a protocol error.
+async fn read_view_refusal(
+    stream: &mut TcpStream,
+    mut size_bytes: [u8; 4],
+    have: usize,
+    stage: &str,
+) -> anyhow::Error {
+    if have == 0 {
+        return anyhow::anyhow!("{stage}: the lobby closed the view socket");
+    }
+    let rest_of_size = lobby_io("view reply", async {
+        stream.read_exact(&mut size_bytes[have..]).await?;
+        Ok(())
+    })
+    .await;
+    if let Err(err) = rest_of_size {
+        return err.context(format!("{stage}: reading the view reply"));
+    }
+    let size = u32::from_le_bytes(size_bytes) as usize;
+    if size != VIEW_REPLY_ERROR_SIZE {
+        return anyhow::anyhow!(
+            "{stage}: unexpected view reply of {size:#x} bytes before the data ack"
+        );
+    }
+    let mut rest = [0u8; VIEW_REPLY_ERROR_SIZE - 4];
+    let read = lobby_io("view error reply", async {
+        stream.read_exact(&mut rest).await?;
+        Ok(())
+    })
+    .await;
+    if let Err(err) = read {
+        return err.context(format!("{stage}: reading the error reply"));
+    }
+    match decode_view_error(&rest, stage) {
+        Ok(refusal) => {
+            tracing::warn!(code = refusal.code, "lobby: {stage} refused before the ack");
+            refusal.into()
+        }
+        Err(err) => err,
+    }
+}
+
+/// The number the reference shows for a lobby failure that has no refusal
+/// code: FFXI-3113 for a time out and FFXI-3101 for a dropped connection.
+pub fn lobby_transport_code(err: &anyhow::Error) -> Option<u16> {
+    if err
+        .chain()
+        .any(|c| c.downcast_ref::<LobbyTimedOut>().is_some())
+    {
+        return Some(113);
+    }
+    err.chain()
+        .any(|c| c.downcast_ref::<std::io::Error>().is_some())
+        .then_some(101)
 }
 
 /// Decodes the error reply body that follows its 4-byte size.
@@ -1812,9 +1892,9 @@ mod tests {
             Err(e) => e,
         };
         assert!(is_auth_rejected(&err), "{err:#}");
-        assert!(
-            err.to_string().contains("GAMES_DATA_HAS_BEEN_UPDATED"),
-            "{err:#}"
+        assert_eq!(
+            LobbyRefusal::of(&err).map(|r| r.code),
+            Some(lobby_error::GAMES_DATA_HAS_BEEN_UPDATED)
         );
     }
 
@@ -1939,6 +2019,62 @@ mod tests {
         assert_eq!(refusal.code, 201);
         assert_eq!(refusal.ffxi_error_number(), 3201);
         assert!(server.await.unwrap().is_some());
+    }
+
+    /// The staged provider and some servers answer the 0x07 with the error
+    /// on the view socket and send no data-port ack at all.
+    #[tokio::test]
+    async fn a_select_refused_on_the_view_before_any_ack_is_a_typed_refusal() {
+        let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let view_port = view.local_addr().unwrap().port();
+        let data_port = data.local_addr().unwrap().port();
+        let roster = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)];
+        tokio::spawn(async move {
+            let (mut view, _) = view.accept().await.unwrap();
+            let (mut data, _) = data.accept().await.unwrap();
+            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+            view.read_exact(&mut login).await.unwrap();
+            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+                .await
+                .unwrap();
+            let mut req = [0u8; IXFF_HEADER_SIZE];
+            data.read_exact(&mut req).await.unwrap();
+            data.write_all(&charlist_packet(roster.len() as u8))
+                .await
+                .unwrap();
+            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
+            let mut select = vec![0u8; VIEW_SELECT_PACKET_SIZE as usize];
+            view.read_exact(&mut select).await.unwrap();
+            view.write_all(&view_error_packet(332)).await.unwrap();
+            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+        });
+        let auth = AuthSession {
+            account_id: 42,
+            session_hash: SESSION_HASH,
+            auth_code: LobbyAuthCode::NONE,
+        };
+        let started = std::time::Instant::now();
+        let err = LobbyClient::new("127.0.0.1", data_port, view_port)
+            .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
+            .await
+            .expect_err("a refused select must fail");
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        assert_eq!(LobbyRefusal::of(&err).map(|r| r.code), Some(332));
+    }
+
+    #[test]
+    fn transport_failures_map_to_the_reference_numbers() {
+        let timed_out: anyhow::Error = LobbyTimedOut {
+            step: "x",
+            secs: 20,
+        }
+        .into();
+        assert_eq!(lobby_transport_code(&timed_out), Some(113));
+        let dropped = anyhow::Error::from(std::io::Error::from(std::io::ErrorKind::UnexpectedEof))
+            .context("reading 0x05 key reply size");
+        assert_eq!(lobby_transport_code(&dropped), Some(101));
+        assert_eq!(lobby_transport_code(&anyhow::anyhow!("other")), None);
     }
 
     fn next_login_packet(char_id: u32, name: &str) -> Vec<u8> {

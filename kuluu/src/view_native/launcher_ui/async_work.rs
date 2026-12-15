@@ -11,6 +11,7 @@ use tokio::sync::oneshot;
 
 use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
 
+use super::refusal::{RefusalNotice, RefusalPath};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
     CreateAccountForm, Credentials, LauncherClients, LauncherState, LoginErrorHeading,
@@ -155,7 +156,7 @@ pub(super) fn poll_auth_system(
     mut commands: Commands,
     mut chan: ResMut<AuthInFlightChan>,
     mut next_state: ResMut<NextState<LauncherState>>,
-    mut err: ResMut<LoginErrorMsg>,
+    mut error_box: ErrorBox,
     mut chars: ResMut<CharListData>,
     opened: Res<OpenedLobby>,
     mut creds: ResMut<Credentials>,
@@ -228,14 +229,26 @@ pub(super) fn poll_auth_system(
             tracing::error!(error = %e, "auth failed");
             // A notice waits for the roster; with no roster it is dropped.
             notice.0 = None;
-            err.0 = format!("{e:#}");
+            error_box.msg.0 = format!("{e:#}");
+            error_box.heading.0 = None;
+            *error_box.ret = LoginErrorReturn::Login;
+            if let Some(notice) = RefusalNotice::of_error(RefusalPath::Login, &e) {
+                tracing::warn!(?notice, diagnostic = %error_box.msg.0, "lobby refusal");
+                show_refusal(
+                    notice,
+                    error_box.dat.as_deref(),
+                    &mut error_box.msg,
+                    &mut error_box.heading,
+                    &mut error_box.ret,
+                );
+            }
             commands.remove_resource::<AuthInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
         Err(oneshot::error::TryRecvError::Empty) => {}
         Err(oneshot::error::TryRecvError::Closed) => {
             tracing::error!("auth task dropped its sender unexpectedly");
-            err.0 = "auth task dropped its sender unexpectedly".into();
+            error_box.msg.0 = "auth task dropped its sender unexpectedly".into();
             commands.remove_resource::<AuthInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -291,47 +304,36 @@ struct ConnectOk {
 struct ConnectErr {
     msg: String,
     return_to: LoginErrorReturn,
-    refusal: Option<LobbyRefusal>,
+    refusal: Option<RefusalNotice>,
 }
 
-/// Entry of the client error table (`ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID`)
-/// that formats the code line, "Error code: FFXI-%04d".
-const FFXI_ERROR_CODE_LINE: u16 = 1;
-
-/// Error table entry for a refusal code's sentence. Only the duplicate
-/// login, code 201, is observed: FFXI-3201 with "Same character is already
-/// logged in." (docs/lobby-session-paired-observations-20261128.json). That
-/// text is entry 17, and entry 33 repeats it; which one the client reads is
-/// unobserved.
-fn refusal_sentence_entry(code: u16) -> Option<u16> {
-    match code {
-        201 => Some(17),
-        _ => None,
-    }
+/// The resources that make up the error box.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct ErrorBox<'w> {
+    msg: ResMut<'w, LoginErrorMsg>,
+    heading: ResMut<'w, LoginErrorHeading>,
+    ret: ResMut<'w, LoginErrorReturn>,
+    dat: Option<Res<'w, crate::view_native::DatRootRes>>,
 }
 
-/// The refusal box's code line and its sentence, read from the client error
-/// table. Without the table the code line is still shown. A code with no
-/// observed sentence keeps the caller's message.
-fn refusal_box_text(
-    refusal: LobbyRefusal,
-    table: Option<&ffxi_dat::MenuTextTable>,
-) -> (String, Option<String>) {
-    let number = refusal.ffxi_error_number();
-    let entry = |index| {
-        table
-            .and_then(|table| table.get(index))
-            .map(str::trim_end)
-            .filter(|text| !text.is_empty())
-    };
-    let heading = entry(FFXI_ERROR_CODE_LINE)
-        .filter(|line| line.contains("%04d"))
-        .map(|line| line.replace("%04d", &format!("{number:04}")))
-        .unwrap_or_else(|| format!("Error code: FFXI-{number:04}"));
-    let sentence = refusal_sentence_entry(refusal.code)
-        .and_then(entry)
-        .map(str::to_owned);
-    (heading, sentence)
+/// The refusal box for `notice`: the code line as the heading, the table
+/// sentence as the body, and the screen OK leads to. With no sentence the
+/// body repeats the code line, which the box then draws once. The
+/// diagnostic text stays in the log.
+fn show_refusal(
+    notice: RefusalNotice,
+    dat: Option<&crate::view_native::DatRootRes>,
+    msg: &mut LoginErrorMsg,
+    heading: &mut LoginErrorHeading,
+    ret: &mut LoginErrorReturn,
+) {
+    let table = dat.and_then(|dat| dat.0.as_deref()).map(|root| {
+        ffxi_dat::MenuTextTable::open_from_root(root, ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID)
+    });
+    let (line, sentence) = notice.box_text(table.as_ref());
+    msg.0 = sentence.unwrap_or_else(|| line.clone());
+    heading.0 = Some(line);
+    *ret = notice.route();
 }
 
 #[derive(Resource)]
@@ -404,7 +406,7 @@ async fn select_with_existing_handle(
         .select(slot.char_id, &slot.name, key3)
         .await
         .map_err(|e| ConnectErr {
-            refusal: LobbyRefusal::of(&e),
+            refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
             msg: format!("lobby select: {e}"),
             return_to: LoginErrorReturn::CharList,
         })?;
@@ -452,7 +454,7 @@ async fn reopen_and_select(
             return_to: LoginErrorReturn::Login,
         })?;
     let handle = lobby.open(&session).await.map_err(|e| ConnectErr {
-        refusal: None,
+        refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
         msg: format!("reopening lobby: {e}"),
         return_to: LoginErrorReturn::CharList,
     })?;
@@ -464,7 +466,7 @@ async fn reopen_and_select(
         .select(slot.char_id, &slot.name, key3)
         .await
         .map_err(|e| ConnectErr {
-            refusal: LobbyRefusal::of(&e),
+            refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
             msg: format!("lobby select: {e}"),
             return_to: LoginErrorReturn::CharList,
         })?;
@@ -508,20 +510,19 @@ pub(super) fn poll_connect_system(
         Ok(Err(e)) => {
             err.0 = e.msg;
             err_heading.0 = None;
-            if let Some(refusal) = e.refusal {
-                let table = dat.as_ref().and_then(|dat| dat.0.as_deref()).map(|root| {
-                    ffxi_dat::MenuTextTable::open_from_root(
-                        root,
-                        ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID,
-                    )
-                });
-                let (heading, sentence) = refusal_box_text(refusal, table.as_ref());
-                err_heading.0 = Some(heading);
-                if let Some(sentence) = sentence {
-                    err.0 = sentence;
+            match e.refusal {
+                Some(notice) => {
+                    tracing::warn!(?notice, diagnostic = %err.0, "lobby refusal");
+                    show_refusal(
+                        notice,
+                        dat.as_deref(),
+                        &mut err,
+                        &mut err_heading,
+                        &mut err_return,
+                    );
                 }
+                None => *err_return = e.return_to,
             }
-            *err_return = e.return_to;
             commands.remove_resource::<ConnectInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -1190,59 +1191,4 @@ pub(super) fn poll_keyring_prefill(
 
 pub(super) fn drop_keyring_prefill(mut commands: Commands) {
     commands.remove_resource::<KeyringPrefillChan>();
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn table() -> ffxi_dat::MenuTextTable {
-        let mut entries = vec![String::new(); 34];
-        entries[1] = "Error code: FFXI-%04d".into();
-        entries[17] = "Same character is already logged in.\nPlease wait a few minutes before trying to reconnect.\n".into();
-        ffxi_dat::MenuTextTable::from_entries(entries)
-    }
-
-    #[test]
-    fn a_duplicate_login_refusal_reads_its_code_line_and_sentence_from_the_table() {
-        let (heading, sentence) = refusal_box_text(LobbyRefusal { code: 201 }, Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3201");
-        assert_eq!(
-            sentence.as_deref(),
-            Some("Same character is already logged in.\nPlease wait a few minutes before trying to reconnect.")
-        );
-    }
-
-    /// The installed table holds the observed text at the chosen entries.
-    #[test]
-    fn the_installed_error_table_has_the_observed_duplicate_login_text() {
-        let Some(root) = ffxi_dat::archive::open_test_install()
-            .filter(|root| ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()))
-        else {
-            eprintln!("skipping: the test install is not a qualified build");
-            return;
-        };
-        let table = ffxi_dat::MenuTextTable::open_from_root(
-            &root,
-            ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID,
-        );
-        let (heading, sentence) = refusal_box_text(LobbyRefusal { code: 201 }, Some(&table));
-        assert_eq!(heading, "Error code: FFXI-3201");
-        assert!(
-            sentence
-                .as_deref()
-                .is_some_and(|s| s.starts_with("Same character is already logged in.")),
-            "{sentence:?}"
-        );
-    }
-
-    #[test]
-    fn an_unobserved_code_or_a_missing_table_keeps_only_the_code_line() {
-        let (heading, sentence) = refusal_box_text(LobbyRefusal { code: 208 }, Some(&table()));
-        assert_eq!(heading, "Error code: FFXI-3208");
-        assert_eq!(sentence, None);
-        let (heading, sentence) = refusal_box_text(LobbyRefusal { code: 201 }, None);
-        assert_eq!(heading, "Error code: FFXI-3201");
-        assert_eq!(sentence, None);
-    }
 }

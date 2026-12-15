@@ -16,6 +16,7 @@ mod graphics;
 pub(crate) mod lobby;
 mod lobby_dialog;
 mod login;
+mod refusal;
 mod server_edit;
 mod server_select;
 mod server_version_check;
@@ -552,11 +553,14 @@ pub(crate) struct LoginErrorMsg(pub String);
 #[derive(Resource, Default)]
 pub(crate) struct LoginErrorHeading(pub Option<String>);
 
-#[derive(Resource, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum LoginErrorReturn {
     #[default]
     Login,
     CharList,
+    /// A lobby refusal at the select step: the title menu, cursor on
+    /// Select Character, where the reference lands.
+    TitleMenu,
 }
 
 #[derive(Resource, Clone)]
