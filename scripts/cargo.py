@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run Cargo with a build slot, an optional compiler cache, provenance checks, and cache maintenance."""
 
+import os
 import subprocess
 import sys
 
@@ -45,6 +46,14 @@ def lib_hint(options):
             "Add --lib for unit tests or --test <file> for one integration test.")
 
 
+def absolute_game_path(environment):
+    """Make a relative FFXI_DAT_PATH absolute. Tests run from their crate directory, where a relative path finds nothing."""
+    path = environment.get("FFXI_DAT_PATH")
+    if path and not os.path.isabs(path):
+        environment["FFXI_DAT_PATH"] = os.path.abspath(path)
+        print(f"cargo.py: FFXI_DAT_PATH made absolute: {environment['FFXI_DAT_PATH']}", file=sys.stderr)
+
+
 def main():
     if not sys.argv[1:]:
         raise SystemExit("Usage: python3 scripts/cargo.py <cargo arguments>")
@@ -61,6 +70,7 @@ def main():
         with managed_session(sys.argv[1:], enabled=enabled), \
                 slot_session(options if enabled else [], extras=extras) as environment:
             environment = cache_environment(environment)
+            absolute_game_path(environment)
             measured = enabled and needs_slot(options)
             fresh = measured and target_is_fresh(target_directory(options, environment))
             if measured and slot_count(environment):

@@ -15,6 +15,17 @@ import cargo
 
 
 class CargoMain(unittest.TestCase):
+    def test_relative_game_path_becomes_absolute(self):
+        environment = {"FFXI_DAT_PATH": "build/game-installs/x"}
+        with contextlib.redirect_stderr(io.StringIO()) as note:
+            cargo.absolute_game_path(environment)
+        self.assertEqual(environment["FFXI_DAT_PATH"], os.path.abspath("build/game-installs/x"))
+        self.assertIn("made absolute", note.getvalue())
+        fixed = {"FFXI_DAT_PATH": "/abs/x"}
+        cargo.absolute_game_path(fixed)
+        self.assertEqual(fixed, {"FFXI_DAT_PATH": "/abs/x"})
+        cargo.absolute_game_path({})
+
     def test_extras_filled_after_the_build_reach_record_times(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory, "cache")

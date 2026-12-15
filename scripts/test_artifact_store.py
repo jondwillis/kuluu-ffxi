@@ -362,7 +362,11 @@ class SharedIndex(ArtifactStore):
         self.make('network')
         with self.assertRaisesRegex(RuntimeError, 'not publishable'):
             store.publish('network')
-        self.make()
+        directory = self.make()
+        (directory / 'sub' / 'w3-creds.json').write_text('{}')
+        with self.assertRaisesRegex(RuntimeError, 'login files.*w3-creds.json'):
+            store.publish('case')
+        (directory / 'sub' / 'w3-creds.json').unlink()
         with patch.object(store, 'lease_conflict', lambda name, owner=None: 'trial-slot'):
             with self.assertRaisesRegex(RuntimeError, 'live lease'):
                 store.publish('case')
