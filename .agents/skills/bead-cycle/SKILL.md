@@ -190,10 +190,15 @@ Assign integration and closure explicitly. The worker reports commits, checks, e
 Tell each worker to record friction outside its Bead with `scripts/friction.py add`: waits, slow tools, unclear rules, and redone work.
 Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repository root; scratch goes to `build/<actor>/`.
 Concurrent code edits need separate files or a private worktree.
+Claude Code: spawn `kuluu-worker` without `isolation`; a hook denies `isolation: worktree`.
+The worker makes its worktree with `python3 scripts/worker_worktree.py --actor <actor>`, on branch `<actor>`. Merge that branch.
+Codex and pi: give the worker a worktree, or tell it to run the same script.
 Wait for running subagents to report before you close a Bead.
 Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold evidence.
 After two dispatches of a Bead without a verified fix, stop. Record the cause and the next check on it and take other work.
 A later dispatch must ask one measurable question, such as a value to read in both clients. It must not ask for a fix.
+`next_batch.py --mode implement` lists a Bead under `Held` after two workers in three days with no commit on `main`.
+To dispatch the question, run `bd update <id> --add-label measurable-question`. Remove the label when the worker returns.
 
 Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.
 Claude Code: run `scripts/cargo.py` with Bash `run_in_background`, and hold `host_capacity.py watch` the same way. Codex and pi: use a background shell.
@@ -253,10 +258,13 @@ Choose each worker's capability from the expected difficulty of its task, not fr
 - `light`: read-only sweeps across many files or logs, and mechanical edits with an exact recipe. Low reasoning effort.
 - `standard`: scoped implementation, re-trials, or verification from a written specification. Medium effort. This is the default.
 - `deep`: binary or recomp research, multi-crate design, or a fidelity question with conflicting evidence. High effort.
+- Each effort above is the default. `standard` also takes low and high effort; `deep` also takes low and medium. State the reason in the brief.
+  - Lower effort: the task has an exact recipe or one narrow question. Do not lower the effort of a re-trial.
+  - `standard` at high effort: only for a second dispatch of a Bead whose medium worker returned no fix.
 - `frontier`: the most capable model, used rarely. Use it only after a `deep` worker failed on the same question, or on user request. High effort.
 
 Start the task description with the bucket, for example `[standard] implement fk50.61`.
-Move a stuck worker up one bucket rather than starting high.
+For a stuck worker, raise the effort inside its bucket first, then move up one bucket. Do not start high.
 Each harness maps buckets to its own models. Keep model names out of Beads and harness-agnostic text.
 [Harnesses](references/environment.md#harnesses) gives each harness's mapping and the hooks that enforce these rules.
 

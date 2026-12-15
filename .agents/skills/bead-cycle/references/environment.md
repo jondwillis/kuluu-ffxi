@@ -191,10 +191,12 @@ A reservation holds client slots for one worker actor, so its later launches do 
 Bucket mapping and enforcement:
 
 - Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
-  PreToolUse hooks enforce four rules, and a SubagentStop hook reaps stopped workers:
-  - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree.
+  The hook also accepts `standard` at low or high and `deep` at low or medium; SKILL.md, Worker capability, says when.
+  PreToolUse hooks enforce these rules, and a SubagentStop hook reaps stopped workers:
+  - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree, and a `kuluu-worker` spawn with `isolation: worktree`.
   - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. The message points at `watch`. `queue-ok` in the description overrides.
   - `.agents/hooks/worker_actor.py` denies a subagent's lease, lock, or claim command that names no actor of its own.
+    It also denies a worker's Git change or file edit in the main checkout.
   - `.agents/hooks/worker_stop_reap.py` (SubagentStop) reaps the stopped worker's leases, server, and clients; see Pacing and limits.
   - `scripts/memory_check.py hook` denies a `bd remember` that reads as a per-run log or exceeds the memory budget.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Ordinary workers inherit loaded project instructions.

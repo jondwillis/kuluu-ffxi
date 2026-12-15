@@ -17,6 +17,10 @@ main checkout. `worker_stop_reap.py` reads that map when the subagent stops. Ent
 two days are dropped.
 
 The hook also links the `.beads` directory of the subagent's worktree to the main checkout.
+
+A worker's shell returns to the main checkout after each call. So for a kuluu-worker subagent with a worker actor,
+the hook denies a state-changing Git command that would run in the main checkout, and a Write or Edit of a
+main-checkout file that Git does not ignore. Read-only Git, the main session, and other subagents pass.
 """
 
 import json
@@ -28,7 +32,7 @@ import time
 from pathlib import Path
 
 # Match only at a command position, so text in a heredoc or a commit message does not trip the hook.
-START = r"(?:^|[;&|(]|\n)\s*(?:\w+=\S*\s+)*"
+START = r"(?:^|[;&|(]|\n|\b(?:then|do|else)\s)\s*(?:\w+=\S*\s+)*"
 OWNED = re.compile(
     START + r"(?:python3?\s+)?\S*(?:lease\.py\s+(?:acquire|renew|release|clear)\b"
     r"|synthetic_provider\.py\s+(?:local\s+)?lock\s+(?:acquire|release)\b)"
@@ -36,6 +40,16 @@ OWNED = re.compile(
 )
 NAMED = re.compile(r"\bBEADS_ACTOR=\S|--owner[\s=]\S|--actor[\s=]\S")
 ACTOR = re.compile(r"(?:\bBEADS_ACTOR=|--owner[ =]|--actor[ =])[\"']?([A-Za-z][\w.-]*)")
+# A `cd` or a Git command at a command position. A changing subcommand may follow global options.
+STEP = re.compile(START + r"(?:cd\s+(?P<cd>[^\s;&|)]+)|git\s+(?P<options>(?:-[cC]\s+\S+\s+|--?[\w-]+(?:=\S+)?\s+)*)"
+                  r"(?P<sub>commit|merge|rebase|reset|checkout|switch|cherry-pick|revert|pull|am|apply|add|rm|mv|restore|clean|stash)(?![\w-])"
+                  r"(?P<rest>[^\n;&|]*))")
+GIT_DIR = re.compile(r"-C\s+(\S+)")
+# `-n` is a dry run only for these subcommands; for `commit` it skips the hooks.
+DRY_RUN = re.compile(r"\s(?:-n|--dry-run)(?=\s|$)")
+DRY_RUN_SUBCOMMANDS = ("clean", "add", "rm", "mv")
+EDIT_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
+WORKER_AGENT = "kuluu-worker"
 MAP_NAME = "worker-actors.json"
 MAP_MAX_AGE = 2 * 86400
 
@@ -118,6 +132,74 @@ def worktree_root(cwd: str) -> Path | None:
     return None
 
 
+def is_worker(actor: str | None) -> bool:
+    if not actor:
+        return False
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    import claim_reap
+    return claim_reap.is_worker(actor)
+
+
+def place(directory: str, base: Path) -> Path | None:
+    """The absolute path a `cd` or `-C` argument names, or None when the shell would expand it."""
+    directory = directory.strip("'\"")
+    if not directory or any(mark in directory for mark in "$`*"):
+        return None
+    return (base / Path(directory).expanduser()).resolve()
+
+
+def in_main_checkout(path: Path, main: Path) -> bool:
+    """True when `path` is the main checkout or below it, outside any linked worktree."""
+    return (path == main or main in path.parents) and worktree_root(str(path)) is None
+
+
+def main_checkout_git(command: str, cwd: str, main: Path) -> str | None:
+    """The first state-changing Git subcommand that would run in the main checkout, or None."""
+    here: Path | None = Path(cwd).resolve()
+    for step in STEP.finditer(command):
+        if step.group("cd"):
+            here = place(step.group("cd"), here) if here else None
+            continue
+        if step.group("sub") == "stash" and re.match(r"\s+(?:list|show)\b", step.group("rest")):
+            continue
+        if step.group("sub") in DRY_RUN_SUBCOMMANDS and DRY_RUN.search(step.group("rest")):
+            continue
+        target = GIT_DIR.search(step.group("options") or "")
+        where = place(target.group(1), here) if target and here else here
+        if where is not None and in_main_checkout(where, main):
+            return step.group("sub")
+    return None
+
+
+def main_checkout_edit(file_path: str, main: Path) -> bool:
+    """True for a main-checkout file that Git does not ignore."""
+    path = Path(file_path).resolve()
+    if not file_path or not in_main_checkout(path.parent, main):
+        return False
+    ignored = subprocess.run(["git", "-C", str(main), "check-ignore", "-q", str(path)], capture_output=True, timeout=3)
+    return ignored.returncode != 0
+
+
+def guard(event: dict, actor: str | None) -> str | None:
+    """Return the denial text for a worker change to the main checkout, or None."""
+    # Any subagent can name a worker actor in passing, so a known agent type must also be the worker's.
+    if event.get("agent_type", WORKER_AGENT) != WORKER_AGENT or not is_worker(actor):
+        return None
+    main = main_checkout().resolve()
+    tool_input = event.get("tool_input") or {}
+    if event.get("tool_name") in EDIT_TOOLS:
+        file_path = str(tool_input.get("file_path") or tool_input.get("notebook_path") or "")
+        if main_checkout_edit(file_path, main):
+            return (f"{file_path} is in the main checkout. Edit the copy in your worktree; "
+                    f"`python3 scripts/worker_worktree.py --actor {actor}` prints its path.")
+        return None
+    sub = main_checkout_git(str(tool_input.get("command") or ""), str(event.get("cwd") or main), main)
+    if sub:
+        return (f"`git {sub}` would run in the main checkout. Start the command with `cd <worktree> && `; "
+                f"`python3 scripts/worker_worktree.py --actor {actor}` prints the path.")
+    return None
+
+
 def link_worktree(cwd: str) -> bool:
     """Point the worker's worktree `.beads` at the main one, so `bd` finds the server. True when it wrote the link.
 
@@ -136,8 +218,10 @@ def main() -> int:
         event = json.load(sys.stdin)
     except ValueError:
         return 0
-    if event.get("tool_name") != "Bash" or not event.get("agent_id"):
+    if event.get("tool_name") not in ("Bash", *EDIT_TOOLS) or not event.get("agent_id"):
         return 0
+    if event.get("tool_name") != "Bash":
+        return deny(guarded(event, known_actor(str(event["agent_id"]))))
     try:
         link_worktree(str(event.get("cwd") or ""))
     except Exception:  # A link failure must never block or deny the command.
@@ -149,7 +233,19 @@ def main() -> int:
             record(str(event["agent_id"]), actor)
         except OSError:
             pass
-    reason = problem(command, known_actor(str(event["agent_id"])) if not actor else None)
+    known = known_actor(str(event["agent_id"])) if not actor else None
+    return deny(problem(command, known) or guarded(event, actor or known))
+
+
+def guarded(event: dict, actor: str | None) -> str | None:
+    """`guard`, allowing on any internal error."""
+    try:
+        return guard(event, actor)
+    except Exception:  # The guard must never block a command by its own failure.
+        return None
+
+
+def deny(reason: str | None) -> int:
     if reason:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}))

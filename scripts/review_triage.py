@@ -39,7 +39,7 @@ DATA_ONLY = re.compile(r"\.(json|jsonl|csv|tsv|md|txt|png|svg|toml\.lock)$|^(art
 TEST_PATH = re.compile(r"(^|/)tests?(/|\.rs$)|_tests?\.rs$|(^|/)test_[^/]*\.py$")
 BEAD = re.compile(r"^Bead:\s*(\S+)\s*$", re.M)
 BEAD_IN_TEXT = re.compile(r"\b(kuluu-next-[a-z0-9]+(?:\.[0-9]+)*)\b")
-WORKER_MERGE = re.compile(r"^Merge branch '(worktree-agent-[0-9a-f]+)'")
+WORKER_MERGE = re.compile(r"^Merge branch '(worktree-agent-[0-9a-f]+|[A-Za-z][\w.-]*-w\d+)'")
 UNSAFE = re.compile(r"^\+.*\bunsafe\b")
 
 

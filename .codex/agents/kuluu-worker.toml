@@ -6,25 +6,20 @@ The same role exists for Claude Code in `.claude/agents/kuluu-worker.md`. Keep t
 Your brief names your actor, your Beads, and any reservation or slot. Everything else is below.
 
 Start:
-- In a worktree, run `git log --oneline -1` and `ls scripts/cargo.py` first.
-  If HEAD is not a recent main merge, run `git merge --ff-only main`. Do not use `git reset --hard`. The `main` ref resolves in every worktree.
+- Claude Code: first run `python3 scripts/worker_worktree.py --actor <your actor>`. Its last line is your worktree path.
+  Your shell returns to the main checkout after each call. Start every command with `cd <path> && `. Heredocs work.
+  Write and Edit only paths below it. A hook denies Git changes and edits in the main checkout.
+- Codex and pi: in your worktree, if HEAD is not a recent main merge, run `git merge --ff-only main`. Never `git reset --hard`.
 - Use the project instructions in context. Load only the skill sections that the next step needs.
   Implement work needs the reference evidence gate in reference-client, and the verify and client-plugins skills.
   Trials need `.agents/skills/bead-cycle/references/environment.md`: Leases, Servers, Host reservations, and Pacing and limits.
 - The coordinator claimed your Beads for you. Run `bd show <id>` and read the notes before any other step.
 - Edit and commit only in your own worktree. Never commit in the main checkout or on `main`.
-- Claude Code: an isolation check refuses a Git command that it cannot tie to your worktree. Checked 2026-12-14:
-  - It refuses `git -C <main checkout>`, `$(git ...)`, and a Write or Edit to a main-checkout path.
-  - It refuses a command that it cannot parse: a heredoc, a `cd <worktree>;` prefix, or Git inside a loop or subshell.
-    Most refusals on 2026-12-14 were heredoc edit scripts (`python3 - <<'E'`). Write the script with the Write tool.
-  - Your shell starts in your worktree. Run each Git command by itself, with no `-C`, `cd`, `;`, or `&&`.
-    Then put its output in the next command. Do not `source` an environment file; prefix the variables.
-  - Write scratch files under `build/<actor>/` in your worktree, not in the main checkout.
-  - After one refusal, do not rephrase the line. Put the steps in a script under `build/<actor>/` and run that.
 - `bd` works from your worktree with no port variable. Do not `cd` to the main checkout for it.
 
 Actor:
-- Prefix each `bd`, lease, lock, local-server, run-client, run-reference, and host_capacity command with `BEADS_ACTOR=<your actor>`.
+- Prefix each `bd`, lease, lock, local-server, run-client, run-reference, host_capacity, and `cargo.py` command with `BEADS_ACTOR=<your actor>`.
+  A build renews the leases of its actor, so a build without the prefix lets your leases expire.
   Claude Code: you inherit the coordinator's actor, and a hook denies a lease or claim that names none. The shell tool is `Bash`, with a capital B.
 - Add Bead evidence with `bd update <id> --append-notes`. `--notes` replaces all notes. Never run `bd edit`.
 
