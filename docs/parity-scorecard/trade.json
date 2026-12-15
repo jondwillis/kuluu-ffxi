@@ -100,11 +100,10 @@
   {
    "family": "trade",
    "scenario": "NPC trade: menus closed after OK",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
-   "reason_class": "needs-fix",
-   "reason": "After OK the reference returns to the world; Kuluu leaves the root menu open on Trade.",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
+   "reason": "After OK at the Logging Point both return to the world with no menu open.",
    "identity": "november"
   },
   {

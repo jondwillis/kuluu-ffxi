@@ -2418,13 +2418,15 @@ fn apply_routine_dispatch(
     routine: &[u8; 4],
     actor_entity: Entity,
     target_entity: Option<Entity>,
+    cutscene_actor: Option<kuluu_snapshot::CutsceneActor>,
     q_scheds: &mut Query<&mut ActiveSchedulers>,
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     commands: &mut Commands,
 ) -> bool {
-    let Some(active) = ActiveScheduler::from_main(&parsed.schedulers, routine) else {
+    let Some(mut active) = ActiveScheduler::from_main(&parsed.schedulers, routine) else {
         return false;
     };
+    active.cutscene_motion_actor = cutscene_actor;
     queue_routine_on_actor(
         parsed,
         active,
@@ -6506,6 +6508,7 @@ pub fn dispatch_entity_emoted(
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
+    mut motion_done: MessageWriter<CutsceneMotionDone>,
     mut last_seen: Local<u64>,
 ) {
     use ffxi_proto::map::emote;
@@ -6523,6 +6526,7 @@ pub fn dispatch_entity_emoted(
             emote_id,
             param,
             mode,
+            event_actor,
         } = *ev
         else {
             continue;
@@ -6535,11 +6539,22 @@ pub fn dispatch_entity_emoted(
         if (emote::JOB_MESNUM_BASE..=emote::JOB_MESNUM_MAX).contains(&emote_id) {
             continue;
         }
-        let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
-            continue;
-        };
         let Some((file_offset, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param)
         else {
+            continue;
+        };
+        // An event emote's ANIMWAIT holds until this end report. A routine that
+        // cannot run reports at once, so the event does not wait out its deadline.
+        let report_now = |motion_done: &mut MessageWriter<CutsceneMotionDone>| {
+            if let Some(actor) = event_actor {
+                motion_done.write(CutsceneMotionDone {
+                    actor,
+                    key: routine,
+                });
+            }
+        };
+        let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+            report_now(&mut motion_done);
             continue;
         };
         let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
@@ -6558,6 +6573,7 @@ pub fn dispatch_entity_emoted(
                             &routine,
                             actor_entity,
                             tracked.by_id.get(&target_id).copied(),
+                            event_actor,
                             &mut q_scheds,
                             &mut pending_inserts,
                             &mut commands,
@@ -6574,7 +6590,7 @@ pub fn dispatch_entity_emoted(
                                 target_id,
                                 routine,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
-                                cutscene_actor: None,
+                                cutscene_actor: event_actor,
                             },
                         );
                         continue;
@@ -6583,7 +6599,9 @@ pub fn dispatch_entity_emoted(
             }
         }
 
+        // The local clip has no end the scheduler can see.
         play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
+        report_now(&mut motion_done);
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
@@ -8250,6 +8268,83 @@ mod tests {
         mut out: ResMut<CapturedMotionDone>,
     ) {
         out.0.extend(reader.read().copied());
+    }
+
+    /// Only the scheduler plugin's own resources and messages: no event-dialog
+    /// state, as in a profile without that plugin.
+    fn emote_dispatch_app() -> App {
+        let mut app = App::new();
+        app.add_message::<CutsceneMotionDone>()
+            .init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<CapturedMotionDone>()
+            .add_systems(
+                Update,
+                (dispatch_entity_emoted, capture_motion_done).chain(),
+            );
+        app
+    }
+
+    fn push_emote(
+        app: &mut App,
+        actor_id: u32,
+        event_actor: Option<kuluu_snapshot::CutsceneActor>,
+    ) {
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::EntityEmoted {
+                actor_id,
+                target_id: 0,
+                emote_id: 40,
+                param: 0,
+                mode: ffxi_proto::map::emote::mode::MOTION,
+                event_actor,
+            });
+    }
+
+    /// An event emote that cannot start a scheduler routine reports its end at
+    /// once, so the event's ANIMWAIT does not wait out the session deadline.
+    /// A 0x05A emote carries no event actor and reports nothing.
+    #[test]
+    fn an_event_emote_that_cannot_run_reports_done_at_once() {
+        const PLAYER: u32 = 0x010E_0001;
+        let mut app = emote_dispatch_app();
+        let (_, routine) = ffxi_vocab::emote_anim::emote_routine(40, 0).unwrap();
+        let player = kuluu_snapshot::CutsceneActor::LocalPlayer;
+
+        push_emote(&mut app, PLAYER, Some(player));
+        app.update();
+        let done = std::mem::take(&mut app.world_mut().resource_mut::<CapturedMotionDone>().0);
+        assert_eq!(
+            done,
+            vec![CutsceneMotionDone {
+                actor: player,
+                key: routine
+            }],
+            "untracked actor"
+        );
+
+        let entity = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(PLAYER, entity);
+        push_emote(&mut app, PLAYER, Some(player));
+        app.update();
+        let done = std::mem::take(&mut app.world_mut().resource_mut::<CapturedMotionDone>().0);
+        assert_eq!(
+            done,
+            vec![CutsceneMotionDone {
+                actor: player,
+                key: routine
+            }],
+            "no race look: the local clip plays, with no end to wait on"
+        );
+
+        push_emote(&mut app, PLAYER, None);
+        app.update();
+        assert!(app.world().resource::<CapturedMotionDone>().0.is_empty());
     }
 
     /// The WAITSCHEDULOR past a SCHEDULOR cue (ffxi-event/src/vm.rs OP_WAITSCHEDULOR)

@@ -1646,13 +1646,22 @@
   },
   {
    "family": "combat",
-   "scenario": "Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+   "scenario": "Gathering body motion: logging (hatchet drawn, chop motion)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.15",
+   "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
+   "reason": "Paired at the East Ronfaure Logging Point: both draw the hatchet and chop. The motion runs about 2.2 s on the reference and 2.0 s on Kuluu; the event lasts 4.0-4.4 s and 3.2-4.1 s.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gathering body motion: logging, turn to the point before the motion",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.15",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference turns, draws the hatchet and chops for about 2 s; Kuluu accepts the trade but plays no turn, tool or motion (event session closes at once). Regression against the 2026-11-12 native trial.",
-   "identity": "november"
+   "evidence": "docs/solo-field-render-paired-observations-20261202.json case D_gathering_body_motions; recheck docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
+   "reason": "The 2026-12-02 survey saw the reference turn and Kuluu stay still. The 2026-12-15 trial could not recheck it: both characters already faced the point. Retrade from a heading away from the point.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
