@@ -11,7 +11,7 @@ CRATES = {"ffxi-event", "ffxi-proto", "kuluu", "kuluu-render", "kuluu-snapshot"}
 class ChangedCrates(unittest.TestCase):
     def test_only_changed_crates_are_named_in_order(self):
         files = ["kuluu-render/src/a.rs", "ffxi-event/tests/b.rs", "kuluu-render/src/c.rs", "docs/x.md"]
-        self.assertEqual(changed_crates.arguments(files, CRATES), ["-p", "ffxi-event", "-p", "kuluu-render"])
+        self.assertEqual(changed_crates.arguments(files, CRATES), ["-p", "ffxi-event", "-p", "kuluu-render", "--lib"])
 
     def test_no_crate_change_gives_nothing(self):
         self.assertEqual(changed_crates.arguments(["docs/x.md", "scripts/goal", "kuluu"], CRATES), [])

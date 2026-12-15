@@ -140,9 +140,10 @@ Merge worker branches as a batch. Each worker already ran its filtered test, so 
 1. Merge every ready worker branch into `main` first.
 2. Then run `python3 scripts/ci_gate.py` and one `cargo.py test` pass for the batch, in the background.
    The gate runs the CI format, shape, Clippy, and wasm checks and stamps them, so `hub_push.py` does not repeat them.
-   Test only the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
+   Test only the unit tests of the crates the batch changed. `python3 scripts/changed_crates.py` prints the arguments for `cargo.py test`.
+   It prints `-p <crate> ... --lib`. Do not add integration tests: their build took most of a 12-minute pass and held a build slot.
    It prints `--workspace` when the batch changed `kuluu-snapshot`, `ffxi-proto`, a vendored crate, or a manifest.
-   Otherwise, do not pass `--workspace` to the batch test: that pass holds a build slot for about 14 minutes.
+   Otherwise, do not pass `--workspace` to the batch test.
    Clippy with `--workspace --all-targets` still compiles the tests of every dependent crate.
    When a merged branch touched `SceneSnapshot`, include the snapshot pin and DAT-gated render tests in that pass.
    Run one `cargo.py test --workspace` at wrap-up.
