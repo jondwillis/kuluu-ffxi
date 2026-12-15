@@ -211,11 +211,11 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     let hp_mp = HP_MP_ROWS
         .iter()
         .enumerate()
-        .map(|(i, (name, help))| {
+        .map(|(i, (name, _))| {
             row(
                 200 + i as u64,
                 *name,
-                help,
+                CATEGORY_HELP,
                 true,
                 MenuRowAction::Domain(RAISE),
             )
@@ -237,7 +237,7 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     vec![
         (MERIT_MENU, menu),
         (MERIT_CATEGORIES, list_page("Categories", categories, false)),
-        (MERIT_HP_MP, list_page("HP/MP", hp_mp, false)),
+        (MERIT_HP_MP, list_page("Categories", hp_mp, false)),
         (MODE_SWITCH, mode),
     ]
 }
@@ -523,6 +523,25 @@ mod tests {
             .key_items = vec![KEY_ITEM_JOB_BREAKER];
         app.update();
         assert!(key(&app).is_none(), "a lost unlock removes its pages");
+    }
+
+    #[test]
+    fn merit_sub_pages_keep_the_categories_title() {
+        let titles: Vec<_> = merit_pages()
+            .into_iter()
+            .filter(|(id, _)| *id == MERIT_CATEGORIES || *id == MERIT_HP_MP)
+            .map(|(_, content)| content.title)
+            .collect();
+        assert_eq!(titles, ["Categories", "Categories"]);
+        let hp_mp = merit_pages().into_iter().find(|(id, _)| *id == MERIT_HP_MP);
+        let rows = hp_mp.unwrap().1.rows;
+        assert!(rows.iter().all(|row| row.help == CATEGORY_HELP));
+    }
+
+    #[test]
+    fn hp_mp_rows_describe_in_the_box_not_the_help_bar() {
+        let panel = panel_for(&snap(), MERIT_HP_MP, 0);
+        assert_eq!(panel.description[1], "Adjust your maximum HP by 10 points.");
     }
 
     #[test]
