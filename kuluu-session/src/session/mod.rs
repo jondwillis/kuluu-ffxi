@@ -45,6 +45,7 @@ pub(crate) mod level_up_hold;
 mod send_cadence;
 mod spell_recasts;
 mod synthesis;
+mod trailing_request;
 mod treasure;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
