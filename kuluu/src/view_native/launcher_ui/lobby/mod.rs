@@ -11,6 +11,7 @@ mod input;
 mod login_confirm;
 mod roster;
 mod text;
+mod title_config;
 mod title_menu;
 
 use bevy::app::{PluginGroup, PluginGroupBuilder};
@@ -18,6 +19,7 @@ use bevy::ui::Node;
 
 pub(crate) use login_confirm::LoginConfirmPlugin;
 pub(crate) use roster::CharacterRosterPlugin;
+pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
 pub(crate) use title_menu::TitleMenuPlugin;
 
 /// The baseline lobby. Each screen is its own plugin, so a profile can
@@ -29,6 +31,7 @@ impl PluginGroup for LobbyPlugins {
         PluginGroupBuilder::start::<Self>()
             .add(LobbyContractsPlugin)
             .add(TitleMenuPlugin)
+            .add(TitleConfigPlugin)
             .add(CharacterRosterPlugin)
             .add(LoginConfirmPlugin)
     }
@@ -45,7 +48,10 @@ impl bevy::prelude::Plugin for LobbyContractsPlugin {
             .init_resource::<RosterMode>()
             .configure_sets(
                 bevy::prelude::Update,
-                LobbyInputSet::Screen.before(LobbyInputSet::Prompt),
+                (
+                    LobbyInputSet::Config.before(LobbyInputSet::Screen),
+                    LobbyInputSet::Screen.before(LobbyInputSet::Prompt),
+                ),
             );
     }
 }
@@ -77,6 +83,8 @@ pub(crate) struct LobbyPromptOpen(pub bool);
 /// Key-reading stages of the lobby screens.
 #[derive(bevy::prelude::SystemSet, Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum LobbyInputSet {
+    /// The title Config window, which reads keys before the title menu.
+    Config,
     Screen,
     Prompt,
 }

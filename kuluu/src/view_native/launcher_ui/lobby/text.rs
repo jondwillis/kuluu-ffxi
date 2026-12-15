@@ -24,6 +24,64 @@ pub(super) mod entry {
         "Select a character to delete. Deleted characters cannot be restored.",
     );
     pub(crate) const CONFIG_HELP: (usize, &str) = (244, "Change the game's options.");
+    pub(crate) const TITLE_VOLUME_HELP: (usize, &str) = (
+        245,
+        "Adjust the volume of the title screen music and sound effects.",
+    );
+    pub(crate) const LOGOUT_TO_TITLE_HELP: (usize, &str) = (
+        246,
+        "Set the game to return to the title screen upon logging out.",
+    );
+    pub(crate) const LOGOUT_TO_ROSTER_HELP: (usize, &str) = (
+        247,
+        "Set the game to return to the character selection screen upon logging out.",
+    );
+    pub(crate) const ASPECT_RATIO_HELP: (usize, &str) = (
+        248,
+        "Adjust the background screen proportions to match your monitor's aspect ratio. Recommended for monitors with an aspect ratio other than 4:3.",
+    );
+    /// The Gamepad row help is not in the lobby text table; the wording is
+    /// the observed reference line. The index is out of range, so the
+    /// fallback shows.
+    pub(crate) const GAMEPAD_HELP: (usize, &str) = (
+        usize::MAX,
+        "Boots up the FINAL FANTASY XI GAMEPAD Config program.",
+    );
+    /// The reference shows an empty help line on the Display row.
+    pub(crate) const NO_HELP: (usize, &str) = (usize::MAX, "");
+
+    /// The help of title music icon `choice`: 0 the newest song, 1 to 6 the
+    /// numbered songs, 7 random.
+    pub(crate) fn title_music_help(choice: u8) -> (usize, &'static str) {
+        match choice {
+            0 => (
+                251,
+                "Set title music as the title song for the most recent version of the game installed.",
+            ),
+            1 => (
+                252,
+                "Set title music as \"Vana'diel March\" from the base game and Rise of the Zilart.",
+            ),
+            2 => (253, "Set title music as \"Unity\" from Chains of Promathia."),
+            3 => (
+                254,
+                "Set title music as \"Vana'diel March #4\" from Treasures of Aht Urhgan.",
+            ),
+            4 => (
+                255,
+                "Set title music as \"Wings of the Goddess\" from the eponymous expansion.",
+            ),
+            5 => (
+                256,
+                "Set title music as \"A New Direction\" from Seekers of Adoulin.",
+            ),
+            6 => (270, "Set title music as \"We Are Vana'diel\"."),
+            _ => (
+                257,
+                "Set title music at random from the various title songs for each version of the game installed.",
+            ),
+        }
+    }
 }
 
 /// The entry's installed text, or its fallback.

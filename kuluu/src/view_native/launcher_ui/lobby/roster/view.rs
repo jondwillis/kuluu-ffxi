@@ -50,6 +50,7 @@ pub(super) fn spawn_roster(
     chars: Res<CharListData>,
     default_name: Res<DefaultCharName>,
     opened: Res<OpenedLobby>,
+    mode: Res<RosterMode>,
     dat: Option<Res<DatRootRes>>,
 ) {
     let cursor = RosterCursor::initial(&chars.0, default_name.0.as_deref());
@@ -78,7 +79,10 @@ pub(super) fn spawn_roster(
                 for line in counts {
                     top.spawn((label(line), Pickable::IGNORE));
                 }
-                spawn_options(top);
+                // The reference Delete Character list has no Options panel.
+                if *mode == RosterMode::Play {
+                    spawn_options(top);
+                }
             });
             root.spawn(Node {
                 flex_grow: 1.0,
@@ -239,6 +243,12 @@ pub(super) fn redraw_roster_help_system(
     help_bar::show(&mut help, &line);
 }
 
+/// The reference hides the slot pointer while a prompt is open over the
+/// roster; the cursor fill stays.
+pub(super) fn pointer_shown(on_cursor: bool, prompt_open: bool) -> bool {
+    on_cursor && !prompt_open
+}
+
 /// Moves the cursor fill and pointer, and keeps the character list cursor in
 /// step for the backdrop scene and Settings Management.
 pub(super) fn redraw_roster_slots_system(
@@ -247,9 +257,10 @@ pub(super) fn redraw_roster_slots_system(
     mut list_cursor_res: ResMut<CharCursor>,
     mut slots: Query<(&RosterSlot, &mut BackgroundColor, &Children)>,
     mut pointers: Query<&mut Visibility, With<RosterSlotPointer>>,
+    prompt: Res<super::super::LobbyPromptOpen>,
     added: Query<(), Added<RosterRoot>>,
 ) {
-    if added.is_empty() && !cursor.is_changed() {
+    if added.is_empty() && !cursor.is_changed() && !prompt.is_changed() {
         return;
     }
     list_cursor_res.set_if_neq(CharCursor(list_cursor(&chars.0, cursor.0)));
@@ -262,7 +273,7 @@ pub(super) fn redraw_roster_slots_system(
         }));
         for child in children {
             if let Ok(mut visibility) = pointers.get_mut(*child) {
-                visibility.set_if_neq(if on {
+                visibility.set_if_neq(if pointer_shown(on, prompt.0) {
                     Visibility::Inherited
                 } else {
                     Visibility::Hidden
