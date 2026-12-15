@@ -3950,7 +3950,6 @@ mod tests {
         assert_eq!(flags.word_12c(), 0x20_0000);
     }
 
-    /// An actor without an entry reads every bit clear.
     #[test]
     fn deferred_task_sets_its_word_bits_until_event_end() {
         let mut flags = EventActorFlags::default();
@@ -3960,6 +3959,7 @@ mod tests {
         assert_eq!(flags.word_120(), 0);
     }
 
+    /// An actor without an entry reads every bit clear.
     #[test]
     fn event_actor_flags_of_defaults_to_clear() {
         let snapshot = SceneSnapshot {

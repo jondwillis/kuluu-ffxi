@@ -1,4 +1,4 @@
-//! Retail top menu bar (kuluu-5ndh): whenever a menu is open, a bar spans the
+//! Top menu bar (kuluu-5ndh): whenever a menu is open, a bar spans the
 //! top of the game window — menu title, an inventory used/capacity counter for
 //! item lists, a one-line help string for the highlighted entry, and a "Help"
 //! label at the far right. Unverified lead: seen on a private-server client
