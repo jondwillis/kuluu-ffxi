@@ -506,6 +506,40 @@ class ColdBuildCache(unittest.TestCase):
         self.assertIn('3 min', flags[0]['text'])
 
 
+class Servers(unittest.TestCase):
+    def test_auth_ports_name_the_shared_lock_and_local_servers(self):
+        self.assertEqual([flow_report.server_class(port) for port in ('58431', 59431, 57431, '57501', 57511, 57435, None)],
+                         ['shared', 'lock', 'local', 'local', 'other', 'other', 'other'])
+
+    def test_holds_are_clipped_to_the_window_and_an_open_hold_runs_to_its_end(self):
+        servers = [
+            {'at': 0, 'host': 'a.lan', 'event': 'start', 'project': 'xi-local', 'start_s': 60},      # before the window
+            {'at': 5400, 'host': 'a.lan', 'event': 'stop', 'project': 'xi-local', 'idle_s': 1800},
+            {'at': 4500, 'host': 'a.lan', 'event': 'start', 'project': 'xi-local-1', 'start_s': 120, 'why': 'weather'},
+            {'at': 9000, 'host': 'b.lan', 'event': 'start', 'project': 'xi-local', 'start_s': 30, 'why': 'zone-busy'}]
+        stats = flow_report.server_stats(3600, 10800, servers, [])
+        self.assertEqual(stats['hosts']['a'], {'stack_h': 2.25, 'idle_h': 0.5, 'start_min': 2.0, 'holds': 1, 'peak': 2,
+                                               'mean': 1.12})
+        self.assertEqual(stats['hosts']['b']['stack_h'], 0.5)
+        self.assertEqual(stats['reasons'], {'weather': 1, 'zone-busy': 1})
+
+    def test_an_actor_counts_once_and_as_local_when_any_launch_used_a_local_stack(self):
+        launches = [{'at': 10, 'actor': 'w1', 'server': 'shared'}, {'at': 11, 'actor': 'w1', 'server': 'shared'},
+                    {'at': 12, 'actor': 'w2', 'server': 'shared'}, {'at': 13, 'actor': 'w2', 'server': 'local'},
+                    {'at': 14, 'actor': None, 'server': 'local'}, {'at': 99, 'actor': 'w3', 'server': 'local'}]
+        stats = flow_report.server_stats(0, 50, [], launches)
+        self.assertEqual(stats['actors'], {'shared': 1, 'local': 1})
+        line = flow_report.servers_text(stats)
+        self.assertIn('no local stacks', line)
+        self.assertIn('actors that launched a client (2): shared 50%, local 50%', line)
+
+    def test_a_launch_record_carries_the_server_class_and_the_actor(self):
+        with tempfile.TemporaryDirectory() as flow, mock.patch.dict(os.environ, {'KULUU_FLOW_DIR': flow, 'BEADS_ACTOR': 'w9'}):
+            flow_report.log_launch('kuluu', '57441', fps=15)
+            (record,) = flow_report.flow_events(flow_report.CLIENT_LAUNCHES)[:1]
+        self.assertEqual((record['side'], record['server'], record['actor'], record['fps']), ('kuluu', 'local', 'w9', 15))
+
+
 class Probe(unittest.TestCase):
     NOW = 1_800_000_000
 

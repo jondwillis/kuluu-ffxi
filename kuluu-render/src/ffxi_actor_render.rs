@@ -5400,8 +5400,8 @@ mod head_look_tests {
 
     #[test]
     fn live_look_gates_use_the_self_status_channel() {
+        use crate::test_support::SELF_ID;
         use ffxi_proto::decode::animation;
-        const SELF_ID: u32 = 11;
         const REMOTE_ID: u32 = 12;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
         let mut app = App::new();

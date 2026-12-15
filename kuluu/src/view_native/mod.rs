@@ -283,6 +283,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             anyhow::bail!("KULUU_GRAPHICS_PLUGINS must be enhanced or reference, not {other:?}")
         }
     };
+    // KULUU_MOTION_PRODUCER=native|baseline selects the actor motion producer (default native).
+    let motion_producer = match std::env::var("KULUU_MOTION_PRODUCER") {
+        Ok(value) => value
+            .parse::<kuluu_render::actor_pose::MotionProducer>()
+            .map_err(anyhow::Error::msg)?,
+        Err(_) => kuluu_render::actor_pose::MotionProducer::Native,
+    };
     let NativeRunArgs {
         server,
         ports,
@@ -697,6 +704,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     } else {
         viewer
     }
+    .with_motion_producer(motion_producer)
     .build();
     app.add_plugins(viewer_presentation_for(viewer, menu_profile));
     app.add_plugins((

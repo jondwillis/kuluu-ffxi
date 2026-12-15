@@ -25,6 +25,10 @@ pub(crate) const ENTRY_COUNT_OFFSET: usize = 0x28;
 /// Encrypted tables store every body byte inverted.
 pub(crate) const TEXT_XOR: u8 = 0xFF;
 
+/// The header size the synthetic `d_msg` fixtures of this crate's tests write.
+#[cfg(test)]
+pub(crate) const FIXTURE_HEADER_LEN: usize = 0x40;
+
 const FIELD_TYPE_STRING: u32 = 0;
 const FIELD_TYPE_INTEGER: u32 = 1;
 
@@ -303,7 +307,6 @@ impl KeyItemTextTable {
 mod tests {
     use super::*;
 
-    const HEADER_LEN: usize = 0x40;
     const FIELDS: usize = 7;
 
     fn synth_entry(entry_size: usize, id: u32, category: u32, name: &str, desc: &str) -> Vec<u8> {
@@ -345,14 +348,14 @@ mod tests {
         if encrypted {
             body.iter_mut().for_each(|b| *b ^= TEXT_XOR);
         }
-        let mut h = vec![0u8; HEADER_LEN];
+        let mut h = vec![0u8; FIXTURE_HEADER_LEN];
         h[..8].copy_from_slice(MAGIC);
         h[0x08..0x0A].copy_from_slice(&1u16.to_le_bytes());
         h[ENCRYPTED_FLAG_OFFSET..ENCRYPTED_FLAG_OFFSET + 2]
             .copy_from_slice(&u16::from(encrypted).to_le_bytes());
-        h[0x14..0x18].copy_from_slice(&((HEADER_LEN + body.len()) as u32).to_le_bytes());
+        h[0x14..0x18].copy_from_slice(&((FIXTURE_HEADER_LEN + body.len()) as u32).to_le_bytes());
         h[HEADER_SIZE_OFFSET..HEADER_SIZE_OFFSET + 4]
-            .copy_from_slice(&(HEADER_LEN as u32).to_le_bytes());
+            .copy_from_slice(&(FIXTURE_HEADER_LEN as u32).to_le_bytes());
         h[ENTRY_SIZE_OFFSET..ENTRY_SIZE_OFFSET + 4]
             .copy_from_slice(&(entry_size as u32).to_le_bytes());
         h[0x24..0x28].copy_from_slice(&(body.len() as u32).to_le_bytes());
@@ -446,7 +449,7 @@ mod tests {
             Err(KeyItemTextError::NotDmsg)
         );
         let mut bytes = synth_table(true, &[(5, 1, "x", "y")]);
-        bytes.truncate(HEADER_LEN + 10);
+        bytes.truncate(FIXTURE_HEADER_LEN + 10);
         assert!(matches!(
             parse_key_item_text(&bytes),
             Err(KeyItemTextError::EntriesOutOfRange { .. })

@@ -10,6 +10,10 @@ from unittest.mock import patch
 LAUNCHER = runpy.run_path(str(Path(__file__).with_name('run-client.py')))
 
 
+# Keep launches under test away from the Beads link and the flow logs of the real checkout.
+QUIET = {'link_beads': lambda root: None, 'log_launch': lambda *a, **k: None, 'resolve': lambda rel, root: Path(root) / rel}
+
+
 class ClientProfileTests(unittest.TestCase):
     def test_ui_profile_isolates_files_and_keeps_explicit_viewport(self):
         prepare = LAUNCHER['prepare_graphics_profile']
@@ -134,7 +138,7 @@ class ClientProfileTests(unittest.TestCase):
                          '--character', 'Test']
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'keep_user_focus': lambda: None,
-                                                   'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                                                   'admit': lambda kind: None, 'prepare_login': lambda *a: None, **QUIET}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute:
@@ -154,7 +158,7 @@ class ClientProfileTests(unittest.TestCase):
 
     def test_a_deep_checkout_moves_the_agent_socket_to_a_short_path(self):
         default_sockets = LAUNCHER['default_sockets']
-        with tempfile.TemporaryDirectory() as temp:
+        with tempfile.TemporaryDirectory(dir='/tmp') as temp:  # the default macOS temp path is itself deep
             for root, deep in ((Path(temp), False), (Path(temp) / ('d' * 90), True)):
                 env = {'BEADS_ACTOR': 'implement-6f5f-w31'}
                 with patch.dict(default_sockets.__globals__, {'ROOT': root}):
@@ -183,7 +187,7 @@ class ClientProfileTests(unittest.TestCase):
                     held.append('exit')
 
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
-                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
+                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a: None, **QUIET,
                                                    'hold': lambda note: Hold()}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \

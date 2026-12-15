@@ -1,0 +1,695 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.50",
+ "actor": "implement-9e1d-r18",
+ "date": "2026-12-15",
+ "host": "JonathaMini8044.lan (Mac mini)",
+ "question": "Effect scheduler stage opcode 0x0E (5 dwords): what it drives, how it interpolates and ends, what dword +0xC selects, how it differs from 0x0F, and which in-game action runs it.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_image": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll, sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869, image base 0x10000000",
+  "game_version": "30261102_0 (build/game-installs/30261102_0)",
+  "profile": "run-reference.py --reference-profile baseline, 1280x720 windowed",
+  "server": "local synthetic LSB slot 0 (implement-9e1d lease, used with the coordinator's permission), char 18 Surveyfivn in zone 234",
+  "method": "Static: original-binary disassembly of the stage handler, task vtable, and post-process pass (addresses below). DAT census of all 0x0E stages through VTABLE/FTABLE. Event bytecode walk of every zone event for 0x45 LOADEVENTSCHEDULER2 calls. Live: per-frame Lua readback of the effect globals and 1280x720 frame captures on the reference while zone 234 event 176 ran."
+ },
+ "stage_record_contract": {
+  "provenance": "Original-binary stage handler 0x10058D94 (dispatch case byte-2 via jump table 0x1005DC1C); every shipped 0x0E record (census below) has this length.",
+  "length_dwords": 5,
+  "fields": {
+   "+0 u8": "opcode 0x0E",
+   "+1 u16 low 5 bits": "length in dwords (5)",
+   "+4 u16": "advance: frames to the next stage (generic)",
+   "+6 s16": "duration in 60 Hz frames, scaled by the routine time scale and rounded",
+   "+8 u8": "target colour, drawn as the BLUE channel (raw dword copy into a D3DCOLOR)",
+   "+9 u8": "target colour GREEN",
+   "+10 u8": "target colour, drawn as the RED channel",
+   "+11 u8": "target strength A (0 turns the pass off)",
+   "+12 f32": "target zoom factor f (1.0 = no zoom)"
+  },
+  "channel_order_note": "0x0F reads +8 as RED (its handler swaps the bytes into D3DCOLOR order). 0x0E copies the dword raw, so +8 is BLUE. ffxi-dat ScreenColor { rgba } names +8 'r'; a 0x0E reader must not reuse that naming unchanged. Only 11 of 8553 shipped stages have +8 != +10, so the swap is visible only in those."
+ },
+ "handler_reference": {
+  "start_0x10058D94": [
+   "Creates one task (vtable 0x1032C8E8). There is one global slot, 0x1047D0D0; a running 0x0E task is destroyed first, which snaps its own target into the globals.",
+   "Total = remaining = round(duration x routine time scale).",
+   "Start values are read after that snap: current colour dword G+0x32C and current zoom G+0x330, where G = [0x10457AAC].",
+   "Resets the history re-seed counter [0x10457ADC] to 0, so the first blended frame re-seeds the history buffer from the current scene."
+  ],
+  "per_frame_update_0x10060330": [
+   "remaining -= frame delay in 60 Hz units (2 per frame at 30 fps, observed).",
+   "If remaining <= 0: write the target colour dword to G+0x32C and target zoom to G+0x330, then destroy the task.",
+   "Else r = remaining / total (falls from near 1 to near 0). Each colour byte = trunc(start + (target - start) x (1 - r)), i.e. a linear ramp from start to target. Truncation is observed live (see live_readback).",
+   "Zoom = start + (target - start) x r. This is reversed: the zoom jumps close to the target on the first update, drifts back toward the start, then snaps to the target when the task ends."
+  ],
+  "destructor_0x10060450": "Clears slot 0x1047D0D0 if it holds this task and writes the target colour and zoom to the globals.",
+  "persistence": "G+0x32C and G+0x330 are not reset per frame. The state lasts after the routine ends, until another 0x0E stage or the reset function 0x1018CBF0 (callers 0x100B5ADB, 0x1018C919, 0x1018CB2F, 0x1023B061, 0x102471EA; purpose not identified). Defaults (init 0x100118A7 and reset 0x1018CC3C): colour RGB 0x80,0x80,0x80 with A 0, zoom 1.0."
+ },
+ "consumer_reference": {
+  "pass": "Post-process function 0x100132B0, second part from 0x100135BD. It runs after the 3D scene and world-space name plates, before the 2D HUD.",
+  "skip_conditions": "Skipped when the history texture [0x10457AE8] is null or when A (G+0x32F) is 0.",
+  "algorithm": [
+   "History buffer H (one per render target; a second buffer is used only when 0x1000D660 reports a second target).",
+   "Re-seed (counter at 0 or 1 after a new 0x0E task): copy the current scene into H at neutral colour, then switch to the blend state.",
+   "Blend state: draw H as a full-screen quad over the current frame with alpha blending (SRCALPHA, INVSRCALPHA). Quad colour = (R,G,B) from G+0x32C with alpha min(2A, 255), texture stage MODULATE2X, so 0x80 is neutral and 0xA0 brightens 1.25x.",
+   "The quad's UV window is [1 - f, f] on both axes, f = G+0x330: a zoom about the screen centre by 1/(2f - 1). f 0.99 gives x1.02, 0.98 x1.042, 0.96 x1.087, 0.95 x1.11, 0.92 x1.19, 0.80 x1.67. f 0.0 (4 stages) inverts the window, a mirrored image.",
+   "Copy the composited frame back into H for the next frame."
+  ],
+  "resulting_image": "displayed_n = (1 - a) x scene_n + a x tint2x x zoom_f(displayed_{n-1}), a = min(2A,255)/255. This is an exponential ghost trail; with f < 1 it is also a radial zoom blur out from the centre. A 30 gives a 0.235, 40 gives 0.314, 45 gives 0.353, 48 gives 0.376, 100 gives 0.784.",
+  "frame_rate_note": "The feedback runs once per rendered frame, so trail length depends on frame rate. The reference renders at 30 fps."
+ },
+ "comparison_0x0F": {
+  "handler": "0x10058E96, task vtable 0x1032C8BC, slot 0x1047D0D8.",
+  "target": "G+0x338, copied each frame to G+0x320, which multiplies the whole scene (full-screen copies at 0x10012706 and 0x100127FF). Sibling kinds 0x51 (G+0x334, slot 0x1047D0DC) and 0x72 (G+0x328 to G+0x324, additive, slot 0x1047D0E0) share the update 0x100605E0 and destructor 0x10060750.",
+  "differences_from_0x0E": [
+   "0x0F is a colour multiply or fade of the current frame; it has no history buffer, no blend with the previous frame, and no zoom.",
+   "0x0F has 3 dwords; 0x0E has 5 (the extra dword is the zoom).",
+   "0x0F duration is round(duration x scale) - 1; 0x0E has no -1.",
+   "0x0F treats +8 as red; 0x0E treats +8 as blue (see stage_record_contract)."
+  ]
+ },
+ "stage_data": {
+  "census": {
+   "dat_files_with_0x0E": 503,
+   "stages": 8553,
+   "lengths": {
+    "5": 8553
+   },
+   "rgb_as_stage_bytes_8_9_10": {
+    "(128, 128, 128)": 8509,
+    "(160, 160, 160)": 12,
+    "(140, 140, 140)": 5,
+    "(120, 120, 120)": 5,
+    "(130, 128, 132)": 4,
+    "(130, 128, 134)": 3,
+    "(150, 150, 150)": 2,
+    "(210, 210, 210)": 2,
+    "(110, 110, 110)": 2,
+    "(0, 0, 0)": 1,
+    "(149, 149, 149)": 1,
+    "(146, 146, 146)": 1,
+    "(127, 119, 119)": 1,
+    "(128, 128, 160)": 1,
+    "(170, 170, 170)": 1,
+    "(145, 145, 145)": 1,
+    "(184, 184, 185)": 1,
+    "(128, 128, 150)": 1
+   },
+   "alpha": {
+    "0": 3205,
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "9": 1,
+    "10": 2,
+    "15": 1,
+    "18": 1,
+    "20": 14,
+    "24": 8,
+    "25": 3,
+    "26": 8,
+    "27": 1,
+    "30": 1748,
+    "32": 869,
+    "33": 4,
+    "34": 14,
+    "35": 821,
+    "36": 75,
+    "37": 35,
+    "38": 27,
+    "39": 9,
+    "40": 1069,
+    "41": 3,
+    "42": 21,
+    "44": 2,
+    "45": 104,
+    "46": 2,
+    "48": 146,
+    "50": 43,
+    "52": 2,
+    "54": 21,
+    "55": 2,
+    "56": 1,
+    "57": 3,
+    "58": 1,
+    "60": 82,
+    "62": 6,
+    "63": 3,
+    "64": 12,
+    "65": 3,
+    "66": 2,
+    "67": 1,
+    "70": 6,
+    "72": 1,
+    "75": 3,
+    "77": 1,
+    "78": 2,
+    "80": 11,
+    "81": 1,
+    "83": 1,
+    "85": 4,
+    "86": 1,
+    "90": 7,
+    "92": 2,
+    "93": 1,
+    "94": 1,
+    "95": 7,
+    "96": 1,
+    "98": 2,
+    "99": 2,
+    "100": 119,
+    "102": 1,
+    "120": 1
+   },
+   "zoom": {
+    "0.0": 4,
+    "0.8": 21,
+    "0.85": 4,
+    "0.86": 2,
+    "0.87": 6,
+    "0.88": 5,
+    "0.89": 5,
+    "0.9": 109,
+    "0.91": 27,
+    "0.92": 17,
+    "0.93": 68,
+    "0.94": 120,
+    "0.95": 582,
+    "0.96": 375,
+    "0.97": 577,
+    "0.98": 1309,
+    "0.99": 1783,
+    "0.995": 1,
+    "0.999": 2,
+    "1.0": 3536
+   },
+   "non_grey_count": 11,
+   "non_grey_examples": [
+    {
+     "file": 31002,
+     "routine": "s159",
+     "bytes_8_9_10_11": [
+      127,
+      119,
+      119,
+      32
+     ],
+     "zoom": 0.9
+    },
+    {
+     "file": 56984,
+     "routine": "s418",
+     "bytes_8_9_10_11": [
+      128,
+      128,
+      160,
+      60
+     ],
+     "zoom": 0.96
+    },
+    {
+     "file": 57180,
+     "routine": "i308",
+     "bytes_8_9_10_11": [
+      184,
+      184,
+      185,
+      50
+     ],
+     "zoom": 0.93
+    },
+    {
+     "file": 70475,
+     "routine": "s001",
+     "bytes_8_9_10_11": [
+      128,
+      128,
+      150,
+      50
+     ],
+     "zoom": 0.95
+    },
+    {
+     "file": 70538,
+     "routine": "mem1",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      134,
+      58
+     ],
+     "zoom": 0.97
+    },
+    {
+     "file": 70538,
+     "routine": "mem1",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      132,
+      42
+     ],
+     "zoom": 0.98
+    },
+    {
+     "file": 70538,
+     "routine": "mem1",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      134,
+      62
+     ],
+     "zoom": 0.97
+    },
+    {
+     "file": 70538,
+     "routine": "mem1",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      132,
+      32
+     ],
+     "zoom": 0.97
+    },
+    {
+     "file": 70538,
+     "routine": "mem1",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      132,
+      62
+     ],
+     "zoom": 0.97
+    },
+    {
+     "file": 70538,
+     "routine": "lps0",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      134,
+      78
+     ],
+     "zoom": 0.95
+    },
+    {
+     "file": 70538,
+     "routine": "lps0",
+     "bytes_8_9_10_11": [
+      130,
+      128,
+      132,
+      32
+     ],
+     "zoom": 1.0
+    }
+   ],
+   "method": "All FTABLE/VTABLE files, chunk kind 7, effect section from the u32 at body+0x14. Script build/implement-9e1d-r18/census.py (scratch, not committed)."
+  },
+  "dat_30904": {
+   "path": "ROM/62/110.DAT (SCHEDULER_FADE_DAT_ID)",
+   "routines": [
+    {
+     "tag": "blon",
+     "stages": [
+      {
+       "advance": 15,
+       "duration": 15,
+       "bytes_8_11": [
+        160,
+        160,
+        160,
+        48
+       ],
+       "zoom": 0.98
+      }
+     ]
+    },
+    {
+     "tag": "blof",
+     "stages": [
+      {
+       "advance": 15,
+       "duration": 15,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        0
+       ],
+       "zoom": 1.0
+      }
+     ]
+    },
+    {
+     "tag": "1dkn",
+     "stages": [
+      {
+       "advance": 30,
+       "duration": 0,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        45
+       ],
+       "zoom": 0.92
+      },
+      {
+       "advance": 20,
+       "duration": 50,
+       "a": 0,
+       "zoom": 1.0
+      }
+     ]
+    },
+    {
+     "tag": "0dkn",
+     "stages": [
+      {
+       "advance": 0,
+       "duration": 0,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        45
+       ],
+       "zoom": 0.92
+      },
+      {
+       "advance": 20,
+       "duration": 40,
+       "a": 0,
+       "zoom": 1.0
+      }
+     ]
+    },
+    {
+     "tag": "ato1",
+     "stages": [
+      {
+       "advance": 0,
+       "duration": 0,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        40
+       ],
+       "zoom": 0.95
+      },
+      {
+       "advance": 90,
+       "duration": 60,
+       "a": 0,
+       "zoom": 1.0
+      }
+     ]
+    },
+    {
+     "tag": "ati1",
+     "stages": [
+      {
+       "advance": 0,
+       "duration": 0,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        40
+       ],
+       "zoom": 0.95
+      },
+      {
+       "advance": 90,
+       "duration": 60,
+       "a": 0,
+       "zoom": 1.0
+      }
+     ]
+    },
+    {
+     "tag": "ato0",
+     "stages": [
+      {
+       "advance": 0,
+       "duration": 0,
+       "bytes_8_11": [
+        128,
+        128,
+        128,
+        30
+       ],
+       "zoom": 0.99
+      }
+     ],
+     "note": "no off stage: the effect persists after the routine"
+    }
+   ]
+  },
+  "dat_57110": "Routines i008..i00b: stage 1 advance 0, duration 1, A 40, zoom 0.96; stage 2 advance 1 or 2, duration 1, A 0, zoom 1.0 (a two-frame pulse).",
+  "dat_30838": "The camera DAT has no 0x0E or 0x0F stages."
+ },
+ "event_usage": {
+  "method": "Control-flow walk of every event entry in every zone event DAT, reporting 0x45 LOADEVENTSCHEDULER2 calls (tag fourcc at pc+11, file work value at pc+1, DAT = 30704 + work). Widths from Kuluu's event opcode table. Script build/implement-9e1d-r18/sched_calls.py; output calls_0e.jsonl (scratch).",
+  "counts": {
+   "event_entries": 963,
+   "blof": 1349,
+   "blon": 996,
+   "0dkn": 37,
+   "1dkn": 2,
+   "ati1": 1,
+   "ato0": 1,
+   "ato1": 1
+  },
+  "by_file_work": {
+   "200 (DAT 30904)": 1392,
+   "201": 386,
+   "155": 225,
+   "808": 31
+  },
+  "cheapest_trigger": "Zone 234 Bastok Mines, block 0 (actor 0x7FFFFFF0), event 176, entry 0x1C0F: camera s000 at 0x1C3C, blon (DAT 30904) at 0x1C50, waits, who1 (DAT 32843) at 0x1C89, blof at 0x1C9A, whi0, camera s001. GM: !exec player:startEvent(176).",
+  "other_users": "Zone 36 events 9 and 10 (1dkn, 0dkn); zone 182 events 32000 and 32003 (ati1, ato0, ato1)."
+ },
+ "live_readback": {
+  "trial": "Zone 234, char 18 at 117.000, 0.994, -68.251, !exec player:startEvent(176). Lua frame hook reading G+0x32C, G+0x330, slot 0x1047D0D0 and G+0x324 on each change.",
+  "files": {
+   "readback": "build/implement-9e1d-r18/live/ev176-a.json",
+   "frames": "build/implement-9e1d-r18/live/ev176-000.png .. ev176-049.png (about 0.46 s apart from the chat send), pre.png, final.png",
+   "sharp_before_blon": "ev176-024.png",
+   "trail_on_player_and_nameplate": "ev176-027.png (the HUD stays sharp)",
+   "radial_zoom_blur": "ev176-035.png (streaks from the centre on the floor; the HUD stays sharp)",
+   "after_blof": "ev176-049.png"
+  },
+  "rows": [
+   {
+    "frame": 484,
+    "clock": "8094367.1319",
+    "g32c": "00808080",
+    "g330": 1,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 485,
+    "clock": "8094367.1703",
+    "g32c": "06848484",
+    "g330": 0.982667,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 486,
+    "clock": "8094367.1904",
+    "g32c": "0c888888",
+    "g330": 0.985333,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 487,
+    "clock": "8094367.2244",
+    "g32c": "138c8c8c",
+    "g330": 0.988,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 488,
+    "clock": "8094367.2598",
+    "g32c": "19919191",
+    "g330": 0.990667,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 489,
+    "clock": "8094367.2952",
+    "g32c": "20959595",
+    "g330": 0.993333,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 490,
+    "clock": "8094367.3303",
+    "g32c": "26999999",
+    "g330": 0.996,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 491,
+    "clock": "8094367.3633",
+    "g32c": "2c9d9d9d",
+    "g330": 0.998667,
+    "task_0x1047D0D0": "e6fea60",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 492,
+    "clock": "8094367.3981",
+    "g32c": "30a0a0a0",
+    "g330": 0.98,
+    "task_0x1047D0D0": "0",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 735,
+    "clock": "8094375.7631",
+    "g32c": "299b9b9b",
+    "g330": 0.997333,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 736,
+    "clock": "8094375.8073",
+    "g32c": "23979797",
+    "g330": 0.994667,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 737,
+    "clock": "8094375.8343",
+    "g32c": "1c939393",
+    "g330": 0.992,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "80000000"
+   },
+   {
+    "frame": 738,
+    "clock": "8094375.8648",
+    "g32c": "168e8e8e",
+    "g330": 0.989333,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "ff080808"
+   },
+   {
+    "frame": 739,
+    "clock": "8094375.8981",
+    "g32c": "108a8a8a",
+    "g330": 0.986667,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "ff111111"
+   },
+   {
+    "frame": 740,
+    "clock": "8094375.9381",
+    "g32c": "09868686",
+    "g330": 0.984,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "ff191919"
+   },
+   {
+    "frame": 741,
+    "clock": "8094375.9722",
+    "g32c": "03828282",
+    "g330": 0.981333,
+    "task_0x1047D0D0": "e8103c0",
+    "g324_add": "ff222222"
+   },
+   {
+    "frame": 742,
+    "clock": "8094376.0027",
+    "g32c": "00808080",
+    "g330": 1,
+    "task_0x1047D0D0": "0",
+    "g324_add": "ff2b2b2b"
+   }
+  ],
+  "findings": [
+   "blon: the task appears at frame 484 (no change yet). Updates at frames 485..491 give r = 13/15, 11/15, .. 1/15 (frame delay 2 per frame). Frame 492 snaps to 30A0A0A0, zoom 0.98, and clears the slot. Time 484 to 492 = 0.27 s.",
+   "Colour ramps linearly from the start: A 6, 12, 19, 25, 32, 38, 44, then 48. Values are truncated (48 x 2/15 = 6.4 gives 6; 48 x 4/15 = 12.8 gives 12).",
+   "Zoom confirms the reversed interpolation: 0.982667, 0.985333 .. 0.998667, then snap to 0.98.",
+   "The state stays at 30A0A0A0 / 0.98 for 8.4 s until blof at frame 735. blof ramps back the same way (zoom 0.997333 .. 0.981333, then snap to 1.0, colour 00808080) and ends at frame 742.",
+   "The 0x72 add colour G+0x324 ramps from FF080808 to FFFFFFFF over frames 738..766 (about 1 s), then back to 80000000 by frame 775 (about 0.3 s). This is the who1/whi0 white-out, already handled by Kuluu's ScreenColorAdd.",
+   "The history-buffer state at 0x10457AE0 reads 2 (blend) from the first update and stays 2 after blof; the pass is skipped by A = 0, not by a state reset."
+  ]
+ },
+ "coordinator_lead_magenta_cut": {
+  "question": "Do the two magenta-tinted frames near 46 s into zone 234 event 1 (docs/event-mines-opening-live-observations.json, camera_route_pacing) come from a 0x0E or 0x0F drive?",
+  "answer": "No. Event 1 (block 1, actor 0x010EA001) calls only fdo1 (pc 0x17), fdi2 (0x30, 0x71B) and ovl1 (0xC5, 0x139), all from DAT 30904; the walk is complete. It runs no 0x0E routine, and its 0x0F stages are black or neutral grey.",
+  "next_lead": "ovl1 uses stage 0x10 (a shot dissolve that captures the screen). An uninitialised or stale capture texture is a candidate cause. Unverified."
+ },
+ "kuluu": {
+  "parser": "ffxi-dat/src/scheduler.rs has no StageKind for 0x0E; the stage is skipped as unknown.",
+  "runtime": "kuluu-render/src/scheduler_runtime.rs logs 'stage opcode 0x0e (5 dwords) has no handler; the instruction is skipped'.",
+  "render": "No history-buffer feedback pass exists."
+ },
+ "differences": [
+  {
+   "aspect": "0x0E afterimage / zoom-blur effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "detail": "The reference blends the previous frame, tinted and zoomed, into the scene while A > 0. Kuluu skips the stage. It is visible in 963 event entries (blon/blof alone in 996/1349 calls). 503 DAT files carry 0x0E stages; their uses outside events are not classified."
+  },
+  {
+   "aspect": "Reversed zoom interpolation",
+   "status": "reference behaviour",
+   "reason_class": "undecided",
+   "detail": "The zoom jumps near the target on the first frame, drifts back, then snaps. In blon/blof it lasts 0.25 s with a 0.02 range, so it is hard to see. Reproducing it is cheap; a smooth ramp would be a reference-defect correction. Decide when scoring."
+  },
+  {
+   "aspect": "R/B start offset on ramps",
+   "status": "reference behaviour",
+   "reason_class": "undecided",
+   "detail": "The red and blue start deltas are taken against the swapped target byte, so a ramp toward a target with byte 8 != byte 10 starts off by (byte10 - byte8). This affects 11 of 8553 stages and only during the ramp."
+  },
+  {
+   "aspect": "Trail strength depends on frame rate",
+   "status": "reference behaviour",
+   "reason_class": "undecided",
+   "detail": "Per-frame feedback with fixed alpha gives a longer trail at higher frame rates. Kuluu should apply it at the reference 30 Hz cadence or scale alpha by frame time; choose when implementing."
+  }
+ ],
+ "implementation_contract": {
+  "ffxi_dat": "Add a StageKind for opcode 0x0E with payload: colour bytes 8..11 kept in stage order with byte 8 documented as blue, and the f32 zoom at +12.",
+  "runtime_state": "One global afterimage state {colour (B,G,R,A bytes), zoom}, default (0x80,0x80,0x80,0) and 1.0. One active drive; starting a new 0x0E drive first completes the old one (snaps to its target), then reads the start from the state.",
+  "drive": "total = round(duration x time scale); each frame remaining -= frame delay (60 Hz units); colour = trunc(lerp(start, target, 1 - remaining/total)); zoom = lerp(start, target, remaining/total) (reference order, see differences); at remaining <= 0 write the targets and end. A zero duration writes the target on the first update.",
+  "render": "When A > 0: keep a history texture of the composited 3D frame (scene plus world-space name plates, before the HUD). On the first frame after a new drive, seed it from the current frame. Each frame draw the history over the scene with alpha min(2A,255)/255, colour x (RGB/128), sampling UV in [1-f, f]; then copy the result into the history.",
+  "cleanup": "The state persists after the routine and the event. Reset it to the defaults on zone change until the reset trigger 0x1018CBF0 is identified (see uncertain)."
+ },
+ "acceptance": [
+  "Unit: the parser returns the new StageKind with bytes and zoom for DAT 30904 blon (advance 15, duration 15, bytes 160,160,160,48, zoom 0.98) and blof.",
+  "Unit: a drive of blon from the default state, frame delay 2, gives A 6, 12, 19, 25, 32, 38, 44 then 48, and zoom 0.982667 .. 0.998667 then 0.98 (live_readback rows).",
+  "Paired: zone 234 event 176 on the baseline profile. Kuluu shows the ghost trail on the player and name plate (ev176-027.png) and the radial blur (ev176-035.png) between blon and blof; the frame before blon is sharp (ev176-024.png), the frame after blof is sharp (ev176-049.png), and the HUD is never blurred."
+ ],
+ "uncertain": [
+  "The purpose and trigger of reset function 0x1018CBF0 (which events clear the state). ato0 leaves A 30 set after its routine; when that is cleared is not observed.",
+  "The second history buffer (0x1000D660 true) was not exercised; the reference here renders one target.",
+  "Effect DATs outside events (spells, abilities) that use 0x0E were not observed live.",
+  "Zoom f 0.0 (4 stages, mirrored window) was not observed live.",
+  "Rounding of the duration (round vs truncate) is from the static read; the live run had an integer duration."
+ ],
+ "leases_and_clients": "Leased reference-port:54318, ran one reference client (launcher pid 61368) on local slot 0 with char 18, stopped it with stop_client.py, waited for the server session to expire, restored char 18 with the coordinator's UPDATE (verified pos_rot 127), released the port lease.",
+ "friction": [
+  "No ready tool lists the 0x45 scheduler calls of every event; a control-flow walk script had to be written (build/implement-9e1d-r18/sched_calls.py).",
+  "A first byte scan mis-attributed tags to events because the tag is inline in the 0x45 instruction."
+ ]
+}

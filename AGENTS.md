@@ -2,9 +2,25 @@
 
 ## Purpose
 
-Build a modern FFXI client with a pinned executable reference.
+Build Kuluu: an open-source, modern FFXI client with a repeatable verification process.
+Kuluu is written from scratch. During development, it is measured against a pinned executable reference.
 Support faithful behavior, explicit enhancements, and substantial game changes.
 Custom LSB servers and the retail service are goals, not verified capabilities.
+
+## North star
+
+Kuluu keeps many advantages of the reference client and is easier to customize.
+It balances compatibility with the reference against modern design. The fidelity target below sets that balance.
+
+This project is an exercise in loop engineering, as [Principles of Loop Engineering](https://jonathannen.com/principles-of-loop-engineering/) describes.
+Agents run loops that work, measure the result, and correct it, repeatedly. Two principles shape every rule here:
+
+- Goal clarity. Each loop has one measurable goal. The project goal is every census row matched; a paired trial measures each row.
+  Give each Bead acceptance that a check can decide. A goal that no check can decide is a task to clarify it.
+- The codebase is the harness. Rules, skills, scripts, hooks, goal prompts, and Beads live in this repository.
+  Improve the harness here, so each later session in any harness starts from the improvement.
+  Record a slow tool, an unclear rule, or redone work with `scripts/friction.py add`. Do not keep a private workaround.
+  Log each workflow change in `.agents/goals/trial.json` `changes`, so its effect can be measured.
 
 ## Fidelity target ("0.9:1")
 

@@ -91,6 +91,7 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
+    trailing_own_request: trailing_request::TrailingOwnRequest,
     last_emitted_pos: Vec3,
     cursor_target_index: u16,
     rubber_band_target: Option<Vec3>,
@@ -284,6 +285,7 @@ impl<'a> Keepalive<'a> {
 
         let last_move_emission: Option<std::time::Instant> = None;
         let send_cadence = send_cadence::SendCadence::default();
+        let trailing_own_request = trailing_request::TrailingOwnRequest::default();
         let last_emitted_pos: Vec3 = ctx.self_pos.pos;
 
         let cursor_target_index = 0;
@@ -377,6 +379,7 @@ impl<'a> Keepalive<'a> {
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
+            trailing_own_request,
             last_emitted_pos,
             cursor_target_index,
             rubber_band_target,
@@ -682,6 +685,7 @@ impl<'a> Keepalive<'a> {
             .await;
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
+        self.tick_trailing_own_request(&mut payload);
         self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
             .await;
         Ok(Flow::Next)
@@ -965,6 +969,27 @@ impl<'a> Keepalive<'a> {
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 tracing::info!("queued 0x01A SendResRdy (post zone-in spawn request)");
             }
+        }
+    }
+
+    /// Adds the player actor request that follows an event end to a
+    /// periodic datagram. A participant load replaces those datagrams, so
+    /// the request waits for the load to end.
+    fn tick_trailing_own_request(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        let zone = self.ctx.current_zone_id;
+        self.trailing_own_request
+            .observe(!self.ctx.pending_event_end.is_empty(), zone, now);
+        let Some(own) = self.ctx.self_act_index else {
+            return;
+        };
+        if self.event_actor_load.is_none()
+            && self.send_cadence.due(now)
+            && self.trailing_own_request.take_due(zone, now)
+        {
+            tracing::debug!(index = own, "trailing player actor request");
+            payload.extend(build_subpacket_actor_request(self.sub_seq, own));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
         }
     }
 
