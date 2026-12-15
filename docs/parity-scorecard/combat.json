@@ -1480,11 +1480,12 @@
   {
    "family": "combat",
    "scenario": "Defeat line order against the killing hit",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-0x8c.12",
-   "evidence": "docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu debug 855e807e2, local slot 0, WAR1 kills a Wild Rabbit, 2026-12-14 (older: docs/solo-combat-paired-observations-20261128.json)",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json",
    "identity": "november",
-   "reason": "Both clients print the killing hit line (20), then the defeat line (36), then EXP (131). The 2026-11-28 observation of defeat-before-hit is not reproduced on the November pin with Damage Display Both."
+   "reason": "When a monster defeats the player, the reference prints the defeat line before the killing hit line; Kuluu prints the hit line first. A player-kills-monster trial (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json) prints hit then defeat in both clients and does not cover this case.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
