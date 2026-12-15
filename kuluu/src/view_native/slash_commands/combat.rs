@@ -845,12 +845,6 @@ pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
             .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
     let picked = resolve_action_target(arg, c.entities, c.self_pos, c.current_target);
-    // /checkparam with nobody selected reads the player's own parameters.
-    if picked.is_none() && arg.is_empty() && c.cmd == "checkparam" {
-        return resolve_target_token(SELF_TARGET_TOKEN, c)
-            .ok()
-            .map(|(id, idx)| CheckArg::Entity(id, idx));
-    }
     picked.map(|(id, idx)| CheckArg::Entity(id, idx))
 }
 

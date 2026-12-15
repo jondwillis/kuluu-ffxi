@@ -10284,3 +10284,24 @@ fn substitute_merit_message_names_category_and_level() {
     );
     assert_eq!(s, "Your Max HP modification has risen to level 1.");
 }
+
+/// The reference's /point line names the 8-point compass sector of the
+/// caster's heading (kuluu-next-f6s0.83.14): east 0, south 64, west 128.
+#[test]
+fn compass_word_names_the_eight_point_sector() {
+    use super::battle_text::compass_word;
+    let cases = [
+        (0, "east"),
+        (31, "southeast"),
+        (64, "south"),
+        (96, "southwest"),
+        (128, "west"),
+        (160, "northwest"),
+        (192, "north"),
+        (224, "northeast"),
+        (250, "east"),
+    ];
+    for (heading, word) in cases {
+        assert_eq!(compass_word(heading), word, "heading {heading}");
+    }
+}
