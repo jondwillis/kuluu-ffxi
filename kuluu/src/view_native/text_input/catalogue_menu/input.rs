@@ -565,6 +565,7 @@ pub(super) fn ability_actions(
                 },
                 scene.snapshot.self_char_id,
                 &scene.snapshot.entities,
+                scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
             )
         {
             feedback.write(
