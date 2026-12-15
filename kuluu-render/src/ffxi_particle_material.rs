@@ -523,6 +523,19 @@ mod tests {
         assert_eq!(m.data.depth.x, 0.0);
     }
 
+    // The hit8 sprite carries bias -10. The material passes the full amount on; the vertex
+    // shader limits the shift to 0.9 of the eye distance, so the clip w stays positive.
+    #[test]
+    fn a_large_projection_bias_passes_through_to_the_shader_clamp() {
+        let def = ParticleGeneratorDef {
+            sort_offset: -10.0,
+            projection_bias: Some([-10.0, 0.0]),
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.depth.x, 10.0);
+    }
+
     #[test]
     fn only_additive_projected_elements_take_the_projected_composition() {
         let key = |zone_projected, blend| {

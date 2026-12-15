@@ -153,6 +153,8 @@ fn specular_env_uv(normal: vec3<f32>, instance_index: u32) -> vec2<f32> {
     return t.xy;
 }
 
+const DEPTH_SHIFT_EYE_FRACTION: f32 = 0.9;
+
 @vertex
 fn vertex(v: Vertex) -> VertexOutput {
     var out: VertexOutput;
@@ -163,8 +165,12 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.world_position = world.xyz;
     out.clip_position = position_world_to_clip(world.xyz);
     if (data.depth.x != 0.0) {
-        let toward = normalize(view_bindings::view.world_position - world.xyz);
-        let moved = position_world_to_clip(world.xyz + toward * data.depth.x);
+        let to_eye = view_bindings::view.world_position - world.xyz;
+        let eye_distance = length(to_eye);
+        // A large bias (-10 on the hit8 sprite) would carry the point past the eye and flip
+        // its clip w. Stop short of the eye so the sprite keeps its screen position.
+        let shift = min(data.depth.x, eye_distance * DEPTH_SHIFT_EYE_FRACTION);
+        let moved = position_world_to_clip(world.xyz + to_eye / max(eye_distance, 1.0e-4) * shift);
         out.clip_position.z = moved.z / moved.w * out.clip_position.w;
     }
     out.uv = v.uv;
