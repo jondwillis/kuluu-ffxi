@@ -1022,26 +1022,27 @@ pub(crate) fn register(
         )
         .add_systems(
             OnExit(LauncherState::CharList),
-            char_preview::despawn_preview,
+            char_preview::despawn_preview_unless_prompting,
+        )
+        .add_systems(
+            OnExit(LauncherState::CharDeleteConfirm),
+            char_preview::despawn_preview_after_prompt,
         )
         .add_systems(
             Update,
-            (
-                direct_mode_charlist_autoselect,
-                char_preview::poll_pending_preview,
-            )
-                .run_if(in_state(LauncherState::CharList)),
+            direct_mode_charlist_autoselect.run_if(in_state(LauncherState::CharList)),
         );
 
     app.add_systems(
         Update,
         (
+            char_preview::poll_pending_preview,
             char_preview::drive_preview_pose,
             kuluu_render::ffxi_actor_render::tick_ffxi_render_actors,
             char_preview::seat_actors,
         )
             .chain()
-            .run_if(in_state(LauncherState::CharList)),
+            .run_if(char_preview::roster_or_delete_prompt),
     );
 
     app.add_systems(

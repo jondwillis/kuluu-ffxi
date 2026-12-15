@@ -15,6 +15,7 @@ use super::model::{
     character_at, count_lines, list_cursor, InfoBlock, RosterCursor, SLOTS_PER_COLUMN, SLOT_COUNT,
 };
 use crate::view_native::launcher_ui::char_list::CharCursor;
+use crate::view_native::launcher_ui::char_preview::entering;
 use crate::view_native::launcher_ui::settings_mgmt::{
     focused_button_help, spawn_list_button_pair, ListButton,
 };
@@ -335,18 +336,6 @@ fn spawn_info(column: &mut ChildSpawnerCommands, block: &InfoBlock) {
                 grid.spawn(label(value.clone()));
             }
         });
-}
-
-/// Whether the transition now running enters `state`. `NextState` is already
-/// taken when `OnExit` systems run, so the transition message is the source.
-fn entering(
-    transitions: &mut MessageReader<StateTransitionEvent<LauncherState>>,
-    state: LauncherState,
-) -> bool {
-    transitions
-        .read()
-        .last()
-        .is_some_and(|event| event.entered == Some(state))
 }
 
 /// Leaves the roster drawn behind the delete prompt.

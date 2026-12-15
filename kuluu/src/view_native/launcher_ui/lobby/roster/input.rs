@@ -15,12 +15,19 @@ pub(super) fn roster_keys_system(
     mut keys: MessageReader<KeyboardInput>,
     mut pad: MessageReader<LauncherNav>,
     prompt: Res<LobbyPromptOpen>,
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     mut focus: ResMut<InputFocus>,
     mut cursor: ResMut<RosterCursor>,
     mut chosen: ChosenSlot,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
-    if prompt.0 {
+    // The Enter that pressed Cancel arrives in the frame the roster returns.
+    // It belongs to the prompt, so it must not choose the slot again.
+    let from_prompt = transitions.read().any(|event| {
+        event.exited == Some(LauncherState::CharDeleteConfirm)
+            && event.entered == Some(LauncherState::CharList)
+    });
+    if prompt.0 || from_prompt {
         return;
     }
     for key in pressed {
@@ -76,5 +83,79 @@ impl ChosenSlot<'_> {
                 self.next.set(LauncherState::CharDeleteConfirm);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::input::keyboard::{Key, KeyboardInput};
+    use bevy::input::ButtonState;
+    use kuluu_session::lobby_client::CharSlot;
+
+    fn enter(app: &mut App) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
+    fn roster_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .add_message::<LoginRequested>()
+            .insert_resource(CharListData(vec![CharSlot {
+                char_id: 1,
+                name: "Probe".into(),
+                race: 1,
+                ..Default::default()
+            }]))
+            .insert_resource(RosterMode::Delete)
+            .insert_resource(RosterCursor(0))
+            .init_resource::<LobbyPromptOpen>()
+            .init_resource::<InputFocus>()
+            .init_resource::<SelectedChar>()
+            .add_systems(Update, roster_keys_system);
+        app
+    }
+
+    fn goto(app: &mut App, state: LauncherState) {
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(state);
+    }
+
+    /// Cancel's Enter arrives in the frame the roster returns, and must not
+    /// choose the slot again; the next Enter does.
+    #[test]
+    fn the_enter_that_cancelled_the_prompt_does_not_choose_a_slot() {
+        let mut app = roster_app();
+        goto(&mut app, LauncherState::CharDeleteConfirm);
+        app.update();
+        goto(&mut app, LauncherState::CharList);
+        enter(&mut app);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::CharList
+        );
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Unchanged
+        ));
+        app.update();
+        enter(&mut app);
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Pending(LauncherState::CharDeleteConfirm)
+        ));
     }
 }
