@@ -220,7 +220,8 @@ pub use self_chat::*;
 // v126: SceneSnapshot.unity_info - the Unity Information values (s2c 0x061 and 0x063 type 7).
 // v127: CutsceneCue::EventParticipant - the actors whose DAT blocks list the running event.
 // v128: SceneSnapshot.map_marker_masks - the registration masks of s2c 0x063 type 6.
-pub const PROTOCOL_VERSION: u32 = 128;
+// v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
+pub const PROTOCOL_VERSION: u32 = 129;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2157,6 +2158,8 @@ pub enum EventActorFlag {
     LookAtPoint { pitch: i16, yaw: i16 },
     /// 0x7B releases the actor's talk or look state. Its `set` value is not read.
     TalkStopped,
+    /// 0x7A case 4 stored a deferred task on the actor. The mark holds until event end.
+    DeferredTask,
 }
 
 /// The event flag bits of one actor, by server id. Most bits last until a zone
@@ -2209,6 +2212,11 @@ pub struct EventActorFlags {
     pub look_pitch: i16,
     #[serde(default)]
     pub look_yaw: i16,
+    /// A deferred task (0x7A case 4) is stored on this actor for the running event.
+    /// Event end clears it. The reference marks the actor from the first event
+    /// line to event end.
+    #[serde(default)]
+    pub deferred_task: bool,
 }
 
 impl EventActorFlags {
@@ -2220,6 +2228,9 @@ impl EventActorFlags {
         }
         if self.op_2f {
             word |= 0x8_0000;
+        }
+        if self.deferred_task {
+            word |= 0x180;
         }
         word
     }
@@ -2306,6 +2317,7 @@ impl EventActorFlags {
                 self.model_variant = self.model_variant & !2 | u8::from(set) << 1;
             }
             EventActorFlag::BlinkHeld => self.blink_held = set,
+            EventActorFlag::DeferredTask => self.deferred_task = set,
             EventActorFlag::Talk { word, listener } if set => {
                 self.talking = true;
                 self.looking_at_point = false;
@@ -2353,6 +2365,7 @@ impl EventActorFlags {
         self.blink_held = false;
         self.extra_a = false;
         self.floor_snap_hold = false;
+        self.deferred_task = false;
     }
 
     /// The height a placement opcode leaves the actor at: the height it set
@@ -3939,6 +3952,15 @@ mod tests {
 
     /// An actor without an entry reads every bit clear.
     #[test]
+    fn deferred_task_sets_its_word_bits_until_event_end() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::DeferredTask, true);
+        assert_eq!(flags.word_120(), 0x180);
+        flags.end_event();
+        assert_eq!(flags.word_120(), 0);
+    }
+
+    #[test]
     fn event_actor_flags_of_defaults_to_clear() {
         let snapshot = SceneSnapshot {
             event_actor_flags: vec![EventActorFlags {
@@ -4568,7 +4590,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 128;
+        const VERSION: u32 = 129;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

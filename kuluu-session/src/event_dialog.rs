@@ -4053,6 +4053,7 @@ fn snapshot_actor_flag(
         Vm::ModelVariantHigh => Snap::ModelVariantHigh,
         Vm::BlinkHeld => Snap::BlinkHeld,
         Vm::TalkStopped => Snap::TalkStopped,
+        Vm::DeferredTask => Snap::DeferredTask,
         Vm::Talk { word, listener } => Snap::Talk {
             word,
             listener: server_id(listener),

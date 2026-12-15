@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
 
-use crate::cue::EventCue;
+use crate::cue::{EventActorFlag, EventCue};
 use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
@@ -1676,6 +1676,13 @@ impl EventVm {
             })
         });
         tracing::info!(target: "event_deferred", ?actor, ?result, "deferred task request");
+        if let (Some(actor), Some(DeferredTaskResult::Stored)) = (actor, result) {
+            self.cues.push(EventCue::ActorFlag {
+                target: ActorLookup(actor),
+                flag: EventActorFlag::DeferredTask,
+                set: true,
+            });
+        }
         if result == Some(DeferredTaskResult::Occupied) {
             self.update_yielded = true;
             return Some(StepResult::Waiting);
