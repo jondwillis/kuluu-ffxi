@@ -1,0 +1,14 @@
+{
+ "bead": "kuluu-next-f6s0.83.16",
+ "date": "2026-12-15",
+ "scenario": "Two characters on one ephemeral local server, Bastok Mines outdoors, baseline profile: reference 4cb22de/30261102_0 (Surveyref) and Kuluu commit after aca6b3966 (Surveynat). Each sends a bare /point and the other client observes.",
+ "kuluu_caster_reference_observer": [
+  {"caster_heading_byte": 176, "reference_mode_15_line": "Surveynat points north."},
+  {"caster_heading_byte": 150, "reference_mode_15_line": "Surveynat points northwest."}
+ ],
+ "reference_caster_kuluu_observer": [
+  {"caster_heading_rad": -2.476, "kuluu_line": "Surveyref points northwest.", "reference_own_line": "Surveyref points northwest."},
+  {"caster_heading_rad": -3.057, "kuluu_line": "Surveyref points west.", "reference_own_line": "Surveyref points west."}
+ ],
+ "note": "The mode 15 text is '<Name> points <8-point compass word>.' from the caster's heading; both heading sources agree here, so the cached last positioned heading is used. Kuluu lines were read from screenshots."
+}
