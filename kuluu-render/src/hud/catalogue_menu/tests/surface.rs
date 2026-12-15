@@ -921,3 +921,22 @@ fn owned_cursor_is_ready_without_installed_art_and_swaps_with_the_selection() {
     assert!(!app.world().resource::<CatalogueCursorReady>().0);
     assert!(app.world().resource::<CursorArt>().epoch > epoch);
 }
+#[test]
+fn world_category_page_selects_the_world_options() {
+    let list = MenuKind::Provided {
+        route: MenuRoute::Abilities,
+        page: AbilityCategory::Weapon.page(),
+    };
+    let opened_under = |page| {
+        let mut stack = crate::MenuStack::direct(MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page,
+        });
+        stack.push(list);
+        opened_from_world_categories(&stack, MenuRoute::Abilities)
+    };
+    assert!(opened_under(
+        super::super::super::world_commands::ABILITY_CATEGORIES
+    ));
+    assert!(!opened_under(MenuPageId::ROOT));
+}

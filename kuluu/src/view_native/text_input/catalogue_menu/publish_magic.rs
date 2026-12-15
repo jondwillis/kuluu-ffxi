@@ -504,6 +504,7 @@ pub(super) fn publish_magic_pages(
                 } else {
                     CatalogueOptions::AutoManual
                 },
+                world_options: None,
                 counters: vec![counter],
                 retain_categories: false,
             },

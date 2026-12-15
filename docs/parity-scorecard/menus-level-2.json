@@ -795,12 +795,29 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Weapon Skl. opened from Commands with no weapon skill: Option box (+Sort, Manual) beside the empty list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.28.3",
    "identity": "november",
-   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; frames build/implement-e684-w40/f/a06-ws_* (not committed); docs evidence zkf4 r09 agrees",
-   "reason": "Reference draws the Option box for the empty list; Kuluu draws none (publish_ability.rs gives Weapon CatalogueOptions::None). Conflicts with the engaged WS list row (zdd.29.66), which shows no Option box; the rule needs observation.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w01-ws-empty; Kuluu v11-ws-empty)",
+   "reason": "Both clients draw the Option box with + :Sort and Manual beside 'No abilities available.' and the TP box."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skl. opened from Commands with a weapon skill: Option box (+Sort, Manual) beside the list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.3",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w07-ws-sword; Kuluu v01-ws-cmd)",
+   "reason": "Both clients list Fast Blade with the Option box and the TP box. The earlier Kuluu build drew no Option box."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities: the category page reopens on Weapon Skl. after a zone change",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.3",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w06-cats; Kuluu w06-cats before the fix, v02-cats and v04-cats after)",
+   "reason": "The reference kept Weapon Skl. across a re-zone. The earlier Kuluu build reset to Job Traits; the fixed build keeps Weapon Skl."
   }
  ]
 }

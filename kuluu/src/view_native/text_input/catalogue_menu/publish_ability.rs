@@ -108,6 +108,7 @@ pub(super) fn publish_abilities(
         state.order.clear();
         memory.clear_abilities();
     }
+    memory.keep_ability_category_for(context.self_id);
     let literals = AbilityCategory::ALL
         .into_iter()
         .map(|category| catalogue_text.help(ability_help(category)))
@@ -183,11 +184,15 @@ pub(super) fn publish_abilities(
         } else {
             "No abilities available."
         };
-        let options = match category {
-            // The reference draws no Option box on Weapon Skl. and only a Manual row on Job Abil.
-            // (docs/job-solo-gm-paired-observations-20261128.json, h04-ability-sort).
-            AbilityCategory::Job | AbilityCategory::Mount => CatalogueOptions::Manual,
-            _ => CatalogueOptions::None,
+        // Job Abil. draws only a Manual row
+        // (docs/job-solo-gm-paired-observations-20261128.json, h04-ability-sort).
+        // Weapon Skl. draws it when the Commands menu opens the list, empty or
+        // not, and no Option box from the engaged world-command menu
+        // (docs/ws-option-box-observation-implement-e684-w40-20261215.md).
+        let (options, world_options) = match category {
+            AbilityCategory::Job | AbilityCategory::Mount => (CatalogueOptions::Manual, None),
+            AbilityCategory::Weapon => (CatalogueOptions::Manual, Some(CatalogueOptions::None)),
+            _ => (CatalogueOptions::None, None),
         };
         let counters = match category {
             AbilityCategory::Traits => vec![],
@@ -223,6 +228,7 @@ pub(super) fn publish_abilities(
             dim,
             icons: Some(icons),
             options,
+            world_options,
             counters,
             retain_categories: category == AbilityCategory::Traits,
         };
