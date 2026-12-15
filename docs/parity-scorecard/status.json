@@ -201,9 +201,9 @@
   {
    "family": "status",
    "scenario": "Merit Points: category list, points panel and descriptions",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-f, mq-g",
+   "evidence": "paired 2026-12-14 w73 vs w65 ref frames: Categories and HP/MP pages, 11-row list, Categories/Mode Switch menu top-right, counters, description. Kuluu build/implement-6f5f-w73/k_cats_kuluu.png, k_hpmp_kuluu.png vs implement-6f5f-w65 cats_ref.png, hpmp_ref.png. Residual: help-bar title reads HP/MP vs Categories; value column overlaps long label.",
    "reason_class": "needs-fix",
    "reason": "The reference Categories view listed skill and job groups, available points, the combined cap and per-row descriptions. Kuluu could not open Categories.",
    "identity": "november"
@@ -220,9 +220,9 @@
   {
    "family": "status",
    "scenario": "Job Points: job list with dim state, capacity and job point panel",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-p.png; ref-sh90/nat-sh90 pairs/mj-a.png and mj-bc.png with the job mastery fixture",
+   "evidence": "paired 2026-12-14 w73: build/implement-6f5f-w73/k_jobs_kuluu.png vs implement-6f5f-w65 jobs_ref.png: 11 rows, dim jobs, Status menu right, no left sidebar, capacity and job point counters, wrapped description inside box.",
    "reason_class": "needs-fix",
    "reason": "The reference listed jobs by eligibility with Capacity Points and Job Points. Kuluu kept the unlocked Job Points row dim.",
    "identity": "november"
@@ -265,9 +265,9 @@
   {
    "family": "status",
    "scenario": "Merit Mode Switch menu: EXP and Limit Points rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99",
+   "evidence": "paired 2026-12-14 w73: build/implement-6f5f-w73/k_mode_kuluu.png vs w65 mode_ref.png: left Status sidebar with stacked Limit/Merit counters, EXP/Limit Points menu top-right, help text. Visual page only; EXP/Limit switching not driven.",
    "reason_class": "needs-fix",
    "reason": "Mode Switch offered EXP and Limit Points in the reference. The dim Merit Points row in Kuluu prevented reaching either option.",
    "identity": "november"

@@ -18,7 +18,7 @@ const LIST_WIDTH: Length = Length::points(366.0);
 /// Rows the reference list window shows at once (Categories: HP/MP to Red Mage).
 const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
-const DESCRIPTION_WIDTH: Length = Length::points(254.0);
+const DESCRIPTION_WIDTH: Length = Length::points(330.0);
 const VALUE_INSET: Length = Length::points(130.0);
 const SCROLLBAR_WIDTH: Length = Length::points(6.0);
 /// The cursor row text, sampled from the reference Categories list.
@@ -40,6 +40,10 @@ pub struct ProgressionPanelView {
     /// A value drawn at the right end of each list row. A row with the value
     /// "0" is dim until the cursor reaches it.
     pub values: Vec<String>,
+    /// The rows of the menu the list opened from, drawn at the top right
+    /// while the list is open, and the row the list came from.
+    pub menu: Vec<String>,
+    pub menu_cursor: usize,
 }
 
 impl ProgressionPanelView {
@@ -100,7 +104,7 @@ fn update_surface(
         ))
         .insert(ChildOf(sidebar))
         .with_children(|panel| {
-            spawn_counters(panel, &view.counters);
+            spawn_counters(panel, &view.counters, true);
             for line in &view.description {
                 panel.spawn((
                     Text::new(line.clone()),
@@ -116,26 +120,45 @@ fn update_surface(
         });
 }
 
-fn spawn_counters(panel: &mut ChildSpawnerCommands, counters: &[(String, String)]) {
+/// Counters under the Status identity panel stack the label over the value,
+/// as the reference Mode Switch page does. The list footer keeps each counter
+/// on one line.
+fn spawn_counters(panel: &mut ChildSpawnerCommands, counters: &[(String, String)], stacked: bool) {
     for (label, value) in counters {
-        panel
-            .spawn(Node {
+        let node = if stacked {
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                min_height: ROW_HEIGHT.times(2.0).val(),
+                ..default()
+            }
+        } else {
+            Node {
                 flex_direction: FlexDirection::Row,
                 justify_content: JustifyContent::SpaceBetween,
                 column_gap: space::GUTTER.val(),
                 min_height: ROW_HEIGHT.val(),
                 ..default()
-            })
-            .with_children(|row| {
-                for text in [label, value] {
-                    row.spawn((
-                        Text::new(text.clone()),
-                        style::text_font(text_size::BODY),
-                        style::text_outline(),
-                        TextColor(theme::TEXT),
-                    ));
-                }
-            });
+            }
+        };
+        panel.spawn(node).with_children(|row| {
+            for (index, text) in [label, value].into_iter().enumerate() {
+                row.spawn((
+                    Text::new(text.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                    Node {
+                        align_self: if stacked && index == 0 {
+                            AlignSelf::FlexStart
+                        } else {
+                            AlignSelf::Auto
+                        },
+                        ..default()
+                    },
+                ));
+            }
+        });
     }
 }
 
@@ -224,14 +247,17 @@ fn update_list(
         .plus(LIST_PADDING.times(2.0))
         .val();
     list_node.flex_direction = FlexDirection::Column;
+    list_node.row_gap = Val::ZERO;
     list_node.padding = UiRect::all(LIST_PADDING.val());
     list_node.overflow = Overflow::clip();
     let (mut counter_node, counter_background, counter_border) = chrome::menu_frame();
     counter_node.min_width = space::PANEL_WIDTH.val();
+    counter_node.flex_shrink = 0.0;
     counter_node.flex_direction = FlexDirection::Column;
     counter_node.padding = UiRect::all(LIST_PADDING.val());
     let (mut description_node, description_background, description_border) = chrome::menu_frame();
     description_node.width = DESCRIPTION_WIDTH.val();
+    description_node.min_height = ROW_HEIGHT.times(3.0).plus(LIST_PADDING.times(2.0)).val();
     description_node.flex_direction = FlexDirection::Column;
     description_node.padding = UiRect::all(LIST_PADDING.val());
     let view = view.clone();
@@ -245,84 +271,123 @@ fn update_list(
             Node {
                 position_type: PositionType::Absolute,
                 left: space::MARGIN.val(),
+                right: space::MARGIN.val(),
                 top: space::BELOW_TOP_ROW.val(),
-                width: LIST_WIDTH.val(),
-                flex_direction: FlexDirection::Column,
-                row_gap: space::GUTTER.val(),
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::FlexStart,
                 ..default()
             },
             GlobalZIndex(style::WINDOW_Z),
             crate::components::InGameEntity,
         ))
         .with_children(|root| {
-            root.spawn((list_node, list_background, list_border))
-                .with_children(|list| {
-                    for (index, row) in projection.rows.iter().enumerate().take(end).skip(key.start)
-                    {
-                        let value = view.values.get(index);
-                        let color = if index == key.cursor {
-                            CURSOR_ROW
-                        } else if !row.enabled || value.is_some_and(|value| value == "0") {
-                            DIM_ROW
-                        } else {
-                            theme::TEXT
-                        };
-                        list.spawn(Node {
-                            height: ROW_HEIGHT.val(),
-                            flex_shrink: 0.0,
-                            ..default()
-                        })
-                        .with_children(|line| {
-                            line.spawn((
-                                Text::new(row.label.clone()),
-                                style::text_font(text_size::BODY),
-                                style::text_outline(),
-                                TextColor(color),
-                            ));
-                            if let Some(value) = value {
+            root.spawn(Node {
+                min_width: LIST_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                row_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|root| {
+                root.spawn((list_node, list_background, list_border))
+                    .with_children(|list| {
+                        for (index, row) in
+                            projection.rows.iter().enumerate().take(end).skip(key.start)
+                        {
+                            let value = view.values.get(index);
+                            let color = if index == key.cursor {
+                                CURSOR_ROW
+                            } else if !row.enabled || value.is_some_and(|value| value == "0") {
+                                DIM_ROW
+                            } else {
+                                theme::TEXT
+                            };
+                            list.spawn(Node {
+                                height: ROW_HEIGHT.val(),
+                                flex_shrink: 0.0,
+                                ..default()
+                            })
+                            .with_children(|line| {
                                 line.spawn((
-                                    Text::new(value.clone()),
-                                    style::text_font(text_size::SMALL),
+                                    Text::new(row.label.clone()),
+                                    style::text_font(text_size::BODY),
+                                    style::text_outline(),
                                     TextColor(color),
+                                ));
+                                if let Some(value) = value {
+                                    line.spawn((
+                                        Text::new(value.clone()),
+                                        style::text_font(text_size::SMALL),
+                                        TextColor(color),
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            left: VALUE_INSET.val(),
+                                            ..default()
+                                        },
+                                    ));
+                                }
+                            });
+                        }
+                        if total > LIST_ROWS {
+                            spawn_scrollbar(list, key.start, end, total);
+                        }
+                    });
+                root.spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: space::GUTTER.val(),
+                    ..default()
+                })
+                .with_children(|footer| {
+                    footer
+                        .spawn((counter_node, counter_background, counter_border))
+                        .with_children(|panel| spawn_counters(panel, &view.counters, false));
+                    footer
+                        .spawn((description_node, description_background, description_border))
+                        .with_children(|panel| {
+                            for line in &view.description {
+                                panel.spawn((
+                                    Text::new(line.clone()),
+                                    style::text_font(text_size::BODY),
+                                    style::text_outline(),
+                                    TextColor(theme::TEXT),
                                     Node {
-                                        position_type: PositionType::Absolute,
-                                        left: VALUE_INSET.val(),
+                                        min_height: ROW_HEIGHT.val(),
                                         ..default()
                                     },
                                 ));
                             }
                         });
-                    }
-                    if total > LIST_ROWS {
-                        spawn_scrollbar(list, key.start, end, total);
-                    }
                 });
-            root.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                column_gap: space::GUTTER.val(),
-                ..default()
-            })
-            .with_children(|footer| {
-                footer
-                    .spawn((counter_node, counter_background, counter_border))
-                    .with_children(|panel| spawn_counters(panel, &view.counters));
-                footer
-                    .spawn((description_node, description_background, description_border))
-                    .with_children(|panel| {
-                        for line in &view.description {
-                            panel.spawn((
-                                Text::new(line.clone()),
-                                style::text_font(text_size::BODY),
-                                style::text_outline(),
-                                TextColor(theme::TEXT),
-                                Node {
-                                    min_height: ROW_HEIGHT.val(),
-                                    ..default()
-                                },
-                            ));
-                        }
-                    });
             });
+            if !view.menu.is_empty() {
+                spawn_menu(root, &view.menu, view.menu_cursor);
+            }
+        });
+}
+
+/// The menu the lists were opened from, drawn at the top right.
+fn spawn_menu(root: &mut ChildSpawnerCommands, rows: &[String], cursor: usize) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.padding = UiRect::all(LIST_PADDING.val());
+    root.spawn((node, background, border))
+        .with_children(|menu| {
+            for (index, label) in rows.iter().enumerate() {
+                let color = if index == cursor {
+                    CURSOR_ROW
+                } else {
+                    theme::TEXT
+                };
+                menu.spawn((
+                    Text::new(label.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(color),
+                    Node {
+                        height: ROW_HEIGHT.val(),
+                        ..default()
+                    },
+                ));
+            }
         });
 }
 
@@ -403,21 +468,27 @@ mod tests {
         assert!(texts(&mut app).is_empty());
     }
 
-    #[test]
-    fn a_counter_label_and_value_share_one_row() {
-        let mut app = app();
-        app.world_mut()
-            .resource_mut::<ProgressionPanelView>()
-            .counters = vec![("Merit Points".into(), "30 P".into())];
+    fn counter_direction(stacked: bool) -> FlexDirection {
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_counters(panel, &[("Merit Points".into(), "30 P".into())], stacked);
+            });
+        });
         app.update();
         let world = app.world_mut();
-        let rows: Vec<_> = world
+        world
             .query::<(&Node, &Children)>()
             .iter(world)
-            .filter(|(_, children)| children.len() == 2)
+            .find(|(_, children)| children.len() == 2)
             .map(|(node, _)| node.flex_direction)
-            .collect();
-        assert_eq!(rows, [FlexDirection::Row]);
+            .unwrap()
+    }
+
+    #[test]
+    fn list_counters_share_one_row_and_the_sidebar_stacks() {
+        assert_eq!(counter_direction(false), FlexDirection::Row);
+        assert_eq!(counter_direction(true), FlexDirection::Column);
     }
 
     #[test]
