@@ -10045,3 +10045,56 @@ fn a_zone_in_event_waits_for_the_viewer_only_when_one_is_attached() {
     );
     assert!(!hold_zone_in_event(Some(&event), true, false, &mut since));
 }
+
+fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = crate::event_dialog::CutsceneScope::default();
+    if zone_in {
+        scope.start_zone_in(7, hide_hud, &tx);
+        // The viewer-hold path calls this every tick.
+        scope.start_zone_in(7, hide_hud, &tx);
+    } else {
+        scope.start(7, &tx);
+    }
+    let mut cues = Vec::new();
+    while let Ok(event) = rx.try_recv() {
+        if let AgentEvent::CutsceneCue { cue } = event {
+            cues.push(cue);
+        }
+    }
+    cues
+}
+
+/// D4: the reference hides the HUD when the zone-in event has a nonzero EventNum and mode bit 0x80.
+/// docs/event-hud-hide-triggers-paired-20261215.json
+#[test]
+fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
+    let event = |event_num, event_mode| decode::ZoneInEvent {
+        event_num,
+        event_para: 0,
+        event_mode,
+    };
+    assert!(event(235, 0x83).hides_hud());
+    assert_eq!(
+        zone_in_hud_cues(true, true),
+        [crate::state::CutsceneCue::HudHide { hide: true }]
+    );
+}
+
+#[test]
+fn a_zone_in_event_without_the_hide_bit_or_event_num_keeps_the_hud() {
+    let event = |event_num, event_mode| decode::ZoneInEvent {
+        event_num,
+        event_para: 0,
+        event_mode,
+    };
+    assert!(!event(235, 0x03).hides_hud());
+    assert!(!event(0, 0x83).hides_hud());
+    assert!(zone_in_hud_cues(false, true).is_empty());
+}
+
+/// A server-started event never reads the bit: its path opens the session with no HUD cue.
+#[test]
+fn a_server_started_event_with_the_hide_bit_keeps_the_hud() {
+    assert!(zone_in_hud_cues(false, false).is_empty());
+}
