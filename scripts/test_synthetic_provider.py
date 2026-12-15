@@ -257,6 +257,31 @@ class PacketEncoding(unittest.TestCase):
         self.assertEqual((len(segments), int.from_bytes(segments[0x8C:0x90], 'little')), (160, 6789))
 
 
+class ZoneSelection(unittest.TestCase):
+    def test_zones_give_the_map_an_address_and_park_the_rest(self):
+        with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': '231, 230,230'}), \
+                mock.patch.object(provider, 'STAGE', Path(tempfile.mkdtemp())):
+            self.assertEqual(provider.selected_zones(), [230, 231])
+            self.assertIn('"--port", "%d"' % provider.DATA_PORT, provider.zone_command_lines()[0])
+            sql = provider.zone_address_sql()
+            self.assertIn('WHERE zoneid NOT IN (230,231)', sql)
+            self.assertIn(f'zoneport={provider.UNUSED_ZONE_PORT}', sql)
+
+    def test_no_zones_keeps_all_zones_on_the_map(self):
+        with mock.patch.dict(os.environ, {}, clear=False), \
+                mock.patch.object(provider, 'STAGE', Path(tempfile.mkdtemp())):
+            os.environ.pop('XI_SURVEY_ZONES', None)
+            self.assertIsNone(provider.selected_zones())
+            self.assertEqual(provider.zone_command_lines(), [])
+            self.assertNotIn('NOT IN', provider.zone_address_sql())
+
+    def test_bad_zone_list_is_refused(self):
+        for text in ('abc', '1,-2', '70000'):
+            with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': text}):
+                with self.assertRaises(ValueError):
+                    provider.selected_zones()
+
+
 class StaticTraceFixtures(unittest.TestCase):
     """Fixtures from the static traces of survey-e1c4-wi (docs/synthetic-provider.md)."""
 
