@@ -84,5 +84,6 @@
  },
  "next": "Trace event 821's VM from 0x032 to the first message in both clients (reference per-frame VM opcode read as in docs/event-vm-trace-cs205-implement-0013-w2-20261212.json; Kuluu event_trace) and find which wait is about 12 frames short. Then re-run this paired measurement.",
  "golden": "No golden recorded: pair_drive golden stores state paths, and timing has no state path. The raw distributions above are the stored reference half.",
- "scratch": "build/implement-e684-w21/ (kmeasure.py, rmeasure.py, rhook.py, raw JSON); not in Git."
+ "scratch": "build/implement-e684-w21/ (kmeasure.py, rmeasure.py, rhook.py, raw JSON); not in Git.",
+ "superseded_by": "docs/event-821-vm-trace-20261215.json: the Kuluu times above run from agent event_start, which fires at VM begin, 0.34 to 0.36 s after the 0x032, not at the 0x032 receipt. Timed from the receipt (agent cutscene_started), Kuluu takes 3.97 to 4.00 s, inside the tolerance."
 }
