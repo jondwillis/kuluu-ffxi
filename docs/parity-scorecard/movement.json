@@ -168,8 +168,8 @@
    "scenario": "Port San d’Oria flat wall: sustained head-on contact and rendered facing",
    "status": "matched",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9",
-   "reason": "Both alternate through comparable head-on contact positions and hold the body toward the wall. The corrected Kuluu build held facing across five runs. Release-phase turns, the Mog House corner and the long-wall and fountain fixtures remain outside this verdict.",
+   "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9; artifacts/0cy9-w19/kul-headon.txt (Kuluu 5ad963ffb, 5 runs, 2026-12-15)",
+   "reason": "Both alternate through comparable head-on contact positions and hold the body toward the wall. The corrected Kuluu build held facing across five runs. Release-phase turns, the Mog House corner and the long-wall and fountain fixtures remain outside this verdict. The 2026-12-15 rerun held 0 through five contacts; one release at the back phase then turned to -71.5 (1/256 turn), which both stored reference releases avoid.",
    "identity": "november"
   },
   {
@@ -433,10 +433,10 @@
    "scenario": "Port San d’Oria flat wall: oblique contact (rot 215) slide heading held after the slide",
    "status": "different",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json; artifacts/0cy9-w19/{ref-oblique1,kul-oblique1,kul-oblique2}.txt",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both slide to the same side with similar peak (ref -63.5, Kuluu -66.8 in 1/256 turn); the reference rests holding the slid heading (-49.5) while Kuluu relaxes to its free heading (-38.8). One run per client."
+   "reason": "Reference rerun 2026-12-15: the slide ends blocked in a corner pocket and facing snaps to the requested step (-49.6 in 1/256 turn). Kuluu 5ad963ffb has that rule and snaps to its own request (-39.8), but its request stays latched at the run start while the reference request follows the live camera, and its body rests 0.36 yalm further along x. One run per client."
   },
   {
    "family": "movement",
