@@ -19,6 +19,7 @@ use super::common::{
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar, Crumb,
     DefaultFocusTarget,
 };
+use super::lobby::TitleCursor;
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
 use super::{
@@ -919,14 +920,17 @@ pub(super) fn spawn_error_ui(
     ret: Res<LoginErrorReturn>,
     heading_override: Res<super::LoginErrorHeading>,
 ) {
-    let body = msg.0.clone();
+    let body = Some(msg.0.clone());
     let (heading, back_label) = match (&heading_override.0, *ret) {
         (Some(heading), _) => (heading.clone(), "OK"),
         // The account is still signed in and the character list is intact -
         // a lobby-select / map-handoff failure only needs another pick.
         (None, LoginErrorReturn::CharList) => ("Couldn't enter world".into(), "Back to characters"),
         (None, LoginErrorReturn::Login) => ("Login failed".into(), "Back to login"),
+        (None, LoginErrorReturn::TitleMenu) => ("Couldn't enter world".into(), "OK"),
     };
+    // A refusal with no table sentence repeats its code line as the body.
+    let body = body.filter(|body| heading_override.0.as_deref() != Some(body.as_str()));
     commands
         .spawn((ErrorUiRoot, screen_root()))
         .with_children(|root| {
@@ -940,15 +944,17 @@ pub(super) fn spawn_error_ui(
                     TextColor(kuluu_render::hud::style::theme::HEALTH_LOW),
                     ThemedText,
                 ));
-                panel.spawn((
-                    Text::new(body),
-                    TextFont {
-                        font_size: 14.0.into(),
-                        ..default()
-                    },
-                    TextColor(Color::srgb(0.85, 0.85, 0.85)),
-                    ThemedText,
-                ));
+                if let Some(body) = body {
+                    panel.spawn((
+                        Text::new(body),
+                        TextFont {
+                            font_size: 14.0.into(),
+                            ..default()
+                        },
+                        TextColor(Color::srgb(0.85, 0.85, 0.85)),
+                        ThemedText,
+                    ));
+                }
                 panel
                     .spawn_empty()
                     .apply_scene(bsn! {
@@ -969,8 +975,16 @@ pub(super) fn spawn_error_ui(
                          mut err: ResMut<LoginErrorMsg>,
                          mut form: ResMut<LoginForm>,
                          mut creds: ResMut<Credentials>,
+                         mut cursor: Option<ResMut<TitleCursor>>,
                          mut next: ResMut<NextState<LauncherState>>| {
-                            back_from_error(*ret, &mut err, &mut form, &mut creds, &mut next);
+                            back_from_error(
+                                *ret,
+                                &mut err,
+                                &mut form,
+                                &mut creds,
+                                cursor.as_deref_mut(),
+                                &mut next,
+                            );
                         },
                     );
             });
@@ -982,6 +996,7 @@ fn back_from_error(
     err: &mut LoginErrorMsg,
     form: &mut LoginForm,
     creds: &mut Credentials,
+    title_cursor: Option<&mut TitleCursor>,
     next: &mut NextState<LauncherState>,
 ) {
     // Dismissing the error consumes the message; a fresh disconnect/failure
@@ -990,6 +1005,15 @@ fn back_from_error(
     match ret {
         // Keep the live credentials so a re-pick can reopen the lobby.
         LoginErrorReturn::CharList => next.set(LauncherState::CharList),
+        // The title menu exists in the baseline lobby only; elsewhere the
+        // roster is the nearest screen.
+        LoginErrorReturn::TitleMenu => match title_cursor {
+            Some(cursor) => {
+                *cursor = TitleCursor::default();
+                next.set(LauncherState::TitleMenu);
+            }
+            None => next.set(LauncherState::CharList),
+        },
         LoginErrorReturn::Login => {
             form.pass.clear();
             creds.user.clear();
@@ -1012,13 +1036,21 @@ pub(super) fn error_keyboard_system(
     mut next_state: ResMut<NextState<LauncherState>>,
     mut form: ResMut<LoginForm>,
     mut creds: ResMut<Credentials>,
+    mut cursor: Option<ResMut<TitleCursor>>,
 ) {
     for ev in events.read() {
         if ev.state != ButtonState::Pressed {
             continue;
         }
         if matches!(ev.logical_key, Key::Escape) {
-            back_from_error(*ret, &mut err, &mut form, &mut creds, &mut next_state);
+            back_from_error(
+                *ret,
+                &mut err,
+                &mut form,
+                &mut creds,
+                cursor.as_deref_mut(),
+                &mut next_state,
+            );
             return;
         }
     }
@@ -1053,6 +1085,43 @@ mod tests {
             repeat: false,
             window,
         });
+    }
+
+    fn back(ret: LoginErrorReturn, cursor: Option<&mut TitleCursor>) -> LauncherState {
+        let mut next = NextState::<LauncherState>::Unchanged;
+        let mut err = LoginErrorMsg("diagnostic".into());
+        let mut form = LoginForm {
+            pass: "moo".into(),
+            ..Default::default()
+        };
+        let mut creds = Credentials::default();
+        back_from_error(ret, &mut err, &mut form, &mut creds, cursor, &mut next);
+        assert!(err.0.is_empty());
+        match next {
+            NextState::Pending(state) => state,
+            _ => panic!("no state change"),
+        }
+    }
+
+    #[test]
+    fn ok_on_a_select_refusal_opens_the_title_menu_on_select_character() {
+        let mut cursor = TitleCursor(3);
+        let state = back(LoginErrorReturn::TitleMenu, Some(&mut cursor));
+        assert_eq!(state, LauncherState::TitleMenu);
+        assert_eq!(cursor, TitleCursor(0));
+    }
+
+    #[test]
+    fn ok_on_a_select_refusal_without_a_title_menu_opens_the_roster() {
+        assert_eq!(
+            back(LoginErrorReturn::TitleMenu, None),
+            LauncherState::CharList
+        );
+    }
+
+    #[test]
+    fn ok_on_a_login_refusal_opens_the_login_form() {
+        assert_eq!(back(LoginErrorReturn::Login, None), LauncherState::Login);
     }
 
     #[test]
