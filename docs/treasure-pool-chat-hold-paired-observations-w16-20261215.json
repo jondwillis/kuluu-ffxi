@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "server": "synthetic provider local lock server slot 0 (MacBookPro, compose project xi-local), fixture aman-trove-horlais-139, labelled synthetic provider (not LSB-produced behaviour)",
+    "actor": "implement-e684-w16",
+    "pair": "svref1111 (reference, Surveyref) / svnat1111 (Kuluu, Surveynat)",
+    "date": "2026-12-15",
+    "evidence_dir": "build/implement-e684-w16 (fp2.log, fp4.log, fp6.log, fp7.log, tap2.json, tap4.json, kul2.log); stored reference half artifacts/wn9a-trove-e684w16/ref.log",
+    "inputs": "synTier 4, synGil 1, solo player, Terminal Coffer Talk, area 1"
+  },
+  "reference_rule": "The reference holds the pool 'You find X in the Terminal Coffer' (mode 121) and 'obtains X' (mode 127) chat lines for about 10.3 s after the 0x0D2/0x0D3 packet arrives. The hold is a fixed timer, not bound to the open event: an addTreasure with no event prints its find line 10.31 s after 0x0D2.",
+  "timings_s": {
+    "reference_coffer": {"enter": 235187.44, "pool_packets": 235187.98, "gil_lines": "235188.00-235188.17", "find_and_obtains_lines": 235198.27, "clear_time": 235204.46},
+    "reference_no_event": {"pool_packet": 235332.48, "find_line": 235342.79, "delta": 10.31},
+    "kuluu_after_fix_no_event": {"add_treasure_sent": 236442.26, "find_line": 236452.65, "delta": 10.39},
+    "kuluu_after_fix_coffer": {"enter": 236713.96, "gil_lines_after_enter": 0.32, "find_line_after_enter": 10.42, "reference_find_line_after_enter": 10.83, "clear_time_after_enter": 17.8, "reference_clear_time_after_enter": 17.0}
+  },
+  "wv7a": "Kuluu prints 'You find an x-potion in the Terminal Coffer.' (item DAT article), matching the reference.",
+  "limits": "Kuluu does not print the mode 127 'obtains' line at the 10 s mark: its 0x0D3 packet arrives minutes late or not at all, while the reference gets 0x0D3 in the same frame as 0x0D2. Tracked in kuluu-next-2xil."
+}

@@ -8,6 +8,7 @@
 
 use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
+use std::time::{Duration, Instant};
 
 use crate::state::{
     AgentEvent, ChatChannel, ChatLine, ChatSpan, ChatSpanKind, TreasureDecision, TreasureEntry,
@@ -269,7 +270,14 @@ impl ItemForms {
 #[derive(Debug, Default)]
 pub(super) struct TreasurePool {
     slots: [Option<TreasurePoolSlot>; ffxi_proto::decode::TREASURE_POOL_SIZE],
+    /// Find and obtain lines waiting out [`CHAT_HOLD`], in arrival order.
+    held_chat: Vec<(Instant, ChatLine)>,
 }
+
+/// How long the reference holds a pool find or obtain line after its packet arrives. A paired
+/// trial measured 10.3 s from the 0x0D2 packet to the chat line, with and without an event
+/// running (docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json).
+pub(super) const CHAT_HOLD: Duration = Duration::from_secs(10);
 
 impl TreasurePool {
     fn get(&self, slot: u8) -> Option<&TreasurePoolSlot> {
@@ -282,6 +290,26 @@ impl TreasurePool {
 
     pub(super) fn clear(&mut self) {
         self.slots = Default::default();
+    }
+
+    /// Queues the lines of one composed message for release at `now + CHAT_HOLD`.
+    fn hold_chat(&mut self, now: Instant, lines: Vec<ChatLine>) {
+        self.held_chat
+            .extend(lines.into_iter().map(|line| (now + CHAT_HOLD, line)));
+    }
+
+    /// Sends every held line whose wait is over.
+    pub(super) fn release_chat(&mut self, now: Instant, tx: &EventSender) {
+        if self.held_chat.is_empty() {
+            return;
+        }
+        let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.held_chat)
+            .into_iter()
+            .partition(|(release_at, _)| now >= *release_at);
+        self.held_chat = waiting;
+        for (_, line) in due {
+            let _ = tx.send(AgentEvent::ChatLine { line });
+        }
     }
 }
 
@@ -338,7 +366,7 @@ pub(super) fn handle_trophy_list(
             params.target_article = !t.named;
             sysmes::treasure::FIND_ON
         };
-        emit(event_tx, sysmes, index, &params);
+        emit_held(pool, Instant::now(), sysmes, index, &params);
     }
 
     let mut slot = TreasurePoolSlot {
@@ -407,10 +435,22 @@ pub(super) fn handle_trophy_solution(
             // selector, not an entity id: 0 means the local player won
             // (research/XiPackets/world/server/0x00D3).
             if t.loot_unique_no == 0 {
-                emit(event_tx, sysmes, sysmes::treasure::YOU_OBTAIN, &params);
+                emit_held(
+                    pool,
+                    Instant::now(),
+                    sysmes,
+                    sysmes::treasure::YOU_OBTAIN,
+                    &params,
+                );
             } else {
                 params.strings[2] = t.loot_name.as_deref();
-                emit(event_tx, sysmes, sysmes::treasure::OBTAINS_ITEM, &params);
+                emit_held(
+                    pool,
+                    Instant::now(),
+                    sysmes,
+                    sysmes::treasure::OBTAINS_ITEM,
+                    &params,
+                );
             }
         }
         TrophyJudge::WinnerIneligible => {
@@ -486,6 +526,20 @@ fn announce_lot(
     emit(event_tx, sysmes, sysmes::treasure::LOT, &params);
 }
 
+/// Composes one message and queues its lines behind [`CHAT_HOLD`].
+fn emit_held(
+    pool: &mut TreasurePool,
+    now: Instant,
+    sysmes: &mut SysMesResolver,
+    index: usize,
+    params: &SysMesParams,
+) {
+    let Some(line) = sysmes.table().and_then(|d| d.message(index, params)) else {
+        return;
+    };
+    pool.hold_chat(now, chat_lines(&line));
+}
+
 fn emit(event_tx: &EventSender, sysmes: &mut SysMesResolver, index: usize, params: &SysMesParams) {
     let Some(line) = sysmes.table().and_then(|d| d.message(index, params)) else {
         return;
@@ -537,6 +591,44 @@ fn entry_to_state(e: TrophyEntryKind) -> TreasureEntry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn held_line(text: &str) -> ChatLine {
+        chat_lines(&line_with(text, "x"))
+            .into_iter()
+            .next()
+            .expect("one line")
+    }
+
+    fn drain(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    #[test]
+    fn pool_chat_waits_ten_seconds_after_its_packet() {
+        let (tx, mut rx) = EventSender::channel(8);
+        let start = Instant::now();
+        let mut pool = TreasurePool::default();
+        pool.hold_chat(start, vec![held_line("You find ")]);
+        pool.release_chat(start + Duration::from_millis(9_999), &tx);
+        assert!(drain(&mut rx).is_empty());
+        pool.release_chat(start + CHAT_HOLD, &tx);
+        assert!(matches!(drain(&mut rx)[..], [AgentEvent::ChatLine { .. }]));
+        pool.release_chat(start + CHAT_HOLD * 2, &tx);
+        assert!(drain(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn pool_chat_releases_in_arrival_order_each_on_its_own_clock() {
+        let (tx, mut rx) = EventSender::channel(8);
+        let start = Instant::now();
+        let mut pool = TreasurePool::default();
+        pool.hold_chat(start, vec![held_line("first ")]);
+        pool.hold_chat(start + Duration::from_secs(4), vec![held_line("second ")]);
+        pool.release_chat(start + CHAT_HOLD, &tx);
+        assert_eq!(drain(&mut rx).len(), 1);
+        pool.release_chat(start + Duration::from_secs(14), &tx);
+        assert_eq!(drain(&mut rx).len(), 1);
+    }
 
     #[test]
     fn a_title_line_fills_the_format_with_the_name_and_title() {
