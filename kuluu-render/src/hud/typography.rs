@@ -94,6 +94,10 @@ fn apply_role_fonts(
     menu_labels: Query<Entity, With<MenuLabelFace>>,
     entity_face: Option<Res<EntityNameFont>>,
     ui_face: Option<Res<UiFont>>,
+    owned_faces: (
+        Option<Res<super::HudLettering>>,
+        Option<Res<super::HudFonts>>,
+    ),
     page: Option<Res<status_panel::StatusPageOpen>>,
     labels: Query<(Entity, Has<menu_help_bar::MenuHelpCounter>), ItalicLabels>,
     names: Query<Entity, With<party_frame::PartyMemberName>>,
@@ -114,9 +118,14 @@ fn apply_role_fonts(
     if face.0 == Handle::default() {
         return;
     }
-    let regular = ui_face
-        .filter(|font| font.0 != Handle::default())
-        .map(|font| FontSource::Handle(font.0.clone()))
+    let owned = |role| super::owned_font(role, owned_faces.0.as_deref(), owned_faces.1.as_deref());
+    let regular = owned(super::FontRole::Body)
+        .map(FontSource::Handle)
+        .or_else(|| {
+            ui_face
+                .filter(|font| font.0 != Handle::default())
+                .map(|font| FontSource::Handle(font.0.clone()))
+        })
         .unwrap_or_else(|| TextFont::default().font);
     let named = entity_face
         .filter(|font| font.0 != Handle::default())
@@ -148,7 +157,8 @@ fn apply_role_fonts(
     for (entity, count_family) in &labels {
         select(entity, &italic, count_family);
     }
-    let menu_face = FontSource::Handle(menu.0.clone());
+    let menu_face =
+        FontSource::Handle(owned(super::FontRole::Title).unwrap_or_else(|| menu.0.clone()));
     for entity in &menu_labels {
         select(entity, &menu_face, false);
     }
