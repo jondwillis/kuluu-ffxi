@@ -226,7 +226,7 @@ impl MenuTextTable {
 mod tests {
     use super::*;
 
-    const HEADER_LEN: usize = 0x40;
+    use crate::key_item_text::FIXTURE_HEADER_LEN;
     const STRING_PREFIX_LEN: usize = 28;
 
     /// One string field: count, (offset 12, type string), prefix, text.
@@ -258,11 +258,11 @@ mod tests {
         for e in entries {
             body.extend(e);
         }
-        let mut out = vec![0u8; HEADER_LEN];
+        let mut out = vec![0u8; FIXTURE_HEADER_LEN];
         out[..8].copy_from_slice(MAGIC);
         out[ENCRYPTED_FLAG_OFFSET..ENCRYPTED_FLAG_OFFSET + 2].copy_from_slice(&1u16.to_le_bytes());
         out[HEADER_SIZE_OFFSET..HEADER_SIZE_OFFSET + 4]
-            .copy_from_slice(&(HEADER_LEN as u32).to_le_bytes());
+            .copy_from_slice(&(FIXTURE_HEADER_LEN as u32).to_le_bytes());
         out[INDEX_SIZE_OFFSET..INDEX_SIZE_OFFSET + 4]
             .copy_from_slice(&(index_size as u32).to_le_bytes());
         out[ENTRY_COUNT_OFFSET..ENTRY_COUNT_OFFSET + 4]

@@ -71,7 +71,8 @@ pub(crate) fn flush_blocks(sink: GeneratorBlockSink<'_>, blocks: &[DecodedBlock<
     }
 }
 
-const HEADER_LEN: usize = 0x80;
+/// The fixed header of a generator chunk body; its section offsets follow.
+pub(crate) const GENERATOR_HEADER_LEN: usize = 0x80;
 const CHUNK_HEADER_LEN: usize = 0x10;
 const OPCODE_MASK: u32 = 0xFF;
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp Get11FC.
@@ -1874,10 +1875,10 @@ impl ParticleGeneratorDef {
 /// not surface its stream as particle initializers of a parse that declined it.
 fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedBlock<'_>>)>> {
     let mut blocks: Vec<DecodedBlock<'_>> = Vec::new();
-    if body.len() < HEADER_LEN {
+    if body.len() < GENERATOR_HEADER_LEN {
         return Err(DatError::TruncatedChunk {
             offset: 0,
-            needed: HEADER_LEN,
+            needed: GENERATOR_HEADER_LEN,
             available: body.len(),
         });
     }
@@ -3666,12 +3667,12 @@ pub(crate) mod test_support {
         attach_flags: u16,
         additional_attach: u16,
     ) -> Vec<u8> {
-        let mut body = vec![0u8; HEADER_LEN];
+        let mut body = vec![0u8; GENERATOR_HEADER_LEN];
         body[0x00..0x02].copy_from_slice(&attach_flags.to_le_bytes());
         body[0x02..0x04].copy_from_slice(&additional_attach.to_le_bytes());
         body[0x66..0x68].copy_from_slice(&(frames_per_em - 1).to_le_bytes());
         body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4].copy_from_slice(&flags.to_le_bytes());
-        let sec2_body_index = HEADER_LEN;
+        let sec2_body_index = GENERATOR_HEADER_LEN;
         body[0x74..0x78].copy_from_slice(&((sec2_body_index + 0x10) as u32).to_le_bytes());
         body.extend_from_slice(sec2);
         body
