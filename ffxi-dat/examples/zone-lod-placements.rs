@@ -2,7 +2,9 @@
 //! tab-separated line each, for static LOD route research. Read-only; game data
 //! stays in the install.
 //!
-//! Usage: `zone-lod-placements ZONE_ID [INSTALL_ROOT]`.
+//! Usage: `zone-lod-placements ZONE_ID [INSTALL_ROOT]`, or
+//! `zone-lod-placements --file FILE_ID [INSTALL_ROOT]` for a DAT with no zone
+//! id, such as a sub-area interior.
 //!
 //! Output starts with `#FILE <file_id> <path> <sha256>`, then per placement
 //! `name lod x y z near mid far flags levels block_id sx sy sz`. `lod` is 1 when the placement uses LOD rendering. `size` is the high mesh bounding box times the placement scale. `levels` counts the distinct
@@ -30,16 +32,19 @@ fn collect_mmb_names<'a>(node: &ChunkNode<'a>, out: &mut Vec<(String, &'a [u8])>
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let zone: u16 = args
-        .next()
-        .and_then(|a| a.parse().ok())
-        .expect("usage: zone-lod-placements ZONE_ID [INSTALL_ROOT]");
+    const USAGE: &str = "usage: zone-lod-placements (ZONE_ID | --file FILE_ID) [INSTALL_ROOT]";
+    let first = args.next().expect(USAGE);
+    let file_id = if first == "--file" {
+        args.next().and_then(|a| a.parse().ok()).expect(USAGE)
+    } else {
+        let zone: u16 = first.parse().expect(USAGE);
+        ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("unknown zone")
+    };
     let root_path = match args.next() {
         Some(p) => p.into(),
         None => ffxi_dat::install::resolve().expect("no FFXI install").path,
     };
     let root = DatRoot::open(&root_path).expect("open install");
-    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("unknown zone");
     let loc = root.resolve(file_id).expect("zone DAT not in install");
     let path = loc.path_under(&root);
     let bytes = std::fs::read(&path).expect("read zone DAT");
