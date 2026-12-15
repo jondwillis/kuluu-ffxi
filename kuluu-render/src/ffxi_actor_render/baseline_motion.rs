@@ -17,6 +17,8 @@ pub(super) struct BaselineMotion {
     requested: Option<(DatId, bool)>,
     /// The nodes the last request registered, one for each role it resolved.
     nodes: Vec<MotionNodeId>,
+    /// Whether the held selection is an idle loop that a hit reaction may replace.
+    idle: bool,
     own: Option<ResourceSet>,
     battle: Option<ResourceSet>,
 }
@@ -179,10 +181,17 @@ pub(super) fn request_baseline_motion(
     }
     state.requested = Some(key);
     state.nodes = outcome.registered;
+    state.idle = selection.is_idle && action.is_none();
     actor.current_clip = Some(key);
 }
 
 impl FfxiRenderActor {
+    /// Whether the baseline provider holds an idle selection, the provider's counterpart of the
+    /// native flinch admission in [`Self::is_pose_idle`].
+    pub(super) fn baseline_pose_idle(&self) -> bool {
+        self.baseline_motion.requested.is_some() && self.baseline_motion.idle
+    }
+
     /// Whether the body node the baseline provider last requested has played its finite passes.
     /// None when no baseline request is active.
     pub fn baseline_body_completed(&self) -> Option<bool> {
