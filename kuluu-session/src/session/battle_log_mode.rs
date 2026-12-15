@@ -106,15 +106,15 @@ const MSG_STARTS_CASTING: u16 = 327;
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
 
-/// Moves each "was defeated by" message of one datagram ahead of the first
-/// action packet, so its log line precedes the killing hit's line.
+/// Moves each "was defeated by" message of one datagram ahead of the nearest
+/// action packet before it, so its log line precedes the killing hit's line.
 ///
 /// Paired trial 2026-12-14 (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json):
 /// the reference logs "<player> was defeated by the <monster>." before the
 /// hit line that killed the player, for the player and for another character.
-/// Only the log line moves in practice; every other packet keeps arrival order.
+/// Other action packets and messages of the datagram keep arrival order.
 pub(super) fn defeat_messages_first<'a>(
-    subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
+    mut subs: Vec<ffxi_proto::framing::SubPacket<'a>>,
 ) -> Vec<ffxi_proto::framing::SubPacket<'a>> {
     use ffxi_proto::map::s2c;
     let is_defeat = |sub: &ffxi_proto::framing::SubPacket<'_>| {
@@ -124,18 +124,16 @@ pub(super) fn defeat_messages_first<'a>(
                 .get(20..22)
                 .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
     };
-    let Some(first_action) = subs.iter().position(|s| s.opcode == s2c::BATTLE2) else {
-        return subs;
-    };
-    if !subs[first_action..].iter().any(is_defeat) {
-        return subs;
+    for index in 0..subs.len() {
+        if !is_defeat(&subs[index]) {
+            continue;
+        }
+        if let Some(action) = subs[..index].iter().rposition(|s| s.opcode == s2c::BATTLE2) {
+            let defeat = subs.remove(index);
+            subs.insert(action, defeat);
+        }
     }
-    let (mut ordered, rest): (Vec<_>, Vec<_>) = subs
-        .into_iter()
-        .enumerate()
-        .partition(|(i, sub)| *i < first_action || (*i > first_action && is_defeat(sub)));
-    ordered.extend(rest);
-    ordered.into_iter().map(|(_, sub)| sub).collect()
+    subs
 }
 
 /// The mode of `/check` and `/checkparam` result lines, observed in the
@@ -339,6 +337,7 @@ mod tests {
         let defeat: &'static [u8] = Box::leak(Box::new(defeat));
         let other: &'static [u8] = Box::leak(Box::new(other));
         let action: &'static [u8] = &[0u8; 8];
+        let earlier_action: &'static [u8] = &[1u8; 8];
         let opcodes = |subs: Vec<SubPacket<'_>>| subs.iter().map(|s| s.opcode).collect::<Vec<_>>();
         let ordered = defeat_messages_first(vec![
             sub(s2c::BATTLE_MESSAGE, other),
@@ -355,6 +354,14 @@ mod tests {
             opcodes(defeat_messages_first(untouched)),
             [s2c::BATTLE2, s2c::BATTLE_MESSAGE]
         );
+        let ordered = defeat_messages_first(vec![
+            sub(s2c::BATTLE2, earlier_action),
+            sub(s2c::BATTLE2, action),
+            sub(s2c::BATTLE_MESSAGE, defeat),
+        ]);
+        assert_eq!(ordered[0].data, earlier_action);
+        assert_eq!(ordered[1].data, defeat);
+        assert_eq!(ordered[2].data, action);
         let defeat_first = vec![sub(s2c::BATTLE_MESSAGE, defeat), sub(s2c::BATTLE2, action)];
         assert_eq!(
             opcodes(defeat_messages_first(defeat_first)),
