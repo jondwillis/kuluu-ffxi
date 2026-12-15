@@ -756,6 +756,24 @@
    "evidence": "Kuluu: branch implement-e684-w10, local server slot 1, Surveythrn, key-drive frames at ~10 fps in artifacts/item-star-e684w10 (before-potion-self.png wedges at waist, after-potion-self.png star core); reference: stored frames artifacts/item-precision-dd85/potion 0121-0160 and artifacts/item-use-c7a1/sheets/self-potion-burst.png. Apple Pie, remote observer, and swirl-fade timing not re-trialed.",
    "reason": "Cause: the star carries sec2 0x72 projection bias -1.0; the reference draws it 1.0 toward the camera, Kuluu applied that shift only to lamp halos, so the torso hid the star. Fixed for every element with a negative projection bias.",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Apple Pie use (self, back view): bright white-blue glow over the torso at the burst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.5",
+   "evidence": "artifacts/item-star-e684w10",
+   "identity": "november",
+   "reason": "Kuluu artifacts/item-star-e684w10/sp1.png (implement-e684-w10 build 3a847489b, local slot 1, Surveythrn): a white-blue core and sphere glow cover the torso at the burst. Reference: kuluu-next-f6s0.38.5 recorded observation (artifacts/item-precision-dd85/pie, pin 4cb22de): a bright white-blue sphere glow covers the torso 2.2-2.8 s after Finish. Reference frames sit on the unmounted Sidecar tier and were not re-viewed; timing is scored on kuluu-next-f6s0.38.7."
+  },
+  {
+   "family": "items",
+   "scenario": "Potion use (remote observer): violet star core over the torso at the burst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.38.5",
+   "evidence": "artifacts/item-star-e684w10",
+   "identity": "november",
+   "reason": "Kuluu artifacts/item-star-e684w10/sr2.png (implement-e684-w10 build 3a847489b): a bright violet star core sits over the torso, and the body no longer hides it. Reference: kuluu-next-f6s0.38.5 recorded observation (artifacts/ranged-pair-dd85/captures/remote-potion, pin 4cb22de): a white-core violet star with radial glow over the torso. Reference frames sit on the unmounted Sidecar tier and were not re-viewed."
   }
  ]
 }
