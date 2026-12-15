@@ -4537,6 +4537,63 @@ fn check_lines_are_composed_from_the_installed_tables() {
     );
 }
 
+/// The player's skill-up lines name the skill as the install's table writes
+/// it, lower case, and take mode 129, as the reference printed them in the
+/// paired kills of docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json.
+/// Self-skips without game files.
+#[test]
+fn own_skill_up_lines_use_the_installed_skill_names_in_mode_129() {
+    use std::collections::HashMap;
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names: HashMap<u32, String> = [(1u32, "Me".to_string())].into();
+    let kinds = HashMap::new();
+    let decode = |message: u16, skill: u32, value: u32| -> Vec<(String, ChatChannel)> {
+        super::decode_battle_message(
+            &check_message(message, skill, value, 1, 1),
+            &names,
+            &kinds,
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        )
+        .into_iter()
+        .map(|l| (l.text, l.channel))
+        .collect()
+    };
+    let mode_129 = ChatChannel::GameMessage {
+        log_mode: Some(129),
+    };
+    assert_eq!(
+        decode(38, 1, 1),
+        [(
+            "Me's hand-to-hand skill rises 0.1 points.".to_string(),
+            mode_129.clone()
+        )]
+    );
+    assert_eq!(
+        decode(38, 29, 3),
+        [(
+            "Me's evasion skill rises 0.3 points.".to_string(),
+            mode_129.clone()
+        )]
+    );
+    assert_eq!(
+        decode(53, 53, 40),
+        [(
+            "Me's leatherworking skill reaches level 40.".to_string(),
+            mode_129
+        )]
+    );
+}
+
 /// /checkparam lines: the header names the checked player and each pair is
 /// "A: n / B: n." from the table. Self-skips without game files.
 #[test]

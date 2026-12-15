@@ -105,6 +105,10 @@ const MSG_OBTAINS_TABS: u16 = 566;
 const MSG_STARTS_CASTING: u16 = 327;
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
+/// "<target>'s <skill> skill rises 0.N points."
+const MSG_SKILL_RISES: u16 = 38;
+/// "<target>'s <skill> skill reaches level N."
+const MSG_SKILL_REACHES_LEVEL: u16 = 53;
 
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
 /// action packet before it, so its log line precedes the killing hit's line.
@@ -193,10 +197,15 @@ pub(super) fn battle_log_mode(
     // The player's own experience and level-up lines (modes 131 and 121) and
     // own defeat line (mode 36), observed in the reference solo melee loop
     // (kuluu-next-f6s0.19).
+    // The player's own skill-up lines are mode 129 in every paired trial that
+    // printed one: natural rises in melee, evasion and healing magic, and GM
+    // `!setskill` level lines (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json,
+    // docs/mog-house-storage-paired-observations-20261201.json).
     if caster == self_id || on_self {
         match message_num {
             MSG_EXP_GAINED => return Some(131),
             MSG_LEVEL_UP => return Some(121),
+            MSG_SKILL_RISES | MSG_SKILL_REACHES_LEVEL => return Some(129),
             _ => {}
         }
     }
@@ -315,6 +324,8 @@ mod tests {
         assert_eq!(mode(MSG_OBTAINS_TABS, ME, ME), Some(131));
         assert_eq!(mode(MSG_EXP_GAINED, ME, ME), Some(131));
         assert_eq!(mode(MSG_LEVEL_UP, ME, ME), Some(121));
+        assert_eq!(mode(MSG_SKILL_RISES, ME, ME), Some(129));
+        assert_eq!(mode(MSG_SKILL_REACHES_LEVEL, ME, ME), Some(129));
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
@@ -394,6 +405,11 @@ mod tests {
         assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
         assert_eq!(mode(99, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
+        assert_eq!(
+            mode(MSG_SKILL_RISES, ALLY, ALLY),
+            None,
+            "another's skill-up"
+        );
         assert_eq!(
             battle_log_mode(MSG_HIT, MOB, 0, 0, &PartyRoster::default(), None),
             None,
