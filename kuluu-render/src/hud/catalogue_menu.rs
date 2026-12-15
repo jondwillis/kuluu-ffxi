@@ -741,7 +741,7 @@ fn category_list(
             .iter()
             .map(|row| MenuListRow {
                 enabled: row.enabled,
-                ..MenuListRow::new(&row.label)
+                ..MenuListRow::pill(&row.label)
             })
             .collect(),
         cursor: (!rows.is_empty()).then_some(cursor),

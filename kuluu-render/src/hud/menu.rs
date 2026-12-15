@@ -2072,8 +2072,8 @@ pub(super) fn update_main_menu(
             }
             want.rows.push(MenuListRow {
                 enabled: !disabled,
-                // The reference draws each root command as a pill.
-                pill: view.kind == MenuKind::Root,
+                // The reference draws the root commands and the Status rows as pills.
+                pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,

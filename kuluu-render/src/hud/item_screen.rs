@@ -1319,7 +1319,7 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
         ItemScreenMode::Inventory => {
             let rows = SORT_OPTIONS
                 .iter()
-                .map(|&id| MenuListRow::new(option_label(id)))
+                .map(|&id| MenuListRow::pill(option_label(id)))
                 .collect();
             let cursor = focus
                 .sort_selection()
@@ -1985,7 +1985,7 @@ mod tests {
         );
         assert_eq!(list.cursor, Some(1));
         assert!(list.focused);
-        assert!(list.rows.iter().all(|row| !row.pill));
+        assert!(list.rows.iter().all(|row| row.pill));
 
         let list = options_menu_list(ItemScreenMode::Inventory, ItemMenuFocus::List)
             .expect("inventory options");
