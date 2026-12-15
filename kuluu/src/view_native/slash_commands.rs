@@ -4636,8 +4636,10 @@ pub(crate) mod tests {
     #[test]
     fn logout_is_refused_from_self_status_56_and_57() {
         for status in [56u8, 57] {
-            let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
-            snapshot.self_server_status = status;
+            let snapshot = kuluu_snapshot::SceneSnapshot {
+                self_server_status: status,
+                ..Default::default()
+            };
             let out = parse_slash_with(
                 "/logout",
                 &all_plugin_commands(),
