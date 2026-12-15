@@ -93,6 +93,22 @@ class ReasonClassTests(unittest.TestCase):
         queue = SCORECARD['landed_queue'](cited, records, rows, dates)
         self.assertEqual([item['id'] for item in queue], ['kuluu-next-new', 'kuluu-next-bare'])
 
+    def test_a_landed_check_after_the_commit_leaves_the_bead_out(self):
+        records = {
+            'kuluu-next-later': {'status': 'open', 'issue_type': 'task',
+                                 'notes': 'w-1 2026-12-13 landed check at main 9f9f: 40 passed. Waits on child .2.'},
+            'kuluu-next-same': {'status': 'open', 'issue_type': 'task',
+                                'notes': 'w-2 2026-12-02 landed check of bbb2: tests pass.'},
+            'kuluu-next-other': {'status': 'open', 'issue_type': 'task',
+                                 'notes': 'w-3 2026-12-03 landed check of an older commit.'},
+            'kuluu-next-before': {'status': 'open', 'issue_type': 'task',
+                                  'notes': 'w-4 2026-12-01 Landed check: passed.'}}
+        cited = {'kuluu-next-later': 'aaa1', 'kuluu-next-same': 'bbb2', 'kuluu-next-other': 'ccc3',
+                 'kuluu-next-before': 'ddd4'}
+        dates = {'aaa1': '2026-12-02', 'bbb2': '2026-12-02', 'ccc3': '2026-12-03', 'ddd4': '2026-12-02'}
+        queue = SCORECARD['landed_queue'](cited, records, [], dates)
+        self.assertEqual([item['id'] for item in queue], ['kuluu-next-before', 'kuluu-next-other'])
+
     def test_a_commit_that_only_scores_rows_does_not_land_its_beads(self):
         log = ('\x01abc1234 Fix the row (kuluu-next-work)\n\nkuluu/src/a.rs\ndocs/parity-scorecard.json\n'
                '\x01def5678 Score the row (kuluu-next-scored)\n\ndocs/parity-scorecard.json\n')
