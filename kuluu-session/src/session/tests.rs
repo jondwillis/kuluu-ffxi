@@ -8754,6 +8754,41 @@ fn event_load_requests_absent_participants_in_dat_order() {
     assert_eq!(requests, [0x400, 1, 3, 0x49]);
 }
 
+/// The 0x00A zone-in event of Bastok Markets event 0: the own index goes first, the
+/// present actors are skipped, and the load is ready only after the last arrives
+/// (docs/event-zone-in-participant-gate-bastok-opening-implement-9e1d-w6-20261215.json).
+#[test]
+fn zone_in_event_load_requests_the_own_index_first_then_dat_order() {
+    let dat = [
+        1u16, 28, 41, 19, 51, 42, 20, 37, 25, 22, 12, 6, 7, 43, 52, 54,
+    ];
+    let participants: Vec<Option<u16>> = std::iter::once(None)
+        .chain(dat.iter().map(|index| Some(*index)))
+        .collect();
+    let requests = run_load_to_ready(participants, 1024, &[41, 20, 22]);
+    assert_eq!(
+        requests,
+        [1024, 1, 28, 19, 51, 42, 37, 25, 12, 6, 7, 43, 52, 54]
+    );
+}
+
+/// The login packet seeds the own entity without spawn flags, so the own index
+/// stays absent until the own update arrives.
+#[test]
+fn the_login_seeded_own_entity_is_absent_until_its_update() {
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        7,
+        CachedEntityKind {
+            act_index: 1024,
+            ..CachedEntityKind::from(EntityKind::Pc)
+        },
+    );
+    assert!(!entity_present(&kinds, 1024));
+    kinds.get_mut(&7).unwrap().spawn_bits = 0x07;
+    assert!(entity_present(&kinds, 1024));
+}
+
 /// Mog House event 30023: the Moogle at 141 is present, so the reference
 /// requested the player and 142 to 145.
 #[test]

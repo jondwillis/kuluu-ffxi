@@ -81,8 +81,8 @@ pub(super) fn handle(
                         event_mode = ev.event_mode,
                         "0x00A LOGIN carries a zone-in cutscene"
                     );
-                    mog.zone_in_event = login.zone_in_event;
                 }
+                mog.zone_in_event = login.zone_in_event;
                 mog.zone_in_triggers.clear();
                 if let Some(m) = login.myroom {
                     match m.login_state {
