@@ -988,19 +988,21 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
         sub_map: 0,
         exit_bit: 1,
     };
-    for (row, want_bit, want_mode) in [(HOME_ROW, 1u8, 0u8)] {
-        let mut menu = LocalMenuSession::new();
-        let frame = menu.open_mh_destinations(&room, None);
-        let idx = frame.choices.iter().position(|c| c == row).expect(row);
-        let Advance::Exit(kind) = menu.advance(Some(idx as u32)) else {
-            panic!("{row} must be a terminal exit");
-        };
-        let (bit, mode) = kind.wire_pair();
-        let buf = build_subpacket_maprect_mh_exit(7, bit, mode, 1.0, 2.0, 3.0, 0x42);
-        assert_eq!(&buf[4..8], b"zmrq", "RectID fourcc");
-        assert_eq!(buf[22], want_bit, "MyRoomExitBit for {row}");
-        assert_eq!(buf[23], want_mode, "MyRoomExitMode for {row}");
-    }
+    let mut menu = LocalMenuSession::new();
+    let frame = menu.open_mh_destinations(&room, None);
+    let idx = frame
+        .choices
+        .iter()
+        .position(|c| c == HOME_ROW)
+        .expect(HOME_ROW);
+    let Advance::Exit(kind) = menu.advance(Some(idx as u32)) else {
+        panic!("{HOME_ROW} must be a terminal exit");
+    };
+    let (bit, mode) = kind.wire_pair();
+    let buf = build_subpacket_maprect_mh_exit(7, bit, mode, 1.0, 2.0, 3.0, 0x42);
+    assert_eq!(&buf[4..8], b"zmrq", "RectID fourcc");
+    assert_eq!(buf[22], 1, "MyRoomExitBit for {HOME_ROW}");
+    assert_eq!(buf[23], 0, "MyRoomExitMode for {HOME_ROW}");
     assert_eq!(u32::from_le_bytes(*b"zmrq"), ZMRQ_LE);
 }
 
