@@ -1,0 +1,31 @@
+{
+  "bead": "kuluu-next-wn9a",
+  "date": "2026-12-15",
+  "identity": {
+    "server": "synthetic provider local lock, slot 0, host MacBookPro, compose project xi-local",
+    "fixture": "aman-trove-horlais-139",
+    "label": "synthetic provider (not LSB-produced behaviour)",
+    "actors": "implement-e684-w16",
+    "pair": "jwref1102 (reference, control port 54320) and jwnat1102 (Kuluu, key-drive 54303)",
+    "evidence_dir": "build/implement-e684-w16/ (git-ignored scratch)"
+  },
+  "blocks": {
+    "B4_chest_open_tiers": "matched: tier lines 1-4 and chest looks (969, 2426) same text in both clients",
+    "B5_hint": "matched: hint line text equal",
+    "B6_upgrade": "matched: upgrade 3/4 lines equal",
+    "B7_mimic": "matched: reveal reaches the same Ka-thwack sequence in both clients",
+    "B8_coffer": "pool lines match in content; known differences: pool-line order (p3kb), win clear-time line (f6s0.27.22.2); NEW: item article 'a x-potion' (Kuluu) vs 'an x-potion' (reference), Bead kuluu-next-wv7a",
+    "B9_time_up": "matched: both show 'Time left: (0:00:30)' and 'Your time in the battlefield is up! Now exiting...'; players return to the entry position. Kuluu also showed 0:00:10; the reference chat showed no 0:00:10 line in the captured window"
+  },
+  "scorecard": "No row changed status. Rows already matched stay matched; the existing differing rows (p3kb pool order, f6s0.27.22.2 win clear-time, ucg3.18 time-limit box) are reconfirmed.",
+  "observations_not_scored": [
+    "Entry record-line chat modes differ: reference 151/190, Kuluu 9 (covered by the clear-time Bead family).",
+    "Kuluu did not show the reference 'cursed seal' line when the reference orb was reused in-transaction.",
+    "Kuluu chest vanish direction after opening needs re-verification."
+  ],
+  "limits": [
+    "Kuluu mimic triggered early by accident (MimicId equalled the targeted chest); both players died and were restored with !raise plus the raise menu accept.",
+    "Orb trades use the highest inventory slot (21) with a fresh !additem orb; reused orbs give 'crack' or 'cursed seal' lines in the reference.",
+    "Kuluu trade needs the player near the circle (setPos -500,158.29,-212.5,117)."
+  ]
+}
