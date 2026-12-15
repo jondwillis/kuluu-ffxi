@@ -3956,6 +3956,43 @@
    "bead": "kuluu-next-f6s0.18.68",
    "reason_class": null,
    "reason": "The actor is the participant Chocobo 17719586 (index 290), sent as look kind 7 with race 32. Kuluu read race 0 and drew a Hume; with race from kind 7 header byte 0 it draws a chocobo left of the tree, as the reference does."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point choice menu: Ctrl+N and Alt+N cancel, Ctrl+Y confirms",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.65",
+   "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+   "identity": "november",
+   "reason": "Paired trial 2026-12-15: both clients close on Ctrl+N and Alt+N and advance to the region menu on Ctrl+Y."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point choice menu: bare N cancels and bare Y confirms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.65",
+   "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+   "identity": "november",
+   "reason": "The reference closes on bare N and advances on bare Y under control-port key delivery. Kuluu ignores both. Whether a real keyboard does the same is not checked.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "npc",
+   "scenario": "Idle event with no frame: Ctrl+Escape and Alt+Escape do not end it, Escape does, and Escape or Ctrl+Escape after the end does nothing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.66",
+   "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+   "identity": "november",
+   "reason": "Paired trial 2026-12-15 on Port Bastok event 74."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message window: Ctrl+Escape closes it and ends the event",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.66",
+   "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+   "identity": "november",
+   "reason": "Paired trial 2026-12-15 on Port Bastok event 32712."
   }
  ]
 }

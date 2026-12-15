@@ -1,0 +1,46 @@
+{
+  "bead": "kuluu-next-f6s0.18.65",
+  "also": "kuluu-next-f6s0.18.66",
+  "title": "Event window cancel and confirm chords, and idle event cancel after Ctrl/Alt+Escape: paired Kuluu and reference trial",
+  "date": "2026-12-15",
+  "actor": "implement-e684-w5",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "control": "scripts/pair_drive.py key, reference control port; keys tapped with the default hold"
+  },
+  "kuluu": {
+    "branch": "implement-e684-w5",
+    "commit": "c452adbed on the merge of implement-f3aa-c1",
+    "profile": "baseline (--menu-profile baseline), Standard keyboard preset, key-drive input"
+  },
+  "server": "local lock-server copy, slot 2; accounts xssv7ref1114 / xssv7nat1114 (private copies of sv7), Surveysevr / Surveysevn",
+  "fixture": "Home Point #1 (actor index 84) in Bastok Markets after '!pos -342 -10 -154 235'. Reference target by scripts/reference_target.py --index 84; Kuluu target by Tab until selected_entity is Home Point #1. Enter opens the 'What will you do?' menu. Each case closed windows with Escape first and read the menu from a capture.",
+  "probes": {
+    "home_point": "Frame crop of the 'What will you do?' menu before and 2 s after the key (build/implement-e684-w5/shots, not in Git). Kuluu input_mode (dialog or world) agreed with the crops.",
+    "idle_cancel": "Server answer to '!exec player:printToPlayer(\"inEvent=\"..tostring(player:isInEvent()))' read from the chat log of both clients; Kuluu session log 'cutscene session closed' with its exit."
+  },
+  "home_point_choice_menu": [
+    {"key": "n", "reference": "menu closed (cancel)", "kuluu": "menu stays open", "result": "different"},
+    {"key": "y", "reference": "advanced to 'Teleport to which region?' (confirm on the first row)", "kuluu": "menu stays open", "result": "different"},
+    {"key": "ctrl+n", "reference": "menu closed", "kuluu": "menu closed (input_mode world)", "result": "match"},
+    {"key": "ctrl+y", "reference": "advanced to 'Teleport to which region?'", "kuluu": "advanced to 'Teleport to which region?'", "result": "match"},
+    {"key": "alt+n", "reference": "menu closed", "kuluu": "menu closed", "result": "match"},
+    {"key": "x (control)", "reference": "no change", "kuluu": "not run", "result": "reference control row only"}
+  ],
+  "home_point_note": "The reference also acts on bare N and Y. The spec in docs/event-cancel-input-implement-0013-w43-20261212.json says slot 1 needs Ctrl or Alt. Either the control port delivers N and Y so that the modifier test passes, or the reference accepts bare N and Y. A real keyboard check on the reference is not done. Reason class: undecided.",
+  "idle_cancel": [
+    {"case": "event 74 (no frame, no opcode 0x30), Ctrl+Escape then Alt+Escape while idle", "reference": "inEvent true after each", "kuluu": "inEvent true after each, session stays open", "result": "match: Ctrl and Alt reject binding 15 in both"},
+    {"case": "same event, then Escape", "reference": "inEvent false", "kuluu": "inEvent false, closed ScriptEnded", "result": "match"},
+    {"case": "after event 74 ended, Escape then Ctrl+Escape", "reference": "inEvent false, no window", "kuluu": "inEvent false, no window, input_mode world", "result": "match"},
+    {"case": "event 32712 (moogle message; the script has three 0x30 ops), Ctrl+Escape on the open message window", "reference": "window closed, inEvent false", "kuluu": "window closed, inEvent false, closed Cancelled", "result": "match: window cancel accepts Ctrl+Escape in both"},
+    {"case": "after event 32712 ended, Escape then Ctrl+Escape", "reference": "inEvent false, no window", "kuluu": "inEvent false, no window", "result": "match"}
+  ],
+  "not_covered": [
+    "A case where the 0x30 keep changes a later observable: a ready idle event after a 0x30 event begins with its own setup, so no probe separates keep from clear.",
+    "Alt+Escape on an open message window",
+    "The configuration toggle for the N slot",
+    "pad Cancel"
+  ]
+}
