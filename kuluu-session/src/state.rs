@@ -687,6 +687,7 @@ pub struct SessionState {
     /// The Unity Information values; cleared on disconnect.
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
+    #[serde(default)]
     pub progression: kuluu_snapshot::ProgressionValues,
     /// The map marker registration masks; cleared on disconnect.
     #[serde(default)]
@@ -2598,11 +2599,11 @@ pub enum AgentEvent {
     UnityRankingReceived {
         record: ffxi_proto::unity_info::RankingRecord,
     },
-    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     /// s2c 0x063 type 6: which map markers the character has registered.
     MapMarkerMasksReceived {
         words: [u32; ffxi_proto::map_marker_masks::MASK_WORDS],
     },
+    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
     },
