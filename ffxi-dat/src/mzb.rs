@@ -50,8 +50,11 @@ pub const MZB_HEADER_LEN: usize = 0x20;
 const HDR_COUNT_MASK: u32 = 0x00FF_FFFF;
 
 /// research/XIClient/src/XIClient/source/Resource/Derived/ZoneBlockResource.cpp ZoneBlockResource::Decrypt
-/// — `if (GetFormatVersion() < 27) return;`, i.e. only version 27 files carry
-/// the pass-1 XOR at all.
+/// — `if (GetFormatVersion() < 27) return;`, so files below version 27 carry
+/// neither pass. The install ships 15 such files, all opening with the plain
+/// `MZB` magic and storing placement names as plain text: file 100 (version
+/// 23), the Southern San d'Oria interior 426, and 507, 564..=566, 568..=570 and
+/// 572..=577 (version 26).
 const ENCRYPTED_MIN_VERSION: u8 = 27;
 
 /// ZoneBlockResource.cpp ZoneBlockResource::Decrypt — "the first 8 bytes are never encrypted", so the
@@ -115,6 +118,9 @@ pub fn decrypt_in_place(data: &mut [u8]) -> Result<()> {
         }
     }
 
+    if version < ENCRYPTED_MIN_VERSION {
+        return Ok(());
+    }
     for i in 0..node_count {
         let base = MZB_HEADER_LEN.saturating_add(i.saturating_mul(PLACEMENT_RECORD_LEN));
         let end = base.saturating_add(PLACEMENT_NAME_LEN);
@@ -1948,12 +1954,22 @@ mod tests {
     }
 
     #[test]
+    fn a_plaintext_version_keeps_its_placement_names() {
+        let mut buf = vec![0u8; 0x20 + 0x64];
+        buf[0..4].copy_from_slice(&(u32::from(PLAINTEXT_VERSION) << 24 | 0x42_5A4D).to_le_bytes());
+        buf[4..8].copy_from_slice(&1u32.to_le_bytes());
+        buf[0x20..0x26].copy_from_slice(b"kawa05");
+        let original = buf.clone();
+        decrypt_in_place(&mut buf).unwrap();
+        assert_eq!(buf, original);
+    }
+
+    #[test]
     fn pass2_node_xor_runs() {
         const FILL: u8 = 0xAA;
         let mut buf = vec![0u8; 0x20 + 0x64];
-        buf[0..4].copy_from_slice(
-            &((u32::from(PLAINTEXT_VERSION) << 24) | MZB_HEADER_LEN as u32).to_le_bytes(),
-        );
+        // Encrypted byte count 0 keeps pass 1 out of the way.
+        buf[0..4].copy_from_slice(&(u32::from(ENCRYPTED_MIN_VERSION) << 24).to_le_bytes());
         buf[4..8].copy_from_slice(&1u32.to_le_bytes());
 
         buf[8..12].copy_from_slice(&0x20u32.to_le_bytes());

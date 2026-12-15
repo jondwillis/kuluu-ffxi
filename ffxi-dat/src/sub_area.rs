@@ -482,6 +482,55 @@ mod tests {
         assert_eq!(latch.update([0.0; 3]), None);
     }
 
+    /// Gated on a retail install (self-skips without one). The version-26
+    /// interiors store plain placement names; each must name a mesh its own
+    /// DAT ships, or the room draws as the clear colour.
+    #[test]
+    fn plaintext_interiors_resolve_every_placement_to_a_mesh() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        for file_id in [426, 564, 565, 566] {
+            let loc = root.resolve(file_id).unwrap();
+            let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+            let chunks: Vec<_> = crate::chunk::walk(&bytes).flatten().collect();
+            let mut mesh_names = Vec::new();
+            for c in &chunks {
+                if crate::kind::ChunkKind::from_u8(c.kind) == Some(crate::kind::ChunkKind::Mmb) {
+                    let body = crate::mmb::decrypt(c.data).unwrap();
+                    mesh_names.push(
+                        crate::mmb::MmbHeader::parse(&body)
+                            .unwrap()
+                            .zone_mesh_name(),
+                    );
+                }
+            }
+            let mzb = chunks
+                .iter()
+                .find(|c| {
+                    crate::kind::ChunkKind::from_u8(c.kind) == Some(crate::kind::ChunkKind::Mzb)
+                })
+                .unwrap();
+            let plain = crate::mzb::decrypt(mzb.data).unwrap();
+            let header = crate::mzb::MzbHeader::parse(&plain).unwrap();
+            assert!(header.version < 27, "file {file_id} is a plaintext MZB");
+            let placements = crate::mzb::parse_mmb_placements(&plain, &header).unwrap();
+            let unresolved: Vec<&str> = placements
+                .iter()
+                .map(|p| p.id_str())
+                .filter(|id| {
+                    crate::mzb::resolve_mmb_lod_set_with(id, |n| {
+                        mesh_names.iter().position(|m| m == n)
+                    })
+                    .distinct_indices()
+                    .is_empty()
+                })
+                .collect();
+            assert_eq!(unresolved, Vec::<&str>::new(), "file {file_id}");
+        }
+    }
+
     /// Gated on a retail install (self-skips without one). Lower Jeuno is the
     /// worked example in research/xi-tools/docs/zone/subareas.md "Worked example — Lower Jeuno (`ROM/1/41`, zone 245)"; this pins
     /// our resolution against the shipped DATs rather than against that doc.
