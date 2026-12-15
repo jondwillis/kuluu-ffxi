@@ -11,10 +11,11 @@ use ffxi_dat::event_dat::EventBlock;
 use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
-    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE,
-    MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
-    SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE,
-    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
+    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, EMOTE_ANIMATION_KEY,
+    LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX,
+    NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
+    STATUS_EVENT_MOUNT,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET, OP_MENU,
@@ -586,6 +587,12 @@ const ENTITY_VALID_TARGET_OFS: usize = 3;
 const ACTOR_NOP_ACTOR_OFS: usize = 1;
 // 0x00C1: the actor at +1 (research/XiEvents/OpCodes/0x00C1.md).
 const KILL_LAST_ACTION_ACTOR_OFS: usize = 1;
+// 0x006E: the actor at +1 and the emote work operand at +5; 0x0099: the actor
+// at +1. Read from the gathering events 901 of zones 101, 115 and 117
+// (docs/gathering-event-emote-observations-20261215.json).
+const EMOT_ACTOR_OFS: usize = 1;
+const EMOT_VALUE_OFS: usize = 5;
+const ANIMWAIT_ACTOR_OFS: usize = 1;
 const MAPSCHEDULOR_KEY_OFS: usize = 9; // 0x002D, same layout as the WAIT family
 const MAPSCHEDULOR_ACTOR2_OFS: usize = 5; // 0x002D partner slot of that layout
                                           // 0x0020: the flag byte at +1 (research/XiEvents/OpCodes/0x0020.md).
@@ -2099,7 +2106,13 @@ impl EventVm {
     /// entity: retail's `AnimationPlay` is a per-entity "any animation" flag
     /// (research/XiEvents/OpCodes/0x009B.md), not a routine slot.
     fn entity_animation_running(&self) -> bool {
-        let actor = self.resolve_hold_actor(ActorLookup::EVENT_ENTITY);
+        self.actor_animation_running(ActorLookup::EVENT_ENTITY)
+    }
+
+    /// The per-actor form of [`Self::entity_animation_running`], which 0x99
+    /// polls for the actor its operand names.
+    fn actor_animation_running(&self, actor: ActorLookup) -> bool {
+        let actor = self.resolve_hold_actor(actor);
         self.action_holds
             .iter()
             .any(|h| h.actor == actor && h.remaining_units > 0.0)
@@ -3097,7 +3110,42 @@ impl EventVm {
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
                     return StepResult::Waiting;
                 }
-                OP_EMOT | OP_PLAYANIM | OP_ANIMWAIT => self.advance(op),
+                // 0x6E plays an emote on the named actor. The gathering events
+                // run it on the player and then wait with 0x99; the emote's
+                // routine is the motion the player sees. The same-pass bridge
+                // lets a 0x99 in this pass see the emote as running before the
+                // host arms its hold from the drained cue.
+                OP_EMOT => {
+                    let actor = ActorLookup(self.eventgetcode2(EMOT_ACTOR_OFS));
+                    if self.actor_resolved(actor) {
+                        // The gathering events hold the emote id in the low
+                        // byte and 0 above it. Reading the next byte as the
+                        // emote param is unverified.
+                        let value = self.getworkofs(EMOT_VALUE_OFS, 0) as u32;
+                        self.pending_action_starts
+                            .push((self.resolve_hold_actor(actor), EMOTE_ANIMATION_KEY));
+                        self.cues.push(EventCue::Emote {
+                            actor,
+                            emote_id: (value & 0xFF) as u16,
+                            param: ((value >> 8) & 0xFF) as u16,
+                        });
+                    }
+                    self.advance(op);
+                }
+                // 0x99 yields while any hold on the named actor runs. Like 0x9B
+                // it names no routine key, so it waits on the actor alone.
+                OP_ANIMWAIT => {
+                    let actor = ActorLookup(self.eventgetcode2(ANIMWAIT_ACTOR_OFS));
+                    if self.actor_animation_running(actor) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
+                    self.advance(op);
+                }
+                // No recorded event plays 0x63 yet, so its operand layout is
+                // unobserved and it still advances without a cue.
+                OP_PLAYANIM => self.advance(op),
 
                 // XiEvent MAPSCHEDULOR (research/XiEvents/OpCodes/0x002D.md): start the
                 // zone-level routine `key`, waited on by 0x54. Kuluu resolves `key` out
@@ -5469,14 +5517,52 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done, "an expired hold falls through");
     }
 
+    /// The zone 101 Logging Point event 901 shape: 0x6E plays reference 0
+    /// (emote 40, logging) on the player, then 0x99 waits on the player until
+    /// the host releases the routine's hold.
     #[test]
-    fn skipped_emote_does_not_arm_animation_yield() {
+    fn gathering_emote_plays_on_the_player_and_waits_for_its_routine() {
+        const LOGGING_EMOTE: u32 = 40;
+        let player = ActorLookup(0x7FFF_FFF0);
         let mut data = vec![OP_EMOT];
-        data.extend_from_slice(&ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+        data.extend_from_slice(&player.0.to_le_bytes());
         data.extend_from_slice(&REF0);
-        data.push(OP_ANIM_YIELD);
+        data.push(OP_ANIMWAIT);
+        data.extend_from_slice(&player.0.to_le_bytes());
         data.push(OP_END);
-        let mut e = vm(data, vec![7]);
+        let mut e = vm(data, vec![LOGGING_EMOTE, 1021]);
+        assert_eq!(
+            e.step(),
+            StepResult::Waiting,
+            "0x99 sees the emote this pass started"
+        );
+        assert_eq!(
+            e.take_cues(),
+            [EventCue::Emote {
+                actor: player,
+                emote_id: LOGGING_EMOTE as u16,
+                param: 0,
+            }]
+        );
+        e.hold_action_pending(player, *b"em00");
+        assert_eq!(e.step(), StepResult::Waiting, "the host's hold parks 0x99");
+        e.release_action_hold(player, *b"em00");
+        assert_eq!(
+            e.step(),
+            StepResult::Done,
+            "the routine's end releases 0x99"
+        );
+    }
+
+    #[test]
+    fn emote_on_an_unpublished_actor_plays_nothing_and_does_not_wait() {
+        let mut data = vec![OP_EMOT];
+        data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.push(OP_ANIMWAIT);
+        data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![40]);
         assert_eq!(e.step(), StepResult::Done);
         assert!(e.take_cues().is_empty());
     }
@@ -7716,16 +7802,14 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_event_emotes_preserve_baseline_skip() {
-        for op in [OP_EMOT, OP_PLAYANIM, OP_ANIMWAIT] {
-            let size = OPCODE_META[op as usize].size as usize;
-            let mut data = vec![op];
-            data.resize(size, 0);
-            data.push(OP_END);
-            let mut event = vm(data, vec![]);
-            assert_eq!(event.step(), StepResult::Done);
-            assert!(event.take_cues().is_empty());
-        }
+    fn playanim_still_advances_without_a_cue() {
+        let size = OPCODE_META[OP_PLAYANIM as usize].size as usize;
+        let mut data = vec![OP_PLAYANIM];
+        data.resize(size, 0);
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert!(event.take_cues().is_empty());
     }
 
     /// 0x2C's third operand is an ASCII action key, not a numeric id

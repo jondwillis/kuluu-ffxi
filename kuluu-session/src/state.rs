@@ -2994,7 +2994,9 @@ pub enum AgentEvent {
 
     /// s2c 0x05A MOTIONMES: an entity performed an emote. `emote_id` is the
     /// wire MesNum (job emotes arrive rebased to 74..=95), `mode` the EmoteMode
-    /// byte, `target_id` 0 when untargeted.
+    /// byte, `target_id` 0 when untargeted. An event's 0x6E emote sends the
+    /// same event with `event_actor` set to the cue's actor, so the renderer
+    /// reports the routine's end to the event's 0x99 wait; `None` for a 0x05A.
     EntityEmoted {
         actor_id: u32,
         actor_index: u16,
@@ -3003,6 +3005,7 @@ pub enum AgentEvent {
         emote_id: u16,
         param: u16,
         mode: u8,
+        event_actor: Option<CutsceneActor>,
     },
 
     /// s2c 0x11A EMOTE_LIST: job-emote/chair unlock bitfields.

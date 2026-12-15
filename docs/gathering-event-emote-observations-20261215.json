@@ -1,0 +1,58 @@
+{
+ "schema_version": 1,
+ "worker": "implement-6f5f-w77",
+ "date": "2026-12-14",
+ "beads": ["kuluu-next-f6s0.29.15", "kuluu-next-f6s0.29.1"],
+ "scope": "Which input starts the body motion and the tool draw after a logging, excavation or harvesting trade.",
+ "identity": {
+  "game": "30261102_0",
+  "server": "local LSB slot 3 (xi-local-3), scripts/globals/helm.lua",
+  "event_op_widths": "target/debug/examples/event-op-widths over the same install"
+ },
+ "dat_evidence": {
+  "method": "Walk every instruction reachable from the event entry with scripts/event_dat_flag_scan.py successors; list 0x6E, 0x63, 0x99, 0x2C and 0x2D. Operand bytes only, no bytecode stored.",
+  "events": [
+   {
+    "zone": 101,
+    "event_dat": "ROM/20/38.DAT",
+    "block_actor": "0x0106526A",
+    "event_id": 901,
+    "refs_head": [40, 1021, 0],
+    "reached": [
+     {"pc": "0x2", "op": "0x6E EMOT", "operands": "actor 0x7FFFFFF0 (local player), value 0x8000 (refs[0] = 40)"},
+     {"pc": "0x9", "op": "0x99 ANIMWAIT", "operands": "actor 0x7FFFFFF0"}
+    ],
+    "emote": "40 logging"
+   },
+   {
+    "zone": 115,
+    "event_dat": "ROM/20/52.DAT",
+    "block_actor": "0x0107324E",
+    "event_id": 901,
+    "refs_head": [42, 1020, 0],
+    "reached": [
+     {"pc": "0x2", "op": "0x6E EMOT", "operands": "actor 0x7FFFFFF0, value 0x8000 (refs[0] = 42)"},
+     {"pc": "0x9", "op": "0x99 ANIMWAIT", "operands": "actor 0x7FFFFFF0"}
+    ],
+    "emote": "42 harvesting"
+   },
+   {
+    "zone": 117,
+    "event_dat": "ROM/20/54.DAT",
+    "block_actor": "0x0107525F",
+    "event_id": 901,
+    "refs_head": [41, 605, 0],
+    "reached": [
+     {"pc": "0x2", "op": "0x6E EMOT", "operands": "actor 0x7FFFFFF0, value 0x8000 (refs[0] = 41)"},
+     {"pc": "0x9", "op": "0x99 ANIMWAIT", "operands": "actor 0x7FFFFFF0"}
+    ],
+    "emote": "41 excavation"
+   }
+  ],
+  "operand_layout": "0x6E: width 7, u32 actor at +1, u16 work operand at +5 (low byte emote id, next byte param). 0x99: width 5, u32 actor at +1."
+ },
+ "server_lead": "helm.lua sends the gathering emote 0x05A to other players only and calls startEvent(901, itemID, broke, full) for the trader. The trader's motion therefore comes from the event script, not from 0x05A.",
+ "emote_routines": "Emote 40 -> race emote file offset 5, routine em00 (axe ono0); 41 -> offset 6; 42 -> offset 7. File id = base emote index of the race + offset.",
+ "kuluu_cause": "The ffxi-event VM advanced past 0x6E and 0x99 with no cue (OP_EMOT | OP_PLAYANIM | OP_ANIMWAIT => advance), so the event closed 4-6 ms after it opened and no motion played. No commit in event_dialog, event_transport or scheduler_runtime between 2026-11-12 and 2026-12-02 removed a motion path.",
+ "reference_observation": "pending: live paired trade at the East Ronfaure Logging Point"
+}
