@@ -71,8 +71,8 @@ pub mod synthesis;
 pub mod tinted_text;
 pub mod widescan_tracking;
 pub use art::{
-    client_dat_lettering, ClientDatArtPlugin, FontRole, HudArtPlugins, HudCursorArt, HudFonts,
-    HudLettering, OwnedVectorArtPlugin,
+    client_dat_lettering, hud_text_font, owned_font, ClientDatArtPlugin, FontRole, HudArtPlugins,
+    HudCursorArt, HudFonts, HudLettering, OwnedVectorArtPlugin,
 };
 mod menu_cell_art;
 pub use menu_cell_art::MenuListCursorArt;

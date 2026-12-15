@@ -18,16 +18,56 @@ pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>
     ui_font.0 = fonts.add(Font::from_bytes(DEJAVU_SANS_MONO.to_vec()));
 }
 
+/// The body face: the owned role font under `HudLettering::Owned`, else the bundled default.
+fn body_source(
+    ui_font: &UiFont,
+    lettering: Option<&crate::hud::HudLettering>,
+    fonts: Option<&crate::hud::HudFonts>,
+) -> Option<FontSource> {
+    crate::hud::owned_font(crate::hud::FontRole::Body, lettering, fonts)
+        .or_else(|| (ui_font.0 != Handle::default()).then(|| ui_font.0.clone()))
+        .map(FontSource::Handle)
+}
+
 pub fn apply_ui_font(
     ui_font: Res<UiFont>,
+    lettering: Option<Res<crate::hud::HudLettering>>,
+    hud_fonts: Option<Res<crate::hud::HudFonts>>,
     entity_font: Option<Res<crate::entity_typography::EntityNameFont>>,
     scopes: Query<(), With<crate::entity_typography::EntityNameScope>>,
     mut q: Query<(&mut TextFont, Option<&ChildOf>), Added<TextFont>>,
 ) {
-    if ui_font.0 == Handle::default() {
+    let Some(ours) = body_source(&ui_font, lettering.as_deref(), hud_fonts.as_deref()) else {
+        return;
+    };
+    for (mut text_font, parent) in &mut q {
+        if entity_font.is_some() && parent.is_some_and(|parent| scopes.contains(parent.parent())) {
+            continue;
+        }
+        if text_font.font != ours {
+            text_font.font = ours.clone();
+        }
+    }
+}
+
+/// Moves text already on screen from the previous body face to the current one when the
+/// lettering profile or the published fonts change.
+pub fn reapply_ui_font_on_profile_change(
+    ui_font: Res<UiFont>,
+    lettering: Option<Res<crate::hud::HudLettering>>,
+    hud_fonts: Option<Res<crate::hud::HudFonts>>,
+    entity_font: Option<Res<crate::entity_typography::EntityNameFont>>,
+    scopes: Query<(), With<crate::entity_typography::EntityNameScope>>,
+    mut q: Query<(&mut TextFont, Option<&ChildOf>)>,
+) {
+    let changed = lettering.as_ref().is_some_and(|l| l.is_changed())
+        || hud_fonts.as_ref().is_some_and(|f| f.is_changed());
+    if !changed {
         return;
     }
-    let ours = FontSource::Handle(ui_font.0.clone());
+    let Some(ours) = body_source(&ui_font, lettering.as_deref(), hud_fonts.as_deref()) else {
+        return;
+    };
     for (mut text_font, parent) in &mut q {
         if entity_font.is_some() && parent.is_some_and(|parent| scopes.contains(parent.parent())) {
             continue;
@@ -306,6 +346,39 @@ pub fn line_height_px(font_size: f32) -> f32 {
 mod tests {
     use super::*;
     use ab_glyph::FontArc;
+
+    #[test]
+    fn body_text_follows_the_lettering_profile() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<UiFont>()
+            .add_plugins(crate::hud::HudArtPlugins)
+            .add_systems(Startup, load_ui_font)
+            .add_systems(
+                Update,
+                (
+                    apply_ui_font,
+                    reapply_ui_font_on_profile_change.after(apply_ui_font),
+                ),
+            );
+        app.update();
+        let owned = FontSource::Handle(
+            app.world()
+                .resource::<crate::hud::HudFonts>()
+                .handle(crate::hud::FontRole::Body)
+                .clone(),
+        );
+        let text = app.world_mut().spawn(TextFont::from_font_size(9.0)).id();
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
+        let ui = FontSource::Handle(app.world().resource::<UiFont>().0.clone());
+        app.insert_resource(crate::hud::HudLettering::ClientDat);
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, ui);
+        app.insert_resource(crate::hud::HudLettering::Owned);
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
+    }
 
     #[test]
     fn bundled_font_parses_for_ab_glyph() {

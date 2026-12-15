@@ -719,7 +719,13 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_plugins(CursorPlugin)
             .add_message::<ToastEvent>()
             .add_systems(Startup, ui_font::load_ui_font)
-            .add_systems(Update, ui_font::apply_ui_font)
+            .add_systems(
+                Update,
+                (
+                    ui_font::apply_ui_font,
+                    ui_font::reapply_ui_font_on_profile_change.after(ui_font::apply_ui_font),
+                ),
+            )
             .add_systems(PreUpdate, ingest_system::<S>.run_if(resource_exists::<S>))
             .add_systems(PostUpdate, drain_toast_events)
             .add_systems(
