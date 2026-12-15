@@ -3973,11 +3973,8 @@
    "bead": "kuluu-next-f6s0.18.76",
    "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
    "identity": "november",
-   "reason": "The reference closes on bare N and advances on bare Y under control-port key delivery. Kuluu ignores both. Whether a real keyboard does the same is not checked.",
-   "reason_class": "undecided",
-   "needs": [
-    "kuluu-next-f6s0.18.76"
-   ]
+   "reason": "Static trace 2026-12-15 (kuluu-next-f6s0.18.76): the control port writes the same DirectInput key-state array the SDL keyboard path writes, and each key is a separate scancode, so a bare injected N or Y is what a real bare key sends. The port does not skip any modifier state. The reference accepts bare N (cancel) and bare Y (confirm) on this menu. Kuluu ignores both, so it needs bare N and Y on choice menus beside the Ctrl and Alt chords.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "npc",
