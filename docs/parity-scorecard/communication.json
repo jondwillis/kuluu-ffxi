@@ -980,11 +980,10 @@
   {
    "family": "communication",
    "scenario": "Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets slap; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
-   "reason_class": "needs-fix",
-   "reason": "The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/emote-motion-paired-observations-20261201.json",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: Targeted /slap plays no body clip in own view or observer view (idle only). Matches the reference no-motion result. | Before: The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
    "identity": "november"
   },
   {
@@ -1363,32 +1362,29 @@
   {
    "family": "communication",
    "scenario": "Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: A Galka performer's /doubt, /shocked and /sulk play pok0/pok1, sur0/sur1 and sig0/sig1 in the Kuluu observer, the gesture class the reference draws. Galka resolves the shared emote files. | Before: The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
+   "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: A Galka performer's /huh plays why0/why1 and /hurray plays ye1 clips in the Kuluu observer: arm gestures, no crouch, as the reference. | Before: Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
+   "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: Untargeted /slap by a Galka performer plays no body clip in the Kuluu observer. Matches the reference no-motion result. | Before: The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
+   "identity": "november"
   },
   {
    "family": "communication",

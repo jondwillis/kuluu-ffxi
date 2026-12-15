@@ -1,0 +1,27 @@
+{
+ "title": "Galka performer emote clips seen by a Kuluu observer, and targeted /slap own view (implement-e684-w42)",
+ "date": "2026-12-15",
+ "bead": "kuluu-next-1yjl.33",
+ "identities": {
+  "kuluu": "branch implement-e684-w42 at 3c6153877, baseline menu profile, minimal-ui",
+  "server": "local slot 0 (--from trial), zone 234",
+  "host": "MacBookPro",
+  "characters": "Trialdk (Galka NIN/THF 99, race 8, performer) and Trialek (Elvaan F, observer), 0 yalms apart (same start)"
+ },
+ "method": "Performer sends '/<emote> motion' through key-drive chat; observer runs scripts/motion_trace.py kuluu start --ids <performer> then read after 7 s. Targeted slap: Trialek targets Trialdk with /target and sends '/slap <t>'; both ids traced in the Trialek client (own view and observer-of-target). Traces in build/implement-e684-w42/obs-<emote>.json and slap-targeted.json (not in Git). Motion clips are not in pair_drive state, so no golden.",
+ "kuluu_observer_non_idle_clips_for_galka_performer": {
+  "doubt": "pok0/pok1",
+  "shocked": "sur0/sur1",
+  "sulk": "sig0/sig1",
+  "huh": "why0/why1",
+  "hurray": "ye10/ye11 (weapon-keyed routine)",
+  "slap_untargeted": "none (idle only)"
+ },
+ "slap_targeted": {
+  "own_view_trialek": "idle only",
+  "observer_view_trialdk": "idle only",
+  "chat": "Trialek slaps Trialdk."
+ },
+ "reference_halves": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (reference observer doubt 12.5, shocked 15.7, sulk 8.6, huh 10.2, hurray 14.5 motion; slap none); docs/emote-motion-paired-observations-20261201.json (targeted slap no motion)",
+ "result": "Galka performer resolves the same emote files as other races in Kuluu; every row's clip class matches the reference."
+}
