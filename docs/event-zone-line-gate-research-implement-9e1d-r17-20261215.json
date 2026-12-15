@@ -1,0 +1,96 @@
+{
+  "id": "event-zone-line-gate-research-implement-9e1d-r17-20261215",
+  "bead": "kuluu-next-f6s0.18.81",
+  "author": "implement-9e1d-r17",
+  "date": "2026-12-15",
+  "method": "Static reading of the pinned reference generated C as evidence only (reference/xi-on-anything 4cb22de, generated/all, game 30261102_0). Jump tables read from generated/FFXiMain.unpacked.dll. Zone 234 RID rects dumped with ffxi-dat/examples/zone-rid-rects.rs. Kuluu side read from source and build/implement-9e1d/m10/client.log. No client was launched. Addresses are evidence identity only; no translated code is recorded.",
+  "question": "Does the reference run the zone-line (RID rect) check while an event holds the player? What 'previous' position does the sweep use after a non-walk relocation? What other guards apply to the 0x05E request?",
+  "check_site": {
+    "rule": "The zone-line check is one per-frame call on the player actor inside the main world update, followed at once by the position commit. Both run before the per-actor update loop.",
+    "locators": "Check 0x1008B100, called from world update 0x10096640 at 0x10096969. Commit 0x1008B170 at 0x10096970. Per-actor loop 0x1008E9A0 at 0x10096A79.",
+    "frame_gates": "The world update reaches the check only when: game mode word *[0x10457BD8] is 0x60 (in world); zone-in setup 0x10094190 and 0x10093DB0 report done; the load gate on 0x104840F3 is clear; the player actor exists. The zone-line fade and send state machine 0x1008ABE0 runs earlier in the same frame."
+  },
+  "q1_event_gate": {
+    "rule": "The check does nothing while the client event-running flag (u8 0x10488FF8) is nonzero. It also does nothing when the player model is not built (actor +0x120 bit 0x200 clear) or when a zone-line request is pending or sent (u8 0x10481B3E nonzero).",
+    "flag_set": [
+      "0x032 handler 0x100A0200 at 0x100A0260: on packet receipt, when game mode is 0x60 and no event runs. It also stores the event mode word (packet mode | 0x2000) in 0x10480CF0.",
+      "0x034 handler 0x100A02D0 at 0x100A032A, and 0x100A03C0 at 0x100A041C (the other event start packets).",
+      "Deferred event start inside world update 0x10096640 at 0x100967A1.",
+      "Zone-in setup 0x10094190 at 0x10095345, when the zone-in carries an event."
+    ],
+    "flag_cleared": [
+      "Event end 0x100AE3F0 at 0x100AE82B (with the event-mode global 0x104819A5).",
+      "Zone reset 0x10093720 at 0x10093799."
+    ],
+    "consequence": "From 0x032/0x034 receipt until the event end runs, the reference never tests RID rects. Event motion of the player (walks, placements, relocations) cannot trigger a zone line. The gate is a client state, not the server status byte.",
+    "confidence": "high"
+  },
+  "q2_sweep_origin": {
+    "rule": "The sweep segment runs from the actor's committed entity position (actor +4, written by last frame's commit) to the current model position (model +0x34). It is not a stored 'last check' position.",
+    "rect_test": "Rect search 0x10176EE0 (reached through 0x10182AE0 on the zone object [0x106330DC]). It considers only RID entries whose fourcc starts with 'z' or 'Z' and whose destination field is nonzero. Both points go into rect unit-box space. Hit when the end point is inside, the start point is inside, or the segment crosses one of the 6 faces (face test 0x10177E70). It returns the first hit's fourcc. This matches Kuluu ZoneInteraction::crossed_by in substance.",
+    "commit": "Commit 0x1008B170 copies model position and rotation into actor +4..+0x20 each frame. In event mode (actor +0x120 bit 0x80 with 0x104819A5 set) it commits only when event mode flags (0x10481AAC | 0x10480CF0) bit 4 is set. Outside event mode it commits unless actor +0x12C bit 13 is set.",
+    "walk": "Walking sweeps last frame's committed position to this frame's model position: a short segment.",
+    "server_position_set": "0x05B and 0x065 both go to 0x1009EE60 (packet: xyz at +4/+8/+0xC, unique no +0x10, index +0x14, mode +0x16, direction +0x17). Modes 0, 1, 3, 5, 6, 7 apply the position through 0x1009ECC0. That helper writes the entity position (+4, +0x24, +0x44) and then, for a built model of ordinary kinds, copies the entity position into the model position (0x10092C20). Entity and model are then equal, so the next check is a zero-length segment: a point test at the destination. The jump itself is not swept. A destination inside a rect still hits.",
+    "mode_table": {
+      "0": "apply position",
+      "1": "apply position; in event mode also copy it into the event work transform",
+      "2": "no position change",
+      "3_6": "apply position, store the mode on the actor",
+      "4": "no action",
+      "5": "ground-snapped position (range 30.0), then for the player: clear the request state 0x10481B3E and lock 0x104840C8, start the fade-in (0x104819A3 = 1), game mode 0x60. This is the zone-line refusal or return path.",
+      "7": "apply position, then a camera reset",
+      "8": "player: start the zone-out fade, game mode 0x70",
+      "9": "start the fade-in, game mode 0x60",
+      "10": "a reset helper pair"
+    },
+    "event_relocation": "No check runs during the event (q1), so event placements and walks are never swept.",
+    "event_end": "Event end 0x100AE3F0 runs a cleanup on each event-mode actor (0x1008EE30). When the actor has +0x138 bit 31 it copies the event work position into the entity position; it clears event-mode bits and frees the event task. For the player without that bit it resyncs the model from the entity. Some actors get a ground snap. It then clears the event-running flag. The first check after the event therefore sees entity and model equal or nearly equal: in effect a point test at the post-event position.",
+    "confidence": "medium-high. The model resync after a position set rests on 0x10092C20 and a model vtable call; the event-end segment is inferred, not traced."
+  },
+  "q3_request_guards": {
+    "on_hit": "On a hit the check stores the rect fourcc (0x10487148), stops the player model motion, sets fade-out state 0x104840CE = 1, lock 0x104840C8 = 1, request state 0x10481B3E = 1 (pending), and game mode 0x70 (zoning). Mode 0x70 stops later checks too.",
+    "no_latch": "The reference has no 'already inside this line' latch. It fires on any frame whose segment touches a rect while mode is 0x60, no event runs, and no request is pending or sent.",
+    "send": "State machine 0x1008ABE0 runs every frame. It sends 0x05E only when the request state is 1, the fade-out state machine has returned to 0 (about 0x3C ticks of 'fdo0' fade), and no fade-in runs. The packet carries the rect fourcc at +4, a value from 0x10097BC0 at +0x16, and the Mog House exit argument 0x104819A2 at +0x17. The request state then becomes 2 (sent).",
+    "no_timeout": "No send timeout was found. The sent state stays until 0x05B/0x065 mode 5, a zone change, or a zone reset clears it.",
+    "mog_house_request": "The Mog House exit request 0x1008AEC0 ('zmrq') applies the same guards (built model, no event, no pending request) and the same state changes.",
+    "reset": "When 0x1047E5A0 is 0 the state machine clears the fade-out and fade-in states.",
+    "confidence": "high for the guards; medium for the 0x10097BC0 field meaning (not needed for this Bead)"
+  },
+  "kuluu": {
+    "owner": "kuluu-session/src/reactor.rs tick_elapsed -> check_zoneline_trigger (prev = zoneline_prev_pos, or the player on needs_zone_seed); crossed_zoneline over DAT RID rects; ZONE_LINE_REQUEST_DELAY then 0x05E.",
+    "differences": [
+      {
+        "what": "Kuluu runs the zone-line check while an event or cutscene holds the player. The reference skips it from 0x032/0x034 receipt until event end.",
+        "reason_class": "needs-fix",
+        "evidence": "build/implement-9e1d/m10/client.log: cutscene opened 15:53:57.319, zone-line hold entered 15:53:58.555 line_id=812201594 ('z6i0', the South Gustaberg gate)."
+      },
+      {
+        "what": "Kuluu sweeps from the last checked position to the new one after any position change. After a server position set the reference tests only the destination point, because entity and model are equal.",
+        "reason_class": "needs-fix"
+      },
+      {
+        "what": "Kuluu latches: it fires only on a None-to-Some edge or a line id change. The reference has no latch; the pending/sent request state and mode 0x70 stop repeats instead.",
+        "reason_class": "undecided"
+      },
+      {
+        "what": "Kuluu releases an unanswered request after a timeout. The reference keeps the sent state until the server answers (0x05B/0x065 mode 5) or the zone changes.",
+        "reason_class": "undecided"
+      }
+    ],
+    "trigger_source_in_m10": "Not resolved. No 0x065, 0x05B or 0x00D for self arrived between the 0x032 and the hit. The straight segment from the fixture position to the cutscene spot does not cross z6i0. The zone 234 event DAT holds positions near the gate in other blocks (block 0 refs, block 18 event 1 refs, block 102). Kuluu applies EventActorPlaced to the self entity position (kuluu-session/src/state/apply_character.rs apply_event_scene_event), and the reactor reads that position. So an event placement or walk of the player most likely moved it, and the reactor swept that jump. The gate fix removes the symptom either way.",
+    "design_note": "Gate key: the Kuluu equivalent of the client event-running state (set when the event start packet is applied, cleared when the event ends), not the server status byte. On release of the gate, re-seed the sweep origin so the first check is a point test."
+  },
+  "trial": {
+    "purpose": "Confirm the post-event first segment and the event-time gate live.",
+    "fixture": "Ephemeral local server, leased character in zone 234 at the m10 fixture position; GM '!exec player:startEvent(1)'.",
+    "reference_readback": "Per-frame Lua probe: u8 0x10488FF8, u8 0x10481B3E, u8 0x104840CE, game mode *[0x10457BD8], player actor +4..+0xC and model +0x34..+0x3C. packet_out log for 0x05E. Expect the flag set from 0x032 to event end, no 0x05E during the event, and entity equal to model on the first frame after the flag clears.",
+    "kuluu_readback": "Log the reactor prev and current self position for each check and each EventActorPlaced on self during the first 1.5 s after 0x032."
+  },
+  "uncertain": [
+    "No live trace. All rules come from static reading.",
+    "The model resync after 0x1009ECC0 depends on a model vtable target that was inferred, not traced.",
+    "The exact first segment after event end is inferred; it may be a short segment if a model moves during the end cleanup frame.",
+    "Which Kuluu input put the self position into z6i0 in m10 is not proven.",
+    "Meaning of the 0x05E byte at +0x16 (0x10097BC0) was not studied."
+  ]
+}
