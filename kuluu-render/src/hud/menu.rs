@@ -3684,6 +3684,7 @@ mod tests {
             category: 2,
             section: Some(section),
             name: name.into(),
+            plural: String::new(),
             description: Vec::new(),
         };
         let entries = [
