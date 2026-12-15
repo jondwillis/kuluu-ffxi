@@ -187,6 +187,19 @@ pub struct ZoneInEvent {
     pub event_mode: u16,
 }
 
+impl ZoneInEvent {
+    /// EventMode bit that hides the whole HUD from the first zone frame.
+    /// docs/event-hud-hide-triggers-paired-20261215.json, case D4.
+    const HIDE_HUD_MODE_BIT: u16 = 0x80;
+
+    /// Whether the reference hides the HUD at zone-in: a nonzero `EventNum`
+    /// and the hide bit in the low byte of `EventMode`. Server-started
+    /// events never read the bit.
+    pub fn hides_hud(&self) -> bool {
+        self.event_num != 0 && self.event_mode & Self::HIDE_HUD_MODE_BIT != 0
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ZoneInVoyage {
     pub start: u32,
