@@ -110,7 +110,7 @@ impl SelfChatSources {
     /// The inventory index of the item equipped in a zero-based slot.
     pub fn linkshell_index(&self, slot: usize) -> Option<u8> {
         let index = self.linkshells.get(slot)?.reference.value.index;
-        u8::try_from(index).ok().filter(|index| *index != 0)
+        (index != 0).then_some(index)
     }
     pub fn linkshell_name(&self, slot: usize) -> Option<&str> {
         if self.linkshell_bypass.value != 0 {
