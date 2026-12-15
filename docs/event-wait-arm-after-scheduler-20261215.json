@@ -1,6 +1,6 @@
 {
  "id": "event-wait-arm-after-scheduler-20261215",
- "beads": ["kuluu-next-f6s0.18.11.13", "kuluu-next-f6s0.18.14"],
+ "beads": ["kuluu-next-f6s0.18.11.13", "kuluu-next-f6s0.18.11.14", "kuluu-next-f6s0.18.11.15", "kuluu-next-f6s0.18.14"],
  "author": "implement-e684-w26",
  "date": "2026-12-15",
  "pin": "reference 4cb22de1, game 30261102_0, identity november",
@@ -32,12 +32,55 @@
  },
  "cold_talk": {
   "start_pass": "Rezone-cold reference talks start the VM 2 frames after the last participant 0x00E arrives (entity 293: frame 54 to 56, 57 to 59). Kuluu resolves the program 66 ms (2 frames) after the last participant 0x00E (2.075 s to 2.141 s). The absolute start time follows the server's 400 ms spawn pacing on both sides. Matched.",
-  "after_start": "Reference ep 47640 to first message ep 47978: 117 frames (rezone-cold, 5 runs). Kuluu: 110 to 111 frames. The reference holds the 0x5B at 47699 for 3 frames and the 0x66 at 47956 for 4 frames on cold talks (1 frame each warm), and the 0x55 at 47640 for 31 frames (30 warm). Kuluu holds each one 1 frame (30 for 0x55) cold or warm. Kuluu's first cold message is about 0.2 s early. Different."
+  "after_start": "Reference ep 47640 to first message ep 47978: 117 frames (rezone-cold, 5 runs). Kuluu: 110 to 111 frames. The reference holds the 0x5B at 47699 for 3 frames and the 0x66 at 47956 for 4 frames on cold talks (1 frame each warm), and the 0x55 at 47640 for 31 frames (30 warm). Kuluu holds each one 1 frame (30 for 0x55) cold or warm. Kuluu's first cold message is about 0.2 s early. Different. Loader cause measured by w32: a fixed 3 loader updates from request to resident (see loader_wait).",
+  "loader_wait": {
+   "author": "implement-e684-w32",
+   "bead": "kuluu-next-f6s0.18.11.14",
+   "answer": "Fixed loader update count, not host read time. A non-resident motion file requested on update N is resident on update N+3, and the waiting op advances in update N+3. This holds for every batch observed (1 to 9 files, 107 KB to 479 KB) at normal 30 fps pacing. Imitate it in Kuluu: 0x5B holds 3 updates and 0x66 holds 4 updates on a cold talk.",
+   "per_op": {
+    "0x5B": "ep 47699, one motion file 0x7e46 (292,832 bytes). Requested in the update that reaches the op; resident and advanced 3 updates later. Visible at 47699 for 3 frames cold, 0 frames warm (the warm VM passes 47699 inside the same update).",
+    "0x66": "ep 47956, two motion files 0x8071 and 0x7fe5 (479,248 bytes together). The request record appears 1 update after the op is reached; both files are resident 3 updates after the request, in the same update. Visible at 47956 for 4 frames cold, 1 frame warm."
+   },
+   "per_file_rule": "Each file in a batch resolves on the same update N+3, whatever the file count or size. Batches observed in the same runs (zone and event loads): 0x7e46 1 file 292,832 B; 0x578 1 file 194,272 B; 0x8071+0x7fe5 479,248 B; 0x4d41+0x4d44 380,304 B; 0x66f1+0x66f4 474,432 B; a 4-file 0xd8xx set 107,904 B; a 6-file 0xd8xx set 234,896 B; a 9-file 0x59b8 set 117,456 B; a 9-file 0x66ff set 157,696 B. All took exactly 3 updates.",
+   "columns": ["source", "run", "op", "file", "arrive", "request", "resident", "advance", "request_to_resident_ms", "frame_intervals_ms"],
+   "table": [
+    ["rcold_b", 0, "0x5B", "7e46", 92, 92, 95, 95, 103.3, [34.3, 34.7, 34.4]],
+    ["rcold_b", 0, "0x66", "7fe5+8071", 169, 170, 173, 173, 102.2, [35.0, 33.4, 33.8]],
+    ["rcold_b", 1, "0x5B", "7e46", 86, 86, 89, 89, 101.7, [33.9, 34.1, 33.7]],
+    ["rcold_b", 1, "0x66", "7fe5+8071", 163, 164, 167, 167, 101.9, [34.1, 33.9, 33.9]],
+    ["rcold_b", 2, "0x5B", "7e46", 94, 94, 97, 97, 104.2, [34.9, 35.7, 33.6]],
+    ["rcold_b", 2, "0x66", "7fe5+8071", 171, 172, 175, 175, 101.5, [34.1, 34.0, 33.4]],
+    ["rcold_spin_0.010", 0, "0x5B", "7e46", 96, 96, 99, 99, 102.4, [33.6, 34.4, 34.4]],
+    ["rcold_spin_0.010", 0, "0x66", "7fe5+8071", 173, 174, 177, 177, 103.4, [35.7, 34.5, 33.2]],
+    ["rcold_spin_0.020", 0, "0x5B", "7e46", 83, 83, 86, 86, 101.0, [33.1, 34.6, 33.3]],
+    ["rcold_spin_0.020", 0, "0x66", "7fe5+8071", 160, 161, 164, 164, 102.8, [34.3, 34.4, 34.1]],
+    ["rcold_a", 0, "0x5B", "7e46", 92, null, null, 95, null, null],
+    ["rcold_a", 0, "0x66", "7fe5+8071", 169, null, null, 173, null, null],
+    ["rcold_a", 1, "0x5B", "7e46", 94, null, null, 97, null, null],
+    ["rcold_a", 1, "0x66", "7fe5+8071", 171, null, null, 175, null, null],
+    ["rcold_a", 2, "0x5B", "7e46", 84, null, null, 87, null, null],
+    ["rcold_a", 2, "0x66", "7fe5+8071", 161, null, null, 165, null, null]
+   ],
+   "table_notes": "Frames count from the update that receives s2c 0x032. arrive: first update with the main VM (actor 1024/1025) at the op's ep. request: first update with the file's pending request record. resident: first update with the record gone. advance: first update with the VM past the op. rcold_a ran before the request-record probe existed, so only arrive and advance are listed; its holds are the same 3 and 4. rcold_spin_* add a 10 or 20 ms busy-wait to every main-thread update.",
+   "thread": "Reads run on the client's loader worker thread (a command loop that yields with Sleep(0) and reads through the CRT to ReadFile); some resource reads also run synchronously on the main game thread. In the recomp the worker only runs while the main thread releases the guest lock, mostly in the main thread's frame-pacing sleep. A `sample` of the process during a cold talk showed the worker in ReadFile only briefly; reads of OS-cached DATs take well under 1 ms.",
+   "read_time_test": "Adding 10 or 20 ms of main-thread busy time per update (frames stay about 33 to 36 ms) leaves every event batch at 3 updates, so the count does not track read time or frame time. At 30 ms busy time (frames 36 to 55 ms, no pacing sleep left) the worker starves under the recomp guest lock: placeholders resolve one file at a time, about 3 to 4 updates each, and the 0x5B hold grows to 24 updates (f119 to f143, 922 ms). That growth is a recomp platform artifact, not game logic.",
+   "addresses": "November build (build/reference-november, game 30261102_0): resource manager [0x1047e2d8], resource list head handle [0x1047e134] (node next handle +0x10, parent handle +0x28, file number +0x34, root state +0x1c, ready = 0). A requested file that is not yet loaded is a request record in the object list at [[0x1047e2f0]+0xd50] (next +0xc, file number +0x18, tag 0x4d727400 at +0x1c). The earlier text cited 0x1047d128, the 2026-09-03 recomp tree's address for the same manager; code addresses match between the two builds, data globals do not.",
+   "method": "Read-only control-port Lua frame hook beside the w26 EVT hook. Each traced update it walks the resource list and the request-record list and logs new nodes, pending states, the request-record set and the frame clock. Walk cost about 0.1 to 0.2 ms per update (about 313 list nodes, 786 objects). 3 cold talks per file (rcold_a, rcold_b) plus spin runs, each after a rezone with !pos and a 14 s settle, fixture as in this doc.",
+   "uncertain": [
+    "How the 3 updates split between main-thread staging and worker reads. The count did not change with 10 to 20 ms of added main-thread time.",
+    "Whether original Windows, with true thread concurrency, also gives 3 updates. Likely, because the count is stable while the worker has idle time, but not observed.",
+    "Uncached-disk reads: not tested (cache purge needs root). Files were in the OS cache.",
+    "The 0x55 at ep 47640 holds 31 frames cold in every run against 30 warm. Its extra update was not studied."
+   ],
+   "artifacts": "build/implement-e684-w32/ in worktree implement-e684-w32: rres.py (probe), rload.py and rtable.py (timelines), datsize.py, rcold_a.json, rcold_b.json, rcold_spin_0.010.json, rcold_spin_0.020.json, rcold_spin30.json, sample_cold.txt. Reuses w26 rvm.py, rdrive.py, rana.py."
+  }
  },
  "dismissal_wait": {
   "reference": "Event 22 pc 3030: the message closes on frame 552, the VM runs 0x45, 0x45 and arms the 0x1C on 553 (16.0) and advances on 562: 9 frames from arm to advance.",
   "kuluu": "The step that consumes the dismissal runs to TimedWait ep3030 and the wait advances 10.8 frames later (two runs, before and after the wait-arm change). That step carries no frame delta, so the arm subtracts nothing.",
-  "result": "different: about 2 frames long"
+  "result": "matched after the fix (kuluu-next-f6s0.18.11.15)",
+  "cause": "The reference closes the message on one frame and runs the script past it on the next frame (also event 22 pc 3049: the frame after the close). Kuluu ran the script in the same call that closed the message, with no frame delta.",
+  "kuluu_after": "With the dismissal deferred to the next session tick (DialogRunner::answer): 2980 closes at f578.6, the next tick arms 3030 at f579.5 (two deltas after 0x45) and it advances at f588.5, 9 frames. Waits 2710 (30), 2862 (5) and 3211 (150) match the reference (rcs22.json) on both clients. Trace: build/implement-e684-w26/k3.log, local slot 0."
  },
  "artifacts": "build/implement-e684-w26/ in worktree implement-e684-w26 (rtalk_w.json, rtalk_cold.json, rtalk_cold2.json, rtalk_login.json, rcs22.json, k.log, k2.log, kcold.log, kcs22.txt, kcs22b.txt)"
 }

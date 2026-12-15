@@ -733,6 +733,7 @@ impl<'a> Keepalive<'a> {
                     text: format!("[delivery] No reply while checking {name}."),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
         }
@@ -1011,6 +1012,7 @@ impl<'a> Keepalive<'a> {
                         text: "Released the pinned event (you walked away from it).".into(),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
             } else if watchdog_fires {
@@ -1045,6 +1047,7 @@ impl<'a> Keepalive<'a> {
                         .into(),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
         }

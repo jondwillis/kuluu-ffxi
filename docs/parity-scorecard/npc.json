@@ -4057,11 +4057,10 @@
   {
    "family": "npc",
    "scenario": "Event VM wait armed by the update that consumes a message dismissal: zone 230 event 22 pc 3030 advances 9 frames after its arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.15",
-   "reason_class": "needs-fix",
    "evidence": "docs/event-wait-arm-after-scheduler-20261215.json dismissal_wait",
-   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference arms at 16.0 of 20 units after 0x45, 0x45 on the frame after the message closes and advances 9 frames later. Kuluu: the dismissal step arms with no frame delta and the wait advances 10.8 frames later.",
+   "reason": "Paired 2026-12-15 against the recorded reference (pin 4cb22de1, game 30261102_0, build/implement-e684-w26/rcs22.json). Kuluu branch implement-e684-w26 (deferred dismissal), local slot 0, debug native-window, baseline menu profile, 30 FPS: message 2980 closes at f578.6, the next tick arms 3030 at f579.5 and it advances at f588.5, 9 frames (reference 9: arm f7819 at 16.0, advance f7828). Other event 22 waits stay matched: 2710 30 frames, 2862 5, 3211 150 on both clients.",
    "identity": "november"
   }
  ]

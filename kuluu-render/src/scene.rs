@@ -1120,31 +1120,44 @@ pub fn self_visual_yaw_system(
             .as_ref()
             .is_some_and(|cutscene| cutscene.active);
     let standing_turn = !moving && displacement < 1e-8 && heading != history.heading;
+    let requested = mode
+        .intent
+        .as_ref()
+        .map_or(Vec2::ZERO, |intent| intent.travel);
     // The reference filters the actor position of each 30 Hz terrain frame. The Transform is
     // interpolated between those frames at the render phase, so facing reads the frame position
-    // and advances once per frame the terrain owner ran.
-    let (motion_position, motion_dt) = match mode
+    // and advances once per frame the terrain owner ran, with that frame's request.
+    let mut steps = Vec::with_capacity(2);
+    let motion_position = match mode
         .cadence
         .as_ref()
         .filter(|cadence| cadence.enabled)
         .zip(frame_position)
     {
         Some((cadence, frame)) => {
+            let motion_position = Vec2::new(frame.0.x, frame.0.z);
             let last = history.cadence_frames.replace(cadence.frames);
-            let frames = last.map_or(0, |last| cadence.frames.saturating_sub(last));
-            (
-                Vec2::new(frame.0.x, frame.0.z),
-                frames as f32 * cadence.period,
-            )
+            let recorded = last.and_then(|last| cadence.frames_since(last));
+            match (last, recorded) {
+                (Some(_), Some(frames)) => steps
+                    .extend(frames.map(|frame| (frame.position, frame.requested, cadence.period))),
+                _ => {
+                    let frames = last.map_or(0, |last| cadence.frames.saturating_sub(last));
+                    steps.push((motion_position, requested, frames as f32 * cadence.period));
+                }
+            }
+            motion_position
         }
         None => {
             history.cadence_frames = None;
-            (position, time.delta_secs())
+            steps.push((position, requested, time.delta_secs()));
+            position
         }
     };
     if changed_owner || displacement > 64.0 || !free || standing_turn {
         history.motion.reset(motion_position);
         history.following_motion = false;
+        steps.drain(..steps.len().saturating_sub(1));
     }
     history.owner = Some(owner);
     history.position = position;
@@ -1152,18 +1165,14 @@ pub fn self_visual_yaw_system(
     if free && moving {
         history.following_motion = true;
     }
-    let requested = mode
-        .intent
-        .as_ref()
-        .map_or(Vec2::ZERO, |intent| intent.travel);
     if free && history.following_motion {
         let forward = t.rotation * Vec3::X;
-        let yaw = forward.z.atan2(forward.x);
-        if let Some(yaw) = history
-            .motion
-            .step(motion_position, requested, yaw, motion_dt)
-        {
-            t.rotation = Quat::from_rotation_y(-yaw);
+        let mut yaw = forward.z.atan2(forward.x);
+        for &(position, requested, dt) in &steps {
+            if let Some(next) = history.motion.step(position, requested, yaw, dt) {
+                yaw = next;
+                t.rotation = Quat::from_rotation_y(-yaw);
+            }
         }
     } else {
         history.motion.reset(motion_position);
@@ -1177,6 +1186,9 @@ pub fn self_visual_yaw_system(
         elapsed = time.elapsed_secs_f64(),
         x = position.x,
         z = position.y,
+        frame_x = motion_position.x,
+        frame_z = motion_position.y,
+        frames = steps.len(),
         yaw = forward.z.atan2(forward.x),
         travel_x = requested.x,
         travel_z = requested.y,
@@ -1222,6 +1234,40 @@ pub struct SelfMotionCadence {
     pub period: f32,
     /// Terrain frames run since the owner started publishing; it counts each advancing tick.
     pub frames: u64,
+    /// The latest terrain frames, oldest first. A render frame can close two terrain frames,
+    /// and body facing filters each one as the reference does once per frame.
+    pub recent: [SelfMotionFrame; 4],
+}
+
+/// One terrain frame's resolved position and requested travel, in Bevy X/Z axes.
+#[derive(Default, Debug, Clone, Copy, PartialEq)]
+pub struct SelfMotionFrame {
+    /// The value of [`SelfMotionCadence::frames`] when this frame closed.
+    pub frame: u64,
+    pub position: Vec2,
+    pub requested: Vec2,
+}
+
+impl SelfMotionCadence {
+    /// Records the frame that closed on this tick.
+    pub fn record(&mut self, position: Vec2, requested: Vec2) {
+        self.recent.rotate_left(1);
+        self.recent[self.recent.len() - 1] = SelfMotionFrame {
+            frame: self.frames,
+            position,
+            requested,
+        };
+    }
+
+    /// Frames closed after `since`, oldest first, or `None` when some were not recorded.
+    fn frames_since(&self, since: u64) -> Option<impl Iterator<Item = &SelfMotionFrame>> {
+        let count = self.frames.saturating_sub(since);
+        let recorded = self
+            .recent
+            .iter()
+            .filter(move |frame| frame.frame > since && frame.frame <= self.frames);
+        (recorded.clone().count() as u64 == count).then_some(recorded)
+    }
 }
 
 pub fn interpolate_self_transform_system(
@@ -2433,10 +2479,13 @@ mod self_facing_tests {
     }
 
     /// Head-on push at the Port San d'Oria wall from reference trace ref-rel2 (kuluu-next-0cy.33).
-    /// The body alternates 19.340/19.510 each 30 Hz frame. After a release on the ejection frame
-    /// the reference turns on exactly 3 frames to pi*(1-0.765625^3); after the penetrating frame it holds.
+    /// Kuluu's body alternates 19.3408/19.5074, a 5.0 yalm/s step each 1/30 s frame. The reference
+    /// steps 0.170 in its 34 ms frame, and after a release on the ejection frame it turns on exactly
+    /// 3 frames to pi*(1-0.765625^3); after the penetrating frame it holds.
     /// The Transform here sits at an interpolated midpoint that must not reach facing.
-    fn release_after_head_on_push(back_phase: bool) -> Vec<f32> {
+    /// With `paired`, each render frame closes two terrain frames, as a live render phase can.
+    fn release_after_head_on_push(back_phase: bool, paired: bool) -> Vec<f32> {
+        const STEP: f32 = 5.0 / 30.0;
         let (mut app, player) = app();
         app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
             std::time::Duration::from_secs_f64(1.0 / 60.0),
@@ -2448,27 +2497,35 @@ mod self_facing_tests {
         })
         .insert_resource(crate::combat_stance::SelfMoveIntent {
             moving: true,
-            travel: Vec2::X * 0.085,
+            travel: Vec2::X * (5.0 / 60.0),
             ..default()
         });
         app.world_mut().entity_mut(player).insert((
-            Transform::from_xyz(19.34, 0.0, 142.0).with_rotation(Quat::from_rotation_y(-1e-3)),
-            CurrRenderPos(Vec3::new(19.34, 0.0, 142.0)),
+            Transform::from_xyz(19.3408, 0.0, 142.0).with_rotation(Quat::from_rotation_y(-1e-3)),
+            CurrRenderPos(Vec3::new(19.3408, 0.0, 142.0)),
         ));
         app.update();
-        let frame = |app: &mut App, x: f32| {
+        let close = |app: &mut App, x: f32| {
             app.world_mut()
                 .get_mut::<CurrRenderPos>(player)
                 .unwrap()
                 .0
                 .x = x;
-            app.world_mut().resource_mut::<SelfMotionCadence>().frames += 1;
+            let travel = app
+                .world()
+                .resource::<crate::combat_stance::SelfMoveIntent>()
+                .travel;
+            let mut cadence = app.world_mut().resource_mut::<SelfMotionCadence>();
+            cadence.frames += 1;
+            cadence.record(Vec2::new(x, 142.0), travel);
+        };
+        let render = |app: &mut App| {
             for phase in [0.25, 0.75] {
                 app.world_mut()
                     .get_mut::<Transform>(player)
                     .unwrap()
                     .translation
-                    .x = 19.34 + 0.17 * phase;
+                    .x = 19.3408 + STEP * phase;
                 app.update();
             }
             let forward = app.world().get::<Transform>(player).unwrap().rotation * Vec3::X;
@@ -2476,28 +2533,42 @@ mod self_facing_tests {
         };
         let pushes = if back_phase { 60 } else { 59 };
         for n in 0..pushes {
-            frame(&mut app, if n % 2 == 0 { 19.51 } else { 19.34 });
+            close(&mut app, if n % 2 == 0 { 19.3408 + STEP } else { 19.3408 });
+            if !paired || n % 2 == 1 || n + 1 == pushes {
+                render(&mut app);
+            }
         }
-        let rest = if back_phase { 19.34 } else { 19.51 };
+        let rest = if back_phase { 19.3408 } else { 19.3408 + STEP };
         app.insert_resource(crate::combat_stance::SelfMoveIntent::default());
-        (0..8).map(|_| frame(&mut app, rest)).collect()
+        (0..8)
+            .map(|_| {
+                close(&mut app, rest);
+                render(&mut app)
+            })
+            .collect()
     }
 
     #[test]
     fn release_turn_reads_walker_frames_not_the_interpolated_transform() {
-        let back = release_after_head_on_push(true);
-        let settled = std::f32::consts::PI * (1.0 - 0.765625_f32.powi(3));
-        let turning = back.windows(2).filter(|w| w[1] != w[0]).count() + 1;
-        assert_eq!(turning, 3, "back-phase release yaw {back:?}");
-        assert!(
-            (back[7] - settled).abs() < 1e-3,
-            "back-phase release yaw {back:?}"
-        );
-        let forward = release_after_head_on_push(false);
-        assert!(
-            forward.iter().all(|yaw| yaw.abs() < 1e-3),
-            "forward-phase release yaw {forward:?}"
-        );
+        let frames = 3.0 / 30.0 / crate::motion_facing::REFERENCE_FRAME_SECONDS;
+        let settled = std::f32::consts::PI * (1.0 - 0.765625_f32.powf(frames));
+        for paired in [false, true] {
+            let back = release_after_head_on_push(true, paired);
+            let turning = back.windows(2).filter(|w| w[1] != w[0]).count() + 1;
+            assert_eq!(
+                turning, 3,
+                "paired {paired} back-phase release yaw {back:?}"
+            );
+            assert!(
+                (back[7] - settled).abs() < 1e-3,
+                "paired {paired} back-phase release yaw {back:?}"
+            );
+            let forward = release_after_head_on_push(false, paired);
+            assert!(
+                forward.iter().all(|yaw| yaw.abs() < 1e-3),
+                "paired {paired} forward-phase release yaw {forward:?}"
+            );
+        }
     }
 
     #[test]

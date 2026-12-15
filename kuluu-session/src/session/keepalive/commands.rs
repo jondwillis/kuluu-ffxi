@@ -171,6 +171,7 @@ impl Keepalive<'_> {
                             text: LOGOUT_REFUSED_IN_EVENT.into(),
                             server_ts: 0,
                             relation: None,
+                            result: None,
                         },
                     });
                     return Ok(Flow::Continue);
@@ -291,11 +292,23 @@ impl Keepalive<'_> {
                 if kind.action_lock_ms(dat_cast_ms).is_some() {
                     if let Some(c) = &self.cast_in_flight {
                         if std::time::Instant::now() < c.lock_until {
-                            let text = if matches!(kind, crate::state::ActionKind::CastMagic { .. })
-                            {
-                                "Unable to cast spells at this time."
-                            } else {
-                                "You must wait longer to perform that action."
+                            // The reference drops a spell request silently until the
+                            // spell record's cast time has passed, then refuses it while
+                            // the gauge runs; an ability is refused with its own line.
+                            let casting = c.bar.is_some();
+                            let text = match &kind {
+                                crate::state::ActionKind::CastMagic { .. }
+                                    if casting && silent_window(c) =>
+                                {
+                                    return Ok(Flow::Continue);
+                                }
+                                crate::state::ActionKind::CastMagic { .. } => {
+                                    "Unable to cast spells at this time."
+                                }
+                                crate::state::ActionKind::JobAbility { .. } if casting => {
+                                    "Unable to use job ability."
+                                }
+                                _ => "You must wait longer to perform that action.",
                             };
                             let _ = self.event_tx.send(AgentEvent::ChatLine {
                                 line: ChatLine {
@@ -305,6 +318,7 @@ impl Keepalive<'_> {
                                     text: text.into(),
                                     server_ts: 0,
                                     relation: None,
+                                    result: None,
                                 },
                             });
                             return Ok(Flow::Continue);
@@ -330,6 +344,7 @@ impl Keepalive<'_> {
                                 text: "Unable to cast spells at this time.".into(),
                                 server_ts: 0,
                                 relation: None,
+                                result: None,
                             },
                         });
                         return Ok(Flow::Continue);
@@ -398,6 +413,7 @@ impl Keepalive<'_> {
                             bar: kind.cast_bar(dat_cast_ms).map(|(name, total_ms)| CastBar {
                                 name,
                                 total_ms,
+                                record_ms: kind.record_cast_ms(dat_cast_ms).unwrap_or(total_ms),
                                 started_at: None,
                             }),
                         });
@@ -792,6 +808,7 @@ impl Keepalive<'_> {
                                     .into(),
                                 server_ts: 0,
                                 relation: None,
+                                result: None,
                             },
                         });
                     }
@@ -811,4 +828,15 @@ impl Keepalive<'_> {
         }
         Ok(Flow::Next)
     }
+}
+
+/// Whether a second spell request is still dropped without a line: the armed cast has not reached
+/// the spell record's cast time since the server started it.
+fn silent_window(c: &super::super::CastInFlight) -> bool {
+    c.bar.as_ref().is_some_and(|bar| match bar.started_at {
+        Some(started) => {
+            started.elapsed() < std::time::Duration::from_millis(u64::from(bar.record_ms))
+        }
+        None => true,
+    })
 }

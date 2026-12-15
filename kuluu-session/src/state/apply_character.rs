@@ -757,6 +757,7 @@ impl SessionState {
                     text,
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 });
                 true
             }
@@ -778,6 +779,7 @@ impl SessionState {
                     text: format!("{buyer} purchased {quantity}x {item}."),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 });
                 true
             }

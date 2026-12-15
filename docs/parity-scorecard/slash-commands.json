@@ -546,11 +546,9 @@
   {
    "family": "slash-commands",
    "scenario": "/alliancecmd with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference executes the bare command silently in the solo outdoor fixture. Kuluu reports /alliancecmd as unsupported. Argument-bearing alliance actions need their own fixture.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -600,31 +598,25 @@
   {
    "family": "slash-commands",
    "scenario": "/invite with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Bare /invite in the solo outdoor fixture returns silently in the reference. Kuluu reports /invite as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/autogroup with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Bare /autogroup in the solo outdoor fixture returns silently in the reference. Kuluu reports /autogroup as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/recruit with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Bare /recruit in the solo outdoor fixture returns silently in the reference. Kuluu reports /recruit as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -640,11 +632,9 @@
   {
    "family": "slash-commands",
    "scenario": "/partyrequestcmd with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Bare /partyrequestcmd in the solo outdoor fixture returns silently in the reference. Kuluu reports /partyrequestcmd as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -1593,11 +1583,9 @@
   {
    "family": "slash-commands",
    "scenario": "/acmd with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare alliance alias is silent in the solo outdoor reference fixture. Kuluu reports /alliancecmd as unsupported. The positive add and breakup observations use two led parties.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -1611,11 +1599,9 @@
   {
    "family": "slash-commands",
    "scenario": "/ag with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare autogroup alias is silent in the solo outdoor reference fixture. Kuluu reports /autogroup as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -1667,11 +1653,9 @@
   {
    "family": "slash-commands",
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1767,11 +1751,9 @@
   {
    "family": "slash-commands",
    "scenario": "/inv, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare invite alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -1785,51 +1767,41 @@
   {
    "family": "slash-commands",
    "scenario": "/l2 hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 1 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1853,11 +1825,9 @@
   {
    "family": "slash-commands",
    "scenario": "/lsmes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1873,11 +1843,9 @@
   {
    "family": "slash-commands",
    "scenario": "/makeli2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1893,31 +1861,25 @@
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1975,11 +1937,9 @@
   {
    "family": "slash-commands",
    "scenario": "/prcmd, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare party-request alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {
@@ -1995,11 +1955,9 @@
   {
    "family": "slash-commands",
    "scenario": "/rec, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The bare recruiting alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
    "identity": "november"
   },
   {

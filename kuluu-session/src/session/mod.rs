@@ -1421,6 +1421,7 @@ async fn begin_server_event(
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
         return;
@@ -1535,6 +1536,7 @@ async fn begin_server_event(
                     },
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -1585,6 +1587,8 @@ struct CastInFlight {
 struct CastBar {
     name: String,
     total_ms: u32,
+    /// The spell record's own cast time; the reference refuses a second spell once it has passed.
+    record_ms: u32,
     started_at: Option<std::time::Instant>,
 }
 
@@ -1639,8 +1643,12 @@ fn apply_self_battle2_to_cast(
                     }
                 }
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
-                    end(false);
-                    clear = true;
+                    // The reference gauge outlasts the server's cast: keep the
+                    // gate and bar until the keepalive tick ends them.
+                    if !(started && now < c.lock_until) {
+                        end(false);
+                        clear = true;
+                    }
                 }
                 _ => {}
             }
@@ -2030,6 +2038,7 @@ fn zone_message_chat_line(
             ),
             server_ts: 0,
             relation: None,
+            result: None,
         };
     };
 
@@ -2081,6 +2090,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }
 }
 
@@ -2695,6 +2705,7 @@ fn emit_event_speech_to_chat(
             text: text.clone(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
 }
@@ -2831,6 +2842,7 @@ fn decode_chat_std(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     })
 }
 
@@ -3200,6 +3212,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             text: text.into(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
     *was = now_in_mog;

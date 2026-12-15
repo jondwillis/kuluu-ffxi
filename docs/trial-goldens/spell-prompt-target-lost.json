@@ -1,14 +1,16 @@
 {
  "name": "spell-prompt-target-lost",
  "specs": [
-  "menu"
+  "menu_stack.open",
+  "menu_stack.top.title"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "menu migrated to menu_stack: reference window name magic is the Magic list; Kuluu publishes menu_stack.",
  "recorded_at": 1797128945,
  "ref": {
-  "menu": "magic"
+  "menu_stack.open": true,
+  "menu_stack.top.title": "Magic"
  },
  "ref_missing": []
 }

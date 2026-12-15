@@ -1,14 +1,16 @@
 {
  "name": "ability-prompt-target-lost",
  "specs": [
-  "menu"
+  "menu_stack.open",
+  "menu_stack.top.title"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "menu migrated to menu_stack: reference window name ability is the Abilities list; Kuluu publishes menu_stack.",
  "recorded_at": 1797131621,
  "ref": {
-  "menu": "ability"
+  "menu_stack.open": true,
+  "menu_stack.top.title": "Abilities"
  },
  "ref_missing": []
 }

@@ -1936,6 +1936,7 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
         bar: Some(CastBar {
             name: "Poison".into(),
             total_ms,
+            record_ms: total_ms,
             started_at: None,
         }),
     })
@@ -2080,7 +2081,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     assert!(cast.is_none(), "an interrupt clears the in-flight action");
 }
 
-/// MagicFinish ends the bar instead of leaving it to the optimistic lock timer.
+/// MagicFinish ends the bar once the gauge length has passed.
 #[test]
 fn self_cast_bar_ends_on_magic_finish() {
     const CAWH: u32 = 0x68776163;
@@ -2094,6 +2095,17 @@ fn self_cast_bar_ends_on_magic_finish() {
         &tx,
     );
     let _started = rx.try_recv().expect("start");
+    apply_self_battle2_to_cast(
+        0xCAFE,
+        &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+        &mut cast,
+        &tx,
+    );
+    assert!(
+        rx.try_recv().is_err() && cast.is_some(),
+        "a finish inside the gauge leaves the bar to the lock timer"
+    );
+    cast.as_mut().unwrap().lock_until = std::time::Instant::now();
     apply_self_battle2_to_cast(
         0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
@@ -2148,6 +2160,7 @@ fn self_cast_bar_ignores_unknown_start_routines() {
             AgentEvent::SelfCastStarted { .. }
         ));
         assert!(cast.as_ref().unwrap().lock_until > original_lock);
+        cast.as_mut().unwrap().lock_until = std::time::Instant::now();
         apply_self_battle2_to_cast(
             0xCAFE,
             &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
@@ -4178,6 +4191,74 @@ fn battle2_magic_damage_substitutes_spell_from_cmd_arg() {
         "expected casts/Fire/87 in: {}",
         l.text
     );
+}
+
+/// A finish packet with one magic-damage result on each of `targets`, or a start packet with
+/// msg 327 when `category` is 8.
+fn battle2_results_body(category: u8, message: u16, targets: &[u32]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFE, 32);
+    w.write(targets.len() as u64, 6);
+    w.write(0, 4);
+    w.write(u64::from(category), 4);
+    w.write(144, 32);
+    w.write(0, 32);
+    for &target in targets {
+        w.write(u64::from(target), 32);
+        w.write(1, 4);
+        w.write(0, 3);
+        w.write(0, 2);
+        w.write(0, 12);
+        w.write(0, 5);
+        w.write(0, 5);
+        w.write(87, 17);
+        w.write(u64::from(message), 10);
+        w.write(0, 31);
+        w.write(0, 1);
+        w.write(0, 1);
+    }
+    w.into_bytes()
+}
+
+// The viewer holds a finish packet's lines until the caster's routine reaches each result,
+// so every finish line names its packet and result; a start line prints on arrival.
+#[test]
+fn battle2_finish_lines_carry_their_action_and_result_index() {
+    use std::collections::HashMap;
+    let mut cache = HashMap::new();
+    cache.insert(0xCAFEu32, "Daisy".to_string());
+    cache.insert(0xBEEFu32, "Mandragora".to_string());
+    cache.insert(0xBEEEu32, "Hare".to_string());
+
+    let lines = decode_battle2_action(
+        &battle2_results_body(4, 2, &[0xBEEF, 0xBEEE]),
+        &cache,
+        &HashMap::new(),
+    );
+    let tags: Vec<_> = lines.iter().map(|l| l.result.unwrap()).collect();
+    assert_eq!(tags.len(), 2, "{lines:?}");
+    assert_eq!(
+        tags.iter()
+            .map(|t| (t.actor_id, t.target_id, t.action_kind, t.index))
+            .collect::<Vec<_>>(),
+        vec![(0xCAFE, 0xBEEF, 4, 0), (0xCAFE, 0xBEEE, 4, 1)]
+    );
+    assert_eq!(tags[0].action, tags[1].action);
+
+    let again = decode_battle2_action(
+        &battle2_results_body(4, 2, &[0xBEEF]),
+        &cache,
+        &HashMap::new(),
+    );
+    assert_ne!(again[0].result.unwrap().action, tags[0].action);
+
+    let start = decode_battle2_action(
+        &battle2_results_body(8, 327, &[0xBEEF]),
+        &cache,
+        &HashMap::new(),
+    );
+    assert!(!start.is_empty());
+    assert!(start.iter().all(|l| l.result.is_none()), "{start:?}");
 }
 
 #[test]
