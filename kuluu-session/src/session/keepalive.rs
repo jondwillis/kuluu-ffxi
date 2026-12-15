@@ -513,6 +513,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestCurrencies { .. }
             | AgentCommand::ItemSearch { .. }
             | AgentCommand::RequestCharacterStatus
+            | AgentCommand::SpendMerit { .. }
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,
             AgentCommand::StyleLock { .. }

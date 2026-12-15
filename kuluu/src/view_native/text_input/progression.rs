@@ -2,14 +2,19 @@
 //! Points open: the Merit menu, its category lists, Mode Switch, and the job
 //! list of Job Points.
 //!
-//! The pages and counters come from the balances of s2c 0x063 types 2 and 5
-//! and from the held unlock key items. A page is published only while its
-//! unlock holds. The reference flows are in
-//! docs/merit-job-master-level-register-20261213.md and
-//! docs/merit-spend-observations-20261122.json.
+//! The pages and counters come from the balances of s2c 0x063 types 2 and 5,
+//! the merit levels of s2c 0x08C, and the held unlock key items. A page is
+//! published only while its unlock holds. The reference flows are in
+//! docs/merit-job-master-level-register-20261213.md,
+//! docs/merit-spend-observations-20261122.json and
+//! docs/merit-spend-packets-20261214.md.
 //!
-//! Not yet driven: per-merit levels (s2c 0x08C), the Raise and Lower
-//! requests, other merit categories, and the job point category pages.
+//! Inside the Mog House, Enter on an HP/MP merit opens Raise and Lower. Each
+//! asks twice, first in a vertical Commands list and then in the shared
+//! Yes | No window, and only the second Yes sends c2s 0x0BE. The server
+//! answers with the new level and balance; Lower refunds nothing.
+//!
+//! Not yet driven: other merit categories and the job point category pages.
 
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{
@@ -19,12 +24,15 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::progression_panel::ProgressionPanelView;
 use kuluu_render::hud::status_panel::{job_points_open, merit_points_open};
-use kuluu_render::{InputMode, MenuKind, SceneState};
+use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
+use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
+use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use crate::view_native::input::CommandTx;
 use crate::view_native::AppPhase;
 
 const OWNER: MenuProviderId = MenuProviderId("native-progression");
@@ -34,9 +42,6 @@ pub const MERIT_CATEGORIES: MenuPageId = MenuPageId(2);
 pub const MERIT_HP_MP: MenuPageId = MenuPageId(3);
 pub const MODE_SWITCH: MenuPageId = MenuPageId(4);
 pub const JOB_LIST: MenuPageId = MenuPageId(5);
-
-/// An adjustment row of a merit category. Enter raises it.
-const RAISE: MenuActionId = MenuActionId(1);
 
 /// The category rows before the per-job rows.
 const CATEGORY_NAMES: [&str; 6] = [
@@ -72,15 +77,194 @@ const LIMIT_HELP: &str =
 
 const HP_MP_CATEGORY_HELP: &str = "Adjust your maximum HP and MP.";
 
-/// The merit rows of the HP/MP category with the reference description.
-const HP_MP_ROWS: [(&str, &str); 3] = [
-    ("Max HP", "Adjust your maximum HP by 10 points."),
-    ("Max MP", "Adjust your maximum MP by 10 points."),
+/// The merit rows of the HP/MP category: the s2c 0x08C merit id, the name,
+/// and the reference description.
+const HP_MP_ROWS: [(u16, &str, &str); 3] = [
+    (0x40, "Max HP", "Adjust your maximum HP by 10 points."),
+    (0x42, "Max MP", "Adjust your maximum MP by 10 points."),
     (
+        0x44,
         "Maximum Merit Points",
         "Adjust the maximum merit points you can hold.",
     ),
 ];
+
+const RAISE_HELP: &str = "Use merit points to raise various skills and attributes.";
+/// The reference text has no final period.
+const LOWER_HELP: &str =
+    "Lower previously raised skills and attributes. Merit points will not be reimbursed";
+
+/// A merit Raise or Lower.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Spend {
+    Raise,
+    Lower,
+}
+
+impl Spend {
+    const ALL: [Self; 2] = [Self::Raise, Self::Lower];
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Raise => "Raise",
+            Self::Lower => "Lower",
+        }
+    }
+
+    fn help(self) -> &'static str {
+        match self {
+            Self::Raise => RAISE_HELP,
+            Self::Lower => LOWER_HELP,
+        }
+    }
+
+    fn index(self) -> u64 {
+        match self {
+            Self::Raise => 0,
+            Self::Lower => 1,
+        }
+    }
+}
+
+/// The pages above the HP/MP list for one merit row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SpendPage {
+    /// Raise and Lower, at the top right in place of the Merit menu.
+    Choice(usize),
+    /// The first question: a vertical Commands Yes/No.
+    Confirm(usize, Spend),
+    /// The second question, in the shared Yes | No window.
+    Prompt(usize, Spend),
+}
+
+impl SpendPage {
+    fn id(self) -> MenuPageId {
+        let (kind, row, spend) = match self {
+            Self::Choice(row) => (1, row, 0),
+            Self::Confirm(row, spend) => (2, row, spend.index()),
+            Self::Prompt(row, spend) => (3, row, spend.index()),
+        };
+        MenuPageId(kind * 100 + row as u64 * 2 + spend)
+    }
+
+    fn all() -> impl Iterator<Item = Self> {
+        (0..HP_MP_ROWS.len()).flat_map(|row| {
+            std::iter::once(Self::Choice(row)).chain(
+                Spend::ALL
+                    .into_iter()
+                    .flat_map(move |spend| [Self::Confirm(row, spend), Self::Prompt(row, spend)]),
+            )
+        })
+    }
+
+    fn of(page: MenuPageId) -> Option<Self> {
+        Self::all().find(|spend| spend.id() == page)
+    }
+
+    fn kind(self) -> MenuKind {
+        MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page: self.id(),
+        }
+    }
+}
+
+/// The domain actions of the merit rows and their spend pages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MeritAction {
+    /// Enter on an HP/MP merit row.
+    Select(usize),
+    /// Raise or Lower on the Choice page.
+    Ask(usize, Spend),
+    ConfirmYes(usize, Spend),
+    ConfirmNo(usize, Spend),
+    PromptYes(usize, Spend),
+    PromptNo(usize, Spend),
+}
+
+impl MeritAction {
+    fn id(self) -> MenuActionId {
+        let (kind, row, spend) = match self {
+            Self::Select(row) => (1, row, 0),
+            Self::Ask(row, spend) => (2, row, spend.index()),
+            Self::ConfirmYes(row, spend) => (3, row, spend.index()),
+            Self::ConfirmNo(row, spend) => (4, row, spend.index()),
+            Self::PromptYes(row, spend) => (5, row, spend.index()),
+            Self::PromptNo(row, spend) => (6, row, spend.index()),
+        };
+        MenuActionId(kind * 100 + row as u64 * 2 + spend)
+    }
+
+    fn of(id: MenuActionId) -> Option<Self> {
+        (0..HP_MP_ROWS.len())
+            .flat_map(|row| {
+                std::iter::once(Self::Select(row)).chain(Spend::ALL.into_iter().flat_map(
+                    move |spend| {
+                        [
+                            Self::Ask(row, spend),
+                            Self::ConfirmYes(row, spend),
+                            Self::ConfirmNo(row, spend),
+                            Self::PromptYes(row, spend),
+                            Self::PromptNo(row, spend),
+                        ]
+                    },
+                ))
+            })
+            .find(|action| action.id() == id)
+    }
+}
+
+/// One merit's level and next cost against the held balance. A merit with
+/// no s2c 0x08C entry has cost 0 and allows neither Raise nor Lower.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct MeritState {
+    level: u8,
+    next_cost: u8,
+    balance: u8,
+}
+
+impl MeritState {
+    fn of(snap: &SceneSnapshot, row: usize) -> Self {
+        let level = HP_MP_ROWS
+            .get(row)
+            .and_then(|(id, ..)| snap.progression.merit_level(*id))
+            .copied()
+            .unwrap_or_default();
+        Self {
+            level: level.level,
+            next_cost: level.next_cost,
+            balance: snap.progression.merit.unwrap_or_default().merit_points,
+        }
+    }
+
+    /// Raise needs the next cost in hand. Lower needs a raised level.
+    fn allows(self, spend: Spend) -> bool {
+        match spend {
+            Spend::Raise => self.next_cost > 0 && self.balance >= self.next_cost,
+            Spend::Lower => self.level > 0,
+        }
+    }
+}
+
+/// The second question. The reference showed a cost of 1; the plural for a
+/// larger cost is not yet observed.
+fn question(row: usize, spend: Spend, cost: u8) -> String {
+    let name = HP_MP_ROWS[row.min(HP_MP_ROWS.len() - 1)].1;
+    match spend {
+        Spend::Raise => {
+            let points = if cost == 1 { "point" } else { "points" };
+            format!("Use {cost} merit {points} to raise your \"{name}\" by one level?")
+        }
+        Spend::Lower => format!(
+            "Lower your \"{name}\" by one level? The point(s) used to raise it will not be \
+             reimbursed."
+        ),
+    }
+}
+
+fn is_own_question(text: &str) -> bool {
+    (text.starts_with("Use ") && text.contains(" merit point")) || text.starts_with("Lower your \"")
+}
 
 pub struct ProgressionMenuPlugin;
 
@@ -100,6 +284,7 @@ impl Plugin for ProgressionMenuPlugin {
                     publish.in_set(MenuNavigationSet::Providers),
                     apply_actions.in_set(NativeProviderMenuSet::Effects),
                     update_panel.after(NativeProviderMenuSet::Effects),
+                    publish_prompt.after(NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -211,13 +396,13 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     let hp_mp = HP_MP_ROWS
         .iter()
         .enumerate()
-        .map(|(i, (name, _))| {
+        .map(|(i, (_, name, _))| {
             row(
                 200 + i as u64,
                 *name,
                 CATEGORY_HELP,
                 true,
-                MenuRowAction::Domain(RAISE),
+                MenuRowAction::Domain(MeritAction::Select(i).id()),
             )
         })
         .collect();
@@ -242,6 +427,72 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
     ]
 }
 
+/// Raise/Lower and its two questions for each HP/MP merit. `prompt_drawn`
+/// tells that the shared Yes | No window draws the second question. Its page
+/// is then feature-owned with a blank title, which leaves the help bar empty
+/// as in the reference.
+fn spend_pages(snap: &SceneSnapshot, prompt_drawn: bool) -> Vec<(MenuPageId, MenuPageContent)> {
+    let mut pages = Vec::new();
+    for merit in 0..HP_MP_ROWS.len() {
+        let state = MeritState::of(snap, merit);
+        let choices = Spend::ALL
+            .into_iter()
+            .map(|spend| {
+                row(
+                    spend.index() + 1,
+                    spend.label(),
+                    spend.help(),
+                    state.allows(spend),
+                    MenuRowAction::Domain(MeritAction::Ask(merit, spend).id()),
+                )
+            })
+            .collect();
+        pages.push((SpendPage::Choice(merit).id(), page("", choices)));
+        for spend in Spend::ALL {
+            let answers = |yes: MeritAction, no: MeritAction, help: &str| {
+                vec![
+                    row(1, "Yes", help, true, MenuRowAction::Domain(yes.id())),
+                    row(2, "No", help, true, MenuRowAction::Domain(no.id())),
+                ]
+            };
+            let confirm = MenuPageContent {
+                vertical: MenuVerticalPolicy::Wrap,
+                ..page(
+                    "Commands",
+                    answers(
+                        MeritAction::ConfirmYes(merit, spend),
+                        MeritAction::ConfirmNo(merit, spend),
+                        spend.help(),
+                    ),
+                )
+            };
+            pages.push((SpendPage::Confirm(merit, spend).id(), confirm));
+            let rows = answers(
+                MeritAction::PromptYes(merit, spend),
+                MeritAction::PromptNo(merit, spend),
+                "",
+            );
+            let prompt = if prompt_drawn {
+                MenuPageContent {
+                    vertical: MenuVerticalPolicy::SideBySide,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                    ..page("", rows)
+                }
+            } else {
+                MenuPageContent {
+                    vertical: MenuVerticalPolicy::Wrap,
+                    ..page(&question(merit, spend, state.next_cost), rows)
+                }
+            };
+            pages.push((SpendPage::Prompt(merit, spend).id(), prompt));
+        }
+    }
+    pages
+}
+
 /// The job list of Job Points. A job below the Job Point level is dim.
 fn job_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
     let rows = (1..=JOB_COUNT)
@@ -261,6 +512,7 @@ fn job_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
+    prompt: Option<Res<YesNoPrompt>>,
     mut providers: ResMut<MenuProviders>,
 ) {
     let Some(snap) = scene
@@ -274,19 +526,21 @@ fn publish(
     let mut pages = Vec::new();
     if merit_points_open(snap) {
         pages.extend(merit_pages());
+        pages.extend(spend_pages(snap, prompt.is_some()));
     }
     if job_points_open(snap) {
         pages.extend(job_pages(snap));
     }
     // An unchanged page keeps its key; clearing the route each frame gave every
     // page a new key and respawned the open list before it was drawn.
-    for id in [
+    let ids = [
         MERIT_MENU,
         MERIT_CATEGORIES,
         MERIT_HP_MP,
         MODE_SWITCH,
         JOB_LIST,
-    ] {
+    ];
+    for id in ids.into_iter().chain(SpendPage::all().map(SpendPage::id)) {
         if !pages.iter().any(|(page, _)| *page == id) {
             providers.clear_page(MenuRoute::Progression, id);
         }
@@ -298,29 +552,147 @@ fn publish(
     }
 }
 
-/// Enter on a merit row outside the Mog House prints the refusal. Inside
-/// it the Raise request is not yet sent.
+/// What one merit action asks of the world beyond the menu stack.
+#[derive(Debug, PartialEq)]
+enum Effect {
+    None,
+    /// Enter on a merit row outside the Mog House.
+    Refuse,
+    Send(AgentCommand),
+}
+
+/// Applies one merit action to the menu stack.
+fn step(stack: &mut MenuStack, action: MeritAction, snap: &SceneSnapshot) -> Effect {
+    let open = |stack: &mut MenuStack, page: SpendPage, cursor: usize| {
+        stack.push(page.kind());
+        if let Some(level) = stack.current_mut() {
+            level.cursor = cursor;
+        }
+    };
+    match action {
+        MeritAction::Select(_) if !snap.self_in_mog_house() => return Effect::Refuse,
+        // A merit with neither action open does not open the menu.
+        MeritAction::Select(merit) => {
+            let state = MeritState::of(snap, merit);
+            if Spend::ALL.into_iter().any(|spend| state.allows(spend)) {
+                open(stack, SpendPage::Choice(merit), 0);
+            }
+        }
+        // Each question opens on No.
+        MeritAction::Ask(merit, spend) => open(stack, SpendPage::Confirm(merit, spend), 1),
+        MeritAction::ConfirmYes(merit, spend) => {
+            stack.pop();
+            open(stack, SpendPage::Prompt(merit, spend), 1);
+        }
+        MeritAction::ConfirmNo(..) => {
+            stack.pop();
+        }
+        MeritAction::PromptYes(merit, spend) => {
+            return_to_list(stack);
+            return Effect::Send(AgentCommand::SpendMerit {
+                merit_id: HP_MP_ROWS[merit].0,
+                raise: spend == Spend::Raise,
+            });
+        }
+        MeritAction::PromptNo(..) => return_to_list(stack),
+    }
+    Effect::None
+}
+
+/// Closes the spend pages above the merit list. The list keeps its cursor.
+fn return_to_list(stack: &mut MenuStack) {
+    while stack.current().is_some_and(|level| match level.kind {
+        MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page,
+        } => SpendPage::of(page).is_some(),
+        _ => false,
+    }) {
+        if !stack.pop() {
+            break;
+        }
+    }
+}
+
 fn apply_actions(
     mut actions: MessageReader<ProviderMenuAction>,
     providers: Res<MenuProviders>,
     scene: Option<Res<SceneState>>,
+    command: Option<Res<CommandTx>>,
+    mut mode: Option<ResMut<InputMode>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     for action in actions.read() {
         if action.selection.projection.route != MenuRoute::Progression
-            || action.action != RAISE
             || providers.resolve(action.selection).is_err()
         {
             continue;
         }
-        let inside = scene
-            .as_deref()
-            .is_some_and(|scene| scene.snapshot.self_in_mog_house());
-        if !inside {
-            feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                MessageResource::Errors,
-                OUTSIDE_MOG_HOUSE,
-            )));
+        let (Some(merit_action), Some(scene), Some(InputMode::Menu(stack))) = (
+            MeritAction::of(action.action),
+            scene.as_deref(),
+            mode.as_deref_mut(),
+        ) else {
+            continue;
+        };
+        match step(stack, merit_action, &scene.snapshot) {
+            Effect::None => {}
+            Effect::Refuse => {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    OUTSIDE_MOG_HOUSE,
+                )));
+            }
+            Effect::Send(request) => {
+                if let Some(command) = command.as_deref() {
+                    let _ = command.0.try_send(request);
+                }
+            }
+        }
+    }
+}
+
+/// Shows the open second question in the shared Yes | No window.
+fn publish_prompt(
+    mode: Option<Res<InputMode>>,
+    scene: Option<Res<SceneState>>,
+    prompt: Option<ResMut<YesNoPrompt>>,
+) {
+    let Some(mut prompt) = prompt else {
+        return;
+    };
+    let want = mode.as_deref().and_then(|mode| {
+        let InputMode::Menu(stack) = mode else {
+            return None;
+        };
+        let level = stack.current()?;
+        let MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page,
+        } = level.kind
+        else {
+            return None;
+        };
+        let SpendPage::Prompt(merit, spend) = SpendPage::of(page)? else {
+            return None;
+        };
+        let state = MeritState::of(&scene.as_deref()?.snapshot, merit);
+        Some((question(merit, spend, state.next_cost), level.cursor.min(1)))
+    });
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| is_own_question(text))
+            {
+                prompt.0 = None;
+            }
         }
     }
 }
@@ -349,7 +721,7 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
         },
         MERIT_CATEGORIES | MERIT_HP_MP => {
             let description = if page == MERIT_HP_MP {
-                let (name, help) = HP_MP_ROWS[cursor.min(HP_MP_ROWS.len() - 1)];
+                let (_, name, help) = HP_MP_ROWS[cursor.min(HP_MP_ROWS.len() - 1)];
                 vec![name.to_owned(), help.to_owned()]
             } else if cursor == 0 {
                 vec![
@@ -363,20 +735,35 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                     |name| (*name).to_owned(),
                 )]
             };
+            let states: Vec<_> = (0..HP_MP_ROWS.len())
+                .map(|merit| MeritState::of(snap, merit))
+                .collect();
+            let combo: u32 = states.iter().map(|state| u32::from(state.level)).sum();
+            let (values, dim_values) = if page == MERIT_HP_MP {
+                states
+                    .iter()
+                    .map(|state| {
+                        (
+                            format!("{}  NEXT {} P", state.level, state.next_cost),
+                            state.next_cost > state.balance,
+                        )
+                    })
+                    .unzip()
+            } else {
+                (Vec::new(), Vec::new())
+            };
             ProgressionPanelView {
                 counters: vec![
                     counter("Merit Points", format!("{} P", merit.merit_points)),
-                    counter("Combo Total/Max", format!("0/{COMBO_MAX}")),
+                    counter("Combo Total/Max", format!("{combo}/{COMBO_MAX}")),
                 ],
                 description,
                 list: true,
                 menu: vec!["Categories".to_owned(), "Mode Switch".to_owned()],
                 menu_cursor: 0,
-                values: if page == MERIT_HP_MP {
-                    vec!["0".to_owned(); HP_MP_ROWS.len()]
-                } else {
-                    Vec::new()
-                },
+                values,
+                dim_values,
+                levels_above: 0,
             }
         }
         JOB_LIST => {
@@ -419,31 +806,42 @@ fn update_panel(
     scene: Option<Res<SceneState>>,
     mut panel: ResMut<ProgressionPanelView>,
 ) {
-    let open = mode.as_deref().and_then(|mode| {
-        let InputMode::Menu(stack) = mode else {
-            return None;
-        };
-        let level = stack.current()?;
-        match level.kind {
-            MenuKind::Provided {
-                route: MenuRoute::Progression,
-                page,
-            } => Some((page, level.cursor)),
-            _ => None,
-        }
-    });
-    let next = match (open, scene.as_deref()) {
-        (Some((page, cursor)), Some(scene)) => panel_for(&scene.snapshot, page, cursor),
+    let next = match (mode.as_deref(), scene.as_deref()) {
+        (Some(InputMode::Menu(stack)), Some(scene)) => panel_under(stack, &scene.snapshot),
         _ => ProgressionPanelView::default(),
     };
     panel.set_if_neq(next);
+}
+
+/// The panel of the top Progression page. Spend pages above the merit list
+/// keep the list drawn and take the place of its Merit menu.
+fn panel_under(stack: &MenuStack, snap: &SceneSnapshot) -> ProgressionPanelView {
+    for (above, level) in stack.levels.iter().rev().enumerate() {
+        let MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page,
+        } = level.kind
+        else {
+            break;
+        };
+        if SpendPage::of(page).is_some() {
+            continue;
+        }
+        let mut panel = panel_for(snap, page, level.cursor);
+        if above > 0 {
+            panel.menu.clear();
+            panel.levels_above = above;
+        }
+        return panel;
+    }
+    ProgressionPanelView::default()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use kuluu_render::hud::status_panel::{KEY_ITEM_JOB_BREAKER, KEY_ITEM_LIMIT_BREAKER};
-    use kuluu_snapshot::{JobPointBalance, JobPointValues, MeritValues};
+    use kuluu_snapshot::{JobPointBalance, JobPointValues, MeritLevel, MeritValues};
 
     fn snap() -> SceneSnapshot {
         let mut snap = SceneSnapshot {
@@ -581,6 +979,206 @@ mod tests {
             assert_eq!(panel.menu_cursor, 0);
         }
         assert!(panel_for(&snap(), JOB_LIST, 0).menu.is_empty());
+    }
+
+    /// Inside the Mog House with Max HP at `level` and `balance` merit points.
+    fn spend_snap(level: u8, next_cost: u8, balance: u8) -> SceneSnapshot {
+        let mut snap = snap();
+        snap.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 0,
+            sub_map: 0,
+        });
+        snap.progression.merit.as_mut().unwrap().merit_points = balance;
+        for (id, ..) in HP_MP_ROWS {
+            snap.progression.set_merit_level(MeritLevel {
+                id,
+                next_cost: 1,
+                level: 0,
+            });
+        }
+        snap.progression.set_merit_level(MeritLevel {
+            id: 0x40,
+            next_cost,
+            level,
+        });
+        snap
+    }
+
+    fn list_stack() -> MenuStack {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page: MERIT_HP_MP,
+        });
+        stack
+    }
+
+    fn top(stack: &MenuStack) -> (Option<SpendPage>, usize) {
+        let level = stack.current().unwrap();
+        let MenuKind::Provided { page, .. } = level.kind else {
+            panic!("not a provided page");
+        };
+        (SpendPage::of(page), level.cursor)
+    }
+
+    #[test]
+    fn raise_asks_twice_and_sends_only_after_the_second_yes() {
+        let snap = spend_snap(0, 1, 30);
+        let mut stack = list_stack();
+        stack.current_mut().unwrap().cursor = 0;
+        let raise = Spend::Raise;
+        assert_eq!(
+            step(&mut stack, MeritAction::Select(0), &snap),
+            Effect::None
+        );
+        assert_eq!(top(&stack), (Some(SpendPage::Choice(0)), 0));
+        assert_eq!(
+            step(&mut stack, MeritAction::Ask(0, raise), &snap),
+            Effect::None
+        );
+        assert_eq!(top(&stack), (Some(SpendPage::Confirm(0, raise)), 1));
+        assert_eq!(
+            step(&mut stack, MeritAction::ConfirmYes(0, raise), &snap),
+            Effect::None
+        );
+        assert_eq!(top(&stack), (Some(SpendPage::Prompt(0, raise)), 1));
+        assert_eq!(
+            stack.levels.len(),
+            4,
+            "the second question replaces the first"
+        );
+        assert_eq!(
+            step(&mut stack, MeritAction::PromptYes(0, raise), &snap),
+            Effect::Send(AgentCommand::SpendMerit {
+                merit_id: 0x40,
+                raise: true
+            })
+        );
+        assert_eq!(top(&stack), (None, 0), "back on the merit list");
+    }
+
+    #[test]
+    fn no_answers_close_without_a_request() {
+        let snap = spend_snap(1, 2, 30);
+        let mut stack = list_stack();
+        let lower = Spend::Lower;
+        step(&mut stack, MeritAction::Select(0), &snap);
+        step(&mut stack, MeritAction::Ask(0, lower), &snap);
+        assert_eq!(
+            step(&mut stack, MeritAction::ConfirmNo(0, lower), &snap),
+            Effect::None
+        );
+        assert_eq!(top(&stack).0, Some(SpendPage::Choice(0)));
+        step(&mut stack, MeritAction::Ask(0, lower), &snap);
+        step(&mut stack, MeritAction::ConfirmYes(0, lower), &snap);
+        assert_eq!(
+            step(&mut stack, MeritAction::PromptNo(0, lower), &snap),
+            Effect::None
+        );
+        assert_eq!(top(&stack).0, None);
+    }
+
+    #[test]
+    fn enter_outside_refuses_and_without_points_does_nothing() {
+        let mut snap = spend_snap(0, 1, 30);
+        snap.myroom = None;
+        let mut stack = list_stack();
+        assert_eq!(
+            step(&mut stack, MeritAction::Select(0), &snap),
+            Effect::Refuse
+        );
+        let snap = spend_snap(0, 1, 0);
+        assert_eq!(
+            step(&mut stack, MeritAction::Select(0), &snap),
+            Effect::None
+        );
+        assert_eq!(stack.levels.len(), 2, "no menu opens at 0 P on level 0");
+    }
+
+    #[test]
+    fn raise_dims_without_points_and_lower_dims_at_level_zero() {
+        let enabled = |snap: &SceneSnapshot| -> Vec<bool> {
+            let pages = spend_pages(snap, true);
+            let choice = &pages
+                .iter()
+                .find(|(id, _)| *id == SpendPage::Choice(0).id())
+                .unwrap()
+                .1;
+            choice.rows.iter().map(|row| row.enabled).collect()
+        };
+        assert_eq!(enabled(&spend_snap(0, 1, 30)), [true, false]);
+        assert_eq!(enabled(&spend_snap(1, 2, 0)), [false, true]);
+    }
+
+    #[test]
+    fn questions_and_help_match_the_reference_text() {
+        assert_eq!(
+            question(0, Spend::Raise, 1),
+            "Use 1 merit point to raise your \"Max HP\" by one level?"
+        );
+        assert_eq!(
+            question(0, Spend::Lower, 1),
+            "Lower your \"Max HP\" by one level? The point(s) used to raise it will not be \
+             reimbursed."
+        );
+        assert!(is_own_question(&question(1, Spend::Raise, 1)));
+        assert!(is_own_question(&question(1, Spend::Lower, 1)));
+        let pages = spend_pages(&spend_snap(0, 1, 30), true);
+        let confirm = &pages
+            .iter()
+            .find(|(id, _)| *id == SpendPage::Confirm(0, Spend::Lower).id())
+            .unwrap()
+            .1;
+        assert_eq!(confirm.title, "Commands");
+        assert_eq!(confirm.rows[0].help, LOWER_HELP);
+        let prompt = &pages
+            .iter()
+            .find(|(id, _)| *id == SpendPage::Prompt(0, Spend::Raise).id())
+            .unwrap()
+            .1;
+        assert!(prompt.title.is_empty() && prompt.rows[0].help.is_empty());
+    }
+
+    #[test]
+    fn page_and_action_ids_round_trip_without_collisions() {
+        let pages: Vec<_> = SpendPage::all().collect();
+        for page in &pages {
+            assert_eq!(SpendPage::of(page.id()), Some(*page));
+            assert!(![
+                MERIT_MENU,
+                MERIT_CATEGORIES,
+                MERIT_HP_MP,
+                MODE_SWITCH,
+                JOB_LIST
+            ]
+            .contains(&page.id()));
+        }
+        assert_eq!(pages.len(), HP_MP_ROWS.len() * 5);
+        let action = MeritAction::PromptNo(2, Spend::Lower);
+        assert_eq!(MeritAction::of(action.id()), Some(action));
+    }
+
+    #[test]
+    fn merit_values_show_level_and_cost_and_dim_past_the_balance() {
+        let panel = panel_for(&spend_snap(1, 2, 0), MERIT_HP_MP, 0);
+        assert_eq!(panel.values[0], "1  NEXT 2 P");
+        assert_eq!(panel.dim_values, [true, true, true]);
+        assert_eq!(panel.counters[1].1, "1/75");
+        let panel = panel_for(&spend_snap(0, 1, 30), MERIT_HP_MP, 0);
+        assert_eq!(panel.dim_values, [false, false, false]);
+    }
+
+    #[test]
+    fn spend_pages_keep_the_list_and_replace_the_merit_menu() {
+        let snap = spend_snap(0, 1, 30);
+        let mut stack = list_stack();
+        assert_eq!(panel_under(&stack, &snap).levels_above, 0);
+        step(&mut stack, MeritAction::Select(0), &snap);
+        step(&mut stack, MeritAction::Ask(0, Spend::Raise), &snap);
+        let panel = panel_under(&stack, &snap);
+        assert!(panel.list && panel.menu.is_empty());
+        assert_eq!(panel.levels_above, 2);
+        assert_eq!(panel.description[0], "Max HP");
     }
 
     #[test]

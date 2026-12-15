@@ -223,7 +223,8 @@ pub use self_chat::*;
 // v129: EventActorFlags.deferred_task and EventActorFlag::DeferredTask (0x7A case 4).
 // v130: ViewerEvent::EntityEmoted.event_actor - the event cue actor of an emote from 0x6E.
 // v131: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
-pub const PROTOCOL_VERSION: u32 = 131;
+// v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
+pub const PROTOCOL_VERSION: u32 = 132;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -4604,7 +4605,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 131;
+        const VERSION: u32 = 132;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5688,6 +5689,38 @@ pub struct ProgressionValues {
     pub merit: Option<MeritValues>,
     /// Indexed by job id; slot 0 is unused.
     pub job_points: Option<JobPointValues>,
+    /// The merits of s2c 0x08C in arrival order, one entry per merit id.
+    #[serde(default)]
+    pub merit_levels: Vec<MeritLevel>,
+}
+
+impl ProgressionValues {
+    /// Stores one merit's level and next cost. True when it changed.
+    pub fn set_merit_level(&mut self, next: MeritLevel) -> bool {
+        match self.merit_levels.iter_mut().find(|m| m.id == next.id) {
+            Some(held) if *held == next => false,
+            Some(held) => {
+                *held = next;
+                true
+            }
+            None => {
+                self.merit_levels.push(next);
+                true
+            }
+        }
+    }
+
+    pub fn merit_level(&self, id: u16) -> Option<&MeritLevel> {
+        self.merit_levels.iter().find(|m| m.id == id)
+    }
+}
+
+/// One merit of s2c 0x08C.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MeritLevel {
+    pub id: u16,
+    pub next_cost: u8,
+    pub level: u8,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

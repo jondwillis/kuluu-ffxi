@@ -7325,6 +7325,17 @@ fn unity_chat_setting_matches_the_reference_bytes() {
     }
 }
 
+/// The reference sent `be067d01 03012100 00000000` for Raise Max MP
+/// (docs/merit-spend-packets-20261214.md).
+#[test]
+fn merit_spend_matches_the_reference_bytes() {
+    let buf = build_subpacket_merit_spend(0x017d, 0x42, true);
+    assert_eq!(
+        buf,
+        [0xbe, 0x06, 0x7d, 0x01, 0x03, 0x01, 0x21, 0x00, 0, 0, 0, 0]
+    );
+}
+
 /// The reference sent `1c07d1030a00000000000100` for Cancel Request on the
 /// character with id 10 (kuluu-next-0v2r.5).
 #[test]

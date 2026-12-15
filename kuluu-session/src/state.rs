@@ -2465,6 +2465,7 @@ impl SessionState {
             | AgentEvent::UnityEvaluationReceived { .. }
             | AgentEvent::UnityRankingReceived { .. }
             | AgentEvent::MeritBalancesReceived { .. }
+            | AgentEvent::MeritLevelsReceived { .. }
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
@@ -2599,13 +2600,17 @@ pub enum AgentEvent {
     UnityRankingReceived {
         record: ffxi_proto::unity_info::RankingRecord,
     },
-    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     /// s2c 0x063 type 6: which map markers the character has registered.
     MapMarkerMasksReceived {
         words: [u32; ffxi_proto::map_marker_masks::MASK_WORDS],
     },
+    /// An s2c 0x063 type 2 block: the Limit Point and Merit Point balances.
     MeritBalancesReceived {
         merit: ffxi_proto::progression::MeritBalances,
+    },
+    /// An s2c 0x08C list: the level and next cost of some or all merits.
+    MeritLevelsReceived {
+        entries: Vec<ffxi_proto::progression::MeritEntry>,
     },
     /// An s2c 0x063 type 5 block: the Job Point balances of every job.
     JobPointBalancesReceived {
@@ -4272,6 +4277,13 @@ pub enum AgentCommand {
     /// Set the Unity chat setting (c2s 0x118). The server confirms through s2c 0x061.
     SetUnityChat {
         active: bool,
+    },
+
+    /// Raise or Lower one merit by a level (c2s 0x0BE). The server answers
+    /// with the new level in s2c 0x08C and the new balance in s2c 0x063.
+    SpendMerit {
+        merit_id: u16,
+        raise: bool,
     },
 
     /// Cancel the request to join the party of `target_id` (c2s 0x11C), from

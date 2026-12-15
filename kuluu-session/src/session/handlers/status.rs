@@ -10,6 +10,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::ROE_ACTIVELOG,
     s2c::CLISTATUS2,
     s2c::MISCDATA,
+    s2c::MERIT_LIST,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -98,6 +99,13 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::SkillsUpdated {
                     skill_base: cs.skill_base.to_vec(),
                 });
+            }
+        }
+        s2c::MERIT_LIST => {
+            if let Ok(entries) = ffxi_proto::progression::MeritEntry::decode_list(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MeritLevelsReceived { entries });
             }
         }
         s2c::MISCDATA => {

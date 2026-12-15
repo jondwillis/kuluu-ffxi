@@ -36,13 +36,17 @@ pub struct ProgressionPanelView {
     /// The page is a list the panel draws in the large left window, with the
     /// counters and description in boxes under it, instead of the sidebar.
     pub list: bool,
-    /// A value drawn at the right end of each list row. A row with the value
-    /// "0" is dim until the cursor reaches it.
+    /// A value drawn at the right end of each list row.
     pub values: Vec<String>,
+    /// The values drawn dim, by row. The row label keeps its color.
+    pub dim_values: Vec<bool>,
     /// The rows of the menu the list opened from, drawn at the top right
     /// while the list is open, and the row the list came from.
     pub menu: Vec<String>,
     pub menu_cursor: usize,
+    /// The menu levels open above the list, such as Raise/Lower and its
+    /// questions. The list stays drawn under them.
+    pub levels_above: usize,
 }
 
 impl ProgressionPanelView {
@@ -194,7 +198,8 @@ fn update_list(
             let InputMode::Menu(stack) = mode.as_deref()? else {
                 return None;
             };
-            let level = stack.current()?;
+            let depth = stack.levels.len().checked_sub(1 + view.levels_above)?;
+            let level = stack.levels.get(depth)?;
             let MenuKind::Provided {
                 route: MenuRoute::Progression,
                 page,
@@ -296,7 +301,12 @@ fn update_list(
                             let value = view.values.get(index);
                             let color = if index == key.cursor {
                                 CURSOR_ROW
-                            } else if !row.enabled || value.is_some_and(|value| value == "0") {
+                            } else if !row.enabled {
+                                DIM_ROW
+                            } else {
+                                theme::TEXT
+                            };
+                            let value_color = if view.dim_values.get(index) == Some(&true) {
                                 DIM_ROW
                             } else {
                                 theme::TEXT
@@ -319,7 +329,7 @@ fn update_list(
                                     line.spawn((
                                         Text::new(value.clone()),
                                         style::text_font(text_size::SMALL),
-                                        TextColor(color),
+                                        TextColor(value_color),
                                     ));
                                 }
                             });

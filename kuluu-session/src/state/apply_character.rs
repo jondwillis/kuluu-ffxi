@@ -92,6 +92,18 @@ impl SessionState {
                 self.progression.merit = next;
                 changed
             }
+            AgentEvent::MeritLevelsReceived { entries } => {
+                let mut changed = false;
+                for entry in entries {
+                    let next = kuluu_snapshot::MeritLevel {
+                        id: entry.id,
+                        next_cost: entry.next_cost,
+                        level: entry.level,
+                    };
+                    changed |= self.progression.set_merit_level(next);
+                }
+                changed
+            }
             AgentEvent::JobPointBalancesReceived { points } => {
                 let next = Some(kuluu_snapshot::JobPointValues {
                     access: points.access,
