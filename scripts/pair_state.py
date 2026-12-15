@@ -211,7 +211,7 @@ def ref_menu_stack(call, pin=None):
     """
     import reference_menu as rm
     try:
-        pin = pin or _default_menu_pin()
+        pin = pin or _default_menu_pin(call)
     except (OSError, KeyError, ValueError, rm.ReadbackError):
         name = (call("state", {}) or {}).get("menu")
         return menu_stack_of([_level(name)] if name else [])
@@ -226,7 +226,7 @@ def ref_color_editor(call, pin=None):
     """The reference Font Colors editor as {"focus", "rgb"}. Raises SceneUnavailable when unreadable."""
     import reference_menu as rm
     try:
-        pin = pin or _default_menu_pin()
+        pin = pin or _default_menu_pin(call)
         return rm.read_editor(lambda code: call("lua", {"code": code}), pin)
     except (rm.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference colour editor readback failed: {err}") from err
@@ -340,8 +340,8 @@ def ref_config(call, pin=None):
     import reference_readback as rb
     try:
         try:
-            pin = pin or _default_pin()
-        except (OSError, KeyError, ValueError):
+            pin = pin or _default_pin(call)
+        except (rb.ReadbackError, OSError, KeyError, ValueError):
             return {}
         reply = call("lua", {"code": rb.build_code(pin, CONFIG_IDS)})
         if isinstance(reply, str):
@@ -367,7 +367,7 @@ def ref_recasts(call, pin=None):
     """
     import reference_recast as rc
     try:
-        pin = pin or _default_recast_pin()
+        pin = pin or _default_recast_pin(call)
         return rc.recasts_of(call("lua", {"code": rc.build_code(pin)}), pin)
     except (rc.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference recast readback failed: {err}") from err
@@ -414,7 +414,7 @@ def _default_particle_pin(call=None):
 def ref_particles(call, section, pin=None):
     import reference_particle_census as pc
     try:
-        pin = pin or _default_particle_pin()
+        pin = pin or _default_particle_pin(call)
         reply = call("lua", {"code": pc.build_code(pin, section.directory)})
         rows = pc.census_of(reply, pin)["generators"]
     except (pc.ReadbackError, OSError, KeyError, ValueError, TypeError, AttributeError, IndexError) as err:
@@ -431,7 +431,7 @@ def ref_sun_screen(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         return rb.sun_screen_of(call("lua", {"code": rb.build_sun_code(pin)}), pin)
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference sun readback failed: {err}") from err
@@ -446,7 +446,7 @@ def ref_clock_hold(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         clock = rb.clock_of(call("lua", {"code": rb.build_clock_code(pin)}), pin)
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference clock readback failed: {err}") from err
@@ -464,7 +464,7 @@ def ref_env(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         wind = rb.wind_of(call("lua", {"code": rb.build_wind_code(pin)}), pin)
         weather = rb.weather_of(call("lua", {"code": rb.build_weather_code(pin)}), pin)
         return {"wind": wind, "weather": weather}
@@ -479,7 +479,7 @@ def ref_actors(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         return rb.actor_flags_of(call("lua", {"code": rb.build_actor_flags_code(pin)}), pin)
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference actor flags readback failed: {err}") from err
@@ -492,7 +492,7 @@ def ref_actor_pos(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         return rb.actor_pos_of(call("lua", {"code": rb.build_actor_pos_code(pin)}), pin)
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference actor position readback failed: {err}") from err
@@ -506,7 +506,7 @@ def ref_event_actors(call, pin=None):
     """
     import reference_readback as rb
     try:
-        pin = pin or _default_pin()
+        pin = pin or _default_pin(call)
         return rb.event_ae_of(call("lua", {"code": rb.build_event_ae_code(pin)}), pin)
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
         raise SceneUnavailable(f"reference event 0xAE readback failed: {err}") from err

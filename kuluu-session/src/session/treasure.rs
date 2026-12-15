@@ -300,8 +300,8 @@ pub(super) fn handle_trophy_list(
     if t.gold != 0 {
         // Unverified lead: the found-gil line names the player receiving the split share.
         // LSB never populates Gold (0x0d2_trophy_list.cpp leaves it 0 with a
-        // TODO) and announces gil through battle message 565 instead, so this
-        // arm is unverified-lead-only today.
+        // TODO) and announces gil through battle message 565 instead, so no
+        // LSB server reaches this arm today.
         let mut params = SysMesParams::default();
         params.strings[0] = Some(self_char_name);
         params.numbers[0] = t.gold as i64;

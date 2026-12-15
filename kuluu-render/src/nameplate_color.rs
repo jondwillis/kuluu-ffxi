@@ -289,8 +289,9 @@ const DEFAULT_ROW: [Color; NAME_COLOR_COUNT] = [
 pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoice {
     use NameColorChoice::Row;
     let flags = &entity.char_flags;
-    // Every flag below except `allegiance`, `charm`, `trust` and `pet` is only
-    // real on CHAR_PC. See `pc_flags_are_real`.
+    // Every flag below except `allegiance`, `charm`, `trust`, `pet` and `yell`
+    // is only real on CHAR_PC. `yell` is read on a monster, for a call for
+    // help. See `pc_flags_are_real`.
     let is_pc = pc_flags_are_real(entity.kind);
 
     if let Some(choice) = pre_claim_color(entity) {

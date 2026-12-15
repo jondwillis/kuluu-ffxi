@@ -9,7 +9,9 @@ A unit is the commits of one worker merge, or the commits that name one Bead, or
 The depth of a unit is `none`, `quick` or `deep`, by the rules in REVIEW.md.
 The ledger is read from the `review-ledger` branch (scripts/review_ledger.py) unless --ledger names a file.
 Without --base, the review starts after the newest `head` in the ledger.
+A unit that has a `quick` or `deep` row in the ledger is already reviewed, and the output leaves it out.
 Units that do not fit the remaining budget are `deferred`; deep units go first.
+Write a new `head` row only when no unit is deferred, so that deferred units stay in the next range.
 The output is one JSON object on standard output.
 """
 import argparse
@@ -125,6 +127,12 @@ def units(base, head):
     return result
 
 
+def reviewed(text):
+    """Keys of the units that have a quick or deep review row in the ledger."""
+    return {row["unit"] for row in review_ledger.rows(text)
+            if row.get("depth") in ("quick", "deep") and row.get("unit")}
+
+
 def spent(text, now):
     """Estimated spend today and in the last seven days, from the ledger text."""
     day = week = 0.0
@@ -168,13 +176,15 @@ def main():
         review_ledger.fetch()
         text = review_ledger.read()
     base = args.base or review_ledger.last_head(text)
-    found = units(base, args.head)
+    done = reviewed(text)
+    every = units(base, args.head)
+    found = [unit for unit in every if unit["key"] not in done]
     day, week = spent(text, now)
     left = budget(found, args.day_cap - day, args.week_cap - week)
     head = git("rev-parse", args.head).strip()
     json.dump({"base": base, "head": head, "spent_today_usd": round(day, 2),
                "spent_week_usd": round(week, 2), "budget_left_after_usd": round(left, 2),
-               "units": found}, sys.stdout, indent=1)
+               "already_reviewed": len(every) - len(found), "units": found}, sys.stdout, indent=1)
     print()
 
 

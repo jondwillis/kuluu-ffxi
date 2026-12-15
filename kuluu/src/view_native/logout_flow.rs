@@ -575,6 +575,9 @@ mod tests {
                     spawn_schedule: OnEnter(AppPhase::InGame),
                 });
             app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(std::time::Duration::ZERO);
+            app.world_mut()
                 .resource_mut::<NextState<AppPhase>>()
                 .set(AppPhase::InGame);
             app.update();
