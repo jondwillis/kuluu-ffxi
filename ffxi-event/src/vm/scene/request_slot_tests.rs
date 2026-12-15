@@ -265,3 +265,27 @@ fn a_task_cancelling_itself_finishes_its_update_and_is_not_restored() {
     assert_eq!(vm.step(), StepResult::Waiting);
     assert!(vm.take_cues().is_empty());
 }
+
+#[test]
+fn a_task_resetting_its_own_actor_resumes_at_offset_six_of_its_block() {
+    let mut task = vec![0x01, 16, 0, OP_END, OP_END, OP_END];
+    task.extend([
+        0x67,
+        0,
+        0,
+        0,
+        0,
+        OP_YIELD_FOREVER,
+        OP_END,
+        OP_END,
+        OP_END,
+        OP_END,
+    ]);
+    task.extend(cancel(FIRST, CANCEL_ALL_SUB, 0));
+    task.extend([0x68, OP_END]);
+    let mut vm = controller(vec![OP_YIELD_FOREVER], task);
+    assert!(vm.push_request(FIRST, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
+    assert!(slots(&vm).is_empty());
+}
