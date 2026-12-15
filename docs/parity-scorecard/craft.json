@@ -553,11 +553,10 @@
   {
    "family": "craft",
    "scenario": "Fishing: /logout during the wait is refused ('You cannot use that command at this time.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.86",
    "evidence": "docs/fishing-branches-paired-observations-20261202.json case C3; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses (pink, mode 123) and fishing ends normally; Kuluu sends the logout and returns to character select about 8 s later.",
+   "reason": "Kuluu (local server, Surveyfoun, Selbina bank445) refuses /logout in the fishing wait with the mode-123 line; status stays 56, no countdown, session stays. Stored reference frame rl_wait_l1.png.",
    "identity": "november"
   },
   {
