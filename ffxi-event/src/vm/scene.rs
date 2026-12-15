@@ -1675,7 +1675,10 @@ impl EventVm {
                 tag: self.byte_at(DEFER_TAG_OFS),
             })
         });
-        tracing::info!(target: "event_deferred", ?actor, ?result, "deferred task request");
+        if result != Some(DeferredTaskResult::Occupied) {
+            // An occupied record retries every update, so only the final answer logs.
+            tracing::info!(target: "event_deferred", ?actor, ?result, "deferred task request");
+        }
         if let (Some(actor), Some(DeferredTaskResult::Stored)) = (actor, result) {
             self.cues.push(EventCue::ActorFlag {
                 target: ActorLookup(actor),
