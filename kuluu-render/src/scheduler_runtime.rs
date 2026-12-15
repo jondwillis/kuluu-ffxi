@@ -2205,6 +2205,9 @@ enum PendingActionDispatch {
         /// The cue's wire actor when this dispatch is a motion the session's pending
         /// hold waits on; the miss paths report it done. `None` for emotes.
         cutscene_actor: Option<kuluu_snapshot::CutsceneActor>,
+        /// Whether each Motion stage fits one loop of its clip into the stage duration
+        /// ([`ActiveScheduler::fitting_motion_loops`]). True for emotes.
+        fit_motion: bool,
     },
     /// A Tpc routine (the LOADEXTSCHEDULER cue, ffxi-event/src/cue.rs): the routine's
     /// schedulers live in container A (the pending vec's file id); container B's clips join
@@ -2414,6 +2417,9 @@ fn apply_action_dispatch(
         .try_insert_if_new(ActionTarget(target_entity));
 }
 
+/// Queues an emote routine out of a cached emote file. Each Motion stage fits one loop of its
+/// clip into the stage duration, as the reference emote traces show
+/// (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json `paired_check`).
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_routine_dispatch(
     parsed: &ParsedActionDat,
@@ -2425,7 +2431,9 @@ fn apply_routine_dispatch(
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     commands: &mut Commands,
 ) -> bool {
-    let Some(mut active) = ActiveScheduler::from_main(&parsed.schedulers, routine) else {
+    let Some(mut active) = ActiveScheduler::from_main(&parsed.schedulers, routine)
+        .map(ActiveScheduler::fitting_motion_loops)
+    else {
         return false;
     };
     active.cutscene_motion_actor = cutscene_actor;
@@ -2944,6 +2952,7 @@ pub fn poll_action_dat_tasks(
                 routine,
                 duration,
                 cutscene_actor,
+                fit_motion,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
@@ -3007,6 +3016,9 @@ pub fn poll_action_dat_tasks(
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
+                if fit_motion {
+                    active = active.fitting_motion_loops();
+                }
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
                 active.assets = Some(Arc::clone(&parsed.assets));
                 if !active.stages.is_empty() {
@@ -4425,6 +4437,7 @@ pub fn dispatch_cutscene_motion(
                         routine: tag,
                         duration,
                         cutscene_actor: Some(actor),
+                        fit_motion: false,
                     },
                 );
             }
@@ -4507,6 +4520,7 @@ pub fn dispatch_cutscene_motion(
                                 routine: key,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: Some(actor),
+                                fit_motion: false,
                             },
                         );
                     }
@@ -4570,6 +4584,7 @@ pub fn dispatch_cutscene_motion(
                         routine: key,
                         duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                         cutscene_actor: Some(actor),
+                        fit_motion: false,
                     },
                 );
             }
@@ -6493,6 +6508,7 @@ pub fn dispatch_spell_effect_stages(
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         );
     }
@@ -6597,6 +6613,7 @@ pub fn dispatch_entity_emoted(
                                 routine,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: event_actor,
+                                fit_motion: true,
                             },
                         );
                         continue;
@@ -6646,6 +6663,7 @@ pub fn dispatch_level_up(
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         );
     }
@@ -7568,6 +7586,7 @@ mod tests {
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         ));
         app.update();

@@ -2354,12 +2354,10 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage that fits one loop of its primary clip into the stage duration.
     ///
-    /// The rate is the primary clip's length over the stage duration, and every layer shares
-    /// it. Each loop of the primary clip therefore lasts the stage duration. The reference
-    /// plays its fishing routines this way: `fhb0` (60 frames, stage 40 frames) at rate 1.5,
-    /// `fh10` (64 frames, stage 70) at 0.9143 and `fh00` (64 frames, stage 68) at 0.9412
-    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json
-    /// `motion_rates`). A non-positive duration or an unresolved clip keeps natural playback.
+    /// The rate is [`fitted_loop_rate`] of the primary clip, and every layer shares it. Each
+    /// loop of the primary clip therefore lasts the stage duration. The reference plays its
+    /// fishing and emote routines this way. A non-positive duration or an unresolved clip
+    /// keeps natural playback.
     pub fn begin_fitted_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
     }
@@ -2404,9 +2402,9 @@ impl FfxiRenderActor {
                     declared_span / authored_frames
                 })
             }
-            MotionTiming::FittedLoop if authored_frames > 0.0 => self
+            MotionTiming::FittedLoop => self
                 .primary_motion_clip(clip_id)
-                .map(|primary| primary.length_in_frames() / authored_frames),
+                .and_then(|primary| fitted_loop_rate(primary, motion.duration_frames)),
             _ => None,
         };
         // Every layer plays one loop at the shared rate before the overlay releases. A layer
@@ -2451,6 +2449,19 @@ impl FfxiRenderActor {
                 .min_by_key(|a| a.id.final_digit().unwrap_or(0))
         })
     }
+}
+
+/// The play rate that fits one loop of `clip` into a Motion stage of `stage_duration` routine
+/// units, or `None` for a non-positive duration.
+///
+/// The rate is the clip length, `(num_frames - 1) / key_frame_duration` skeleton frames, over
+/// half the stage duration. Reference motion traces show this rate for fishing stages
+/// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json `motion_rates`) and
+/// for Hume male emote stages (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json
+/// `paired_check`): `/doubt` plays the 76-frame `pok?` in a 110-unit stage at 1.3818.
+pub fn fitted_loop_rate(clip: &SkeletonAnimation, stage_duration: f32) -> Option<f32> {
+    let stage_frames = stage_duration * 0.5;
+    (stage_frames > 0.0).then(|| clip.length_in_frames() / stage_frames)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -16350,6 +16361,38 @@ mod pose_resolution_tests {
         let loops = loops_at(&mut natural, 121);
         assert_eq!(loops[40], Some(0), "natural loop lasts 60 frames");
         assert_eq!(loops[120], Some(2));
+    }
+
+    /// The fitted rate reproduces the reference emote rates from the Hume male emote stages
+    /// (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json `paired_check`).
+    /// Each case is the clip's frame count and key-frame duration, the stage duration, and the
+    /// rate the reference trace reports.
+    #[test]
+    fn fitted_loop_rate_matches_the_recorded_emote_rates() {
+        let clip = |num_frames, key_frame_duration| SkeletonAnimation {
+            id: DatId::from_str("pok0"),
+            num_joints: 0,
+            num_frames,
+            key_frame_duration,
+            key_frame_sets: HashMap::new(),
+            channel_markers: HashMap::new(),
+        };
+        for (emote, num_frames, key_frame_duration, stage, rate) in [
+            ("/doubt pok?", 39, 0.5, 110.0, 1.3818),
+            ("/poke pok?", 39, 0.5, 152.0, 1.0),
+            ("/huh why?", 41, 0.5, 152.0, 1.0526),
+            ("/sulk sig?", 41, 0.5, 180.0, 0.8889),
+            ("/shocked sur?", 36, 0.5, 140.0, 1.0),
+            ("/hurray ye6?", 56, 0.4, 274.0, 1.0036),
+        ] {
+            let fitted = fitted_loop_rate(&clip(num_frames, key_frame_duration), stage)
+                .unwrap_or_else(|| panic!("{emote}: a positive stage has a rate"));
+            assert!(
+                (fitted - rate).abs() < 5e-4,
+                "{emote}: fitted {fitted}, reference {rate}"
+            );
+        }
+        assert_eq!(fitted_loop_rate(&clip(39, 0.5), 0.0), None);
     }
 
     /// An item Motion stage with no authored duration keeps natural playback.
