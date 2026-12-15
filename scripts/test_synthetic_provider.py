@@ -275,6 +275,16 @@ class ZoneSelection(unittest.TestCase):
             self.assertEqual(provider.zone_command_lines(), [])
             self.assertNotIn('NOT IN', provider.zone_address_sql())
 
+    def test_lazy_starts_the_map_lazily_and_excludes_zones(self):
+        with mock.patch.dict(os.environ, {'XI_SURVEY_LAZY': '1'}), \
+                mock.patch.object(provider, 'STAGE', Path(tempfile.mkdtemp())):
+            os.environ.pop('XI_SURVEY_ZONES', None)
+            self.assertEqual(provider.zone_command_lines(), ['    command: ["/server/xi_map", "--lazy"]'])
+            self.assertNotIn('NOT IN', provider.zone_address_sql())
+            os.environ['XI_SURVEY_ZONES'] = '230'
+            with self.assertRaises(ValueError):
+                provider.zone_command_lines()
+
     def test_bad_zone_list_is_refused(self):
         for text in ('abc', '1,-2', '70000'):
             with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': text}):
