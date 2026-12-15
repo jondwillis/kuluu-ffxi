@@ -67,6 +67,13 @@ const DISPLAY_DEAD_OPCODE: u8 = 0x78;
 // VA 0x10058C72. That handler reads only the signed duration word `[record+6]`, scaled by the
 // routine's speed ratio, so the stage is complete at two dwords.
 pub const SHOT_DISSOLVE_OPCODE: u8 = 0x10;
+// FFXiMain.dll 30261102_0 handler VA 0x10058D94 (jump-table cell for `0x0E - 2` at 0x1005DC1C).
+// The handler reads the four colour bytes at +8 and the f32 zoom at +12. All 8553 shipped stages
+// are five dwords; the record contract names no field in the fifth
+// (docs/effect-stage-0x0e-research-implement-9e1d-r18-20261215.json `stage_record_contract`).
+pub const AFTERIMAGE_OPCODE: u8 = 0x0E;
+const AFTERIMAGE_ZOOM_OFFSET: usize = 12;
+const AFTERIMAGE_PAYLOAD_LEN: usize = AFTERIMAGE_ZOOM_OFFSET + 4;
 // FFXiMain.dll retail-2026-09 dispatches stages as `case = byte - 2` (`lea edx,[eax-2]` at RVA
 // 0x57FC9, jump table RVA 0x5DC1C); this byte's handler allocates its task at `0x80` bytes (RVA
 // 0x5B15B) and builds it at RVA 0x5F450. The operand comes from the shared stage reader at RVA
@@ -261,6 +268,53 @@ pub const ACTOR_FADE_NEUTRAL: [u8; 4] = [SCREEN_COLOR_UNIT; 4];
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScreenColor {
     pub rgba: [u8; 4],
+}
+
+/// A [`StageKind::AfterimageDrive`] target: the colour, strength and zoom of the afterimage
+/// pass.
+///
+/// The reference copies the four colour bytes into a D3DCOLOR without a swap, so byte +8 is
+/// drawn as blue and byte +10 as red. [`ScreenColor`] reads +8 as red, which is why this stage
+/// has its own type.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Afterimage {
+    /// Bytes +8..+11 in stage order: blue, green, red, then the strength A. Each colour
+    /// channel scales the previous frame by `byte / 128`; A 0 turns the pass off.
+    pub bgra: [u8; 4],
+    /// The history texture is sampled in the UV window `[1 - zoom, zoom]`. 1.0 is no zoom.
+    pub zoom: f32,
+}
+
+impl Afterimage {
+    /// The state with no afterimage: neutral colour, strength 0, no zoom.
+    pub const NONE: Self = Self {
+        bgra: [SCREEN_COLOR_UNIT, SCREEN_COLOR_UNIT, SCREEN_COLOR_UNIT, 0],
+        zoom: 1.0,
+    };
+
+    pub fn strength(self) -> u8 {
+        self.bgra[3]
+    }
+
+    /// Reads the target of an afterimage stage from its record, which [`StageKind::from_stage`]
+    /// admits only when it holds the zoom.
+    fn of_stage(kind: StageKind, record: &[u8]) -> Option<Self> {
+        if kind != StageKind::AfterimageDrive {
+            return None;
+        }
+        let dword = |off: usize| {
+            [
+                record[off],
+                record[off + 1],
+                record[off + 2],
+                record[off + 3],
+            ]
+        };
+        Some(Self {
+            bgra: dword(ID_OFFSET),
+            zoom: f32::from_le_bytes(dword(AFTERIMAGE_ZOOM_OFFSET)),
+        })
+    }
 }
 
 impl ScreenColor {
@@ -645,6 +699,10 @@ pub struct SchedulerStage {
     // is `NO_STAGE_ID` there for the same reason as a model transform.
     pub screen_color: Option<ScreenColor>,
 
+    /// `Some` exactly for [`StageKind::AfterimageDrive`]: the +8 and +12 dwords are colour and
+    /// zoom, so `id` is `NO_STAGE_ID` there.
+    pub afterimage: Option<Afterimage>,
+
     // `Some` exactly for the two actor-fade kinds, whose +8 dword is an RGBA destination rather
     // than a DatId (research/xim EffectRoutineParser.kt parseSection2); `id` is `NO_STAGE_ID` there.
     pub actor_fade: Option<[u8; 4]>,
@@ -760,6 +818,11 @@ pub enum StageKind {
     /// colour and clamps
     /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
     ScreenColorAdd,
+
+    /// Stage 0x0E: drive the global afterimage state to [`SchedulerStage::afterimage`] over
+    /// `duration_frames`, then latch there. While the strength is above zero, the pass draws
+    /// the previous displayed frame, tinted and zoomed, over the scene.
+    AfterimageDrive,
 
     SoundOnTarget,
 
@@ -1095,6 +1158,9 @@ impl StageKind {
             0x0B => Self::SoundOnTarget,
             0x0C if length_words * 4 >= MODEL_TRANSFORM_PAYLOAD_LEN => Self::ModelTranslation,
             0x0D if length_words * 4 >= MODEL_TRANSFORM_PAYLOAD_LEN => Self::ModelRotation,
+            AFTERIMAGE_OPCODE if length_words * 4 >= AFTERIMAGE_PAYLOAD_LEN => {
+                Self::AfterimageDrive
+            }
             0x0F => Self::ScreenColorDrive,
             SCREEN_COLOR_ADD_OPCODE => Self::ScreenColorAdd,
             0x27 if length_words * 4 >= FOLLOW_POINTS_PAYLOAD_LEN => Self::FollowPoints,
@@ -1356,6 +1422,7 @@ impl Scheduler {
                 let screen_color = payload
                     .filter(|_| kind.stages_screen_color())
                     .map(|rgba| ScreenColor { rgba });
+                let afterimage = Afterimage::of_stage(kind, &body[cursor..]);
                 // research/xim EffectRoutineParser.kt parseSection2 - the +8 dword of these
                 // kinds is a colour or a transition time, not a DatId.
                 let actor_fade = payload.filter(|_| {
@@ -1470,6 +1537,7 @@ impl Scheduler {
                 // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
                 let non_id_payload = model_transform.is_some()
                     || screen_color.is_some()
+                    || afterimage.is_some()
                     || actor_fade.is_some()
                     || idle_transition_time.is_some()
                     || model_visibility.is_some()
@@ -1531,6 +1599,7 @@ impl Scheduler {
                         }),
                         model_transform,
                         screen_color,
+                        afterimage,
                         actor_fade,
                         idle_transition_time,
                         flinch_duration,
@@ -3217,6 +3286,100 @@ mod tests {
             stage.id, NO_STAGE_ID,
             "the destination bytes must not be readable as a DatId"
         );
+    }
+
+    const AFTERIMAGE_STAGE_WORDS: u8 = (AFTERIMAGE_PAYLOAD_LEN / 4) as u8;
+
+    #[test]
+    fn afterimage_drive_keeps_its_colour_bytes_in_stage_order_and_its_zoom() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            AFTERIMAGE_OPCODE,
+            AFTERIMAGE_STAGE_WORDS,
+            15,
+            15,
+        ));
+        body.extend_from_slice(&[0x40, 0xA0, 0xC0, 0x30]);
+        body.extend_from_slice(&0.98f32.to_le_bytes());
+
+        let s = Scheduler::parse(*b"blon", &body).unwrap();
+        let stage = s.stages[0].stage;
+        assert_eq!(stage.kind, StageKind::AfterimageDrive);
+        assert_eq!(
+            stage.afterimage,
+            Some(Afterimage {
+                bgra: [0x40, 0xA0, 0xC0, 0x30],
+                zoom: 0.98,
+            })
+        );
+        assert_eq!(
+            stage.screen_color, None,
+            "byte +8 is blue, not ScreenColor red"
+        );
+        assert_eq!(stage.id, NO_STAGE_ID);
+    }
+
+    #[test]
+    fn a_short_afterimage_stage_stays_unknown() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            AFTERIMAGE_OPCODE,
+            (STAGE_WITH_ID_LEN / 4) as u8,
+            15,
+            15,
+        ));
+        body.extend_from_slice(&[0x80, 0x80, 0x80, 0x30]);
+        let s = Scheduler::parse(*b"blon", &body).unwrap();
+        assert_eq!(s.stages[0].stage.kind, StageKind::Unknown);
+        assert_eq!(s.stages[0].stage.afterimage, None);
+    }
+
+    /// Event DAT 30904 `blon` and `blof` (docs/effect-stage-0x0e-research-implement-9e1d-r18-20261215.json).
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with event DAT 30904"]
+    fn event_dat_30904_blon_and_blof_drive_the_afterimage() {
+        const EVENT_EFFECT_FILE: u32 = 30904;
+        const SHIPPED_AFTERIMAGE_STAGE_WORDS: u8 = 5;
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .expect("open DAT root");
+        let loc = root.resolve(EVENT_EFFECT_FILE).expect("resolve 30904");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("read 30904");
+        let schedulers = crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+        let drive = |name: &[u8; 4]| {
+            let routine = schedulers
+                .iter()
+                .find(|s| &s.name == name)
+                .unwrap_or_else(|| panic!("{} is in 30904", String::from_utf8_lossy(name)));
+            let stages: Vec<SchedulerStage> = routine
+                .stages
+                .iter()
+                .map(|t| t.stage)
+                .filter(|st| st.raw_type == AFTERIMAGE_OPCODE)
+                .collect();
+            assert_eq!(stages.len(), 1, "one 0x0E stage");
+            stages[0]
+        };
+
+        let blon = drive(b"blon");
+        assert_eq!(blon.kind, StageKind::AfterimageDrive);
+        assert_eq!(
+            blon.stage_words, SHIPPED_AFTERIMAGE_STAGE_WORDS,
+            "the shipped record carries a fifth dword after the zoom"
+        );
+        assert_eq!(blon.delay_frames, 15);
+        assert_eq!(blon.duration_frames, 15);
+        assert_eq!(
+            blon.afterimage,
+            Some(Afterimage {
+                bgra: [160, 160, 160, 48],
+                zoom: 0.98,
+            })
+        );
+
+        let blof = drive(b"blof");
+        assert_eq!(blof.kind, StageKind::AfterimageDrive);
+        assert_eq!(blof.duration_frames, 15);
+        assert_eq!(blof.afterimage, Some(Afterimage::NONE));
     }
 
     #[test]

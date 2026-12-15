@@ -464,6 +464,7 @@ mod tests {
                     rotation: 0.0,
                 }),
                 screen_color: None,
+                afterimage: None,
                 random_group: None,
                 sound_range: None,
                 control_flow: None,

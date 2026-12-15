@@ -2534,7 +2534,8 @@ fn flatten_file_routine(
 /// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
 /// operand, as the camera routes are. Retail scales the dissolve's `[record+6]` frames by
 /// the routine's speed ratio (FFXiMain.dll 30261102_0 VA 0x10058CAB), and the stage
-/// event carries only the raw frames.
+/// event carries only the raw frames. The afterimage drive's duration is scaled the same
+/// way (handler VA 0x10058D94).
 #[cfg(not(target_arch = "wasm32"))]
 fn scale_shot_dissolves(
     schedulers: &[Scheduler],
@@ -2549,10 +2550,12 @@ fn scale_shot_dissolves(
     if ratio == 1.0 {
         return;
     }
-    for timed in stages
-        .iter_mut()
-        .filter(|t| t.stage.kind == StageKind::ShotDissolve)
-    {
+    for timed in stages.iter_mut().filter(|t| {
+        matches!(
+            t.stage.kind,
+            StageKind::ShotDissolve | StageKind::AfterimageDrive
+        )
+    }) {
         timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio).round() as u16;
     }
 }
@@ -8035,6 +8038,7 @@ mod tests {
                 model_transform: None,
                 follow_points: None,
                 screen_color: None,
+                afterimage: None,
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
