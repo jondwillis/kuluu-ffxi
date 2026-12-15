@@ -4012,12 +4012,11 @@
   {
    "family": "npc",
    "scenario": "Event first selected frame arrives one event tick after participant initialization: zone 230 event 821",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.11",
-   "evidence": "docs/event-821-first-frame-timing-20261215.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-15, 11 warm talks each (reference pin 4cb22de1, Kuluu main 39c08e96f, local slot 2). From the 0x032 to the first message window the reference takes 119 frames (4.04 to 4.08 s) every run; Kuluu takes 3.629 to 3.639 s. Kuluu is about 0.42 s (12 frames) early, outside the 0.13 s tolerance. The one-tick handoff (33 ms) cannot be isolated from this gap. Follow-up kuluu-next-f6s0.18.11.11.",
-   "identity": "implement-e684-w21"
+   "evidence": "docs/event-821-vm-trace-20261215.json",
+   "reason": "Paired 2026-12-15, 11 warm talks each from the s2c 0x032 receipt on both sides (reference pin 4cb22de1, Kuluu main 7f9b22d2f, local slot 2). Reference 119 frames every run (4037 to 4060 ms, median 4044); Kuluu 3969 to 3999 ms (median 3986), inside the 0.13 s tolerance. The earlier 0.42 s gap timed Kuluu from event_start, which fires at VM begin, 0.35 s after the 0x032. The aligned VM trace shows two smaller differences that cancel here; kuluu-next-f6s0.18.11.12 tracks them.",
+   "identity": "november"
   }
  ]
 }
