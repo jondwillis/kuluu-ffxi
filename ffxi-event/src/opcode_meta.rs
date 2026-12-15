@@ -16,7 +16,7 @@ pub struct OpMeta {
     pub valid: bool,
 }
 
-/// Indexed by opcode value (0x00..=0xD9); every opcode in that range is defined.
+/// Indexed by opcode value (0x00..=0xDA); every opcode in that range is defined.
 pub const OPCODE_META: &[OpMeta] = &[
     OpMeta {
         size: 1,
@@ -1338,6 +1338,12 @@ pub const OPCODE_META: &[OpMeta] = &[
         sets_ret: false,
         valid: true,
     }, // 0x00D9
+    OpMeta {
+        size: 3,
+        jumps: false,
+        sets_ret: false,
+        valid: true,
+    }, // 0x00DA
 ];
 
 /// Width of a *variable*-width opcode, selected by its sub byte
