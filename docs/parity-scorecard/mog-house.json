@@ -155,9 +155,9 @@
    "scenario": "Exit door: Tab reaches the door from the room centre",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu worktree build implement-e684-w20 baseline profile, Surveythrn, against the recorded reference (pin 4cb22de, game 30261102_0)",
    "reason_class": "needs-fix",
-   "reason": "Reference Tab from the room centre reaches the door ('Door: / Back to Town'); Kuluu's Tab cycles only the Moogle.",
+   "reason": "Kuluu Tab from the room centre skips the door while the default camera faces away; with the camera turned the door is selected, then Enter is out of range until walking up. Reference Tab not measured live.",
    "identity": "november"
   },
   {
@@ -165,9 +165,9 @@
    "scenario": "Exit door: two-level destination list with exit quests done",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
+   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu worktree build implement-e684-w20 baseline profile, Surveythrn, against the recorded reference (pin 4cb22de, game 30261102_0)",
    "reason_class": "needs-fix",
-   "reason": "With exit quests done the reference opens a two-level destination list ('Which area do you want to exit to?'); Kuluu could not reach the door by Tab and offers a different 'Where to?' list.",
+   "reason": "First list now matches the recorded reference. Second list ('Select an area to exit to.') has no help bar and no dim Mog Garden row, and the reference second list is not yet recorded.",
    "identity": "november"
   },
   {
@@ -209,12 +209,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', cursor on the first row each time",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh4-crop.png",
+   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu worktree build implement-e684-w20 baseline profile, Surveythrn, against the recorded reference (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prompt 'Where to?', extra top-level 'Mog Garden.' row, three-row scroll, no help bar, cursor kept on the last row"
+   "reason": "Kuluu shows prompt 'Which area do you want to exit to?', four rows with no top-level Mog Garden, help bar 'Area / Select area to exit to.', cursor on the first row."
   },
   {
    "family": "mog-house",

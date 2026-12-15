@@ -35,12 +35,11 @@ pub const MOG_MENU_NPC_NAME: &str = "Moogle";
 pub const EXIT_CONFIRM_PROMPT: &str = kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT;
 pub const CONFIRM_YES_ROW: &str = "Yes";
 pub const CONFIRM_NO_ROW: &str = "No";
-pub const WHERE_TO_PROMPT: &str = "Where to?";
+pub const WHERE_TO_PROMPT: &str = kuluu_snapshot::MH_EXIT_DESTINATIONS_PROMPT;
 pub const STAY_ROW: &str = "Stay in your room.";
 pub const HOME_ROW: &str = "Area you entered from.";
 pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
-pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
 
 /// What the exit door offers, derived from session state in one place.
 ///
@@ -482,7 +481,7 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// The exit-door "Where to?" menu. "Change floors." shows when the player is
+    /// The exit-door destination menu. "Change floors." shows when the player is
     /// on the 2F — LSB forces the full menu there (0x00a_login.cpp MH branch) —
     /// or when the 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known true; the server's
     /// rejection of a locked 2F request is log-only, so an ungated row would
@@ -518,18 +517,17 @@ impl LocalMenuSession {
                 },
             ));
         }
-        rows.push((
-            MOG_GARDEN_ROW.to_string(),
-            Action::Exit(MogHouseExit::MogGarden),
-        ));
-        self.open_root(Menu {
+        let mut dialog = self.open_root(Menu {
             view: MenuView::default(),
             level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MH_DOOR_NAME,
             prompt: WHERE_TO_PROMPT.to_string(),
             rows,
-        })
+        });
+        // The reference opens this list on its first row every time.
+        dialog.default_choice = Some(0);
+        dialog
     }
 
     /// The Mog Menu (opened by s2c 0x02E or `AgentCommand::OpenMogMenu`).
@@ -1332,6 +1330,28 @@ mod tests {
         }
     }
 
+    /// Reference: prompt 'Which area do you want to exit to?', four rows with
+    /// no top-level Mog Garden, cursor on the first row at each opening.
+    #[test]
+    fn the_unlocked_destination_list_has_four_rows_and_opens_on_the_first() {
+        let mut s = LocalMenuSession::new();
+        let f = s.open_mh_exit(&room(0, 1), Some(true));
+        assert_eq!(
+            f.prompt.as_deref(),
+            Some("Which area do you want to exit to?")
+        );
+        assert_eq!(
+            f.choices,
+            vec![
+                "Stay in your room.",
+                "Area you entered from.",
+                "Change floors.",
+                "Select an area to exit to."
+            ]
+        );
+        assert_eq!(f.default_choice, Some(0));
+    }
+
     #[test]
     fn the_destination_list_waits_for_the_unlock_or_the_second_floor() {
         use MogExitOptions::{ConfirmOnly, Destinations};
@@ -1593,10 +1613,7 @@ mod tests {
         }
 
         let f = s.open_mh_destinations(&room(0, 1), Some(true));
-        match pick(&mut s, &f, MOG_GARDEN_ROW) {
-            Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 127)),
-            _ => panic!("Mog Garden row must be a terminal exit"),
-        }
+        assert!(!f.choices.iter().any(|c| c.starts_with("Mog Garden")));
     }
 
     #[test]

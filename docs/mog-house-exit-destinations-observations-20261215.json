@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-f6s0.24.5",
+ "date": "2026-12-15",
+ "identity": "Kuluu worktree build of implement-e684-w20 (baseline profile) on xi-trial, character Surveythrn (charid 14) in its own Mog House, Southern San d'Oria; chars row staged moghouse=14 pos_zone=230 pos 0,0,0, mhflag 167 (bit 0 set, 2F unlocked as published), restored by UPDATE to moghouse=0 zone 107 pos 599.234,0,-325 rot 128",
+ "reference": "Recorded observations only (docs/mog-house-visitor-door-paired-observations-20261202.json hx2, docs/mog-house-host-exit-run-b-paired-observations-20261202.json S3). No live reference run: the reference control port 54300 was held by another worker and the launched client could not be driven.",
+ "reference_recorded": "Door menu 'Which area do you want to exit to?' rows Stay in your room / Area you entered from / Change floors / Select an area to exit to; help bar 'Area / Select area to exit to.'; cursor on row 1.",
+ "kuluu_observed": {
+  "tab": "From the room centre with the default camera (door behind it) Tab selects only the Moogle. With the camera turned to the door, the second Tab selects 'Door: / Back to Town' with no HP bar, but Enter answers 'Target out of range.' until the character walks to the door (numpad8, 3.5 s).",
+  "menu": "Prompt 'Which area do you want to exit to?', four rows in order Stay in your room. / Area you entered from. / Change floors. / Select an area to exit to., cursor on the first row, help bar 'Area' / 'Select area to exit to.', no top-level Mog Garden.",
+  "second_list": "Prompt 'Select an area to exit to.' with the three San d'Oria districts and Cancel; no help bar, no dim Mog Garden row (reference second list not recorded here)."
+ },
+ "not_covered": ["Reference Tab from the room centre", "Reference second list rows and help", "Placement of the list window (Kuluu draws it centred)"]
+}
