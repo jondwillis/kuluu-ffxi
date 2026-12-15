@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-1yjl.84",
+ "date": "2026-12-15",
+ "build": "49bb287eb",
+ "setup": "Local trial server slot 2. Owner Surveyref (equipped shell Surveyls), member Surveythrn (pearl equipped by char_equip row while logged out).",
+ "break_commands": {
+  "/breaklinkshell": "no chat line, no kick",
+  "/breaklinkshell Zz": "no chat line (2 letters, invalid)",
+  "/breaklinkshell Nobodyhere": "no chat line on the owner",
+  "/breaklinkshell Surveythrn": "member chat gains mode 121 'You have been kicked out of the linkshell group.'; owner prints nothing"
+ },
+ "drop": {
+  "equipped_shell_menu": ["Link List", "Unequip", "Create Pearl"],
+  "unequipped_shell_menu": ["Set as No.1", "Set as No.2", "Drop"],
+  "prompt_1": "The linkshell will be thrown away without being recycled. Are you sure? (cursor on No)",
+  "prompt_2": "This linkshell will be disbanded. Are you sure? (cursor on No)",
+  "answer_no_at_2": "returned to the item list; char_inventory still holds item 513"
+ },
+ "limits": "Reference frame rd5.png and the artifacts directory were not on this host; the reference half is the recorded text and default from survey-e1c4-wr. The Yes-Yes drop (0x028) was not run, to keep the shell."
+}
