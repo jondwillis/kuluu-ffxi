@@ -1719,7 +1719,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
-        assert_eq!(surfaces.iter(world).count(), 7);
+        assert_eq!(surfaces.iter(world).count(), 8);
         assert!(surfaces
             .iter(world)
             .all(|node| node.display == Display::None));
