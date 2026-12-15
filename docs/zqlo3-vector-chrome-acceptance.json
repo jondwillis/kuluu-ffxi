@@ -1,0 +1,75 @@
+{
+  "bead": "kuluu-next-zqlo.3",
+  "date": "2026-12-15",
+  "actor": "implement-e684-w48",
+  "kuluu": {
+    "base_commit": "4c63bcf02",
+    "branch": "implement-e684-w48",
+    "profile": "baseline",
+    "window": "1280x720 logical, 2560x1440 captured",
+    "server": "local slot 1 (LSB), character Surveythrn (charid 14), Mog House 2F (zone 230)"
+  },
+  "reference": {
+    "pin": "4cb22de",
+    "game_install": "30261102_0",
+    "source": "stored frames; no reference launch in this check"
+  },
+  "frames_dir": "artifacts/zqlo3-acceptance-20261215 (outside Git; kuluu/ and ref/)",
+  "acceptance": {
+    "no_chrome_sprite_in_baseline": {
+      "result": "holds",
+      "check": "python3 scripts/cargo.py test -p kuluu-render --lib hud:: (1345 passed, 0 failed); includes hud::chrome_audit::baseline_windows_read_no_chrome_sprite"
+    },
+    "paired_layout_and_emphasis": {
+      "result": "holds after the pill fix below",
+      "windows": [
+        {
+          "window": "Commands",
+          "reference": "ref/commands_ref.png",
+          "kuluu": ["kuluu/commands_1x_kuluu.png", "kuluu/commands_2x_kuluu.png"],
+          "result": "Same rows, order, orange focus pill, side pointer and help bar."
+        },
+        {
+          "window": "Status",
+          "reference": "ref/status_ref.png",
+          "kuluu": ["kuluu/status_1x_kuluu.png", "kuluu/status_2x_kuluu.png", "kuluu/status_2x_crop.png"],
+          "result": "Same sidebar, submenu rows as pills, dim Master Levels and Trust Ascension rows, help text."
+        },
+        {
+          "window": "Equipment",
+          "reference": "ref/equip_ref.png",
+          "kuluu": ["kuluu/equip_1x_kuluu.png", "kuluu/equip_2x_kuluu.png"],
+          "result": "Same slot grid, reticle on Main, Storage Options list, stats and gil box."
+        },
+        {
+          "window": "Items",
+          "reference": "ref/items_ref.png",
+          "kuluu": ["kuluu/items_1x_kuluu.png", "kuluu/items_2x_kuluu.png"],
+          "result": "Same list, item card and Options box (Auto, Manual, Recycle Bin as pills)."
+        },
+        {
+          "window": "Mog House",
+          "reference": "ref/a1_ref.png",
+          "kuluu": ["kuluu/mog_1x_kuluu.png", "kuluu/mog_2x_kuluu.png", "kuluu/mog_2x_crop.png"],
+          "result": "Same rows (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, dim Remodel), pills and focus. Kuluu also keeps Commands drawn because the route opened Mog House from Commands; the reference frame was opened by talking to the Moogle."
+        },
+        {
+          "window": "Magic (extra)",
+          "reference": "artifacts/zqlo3-catalogue-pointer-20261212/cat_ref.png",
+          "kuluu": ["kuluu/magic_1x_kuluu.png", "kuluu/magic_2x_kuluu.png"],
+          "result": "Category rows draw as pills, as in the reference."
+        }
+      ],
+      "fix": "Before this check, Status submenu, Items Options, Magic categories and Mog House rows drew as flat rows. The reference draws them as pills. menu.rs, item_screen.rs and catalogue_menu.rs now select MenuListRow::pill for these lists.",
+      "scale_2x": "At UI scale 2.0, pills, lettering and the pointer are sharp in the crops. Long help titles scroll, as in the reference. The reference has no stored 2x frames, so 2x shows sharpness only, not a paired layout result."
+    },
+    "client_dat_art_swap": {
+      "result": "holds",
+      "selection": "KULUU_HUD_ART=client-dat (kuluu/src/view_native/mod.rs) disables OwnedVectorArtPlugin and adds ClientDatArtPlugin in the baseline group",
+      "kuluu": ["kuluu/commands_dat1x_kuluu.png", "kuluu/status_dat1x_kuluu.png", "kuluu/equip_dat1x_kuluu.png", "kuluu/items_dat1x_kuluu.png", "kuluu/magic_dat1x_kuluu.png", "kuluu/mog_dat1x_kuluu.png"],
+      "result_detail": "The DAT hand pointer, DAT network icon and DAT lettering return. Window places, rows, order, focus and help text stay the same as the owned 1x frames."
+    }
+  },
+  "route": "numpad subtract opens Commands; Enter opens Status; Escape then Down Enter opens Equipment; Escape, Down Down Enter opens Items; Escape, Up Enter opens Magic; Escape, Up x3, Enter opens Mog House (2 s settle before capture).",
+  "scorecard": "No row changed. No differing row covers row pill shape alone."
+}
