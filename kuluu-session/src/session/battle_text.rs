@@ -1449,6 +1449,9 @@ pub(super) struct CachedEntityKind {
     pub(super) act_index: u16,
     /// Union of the update flags received since the entity appeared.
     pub(super) spawn_bits: u8,
+    /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
+    /// no other status since. The reference builds no model for such an NPC.
+    pub(super) cutscene_only: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1458,6 +1461,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             trust: false,
             act_index: 0,
             spawn_bits: 0,
+            cutscene_only: false,
         }
     }
 }
@@ -1522,7 +1526,9 @@ pub(super) fn emote_chat_line(
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     emote_text: &mut EmoteTextResolver,
+    self_heading: u8,
 ) -> ChatLine {
+    let direction = (m.cas_unique_no == self_char_id).then(|| compass_word(self_heading));
     let name_of = |id: u32| -> String {
         if id == self_char_id {
             self_char_name.to_string()
@@ -1545,6 +1551,7 @@ pub(super) fn emote_chat_line(
                     caster: &cas_name,
                     target: tar_name.as_deref(),
                     target_article,
+                    direction,
                 },
             )
         })
@@ -1557,6 +1564,22 @@ pub(super) fn emote_chat_line(
         server_ts: 0,
         relation: None,
     }
+}
+
+/// The 8-point compass word for a heading byte (0 east, 64 south, 128 west,
+/// 192 north), as the reference prints it in the /point line.
+pub(super) fn compass_word(heading: u8) -> &'static str {
+    const WORDS: [&str; 8] = [
+        "east",
+        "southeast",
+        "south",
+        "southwest",
+        "west",
+        "northwest",
+        "north",
+        "northeast",
+    ];
+    WORDS[((usize::from(heading) + 16) / 32) % 8]
 }
 
 pub(super) fn fallback_emote_text(cas_name: &str, mes_num: u16) -> String {

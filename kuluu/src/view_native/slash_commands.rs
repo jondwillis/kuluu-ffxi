@@ -5294,21 +5294,36 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn checkparam_reads_the_players_own_parameters_for_me_and_for_no_target() {
+    fn checkparam_reads_the_players_own_parameters_for_me() {
         let entities = vec![ent(7, "Me", EntityKind::Pc, 0.0, 0.0)];
-        for line in ["/checkparam <me>", "/checkparam"] {
-            match parse_slash_as(line, &entities, None, Some(7), &[], None, None) {
-                SlashOutcome::Command(AgentCommand::CheckTarget {
-                    target_id, kind, ..
-                }) => {
-                    assert_eq!(target_id, 7, "{line}");
-                    assert_eq!(kind, CheckKind::CheckParam, "{line}");
-                }
-                other => panic!("{line}: expected CheckTarget, got {other:?}"),
+        match parse_slash_as(
+            "/checkparam <me>",
+            &entities,
+            None,
+            Some(7),
+            &[],
+            None,
+            None,
+        ) {
+            SlashOutcome::Command(AgentCommand::CheckTarget {
+                target_id, kind, ..
+            }) => {
+                assert_eq!(target_id, 7);
+                assert_eq!(kind, CheckKind::CheckParam);
             }
+            other => panic!("expected CheckTarget, got {other:?}"),
         }
         let out = parse_slash_as("/check", &entities, None, Some(7), &[], None, None);
         assert!(is_command_error(&out, "/check"), "{out:?}");
+    }
+
+    /// The reference prints the command error for a bare /checkparam, even
+    /// with the player in the scene (kuluu-next-f6s0.83.14).
+    #[test]
+    fn bare_checkparam_is_a_command_error() {
+        let entities = vec![ent(7, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let out = parse_slash_as("/checkparam", &entities, None, Some(7), &[], None, None);
+        assert!(is_command_error(&out, "/checkparam"), "{out:?}");
     }
 
     #[test]

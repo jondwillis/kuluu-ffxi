@@ -385,12 +385,11 @@
   {
    "family": "slash-commands",
    "scenario": "/checkparam with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.83.14",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "evidence": "docs/slash-command-f6s0-83-14-paired-observations-20261215.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "November pair: the reference prints '...A command error occurred.'; Kuluu prints an Evasion/Defense stat block."
+   "reason": "Paired 2026-12-15: both print the command error '...A command error occurred.' (mode 157)."
   },
   {
    "family": "slash-commands",
@@ -982,12 +981,11 @@
   {
    "family": "slash-commands",
    "scenario": "/groundtargetst with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.83.14",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "evidence": "docs/slash-command-f6s0-83-14-paired-observations-20261215.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "November pair: the reference prints 'Current subtarget movement increment: 100.'; Kuluu prints '...increment: 10.'"
+   "reason": "Paired 2026-12-15: both print 'Current subtarget movement increment: 10.'; the November value 100 did not reproduce from a fresh login."
   },
   {
    "family": "slash-commands",
@@ -1000,12 +998,11 @@
   {
    "family": "slash-commands",
    "scenario": "/jobmasterdisp with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.83.14",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "evidence": "docs/slash-command-f6s0-83-14-paired-observations-20261215.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "November pair: the reference prints 'Job mastery display (star) is enabled.'; Kuluu prints nothing."
+   "reason": "Paired 2026-12-15: both stay silent for the bare command from on; off and on notices match."
   },
   {
    "family": "slash-commands",
@@ -1208,12 +1205,11 @@
   {
    "family": "slash-commands",
    "scenario": "/point with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.83.14",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "evidence": "docs/slash-command-f6s0-83-14-paired-observations-20261215.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "November pair: the reference prints 'Surveythrr points north.'; Kuluu prints 'Surveythrn points.'"
+   "reason": "Paired 2026-12-15: both print '<Name> points <compass word>.' for the caster's heading (east at heading 0)."
   },
   {
    "family": "slash-commands",
