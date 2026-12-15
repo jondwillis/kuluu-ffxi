@@ -1072,6 +1072,7 @@ pub struct SelfFacingMode<'w> {
     camera: Option<Res<'w, crate::CameraMode>>,
     lock: Option<Res<'w, crate::lock_on::LockOn>>,
     cutscene: Option<Res<'w, crate::cutscene::CutsceneMode>>,
+    cadence: Option<Res<'w, SelfMotionCadence>>,
 }
 
 #[derive(Default)]
@@ -1081,16 +1082,18 @@ pub struct SelfFacingHistory {
     heading: u8,
     following_motion: bool,
     motion: crate::motion_facing::MotionFacing,
+    /// Terrain frames counted when facing last read the cadence; `None` without a cadence.
+    cadence_frames: Option<u64>,
 }
 
 pub fn self_visual_yaw_system(
     time: Res<Time>,
     state: Res<SceneState>,
     mode: SelfFacingMode,
-    mut q_self: Query<(Entity, &mut Transform), With<IsSelf>>,
+    mut q_self: Query<(Entity, &mut Transform, Option<&CurrRenderPos>), With<IsSelf>>,
     mut history: Local<SelfFacingHistory>,
 ) {
-    let Ok((entity, mut t)) = q_self.single_mut() else {
+    let Ok((entity, mut t, frame_position)) = q_self.single_mut() else {
         *history = SelfFacingHistory::default();
         return;
     };
@@ -1117,8 +1120,30 @@ pub fn self_visual_yaw_system(
             .as_ref()
             .is_some_and(|cutscene| cutscene.active);
     let standing_turn = !moving && displacement < 1e-8 && heading != history.heading;
+    // The reference filters the actor position of each 30 Hz terrain frame. The Transform is
+    // interpolated between those frames at the render phase, so facing reads the frame position
+    // and advances once per frame the terrain owner ran.
+    let (motion_position, motion_dt) = match mode
+        .cadence
+        .as_ref()
+        .filter(|cadence| cadence.enabled)
+        .zip(frame_position)
+    {
+        Some((cadence, frame)) => {
+            let last = history.cadence_frames.replace(cadence.frames);
+            let frames = last.map_or(0, |last| cadence.frames.saturating_sub(last));
+            (
+                Vec2::new(frame.0.x, frame.0.z),
+                frames as f32 * cadence.period,
+            )
+        }
+        None => {
+            history.cadence_frames = None;
+            (position, time.delta_secs())
+        }
+    };
     if changed_owner || displacement > 64.0 || !free || standing_turn {
-        history.motion.reset(position);
+        history.motion.reset(motion_position);
         history.following_motion = false;
     }
     history.owner = Some(owner);
@@ -1136,12 +1161,12 @@ pub fn self_visual_yaw_system(
         let yaw = forward.z.atan2(forward.x);
         if let Some(yaw) = history
             .motion
-            .step(position, requested, yaw, time.delta_secs())
+            .step(motion_position, requested, yaw, motion_dt)
         {
             t.rotation = Quat::from_rotation_y(-yaw);
         }
     } else {
-        history.motion.reset(position);
+        history.motion.reset(motion_position);
         let target = heading_to_quat(heading);
         let alpha = 1.0 - (-SELF_VISUAL_YAW_RATE * time.delta_secs()).exp();
         t.rotation = t.rotation.slerp(target, alpha);
@@ -1195,6 +1220,8 @@ pub struct SelfMotionCadence {
     pub advanced: bool,
     pub elapsed: f32,
     pub period: f32,
+    /// Terrain frames run since the owner started publishing; it counts each advancing tick.
+    pub frames: u64,
 }
 
 pub fn interpolate_self_transform_system(
@@ -2403,6 +2430,74 @@ mod self_facing_tests {
         app.world_mut()
             .resource_mut::<crate::combat_stance::SelfMoveIntent>()
             .moving = false;
+    }
+
+    /// Head-on push at the Port San d'Oria wall from reference trace ref-rel2 (kuluu-next-0cy.33).
+    /// The body alternates 19.340/19.510 each 30 Hz frame. After a release on the ejection frame
+    /// the reference turns on exactly 3 frames to pi*(1-0.765625^3); after the penetrating frame it holds.
+    /// The Transform here sits at an interpolated midpoint that must not reach facing.
+    fn release_after_head_on_push(back_phase: bool) -> Vec<f32> {
+        let (mut app, player) = app();
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f64(1.0 / 60.0),
+        ))
+        .insert_resource(SelfMotionCadence {
+            enabled: true,
+            period: 1.0 / 30.0,
+            ..default()
+        })
+        .insert_resource(crate::combat_stance::SelfMoveIntent {
+            moving: true,
+            travel: Vec2::X * 0.085,
+            ..default()
+        });
+        app.world_mut().entity_mut(player).insert((
+            Transform::from_xyz(19.34, 0.0, 142.0).with_rotation(Quat::from_rotation_y(-1e-3)),
+            CurrRenderPos(Vec3::new(19.34, 0.0, 142.0)),
+        ));
+        app.update();
+        let frame = |app: &mut App, x: f32| {
+            app.world_mut()
+                .get_mut::<CurrRenderPos>(player)
+                .unwrap()
+                .0
+                .x = x;
+            app.world_mut().resource_mut::<SelfMotionCadence>().frames += 1;
+            for phase in [0.25, 0.75] {
+                app.world_mut()
+                    .get_mut::<Transform>(player)
+                    .unwrap()
+                    .translation
+                    .x = 19.34 + 0.17 * phase;
+                app.update();
+            }
+            let forward = app.world().get::<Transform>(player).unwrap().rotation * Vec3::X;
+            forward.z.atan2(forward.x)
+        };
+        let pushes = if back_phase { 60 } else { 59 };
+        for n in 0..pushes {
+            frame(&mut app, if n % 2 == 0 { 19.51 } else { 19.34 });
+        }
+        let rest = if back_phase { 19.34 } else { 19.51 };
+        app.insert_resource(crate::combat_stance::SelfMoveIntent::default());
+        (0..8).map(|_| frame(&mut app, rest)).collect()
+    }
+
+    #[test]
+    fn release_turn_reads_walker_frames_not_the_interpolated_transform() {
+        let back = release_after_head_on_push(true);
+        let settled = std::f32::consts::PI * (1.0 - 0.765625_f32.powi(3));
+        let turning = back.windows(2).filter(|w| w[1] != w[0]).count() + 1;
+        assert_eq!(turning, 3, "back-phase release yaw {back:?}");
+        assert!(
+            (back[7] - settled).abs() < 1e-3,
+            "back-phase release yaw {back:?}"
+        );
+        let forward = release_after_head_on_push(false);
+        assert!(
+            forward.iter().all(|yaw| yaw.abs() < 1e-3),
+            "forward-phase release yaw {forward:?}"
+        );
     }
 
     #[test]

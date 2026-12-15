@@ -10373,3 +10373,42 @@ fn substitute_merit_message_names_category_and_level() {
     );
     assert_eq!(s, "Your Max HP modification has risen to level 1.");
 }
+
+/// The reference's /point line names the 8-point compass sector of the
+/// caster's heading (kuluu-next-f6s0.83.14): east 0, south 64, west 128.
+#[test]
+fn compass_word_names_the_eight_point_sector() {
+    use super::battle_text::compass_word;
+    let cases = [
+        (0, "east"),
+        (31, "southeast"),
+        (64, "south"),
+        (96, "southwest"),
+        (128, "west"),
+        (160, "northwest"),
+        (192, "north"),
+        (224, "northeast"),
+        (250, "east"),
+    ];
+    for (heading, word) in cases {
+        assert_eq!(compass_word(heading), word, "heading {heading}");
+    }
+}
+
+/// A remote caster's /point direction comes from the last heading its entity
+/// update carried (kuluu-next-f6s0.83.16).
+#[test]
+fn remote_caster_point_heading_is_the_last_cached_heading() {
+    use super::battle_text::emote_caster_heading;
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        20,
+        CachedEntityKind {
+            heading: 192,
+            ..CachedEntityKind::from(EntityKind::Pc)
+        },
+    );
+    assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
+    assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
+    assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
+}

@@ -145,6 +145,7 @@ pub(super) fn handle(
                             name_cache,
                             kind_cache,
                             emote_text,
+                            self_pos.heading,
                         ),
                     });
                 }

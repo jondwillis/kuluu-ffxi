@@ -2430,3 +2430,36 @@ fn south_san_doria_void_edges_hold_a_two_frame_limit_cycle() {
         assert!(low && high, "void {void_x}: no alternation in {tail:?}");
     }
 }
+
+/// Port San d'Oria head-on wall push from reference trace ref-rel2 (kuluu-next-0cy.32, artifacts/0cy11-w19).
+///
+/// Holding forward at rotation 0 from (17.12, -142) at 0.170 per 30 Hz frame, the reference body
+/// alternates 19.340 and 19.510 on every frame and its lateral coordinate stays at -142.
+/// On a steady cadence the walker repeats that cycle. A frame hitch runs one long update,
+/// which this test does not cover.
+#[test]
+fn port_san_doria_head_on_push_alternates_without_lateral_drift() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 232);
+    let mut state = Walker::default();
+    let mut at = (17.12, -142.0, -8.0);
+    let trace = reference_ticks(&geom, &mut state, &mut at, (1.0, 0.0), 5.1, 200);
+    for (tick, ((x, y, _), _)) in trace.iter().enumerate() {
+        assert_eq!(*y, -142.0, "tick {tick} drifted sideways at x {x}");
+    }
+    let frames: Vec<f32> = trace
+        .iter()
+        .skip(80)
+        .step_by(2)
+        .map(|((x, _, _), _)| *x)
+        .collect();
+    for pair in frames.chunks(2) {
+        let (lo, hi) = (pair[0].min(pair[1]), pair[0].max(pair[1]));
+        assert!(
+            (lo - 19.340).abs() < 0.002 && (hi - 19.510).abs() < 0.002,
+            "the push left the 19.340/19.510 cycle: {pair:?}"
+        );
+    }
+}

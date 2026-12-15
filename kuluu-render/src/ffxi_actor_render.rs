@@ -10079,6 +10079,32 @@ mod pose_resolution_tests {
         Some(run)
     }
 
+    /// Mhaura's Laughing Bison sign (model 1315, DAT 2615): its mode routines set idle mode 0
+    /// (blue tile face) for sub 0 and 4 and idle mode 1 (beige knot face) for sub 1.
+    const MHAURA_SIGN_DAT: u32 = 2615;
+
+    #[test]
+    fn mhaura_sign_face_follows_every_sub_change() {
+        let mut steps = vec![(0, 4, 600)];
+        for (sub, idle) in [(1, 1), (0, 0), (4, 0), (1, 1), (4, 0)] {
+            steps.push((0, sub, 600));
+            let Some(run) = model_wire_run(MHAURA_SIGN_DAT, &steps) else {
+                return;
+            };
+            assert_eq!(run.idle, idle, "after subs {steps:?}");
+        }
+    }
+
+    #[test]
+    fn mhaura_sign_face_follows_the_spawn_sub() {
+        for (sub, idle) in [(0, 0), (1, 1), (4, 0)] {
+            let Some((mode, _, _)) = first_sight_model_run(MHAURA_SIGN_DAT, sub) else {
+                return;
+            };
+            assert_eq!(mode, idle, "spawn sub {sub}");
+        }
+    }
+
     #[test]
     fn model_641_first_seen_at_animationsub_zero_ends_with_alpha_zero_colour() {
         let id = crate::look_resolver::npc_dat_id(641);

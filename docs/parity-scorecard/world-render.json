@@ -2107,12 +2107,11 @@
   {
    "family": "world-render",
    "scenario": "Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vjdu",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json; docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/retrial-vjdu-mhaura-sign-face-implement-e684-w16-20261215.json; docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json; docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-131d-w383 2026-12-08 (local slot 0, synthetic provider, Kuluu 6f205f77): 08:00 flip blue->knot matched within one 4.7 s sample, but after 12:00 the reference returns to blue tiles and Kuluu stays on the knot (setAnimationSub 4/1/0: reference blue/knot/blue, Kuluu knot/knot/knot). Earlier p12 match was not re-observed. implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Both show the blue tile face at 14:17 and flip to the beige knot face by 16:12, board turned 180 degrees toward the camera with the notch on the same side (joint 83). The reference's 2.6-4 s delay and edge-on frame were not re-timed.",
-   "reason_class": "needs-fix"
+   "reason": "implement-e684-w16 2026-12-15: Kuluu target/debug/kuluu sha256 3fbcf210 (main d86e528ab plus the vjdu fix), local slot 1 (not LSB-produced behaviour), against the recorded reference half of survey-131d-w383 leg A2 (pin 4cb22de, game 30261102_0). setAnimationSub 1/0/4/1/4: knot/blue/blue/knot/blue; hour flips: blue -> knot after 08:00, knot -> blue after 12:00, blue -> knot after 16:00, each within one 3-4 s capture. Same faces as the reference (blue at 0 and 4, knot at 1). Cause fixed: a live change to sub 0 or 4 now plays init, whose mse0 flips the board back. Earlier: survey-131d-w383 2026-12-08 (local slot 0, synthetic provider, Kuluu 6f205f77): 08:00 flip blue->knot matched within one 4.7 s sample, but after 12:00 the reference returns to blue tiles and Kuluu stays on the knot (setAnimationSub 4/1/0: reference blue/knot/blue, Kuluu knot/knot/knot). Earlier p12 match was not re-observed. implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Both show the blue tile face at 14:17 and flip to the beige knot face by 16:12, board turned 180 degrees toward the camera with the notch on the same side (joint 83). The reference's 2.6-4 s delay and edge-on frame were not re-timed."
   },
   {
    "family": "world-render",
@@ -18320,16 +18319,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 369) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same round blue-grey husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.16 s against 4.09 s). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }

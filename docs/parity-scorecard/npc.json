@@ -4016,6 +4016,53 @@
    "evidence": "docs/event-start-pass-model-wait-20261215.json",
    "reason": "Paired 2026-12-15, 6 warm talks each from the s2c 0x032 receipt on both sides (reference pin 4cb22de1, Kuluu branch implement-e684-w24, local slot 1). Reference first menu at 118 to 119 frames (median 4050 ms); Kuluu 3966 to 3992 ms (median 3978), inside the 0.13 s tolerance. The aligned VM trace now matches the start pass (ep 47640: Kuluu 6.0 to 6.9 against 7) and ep 47933 (56.0 to 56.9 against 57). Earlier trace: docs/event-821-vm-trace-20261215.json.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM wait armed after a 0x45 scheduler in the same run: zone 230 event 821 waits at pc 47933 and 47953 hold 29 frames each and ep 47971 lands 110 frames after ep 47640",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.13",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json wait_arm",
+   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference arms both waits at 56.0 of 60 units and advances 29 frames later (warm, rezone-cold and login-cold). Kuluu after the change, 3 warm talks: ep 47933 f56.2, 47953 f86.1 to 86.2, 47971 f116.1 to 116.2 against reference 57, 87, 117 (each in the update the reference counts). Before the change Kuluu held 30 frames per wait and reached ep 47971 at f118.0.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x28 enqueue-and-await: zone 230 event 22 (!cs 22) holds the 0x28 at pc 3049 one update and starts target 0x010E605F's thread in the next update",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.14",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json request_0x28",
+   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference: pc 3049 on frame 637, target thread record queued at 346 that frame, main VM at 3063 and the thread at 361 on 638, its wait arming on 639 and advancing on 654. Kuluu (two runs, before and after the wait-arm change): RequestWait ep3049 at T, task 346 to 361 and Frame ep3063 at T+1, wait arm at T+2, advance at T+17.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event start pass on a cold talk (participants 290 to 293 spawned by the trigger): zone 230 event 821 starts the VM 2 frames after the last participant 0x00E",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.13",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json cold_talk.start_pass",
+   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference rezone-cold: entity 293 0x00E on frame 54 and 57, ep 47601 on 56 and 59. Kuluu rezone-cold: last participant 0x00E at 2.075 s, program resolved at 2.141 s (2 frames). Absolute start time follows the server spawn pacing on both sides.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 821 cold talk: first message 117 frames after ep 47640 (cold 0x5B, 0x66 and 0x55 load holds)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.11.14",
+   "reason_class": "needs-fix",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json cold_talk.after_start",
+   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference cold holds 0x5B at 47699 3 frames, 0x66 at 47956 4 frames, 0x55 at 47640 31 frames (1, 1, 30 warm). Kuluu holds 1, 1, 30 cold or warm: ep 47640 to ep 47978 110 to 111 frames against 117, first cold message about 0.2 s early.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM wait armed by the update that consumes a message dismissal: zone 230 event 22 pc 3030 advances 9 frames after its arm",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.11.15",
+   "reason_class": "needs-fix",
+   "evidence": "docs/event-wait-arm-after-scheduler-20261215.json dismissal_wait",
+   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference arms at 16.0 of 20 units after 0x45, 0x45 on the frame after the message closes and advances 9 frames later. Kuluu: the dismissal step arms with no frame delta and the wait advances 10.8 frames later.",
+   "identity": "november"
   }
  ]
 }

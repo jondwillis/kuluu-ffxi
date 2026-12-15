@@ -1453,6 +1453,8 @@ pub(super) struct CachedEntityKind {
     /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
     /// no other status since. The reference builds no model for such an NPC.
     pub(super) cutscene_only: bool,
+    /// Heading byte of the last update that carried a position.
+    pub(super) heading: u8,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1463,6 +1465,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             act_index: 0,
             spawn_bits: 0,
             cutscene_only: false,
+            heading: 0,
         }
     }
 }
@@ -1527,7 +1530,10 @@ pub(super) fn emote_chat_line(
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     emote_text: &mut EmoteTextResolver,
+    self_heading: u8,
 ) -> ChatLine {
+    let direction = emote_caster_heading(m.cas_unique_no, self_char_id, self_heading, kind_cache)
+        .map(compass_word);
     let name_of = |id: u32| -> String {
         if id == self_char_id {
             self_char_name.to_string()
@@ -1550,6 +1556,7 @@ pub(super) fn emote_chat_line(
                     caster: &cas_name,
                     target: tar_name.as_deref(),
                     target_article,
+                    direction,
                 },
             )
         })
@@ -1562,6 +1569,37 @@ pub(super) fn emote_chat_line(
         server_ts: 0,
         relation: None,
     }
+}
+
+/// The heading the /point line names: the player's own, or a remote caster's
+/// last position update.
+pub(super) fn emote_caster_heading(
+    caster: u32,
+    self_char_id: u32,
+    self_heading: u8,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> Option<u8> {
+    if caster == self_char_id {
+        Some(self_heading)
+    } else {
+        kind_cache.get(&caster).map(|c| c.heading)
+    }
+}
+
+/// The 8-point compass word for a heading byte (0 east, 64 south, 128 west,
+/// 192 north), as the reference prints it in the /point line.
+pub(super) fn compass_word(heading: u8) -> &'static str {
+    const WORDS: [&str; 8] = [
+        "east",
+        "southeast",
+        "south",
+        "southwest",
+        "west",
+        "northwest",
+        "north",
+        "northeast",
+    ];
+    WORDS[((usize::from(heading) + 16) / 32) % 8]
 }
 
 pub(super) fn fallback_emote_text(cas_name: &str, mes_num: u16) -> String {

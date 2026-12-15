@@ -1,0 +1,26 @@
+{
+  "actor": "implement-e684-w16",
+  "date": "2026-12-15",
+  "bead": "kuluu-next-vjdu",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identity": {
+    "reference": "recorded half only: docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json leg A2 (pin 4cb22de, game 30261102_0, baseline); no reference launch",
+    "kuluu": "target/debug/kuluu sha256 prefix 3fbcf210ef4ba2ce, branch implement-e684-w16 at main d86e528ab plus the vjdu fix (uncommitted at the run, committed as the vjdu commit)",
+    "server": "local slot 1 (synthetic_provider local any lock acquire), ports 57441,57440,57011,57012",
+    "character": "Shadenative (private copy xsjwnat1102), --menu-profile baseline",
+    "camera": "!gotoid 17797183, camera_view kuluu --pitch 0.31 --look-rot 0 --distance 4",
+    "frames": "build/implement-e684-w16/a2 in the worker worktree (scratch, not committed)"
+  },
+  "measure": "Mean blue minus red over the sign panel crop (1146,26)-(1421,237) of the 2560x1440 frame. At night the ambient light lifts B-R by about 30 on both faces, so the frames were also read by eye.",
+  "cause": "next_special_pose fired no routine on a live change to sub 0 or 4. Those subs select 'init', whose mse0 routine plays sp10 (flip back to blue) when the previous mode was 1. FFXiMain 30261102_0 at 0x1008F184 plays table[mode] for mode 0 as for any other mode, after the stop of table[previous]. Kuluu now plays 'init' on a change from a named routine to a zero selector.",
+  "results": {
+    "first_sight_sub4_0203": {"face": "blue", "br": 31.7},
+    "setAnimationSub_sequence_1_0_4_1_4": {"faces": ["knot", "blue", "blue", "knot", "blue"], "br": [1.5, 32.3, 32.5, 0.8, 32.8]},
+    "hour_08": {"before": "blue (B-R 33.3)", "after": "knot within one 4.4 s capture (B-R -0.6 to -2.7)"},
+    "hour_12": {"before": "knot (B-R -3.4 to -4.0)", "after": "blue within one 3.4 s capture (B-R 31.8 to 30.8)"},
+    "hour_16": {"before": "blue (B-R 30.4 to 30.0)", "after": "knot within one 3.4 s capture (B-R -7.7 to -10.4)"}
+  },
+  "reference_recorded": "blue at sub 4 and 0, knot at sub 1 (crop B-R 6.4, -11.8, 6.4); blue -> knot at 08:00, knot -> blue at 12:00",
+  "verdict": "matched: every face per sub and every hour flip agrees with the recorded reference within the 0.9 tolerance; flip timing within one capture interval",
+  "not_checked": "Re-zone with server sub 0 and sub 4 was not re-run live; the first sight at sub 4 and the unit tests mhaura_sign_face_follows_the_spawn_sub (spawn 0, 1, 4) cover the spawn path. The flip animation's edge-on frame and 2.6-4 s delay were not re-timed."
+}

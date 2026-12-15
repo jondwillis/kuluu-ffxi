@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-f6s0.83.14",
+ "date": "2026-12-15",
+ "scenario": "Bare no-argument command, one paired launch on one ephemeral local server, Bastok Mines outdoors, baseline profile. Reference 4cb22de/30261102_0 (Surveyref); Kuluu commit aca6b3966 (Surveynat).",
+ "observations": {
+  "/checkparam": {"reference": {"mode": 157, "lines": [">> /checkparam", "...A command error occurred."]}, "kuluu": ">> /checkparam / ...A command error occurred.", "match": true},
+  "/groundtargetst": {"reference": {"mode": 121, "lines": ["Current subtarget movement increment: 10."], "note": "Two bare queries from a fresh login print the same 10; the November sweep's 100 did not reproduce."}, "kuluu": "Current subtarget movement increment: 10.", "match": true},
+  "/jobmasterdisp": {"reference": {"note": "Bare toggles; from on it prints nothing. 'off' prints 'Job mastery display (star) is disabled.' (mode 121); bare from off prints '...is enabled.' Two runs each."}, "kuluu": "Same grammar; silent from on.", "match": true},
+  "/point": {"reference": {"mode": 7, "lines": ["<Name> points <8-point compass word>."], "headings_rad_to_word": {"-3.08": "west", "2.90": "west", "2.60": "southwest", "2.04": "southwest", "1.78": "south", "1.27": "south", "1.01": "southeast", "0.75": "southeast"}, "note": "East is heading 0, south pi/2 (byte 64). Observed east, north, northwest in earlier runs. Another player pointing prints the mode 15 line."}, "kuluu": "Surveynat points east. at heading 0", "match": true, "gap": "Other players' /point lines carry no direction; the session keeps no heading for them."}
+ }
+}

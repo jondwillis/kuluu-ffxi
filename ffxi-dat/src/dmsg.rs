@@ -387,6 +387,8 @@ const EMOTE_NAME_SLOT_PREFIX: [u8; 2] = [0x01, 0x01];
 const EMOTE_NAME_SLOT_CASTER: u8 = 0x10;
 const EMOTE_NAME_SLOT_TARGET: u8 = 0x11;
 pub(crate) const ALT_OPEN: u8 = b'[';
+/// Control byte standing for the caster's compass direction.
+const EMOTE_DIRECTION_SLOT: u8 = 0x1d;
 const ALT_SPLIT: u8 = b'/';
 const ALT_CLOSE: u8 = b']';
 
@@ -398,6 +400,9 @@ pub struct EmoteLineContext<'a> {
     /// Keep the leading article of the target's `[the /]` alternative (NPC/mob
     /// targets read "…points at the Wild Rabbit."; PCs drop it).
     pub target_article: bool,
+    /// Compass word for the caster's facing, substituted for the direction
+    /// placeholder (0x1d) of an untargeted /point.
+    pub direction: Option<&'a str>,
 }
 
 /// Which `[a/b]` alternative the pending 0x7f code selects.
@@ -458,6 +463,13 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
                 }
                 _ => {}
             }
+        }
+        if b == EMOTE_DIRECTION_SLOT {
+            if let Some(d) = ctx.direction {
+                out.push_str(d);
+            }
+            i += 1;
+            continue;
         }
         if b == ALT_OPEN && alt != EmoteAlt::None {
             if let Some((first, second, after)) = split_alternative(&entry[i..]) {
@@ -1530,6 +1542,7 @@ mod tests {
             caster: "Kupo",
             target: Some("Wild Rabbit"),
             target_article: true,
+            direction: None,
         };
         assert_eq!(
             compose_emote_line(&targeted_point, &npc),
@@ -1555,6 +1568,7 @@ mod tests {
             caster: "Kupo",
             target: None,
             target_article: false,
+            direction: None,
         };
         assert_eq!(compose_emote_line(&untargeted_bow, &solo), "Kupo bows.");
 
@@ -1588,8 +1602,17 @@ mod tests {
             caster: "Kupo",
             target: None,
             target_article: false,
+            direction: None,
         };
         assert_eq!(compose_emote_line(&entry, &ctx), "Kupo points.");
+        let facing = EmoteLineContext {
+            direction: Some("northwest"),
+            ..ctx
+        };
+        assert_eq!(
+            compose_emote_line(&entry, &facing),
+            "Kupo points northwest."
+        );
     }
 
     /// The (targeted, untargeted) pairing invariant: entry = 2*MesNum + 0|1.
@@ -1618,6 +1641,7 @@ mod tests {
             caster: "Kupo",
             target: Some("Naji"),
             target_article: false,
+            direction: None,
         };
         assert_eq!(
             table.line(1, true, &ctx).as_deref(),
