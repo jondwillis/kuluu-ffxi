@@ -5986,11 +5986,11 @@ pub(super) fn bootstrap_acceptance_contract() {
 const FIXTURE_PLAYER_PINNED: u32 = 17_455_719;
 const FIXTURE_SEED: [u8; 20] = [0; 20];
 const FIXTURE_POSITION: [f32; 3] = [2.15, -2.1, 3.25];
-const BOOTSTRAP_DATAGRAMS: usize = 2;
+const BOOTSTRAP_DATAGRAMS: usize = 1;
 
-/// The login resend task (retry word 1) may add datagrams to the two
-/// bootstraps while a fake server stays silent; fixtures count only the
-/// bootstraps and post-bootstrap traffic.
+/// The login resend task (retry word 1) may add datagrams to the bootstrap
+/// while a fake server stays silent; fixtures count only the bootstrap and
+/// post-bootstrap traffic.
 fn is_login_resend(datagram: &[u8]) -> bool {
     let word = framing::FFXI_HEADER_SIZE + 6;
     datagram.len() == map_client::BOOTSTRAP_DATAGRAM_SIZE && datagram[word..word + 2] == [1, 0]
@@ -6267,6 +6267,134 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         answered,
         "{scenario:?}: zone-in requests follow the bootstraps only after a reply"
     );
+}
+
+/// The map server ignores a login that beats its pending session, as LSB
+/// does (`recv_parse` logs "no session or pending session"). The session
+/// must recover through the retry-1 resend and reach the self position seed.
+#[test]
+pub(super) fn login_race_recovers_through_the_resend() {
+    use ffxi_proto::map::s2c;
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            let self_position = fixture_packet(
+                s2c::CHAR_PC,
+                &login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION),
+            );
+            let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+            let address = server.local_addr().unwrap();
+            let ignored = Arc::new(AtomicUsize::new(0));
+            let resends = Arc::new(AtomicUsize::new(0));
+            let (ignored_seen, resends_seen) = (ignored.clone(), resends.clone());
+            let fake = tokio::spawn(async move {
+                let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+                let mut peer: Option<MapClient> = None;
+                let mut stamp = 1u16;
+                loop {
+                    let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+                    let datagram = &bytes[..size];
+                    if size == map_client::BOOTSTRAP_DATAGRAM_SIZE && !is_login_resend(datagram) {
+                        ignored_seen.fetch_add(1, Ordering::SeqCst);
+                        continue;
+                    }
+                    if is_login_resend(datagram) {
+                        resends_seen.fetch_add(1, Ordering::SeqCst);
+                        if peer.is_none() {
+                            let connected =
+                                MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                                    .await
+                                    .unwrap();
+                            connected
+                                .send_encrypted(&self_position, stamp, 0)
+                                .await
+                                .unwrap();
+                            peer = Some(connected);
+                        }
+                        continue;
+                    }
+                    stamp = stamp.wrapping_add(1);
+                    peer.as_ref()
+                        .unwrap()
+                        .send_encrypted(&[], stamp, 0)
+                        .await
+                        .unwrap();
+                }
+            });
+            let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+                .await
+                .unwrap();
+            let cfg = fixture_config();
+            let bootstrap = fixture_bootstrap();
+            let (commands, mut command_rx) = mpsc::channel(1);
+            commands.send(AgentCommand::Disconnect).await.unwrap();
+            let (events, mut event_rx) = crate::event_bus::EventSender::channel(256);
+            let outcome = tokio::time::timeout(
+                FIXTURE_CASE_TIMEOUT,
+                run_map_session(
+                    MapSessionArgs {
+                        cfg: &cfg,
+                        bootstrap: &bootstrap,
+                        cert_sha256: None,
+                        iteration: 1,
+                        world_name: "",
+                        spawn_fallback: None,
+                        event_tx: &events,
+                        spell_table: None,
+                        spell_metadata: SpellMetadata::Missing,
+                    },
+                    &mut map,
+                    &mut command_rx,
+                    &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+                    &mut ChatReceiptScope::new(true),
+                ),
+            )
+            .await
+            .expect("the session ends within its bounded deadline");
+            fake.abort();
+            assert!(
+                fake.await.unwrap_err().is_cancelled(),
+                "fake map server panicked"
+            );
+            assert!(outcome.is_ok(), "{outcome:?}");
+            assert_eq!(ignored.load(Ordering::SeqCst), 1, "one retry-0 login");
+            assert_eq!(
+                resends.load(Ordering::SeqCst),
+                1,
+                "the first answer stops the resends"
+            );
+            assert!(map.login_answered());
+            let mut saw_in_zone = false;
+            let mut saw_seed = false;
+            while let Ok(event) = event_rx.try_recv() {
+                match event {
+                    AgentEvent::StageChanged {
+                        stage: Stage::InZone,
+                    } => saw_in_zone = true,
+                    AgentEvent::EntityUpserted {
+                        entity,
+                        pos_present: true,
+                    } if entity.id == FIXTURE_PLAYER_PINNED => {
+                        saw_seed |= entity.pos
+                            == Vec3 {
+                                x: FIXTURE_POSITION[0],
+                                y: FIXTURE_POSITION[2],
+                                z: FIXTURE_POSITION[1],
+                            };
+                    }
+                    _ => {}
+                }
+            }
+            assert!(saw_in_zone, "the resend reaches InZone");
+            assert!(saw_seed, "the resend reaches the self position seed");
+        });
 }
 
 #[test]
