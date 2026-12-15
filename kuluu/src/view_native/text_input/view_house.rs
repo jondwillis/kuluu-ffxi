@@ -416,6 +416,25 @@ fn items(snapshot: &SceneSnapshot, container: u8) -> Option<Vec<InventoryItem>> 
     Some(items)
 }
 
+/// Rows that arrive while a window is open list last, as the reference did
+/// after a move. With `keep_previous` the rows already shown also keep their
+/// earlier order; otherwise they keep the order `next` already has.
+fn arrival_order(previous: &[InventoryItem], next: &mut Vec<InventoryItem>, keep_previous: bool) {
+    let shown = |item: &InventoryItem| {
+        previous
+            .iter()
+            .position(|old| old.index == item.index && old.item_no == item.item_no)
+    };
+    let (mut kept, fresh): (Vec<_>, Vec<_>) = std::mem::take(next)
+        .into_iter()
+        .partition(|item| shown(item).is_some());
+    if keep_previous {
+        kept.sort_by_key(|item| shown(item));
+    }
+    kept.extend(fresh);
+    *next = kept;
+}
+
 fn storage_view(
     snapshot: &SceneSnapshot,
     container: Container,
@@ -581,6 +600,10 @@ fn reconcile(
             };
             // Only a bank window has the Options box.
             next.options = previous.options.filter(|_| bank);
+            if previous.container == next.container {
+                arrival_order(&previous.storage, &mut next.storage, true);
+                arrival_order(&previous.inventory, &mut next.inventory, false);
+            }
             next.storage_cursor =
                 preserve_cursor(&previous.storage, previous.storage_cursor, &next.storage);
             next.inventory_cursor = preserve_cursor(
@@ -2369,6 +2392,22 @@ mod tests {
             assert_eq!(stack.current().unwrap().cursor, 15, "boundary {boundary}");
             std::fs::remove_dir_all(path).unwrap();
         }
+    }
+
+    /// A row that arrives while the window is open lists last, whatever its
+    /// slot, and the rows already shown keep their order.
+    #[test]
+    fn arrivals_list_last_and_shown_rows_keep_their_order() {
+        let shown = vec![item(3, 100), item(5, 101), item(7, 102)];
+        let mut next = vec![item(1, 103), item(3, 100), item(7, 102)];
+        arrival_order(&shown, &mut next, true);
+        let slots: Vec<_> = next.iter().map(|row| row.index).collect();
+        assert_eq!(slots, [3, 7, 1]);
+
+        let mut next = vec![item(1, 103), item(7, 102), item(3, 100)];
+        arrival_order(&shown, &mut next, false);
+        let slots: Vec<_> = next.iter().map(|row| row.index).collect();
+        assert_eq!(slots, [7, 3, 1], "a pane may keep the order it has");
     }
 
     #[test]
