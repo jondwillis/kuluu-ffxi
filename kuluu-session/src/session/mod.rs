@@ -3337,6 +3337,9 @@ struct EventActorLoad {
     /// A 0x52 case 2 key admitted while the event was active but not yet
     /// bootstrapped. The event's first post-actor check decides it.
     server_cancel: Option<u32>,
+    /// The zone the 0x00A zone-in event arrived in, for the zone-in load. It also waits
+    /// for the viewer's arrival report.
+    zone_in: Option<u16>,
 }
 
 impl EventActorLoad {
@@ -3351,6 +3354,7 @@ impl EventActorLoad {
             start_at: None,
             period: EVENT_ACTOR_STEP_PERIOD,
             server_cancel: None,
+            zone_in: None,
         }
     }
 

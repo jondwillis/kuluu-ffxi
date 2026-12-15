@@ -553,16 +553,17 @@ impl<'a> Keepalive<'a> {
         // the frame its start pass ends rather than on the coarser
         // session tick.
         if let Some(mut load) = self.event_actor_load.take() {
-            let step = if load.trigger.event_zone != self.ctx.current_zone_id {
-                EventLoadStep::Dropped
-            } else if let Some(own) = self.ctx.self_act_index {
-                load.set_step_period(self.send_cadence.interval());
-                load.step(std::time::Instant::now(), own, |index| {
-                    entity_present(&self.ctx.kind_cache, index)
-                })
-            } else {
-                EventLoadStep::Waiting
-            };
+            let step =
+                if load.zone_in.unwrap_or(load.trigger.event_zone) != self.ctx.current_zone_id {
+                    EventLoadStep::Dropped
+                } else if let Some(own) = self.ctx.self_act_index {
+                    load.set_step_period(self.send_cadence.interval());
+                    load.step(std::time::Instant::now(), own, |index| {
+                        entity_present(&self.ctx.kind_cache, index)
+                    })
+                } else {
+                    EventLoadStep::Waiting
+                };
             match step {
                 EventLoadStep::Request(index) => {
                     let payload = build_subpacket_actor_request(self.sub_seq, index);
@@ -586,7 +587,22 @@ impl<'a> Keepalive<'a> {
                     }
                 }
                 EventLoadStep::Waiting => self.event_actor_load = Some(load),
+                EventLoadStep::Ready
+                    if load.zone_in.is_some()
+                        && hold_zone_in_event(
+                            self.ctx.mog.zone_in_event.as_ref(),
+                            self.event_end.player_driven(),
+                            self.zone_arrival_ready,
+                            &mut self.zone_in_hold_since,
+                        ) =>
+                {
+                    // Every participant is present; the viewer has not reported its arrival.
+                    self.event_actor_load = Some(load);
+                }
                 EventLoadStep::Ready => {
+                    if load.zone_in.is_some() {
+                        self.ctx.mog.zone_in_event = None;
+                    }
                     self.dialog_session
                         .set_start_server_cancel(load.server_cancel);
                     self.dialog_session
@@ -888,51 +904,7 @@ impl<'a> Keepalive<'a> {
         }
 
         if self.zone_transition_sent {
-            let hold_zone_in_event = hold_zone_in_event(
-                self.ctx.mog.zone_in_event.as_ref(),
-                self.event_end.player_driven(),
-                self.zone_arrival_ready,
-                &mut self.zone_in_hold_since,
-            );
-            if hold_zone_in_event {
-                if let Some(ev) = &self.ctx.mog.zone_in_event {
-                    // The event mode starts at once; the script waits for the viewer.
-                    self.ctx.cutscene.start_zone_in(
-                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
-                        ev.hides_hud(),
-                        &self.event_tx,
-                    );
-                }
-            } else if let Some(ev) = self.ctx.mog.zone_in_event.take() {
-                if ev.hides_hud() {
-                    self.ctx.cutscene.start_zone_in(
-                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
-                        true,
-                        &self.event_tx,
-                    );
-                }
-                self.dialog_session
-                    .set_player_position(event_transport::event_position(self.ctx.self_pos));
-                begin_server_event(
-                    self.map,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &mut self.dialog_session,
-                    EventTrigger {
-                        event_zone: ev.event_num,
-                        mode: ev.event_mode,
-                        text_zone: ev.event_num,
-                        unique_no: self.self_char_id,
-                        act_index: self.ctx.self_act_index.unwrap_or(0),
-                        event_id: ev.event_para,
-                        params: Vec::new(),
-                        npc_name: None,
-                    },
-                    &mut self.ctx,
-                    &mut self.auto_event_end,
-                )
-                .await;
-            }
+            self.queue_zone_in_event_load();
             for trigger in std::mem::take(&mut self.ctx.mog.zone_in_triggers) {
                 let Some(trigger) = self.queue_event_actor_load(trigger) else {
                     continue;
@@ -1718,6 +1690,48 @@ impl<'a> Keepalive<'a> {
                         self.is_healing = server_healing;
                     }
                 }
+            }
+        }
+    }
+
+    /// Queues the participant load for the 0x00A zone-in event. The event mode and
+    /// HUD hide start with the first zone frame; the script starts after the
+    /// last participant arrives and the viewer reports its arrival.
+    fn queue_zone_in_event_load(&mut self) {
+        let Some(ev) = self.ctx.mog.zone_in_event else {
+            return;
+        };
+        if self.event_actor_load.as_ref().is_some_and(|load| {
+            load.zone_in
+                .is_some_and(|zone| zone != self.ctx.current_zone_id)
+        }) {
+            self.event_actor_load = None;
+        }
+        if self
+            .event_actor_load
+            .as_ref()
+            .is_some_and(|load| load.zone_in.is_some())
+        {
+            return;
+        }
+        self.ctx.cutscene.start_zone_in(
+            crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
+            ev.hides_hud(),
+            &self.event_tx,
+        );
+        let trigger = EventTrigger {
+            event_zone: ev.event_num,
+            mode: ev.event_mode,
+            text_zone: ev.event_num,
+            unique_no: self.self_char_id,
+            act_index: self.ctx.self_act_index.unwrap_or(0),
+            event_id: ev.event_para,
+            params: Vec::new(),
+            npc_name: None,
+        };
+        if self.queue_event_actor_load(trigger).is_none() {
+            if let Some(load) = self.event_actor_load.as_mut() {
+                load.zone_in = Some(self.ctx.current_zone_id);
             }
         }
     }
