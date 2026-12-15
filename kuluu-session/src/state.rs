@@ -5074,7 +5074,7 @@ impl ActionKind {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
-            .map(|ms| gauge_ms_for_cast_ms(ms))
+            .map(gauge_ms_for_cast_ms)
     }
 }
 
