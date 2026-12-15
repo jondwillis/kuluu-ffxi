@@ -1258,11 +1258,7 @@ fn apply_chat_action_in(
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
-                        fishing: scene_state.snapshot.self_fishing.is_some()
-                            || ffxi_proto::decode::animation::fishing_phase(
-                                scene_state.snapshot.self_server_status,
-                            )
-                            .is_some(),
+                        fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                     },
@@ -4815,3 +4811,9 @@ mod fishing_command_target_tests {
 
 #[cfg(test)]
 mod item_submission_tests;
+
+/// The slash facts' fishing state: an open fishing session or a fishing status byte.
+pub(crate) fn self_is_fishing(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot.self_fishing.is_some()
+        || ffxi_proto::decode::animation::fishing_phase(snapshot.self_server_status).is_some()
+}

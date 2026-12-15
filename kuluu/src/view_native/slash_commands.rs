@@ -4632,6 +4632,47 @@ pub(crate) mod tests {
         assert!(!refused(&parse("/logout off", true)));
     }
 
+    /// Facts come from the text-input fill path (`self_is_fishing`), not a literal flag.
+    #[test]
+    fn logout_is_refused_from_self_status_56_and_57() {
+        for status in [56u8, 57] {
+            let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+            snapshot.self_server_status = status;
+            let out = parse_slash_with(
+                "/logout",
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    fishing: crate::view_native::text_input::self_is_fishing(&snapshot),
+                    ..Default::default()
+                },
+            );
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::NOT_AT_THIS_TIME,
+                        ..
+                    })
+                ),
+                "status {status}: {out:?}"
+            );
+        }
+        assert!(!crate::view_native::text_input::self_is_fishing(
+            &kuluu_snapshot::SceneSnapshot::default()
+        ));
+    }
+
     #[test]
     fn logout_rejects_unknown_arg() {
         for s in ["/logout please", "/logout 1", "/shutdown maybe"] {
