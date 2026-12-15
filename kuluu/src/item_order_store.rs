@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Resource, Update};
 use kuluu_render::hud::item_detail::SortOptions;
-use kuluu_render::snapshot::{system_chat_line, SceneState};
+use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
 
 pub const ITEM_ORDER_FILE_VERSION: u32 = 1;
@@ -73,15 +73,9 @@ impl ItemOrderStore {
         let mut all = self.load_all()?;
         all.version = ITEM_ORDER_FILE_VERSION;
         all.chars.insert(char_id, order.to_vec());
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)
-                .with_context(|| format!("create dir {}", parent.display()))?;
-        }
         let bytes = serde_json::to_vec_pretty(&all).context("serialize item order")?;
-        let tmp = self.path.with_extension("json.tmp");
-        std::fs::write(&tmp, &bytes).with_context(|| format!("write {}", tmp.display()))?;
-        std::fs::rename(&tmp, &self.path)
-            .with_context(|| format!("rename {} → {}", tmp.display(), self.path.display()))?;
+        crate::atomic_file::write_atomically(&self.path, &bytes)
+            .with_context(|| format!("write {}", self.path.display()))?;
         Ok(())
     }
 }
@@ -129,7 +123,7 @@ pub fn load_or_default() -> ItemOrderStoreRes {
 /// Load the character's order into `SortOptions::order` on login or switch,
 /// then save it whenever Auto or a Manual move changes it.
 pub fn sync_item_order(
-    mut scene_state: ResMut<SceneState>,
+    scene_state: Res<SceneState>,
     mut sort: ResMut<SortOptions>,
     mut res: ResMut<ItemOrderStoreRes>,
 ) {
@@ -158,7 +152,6 @@ pub fn sync_item_order(
                 sort.order = Vec::new();
             }
         }
-        res.save_issue_notified = false;
         return;
     }
     if sort.order == res.saved || res.loaded != ItemOrderLoad::Loaded(id) {
@@ -169,12 +162,10 @@ pub fn sync_item_order(
         return;
     };
     match store.save_for(id, &sort.order) {
-        Ok(()) => res.save_issue_notified = false,
+        Ok(()) => {}
         Err(e) => {
-            tracing::warn!(path = %store.path().display(), error = %e, "item order: save failed");
             if !res.save_issue_notified {
-                scene_state
-                    .push_local_toast(system_chat_line(format!("Item order: save failed ({e:#})")));
+                tracing::warn!(path = %store.path().display(), error = %e, "item order: save failed");
                 res.save_issue_notified = true;
             }
         }

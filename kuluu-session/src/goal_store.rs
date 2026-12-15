@@ -58,10 +58,17 @@ impl GoalStore {
                 .unwrap_or(0),
         };
         let bytes = serde_json::to_vec_pretty(&goal).context("serialize goal")?;
-        let tmp = self.path.with_extension("json.tmp");
+        static NEXT_TEMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = NEXT_TEMP.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mut name = self.path.file_name().unwrap_or_default().to_owned();
+        name.push(format!(".{}.{n}.tmp", std::process::id()));
+        let tmp = self.path.with_file_name(name);
         std::fs::write(&tmp, &bytes).with_context(|| format!("write {}", tmp.display()))?;
-        std::fs::rename(&tmp, &self.path)
-            .with_context(|| format!("rename {} → {}", tmp.display(), self.path.display()))?;
+        if let Err(e) = std::fs::rename(&tmp, &self.path) {
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e)
+                .with_context(|| format!("rename {} → {}", tmp.display(), self.path.display()));
+        }
         Ok(())
     }
 

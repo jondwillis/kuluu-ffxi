@@ -412,15 +412,9 @@ pub fn load() -> LauncherStore {
 }
 
 fn write_store(path: &std::path::Path, store: &LauncherStore) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
     let bytes = serde_json::to_vec_pretty(store)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, &bytes)?;
-    std::fs::rename(&tmp, path)?;
-    Ok(())
+    crate::atomic_file::write_atomically(path, &bytes)
 }
 
 pub fn save(store: &LauncherStore) -> std::io::Result<()> {
