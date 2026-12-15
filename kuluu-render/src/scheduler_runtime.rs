@@ -6541,7 +6541,11 @@ pub fn dispatch_entity_emoted(
         if (emote::JOB_MESNUM_BASE..=emote::JOB_MESNUM_MAX).contains(&emote_id) {
             continue;
         }
-        let Some((file_offset, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param)
+        let actor_entity = tracked.by_id.get(&actor_id).copied();
+        let main_weapon = actor_entity
+            .and_then(|entity| main_weapon_motion_index(entity, &q_children, &q_actors));
+        let Some((file_offset, routine)) =
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)
         else {
             continue;
         };
@@ -6555,7 +6559,7 @@ pub fn dispatch_entity_emoted(
                 });
             }
         };
-        let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+        let Some(actor_entity) = actor_entity else {
             report_now(&mut motion_done);
             continue;
         };
@@ -6661,6 +6665,20 @@ pub struct ParticleSpawnTrace(pub String);
 // play the actor's own em0N clip when it has one; silent no-op
 // otherwise (XIM findLocalAnimationRoutine, Actor.kt).
 #[cfg(not(target_arch = "wasm32"))]
+/// The main-hand weapon motion index of the model under `actor_entity`, None with no weapon or no model yet.
+fn main_weapon_motion_index(
+    actor_entity: Entity,
+    q_children: &Query<&Children>,
+    q_actors: &Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+) -> Option<u8> {
+    q_children
+        .get(actor_entity)
+        .ok()?
+        .iter()
+        .find_map(|child| q_actors.get(child).ok())
+        .and_then(|actor| actor.main_weapon_motion_index())
+}
+
 fn play_local_emote_clip(
     routine: &[u8; 4],
     actor_entity: Entity,
@@ -10474,7 +10492,23 @@ mod tests {
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(37, 0),
-            Some((4, *b"em07"))
+            Some((3, *b"em00")),
+            "huh → why?, the amazed routine"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(34, 0),
+            Some((2, *b"em03")),
+            "doubt → pok? at length 110"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(35, 0),
+            Some((2, *b"em05")),
+            "sulk → sig?, the sigh routine"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(17, 0),
+            None,
+            "slap plays no body motion"
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(40, 0),
@@ -10508,9 +10542,27 @@ mod tests {
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(38, 0),
-            None,
-            "shocked has no body routine in the era DATs"
+            Some((2, *b"em07")),
+            "shocked → sur?, the surprised routine"
         );
+        let hurray = |weapon| {
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(
+                ffxi_vocab::emote_anim::HURRAY,
+                0,
+                weapon,
+            )
+        };
+        assert_eq!(hurray(None), Some((9, *b"em06")), "unarmed");
+        assert_eq!(hurray(Some(0)), Some((9, *b"em01")), "axe, club");
+        assert_eq!(hurray(Some(1)), Some((9, *b"em00")), "sword");
+        assert_eq!(hurray(Some(2)), Some((9, *b"em03")), "hand-to-hand");
+        assert_eq!(
+            hurray(Some(5)),
+            Some((9, *b"em05")),
+            "great axe, scythe, staff"
+        );
+        assert_eq!(hurray(Some(10)), Some((9, *b"em02")), "Ethereal Katana");
+        assert_eq!(hurray(Some(7)), Some((9, *b"em06")), "unobserved index");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(39, 0), None, "id gap");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(45, 0), None, "id gap");
     }

@@ -1,0 +1,32 @@
+{
+ "title": "Emote id to motion file and routine for /doubt, /sulk, /huh, /shocked, /slap and /hurray (weapon-keyed), reference own view (implement-e684-w37)",
+ "date": "2026-12-15",
+ "bead": "kuluu-next-1yjl.33",
+ "identities": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline, host MacBookPro",
+  "server": "shared trial server, account svref1111 (Surveyref, Hume male, WAR 99 for the weapon cases, RDM 99 otherwise), zone 100"
+ },
+ "method": "Untargeted '/<emote> motion' from the reference. scripts/motion_trace.py reference install --ids 0, then read --clear after each emote: body clip names, rate and extent per skeleton slot. Routines read from the Hume male emote DATs: the race base is file 10056 (FFXiMain.dll emote base table), file N is base + N, each file holds routines em00..em07, and each motion stage names a 4-character clip and a length. For /hurray the main-hand weapon was swapped with /equip and its Info chunk (kind 0x45) byte 3, the weapon motion index, was read from its model file.",
+ "routines": {
+  "doubt 34": "file 2 em03: pok0/pok1, stage length 110, rate 1.38, about 2.05 s (the same file as /poke 16, which plays em02, length 152)",
+  "sulk 35": "file 2 em05: sig, the /sigh 19 routine",
+  "huh 37": "file 3 em00: why, the /amazed 22 routine",
+  "shocked 38": "file 2 em07: sur, the /surprised 21 routine, about 2.5 s",
+  "slap 17": "no body clip, targeted or untargeted; only the eye blink runs",
+  "hurray 43": "file 9 (ye clips), about 5.1 s, routine keyed by the main-hand weapon motion index"
+ },
+ "hurray_by_main_weapon_motion_index": {
+  "no main weapon": "em06",
+  "0 (Bronze Axe, Willow Wand)": "em01",
+  "1 (Bronze Sword)": "em00",
+  "2 (Cesti)": "em03",
+  "3 (Bronze Dagger)": "em00",
+  "4 (Judge's Sword)": "em00",
+  "5 (Butterfly Axe, Bronze Zaghnal, Ash Staff)": "em05",
+  "6 (Wooden Katana)": "em00",
+  "8 (Harpoon)": "em05",
+  "10 (Ethereal Katana, model file 8392)": "em02",
+  "unobserved": "em04 was never played; motion index 7, 9 and 11 or more were not seen"
+ },
+ "kuluu_before": "doubt played file 4 em04 and sulk file 4 em05 (both empty, no motion); huh played file 4 em07 and hurray file 8 em00 (both crouch); shocked had no routine; slap played file 2 em03 (the doubt arm raise)."
+}
