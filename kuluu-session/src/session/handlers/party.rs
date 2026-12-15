@@ -11,6 +11,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::GROUP_SOLICIT_REQ,
     s2c::GROUP_TBL,
     s2c::GROUP_CHECKID,
+    s2c::LINKSHELL_MESSAGE,
     s2c::BALLISTA,
     s2c::GROUP_LIST,
     s2c::GROUP_ATTR,
@@ -119,6 +120,13 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::PartyGroupId {
                     group_id: id.group_id,
                 });
+            }
+        }
+        s2c::LINKSHELL_MESSAGE => {
+            if let Ok(message) = decode::LinkshellMessage::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::LinkshellMessage { message });
             }
         }
         s2c::BALLISTA => match decode::BallistaPacket::decode(sub.data) {

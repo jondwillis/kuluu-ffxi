@@ -1292,6 +1292,25 @@ pub(crate) fn build_subpacket_linkshell_slot_request(
     buf
 }
 
+/// c2s 0x0E2, 144 bytes: stores the message of the shell equipped as No.1.
+/// Body byte 0 is 0x40, byte 3 is the inventory index of the shell, and the
+/// text starts at body byte 12 (reference capture, pin 4cb22de, game
+/// 30261102_0; slot No.2 is unobserved).
+pub(crate) fn build_subpacket_linkshell_set_message(sync: u16, index: u8, text: &str) -> Vec<u8> {
+    let mut buf = vec![0u8; 144];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINKSHELL_SET_MESSAGE,
+        36,
+        sync,
+    ));
+    buf[4] = 0x40;
+    buf[7] = index;
+    let bytes = text.as_bytes();
+    let len = bytes.len().min(127);
+    buf[16..16 + len].copy_from_slice(&bytes[..len]);
+    buf
+}
+
 /// The packets one linkshell command sends, in order, with sync values from `sync` upward.
 /// A name the encoder rejects sends nothing.
 pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16) -> Vec<Vec<u8>> {
@@ -1317,6 +1336,12 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         }
         AgentCommand::LinkshellCreatePearl { second } => {
             vec![build_subpacket_linkshell_create_pearl(sync, *second)]
+        }
+        AgentCommand::LinkshellMessage { index } => {
+            vec![build_subpacket_linkshell_slot_request(sync, *index, false)]
+        }
+        AgentCommand::LinkshellSetMessage { index, text } => {
+            vec![build_subpacket_linkshell_set_message(sync, *index, text)]
         }
         AgentCommand::LinkshellSetRank { name, rank } => {
             vec![build_subpacket_linkshell_rank(sync, name, *rank)]
@@ -2018,6 +2043,25 @@ mod tests {
     }
 
     /// Packets captured from the reference client (artifacts/mwmc3-a40b/packets.md).
+    #[test]
+    fn linkshell_message_requests_match_the_reference_capture() {
+        use crate::state::AgentCommand;
+        let ask = linkshell_requests(&AgentCommand::LinkshellMessage { index: 9 }, 0x02ee);
+        assert_eq!(ask.len(), 1);
+        assert_eq!(ask[0].len(), 144);
+        assert_eq!(&ask[0][..8], &[0xe1, 0x48, 0xee, 0x02, 0, 0, 0, 9]);
+        let set = linkshell_requests(
+            &AgentCommand::LinkshellSetMessage {
+                index: 9,
+                text: "second text".into(),
+            },
+            0x02f7,
+        );
+        assert_eq!(&set[0][..8], &[0xe2, 0x48, 0xf7, 0x02, 0x40, 0, 0, 9]);
+        assert_eq!(&set[0][16..27], b"second text");
+        assert!(set[0][27..].iter().all(|b| *b == 0));
+    }
+
     #[test]
     fn linkshell_requests_match_the_reference_capture() {
         let name = ffxi_proto::self_chat::encode_linkshell_item_name("Abcdefgh").unwrap();
