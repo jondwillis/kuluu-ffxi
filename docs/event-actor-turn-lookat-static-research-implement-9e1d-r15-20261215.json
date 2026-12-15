@@ -1,0 +1,51 @@
+{
+ "id": "event-actor-turn-lookat-static-research-implement-9e1d-r15-20261215",
+ "bead": "kuluu-next-f6s0.18.43",
+ "author": "implement-9e1d-r15",
+ "date": "2026-12-15",
+ "method": "Static reading of the pinned reference generated C as evidence only (reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, generated/all, game 30261102_0). Event bytecode of zone 234 read from build/game-installs/30261102_0 ROM/21/43.DAT with the Kuluu width table (scripts/event_dat_flag_scan.py helpers, scratch build/implement-9e1d-r15). No client or server was launched. No generated code or bytecode is copied; behaviour is described. Offsets are actor record offsets unless the event work transform (task +0x260 record) or the model is named.",
+ "question": "When an event makes an actor face or look at another actor, does the reference re-aim every frame while the target moves, or once?",
+ "dispatch": "Event opcode switch 0x100BC280 (jump table 0x100BC960, 0xDB entries). 0x1E -> 0x100B2D20, 0x39 -> 0x100B6140, 0x4A -> 0x100B6700, 0x4B -> 0x100B6870, 0x79 -> 0x100B88E0, 0x7B -> 0x100B8A00. Talk start helper 0x100B8810.",
+ "body_turn": {
+  "rule": "Every body turn is a one-shot write of a yaw angle. No opcode stores a turn target actor or a goal heading. Nothing re-aims the body on later frames.",
+  "0x1E": "Resolves the listener (lookup at +1). Reads its planar position: the event work transform (+0x140, +0x148) when the listener has +0x120 bit 0x80, else the entity position (+4, +0xC). Writes yaw = atan2(-(dz), dx) from the running task's own work position into the task's work yaw (+0x154). Then talk start (speaker = own actor, word 6). Width 5. A lookup that does not resolve skips both.",
+  "0x4A": "Resolves actor (+1) and target (+5); both must exist, else nothing changes. Same position source and yaw formula. When the actor has +0x120 bit 0x80 it writes its event work rotation (+0x150 = 0, +0x154 = yaw, +0x158 = 0, +0x15C); otherwise the entity rotation (+0x14 = 0, +0x18 = yaw, +0x1C = 0). Then talk start (speaker = actor, listener = target, word 6). Width 9.",
+  "0x4B": "Named actor (+1); yaw = work operand @5 x 2pi/4096, written like 0x4A (event work +0x154 or entity +0x18). Width 7. Fixed angle.",
+  "0x39": "Own actor; yaw = work operand @1 x 2pi/4096 to event work +0x154. Width 3. Fixed angle.",
+  "0x79": "No body turn for any sub (sub 0 and 1 are talk start only; sub 2 is a head look point).",
+  "cadence": "For an actor in event mode (+0x120 bit 0x80, global event flag 0x104819A5 set, task +0x264 = 0) the per-frame transform pass (0x1008F740, built-model branch at 0x10090623) copies the work position (+0x140) and work rotation (+0x150..+0x158) into the model each frame, wrapping each angle to one turn. So a body yaw write shows on the next drawn frame as a snap; there is no turn rate.",
+  "ends": "The yaw stays until another write to the same field: a later 0x1E, 0x4A, 0x4B, 0x39, 0x37 or 0xBA on that actor (a 0x1F or 0x5A walk likely sets its travel heading too; not re-read here), or the event-end copy of the work transform back to the entity (0x1008EE30).",
+  "uncertain": "0x4A or 0x4B on an actor not in event mode writes entity +0x18. Whether the drawn heading of such an actor then snaps or eases was not traced."
+ },
+ "head_look": {
+  "rule": "Talk start stores the listener's actor table index; the per-frame look step re-resolves it and re-aims the head every frame while the target moves.",
+  "talk_start": "0x100B8810: speaker and listener must both exist with a built model (+0x120 bit 0x200), else no change. Speaker +0x12C bit 0x100 set, bit 0x200 clear, +0x148 = word, +0x146 = listener table index. Openers: 0x1E, 0x4A, 0x79 sub 0 (word 6), 0x79 sub 1 (word from work operand). See also docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json.",
+  "per_frame": "Look step 0x10087F00, called from the per-actor frame update 0x1008E9A0. Mode 1 (bit 0x100): looks the listener up by +0x146 each frame; it must exist, have a built model and be a skeleton actor. It asks the listener model for skeleton point +0x148 (a fallback from the model position applies when that fails), writes the point into model +0x848..+0x854 and sets model +0x840 bit 0. Mode 2 (bit 0x200, 0x79 sub 2): a point from the actor's own work rotation plus the two stored angles (+0x14A, +0x14C).",
+  "ends": "0x7B on the actor; the event task teardown at event end and the event-start pass (both write the release); a new talk start or 0x79 sub 2 overwrites. A listener that is gone, unbuilt or not a skeleton clears the talk bits that frame but leaves model bit 0, so the head holds its last point until a release. The speaker's or listener's own motion does not end it. Opcode 0x22 (hide self, 0x100B3500 -> 0x1008E4B0) sets only +0x120 bit 0x20000, so a hidden listener stays a valid look target.",
+  "turn_and_limits": "Reused, not re-read in this survey: the head-pose pass chases the look point by 1/32 of the remaining gap per frame, opens and closes the weight by 0.04 per frame, and releases positionally (horizontal distance at or under 0.3, or forward component under -0.5), with no angular clamp. Kuluu holds these as HeadLookPace::Event in kuluu-render/src/ffxi_actor_render.rs; paired in kuluu-next-f6s0.67.46 (matched)."
+ },
+ "zone_234_event_1": {
+  "file": "ROM/21/43.DAT (event DAT file id 234 + 5820), block 1 (actor 0x010EA001, the director), event 1 entry 1.",
+  "actors": "Hani = index 2 (0x010EA002), Nangst = index 14 (0x010EA00E), Deidogg = 3, Gumbah = 4, player lookup 0x7FFFFFF0.",
+  "adv_01_sequence": [
+   "pc 463: 0x27 request on Nangst block (0x010EA00E) tag 2. That tag sets speed, walks with 0x1F to (-50.482, 25.029), waits for arrival, then hides itself with 0x22.",
+   "pc 477: 0x66 on Hani, key tlk1.",
+   "pc 492: 0x1C wait, work operand 5.",
+   "pc 495: 0x4B on Hani: yaw = 2700/4096 turn (reference value 0xA8C). Fixed body heading.",
+   "pc 502: 0x79 sub 0, speaker Hani, listener Nangst: talk start, head look only.",
+   "pc 512: 0x2B Hani message, pc 519: 0x23 prompt (the adv-00 to adv-01 step)."
+  ],
+  "geometry": "Hani placed at (-46.102, 26.419) heading 2336 by block 2 event 1 0x37. Nangst placed at (-44.624, 28.430). In heading units (4096 per turn, yaw = atan2(-dz, dx)): Nangst start 3486, Nangst goal 1847, closest pass about 1.0 yalm away at about 2729. Hani's 0x4B body heading 2700 faces the middle of Nangst's path. The head look runs from about +786 units (69 deg) to about -853 units (-75 deg) relative to the body; the forward component stays positive, so the head keeps the look for the whole walk.",
+  "later_turns_of_hani": "No later director opcode turns Hani's body in event 1 (other 0x4A at 717, 729, 812 and 1001 name the player, Deidogg and Gumbah). 0x79 sub 0 at 680 makes the player talk toward Hani."
+ },
+ "kuluu": {
+  "body": "0x4B: ffxi-event vm.rs OP_YAW -> EventCue::ActorFace (fixed heading). 0x1E and 0x4A: ffxi-event vm/scene.rs OP_LOOK_AND_TALK and OP_DTURA -> EventCue::ActorLookAt { actor, target }; the cue carries the target actor, and kuluu-render scheduler_runtime apply_cutscene_actor_cues resolves the target Transform once when it applies the cue. 0x79 sub 0 turns no body since b01e9a439 (kuluu-next-f6s0.67.49). This matches the reference once-only rule.",
+  "head": "ffxi-event vm.rs talk_start_cue -> EventCue::ActorFlag Talk { listener } -> kuluu_snapshot EventActorFlags -> kuluu-render event_head_look EventHeadLook::advance each frame with the listener's skeleton point -> ffxi_actor_render HeadLook with HeadLookPace::Event. This is the per-frame re-aim owner.",
+  "v39_cause": "native-v39 (source 9813ece7) predates b01e9a439 and turned Hani's body toward Nangst at the 0x79 sub 0, at Nangst's position on that tick. That explains the adv-01 difference in kuluu-next-f6s0.18.43."
+ },
+ "uncertain": [
+  "No live trace. Frames artifacts/nameplate-size-20261110/*/40-adv-01.png link to /Volumes/Sidecar, which was not mounted on 2026-12-15, so they were not re-inspected.",
+  "Current Kuluu was not run on this scenario; the match is a prediction from source reading until the paired re-trial.",
+  "The head-pose chase, weight and release values are reused from Kuluu's cited research and the f6s0.67.46 pair, not re-read against the pin here."
+ ]
+}
