@@ -4005,15 +4005,11 @@
   {
    "family": "npc",
    "scenario": "Yes/No event window: bare N and bare Y",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.78",
-   "evidence": "docs/event-bare-n-y-paired-e684-w12-20261215.json",
+   "evidence": "docs/event-yes-no-bare-n-y-paired-e684-w12-20261215.json",
    "identity": "november",
-   "reason": "Not measured: no Yes/No window was reached. Choice and message windows ignore bare N and Y in both clients.",
-   "reason_class": "undecided",
-   "needs": [
-    "kuluu-next-f6s0.18.78"
-   ]
+   "reason": "Paired trial 2026-12-15 on the Home Point 'Set this as current home point?' prompt: both clients ignore bare N and Y; Ctrl+N closes both."
   }
  ]
 }
