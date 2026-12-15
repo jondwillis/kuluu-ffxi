@@ -3969,15 +3969,11 @@
   {
    "family": "npc",
    "scenario": "Home Point choice menu: bare N cancels and bare Y confirms",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.76",
-   "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.77",
+   "evidence": "docs/event-bare-n-y-paired-e684-w12-20261215.json",
    "identity": "november",
-   "reason": "The reference closes on bare N and advances on bare Y under control-port key delivery. Kuluu ignores both. Whether a real keyboard does the same is not checked.",
-   "reason_class": "undecided",
-   "needs": [
-    "kuluu-next-f6s0.18.76"
-   ]
+   "reason": "Paired trial 2026-12-15 (w12): the reference ignores bare N and Y on the choice menu in three tries while Ctrl+Y works; Kuluu ignores them too. The w5 bare effect did not reproduce."
   },
   {
    "family": "npc",
@@ -3996,6 +3992,28 @@
    "evidence": "docs/event-cancel-chord-nav-paired-e684-w5-20261215.json",
    "identity": "november",
    "reason": "Paired trial 2026-12-15 on Port Bastok event 32712."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message window: bare N and bare Y do nothing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.77",
+   "evidence": "docs/event-bare-n-y-paired-e684-w12-20261215.json",
+   "identity": "november",
+   "reason": "Paired trial 2026-12-15 on event 32712: both clients keep the window open on bare N and Y."
+  },
+  {
+   "family": "npc",
+   "scenario": "Yes/No event window: bare N and bare Y",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.77",
+   "evidence": "docs/event-bare-n-y-paired-e684-w12-20261215.json",
+   "identity": "november",
+   "reason": "Not measured: no Yes/No window was reached. Choice and message windows ignore bare N and Y in both clients.",
+   "reason_class": "undecided",
+   "needs": [
+    "kuluu-next-f6s0.18.77"
+   ]
   }
  ]
 }
