@@ -143,11 +143,10 @@
   {
    "family": "communication",
    "scenario": "Equipped linkshell: read the stored message with /lsmes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17); artifacts/parity-survey-61fc/w6/notes.md and pairs/c-ls06n.png; docs/linkshell-observations.md",
-   "reason_class": "needs-fix",
-   "reason": "With the shell equipped, the reference displayed its stored message. Kuluu reported that the message command was unsupported.",
+   "evidence": "Kuluu build a5244182c (branch implement-e684-w35), local server slot 1, Surveynat (shell Surveyls as No.1) and Shadenative (no shell), baseline profile; reference observation recorded on kuluu-next-1yjl.23 (Surveyref, same server); fresh Kuluu frames in build/implement-e684-w35/.",
+   "reason": "Both clients send the message request and print '[1]< Surveyls: <poster> >' then '<text> (2026, Dec. 15 h:mm:ss)' in chat mode 205; '/lsmes set text' prints the same two lines.",
    "identity": "november"
   },
   {
@@ -259,12 +258,11 @@
   },
   {
    "scenario": "Emote body motions for /doubt, /shocked, /huh and /hurray",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "reason": "Paired 9-12 frame bursts for 38 emotes with each client on its own character (own-view rear camera). About 33 show the same body motion class (salute point sigh think joy panic no yes psych kneel poke laugh cry nod wave goodbye welcome clap praise smile stagger comfort surprised amazed stare blush angry disgusted muted grin fume sulk toss). Differences: /doubt reference raises a hand to the head, Kuluu stays still; /shocked reference arm-out turn, Kuluu no motion (Kuluu table says no body routine); /huh reference open arm, Kuluu crouches; /hurray reference arm raise, Kuluu crouches (weapon-keyed variant falls back to em00); /slap is ambiguous from behind and needs a frontal replay; it is not classified by this row. Not covered: doze, dance, dance1-4, aim, jobemote.",
-   "evidence": "artifacts/parity-survey-e366/g17/{r1,n1}/e-*.png; sheets S1-S3.png T1-T6.png sheet-doubtb.png",
+   "reason": "2026-12-15 implement-e684-w41 Kuluu re-time after kuluu-next-1yjl.82 (commit 7790d263a): Kuluu now plays each emote clip at the fitted stage rate; own-view traced rates doubt 1.385, huh 1.0525, sulk 0.8893, hurray 1.0038, poke 0.9999, shocked 1.0008 against reference 1.3818, 1.0526, 0.8889, 1.0036, 1.0, 1.0 (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#kuluu_retime_w41). | 2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: Paired 9-12 frame bursts for 38 emotes with each client on its own character (own-view rear camera). About 33 show the same body motion class (salute point sigh think joy panic no yes psych kneel poke laugh cry nod wave goodbye welcome clap praise smile stagger comfort surprised amazed stare blush angry disgusted muted grin fume sulk toss). Differences: /doubt reference raises a hand to the head, Kuluu stays still; /shocked reference arm-out turn, Kuluu no motion (Kuluu table says no body routine); /huh reference open arm, Kuluu crouches; /hurray reference arm raise, Kuluu crouches (weapon-keyed variant falls back to em00); /slap is ambiguous from behind and needs a frontal replay; it is not classified by this row. Not covered: doze, dance, dance1-4, aim, jobemote.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
    "family": "communication",
-   "reason_class": "needs-fix",
    "identity": "november-instrumented-audio"
   },
   {
@@ -439,12 +437,11 @@
   {
    "family": "communication",
    "scenario": "Observer view of /slap, /huh, /hurray and /shocked motions",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case emotes; frames artifacts/survey-8409-e/cases/burst-slap, emo-r-huh, emo-k-huh, emo-r-hurray, emo-k-hurray, emo-r-shocked, emo-k-shocked (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
    "identity": "november",
-   "reason": "Seen from the front, the reference /slap shows no body motion across 0.8-2.7 s while Kuluu extends the arm 1.2-2.6 s. /huh and /hurray: reference hand gestures, Kuluu crouches. /shocked: reference stance shift, Kuluu stands.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: Seen from the front, the reference /slap shows no body motion across 0.8-2.7 s while Kuluu extends the arm 1.2-2.6 s. /huh and /hurray: reference hand gestures, Kuluu crouches. /shocked: reference stance shift, Kuluu stands."
   },
   {
    "family": "communication",
@@ -929,12 +926,11 @@
   {
    "family": "communication",
    "scenario": "Emote body motion for /sulk, own and observer view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
    "identity": "november",
-   "reason": "The reference shows a gesture; Kuluu shows none in either view (crude crop difference, single run).",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-15 implement-e684-w41 Kuluu re-time after kuluu-next-1yjl.82 (commit 7790d263a): Kuluu now plays each emote clip at the fitted stage rate; own-view traced rates doubt 1.385, huh 1.0525, sulk 0.8893, hurray 1.0038, poke 0.9999, shocked 1.0008 against reference 1.3818, 1.0526, 0.8889, 1.0036, 1.0, 1.0 (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#kuluu_retime_w41). | 2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: The reference shows a gesture; Kuluu shows none in either view (crude crop difference, single run)."
   },
   {
    "family": "communication",
@@ -966,31 +962,28 @@
   {
    "family": "communication",
    "scenario": "Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46 dense 0.1 s bursts with controlled facing: Kuluu draws no motion for Elvaan and Mithra reference performers; the reference draws the gestures for Kuluu's sends.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: 2026-12-02 w46 dense 0.1 s bursts with controlled facing: Kuluu draws no motion for Elvaan and Mithra reference performers; the reference draws the gestures for Kuluu's sends.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46: /huh reference arms-out shrug (own view, and observer of Kuluu's send); Kuluu observer plays a crouch for Elvaan and Mithra performers.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: 2026-12-02 w46: /huh reference arms-out shrug (own view, and observer of Kuluu's send); Kuluu observer plays a crouch for Elvaan and Mithra performers.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets slap; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
-   "reason_class": "needs-fix",
-   "reason": "The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/emote-motion-paired-observations-20261201.json",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: Targeted /slap plays no body clip in own view or observer view (idle only). Matches the reference no-motion result. | Before: The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
    "identity": "november"
   },
   {
@@ -1044,11 +1037,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell: owner Drop of the linkshell item: confirmation prompts",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.23",
-   "evidence": "artifacts/survey-e1c4-wz/ (ref/, kul/, fixture/); ref 4cb22de baseline profile, game 30261102_0; xi-trial pair char 11 (sv2ref1114, reference) and char 12 (sv2nat1114, Kuluu), roles swapped, 2026-12-01, survey-e1c4-wz; kul/k-dr6.png; reference frame rd5.png from survey-e1c4-wu",
-   "reason_class": "needs-fix",
-   "reason": "The reference asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No. Kuluu asks one generic 'Dispose of this item?' prompt.",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.84",
+   "evidence": "docs/linkshell-break-drop-kuluu-check-20261215-implement-e684-w42.json; Kuluu build 49bb287eb, local trial server slot 2, owner Surveyref (char 9) and pearl holder Surveythrn (char 14), 2026-12-15; frames build/implement-e684-w42/p1, p3; reference half from survey-e1c4-wz and the 1yjl.23 static spec survey-e1c4-wr",
+   "reason_class": null,
+   "reason": "Kuluu asks 'The linkshell will be thrown away without being recycled. Are you sure?' then 'This linkshell will be disbanded. Are you sure?', both default No, as in the reference; No at the second prompt returns to the item list and keeps the shell.",
    "identity": "november"
   },
   {
@@ -1114,30 +1107,27 @@
    "family": "communication",
    "identity": "november",
    "scenario": "Untargeted emotes seen by the other client, both roles, 3 yalms facing (bow, cheer, wave, doubt, shocked, sulk, huh, hurray, slap, clap, laugh, bell): body motion and log lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "reason_class": "needs-fix",
-   "reason": "Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows. | 2026-12-02 coordinator re-score after w46 (docs/emote-yell-chat-filters-paired-observations-20261202.json, 0.1 s bursts with controlled facing): the Kuluu observer shows no motion for doubt, shocked and sulk, a crouch for huh, and a hand raise for slap, where the reference shows gestures and no slap motion. The earlier 5-frame bursts missed this. Bow, cheer, wave, clap, laugh and bell stay matched per the earlier contact sheets.",
-   "evidence": "survey-e1c4-ye 2026-12-01, pin 4cb22de, game 30261102_0, xi-trial zone 230; artifacts/survey-e1c4-ye/sheets/*.png, s1/ frames and timing.jsonl; Kuluu 4ddfe821 Minimum 30 FPS"
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Bow, cheer, wave, clap, laugh and bell were not re-traced; they stay as scored before. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: Both clients show a body or arm motion for each untargeted emote on the actor, in both roles, and print the same actor and observer lines. Contact sheets reviewed by the coordinator. Gesture-class detail for doubt, shocked, sulk, huh, hurray and slap stays with the targeted-form rows. | 2026-12-02 coordinator re-score after w46 (docs/emote-yell-chat-filters-paired-observations-20261202.json, 0.1 s bursts with controlled facing): the Kuluu observer shows no motion for doubt, shocked and sulk, a crouch for huh, and a hand raise for slap, where the reference shows gestures and no slap motion. The earlier 5-frame bursts missed this. Bow, cheer, wave, clap, laugh and bell stay matched per the earlier contact sheets.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)"
   },
   {
    "family": "communication",
    "scenario": "Observer frontal view of /hurray from a reference performer: reference arm gesture, Kuluu observer shows a seated performer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/party-style-lock-emote-observer-paired-observations-20261202.json case B1 (Ba_hurray_ref frames)",
-   "reason_class": "needs-fix",
-   "reason": "Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. The Kuluu observer faces the performer's front. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: Same class split as the existing own/observer /huh /hurray row, now seen in the reference-performer, Kuluu-observer direction.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer view of untargeted /slap: reference no motion, Kuluu raises a hand",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json A1 A2 A3",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-02 w46: reference shows no motion for untargeted /slap in own and observer views (Elvaan, Mithra); Kuluu observer raises a hand and points. Contradicts the slap entry of the matched untargeted-emote row.",
+   "evidence": "docs/emote-motion-routine-observations-20261215-implement-e684-w37.json#paired_check; traces build/implement-e684-w37/pair/{ref,kul}-{ref,kuluu}-<emote>.json in worktree implement-e684-w37 (ref 4cb22de baseline, game 30261102_0; Kuluu branch implement-e684-w37 build of 2026-12-15; xi-trial zone 100, Surveyref ref and Surveynat Kuluu, both Hume male RDM 99, 3 yalms facing; host MacBookPro)",
+   "reason": "2026-12-15 implement-e684-w37 paired motion traces, both roles (each client performs, both trace the performer): the Kuluu own and observer views play the same clips as the reference: /doubt pok0/pok1, /shocked sur, /sulk sig, /huh why, /hurray ye6 unarmed and ye0 with a Bronze Dagger; /slap plays no body clip in either client. Kuluu clip timing differs by up to 20 percent (doubt 2.47 s against 2.05 s), inside the motion-class tolerance; follow-up kuluu-next-1yjl.82. | Before: 2026-12-02 w46: reference shows no motion for untargeted /slap in own and observer views (Elvaan, Mithra); Kuluu observer raises a hand and points. Contradicts the slap entry of the matched untargeted-emote row.",
    "identity": "november"
   },
   {
@@ -1372,32 +1362,29 @@
   {
    "family": "communication",
    "scenario": "Observer view of /doubt, /shocked and /sulk by a reference Galka performer: reference gesture, Kuluu observer no motion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: A Galka performer's /doubt, /shocked and /sulk play pok0/pok1, sur0/sur1 and sig0/sig1 in the Kuluu observer, the gesture class the reference draws. Galka resolves the shared emote files. | Before: The reference observer draws a gesture in 1 to 3 s (motion 8.6 to 15.7); the Kuluu observer shows only noise. Same difference as the Hume, Elvaan and Mithra rows.",
+   "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer view of /huh and /hurray by a reference Galka performer: reference arm gestures, Kuluu observer crouch",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: A Galka performer's /huh plays why0/why1 and /hurray plays ye1 clips in the Kuluu observer: arm gestures, no crouch, as the reference. | Before: Reference draws an arm gesture; Kuluu draws a crouch (motion 31 and 35).",
+   "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Observer view of untargeted /slap by a reference Galka performer: reference no motion, Kuluu observer extends an arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.33",
-   "evidence": "docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
-   "reason": "The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/emote-galka-observer-retrial-20261215-implement-e684-w42.json; w37 fix docs/emote-motion-routine-observations-20261215-implement-e684-w37.json; Kuluu branch implement-e684-w42 (3c6153877), baseline, local slot 0, host MacBookPro; reference half docs/observer-emotes-em1-paired-observations-20261203.json#cases.galka_quiet_emotes (survey-19ec-em1, ref 4cb22de baseline, game 30261102_0, Kuluu 7ccd783df022, xi-trial, Bastok Mines)",
+   "reason": "2026-12-15 implement-e684-w42 re-trial: Untargeted /slap by a Galka performer plays no body clip in the Kuluu observer. Matches the reference no-motion result. | Before: The reference observer shows no motion over 10 s; the Kuluu observer shows an arm extension at 1 to 3 s.",
+   "identity": "november"
   },
   {
    "family": "communication",

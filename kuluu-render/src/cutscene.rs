@@ -206,13 +206,19 @@ impl ScreenFade {
     }
 
     /// How much of the scene the fade is currently swallowing, 0 clear .. 1 black. The retail
-    /// composite is a `D3DTOP_MODULATE2X` of the scene by the screen colour, which UI has no
-    /// blend mode for; every authored fade destination is neutral grey, for which multiplying
-    /// by `t` and laying black over at `1 - t` are the same picture.
+    /// composite is a `D3DTOP_MODULATE2X` of the scene by the screen colour. Every authored
+    /// fade destination is neutral grey, so it multiplies the displayed values by `1 - opacity`.
     pub fn opacity(&self) -> f32 {
         let tint = self.tint();
         let mean = (tint[0] + tint[1] + tint[2]) / 3.0;
         (1.0 - mean).clamp(0.0, 1.0)
+    }
+
+    /// The alpha of the black overlay that shows [`Self::opacity`]. UI has no multiply blend
+    /// and blends in linear light, so the displayed multiplier passes through the sRGB
+    /// transfer before it becomes coverage.
+    pub fn overlay_alpha(&self) -> f32 {
+        1.0 - Srgba::gamma_function(1.0 - self.opacity())
     }
 
     pub fn is_clear(&self) -> bool {
@@ -491,9 +497,9 @@ pub fn apply_screen_fade(
     fade: Res<ScreenFade>,
     mut overlay: Query<(&mut BackgroundColor, &mut Node), With<ScreenFadeOverlay>>,
 ) {
-    let opacity = fade.opacity();
+    let alpha = fade.overlay_alpha();
     for (mut bg, mut node) in overlay.iter_mut() {
-        let want_display = if opacity > 0.0 {
+        let want_display = if alpha > 0.0 {
             Display::Flex
         } else {
             Display::None
@@ -501,8 +507,8 @@ pub fn apply_screen_fade(
         if node.display != want_display {
             node.display = want_display;
         }
-        if bg.0.alpha() != opacity {
-            bg.0 = Color::BLACK.with_alpha(opacity);
+        if bg.0.alpha() != alpha {
+            bg.0 = Color::BLACK.with_alpha(alpha);
         }
     }
 }
@@ -1614,6 +1620,22 @@ mod tests {
         step(&mut app, FADE_FRAMES as f32);
         assert_eq!(overlay_alpha(&mut app), 0.0, "no driver, no black screen");
         assert!(!app.world().resource::<CutsceneMode>().active);
+    }
+
+    #[test]
+    fn a_half_fade_shows_half_the_displayed_brightness() {
+        let mut fade = ScreenFade {
+            tint: [0.5, 0.5, 0.5, 1.0],
+            ..Default::default()
+        };
+        // Black over a white pixel at the overlay alpha, blended in linear light, then shown.
+        let shown = Srgba::gamma_function_inverse(1.0 - fade.overlay_alpha());
+        assert!((shown - 0.5).abs() < 0.005, "shown {shown}");
+        assert_eq!(fade.opacity(), 0.5);
+        fade.tint = SCREEN_TINT_IDENTITY;
+        assert_eq!(fade.overlay_alpha(), 0.0);
+        fade.tint = [0.0, 0.0, 0.0, 1.0];
+        assert_eq!(fade.overlay_alpha(), 1.0);
     }
 
     #[test]

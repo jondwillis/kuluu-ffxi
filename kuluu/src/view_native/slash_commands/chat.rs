@@ -52,6 +52,54 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         },
     },
     Command {
+        names: &["linkshellmes"],
+        set: CommandSet::Retail,
+        usage: "[set <text>]",
+        summary: "show the linkshell message",
+        handler: |c| SlashOutcome::LinkshellMessage {
+            slot: 0,
+            line: c.line.to_owned(),
+        },
+    },
+    Command {
+        names: &["linkshell2mes"],
+        set: CommandSet::Retail,
+        usage: "[set <text>]",
+        summary: "show the second linkshell message",
+        handler: |c| SlashOutcome::LinkshellMessage {
+            slot: 1,
+            line: c.line.to_owned(),
+        },
+    },
+    Command {
+        names: &["makelinkshell"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "make a linkshell pearl from the equipped shell",
+        handler: |_| SlashOutcome::LinkshellMake { slot: 0 },
+    },
+    Command {
+        names: &["makelinkshell2"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "make a linkshell pearl from the second equipped shell",
+        handler: |_| SlashOutcome::LinkshellMake { slot: 1 },
+    },
+    Command {
+        names: &["breaklinkshell", "breaklinkpearl", "breakli"],
+        set: CommandSet::Retail,
+        usage: "<name>",
+        summary: "remove a member from the linkshell group",
+        handler: parse_break_link,
+    },
+    Command {
+        names: &["breaklinkshell2"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "break the second equipped linkshell",
+        handler: |_| SILENT,
+    },
+    Command {
         names: &["assistj"],
         set: CommandSet::Retail,
         usage: "<text>",
@@ -121,6 +169,34 @@ pub(super) fn chat_channel_or_error(
 }
 
 /// The reference refuses `/tell` without a name and without text.
+/// `/breaklinkshell <name>`: the name is checked here and a valid one sends
+/// the Link List Kick request. A bare or invalid name is silent, and no line
+/// reports the removal to the sender.
+pub(super) fn parse_break_link(c: &SlashCtx) -> SlashOutcome {
+    match break_link_name(c.rest) {
+        Some(name) => SlashOutcome::Command(AgentCommand::LinkshellKick { name }),
+        None => SILENT,
+    }
+}
+
+/// The first word of the arguments when it is 3 to 15 ASCII letters,
+/// normalised to an initial capital. Anything else, including non-ASCII
+/// text, is rejected.
+fn break_link_name(rest: &str) -> Option<String> {
+    let word = rest.split_whitespace().next()?;
+    let valid = (3..=15).contains(&word.len()) && word.bytes().all(|b| b.is_ascii_alphabetic());
+    if !valid {
+        return None;
+    }
+    let mut chars = word.chars();
+    let first = chars.next()?.to_ascii_uppercase();
+    Some(
+        std::iter::once(first)
+            .chain(chars.map(|c| c.to_ascii_lowercase()))
+            .collect(),
+    )
+}
+
 pub(super) fn parse_tell(c: &SlashCtx) -> SlashOutcome {
     let mut parts = c.rest.splitn(2, char::is_whitespace);
     let to = parts.next().unwrap_or("").trim();
@@ -132,5 +208,35 @@ pub(super) fn parse_tell(c: &SlashCtx) -> SlashOutcome {
             to: to.to_string(),
             text: text.to_string(),
         })
+    }
+}
+
+#[cfg(test)]
+mod break_link_tests {
+    use super::break_link_name;
+
+    #[test]
+    fn bare_and_out_of_range_names_are_rejected() {
+        assert_eq!(break_link_name(""), None);
+        assert_eq!(break_link_name("  "), None);
+        assert_eq!(break_link_name("ab"), None);
+        assert_eq!(break_link_name("abcdefghijklmnop"), None);
+    }
+
+    #[test]
+    fn non_ascii_and_digits_are_rejected() {
+        assert_eq!(break_link_name("Kuluu1"), None);
+        assert_eq!(break_link_name("ＫＵＬＵＵ"), None);
+        assert_eq!(break_link_name("Kul\u{e9}"), None);
+    }
+
+    #[test]
+    fn valid_names_take_an_initial_capital() {
+        assert_eq!(break_link_name("tRIALek"), Some("Trialek".into()));
+        assert_eq!(break_link_name("abc"), Some("Abc".into()));
+        assert_eq!(
+            break_link_name("abcdefghijklmno"),
+            Some("Abcdefghijklmno".into())
+        );
     }
 }

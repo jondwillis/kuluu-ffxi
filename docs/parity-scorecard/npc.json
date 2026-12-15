@@ -952,12 +952,11 @@
   {
    "family": "npc",
    "scenario": "Smithy Moogle synthetic reforge preview: item detail follows selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.91",
-   "evidence": "artifacts/retrial-2okx-c5c6/smithy/{r,s}_{ref,kuluu}.png; !cs 1058 Metalworks",
+   "evidence": "artifacts/retrial-f6s0-91/{r,s}_kuluu_kuluu.png against artifacts/retrial-2okx-c5c6/smithy/{r,s}_ref.png; Kuluu main 9f849fa7f target/debug/kuluu sha256 36d2ed41c01f653e, --menu-profile baseline --chat-keep-visible, local server slot 0 on JonathaMini8044.lan (synthetic provider, not LSB-produced behaviour); reference half from the 2026-12-12 paired retrial, pin 4cb22de baseline, game 30261102_0; implement-9e1d 2026-12-15",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "List placement and follow-selection now match (card moves Ice brand to Flametongue). Kuluu card omits the weapon stat rows, Lv/jobs and Item Level that the reference shows. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour)."
+   "reason": "Kuluu-only check against the stored reference half: Ice brand and Flametongue cards show the same 11 rows in the same order as the reference (name, type, DMG/Delay, stat lines, skills, Lv.99 jobs, <Item Level:119> with the down arrow); the card sits on the 3-row green list and follows the cursor. The taller chat box comes from the --chat-keep-visible launch seed, not from this row."
   },
   {
    "family": "npc",
@@ -4058,11 +4057,19 @@
   {
    "family": "npc",
    "scenario": "Event VM wait armed by the update that consumes a message dismissal: zone 230 event 22 pc 3030 advances 9 frames after its arm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.11.15",
-   "reason_class": "needs-fix",
    "evidence": "docs/event-wait-arm-after-scheduler-20261215.json dismissal_wait",
-   "reason": "Paired 2026-12-15 on local slot 1 (reference pin 4cb22de1, game 30261102_0; Kuluu branch implement-e684-w26, debug native-window, baseline menu profile, 30 FPS). Reference arms at 16.0 of 20 units after 0x45, 0x45 on the frame after the message closes and advances 9 frames later. Kuluu: the dismissal step arms with no frame delta and the wait advances 10.8 frames later.",
+   "reason": "Paired 2026-12-15 against the recorded reference (pin 4cb22de1, game 30261102_0, build/implement-e684-w26/rcs22.json). Kuluu branch implement-e684-w26 (deferred dismissal), local slot 0, debug native-window, baseline menu profile, 30 FPS: message 2980 closes at f578.6, the next tick arms 3030 at f579.5 and it advances at f588.5, 9 frames (reference 9: arm f7819 at 16.0, advance f7828). Other event 22 waits stay matched: 2710 30 frames, 2862 5, 3211 150 on both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 Hani body facing at the first two dialogue advances (0x4B look-and-talk turn)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.43",
+   "evidence": "Reference: implement-9e1d 2026-12-15, ref 4cb22de1 game 30261102_0 baseline, mini, local LSB slot 0, char 18; !exec player:startEvent(1), Enter every ~4 s; reference_readback.py --event-d8 --index 2 log build/implement-9e1d/r43/hani.log, frames e11_ref.png/e12_ref.png. Kuluu: build/implement-9e1d/kuluu-246ad6bc7 with the enhanced menu profile (run-client default; the facing comes from the event VM in kuluu-session, which no profile plugin changes), same server and character, KULUU_TRACE_YAW=17735682, build/implement-9e1d/m10/client.log, adv-01.png/adv-02.png.",
+   "note": "Heading units (4096 per turn): reference 0xD8 rotation 2336 at placement, 2700 from the advance after 'Hani : Excuse me...' through the next advance, then 1076 and 1639 as Hani steps and walks off. Kuluu yaw 2336, 2700 at adv-01 and adv-02, then about 990 and 1640. Same values at the scored steps.",
    "identity": "november"
   }
  ]

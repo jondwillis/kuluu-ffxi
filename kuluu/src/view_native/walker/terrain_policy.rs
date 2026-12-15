@@ -252,6 +252,7 @@ mod tests {
             elapsed: 0.01,
             period: 1.0 / 30.0,
             frames: 0,
+            ..Default::default()
         });
         let actor = app
             .world_mut()

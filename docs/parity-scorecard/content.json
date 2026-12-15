@@ -2334,12 +2334,11 @@
   {
    "family": "content",
    "scenario": "Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-jo28.2",
-   "evidence": "docs/lock-bundle-jo28-paired-observations-survey-jo28-w35-20261204.json (survey-jo28-w35; synthetic provider (not LSB-produced behaviour), local slot 2, pin 4cb22de, game 30261102_0, baseline)",
+   "evidence": "docs/lock-bundle-jo28-paired-observations-survey-jo28-w35-20261204.json legs.J2 (reference half, survey-jo28-w35, pin 4cb22de, game 30261102_0, baseline); Kuluu half implement-9e1d 2026-12-15 on local slot 0 (JonathaMini8044.lan), same staging (overlay_id 1025 on instance 12900), frame artifacts/retrial-jo28-2/j2_amplifier_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "messageSpecial(7259, 6608, 0 and 1) in instance 12900 with overlay_id 1025: the reference prints the Gaol amplifier lines ('You will be able to receive more RP if you use a moogle amplifier.1', 'You now receive more RP because you used a moogle amplifier.1'); Kuluu prints zone 129 text ('Soldiers: 6608.', 'My magic does not run deep, I fear.'). Kuluu does not select the dialog table named by the 0x00A ZoneSubNo, so overlay-zone text is wrong."
+   "reason": "messageSpecial(7259, 6608, 0 and 1) in instance 12900: Kuluu prints 'You will be able to receive more RP if you use a moogle amplifier.' and 'You now receive more RP because you used a moogle amplifier.' at chat mode 142, the reference Gaol overlay lines. The reference capture's trailing '1' is its chat-log line-end marker; it also ends battle and Obtained lines."
   },
   {
    "family": "content",

@@ -91,6 +91,7 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
+    trailing_own_request: trailing_request::TrailingOwnRequest,
     last_emitted_pos: Vec3,
     cursor_target_index: u16,
     rubber_band_target: Option<Vec3>,
@@ -226,6 +227,8 @@ impl<'a> Keepalive<'a> {
         if let Some(race) = self_race {
             dialog_session.set_player_race(race);
         }
+        // The zone-in 0x00A reached the handlers before this loop began.
+        dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {
             dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
         }
@@ -282,6 +285,7 @@ impl<'a> Keepalive<'a> {
 
         let last_move_emission: Option<std::time::Instant> = None;
         let send_cadence = send_cadence::SendCadence::default();
+        let trailing_own_request = trailing_request::TrailingOwnRequest::default();
         let last_emitted_pos: Vec3 = ctx.self_pos.pos;
 
         let cursor_target_index = 0;
@@ -375,6 +379,7 @@ impl<'a> Keepalive<'a> {
             last_keepalive_pos,
             last_move_emission,
             send_cadence,
+            trailing_own_request,
             last_emitted_pos,
             cursor_target_index,
             rubber_band_target,
@@ -500,6 +505,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
             | AgentCommand::LinkshellCreatePearl { .. }
+            | AgentCommand::LinkshellMessage { .. }
+            | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
@@ -553,18 +560,20 @@ impl<'a> Keepalive<'a> {
         // the frame its start pass ends rather than on the coarser
         // session tick.
         if let Some(mut load) = self.event_actor_load.take() {
-            let step = if load.trigger.event_zone != self.ctx.current_zone_id {
-                EventLoadStep::Dropped
-            } else if let Some(own) = self.ctx.self_act_index {
-                load.set_step_period(self.send_cadence.interval());
-                load.step(std::time::Instant::now(), own, |index| {
-                    entity_present(&self.ctx.kind_cache, index)
-                })
-            } else {
-                EventLoadStep::Waiting
-            };
+            let step =
+                if load.zone_in.unwrap_or(load.trigger.event_zone) != self.ctx.current_zone_id {
+                    EventLoadStep::Dropped
+                } else if let Some(own) = self.ctx.self_act_index {
+                    load.set_step_period(self.send_cadence.interval());
+                    load.step(std::time::Instant::now(), own, |index| {
+                        entity_present(&self.ctx.kind_cache, index)
+                    })
+                } else {
+                    EventLoadStep::Waiting
+                };
             match step {
                 EventLoadStep::Request(index) => {
+                    tracing::debug!(index, zone_in = ?load.zone_in, "event participant request");
                     let payload = build_subpacket_actor_request(self.sub_seq, index);
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     self.event_actor_load = Some(load);
@@ -586,7 +595,23 @@ impl<'a> Keepalive<'a> {
                     }
                 }
                 EventLoadStep::Waiting => self.event_actor_load = Some(load),
+                EventLoadStep::Ready
+                    if load.zone_in.is_some()
+                        && hold_zone_in_event(
+                            self.ctx.mog.zone_in_event.as_ref(),
+                            self.event_end.player_driven(),
+                            self.zone_arrival_ready,
+                            &mut self.zone_in_hold_since,
+                        ) =>
+                {
+                    // Every participant is present; the viewer has not reported its arrival.
+                    self.event_actor_load = Some(load);
+                }
                 EventLoadStep::Ready => {
+                    tracing::debug!(zone_in = ?load.zone_in, "event participants present");
+                    if load.zone_in.is_some() {
+                        self.ctx.mog.zone_in_event = None;
+                    }
                     self.dialog_session
                         .set_start_server_cancel(load.server_cancel);
                     self.dialog_session
@@ -660,6 +685,7 @@ impl<'a> Keepalive<'a> {
             .await;
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
+        self.tick_trailing_own_request(&mut payload);
         self.send_tick_payload(payload, resrdy_in_payload, key_item_updates)
             .await;
         Ok(Flow::Next)
@@ -713,6 +739,7 @@ impl<'a> Keepalive<'a> {
                     text: format!("[delivery] No reply while checking {name}."),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
         }
@@ -891,51 +918,7 @@ impl<'a> Keepalive<'a> {
         }
 
         if self.zone_transition_sent {
-            let hold_zone_in_event = hold_zone_in_event(
-                self.ctx.mog.zone_in_event.as_ref(),
-                self.event_end.player_driven(),
-                self.zone_arrival_ready,
-                &mut self.zone_in_hold_since,
-            );
-            if hold_zone_in_event {
-                if let Some(ev) = &self.ctx.mog.zone_in_event {
-                    // The event mode starts at once; the script waits for the viewer.
-                    self.ctx.cutscene.start_zone_in(
-                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
-                        ev.hides_hud(),
-                        &self.event_tx,
-                    );
-                }
-            } else if let Some(ev) = self.ctx.mog.zone_in_event.take() {
-                if ev.hides_hud() {
-                    self.ctx.cutscene.start_zone_in(
-                        crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
-                        true,
-                        &self.event_tx,
-                    );
-                }
-                self.dialog_session
-                    .set_player_position(event_transport::event_position(self.ctx.self_pos));
-                begin_server_event(
-                    self.map,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &mut self.dialog_session,
-                    EventTrigger {
-                        event_zone: ev.event_num,
-                        mode: ev.event_mode,
-                        text_zone: ev.event_num,
-                        unique_no: self.self_char_id,
-                        act_index: self.ctx.self_act_index.unwrap_or(0),
-                        event_id: ev.event_para,
-                        params: Vec::new(),
-                        npc_name: None,
-                    },
-                    &mut self.ctx,
-                    &mut self.auto_event_end,
-                )
-                .await;
-            }
+            self.queue_zone_in_event_load();
             for trigger in std::mem::take(&mut self.ctx.mog.zone_in_triggers) {
                 let Some(trigger) = self.queue_event_actor_load(trigger) else {
                     continue;
@@ -989,6 +972,27 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Adds the player actor request that follows an event end to a
+    /// periodic datagram. A participant load replaces those datagrams, so
+    /// the request waits for the load to end.
+    fn tick_trailing_own_request(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        let zone = self.ctx.current_zone_id;
+        self.trailing_own_request
+            .observe(!self.ctx.pending_event_end.is_empty(), zone, now);
+        let Some(own) = self.ctx.self_act_index else {
+            return;
+        };
+        if self.event_actor_load.is_none()
+            && self.send_cadence.due(now)
+            && self.trailing_own_request.take_due(zone, now)
+        {
+            tracing::debug!(index = own, "trailing player actor request");
+            payload.extend(build_subpacket_actor_request(self.sub_seq, own));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+    }
+
     /// Adds released EVENT_ENDs, warns once about walking while an event is
     /// pinned, and adds the deferred group list request.
     fn tick_event_end(&mut self, payload: &mut Vec<u8>, release: EventEndRelease) {
@@ -1035,6 +1039,7 @@ impl<'a> Keepalive<'a> {
                         text: "Released the pinned event (you walked away from it).".into(),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
             } else if watchdog_fires {
@@ -1069,6 +1074,7 @@ impl<'a> Keepalive<'a> {
                         .into(),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
         }
@@ -1605,10 +1611,12 @@ impl<'a> Keepalive<'a> {
             }
         }
 
-        if sub.opcode == ffxi_proto::map::s2c::LOGIN
-            && decode::ServerLogin::decode(sub.data).is_ok()
-        {
-            self.cursor_target_index = 0;
+        if sub.opcode == ffxi_proto::map::s2c::LOGIN {
+            if let Ok(login) = decode::ServerLogin::decode(sub.data) {
+                self.cursor_target_index = 0;
+                self.dialog_session
+                    .set_zone_sub_no(login.zone_no, login.zone_sub_no);
+            }
         }
         if is_zone_change_denial(&sub) {
             self.pending_maprect = None;
@@ -1719,6 +1727,48 @@ impl<'a> Keepalive<'a> {
                         self.is_healing = server_healing;
                     }
                 }
+            }
+        }
+    }
+
+    /// Queues the participant load for the 0x00A zone-in event. The event mode and
+    /// HUD hide start with the first zone frame; the script starts after the
+    /// last participant arrives and the viewer reports its arrival.
+    fn queue_zone_in_event_load(&mut self) {
+        let Some(ev) = self.ctx.mog.zone_in_event else {
+            return;
+        };
+        if self.event_actor_load.as_ref().is_some_and(|load| {
+            load.zone_in
+                .is_some_and(|zone| zone != self.ctx.current_zone_id)
+        }) {
+            self.event_actor_load = None;
+        }
+        if self
+            .event_actor_load
+            .as_ref()
+            .is_some_and(|load| load.zone_in.is_some())
+        {
+            return;
+        }
+        self.ctx.cutscene.start_zone_in(
+            crate::event_dialog::agent_event_id(self.self_char_id, ev.event_para),
+            ev.hides_hud(),
+            &self.event_tx,
+        );
+        let trigger = EventTrigger {
+            event_zone: ev.event_num,
+            mode: ev.event_mode,
+            text_zone: ev.event_num,
+            unique_no: self.self_char_id,
+            act_index: self.ctx.self_act_index.unwrap_or(0),
+            event_id: ev.event_para,
+            params: Vec::new(),
+            npc_name: None,
+        };
+        if self.queue_event_actor_load(trigger).is_none() {
+            if let Some(load) = self.event_actor_load.as_mut() {
+                load.zone_in = Some(self.ctx.current_zone_id);
             }
         }
     }

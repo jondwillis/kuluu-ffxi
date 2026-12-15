@@ -29,6 +29,8 @@ pub(super) struct MapConnectionContext {
     pub(super) name_miss_dedup:
         std::collections::HashMap<(u32, crate::state::NameMissKind), std::time::Instant>,
     pub(super) current_zone_id: u16,
+    /// `ZoneSubNo` of the last 0x00A zone-in.
+    pub(super) current_zone_sub_no: Option<u16>,
     pub(super) self_pos: Position,
     pub(super) self_pos_seeded: bool,
     pub(super) npc_name_resolver: NpcNameResolver,
@@ -69,6 +71,7 @@ impl MapConnectionContext {
             claim_cache: Default::default(),
             name_miss_dedup: Default::default(),
             current_zone_id: 0,
+            current_zone_sub_no: None,
             self_pos: Position::default(),
             self_pos_seeded: false,
             npc_name_resolver: NpcNameResolver::new(None),

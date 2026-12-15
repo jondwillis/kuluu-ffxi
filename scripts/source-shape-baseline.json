@@ -9,7 +9,7 @@
     "ffxi-event": 1,
     "ffxi-vocab": 1,
     "kuluu": 5,
-    "kuluu-render": 18
+    "kuluu-render": 17
    },
    "files": {
     "ffxi-actor/src/named_motion/tests.rs": 1,
@@ -20,7 +20,7 @@
     "kuluu-render/src/catalogue_art.rs": 2,
     "kuluu-render/src/dat_mmb.rs": 1,
     "kuluu-render/src/dat_mzb.rs": 1,
-    "kuluu-render/src/ffxi_actor_render.rs": 2,
+    "kuluu-render/src/ffxi_actor_render.rs": 1,
     "kuluu-render/src/graphics/settings.rs": 1,
     "kuluu-render/src/hud/equipment_screen.rs": 1,
     "kuluu-render/src/hud/menu_help_bar.rs": 1,

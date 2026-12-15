@@ -208,6 +208,9 @@ pub struct CataloguePage {
     /// None leaves icon mapping unknown. Present entries use stable underlying list rows during sorting.
     pub icons: Option<BTreeMap<super::menu_navigation::MenuRowId, CatalogueIconSelectors>>,
     pub options: CatalogueOptions,
+    /// Options drawn when the world-command category page opened this list.
+    /// None draws `options` on both paths.
+    pub world_options: Option<CatalogueOptions>,
     pub counters: Vec<CatalogueCounter>,
     pub retain_categories: bool,
 }
@@ -225,6 +228,7 @@ impl CataloguePage {
             dim: Vec::new(),
             icons: None,
             options: CatalogueOptions::None,
+            world_options: None,
             counters: Vec::new(),
             retain_categories: false,
         }
@@ -741,7 +745,7 @@ fn category_list(
             .iter()
             .map(|row| MenuListRow {
                 enabled: row.enabled,
-                ..MenuListRow::new(&row.label)
+                ..MenuListRow::pill(&row.label)
             })
             .collect(),
         cursor: (!rows.is_empty()).then_some(cursor),
@@ -810,6 +814,19 @@ fn self_window_top(
     }
     let top = (center.y - size.y * 0.5) * scale - style::space::TITLE_PROTRUSION.pt();
     top.is_finite().then_some(top)
+}
+
+/// Whether the world-command category page, not the Commands menu, opened
+/// the current list.
+fn opened_from_world_categories(stack: &crate::MenuStack, route: MenuRoute) -> bool {
+    let page = match route {
+        MenuRoute::Abilities => super::world_commands::ABILITY_CATEGORIES,
+        _ => super::world_commands::MAGIC_CATEGORIES,
+    };
+    stack
+        .levels
+        .iter()
+        .any(|level| level.kind == MenuKind::Provided { route, page })
 }
 
 fn spawn_list_body(
@@ -1082,7 +1099,13 @@ fn paint(
             return None;
         }
         let projection = dynamic.as_ref()?.provider_projection(level.kind)?;
-        let model = models.page(route, page)?.clone();
+        let mut model = models.page(route, page)?.clone();
+        if let Some(options) = model
+            .world_options
+            .filter(|_| opened_from_world_categories(stack, route))
+        {
+            model.options = options;
+        }
         Some((stack, route, page, level.cursor, projection, model))
     });
     let Some((stack, route, page, cursor, projection, model)) =

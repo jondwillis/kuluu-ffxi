@@ -11,8 +11,8 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME,
-    MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_KEY_ITEM_PLURAL, MARKER_LINE_STRING, MARKER_NUM,
+    MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -211,6 +211,11 @@ pub struct DialogSession {
     player_id: u32,
     loaded_event_zone: Option<u16>,
     loaded_string_zone: Option<u16>,
+    /// Instance overlay in force: the zone it belongs to and its `ZoneSubNo`.
+    /// While that zone is current, its dialog and event tables come from the overlay.
+    instance_overlay: Option<(u16, u16)>,
+    loaded_event_overlay: Option<u16>,
+    loaded_string_overlay: Option<u16>,
     loaded_zone_rects_zone: Option<u16>,
     /// The event zone's range rects 0x82 RANGE_RECT hit-tests against, loaded
     /// from the zone resource DAT's RID chunks (ffxi-dat zone_interaction,
@@ -319,6 +324,9 @@ impl DialogSession {
             player_id: 0,
             loaded_event_zone: None,
             loaded_string_zone: None,
+            instance_overlay: None,
+            loaded_event_overlay: None,
+            loaded_string_overlay: None,
             loaded_zone_rects_zone: None,
             zone_rects: None,
             event_dat: None,
@@ -385,20 +393,40 @@ impl DialogSession {
             .collect()
     }
 
+    /// Record the 0x00A `ZoneSubNo` of a zone-in. A value in the overlay range
+    /// selects the overlay tables for `zone`; any other value clears the overlay.
+    pub fn set_zone_sub_no(&mut self, zone: u16, zone_sub_no: Option<u16>) {
+        self.instance_overlay = zone_sub_no
+            .filter(|n| {
+                (ffxi_dat::zone_dat::OVERLAY_SUB_NO_MIN..=ffxi_dat::zone_dat::OVERLAY_SUB_NO_MAX)
+                    .contains(n)
+            })
+            .map(|n| (zone, n));
+    }
+
+    fn overlay_for(&self, zone: u16) -> Option<u16> {
+        self.instance_overlay
+            .and_then(|(z, n)| (z == zone).then_some(n))
+    }
+
     fn ensure_event_dat(&mut self, zone: u16) {
-        if self.loaded_event_zone == Some(zone) {
+        let overlay = self.overlay_for(zone);
+        if self.loaded_event_zone == Some(zone) && self.loaded_event_overlay == overlay {
             return;
         }
         self.loaded_event_zone = Some(zone);
-        self.event_dat = load_event_dat(self.dat_root.as_deref(), zone).map(Arc::new);
+        self.loaded_event_overlay = overlay;
+        self.event_dat = load_event_dat_for(self.dat_root.as_deref(), zone, overlay).map(Arc::new);
     }
 
     fn ensure_strings(&mut self, zone: u16) {
-        if self.loaded_string_zone == Some(zone) {
+        let overlay = self.overlay_for(zone);
+        if self.loaded_string_zone == Some(zone) && self.loaded_string_overlay == overlay {
             return;
         }
         self.loaded_string_zone = Some(zone);
-        self.strings = load_strings(self.dat_root.as_deref(), zone);
+        self.loaded_string_overlay = overlay;
+        self.strings = load_strings_for(self.dat_root.as_deref(), zone, overlay);
     }
 
     /// Load the global weather forecast table once, for 0x72 GETWEATHER
@@ -707,12 +735,13 @@ impl DialogSession {
     }
 
     /// Apply the player's response (dismiss, or `Some(index)` choice) and return
-    /// the next frame or [`Advance::Ended`]. Call only while [`active_end`] is
-    /// `Some`.
+    /// the next frame or [`Advance::Ended`]. A dismissal returns
+    /// [`Advance::Waiting`]; the next tick runs the script on. Call only while
+    /// [`active_end`] is `Some`.
     ///
     /// [`active_end`]: Self::active_end
     fn advance(&mut self, choice: Option<u32>) -> Advance {
-        self.drive(|runner, strings| runner.advance(choice, strings))
+        self.drive(|runner, strings| runner.answer(choice, strings))
     }
 
     /// Answer the open text-input window. An empty line is the cancel
@@ -2773,8 +2802,13 @@ fn frame_to_dialog(
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
-    let markers =
-        [MARKER_ITEM, MARKER_KEY_ITEM, MARKER_KEY_ITEM_ARTICLED].map(|m| format!("{{{m}:"));
+    let markers = [
+        MARKER_ITEM,
+        MARKER_KEY_ITEM,
+        MARKER_KEY_ITEM_ARTICLED,
+        MARKER_KEY_ITEM_PLURAL,
+    ]
+    .map(|m| format!("{{{m}:"));
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
@@ -3187,6 +3221,23 @@ impl ItemWording {
         })
     }
 
+    /// A key item's plural name as the install writes it ("moglophones II").
+    /// A row without one is logged and left unresolved, never printed empty.
+    pub fn key_item_plural_name(&self, key_item_id: u16) -> Option<String> {
+        let plural = self
+            .key_item_table()
+            .get(key_item_id)
+            .map(|row| row.plural.clone())
+            .filter(|name| !name.is_empty());
+        if plural.is_none() {
+            tracing::warn!(
+                key_item_id,
+                "key item has no plural name; tag left unresolved"
+            );
+        }
+        plural
+    }
+
     /// A key item's name as the install writes it in a line ("job breaker"),
     /// else the scraped display name.
     pub fn key_item_name(&self, key_item_id: u16) -> Option<String> {
@@ -3381,6 +3432,9 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
         Some(format!("{article} {name}"))
     });
+    let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
+        items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
+    });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
         items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
     });
@@ -3505,8 +3559,9 @@ pub fn spanned_entity_names(
 ) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 5] = [
+    const MARKERS: [(&str, SpanKind); 6] = [
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
+        (MARKER_KEY_ITEM_PLURAL, SpanKind::KeyItem),
         (MARKER_KEY_ITEM_ARTICLED, SpanKind::KeyItem),
         (MARKER_ITEM, SpanKind::Item),
         (MARKER_ITEM_LOG, SpanKind::Item),
@@ -3552,6 +3607,9 @@ pub fn spanned_entity_names(
                 _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => {
                     let (article, name) = items.articled_key_item(id)?;
                     (Some(article), name)
+                }
+                _ if open.contains(MARKER_KEY_ITEM_PLURAL) => {
+                    (None, items.key_item_plural_name(id)?)
                 }
                 SpanKind::KeyItem => (None, items.key_item_name(id)?),
                 _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
@@ -3652,9 +3710,17 @@ fn substitute_param_marker(
 // `ensure_strings` only call these when their loaded zone changes, and cache the
 // (None) result (kuluu-zkuf).
 
+#[cfg(test)]
 fn load_event_dat(root: Option<&DatRoot>, zone: u16) -> Option<EventDat> {
+    load_event_dat_for(root, zone, None)
+}
+
+fn load_event_dat_for(root: Option<&DatRoot>, zone: u16, overlay: Option<u16>) -> Option<EventDat> {
     let root = root?;
-    let loc = match root.resolve(ffxi_dat::event_locate::event_dat_file_id(zone)) {
+    let file_id = overlay
+        .and_then(ffxi_dat::event_locate::overlay_event_dat_file_id)
+        .unwrap_or_else(|| ffxi_dat::event_locate::event_dat_file_id(zone));
+    let loc = match root.resolve(file_id) {
         Ok(loc) => loc,
         Err(e) => {
             tracing::warn!(
@@ -3922,9 +3988,16 @@ fn arm_pending_motion_hold(
     entry.2 = std::time::Instant::now();
 }
 
+#[cfg(test)]
 fn load_strings(root: Option<&DatRoot>, zone: u16) -> Option<StringDat> {
+    load_strings_for(root, zone, None)
+}
+
+fn load_strings_for(root: Option<&DatRoot>, zone: u16, overlay: Option<u16>) -> Option<StringDat> {
     let root = root?;
-    let file_id = ffxi_dat::zone_dat::string_dat_file_id(zone);
+    let file_id = overlay
+        .and_then(ffxi_dat::zone_dat::overlay_string_dat_file_id)
+        .unwrap_or_else(|| ffxi_dat::zone_dat::string_dat_file_id(zone));
     let loc = match root.resolve(file_id) {
         Ok(loc) => loc,
         Err(e) => {
@@ -5082,8 +5155,12 @@ pub(crate) mod tests {
             matches!(session.tick(2.0), Advance::Waiting),
             "3 s of the 5 s remain"
         );
-        let Advance::Frame(dialog) = session.tick(3.0) else {
-            panic!("the auto line must dismiss itself at 5 s");
+        assert!(
+            matches!(session.tick(3.0), Advance::Waiting),
+            "the auto line dismisses itself at 5 s"
+        );
+        let Advance::Frame(dialog) = session.tick(0.0) else {
+            panic!("the next tick runs on to the npc line");
         };
         assert_eq!(dialog.auto_advance, None, "the npc line is manual");
         assert!(
@@ -5091,17 +5168,20 @@ pub(crate) mod tests {
             "a manual frame outlives any tick"
         );
         assert!(matches!(session.advance(Some(0)), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert!(
             matches!(session.tick(0.0), Advance::Ended { .. }),
             "the player's key press ends the event"
         );
 
-        // A line with no continue-prompt code runs on at the next tick.
+        // A line with no continue-prompt code closes at the next tick, and the
+        // tick after it runs on.
         let (mut session, trigger) = session_with(&[b"menu preface\x00", b"npc line\x7f\x31\x00"]);
         let Begin::Frame(dialog) = session.begin_ready(trigger).unwrap() else {
             panic!("the unprompted line should open on a frame");
         };
         assert_eq!(dialog.auto_advance, Some(0));
+        assert!(matches!(session.tick(0.02), Advance::Waiting));
         let Advance::Frame(dialog) = session.tick(0.02) else {
             panic!("the unprompted line must not hold for input");
         };
@@ -6109,6 +6189,7 @@ pub(crate) mod tests {
         assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
         assert!(matches!(session.advance(None), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert!(matches!(
             session.tick(0.0),
             Advance::Ended { error: None, .. }
@@ -7110,6 +7191,7 @@ pub(crate) mod tests {
             category: 2,
             section: None,
             name: "chocobo license".to_string(),
+            plural: String::new(),
             description: Vec::new(),
         };
         ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
@@ -7122,6 +7204,7 @@ pub(crate) mod tests {
             category: 1,
             section: None,
             name: name.to_string(),
+            plural: String::new(),
             description: Vec::new(),
         };
         ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
@@ -7429,6 +7512,35 @@ pub(crate) mod tests {
         );
     }
 
+    /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the
+    /// overlay table answers it, not the zone's own table.
+    #[test]
+    fn instance_overlay_table_answers_the_gaol_amplifier_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (zone_line, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("zone table line");
+        assert!(!zone_line.contains("RP"), "{zone_line}");
+        session.set_zone_sub_no(129, Some(1025));
+        let (line, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("overlay line");
+        assert!(line.contains("receive more RP"), "{line}");
+        session.set_zone_sub_no(129, None);
+        let (back, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("zone table line");
+        assert_eq!(back, zone_line);
+    }
+
     /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
     /// the reference greets a male character as "mister" where Kuluu printed
     /// "[mister/lady]". Zone 247 entry 10330 of the November build.
@@ -7455,6 +7567,35 @@ pub(crate) mod tests {
         assert!(male.starts_with("Hey, mister. You look like"), "{male}");
         assert!(greeting(Some(7)).starts_with("Hey, lady. You look"));
         assert!(greeting(None).starts_with("Hey, [mister/lady]. You look"));
+    }
+
+    /// The Pilgrim Moogle's Gaol line (zone 247 entry 12230 of the November
+    /// build) opens with a plural key-item tag. The reference prints
+    /// "Moglophones II" there; Kuluu dropped the tag and printed no name.
+    #[test]
+    fn installed_gaol_line_names_the_plural_key_item() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let mut session = DialogSession::new(Some(root.clone()), "Zeid".into());
+        let (text, _) = session.zone_chat_text(247, 12230, &[]).expect("gaol line");
+        assert!(text.contains("{KeyItemPlural:0}"), "{text}");
+        let wording = ItemWording::new(Some(root));
+        let line =
+            substitute_entity_names(ffxi_event::clean_display(&text, &[]), &[3234], &wording);
+        assert!(
+            line.starts_with("Moglophones II are designed to withstand"),
+            "{line}"
+        );
+        let spans = spanned_entity_names(&text, &[3234], &wording);
+        assert_eq!(spans[0].text, "Moglophones II");
+        assert_eq!(spans[0].kind, ffxi_dat::sysmes::SpanKind::KeyItem);
     }
 
     #[test]

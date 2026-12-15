@@ -280,8 +280,9 @@ impl StatusNameDat {
     }
 }
 
-/// The combat-skill name table, `ROM/27/68.DAT` on the horizonxi-2023 row.
-/// Entry `id` is the skill's lower-case name; the entries from
+/// The combat-skill name table, `ROM/27/68.DAT` on the horizonxi-2023 row and
+/// `ROM/27/66.DAT` on game 30261102_0. Entry `id` is the skill's lower-case
+/// name ("hand-to-hand", "leatherworking"); the entries from
 /// [`SKILL_NAME_CHECK_FIRST`] on are not skills but the difficulty phrases a
 /// `/check` line names with the same `<skill>` tag ("too weak to be
 /// worthwhile").
@@ -306,12 +307,10 @@ impl SkillNameDat {
             .then_some(Self { dat })
     }
 
-    /// The `/check` difficulty phrase held at `id`, `None` for an id below
-    /// [`SKILL_NAME_CHECK_FIRST`] or an absent entry.
-    pub fn check_phrase(&self, id: usize) -> Option<String> {
-        if id < SKILL_NAME_CHECK_FIRST {
-            return None;
-        }
+    /// What the `<skill>` tag prints for `id`: the skill's lower-case name
+    /// below [`SKILL_NAME_CHECK_FIRST`], a `/check` difficulty phrase from
+    /// there on. `None` for an absent or empty entry.
+    pub fn name(&self, id: usize) -> Option<String> {
         self.dat.text(id).filter(|t| !t.is_empty())
     }
 }
@@ -805,7 +804,8 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         dmsg::MARKER_WEATHER
                         | dmsg::MARKER_WEATHER_ADJECTIVE
                         | dmsg::MARKER_TITLE
-                        | dmsg::MARKER_KEY_ITEM_ARTICLED,
+                        | dmsg::MARKER_KEY_ITEM_ARTICLED
+                        | dmsg::MARKER_KEY_ITEM_PLURAL,
                     ) => c.fully_rendered = false,
                     // The count ahead of a counted item. The reference
                     // prints the item's article for a count of one: "You buy

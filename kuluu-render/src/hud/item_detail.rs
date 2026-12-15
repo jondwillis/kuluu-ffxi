@@ -290,7 +290,7 @@ impl ItemDetailPage {
     }
 }
 
-/// A mask covering every job the scraped table knows reads "All Jobs" (retail
+/// A mask covering every job the scraped table knows reads "All Jobs" (unverified lead: the reference
 /// prints it for bait and level-1 gear whose DAT lists all 22).
 fn format_jobs(jobs_mask: u32) -> String {
     let every_job = (1..32u32)
@@ -355,7 +355,7 @@ fn observed_slot_tag(slot_mask: u32) -> Option<&'static str> {
 fn format_races(races_mask: u16) -> String {
     // The item DAT races field is 1-indexed by race id (bit 0 = race None):
     // Hume M/F = bits 1/2, Elvaan M/F = 3/4, Taru M/F = 5/6, Mithra = 7, Galka = 8.
-    // Verified vs retail DAT: Mithran Gaiters = 0x0080 (bit 7), Galkan Sandals =
+    // Checked against the DAT of an identified retail-2026 install: Mithran Gaiters = 0x0080 (bit 7), Galkan Sandals =
     // 0x0100 (bit 8). "All races" is 0x01FE (bits 1..=8), not 0.
     const ALL_RACE_BITS: u16 = 0x01FE;
     if races_mask == 0 || races_mask & ALL_RACE_BITS == ALL_RACE_BITS {
@@ -458,7 +458,7 @@ impl ItemMenuFocus {
     }
 }
 
-/// Rows of the Items window's Options box, in retail order (Auto, Manual,
+/// Rows of the Items window's Options box, in reference order (docs/items-window-observations.md) (Auto, Manual,
 /// Recycle Bin). Recycle Bin is not a sort mode: confirming it browses the
 /// recycle-bin container.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

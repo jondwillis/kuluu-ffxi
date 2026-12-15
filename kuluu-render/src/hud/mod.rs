@@ -71,8 +71,8 @@ pub mod synthesis;
 pub mod tinted_text;
 pub mod widescan_tracking;
 pub use art::{
-    client_dat_lettering, ClientDatArtPlugin, FontRole, HudArtPlugins, HudCursorArt, HudFonts,
-    HudLettering, OwnedVectorArtPlugin,
+    client_dat_lettering, hud_text_font, owned_font, ClientDatArtPlugin, FontRole, HudArtPlugins,
+    HudCursorArt, HudFonts, HudLettering, OwnedVectorArtPlugin,
 };
 mod menu_cell_art;
 pub use menu_cell_art::MenuListCursorArt;
@@ -184,7 +184,7 @@ pub struct HudPanels {
     /// in movement. Grounding stays on. Toggled from the Debug menu NoClip row
     /// or /noclip; both flip this same flag.
     pub noclip: bool,
-    /// Enhanced build only: forces the retail weapon draw/sheathe movement
+    /// Enhanced build only: forces the reference weapon draw/sheathe movement
     /// hold back on (the gated build lifts it by default).
     #[cfg(feature = "enhanced-engage-move-lock-off")]
     pub engage_anim_lock: bool,

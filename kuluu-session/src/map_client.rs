@@ -1038,9 +1038,14 @@ mod tests {
             .await
             .expect("the resend task ends after its count")
             .unwrap();
+        // try_recv_from reads tokio's cached readiness, which can miss the
+        // last datagram under load; recv_from waits for the reactor instead.
         let mut buf = vec![0u8; 2048];
         let mut count = 0;
-        while server.try_recv_from(&mut buf).is_ok() {
+        while matches!(
+            tokio::time::timeout(period * 4, server.recv_from(&mut buf)).await,
+            Ok(Ok(_))
+        ) {
             count += 1;
         }
         assert_eq!(count, 5, "one datagram per resend");

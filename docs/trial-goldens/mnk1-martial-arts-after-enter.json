@@ -8,7 +8,7 @@
  ],
  "loose": false,
  "tol": 0.0,
- "note": "Hand-written from docs/job-trait-provider-observations.json positive_original_trial route (no reference attached); Kuluu-only check, MNK1 character.",
+ "note": "Hand-written from docs/job-trait-provider-observations.json positive_original_trial route (no reference attached); Kuluu-only check, MNK1 character. November reference observed 2026-12-15 (implement-e684-w34): menu depth and visible output agree; the reference state names windows internally (title/label vocabulary differs, input_mode absent), so the Kuluu-vocabulary values stay. See docs/job-traits-mnk1-november-e684-w34-20261215.json.",
  "recorded_at": 1797313407,
  "ref": {
   "input_mode": "menu",
@@ -16,5 +16,11 @@
   "menu_stack.top.title": "Abilities",
   "menu_stack.top.label": "Martial Arts"
  },
- "ref_missing": []
+ "ref_missing": [],
+ "november_reference": {
+  "input_mode": null,
+  "menu_stack.depth": 3,
+  "menu_stack.top.title": "ability",
+  "menu_stack.top.label": null
+ }
 }

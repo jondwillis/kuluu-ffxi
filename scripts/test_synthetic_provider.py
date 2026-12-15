@@ -257,6 +257,31 @@ class PacketEncoding(unittest.TestCase):
         self.assertEqual((len(segments), int.from_bytes(segments[0x8C:0x90], 'little')), (160, 6789))
 
 
+class ZoneSelection(unittest.TestCase):
+    def test_zones_give_the_map_an_address_and_park_the_rest(self):
+        with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': '231, 230,230'}), \
+                mock.patch.object(provider, 'STAGE', Path(tempfile.mkdtemp())):
+            self.assertEqual(provider.selected_zones(), [230, 231])
+            self.assertIn('"--port", "%d"' % provider.DATA_PORT, provider.zone_command_lines()[0])
+            sql = provider.zone_address_sql()
+            self.assertIn('WHERE zoneid NOT IN (230,231)', sql)
+            self.assertIn(f'zoneport={provider.UNUSED_ZONE_PORT}', sql)
+
+    def test_no_zones_keeps_all_zones_on_the_map(self):
+        with mock.patch.dict(os.environ, {}, clear=False), \
+                mock.patch.object(provider, 'STAGE', Path(tempfile.mkdtemp())):
+            os.environ.pop('XI_SURVEY_ZONES', None)
+            self.assertIsNone(provider.selected_zones())
+            self.assertEqual(provider.zone_command_lines(), [])
+            self.assertNotIn('NOT IN', provider.zone_address_sql())
+
+    def test_bad_zone_list_is_refused(self):
+        for text in ('abc', '1,-2', '70000'):
+            with mock.patch.dict(os.environ, {'XI_SURVEY_ZONES': text}):
+                with self.assertRaises(ValueError):
+                    provider.selected_zones()
+
+
 class StaticTraceFixtures(unittest.TestCase):
     """Fixtures from the static traces of survey-e1c4-wi (docs/synthetic-provider.md)."""
 
@@ -3217,7 +3242,9 @@ class LocalServer(unittest.TestCase):
             'run_cmd': rec('run_cmd'),
             'stack_present': lambda: self.present,
             'log_server': lambda event, **fields: self.logged.append((event, fields)),
+            'idle_seconds': lambda now=None: self.idle,
         }
+        self.idle = 0
         for name, value in patches.items():
             patcher = mock.patch.object(self.local, name, value)
             patcher.start()
@@ -3239,6 +3266,36 @@ class LocalServer(unittest.TestCase):
         self.assertEqual(self.calls, ['lease_acquire', 'ensure_docker', 'shared_host', 'disk', 'fetch', 'meshes',
                                       'memory', 'cpu', 'stage', 'restore', 'zone', 'compose up', 'wait_map', 'login'])
         self.assertFalse(self.local.docker_marker().exists())
+
+    def test_the_start_record_carries_the_reason_and_the_stop_record_the_idle_time(self):
+        self.args.why = 'weather'
+        self.local.local_acquire(self.args)
+        self.holder, self.present, self.idle = 'me', True, 300
+        self.local.local_release(self.args)
+        self.assertEqual([(event, fields.get('why'), fields.get('idle_s')) for event, fields in self.logged],
+                         [('start', 'weather', None), ('stop', None, 300)])
+
+    def test_an_idle_stack_is_released_whoever_holds_it_and_a_used_one_is_kept(self):
+        self.local.local_acquire(self.args)
+        self.holder, self.present = 'someone-else', True
+        self.calls.clear()
+        for self.idle in (None, 0, 19 * 60):
+            self.local.local_idle_reap(argparse.Namespace(minutes=20))
+        self.assertEqual(self.calls, [])
+        self.idle = 21 * 60
+        self.local.local_idle_reap(argparse.Namespace(minutes=20))
+        self.assertIn('compose down', self.calls)
+        self.assertEqual(self.calls[-1], 'lease_release')
+        self.assertEqual(self.logged[-1], ('stop', {'owner': 'someone-else', 'idle_s': 1260, 'reaped': 'idle'}))
+
+    def test_idle_time_is_zero_with_a_session_and_capped_by_the_stack_age(self):
+        local = load_local_provider()
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(local, 'STAGE', Path(temp)):
+            self.assertIsNone(local.idle_seconds(now=1000))
+            local.started_marker().write_text('400\n')
+            for stdout, expected in (('a\tb\n2\t5000\n', 0), ('a\tb\n0\t5000\n', 600), ('a\tb\n0\t90\n', 90)):
+                with mock.patch.object(local, 'private_sql', lambda *a, **k: argparse.Namespace(stdout=stdout)):
+                    self.assertEqual(local.idle_seconds(now=1000), expected)
 
     def test_acquire_marks_a_docker_daemon_it_started(self):
         with mock.patch.object(self.local, 'ensure_docker', lambda: True):
@@ -3357,7 +3414,12 @@ class LocalServer(unittest.TestCase):
         codes = iter([provider.EXIT_SLOT_HELD, provider.EXIT_SLOT_HELD, 0])
         seen = []
 
+        idle = []
+
         def run(argv, env):
+            if argv[2:] == ['lock', 'idle-reap']:
+                idle.append((env['XI_LOCAL_SLOT'], len(seen)))
+                return mock.Mock(returncode=0)
             seen.append((argv[2:], env['XI_LOCAL_SLOT']))
             return mock.Mock(returncode=next(codes))
 
@@ -3367,6 +3429,8 @@ class LocalServer(unittest.TestCase):
         self.assertEqual(raised.exception.code, 0)
         self.assertEqual([slot for _, slot in seen], ['0', '1', '2'])
         self.assertEqual(seen[0][0], ['lock', 'acquire', '--owner', 'me'])
+        # Every slot gets its idle check before the first acquire attempt.
+        self.assertEqual(idle, [(str(n), 0) for n in range(provider.LOCAL_SLOTS)])
 
     def test_reap_without_a_slot_reaps_every_slot(self):
         seen = []
@@ -3407,7 +3471,7 @@ class LocalServer(unittest.TestCase):
         self.present = True
         self.local.local_reap(self.args)
         self.assertEqual(self.calls, ['ensure_docker', 'compose down'])
-        self.assertEqual(self.logged, [('stop', {'owner': ''})])
+        self.assertEqual(self.logged, [('stop', {'owner': '', 'idle_s': 0})])
 
     def test_the_local_lease_does_not_queue(self):
         seen = []

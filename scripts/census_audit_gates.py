@@ -139,7 +139,7 @@ def september_only_witness(cand):
         return False
     m = re.match(r'Witnessed: (.*?\.json[^.]*)\.', cand.get('evidence', ''))
     sources = [s.strip() for s in m.group(1).split(',')] if m else []
-    return bool(sources) and all(SEPTEMBER.search(s) or 'witnesses-t2' in s for s in sources)
+    return bool(sources) and all(SEPTEMBER.search(s) or re.search(r'witnesses-t2\.json', s) for s in sources)
 
 
 def window_field_names(text):

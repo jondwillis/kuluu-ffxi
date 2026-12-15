@@ -59,6 +59,7 @@ fn controlled_node(value: &Value) -> QueuedMotion {
             key_clock: number(value, "time"),
             speed: number(value, "speed"),
             remaining_loops: value["loops"].as_u64().unwrap() as u32 as i32,
+            requested_loops: value["loops"].as_u64().unwrap() as u32 as i32,
             retirement_remaining: number(value, "remaining"),
             ramp_remaining: number(value, "ramp_remaining"),
             slope: number(value, "slope"),

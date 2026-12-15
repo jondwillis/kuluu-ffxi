@@ -1936,6 +1936,7 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
         bar: Some(CastBar {
             name: "Poison".into(),
             total_ms,
+            record_ms: total_ms,
             started_at: None,
         }),
     })
@@ -2080,7 +2081,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     assert!(cast.is_none(), "an interrupt clears the in-flight action");
 }
 
-/// MagicFinish ends the bar instead of leaving it to the optimistic lock timer.
+/// MagicFinish ends the bar once the gauge length has passed.
 #[test]
 fn self_cast_bar_ends_on_magic_finish() {
     const CAWH: u32 = 0x68776163;
@@ -2094,6 +2095,17 @@ fn self_cast_bar_ends_on_magic_finish() {
         &tx,
     );
     let _started = rx.try_recv().expect("start");
+    apply_self_battle2_to_cast(
+        0xCAFE,
+        &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+        &mut cast,
+        &tx,
+    );
+    assert!(
+        rx.try_recv().is_err() && cast.is_some(),
+        "a finish inside the gauge leaves the bar to the lock timer"
+    );
+    cast.as_mut().unwrap().lock_until = std::time::Instant::now();
     apply_self_battle2_to_cast(
         0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
@@ -2148,6 +2160,7 @@ fn self_cast_bar_ignores_unknown_start_routines() {
             AgentEvent::SelfCastStarted { .. }
         ));
         assert!(cast.as_ref().unwrap().lock_until > original_lock);
+        cast.as_mut().unwrap().lock_until = std::time::Instant::now();
         apply_self_battle2_to_cast(
             0xCAFE,
             &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
@@ -4180,6 +4193,74 @@ fn battle2_magic_damage_substitutes_spell_from_cmd_arg() {
     );
 }
 
+/// A finish packet with one magic-damage result on each of `targets`, or a start packet with
+/// msg 327 when `category` is 8.
+fn battle2_results_body(category: u8, message: u16, targets: &[u32]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFE, 32);
+    w.write(targets.len() as u64, 6);
+    w.write(0, 4);
+    w.write(u64::from(category), 4);
+    w.write(144, 32);
+    w.write(0, 32);
+    for &target in targets {
+        w.write(u64::from(target), 32);
+        w.write(1, 4);
+        w.write(0, 3);
+        w.write(0, 2);
+        w.write(0, 12);
+        w.write(0, 5);
+        w.write(0, 5);
+        w.write(87, 17);
+        w.write(u64::from(message), 10);
+        w.write(0, 31);
+        w.write(0, 1);
+        w.write(0, 1);
+    }
+    w.into_bytes()
+}
+
+// The viewer holds a finish packet's lines until the caster's routine reaches each result,
+// so every finish line names its packet and result; a start line prints on arrival.
+#[test]
+fn battle2_finish_lines_carry_their_action_and_result_index() {
+    use std::collections::HashMap;
+    let mut cache = HashMap::new();
+    cache.insert(0xCAFEu32, "Daisy".to_string());
+    cache.insert(0xBEEFu32, "Mandragora".to_string());
+    cache.insert(0xBEEEu32, "Hare".to_string());
+
+    let lines = decode_battle2_action(
+        &battle2_results_body(4, 2, &[0xBEEF, 0xBEEE]),
+        &cache,
+        &HashMap::new(),
+    );
+    let tags: Vec<_> = lines.iter().map(|l| l.result.unwrap()).collect();
+    assert_eq!(tags.len(), 2, "{lines:?}");
+    assert_eq!(
+        tags.iter()
+            .map(|t| (t.actor_id, t.target_id, t.action_kind, t.index))
+            .collect::<Vec<_>>(),
+        vec![(0xCAFE, 0xBEEF, 4, 0), (0xCAFE, 0xBEEE, 4, 1)]
+    );
+    assert_eq!(tags[0].action, tags[1].action);
+
+    let again = decode_battle2_action(
+        &battle2_results_body(4, 2, &[0xBEEF]),
+        &cache,
+        &HashMap::new(),
+    );
+    assert_ne!(again[0].result.unwrap().action, tags[0].action);
+
+    let start = decode_battle2_action(
+        &battle2_results_body(8, 327, &[0xBEEF]),
+        &cache,
+        &HashMap::new(),
+    );
+    assert!(!start.is_empty());
+    assert!(start.iter().all(|l| l.result.is_none()), "{start:?}");
+}
+
 #[test]
 fn battle2_starts_casting_resolves_spell_from_param() {
     use std::collections::HashMap;
@@ -4534,6 +4615,60 @@ fn check_lines_are_composed_from_the_installed_tables() {
     assert_eq!(
         decode(178, 3, 64)[1],
         "It seems to have low evasion and defense."
+    );
+}
+
+/// The player's skill-up lines name the skill as the install's table writes
+/// it, lower case, and take mode 129, as the reference printed them in the
+/// paired kills of docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json.
+/// Self-skips without game files.
+#[test]
+fn own_skill_up_lines_use_the_installed_skill_names_in_mode_129() {
+    use std::collections::HashMap;
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names: HashMap<u32, String> = [(1u32, "Me".to_string())].into();
+    let kinds: HashMap<u32, CachedEntityKind> = [(1u32, EntityKind::Pc.into())].into();
+    let decode = |message: u16, skill: u32, value: u32| -> Vec<(String, ChatChannel)> {
+        super::decode_battle_message(
+            &check_message(message, skill, value, 1, 1),
+            &names,
+            &kinds,
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        )
+        .into_iter()
+        .map(|l| (l.text, l.channel))
+        .collect()
+    };
+    let mode_129 = ChatChannel::GameMessage {
+        log_mode: Some(129),
+    };
+    assert_eq!(
+        decode(38, 1, 1),
+        [(
+            "Me's hand-to-hand skill rises 0.1 points.".to_string(),
+            mode_129
+        )]
+    );
+    assert_eq!(
+        decode(38, 29, 3),
+        [("Me's evasion skill rises 0.3 points.".to_string(), mode_129)]
+    );
+    assert_eq!(
+        decode(53, 53, 40),
+        [(
+            "Me's leatherworking skill reaches level 40.".to_string(),
+            mode_129
+        )]
     );
 }
 
@@ -8882,6 +9017,41 @@ fn event_load_requests_absent_participants_in_dat_order() {
     let participants = vec![None, Some(1), Some(2), Some(3), Some(0x49)];
     let requests = run_load_to_ready(participants, 0x400, &[2]);
     assert_eq!(requests, [0x400, 1, 3, 0x49]);
+}
+
+/// The 0x00A zone-in event of Bastok Markets event 0: the own index goes first, the
+/// present actors are skipped, and the load is ready only after the last arrives
+/// (docs/event-zone-in-participant-gate-bastok-opening-implement-9e1d-w6-20261215.json).
+#[test]
+fn zone_in_event_load_requests_the_own_index_first_then_dat_order() {
+    let dat = [
+        1u16, 28, 41, 19, 51, 42, 20, 37, 25, 22, 12, 6, 7, 43, 52, 54,
+    ];
+    let participants: Vec<Option<u16>> = std::iter::once(None)
+        .chain(dat.iter().map(|index| Some(*index)))
+        .collect();
+    let requests = run_load_to_ready(participants, 1024, &[41, 20, 22]);
+    assert_eq!(
+        requests,
+        [1024, 1, 28, 19, 51, 42, 37, 25, 12, 6, 7, 43, 52, 54]
+    );
+}
+
+/// The login packet seeds the own entity without spawn flags, so the own index
+/// stays absent until the own update arrives.
+#[test]
+fn the_login_seeded_own_entity_is_absent_until_its_update() {
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        7,
+        CachedEntityKind {
+            act_index: 1024,
+            ..CachedEntityKind::from(EntityKind::Pc)
+        },
+    );
+    assert!(!entity_present(&kinds, 1024));
+    kinds.get_mut(&7).unwrap().spawn_bits = 0x07;
+    assert!(entity_present(&kinds, 1024));
 }
 
 /// Mog House event 30023: the Moogle at 141 is present, so the reference

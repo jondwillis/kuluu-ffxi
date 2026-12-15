@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.39",
+  "actor": "implement-9e1d-r16",
+  "date": "2026-12-15",
+  "question": "What screen fade schedule does the pinned reference run at the start of Bastok Mines event 1 (startEvent(1) in zone 234), and why was the reference nearly black at 12.6 s while Kuluu v34 was about half bright?",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_image": "reference/xi-on-anything/generated/FFXiMain.unpacked.dll, sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "game_version": "30261102_0 (build/game-installs/30261102_0)",
+    "event_dat": "ROM/21/43.DAT, block 1 (actor 0x010EA001, the director), event 1, data length 1838",
+    "fade_dat": "file id 30904, ROM/62/110.DAT (SCHEDULER_FADE_DAT_ID)",
+    "camera_dat": "file id 30838, ROM/62/86.DAT",
+    "method": "Static only. Event bytecode listed with Kuluu's opcode width table; scheduler stages read from the DAT; recomp read as evidence for the stage 0x0F handler, its task tick and destructor. No client was launched and no lease was taken.",
+    "observation_under_test": "docs/event-mines-opening-live-observations.json shot_pairs: reference-v15-mines-shots cs-03 at 12.64 s nearly black; native-v34-mines-shots cs-03 at 12.54 s about half bright. Those runs used reference commit feca21f with game 30261006_0, and native source c74fc32 under the minimal-ui profile."
+  },
+  "bytecode_event_234_1": {
+    "note": "pc is the byte offset in the event's code. WAIT operands are in 1/60 s units.",
+    "0x012": "0x67 HIDE_HUD",
+    "0x017": "0x45 LOADEVENTSCHEDULER2: DAT 30904 (work value 200), actors 0x7FFFFFF0, tag 'fdo1', duration operand 0 (as authored)",
+    "0x028": "0x1C WAIT 60 (1.0 s)",
+    "0x02b": "0x77 STOP_CLOCK",
+    "0x030": "0x45: DAT 30904, tag 'fdi2', duration operand 0",
+    "0x041": "0x27 REQSET",
+    "0x048": "0x45: DAT 30838 (work value 134), tag 's000' (camera c000 only, no colour stage)",
+    "0x059": "0x1C WAIT 60 (1.0 s)",
+    "0x05c": "0x48 message 10480 (first narration line)",
+    "0x060": "0x1C WAIT 30",
+    "0x0c5": "0x45: DAT 30904, tag 'ovl1' (stage 0x10), only after the 0x55 wait on camera routine s001; far outside 0 to 20 s",
+    "summary": "fdo1 runs at the VM start T0. fdi2 runs 60 units later. No other colour stage runs before the second camera routine."
+  },
+  "scheduler_stages_dat_30904": {
+    "layout_note": "Interoperability contract. Each stage: op byte, length in dwords (low 5 bits of the u16 at +1), u16 advance at +4 (frames before the next stage), u16 duration at +6, then for op 0x0F four colour bytes R, G, B, A at +8..+11. Values in 1/60 s frames.",
+    "fdo1": "stage 0x0F at routine frame 0, duration 60, colour R=G=B=0x00, A=0x80 (black). Routine ends at frame 60.",
+    "fdi2": "stage 0x0F at routine frame 0, duration 120, colour R=G=B=0x80, A=0x00 (identity). Routine ends at frame 120.",
+    "others": "fdo0/fdi0 30 frames, fdi1 60, fdo2 120; ovl1 stage 0x10 60 frames; ovl2 stage 0x10 120 frames; fdil/fdol use stage 0x51."
+  },
+  "fade_mechanics_reference": {
+    "locators": "Stage jump table 0x1005dc1c (index op-2): 0x0F at 0x10058e96, 0x10 at 0x10058c72, 0x0E at 0x10058d94, 0x51 at 0x10058f8f, 0x72 at 0x10059088. Task vtable 0x1032c8bc: tick 0x100605e0, destructor 0x10060750. Frame step 0x10069f90 and 0x10014cf0. Screen colour words: pending +0x338 and applied +0x320 of the game object; applied is copied from pending once per frame in the pacer (0x10012e29). Guest addresses locate evidence only; they are not a Kuluu contract.",
+    "start": "A 0x0F stage creates one screen-colour task. Its duration in frames is the stage duration times the scheduler's speed factor, rounded. The task starts from the colour applied on the current frame and stores the per-channel difference to the target.",
+    "single_slot": "One global slot holds the active 0x0F task. A new 0x0F stage destroys the running one first; the destroyed task writes its own target as the pending colour. The new task still starts from the colour applied this frame, so a fade never jumps.",
+    "step": "Each frame the task sets the pending colour to target + difference * remaining / total, then subtracts the frame step from remaining. remaining starts at duration - 1. When remaining drops below 0 it writes the target, frees the slot and ends. The fade therefore spans about duration/60 s and ends latched at the target.",
+    "frame_step": "The frame step is the pacer's frame delay in 1/60 s units: the truncated mean of the last four frame lengths, at least the frame-rate divisor (2 in the baseline launch) and at most 20 (docs/cloud-uv-scroll-time-base-research-20261203.md). It is the same clock the 0x1C WAIT counts. At a steady 30 fps it equals wall time. When the pacer truncates (for example a mean of 2.9) both the fade and the WAIT run slower in wall time, by the same factor.",
+    "waits": "The fade waits on nothing: not on a prior fade (it replaces it), not on a scene load, not on the zone-in fade. A 0x45 on resident DAT 30904 is listed in the task list on the frame its opcode runs (docs/survival-guide-departure-vm-wait-20261214.json, run A2, same DAT and tag 'fdo1'). The only gate before T0 is the event participant load gate (docs/event-zone-in-participant-gate-bastok-opening-implement-9e1d-w6-20261215.json), whose length is a sum of server round trips.",
+    "composite": "The applied colour modulates the scene with D3DTOP_MODULATE2X on display-encoded values, so a colour of 0x80 is identity and the displayed pixel scales linearly with the colour byte. This is the prior finding in docs/reference-citation-events-dialog-contracts.json and was not re-traced here."
+  },
+  "expected_curve": {
+    "definition": "b(t) is the reference multiplier on displayed pixel values; T0 is the frame the event VM is released by the participant gate.",
+    "segments": [
+      "t < T0: b = 1",
+      "T0 <= t < T0 + 1 s: b falls linearly from 1 to 0 (fdo1)",
+      "t = T0 + 1 s: b = 0; fdi2 starts on the WAIT release, from black",
+      "T0 + 1 s <= t < T0 + 3 s: b rises linearly from 0 to 1 (fdi2)",
+      "t >= T0 + 3 s: b = 1 until ovl1, which runs after camera routine s001"
+    ],
+    "first_narration": "Message 10480 opens at T0 + 2 s (two 60-unit WAITs), while b = 0.5.",
+    "reference_T0_estimates": {
+      "reference-v10-mines1": "black about 10 s after the command, so T0 about 9.0 s",
+      "reference-v11-mines-actors": "22 c2s 0x016 requests over 8.6 s after the command; the first fade followed the last request",
+      "reference-v17-mines-burst": "first subtitle at 11.5 s (12-frame bursts, 0.17 s spacing), so T0 about 9.45 s",
+      "reference-v15-mines-shots": "not recoverable: the frames are on the unmounted Sidecar volume and the run logged no gate or packet times. Nearly black (b <= about 0.15) at 12.64 s needs T0 >= about 11.3 s."
+    },
+    "at_12_6_s": "With T0 between 9.0 and 9.6 s the reference is fully bright at 12.6 s. The v15 frame is therefore a run with a late gate release, not the stable schedule."
+  },
+  "kuluu": {
+    "event_side": "ffxi-event/src/cue.rs emits EventCue::Scheduler for 0x45 with SCHEDULER_FADE_DAT_ID 30904; ffxi-event/src/vm.rs counts WAIT at 60 units per second on a 1/30 s VM tick (since native-v48, narration_line_timing).",
+    "render_side": "kuluu-render/src/cutscene.rs, CutscenePlugin fade systems: drain_cutscene_events then apply_cue (ScreenFade::start from the current tint with FadeProgram::from_scheduler, stage start = routine frame / ROUTINE_FPS 60, duration = frames / 60), tick_screen_fade (Time delta, wall clock), apply_screen_fade (black UI node at GlobalZIndex SCREEN_FADE_Z, alpha = 1 - mean(tint)).",
+    "T0": "Current Kuluu opens the event about 9.2 s after the command (narration_line_timing, native-v48). Native v34 opened at 10.16 s (client.log 'cutscene session opened').",
+    "v34_explained": "At v34 the event clock ticked each 100 ms and a 60-unit WAIT took about 1.4 s, so fdi2 started near 11.56 s and its tint at 12.54 s was about 0.5. With the linear-space overlay the displayed level was about 0.73 of the scene, the 'about half bright' frame."
+  },
+  "differences": [
+    {
+      "aspect": "schedule (tags, order, durations, waits)",
+      "status": "same",
+      "detail": "Kuluu plays fdo1 at T0 over 1 s and fdi2 at T0 + 1 s over 2 s, as the reference does."
+    },
+    {
+      "aspect": "start colour and replacement",
+      "status": "same",
+      "detail": "Both start from the current colour; a new fade replaces the running one."
+    },
+    {
+      "aspect": "rate",
+      "status": "same at steady 30 fps",
+      "detail": "The reference counts pacer frame-delay units per frame; Kuluu counts wall time. They differ only when the reference pacer truncates under load. No change proposed."
+    },
+    {
+      "aspect": "start time T0",
+      "status": "environment-dependent",
+      "reason_class": "undecided",
+      "owner": "kuluu-session event participant gate (EventActorLoad, queue_event_actor_load), not the fade owner",
+      "detail": "The 12.6 s mismatch of the Bead comes from T0: v15 had a late reference gate, v34 had a slow Kuluu WAIT. Current Kuluu T0 (9.2 s) lies inside the reference range 9.0 to 9.5 s. Decide only after a paired run that logs the gate release in both clients."
+    },
+    {
+      "aspect": "composite space of the fade",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "owner": "kuluu-render/src/cutscene.rs ScreenFade::opacity and apply_screen_fade (CutscenePlugin)",
+      "detail": "The reference multiplies display-encoded pixels by the tint. Kuluu lays black at alpha 1 - tint, and Bevy blends it in linear light, so the displayed level is about tint^(1/2.2). At tint 0.5 the reference shows 0.5 of the scene and Kuluu about 0.73; at 0.25, 0.25 against about 0.53. The rustdoc on ScreenFade::opacity says the two are the same picture; that holds only for blending in display space. A black overlay with alpha 1 - tint^2.2 reproduces the multiply for a neutral tint. ScreenAdd (stage 0x72) has the analogous note in docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json."
+    }
+  ],
+  "acceptance": [
+    "Paired dense bursts (reference control capture and Kuluu capture_burst, about 10 fps) from 8 s to 14 s after startEvent(1), with the gate release logged in each client. Align each side on its own T0.",
+    "Per frame, the mean luma of a fixed static region over the pre-event mean gives b. Both clients follow the segments in expected_curve within one capture interval in time and 0.1 in b.",
+    "At T0 + 2 s (fdi2 midway) both clients read b = 0.5 +- 0.1."
+  ],
+  "kuluu_only_check": "Launch Kuluu on the baseline profile with FFXI_KEY_DRIVE, stage the shot_pairs scenario (!zone 234, 25 s wait, !exec player:startEvent(1) at t=0), and run python3 scripts/capture_keydrive.py --port PORT --burst --fps 10 --seconds 8 --out build/<actor>/fade from t = 8 s. Take T0 from client.log 'cutscene session opened'. Expect b about 1 at 12.6 s with T0 near 9.2 s, and b = 0.5 +- 0.1 at T0 + 2 s after the composite fix (about 0.73 before it).",
+  "uncertain": [
+    "The reference v15 gate release time; its frames are unreachable and it logged no packets.",
+    "The scheduler speed factor for duration operand 0 (assumed 1; the 0x45 override formula is untraced in docs/reference-citation-events-dialog-contracts.json).",
+    "Whether Kuluu's fade overlay is blended into an sRGB or a linear HDR target in the baseline profile; both blend in linear light, but the Kuluu-only check measures the result directly.",
+    "Stage 0x10 (ovl1) behaviour was not read; it runs after the 0 to 20 s window."
+  ],
+  "friction": "Recorded with scripts/friction.py: the Sidecar symlinked PNGs could not be fetched; build/reference-november lacks the unpacked DLL."
+}

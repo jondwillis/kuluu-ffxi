@@ -68,7 +68,9 @@ pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
 mod dialog;
+mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
+pub use window_lock::WindowLockPlugin;
 
 mod event_map;
 pub use event_map::event_map_sync_system;
@@ -1256,6 +1258,7 @@ fn apply_chat_action_in(
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
+                        fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                     },
@@ -1450,6 +1453,7 @@ fn echo_sent_chat(
         local_seq: 0,
         stamp: String::new(),
         relation: None,
+        result: None,
     });
 }
 
@@ -1466,6 +1470,7 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         local_seq: 0,
         stamp: String::new(),
         relation: None,
+        result: None,
     });
 }
 
@@ -1647,7 +1652,9 @@ fn gather_sub_target_entities(
                         && self_allegiance.is_some_and(|a| e.char_flags.allegiance & 7 != a)),
                 is_npc: matches!(e.kind, EntityKind::Npc),
                 is_own_pet: self_pet.is_some_and(|t| e.act_index == t),
-                is_dead: e.hp_pct == Some(0),
+                // A mob killed by the server keeps its last hp percent; its
+                // status byte (2 or 3) marks it dead.
+                is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
                 dist_sq: dx * dx + dy * dy + dz * dz,
                 bearing: (dx * cam_rx + dy * cam_ry)
                     .atan2(dx * cam_fx + dy * cam_fy)
@@ -4804,3 +4811,9 @@ mod fishing_command_target_tests {
 
 #[cfg(test)]
 mod item_submission_tests;
+
+/// The slash facts' fishing state: an open fishing session or a fishing status byte.
+pub(crate) fn self_is_fishing(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot.self_fishing.is_some()
+        || ffxi_proto::decode::animation::fishing_phase(snapshot.self_server_status).is_some()
+}

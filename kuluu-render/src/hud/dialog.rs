@@ -614,14 +614,14 @@ pub fn dialog_mouse_click_system(
 fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> String {
     if d.text_entry {
         // Free-text frame (delivery-box recipient prompt): show the typed line
-        // with a caret, retail-style.
+        // with a caret, reference style (unverified lead).
         let prompt = d.prompt.as_deref().unwrap_or("Enter a name.");
         let typed = entry.unwrap_or("");
         return format!("{prompt}\n\n{typed}_\n\nEnter send · Esc cancel");
     }
     if let Some(prompt) = d.prompt.as_deref().map(crate::ui_font::drawable_text) {
         // A menu's options render as separate rows, so the body is the prompt
-        // alone; plain speech gets an advance hint — except frames retail
+        // alone; plain speech gets an advance hint — except frames the reference
         // dismisses on its own clock (the `7F 34/35/36 NN` auto-prompt code,
         // research/cexi-docs/dialog/format.md): those show no ▼ prompt.
         if d.choices.is_empty() {
@@ -778,7 +778,7 @@ mod tests {
         assert!(body.contains("Enter to continue"));
     }
 
-    /// A retail auto-prompt frame (the `7F 34/35/36 NN` code) dismisses itself
+    /// An auto-prompt (unverified lead: reference) frame (the `7F 34/35/36 NN` code) dismisses itself
     /// on the session's clock, so the box shows no ▼ prompt of its own.
     #[test]
     fn auto_advance_body_shows_no_advance_hint() {
@@ -1081,7 +1081,7 @@ mod tests {
         }
 
         /// Event 503's A6 HIDE_HUD is live through every narration beat (B1–B8)
-        /// and the gate approach; retail keeps the event-message box drawable
+        /// and the gate approach; the reference keeps (unverified lead) the event-message box drawable
         /// through it, so the panel root must survive `apply_hud_hidden` while a
         /// plain HUD root hides.
         #[test]

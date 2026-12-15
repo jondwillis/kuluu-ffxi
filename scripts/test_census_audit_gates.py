@@ -45,6 +45,12 @@ class Layouts(unittest.TestCase):
         self.assertFalse(gates.september_only_witness(both))
         self.assertFalse(gates.september_only_witness({'binding': [], 'evidence': sept['evidence']}))
 
+    def test_later_t2n_witness_files_are_not_september(self):
+        t2 = {'binding': ['witness'], 'evidence': 'Witnessed: feature-census-layout-witnesses-t2.json. X.'}
+        t20 = {'binding': ['witness'], 'evidence': 'Witnessed: feature-census-layout-witnesses-t20.json. X.'}
+        self.assertTrue(gates.september_only_witness(t2))
+        self.assertFalse(gates.september_only_witness(t20))
+
 
 if __name__ == '__main__':
     unittest.main()

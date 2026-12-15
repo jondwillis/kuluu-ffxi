@@ -397,6 +397,15 @@
    "evidence": "docs/event-hud-hide-triggers-paired-20261215.json D4 (reference pin 4cb22de baseline game 30261102_0, frames build/implement-f3aa-r3/ref/zin2_*_ref.png and zin3_*_ref.png); Kuluu commit 8a17cce9b build /Volumes/Kuluu/build/implement-f3aa-w18-wt/target/debug/kuluu --menu-profile baseline, local server slot 0 on JonathaMini8044, char Surveythrn, frames build/implement-9e1d/f72/frames z03-z19 (git-ignored); implement-9e1d 2026-12-14",
    "identity": "november",
    "reason": "Both clients: no compass, clock, chat, party list, network or status icons from the first event frame (Kuluu z07, 7 s into event 0, narration on black) through event 0 (z08-z17). Both show the HUD during event 7 (Kuluu z18-z19, reference zin3_1). Kuluu shows the Downloading data bar during the zone-in wait, before the event renders."
+  },
+  {
+   "family": "hud",
+   "scenario": "Zone-in event start (new-character opening, Bastok Markets event 0): the client requests each absent participant with c2s 0x016 in event-DAT order, own index first, and starts the event script only after the last one arrives",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.75",
+   "evidence": "docs/event-zone-in-participant-gate-bastok-opening-implement-9e1d-w6-20261215.json participants_zone_235_event_0 and runs (reference half, pin 4cb22de baseline, game 30261102_0, local slot 1, Shadecheck); Kuluu half implement-9e1d 2026-12-15: main with merge e93d69722 (w7 5c2974b0f) plus debug traces, target/debug/kuluu --menu-profile baseline, local slot 0 on JonathaMini8044.lan, char Surveyfivn, RUST_LOG kuluu_session::session::keepalive=debug, log build/implement-9e1d/j2/run.log, frame artifacts/retrial-f6s0-18-75/opening_kuluu.png",
+   "identity": "november",
+   "reason": "Both request order: 1024 (own), 1, 28, 19, 51, 42, 37, 25, 12, 6, 7, 43, 52, 54; 41, 20 and 22 were present and got no request. Kuluu resent each unanswered request (own index 18 times over 14.4 s, index 1 four times), like the reference. Both start the script after the last participant arrives (Kuluu 0.7 s after the request for 54), with the HUD hidden and the opening narration. Seconds differ with server round trips and are not compared."
   }
  ]
 }

@@ -395,7 +395,7 @@ pub(crate) enum ItemOptionsAction {
     Confirm(usize),
 }
 
-/// The item card docked above the chat log in the bottom-left stack; retail
+/// The item card docked above the chat log in the bottom-left stack; the reference (unverified lead)
 /// shows it in place of the compass and clock while the list is open.
 #[derive(Component)]
 pub(crate) struct ItemDetailCard;
@@ -509,7 +509,7 @@ pub(crate) enum ItemScreenMode {
     Treasure,
 }
 
-/// Levels that stack on top of the list while retail keeps it on screen.
+/// Levels that stack on top of the list while the reference keeps it on screen.
 pub fn is_item_submenu(kind: MenuKind) -> bool {
     matches!(
         kind,
@@ -683,7 +683,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
 }
 
 /// Spawned inside the bottom-left stack's compass column so the card sits
-/// where retail docks it: above the chat log, in the compass/clock slot.
+/// where the reference docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
     n.width = pt(DETAIL_WIDTH_PX);
@@ -1319,7 +1319,7 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
         ItemScreenMode::Inventory => {
             let rows = SORT_OPTIONS
                 .iter()
-                .map(|&id| MenuListRow::new(option_label(id)))
+                .map(|&id| MenuListRow::pill(option_label(id)))
                 .collect();
             let cursor = focus
                 .sort_selection()
@@ -1985,7 +1985,7 @@ mod tests {
         );
         assert_eq!(list.cursor, Some(1));
         assert!(list.focused);
-        assert!(list.rows.iter().all(|row| !row.pill));
+        assert!(list.rows.iter().all(|row| row.pill));
 
         let list = options_menu_list(ItemScreenMode::Inventory, ItemMenuFocus::List)
             .expect("inventory options");
@@ -2023,7 +2023,7 @@ mod tests {
         assert_eq!(v.start, 0, "moving above the page scrolls back up");
     }
 
-    /// Retail Right/Left (.agents/skills/retail-observe/references/2026-09-11-items-window.md,
+    /// Reference Right/Left (docs/items-window-observations.md,
     /// 59-item list): from a page-aligned view the next page shows with the
     /// cursor on its top row; after a one-row scroll the page and cursor shift
     /// together so the cursor stays on the bottom row; both clamp at the last

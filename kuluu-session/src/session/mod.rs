@@ -45,6 +45,7 @@ pub(crate) mod level_up_hold;
 mod send_cadence;
 mod spell_recasts;
 mod synthesis;
+mod trailing_request;
 mod treasure;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
@@ -72,6 +73,8 @@ pub use codec::{
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     current: Option<ffxi_dat::NpcNameTable>,
+    /// `ZoneSubNo` overlay of the current zone: its name list replaces the zone's own.
+    overlay: Option<(u16, u16)>,
 }
 
 impl NpcNameResolver {
@@ -79,6 +82,19 @@ impl NpcNameResolver {
         Self {
             root,
             current: None,
+            overlay: None,
+        }
+    }
+
+    /// Select the name list of an instance zone-in. A `ZoneSubNo` in the overlay range
+    /// replaces the zone's own list; anything else restores it.
+    fn set_zone_sub_no(&mut self, zone: u16, zone_sub_no: Option<u16>) {
+        let overlay = zone_sub_no
+            .filter(|n| ffxi_dat::npc_names::overlay_npc_list_file_id(*n).is_some())
+            .map(|n| (zone, n));
+        if overlay != self.overlay {
+            self.overlay = overlay;
+            self.current = None;
         }
     }
 
@@ -88,7 +104,13 @@ impl NpcNameResolver {
 
         let zone_matches = self.current.as_ref().is_some_and(|t| t.zone_id() == zone);
         if !zone_matches {
-            self.current = match ffxi_dat::NpcNameTable::open(root, zone) {
+            let opened = match self.overlay {
+                Some((overlay_zone, sub_no)) if overlay_zone == zone => {
+                    ffxi_dat::NpcNameTable::open_overlay(root, zone, sub_no)
+                }
+                _ => ffxi_dat::NpcNameTable::open(root, zone),
+            };
+            self.current = match opened {
                 Ok(table) => Some(table),
                 Err(err) => {
                     tracing::debug!(zone, error = %err, "no NPC-name DAT for zone");
@@ -722,6 +744,7 @@ async fn run_map_session(
         claim_cache,
         name_miss_dedup,
         current_zone_id,
+        current_zone_sub_no: None,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -1399,6 +1422,7 @@ async fn begin_server_event(
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,
                 relation: None,
+                result: None,
             },
         });
         return;
@@ -1513,6 +1537,7 @@ async fn begin_server_event(
                     },
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -1563,6 +1588,8 @@ struct CastInFlight {
 struct CastBar {
     name: String,
     total_ms: u32,
+    /// The spell record's own cast time; the reference refuses a second spell once it has passed.
+    record_ms: u32,
     started_at: Option<std::time::Instant>,
 }
 
@@ -1617,8 +1644,12 @@ fn apply_self_battle2_to_cast(
                     }
                 }
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
-                    end(false);
-                    clear = true;
+                    // The reference gauge outlasts the server's cast: keep the
+                    // gate and bar until the keepalive tick ends them.
+                    if !(started && now < c.lock_until) {
+                        end(false);
+                        clear = true;
+                    }
                 }
                 _ => {}
             }
@@ -2008,6 +2039,7 @@ fn zone_message_chat_line(
             ),
             server_ts: 0,
             relation: None,
+            result: None,
         };
     };
 
@@ -2059,6 +2091,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }
 }
 
@@ -2544,12 +2577,6 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
     out
 }
 
-/// Attribute a VM frame to its speaker for the dialog header and chat. The
-/// speaker's name is the one an event script last gave that actor (0xB5 case
-/// 0), else the entity's own name. A speakerless frame (retail's no-speaker
-/// lines) stays blank. An unresolvable index prints "???", retail's
-/// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
-/// kuluu-next-yxn4.13 notes).
 /// Publish one sent event step as the session tick does: cues, queued dialogs,
 /// a dismissed frame, then the step's frame or end.
 fn publish_event_step(
@@ -2606,6 +2633,12 @@ fn publish_event_step(
     }
 }
 
+/// Attribute a VM frame to its speaker for the dialog header and chat. The
+/// speaker's name is the one an event script last gave that actor (0xB5 case
+/// 0), else the entity's own name. A speakerless frame (retail's no-speaker
+/// lines) stays blank. An unresolvable index prints "???", retail's
+/// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
+/// kuluu-next-yxn4.13 notes).
 fn attribute_event_speaker(
     dialog: &mut crate::state::DialogState,
     cutscene: &crate::event_dialog::CutsceneScope,
@@ -2673,6 +2706,7 @@ fn emit_event_speech_to_chat(
             text: text.clone(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
 }
@@ -2809,6 +2843,7 @@ fn decode_chat_std(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     })
 }
 
@@ -3178,6 +3213,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             text: text.into(),
             server_ts: 0,
             relation: None,
+            result: None,
         },
     });
     *was = now_in_mog;
@@ -3327,6 +3363,9 @@ struct EventActorLoad {
     /// A 0x52 case 2 key admitted while the event was active but not yet
     /// bootstrapped. The event's first post-actor check decides it.
     server_cancel: Option<u32>,
+    /// The zone the 0x00A zone-in event arrived in, for the zone-in load. It also waits
+    /// for the viewer's arrival report.
+    zone_in: Option<u16>,
 }
 
 impl EventActorLoad {
@@ -3341,6 +3380,7 @@ impl EventActorLoad {
             start_at: None,
             period: EVENT_ACTOR_STEP_PERIOD,
             server_cancel: None,
+            zone_in: None,
         }
     }
 

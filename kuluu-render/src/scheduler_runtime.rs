@@ -2205,6 +2205,9 @@ enum PendingActionDispatch {
         /// The cue's wire actor when this dispatch is a motion the session's pending
         /// hold waits on; the miss paths report it done. `None` for emotes.
         cutscene_actor: Option<kuluu_snapshot::CutsceneActor>,
+        /// Whether each Motion stage fits one loop of its clip into the stage duration
+        /// ([`ActiveScheduler::fitting_motion_loops`]). True for emotes.
+        fit_motion: bool,
     },
     /// A Tpc routine (the LOADEXTSCHEDULER cue, ffxi-event/src/cue.rs): the routine's
     /// schedulers live in container A (the pending vec's file id); container B's clips join
@@ -2414,6 +2417,9 @@ fn apply_action_dispatch(
         .try_insert_if_new(ActionTarget(target_entity));
 }
 
+/// Queues an emote routine out of a cached emote file. Each Motion stage fits one loop of its
+/// clip into the stage duration, as the reference emote traces show
+/// (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json `paired_check`).
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_routine_dispatch(
     parsed: &ParsedActionDat,
@@ -2425,7 +2431,9 @@ fn apply_routine_dispatch(
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     commands: &mut Commands,
 ) -> bool {
-    let Some(mut active) = ActiveScheduler::from_main(&parsed.schedulers, routine) else {
+    let Some(mut active) = ActiveScheduler::from_main(&parsed.schedulers, routine)
+        .map(ActiveScheduler::fitting_motion_loops)
+    else {
         return false;
     };
     active.cutscene_motion_actor = cutscene_actor;
@@ -2944,6 +2952,7 @@ pub fn poll_action_dat_tasks(
                 routine,
                 duration,
                 cutscene_actor,
+                fit_motion,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
@@ -3007,6 +3016,9 @@ pub fn poll_action_dat_tasks(
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
+                if fit_motion {
+                    active = active.fitting_motion_loops();
+                }
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
                 active.assets = Some(Arc::clone(&parsed.assets));
                 if !active.stages.is_empty() {
@@ -4425,6 +4437,7 @@ pub fn dispatch_cutscene_motion(
                         routine: tag,
                         duration,
                         cutscene_actor: Some(actor),
+                        fit_motion: false,
                     },
                 );
             }
@@ -4507,6 +4520,7 @@ pub fn dispatch_cutscene_motion(
                                 routine: key,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: Some(actor),
+                                fit_motion: false,
                             },
                         );
                     }
@@ -4570,6 +4584,7 @@ pub fn dispatch_cutscene_motion(
                         routine: key,
                         duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                         cutscene_actor: Some(actor),
+                        fit_motion: false,
                     },
                 );
             }
@@ -6493,6 +6508,7 @@ pub fn dispatch_spell_effect_stages(
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         );
     }
@@ -6541,7 +6557,11 @@ pub fn dispatch_entity_emoted(
         if (emote::JOB_MESNUM_BASE..=emote::JOB_MESNUM_MAX).contains(&emote_id) {
             continue;
         }
-        let Some((file_offset, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param)
+        let actor_entity = tracked.by_id.get(&actor_id).copied();
+        let main_weapon = actor_entity
+            .and_then(|entity| main_weapon_motion_index(entity, &q_look, &q_children, &q_actors));
+        let Some((file_offset, routine)) =
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)
         else {
             continue;
         };
@@ -6555,7 +6575,7 @@ pub fn dispatch_entity_emoted(
                 });
             }
         };
-        let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+        let Some(actor_entity) = actor_entity else {
             report_now(&mut motion_done);
             continue;
         };
@@ -6593,6 +6613,7 @@ pub fn dispatch_entity_emoted(
                                 routine,
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: event_actor,
+                                fit_motion: true,
                             },
                         );
                         continue;
@@ -6642,6 +6663,7 @@ pub fn dispatch_level_up(
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         );
     }
@@ -6656,6 +6678,34 @@ pub struct VfxTrace(pub bool);
 // crate so the pre-server test box can show it in its on-screen panel next to stderr.
 #[derive(Message, Debug, Clone)]
 pub struct ParticleSpawnTrace(pub String);
+
+/// The main-hand weapon motion index of the model under `actor_entity`, None with no weapon or no model yet.
+///
+/// Main-hand look model 0 is the bare hand. It still resolves to a model file whose Info names motion index 10, but
+/// the reference plays the unarmed /hurray for it, seen from both an own and an observer view
+/// (`docs/emote-motion-routine-observations-20261215-implement-e684-w37.json`).
+#[cfg(not(target_arch = "wasm32"))]
+fn main_weapon_motion_index(
+    actor_entity: Entity,
+    q_look: &Query<&crate::components::LookComp>,
+    q_children: &Query<&Children>,
+    q_actors: &Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+) -> Option<u8> {
+    let Ok(crate::components::LookComp(kuluu_snapshot::EntityLook::Equipped { main, .. })) =
+        q_look.get(actor_entity)
+    else {
+        return None;
+    };
+    if main & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK == 0 {
+        return None;
+    }
+    q_children
+        .get(actor_entity)
+        .ok()?
+        .iter()
+        .find_map(|child| q_actors.get(child).ok())
+        .and_then(|actor| actor.main_weapon_motion_index())
+}
 
 // NPC casters (lua sendEmote) and PCs whose emote DAT lacks the routine:
 // play the actor's own em0N clip when it has one; silent no-op
@@ -7536,6 +7586,7 @@ mod tests {
                 routine: *b"main",
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
+                fit_motion: false,
             },
         ));
         app.update();
@@ -8655,7 +8706,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn stopped_rotation_with_a_matching_interval_cannot_keep_publishing() {
-        const SELF_ID: u32 = 11;
+        use crate::test_support::SELF_ID;
         const FIRST_ANGLE: f32 = 30.0;
         const SECOND_ANGLE: f32 = -90.0;
         let mut app = App::new();
@@ -8790,7 +8841,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn turn_toward_uses_its_routine_target_instead_of_another_actions_target() {
-        const SELF_ID: u32 = 11;
+        use crate::test_support::SELF_ID;
         const STEP_DEGREES: f32 = 45.0;
         for has_target in [true, false] {
             let mut app = App::new();
@@ -10474,7 +10525,23 @@ mod tests {
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(37, 0),
-            Some((4, *b"em07"))
+            Some((3, *b"em00")),
+            "huh → why?, the amazed routine"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(34, 0),
+            Some((2, *b"em03")),
+            "doubt → pok? at length 110"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(35, 0),
+            Some((2, *b"em05")),
+            "sulk → sig?, the sigh routine"
+        );
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(17, 0),
+            None,
+            "slap plays no body motion"
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(40, 0),
@@ -10508,9 +10575,27 @@ mod tests {
         );
         assert_eq!(
             ffxi_vocab::emote_anim::emote_routine(38, 0),
-            None,
-            "shocked has no body routine in the era DATs"
+            Some((2, *b"em07")),
+            "shocked → sur?, the surprised routine"
         );
+        let hurray = |weapon| {
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(
+                ffxi_vocab::emote_anim::HURRAY,
+                0,
+                weapon,
+            )
+        };
+        assert_eq!(hurray(None), Some((9, *b"em06")), "unarmed");
+        assert_eq!(hurray(Some(0)), Some((9, *b"em01")), "axe, club");
+        assert_eq!(hurray(Some(1)), Some((9, *b"em00")), "sword");
+        assert_eq!(hurray(Some(2)), Some((9, *b"em03")), "hand-to-hand");
+        assert_eq!(
+            hurray(Some(5)),
+            Some((9, *b"em05")),
+            "great axe, scythe, staff"
+        );
+        assert_eq!(hurray(Some(10)), Some((9, *b"em02")), "Ethereal Katana");
+        assert_eq!(hurray(Some(7)), Some((9, *b"em06")), "unobserved index");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(39, 0), None, "id gap");
         assert_eq!(ffxi_vocab::emote_anim::emote_routine(45, 0), None, "id gap");
     }
@@ -12549,7 +12634,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn actor_transform_cues_place_the_actor_and_move_requests_do_not() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         let npc = spawn_tracked_actor(&mut app, NPC);
         let start = app.world().get::<Transform>(npc).unwrap().translation;
@@ -13114,7 +13199,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn actor_hide_cue_hides_the_entity_and_unhide_releases_it() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         let npc = spawn_tracked_actor(&mut app, NPC);
 
@@ -13252,7 +13337,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn cutscene_ended_releases_cutscene_hidden_models() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         app.init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, release_cutscene_actors);
@@ -13283,7 +13368,7 @@ mod tests {
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
     fn transpar_cue_inserts_the_fade_and_end_drops_it() {
-        const NPC: u32 = 0x010E_60D5;
+        use crate::test_support::NPC;
         let mut app = actor_cue_app();
         app.init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, release_cutscene_actors);

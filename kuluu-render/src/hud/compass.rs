@@ -35,7 +35,7 @@ pub(super) struct CompassDot {
 #[derive(Component)]
 pub struct CompassTrackPointer;
 
-// .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, visible output.
+// untracked note 2026-09-09-compass-radar.md, visible output.
 const COMPASS_PANEL_WIDTH_PX: f32 = 128.0;
 /// The panel holds the rose and its labels. The rose centre sits low in it so
 /// the clock row under the panel stays close to the rose, as in the reference.
@@ -71,7 +71,7 @@ const ROSE_HUB_COLOR: Color = Color::Srgba(Srgba {
     alpha: 0.35,
     ..css::GHOST_WHITE
 });
-// .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, installed DAT entries.
+// untracked note 2026-09-09-compass-radar.md, installed DAT entries.
 const COMPASS_GROUP: &str = "menu    compass ";
 const ROSE_SPRITE_INDEX: usize = 0;
 const CARDINALS: [(&str, Vec2, usize); 4] = [

@@ -1,6 +1,6 @@
 //! Retail-faithful Auction House screens (beads kuluu-gxm1 / kuluu-oqdr).
 //!
-//! Oracle: .agents/skills/retail-observe/references/auction-house.md — every
+//! Oracle: untracked note auction-house.md — every
 //! user-visible string below is either observed there or marked provisional.
 //! Rendering reads `SceneSnapshot::auction` + [`AuctionScreenState`]; the
 //! client's text input layer drives focus and
@@ -41,7 +41,7 @@ pub use market::{
 // Category tree
 // ---------------------------------------------------------------------------
 
-/// One browsable leaf: the retail display label and LSB's wire category id
+/// One browsable leaf: the reference display label (untracked note) and LSB's wire category id
 /// (vendor/server/docs/Auction Categories.txt).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AhLeaf {
@@ -208,7 +208,7 @@ pub fn menu_children(path: &[usize]) -> Option<&'static [AhNode]> {
     Some(nodes)
 }
 
-/// The retail display label of a wire category id.
+/// The reference display label of a wire category id.
 pub fn category_label(id: u8) -> Option<&'static str> {
     fn walk(nodes: &'static [AhNode], id: u8) -> Option<&'static str> {
         for node in nodes {
@@ -306,7 +306,7 @@ pub const HELP_SORT_RACE: &str = "Narrow down list to weapons usable by your rac
 pub const BUSY_DOWNLOADING: &str = "Downloading data ..";
 pub const BUSY_PLACING_BID: &str = "Placing bid ...";
 /// The animated-dot chrome around the busy text (static approximation of the
-/// retail spinner frames).
+/// reference spinner frames).
 pub const BUSY_PREFIX: &str = "\u{b7}\u{b7}\u{25cf}\u{25cf} ";
 pub const BUSY_SUFFIX: &str = " \u{25cf}\u{25cf}\u{b7}\u{b7}";
 
@@ -380,7 +380,7 @@ pub const HELP_SELECT_CATEGORY: &str = "Select a category.";
 /// line per category ("View soups on auction.", "Rings, etc."). The pinned
 /// reference was read on every root row and on sampled rows of each submenu,
 /// including Ammo&Misc., Dice and Geomancy, whose lines do not follow the
-/// pattern; the indices hold on the retail-2026-09 to retail-2026-11 installs.
+/// pattern; the indices hold on the identified retail-2026-09 to retail-2026-11 installs.
 pub fn category_help_index(node: &AhNode) -> Option<u16> {
     let menu = |children: &[AhNode]| -> Option<u16> {
         const MENUS: &[(&[AhNode], u16)] = &[
@@ -472,7 +472,7 @@ fn category_help(path: &[usize], node: &AhNode, table: Option<&MenuTextTable>) -
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SortChoice {
-    /// Clear the params: LSB then orders by ascending itemid (retail's
+    /// Clear the params: LSB then orders by ascending itemid (the reference's
     /// natural order).
     Reset,
     /// Server-side ORDER BY param (`ffxi_proto::search::SORT_*`).
@@ -1211,7 +1211,7 @@ pub const PARTIAL_STACK_LOG_MODE: u8 = 123;
 // ---------------------------------------------------------------------------
 
 /// `(mode label, help text)` for the top bar. During an async op the help slot
-/// carries the retail dot-spinner line; during a modal confirm it blanks.
+/// carries the reference dot-spinner line; during a modal confirm it blanks.
 /// The help bar's title and hint. `help_table` is the install's menu help
 /// table, which supplies the category rows' lines.
 pub fn help_bar_content(
@@ -1344,6 +1344,7 @@ pub fn auction_chat_echo_system(
         local_seq: 0,
         stamp: String::new(),
         relation: None,
+        result: None,
     };
     for i in start..total {
         let ev = &events.recent[(i - first_global) as usize];

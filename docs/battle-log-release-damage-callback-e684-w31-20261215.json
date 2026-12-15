@@ -1,0 +1,254 @@
+{
+  "bead": "kuluu-next-f6s0.72.31.1",
+  "actor": "implement-e684-w31",
+  "date": "2026-12-15",
+  "question": "Which observable event releases the self-cast 'casts X.' battle-log line 3-4 s after the 0x028 finish, and does the same gate hold for melee and weapon-skill lines?",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile (empty overrides, fps divisor 2, 30 fps)",
+    "server": "local LSB slot 3 (ephemeral database)",
+    "character": "Shadecheck (char 7), West Ronfaure near (-443.5, -48.9, 353.2); Cure IV and Stoneskin granted for the trial"
+  },
+  "method": "Read-only control-port Lua tracer. Each frame it walked the task manager's effect routines and logged routine start and end, the current scheduler opcode and step, and the done flags of the action record held by each routine's context. packet_in logged each 0x028; text_in logged each chat line with its mode. All events carry the same frame counter. Static reading of the pinned recomp identified the functions named below; no generated code is copied here.",
+  "answer": {
+    "releasing_event": "The caster's action routine executes scheduler opcode 0x2B (DamageCallback). On that frame one action result's done flag flips 0 to 1 and the result's battle message reaches the log.",
+    "spells": "The spell's effect routine (tgt0 in the spell's DAT directory, for example care for Cure IV, enm4 for Stoneskin) waits its DAT timing, then calls the acti routine mdam with opcode 0x03. mdam runs 0x2B. The 'casts X.' text is part of the result's battle message (one entry, for example 'Shadecheck casts Stoneskin.' + 'Shadecheck gains the effect of Stoneskin.'), so the whole entry is held.",
+    "melee": "Same gate. The swing routine (ati0, ati1 or ati2 in acti) calls dada with opcode 0x03; the damage callback in that chain flips the flag and the hit or miss line prints 12-16 frames (0.4-0.55 s) after the 0x028.",
+    "weapon_skill": "Not traced live in this run. The 0x028 handler and the release function are shared by every category, and trial e684-w30 shows the 'uses X.' line paired with its damage line as one entry, so the same gate applies. Verify with one traced weapon skill.",
+    "not_held": "The category 8 'starts casting' line has no routine context. It prints one frame after its 0x028."
+  },
+  "spell_casts": {
+    "columns": [
+      "cast",
+      "start_0x028_frame",
+      "starts_casting_line_frame",
+      "finish_0x028_frame",
+      "finish_0x028_clock",
+      "action_routines_start_frame",
+      "tgt0_start_frame",
+      "mdam_0x2B_and_flag_frame",
+      "line_frame",
+      "line_clock",
+      "finish_to_line_frames",
+      "finish_to_line_s",
+      "line_mode",
+      "trace"
+    ],
+    "rows": [
+      [
+        "Cure IV #1",
+        325,
+        326,
+        424,
+        257225.454,
+        428,
+        463,
+        560,
+        560,
+        257230.111,
+        136,
+        4.66,
+        31,
+        "trace1"
+      ],
+      [
+        "Cure IV #2",
+        217,
+        218,
+        300,
+        257279.102,
+        301,
+        336,
+        433,
+        433,
+        257283.666,
+        133,
+        4.56,
+        31,
+        "trace2"
+      ],
+      [
+        "Cure IV #3",
+        688,
+        689,
+        772,
+        257295.26,
+        773,
+        808,
+        905,
+        905,
+        257299.808,
+        133,
+        4.55,
+        31,
+        "trace2"
+      ],
+      [
+        "Stoneskin #1",
+        1163,
+        1164,
+        1375,
+        257315.887,
+        1379,
+        1414,
+        1473,
+        1473,
+        257319.241,
+        98,
+        3.35,
+        56,
+        "trace2"
+      ],
+      [
+        "Stoneskin #2",
+        9834,
+        9835,
+        10050,
+        257612.662,
+        10051,
+        10086,
+        10145,
+        10145,
+        257615.913,
+        95,
+        3.25,
+        59,
+        "trace5"
+      ]
+    ],
+    "notes": [
+      "Frame numbers are per trace; clocks are reference xi.clock seconds.",
+      "Cure IV tgt0 reaches its mdam call at about 196-198 routine ticks (60 per second); Stoneskin at about 120.",
+      "In each cast, the spell main routine first waits for wash and shwh (about 29-31 frames), then starts tgt0.",
+      "Cure IV starts casting to line: 215 frames (about 7.3 s), consistent with the earlier 7.1-7.7 s log observation.",
+      "Stoneskin #2 printed 'Shadecheck's Stoneskin has no effect on Shadecheck.' (mode 59) because #1 was still active; the release frame is the same rule.",
+      "Twice the action routines started 4 frames after the finish 0x028 instead of 1; the line still printed on the 0x2B frame."
+    ],
+    "line_texts": {
+      "Cure IV": "Shadecheck casts Cure IV. + Shadecheck recovers 0 HP. (mode 31, one entry)",
+      "Stoneskin #1": "Shadecheck casts Stoneskin. + Shadecheck gains the effect of Stoneskin. (mode 56, one entry)"
+    }
+  },
+  "melee": {
+    "columns": [
+      "swing",
+      "0x028_frame",
+      "line_frame",
+      "frames",
+      "mode"
+    ],
+    "rows": [
+      [
+        "player hit",
+        6541,
+        6557,
+        16,
+        20
+      ],
+      [
+        "player",
+        6780,
+        6794,
+        14,
+        20
+      ],
+      [
+        "player",
+        7008,
+        7024,
+        16,
+        20
+      ],
+      [
+        "player",
+        7247,
+        7261,
+        14,
+        20
+      ],
+      [
+        "hare on player",
+        6637,
+        6651,
+        14,
+        28
+      ],
+      [
+        "hare on player",
+        6756,
+        6771,
+        15,
+        28
+      ],
+      [
+        "hare on player",
+        6868,
+        6882,
+        14,
+        28
+      ],
+      [
+        "hare on player",
+        6986,
+        6998,
+        12,
+        28
+      ],
+      [
+        "hare on player",
+        7103,
+        7118,
+        15,
+        28
+      ],
+      [
+        "hare on player",
+        7223,
+        7237,
+        14,
+        28
+      ],
+      [
+        "hare on player",
+        7336,
+        7348,
+        12,
+        28
+      ],
+      [
+        "hare miss",
+        9910,
+        9925,
+        15,
+        29
+      ]
+    ],
+    "notes": "In every row the done flag flipped and the line printed in the same frame, at the swing chain's damage callback (dada start for the player, hit2 for the hare)."
+  },
+  "recomp_functions": {
+    "note": "Addresses in the pinned recomp, described by behavior only.",
+    "0x1009E400": "0x028 handler (registered for packet 0x28). Builds an action-callback object, parses the packet into per-target results, then dispatches by category to the actor's action methods, which start the action routines with that object as their context.",
+    "0x1018DDE0": "Releases the first result whose done flag is clear: prints it and sets the flag. The action record keeps a result count and one done byte per result (up to 64).",
+    "0x1018DE40": "Releases one given result index.",
+    "0x1009E090": "Prints one result: selects the battle message (main, additional effect or spikes), formats it, may start a damage popup routine, and appends it to the log. Its only callers are the two release functions above.",
+    "0x100593B4": "Scheduler opcode 0x2B handler: calls the release function for the routine's context.",
+    "0x1018DBF0": "Flush: releases every remaining result."
+  },
+  "fallbacks": [
+    "The 0x028 handler flushes all results at packet time when the caster's or target's entity record lacks one flag bit (bit 9 at record offset 0x120; meaning not confirmed, likely 'model loaded').",
+    "Destroying the routine context holder flushes the remaining results, so a routine that ends without 0x2B still prints its lines.",
+    "Other flush callers exist (eight call sites outside the handler); not traced. Likely a newer action replacing an older one or the actor unloading."
+  ],
+  "rule_for_kuluu": "Hold each action result's battle message, including 'casts X.' and 'uses X.', until the caster's routine fires DamageCallback (0x2B) for that result: the same event that shows the combat popup. Release one result per 0x2B, in result order. Flush every remaining result when the routine context is torn down, and print at once when the caster or target has no loaded model. Do not hold 'starts casting'.",
+  "kuluu_difference": {
+    "observed": "Kuluu prints the 'casts X.' line when the 0x028 finish arrives, 3.3-4.7 s earlier than the reference for Cure IV and Stoneskin.",
+    "reason_class": "needs-fix"
+  },
+  "uncertain": [
+    "Meaning of the entity flag bit that selects immediate flush.",
+    "Behavior of the eight other flush call sites.",
+    "Cure I-III not traced; their flat 7.1-7.7 s start-to-line times fit a shared care/tgt0 delay.",
+    "Weapon skill not traced live.",
+    "Occasional 4-frame delay before action routines start."
+  ],
+  "raw": "build/implement-e684-w31/trace1.jsonl .. trace5.jsonl (private, not committed)"
+}

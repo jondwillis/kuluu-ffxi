@@ -92,6 +92,10 @@ pub enum LinkshellPage {
     /// The menu of one Link List member. `key` is [`member_key`] of the row.
     MemberActions(u8, u32),
     DropConfirm(u8),
+    /// The first question before the main linkshell item is dropped.
+    DropShellFirst(u8),
+    /// The second question before the main linkshell item is dropped.
+    DropShellSecond(u8),
     /// The question before an item replaces the item in linkshell slot No.1, or No.2 when `true`.
     SwitchConfirm(u8, bool),
     /// The question before a Link List member is removed. `key` is [`member_key`] of the row.
@@ -131,6 +135,8 @@ impl LinkshellPage {
                 return MenuPageId(KICK_CONFIRM_CLASS | u64::from(key) << 8 | u64::from(index))
             }
             Self::DropConfirm(index) => (4, index),
+            Self::DropShellFirst(index) => (7, index),
+            Self::DropShellSecond(index) => (8, index),
             Self::SwitchConfirm(index, false) => (5, index),
             Self::SwitchConfirm(index, true) => (6, index),
         };
@@ -157,6 +163,8 @@ impl LinkshellPage {
             4 => Some(Self::DropConfirm(index)),
             5 => Some(Self::SwitchConfirm(index, false)),
             6 => Some(Self::SwitchConfirm(index, true)),
+            7 => Some(Self::DropShellFirst(index)),
+            8 => Some(Self::DropShellSecond(index)),
             _ => None,
         }
     }

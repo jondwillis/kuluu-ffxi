@@ -238,6 +238,7 @@ impl SessionState {
                     text: message.clone(),
                     server_ts: 0,
                     relation: None,
+                    result: None,
                 });
                 true
             }
@@ -880,6 +881,25 @@ impl SessionState {
                     true
                 }
             }
+            AgentEvent::LinkshellMessageRequested => {
+                self.linkshell_message_wanted = true;
+                false
+            }
+            AgentEvent::LinkshellMessage { message } => {
+                if !std::mem::take(&mut self.linkshell_message_wanted) {
+                    return false;
+                }
+                for text in linkshell_message_lines(message) {
+                    self.push_chat(ChatLine {
+                        channel: ChatChannel::GameMessage {
+                            log_mode: Some(LINKSHELL_MESSAGE_LOG_MODE),
+                        },
+                        text,
+                        ..ChatLine::default()
+                    });
+                }
+                true
+            }
             AgentEvent::PartyMemberListRequested => {
                 let changed = self.party_member_list != PartyMemberList::Idle;
                 self.party_member_list = PartyMemberList::Idle;
@@ -1046,4 +1066,37 @@ impl SessionState {
             _ => unreachable!("apply_base_event routes no other event here"),
         }
     }
+}
+
+/// Chat-log mode of the `/lsmes` lines (reference capture, pin 4cb22de).
+const LINKSHELL_MESSAGE_LOG_MODE: u8 = 205;
+
+/// The two `/lsmes` lines for the shell equipped as No.1: the header and the
+/// indented message with its post time in local time. Slot No.2 is unobserved.
+fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
+    use chrono::{Datelike, TimeZone, Timelike};
+    let when = chrono::Local
+        .timestamp_opt(i64::from(message.posted_unix), 0)
+        .single();
+    let stamp = when.map_or_else(String::new, |t| {
+        // The reference spells "Nov." and "Dec."; other months are unobserved.
+        let month = t.format("%b");
+        format!(
+            " ({}, {}. {} {}:{:02}:{:02})",
+            t.year(),
+            month,
+            t.day(),
+            t.hour(),
+            t.minute(),
+            t.second()
+        )
+    });
+    [
+        format!(
+            "[1]< {}: {} >",
+            message.shell.as_deref().unwrap_or_default(),
+            message.poster
+        ),
+        format!("{}{}", message.message, stamp),
+    ]
 }

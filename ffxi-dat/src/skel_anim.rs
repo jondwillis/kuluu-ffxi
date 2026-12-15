@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crate::datid::DatId;
+use crate::le_read::{read_i32_le_zero_fill, read_u16_le_zero_fill, read_u32_le_zero_fill};
 
 const POOL_START: usize = 10;
 
@@ -112,23 +113,8 @@ fn interpolate(a: &KeyFrameTransform, b: &KeyFrameTransform, delta: f32) -> KeyF
     }
 }
 
-fn read_u16(data: &[u8], off: usize) -> u16 {
-    let b = |i: usize| data.get(off + i).copied().unwrap_or(0);
-    u16::from_le_bytes([b(0), b(1)])
-}
-
-fn read_i32(data: &[u8], off: usize) -> i32 {
-    let b = |i: usize| data.get(off + i).copied().unwrap_or(0);
-    i32::from_le_bytes([b(0), b(1), b(2), b(3)])
-}
-
-fn read_u32(data: &[u8], off: usize) -> u32 {
-    let b = |i: usize| data.get(off + i).copied().unwrap_or(0);
-    u32::from_le_bytes([b(0), b(1), b(2), b(3)])
-}
-
 fn read_f32(data: &[u8], off: usize) -> f32 {
-    f32::from_bits(read_u32(data, off))
+    f32::from_bits(read_u32_le_zero_fill(data, off))
 }
 
 enum Sequence {
@@ -160,7 +146,7 @@ fn read_sequences(
 ) -> Option<(Vec<Sequence>, Vec<bool>)> {
     let mut offsets = Vec::with_capacity(amount);
     for _ in 0..amount {
-        offsets.push(read_i32(data, *pos) as u32);
+        offsets.push(read_i32_le_zero_fill(data, *pos) as u32);
         *pos += 4;
     }
     let mut consts = Vec::with_capacity(amount);
@@ -211,9 +197,9 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
         };
     }
 
-    let _unk0 = read_u16(data, 0);
-    let num_joints = read_u16(data, 2) as usize;
-    let num_frames = read_u16(data, 4) as usize;
+    let _unk0 = read_u16_le_zero_fill(data, 0);
+    let num_joints = read_u16_le_zero_fill(data, 2) as usize;
+    let num_frames = read_u16_le_zero_fill(data, 4) as usize;
     let key_frame_duration = read_f32(data, 6);
 
     let mut pos = POOL_START;
@@ -221,7 +207,7 @@ pub fn parse(id: DatId, data: &[u8]) -> SkeletonAnimation {
     let mut channel_markers = HashMap::new();
 
     for _ in 0..num_joints {
-        let joint_index = read_u32(data, pos);
+        let joint_index = read_u32_le_zero_fill(data, pos);
         pos += 4;
 
         let rotation = read_sequences(data, &mut pos, 4, num_frames, MarkedZero::Constant);

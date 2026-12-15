@@ -36,7 +36,7 @@ pub struct BazaarScreenState {
     pub viewport: ListViewport,
     /// Active quantity picker for the focused row, once confirmed into.
     pub quantity: Option<DigitSpinner>,
-    /// Sized purchase awaiting the retail "Purchase N x for Y gil?" answer.
+    /// Sized purchase awaiting the "Purchase N x for Y gil?" answer.
     pub pending: Option<PendingBuy>,
 }
 
@@ -73,7 +73,7 @@ impl BazaarScreenState {
         self.viewport.follow(self.cursor, len);
     }
 
-    /// Open the quantity picker for `entry`, or `None` for a single item (retail
+    /// Open the quantity picker for `entry`, or `None` for a single item (unverified lead: the reference
     /// buys a lone item outright rather than asking for a count).
     pub fn begin_quantity(entry: &BazaarEntry) -> Option<DigitSpinner> {
         let max = entry.quantity.min(MAX_BUY_QUANTITY);
@@ -93,7 +93,7 @@ impl BazaarScreenState {
     }
 }
 
-/// The retail confirmation line, e.g.
+/// The confirmation line (unverified lead: wording not tracked), e.g.
 /// `Purchase 5 pieces of hickory lumber for 124,995 gil?`.
 pub fn purchase_prompt(item_name: &str, quantity: u32, total_gil: u32) -> String {
     format!(

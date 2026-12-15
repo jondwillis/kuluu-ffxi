@@ -180,7 +180,7 @@ fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
 
 #[test]
 fn leaf_ids_match_the_lsb_category_doc() {
-    // vendor/server/docs/Auction Categories.txt: every retail-
+    // vendor/server/docs/Auction Categories.txt: every reference-
     // reachable category id, exactly once, nothing else.
     let mut ids = leaf_ids();
     ids.sort_unstable();

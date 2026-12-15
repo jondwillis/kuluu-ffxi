@@ -1,6 +1,6 @@
 #![cfg(feature = "enhanced-shutdown-counter")]
 
-//! Enhanced (non-retail) on-screen shutdown/logout countdown banner. Retail's
+//! Enhanced (non-reference) on-screen shutdown/logout countdown banner. Retail's
 //! client shows only the 0x053 system chat lines for these ticks
 //! (vendor/server/src/map/packets/s2c/0x053_systemmes.cpp); this whole module
 //! (banner node, anchor/pending state machines, update system) exists only with

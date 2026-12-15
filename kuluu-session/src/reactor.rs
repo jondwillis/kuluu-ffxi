@@ -129,6 +129,7 @@ fn debug_pathto_line(text: String) -> ChatLine {
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }
 }
 
@@ -266,6 +267,19 @@ pub struct Reactor {
 
     needs_zone_seed: bool,
 
+    /// An event runs, from its trigger to its end. The reference runs no
+    /// zone-line check in that span
+    /// (docs/event-zone-line-gate-research-implement-9e1d-r17-20261215.json
+    /// `q1_event_gate`).
+    zoneline_event_gate: bool,
+
+    /// The player moved without walking: a server position set (0x05B or
+    /// 0x065) or an event end. The reference copies such a position into
+    /// both ends of its swept segment, so the next check tests only the
+    /// destination (same document, `q2_sweep_origin`). Event positions need
+    /// no flag: the event gate covers them and its end sets this one.
+    zoneline_point_test: bool,
+
     reactor_override: Option<ReactorOverride>,
 
     target_locked: bool,
@@ -306,6 +320,8 @@ impl Reactor {
             zoneline_prev_pos: None,
             zoneline_request: None,
             needs_zone_seed: false,
+            zoneline_event_gate: false,
+            zoneline_point_test: false,
             reactor_override: None,
             target_locked: automates_player_input,
             follow_leader_seen: false,
@@ -578,6 +594,20 @@ impl Reactor {
 
         if matches!(ev, AgentEvent::ZoneChanged { .. }) {
             self.needs_zone_seed = true;
+        }
+        match ev {
+            AgentEvent::CutsceneStarted { .. } => self.zoneline_event_gate = true,
+            AgentEvent::CutsceneEnded => {
+                self.zoneline_event_gate = false;
+                self.zoneline_point_test = true;
+            }
+            AgentEvent::ZoneChanged { .. } | AgentEvent::Disconnected { .. } => {
+                self.zoneline_event_gate = false;
+            }
+            // A walk also arrives as `PositionChanged`, so only a server
+            // position set re-seeds the sweep.
+            AgentEvent::ForcedMove { .. } => self.zoneline_point_test = true,
+            _ => {}
         }
 
         // Emit (don't just set) the reset: a silent reset left the folded
@@ -967,13 +997,16 @@ impl Reactor {
     /// The zone line the player has just entered, if any.
     fn check_zoneline_trigger(&mut self) -> Option<u32> {
         let zone_id = self.state.zone_id?;
+        if self.zoneline_event_gate {
+            return None;
+        }
         let player = self.self_pos();
-        // Retail's CheckZoneLine sweeps last frame's committed telemetry
-        // position to this frame's; a zone-in has no such predecessor (the old
-        // zone's coords would sweep across the whole map), so it degenerates to
-        // a point test for one tick.
-        // research/XiClient/src/XiClient/source/World/Actor/ActorTelemetry.cpp
-        let prev = if self.needs_zone_seed {
+        // The check sweeps from last tick's position to this tick's. A
+        // zone-in has no such predecessor (the old zone's coords would sweep
+        // across the whole map), and a move that is not a walk is not swept,
+        // so either degenerates to a point test for one tick.
+        let point_test = std::mem::take(&mut self.zoneline_point_test);
+        let prev = if self.needs_zone_seed || point_test {
             player
         } else {
             self.zoneline_prev_pos.unwrap_or(player)

@@ -51,7 +51,7 @@ pub fn set_icon(image: &mut Mut<ImageNode>, handle: Option<Handle<Image>>) {
 pub const NO_ITEM_PROMPT: &str = kuluu_snapshot::prompt_text::SELECT_AN_ITEM;
 
 /// The name + detail rows for a focused item, shared by both windows so the
-/// item card reads identically wherever it appears. `None` yields the retail
+/// item card reads identically wherever it appears. `None` yields the reference
 /// [`NO_ITEM_PROMPT`].
 pub fn focus_detail(
     item_no: Option<u16>,

@@ -85,7 +85,7 @@ pub const DROP_CONFIRM_YES: &str = "Yes";
 pub const DROP_CONFIRM_NO: &str = "No";
 
 /// The drop confirm's rows; the cursor opens on No (`DROP_CONFIRM_DEFAULT`),
-/// like retail's Log Out prompt.
+/// like the reference Log Out (unverified lead) prompt.
 pub const DROP_CONFIRM_ENTRIES: &[&str] = &[DROP_CONFIRM_YES, DROP_CONFIRM_NO];
 
 pub const DROP_CONFIRM_DEFAULT: usize = 1;
@@ -366,7 +366,7 @@ pub const DEBUG_TARGET_CYCLE: &str = "Target Cycle";
 pub const DEBUG_MESH: &str = "Mesh Debug";
 pub const DEBUG_NET_STATUS: &str = "Net Status";
 pub const DEBUG_NOCLIP: &str = "NoClip";
-/// Enhanced build only: forces the retail weapon draw/sheathe movement hold
+/// Enhanced build only: forces the reference weapon draw/sheathe movement hold
 /// back on (the gated build lifts it by default). Default off.
 #[cfg(feature = "enhanced-engage-move-lock-off")]
 pub const DEBUG_ENGAGE_ANIM_LOCK: &str = "Engage_anim_lock";
@@ -412,11 +412,11 @@ pub const RETAIL_DLSS_MENU: &str = "DLSS On/Off";
 /// Gates the mob/pet HP readout on nameplates (billboard bar + pct suffix;
 /// default off). The row exists only with `enhanced-mob-hp-under`.
 pub const RETAIL_MOB_HP_UNDER: &str = "Mob HP Under";
-/// Gates the party-frame Job column (retail shows none; default off). The row
+/// Gates the party-frame Job column (unverified lead: the reference shows none; default off). The row
 /// exists only with `enhanced-job-display`.
 pub const RETAIL_JOB_DISPLAY: &str = "Job Display";
 /// Debug dev row: [on] = the player character takes knockback displacement
-/// (the retail behavior, the default); off drops the travel only — flinch,
+/// (the reference behavior, the default); off drops the travel only — flinch,
 /// facing and the movement lock still play. The row exists only with
 /// `enhanced-ignore-knockback-self`.
 #[cfg(feature = "enhanced-ignore-knockback-self")]
@@ -601,7 +601,7 @@ pub fn list_page_rows(kind: MenuKind) -> usize {
 }
 
 /// New cursor after a Left/Right page press: jump `rows` toward `forward`
-/// (Right/Down = true), clamped to the list — retail pages with no wrap, unlike
+/// (Right/Down = true), clamped to the list — the reference pages with no wrap (unverified lead), unlike
 /// Up/Down which wrap one row at a time.
 pub fn page_cursor(cursor: usize, entry_count: usize, rows: usize, forward: bool) -> usize {
     if forward {
@@ -1386,7 +1386,7 @@ fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
             super::equipment_screen::EquipmentItemOrder::default().sort(rows)
         }
         // Key items keep id order: ascending global id groups the 512-id
-        // tables together (whether retail sections match the tables is an
+        // tables together (whether reference sections match the tables is an
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
         // scraped-table (id) order.
         MenuKind::Items
@@ -1440,7 +1440,7 @@ pub fn key_item_category_rows(
 }
 
 /// Owned key items of one section (every owned id for `None`) in the text
-/// table's row order, ascending global id without a table. Names are the retail in-text names with the first letter
+/// table's row order, ascending global id without a table. Names are the reference in-text names (unverified lead) with the first letter
 /// capitalised, else the scraped LSB names. Each label starts with its
 /// bullet: [`KEY_ITEM_NEW_ORB`] for an unseen id, else [`KEY_ITEM_SEEN_BULLET`].
 pub fn key_item_rows(
@@ -1689,7 +1689,7 @@ pub const ITEM_ACTION_USE: &str = "Use";
 
 pub const ITEM_ACTION_DROP: &str = "Drop";
 
-/// Context rows for one slot: retail's Use and Drop (Use is listed for every
+/// Context rows for one slot: the reference Use and Drop (Use is listed for every
 /// item and silently refused when the LSB 0x037 gate would reject it, see
 /// `item_usable_now`), then the moves LSB 0x029 allows
 /// (vendor/server/src/map/packets/c2s/0x029_item_move.cpp): Gil and Temporary
@@ -2072,8 +2072,8 @@ pub(super) fn update_main_menu(
             }
             want.rows.push(MenuListRow {
                 enabled: !disabled,
-                // The reference draws each root command as a pill.
-                pill: view.kind == MenuKind::Root,
+                // The reference draws the root commands and the Status rows as pills.
+                pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
                 ..MenuListRow::new(format_row_body(
                     view.kind,
                     list_idx,
@@ -2104,7 +2104,7 @@ pub(super) fn update_main_menu(
 }
 
 /// The pane title, with a `1/2` page marker appended for the Root Command
-/// menu in the Enhanced profile (the reference titles both pages "Commands") so the two-page flip (retail's "-") is discoverable. ASCII only: the
+/// menu in the Enhanced profile (the reference titles both pages "Commands") so the two-page flip (the reference's "-") is discoverable. ASCII only: the
 /// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     if let Some(projection) = dynamic.provider_projection(view.kind) {
@@ -2486,7 +2486,7 @@ mod tests {
         let (s2, e2) = root_page_bounds(ROOT_PAGE_1_LEN);
         assert_eq!((s2, e2), (ROOT_PAGE_1_LEN, ROOT_ENTRIES.len()));
 
-        // "Map" lives on page 1, "Config" on page 2 (retail grouping).
+        // "Map" lives on page 1, "Config" on page 2 (reference grouping; unverified lead).
         let map = ROOT_ENTRIES.iter().position(|e| *e == "Map").unwrap();
         let config = ROOT_ENTRIES.iter().position(|e| *e == "Config").unwrap();
         assert!(map < ROOT_PAGE_1_LEN && config >= ROOT_PAGE_1_LEN);
@@ -3195,7 +3195,7 @@ mod tests {
                 sub_map: 0,
             }),
             containers: vec![
-                // Slot 0 carries Gil (retail keeps it in inventory slot 0).
+                // Slot 0 carries Gil (unverified lead: the reference keeps it in inventory slot 0).
                 bag(
                     c::LOC_INVENTORY,
                     30,
@@ -3213,7 +3213,7 @@ mod tests {
     /// Pins LSB 0x029 isValidMovement's and 0x028's CItem::isBusy rejections:
     /// locked slots (equipped / placed furniture / bazaar-priced, the states
     /// 0x020 lockFlagFor puts on the wire) get no move rows and no Drop. Use
-    /// stays listed like retail; the confirm path refuses it.
+    /// stays listed as the reference does (unverified lead); the confirm path refuses it.
     #[test]
     fn locked_slot_offers_no_moves_or_drop() {
         use ffxi_proto::map::container as c;
@@ -3264,7 +3264,7 @@ mod tests {
     #[test]
     fn storage_item_leads_with_take_out() {
         use ffxi_proto::map::container as c;
-        // 13327 = an equipable ring in the retail id space; equip_info lookup
+        // 13327 = an equipable ring in the item id space; equip_info lookup
         // decides wardrobe eligibility, not this test.
         let rows = item_action_rows(&mh_snapshot(), c::LOC_MOGSAFE, 1, 13327);
         assert_eq!(
@@ -3684,6 +3684,7 @@ mod tests {
             category: 2,
             section: Some(section),
             name: name.into(),
+            plural: String::new(),
             description: Vec::new(),
         };
         let entries = [

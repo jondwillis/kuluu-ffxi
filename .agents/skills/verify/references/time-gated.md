@@ -6,7 +6,7 @@ Move the server clock on a leased local server, or seed the state.
 ## Rules
 
 - `!addtime` and `!exec SetTimeOffset(N)` move the clock of every client on that server.
-- Send them only to a leased LOCAL server: `python3 scripts/synthetic_provider.py local any lock acquire`.
+- Send them only to a leased LOCAL server: `python3 scripts/synthetic_provider.py local any lock acquire --why time`.
 - Never send them to `xi-trial`. Other players share its clock, ships, races, and weather.
 - `!setweather` changes the whole current zone. Treat it like a clock change.
 - Character-local routes are safe on a shared server for your own leased character: `!pos`, `!additem`, `!addkeyitem`, `!exec player:setCharVar(...)`.

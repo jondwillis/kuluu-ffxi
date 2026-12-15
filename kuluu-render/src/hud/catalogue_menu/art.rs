@@ -8,7 +8,7 @@ pub struct CatalogueAppearance {
     pub icon_option: Option<CatalogueIconOption>,
 }
 
-/// Select this plugin explicitly; the fixture choice does not describe retail factory defaults.
+/// Select this plugin explicitly; the fixture choice does not describe reference factory defaults.
 pub struct CatalogueAppearancePlugin {
     pub theme: CatalogueArtTheme,
     pub appearance: CatalogueAppearance,

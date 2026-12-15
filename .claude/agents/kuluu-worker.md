@@ -32,6 +32,8 @@ Source:
 - While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> --lib <filter>` before you commit.
   Use `--test <file>` for an integration test. Without `--lib`, Cargo builds every integration test binary of the crate first.
   Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
+- Before you commit, run `cargo.py clippy -p <crate> --all-targets -- -D warnings -A clippy::disallowed_methods` for each crate you changed.
+  The batch gate lints test code too; a test-only lint that you skip fails the gate for the whole batch.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:
@@ -48,7 +50,11 @@ Waits:
 Trials:
 - Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
   On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
-- Put server-lock work on your own local server: `synthetic_provider.py local any lock acquire`. This covers spawnmob, `!pos`, and `!addtime`.
+- Use the shared server by default. `!pos`, GM commands on your leased characters, and your own fixture rows belong there.
+- For work that changes a zone for other players (a spawned mob, an NPC state), take `lease.py acquire zone:<id> --ttl 30m --note <bead>` first.
+  On exit 3 do not wait: use a local server with `--why zone-busy`.
+- Use your own local server only for server time, weather, a map restart, a Lua overlay, injected packets, wider database edits, or an empty zone.
+  Start it with `synthetic_provider.py local any lock acquire --why <cause>`. A local server with no logged-in client for 20 minutes is released.
   Read the printed slot N, then use `local N creds SOURCE OUT` (a trial credential file and an absolute output path). Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.
 - Keep GM lines at 129 bytes or less, and send them 2 s apart.

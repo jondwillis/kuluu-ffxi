@@ -317,8 +317,8 @@ pub fn reset_interaction_flags_on_zone_change(
             chase.pitch = kuluu_render::camera::first_person_default_pitch();
         }
         _ => {
-            chase.pitch = ChaseCamera::resting_pitch();
-            chase.distance = ChaseCamera::RESTING_STANDOFF;
+            (chase.distance, chase.pitch) =
+                ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
         }
     }
     chase.snap_to_anchor = true;
@@ -1106,6 +1106,7 @@ pub fn handle_input_system(
                 local_seq: 0,
                 stamp: String::new(),
                 relation: None,
+                result: None,
             });
         }
     }
@@ -1999,8 +2000,8 @@ pub fn dispatch_movement_system(
             // (observed for GM `!pos`; event placements are not yet compared).
             chase.yaw = kuluu_render::yaw_for_heading(heading);
             if matches!(*camera_mode, CameraMode::Chase) {
-                chase.pitch = ChaseCamera::resting_pitch();
-                chase.distance = ChaseCamera::RESTING_STANDOFF;
+                (chase.distance, chase.pitch) =
+                    ChaseCamera::zone_in_seat(state.snapshot.myroom.is_some());
             }
             chase.snap_to_anchor = true;
             // A run held through the placement re-aims behind the new facing.
@@ -2688,7 +2689,8 @@ pub fn note_server_reposition_system(
 /// does not warp from origin.
 pub fn apply_self_prediction_system(
     mut prediction: ResMut<LocalPlayerPrediction>,
-    cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
+    cadence: Option<ResMut<kuluu_render::scene::SelfMotionCadence>>,
+    intent: Option<Res<kuluu_render::combat_stance::SelfMoveIntent>>,
     mut q_self: Query<
         (
             &mut kuluu_render::PrevRenderPos,
@@ -2714,10 +2716,14 @@ pub fn apply_self_prediction_system(
     if teleported || (prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO) {
         prev.0 = target;
         curr.0 = target;
-    } else if cadence
-        .as_ref()
-        .is_none_or(|cadence| !cadence.enabled || cadence.advanced)
-    {
+    } else if let Some(mut cadence) = cadence.filter(|cadence| cadence.enabled) {
+        if cadence.advanced {
+            prev.0 = curr.0;
+            curr.0 = target;
+            let requested = intent.map_or(bevy::math::Vec2::ZERO, |intent| intent.travel);
+            cadence.record(bevy::math::Vec2::new(target.x, target.z), requested);
+        }
+    } else {
         prev.0 = curr.0;
         curr.0 = target;
     }

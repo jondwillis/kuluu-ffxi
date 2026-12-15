@@ -67,7 +67,7 @@ fn marker_anchor(category: u16) -> Vec2 {
 }
 
 /// Draws the map preview of an event menu row. It reads the map data of the
-/// retail map backend and shows nothing without it.
+/// minimap DAT backend and shows nothing without it.
 pub struct EventMapPreviewPlugin;
 
 impl Plugin for EventMapPreviewPlugin {

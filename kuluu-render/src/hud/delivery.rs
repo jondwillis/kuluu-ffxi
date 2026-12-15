@@ -38,7 +38,7 @@ pub enum DeliveryFocus {
     /// Current Gil line — focusing it opens the gil spinner (outgoing only).
     Gil,
     /// A row in the inventory item list. Reachable only from Enter on an empty
-    /// outbox slot (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
+    /// outbox slot (untracked note 2026-07-17-moghouse-menu.md
     /// "Send flow" step 3), never as a sibling of the grid.
     InvRow(usize),
     /// The grid's OK button: dispatch every staged slot (outgoing).
@@ -240,7 +240,7 @@ pub struct RecipientCheck {
 
 impl DeliveryScreenState {
     /// Retail opens the Send panel on the Recipient field and the Receive panel
-    /// on the grid (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
+    /// on the grid (untracked note 2026-07-17-moghouse-menu.md
     /// "Send flow" step 1, "Delivery Box receive with pending mail").
     pub fn open(&mut self, box_no: DeliveryBoxNo) {
         *self = DeliveryScreenState {
@@ -520,7 +520,7 @@ pub fn focus_right(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     };
 }
 
-/// Left/Right inside a list page it, the way every other retail item window
+/// Left/Right inside a list page it, the way every other reference item window (docs/items-window-observations.md)
 /// does ([`list_view::page_cursor`]); the cursor stays inside the list.
 fn page_list(
     state: &mut DeliveryScreenState,
@@ -535,7 +535,7 @@ fn page_list(
 }
 
 /// The active digit's tint, which rides a cell's background rather than its
-/// text (.agents/skills/retail-observe/references/auction-house.md "Price Set").
+/// text (untracked note auction-house.md "Price Set").
 fn spinner_slot_bg(screen: &DeliveryScreenState, role: Role) -> Color {
     let (Role::Spinner(slot), Some(b)) = (role, screen.selector.as_ref()) else {
         return Color::NONE;
@@ -1569,7 +1569,7 @@ fn text_value(
         // totals the gil in the box's slots. It reads 0 in an empty box.
         Role::StagedGil => (ffxi_vocab::gil::group_digits(staged_gil), theme::TEXT, true),
         // Retail labels the focused parcel's sender under the Receive grid
-        // (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
+        // (untracked note 2026-07-17-moghouse-menu.md,
         // "Delivery Box receive with pending mail").
         // The name sits on its own line below the "Sender:" label, in the
         // committed-name colour.
@@ -2296,7 +2296,7 @@ mod tests {
     }
 
     /// Retail activates the item list from Enter on an empty slot, not as a
-    /// sibling region of the grid (.agents/skills/retail-observe/references/
+    /// sibling region of the grid (untracked note
     /// 2026-07-17-moghouse-menu.md "Send flow" step 3).
     #[test]
     fn arrows_never_cross_between_the_grid_and_the_item_list() {
@@ -2379,7 +2379,7 @@ mod tests {
         assert_eq!(s.focus, DeliveryFocus::InvRow(1), "clamps at last row");
     }
 
-    /// Left/Right page the list the way every other retail item window does.
+    /// Left/Right page the list the way every other reference item window (docs/items-window-observations.md) does.
     #[test]
     fn left_right_page_the_item_list() {
         let total = LIST_ROWS * 3;

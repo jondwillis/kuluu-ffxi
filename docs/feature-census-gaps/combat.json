@@ -622,7 +622,8 @@
     "provider": "client-local"
    },
    "scorecard_rows": [
-    "combat: Gathering body motion: logging (turn, hatchet drawn, chop motion)",
+    "combat: Gathering body motion: logging (hatchet drawn, chop motion)",
+    "combat: Gathering body motion: logging, turn to the point before the motion",
     "combat: Gathering body motion: excavation (pickaxe drawn, dig motion)",
     "combat: Gathering body motion: harvesting (turn, sickle drawn, cut motion)"
    ]

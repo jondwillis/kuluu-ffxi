@@ -140,6 +140,8 @@ reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS
 # scripts/test_goal_hygiene.py checks that this loop still calls both.
 tidy_host() {
   nice -n 10 python3 scripts/host_capacity.py reap >/dev/null 2>&1 || true
+  # A local server stack with no logged-in client for 20 min is released, whoever holds it; the stop is logged.
+  nice -n 10 python3 scripts/synthetic_provider.py local lock idle-reap >>"$root/build/flow/idle-reap.log" 2>&1 || true
   local stamp="$root/build/flow/.worktree-prune"
   python3 scripts/stamp_due.py "$stamp" 60 || return 0
   nice -n 10 python3 scripts/claim_reap.py worktrees --prune-merged >"$root/build/flow/worktree-prune.log" 2>&1 || true

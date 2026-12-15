@@ -9,7 +9,10 @@ pub(super) const ABILITY_RECAST_REFUSAL: &str = "You must wait longer to use tha
 pub(super) const ABILITY_RECAST_LOG_MODE: u8 = 122;
 #[derive(Resource, Default)]
 pub(in super::super) struct CatalogueCategoryMemory {
+    /// The Abilities category row. The reference kept Weapon Skl. across a
+    /// zone change, so only a new character resets it.
     pub abilities: usize,
+    pub abilities_owner: Option<u32>,
     pub focus: Option<MenuRowSelection>,
     /// Child-page focus stores row identity; projection generations remain event-validation tokens.
     pub magic: std::collections::BTreeMap<MenuPageId, MenuRowId>,
@@ -18,6 +21,11 @@ pub(in super::super) struct CatalogueCategoryMemory {
     pub ability_rows: std::collections::BTreeMap<MenuPageId, MenuRowId>,
 }
 impl CatalogueCategoryMemory {
+    pub(super) fn keep_ability_category_for(&mut self, self_id: u32) {
+        if self.abilities_owner != Some(self_id) {
+            (self.abilities, self.abilities_owner) = (0, Some(self_id));
+        }
+    }
     pub(super) fn clear_magic(&mut self) {
         self.magic.clear();
         if self
@@ -28,7 +36,6 @@ impl CatalogueCategoryMemory {
         }
     }
     pub(super) fn clear_abilities(&mut self) {
-        self.abilities = 0;
         self.ability_rows.clear();
         if self
             .focus

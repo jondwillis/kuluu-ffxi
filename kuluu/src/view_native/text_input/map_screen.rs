@@ -116,7 +116,9 @@ pub(super) fn handle_map_key(
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
     widescan_input: bool,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{change_map_rows, visible_rows, MapSubMode, COMMAND_ROWS};
+    use kuluu_render::hud::map_screen::{
+        change_map_rows, visible_rows, MapSubMode, COMMAND_ROWS, MARKER_SLOT_ROWS,
+    };
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
         if bindings.matches_logical(Action::NavConfirm, key) {
@@ -184,6 +186,14 @@ pub(super) fn handle_map_key(
         ),
         MapSubMode::WideScan => {
             return_to_command(map_state);
+            None
+        }
+        // An event's landmark list is read-only: confirm belongs to the
+        // dialogue, and no slot menu, placement or naming opens.
+        MapSubMode::Markers if map_state.event_view => {
+            if let Some(dir) = nav_dir(bindings, key) {
+                map_state.cursor = wrap_cursor(map_state.cursor, MARKER_SLOT_ROWS, dir);
+            }
             None
         }
         MapSubMode::Markers => handle_markers_key(
@@ -571,6 +581,32 @@ mod tests {
                 choice: 0
             }
         ));
+    }
+
+    #[test]
+    fn confirm_in_the_event_landmark_list_opens_no_slot_editor() {
+        let (mut scene_state, mut stack, cmd_tx, _cmd_rx, mut world) = map_key_harness(None);
+        let mut map_state = MapScreenState {
+            mode: kuluu_render::hud::map_screen::MapSubMode::Markers,
+            event_view: true,
+            ..Default::default()
+        };
+        let next = handle_map_key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &Bindings::default(),
+            &mut stack,
+            &mut scene_state,
+            &cmd_tx,
+            &mut map_state,
+            world.resource_mut::<MapMarkers>(),
+            &MapView::default(),
+            &ChangeMapCatalog::default(),
+            true,
+        );
+        assert!(next.is_none());
+        assert!(!map_state.marker_menu_open);
+        assert!(map_state.marker_entry.is_none());
     }
 
     fn track_menu_harness() -> (

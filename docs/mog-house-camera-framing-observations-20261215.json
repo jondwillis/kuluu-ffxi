@@ -1,0 +1,77 @@
+{
+ "bead": "kuluu-next-f6s0.24.25",
+ "actor": "implement-9e1d-w5",
+ "date": "2026-12-15",
+ "scope": "Own Mog House 1F camera at rest after zone-in: horizontal standoff, height above the player, pitch, projection focal length",
+ "identity": {
+  "host": "Mac mini, local server slot 0 (synthetic_provider local), reservation held",
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, FFXI_MOTIONLOG, character Shadecheck (charid 7)",
+  "kuluu": "debug build of the worktree, baseline menu profile, minimal-ui 30 FPS, character Shadenative (charid 8)",
+  "fixture": "UPDATE chars SET moghouse=charid, pos_zone=230, pos 0,0,0, pos_rot=192 for charids 7 and 8"
+ },
+ "method": "Reference eye, look and player from the FFXI_MOTIONLOG row (ns dt px py pz ex ey ez lx ly lz n; y down). Projection from scripts/reference_readback.py --moon: focal_px = proj m22 x 360. Kuluu from the key-drive world_input camera block (chase_distance, chase_pitch, view_translation).",
+ "reference": {
+  "player": [
+   0.0,
+   -0.01,
+   0.0
+  ],
+  "eye": [
+   -0.0006,
+   -2.15,
+   -3.0
+  ],
+  "look": [
+   0.0,
+   -1.15,
+   0.0
+  ],
+  "horizontal_standoff": 3.0,
+  "eye_height_above_feet": 2.14,
+  "eye_height_above_anchor": 1.0,
+  "pitch_deg_down": 18.43,
+  "standoff_at_four_yaws": [
+   2.99998,
+   2.99997,
+   2.99997,
+   3.0
+  ],
+  "focal_px_1280x720": 543.75,
+  "focal_units": 290.0,
+  "outdoors_after_zone_231": {
+   "horizontal_standoff": 4.0,
+   "rise": 1.5,
+   "focal_px": 543.75
+  }
+ },
+ "kuluu_before": {
+  "chase_distance": 4.0,
+  "chase_pitch_rad": 0.3588,
+  "eye_height_above_anchor": 1.5,
+  "pitch_deg_down": 20.56,
+  "focal_units": 350.0
+ },
+ "frames": {
+  "reference_rest": "build/implement-9e1d-w5/rest/pair_ref.png",
+  "kuluu_before": "build/implement-9e1d-w5/rest/pair_kuluu.png",
+  "kuluu_after": "build/implement-9e1d-w5/fix2/pair_kuluu.png"
+ },
+ "finding": "The Mog House zone-in eye is 3.0 behind and 1.0 above the anchor (outdoors 4.0 and 1.5). Kuluu applied the outdoor seat in the Mog House. The reference focal 290 (543.75 px at 1280x720) was Shadecheck's saved zoom (config slot 0x49, restored at camera reset; docs/reference-camera-focal-research-20261201.md), not a Mog House rule: it stayed 290 after !zone 231 while the standoff returned to 4.0/1.5. kuluu-next-ray3 owns restoring the saved zoom.",
+ "owner": "kuluu-render ChaseCamera::zone_in_seat, applied in kuluu input.rs zone-in systems; focal: kuluu-next-ray3",
+ "unobserved": [
+  "upper floors and other Mog House sizes"
+ ],
+ "kuluu_after": {
+  "chase_distance": 3.0,
+  "chase_pitch_rad": 0.32175,
+  "view_translation": [
+   0.0,
+   2.15,
+   3.0
+  ],
+  "eye_height_above_anchor": 1.0,
+  "pitch_deg_down": 18.43,
+  "focal_units": 350.0
+ },
+ "result": "Seat geometry matches (eye 0,2.15,3.0 against reference 3.0/1.0). The rest frames were compared at unequal focal (Kuluu 350, reference 290), so the frame sizes differ by about 18%; the row stays different pending the saved-zoom restore."
+}

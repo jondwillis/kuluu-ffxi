@@ -32,8 +32,8 @@ use crate::snapshot::SceneState;
 
 use crate::equip_slot::EquipmentIndex;
 
-// Retail equipment-window grid, one group per row (ref: kuluu-y04 retail
-// screenshot): weapons / head-neck-ears / body-hands-rings / back-waist-legs-feet.
+// Equipment-window grid, one group per row (unverified lead: layout from the kuluu-y04 reference screenshot;
+// not a tracked observation): weapons / head-neck-ears / body-hands-rings / back-waist-legs-feet.
 pub const EQUIP_GRID: [[EquipmentIndex; 4]; 4] = {
     use EquipmentIndex::*;
     [
@@ -80,7 +80,7 @@ pub(crate) fn slot_help(slot: EquipmentIndex) -> &'static str {
 pub(crate) const CANDIDATE_HELP: &str = "Select an item from the inventory and then use the left macro button or the Ctrl key while highlighting another item to compare them.";
 
 /// Move the grid cursor (an internal slot index) by `dx` columns / `dy` rows,
-/// wrapping like the retail window. Used by the menu key handler.
+/// wrapping like the reference window (unverified lead). Used by the menu key handler.
 pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
     let slot = EquipmentIndex::from_index(slot).unwrap_or(EquipmentIndex::Main);
     let (r, c) = slot_to_cell(slot);

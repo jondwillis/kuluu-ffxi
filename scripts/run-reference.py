@@ -45,7 +45,6 @@ BASELINE_FX.update(aniso=1, sat=1, draw=1, draw_entities=1)
 BASELINE_MODERN_KEYS = {'fps_divisor': '2', 'fps_limit': '0', 'ui_aspect': '0', 'hide': '0',
                         'nameplates': '0', 'nameplate_scale': '1x1'}
 BASELINE_MODERN_OMITTED = {'game_shadows': 'host-held copy of Config > Shadows; absent means not held'}
-BASELINE_MODERN = ''.join(f'{key}={value}\n' for key, value in BASELINE_MODERN_KEYS.items())
 
 
 def read_seed(source):
@@ -162,8 +161,19 @@ NO_FOCUS_HINTS = {'SDL_MAC_BACKGROUND_APP': '1', 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN
                   'SDL_WINDOW_ACTIVATE_WHEN_RAISED': '0'}
 
 
-def prepare_profile(data, profile, *, reference_root=None):
-    """Snapshot host settings per launch; enhanced addon installations remain shared."""
+def log_launch(auth_port, fps):
+    """Record the launch and its server class for the flow report. A failure never blocks the launch."""
+    try:
+        import flow_report
+        flow_report.log_launch('reference', auth_port, fps=fps)
+    except Exception:
+        pass
+
+
+def prepare_profile(data, profile, *, reference_root=None, fps_divisor=2):
+    """Snapshot host settings per launch; enhanced addon installations remain shared.
+
+    `fps_divisor` paces a baseline launch at 60 / divisor frames a second. Only 2 is the baseline."""
     data = Path(data).resolve()
     legacy = data / 'local-runtime'
     seeds = {}
@@ -198,14 +208,15 @@ def prepare_profile(data, profile, *, reference_root=None):
     if profile == 'baseline':
         empty = runtime / 'empty-overrides'
         empty.mkdir(mode=0o700)
+        modern_keys = {**BASELINE_MODERN_KEYS, 'fps_divisor': str(fps_divisor)}
         for name, payload in {
             'fx.txt': ''.join(f'{key}={value}\n' for key, value in BASELINE_FX.items()),
-            'modern.cfg': BASELINE_MODERN, 'addons.cfg': '',
+            'modern.cfg': ''.join(f'{key}={value}\n' for key, value in modern_keys.items()), 'addons.cfg': '',
         }.items():
             write_private(runtime / name, payload.encode())
             private_settings[name] = {'path': str(runtime / name), 'origin': 'generated baseline',
                                       'sha256': hashlib.sha256(payload.encode()).hexdigest()}
-        private_settings['modern.cfg'].update(keys=BASELINE_MODERN_KEYS, omitted=BASELINE_MODERN_OMITTED)
+        private_settings['modern.cfg'].update(keys=modern_keys, omitted=BASELINE_MODERN_OMITTED)
         for key in list(os.environ):
             if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
                 del os.environ[key]
@@ -213,7 +224,7 @@ def prepare_profile(data, profile, *, reference_root=None):
                      for key, value in BASELINE_FX.items()}
         overrides.update(FFXI_BUNDLED_TEXTURES='0', FFXI_FPS_LIMIT='0')
         os.environ.pop('FFXI_PROBE', None)
-        flags = ['--fps-divisor', '2', '--nameplates', 'off', '--nameplate-scale', '1',
+        flags = ['--fps-divisor', str(fps_divisor), '--nameplates', 'off', '--nameplate-scale', '1',
                  '--ui-aspect', 'off', '--draw-distance', '1x1', '--lod', 'game', '--cexi', 'off',
                  '--textures', str(empty), '--dats', str(empty)]
     else:
@@ -234,6 +245,7 @@ def prepare_profile(data, profile, *, reference_root=None):
     # Evidence includes managed overrides and allowlisted profile requests, excluding credentials and unrelated environment.
     manifest = {
         'profile': profile, 'environment': overrides, 'arguments': flags,
+        'pacing': {'fps_divisor': fps_divisor, 'fps': 60 // fps_divisor, 'baseline': fps_divisor == 2} if profile == 'baseline' else None,
         'runtime': str(runtime), 'launch_directory': str(launch), 'launcher_pid': os.getpid(),
         'live_verified': False, 'private_host_settings': private_settings,
         'inherited_profile_requests': {'values': inherited_requests, 'live_applied': False},
@@ -454,6 +466,9 @@ def main():
                        help='Run the patched null audio sink; reject executables without its capability marker.')
     ap.add_argument('--reference-profile', choices=('baseline', 'enhanced'), default='baseline',
                     help='Baseline disables port enhancements and replacement textures/fonts; enhanced retains port settings.')
+    ap.add_argument('--fps-divisor', type=int, choices=(2, 3, 4, 6), default=int(os.environ.get('FFXI_VERIFICATION_FPS_DIVISOR', '2')),
+                    help='Baseline profile frame pacing: 60 / divisor frames a second (default 2, or FFXI_VERIFICATION_FPS_DIVISOR). '
+                         'Only 2 is the baseline. Use 4 (15 FPS) or 6 (10 FPS) for checks that do not depend on timing, motion, or frame pacing.')
     ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
                     default=os.environ.get('FFXI_ACCEPT_AGREEMENT', '1') != '0',
                     help='Accept the known agreement once (default: on; FFXI_ACCEPT_AGREEMENT=0 or --no-accept-agreement '
@@ -564,7 +579,12 @@ def main():
                 controller_seed = (with_xinput(controller_seed[0], args.padmode_xinput), controller_seed[1])
             if args.padmode_force_feedback is not None:
                 controller_seed = (with_force_feedback(controller_seed[0], args.padmode_force_feedback), controller_seed[1])
-        runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref)
+        if args.fps_divisor != 2 and args.reference_profile != 'baseline':
+            raise ValueError('--fps-divisor applies to the baseline profile; the enhanced profile keeps its own pacing')
+        runtime, profile_flags = prepare_profile(data, args.reference_profile, reference_root=ref, fps_divisor=args.fps_divisor)
+        if args.fps_divisor != 2:
+            print(f'[run-reference] frame pacing: divisor {args.fps_divisor} ({60 // args.fps_divisor} FPS), not the baseline 30 FPS; '
+                  'do not record timing, motion, animation, particle, audio, or packet-order evidence from this launch', flush=True)
     except (OSError, ValueError) as error:
         ap.error(str(error))
     registry = runtime.parent / 'windowed.reg'
@@ -649,6 +669,7 @@ def main():
     if not args.focus:
         keep_user_focus()
     auth, data, view = parse_ports(ap, args.server_ports)
+    log_launch(auth, 60 // args.fps_divisor)
     command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', auth,
                '--dataport', data, '--viewport', view, '--user', credentials['user'],
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]

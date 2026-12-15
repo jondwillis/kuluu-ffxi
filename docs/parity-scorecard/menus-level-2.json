@@ -735,8 +735,89 @@
    "scenario": "Abilities > Job Traits for MNK1: sole Martial Arts row, confirm notice, Escape steps back",
    "status": "matched",
    "bead": "kuluu-next-zdd.29.28.2",
-   "evidence": "docs/trial-goldens/mnk1-martial-arts-traits-list.json (+ -after-enter, -esc1-category, -esc2-commands, -esc3-world); frames build-implement-e684-w4 f/03-traits_kuluu.png, f/04-confirm_kuluu.png vs docs/job-trait-provider-observations.json positive_original_trial",
-   "identity": "october"
+   "evidence": "docs/trial-goldens/mnk1-martial-arts-traits-list.json (+ -after-enter, -esc1-category, -esc2-commands, -esc3-world); frames build-implement-e684-w4 f/03-traits_kuluu.png, f/04-confirm_kuluu.png vs docs/job-trait-provider-observations.json positive_original_trial; November reference: docs/job-traits-mnk1-november-e684-w34-20261215.json (pin 4cb22de, game 30261102_0, baseline; depth and visible rows agree with October)",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic > White Magic and Trust lists with no usable spells: 'No spells learned.' with MP Cost, Next and Options boxes",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; frames build/implement-e684-w40/f/m02-white-empty_*, m04-trust-empty_* (not committed)",
+   "reason": "Same text, boxes and Options rows on both clients."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: learned spells the job cannot cast stay listed dimmed, focusable, with the help line following the cursor",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; frames build/implement-e684-w40/f/s08-white_*, s09-white-down2_* (not committed)",
+   "reason": "After a zone change both clients list the learned White Magic dimmed; Down moves focus and the help line on both."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: the category page reopens on the last focused row after the menus close",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md (reference s01-magic, s02-magic-mem; Kuluu v01)",
+   "reason": "Reference reopened on Trust and Songs; the fixed Kuluu build reopens on the last row (Ninjutsu)."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abil.: Mighty Strikes target step draws no menu window; Escape returns to the list on Mighty Strikes",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md (reference a03-ms-target, t04-tgt, a04-ms-cancel; Kuluu v02, v03)",
+   "reason": "The earlier Kuluu build kept the category page drawn; the fixed build hides all menus like the reference."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Ranged Atk. with the player as target: 'You must specify a valid target.' and the category menu stays",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md (reference a07-ranged; Kuluu v06-ranged); docs/abilities-category-transition-observations.json",
+   "reason": "The earlier Kuluu build started a target step; the fixed build refuses with the reference line."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Pet Command with no pet: empty list text",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 c58c83650ed7b18a; frames build/implement-e684-w40/f/a09-pet_* (not committed)",
+   "reason": "Same empty-list text on both clients."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skl. opened from Commands with no weapon skill: Option box (+Sort, Manual) beside the empty list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.3",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w01-ws-empty; Kuluu v11-ws-empty)",
+   "reason": "Both clients draw the Option box with + :Sort and Manual beside 'No abilities available.' and the TP box."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Weapon Skl. opened from Commands with a weapon skill: Option box (+Sort, Manual) beside the list",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.3",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w07-ws-sword; Kuluu v01-ws-cmd)",
+   "reason": "Both clients list Fast Blade with the Option box and the TP box. The earlier Kuluu build drew no Option box."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities: the category page reopens on Weapon Skl. after a zone change",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.3",
+   "identity": "november",
+   "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w06-cats; Kuluu w06-cats before the fix, v02-cats and v04-cats after)",
+   "reason": "The reference kept Weapon Skl. across a re-zone. The earlier Kuluu build reset to Job Traits; the fixed build keeps Weapon Skl."
   }
  ]
 }

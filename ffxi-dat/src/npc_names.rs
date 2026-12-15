@@ -27,6 +27,14 @@ pub fn npc_list_file_id(zone_id: u16) -> u32 {
     }
 }
 
+/// File id of the overlay NPC name list an instance zone-in selects with `ZoneSubNo`.
+/// `None` outside the overlay range.
+pub fn overlay_npc_list_file_id(sub_no: u16) -> Option<u32> {
+    (crate::zone_dat::OVERLAY_SUB_NO_MIN..=crate::zone_dat::OVERLAY_SUB_NO_MAX)
+        .contains(&sub_no)
+        .then(|| 66_911 + u32::from(sub_no))
+}
+
 pub const RECORD_SIZE: usize = 0x20;
 
 pub const NAME_LEN: usize = 0x1C;
@@ -51,6 +59,21 @@ pub struct NpcNameTable {
 impl NpcNameTable {
     pub fn open(root: &DatRoot, zone_id: u16) -> Result<Self> {
         let location = root.resolve(npc_list_file_id(zone_id))?;
+        let path = location.path_under(root);
+        let bytes = fs::read(&path).map_err(|source| DatError::Io {
+            path: path.clone(),
+            source,
+        })?;
+        Ok(Self::new(zone_id, path, bytes.into_boxed_slice()))
+    }
+
+    /// The overlay list `sub_no` selects, keyed to `zone_id` for id lookups.
+    pub fn open_overlay(root: &DatRoot, zone_id: u16, sub_no: u16) -> Result<Self> {
+        let file_id = overlay_npc_list_file_id(sub_no).ok_or(DatError::Io {
+            path: PathBuf::new(),
+            source: std::io::Error::other("ZoneSubNo outside the overlay range"),
+        })?;
+        let location = root.resolve(file_id)?;
         let path = location.path_under(root);
         let bytes = fs::read(&path).map_err(|source| DatError::Io {
             path: path.clone(),

@@ -124,6 +124,11 @@ pub(crate) const INLINE_KIND_ITEM_ANY: u8 = 0x28;
 pub(crate) const INLINE_KIND_ITEM_COUNTED: u8 = 0x29;
 pub(crate) const INLINE_KIND_ITEM_COUNTED_PLURAL: u8 = 0x2a;
 pub(crate) const INLINE_KIND_KEY_ITEM: u8 = 0x33;
+/// Key-item name in its plural form ("moglophones II"). The Pilgrim Moogle's
+/// Gaol line (zone 247 entry 12230 on game 30261102_0) opens with it; the
+/// pinned reference prints "Moglophones II". The install's key-item table
+/// holds the plural in the column after the in-text name.
+pub(crate) const INLINE_KIND_KEY_ITEM_PLURAL: u8 = 0x35;
 /// Key-item name behind its own article. Zone 234 entry 6781 (game
 /// 30261102_0), "you must possess <tag> and have ...", uses it with the
 /// key-item id in parameter 7. The pinned reference prints "a chocobo
@@ -203,6 +208,7 @@ pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
 /// A key-item name with its article in front ("a chocobo license").
 pub const MARKER_KEY_ITEM_ARTICLED: &str = "KeyItemArticled";
+pub const MARKER_KEY_ITEM_PLURAL: &str = "KeyItemPlural";
 /// The area name of the zone id in the parameter.
 pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The noun form of the weather name for the weather id in the parameter.
@@ -328,7 +334,7 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 25] = [
+const NUM_PARAM_MARKERS: [&str; 26] = [
     MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
@@ -352,6 +358,7 @@ const NUM_PARAM_MARKERS: [&str; 25] = [
     MARKER_ITEM,
     MARKER_KEY_ITEM,
     MARKER_KEY_ITEM_ARTICLED,
+    MARKER_KEY_ITEM_PLURAL,
     MARKER_WEATHER,
     MARKER_WEATHER_ADJECTIVE,
 ];
@@ -1063,6 +1070,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         | INLINE_KIND_ITEM_COUNTED_PLURAL => Some(MARKER_ITEM),
         INLINE_KIND_KEY_ITEM => Some(MARKER_KEY_ITEM),
         INLINE_KIND_KEY_ITEM_ARTICLED => Some(MARKER_KEY_ITEM_ARTICLED),
+        INLINE_KIND_KEY_ITEM_PLURAL => Some(MARKER_KEY_ITEM_PLURAL),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_TITLE => Some(MARKER_TITLE),
         INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),

@@ -225,6 +225,13 @@ class WorktreesTest(unittest.TestCase):
         self.report(prune_merged=True, owners={"b-merged"})
         self.assertEqual(self.removed(), [])
 
+    def test_a_coordinator_lease_does_not_hold_its_workers_worktrees(self):
+        row = {"path": "/r/.claude/worktrees/implement-e684-w4", "branch": "implement-e684-w4"}
+        self.assertIsNone(claim_reap.leased_by(row, {"implement-e684", "implement-e684-w43"}))
+        self.assertEqual(claim_reap.leased_by(row, {"implement-e684-w4"}), "implement-e684-w4")
+        side = {"path": "/r/.claude/worktrees/implement-e684", "branch": "implement-e684-notes"}
+        self.assertEqual(claim_reap.leased_by(side, {"implement-e684"}), "implement-e684")
+
     def test_unknown_lease_state_keeps_every_worktree(self):
         lines = []
         opts = Namespace(prune_merged=True, include_equivalent=False, verbose=False, min_age=0)

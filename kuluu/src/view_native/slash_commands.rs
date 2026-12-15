@@ -163,6 +163,8 @@ pub struct SlashFacts<'a> {
     pub mounted: bool,
     /// An event frame is up.
     pub in_event: bool,
+    /// The player is fishing: any fishing animation byte or an open fishing session.
+    pub fishing: bool,
     /// The party member `/focustarget` holds, while focus targeting is on.
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
@@ -279,7 +281,53 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         summary: "decline a party invitation",
         handler: |c| parse_party_response(c.rest, false),
     },
+    Command {
+        names: &["invite", "inv"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "targeted party invite (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["alliancecmd", "acmd"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "alliance command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["autogroup", "ag"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "auto-group command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["recruit", "rec"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "recruit command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["partyrequestcmd", "prcmd"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "party request command (no-argument form only)",
+        handler: bare_party_word,
+    },
 ];
+
+/// The reference ran these words silently with no argument and no packet
+/// (docs/command-sweep-20261111.json). Forms with an argument are unobserved,
+/// so they stay unsupported and send nothing.
+fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.trim().is_empty() {
+        SILENT
+    } else {
+        unsupported(c)
+    }
+}
 
 /// The first word after the command is the whole argument; the reference
 /// set ON for `/autotarget on zzz`.
@@ -1365,6 +1413,16 @@ pub enum SlashOutcome {
         channel: kuluu_render::input_mode::ChatComposeChannel,
         text: String,
     },
+    /// `/linkshellmes` and `/linkshell2mes`. The linkshell item in the slot
+    /// decides the answer, so the apply step resolves it. `slot` is zero-based.
+    LinkshellMessage {
+        slot: usize,
+        line: String,
+    },
+    /// The make words. A held shell makes the pearl; otherwise the command is silent.
+    LinkshellMake {
+        slot: usize,
+    },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
     /// A command whose line the client prints itself as it sends.
@@ -1952,7 +2010,10 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     // event stayed open. Its `/shutdown` refusal text was not captured; that
     // client kept running and its account stayed online. Whether either sent
     // a request packet was not observed.
-    if arms && c.facts.in_event {
+    // The reference refused `/logout` with the same line in the fishing wait
+    // and fight phases, and fishing ran on (docs/fishing-branches-paired-
+    // observations-20261202.json C3, C4).
+    if arms && (c.facts.in_event || c.facts.fishing) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
             error_message::NOT_AT_THIS_TIME,
@@ -3835,6 +3896,28 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn bare_party_words_and_aliases_are_silent() {
+        for word in [
+            "invite",
+            "alliancecmd",
+            "autogroup",
+            "recruit",
+            "partyrequestcmd",
+        ] {
+            assert!(matches!(
+                parse_slash_t(&format!("/{word}"), &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Silent)
+            ));
+        }
+        for alias in ["inv", "acmd", "ag", "rec", "prcmd"] {
+            assert!(matches!(
+                parse_slash_t(&format!("/{alias}"), &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Silent)
+            ));
+        }
+    }
+
+    #[test]
     fn kick_and_leader_send_the_first_name_and_refuse_a_missing_one() {
         for input in ["/pcmd kick One", "/pcmd kick One Two"] {
             assert!(matches!(
@@ -4508,6 +4591,87 @@ pub(crate) mod tests {
             SlashOutcome::Command(AgentCommand::ReqLogout {
                 kind: ReqLogoutKind::LogoutOff
             })
+        ));
+    }
+
+    #[test]
+    fn logout_while_fishing_is_refused_and_at_rest_arms() {
+        let parse = |line: &str, fishing: bool| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    fishing,
+                    ..Default::default()
+                },
+            )
+        };
+        let refused = |out: &SlashOutcome| {
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            )
+        };
+        assert!(refused(&parse("/logout", true)));
+        assert!(!refused(&parse("/logout", false)));
+        assert!(matches!(parse("/logout", false), SlashOutcome::Commands(_)));
+        assert!(!refused(&parse("/logout off", true)));
+    }
+
+    /// Facts come from the text-input fill path (`self_is_fishing`), not a literal flag.
+    #[test]
+    fn logout_is_refused_from_self_status_56_and_57() {
+        for status in [56u8, 57] {
+            let snapshot = kuluu_snapshot::SceneSnapshot {
+                self_server_status: status,
+                ..Default::default()
+            };
+            let out = parse_slash_with(
+                "/logout",
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    fishing: crate::view_native::text_input::self_is_fishing(&snapshot),
+                    ..Default::default()
+                },
+            );
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::NOT_AT_THIS_TIME,
+                        ..
+                    })
+                ),
+                "status {status}: {out:?}"
+            );
+        }
+        assert!(!crate::view_native::text_input::self_is_fishing(
+            &kuluu_snapshot::SceneSnapshot::default()
         ));
     }
 

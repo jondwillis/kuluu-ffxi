@@ -1759,6 +1759,12 @@ pub struct FfxiRenderActor {
     prepared_motion: Option<crate::actor_motion::PreparedActorMotion>,
     prepared_publication: Option<crate::actor_motion::MotionPublication>,
     prepared_error: Option<crate::actor_motion::PreparedMotionError>,
+    /// Set when the baseline producer cannot admit this model's motion resources. The actor then
+    /// keeps its last pose: legacy composition never stands in for the selected producer.
+    baseline_rejection: Option<MotionAdmissionError>,
+    /// The producer the app selected, applied before each pose pass.
+    motion_producer: crate::actor_pose::MotionProducer,
+    baseline_motion: baseline_motion::BaselineMotion,
     skin_slot: u32,
     instance_slots: Vec<u32>,
     /// Config Animation Frame Rate schedule: whether this frame's pose is published.
@@ -1892,6 +1898,11 @@ pub struct RoleAdmissionChangeError {
 }
 
 impl FfxiRenderActor {
+    /// The main-hand weapon's Info byte 0x03 this model loaded with, None with no main-hand weapon.
+    pub fn main_weapon_motion_index(&self) -> Option<u8> {
+        self.engage_routines.main_motion_index
+    }
+
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
     pub fn configure_role_admission(
         &mut self,
@@ -1968,9 +1979,36 @@ impl FfxiRenderActor {
 
     /// Returns ownership to native selection; resolved requests and their clip references are released.
     pub fn disable_prepared_motion(&mut self) {
+        self.baseline_rejection = None;
         if self.prepared_motion.take().is_some() {
             self.clear_motion_owner();
         }
+    }
+
+    /// Applies the app's producer selection before this actor's pose pass. Baseline hands an
+    /// unowned actor to the prepared queue once; native selection leaves an explicit owner alone.
+    fn apply_motion_producer(&mut self, producer: crate::actor_pose::MotionProducer) {
+        self.motion_producer = producer;
+        if producer != crate::actor_pose::MotionProducer::Baseline
+            || self.prepared_motion.is_some()
+            || self.baseline_rejection.is_some()
+        {
+            return;
+        }
+        if let Err(error) = self.enable_prepared_motion() {
+            tracing::warn!(
+                world_id = self.world_id,
+                model = %self.model_dat,
+                ?error,
+                "baseline motion cannot admit this model; its pose stays unchanged"
+            );
+            self.clear_motion_owner();
+            self.baseline_rejection = Some(error);
+        }
+    }
+
+    pub fn baseline_rejection(&self) -> Option<&MotionAdmissionError> {
+        self.baseline_rejection.as_ref()
     }
 
     fn clear_motion_owner(&mut self) {
@@ -1983,6 +2021,7 @@ impl FfxiRenderActor {
         self.pending_idle_registrations = [None; 8];
         self.prepared_publication = None;
         self.prepared_error = None;
+        self.baseline_motion = Default::default();
         self.last_clip = None;
         self.last_frame = 0.0;
         self.action = None;
@@ -2207,7 +2246,7 @@ impl FfxiRenderActor {
     /// Prepared requests belong to their explicit provider and never pass this gate.
     /// Legacy provenance: research/xim EffectRoutineInterpolatedEffects.kt `currentlyIdle`.
     pub fn is_pose_idle(&self) -> bool {
-        if self.prepared_motion.is_some() {
+        if self.prepared_motion.is_some() || self.baseline_rejection.is_some() {
             return false;
         }
         self.coordinator.animations.iter().flatten().all(|a| {
@@ -2315,12 +2354,10 @@ impl FfxiRenderActor {
 
     /// Starts a Motion stage that fits one loop of its primary clip into the stage duration.
     ///
-    /// The rate is the primary clip's length over the stage duration, and every layer shares
-    /// it. Each loop of the primary clip therefore lasts the stage duration. The reference
-    /// plays its fishing routines this way: `fhb0` (60 frames, stage 40 frames) at rate 1.5,
-    /// `fh10` (64 frames, stage 70) at 0.9143 and `fh00` (64 frames, stage 68) at 0.9412
-    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json
-    /// `motion_rates`). A non-positive duration or an unresolved clip keeps natural playback.
+    /// The rate is [`fitted_loop_rate`] of the primary clip, and every layer shares it. Each
+    /// loop of the primary clip therefore lasts the stage duration. The reference plays its
+    /// fishing and emote routines this way. A non-positive duration or an unresolved clip
+    /// keeps natural playback.
     pub fn begin_fitted_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
     }
@@ -2365,9 +2402,9 @@ impl FfxiRenderActor {
                     declared_span / authored_frames
                 })
             }
-            MotionTiming::FittedLoop if authored_frames > 0.0 => self
+            MotionTiming::FittedLoop => self
                 .primary_motion_clip(clip_id)
-                .map(|primary| primary.length_in_frames() / authored_frames),
+                .and_then(|primary| fitted_loop_rate(primary, motion.duration_frames)),
             _ => None,
         };
         // Every layer plays one loop at the shared rate before the overlay releases. A layer
@@ -2414,6 +2451,19 @@ impl FfxiRenderActor {
     }
 }
 
+/// The play rate that fits one loop of `clip` into a Motion stage of `stage_duration` routine
+/// units, or `None` for a non-positive duration.
+///
+/// The rate is the clip length, `(num_frames - 1) / key_frame_duration` skeleton frames, over
+/// half the stage duration. Reference motion traces show this rate for fishing stages
+/// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json `motion_rates`) and
+/// for Hume male emote stages (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json
+/// `paired_check`): `/doubt` plays the 76-frame `pok?` in a 110-unit stage at 1.3818.
+pub fn fitted_loop_rate(clip: &SkeletonAnimation, stage_duration: f32) -> Option<f32> {
+    let stage_frames = stage_duration * 0.5;
+    (stage_frames > 0.0).then(|| clip.length_in_frames() / stage_frames)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum MotionTiming {
     /// One loop lasts the clip's natural length. The stage duration is only a floor.
@@ -2436,6 +2486,9 @@ pub struct EngageRoutines {
     sheathe: DatId,
     main_option: u8,
     sub_option: u8,
+    /// The main-hand weapon's Info byte 0x03 ([`Cib::motion_index`]), None with no main-hand weapon. /hurray picks
+    /// its routine from it ([`ffxi_vocab::emote_anim::hurray_routine`]).
+    main_motion_index: Option<u8>,
 }
 
 impl EngageRoutines {
@@ -2447,12 +2500,16 @@ impl EngageRoutines {
             sheathe: DatId::from_name(&[b'o', b'u', b't', number]),
             main_option: motion_option,
             sub_option: 0,
+            main_motion_index: None,
         }
     }
 
     /// The pair the equipped main-hand weapon's Info names.
     pub fn for_main_weapon(main_weapon: Option<&Cib>) -> Self {
-        Self::for_motion_option(main_weapon.map_or(0, |info| info.motion_option))
+        Self {
+            main_motion_index: main_weapon.map(|info| info.motion_index),
+            ..Self::for_motion_option(main_weapon.map_or(0, |info| info.motion_option))
+        }
     }
 
     /// The pair the main-hand weapon's Info names, keeping the sub weapon's Info byte 0x04 for its hand's routines.
@@ -3200,6 +3257,9 @@ pub fn make_render_actor(
         prepared_motion: None,
         prepared_publication: None,
         prepared_error: None,
+        baseline_rejection: None,
+        motion_producer: crate::actor_pose::MotionProducer::Native,
+        baseline_motion: Default::default(),
         skin_slot,
         instance_slots,
         pose_schedule: Default::default(),
@@ -3515,6 +3575,7 @@ pub fn tick_ffxi_render_actors(
     let elapsed_frames = context.time.delta_secs() * FRAME_RATE;
     let policy = context.policy();
     let role_admission = context.role_admission();
+    let producer = context.producer();
     let publication = context.publication();
     q_actors.par_iter_mut().for_each(|mut actor| {
         if let Err(error) = actor.configure_role_admission(role_admission) {
@@ -3526,6 +3587,7 @@ pub fn tick_ffxi_render_actors(
             return;
         }
         actor.set_pose_policy(policy);
+        actor.apply_motion_producer(producer);
         actor.prepared_publication = publication;
         advance_actor_pose(
             &mut actor,
@@ -4097,6 +4159,8 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     if let Some(prepared) = actor.prepared_motion.as_mut() {
         prepared.reset();
     }
+    // The reset queue holds no baseline node, so the next pass asks again.
+    actor.baseline_motion = Default::default();
     actor.prepared_error = None;
     // A carried record belongs to the clip that wrote it, so a reset drops them with the layers: the
     // next pose pass starts from the bind pose again. What the bones were still owed goes with them.
@@ -4147,415 +4211,69 @@ fn advance_actor_pose(
 ) {
     actor.motion_roles_started = true;
     if actor.prepared_motion.is_some() {
+        if actor.motion_producer == crate::actor_pose::MotionProducer::Baseline {
+            request_baseline_motion(actor, elapsed_frames, animation_locked, name);
+        }
         advance_prepared_actor_pose(actor, elapsed_frames, look_state, look, mount);
         return;
     }
+    if actor.baseline_rejection.is_some() {
+        return;
+    }
+    if actor.presentation_playback.is_none() {
+        actor.coordinator.reset_playback_rates();
+    }
+    let selection = select_motion(actor, elapsed_frames, animation_locked, name);
+    step_weapon_holds(actor, elapsed_frames);
+    advance_native_layers(actor, &selection, elapsed_frames, animation_locked, name);
+    compose_native_pose(actor, &selection, elapsed_frames, look_state, look, mount);
+}
+
+/// Registers a selection change into the coordinator and advances its layers one frame.
+fn advance_native_layers(
+    actor: &mut FfxiRenderActor,
+    selection: &MotionSelection,
+    elapsed_frames: f32,
+    animation_locked: bool,
+    name: Option<&str>,
+) {
     let FfxiRenderActor {
-        skeleton,
         animations,
         battle_clips,
-        routines,
         coordinator,
         inputs,
         presentation_playback,
-        facing_dir,
-        scale,
         current_clip,
         registered_slots,
         pending_idle_registrations,
-        rest_phase,
-        death_phase,
-        corpse_hold,
         engage,
         action,
-        event_idle,
         action_clips,
-        head_look,
-        event_head_look,
         locked_on,
-        skeleton_authority,
-        side_step_latch,
-        wire_animation,
         last_clip,
         last_frame,
-        world_pose,
-        pose_work,
-        pose_policy,
-        pose_scratch,
-        weapon_handles,
-        weapon_holds,
-        engage_routines,
-        rejected_clips,
-        rejected_routines,
         model_dat,
         ..
     } = actor;
-    if presentation_playback.is_none() {
-        coordinator.reset_playback_rates();
-    }
     let animations: &[SkeletonAnimation] = animations;
     let battle_clips: &[SkeletonAnimation] = battle_clips;
-
-    // A model without a `dead` routine has nothing to replace its pose at death, so it keeps
-    // the idle of its last living frame (actor_state::corpse_idle). The update that reports the
-    // death can also drop the engage state, so the hold is taken before that update applies.
-    inputs.ships_death_routine = routines.contains_key(&actor_state::death_routine_id());
-    if !inputs.ships_death_routine && !inputs.dead {
-        *corpse_hold = actor_state::idle_animation_id(inputs).first().copied();
-    }
-    inputs.corpse_hold = *corpse_hold;
-
-    let action_pre = action.is_some();
-    // Moving ends an item preparation at once, before the server's interruption arrives. The
-    // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
-    // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
-    // when the actor stops; the later `spit` finds nothing to drop.
-    if inputs.moving && action.as_ref().is_some_and(|a| a.item_preparation) {
-        *action = None;
-        action_clips.clear();
-    }
-    let action_id = match action.as_mut() {
-        Some(act) => {
-            act.remaining -= elapsed_frames;
-            // While an AnimationLock is held (StageKind::AnimationLock, ffxi-dat/src/scheduler.rs),
-            // the routine's Motion stage owns the clip: keep it selected past its own length
-            // instead of releasing to idle. One-shots pin their end frame in the coordinator
-            // (num_loops = 1), so this is what holds a buried/emerged pose until the lock lapses.
-            if act.remaining <= 0.0 && !animation_locked {
-                match act.settle {
-                    Some(settled) => {
-                        act.clip_id = settled;
-                        act.settle = None;
-                        act.looping = true;
-                        act.num_loops = None;
-                        act.remaining = CAST_TIMEOUT_FRAMES;
-                        Some(settled)
-                    }
-                    None => {
-                        *action = None;
-                        action_clips.clear();
-                        None
-                    }
-                }
-            } else {
-                Some(act.clip_id)
-            }
-        }
-        None => None,
-    };
-    // The frame the action's clip loses the pose: its slot must hand over to
-    // the idle selection at once (below) instead of waiting for the clip to
-    // finish looping, which a hold loop never does on its own.
-    let action_just_ended = action_pre && action.is_none();
-
-    // The draw or sheathe owns the pose with every motion its routine has started by now, the routines it starts
-    // included ([`engage_timeline`]): with a weapon in each hand, both hands' routines at once. A routine that yields no
-    // motion at all names its miss.
-    let engage_overlay: Vec<DatId> = match *engage {
-        EngageMachine::Drawing { remaining } | EngageMachine::Sheathing { remaining } => {
-            let routine = if matches!(*engage, EngageMachine::Drawing { .. }) {
-                engage_routines.draw
-            } else {
-                engage_routines.sheathe
-            };
-            let timeline = engage_timeline(routine, routines, *engage_routines);
-            if timeline.motions.is_empty() {
-                if let Err(miss) =
-                    routine_motion_lookup(routines, rejected_routines, routine, false)
-                {
-                    routine_motion_miss(
-                        actor.world_id,
-                        name.unwrap_or("-"),
-                        model_dat,
-                        routine,
-                        &miss,
-                    );
-                }
-                Vec::new()
-            } else {
-                let elapsed =
-                    (engage_window(&timeline, battle_clips, animations) - remaining).max(0.0);
-                timeline
-                    .motions
-                    .iter()
-                    .filter(|&&(start, _)| start <= elapsed)
-                    .map(|&(_, clip)| clip)
-                    .collect()
-            }
-        }
-        _ => Vec::new(),
-    };
-
-    // The engage machine stepped before this pass: a flip onto the engaged side started the draw, a flip off it the
-    // sheathe, and that routine's hold changes, and a draw's engaged flag, run from here ([`WeaponHolds`]).
-    let engaged_side = matches!(
-        *engage,
-        EngageMachine::Drawing { .. } | EngageMachine::Engaged
-    );
-    if engaged_side != weapon_holds.drawn {
-        let routine = if engaged_side {
-            engage_routines.draw
-        } else {
-            engage_routines.sheathe
-        };
-        weapon_holds.start(
-            engaged_side,
-            engage_timeline(routine, routines, *engage_routines),
-        );
-    } else {
-        weapon_holds.advance(elapsed_frames);
-    }
-
-    // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
-    // locomotion/idle/rest. fsh0 (cast/wait) and fsh1 (fighting) loop; fsh2..fsh6
-    // (resolution) play once and hold (see the one-shot handling below).
-    //
-    // `fsh<n>` is a routine, not a clip: retail enqueues it as a model routine and
-    // the routine's first Motion stage names the real `fh<n>?` animation. Looking
-    // the routine id up in `animations` directly matches nothing, which is why the
-    // pose never played.
-    //
-    // The tier only follows a fishing routine; it never starts the pose. A cast queues `fsh0`
-    // before this pass, and its first Motion stage `fh0?` starts after it. Taking the tier
-    // from idle would show the wait clip `fh1?` for a few frames before `fh00`. The reference
-    // goes from idle straight to `fh00`
-    // (docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json). A model that
-    // has just loaded has no clip yet and takes the tier at once.
-    let follows_fishing_routine =
-        current_clip.is_none_or(|(held, _)| is_fishing_routine_motion(routines, held));
-    let fishing = inputs
-        .fishing_phase
-        .filter(|_| follows_fishing_routine)
-        .and_then(actor_state::fishing_clip)
-        .and_then(|fc| {
-            // crate::fishing_rod queues the whole `fsh<n>` routine on the angler and its rod,
-            // so this tier only holds what follows it: the routine's last Motion stage, looped
-            // for cast/wait and fighting, played once and held for a result.
-            let motion = match routine_motion_lookup(routines, rejected_routines, fc.id, true) {
-                Ok(clip) => clip,
-                Err(miss) => {
-                    routine_motion_miss(
-                        actor.world_id,
-                        name.unwrap_or("-"),
-                        model_dat,
-                        fc.id,
-                        &miss,
-                    );
-                    None
-                }
-            };
-            motion.map(|id| actor_state::FishingClip {
-                id,
-                looping: fc.looping,
-            })
-        });
-
-    // Special-pose override: the wire's animationsub names a routine
-    // (init/ini1/ini2/ini3) and retail plays it on this model through its named-play slots; the
-    // resolver walks the model DAT, so a name the model does not ship is a no-op. The pose pass
-    // asks for that routine's first Motion stage clip; models without the routine (or without a
-    // usable chunk for it) fall through to locomotion like any other miss. No per-mob
-    // interpretation: what the sub value does on this model is defined by its DAT alone (the
-    // wire-state machine is ffxi-actor/src/actor_state.rs next_special_pose).
-    //
-    // The pose is held by whichever retail mechanism is active: the wire slot (a sub change on a
-    // live actor - the dig's buried pose, held until the sub clears or the resurface) or the
-    // routine's own AnimationLock (the resurface's 'init' on retail's slot-less fresh actor).
-    // Once both lapse the pose falls to idle even if the server keeps the sub set: the wire
-    // carries no stop-animation signal, so nothing here waits for one.
-    //
-    // The wire slot holds only a routine whose lead motion is also its last one. In a routine
-    // with a later Motion stage, that later stage is the settled pose: Om'yovra's
-    // `ini2` follows `dwn?` with the down idle `1dl?` and sets idle and battle mode 1. Its pose
-    // falls to locomotion when the lock lapses, which resolves the same down family. The
-    // reference's hand-over frame between the two motions is not yet observed.
-    let special_held = |routine: DatId| {
-        animation_locked
-            || (inputs.special.slot_held && routine_ends_on_lead_motion(routines, routine))
-    };
-    let special_clip_id = inputs
-        .special
-        .active_routine
-        .filter(|&routine_name| special_held(DatId::from_name(&routine_name)))
-        .and_then(|routine_name| {
-            let routine = DatId::from_name(&routine_name);
-            match routine_motion_lookup(routines, rejected_routines, routine, false) {
-                Ok(clip) => clip,
-                Err(miss) => {
-                    routine_motion_miss(
-                        actor.world_id,
-                        name.unwrap_or("-"),
-                        model_dat,
-                        routine,
-                        &miss,
-                    );
-                    None
-                }
-            }
-        });
-
-    // Retail's `dead` routine outranks locomotion and any in-flight action, so the collapse
-    // heads the selection chain; when its timer expires the held `cor?` takes over through the
-    // locomotion tier (ffxi-actor/src/actor_state.rs next_death_phase). A missing collapse clip
-    // would stall the corpse in Collapsing behind a pose that does not draw, so the clip is
-    // filtered to what this model ships: a dead actor without `ded?` settles straight to the
-    // held `cor?`.
-    let dead = actor_state::corpse_pose_selected(inputs);
-    let collapse = dead
-        .then(|| death_collapse_clip(routines))
-        .flatten()
-        .filter(|(id, _)| {
-            animations
-                .iter()
-                .any(|clip| clip.id.parameterized_match(id))
-        });
-    *death_phase = actor_state::next_death_phase(
-        *death_phase,
-        dead,
-        collapse.map_or(0.0, |(_, frames)| frames),
-        elapsed_frames,
-    );
-    let collapse_id = match *death_phase {
-        actor_state::DeathPhase::Collapsing { .. } => collapse.map(|(id, _)| id),
-        _ => None,
-    };
-
-    let mut use_battle = action.is_some()
-        || !matches!(*engage, EngageMachine::NotEngaged)
-        || inputs.engage_state.is_battle_idle();
-    // The collapse keeps the clip set it started on. A battle-set flip while `ded?` plays, such as
-    // the death action ending a tick before the phase timer, re-registers every collapse layer.
-    // The layer that has played out restarts, and replays the fall under the corpse pose.
-    if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
-        if held == collapse {
-            use_battle = held_battle;
-        }
-    }
-    // A held corpse pose keeps its clip set too. A model without a `dead` routine holds `btl?`
-    // after the death drops the engage state, and its battle set is what draws it.
-    if let (Some(hold), Some((held, held_battle))) =
-        (inputs.corpse_hold.filter(|_| dead), *current_clip)
-    {
-        if held == hold {
-            use_battle = held_battle;
-        }
-    }
-    // The fishing tier keeps the clip set of the Motion stage it follows, for the same reason.
-    // When a result routine's action ends, the set flips but the tier asks for the same clip.
-    // A one-shot that has already played out would then replay a whole second pass.
-    if let (Some(fc), Some((held, held_battle))) = (fishing, *current_clip) {
-        if held == fc.id {
-            use_battle = held_battle;
-        }
-    }
-    let overlay: &[SkeletonAnimation] = if use_battle { battle_clips } else { &[] };
-    // Skill-DAT (localDir) clips win over the actor's own pose set, per XIM resolution order.
     let role_admission = coordinator.role_admission();
-    let resolve = |id: DatId| -> Vec<&SkeletonAnimation> {
-        let matches = if !action_clips.is_empty() {
-            pose_clip_matches(animations, action_clips.iter().chain(overlay.iter()), id)
-        } else {
-            pose_clip_matches(animations, overlay.iter(), id)
-        };
-        matches
-            .into_iter()
-            .filter(|clip| role_admission.animation_slot(clip.id).is_some())
-            .collect()
-    };
-    let usable = |matches: &[&SkeletonAnimation]| matches.iter().any(|a| is_usable_clip(a));
+    let matches = selection.clips(ClipSets {
+        animations,
+        battle_clips,
+        action_clips,
+        role_admission,
+    });
+    let &MotionSelection {
+        id: selected_id,
+        is_idle,
+        tier: selected_tier,
+        use_battle,
+        action_just_ended,
+        special_clip_id,
+        ..
+    } = selection;
 
-    let mut one_shot_rest = false;
-    let try_tier = |id: DatId, is_idle: bool, tier: PoseTier| {
-        if usable(&resolve(id)) {
-            Some((id, is_idle, tier))
-        } else {
-            clip_miss(
-                actor.world_id,
-                name.unwrap_or("-"),
-                model_dat,
-                &id,
-                rejected_clips,
-                tier,
-            );
-            None
-        }
-    };
-    // The chooser reads travel through the side-step flip latch, which steps every frame whatever tier ends
-    // up owning the pose. It counts retail's rendered frames, so the skeleton-frame step is converted.
-    let travel = side_step_latch.advance(
-        inputs.travel(),
-        elapsed_frames * crate::scheduler_runtime::RETAIL_FPS / FRAME_RATE,
-    );
-    let chosen = collapse_id
-        .and_then(|id| try_tier(id, false, PoseTier::Death))
-        .or_else(|| action_id.and_then(|id| try_tier(id, false, PoseTier::Action)))
-        // The latest motion the draw or sheathe has started names the pose, so a start re-registers its layers.
-        .or_else(|| {
-            engage_overlay
-                .iter()
-                .rev()
-                .find_map(|&id| try_tier(id, false, PoseTier::EngageOverlay))
-        })
-        .or_else(|| fishing.and_then(|fc| try_tier(fc.id, fc.looping, PoseTier::Fishing)))
-        .or_else(|| special_clip_id.and_then(|id| try_tier(id, false, PoseTier::Special)))
-        .or_else(|| {
-            // SAFETY (ffxi-actor/src/actor_state.rs RestPhase): the rest state machine advances
-            // only once selection reaches the Rest tier; a higher-priority override that
-            // resolved above leaves it untouched.
-            let id = advance_rest_phase(rest_phase, inputs.rest, animations, elapsed_frames)?;
-            let looping = matches!(rest_phase, RestPlayback::Looping { .. });
-            let chosen = try_tier(id, looping, PoseTier::Rest)?;
-            one_shot_rest = !looping;
-            Some(chosen)
-        })
-        .or_else(|| {
-            let s = actor_state::selected_animation(inputs, travel);
-            s.idle
-                .then_some(*event_idle)
-                .flatten()
-                .and_then(|id| try_tier(id, true, PoseTier::Locomotion))
-                .or_else(|| try_tier(s.id, s.idle, PoseTier::Locomotion))
-        });
-
-    // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
-    // (ffxi-actor/src/actor_state.rs idle_animation_id; retail's behavior). If that too is empty
-    // there is genuinely no usable clip in this model and current_clip stays untouched; that is
-    // the frozen-mob signature CLIP_WARN reports.
-    let (selected_id, is_idle, selected_tier) = match chosen {
-        Some(c) => c,
-        None => {
-            clip_warn_once(
-                actor.world_id,
-                name.unwrap_or("-"),
-                model_dat,
-                &DatId::from_str("idl?"),
-                "not_found",
-            );
-            (DatId::from_str("idl?"), true, PoseTier::Locomotion)
-        }
-    };
-
-    // A chosen tier resolved to a usable chunk above, so this is non-empty unless we fell
-    // through every tier and the idle family itself (ffxi-actor/src/actor_state.rs
-    // idle_animation_id) is missing from the model.
-    let mut matches: Vec<&SkeletonAnimation> = resolve(selected_id);
-    // Every motion the draw or sheathe has started plays at once, a later start taking the slots it shares with an
-    // earlier one, the way each Motion stage registers its own clips when it fires.
-    if matches!(selected_tier, PoseTier::EngageOverlay) && engage_overlay.len() > 1 {
-        let slot_of = |clip: &SkeletonAnimation| {
-            role_admission
-                .animation_slot(clip.id)
-                .expect("admitted clip")
-        };
-        let mut layers: Vec<&SkeletonAnimation> = Vec::new();
-        for &id in &engage_overlay {
-            for clip in resolve(id) {
-                layers.retain(|held| slot_of(held) != slot_of(clip));
-                layers.push(clip);
-            }
-        }
-        matches = layers;
-    }
     if matches.is_empty() {
         clip_warn_once(
             actor.world_id,
@@ -4649,156 +4367,42 @@ fn advance_actor_pose(
         if let Some(rate) =
             presentation_playback.filter(|_| matches!(selected_tier, PoseTier::Locomotion))
         {
-            for &clip in &matches {
-                let slot = role_admission
-                    .animation_slot(clip.id)
-                    .expect("admitted clip");
-                let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
-                if !slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
-                    coordinator.register_locomotion_animation(
-                        clip.clone(),
-                        if is_idle { 1.0 } else { rate },
-                        LOCOMOTION_XFADE_IN,
-                    );
-                    registered_slots[slot] = Some((clip.id, from_battle));
-                }
-            }
+            let layers = NativeLayers {
+                coordinator: &mut *coordinator,
+                registered_slots: &mut *registered_slots,
+                pending_idle_registrations: &mut *pending_idle_registrations,
+                animations,
+                battle_clips,
+                role_admission,
+            };
+            register_presentation_locomotion(layers, &matches, is_idle, rate);
         } else if is_idle {
-            // A stop settles instead of playing out: the locomotion on screen is frozen at this
-            // tick and idle rises from its own key frame closest to that pose. Letting the held
-            // gait keep running under the crossfade made limbs wind back past what they were
-            // holding before landing forward in idle - 15-30 deg of fresh swing after release
-            // against holds of 20 deg or less, on spine and arm joints alike
-            // (`stopping_a_held_movement_never_winds_the_arms_up_after_release`). Every settling
-            // layer enters on the one frame closest over all of them: legs, upper body and waist
-            // idle are one authored motion, and a frame matched per layer plays them out of step.
-            let mut settling = Vec::new();
-            for &clip in &matches {
-                let slot = role_admission
-                    .animation_slot(clip.id)
-                    .expect("admitted clip");
-                let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
-                if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
-                    continue;
-                }
-                if let Some(outgoing) = settling_locomotion(coordinator, slot) {
-                    settling.push((outgoing, clip));
-                }
-            }
-            let shared_start = matched_idle_start(&settling);
-            for &clip in &matches {
-                let slot = role_admission
-                    .animation_slot(clip.id)
-                    .expect("admitted clip");
-                let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
-                if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
-                    continue;
-                }
-                let settled_from =
-                    shared_start.filter(|_| settling_locomotion(coordinator, slot).is_some());
-                let accepted = if action_just_ended {
-                    coordinator.register_idle_animation_eager(clip.clone())
-                } else if let Some(frame) = settled_from {
-                    coordinator.register_idle_animation_matched(
-                        clip.clone(),
-                        frame,
-                        LOCOMOTION_XFADE_IN,
-                    )
-                } else {
-                    coordinator.register_idle_animation(clip.clone(), true)
-                };
-                // A declined handover is not a registration: the slot still holds whoever refused it,
-                // so record the request as outstanding rather than satisfied.
-                if accepted {
-                    registered_slots[slot] = Some((clip.id, from_battle));
-                    pending_idle_registrations[slot] = None;
-                } else {
-                    pending_idle_registrations[slot] = Some((clip.id, from_battle));
-                }
-            }
+            let layers = NativeLayers {
+                coordinator: &mut *coordinator,
+                registered_slots: &mut *registered_slots,
+                pending_idle_registrations: &mut *pending_idle_registrations,
+                animations,
+                battle_clips,
+                role_admission,
+            };
+            register_idle_layers(layers, &matches, action_just_ended);
         } else {
-            // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance loopParams — when the pose came from
-            // a completion motion, honor its parsed transition + loop params; otherwise use the
-            // locomotion crossfade defaults.
-            let action = action.filter(|a| a.clip_id == selected_id);
-            // Locked on, a crossfade into a side step turns toward the target
-            // (`a_crossfade_toward_the_target_turns_through_it_and_any_other_the_short_way` in ffxi-actor), and so does
-            // the straight gait the flip latch shows between two side steps while the travel is still to a side: it is
-            // the first half of the flip. From the gait or a stop the short way already passes through the target, so
-            // only a flip comes at it from the far side. A release into the gait keeps the short route: measured on
-            // Hume M, routing wide pairs long-way swings the chest chain 30+ deg/tick past anything the gait itself
-            // reaches.
-            let flip_shows_straight = travel == actor_state::Direction::Forward
-                && matches!(
-                    inputs.travel(),
-                    actor_state::Direction::Left | actor_state::Direction::Right
-                );
-            let turn_toward_target =
-                *locked_on && (brings_in_side_step(selected_id) || flip_shows_straight);
-            let tp = TransitionParams {
-                transition_in_time: action.map_or(LOCOMOTION_XFADE_IN, |a| a.transition_in),
-                transition_out_time: action.map_or(LOCOMOTION_XFADE_OUT, |a| a.transition_out),
-                in_step: action.is_none() && matches!(selected_tier, PoseTier::Locomotion),
-                turn_toward_target,
-                // What faces the target is the actor's standing pose from its own sets: the walker keeps the target
-                // dead ahead, and that pose stands square to it. Engaged, the gait and stance a slot holds are the
-                // battle set's, authored side-on (Hume M's weapon blocks turn the stance's chest 21 to 33 deg off the
-                // root and the battle run's up to 52, against 2 deg standing); measured from a side-on gait, Mithra's
-                // flip went round her back.
-                facing: turn_toward_target.then(|| {
-                    AnimationSnapshot::of_layers_with_admission(
-                        pose_clip_matches(
-                            animations,
-                            std::iter::empty(),
-                            DatId::from_str(STANDING_POSE),
-                        ),
-                        role_admission,
-                    )
-                }),
-                ..Default::default()
+            let layers = NativeLayers {
+                coordinator: &mut *coordinator,
+                registered_slots: &mut *registered_slots,
+                pending_idle_registrations: &mut *pending_idle_registrations,
+                animations,
+                battle_clips,
+                role_admission,
             };
-            // Fishing resolution clips (fsh2..fsh6) have no ActionPlayback, so without an
-            // explicit single loop they would default to looping forever; they must play once and
-            // hold the final frame until the server advances the state. Only when the fishing tier
-            // actually won: a fall-through from it plays a lower-tier clip that loops normally.
-            let one_shot_fishing = matches!(selected_tier, PoseTier::Fishing)
-                && matches!(fishing, Some(fc) if !fc.looping);
-            // Special-pose and death-collapse clips are one-shots (the routine's motion clip
-            // holds its end frame until the wire state settles; ffxi-actor/src/actor_state.rs).
-            // Keyed on the winning tier so an entity whose named routine does not resolve loops
-            // its locomotion clip instead of pinning it.
-            // The engage transition clips are one-shots too. Traced live at the default cap
-            // (KULUU_ANIM_LOG): `in 0`'s motion played to its last frame and wrapped back to
-            // frame 0 on the closing step of the window (`| ina0:35.50 | -> | ina0:0.00 |`), so
-            // the pull-out restarted itself under the crossfade into battle idle — and identically
-            // at the sheathe edge, which is what reads as "it plays those frames again".
-            let authored_rate = action.and_then(|a| a.authored_rate);
-            let loop_params = LoopParams {
-                loop_duration: None,
-                num_loops: action.and_then(|a| a.num_loops).or((one_shot_fishing
-                    || one_shot_rest
-                    || matches!(selected_tier, PoseTier::Death)
-                    || matches!(selected_tier, PoseTier::Special)
-                    || matches!(selected_tier, PoseTier::EngageOverlay))
-                .then_some(1)),
-                low_priority: false,
-            };
-            for &clip in &matches {
-                let slot = role_admission
-                    .animation_slot(clip.id)
-                    .expect("admitted clip");
-                let from_battle = battle_clips.iter().any(|b| std::ptr::eq(b, clip));
-                if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
-                    continue;
-                }
-                let loop_params = LoopParams {
-                    loop_duration: authored_rate.map(|rate| clip.length_in_frames() / rate),
-                    ..loop_params
-                };
-                coordinator
-                    .register_animation(clip.clone(), loop_params, Some(tp.clone()), |_| true);
-                registered_slots[slot] = Some((clip.id, from_battle));
-            }
+            register_selected_layers(
+                layers,
+                selection,
+                &matches,
+                *action,
+                inputs.travel(),
+                *locked_on,
+            );
         }
     }
 
@@ -4810,35 +4414,12 @@ fn advance_actor_pose(
         pending_idle_registrations,
     );
 
-    if anim_traced(actor.world_id) {
-        // `registered_slots` decides whether a slot gets re-registered, so a layer in the coordinator
-        // that the bookkeeping does not name can never be replaced: every later frame takes it as
-        // already present. Saying so here beats waiting for the pose to look wrong.
-        for (slot, animator) in coordinator.animations.iter().enumerate() {
-            let live = animator
-                .as_ref()
-                .and_then(|a| a.current_animation.as_ref())
-                .map(|c| c.animation.id);
-            if pending_idle_registrations[slot].is_some() {
-                continue;
-            }
-            let book = registered_slots[slot];
-            let differs = match (live, book) {
-                (None, None) => false,
-                (Some(live), Some(book)) => live != book.0,
-                _ => true,
-            };
-            if differs {
-                tracing::warn!(
-                    target: "clip",
-                    "ANIM_STALE id={:#x} slot {slot}: coordinator={} book={}",
-                    actor.world_id,
-                    live.map_or("-".to_string(), |id| id.as_str().to_string()),
-                    book.map_or("-".to_string(), |(id, battle)| format!("{}/b{battle}", id.as_str())),
-                );
-            }
-        }
-    }
+    trace_stale_layers(
+        actor.world_id,
+        coordinator,
+        registered_slots,
+        pending_idle_registrations,
+    );
 
     *last_clip = matches
         .iter()
@@ -4928,6 +4509,42 @@ fn advance_actor_pose(
             "hold-probe"
         );
     }
+}
+
+/// Samples the coordinator's layers and composes, aims and settles the native pose.
+fn compose_native_pose(
+    actor: &mut FfxiRenderActor,
+    selection: &MotionSelection,
+    elapsed_frames: f32,
+    look_state: crate::look_at_gates::LookState,
+    look: Option<LookAtInput>,
+    mount: Option<MountAttach>,
+) {
+    let FfxiRenderActor {
+        skeleton,
+        coordinator,
+        inputs,
+        facing_dir,
+        scale,
+        registered_slots,
+        head_look,
+        event_head_look,
+        locked_on,
+        skeleton_authority,
+        wire_animation,
+        world_pose,
+        pose_work,
+        pose_policy,
+        pose_scratch,
+        weapon_handles,
+        weapon_holds,
+        ..
+    } = actor;
+    let &MotionSelection {
+        id: selected_id,
+        tier: selected_tier,
+        ..
+    } = selection;
 
     // Sample into retail's per-bone records before composing: every record is rebuilt from the live
     // layers this frame and a bone no layer keys falls back to its bind data, exactly as xim composes
@@ -5082,7 +4699,10 @@ fn advance_prepared_actor_pose(
     });
     actor.last_clip = last.map(|node| node.clip);
     actor.last_frame = last.map_or(0.0, |node| node.key_clock);
-    actor.current_clip = last.map(|node| (node.clip, false));
+    // Under the baseline producer the selection names the pose; the queue's last node does not.
+    if actor.motion_producer != crate::actor_pose::MotionProducer::Baseline {
+        actor.current_clip = last.map(|node| (node.clip, false));
+    }
     let handles: Vec<_> = actor
         .weapon_handles
         .iter()
@@ -5780,8 +5400,8 @@ mod head_look_tests {
 
     #[test]
     fn live_look_gates_use_the_self_status_channel() {
+        use crate::test_support::SELF_ID;
         use ffxi_proto::decode::animation;
-        const SELF_ID: u32 = 11;
         const REMOTE_ID: u32 = 12;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
         let mut app = App::new();
@@ -7185,6 +6805,7 @@ pub fn tick_live_ffxi_actors(
     let time = &context.time;
     let policy = context.policy();
     let role_admission = context.role_admission();
+    let producer = context.producer();
     let publication = context.publication();
     let pose_gate = context.pose_gate();
 
@@ -7689,6 +7310,7 @@ pub fn tick_live_ffxi_actors(
                 return;
             }
             actor.set_pose_policy(policy);
+            actor.apply_motion_producer(producer);
             actor.prepared_publication = publication;
             let is_self = Some(world_id) == self_id;
             if zone_changed {
@@ -13718,7 +13340,9 @@ mod pose_resolution_tests {
         }
     }
 
-    fn synth_death_routine(stages: &[(&[u8; 4], u16, u32)]) -> HashMap<DatId, Scheduler> {
+    pub(super) fn synth_death_routine(
+        stages: &[(&[u8; 4], u16, u32)],
+    ) -> HashMap<DatId, Scheduler> {
         use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
         let name = *b"dead";
         let mut out = HashMap::new();
@@ -16741,6 +16365,38 @@ mod pose_resolution_tests {
         assert_eq!(loops[120], Some(2));
     }
 
+    /// The fitted rate reproduces the reference emote rates from the Hume male emote stages
+    /// (docs/emote-motion-routine-observations-20261215-implement-e684-w37.json `paired_check`).
+    /// Each case is the clip's frame count and key-frame duration, the stage duration, and the
+    /// rate the reference trace reports.
+    #[test]
+    fn fitted_loop_rate_matches_the_recorded_emote_rates() {
+        let clip = |num_frames, key_frame_duration| SkeletonAnimation {
+            id: DatId::from_str("pok0"),
+            num_joints: 0,
+            num_frames,
+            key_frame_duration,
+            key_frame_sets: HashMap::new(),
+            channel_markers: HashMap::new(),
+        };
+        for (emote, num_frames, key_frame_duration, stage, rate) in [
+            ("/doubt pok?", 39, 0.5, 110.0, 1.3818),
+            ("/poke pok?", 39, 0.5, 152.0, 1.0),
+            ("/huh why?", 41, 0.5, 152.0, 1.0526),
+            ("/sulk sig?", 41, 0.5, 180.0, 0.8889),
+            ("/shocked sur?", 36, 0.5, 140.0, 1.0),
+            ("/hurray ye6?", 56, 0.4, 274.0, 1.0036),
+        ] {
+            let fitted = fitted_loop_rate(&clip(num_frames, key_frame_duration), stage)
+                .unwrap_or_else(|| panic!("{emote}: a positive stage has a rate"));
+            assert!(
+                (fitted - rate).abs() < 5e-4,
+                "{emote}: fitted {fitted}, reference {rate}"
+            );
+        }
+        assert_eq!(fitted_loop_rate(&clip(39, 0.5), 0.0), None);
+    }
+
     /// An item Motion stage with no authored duration keeps natural playback.
     #[test]
     fn item_motion_without_a_duration_keeps_natural_length() {
@@ -17721,6 +17377,14 @@ mod actor_dat_root_tests {
 mod prepared_motion_tests;
 
 #[cfg(test)]
+#[path = "ffxi_actor_render/motion_producer_tests.rs"]
+mod motion_producer_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/baseline_motion_tests.rs"]
+mod baseline_motion_tests;
+
+#[cfg(test)]
 #[path = "ffxi_actor_render/pose_graph_tests.rs"]
 mod pose_graph_tests;
 
@@ -17730,7 +17394,19 @@ mod event_motion_tests;
 
 #[path = "ffxi_actor_render/motion_playback.rs"]
 mod motion_playback;
+#[path = "ffxi_actor_render/motion_selection.rs"]
+mod motion_selection;
+use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};
+#[path = "ffxi_actor_render/baseline_motion.rs"]
+mod baseline_motion;
+use baseline_motion::request_baseline_motion;
+#[path = "ffxi_actor_render/native_layers.rs"]
+mod native_layers;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
+use native_layers::{
+    register_idle_layers, register_presentation_locomotion, register_selected_layers,
+    trace_stale_layers, NativeLayers,
+};
 
 #[cfg(test)]
 mod role_admission_tests;

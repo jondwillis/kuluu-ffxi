@@ -1,0 +1,155 @@
+{
+ "title": "Emote id to motion file and routine for /doubt, /sulk, /huh, /shocked, /slap and /hurray (weapon-keyed), reference own view (implement-e684-w37)",
+ "date": "2026-12-15",
+ "bead": "kuluu-next-1yjl.33",
+ "identities": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline, host MacBookPro",
+  "server": "shared trial server, account svref1111 (Surveyref, Hume male, WAR 99 for the weapon cases, RDM 99 otherwise), zone 100"
+ },
+ "method": "Untargeted '/<emote> motion' from the reference. scripts/motion_trace.py reference install --ids 0, then read --clear after each emote: body clip names, rate and extent per skeleton slot. Routines read from the Hume male emote DATs: the race base is file 10056 (FFXiMain.dll emote base table), file N is base + N, each file holds routines em00..em07, and each motion stage names a 4-character clip and a length. For /hurray the main-hand weapon was swapped with /equip and its Info chunk (kind 0x45) byte 3, the weapon motion index, was read from its model file.",
+ "routines": {
+  "doubt 34": "file 2 em03: pok0/pok1, stage length 110, rate 1.38, about 2.05 s (the same file as /poke 16, which plays em02, length 152)",
+  "sulk 35": "file 2 em05: sig, the /sigh 19 routine",
+  "huh 37": "file 3 em00: why, the /amazed 22 routine",
+  "shocked 38": "file 2 em07: sur, the /surprised 21 routine, about 2.5 s",
+  "slap 17": "no body clip, targeted or untargeted; only the eye blink runs",
+  "hurray 43": "file 9 (ye clips), about 5.1 s, routine keyed by the main-hand weapon motion index"
+ },
+ "hurray_by_main_weapon_motion_index": {
+  "no main weapon": "em06",
+  "0 (Bronze Axe, Willow Wand)": "em01",
+  "1 (Bronze Sword)": "em00",
+  "2 (Cesti)": "em03",
+  "3 (Bronze Dagger)": "em00",
+  "4 (Judge's Sword)": "em00",
+  "5 (Butterfly Axe, Bronze Zaghnal, Ash Staff)": "em05",
+  "6 (Wooden Katana)": "em00",
+  "8 (Harpoon)": "em05",
+  "10 (Ethereal Katana, model file 8392)": "em02",
+  "unobserved": "em04 was never played; motion index 7, 9 and 11 or more were not seen"
+ },
+ "kuluu_before": "doubt played file 4 em04 and sulk file 4 em05 (both empty, no motion); huh played file 4 em07 and hurray file 8 em00 (both crouch); shocked had no routine; slap played file 2 em03 (the doubt arm raise).",
+ "paired_check": {
+  "date": "2026-12-15",
+  "host": "MacBookPro",
+  "server": "xi-trial zone 100",
+  "identities": {
+   "reference": "xi-on-anything 4cb22de baseline profile",
+   "game": "30261102_0",
+   "kuluu": "branch implement-e684-w37 (commit 823cca2a9 plus the look-model-0 change), baseline profile"
+  },
+  "fixture": "Surveyref (reference, entity 9) and Surveynat (Kuluu, entity 10), both Hume male RDM 99/BLM 49, 3 yalms apart, facing each other; untargeted emotes",
+  "method": "Each client performs each emote in turn; both clients trace the performer with scripts/motion_trace.py. Kuluu frames and extents are in half-frames.",
+  "trace_files": "build/implement-e684-w37/pair/<tracer>-<performer>-<emote>.json in worktree implement-e684-w37 (not in Git)",
+  "results": {
+   "doubt": {
+    "reference": "pok0/pok1, 2.05 s (rate 1.38)",
+    "kuluu_own_and_observer": "pok0/pok1, 2.47 s"
+   },
+   "shocked": {
+    "reference": "sur0/sur1, 2.54 s",
+    "kuluu_own_and_observer": "sur0/sur1, 2.27 s"
+   },
+   "sulk": {
+    "reference": "sig0/sig1, 3.25 s (rate 0.89)",
+    "kuluu_own_and_observer": "sig0/sig1, 2.95 s"
+   },
+   "huh": {
+    "reference": "why0/why1, 2.74 s (rate 1.05)",
+    "kuluu_own_and_observer": "why0/why1, 2.61 s"
+   },
+   "hurray_unarmed": {
+    "reference": "ye60/ye61, 5.1 s",
+    "kuluu_own_and_observer": "ye60/ye61, 4.46 s"
+   },
+   "hurray_bronze_dagger": {
+    "reference": "ye00/ye01, 5.11 s",
+    "kuluu_observer": "ye00/ye01, 4.54 s"
+   },
+   "slap_untargeted": {
+    "reference": "no body clip",
+    "kuluu_own_and_observer": "no body clip"
+   },
+   "poke_control": {
+    "reference": "pok0/pok1, 2.74 s (rate 1.0)",
+    "kuluu_own_and_observer": "pok0/pok1, 2.47 s"
+   }
+  },
+  "look_main_model_0": "Look main model 0 (bare hand) resolves to a model file whose Info chunk names weapon motion index 10, but the reference plays the unarmed /hurray routine em06 (ye6) for it, in both own and observer views. Kuluu now treats look main model 0 as unarmed. A first Kuluu build without that rule played ye2.",
+  "stale_look_fixture": "Surveyref's look main was a stale 21 (hand-to-hand model, motion index 2) with an empty main slot; equipping and unequipping a Bronze Dagger reset it to 0.",
+  "residual": "Kuluu ignores the routine stage-length play rate (doubt 1.38, huh 1.05, sulk 0.89) and the clip durations differ by 10 to 20 percent, including the matched /poke control. Follow-up: kuluu-next-1yjl.82."
+ },
+ "kuluu_retime_w41": {
+  "bead": "kuluu-next-1yjl.82",
+  "date": "2026-12-15",
+  "host": "MacBookPro",
+  "identity": {
+   "kuluu": "branch implement-e684-w41 commit 7790d263a, target/debug/kuluu sha256 e04df13b, baseline menu profile, minimal-ui graphics at 30 FPS",
+   "game": "30261102_0",
+   "server": "shared trial server, Surveynat (Kuluu, entity 10, Hume male RDM 99) in zone 230"
+  },
+  "rule": "Each emote Motion stage plays its clip at rate = ((num_frames - 1) / key_frame_duration) / (stage_duration / 2): one loop fills the stage. All six paired_check reference rates follow it.",
+  "method": "Kuluu performs each untargeted emote ('/<emote> motion'); scripts/motion_trace.py traces entity 10. Rate is the least-squares slope of the slot-0 clip frame against wall time, divided by 30. Traces: build/implement-e684-w41/chk/kul-<emote>.json in worktree implement-e684-w41 (not in Git).",
+  "results": {
+   "columns": [
+    "emote",
+    "clip",
+    "kuluu_rate",
+    "reference_rate",
+    "kuluu_clip_play_s",
+    "reference_layer_s"
+   ],
+   "rows": [
+    [
+     "doubt",
+     "pok0",
+     "1.385 (second run; first 1.416)",
+     "1.3818",
+     "1.83",
+     "2.05"
+    ],
+    [
+     "huh",
+     "why0",
+     "1.0525",
+     "1.0526",
+     "2.53",
+     "2.74"
+    ],
+    [
+     "sulk",
+     "sig0",
+     "0.8893",
+     "0.8889",
+     "3.00",
+     "3.25"
+    ],
+    [
+     "hurray unarmed",
+     "ye60",
+     "1.0038",
+     "1.0036",
+     "4.57",
+     "5.10"
+    ],
+    [
+     "poke control",
+     "pok0",
+     "0.9999",
+     "1.0",
+     "2.53",
+     "2.74"
+    ],
+    [
+     "shocked",
+     "sur0",
+     "1.0008",
+     "1.0",
+     "2.33",
+     "2.53"
+    ]
+   ]
+  },
+  "note": "Reference layer time includes the finished clip held for transition_out / 2 frames (5 frames; ye6 12 frames) at 29.25 fps; Kuluu blends idle in at the clip end. Clip play time therefore compares as reference_layer_s minus that hold: doubt 55 + 5 frames, sulk 90 + 5, hurray 137 + 12."
+ }
+}

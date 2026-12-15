@@ -147,6 +147,7 @@ pub use kuluu_snapshot::speed::{
 };
 
 pub use kuluu_snapshot::ActorRelation;
+pub use kuluu_snapshot::BattleResultTag;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
@@ -279,6 +280,10 @@ pub struct ChatLine {
     /// The actor relation of a third-party hit or miss line.
     #[serde(default)]
     pub relation: Option<ActorRelation>,
+
+    /// The 0x028 action and result a battle-log line reports.
+    #[serde(default)]
+    pub result: Option<BattleResultTag>,
 }
 
 /// Whether the local player has acted on a pool item
@@ -922,6 +927,9 @@ pub struct SessionState {
     #[serde(default)]
     pub party_member_list: PartyMemberList,
     pub linkshell_roster: LinkshellRoster,
+    /// A `/lsmes` request awaits its s2c 0x0CC answer. Other 0x0CC packets print nothing.
+    #[serde(skip)]
+    pub linkshell_message_wanted: bool,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
     pub player_search: PlayerSearch,
@@ -2446,6 +2454,8 @@ impl SessionState {
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyGroupId { .. }
             | AgentEvent::PartyMemberListRequested
+            | AgentEvent::LinkshellMessageRequested
+            | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
             AgentEvent::TradeRequested { .. }
@@ -3054,6 +3064,14 @@ pub enum AgentEvent {
     /// vendor/server/src/map/packets/s2c/0x0dd_group_list.cpp) packets.
     PartyTableReset {
         members: Vec<ffxi_proto::decode::GroupTblEntry>,
+    },
+
+    /// A `/lsmes` request left the client; the next linkshell message prints.
+    LinkshellMessageRequested,
+
+    /// s2c 0x0CC: the linkshell message. It prints only after a request.
+    LinkshellMessage {
+        message: ffxi_proto::decode::LinkshellMessage,
     },
 
     /// A Member List request left the client. Rows of an earlier request no
@@ -4432,6 +4450,19 @@ pub enum AgentCommand {
         second: bool,
     },
 
+    /// Ask for the message of the shell at inventory `index`, equipped as No.1
+    /// (c2s 0x0E1). The reply prints as the `/lsmes` lines.
+    LinkshellMessage {
+        index: u8,
+    },
+
+    /// Store `text` as the message of the shell at inventory `index`,
+    /// equipped as No.1 (c2s 0x0E2). The reply prints as the `/lsmes` lines.
+    LinkshellSetMessage {
+        index: u8,
+        text: String,
+    },
+
     /// Give the named member of the No.1 linkshell a new item kind (c2s 0x077).
     /// The server answers the target only; the sender gets nothing back.
     LinkshellSetRank {
@@ -5064,11 +5095,47 @@ impl ActionKind {
         }
     }
 
+    /// Casting Time gauge length for a spell, in milliseconds.
+    ///
+    /// The spell record's cast time is a scalar of 250 ms steps. The reference
+    /// gauge spends 20 budget units per step at about 58.4 units per second
+    /// (2 units per 34.2 ms frame), so it runs longer than the record's time:
+    /// Stoneskin fills in 9.6 s and Cure IV in 3.4 s.
     fn spell_cast_ms(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
+        self.record_cast_ms_of(spell_id, dat_cast_ms)
+            .map(gauge_ms_for_cast_ms)
+    }
+
+    /// The spell record's cast time, before the gauge rate applies.
+    pub fn record_cast_ms(&self, dat_cast_ms: Option<u32>) -> Option<u32> {
+        match self {
+            ActionKind::CastMagic { spell_id, .. } => {
+                self.record_cast_ms_of(*spell_id, dat_cast_ms)
+            }
+            _ => None,
+        }
+    }
+
+    fn record_cast_ms_of(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
     }
+}
+
+/// Spell record cast time scalar step.
+const CAST_SCALAR_STEP_MS: u64 = 250;
+/// Gauge budget units per scalar step (docs/spell-preparation-budget-observations.json).
+const GAUGE_UNITS_PER_SCALAR: u64 = 20;
+/// Units the reference drains per frame at its capped clock.
+const GAUGE_UNITS_PER_FRAME: u64 = 2;
+/// Reference frame interval in microseconds (about 29.2 frames per second).
+const GAUGE_FRAME_US: u64 = 34_200;
+
+/// Gauge milliseconds for a record cast time: budget units divided by the drain per frame.
+fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
+    let units = u64::from(cast_ms) * GAUGE_UNITS_PER_SCALAR / CAST_SCALAR_STEP_MS;
+    (units * GAUGE_FRAME_US / GAUGE_UNITS_PER_FRAME / 1000) as u32
 }
 
 /// Client-side animation lock for instant actions (job abilities, weapon skills,

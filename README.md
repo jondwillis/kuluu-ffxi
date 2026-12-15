@@ -4,6 +4,36 @@ A modern FFXI client based on the existing Kuluu application.
 The pinned `xi-on-anything` reference supports observation and comparison.
 Application behavior still requires verification against that reference.
 
+> [!IMPORTANT]
+> Kuluu is a new client, written from scratch, mostly by AI agents.
+> It is not Square Enix's code. It contains no translated game code.
+> During development, it depends on [XI on Anything](https://github.com/ff-on-anything/xi-on-anything), which takes the opposite approach.
+> XI on Anything runs Square Enix's own client: the exact code from your install, translated to run on new hardware.
+> Kuluu uses that faithful client as its measuring stick.
+> It is a convenient reference, because it runs the original client on many platforms.
+> Agents observe it, record what it does, and rebuild each feature in Kuluu.
+> Each feature is then compared side by side against the reference.
+> The target is about 0.9 similarity for every client feature.
+> The remainder is room for a remaster, such as scalable UI and owned art.
+>
+> The result is an open-source client with a repeatable verification process.
+> It keeps many advantages of XI on Anything, but it can be easier to customize.
+> It balances compatibility with the original client against modern design.
+
+## Loop engineering
+
+This project is an exercise in ADLC and loop engineering.
+See [Principles of Loop Engineering](https://jonathannen.com/principles-of-loop-engineering/).
+Two principles from it guide the project:
+
+- **Goal clarity.** Agents work in loops, and each loop has one measurable goal. The project goal is that every row of the feature census matches the reference.
+  A survey loop compares Kuluu with the reference and records differences.
+  An implement loop fixes the differences and hands each fix back for a paired re-trial.
+- **The codebase is the harness.** Skills, hooks, scripts, goal prompts, and [Beads](https://github.com/gastownhall/beads) tasks live in this repository.
+  Claude Code, Codex, and pi follow the same rules. A harness improvement helps every later session.
+
+The [north star in `AGENTS.md`](AGENTS.md#north-star) states the goal and principles that the skills in `.agents/skills/` apply.
+
 ## Native client
 
 ```sh

@@ -54,6 +54,7 @@ DEFAULT_TIERS = [
 ]
 SHARED_TIER = 'kuluu'
 PUBLISH_REFUSED = {'network'}  # holds login credentials
+CREDENTIAL_FILE = re.compile(r'(creds|credentials)[^/]*\.json$', re.I)  # a worker's private login file
 IDLE_HOURS = 48
 MIN_BYTES = 64 << 20
 # Worker actors are `<session>-wN` or `<session>-rN`. Each name belongs to one worker, so nothing writes there again.
@@ -743,6 +744,9 @@ def publish(name, *, replace=False):
     source = ARTIFACTS / name
     if source.is_symlink() or not source.is_dir():
         fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
+    private = sorted(str(path.relative_to(source)) for path in source.rglob('*') if CREDENTIAL_FILE.search(path.name))
+    if private:
+        fail(f'{name}: holds login files; remove them, then publish: {", ".join(private[:5])}')
     # Publishing copies and keeps the local directory, so the publishing worker's own leases do not block it.
     leased = lease_conflict(name, os.environ.get('BEADS_ACTOR'))
     if leased:

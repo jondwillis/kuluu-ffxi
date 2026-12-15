@@ -120,7 +120,10 @@ pub(super) fn decode_battle_message(
             tar_id,
             self_id,
             party,
-            entity_kind(cas_id, kind_cache),
+            battle_log_mode::ActorKinds {
+                caster: entity_kind(cas_id, kind_cache),
+                target: entity_kind(tar_id, kind_cache),
+            },
         );
     }
     lines
@@ -207,6 +210,7 @@ pub(super) fn decode_battle_message_lines(
             text,
             server_ts: 0,
             relation: None,
+            result: None,
         }];
     }
 
@@ -258,6 +262,7 @@ pub(super) fn decode_battle_message_lines(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }]
 }
 
@@ -461,6 +466,9 @@ pub(super) fn decode_battle2_action(
 
     let cas_name = name_for_id(actor_id, name_cache);
     let cas_articleless = battle_name_is_articleless(actor_id, &cas_name, kind_cache);
+    // A start packet's line prints on arrival, so only a finish is tagged for the viewer's hold.
+    let action = (!is_start_category(cmd_no)).then(next_battle_action);
+    let mut result_index: u8 = 0;
 
     for _t in 0..trg_sum.min(15) {
         let Some(target_id) = br.read(32) else {
@@ -547,14 +555,37 @@ pub(super) fn decode_battle2_action(
                     target_id as u32,
                     self_id,
                     party,
-                    entity_kind(actor_id, kind_cache),
+                    battle_log_mode::ActorKinds {
+                        caster: entity_kind(actor_id, kind_cache),
+                        target: entity_kind(target_id as u32, kind_cache),
+                    },
                 );
+                battle_log_mode::join_own_damage_entry(&mut lines, num);
+                if let Some(action) = action {
+                    let tag = crate::state::BattleResultTag {
+                        actor_id,
+                        target_id: target_id as u32,
+                        action,
+                        action_kind: cmd_no,
+                        index: result_index,
+                    };
+                    for line in &mut lines {
+                        line.result = Some(tag);
+                    }
+                }
                 out.extend(lines);
             }
+            result_index = result_index.saturating_add(1);
         }
     }
 
     out
+}
+
+/// A new number for each tagged 0x028, so the viewer tells two packets of one actor apart.
+fn next_battle_action() -> u32 {
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 pub(super) fn is_start_category(cmd_no: u8) -> bool {
@@ -728,6 +759,7 @@ pub(super) fn build_battle2_line(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }]
 }
 
@@ -774,6 +806,7 @@ pub(super) fn trust_party_lines(
         text: format!("({speaker}) {line}"),
         server_ts: 0,
         relation: None,
+        result: None,
     }]
 }
 
@@ -842,6 +875,7 @@ pub(super) fn compose_mes_basic(
                 text: spans.iter().map(|s| s.text.as_str()).collect(),
                 server_ts: 0,
                 relation: None,
+                result: None,
             })
             .collect(),
     )
@@ -854,7 +888,7 @@ pub(super) fn mes_basic_resource_name(
 ) -> String {
     match kind {
         sysmes::MesBasicResource::CombatSkill => tables
-            .check_phrase(id)
+            .combat_skill_name(id)
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
@@ -896,8 +930,8 @@ pub(crate) struct MesBasicTables {
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
-    /// The install's combat-skill name table, whose upper entries are the
-    /// `/check` difficulty phrases.
+    /// The install's combat-skill name table: the lower-case skill names the
+    /// skill-up lines print, then the `/check` difficulty phrases.
     skill_names: Option<sysmes::SkillNameDat>,
     /// The install's monster TP move names, for action ids from 256.
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
@@ -962,10 +996,11 @@ impl MesBasicTables {
         self.mob_skill_names.as_ref()?.name(id)
     }
 
-    /// The `/check` difficulty phrase the combat-skill tag names for ids
-    /// 64..=71, from the install table.
-    pub(super) fn check_phrase(&self, id: u32) -> Option<String> {
-        self.skill_names.as_ref()?.check_phrase(id as usize)
+    /// What the combat-skill tag names for `id` in the install table: a
+    /// skill's lower-case name ("hand-to-hand"), or for ids 64..=71 a `/check`
+    /// difficulty phrase.
+    pub(super) fn combat_skill_name(&self, id: u32) -> Option<String> {
+        self.skill_names.as_ref()?.name(id as usize)
     }
 
     /// A status effect's noun form ("stun") from the install table.
@@ -1185,6 +1220,7 @@ pub(super) fn decode_std_message_examine(
         text: format!("{name} examines you."),
         server_ts: 0,
         relation: None,
+        result: None,
     })
 }
 
@@ -1217,6 +1253,7 @@ pub(super) fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
         text: format!("{name} begins to browse the merchandise in your bazaar."),
         server_ts: 0,
         relation: None,
+        result: None,
     })
 }
 
@@ -1567,6 +1604,7 @@ pub(super) fn emote_chat_line(
         text,
         server_ts: 0,
         relation: None,
+        result: None,
     }
 }
 
