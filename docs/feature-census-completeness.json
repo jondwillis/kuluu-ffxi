@@ -40,18 +40,17 @@
       ],
       "command_group_rule": "A command group has a family lead when a scorecard row exercises one of its spellings; every group has one since /? was scored and promoted to observed (2026-12-08).",
       "completion_steps": {
-        "date": "2026-12-08",
+        "date": "2026-12-15",
         "source": "docs/feature-census.md Completion audit steps 1-6",
         "done": {
           "1": "Every surface records its source build, language and enumeration method.",
           "2": "Every candidate has one disposition; none remain unresolved. 92 gap candidates whose linked gaps are scored with no unpaired branch became observed (survey-131d-w388).",
-          "5": "Two-direction reconciliation of menu, command, settings, input, data and event entry points (survey-131d-w388); see the audit `reconciliation` record."
+          "5": "Two-direction reconciliation of menu, command, settings, input, data and event entry points (survey-131d-w388); see the audit `reconciliation` record.",
+          "3": "Measured 2026-12-15 (python3 scripts/census_audit_gates.py --gate 3): 0 open census gaps, 0 dangling residual_of links, 0 scored states with an unlinked branch (f6s0.83.1, f6s0.83.2).",
+          "4": "Measured 2026-12-15 (--gate 4): 0 rows with no identity (f6s0.83.3); 1 October row, MNK1 Job Traits in menus-level-2 (f6s0.83.4-6 re-observed the rest); 0 September-only layout witnesses. The t20 and t21 November witnesses were miscounted as September by a substring match on t2, fixed 2026-12-15.",
+          "6": "Measured 2026-12-15 (--gate 6): 13 gap candidates, each linking a missing or retail-only gap; re-read queue empty (f6s0.83.10). Closure argument: f6s0.83.11."
         },
-        "remaining": {
-          "3": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 3): 15 open census gaps, 68 residual_of links that resolve to no gap (kuluu-next-f6s0.83.1) and 62 scored states that name a branch with no linked residual gap (f6s0.83.2).",
-          "4": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 4): 271 scorecard rows have no identity; 265 of them cite game 30261102_0 (f6s0.83.3). 315 rows are October-only (f6s0.83.4-6, kuluu-next-g7j8.3). 0 layout names have only September witnesses (f6s0.83.7 rebound 6, f6s0.83.9 rebound 10, and the last 4 (guide01, itmsortw, mnstorag, evitem01) paired on the November reference in feature-census-layout-witnesses-t6.json). The 17 retail-only gaps need retail captures.",
-          "6": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 6): 73 audit candidates stay gap; 50 of them link only resolved gaps and need a re-read (f6s0.83.10). The c2s 0x0C6 gap is now scored. The closure argument is f6s0.83.11."
-        }
+        "remaining": {}
       }
     }
   },
@@ -273,10 +272,10 @@
   "completion_gates": [
     "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
     "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers twelve surfaces (1,836 candidates); none remain unresolved (2026-12-08). 73 candidates stay gap: each links an open, alias or retail-only census gap, or a scored gap whose state names an unpaired branch. Absence of a root-menu link is not absence of a feature.",
-    "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 3 counts 15 open gaps, 68 dangling residual_of links and 62 scored states with an unlinked branch (kuluu-next-f6s0.83).",
-    "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 4 counts 271 rows with no identity, 315 October-only rows and 0 September-only layout witnesses (kuluu-next-f6s0.83).",
+    "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels. Done 2026-12-15: python3 scripts/census_audit_gates.py --gate 3 counts 0 open gaps, 0 dangling residual_of links and 0 scored states with an unlinked branch (kuluu-next-f6s0.83).",
+    "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay. Done 2026-12-15: python3 scripts/census_audit_gates.py --gate 4 counts 0 rows with no identity, 0 September-only layout witnesses and 1 October row (menus-level-2 MNK1 Job Traits, re-observed under kuluu-next-f6s0.101) (kuluu-next-f6s0.83).",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
-    "The closure_argument records the bounded enumeration and outstanding branches. Complete the layout witness and paired census checks before declaring the discovery audit complete."
+    "The closure_argument records the bounded enumeration and outstanding branches. Complete the layout witness and paired census checks before declaring the discovery audit complete. Done 2026-12-15: --gate 6 counts 13 gap candidates, each linking a missing or retail-only gap, and an empty re-read queue; --gate layouts counts 0 unwitnessed alias, observed or shared names (168 excluded, 5 gap)."
   ],
   "small_queue_policy": "Prioritize evidence that unblocks existing player workflows. Avoid separate speculative tasks for every layout, command alias or expansion label. Current Conquest and combat-menu handoffs take precedence over opening another live batch.",
   "direct_observation_summary": {
