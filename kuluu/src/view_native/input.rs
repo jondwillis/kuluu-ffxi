@@ -88,11 +88,9 @@ pub struct PadEdges {
 
 #[derive(Resource, Default)]
 pub struct DispatchLocals {
-    /// Latched world-space run direction for a pure W/S run: (forward sign,
-    /// facing yaw), sampled from the camera frame when the key state changes
-    /// and held fixed afterwards, so the camera swinging round behind the body
-    /// never drags the run direction with it. A held Q/E turns it; it is kept
-    /// unquantized so the per-tick turn is not rounded to whole heading units.
+    /// Run direction while Q/E turns a chase-camera run: (forward sign, yaw). It starts at the live
+    /// camera direction and ends when no turn key is held. It is kept unquantized so the per-tick
+    /// turn is not rounded to whole heading units.
     pub steer_latch: Option<(i32, f32)>,
     /// Rising-edge memory for pad stick just_pressed emulation.
     pub pad_edges: PadEdges,
@@ -639,6 +637,32 @@ fn camera_relative_motion_yaw(yaw: f32, pitch: f32, forward: f32, steer: f32) ->
     let x = -yaw.sin() * forward + yaw.cos() * pitch.cos() * steer;
     let z = -yaw.cos() * pitch.cos() * forward - yaw.sin() * steer;
     (-x).atan2(-z)
+}
+
+/// Returns this tick's chase-camera run direction and the Q/E latch to keep.
+///
+/// The pinned reference re-reads the live camera every frame for a held run, so a camera that swings
+/// behind a sliding body turns the run with it (reference observation:
+/// `testdata/chase_run_request.json`). A held Q/E turns the run from a latch that starts at the live
+/// camera direction; the latch ends when no turn key is held.
+fn chase_run_yaw(
+    latch: Option<(i32, f32)>,
+    yaw: f32,
+    pitch: f32,
+    forward: f32,
+    steer: f32,
+    turn: f32,
+) -> (f32, Option<(i32, f32)>) {
+    let live = camera_relative_motion_yaw(yaw, pitch, forward, steer);
+    if turn == 0.0 {
+        return (live, None);
+    }
+    let sign = if forward > 0.0 { 1 } else { -1 };
+    let base = match latch {
+        Some((latched_sign, latched_yaw)) if latched_sign == sign => latched_yaw,
+        _ => live,
+    };
+    (base + turn, Some((sign, base + turn)))
 }
 
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
@@ -2246,30 +2270,11 @@ pub fn dispatch_movement_system(
     let mut turn_dx: f32 = 0.0;
     let mut turn_dy: f32 = 0.0;
     if steer_in_chase {
-        // A pure W/S run keeps its latched run direction and a held Q/E turns
-        // it, the camera owing the same turn; a held A/D or a deliberate camera
-        // pan re-aims the run in the live camera frame.
-        let pf_sign = if pf > 0.0 { 1 } else { -1 };
-        let latched = match locals.steer_latch {
-            Some((f, yaw)) if f == pf_sign => Some(yaw),
-            _ => None,
-        };
-        let motion_yaw = if qe != 0.0 {
-            let yaw = latched
-                .unwrap_or_else(|| camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps))
-                + qe;
-            locals.steer_latch = Some((pf_sign, yaw));
-            chase.turn_owed += qe;
-            yaw
-        } else if ps != 0.0 || camera_panning {
-            camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps)
-        } else {
-            latched.unwrap_or_else(|| {
-                let yaw = camera_relative_motion_yaw(chase.yaw, chase.pitch, pf_sign as f32, 0.0);
-                locals.steer_latch = Some((pf_sign, yaw));
-                yaw
-            })
-        };
+        // A held Q/E turns the run, and the camera owes the same turn.
+        let (motion_yaw, latch) =
+            chase_run_yaw(locals.steer_latch, chase.yaw, chase.pitch, pf, ps, qe);
+        locals.steer_latch = latch;
+        chase.turn_owed += qe;
 
         if raw_step > 0.0 {
             // Packet headings are quantized; displacement retains the observed continuous basis.
@@ -7004,6 +7009,47 @@ mod tests {
             let error = wrap_signed_pi(heading - sample.heading).abs();
             assert!(error.to_degrees() < 0.05, "sample {index}: {error}");
         }
+    }
+
+    /// Reference held runs whose camera swings during the run: an oblique wall slide and a run
+    /// toward the camera. Each frame's request follows that frame's camera, so a run direction
+    /// latched at the start would miss the slide by up to 10 heading units.
+    #[test]
+    fn a_held_run_follows_the_live_camera_like_the_reference_request() {
+        #[derive(serde::Deserialize)]
+        struct Trial {
+            source: String,
+            forward: f32,
+            frames: Vec<[f32; 3]>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Fixture {
+            trials: Vec<Trial>,
+        }
+        let fixture: Fixture =
+            serde_json::from_str(include_str!("testdata/chase_run_request.json")).unwrap();
+        for trial in fixture.trials {
+            let mut latch = None;
+            for (index, [camera, pitch, request]) in trial.frames.into_iter().enumerate() {
+                let chase_yaw = -camera - std::f32::consts::FRAC_PI_2;
+                let (yaw, kept) = chase_run_yaw(latch, chase_yaw, pitch, trial.forward, 0.0, 0.0);
+                latch = kept;
+                let heading = -yaw - std::f32::consts::FRAC_PI_2;
+                let error = wrap_signed_pi(heading - request).abs();
+                assert!(error < 0.012, "{} frame {index}: {error}", trial.source);
+            }
+        }
+    }
+
+    #[test]
+    fn a_turn_key_turns_the_run_from_its_start_and_its_release_returns_to_the_camera() {
+        let (first, latch) = chase_run_yaw(None, 0.5, 0.0, 1.0, 0.0, 0.02);
+        assert!((first - 0.52).abs() < 1e-6);
+        let (second, latch) = chase_run_yaw(latch, 0.9, 0.0, 1.0, 0.0, 0.02);
+        assert!((second - 0.54).abs() < 1e-6);
+        let (released, latch) = chase_run_yaw(latch, 0.9, 0.0, 1.0, 0.0, 0.0);
+        assert!((released - 0.9).abs() < 1e-6);
+        assert_eq!(latch, None);
     }
 
     #[test]

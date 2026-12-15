@@ -168,8 +168,8 @@
    "scenario": "Port San d’Oria flat wall: sustained head-on contact and rendered facing",
    "status": "matched",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9",
-   "reason": "Both alternate through comparable head-on contact positions and hold the body toward the wall. The corrected Kuluu build held facing across five runs. Release-phase turns, the Mog House corner and the long-wall and fountain fixtures remain outside this verdict.",
+   "evidence": "artifacts/0cy9-wall-c9e1/{comparison,headon-five-runs}.json and {ref4,nat-after}/headon.png; identities in kuluu-next-0cy.9; artifacts/0cy9-w19/kul-headon.txt (Kuluu 5ad963ffb, 5 runs, 2026-12-15)",
+   "reason": "Both alternate through comparable head-on contact positions and hold the body toward the wall. The corrected Kuluu build held facing across five runs. Release-phase turns, the Mog House corner and the long-wall and fountain fixtures remain outside this verdict. The 2026-12-15 rerun held 0 through five contacts; one release at the back phase then turned to -71.5 (1/256 turn), which both stored reference releases avoid.",
    "identity": "november"
   },
   {
@@ -431,12 +431,20 @@
   {
    "family": "movement",
    "scenario": "Port San d’Oria flat wall: oblique contact (rot 215) slide heading held after the slide",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.9",
-   "evidence": "docs/landed-checks-0cy9-zdd3217-paired-observations-20261202.json",
+   "evidence": "artifacts/0cy9-w19/{ref-obl2,kul-oblique4}.txt and chase_run_request fixture (reference pin 4cb22de, Kuluu 49b9ee132, local server, 2026-12-15)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both slide to the same side with similar peak (ref -63.5, Kuluu -66.8 in 1/256 turn); the reference rests holding the slid heading (-49.5) while Kuluu relaxes to its free heading (-38.8). One run per client."
+   "reason": "Both slide to the same side (reference peak -64.0, Kuluu -64.9 in 1/256 turn) with the run request following the swinging camera (reference -39.7 to -49.5, Kuluu -39.7 to -49.7). Both rest in the corner at (23.48,-128.79) vs (23.46,-128.77) facing -49.5 vs -49.7, published heading 206 on both. Kuluu eases the last 15 units over about 0.3 s where the reference snaps. One run per client."
+  },
+  {
+   "family": "movement",
+   "scenario": "Port San d’Oria open field: a held run follows the live camera (S run toward the camera, W run after a camera turn)",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.31",
+   "evidence": "artifacts/0cy9-w19/{ref-back,ref-fwd,kul-back,kul-fwd}.txt (reference pin 4cb22de with FFXI_MOTIONLOG, Kuluu 49b9ee132, local server, 2026-12-15)",
+   "reason": "S run from the corner: request 78.5 to 67.4 (reference) and 78.3 to 67.9 (Kuluu) as the camera drifts; both stop at about (20.0,-139.7). W run after a camera turn: request stays at the camera (-99.0 reference, -99.2 Kuluu) while the body turns about half a turn; the camera does not drag the run.",
+   "identity": "november"
   },
   {
    "family": "movement",

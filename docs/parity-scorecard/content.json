@@ -2184,11 +2184,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-p3kb",
-   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
+   "status": "matched",
+   "bead": "kuluu-next-2xil",
+   "evidence": "docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json (bag_space_cause)",
+   "reason_class": null,
+   "reason": "Order and timing match: find line after tier and gil at +10.4 s (reference +10.8 s). The obtains line is missing only when the Kuluu character bag is full; with room it prints at +10.0 s (reference +10.3 s). Same server rule in both clients.",
    "identity": "november"
   },
   {
@@ -3196,11 +3196,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer pool lines come after the gil bonus line in the reference, before it in Kuluu (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-p3kb",
-   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer pool lines order versus the gil line'",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the nine 'You find X in the Terminal Coffer' pairs from about +14 s as the win fade begins, after the gil line. Kuluu prints them within 4 s, before the gil line. Text and best-tier-first order match. Whether the reference holds them behind the open event is unverified. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
+   "evidence": "docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json",
+   "reason_class": null,
+   "reason": "Kuluu holds the find line 10 s: +10.42 s after Enter and after the gil lines, reference +10.83 s. Obtains line gap tracked in kuluu-next-2xil.",
    "identity": "november"
   },
   {
@@ -3271,11 +3271,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer pool lines for an item whose log name takes 'an' in the item DAT: 'You find an x-potion in the Terminal Coffer.' and '<name> obtains an x-potion.' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-wv7a",
-   "evidence": "docs/lock-bundle-wn9a-paired-observations-w16-20261215.json (B8_coffer; artifacts/wn9a-trove-e684w16 coffer1, ref.log, kul.log)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'an x-potion' in mode 121 and 127; Kuluu printed 'a x-potion'. Kuluu's 0x0D2 and 0x0D3 lines passed only the log name, so the article followed the spelling. The item DAT marks X-Potion (4120) with article 'an'. Fix passes the DAT article; the Kuluu re-check on the Trove fixture moves the row.",
+   "evidence": "docs/treasure-pool-chat-hold-paired-observations-w16-20261215.json (wv7a)",
+   "reason_class": null,
+   "reason": "Kuluu prints 'You find an x-potion in the Terminal Coffer.' like the reference (fresh Kuluu check 2026-12-15, w16).",
    "identity": "november"
   }
  ]

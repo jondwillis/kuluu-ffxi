@@ -1449,6 +1449,9 @@ pub(super) struct CachedEntityKind {
     pub(super) act_index: u16,
     /// Union of the update flags received since the entity appeared.
     pub(super) spawn_bits: u8,
+    /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
+    /// no other status since. The reference builds no model for such an NPC.
+    pub(super) cutscene_only: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1458,6 +1461,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             trust: false,
             act_index: 0,
             spawn_bits: 0,
+            cutscene_only: false,
         }
     }
 }

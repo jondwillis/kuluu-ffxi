@@ -1061,6 +1061,18 @@ pub fn update_menu_help_bar(
                 .mog_house
                 .as_ref()
                 .and_then(|help| help.0.clone())
+                // The exit door's destination list names the area choice.
+                .or_else(|| {
+                    scene
+                        .snapshot
+                        .dialog
+                        .as_ref()
+                        .filter(|dialog| dialog.is_exit_destinations())
+                        .map(|_| {
+                            let (title, hint) = kuluu_snapshot::MH_EXIT_DESTINATIONS_HELP;
+                            (title.to_string(), hint.to_string())
+                        })
+                })
                 // The bar of an event's map preview has an empty title cell
                 // and names the area of the map, as an event-opened map does.
                 .or_else(|| Some((String::new(), sources.event_map_zone_name()?)))

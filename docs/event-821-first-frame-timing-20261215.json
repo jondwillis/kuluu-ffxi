@@ -1,0 +1,89 @@
+{
+ "id": "event-821-first-frame-timing-20261215",
+ "bead": "kuluu-next-f6s0.18.11.10",
+ "author": "implement-e684-w21",
+ "date": "2026-12-15",
+ "scenario": "Zone 230 event 821 (Chocobo on the Loose, Hantileon): time from the s2c 0x032 event start to the first message window, ten warm talks per client.",
+ "pin": {
+  "reference": "reference/xi-on-anything 4cb22de1",
+  "game": "30261102_0",
+  "FFXiMain.dll": "d809ebe3...",
+  "kuluu": "main 39c08e96f (includes 35754dd46), debug build native-window,relay, baseline menu profile, 30 FPS"
+ },
+ "settings": "Reference baseline profile, silent audio default, 1280x720. Kuluu run-client.py baseline menu profile, minimal-ui Reference Minimum.",
+ "host": "MacBook (10 cores), load about 21, local synthetic server slot 2 (Docker). Both clients ran on one host; the reference at about 30 fps.",
+ "fixture": "Local slot 2. Reference Shadecheck (charid 7) and Kuluu Shadenative (charid 8) placed by SQL UPDATE at zone 230 (-2.7, 0, -101.5) in front of Hantileon (0x010E6112, index 274). Each talk: `!setquestvar <Name> 3 92 Prog 2` (after one `!addquest 3 92`; without addquest Hantileon plays event 817), 2.4 s wait, talk, read, then end the event (Kuluu agent end_event; reference GM !release, 'Event skipped'). The slot database is ephemeral and reset at lock release, so no character row needed restoring.",
+ "method": {
+  "kuluu": "Agent socket collector timestamps (time.monotonic) the event_start event and the first event_dialog event of each talk. Cross-check in a second launch with map_packet trace: the 0x032 receipt line and 'cutscene session opened' share the same millisecond, so event_start marks the 0x032 receipt.",
+  "reference": "Read-only Lua hooks through the control port (non-default port 54411): packet_in id 0x032 and a per-frame read of the current menu object name, each stamped with the frame counter and xi.clock. The first message window is the first frame where the menu name becomes 'rem4li2' (the event message window); its first text_in line 'Hantileon : All seem to be in attendance, so let us begin.' arrives on the same frame. Talk by `target index 274` then the Enter key."
+ },
+ "warm_up": "The first talk of each client is included; actors were already loaded (the quest was staged with a first talk before the run) so no run differs.",
+ "kuluu_ms": [
+  3629.0,
+  3631.6,
+  3631.9,
+  3631.0,
+  3632.7,
+  3638.6,
+  3632.5,
+  3630.5,
+  3632.4,
+  3636.3,
+  3633.0
+ ],
+ "kuluu_summary": {
+  "n": 11,
+  "min": 3629.0,
+  "max": 3638.6,
+  "median": 3632.4
+ },
+ "kuluu_second_launch_ms": [
+  3595.7,
+  3630.9,
+  3633.1,
+  3638.2
+ ],
+ "reference_ms": [
+  4043.0,
+  4054.9,
+  4048.0,
+  4042.5,
+  4041.6,
+  4050.1,
+  4054.0,
+  4081.5,
+  4076.3,
+  4055.9,
+  4058.6
+ ],
+ "reference_frames": [
+  119,
+  119,
+  119,
+  119,
+  119,
+  119,
+  119,
+  119,
+  119,
+  119,
+  119
+ ],
+ "reference_summary": {
+  "n": 11,
+  "min": 4041.6,
+  "max": 4081.5,
+  "median_frames": 119
+ },
+ "result": {
+  "difference_ms": "about 420 (reference 4.04 to 4.08 s, 119 frames in every run; Kuluu 3.63 s, 3.629 to 3.639 s)",
+  "tolerance": "0.13 s, the event timing tolerance of docs/event-camera-cs205-timing-implement-0013-w12-20261212.json (about four frames)",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "reading": "Both distributions are tight (reference spread 40 ms and 0 frames, Kuluu spread 10 ms), so the 420 ms gap is systematic: Kuluu shows the first message about 12 frames earlier. The one-tick handoff itself (33 ms) is inside the noise of this gap and cannot be scored on its own. Kuluu resolves the event program 0.34 s after the 0x032 (log line 'event program resolved on another participating actor', source=SoleOwnerElsewhere), so the shortfall is in the script waits after the VM starts (fade, camera and hold spans before the first message), not in the start latency."
+ },
+ "next": "Trace event 821's VM from 0x032 to the first message in both clients (reference per-frame VM opcode read as in docs/event-vm-trace-cs205-implement-0013-w2-20261212.json; Kuluu event_trace) and find which wait is about 12 frames short. Then re-run this paired measurement.",
+ "golden": "No golden recorded: pair_drive golden stores state paths, and timing has no state path. The raw distributions above are the stored reference half.",
+ "scratch": "build/implement-e684-w21/ (kmeasure.py, rmeasure.py, rhook.py, raw JSON); not in Git.",
+ "superseded_by": "docs/event-821-vm-trace-20261215.json: the Kuluu times above run from agent event_start, which fires at VM begin, 0.34 to 0.36 s after the 0x032, not at the 0x032 receipt. Timed from the receipt (agent cutscene_started), Kuluu takes 3.97 to 4.00 s, inside the tolerance."
+}

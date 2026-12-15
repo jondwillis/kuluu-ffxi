@@ -3302,6 +3302,17 @@ fn entity_present(
     })
 }
 
+/// Whether the actor at `index` spawned `CUTSCENE_ONLY` and kept that status.
+/// The reference builds no model for it until an event's start pass reaches it.
+fn entity_cutscene_only(
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    index: u16,
+) -> bool {
+    kind_cache
+        .values()
+        .any(|cached| cached.act_index == index && cached.cutscene_only)
+}
+
 /// What a participant load does this tick.
 #[derive(Debug, PartialEq, Eq)]
 enum EventLoadStep {
@@ -3374,14 +3385,23 @@ impl EventActorLoad {
     }
 
     /// Holds the start for the pass the reference runs even when every
-    /// participant is loaded: one frame plus one per participant. `!cs 205`
-    /// in zone 102 started its VM on frame 4 after s2c 0x032, with
-    /// participants flagged on frames 2 and 3
-    /// (docs/event-vm-trace-cs205-implement-0013-w2-20261212.json,
-    /// `reference_warm_frames_after_0x032`). The per-participant frame is
-    /// fitted to that one count.
-    fn schedule_start_pass(&mut self, now: std::time::Instant) {
-        self.start_at = Some(now + EVENT_TICK_PERIOD * (1 + self.participants.len() as u32));
+    /// participant is loaded. Its walk begins on the second frame after
+    /// s2c 0x032 and flags each participant that has a model at once. A
+    /// participant without one, `unbuilt` of them, builds its model that
+    /// frame and is flagged on the next. The VM starts on the frame the walk
+    /// ends: frame 4 for `!cs 205` (two unbuilt) and frame 6 for zone 230
+    /// event 821 (four unbuilt of nine)
+    /// (docs/event-start-pass-model-wait-20261215.json).
+    fn schedule_start_pass(&mut self, now: std::time::Instant, unbuilt: usize) {
+        self.start_at = Some(now + EVENT_TICK_PERIOD * (2 + unbuilt as u32));
+    }
+
+    /// Counts the participants the reference has no model for at the trigger.
+    fn unbuilt_participants(&self, own: u16, unbuilt: impl Fn(u16) -> bool) -> usize {
+        self.participants
+            .iter()
+            .filter(|participant| unbuilt(participant.unwrap_or(own)))
+            .count()
     }
 
     fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {
