@@ -34,5 +34,8 @@ impl MapScreenState {
         }
         self.event_view = false;
         self.event_selection = None;
+        self.marker_menu_open = false;
+        self.marker_entry = None;
+        self.map_cursor = None;
     }
 }

@@ -130,7 +130,7 @@ pub(in crate::hud) fn update_map_marker_menu(
         .displayed_zone(scene_state.snapshot.zone_id)
         .unwrap_or(0);
     let want = markers_open
-        .then(|| slot_menu_list(&map_state, &map_markers.slots(zone)))
+        .then(|| slot_menu_list(&map_state, &map_markers.listed(zone, map_state.event_view)))
         .flatten();
     let frame = crate::hud::chrome::menu_frame().0;
     let px = |v: Val| if let Val::Px(px) = v { px } else { 0.0 };

@@ -1,4 +1,5 @@
 mod event_view;
+mod landmarks;
 pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
@@ -287,6 +288,8 @@ impl MapMarker {
 #[derive(Resource, Default)]
 pub struct MapMarkers {
     pub by_zone: HashMap<u16, Vec<MapMarker>>,
+    /// Event landmarks per zone by landmark slot, apart from the user slots.
+    pub landmarks: HashMap<u16, Vec<MapMarker>>,
 }
 
 impl MapMarkers {
@@ -372,8 +375,7 @@ pub struct MapScreenState {
     /// player on the next view update. The view update stores the clamped
     /// point back, so a zoom after a clamp does not return to the player.
     pub focus: Option<Vec2>,
-    /// An event script opened this map and set its mode, map and focus. The
-    /// open-edge reset leaves such a map as the event set it.
+    /// An event script opened this map; the open-edge reset leaves it as set.
     pub event_view: bool,
     pub event_selection: Option<EventMapSelection>,
     /// The player's map zoom while an event view overrides it. The event view
@@ -1776,7 +1778,8 @@ pub(crate) fn update_map_placed_markers(
         .displayed_zone(scene_state.snapshot.zone_id)
         .unwrap_or(0);
     let aabb = map_view.visible_aabb;
-    let markers = map_markers.slots(zone);
+    let (user, landmarks) = (map_markers.slots(zone), map_markers.landmark_slots(zone));
+    let markers: Vec<Option<&MapMarker>> = user.into_iter().chain(landmarks).collect();
 
     for (dot, mut node) in dot_q.iter_mut() {
         let world = markers
@@ -1868,7 +1871,8 @@ pub(super) fn update_map_panel(
     let shown = open && map_state.mode != MapSubMode::Command;
     let snap = &scene_state.snapshot;
     let want = shown.then(|| {
-        let slots = map_markers.slots(map_state.displayed_zone(snap.zone_id).unwrap_or(0));
+        let zone = map_state.displayed_zone(snap.zone_id).unwrap_or(0);
+        let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog);
         let visible = visible_rows(map_state.mode);
         panel_list(
