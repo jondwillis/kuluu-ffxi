@@ -404,7 +404,7 @@
    "family": "craft",
    "scenario": "Guild recipe advice: recipe list and required skill, crystal and materials",
    "status": "different",
-   "bead": "kuluu-next-f6s0.18.53",
+   "bead": "kuluu-next-oapa",
    "evidence": "docs/guild-recipe-tab-skirt-paired-observations-20261202.json",
    "identity": "november",
    "reason": "Orechiniel event 650 'Information on synthesis materials': reference prints the leather vest recipe lines; Kuluu stalls at unsupported op 0x8C sub 0 (offset 147) and cancels the event.",

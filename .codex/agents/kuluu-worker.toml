@@ -30,6 +30,8 @@ Source:
 - While you edit, use `cargo.py check -p <crate>`. Run one filtered `cargo.py test -p <crate> --lib <filter>` before you commit.
   Use `--test <file>` for an integration test. Without `--lib`, Cargo builds every integration test binary of the crate first.
   Run it again only after a change to tested code. The coordinator tests the changed crates once per merged batch.
+- Before you commit, run `cargo.py clippy -p <crate> --all-targets -- -D warnings -A clippy::disallowed_methods` for each crate you changed.
+  The batch gate lints test code too; a test-only lint that you skip fails the gate for the whole batch.
 - Run `python3 scripts/check-source-shape.py` before you commit. Follow `docs/comment-policy.md` for comments.
 
 Waits:

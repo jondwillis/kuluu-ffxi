@@ -578,7 +578,12 @@ pub(super) fn ability_actions(
             );
             continue;
         }
-        if request.action.0 == RANGED && target.id.is_none() {
+        // The reference refuses Ranged Atk. on the category menu when the
+        // current target is missing or is the player, and starts no target
+        // step (docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md).
+        if request.action.0 == RANGED
+            && (target.id.is_none() || target.id == scene.snapshot.self_char_id)
+        {
             push_system_chat_line(&mut scene, "You must specify a valid target.".into());
             continue;
         }

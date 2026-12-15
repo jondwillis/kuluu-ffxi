@@ -78,6 +78,8 @@ fn reset(
 
 fn is_own_question(text: &str) -> bool {
     text == DROP_QUESTION
+        || text == DROP_SHELL_FIRST_QUESTION
+        || text == DROP_SHELL_SECOND_QUESTION
         || text == SWITCH_QUESTION
         || text
             .strip_prefix(KICK_QUESTION_PREFIX)
@@ -118,6 +120,8 @@ fn publish_prompt(
         let level = stack.current()?;
         let text = match LinkshellPage::of(level.kind)? {
             LinkshellPage::DropConfirm(_) => DROP_QUESTION.to_owned(),
+            LinkshellPage::DropShellFirst(_) => DROP_SHELL_FIRST_QUESTION.to_owned(),
+            LinkshellPage::DropShellSecond(_) => DROP_SHELL_SECOND_QUESTION.to_owned(),
             LinkshellPage::SwitchConfirm(..) => SWITCH_QUESTION.to_owned(),
             LinkshellPage::KickConfirm(_, key) => {
                 let roster = roster_rows(&scene.as_ref()?.snapshot, query.as_ref()?.active);
@@ -571,10 +575,11 @@ enum ItemAction {
     SwitchOne,
     SwitchTwo,
     No,
+    DropShellFirstYes,
 }
 
 impl ItemAction {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 10] = [
         Self::SetOne,
         Self::SetTwo,
         Self::Unequip,
@@ -584,6 +589,7 @@ impl ItemAction {
         Self::SwitchOne,
         Self::SwitchTwo,
         Self::No,
+        Self::DropShellFirstYes,
     ];
 
     fn id(self, index: u8) -> MenuActionId {
@@ -600,6 +606,10 @@ impl ItemAction {
 
 const EQUIP_HELP: &str = "Activate Linkshell item and participate in its chat channel.";
 const DROP_QUESTION: &str = "Dispose of this item?";
+/// Messages 343 and 344 of the reference's notice table: the two questions of dropping a main linkshell.
+const DROP_SHELL_FIRST_QUESTION: &str =
+    "The linkshell will be thrown away without being recycled. Are you sure?";
+const DROP_SHELL_SECOND_QUESTION: &str = "This linkshell will be disbanded. Are you sure?";
 const SWITCH_QUESTION: &str = "Switch to this linkshell group?";
 const DROP_HELP: &str = "Dispose of this linkshell.";
 
@@ -855,10 +865,21 @@ fn pages(
                 let rows = vec![answer(yes, "Yes"), answer(ItemAction::No, "No")];
                 question_content(title, rows, prompt_drawn)
             };
-            pages.push((
-                LinkshellPage::DropConfirm(index).id(),
-                question(DROP_QUESTION, ItemAction::DropYes),
-            ));
+            if row.kind == HeldKind::Shell {
+                pages.push((
+                    LinkshellPage::DropShellFirst(index).id(),
+                    question(DROP_SHELL_FIRST_QUESTION, ItemAction::DropShellFirstYes),
+                ));
+                pages.push((
+                    LinkshellPage::DropShellSecond(index).id(),
+                    question(DROP_SHELL_SECOND_QUESTION, ItemAction::DropYes),
+                ));
+            } else {
+                pages.push((
+                    LinkshellPage::DropConfirm(index).id(),
+                    question(DROP_QUESTION, ItemAction::DropYes),
+                ));
+            }
             if row.kind != HeldKind::New {
                 for (slot, yes) in [ItemAction::SwitchOne, ItemAction::SwitchTwo]
                     .into_iter()
@@ -1045,7 +1066,17 @@ fn apply_actions(
             .and_then(|scene| held_rows(&scene.snapshot))
             .unwrap_or_default();
         let question = match item_action {
-            ItemAction::Drop => Some(LinkshellPage::DropConfirm(index)),
+            ItemAction::Drop => Some(
+                if rows
+                    .iter()
+                    .any(|row| row.index == index && row.kind == HeldKind::Shell)
+                {
+                    LinkshellPage::DropShellFirst(index)
+                } else {
+                    LinkshellPage::DropConfirm(index)
+                },
+            ),
+            ItemAction::DropShellFirstYes => Some(LinkshellPage::DropShellSecond(index)),
             ItemAction::SetOne if occupied(&rows, 0) => {
                 Some(LinkshellPage::SwitchConfirm(index, false))
             }
@@ -1704,6 +1735,29 @@ mod tests {
                 &row(13, HeldKind::Sack, 1, Some(0))
             ),
             Some(AgentCommand::LinkshellCreatePearl { second: false })
+        );
+    }
+
+    #[test]
+    fn a_main_linkshell_drops_through_two_questions_and_other_items_keep_one() {
+        let shell = row(12, HeldKind::Shell, 1, None);
+        let pearl = row(13, HeldKind::Pearl, 1, None);
+        let has = |pages: &[(MenuPageId, MenuPageContent)], page: LinkshellPage| {
+            pages.iter().any(|(id, _)| *id == page.id())
+        };
+        let shell_pages = pages(std::slice::from_ref(&shell), None, true);
+        assert!(has(&shell_pages, LinkshellPage::DropShellFirst(12)));
+        assert!(has(&shell_pages, LinkshellPage::DropShellSecond(12)));
+        assert!(!has(&shell_pages, LinkshellPage::DropConfirm(12)));
+        let pearl_pages = pages(std::slice::from_ref(&pearl), None, true);
+        assert!(has(&pearl_pages, LinkshellPage::DropConfirm(13)));
+        assert!(!has(&pearl_pages, LinkshellPage::DropShellFirst(13)));
+        // Only the second Yes reaches the drop request.
+        assert_eq!(request(ItemAction::DropShellFirstYes, &shell), None);
+        assert!(request(ItemAction::DropYes, &shell).is_some());
+        assert_eq!(
+            LinkshellPage::from_id(LinkshellPage::DropShellSecond(12).id()),
+            Some(LinkshellPage::DropShellSecond(12))
         );
     }
 

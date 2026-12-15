@@ -327,9 +327,14 @@ def lease_owner_names():
 
 
 def leased_by(row, owners):
-    """The live lease owner whose name appears in the worktree path or branch, or None."""
+    """The live lease owner whose name appears in the worktree path or branch, or None.
+
+    A coordinator's name does not hold its workers' worktrees: `implement-e684` does not match
+    `implement-e684-w4`, and `implement-e684-w4` does not match `implement-e684-w43`.
+    """
     text = f"{row['path']} {row['branch']}"
-    return next((owner for owner in sorted(owners) if owner in text), None)
+    return next((owner for owner in sorted(owners)
+                 if re.search(re.escape(owner) + r"(?!\w|-[a-z]\d)", text)), None)
 
 
 def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None, activity=last_activity,

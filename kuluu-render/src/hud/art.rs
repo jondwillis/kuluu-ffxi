@@ -52,6 +52,33 @@ impl HudFonts {
     }
 }
 
+/// Owned face for a role, or `None` when the world keeps the installed lettering path.
+pub fn owned_font(
+    role: FontRole,
+    lettering: Option<&HudLettering>,
+    fonts: Option<&HudFonts>,
+) -> Option<Handle<Font>> {
+    if lettering != Some(&HudLettering::Owned) {
+        return None;
+    }
+    let handle = fonts?.handle(role);
+    (*handle != Handle::default()).then(|| handle.clone())
+}
+
+/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, the default face otherwise.
+pub fn hud_text_font(
+    role: FontRole,
+    size: f32,
+    lettering: Option<&HudLettering>,
+    fonts: Option<&HudFonts>,
+) -> TextFont {
+    let mut font = TextFont::from_font_size(size);
+    if let Some(handle) = owned_font(role, lettering, fonts) {
+        font.font = bevy::text::FontSource::Handle(handle);
+    }
+    font
+}
+
 fn publish_fonts(mut fonts: Option<ResMut<Assets<Font>>>, mut published: ResMut<HudFonts>) {
     let Some(fonts) = fonts.as_mut() else {
         return;
@@ -182,6 +209,37 @@ mod tests {
         );
         assert!(baseline.world().contains_resource::<HudFonts>());
         assert!(!comparison.world().contains_resource::<HudFonts>());
+    }
+
+    #[test]
+    fn text_font_builder_follows_the_lettering_profile() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .add_plugins(HudArtPlugins);
+        app.update();
+        let fonts = app.world().resource::<HudFonts>().clone();
+        let owned = hud_text_font(
+            FontRole::Title,
+            12.0,
+            Some(&HudLettering::Owned),
+            Some(&fonts),
+        );
+        assert_eq!(owned.font_size, TextFont::from_font_size(12.0).font_size);
+        assert_eq!(
+            owned.font,
+            bevy::text::FontSource::Handle(fonts.handle(FontRole::Title).clone())
+        );
+        let dat = hud_text_font(
+            FontRole::Title,
+            12.0,
+            Some(&HudLettering::ClientDat),
+            Some(&fonts),
+        );
+        assert_eq!(dat.font, TextFont::default().font);
+        assert_eq!(
+            hud_text_font(FontRole::Body, 9.0, None, None).font,
+            TextFont::default().font
+        );
     }
 
     #[test]

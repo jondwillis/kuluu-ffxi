@@ -1019,10 +1019,10 @@ mod tests {
         assert_eq!(pane.cursor, 1);
     }
 
-    /// An ability waiting for its target parks the category page under the
-    /// list; a spell waiting for its target parks nothing.
+    /// A Pet Command waiting for its target parks the category page under the
+    /// list; a Job Abil. or a spell waiting for its target parks nothing.
     #[test]
-    fn an_ability_target_step_parks_the_category_page() {
+    fn a_pet_command_target_step_parks_the_category_page() {
         let mut providers = MenuProviders::default();
         commands(&mut providers, MenuSurface::FeatureOwned);
         publish(
@@ -1039,18 +1039,22 @@ mod tests {
             route: MenuRoute::Abilities,
             page: ABILITY_CATEGORIES,
         };
-        let list = MenuKind::Provided {
+        let list_of = |category: catalogue_menu::AbilityCategory| MenuKind::Provided {
             route: MenuRoute::Abilities,
-            page: MenuPageId(77),
+            page: category.page(),
         };
         let key = providers
             .projection(MenuRoute::Abilities, ABILITY_CATEGORIES)
             .unwrap()
             .key;
-        let InputMode::Menu(menu) = stack(&[(category, 1), (list, 3)], 2) else {
-            unreachable!()
+        let menu_of = |list| {
+            let InputMode::Menu(menu) = stack(&[(category, 1), (list, 3)], 2) else {
+                unreachable!()
+            };
+            menu
         };
-        let target = |route| {
+        let menu = menu_of(list_of(catalogue_menu::AbilityCategory::Pet));
+        let target_from = |route, menu: &crate::input_mode::MenuStack| {
             let mut state = crate::input_mode::SubTargetState::open(
                 crate::input_mode::SubTargetAction::Ability(1),
                 0,
@@ -1067,6 +1071,7 @@ mod tests {
             });
             InputMode::SubTarget(state)
         };
+        let target = |route| target_from(route, &menu);
         let parked = target(MenuRoute::Abilities)
             .ability_target_parent()
             .unwrap();
@@ -1074,6 +1079,10 @@ mod tests {
         assert_eq!(current.kind, category);
         assert_eq!(current.cursor, 1);
         assert!(target(MenuRoute::Magic).ability_target_parent().is_none());
+        let job = menu_of(list_of(catalogue_menu::AbilityCategory::Job));
+        assert!(target_from(MenuRoute::Abilities, &job)
+            .ability_target_parent()
+            .is_none());
         assert!(InputMode::Menu(menu).ability_target_parent().is_none());
     }
 

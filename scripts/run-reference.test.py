@@ -486,6 +486,17 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(list((runtime / 'empty-overrides').iterdir()), [])
             self.assertNotIn(str(target), flags)
 
+    def test_baseline_pacing_divisor_reaches_settings_flags_and_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            runtime, flags = REFERENCE['prepare_profile'](Path(temp), 'baseline', fps_divisor=4)
+            self.assertIn('fps_divisor=4\n', (runtime / 'modern.cfg').read_text())
+            self.assertEqual(flags[flags.index('--fps-divisor') + 1], '4')
+            manifest = json.loads((runtime / 'reference-profile.json').read_text())
+            self.assertEqual(manifest['pacing'], {'fps_divisor': 4, 'fps': 15, 'baseline': False})
+            runtime, flags = REFERENCE['prepare_profile'](Path(temp), 'baseline')
+            self.assertEqual(flags[flags.index('--fps-divisor') + 1], '2')
+            self.assertTrue(json.loads((runtime / 'reference-profile.json').read_text())['pacing']['baseline'])
+
     def test_manifest_contains_only_selected_profile_data(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
             'FFXI_PASSWORD': 'synthetic-secret', 'UNRELATED_TOKEN': 'synthetic-token',

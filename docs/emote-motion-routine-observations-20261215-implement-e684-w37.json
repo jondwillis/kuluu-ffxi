@@ -78,5 +78,78 @@
   "look_main_model_0": "Look main model 0 (bare hand) resolves to a model file whose Info chunk names weapon motion index 10, but the reference plays the unarmed /hurray routine em06 (ye6) for it, in both own and observer views. Kuluu now treats look main model 0 as unarmed. A first Kuluu build without that rule played ye2.",
   "stale_look_fixture": "Surveyref's look main was a stale 21 (hand-to-hand model, motion index 2) with an empty main slot; equipping and unequipping a Bronze Dagger reset it to 0.",
   "residual": "Kuluu ignores the routine stage-length play rate (doubt 1.38, huh 1.05, sulk 0.89) and the clip durations differ by 10 to 20 percent, including the matched /poke control. Follow-up: kuluu-next-1yjl.82."
+ },
+ "kuluu_retime_w41": {
+  "bead": "kuluu-next-1yjl.82",
+  "date": "2026-12-15",
+  "host": "MacBookPro",
+  "identity": {
+   "kuluu": "branch implement-e684-w41 commit 7790d263a, target/debug/kuluu sha256 e04df13b, baseline menu profile, minimal-ui graphics at 30 FPS",
+   "game": "30261102_0",
+   "server": "shared trial server, Surveynat (Kuluu, entity 10, Hume male RDM 99) in zone 230"
+  },
+  "rule": "Each emote Motion stage plays its clip at rate = ((num_frames - 1) / key_frame_duration) / (stage_duration / 2): one loop fills the stage. All six paired_check reference rates follow it.",
+  "method": "Kuluu performs each untargeted emote ('/<emote> motion'); scripts/motion_trace.py traces entity 10. Rate is the least-squares slope of the slot-0 clip frame against wall time, divided by 30. Traces: build/implement-e684-w41/chk/kul-<emote>.json in worktree implement-e684-w41 (not in Git).",
+  "results": {
+   "columns": [
+    "emote",
+    "clip",
+    "kuluu_rate",
+    "reference_rate",
+    "kuluu_clip_play_s",
+    "reference_layer_s"
+   ],
+   "rows": [
+    [
+     "doubt",
+     "pok0",
+     "1.385 (second run; first 1.416)",
+     "1.3818",
+     "1.83",
+     "2.05"
+    ],
+    [
+     "huh",
+     "why0",
+     "1.0525",
+     "1.0526",
+     "2.53",
+     "2.74"
+    ],
+    [
+     "sulk",
+     "sig0",
+     "0.8893",
+     "0.8889",
+     "3.00",
+     "3.25"
+    ],
+    [
+     "hurray unarmed",
+     "ye60",
+     "1.0038",
+     "1.0036",
+     "4.57",
+     "5.10"
+    ],
+    [
+     "poke control",
+     "pok0",
+     "0.9999",
+     "1.0",
+     "2.53",
+     "2.74"
+    ],
+    [
+     "shocked",
+     "sur0",
+     "1.0008",
+     "1.0",
+     "2.33",
+     "2.53"
+    ]
+   ]
+  },
+  "note": "Reference layer time includes the finished clip held for transition_out / 2 frames (5 frames; ye6 12 frames) at 29.25 fps; Kuluu blends idle in at the clip end. Clip play time therefore compares as reference_layer_s minus that hold: doubt 55 + 5 frames, sulk 90 + 5, hurray 137 + 12."
  }
 }
