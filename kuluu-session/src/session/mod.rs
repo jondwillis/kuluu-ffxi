@@ -1617,8 +1617,12 @@ fn apply_self_battle2_to_cast(
                     }
                 }
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
-                    end(false);
-                    clear = true;
+                    // The reference gauge outlasts the server's cast: keep the
+                    // gate and bar until the keepalive tick ends them.
+                    if !(started && now < c.lock_until) {
+                        end(false);
+                        clear = true;
+                    }
                 }
                 _ => {}
             }

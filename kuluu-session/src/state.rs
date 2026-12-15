@@ -5064,12 +5064,22 @@ impl ActionKind {
         }
     }
 
+    /// Casting Time gauge length for a spell, in milliseconds.
+    ///
+    /// The spell record's cast time is a scalar of 250 ms steps. The reference
+    /// gauge spends 20 budget units per step at about 58.4 units per second
+    /// (2 units per 34.2 ms frame), so it runs longer than the record's time:
+    /// Stoneskin fills in 9.6 s and Cure IV in 3.4 s.
     fn spell_cast_ms(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
+            .map(|ms| (u64::from(ms) * GAUGE_MS_PER_CAST_MS_X10000 / 10_000) as u32)
     }
 }
+
+/// Reference gauge length per millisecond of spell record cast time, times 10000.
+const GAUGE_MS_PER_CAST_MS_X10000: u64 = 13_712;
 
 /// Client-side animation lock for instant actions (job abilities, weapon skills,
 /// ranged attack): retail plays a short action animation during which the next

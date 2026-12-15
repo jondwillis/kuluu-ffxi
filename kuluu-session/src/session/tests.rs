@@ -2080,7 +2080,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     assert!(cast.is_none(), "an interrupt clears the in-flight action");
 }
 
-/// MagicFinish ends the bar instead of leaving it to the optimistic lock timer.
+/// MagicFinish ends the bar once the gauge length has passed.
 #[test]
 fn self_cast_bar_ends_on_magic_finish() {
     const CAWH: u32 = 0x68776163;
@@ -2094,6 +2094,17 @@ fn self_cast_bar_ends_on_magic_finish() {
         &tx,
     );
     let _started = rx.try_recv().expect("start");
+    apply_self_battle2_to_cast(
+        0xCAFE,
+        &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+        &mut cast,
+        &tx,
+    );
+    assert!(
+        rx.try_recv().is_err() && cast.is_some(),
+        "a finish inside the gauge leaves the bar to the lock timer"
+    );
+    cast.as_mut().unwrap().lock_until = std::time::Instant::now();
     apply_self_battle2_to_cast(
         0xCAFE,
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
@@ -2148,6 +2159,7 @@ fn self_cast_bar_ignores_unknown_start_routines() {
             AgentEvent::SelfCastStarted { .. }
         ));
         assert!(cast.as_ref().unwrap().lock_until > original_lock);
+        cast.as_mut().unwrap().lock_until = std::time::Instant::now();
         apply_self_battle2_to_cast(
             0xCAFE,
             &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),

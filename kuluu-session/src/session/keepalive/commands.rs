@@ -291,11 +291,20 @@ impl Keepalive<'_> {
                 if kind.action_lock_ms(dat_cast_ms).is_some() {
                     if let Some(c) = &self.cast_in_flight {
                         if std::time::Instant::now() < c.lock_until {
-                            let text = if matches!(kind, crate::state::ActionKind::CastMagic { .. })
-                            {
-                                "Unable to cast spells at this time."
-                            } else {
-                                "You must wait longer to perform that action."
+                            // The reference drops a spell request inside the gauge
+                            // silently and refuses an ability with its own line.
+                            let casting = c.bar.is_some();
+                            let text = match &kind {
+                                crate::state::ActionKind::CastMagic { .. } if casting => {
+                                    return Ok(Flow::Continue);
+                                }
+                                crate::state::ActionKind::CastMagic { .. } => {
+                                    "Unable to cast spells at this time."
+                                }
+                                crate::state::ActionKind::JobAbility { .. } if casting => {
+                                    "Unable to use job ability."
+                                }
+                                _ => "You must wait longer to perform that action.",
                             };
                             let _ = self.event_tx.send(AgentEvent::ChatLine {
                                 line: ChatLine {
