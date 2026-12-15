@@ -1,0 +1,44 @@
+{
+ "bead": "kuluu-next-f6s0.19",
+ "actor": "implement-f3aa-w13",
+ "date": "2026-12-14",
+ "setup": "Local slot 0, West Ronfaure (-355,440,-59.9). Reference Shadecheck (char 7) and Kuluu Shadenative (char 8), both set by UPDATE to WAR1 (mjob 1, mlvl 1, char_exp war 0, gmlevel 5 before launch, bare hands). Kuluu built from main 855e807e2 (debug). Reference pin 4cb22de baseline, game 30261102_0.",
+ "recipe": "!mobhere <id>; !exec GetMobByID(<id>):updateEnmity(player); !exec GetMobByID(<id>):setHP(30); /target Wild Rabbit; /attack <t>. Respawn a dead rabbit with !exec GetMobByID(<id>):spawn().",
+ "fixture_note": "The reference account had Config Damage Display = Screen (2), so own melee lines were absent from its log (first kill, setHP 3, printed no hit line). Set to Both (1) through Config > Misc. before the scored kill. Kuluu baseline is Both.",
+ "reference_own_kill": [
+  {"mode": 28, "text": "The Wild Rabbit hits Shadecheck for 2 points of damage."},
+  {"mode": 129, "text": "Shadecheck's evasion skill rises 0.1 points."},
+  {"mode": 20, "text": "Shadecheck hits the Wild Rabbit for 4 points of damage."},
+  {"mode": 129, "text": "Shadecheck's hand-to-hand skill rises 0.1 points."},
+  {"mode": 28, "text": "The Wild Rabbit scores a critical hit!\nShadecheck takes 3 points of damage."},
+  {"mode": 21, "text": "Shadecheck misses the Wild Rabbit."},
+  {"mode": 20, "text": "Shadecheck hits the Wild Rabbit for 5 points of damage."},
+  {"mode": 36, "text": "Shadecheck defeats the Wild Rabbit."},
+  {"mode": 131, "text": "Shadecheck gains 160 experience points."},
+  {"mode": 121, "text": "You find a beastmen's seal on the Wild Rabbit."},
+  {"mode": 127, "text": "Shadecheck obtains a beastmen's seal."}
+ ],
+ "kuluu_own_kill": [
+  {"mode": 28, "text": "The Wild Rabbit hits Shadenative for 2 points of damage."},
+  {"mode": null, "text": "Shadenative's Hand-to-Hand skill rises 0.1 points."},
+  {"mode": 20, "text": "Shadenative hits the Wild Rabbit for 4 points of damage."},
+  {"mode": 29, "text": "The Wild Rabbit misses Shadenative."},
+  {"mode": 21, "text": "Shadenative misses the Wild Rabbit."},
+  {"mode": 20, "text": "Shadenative scores a critical hit!"},
+  {"mode": 20, "text": "The Wild Rabbit takes 11 points of damage."},
+  {"mode": 36, "text": "Shadenative defeats the Wild Rabbit."},
+  {"mode": 131, "text": "Shadenative gains 160 experience points."},
+  {"mode": 121, "text": "You find a beastmen's seal on the Wild Rabbit."},
+  {"mode": 127, "text": "Shadenative obtains a beastmen's seal."}
+ ],
+ "result": {
+  "equal_text_and_mode": ["own hit (20)", "own miss (21)", "mob hit on self (28)", "defeat (36)", "EXP (131)", "drop found (121) and obtains (127)"],
+  "order": "Both clients print the killing hit line (20) before the defeat line (36), then EXP (131). The scorecard row 'Defeat line order against the killing hit' recorded the reverse for the reference; this trial does not reproduce it.",
+  "differs": [
+   "Skill-rise line: reference mode 129 and lower-case 'hand-to-hand skill'; Kuluu 'Hand-to-Hand skill' and chat_log mode null (owner kuluu-next-ynvc).",
+   "Other-player lines in Kuluu use modes 40/41 and a null mode for the defeat line (owner kuluu-next-f6s0.19.8); these are the other character's view, not compared."
+  ],
+  "not_observed": "Own critical hit line in the reference, mob miss (29) in the reference sample, evasion skill-rise in Kuluu, level-up (no level reached at 160 EXP).",
+  "frames": "build/implement-f3aa-w13/shots (private, not committed)"
+ }
+}
