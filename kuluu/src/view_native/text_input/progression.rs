@@ -278,7 +278,19 @@ fn publish(
     if job_points_open(snap) {
         pages.extend(job_pages(snap));
     }
-    providers.clear_route(MenuRoute::Progression);
+    // An unchanged page keeps its key; clearing the route each frame gave every
+    // page a new key and respawned the open list before it was drawn.
+    for id in [
+        MERIT_MENU,
+        MERIT_CATEGORIES,
+        MERIT_HP_MP,
+        MODE_SWITCH,
+        JOB_LIST,
+    ] {
+        if !pages.iter().any(|(page, _)| *page == id) {
+            providers.clear_page(MenuRoute::Progression, id);
+        }
+    }
     for (id, content) in pages {
         providers
             .publish_presented(MenuRoute::Progression, OWNER, id, content)
@@ -472,6 +484,43 @@ mod tests {
             labels(MERIT_HP_MP),
             ["Max HP", "Max MP", "Maximum Merit Points"]
         );
+    }
+
+    #[test]
+    fn republishing_unchanged_pages_keeps_the_projection_key() {
+        let mut app = App::new();
+        let mut snapshot = snap();
+        snapshot.stage = Stage::InZone;
+        snapshot.key_items = vec![KEY_ITEM_LIMIT_BREAKER, KEY_ITEM_JOB_BREAKER];
+        let scene = SceneState {
+            snapshot,
+            ..Default::default()
+        };
+        app.insert_resource(scene)
+            .init_resource::<ProviderMenuInputAvailable>()
+            .init_resource::<MenuProviders>()
+            .add_systems(Update, publish);
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Progression, OWNER)
+            .unwrap();
+        let key = |app: &App| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Progression, MERIT_CATEGORIES)
+                .map(|projection| projection.key)
+        };
+        app.update();
+        let first = key(&app);
+        assert!(first.is_some());
+        app.update();
+        assert_eq!(key(&app), first, "a new key each frame respawns the list");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .key_items = vec![KEY_ITEM_JOB_BREAKER];
+        app.update();
+        assert!(key(&app).is_none(), "a lost unlock removes its pages");
     }
 
     #[test]
