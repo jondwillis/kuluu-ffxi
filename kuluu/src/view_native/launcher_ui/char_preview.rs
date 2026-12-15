@@ -12,7 +12,7 @@ use kuluu_render::skinned_ffxi_material::{
 };
 use kuluu_session::lobby_client::CharSlot;
 
-use super::CharListData;
+use super::{CharListData, LauncherState};
 use crate::view_native::collision_bvh::ZoneCollisionBvh;
 use crate::view_native::launcher_backdrop::roster::{slot_pose, RosterActor};
 
@@ -27,9 +27,14 @@ pub(super) struct PendingActor {
 
 pub(super) fn spawn_preview(
     mut commands: Commands,
+    existing: Query<(), With<CharPreviewRoot>>,
     chars: Res<CharListData>,
     install: Res<crate::view_native::DatRootRes>,
 ) {
+    // Cancelling the delete prompt returns to a preview that stayed in place.
+    if !existing.is_empty() {
+        return;
+    }
     let Some(install) = install.0.as_ref() else {
         return;
     };
@@ -49,6 +54,55 @@ pub(super) fn spawn_preview(
             .spawn(async move { load_pc(&install, race, false, &equipment, body, None, None) });
         commands.spawn((PendingActor { slot, task }, ChildOf(root)));
     }
+}
+
+/// Whether the transition now running enters `state`. `NextState` is already
+/// taken when `OnExit` systems run, so the transition message is the source.
+pub(in crate::view_native::launcher_ui) fn entering(
+    transitions: &mut MessageReader<StateTransitionEvent<LauncherState>>,
+    state: LauncherState,
+) -> bool {
+    transitions
+        .read()
+        .last()
+        .is_some_and(|event| event.entered == Some(state))
+}
+
+/// The roster and the delete prompt drawn over it share one scene.
+pub(in crate::view_native::launcher_ui) fn roster_or_delete_prompt(
+    state: Option<Res<State<LauncherState>>>,
+) -> bool {
+    state.is_some_and(|s| {
+        matches!(
+            s.get(),
+            LauncherState::CharList | LauncherState::CharDeleteConfirm
+        )
+    })
+}
+
+/// Leaves the models and camera subject in place behind the delete prompt.
+pub(super) fn despawn_preview_unless_prompting(
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<CharPreviewRoot>>,
+) {
+    if entering(&mut transitions, LauncherState::CharDeleteConfirm) {
+        return;
+    }
+    despawn_preview(commands, roots);
+}
+
+/// Removes the preview the delete prompt left in place, unless the prompt
+/// returns to the roster.
+pub(super) fn despawn_preview_after_prompt(
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
+    commands: Commands,
+    roots: Query<Entity, With<CharPreviewRoot>>,
+) {
+    if entering(&mut transitions, LauncherState::CharList) {
+        return;
+    }
+    despawn_preview(commands, roots);
 }
 
 pub(super) fn despawn_preview(mut commands: Commands, roots: Query<Entity, With<CharPreviewRoot>>) {
@@ -198,4 +252,67 @@ pub(super) fn spawn_preview_pc(
         0,
         0,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn preview_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin);
+        app.init_state::<LauncherState>();
+        app.add_systems(
+            OnExit(LauncherState::CharList),
+            despawn_preview_unless_prompting,
+        );
+        app.add_systems(
+            OnExit(LauncherState::CharDeleteConfirm),
+            despawn_preview_after_prompt,
+        );
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        app.update();
+        app.world_mut().spawn(CharPreviewRoot);
+        app
+    }
+
+    fn goto(app: &mut App, state: LauncherState) {
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(state);
+        app.update();
+    }
+
+    fn roots(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<CharPreviewRoot>>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn preview_stays_through_the_delete_prompt_and_returns_with_it() {
+        let mut app = preview_app();
+        goto(&mut app, LauncherState::CharDeleteConfirm);
+        assert_eq!(roots(&mut app), 1);
+        goto(&mut app, LauncherState::CharList);
+        assert_eq!(roots(&mut app), 1);
+    }
+
+    #[test]
+    fn preview_goes_when_the_prompt_leaves_the_roster() {
+        let mut app = preview_app();
+        goto(&mut app, LauncherState::CharDeleteConfirm);
+        goto(&mut app, LauncherState::CharDeleteInFlight);
+        assert_eq!(roots(&mut app), 0);
+    }
+
+    #[test]
+    fn preview_goes_when_the_roster_leaves_for_another_screen() {
+        let mut app = preview_app();
+        goto(&mut app, LauncherState::TitleMenu);
+        assert_eq!(roots(&mut app), 0);
+    }
 }
