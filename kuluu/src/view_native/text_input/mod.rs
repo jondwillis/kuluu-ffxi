@@ -1258,6 +1258,11 @@ fn apply_chat_action_in(
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
+                        fishing: scene_state.snapshot.self_fishing.is_some()
+                            || ffxi_proto::decode::animation::fishing_phase(
+                                scene_state.snapshot.self_server_status,
+                            )
+                            .is_some(),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                     },

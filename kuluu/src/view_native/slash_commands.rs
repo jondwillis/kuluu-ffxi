@@ -163,6 +163,8 @@ pub struct SlashFacts<'a> {
     pub mounted: bool,
     /// An event frame is up.
     pub in_event: bool,
+    /// The player is fishing: any fishing animation byte or an open fishing session.
+    pub fishing: bool,
     /// The party member `/focustarget` holds, while focus targeting is on.
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
@@ -2008,7 +2010,10 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     // event stayed open. Its `/shutdown` refusal text was not captured; that
     // client kept running and its account stayed online. Whether either sent
     // a request packet was not observed.
-    if arms && c.facts.in_event {
+    // The reference refused `/logout` with the same line in the fishing wait
+    // and fight phases, and fishing ran on (docs/fishing-branches-paired-
+    // observations-20261202.json C3, C4).
+    if arms && (c.facts.in_event || c.facts.fishing) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
             error_message::NOT_AT_THIS_TIME,
@@ -4587,6 +4592,44 @@ pub(crate) mod tests {
                 kind: ReqLogoutKind::LogoutOff
             })
         ));
+    }
+
+    #[test]
+    fn logout_while_fishing_is_refused_and_at_rest_arms() {
+        let parse = |line: &str, fishing: bool| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    fishing,
+                    ..Default::default()
+                },
+            )
+        };
+        let refused = |out: &SlashOutcome| {
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::NOT_AT_THIS_TIME,
+                    ..
+                })
+            )
+        };
+        assert!(refused(&parse("/logout", true)));
+        assert!(!refused(&parse("/logout", false)));
+        assert!(matches!(parse("/logout", false), SlashOutcome::Commands(_)));
+        assert!(!refused(&parse("/logout off", true)));
     }
 
     #[test]
