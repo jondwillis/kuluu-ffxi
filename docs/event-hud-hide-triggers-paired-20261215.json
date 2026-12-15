@@ -1,0 +1,348 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.72",
+ "parent_record": "docs/event-hud-hide-owner-observations-20261215.json (kuluu-next-f6s0.18.55, differences D4 and D5)",
+ "scope": "Live reference trials for the two remaining whole-HUD hide triggers: D4 (zone-in event with 0x00A EventMode bit 0x80) and D5 (message control code 0x03 placement).",
+ "identities": {
+  "reference_pin": "4cb22de (reference/xi-on-anything)",
+  "game": "30261102_0",
+  "kuluu_head_at_observation": "fec970aab",
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "actor": "implement-f3aa-r3",
+  "profile": "baseline (run-reference.py default baseline profile)",
+  "server": "ephemeral local LSB server, slot 0 (local-server:0), ports 57431/57430/57001; removed after the trial",
+  "control_port": 54320,
+  "reference_pid": 12943,
+  "character": "Surveythrr (charid 13, private local login), 1280x720 frames"
+ },
+ "sampled_fields": {
+  "ev": "u8 0x10488ff8, event-running flag",
+  "w67": "u8 0x10489179, set to 1 when the narration-window mode starts, 0 at 0x68",
+  "hide": "u8 [0x10579384]+0x48, rem4line narration-window enable = whole-HUD hide byte",
+  "hide2": "u8 [0x10579388]+0x48, rem4li2 mirror",
+  "x": "u16 [0x10579384]+0x4a, narration placement x (sampled in the D5 trial only)",
+  "y": "u16 [0x10579384]+0x4c, narration placement y (sampled in the D5 trial only)",
+  "cst": "u8 [0x1066803c]+0xd, compass fade state (0 shown, 1 or 2 fading, 3 hidden, 4 fading in)",
+  "method": "Lua over the control port, about 0.4 s per sample, change-only lines; sampler build/implement-f3aa-r3/sampler2.py with sampler_code.py"
+ },
+ "fixture": {
+  "changes": [
+   "Char var HQuest[newCharacterCS]notSeen set to 1 by '!exec player:setCharVar(...)'; DB read-back showed 1. The quest itself set it back to 0 at the end of event 7.",
+   "Runtime override '!exec xi.settings.main.NEW_CHARACTER_CUTSCENE = 1'; the local-server compose sets XI_MAIN_NEW_CHARACTER_CUTSCENE=0. Chat read-back printed NCC=1 (ncc_ref.png).",
+   "Event 7 of the new-character quest gave one coupon item and may have set the home point."
+  ],
+  "revert": "The whole local server slot 0 was removed at release; no shared fixture changed."
+ },
+ "cases": [
+  {
+   "id": "D4",
+   "trigger": "Zone-in event with nonzero EventNum and 0x00A EventMode low byte bit 0x80",
+   "server_source": "LSB scripts/quests/hiddenQuests/New_Character_Cutscenes.lua: Bastok Markets onZoneIn returns event 0 with flags RESET_CAMERA|NO_PCS|OPENING_MODE = 0x83 (OPENING_MODE = 0x80); onEventFinish starts event 7 with flags 0x83 (server-started, not zone-in).",
+   "inputs": [
+    "Attempt 1 at 1797306413.957: '!zone 235' with NEW_CHARACTER_CUTSCENE still 0. No zone-in event; landed at -177,-31,-8. Sampler log ref/zin.jsonl.",
+    "Attempt 2 at 1797306622.543 (ref/zin2.trigger): '!zone 235' after the override. Zone-in event 0 ran with mode 0x83.",
+    "Enter presses advanced the event; event 7 followed automatically."
+   ],
+   "samples": [
+    {
+     "t": 1797306643.119,
+     "ev": 0,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "cst": 1,
+     "note": "zoning, compass fading out; sampler gap until 644.09"
+    },
+    {
+     "t": 1797306644.092,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "hide2": 1,
+     "cst": 1,
+     "note": "first sample in zone 235: all set together at zone-in"
+    },
+    {
+     "t": 1797306693.196,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "hide2": 1,
+     "cst": 2
+    },
+    {
+     "t": 1797306694.215,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "hide2": 1,
+     "cst": 0,
+     "note": "compass state returns to shown while hide stays 1; nothing of the HUD is drawn"
+    },
+    {
+     "t": 1797306838.023,
+     "ev": 1,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "cst": 0,
+     "note": "0x68: whole HUD returns while event 0 still runs"
+    },
+    {
+     "t": 1797306840.33,
+     "ev": 0,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "cst": 2,
+     "note": "event 0 ends"
+    },
+    {
+     "t": 1797306843.749,
+     "ev": 1,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "cst": 4,
+     "note": "event 7 starts (server startEvent, flags 0x83): hide stays 0"
+    },
+    {
+     "t": 1797306975.223,
+     "ev": 0,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "cst": 2,
+     "note": "event 7 ends"
+    }
+   ],
+   "sample_log": "build/implement-f3aa-r3/ref/zin2.jsonl",
+   "frames": [
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_10_ref.png",
+     "capture_start": 1797306642.96,
+     "description": "First frame after zone-in: static cutscene camera, no compass, clock, chat log, party list, network icon, or status icons."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_11_ref.png",
+     "description": "Same: whole HUD hidden."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_30_ref.png",
+     "description": "Same: whole HUD hidden during the opening camera work."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_38_ref.png",
+     "description": "Same."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_52_ref.png",
+     "description": "Same."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_65_ref.png",
+     "description": "Same."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin2_80_ref.png",
+     "capture_start": 1797306785.26,
+     "description": "Frameless narration placed mid-left ('But advanced technology ... Bastok ...'), no HUD."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/zin3_1_ref.png ... zin3_*",
+     "description": "Event 7 after 1797306845: the HUD is shown (hide 0)."
+    }
+   ],
+   "frame_timing": "Each frame lands about 0.7 s after its logged capture start (ref/zin2.frames.jsonl).",
+   "contrast": "The earlier .18.55 run started the same event 0 with '!exec player:startEvent(0)' (mode 0). There hide and w67 rose only at the 0x67 operand, about 43 s after start, and chat, party list, and network icon stayed visible before it (ev0_21_ref.png).",
+   "finding": "Confirmed live. A zone-in event whose 0x00A EventMode has bit 0x80 hides the whole HUD from the first rendered frame in the zone, before any 0x67 in the script. The same script started without the bit hides the HUD only at its 0x67. The hide holds until the script's 0x68 (838.023), not until event end (840.33). w67 also reads 1 from zone-in, so the zone-in path enters the same narration-window mode that 0x67 enters. A later server-started event with the same 0x83 flags does not hide the HUD: only the zone-in path reads bit 0x80.",
+   "uncertain": "No frame was captured at the 0x68 return (zin2 frames ended at 785); the post-0x68 HUD state matches ev0_75_ref.png from .18.55. The 0x67 inside event 0 re-sets an already-set byte, so the sampler cannot see it.",
+   "expected_kuluu_output": "On zone-in, when 0x00A EventNum is nonzero and EventMode bit 0x80 is set, Kuluu hides the whole HUD (compass, clock, chat, party, network, status icons) from the first zone frame. It shows the HUD again on the next 0x68 or at event end, whichever comes first. A server-started event (0x032/0x034) with the same flags does not hide the HUD.",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "id": "D5",
+   "trigger": "Message control code 0x03 (placement y) in event text, outside a 0x67 block",
+   "static_scan": {
+    "method": "build/implement-f3aa-r3/cc03_scan.py decoded every zone dialog DAT (zones 0-299, file id zone+6420 or zone+85335) and every event in the zone event DATs. It listed entries carrying both placement codes 0x02 and 0x03, then the events that show those entries and whether a 0x67 precedes them on the event's path.",
+    "placed_entries": {
+     "230": 9,
+     "231": 9,
+     "232": 9,
+     "238": 9,
+     "239": 14,
+     "240": 9,
+     "241": 9
+    },
+    "events_showing_them": [
+     {
+      "zone": 230,
+      "actor_index": 4080,
+      "event": 503
+     },
+     {
+      "zone": 231,
+      "actor_index": 4080,
+      "event": 535
+     },
+     {
+      "zone": 232,
+      "actor_index": 4080,
+      "event": 500
+     },
+     {
+      "zone": 238,
+      "actor_index": 9,
+      "event": 531
+     },
+     {
+      "zone": 239,
+      "actor_index": 100,
+      "event": 443
+     },
+     {
+      "zone": 240,
+      "actor_index": 9,
+      "event": 305
+     },
+     {
+      "zone": 241,
+      "actor_index": 11,
+      "event": 367
+     }
+    ],
+    "result": "Every event that shows a placed entry shows it only inside a 0x67 block. No shipped event at 30261102_0 shows a placed line outside 0x67. These are the nation opening narration events.",
+    "not_covered": "Server-supplied text (0x027, 0x036 and similar message packets) was not scanned; it references the same dialog entries, and LSB sends none of the placed entries outside these events."
+   },
+   "inputs": [
+    "'!zone 230', then at 1797307049.378 (ref/e503.trigger) '!exec player:startEvent(503)'; Enter presses advanced the event.",
+    "Probe at 1797307241.395: hide and hide2 written to 0 by control-port Lua while the first placed line was shown.",
+    "Probe at 1797307263.163: hide and hide2 written to 0, w67 written to the sentinel 2, x and y written to 7,7; then Enter to the next placed line."
+   ],
+   "samples": [
+    {
+     "t": 1797307088.795,
+     "ev": 1,
+     "w67": 0,
+     "hide": 0,
+     "x": 0,
+     "y": 0,
+     "note": "event 503 starts; HUD shown"
+    },
+    {
+     "t": 1797307232.145,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "hide2": 1,
+     "x": 100,
+     "y": 380,
+     "note": "0x67 and first placed line"
+    },
+    {
+     "t": 1797307233.71,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "x": 80,
+     "y": 340,
+     "note": "next placed line"
+    },
+    {
+     "t": 1797307241.477,
+     "ev": 1,
+     "w67": 1,
+     "hide": 0,
+     "hide2": 0,
+     "x": 80,
+     "y": 340,
+     "note": "after probe 1"
+    },
+    {
+     "t": 1797307245.188,
+     "ev": 1,
+     "w67": 1,
+     "hide": 1,
+     "hide2": 1,
+     "x": 80,
+     "y": 340,
+     "note": "next placed line re-enables"
+    },
+    {
+     "t": 1797307263.219,
+     "ev": 1,
+     "w67": 2,
+     "hide": 0,
+     "hide2": 0,
+     "x": 7,
+     "y": 7,
+     "note": "after probe 2"
+    },
+    {
+     "t": 1797307268.085,
+     "ev": 1,
+     "w67": 2,
+     "hide": 1,
+     "hide2": 1,
+     "x": 80,
+     "y": 340,
+     "note": "next placed line sets hide and placement; w67 stays 2, so no 0x67 ran"
+    },
+    {
+     "t": 1797307349.831,
+     "ev": 1,
+     "w67": 0,
+     "hide": 0,
+     "hide2": 0,
+     "x": 0,
+     "y": 0,
+     "note": "0x68: HUD returns while the event still runs"
+    },
+    {
+     "t": 1797307536.567,
+     "ev": 0,
+     "w67": 0,
+     "hide": 0,
+     "note": "event 503 ends"
+    }
+   ],
+   "sample_log": "build/implement-f3aa-r3/ref/e503.jsonl",
+   "frames": [
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_a_ref.png",
+     "description": "Before 0x67 in event 503: normal HUD shown."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_line1_ref.png",
+     "description": "Placed line 'The fortress city of San d'Oria ...' frameless at the left, top edge near y 345 of 720; no HUD."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_cleared_ref.png",
+     "description": "After probe 1: HUD back (chat log, party, network); narration text falls into the chat area."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_line2_ref.png",
+     "description": "Next placed line 'But now, her reign of glory ...' at the same placement; whole HUD hidden again."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_cleared2_ref.png",
+     "description": "After probe 2: HUD shown with w67=2; narration lines overlap at the bottom left."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_line3_ref.png",
+     "description": "Next placed line 'Yet young Elvaan knights ...' at the same placement; whole HUD hidden again."
+    },
+    {
+     "path": "build/implement-f3aa-r3/ref/e503_after68_ref.png",
+     "description": "After 0x68, event still running: chat log with speaker lines, party list, network icon shown."
+    }
+   ],
+   "finding": "Each placed line (codes 0x02 and 0x03) sets the narration placement and enables the narration windows, which hides the whole HUD, independent of 0x67. Probe 2 proves it: the 0x67 sentinel stayed 2, yet the next line restored hide=1 and placement 80,340. In shipped content every placed line sits inside a 0x67 block, where hide is already 1, so the enable half has no observable effect at 30261102_0. The placement half is observable: placed lines draw at their encoded x,y (80,340 for most lines of event 503).",
+   "expected_kuluu_output": "Decode codes 0x02/0x03 as narration placement and draw that line at the placed position. When a placed line shows, the whole HUD is hidden until 0x68 or event end. With shipped content this matches the 0x67 hide, so a Kuluu that hides on 0x67 and places the line meets both halves.",
+   "status": "enable half: no observable difference at 30261102_0; placement half: not compared",
+   "reason_class": "undecided",
+   "reason_note": "The enable half needs no Kuluu work for shipped content; the coordinator may record it matched-equivalent. The placement half belongs with the narration presentation row (kuluu-next-f6s0.18.30); Kuluu dmsg.rs skips the 0x02/0x03 operands, so a paired frame against e503_line1_ref.png decides whether it is needs-fix."
+  }
+ ]
+}
