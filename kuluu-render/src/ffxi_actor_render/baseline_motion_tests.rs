@@ -293,3 +293,41 @@ fn installed_bee_and_hume_idle_and_run_leave_the_bind_pose() {
         }
     }
 }
+
+#[test]
+fn playback_samples_report_the_prepared_queue_nodes() {
+    let mut actor = baseline_actor(&["idl0", "atk0"], &[]);
+    step(&mut actor, 1);
+    let idle = actor.motion_playback();
+    assert!(idle.stage.is_none());
+    let layer = idle.layers.last().unwrap();
+    assert_eq!(layer.slot, 0);
+    assert_eq!(layer.clip.as_str(), "idl0");
+    assert_eq!(layer.loop_limit, None, "idle loops without a limit");
+    actor.action = Some(ActionPlayback {
+        clip_id: DatId::from_str("atk0"),
+        looping: false,
+        remaining: 30.0,
+        num_loops: Some(1),
+        transition_in: 2.0,
+        transition_out: 3.0,
+        cast_pose: false,
+        settle: None,
+        authored_rate: None,
+        item_preparation: false,
+    });
+    step(&mut actor, 2);
+    let attack = actor.motion_playback();
+    let layer = attack.layers.last().unwrap();
+    assert_eq!(layer.clip.as_str(), "atk0");
+    assert_eq!((layer.loop_limit, layer.loops_completed), (Some(1), 0));
+    assert!(layer.blending, "the idle node still fades out");
+    assert!(layer.extent > 0.0);
+    let done = (3..=12).find(|&sequence| {
+        step(&mut actor, sequence);
+        actor.motion_playback().layers.iter().any(|layer| {
+            layer.clip.as_str() == "atk0" && layer.finished && layer.loops_completed == 1
+        })
+    });
+    assert!(done.is_some(), "the completed pass reports one loop");
+}

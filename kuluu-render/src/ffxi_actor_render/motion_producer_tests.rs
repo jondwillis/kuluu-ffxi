@@ -251,3 +251,14 @@ fn viewer_baseline_selection_composes_the_platform_clock() {
     native.finish();
     assert!(!native.is_plugin_added::<PlatformMotionClockPlugin>());
 }
+
+#[test]
+fn launch_selection_parses_and_reaches_the_viewer_core() {
+    assert_eq!("native".parse(), Ok(MotionProducer::Native));
+    assert_eq!("baseline".parse(), Ok(MotionProducer::Baseline));
+    assert!("Baseline".parse::<MotionProducer>().is_err());
+    let viewer = crate::ViewerPlugins::<()>::default();
+    assert_eq!(viewer.motion_producer, MotionProducer::Native);
+    let viewer = viewer.with_motion_producer(MotionProducer::Baseline);
+    assert_eq!(viewer.motion_producer, MotionProducer::Baseline);
+}
