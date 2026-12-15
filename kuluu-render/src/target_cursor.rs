@@ -16,6 +16,8 @@ use bevy::prelude::*;
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{MountedRider, WorldEntity};
 use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS};
+use crate::hud::style::{theme, Length};
+use crate::hud::HudCursorArt;
 use crate::scene::{NameplateLocator, Target};
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
@@ -72,6 +74,18 @@ enum CursorRole {
 #[derive(Component)]
 pub struct TargetCursor(CursorRole);
 
+/// Which art provider built a cursor root, so a selection change replaces it.
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+struct TargetCursorProvider(HudCursorArt);
+
+/// A shape of the owned arrow. Its colour follows the sub-target tint: the fill
+/// shows the tint and the outline stays dark.
+#[derive(Component)]
+struct TargetCursorOwnedPart {
+    fill: bool,
+    role: CursorRole,
+}
+
 #[derive(Component)]
 struct TargetCursorFrame(usize, CursorRole);
 
@@ -94,17 +108,131 @@ impl Plugin for TargetCursorPlugin {
     }
 }
 
+/// The owned arrow's measured box: the reference draws about 2.8% by 4.4% of
+/// the viewport height, which is 20 by 32 points at the 720-line design size.
+const OWNED_ARROW_WIDTH: f32 = 20.0;
+const OWNED_HEAD_HEIGHT: f32 = 15.0;
+const OWNED_SHAFT_WIDTH: f32 = 8.0;
+const OWNED_SHAFT_HEIGHT: f32 = 14.0;
+const OWNED_OUTLINE: f32 = 2.0;
+/// Rise of the arrow above its resting tip on each of the six frames.
+const OWNED_BOB: [f32; POINTER_FRAMES] = [0.0, 2.0, 4.0, 5.0, 4.0, 2.0];
+
+fn owned_fill(tint: LinearRgba) -> Color {
+    if tint == SUB_TARGET_IN_RANGE {
+        theme::TRACK_ARROW
+    } else if tint == SUB_TARGET_OUT_OF_RANGE {
+        theme::DANGER
+    } else {
+        theme::CURSOR
+    }
+}
+
+fn spawn_owned_arrow(cursor: &mut ChildSpawnerCommands, role: CursorRole) {
+    let arrow = |parent: &mut ChildSpawnerCommands, fill: bool, grow: f32| {
+        let color = if fill {
+            theme::CURSOR
+        } else {
+            theme::FRAME_BG.with_alpha(1.0)
+        };
+        let part = || TargetCursorOwnedPart { fill, role };
+        let head_width = OWNED_ARROW_WIDTH + 2.0 * grow;
+        let head_height = OWNED_HEAD_HEIGHT + 1.5 * grow;
+        // The head is a zero-size node whose top border mitres into a triangle.
+        parent.spawn((
+            part(),
+            Node {
+                position_type: PositionType::Absolute,
+                left: Length::points(-head_width / 2.0).val(),
+                top: Length::points(-head_height + 0.75 * grow).val(),
+                border: UiRect {
+                    left: Length::points(head_width / 2.0).val(),
+                    right: Length::points(head_width / 2.0).val(),
+                    top: Length::points(head_height).val(),
+                    bottom: Val::ZERO,
+                },
+                ..default()
+            },
+            BorderColor {
+                top: color,
+                left: Color::NONE,
+                right: Color::NONE,
+                bottom: Color::NONE,
+            },
+        ));
+        let shaft_width = OWNED_SHAFT_WIDTH + 2.0 * grow;
+        parent.spawn((
+            part(),
+            Node {
+                position_type: PositionType::Absolute,
+                left: Length::points(-shaft_width / 2.0).val(),
+                top: Length::points(-OWNED_HEAD_HEIGHT - OWNED_SHAFT_HEIGHT - grow).val(),
+                width: Length::points(shaft_width).val(),
+                height: Length::points(OWNED_SHAFT_HEIGHT + 2.0 * grow).val(),
+                ..default()
+            },
+            BackgroundColor(color),
+        ));
+    };
+    for step in 0..POINTER_FRAMES {
+        cursor
+            .spawn((
+                TargetCursorFrame(step, role),
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Length::points(-OWNED_BOB[step]).val(),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ))
+            .with_children(|frame| {
+                arrow(frame, false, OWNED_OUTLINE);
+                arrow(frame, true, 0.0);
+            });
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn load_target_cursor(
     mut commands: Commands,
+    art: Option<Res<HudCursorArt>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
-    cursors: Query<(), With<TargetCursor>>,
+    images: Option<ResMut<Assets<Image>>>,
+    cursors: Query<(Entity, &TargetCursorProvider), With<TargetCursor>>,
 ) {
-    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+    // A world without a provider keeps the installed sprite, as before.
+    let art = art.as_deref().copied().unwrap_or(HudCursorArt::ClientDat);
+    if let Some((_, provider)) = cursors.iter().next() {
+        if provider.0 == art {
+            return;
+        }
+        for (entity, _) in &cursors {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    if art == HudCursorArt::Owned {
+        for role in [CursorRole::Beside, CursorRole::Subject] {
+            commands
+                .spawn((
+                    TargetCursor(role),
+                    TargetCursorProvider(art),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        ..default()
+                    },
+                    GlobalZIndex(1),
+                    Visibility::Hidden,
+                ))
+                .with_children(|cursor| spawn_owned_arrow(cursor, role));
+        }
+        return;
+    }
+    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
         return;
     };
-    if dat_root.0.is_none() || !cursors.is_empty() {
+    if dat_root.0.is_none() {
         return;
     }
     let frames: Option<Vec<_>> = (0..POINTER_FRAMES)
@@ -118,6 +246,7 @@ fn load_target_cursor(
         commands
             .spawn((
                 TargetCursor(role),
+                TargetCursorProvider(art),
                 Node {
                     position_type: PositionType::Absolute,
                     ..default()
@@ -239,6 +368,11 @@ fn place_target_cursor(
     mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
     mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
     mut quads: Query<(&TargetCursorQuad, &mut ImageNode)>,
+    mut owned: Query<(
+        &TargetCursorOwnedPart,
+        Option<&mut BackgroundColor>,
+        Option<&mut BorderColor>,
+    )>,
 ) {
     let position = |id: u32| {
         actors
@@ -289,6 +423,18 @@ fn place_target_cursor(
                 } else {
                     Visibility::Hidden
                 });
+            }
+        }
+        for (part, background, border) in &mut owned {
+            if part.role != role || !part.fill {
+                continue;
+            }
+            let want = owned_fill(tint);
+            if let Some(mut background) = background {
+                background.set_if_neq(BackgroundColor(want));
+            }
+            if let Some(mut border) = border {
+                border.top = want;
             }
         }
         for (quad, mut image) in &mut quads {
@@ -511,5 +657,102 @@ mod tests {
     fn an_anchor_behind_the_camera_has_no_tip() {
         let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 4.0), Vec3::new(0.0, 0.0, 8.0));
         assert!(cursor_tip(&camera, &cam_t, Vec3::ZERO, 1.0, default()).is_none());
+    }
+
+    fn owned_world() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(TargetCursorPlugin)
+            .insert_resource(HudCursorArt::Owned)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Target>();
+        let (camera, cam_t) = camera_at(Vec3::new(0.0, 0.0, 6.0), Vec3::ZERO);
+        app.world_mut().spawn((camera, cam_t, OperatorCamera));
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                WorldEntity {
+                    id: 7,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                NameplateLocator {
+                    offset: Some(Vec3::ZERO),
+                    root_attached: false,
+                    anchor_joint: None,
+                    model_scale: 1.0,
+                },
+            ))
+            .id();
+        (app, actor)
+    }
+
+    #[test]
+    fn the_owned_arrow_follows_the_target_without_loading_the_atlas() {
+        let (mut app, _) = owned_world();
+        app.update();
+        let mut roots = app.world_mut().query::<(&TargetCursor, &Visibility)>();
+        assert_eq!(roots.iter(app.world()).count(), 2, "built with no atlas");
+        assert!(roots
+            .iter(app.world())
+            .all(|(_, shown)| *shown == Visibility::Hidden));
+
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        app.update();
+        let shown: Vec<_> = roots
+            .iter(app.world())
+            .filter(|(cursor, shown)| {
+                cursor.0 == CursorRole::Subject && **shown != Visibility::Hidden
+            })
+            .collect();
+        assert_eq!(shown.len(), 1, "the subject arrow marks the target");
+        let mut frames = app.world_mut().query::<(&TargetCursorFrame, &Visibility)>();
+        let lit = frames
+            .iter(app.world())
+            .filter(|(f, v)| f.1 == CursorRole::Subject && **v == Visibility::Inherited)
+            .count();
+        assert_eq!(lit, 1, "one bob frame at a time");
+        let mut quads = app.world_mut().query::<&TargetCursorQuad>();
+        assert_eq!(quads.iter(app.world()).count(), 0, "no sprite quads");
+    }
+
+    #[test]
+    fn the_owned_arrow_takes_the_sub_target_colour() {
+        assert_eq!(owned_fill(LinearRgba::WHITE), theme::CURSOR);
+        assert_eq!(owned_fill(SUB_TARGET_IN_RANGE), theme::TRACK_ARROW);
+        assert_eq!(owned_fill(SUB_TARGET_OUT_OF_RANGE), theme::DANGER);
+        let (mut app, _) = owned_world();
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        app.update();
+        let mut fills = app
+            .world_mut()
+            .query::<(&TargetCursorOwnedPart, Option<&BackgroundColor>)>();
+        let shaft = fills
+            .iter(app.world())
+            .find_map(|(p, bg)| {
+                (p.fill && p.role == CursorRole::Subject)
+                    .then_some(bg)
+                    .flatten()
+            })
+            .expect("a filled shaft");
+        assert_eq!(shaft.0, theme::CURSOR);
+    }
+
+    #[test]
+    fn a_provider_swap_replaces_the_cursor() {
+        let (mut app, _) = owned_world();
+        app.update();
+        let mut roots = app.world_mut().query::<&TargetCursorProvider>();
+        assert!(roots.iter(app.world()).all(|p| p.0 == HudCursorArt::Owned));
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        assert_eq!(
+            roots.iter(app.world()).count(),
+            0,
+            "the owned arrow is torn down; the sprite needs DATs"
+        );
+        let mut parts = app.world_mut().query::<&TargetCursorOwnedPart>();
+        assert_eq!(parts.iter(app.world()).count(), 0, "children go with it");
     }
 }
