@@ -57,7 +57,8 @@
     {"date": "2026-12-14", "change": "Claude Code workers spawn without isolation and make their own worktree with scripts/worker_worktree.py; hooks deny isolation: worktree and a worker Git change or edit in the main checkout"},
     {"date": "2026-12-14", "change": "a Cargo build renews the leases of its actor every 5 minutes while it is queued or running"},
     {"date": "2026-12-14", "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"},
-    {"date": "2026-12-14", "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"}
+    {"date": "2026-12-14", "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"},
+    {"date": "2026-12-14", "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
