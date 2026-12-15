@@ -5064,11 +5064,33 @@ impl ActionKind {
         }
     }
 
+    /// Casting Time gauge length for a spell, in milliseconds.
+    ///
+    /// The spell record's cast time is a scalar of 250 ms steps. The reference
+    /// gauge spends 20 budget units per step at about 58.4 units per second
+    /// (2 units per 34.2 ms frame), so it runs longer than the record's time:
+    /// Stoneskin fills in 9.6 s and Cure IV in 3.4 s.
     fn spell_cast_ms(&self, spell_id: u32, dat_cast_ms: Option<u32>) -> Option<u32> {
         dat_cast_ms
             .or_else(|| ffxi_vocab::cast_time::spell_cast_time_ms(spell_id as u16).map(u32::from))
             .filter(|ms| *ms > 0)
+            .map(gauge_ms_for_cast_ms)
     }
+}
+
+/// Spell record cast time scalar step.
+const CAST_SCALAR_STEP_MS: u64 = 250;
+/// Gauge budget units per scalar step (docs/spell-preparation-budget-observations.json).
+const GAUGE_UNITS_PER_SCALAR: u64 = 20;
+/// Units the reference drains per frame at its capped clock.
+const GAUGE_UNITS_PER_FRAME: u64 = 2;
+/// Reference frame interval in microseconds (about 29.2 frames per second).
+const GAUGE_FRAME_US: u64 = 34_200;
+
+/// Gauge milliseconds for a record cast time: budget units divided by the drain per frame.
+fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
+    let units = u64::from(cast_ms) * GAUGE_UNITS_PER_SCALAR / CAST_SCALAR_STEP_MS;
+    (units * GAUGE_FRAME_US / GAUGE_UNITS_PER_FRAME / 1000) as u32
 }
 
 /// Client-side animation lock for instant actions (job abilities, weapon skills,

@@ -790,7 +790,16 @@ impl EventVm {
                     vm.action_holds = self.action_holds.clone();
                     vm.move_holds = self.move_holds.clone();
                     vm.step_elapsed = elapsed;
+                    let from = vm.exec_pointer;
                     let result = vm.step();
+                    tracing::trace!(
+                        target: "event_trace",
+                        actor = key.actor,
+                        slot = key.slot,
+                        from,
+                        to = vm.exec_pointer,
+                        "scene task step"
+                    );
                     for cue in vm.take_cues() {
                         self.cues
                             .push(cue.resolve_event_actor(ActorLookup(key.actor)));
