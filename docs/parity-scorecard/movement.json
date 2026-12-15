@@ -806,9 +806,9 @@
    "scenario": "Port San d’Oria flat wall (zone 232, from 17.12,-142, rotation 0): rendered facing after releasing a head-on push",
    "status": "different",
    "bead": "kuluu-next-0cy.33",
-   "evidence": "artifacts/0cy11-w19/ref-rel1..5.txt (reference 4cb22de / 30261102_0, 5 releases); artifacts/0cy33-w19/kul-rel33.txt (Kuluu frame-position facing, 8 releases, 2026-12-15)",
+   "evidence": "artifacts/0cy11-w19/ref-rel1..5.txt (reference 4cb22de / 30261102_0, 5 releases); artifacts/0cy34-w28/kul-rel34.txt (Kuluu commit e4e3a5947, local slot 2, char 8, 8 releases, holds 3.00-3.21 s, 2026-12-15)",
    "reason_class": "needs-fix",
-   "reason": "Reference rests at 19.340 or 19.510 and turns +0.7363, +1.3000, +1.7316 over 3 frames after the ejection frame, else 0. Kuluu now gives these exact values on 4 of 8 releases. The other 4 rest at 19.424 or 19.380 after a partial-frame step and turn 0.74, 1.30 or 2.06.",
+   "reason": "Reference rests at 19.340 or 19.510 and turns +0.7363, +1.3000, +1.7316 over 3 frames after an ejection-frame release, else 0. Kuluu now rests only at whole-step states (7 at 19.5074 turning 0, 1 at 19.3408), but that back-phase release turned 4 frames to 2.0621. Kuluu steps 0.1667 per frame (5.0 y/s) against the reference 0.170, so the release filter meets the 0.01 guard on a different frame.",
    "identity": "november"
   }
  ]
