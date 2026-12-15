@@ -276,16 +276,8 @@ fn read_store(path: &Path) -> Result<Option<Value>> {
 /// Writes a temporary file and renames it, so a failed write never leaves a
 /// partial file.
 fn write_atomically(path: &Path, bytes: &[u8]) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("create dir {}", parent.display()))?;
-    }
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = PathBuf::from(tmp);
-    std::fs::write(&tmp, bytes).with_context(|| format!("write {}", tmp.display()))?;
-    std::fs::rename(&tmp, path)
-        .with_context(|| format!("rename {} to {}", tmp.display(), path.display()))
+    crate::atomic_file::write_atomically(path, bytes)
+        .with_context(|| format!("write {}", path.display()))
 }
 
 #[cfg(test)]

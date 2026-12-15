@@ -73,15 +73,9 @@ impl StyleLockStore {
         let mut all = self.load_all()?;
         all.version = STYLE_LOCK_FILE_VERSION;
         all.chars.insert(char_id, on);
-        if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)
-                .with_context(|| format!("create dir {}", parent.display()))?;
-        }
         let bytes = serde_json::to_vec_pretty(&all).context("serialize style lock")?;
-        let tmp = self.path.with_extension("json.tmp");
-        std::fs::write(&tmp, &bytes).with_context(|| format!("write {}", tmp.display()))?;
-        std::fs::rename(&tmp, &self.path)
-            .with_context(|| format!("rename {} → {}", tmp.display(), self.path.display()))?;
+        crate::atomic_file::write_atomically(&self.path, &bytes)
+            .with_context(|| format!("write {}", self.path.display()))?;
         Ok(())
     }
 }
