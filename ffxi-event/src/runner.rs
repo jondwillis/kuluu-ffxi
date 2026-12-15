@@ -110,6 +110,9 @@ pub struct DialogRunner {
     shown_choice: Option<DialogFrame>,
     /// Selections opened so far.
     queries: u32,
+    /// A message the host closed through [`DialogRunner::answer`]; the next
+    /// [`DialogRunner::tick`] runs the script past it.
+    dismissed: bool,
 }
 
 impl DialogRunner {
@@ -197,6 +200,7 @@ impl DialogRunner {
             published_frames: Vec::new(),
             shown_choice: None,
             queries: 0,
+            dismissed: false,
         };
         configure(&mut runner);
         if staged {
@@ -279,6 +283,24 @@ impl DialogRunner {
             Pending::Start => {}
         }
         self.run(strings)
+    }
+
+    /// Apply the player's response like [`Self::advance`], except that closing a
+    /// message frame does not run the script. The next [`Self::tick`] runs it
+    /// with that update's elapsed time.
+    /// Reference observation (docs/event-wait-arm-after-scheduler-20261215.json
+    /// dismissal_wait): the message closes on one frame and the script runs
+    /// past it on the next.
+    pub fn answer(&mut self, choice: Option<u32>, strings: &StringDat) -> DialogStep {
+        if self.dismissed {
+            return DialogStep::Waiting;
+        }
+        if self.pending != Pending::Message {
+            return self.advance(choice, strings);
+        }
+        self.vm.dismiss_message();
+        self.dismissed = true;
+        DialogStep::Waiting
     }
 
     /// Answer the open text-input window with the player's text, or `None`
@@ -397,7 +419,9 @@ impl DialogRunner {
     pub fn tick(&mut self, dt_secs: f32, strings: &StringDat) -> DialogStep {
         // After staged initialization the next tick is the readiness update,
         // which opens selected dispatch (`docs/event-global-init-observations.json`).
-        if !self.vm.readiness_pending()
+        let dismissed = std::mem::take(&mut self.dismissed);
+        if !dismissed
+            && !self.vm.readiness_pending()
             && !self.vm.is_waiting()
             && !self.vm.server_cancel_pending()
             && !self.vm.cancel_input_pending()
@@ -1044,6 +1068,42 @@ mod tests {
             finish_after_input(&mut runner, &strings),
             DialogStep::Ended { .. }
         ));
+    }
+
+    /// Zone 230 event 22 closes a message, runs 0x45 and arms a 20-unit 0x1C.
+    /// The reference runs the script on the frame after the close and charges
+    /// that frame's delta twice, so 16 units remain. The wait releases nine
+    /// frames later (docs/event-wait-arm-after-scheduler-20261215.json).
+    #[test]
+    fn a_dismissed_message_runs_on_at_the_next_tick() {
+        const FRAME: f32 = 1.0 / 30.0;
+        let strings = empty_strings();
+        let data = vec![
+            OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, 0x45, 0x01, 0x80, 0xF8, 0xFF, 0xFF, 0x7F, 0xF8,
+            0xFF, 0xFF, 0x7F, b's', b'2', b'2', b'0', 0x02, 0x80, 0x1C, 0x03, 0x80, 0x21,
+        ];
+        let mut runner =
+            DialogRunner::start(&one_event_block(data, vec![10, 200, 0, 20]), 1, 0, vec![])
+                .expect("synthetic block has event 1");
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Frame(_)
+        ));
+        let at_message = runner.exec_pointer();
+        assert_eq!(runner.answer(None, &strings), DialogStep::Waiting);
+        assert_eq!(runner.answer(None, &strings), DialogStep::Waiting);
+        assert_eq!(runner.exec_pointer(), at_message, "the close runs nothing");
+
+        assert_eq!(runner.tick(FRAME, &strings), DialogStep::Waiting);
+        assert!((runner.wait_units_remaining() - 16.0).abs() < 1.0e-3);
+        let at_wait = runner.exec_pointer();
+        let released = (2..=12)
+            .find(|_| {
+                runner.tick(FRAME, &strings);
+                runner.exec_pointer() != at_wait
+            })
+            .expect("the wait releases");
+        assert_eq!(released, 10, "arm on the first tick, release on the tenth");
     }
 
     /// `71 12` opens a number request; the runner reports it once, ticks stay
