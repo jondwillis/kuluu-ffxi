@@ -8909,19 +8909,45 @@ fn event_load_with_everyone_present_needs_no_request() {
 fn event_load_start_pass_runs_when_all_present() {
     let start = std::time::Instant::now();
     let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(141), Some(142)], start);
-    load.schedule_start_pass(start);
+    load.schedule_start_pass(start, 0);
+    assert_eq!(start_tick(&mut load, start), 2);
+}
+
+/// Returns the first session tick on which `load` reports `Ready`.
+fn start_tick(load: &mut EventActorLoad, start: std::time::Instant) -> u32 {
     let present = |_| true;
-    for frame in 0..4 {
-        assert_eq!(
-            load.step(start + EVENT_TICK_PERIOD * frame, 0x400, present),
-            EventLoadStep::Waiting,
-            "frame {frame}"
-        );
-    }
-    assert_eq!(
-        load.step(start + EVENT_TICK_PERIOD * 4, 0x400, present),
-        EventLoadStep::Ready
-    );
+    (0..32)
+        .find(|&tick| {
+            load.step(start + EVENT_TICK_PERIOD * tick, 0x400, present) == EventLoadStep::Ready
+        })
+        .expect("the start pass ends")
+}
+
+/// Zone 230 event 821 names nine participants, and four of them (290 to
+/// 293) spawned `CUTSCENE_ONLY`. The reference VM started on frame 6.
+#[test]
+fn event_load_start_pass_waits_a_frame_per_cutscene_only_participant() {
+    let start = std::time::Instant::now();
+    let participants = [None, Some(42), Some(44), Some(274), Some(179)]
+        .into_iter()
+        .chain((290..=293).map(Some))
+        .collect();
+    let mut load = EventActorLoad::new(load_trigger(), participants, start);
+    let unbuilt = load.unbuilt_participants(0x400, |index| (290..=293).contains(&index));
+    assert_eq!(unbuilt, 4);
+    load.schedule_start_pass(start, unbuilt);
+    assert_eq!(start_tick(&mut load, start), 6);
+}
+
+/// `!cs 205` names the player and two `CUTSCENE_ONLY` NPCs, 644 and 660.
+/// The reference VM started on frame 4.
+#[test]
+fn event_load_start_pass_for_cs_205_ends_on_frame_four() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(644), Some(660)], start);
+    let unbuilt = load.unbuilt_participants(0x400, |index| index == 644 || index == 660);
+    load.schedule_start_pass(start, unbuilt);
+    assert_eq!(start_tick(&mut load, start), 4);
 }
 
 /// A participant that stays absent is requested again at the next step, and
@@ -9115,6 +9141,18 @@ fn entity_presence_needs_the_complete_spawn_flags() {
     assert!(!entity_present(&kinds, 10));
     kinds.remove(&1);
     assert!(!entity_present(&kinds, 9));
+}
+
+#[test]
+fn cutscene_only_lookup_matches_the_actor_index() {
+    let mut kinds = std::collections::HashMap::new();
+    let mut entry = CachedEntityKind::from(EntityKind::Npc);
+    entry.act_index = 290;
+    kinds.insert(1, entry);
+    assert!(!entity_cutscene_only(&kinds, 290));
+    kinds.get_mut(&1).unwrap().cutscene_only = true;
+    assert!(entity_cutscene_only(&kinds, 290));
+    assert!(!entity_cutscene_only(&kinds, 291));
 }
 
 /// Zone 280 event 2047 names 90 participants and the last is index 142. The

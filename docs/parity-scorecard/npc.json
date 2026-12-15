@@ -4013,9 +4013,9 @@
    "family": "npc",
    "scenario": "Event first selected frame arrives one event tick after participant initialization: zone 230 event 821",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.18.11.11",
-   "evidence": "docs/event-821-vm-trace-20261215.json",
-   "reason": "Paired 2026-12-15, 11 warm talks each from the s2c 0x032 receipt on both sides (reference pin 4cb22de1, Kuluu main 7f9b22d2f, local slot 2). Reference 119 frames every run (4037 to 4060 ms, median 4044); Kuluu 3969 to 3999 ms (median 3986), inside the 0.13 s tolerance. The earlier 0.42 s gap timed Kuluu from event_start, which fires at VM begin, 0.35 s after the 0x032. The aligned VM trace shows two smaller differences that cancel here; kuluu-next-f6s0.18.11.12 tracks them.",
+   "bead": "kuluu-next-f6s0.18.11.12",
+   "evidence": "docs/event-start-pass-model-wait-20261215.json",
+   "reason": "Paired 2026-12-15, 6 warm talks each from the s2c 0x032 receipt on both sides (reference pin 4cb22de1, Kuluu branch implement-e684-w24, local slot 1). Reference first menu at 118 to 119 frames (median 4050 ms); Kuluu 3966 to 3992 ms (median 3978), inside the 0.13 s tolerance. The aligned VM trace now matches the start pass (ep 47640: Kuluu 6.0 to 6.9 against 7) and ep 47933 (56.0 to 56.9 against 57). Earlier trace: docs/event-821-vm-trace-20261215.json.",
    "identity": "implement-e684-w24"
   }
  ]

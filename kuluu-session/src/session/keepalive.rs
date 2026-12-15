@@ -1739,7 +1739,10 @@ impl<'a> Keepalive<'a> {
         let now = std::time::Instant::now();
         let mut load = EventActorLoad::new(trigger, participants, now);
         if load.all_present(own, |index| entity_present(&self.ctx.kind_cache, index)) {
-            load.schedule_start_pass(now);
+            let unbuilt = load.unbuilt_participants(own, |index| {
+                entity_cutscene_only(&self.ctx.kind_cache, index)
+            });
+            load.schedule_start_pass(now, unbuilt);
         }
         // The reference enters event mode on the trigger: it hid the compass and
         // clock within a second of `!cs 758`, while this load ran for six.
