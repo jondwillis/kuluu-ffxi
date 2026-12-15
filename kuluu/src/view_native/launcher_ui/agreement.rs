@@ -31,10 +31,10 @@ impl AgreementAccepted {
     }
 }
 
-/// The screen a completed sign-in leads to.
-pub(crate) fn after_sign_in(accepted: AgreementAccepted) -> LauncherState {
+/// The screen a completed sign-in leads to: the agreement, then `landing`.
+pub(crate) fn after_sign_in(accepted: AgreementAccepted, landing: LauncherState) -> LauncherState {
     if accepted.0 {
-        LauncherState::CharList
+        landing
     } else {
         LauncherState::Agreement
     }
@@ -88,9 +88,10 @@ pub(super) fn spawn_ui(mut commands: Commands, dat: Option<Res<DatRootRes>>) {
                         .observe(
                             |_ev: On<Activate>,
                              mut accepted: ResMut<AgreementAccepted>,
-                             mut next: ResMut<NextState<LauncherState>>| {
+                             mut next: ResMut<NextState<LauncherState>>,
+                             route: super::SignInRoute| {
                                 accepted.0 = true;
-                                next.set(LauncherState::CharList);
+                                next.set(route.landing());
                             },
                         );
                     r.spawn_empty()
@@ -126,12 +127,12 @@ mod tests {
     #[test]
     fn sign_in_shows_the_agreement_until_it_is_accepted() {
         assert_eq!(
-            after_sign_in(AgreementAccepted(false)),
+            after_sign_in(AgreementAccepted(false), LauncherState::TitleMenu),
             LauncherState::Agreement
         );
         assert_eq!(
-            after_sign_in(AgreementAccepted(true)),
-            LauncherState::CharList
+            after_sign_in(AgreementAccepted(true), LauncherState::TitleMenu),
+            LauncherState::TitleMenu
         );
     }
 }
