@@ -82,6 +82,28 @@ pub(super) fn apply_slash_outcome(
                 &scene_state.snapshot,
             ) {
                 Ok(kind) => kind,
+                Err(super::chat::ChatSendUnavailable::Slot) => {
+                    // The reference echoes the line, then refuses it, and
+                    // consumes the input (docs/command-sweep-20261111-b.json).
+                    let slot2 = channel == kuluu_render::input_mode::ChatComposeChannel::Linkshell2;
+                    let name = scene_state.snapshot.char_name.clone().unwrap_or_default();
+                    let tag = if slot2 { 2 } else { 1 };
+                    for feedback in [
+                        CommandFeedback::ModeLine {
+                            log_mode: if slot2 { 213 } else { 6 },
+                            text: format!("[{tag}]<{name}> {text}"),
+                        },
+                        CommandFeedback::ModeLine {
+                            log_mode: 123,
+                            text: "You do not have a linkshell item equipped.".into(),
+                        },
+                    ] {
+                        slash_writers.feedback.write(
+                            crate::view_native::command_feedback::CommandFeedbackEmitted(feedback),
+                        );
+                    }
+                    return SlashApplyReceipt::default();
+                }
                 Err(reason) => {
                     tracing::warn!(
                         prefix = channel.command_prefix(),
@@ -96,6 +118,23 @@ pub(super) fn apply_slash_outcome(
             };
             echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, text.clone());
             SlashOutcome::Command(AgentCommand::Chat { kind, text })
+        }
+        // Only the no-item answer is observed. With an item held, or before the
+        // chat source is current, the command stays silent.
+        SlashOutcome::LinkshellMessage { slot, line } => {
+            let empty = slash_writers
+                .chat_availability
+                .as_deref()
+                .is_some_and(|source| source.linkshell(slot) == Some(false));
+            let feedback = if empty {
+                CommandFeedback::ModeLine {
+                    log_mode: 123,
+                    text: "No linkshell items equipped.".into(),
+                }
+            } else {
+                CommandFeedback::Unimplemented { feature: line }
+            };
+            SlashOutcome::Feedback(feedback)
         }
         outcome => outcome,
     };

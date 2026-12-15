@@ -1653,11 +1653,9 @@
   {
    "family": "slash-commands",
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1769,51 +1767,41 @@
   {
    "family": "slash-commands",
    "scenario": "/l2 hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 1 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1837,11 +1825,9 @@
   {
    "family": "slash-commands",
    "scenario": "/lsmes, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1857,11 +1843,9 @@
   {
    "family": "slash-commands",
    "scenario": "/makeli2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
@@ -1877,31 +1861,25 @@
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
+   "evidence": "Kuluu cc06b0098, local slot 0, Shadenative, baseline profile, frames build/implement-e684-w35; reference docs/command-sweep-20261111-b.json",
    "identity": "november"
   },
   {
