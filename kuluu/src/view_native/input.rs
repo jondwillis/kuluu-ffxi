@@ -1106,6 +1106,7 @@ pub fn handle_input_system(
                 local_seq: 0,
                 stamp: String::new(),
                 relation: None,
+                result: None,
             });
         }
     }

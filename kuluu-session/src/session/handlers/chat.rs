@@ -52,6 +52,7 @@ pub(super) fn handle(
                         text: text.into(),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
             } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {

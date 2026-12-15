@@ -97,6 +97,7 @@ pub(super) fn handle(
                         text: format!("Bag capacities: {}", summary.join(", ")),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
@@ -141,6 +142,7 @@ pub(super) fn handle(
                         ),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 if n.quantity == 0 {
@@ -171,6 +173,7 @@ pub(super) fn handle(
                         ),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 mog.hold(l.category, l.index, l.item_no);
@@ -214,6 +217,7 @@ pub(super) fn handle(
                         ),
                         server_ts: 0,
                         relation: None,
+                        result: None,
                     },
                 });
                 mog.hold(a.category, a.index, a.item_no);

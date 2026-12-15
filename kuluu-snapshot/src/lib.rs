@@ -224,7 +224,8 @@ pub use self_chat::*;
 // v130: ViewerEvent::EntityEmoted.event_actor - the event cue actor of an emote from 0x6E.
 // v131: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
 // v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
-pub const PROTOCOL_VERSION: u32 = 132;
+// v133: ChatLine.result - the 0x028 action and result a battle-log line reports.
+pub const PROTOCOL_VERSION: u32 = 133;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1036,6 +1037,30 @@ pub struct ChatLine {
     /// and 41). The Chat Filters rows of those modes split on it.
     #[serde(default)]
     pub relation: Option<ActorRelation>,
+
+    /// The 0x028 action and result this line reports, so the viewer can hold
+    /// it until the caster's routine reaches that result. `None` on every
+    /// other line, including "starts casting".
+    #[serde(default)]
+    pub result: Option<BattleResultTag>,
+}
+
+/// The 0x028 result a battle-log line belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BattleResultTag {
+    /// The acting entity whose routine releases the line.
+    pub actor_id: u32,
+
+    pub target_id: u32,
+
+    /// Session-assigned number of the 0x028. Lines of one packet share it.
+    pub action: u32,
+
+    /// The 0x028 category, which sets how long the viewer waits for the routine.
+    pub action_kind: u8,
+
+    /// The result's position among all results of the packet, in packet order.
+    pub index: u8,
 }
 
 /// The actor of a third-party hit or miss line, as the player sees it. The
@@ -4230,6 +4255,7 @@ mod tests {
                 spans: Vec::new(),
                 stamp: String::new(),
                 relation: None,
+                result: None,
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
@@ -4614,7 +4640,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 132;
+        const VERSION: u32 = 133;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

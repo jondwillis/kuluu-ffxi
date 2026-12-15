@@ -279,7 +279,53 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         summary: "decline a party invitation",
         handler: |c| parse_party_response(c.rest, false),
     },
+    Command {
+        names: &["invite", "inv"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "targeted party invite (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["alliancecmd", "acmd"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "alliance command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["autogroup", "ag"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "auto-group command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["recruit", "rec"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "recruit command (no-argument form only)",
+        handler: bare_party_word,
+    },
+    Command {
+        names: &["partyrequestcmd", "prcmd"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "party request command (no-argument form only)",
+        handler: bare_party_word,
+    },
 ];
+
+/// The reference ran these words silently with no argument and no packet
+/// (docs/command-sweep-20261111.json). Forms with an argument are unobserved,
+/// so they stay unsupported and send nothing.
+fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.trim().is_empty() {
+        SILENT
+    } else {
+        unsupported(c)
+    }
+}
 
 /// The first word after the command is the whole argument; the reference
 /// set ON for `/autotarget on zzz`.
@@ -1364,6 +1410,12 @@ pub enum SlashOutcome {
     SendChatChannel {
         channel: kuluu_render::input_mode::ChatComposeChannel,
         text: String,
+    },
+    /// `/linkshellmes` and `/linkshell2mes`. The linkshell item in the slot
+    /// decides the answer, so the apply step resolves it. `slot` is zero-based.
+    LinkshellMessage {
+        slot: usize,
+        line: String,
     },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
@@ -3832,6 +3884,28 @@ pub(crate) mod tests {
             parse_slash_t("/pcmd breakup", &[], origin(), None, None),
             SlashOutcome::Command(AgentCommand::PartyBreakup)
         ));
+    }
+
+    #[test]
+    fn bare_party_words_and_aliases_are_silent() {
+        for word in [
+            "invite",
+            "alliancecmd",
+            "autogroup",
+            "recruit",
+            "partyrequestcmd",
+        ] {
+            assert!(matches!(
+                parse_slash_t(&format!("/{word}"), &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Silent)
+            ));
+        }
+        for alias in ["inv", "acmd", "ag", "rec", "prcmd"] {
+            assert!(matches!(
+                parse_slash_t(&format!("/{alias}"), &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::Silent)
+            ));
+        }
     }
 
     #[test]

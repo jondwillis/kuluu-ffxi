@@ -1958,12 +1958,11 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: second /ma during Casting Time (refusal line, cast continues)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.72.11",
-   "evidence": "docs/interaction-residuals-survey-67d9-p17-20261205.json G2 T5; xi-trial shared server, pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 498e2567 exe sha256 8113fa8c, survey-67d9-p17 2026-12-05; loaded host, timings indicative",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.31",
+   "evidence": "Kuluu-only check by implement-e684-w33 on target/debug/kuluu from 9bd957432 (sha256 8753942d), local slot 0 MacBookPro.lan, WHM99 Shadenative, West Ronfaure; docs/battle-log-release-kuluu-check-e684-w33-20261215.json. Second /ma at 2.0/2.2/2.4/2.6/3.0 s after the first send. Reference half: build/implement-e684-w27/refT2.log and docs/interaction-residuals-survey-67d9-p17-20261205.json G2 T5. Identity november.",
    "identity": "november",
-   "reason": "Reference ignores a second /ma sent 0.4 to 1.8 s into the gauge with no line (7 of 7) and prints 'Unable to cast spells at this time.' only when sent 2.4 s or later, after the gauge (3 of 3). Kuluu prints that line in 6 of 6 runs, 2 of 2 inside the gauge. The cast completes in both.",
-   "reason_class": "needs-fix"
+   "reason": "Refusal rule fixed in 367296b76 (f6s0.72.11): no line at 2.0-2.4 s, 'Unable to cast spells at this time.' at 2.6 and 3.0 s, as in refT2. The 'casts Cure IV.' entry now prints on the damage callback (391ba9601, f6s0.19.13), 7.06-7.23 s after the start line (reference 7.15-7.46 s)."
   },
   {
    "family": "combat",
@@ -2032,11 +2031,10 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: Casting Time gauge duration over repeats with a menu opened mid-cast (Stoneskin, Cure IV)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.31",
-   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block cast_gauge",
-   "reason_class": "needs-fix",
-   "reason": "Menu key at about half gauge interrupts neither client. Reference gauge lasts 9.6 s (four casts, linear) for Stoneskin and about 3.4 s for Cure IV; Kuluu 7.05 s (three casts, total_ms 7000) and 2.5 s. The server resolves both at about 7.4 s. Defect kuluu-next-f6s0.72.31.",
+   "evidence": "Kuluu-only check by implement-e684-w33 on target/debug/kuluu from 9bd957432 (sha256 8753942d), local slot 0 MacBookPro.lan, WHM99 Shadenative, West Ronfaure; docs/battle-log-release-kuluu-check-e684-w33-20261215.json. Gauge: 76bda5027 check (Stoneskin total_ms 9576, close 9.58-9.68 s; Cure IV 3420, 3.43-3.51 s; menu key never interrupted), on the Bead. Reference half: docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block cast_gauge and build/implement-e684-w27/refT3.log. Identity november.",
+   "reason": "Gauge fixed in 76bda5027; completion line fixed in 391ba9601 (f6s0.19.13): the 'casts X.' entry prints on the caster's damage callback. Start line to 'casts' line: Stoneskin 10.37 s (reference 10.50 s), Cure IV 7.06-7.23 s (reference 7.15-7.46 s).",
    "identity": "november"
   },
   {
@@ -2180,41 +2178,37 @@
   {
    "family": "combat",
    "scenario": "Own offensive spell on a monster (Stone): starts-casting line mode",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.11",
-   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
-   "reason_class": "needs-fix",
-   "reason": "Same text 'starts casting Stone on the Wild Rabbit.', yellow in both. Reference chat_log mode 50; Kuluu 52 (the Cure case is 52 in both).",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json (kuluu_recheck_after_fix); ref 4cb22de1 game 30261102_0 stored paired half, Kuluu debug build sha256 0dae185eead8 (58278dafb), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "Same text 'starts casting Stone on the Wild Rabbit.', yellow in both. Mode 50 in both (the Cure case stays 52).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Own offensive spell on a monster (Stone): casts and damage result lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.12",
-   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
-   "reason_class": "needs-fix",
-   "reason": "Reference: one entry 'casts Stone.\\nThe Wild Rabbit takes 16 points of damage.', mode 20, drawn white. Kuluu: two entries, mode null, drawn yellow. Same damage and order.",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json (kuluu_recheck_after_fix); ref 4cb22de1 game 30261102_0 stored paired half, Kuluu debug build sha256 0dae185eead8 (58278dafb), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "One entry 'casts Stone.\\nThe Wild Rabbit takes N points of damage.', mode 20, both rows white and flush left in both.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Own weapon skill by command (Fast Blade): readies line mode",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.11",
-   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
-   "reason_class": "needs-fix",
-   "reason": "Same text 'readies Fast Blade.', yellow in both. Reference mode 110; Kuluu mode null.",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json (kuluu_recheck_after_fix); ref 4cb22de1 game 30261102_0 stored paired half, Kuluu debug build sha256 0dae185eead8 (58278dafb), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "Same text 'readies Fast Blade.', yellow in both. Mode 110 in both.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Own weapon skill by command (Fast Blade): uses and damage result lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.19.12",
-   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
-   "reason_class": "needs-fix",
-   "reason": "Reference: one entry 'uses Fast Blade.\\nThe Wild Rabbit takes 29 points of damage.', mode 20, drawn white. Kuluu: two entries, mode null, drawn yellow. Order with defeat and EXP lines equal.",
+   "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json (kuluu_recheck_after_fix); ref 4cb22de1 game 30261102_0 stored paired half, Kuluu debug build sha256 0dae185eead8 (58278dafb), implement-e684-w30 2026-12-15 local slot 0",
+   "reason": "One entry 'uses Fast Blade.\\nThe Wild Rabbit takes N points of damage.', mode 20, both rows white, then defeat and EXP lines in both.",
    "identity": "november"
   },
   {
@@ -2223,7 +2217,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
    "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
-   "reason": "Neither client turns the player (heading 0 kept); both print 'Unable to see the Wild Rabbit.' per swing and 'You cannot see the Wild Rabbit.' for /ws, yellow. Mode differs (reference 122, Kuluu null), tracked by kuluu-next-f6s0.19.11. /ws works in both once the mob is in front.",
+   "reason": "Neither client turns the player (heading 0 kept); both print 'Unable to see the Wild Rabbit.' per swing and 'You cannot see the Wild Rabbit.' for /ws, yellow, mode 122 in both after kuluu-next-f6s0.19.11 (58278dafb). /ws works in both once the mob is in front.",
    "identity": "november"
   },
   {
