@@ -211,6 +211,11 @@ pub struct DialogSession {
     player_id: u32,
     loaded_event_zone: Option<u16>,
     loaded_string_zone: Option<u16>,
+    /// Instance overlay in force: the zone it belongs to and its `ZoneSubNo`.
+    /// While that zone is current, its dialog and event tables come from the overlay.
+    instance_overlay: Option<(u16, u16)>,
+    loaded_event_overlay: Option<u16>,
+    loaded_string_overlay: Option<u16>,
     loaded_zone_rects_zone: Option<u16>,
     /// The event zone's range rects 0x82 RANGE_RECT hit-tests against, loaded
     /// from the zone resource DAT's RID chunks (ffxi-dat zone_interaction,
@@ -319,6 +324,9 @@ impl DialogSession {
             player_id: 0,
             loaded_event_zone: None,
             loaded_string_zone: None,
+            instance_overlay: None,
+            loaded_event_overlay: None,
+            loaded_string_overlay: None,
             loaded_zone_rects_zone: None,
             zone_rects: None,
             event_dat: None,
@@ -385,20 +393,40 @@ impl DialogSession {
             .collect()
     }
 
+    /// Record the 0x00A `ZoneSubNo` of a zone-in. A value in the overlay range
+    /// selects the overlay tables for `zone`; any other value clears the overlay.
+    pub fn set_zone_sub_no(&mut self, zone: u16, zone_sub_no: Option<u16>) {
+        self.instance_overlay = zone_sub_no
+            .filter(|n| {
+                (ffxi_dat::zone_dat::OVERLAY_SUB_NO_MIN..=ffxi_dat::zone_dat::OVERLAY_SUB_NO_MAX)
+                    .contains(n)
+            })
+            .map(|n| (zone, n));
+    }
+
+    fn overlay_for(&self, zone: u16) -> Option<u16> {
+        self.instance_overlay
+            .and_then(|(z, n)| (z == zone).then_some(n))
+    }
+
     fn ensure_event_dat(&mut self, zone: u16) {
-        if self.loaded_event_zone == Some(zone) {
+        let overlay = self.overlay_for(zone);
+        if self.loaded_event_zone == Some(zone) && self.loaded_event_overlay == overlay {
             return;
         }
         self.loaded_event_zone = Some(zone);
-        self.event_dat = load_event_dat(self.dat_root.as_deref(), zone).map(Arc::new);
+        self.loaded_event_overlay = overlay;
+        self.event_dat = load_event_dat_for(self.dat_root.as_deref(), zone, overlay).map(Arc::new);
     }
 
     fn ensure_strings(&mut self, zone: u16) {
-        if self.loaded_string_zone == Some(zone) {
+        let overlay = self.overlay_for(zone);
+        if self.loaded_string_zone == Some(zone) && self.loaded_string_overlay == overlay {
             return;
         }
         self.loaded_string_zone = Some(zone);
-        self.strings = load_strings(self.dat_root.as_deref(), zone);
+        self.loaded_string_overlay = overlay;
+        self.strings = load_strings_for(self.dat_root.as_deref(), zone, overlay);
     }
 
     /// Load the global weather forecast table once, for 0x72 GETWEATHER
@@ -3653,8 +3681,15 @@ fn substitute_param_marker(
 // (None) result (kuluu-zkuf).
 
 fn load_event_dat(root: Option<&DatRoot>, zone: u16) -> Option<EventDat> {
+    load_event_dat_for(root, zone, None)
+}
+
+fn load_event_dat_for(root: Option<&DatRoot>, zone: u16, overlay: Option<u16>) -> Option<EventDat> {
     let root = root?;
-    let loc = match root.resolve(ffxi_dat::event_locate::event_dat_file_id(zone)) {
+    let file_id = overlay
+        .and_then(ffxi_dat::event_locate::overlay_event_dat_file_id)
+        .unwrap_or_else(|| ffxi_dat::event_locate::event_dat_file_id(zone));
+    let loc = match root.resolve(file_id) {
         Ok(loc) => loc,
         Err(e) => {
             tracing::warn!(
@@ -3923,8 +3958,14 @@ fn arm_pending_motion_hold(
 }
 
 fn load_strings(root: Option<&DatRoot>, zone: u16) -> Option<StringDat> {
+    load_strings_for(root, zone, None)
+}
+
+fn load_strings_for(root: Option<&DatRoot>, zone: u16, overlay: Option<u16>) -> Option<StringDat> {
     let root = root?;
-    let file_id = ffxi_dat::zone_dat::string_dat_file_id(zone);
+    let file_id = overlay
+        .and_then(ffxi_dat::zone_dat::overlay_string_dat_file_id)
+        .unwrap_or_else(|| ffxi_dat::zone_dat::string_dat_file_id(zone));
     let loc = match root.resolve(file_id) {
         Ok(loc) => loc,
         Err(e) => {
@@ -7427,6 +7468,35 @@ pub(crate) mod tests {
             substitute_mission_names(line, &[0, 1], &wording),
             "Lost in Translocation. Plus. ."
         );
+    }
+
+    /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the
+    /// overlay table answers it, not the zone's own table.
+    #[test]
+    fn instance_overlay_table_answers_the_gaol_amplifier_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (zone_line, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("zone table line");
+        assert!(!zone_line.contains("RP"), "{zone_line}");
+        session.set_zone_sub_no(129, Some(1025));
+        let (line, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("overlay line");
+        assert!(line.contains("receive more RP"), "{line}");
+        session.set_zone_sub_no(129, None);
+        let (back, _) = session
+            .zone_chat_text(129, 7259, &[6608, 0])
+            .expect("zone table line");
+        assert_eq!(back, zone_line);
     }
 
     /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):

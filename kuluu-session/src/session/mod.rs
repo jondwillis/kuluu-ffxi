@@ -72,6 +72,8 @@ pub use codec::{
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     current: Option<ffxi_dat::NpcNameTable>,
+    /// `ZoneSubNo` overlay of the current zone: its name list replaces the zone's own.
+    overlay: Option<(u16, u16)>,
 }
 
 impl NpcNameResolver {
@@ -79,6 +81,19 @@ impl NpcNameResolver {
         Self {
             root,
             current: None,
+            overlay: None,
+        }
+    }
+
+    /// Select the name list of an instance zone-in. A `ZoneSubNo` in the overlay range
+    /// replaces the zone's own list; anything else restores it.
+    fn set_zone_sub_no(&mut self, zone: u16, zone_sub_no: Option<u16>) {
+        let overlay = zone_sub_no
+            .filter(|n| ffxi_dat::npc_names::overlay_npc_list_file_id(*n).is_some())
+            .map(|n| (zone, n));
+        if overlay != self.overlay {
+            self.overlay = overlay;
+            self.current = None;
         }
     }
 
@@ -88,7 +103,13 @@ impl NpcNameResolver {
 
         let zone_matches = self.current.as_ref().is_some_and(|t| t.zone_id() == zone);
         if !zone_matches {
-            self.current = match ffxi_dat::NpcNameTable::open(root, zone) {
+            let opened = match self.overlay {
+                Some((overlay_zone, sub_no)) if overlay_zone == zone => {
+                    ffxi_dat::NpcNameTable::open_overlay(root, zone, sub_no)
+                }
+                _ => ffxi_dat::NpcNameTable::open(root, zone),
+            };
+            self.current = match opened {
                 Ok(table) => Some(table),
                 Err(err) => {
                     tracing::debug!(zone, error = %err, "no NPC-name DAT for zone");

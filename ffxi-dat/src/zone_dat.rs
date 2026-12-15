@@ -99,6 +99,19 @@ pub fn string_dat_file_id(zone_id: u16) -> u32 {
     }
 }
 
+/// First and last `ZoneSubNo` that select an instance overlay in place of the zone's own tables.
+pub const OVERLAY_SUB_NO_MIN: u16 = 1000;
+pub const OVERLAY_SUB_NO_MAX: u16 = 1299;
+
+/// File id of the overlay dialog table an instance zone-in selects with `ZoneSubNo`.
+/// `None` outside the overlay range. Static research: kuluu-next-f6s0.27.2.35 and
+/// docs/retail-only-candidates-research-zz79-20261202.md.
+pub fn overlay_string_dat_file_id(sub_no: u16) -> Option<u32> {
+    (OVERLAY_SUB_NO_MIN..=OVERLAY_SUB_NO_MAX)
+        .contains(&sub_no)
+        .then(|| 68_511 + u32::from(sub_no - OVERLAY_SUB_NO_MIN))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -252,5 +265,38 @@ mod tests {
             feretory.is_some(),
             "Feretory must fall back to the zone DAT"
         );
+    }
+}
+
+#[cfg(test)]
+mod overlay_tests {
+    use super::*;
+
+    #[test]
+    fn overlay_ids_cover_only_the_selector_range() {
+        assert_eq!(overlay_string_dat_file_id(999), None);
+        assert_eq!(overlay_string_dat_file_id(1300), None);
+        assert_eq!(overlay_string_dat_file_id(1000), Some(68_511));
+        assert_eq!(overlay_string_dat_file_id(1025), Some(68_536));
+    }
+}
+
+#[cfg(test)]
+mod overlay_install_tests {
+    use super::*;
+    use crate::dmsg::StringDat;
+
+    #[test]
+    fn overlay_1025_dialog_table_holds_the_gaol_amplifier_lines() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let id = overlay_string_dat_file_id(1025).unwrap();
+        let Ok(loc) = root.resolve(id) else {
+            eprintln!("overlay table {id} absent in this install");
+            return;
+        };
+        let dat = StringDat::parse(&std::fs::read(loc.path_under(&root)).unwrap()).unwrap();
+        assert!(dat.text(7259).is_some_and(|t| t.contains("RP")));
     }
 }
