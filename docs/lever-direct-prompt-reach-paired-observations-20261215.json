@@ -1,0 +1,19 @@
+{
+ "bead": "kuluu-next-f6s0.31.6",
+ "date": "2026-12-15",
+ "actor": "implement-e684-w13",
+ "identity": "reference 4cb22de game 30261102_0 baseline; Kuluu worktree build, baseline menu profile; local server slot 0; chars Shadecheck (reference) and Shadenative (Kuluu)",
+ "reach_reference": {
+  "fixture": "Fort Ghelsba lower lever 17354999 (index 247) at (-0.652, 100.445, -28.996); target set with reference_target.py --index 247, one Enter; player on the deck at z -28.0067",
+  "samples": "horizontal 5.17 (3D 5.27): Target out of range. Horizontal 5.0: out of range. 4.5: out of range. 4.0 (3D 4.12): out of range. 3.8 (3D 3.93): lift pulled. 3.5 (3D 3.64): lift pulled.",
+  "note": "The 2026-11-14 survey claim that the reference pulled at 5.2 yalms did not reproduce: the reference refuses from about 4 yalms. The reach lies between 3.93 and 4.12 yalms in 3D."
+ },
+ "reach_kuluu_before": "Kuluu gate was 6.0 yalms 3D; at horizontal 5.0 (3D 5.8) Enter sent the lever action and released the target.",
+ "reach_kuluu_after": "Door-look objects use a 4.0 yalm gate. Horizontal 5.0: no action, target kept, chat 'Target out of range.'. Horizontal 3.5: no menu, action sent, target released.",
+ "palborough": {
+  "fixture": "Palborough Mines (143) lever 17363343 (index 399) at (182.401, 64.408, -32.207); both players at (184.5, 63.7, -32); one Enter on the targeted lever",
+  "reference": "'Pull lever?' Yes. / No. appears at once; no Target box.",
+  "kuluu": "Same: 'Pull lever?' Yes. / No. at once, input mode dialog, no Target box, no Commands menu."
+ },
+ "not_covered": "No golden recorded. The reach is bracketed between 3.93 and 4.12 yalms, not pinned. The Tab difference (reference selects nothing, Kuluu selects the other player) is not scored here. The lever shares the Door look with doors, so doors now share the 4.0 gate; only the 3 yalm accept and 7.5 yalm refuse of doors were observed before."
+}
