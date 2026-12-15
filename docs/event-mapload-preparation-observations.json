@@ -54,5 +54,93 @@
     "Matched live rendering, packet timing, and broader MAPLOAD fidelity remain open."
   ],
   "activity": "Original-binary research only. No native production source reads or edits, client launch, endpoint, input, account, server, or world activity occurred.",
-  "settings": "Static original-instruction fixtures. No graphics, fonts, texture overlays, addons, server, or measured frame cadence were exercised."
+  "settings": "Static original-instruction fixtures. No graphics, fonts, texture overlays, addons, server, or measured frame cadence were exercised.",
+  "static_provider_qualification_20261215": {
+    "bead": "kuluu-next-f6s0.18.21",
+    "actor": "implement-9e1d-w11",
+    "identity": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_version": "30261102_0",
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+    },
+    "method": "Static reading of the pinned generated C and its per-instruction disassembly comments, plus a byte scan of the whole unpacked image. No client, server, account or world activity. Addresses stay in ignored worker notes.",
+    "q1_retained_context_writer": {
+      "question": "Which reachable stores write the shared existing-context word that the 0x34/0x35 handlers read, and which ordinary path writes a nonzero value?",
+      "answer": "None. The word has six accesses in the whole image: one read in each handler and four stores, all of zero. No ordinary path writes a nonzero value in this build.",
+      "stores": [
+        "0x34 pass 1 clears the word while it moves the pass counter from 0 to 1. 0x35 pass 1 does not clear it.",
+        "0x34 and 0x35 pass 3 clear the word after the start or existing-context branch.",
+        "The event-system reset clears it together with the pass counter. Four routines call this reset. One dispatcher calls three of them; they are probably the event-start variants, which is not verified."
+      ],
+      "owner": "The word and the pass counter are standalone static globals of the event system, not fields of an object. No method of an owning structure reaches them through a base pointer.",
+      "search_method": [
+        "Byte scan of every section of the unpacked image for the word's literal address: six hits, all in the instructions above. The generated C has the same six translated accesses.",
+        "Scan of all translated instructions for literal bases from about 2.7 KiB below the word up to it, used as an indexed store or passed pointer.",
+        "Scan of all fixed-length block stores with a literal destination from about 555 KiB below the word up to it. The nearest one ends 32 bytes below the word.",
+        "Indexed stores into the nearest arrays check a signed index below 64 and cannot reach the word.",
+        "Non-code sections hold no pointer to the word or to a base within 2 KiB below it. The only byte matches lie in a packed non-code section. The reference host and runtime sources do not name the address."
+      ],
+      "residual": "One unbounded NUL-terminated copy targets an event string buffer about 2 KiB below the word. Only a source string longer than about 2064 bytes could reach the word. This is not an ordinary path.",
+      "consequence": "In ordinary execution the existing-context branch is unreachable. Pass 3 of both opcodes always takes the start path. In this build 0x34 and 0x35 then behave the same: three yielding passes, actor preparation in pass 1, a wait pass, then a scene start with operand slot 1 and a 3-byte advance in pass 3.",
+      "existing_context_branch_if_forced": "With a nonzero word, 0x34 pass 3 calls the scene manager's teardown and starts nothing. 0x35 pass 3 does nothing. Both still clear the word and advance. This is for adapter completeness only."
+    },
+    "q2_lookup_key_space": {
+      "question": "Is lookup key 106, from selector 6, a file id or another key space?",
+      "answer": "A DAT file id. The scene start maps a selector below 600 or at least 700 to selector plus 100, else selector plus 83191. The resource manager passes that key unchanged to the DAT file service. That service resolves it through the per-id ROM-index and path tables to a ROM directory path.",
+      "context": "For selectors below 256 this is the zone model DAT id, zone plus 100. It is consistent with earlier Kuluu observations that 0x35 with the current zone re-reads that zone model. Installed file 106 resolves to ROM3/0/5.DAT, from the earlier VTABLE/FTABLE intake.",
+      "lookup_contract": {
+        "inputs": "An output slot and a file id. The call first records the id as the manager's current key.",
+        "cache_hit": "It walks the loaded top-level resource list. A root node whose key equals the id is returned, and the high bit of its packed count word is set. The file is not read again.",
+        "cache_miss": "It asks the DAT service for the file size, allocates that size, and reads the whole file synchronously. It parses the bytes into a resource tree, frees the buffer, registers the root with the id as key, and returns it.",
+        "return_on_miss": "The output is null if the id does not resolve (size not above zero, with a DAT-service error report), if allocation fails, if the read reports failure, or if parsing yields no tree.",
+        "readiness_flag": "The lookup returns no readiness flag. Parsing sets the root's pending sub-load count to zero. Sub-resources that the tree enqueues during parsing raise the count. While the scene start runs the lookup, a loader flag makes each sub-load complete at once and lower the count again if the load succeeds."
+      },
+      "path_resolver": "An id at or above the table count, or with ROM index zero, returns failure. Otherwise ROM index and the 16-bit path entry choose the directory and file number (entry divided by 128, entry modulo 128).",
+      "live_note": "The earlier live trace saw the start's primary handle equal a pointer present before the handler. This fits the cache-hit contract, but no live branch evidence shows hit or miss."
+    },
+    "q3_readiness_and_completion": {
+      "question": "Which value does the readiness callback return when the resource is ready or pending, and which caller consumes it?",
+      "readiness_predicate": "It returns exactly 1 when the handle is a live entry of the resource manager's handle table, the handle and root are nonnull, and the root's pending sub-load count is zero. It returns 0 (low byte) when the handle is stale or outside the table, a pointer is null, or sub-loads are pending.",
+      "consumer": "The scene-script instance tick consumes it each scheduler frame. With 0 the tick returns 0 and does not consume frame time or run commands. With 1 it consumes the frame time and runs script commands; its speed (default 1.0) scales command durations. 47 other routines (93 call sites in all, with the tick) also call the same predicate.",
+      "instance_lifecycle": "The scene start looks for a type-7 '@ini' child in the started resource. If present, a 330-byte scene-script instance is allocated, constructed, linked into the frame scheduler and ticked once at once. The scheduler calls the tick while the instance is not paused.",
+      "tick_return": "The tick returns 1 when the instance has marked itself finished: it then destroys itself. It also returns 1 when its command interpreter reports a stop for this frame, and 0 while it waits or continues. The scheduler only skips an empty post-tick slot on a nonzero return.",
+      "event_vm_coupling": "The MAPLOAD handlers do not poll readiness or the instance. Pass 3 starts the scene and advances the event pointer in the same frame. Any wait on scene completion belongs to later opcodes or to the instance itself.",
+      "raw_1_interpretation": "Raw 1 fits the readiness predicate's ready result exactly. It also fits the tick's interpreter-stop result. The earlier wrapper target is in private artifacts that are not on this host, so which function returned 1 is not settled here."
+    },
+    "kuluu_differences": [
+      {
+        "row": "0x34/0x35 pass structure",
+        "reference": "Three yielding passes. Pass 1 prepares every actor and pass 3 starts the scene and advances 3 bytes.",
+        "kuluu": "One pass that emits a cue and advances 3 bytes.",
+        "reason_class": "needs-fix",
+        "tracking": "kuluu-next-f6s0.18.20"
+      },
+      {
+        "row": "0x35 operand",
+        "reference": "0x35 reads operand slot 1 and starts that scene exactly as 0x34 does. The keep or existing-context branch is unreachable in ordinary execution.",
+        "kuluu": "0x35 reads no operand and restores the zone map. This matches when the operand names the current zone, as in the observed exits.",
+        "reason_class": "needs-fix"
+      },
+      {
+        "row": "Retained-context path",
+        "reference": "Unreachable in ordinary execution.",
+        "kuluu": "Not implemented.",
+        "reason_class": "none: no observable difference"
+      },
+      {
+        "row": "Scene readiness wait",
+        "reference": "The event VM does not wait. An '@ini' scene-script instance waits for root sub-loads.",
+        "kuluu": "Not established by this research.",
+        "reason_class": "undecided"
+      }
+    ],
+    "next_check": "Live wrapper trial in Monarch Linn with !cs 15 that separates the lookup cache-hit and miss branches for id 106, the readiness predicate, and the instance tick. See the Bead notes.",
+    "remaining_acceptance": [
+      "Live branch evidence for cache hit or miss of id 106, and for which function returned raw 1.",
+      "Whether the started resource has an '@ini' child, and the instance's command run, completion and destruction.",
+      "Failure cases (unresolved id, read failure), actor or model absence, map transition, reset and cleanup with the scene active.",
+      "Independent Kuluu implementation from this specification and a paired comparison."
+    ]
+  }
 }
