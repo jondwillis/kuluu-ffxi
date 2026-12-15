@@ -10098,3 +10098,21 @@ fn a_zone_in_event_without_the_hide_bit_or_event_num_keeps_the_hud() {
 fn a_server_started_event_with_the_hide_bit_keeps_the_hud() {
     assert!(zone_in_hud_cues(false, false).is_empty());
 }
+
+#[test]
+fn substitute_merit_message_names_category_and_level() {
+    let s = substitute_battle_placeholders(
+        "Your <merit> modification has risen to level <level>.",
+        BattleNames {
+            cas: "cas",
+            tar: "tar",
+            cas_articleless: false,
+            tar_articleless: false,
+        },
+        0x20,
+        1,
+        380,
+        None,
+    );
+    assert_eq!(s, "Your Max HP modification has risen to level 1.");
+}

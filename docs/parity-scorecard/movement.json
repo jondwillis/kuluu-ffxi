@@ -302,12 +302,10 @@
   {
    "family": "movement",
    "scenario": "Lever Enter opens the Pull lever prompt directly",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.6",
-   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator lever-menu-k.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
-   "identity": "november",
-   "reason": "The reference opens the 'Pull lever?' prompt directly (about 1.5 s, single run); Kuluu first opens a Commands > Open menu and shows the prompt several seconds later.",
-   "reason_class": "needs-fix"
+   "evidence": "Palborough lever 17363343: one Enter shows 'Pull lever?' Yes./No. at once in both clients, no Commands menu. Paired 2026-12-15 on local slot 0, reference 4cb22de baseline vs Kuluu worktree build. Evidence: docs/lever-direct-prompt-reach-paired-observations-20261215.json",
+   "identity": "november"
   },
   {
    "family": "movement",

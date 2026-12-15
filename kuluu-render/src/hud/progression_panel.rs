@@ -47,6 +47,9 @@ pub struct ProgressionPanelView {
     /// The menu levels open above the list, such as Raise/Lower and its
     /// questions. The list stays drawn under them.
     pub levels_above: usize,
+    /// The list rows when levels are open above it. Only the top page has a
+    /// provider projection, so the page supplies the rows it keeps drawn.
+    pub rows: Vec<String>,
 }
 
 impl ProgressionPanelView {
@@ -173,7 +176,7 @@ struct ListSurface {
 
 #[derive(Clone, PartialEq, Eq)]
 struct ListKey {
-    projection: MenuProjectionKey,
+    projection: Option<MenuProjectionKey>,
     cursor: usize,
     start: usize,
 }
@@ -207,17 +210,23 @@ fn update_list(
             else {
                 return None;
             };
-            let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
-            Some((page, level.cursor, projection))
+            let (rows, key) = if view.levels_above > 0 {
+                (view.rows.clone(), None)
+            } else {
+                let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
+                let rows = projection.rows.iter().map(|row| row.label.clone());
+                (rows.collect(), Some(projection.key))
+            };
+            Some((page, level.cursor, rows, key))
         })
         .flatten();
-    let Some((page, cursor, projection)) = open else {
+    let Some((page, cursor, rows, projection_key)) = open else {
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
         return;
     };
-    let total = projection.rows.len();
+    let total = rows.len();
     let cursor = cursor.min(total.saturating_sub(1));
     if window.page != Some(page) {
         window.page = Some(page);
@@ -230,7 +239,7 @@ fn update_list(
     }
     window.start = window.start.min(total.saturating_sub(LIST_ROWS));
     let key = ListKey {
-        projection: projection.key,
+        projection: projection_key,
         cursor,
         start: window.start,
     };
@@ -295,14 +304,10 @@ fn update_list(
             .with_children(|root| {
                 root.spawn((list_node, list_background, list_border))
                     .with_children(|list| {
-                        for (index, row) in
-                            projection.rows.iter().enumerate().take(end).skip(key.start)
-                        {
+                        for (index, row) in rows.iter().enumerate().take(end).skip(key.start) {
                             let value = view.values.get(index);
                             let color = if index == key.cursor {
                                 CURSOR_ROW
-                            } else if !row.enabled {
-                                DIM_ROW
                             } else {
                                 theme::TEXT
                             };
@@ -320,7 +325,7 @@ fn update_list(
                             })
                             .with_children(|line| {
                                 line.spawn((
-                                    Text::new(row.label.clone()),
+                                    Text::new(row.clone()),
                                     style::text_font(text_size::BODY),
                                     style::text_outline(),
                                     TextColor(color),

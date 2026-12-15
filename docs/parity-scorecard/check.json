@@ -9,6 +9,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Check window opened (timer injection arrived: 0x0c9 packet logged) with equipment grid and 'View Wares' button but no chevron row; header reads 'Lv.75 Warrior'. The chat line was not visible (log hidden); not scored for the line."
+  },
+  {
+   "family": "check",
+   "scenario": "Check (PC) window: filled cell draws slot label under the item icon",
+   "status": "matched",
+   "bead": "kuluu-next-8mlk.19",
+   "evidence": "docs/equipment-check-filled-cell-label-implement-e684-w6-20261215.json (pin 4cb22de, game 30261102_0, baseline 1280x720, local synthetic server)",
+   "identity": "november",
+   "reason_class": "",
+   "reason": "Paired frames: label drawn under the icon and visible only through transparent icon pixels in both clients; Body, Hands and Feet show none in the reference, Legs shows its last letter."
   }
  ]
 }

@@ -281,6 +281,32 @@ impl DialogRunner {
         self.run(strings)
     }
 
+    /// Run the first updates after [`Self::finish_bootstrap`].
+    /// The original holds selected dispatch for the update that ran initialization,
+    /// then dispatches on the next one (`docs/event-global-init-observations.json`,
+    /// `readiness_handoff`). The session still runs both updates when it admits a
+    /// trigger, so the selected dispatch arrives one event tick early.
+    pub fn start_dispatch(&mut self, strings: &StringDat) -> DialogStep {
+        let held = !self.vm.dispatch_ready();
+        let step = self.run(strings);
+        if !held {
+            return step;
+        }
+        match step {
+            DialogStep::Waiting => self.run(strings),
+            DialogStep::Frame(frame) => {
+                self.published_frames.push(*frame);
+                match self.run(strings) {
+                    DialogStep::Waiting => {
+                        DialogStep::Frame(Box::new(self.published_frames.pop().unwrap()))
+                    }
+                    step => step,
+                }
+            }
+            step => step,
+        }
+    }
+
     /// Answer the open text-input window with the player's text, or `None`
     /// for the cancel path, and run to the next step.
     pub fn submit_text(&mut self, text: Option<&str>, strings: &StringDat) -> DialogStep {
@@ -512,6 +538,16 @@ impl DialogRunner {
     pub fn force_cancel(&mut self) {
         self.vm.force_cancel();
         self.published_frames.clear();
+    }
+
+    /// The whole cancel enable state, for the session that outlives this event.
+    pub fn cancel_enable(&self) -> crate::CancelEnable {
+        self.vm.cancel_enable()
+    }
+
+    /// Start this event from the session's cancel enable state.
+    pub fn set_cancel_enable(&self, state: crate::CancelEnable) {
+        self.vm.set_cancel_enable(state);
     }
 
     /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`;

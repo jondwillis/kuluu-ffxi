@@ -15,6 +15,7 @@ use super::model::{
     character_at, count_lines, list_cursor, InfoBlock, RosterCursor, SLOTS_PER_COLUMN, SLOT_COUNT,
 };
 use crate::view_native::launcher_ui::char_list::CharCursor;
+use crate::view_native::launcher_ui::char_preview::entering;
 use crate::view_native::launcher_ui::settings_mgmt::{
     focused_button_help, spawn_list_button_pair, ListButton,
 };
@@ -344,11 +345,11 @@ fn spawn_info(column: &mut ChildSpawnerCommands, block: &InfoBlock) {
 
 /// Leaves the roster drawn behind the delete prompt.
 pub(super) fn despawn_roster_unless_prompting(
-    next: Res<NextState<LauncherState>>,
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<RosterRoot>>,
 ) {
-    if matches!(*next, NextState::Pending(LauncherState::CharDeleteConfirm)) {
+    if entering(&mut transitions, LauncherState::CharDeleteConfirm) {
         return;
     }
     despawn_roster(commands, roots);
@@ -357,11 +358,11 @@ pub(super) fn despawn_roster_unless_prompting(
 /// Removes the roster the delete prompt left drawn, unless the prompt
 /// returns to the roster.
 pub(super) fn despawn_roster_after_prompt(
-    next: Res<NextState<LauncherState>>,
+    mut transitions: MessageReader<StateTransitionEvent<LauncherState>>,
     commands: Commands,
     roots: Query<Entity, With<RosterRoot>>,
 ) {
-    if matches!(*next, NextState::Pending(LauncherState::CharList)) {
+    if entering(&mut transitions, LauncherState::CharList) {
         return;
     }
     despawn_roster(commands, roots);
@@ -373,4 +374,60 @@ pub(super) fn despawn_roster(mut commands: Commands, roots: Query<Entity, With<R
     }
     commands.remove_resource::<CharCursor>();
     commands.remove_resource::<RosterNameCache>();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn roster_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin);
+        app.init_state::<LauncherState>();
+        app.add_systems(
+            OnExit(LauncherState::CharList),
+            despawn_roster_unless_prompting,
+        );
+        app.add_systems(
+            OnExit(LauncherState::CharDeleteConfirm),
+            despawn_roster_after_prompt,
+        );
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        app.update();
+        app.world_mut().spawn(RosterRoot);
+        app
+    }
+
+    fn goto(app: &mut App, state: LauncherState) {
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(state);
+        app.update();
+    }
+
+    fn roster_count(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<RosterRoot>>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn roster_stays_through_the_delete_prompt_and_returns_with_it() {
+        let mut app = roster_app();
+        goto(&mut app, LauncherState::CharDeleteConfirm);
+        assert_eq!(roster_count(&mut app), 1);
+        goto(&mut app, LauncherState::CharList);
+        assert_eq!(roster_count(&mut app), 1);
+    }
+
+    #[test]
+    fn roster_goes_when_the_prompt_leaves_the_roster() {
+        let mut app = roster_app();
+        goto(&mut app, LauncherState::CharDeleteConfirm);
+        goto(&mut app, LauncherState::CharDeleteInFlight);
+        assert_eq!(roster_count(&mut app), 0);
+    }
 }

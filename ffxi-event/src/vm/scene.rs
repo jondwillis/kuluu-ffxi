@@ -120,16 +120,20 @@ pub enum SceneAction {
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;
 
-/// One participant whose entry zero waits for the staged bootstrap pass.
+/// Record-zero priority while a participant runs its entry zero.
+const BOOTSTRAP_PRIORITY: u8 = 128;
+
+/// One admitted participant whose initialization waits for the staged pass.
+/// An owner keeps its full directory ordinal for entry lookup.
 pub(in crate::vm) enum StagedInit {
     Root(EventBlock),
-    Owner(TaskKey, EventBlock),
+    Owner(EventBlock, usize),
 }
 
 impl StagedInit {
     fn actor(&self) -> u32 {
         match self {
-            Self::Root(block) | Self::Owner(_, block) => block.actor,
+            Self::Root(block) | Self::Owner(block, _) => block.actor,
         }
     }
 }
@@ -1224,34 +1228,69 @@ impl EventVm {
         self.enqueue_request(actor, priority, tag, None).is_ok()
     }
 
-    /// Publish the admitted participant's initial effects before selected tasks dispatch.
-    /// The directory ordinal selects the program, while its low byte identifies the record.
-    /// While bootstrap is staged, entry zero waits for [`Self::finish_bootstrap`].
+    /// Admit one participant context, then initialize it.
+    /// While bootstrap is staged, initialization waits for [`Self::finish_bootstrap`].
+    /// An actor that already has a context or a staged initialization is not admitted again.
     pub fn spawn_owner(&mut self, block: &EventBlock, ordinal: usize) {
-        let Some(&entry) = block.event_offsets.get(ordinal) else {
-            return;
-        };
-        let Ok(key) = self.enqueue_request(
-            block.actor,
-            OWNER_REQUEST_PRIORITY,
-            ordinal as u8,
-            Some(usize::from(entry)),
-        ) else {
-            return;
-        };
-        if let Some(staged) = self.staged_bootstrap.as_mut() {
-            staged.push(StagedInit::Owner(key, block.clone()));
+        if block.event_offsets.get(ordinal).is_none() {
             return;
         }
-        self.run_owner_initial(key, block);
+        let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
+            return;
+        };
+        {
+            let mut scheduler = scheduler.lock().unwrap();
+            if scheduler
+                .actors
+                .get(&block.actor)
+                .is_some_and(|queue| queue.initialized)
+            {
+                return;
+            }
+            scheduler.context(block.actor);
+            if let Some(&position) = scheduler.publications.get(&block.actor) {
+                scheduler
+                    .actors
+                    .get_mut(&block.actor)
+                    .unwrap()
+                    .dispatch
+                    .table_position = position;
+            }
+        }
+        if let Some(staged) = self.staged_bootstrap.as_mut() {
+            if !staged.iter().any(|init| init.actor() == block.actor) {
+                staged.push(StagedInit::Owner(block.clone(), ordinal));
+            }
+            return;
+        }
+        self.initialize_owner(block, ordinal);
     }
 
-    /// Defer every participant's entry zero until all admitted contexts exist.
+    /// Hold every entry zero until all admitted participant contexts exist.
+    /// The root record stays unused until its own initialization, so earlier
+    /// bootstrap requests see the same free records as the original.
     pub(crate) fn stage_bootstrap(&mut self, root: &EventBlock) {
         self.staged_bootstrap = Some(vec![StagedInit::Root(root.clone())]);
+        let Some(scene) = self.scene.as_ref() else {
+            return;
+        };
+        let task = scene.task;
+        let Some(scheduler) = scene.scheduler.get() else {
+            return;
+        };
+        let mut scheduler = scheduler.lock().unwrap();
+        if let Some(record) = scheduler.record_mut(task) {
+            record.priority = u8::MAX;
+            record.tag = 0;
+        }
+        if let Some(queue) = scheduler.actors.get_mut(&task.actor) {
+            queue.initialized = false;
+        }
     }
 
-    /// Run the staged entry-zero passes in actor-table order, then allow selected dispatch.
+    /// Initialize the staged participants in actor-table order.
+    /// Selected dispatch then waits for one readiness pass in [`Self::step`].
+    /// Specification: `docs/event-global-init-observations.json`.
     pub(crate) fn finish_bootstrap(&mut self) {
         let Some(mut staged) = self.staged_bootstrap.take() else {
             return;
@@ -1274,9 +1313,84 @@ impl EventVm {
         }
         for init in staged {
             match init {
-                StagedInit::Root(block) => self.run_initial_entry(&block),
-                StagedInit::Owner(key, block) => self.run_owner_initial(key, &block),
+                StagedInit::Root(block) => self.initialize_root(&block),
+                StagedInit::Owner(block, ordinal) => self.initialize_owner(&block, ordinal),
             }
+        }
+        self.dispatch_ready = false;
+    }
+
+    /// Run the root's entry zero in record zero, then reseed its selected entry.
+    /// Seeding overwrites record zero, as the original initializer does.
+    fn initialize_root(&mut self, block: &EventBlock) {
+        let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
+            self.run_initial_entry(block);
+            return;
+        };
+        let actor = self.scene.as_ref().unwrap().actor;
+        let key =
+            scheduler
+                .lock()
+                .unwrap()
+                .seed_initial(actor, BOOTSTRAP_PRIORITY, 0, TaskBody::Root);
+        self.scene.as_mut().unwrap().task = key;
+        self.run_initial_entry(block);
+        let tag = self.initial_tag;
+        let reseeded = match scheduler.lock().unwrap().record_mut(key) {
+            Some(record) => {
+                record.priority = OWNER_REQUEST_PRIORITY;
+                record.tag = tag;
+                true
+            }
+            None => false,
+        };
+        if !reseeded {
+            // The bootstrap cleared its own record; seeding makes record zero active again.
+            let key = scheduler.lock().unwrap().seed_initial(
+                actor,
+                OWNER_REQUEST_PRIORITY,
+                tag,
+                TaskBody::Root,
+            );
+            self.scene.as_mut().unwrap().task = key;
+        }
+    }
+
+    /// Run a participant's entry zero in record zero at bootstrap priority.
+    /// Record zero then takes the selected entry, priority 16 and the ordinal's low byte.
+    /// Other records keep requests that earlier bootstraps queued for this actor.
+    fn initialize_owner(&mut self, block: &EventBlock, ordinal: usize) {
+        let Some(&selected) = block.event_offsets.get(ordinal) else {
+            return;
+        };
+        let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
+            return;
+        };
+        let child = self.task_vm(&scheduler, block, block.actor, usize::from(selected));
+        let key = scheduler.lock().unwrap().seed_initial(
+            block.actor,
+            BOOTSTRAP_PRIORITY,
+            0,
+            TaskBody::Vm(Box::new(child)),
+        );
+        self.run_owner_initial(key, block);
+        let tag = ordinal as u8;
+        let reseeded = match scheduler.lock().unwrap().record_mut(key) {
+            Some(record) if record.body.is_some() => {
+                record.priority = OWNER_REQUEST_PRIORITY;
+                record.tag = tag;
+                true
+            }
+            _ => false,
+        };
+        if !reseeded {
+            let child = self.task_vm(&scheduler, block, block.actor, usize::from(selected));
+            scheduler.lock().unwrap().seed_initial(
+                block.actor,
+                OWNER_REQUEST_PRIORITY,
+                tag,
+                TaskBody::Vm(Box::new(child)),
+            );
         }
     }
 
@@ -2245,6 +2359,9 @@ mod actor_exit_tests;
 
 #[cfg(test)]
 mod initial_participant_tests;
+
+#[cfg(test)]
+mod staged_bootstrap_tests;
 
 #[cfg(test)]
 mod instruction_gate_tests;

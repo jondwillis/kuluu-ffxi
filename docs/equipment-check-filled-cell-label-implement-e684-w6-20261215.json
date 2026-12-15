@@ -1,0 +1,34 @@
+{
+  "bead": "kuluu-next-8mlk.19",
+  "question": "Does a filled equipment cell show its slot label together with the item icon?",
+  "verdict": "yes in both windows: the label is drawn under the icon and shows only through transparent icon pixels. Kuluu matches.",
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline, 1280x720, local synthetic server slot 0",
+    "kuluu": "main 06e0949d4, debug build sha256 a138cfc4f5f49be6..., baseline menu profile (captured 2560x1440, shown downscaled to 1280x720)",
+    "characters": "reference Shadecheck (WHM99) wore Hume Tunic, Hume M Gloves, Hume Slacks, Hume M Boots; Kuluu Shadenative (COR99) wore the same four"
+  },
+  "frames": {
+    "location": "artifacts/implement-e684-w6/ (published)",
+    "reference_equipment": "eq_ref.png",
+    "reference_check_on_geared_pc": "chk_ref.png",
+    "kuluu_equipment": "eq_kuluu720.png",
+    "kuluu_check_on_geared_pc": "chk_kuluu720.png",
+    "earlier_reference_equipment_with_range_ammo": "artifacts/implement-ec11-w29/req_ref.png"
+  },
+  "cells": {
+    "reference_equipment": {
+      "Body": "icon fully covers the cell, no label visible",
+      "Hands": "icon covers the cell, no label visible",
+      "Legs": "label drawn under the icon; the last letter shows beside the narrow trousers icon",
+      "Feet": "icon covers the cell, no label visible",
+      "Range (staff icon, earlier frame)": "label shows through the transparent parts of the icon",
+      "Ammo (earlier frame)": "label shows through the transparent parts of the icon, count over both",
+      "empty cells": "label drawn"
+    },
+    "reference_check_pc": "same as the Equipment window: Body, Hands, Feet show no label; Legs shows the last letter beside the icon; empty cells show the label",
+    "kuluu_both_windows": "same rule: label under the icon, visible through transparent pixels (Legs, Feet, Range, Ammo partly visible). Feet label is slightly more visible between the two boots than in the reference; inside tolerance."
+  },
+  "not_covered": "Check window placement differs from the reference (window position, an extra 'Main: -' bar and a 'View Wares' plate); tracked separately from this row."
+}

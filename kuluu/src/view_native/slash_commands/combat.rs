@@ -342,18 +342,27 @@ pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
 /// Engaged by the reactor's goal, or by the battle target the server last
 /// reported for the player.
 pub(super) fn in_battle(c: &SlashCtx) -> bool {
-    self_in_battle(c.battle_target, c.self_char_id, c.entities)
+    self_in_battle(
+        c.battle_target,
+        c.self_char_id,
+        c.entities,
+        c.facts.attack_stance,
+    )
 }
 
-/// The battle-only commands' gate: an engaged goal, or the player's own
-/// entity carrying a battle target. The Abilities menu shares it so both
+/// The battle-only commands' gate: an engaged goal, the player's own
+/// entity carrying a battle target, or the server's engaged status for the
+/// player (`server_engaged`), which a server-side engage sets without a
+/// battle target. The Abilities menu shares it so both
 /// entry points refuse alike.
 pub(crate) fn self_in_battle(
     battle_target: Option<u32>,
     self_char_id: Option<u32>,
     entities: &[WireEntity],
+    server_engaged: bool,
 ) -> bool {
-    battle_target.is_some()
+    server_engaged
+        || battle_target.is_some()
         || self_char_id
             .and_then(|id| entities.iter().find(|e| e.id == id))
             .is_some_and(|e| e.bt_target_id != 0)

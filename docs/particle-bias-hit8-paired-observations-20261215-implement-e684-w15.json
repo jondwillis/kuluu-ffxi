@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-f6s0.38.6",
+ "actor": "implement-e684-w15",
+ "date": "2026-12-15",
+ "label": "local slot 1 (synthetic provider, not LSB-produced behaviour); ref baseline game 30261102_0; Kuluu target/debug/kuluu at commit cb45eefe7",
+ "scan": "Scan of all DATs for generators linking mesh hit8: every projection_bias -10 hit8 SpriteSheet generator is a zone campfire (kas1..kas8 under mode/ligh and mode/taki) in zone model-effect files 200, 201, 203, 205-208, 215, 216, 219, 220. None is a skill or weapon skill. Weapon-skill and combat-text generators link hit8 with no bias.",
+ "scenario": "North Gustaberg 106 Quadav campfire at (500, 0.36, 618), file 206 f_gu/mode/taki/kas1..5, hit8 sprite, bias -10. Both clients at x=497 so the flame is directly behind the character and logs.",
+ "observation": "In both clients the flame draws behind the character head and torso and behind the log pile; no flame colour crosses the body. Flame size, colour and position relative to the logs match within the 0.9 tolerance. Camera angles differ slightly.",
+ "result": "matched; no code change",
+ "frames": "artifacts/particle-bias-hit8-e684w15/campfire-behind-{ref,kuluu,zoom}.png",
+ "staticmesh": "Not paired separately. jyuj is the Potion star mesh (kir0 in itm_ file 87341), verified by kuluu-next-f6s0.38.5. enwa (enw0/1), une0 and pika occur only in item effects; not checked."
+}

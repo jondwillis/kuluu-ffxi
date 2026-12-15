@@ -527,6 +527,8 @@ pub mod eventucoff_mode {
     /// tag; clears the client's pending flag (0x05b_eventend.cpp,
     /// 0x05c_eventendxzy.cpp GP_CLI_COMMAND_EVENTEND*::process).
     pub const EVENT_RECV_PENDING: u32 = 1;
+    /// Case 0: the plain release. It re-enables event cancellation.
+    pub const RELEASE: u32 = 0;
     pub const CANCEL_EVENT: u32 = 2;
     pub const FISHING: u32 = 4;
 }

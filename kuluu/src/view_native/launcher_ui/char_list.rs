@@ -638,7 +638,6 @@ pub(super) fn despawn_delete_confirm_ui(
 
 pub(super) fn delete_confirm_keyboard_system(
     mut events: MessageReader<KeyboardInput>,
-    mut next_state: ResMut<NextState<LauncherState>>,
     answers: Query<(Entity, &DeleteAnswer)>,
     mut focus: ResMut<InputFocus>,
     mut visible: ResMut<InputFocusVisible>,
@@ -647,10 +646,7 @@ pub(super) fn delete_confirm_keyboard_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if matches!(ev.logical_key, Key::Escape) {
-            next_state.set(LauncherState::CharList);
-            return;
-        }
+        // The reference ignores Escape at every delete step; Cancel is the way out.
         let mut ordered: Vec<(usize, Entity)> = answers.iter().map(|(e, a)| (a.0, e)).collect();
         ordered.sort_by_key(|(index, _)| *index);
         let current = focus

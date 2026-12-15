@@ -59,7 +59,8 @@
     {"date": "2026-12-14", "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"},
     {"date": "2026-12-14", "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"},
     {"date": "2026-12-14", "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"},
-    {"date": "2026-12-14", "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"}
+    {"date": "2026-12-14", "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"},
+    {"date": "2026-12-14", "change": "no full test --workspace pass during a run: a batch that changes a wide crate or a manifest tests --workspace --lib; the full pass runs at wrap-up and on hub CI, which is green again"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

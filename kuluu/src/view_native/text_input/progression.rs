@@ -764,6 +764,7 @@ fn panel_for(snap: &SceneSnapshot, page: MenuPageId, cursor: usize) -> Progressi
                 values,
                 dim_values,
                 levels_above: 0,
+                rows: Vec::new(),
             }
         }
         JOB_LIST => {
@@ -830,6 +831,10 @@ fn panel_under(stack: &MenuStack, snap: &SceneSnapshot) -> ProgressionPanelView 
         let mut panel = panel_for(snap, page, level.cursor);
         if above > 0 {
             panel.menu.clear();
+            panel.rows = HP_MP_ROWS
+                .iter()
+                .map(|(_, name, _)| (*name).to_owned())
+                .collect();
             panel.levels_above = above;
         }
         return panel;
@@ -1178,6 +1183,7 @@ mod tests {
         let panel = panel_under(&stack, &snap);
         assert!(panel.list && panel.menu.is_empty());
         assert_eq!(panel.levels_above, 2);
+        assert_eq!(panel.rows, ["Max HP", "Max MP", "Maximum Merit Points"]);
         assert_eq!(panel.description[0], "Max HP");
     }
 

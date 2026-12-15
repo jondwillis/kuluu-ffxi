@@ -61,6 +61,8 @@ pub(super) struct ActorQueue {
     pub selected: usize,
     pub records: [TaskRecord; REQUEST_STACK_LIMIT],
     pub deferred: TaskRecord,
+    /// Bootstrap ran for this context. Attachment reuse never runs it again.
+    pub initialized: bool,
 }
 
 impl ActorQueue {
@@ -75,6 +77,7 @@ impl ActorQueue {
             selected: 0,
             records: std::array::from_fn(|_| TaskRecord::default()),
             deferred: TaskRecord::default(),
+            initialized: false,
         }
     }
 
@@ -158,6 +161,8 @@ impl Scheduler {
             .actors
             .entry(actor)
             .or_insert_with(|| ActorQueue::new(actor, state));
+        // The root runs its entry zero before it attaches, unless startup stages it.
+        queue.initialized = true;
         queue.records[0] = TaskRecord {
             priority: 16,
             tag: initial_tag,
@@ -273,6 +278,31 @@ impl Scheduler {
             body: Some(TaskBody::Vm(vm)),
         };
         Ok(key)
+    }
+
+    /// Seed record zero for one participant initialization.
+    /// The request phase and task timer stay with the record, as the handoff keeps them.
+    /// Requests already queued in other records stay queued.
+    pub fn seed_initial(&mut self, actor: u32, priority: u8, tag: u8, body: TaskBody) -> TaskKey {
+        self.context(actor);
+        self.generation += 1;
+        let key = TaskKey {
+            actor,
+            slot: 0,
+            generation: self.generation,
+        };
+        let queue = self.actors.get_mut(&actor).unwrap();
+        let record = &mut queue.records[0];
+        record.priority = priority;
+        record.tag = tag;
+        record.generation = key.generation;
+        record.peer = None;
+        record.body = Some(body);
+        if let Some(TaskBody::Vm(vm)) = &mut record.body {
+            vm.scene.as_mut().unwrap().task = key;
+        }
+        queue.initialized = true;
+        key
     }
 
     pub fn record(&self, key: TaskKey) -> Option<&TaskRecord> {

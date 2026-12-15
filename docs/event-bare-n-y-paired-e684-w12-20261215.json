@@ -1,0 +1,55 @@
+{
+ "bead": "kuluu-next-f6s0.18.77",
+ "date": "2026-12-15",
+ "actor": "implement-e684-w12",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "profile": "baseline",
+  "control": "scripts/pair_drive.py key n / y on the control port, default hold and 0.1 s hold"
+ },
+ "kuluu": {
+  "branch": "implement-e684-w12",
+  "profile": "baseline, Standard preset"
+ },
+ "server": "local lock-server copy slot 2, accounts xssv3ref1114 / xssv3nat1114",
+ "result": "The reference ignores bare N and bare Y on the Home Point choice menu and on an event message window. The w5 observation of a bare effect was not reproduced in three tries; Ctrl+Y still advanced the menu in the same session, so the control port delivers keys. Kuluu ignores bare N and Y on both windows. No code change.",
+ "cases": [
+  {
+   "window": "Home Point #1 'What will you do?' (Bastok Markets)",
+   "key": "n",
+   "reference": "menu stays open (menu state 'query', frame shows the menu), 3 taps",
+   "kuluu": "input_mode stays dialog",
+   "result": "match"
+  },
+  {
+   "window": "same",
+   "key": "y",
+   "reference": "menu stays open, no region menu",
+   "kuluu": "input_mode stays dialog",
+   "result": "match"
+  },
+  {
+   "window": "same",
+   "key": "ctrl+y",
+   "reference": "advanced to 'Teleport to which region?'",
+   "kuluu": "not rerun (w5 match)",
+   "result": "control"
+  },
+  {
+   "window": "message window, event 32712 (zone 230, !cs 32712)",
+   "key": "n then y",
+   "reference": "Moogle line unchanged; Enter then advanced to the second line",
+   "kuluu": "input_mode stays dialog after n and after y",
+   "result": "match"
+  },
+  {
+   "window": "Yes/No window",
+   "key": "n, y",
+   "reference": "not measured",
+   "kuluu": "not measured",
+   "result": "open"
+  }
+ ],
+ "note": "An intermediate Kuluu build that mapped bare N and Y to cancel and confirm closed the message window on N; it was reverted.",
+ "frames": "build/implement-e684-w12/shots (hp-ref-n2, hp-ref-y, rg-after-ctrl-n, m2-open/n/y/enter, k-hp-after-n/y, k-msg-after-ny)"
+}

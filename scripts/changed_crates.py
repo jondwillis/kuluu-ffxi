@@ -7,8 +7,9 @@ Pass the printed arguments to `python3 scripts/cargo.py test`.
 The output is `-p <crate>` for each workspace crate with a changed file in `<base>..HEAD`, then `--lib`.
 The batch pass runs unit tests only: building every integration test binary took most of its 12 minutes,
 and hub CI and the wrap-up pass run those tests.
-It is `--workspace` alone when the change can alter other crates' test results: a workspace manifest,
+It is `--workspace --lib` when the change can alter other crates' test results: a workspace manifest,
 the lock file, a vendored crate, or a crate in WIDE. It is empty, with exit 3, when no crate changed.
+No batch pass runs the full `test --workspace`: hub CI is green and runs it on each push.
 """
 
 import subprocess
@@ -40,11 +41,11 @@ def arguments(files, crates):
     for name in files:
         top = name.split("/", 1)[0]
         if name in WORKSPACE_FILES or top == "vendor":
-            return ["--workspace"]
+            return ["--workspace", "--lib"]
         if top in crates and "/" in name:
             changed.add(top)
     if changed & WIDE:
-        return ["--workspace"]
+        return ["--workspace", "--lib"]
     packages = [part for crate in sorted(changed) for part in ("-p", crate)]
     return packages + ["--lib"] if packages else []
 

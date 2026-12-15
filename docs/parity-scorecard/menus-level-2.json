@@ -729,6 +729,14 @@
    "evidence": "docs/magic-target-step-menu-observation-implement-6f5f-w23-20261214.md",
    "reason_class": null,
    "reason": "2026-12-14 implement-6f5f-w23: paired frames of Cure selected from White Magic. Reference and Kuluu both hide Commands, Magic Spells and the spell list during the target step; the help bar and Target window match; cancel and confirm outcomes match. Non-self targets not observed."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Traits for MNK1: sole Martial Arts row, confirm notice, Escape steps back",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.28.2",
+   "evidence": "docs/trial-goldens/mnk1-martial-arts-traits-list.json (+ -after-enter, -esc1-category, -esc2-commands, -esc3-world); frames build-implement-e684-w4 f/03-traits_kuluu.png, f/04-confirm_kuluu.png vs docs/job-trait-provider-observations.json positive_original_trial",
+   "identity": "october"
   }
  ]
 }

@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-f6s0.18.78",
+ "date": "2026-12-15",
+ "actor": "implement-e684-w12",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "profile": "baseline"
+ },
+ "kuluu": {
+  "profile": "baseline, Standard preset, main build with no bare N/Y mapping"
+ },
+ "server": "local lock-server copy slot 2, accounts xssv3ref1114 / xssv3nat1114",
+ "window": "Yes/No prompt 'Set this as current home point?' from Home Point #1 (Bastok Markets) row 'Set this as your home point.' Cursor defaults to No in both clients.",
+ "cases": [
+  {
+   "key": "n",
+   "reference": "window stays open, cursor on No, menu state 'query'",
+   "kuluu": "window stays open, input_mode dialog",
+   "result": "match"
+  },
+  {
+   "key": "y",
+   "reference": "window stays open, cursor on No",
+   "kuluu": "window stays open, input_mode dialog",
+   "result": "match"
+  },
+  {
+   "key": "ctrl+n (control)",
+   "reference": "window closed, menu state empty",
+   "kuluu": "window closed, input_mode world",
+   "result": "match"
+  }
+ ],
+ "note": "The window was not reopened between n and y: neither key changed it. Frames in build/implement-e684-w12/shots (yn-open, yn2, yn-n, yn-y, yn-cn)."
+}

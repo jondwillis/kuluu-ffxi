@@ -268,6 +268,8 @@ pub(crate) const OP_MESWAIT: u8 = 0x23;
 // interactive beats re-arm it (research/XiEvents/OpCodes/0x0042.md, 0x002E.md).
 const OP_CANCEL_DISARM: u8 = 0x42;
 const OP_CANCEL_ARM: u8 = 0x2E;
+/// 0x30 keeps the cancel enable across the end of the event.
+const OP_CANCEL_KEEP: u8 = 0x30;
 pub(crate) const OP_QUERY: u8 = 0x24;
 pub(crate) const OP_QUERYWAIT: u8 = 0x25;
 const OP_REQSET: u8 = 0x27;
@@ -978,6 +980,9 @@ pub struct EventVm {
     bootstrap_elapsed_secs: f32,
     /// Entry-zero passes held until every admitted participant context exists.
     staged_bootstrap: Option<Vec<scene::StagedInit>>,
+    /// The readiness gate for ordinary dispatch. An update that initialized
+    /// participants does not dispatch; the next update opens the gate.
+    dispatch_ready: bool,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
@@ -1370,6 +1375,7 @@ impl EventVm {
             initial_tag: 0,
             bootstrap_elapsed_secs: 0.0,
             staged_bootstrap: None,
+            dispatch_ready: true,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             update_yielded: false,
@@ -2247,6 +2253,11 @@ impl EventVm {
         }
     }
 
+    /// Whether ordinary dispatch is open. It closes for the update after staged initialization.
+    pub(crate) fn dispatch_ready(&self) -> bool {
+        self.dispatch_ready
+    }
+
     pub fn is_waiting(&self) -> bool {
         if !self.event_signals.lock().unwrap().completion.active {
             return false;
@@ -2260,6 +2271,16 @@ impl EventVm {
             || self.parked_on_action_hold
             || self.parked_on_move_hold
             || matches!(self.park(), Park::CallStackFull | Park::RequestWait)
+    }
+
+    /// The whole enable state, for the session that keeps it across events.
+    pub fn cancel_enable(&self) -> CancelEnable {
+        self.event_signals.lock().unwrap().cancel_enable
+    }
+
+    /// Replace the enable state with the session's value at event start.
+    pub fn set_cancel_enable(&self, state: CancelEnable) {
+        self.event_signals.lock().unwrap().cancel_enable = state;
     }
 
     /// The current cancellation enable that window cancel reads.
@@ -2501,7 +2522,7 @@ impl EventVm {
     /// A match starts the reset phase from any phase, including a deferred one;
     /// a later pass then reports the cancelled result for submission.
     fn apply_server_cancel(&mut self) {
-        let ready = self.staged_bootstrap.is_none();
+        let ready = self.staged_bootstrap.is_none() && self.dispatch_ready;
         let mut signals = self.event_signals.lock().unwrap();
         let active = signals.completion.active;
         let ready = ready && signals.cancel_enable.bootstrap_ready();
@@ -2531,7 +2552,7 @@ impl EventVm {
     /// `late_input_cancellation`.
     fn apply_cancel_input(&mut self) {
         let pressed = std::mem::take(&mut self.cancel_input);
-        let staged = self.staged_bootstrap.is_some();
+        let staged = self.staged_bootstrap.is_some() || !self.dispatch_ready;
         let mut signals = self.event_signals.lock().unwrap();
         let queried = signals.completion.active
             && signals.cancel_enable.allows_late_query()
@@ -2568,7 +2589,10 @@ impl EventVm {
             }
             self.advance_completion_phase();
         }
-        let mut result = if self.owns_scheduler() {
+        // The update that ran initialization returns not ready, so no actor dispatches.
+        let mut result = if owner && !self.dispatch_ready {
+            StepResult::Waiting
+        } else if self.owns_scheduler() {
             self.step_scene()
         } else {
             self.step_inner()
@@ -2581,6 +2605,8 @@ impl EventVm {
         if owner {
             self.apply_server_cancel();
             self.apply_cancel_input();
+            // The next update finds no new initialization and opens dispatch.
+            self.dispatch_ready = true;
         }
         if owner && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();
@@ -4229,6 +4255,14 @@ impl EventVm {
                 }
                 OP_CANCEL_ARM => {
                     self.event_signals.lock().unwrap().cancel_enable.enable();
+                    self.advance(op);
+                }
+                OP_CANCEL_KEEP => {
+                    self.event_signals
+                        .lock()
+                        .unwrap()
+                        .cancel_enable
+                        .keep_after_end();
                     self.advance(op);
                 }
                 op if op as usize >= OPCODE_META.len() => {
@@ -7001,11 +7035,26 @@ mod tests {
     }
 
     /// An unhandled non-jumping opcode of size 1 is skipped by its size and
-    /// reaches END (research/XiEvents/OpCodes/0x0030.md).
+    /// reaches END.
     #[test]
     fn unknown_nonjump_opcode_skipped_by_size() {
-        let mut e = vm(vec![0x30, 0x30, OP_END], vec![]);
+        let mut e = vm(vec![0x85, 0x85, OP_END], vec![]);
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// 0x30 clears the end-of-event reset of the cancel enable.
+    #[test]
+    fn keep_opcode_survives_event_end() {
+        let mut e = vm(vec![OP_CANCEL_KEEP, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        let mut kept = e.cancel_enable();
+        kept.end();
+        assert!(kept.current());
+        let mut plain = vm(vec![OP_END], vec![]);
+        assert_eq!(plain.step(), StepResult::Done);
+        let mut cleared = plain.cancel_enable();
+        cleared.end();
+        assert!(!cleared.current());
     }
 
     /// Armed at event start; `OP_CANCEL_DISARM` (event 503's second opcode)

@@ -281,13 +281,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Lever reach: Elevator Lever pulled from about 5 yalms",
-   "status": "different",
+   "scenario": "Lever reach: Elevator Lever pulls within about 4 yalms and prints Target out of range beyond",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.6",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/fg5.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Target out of range.' where the reference pulls the lever"
+   "evidence": "Reference measured: pulls at 3.93 yalms 3D, refuses ('Target out of range.') at 4.12 and beyond; the 5.2 claim did not reproduce. Kuluu gate for door-look objects is now 4.0 yalms: refuses at 5.0, accepts at 3.5. Paired 2026-12-15 on local slot 0, reference 4cb22de baseline vs Kuluu worktree build. Evidence: docs/lever-direct-prompt-reach-paired-observations-20261215.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
