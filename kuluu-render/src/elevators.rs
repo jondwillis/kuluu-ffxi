@@ -236,6 +236,19 @@ impl ZoneElevators {
         })
     }
 
+    /// Whether a rider's deck height may still arrive for `wire`: the zone's shafts
+    /// are not loaded yet, or `wire` stands in a shaft box whose platform has not
+    /// been posed yet. A placement waits on this before it grounds the player.
+    pub fn deck_pending(&self, wire: [f32; 3], zone_file_id: Option<u32>) -> bool {
+        if self.load.is_some() || self.source_file_id != zone_file_id {
+            return true;
+        }
+        let native = [wire[0], wire[2], wire[1]];
+        self.shafts
+            .iter()
+            .any(|(four_cc, shaft)| shaft.rect.contains(native) && self.height(*four_cc).is_none())
+    }
+
     fn clear_zone_state(&mut self) {
         self.shafts.clear();
         self.heights.clear();
@@ -821,6 +834,17 @@ mod tests {
             lifts.remote_deck_height(in_box(LOWER_FLOOR_Y)),
             Some(UPPER_FLOOR_Y)
         );
+    }
+
+    #[test]
+    fn placement_waits_for_the_deck_height_only_inside_a_box() {
+        let mut lifts = carry_fixture();
+        let here = in_box(LOWER_FLOOR_Y);
+        assert!(lifts.deck_pending(here, None), "platform not posed yet");
+        assert!(!lifts.deck_pending([-70.0, -12.0, LOWER_FLOOR_Y], None));
+        lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
+        assert!(!lifts.deck_pending(here, None), "deck known");
+        assert!(lifts.deck_pending(here, Some(7)), "other zone's shafts");
     }
 
     #[test]
