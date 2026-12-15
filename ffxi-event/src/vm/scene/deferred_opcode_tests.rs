@@ -70,6 +70,30 @@ fn stored_request_advances_eight_and_continues_to_execend() {
 }
 
 #[test]
+fn stored_request_marks_the_deferred_actor_and_a_miss_does_not() {
+    let mut vm = controller(defer(4, SECOND, 1), vec![OP_YIELD_FOREVER, OP_END]);
+    vm.step();
+    let marks = |vm: &mut EventVm| {
+        vm.take_cues()
+            .into_iter()
+            .filter(|cue| {
+                matches!(
+                    cue,
+                    EventCue::ActorFlag {
+                        flag: EventActorFlag::DeferredTask,
+                        ..
+                    }
+                )
+            })
+            .count()
+    };
+    assert_eq!(marks(&mut vm), 1);
+    let mut miss = controller(defer(4, SECOND, 200), vec![OP_YIELD_FOREVER, OP_END]);
+    miss.step();
+    assert_eq!(marks(&mut miss), 0);
+}
+
+#[test]
 fn occupied_record_yields_without_advancing_until_it_is_free() {
     let mut program = defer(4, SECOND, 1);
     program.push(OP_YIELD_FOREVER);
