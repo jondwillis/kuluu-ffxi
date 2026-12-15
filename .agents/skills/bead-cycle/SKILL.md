@@ -12,7 +12,9 @@ Two roles share one backlog. Each session runs one mode:
 - `implement`: take ready Beads, implement them, verify them against the recorded reference observation, commit, and close them.
 
 The [handoff contract](#handoff-contract) connects the two modes. Survey writes to it; implement checks against it.
-The fidelity target and the way-forward rules are in `AGENTS.md`. Apply them in both modes.
+The north star, the fidelity target, and the way-forward rules are in `AGENTS.md`. Apply them in both modes.
+Each mode is one loop with one measurable goal. Survey ends at `Survey due: no`. Implement moves rows to `matched`.
+This skill is part of the harness. When a rule here is wrong or unclear, record friction and fix the rule in the repository.
 
 This file gives the rules and why they exist. [This deployment](references/environment.md) gives the servers, hosts, limits, and harness settings.
 Read its matching section before you lease, launch, or dispatch. Update that file, not these rules, when the environment changes.
