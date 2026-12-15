@@ -2456,7 +2456,7 @@ mod self_facing_tests {
             CurrRenderPos(Vec3::new(19.34, 0.0, 142.0)),
         ));
         app.update();
-        let mut frame = |app: &mut App, x: f32| {
+        let frame = |app: &mut App, x: f32| {
             app.world_mut()
                 .get_mut::<CurrRenderPos>(player)
                 .unwrap()
