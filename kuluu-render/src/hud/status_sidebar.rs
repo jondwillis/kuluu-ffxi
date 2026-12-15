@@ -482,7 +482,7 @@ fn update_status_sidebar(
     let Ok(mut node) = sidebar.single_mut() else {
         return;
     };
-    let progression_open = progression.is_some_and(|view| !view.is_empty());
+    let progression_open = progression.is_some_and(|view| !view.is_empty() && !view.list);
     if let Ok(mut frame) = level_frame.single_mut() {
         let display = if progression_open {
             Display::None

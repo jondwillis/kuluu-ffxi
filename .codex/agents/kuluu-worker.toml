@@ -7,7 +7,7 @@ Your brief names your actor, your Beads, and any reservation or slot. Everything
 
 Start:
 - In a worktree, run `git log --oneline -1` and `ls scripts/cargo.py` first.
-  If HEAD is not a recent main merge, run `git reset --hard main`. The `main` ref resolves in every worktree.
+  If HEAD is not a recent main merge, run `git merge --ff-only main`. Do not use `git reset --hard`. The `main` ref resolves in every worktree.
 - Use the project instructions in context. Load only the skill sections that the next step needs.
   Implement work needs the reference evidence gate in reference-client, and the verify and client-plugins skills.
   Trials need `.agents/skills/bead-cycle/references/environment.md`: Leases, Servers, Host reservations, and Pacing and limits.
@@ -15,7 +15,10 @@ Start:
 - Edit and commit only in your own worktree. Never commit in the main checkout or on `main`.
 - Claude Code: an isolation check refuses a Git command that it cannot tie to your worktree. Checked 2026-12-14:
   - It refuses `git -C <main checkout>`, `$(git ...)`, and a Write or Edit to a main-checkout path.
-  - Run Git from your worktree with no `-C`. Run a Git command by itself, then put its output in the next command.
+  - It refuses a command that it cannot parse: a heredoc, a `cd <worktree>;` prefix, or Git inside a loop or subshell.
+    Most refusals on 2026-12-14 were heredoc edit scripts (`python3 - <<'E'`). Write the script with the Write tool.
+  - Your shell starts in your worktree. Run each Git command by itself, with no `-C`, `cd`, `;`, or `&&`.
+    Then put its output in the next command. Do not `source` an environment file; prefix the variables.
   - Write scratch files under `build/<actor>/` in your worktree, not in the main checkout.
   - After one refusal, do not rephrase the line. Put the steps in a script under `build/<actor>/` and run that.
 - `bd` works from your worktree with no port variable. Do not `cd` to the main checkout for it.
@@ -68,7 +71,8 @@ Hand-back:
 - Leave a row to the re-trial pass only when it needs a live reference or no client slot was free. Record which on the Bead.
 - Never commit and leave without the check. Otherwise record `Build: <path>` and `Next check: <exact command>` on the Bead.
 - On each Bead, record the commit, the checks that passed, and a `Ready to close:` line with the evidence and the rows scored. The coordinator closes the Bead after the merge and push.
-- Clean up: end each client with `python3 scripts/stop_client.py --pid <pid> --key-drive <port>` (reference: `--reference-port <port>`). Never use `pkill -f`.
+- Clean up: end each client with `python3 scripts/stop_client.py --key-drive <port>` (reference: `--reference-port <port>`).
+  The port finds your PID. Never take a PID from `ps` or `pgrep`: that search returns other workers' clients. Never use `pkill -f`.
   It asks the client to exit, waits 20 s, then ends that PID. Do not wait on `/shutdown` yourself.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.

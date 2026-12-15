@@ -19,12 +19,15 @@ use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute,
     MenuRowSelection, MenuSurface,
 };
+use super::stack_count::{self, StackCount, StackCountPart};
 use super::{item_meta, list_view, style};
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
 
 const LIST_WIDTH: f32 = 182.0;
 const DETAIL_WIDTH: f32 = 366.0;
+/// The count control's box, which the detail card yields room to.
+const QUANTITY_WIDTH: f32 = 112.0;
 const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
 /// The Options box's header lines.
@@ -99,6 +102,9 @@ pub struct StorageView {
     pub options: Option<StorageOptionsFocus>,
     /// The Switch list's rows, which native policy enables.
     pub switch_rows: Vec<StorageSwitchRow>,
+    /// Some while the count control (No. of Items) has the input for the
+    /// stack under the focused pane's cursor (kuluu-next-f6s0.24.1.4).
+    pub quantity: Option<StackCount>,
 }
 
 /// Which list beside a storage window holds the input
@@ -139,7 +145,7 @@ impl StorageView {
             && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
     }
 
-    fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
+    pub fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
         match pane {
             StoragePane::Storage => (&self.storage, self.storage_cursor, self.storage_start),
             StoragePane::Inventory => {
@@ -231,6 +237,7 @@ impl Plugin for ViewHousePresentationPlugin {
                     update_rows,
                     update_scrollbars,
                     update_detail,
+                    update_quantity,
                 )
                     .in_set(ViewHousePresentationSet),
             );
@@ -246,7 +253,16 @@ enum Surface {
     Options,
     Switch,
     Detail,
+    Quantity,
 }
+
+/// One part of the count control's box under the panes.
+#[derive(Component)]
+struct StorageCount(StackCountPart);
+
+/// The title and help bar text while the count control has the input.
+pub const QUANTITY_TITLE: &str = "No. of Items";
+pub const QUANTITY_HELP: &str = "Set the number of items.";
 
 #[derive(Component)]
 struct ContainerRow {
@@ -455,6 +471,27 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .with_children(|list| {
             menu_list::spawn_slots(list, SWITCH_ROWS, |_, _| {});
         });
+    let (mut quantity, bg, border) = menu_frame();
+    quantity.position_type = PositionType::Absolute;
+    quantity.left = pt(16.0);
+    quantity.width = pt(QUANTITY_WIDTH);
+    quantity.min_height = pt(56.0);
+    quantity.top = pt(240.0);
+    quantity.display = Display::None;
+    quantity.align_items = AlignItems::Center;
+    quantity.justify_content = JustifyContent::Center;
+    quantity.padding = UiRect::axes(pt(14.0), pt(8.0));
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface::Quantity,
+            quantity,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
     let (_, bg, border) = menu_frame();
     let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
     detail.min_height = pt(56.0);
@@ -608,6 +645,7 @@ fn update_surface(
         });
         let show = match surface {
             Surface::Storage | Surface::Detail => view.is_some(),
+            Surface::Quantity => view.is_some_and(|v| v.quantity.is_some()),
             Surface::Inventory => view.is_some_and(|v| v.composition == StorageComposition::Bank),
             Surface::Options => {
                 view.is_some_and(|v| v.composition == StorageComposition::Bank) && switch.is_none()
@@ -663,6 +701,11 @@ fn update_surface(
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
             want.top = if bank { pt(240.0) } else { Val::Auto };
+            want.left = if view.is_some_and(|v| v.quantity.is_some()) {
+                pt(16.0 + QUANTITY_WIDTH + 5.0)
+            } else {
+                pt(16.0)
+            };
             want.bottom = if bank {
                 Val::Auto
             } else {
@@ -769,25 +812,31 @@ fn update_rows(
         ));
         let blocked = tag.pane == StoragePane::Inventory
             && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
-        color.set_if_neq(TextColor(
-            if item.is_some_and(|item| {
-                blocked
-                    || item.unselectable
-                    || dim_locked_safe_furnishing(
-                        item,
-                        metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
-                    )
-                    || (tag.pane == StoragePane::Inventory
-                        && scene.as_ref().is_some_and(|s| {
-                            item_ui::is_equipped(item, &s.snapshot)
-                                || item_ui::is_equipped_linkshell(item, &s.snapshot)
-                        }))
-            }) {
-                theme::MUTED
-            } else {
-                theme::TEXT
-            },
-        ));
+        let counting = active.is_some_and(|v| {
+            let (_, cursor, start) = v.rows(tag.pane);
+            v.quantity.is_some()
+                && v.focused == tag.pane
+                && start.saturating_add(tag.slot) == cursor
+        });
+        color.set_if_neq(TextColor(if counting && item.is_some() {
+            item_ui::PENDING_EQUIPMENT
+        } else if item.is_some_and(|item| {
+            blocked
+                || item.unselectable
+                || dim_locked_safe_furnishing(
+                    item,
+                    metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                )
+                || (tag.pane == StoragePane::Inventory
+                    && scene.as_ref().is_some_and(|s| {
+                        item_ui::is_equipped(item, &s.snapshot)
+                            || item_ui::is_equipped_linkshell(item, &s.snapshot)
+                    }))
+        }) {
+            theme::MUTED
+        } else {
+            theme::TEXT
+        }));
     }
     for (tag, mut image) in &mut icons {
         let item = active
@@ -829,6 +878,7 @@ fn update_rows(
             // The reference drew no pane cursor while Options held the input.
             v.focused == tag.pane
                 && v.options.is_none()
+                && v.quantity.is_none()
                 && start.saturating_add(tag.slot) == cursor
                 && (cursor < rows.len() || (rows.is_empty() && cursor == 0))
         });
@@ -951,6 +1001,34 @@ fn update_detail(
     let handle = item.and_then(|item| cache.ensure(item.item_no, &root, &mut images));
     for mut image in &mut icon {
         item_ui::set_icon(&mut image, handle.clone());
+    }
+}
+
+fn update_quantity(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut parts: Query<(
+        &StorageCount,
+        &mut Text,
+        &mut TextColor,
+        &mut BackgroundColor,
+    )>,
+) {
+    let count = owned_projection(mode.as_deref(), dynamic.as_deref())
+        .and(screen.active.as_ref())
+        .and_then(|view| view.quantity);
+    for (part, mut text, mut color, mut fill) in &mut parts {
+        let (label, tint, background) = stack_count::part_style(count.as_ref(), part.0);
+        if text.0 != label {
+            text.0 = label;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+        if fill.0 != background {
+            fill.0 = background;
+        }
     }
 }
 
@@ -1137,6 +1215,35 @@ mod tests {
         assert!(!bar_shown(&mut app));
     }
 
+    /// The count step hides the pane cursor and colours the picked row.
+    #[test]
+    fn the_quantity_step_hides_the_cursor_and_colours_the_row() {
+        let mut app = presented_app(true);
+        set_options(&mut app, None);
+        let state = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut bars = world.query::<(&RowBar, &Visibility)>();
+            let bar = bars.iter(world).any(|(bar, v)| {
+                bar.pane == StoragePane::Storage && bar.slot == 0 && *v == Visibility::Inherited
+            });
+            let mut labels = world.query::<(&RowLabel, &TextColor)>();
+            let color = labels
+                .iter(world)
+                .find(|(tag, _)| tag.pane == StoragePane::Storage && tag.slot == 0)
+                .map(|(_, color)| color.0);
+            (bar, color)
+        };
+        let (bar, plain) = state(&mut app);
+        assert!(bar);
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        screen.active.as_mut().unwrap().quantity = Some(StackCount::new(12));
+        let (bar, picked) = state(&mut app);
+        assert!(!bar);
+        assert_eq!(picked, Some(item_ui::PENDING_EQUIPMENT));
+        assert_ne!(picked, plain);
+    }
+
     fn item() -> InventoryItem {
         InventoryItem {
             container: 1,
@@ -1183,6 +1290,7 @@ mod tests {
                 inventory_start: 0,
                 options: None,
                 switch_rows: Vec::new(),
+                quantity: None,
             }),
             ..default()
         }
@@ -1647,7 +1755,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
-        assert_eq!(surfaces.iter(world).count(), 7);
+        assert_eq!(surfaces.iter(world).count(), 8);
         assert!(surfaces
             .iter(world)
             .all(|node| node.display == Display::None));

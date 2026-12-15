@@ -703,6 +703,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
         .spawn((
             crate::components::InGameEntity,
             TradePanel,
+            // The reference draws no compass or clock while the trade window is open.
+            crate::hud::item_screen::CoversCompassClock,
             exchange_panes::root_node(),
             ZIndex(25),
         ))
@@ -1640,6 +1642,34 @@ mod tests {
         let bar = crate::ui_element_atlas::merge_flush_quads(gil, &mut images);
         assert_eq!(bar.len(), 1);
         assert_eq!(bar[0].rect, Rect::new(-2.0, -2.0, 82.0, 14.0));
+    }
+
+    /// The trade window takes the compass and clock's place, and gives it back on close.
+    #[test]
+    fn the_trade_window_hides_the_compass_and_clock() {
+        use crate::hud::item_screen::{yield_compass_and_clock, CompassClockCluster};
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .insert_resource(crate::InputMode::World)
+            .add_systems(Startup, spawn_trade_window)
+            .add_systems(Update, yield_compass_and_clock);
+        let cluster = app
+            .world_mut()
+            .spawn((CompassClockCluster, Node::default()))
+            .id();
+        let display = |app: &App| app.world().get::<Node>(cluster).unwrap().display;
+        app.update();
+        let panel = app
+            .world_mut()
+            .query_filtered::<Entity, With<TradePanel>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut().get_mut::<Node>(panel).unwrap().display = Display::Flex;
+        app.update();
+        assert_eq!(display(&app), Display::None);
+        app.world_mut().get_mut::<Node>(panel).unwrap().display = Display::None;
+        app.update();
+        assert_eq!(display(&app), Display::Flex);
     }
 
     #[test]

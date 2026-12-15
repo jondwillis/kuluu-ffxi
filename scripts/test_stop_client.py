@@ -72,6 +72,27 @@ class StopClient(unittest.TestCase):
             if child.poll() is None:
                 child.kill()
 
+    def test_a_port_names_the_client_and_a_wrong_pid_is_refused(self):
+        owner = lambda port: {9538: 41}.get(port)
+        self.assertEqual(stop_client.resolve(None, 9538, owner), (41, None))
+        self.assertEqual(stop_client.resolve(41, 9538, owner), (41, None))
+        self.assertEqual(stop_client.resolve(None, 9999, owner), (None, None))
+        self.assertEqual(stop_client.resolve(7, None, owner), (7, None))
+        self.assertIsNone(stop_client.resolve(42, 9538, owner)[0])
+        self.assertIsNone(stop_client.resolve(None, None, owner)[0])
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            code = stop_client.main(["--pid", "42", "--key-drive", "9538"], clients=lambda: {42: "kuluu"},
+                                    listener=owner)
+        self.assertEqual(code, 2)
+        self.assertIn("does not listen on port 9538", errors.getvalue())
+
+    def test_a_port_with_no_listener_means_the_client_is_gone(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(stop_client.main(["--key-drive", "9538"], listener=lambda port: None), 0)
+        self.assertIn("no listener", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

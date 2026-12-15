@@ -863,6 +863,16 @@ impl Entity {
         !self.is_dead() || matches!(self.kind, EntityKind::Pc)
     }
 
+    /// A gathering point: the Logging, Harvesting, Mining, Excavation or Clamming Point.
+    /// The server sends it as a plain NPC, so only its name tells it apart.
+    pub fn is_gathering_point(&self) -> bool {
+        const KINDS: [&str; 5] = ["Logging", "Harvesting", "Mining", "Excavation", "Clamming"];
+        self.name
+            .as_deref()
+            .and_then(|n| n.strip_suffix(" Point"))
+            .is_some_and(|kind| KINDS.contains(&kind))
+    }
+
     /// Eligible for the Tab enemy-cycle: targetable and alive. No corpse cycles,
     /// even an ally's.
     pub fn is_cycle_candidate(&self) -> bool {

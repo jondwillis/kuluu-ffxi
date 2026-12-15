@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""End one owned Kuluu or reference client by PID, with a bounded wait.
+"""End one owned Kuluu or reference client, with a bounded wait.
 
-  stop_client.py --pid 4242 --key-drive 9538        (Kuluu: type /shutdown on the chat line first)
-  stop_client.py --pid 4243 --reference-port 54300  (reference: send /shutdown through control first)
-  stop_client.py --pid 4242                         (no request; signal only)
+  stop_client.py --key-drive 9538        (Kuluu: type /shutdown on the chat line first)
+  stop_client.py --reference-port 54300  (reference: send /shutdown through control first)
+  stop_client.py --pid 4242              (no request; signal only)
+
+A port names your client: the tool takes the PID from the process that listens on it. Give `--pid` only when you
+launched the process and read its PID then. Never take a PID from a `ps` or `pgrep` search: other sessions run
+clients on this host, and the search returns theirs. With both a port and `--pid`, the two must agree.
 
 The request is sent once. `/shutdown` alone is not a reliable stop: Kuluu sends it as say text during an event
 and returns to the launcher without exiting, and the pinned reference can hang after its addons unload.
@@ -12,7 +16,7 @@ It signals only the given PID, and only when `ps` shows it as a Kuluu or referen
 
 A forced exit leaves a server session for about 65 s; `run-client.py` and `run-reference.py` wait for it.
 For a forced reference exit, also see `reference_stop.py reset-sql`.
-Exit codes: 0 the process is gone; 1 it survived SIGKILL; 2 the PID is not a client.
+Exit codes: 0 the process is gone; 1 it survived SIGKILL; 2 the PID is not a client, or does not own the port.
 """
 
 import argparse
@@ -39,6 +43,29 @@ def alive(pid):
     except OSError:
         return True
     return not state.startswith("Z")
+
+
+def listener(port):
+    """The PID that listens on local TCP `port`, or None."""
+    try:
+        text = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"],
+                              capture_output=True, text=True).stdout
+    except OSError:
+        return None
+    pids = [int(line) for line in text.split() if line.isdigit()]
+    return pids[0] if pids else None
+
+
+def resolve(pid, port, listener=listener):
+    """Return (pid, error). The port's listener is the client; a given `pid` must match it."""
+    if port is None:
+        return (pid, None) if pid is not None else (None, "give --key-drive, --reference-port, or --pid")
+    owner = listener(port)
+    if pid is None:
+        return owner, None
+    if owner is not None and owner != pid:
+        return None, f"pid {pid} does not listen on port {port} (pid {owner} does); nothing signalled"
+    return pid, None
 
 
 def request_kuluu(port):
@@ -70,14 +97,22 @@ def stop(pid, send, *, wait=DEFAULT_WAIT, alive=alive, kill=os.kill,
     return "stuck" if alive(pid) else "killed"
 
 
-def main(argv=None, clients=host_capacity.running_clients):
+def main(argv=None, clients=host_capacity.running_clients, listener=listener):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pid", type=int, required=True)
+    parser.add_argument("--pid", type=int, help="Only a PID you read at launch. A port alone is enough.")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--key-drive", type=int, metavar="PORT", help="Kuluu key-drive port for the exit request.")
     group.add_argument("--reference-port", type=int, metavar="PORT", help="Reference control port for the exit request.")
     parser.add_argument("--wait", type=float, default=DEFAULT_WAIT, help="Seconds to wait before SIGTERM (default 20).")
     args = parser.parse_args(argv)
+    port = args.key_drive or args.reference_port
+    args.pid, error = resolve(args.pid, port, listener)
+    if error:
+        print(f"stop_client: {error}", file=sys.stderr)
+        return 2
+    if args.pid is None:
+        print(f"client on port {port}: exited (no listener)")
+        return 0
     if not alive(args.pid):
         print(f"client pid {args.pid}: exited")
         return 0
