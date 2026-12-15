@@ -15,7 +15,8 @@ use crate::{InputMode, MenuKind};
 const ROW_HEIGHT: Length = Length::points(16.0);
 const PADDING: Length = Length::points(8.0);
 const LIST_WIDTH: Length = Length::points(366.0);
-const LIST_ROWS: usize = 10;
+/// Rows the reference list window shows at once (Categories: HP/MP to Red Mage).
+const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
 const DESCRIPTION_WIDTH: Length = Length::points(254.0);
 const VALUE_INSET: Length = Length::points(130.0);
@@ -119,22 +120,19 @@ fn spawn_counters(panel: &mut ChildSpawnerCommands, counters: &[(String, String)
     for (label, value) in counters {
         panel
             .spawn(Node {
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::FlexEnd,
-                min_height: ROW_HEIGHT.times(2.0).val(),
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: space::GUTTER.val(),
+                min_height: ROW_HEIGHT.val(),
                 ..default()
             })
             .with_children(|row| {
-                for (text, align) in [(label, AlignSelf::FlexStart), (value, AlignSelf::FlexEnd)] {
+                for text in [label, value] {
                     row.spawn((
                         Text::new(text.clone()),
                         style::text_font(text_size::BODY),
                         style::text_outline(),
                         TextColor(theme::TEXT),
-                        Node {
-                            align_self: align,
-                            ..default()
-                        },
                     ));
                 }
             });
@@ -229,7 +227,7 @@ fn update_list(
     list_node.padding = UiRect::all(LIST_PADDING.val());
     list_node.overflow = Overflow::clip();
     let (mut counter_node, counter_background, counter_border) = chrome::menu_frame();
-    counter_node.width = space::PANEL_WIDTH.val();
+    counter_node.min_width = space::PANEL_WIDTH.val();
     counter_node.flex_direction = FlexDirection::Column;
     counter_node.padding = UiRect::all(LIST_PADDING.val());
     let (mut description_node, description_background, description_border) = chrome::menu_frame();
@@ -270,7 +268,8 @@ fn update_list(
                             theme::TEXT
                         };
                         list.spawn(Node {
-                            min_height: ROW_HEIGHT.val(),
+                            height: ROW_HEIGHT.val(),
+                            flex_shrink: 0.0,
                             ..default()
                         })
                         .with_children(|line| {
@@ -402,5 +401,27 @@ mod tests {
         *app.world_mut().resource_mut::<ProgressionPanelView>() = default();
         app.update();
         assert!(texts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_counter_label_and_value_share_one_row() {
+        let mut app = app();
+        app.world_mut()
+            .resource_mut::<ProgressionPanelView>()
+            .counters = vec![("Merit Points".into(), "30 P".into())];
+        app.update();
+        let world = app.world_mut();
+        let rows: Vec<_> = world
+            .query::<(&Node, &Children)>()
+            .iter(world)
+            .filter(|(_, children)| children.len() == 2)
+            .map(|(node, _)| node.flex_direction)
+            .collect();
+        assert_eq!(rows, [FlexDirection::Row]);
+    }
+
+    #[test]
+    fn the_list_window_shows_the_reference_row_count() {
+        assert_eq!(LIST_ROWS, 11);
     }
 }

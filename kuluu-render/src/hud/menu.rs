@@ -1865,7 +1865,8 @@ fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
-/// The Job Points list keeps the Status rows that opened it drawn.
+/// A Progression list keeps the menu that opened it drawn: the Status rows
+/// under Job Points, the Categories and Mode Switch rows under Merit lists.
 fn retained_progression_status(stack: &MenuStack) -> Option<PaneView> {
     let top = stack.current()?;
     if !matches!(
@@ -1878,7 +1879,15 @@ fn retained_progression_status(stack: &MenuStack) -> Option<PaneView> {
         return None;
     }
     let level = &stack.levels[stack.levels.len().checked_sub(2)?];
-    (level.kind == MenuKind::Status).then_some(PaneView {
+    let keeps = level.kind == MenuKind::Status
+        || matches!(
+            level.kind,
+            MenuKind::Provided {
+                route: super::menu_navigation::MenuRoute::Progression,
+                ..
+            }
+        );
+    keeps.then_some(PaneView {
         kind: level.kind,
         cursor: level.cursor,
     })
@@ -2366,6 +2375,27 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_progression_list_retains_the_progression_menu_that_opened_it() {
+        use super::super::menu_navigation::{MenuPageId, MenuRoute};
+        let provided = |page| MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page: MenuPageId(page),
+        };
+        let mut stack = MenuStack::root();
+        stack.push(provided(1));
+        stack.push(provided(2));
+        let retained = retained_progression_status(&stack).expect("menu stays drawn");
+        assert_eq!(retained.kind, provided(1));
+        let mut status = MenuStack::root();
+        status.push(MenuKind::Status);
+        status.push(provided(5));
+        assert_eq!(
+            retained_progression_status(&status).map(|pane| pane.kind),
+            Some(MenuKind::Status)
+        );
+    }
 
     #[test]
     fn flat_abilities_use_skill_names_without_changing_job_abilities_or_membership() {
