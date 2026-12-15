@@ -57,6 +57,19 @@ Kuluu times come from the same trial: it logged the 0x028 arrival and the caster
 - Jump: the number appears with the pink impact burst, about 2.2 s after the command (ja1 frames 62 to 65).
   Kuluu's caster routine reached its damage callback 1.93 s after the command.
 
+## Battle log release
+
+The battle-log entry for an action result is held until the same event as its popup.
+Evidence: `docs/battle-log-release-damage-callback-e684-w31-20261215.json` (`kuluu-next-f6s0.72.31.1`).
+
+- The reference prints each result on the frame the caster's routine executes DamageCallback (0x2B).
+- "casts X." and "uses X." belong to the result's message, so the whole entry waits.
+- Cure IV prints about 4.6 s after the finish 0x028. Stoneskin prints about 3.3 s after it.
+- Melee hit and miss lines print 12 to 16 frames after the 0x028, at the swing's damage callback.
+- "starts casting" is not held. It prints one frame after its 0x028.
+- All remaining results print when the routine context is torn down.
+- They print at once when the caster or target has no loaded model.
+
 ## Occlusion note
 
 Scenery can cover a reference popup and a nameplate in the same place.
