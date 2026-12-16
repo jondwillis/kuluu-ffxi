@@ -356,6 +356,7 @@ fn place_target_cursor(
     settings: Option<Res<crate::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
     lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
+    layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
     cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
     actors: Query<(
         &Transform,
@@ -383,9 +384,13 @@ fn place_target_cursor(
         .as_deref()
         .and_then(|t| t.self_id())
         .and_then(position);
+    // The reference Mog House Layout view drew no target cursor
+    // (docs/mog-layout-reference-observations-20261216.json).
+    let layout = layout.as_deref().is_some_and(|layout| layout.active);
     let subject = cursor_subject(mode.as_deref(), &target, |id| {
         Some(self_pos?.distance(position(id)?))
-    });
+    })
+    .filter(|_| !layout);
     let beside = beside_subject(mode.as_deref(), &target);
     let viewport_to_window = settings.map_or(1.0, |s| 1.0 / s.render_scale());
     let lettering = lettering.as_deref().copied().unwrap_or_default();

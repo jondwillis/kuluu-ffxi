@@ -362,9 +362,9 @@
    "scenario": "Mog House > Layout: camera height and hidden compass",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4 (kuluu-next-f6s0.24.2)",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k20_rmlo1, k22_list, k26_rmlo2 vs ref s02d_layout, s03b_list)",
    "reason_class": "needs-fix",
-   "reason": "Reference Layout camera is lower with strong perspective and the compass is hidden; Kuluu's camera is higher and flatter and the compass stays visible.",
+   "reason": "The compass is now hidden in rmlo1, the list and rmlo2, as in the reference. The camera still differs: the reference top view has a stronger perspective (near fireplace box 127 px wide vs Kuluu 74 px at the same carpet width), so its camera is lower with a wider field of view.",
    "identity": "november"
   },
   {
@@ -441,41 +441,38 @@
   {
    "family": "mog-house",
    "scenario": "Layout: furnishing list with count, help and item detail",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-d",
-   "reason_class": "needs-fix",
-   "reason": "Mog Safe opened a furnishing-only list with count, help and a detail card in the reference. Enter did nothing in Kuluu.",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k22_list vs ref s03b_list)",
+   "reason": "Both list only the furnishings of Mog Safe (Simple Bed, Maple Table, Brass Flowerpot; Herb Seeds left out) in 10 icon rows at the upper left, help 'Mog Safe 3/50' and 'Select an item.', and the detail card (name, Furnishing:, description, STG:1) above the chat log.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Layout: placement grid, translucent preview and scrolling camera",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-e, m46-g",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k23_place, k24_left8, k27_rearr vs ref s04a_place, s12a)",
    "reason_class": "needs-fix",
-   "reason": "Selecting a furnishing opened a blue placement grid with a movable translucent model in the reference. Kuluu could not open the furnishing picker.",
+   "reason": "Grid of 20x24 cells, centred footprint start, arrow, help and the camera that follows the footprint match. Differences: Kuluu draws the preview as a flat pale rectangle, the reference draws the translucent furnishing model under the grid lines; a placed furnishing model hides Kuluu's grid, preview and red old footprint, the reference draws them over it.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Layout: place furniture with Enter; stored placement",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-p.png",
-   "reason_class": "needs-fix",
-   "reason": "Enter on a free reference cell placed the furnishing and its position survived re-entry. The Kuluu layout menu could not start placement.",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k25_placed, k29, k44_relaunch_layout vs ref doc steps 5 and 8)",
+   "reason": "Enter at column 0 row 9 stored extra 004000000000000009..., byte-identical to the reference; Rearrange right 2, down 1 stored 004000000000020008..., also identical; the bed was drawn at its cell after a relaunch.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Layout: placed-item menu Rearrange / Remove / Layout / Remove All",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-q.png",
-   "reason_class": "needs-fix",
-   "reason": "Selecting the placed bed opened four actions in the reference. Kuluu lacked the corresponding selection and action list.",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k26_rmlo2, k46_rmlo2_remove, k47_removed, k31_removeall vs ref doc step 6 and 9, s22b)",
+   "reason": "rmlo2 rows Rearrange / Remove / Layout / Remove All in the lower-left window, cursor on Rearrange, help 'Move furniture.' and 'Clear away furniture.'; Remove cleared the extra with no prompt and returned to the view with no menu; Remove All asked 'Clear away all furniture?' Yes / No.",
    "identity": "november"
   },
   {
@@ -490,12 +487,21 @@
   {
    "family": "mog-house",
    "scenario": "Layout view: no target box or ring for the Moogle",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.3",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k20_rmlo1, k22_list vs ref s02d_layout, s03b_list)",
+   "reason": "Neither client draws a target box or ring for the Moogle in the Layout view; only its name shows.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view: chat log collapses to one line",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-b",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k20_rmlo1, k22_list vs ref s02d_layout, s03b_list)",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Layout view shows no target box or ring for the Moogle; Kuluu keeps both.",
-   "identity": "november"
+   "reason": "The reference shrinks the chat log to its last line while the Layout view is up; Kuluu keeps five lines, so the list detail card and lower-left menus sit higher."
   },
   {
    "family": "mog-house",
@@ -584,11 +590,10 @@
   {
    "family": "mog-house",
    "scenario": "Moghancement line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints Obtained key item: Moghancement: Light. on leaving Layout after placing furniture. Kuluu opens Layout but its earlier furnishing picker was unavailable; the subsequent line needs a paired replay.",
+   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k33_exit vs ref doc step 7)",
+   "reason": "After placing furniture and leaving Layout, both print 'Obtained key item: Moghancement: Experience.' in the chat log.",
    "identity": "november"
   },
   {

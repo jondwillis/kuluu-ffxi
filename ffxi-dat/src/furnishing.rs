@@ -29,7 +29,7 @@ const HIGH_RANGE_SHIFT: u16 = 0xC00;
 const FLAG_WALL: u8 = 0x01;
 
 /// Edge of one floor cell, in DAT units.
-const CELL: f32 = 0.6;
+pub const CELL: f32 = 0.6;
 /// One level step, in DAT units. DAT space points Y down, so a higher level
 /// has a smaller Y.
 const LEVEL_STEP: f32 = 0.1;
@@ -80,6 +80,17 @@ impl FurnishingRecord {
         let yaw = f32::from(cell.rotation) * std::f32::consts::FRAC_PI_2;
         Some(([x, y, z], yaw))
     }
+}
+
+/// DAT-space corner of the floor cell at `column` and `row` on `floor`, at
+/// level 0: the corner with the smallest x and z. `None` for an unknown floor.
+pub fn cell_corner(floor: u8, column: f32, row: f32) -> Option<[f32; 3]> {
+    let origin = FLOOR_ORIGIN.get(usize::from(floor))?;
+    Some([
+        (column - origin[0]) * CELL,
+        origin[1] * LEVEL_STEP,
+        (row - origin[2]) * CELL,
+    ])
 }
 
 /// Where a placed furnishing sits, as stored in its item extdata.
@@ -240,6 +251,22 @@ mod tests {
             }),
             None
         );
+    }
+
+    #[test]
+    fn a_cell_corner_is_the_footprint_edge_of_a_furnishing_there() {
+        let record = FurnishingRecord {
+            flags: 0,
+            item: 2,
+            width: 4,
+            depth: 6,
+            height: 0,
+        };
+        let (centre, _) = record.floor_pose(cell(0, 0, 6, 0)).unwrap();
+        let corner = cell_corner(0, 0.0, 6.0).unwrap();
+        assert!((centre[0] - (corner[0] + 2.0 * CELL)).abs() < 1e-5);
+        assert!((centre[2] - (corner[2] + 3.0 * CELL)).abs() < 1e-5);
+        assert_eq!(cell_corner(2, 0.0, 0.0), None);
     }
 
     #[test]

@@ -52,6 +52,22 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            AgentCommand::PlaceFurniture {
+                column,
+                row,
+                rotation,
+            } => {
+                let cell = kuluu_snapshot::LayoutCell {
+                    column,
+                    row,
+                    rotation,
+                };
+                if let Some((placement, dialog)) = self.local_menu.place(cell) {
+                    let payload = build_subpacket_layout_place(self.sub_seq, placement);
+                    self.send_layout_request(&payload).await;
+                    let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                }
+            }
             // A client-local menu is not an event, so the press has no reader.
             AgentCommand::EventCancelInput => {
                 if !self.local_menu.active() {
@@ -363,6 +379,22 @@ impl Keepalive<'_> {
         Ok(())
     }
 
+    /// Sends one Layout request and advances the sub-packet sequence.
+    async fn send_layout_request(&mut self, payload: &[u8]) {
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "layout request send failed");
+        }
+    }
+
     /// Advances the open local menu with the selected choice.
     async fn local_menu_choice(&mut self, choice: u32) {
         // A job change the server confirmed reached `ctx.mog` after the menu
@@ -423,6 +455,20 @@ impl Keepalive<'_> {
                     .await
                 {
                     tracing::warn!(error = %e, "layout end send failed");
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::LayoutRemoved { removed, frame } => {
+                for placed in removed {
+                    let payload = build_subpacket_layout_remove(
+                        self.sub_seq,
+                        placed.item,
+                        placed.slot,
+                        placed.container,
+                    );
+                    self.send_layout_request(&payload).await;
                 }
                 let _ = self
                     .event_tx

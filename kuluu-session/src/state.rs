@@ -3938,6 +3938,15 @@ pub enum AgentCommand {
         choice: u32,
     },
 
+    /// Enter on the Mog House Layout grid at a cell the viewer found free.
+    /// The session sends the c2s 0x0FA placement of the furnishing that the
+    /// grid frame moves.
+    PlaceFurniture {
+        column: i8,
+        row: i8,
+        rotation: i8,
+    },
+
     /// Answer a server customMenu (GMPROMPT/`_CUSTOM_MENU`). `option = Some(label)`
     /// picks that row; `None` cancels. The session builds the `_CUSTOM_MENU` tell
     /// the server's HandleCustomMenu parser expects (vendor/server/src/map/packets/

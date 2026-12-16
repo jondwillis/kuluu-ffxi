@@ -71,11 +71,27 @@ fn ring_pulse(seconds: f32) -> (f32, f32) {
     (brightness, radius_scale)
 }
 
+/// What hides the ring while a target is held.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct RingGate<'w> {
+    cutscene: Option<Res<'w, CutsceneMode>>,
+    layout: Option<Res<'w, crate::mog_layout_view::MogLayoutView>>,
+}
+
+impl RingGate<'_> {
+    fn ring_target(&self, target: &Target) -> Option<u32> {
+        let layout = self.layout.as_deref().is_some_and(|view| view.active);
+        ring_target(target, self.cutscene.as_deref(), layout)
+    }
+}
+
 /// The actor the ring marks, if any. The reference draws no floor ring while an
 /// event runs (docs/event-mog-house-first-talk-observations.json), so an event
-/// hides it even when a target is still held.
-fn ring_target(target: &Target, cutscene: Option<&CutsceneMode>) -> Option<u32> {
-    if cutscene.is_some_and(|mode| mode.active) {
+/// hides it even when a target is still held. The Mog House Layout view drew
+/// no ring or target box over the Moogle
+/// (docs/mog-layout-reference-observations-20261216.json).
+fn ring_target(target: &Target, cutscene: Option<&CutsceneMode>, layout: bool) -> Option<u32> {
+    if layout || cutscene.is_some_and(|mode| mode.active) {
         return None;
     }
     target.id
@@ -91,7 +107,7 @@ fn model_ring_radius(baked: Option<&BakedActor>) -> f32 {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn draw_target_ring_system(
     target: Res<Target>,
-    cutscene: Option<Res<CutsceneMode>>,
+    gate: RingGate,
     table: Res<EntityTable>,
     time: Res<Time>,
     world_q: Query<(
@@ -104,7 +120,7 @@ pub fn draw_target_ring_system(
     mut gizmos: Gizmos,
 ) {
     let ground = |xz: Vec2, ref_y: f32| geom.as_ref().and_then(|g| g.ground_nearest(xz, ref_y));
-    let Some(target_id) = ring_target(&target, cutscene.as_deref()) else {
+    let Some(target_id) = gate.ring_target(&target) else {
         return;
     };
     draw_target_ring(target_id, &table, &time, &world_q, &ground, &mut gizmos);
@@ -113,7 +129,7 @@ pub fn draw_target_ring_system(
 #[cfg(target_arch = "wasm32")]
 pub fn draw_target_ring_system(
     target: Res<Target>,
-    cutscene: Option<Res<CutsceneMode>>,
+    gate: RingGate,
     table: Res<EntityTable>,
     time: Res<Time>,
     world_q: Query<(
@@ -125,7 +141,7 @@ pub fn draw_target_ring_system(
     mut gizmos: Gizmos,
 ) {
     let ground = |_xz: Vec2, _ref_y: f32| None;
-    let Some(target_id) = ring_target(&target, cutscene.as_deref()) else {
+    let Some(target_id) = gate.ring_target(&target) else {
         return;
     };
     draw_target_ring(target_id, &table, &time, &world_q, &ground, &mut gizmos);
@@ -254,17 +270,18 @@ mod tests {
         let target = Target {
             id: Some(17_719_437),
         };
-        assert_eq!(ring_target(&target, None), Some(17_719_437));
+        assert_eq!(ring_target(&target, None, false), Some(17_719_437));
         assert_eq!(
-            ring_target(&target, Some(&CutsceneMode::default())),
+            ring_target(&target, Some(&CutsceneMode::default()), false),
             Some(17_719_437)
         );
         let event = CutsceneMode {
             active: true,
             ..Default::default()
         };
-        assert_eq!(ring_target(&target, Some(&event)), None);
-        assert_eq!(ring_target(&Target::default(), None), None);
+        assert_eq!(ring_target(&target, Some(&event), false), None);
+        assert_eq!(ring_target(&Target::default(), None, false), None);
+        assert_eq!(ring_target(&target, None, true), None);
     }
 
     #[test]

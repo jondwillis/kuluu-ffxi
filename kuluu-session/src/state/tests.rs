@@ -2962,6 +2962,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::EndEventBack { .. } => (),
         AgentCommand::EventCancelInput => (),
         AgentCommand::EndEventChoice { .. } => (),
+        AgentCommand::PlaceFurniture { .. } => (),
         AgentCommand::CustomMenuRespond { .. } => (),
         AgentCommand::Disconnect { .. } => (),
         AgentCommand::ReqLogout { .. } => (),

@@ -209,6 +209,7 @@ pub(crate) fn dialog_input_system(
     mut scene_state: ResMut<SceneState>,
     mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
     pad_pressed: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
+    mut layout: Option<ResMut<kuluu_render::mog_layout::MogLayoutCursor>>,
 ) {
     let mut unowned = MoogleStorageRequest::default();
     let event_without_frame = matches!(*mode, InputMode::World)
@@ -236,6 +237,11 @@ pub(crate) fn dialog_input_system(
         if ev.repeat && repeat_is_ignored(&ev.logical_key, &bindings, &scene_state) {
             continue;
         }
+        if let Some(layout) = layout.as_deref_mut() {
+            if layout_placing_key(&ev.logical_key, &bindings, &scene_state, layout, &cmd_tx.0) {
+                continue;
+            }
+        }
         if let Some(next) = handle_dialog_key(
             &ev.logical_key,
             &bindings,
@@ -251,6 +257,52 @@ pub(crate) fn dialog_input_system(
     if cancel_input {
         let _ = cmd_tx.0.try_send(AgentCommand::EventCancelInput);
     }
+}
+
+/// Keys of the Mog House Layout placement grid
+/// (docs/mog-layout-reference-observations-20261216.json). An arrow moves the
+/// furnishing one cell: Right is east and Up is north. Enter places it unless
+/// the cell is blocked, and then does nothing. Other keys, Escape among them,
+/// go to the dialog handler. Returns whether the grid took the key.
+fn layout_placing_key(
+    key: &Key,
+    bindings: &Bindings,
+    scene_state: &SceneState,
+    layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
+    cmd_tx: &Sender<AgentCommand>,
+) -> bool {
+    let placing = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .and_then(|dialog| dialog.mog_house_menu_level())
+        == Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing);
+    if !placing {
+        return false;
+    }
+    let step = [
+        (Action::NavUp, (0, 1)),
+        (Action::NavDown, (0, -1)),
+        (Action::NavLeft, (-1, 0)),
+        (Action::NavRight, (1, 0)),
+    ]
+    .into_iter()
+    .find(|(action, _)| bindings.matches_logical(*action, key));
+    if let Some((_, (columns, rows))) = step {
+        layout.step(columns, rows);
+        return true;
+    }
+    if !bindings.matches_logical(Action::NavConfirm, key) {
+        return false;
+    }
+    if let Some(cell) = layout.target() {
+        let _ = cmd_tx.try_send(AgentCommand::PlaceFurniture {
+            column: cell.column,
+            row: cell.row,
+            rotation: cell.rotation,
+        });
+    }
+    true
 }
 
 /// Whether a key press is the keyboard event cancel input, logical binding 15.

@@ -1,0 +1,81 @@
+{
+  "bead": "kuluu-next-f6s0.24.3",
+  "identity": {
+    "reference_pin": "reference/baseline.json source_commit 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (build 2026-11-02)",
+    "profile": "baseline, 1280x720; launch at 15 FPS frame pacing, so no timing evidence",
+    "actor": "implement-ad37-w32",
+    "date": "2026-12-16",
+    "scenario": "Char 7 Shadecheck, own Mog House 1F in Southern San d'Oria. Mog Safe slots 1-4 staged (Simple Bed id 2, Maple Table id 23, Brass Flowerpot id 217, Herb Seeds id 572 x3), all with zero extra.",
+    "frames": "build/implement-ad37-w32/ref/*.png (not in Git)"
+  },
+  "steps": {
+    "1_room_view": {"observed": "Normal third-person view; character and Moogle nameplate visible; compass drawn bottom-left (N at top). No camera getter exists in xi.*, so camera numbers are unobserved."},
+    "2_commands_layout": {
+      "inputs": "numpad minus, Up (wraps to Mog House), Enter; Layout is the 5th row of myroom (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel)",
+      "observed": "Menu rmlo1 rows Layout / Remove All / Back. Camera becomes a top-down view, character hidden, compass hidden. Moogle nameplate shown. A dark box and a tapering beam sit at screen center (room lighting geometry). Chat line each time Layout is entered: Moogle : You can place new furnishings by selecting \"Layout,\" kupo!",
+      "help": {"myroom Layout row": "Rearrange the furniture in your Mog House.", "rmlo1 Layout": "Place a piece of furniture in your Mog House.", "rmlo1 Remove All": "Clear away all furnishings from this floor of your Mog House.", "rmlo1 Back": "Quit rearranging the furniture."}
+    },
+    "3_mog_safe_list": {
+      "observed": "Layout opens chooser bankmenu (Mog Safe / Mog Safe 2), then list inventor titled Mog Safe 3/50 with help 'Select an item.'. Only furnishing rows: Simple Bed, Maple Table, Brass Flowerpot (Herb Seeds not listed; count 3/50). Each row has an icon. Cursor does not wrap at the bottom. Detail panel lower left: item name, 'Furnishing:', description, 'STG:1'. Descriptions: 'A crude bed of simple construction.', 'A simple maple wood table.', 'A sturdy flowerpot made of brass.'",
+      "unobserved": "Mog Safe 2 list contents; marked-icon change for a placed item (icon looked unchanged at the frame resolution)."
+    },
+    "4_placement_mode": {
+      "inputs": "Enter on a list row",
+      "observed": "No menu. Help bar: Layout | Select furniture to place in your room. A blue grid covers the floor. A translucent footprint preview (Simple Bed 4 columns x 6 rows; Maple Table 3 x 5) sits at screen center with a small arrow showing facing (south). Camera stays top-down and scrolls so the cursor stays centered. Compass is drawn again.",
+      "keys": {"Right": "east, +1 column", "Left": "west, -1 column", "Up": "north, +1 row", "Down": "south, -1 row", "Shift+arrow": "also one cell", "Enter": "place", "Escape": "leave placement (no packet); Enter then reopens rmlo1", "numpad5 and v": "cycle camera: top-down, oblique from south, oblique from north (compass flips), top-down", "numpad plus": "opens the log window (menu logwindo)"},
+      "rotation": "No rotation key found. Tried pageup, pagedown, home, end, numpad 0-9, q e z x r c a d s w, space, tab, backspace, insert, delete, brackets, comma, period, ctrl/alt/shift and chords. Rotation byte stayed 0 in every packet. Unobserved.",
+      "start_cell": "Preview starts at screen center with the Moogle area; Enter at the start cell did nothing (no packet, no chat, no message). The same Enter at a cell eight columns west sent the packet. The start cell is therefore rejected silently; the reason (overlap with the Moogle or an unwalkable cell) is not established.",
+      "invalid_indicator": "No visible invalid state was seen for the new placement; a rejected Enter is silent. In Rearrange the footprint draws red cells while it is over the item's own previous cell.",
+      "extent": {
+        "method": "Rearrange the Simple Bed (4 x 6 footprint) to each key-held extreme (45 presses) and read the stored extra",
+        "bed_min_col": 0, "bed_max_col": 16, "bed_min_row": 0, "bed_max_row": 18,
+        "implied_floor_cells": "20 columns x 24 rows (max origin + footprint) for Mog House 1F of this house",
+        "row_direction": "row 0 is south, rows grow north (Up)",
+        "static_research": "Not needed; live run measured the extent. Placement code VA 0x101CF360 and loader VA 0x101D46FE were not read."
+      }
+    },
+    "5_place_packet": {
+      "c2s_0x0FA_place": "16 bytes. Header 4 bytes (id 0xFA, size word 0x08, 16-bit sequence). Body 12 bytes: u16 LE item id (4-5); u8 slot in container (6); u8 container (7, 1 = Mog Safe); b8 = 0; b9 = column; b10 = level (0); b11 = row; b12 = rotation (0, unobserved nonzero); remaining zero. Provenance: observed on the wire with the reference packet tap.",
+      "examples": [
+        {"action": "place Simple Bed", "hex": "fa082e07020001010000000900000000", "stored_extra": "004000000000000009000000000000000000000000000000", "note": "col 0, row 9"},
+        {"action": "rearrange bed right 2, down 1", "hex": "fa085908020001010002000800000000", "stored_extra": "004000000000020008000000000000000000000000000000"},
+        {"action": "place Maple Table (slot 2)", "hex": "fa08e608170002010002000a00000000", "stored_extra": "00400000000002000A000000000000000000000000000000"},
+        {"action": "rearrange with no movement", "hex": "fa081e08020001010000000900000000", "note": "accepted and sent"}
+      ],
+      "s2c": "Not tapped; no chat line and no message accompanies a placement. The room view updates in place.",
+      "after": "Menu returns to the no-menu object-select state (help: Layout | Select furniture to place in your room.), grid hidden, placed bed drawn at its cell. Stored extra: byte 1 = 0x40 (placed bit), byte 6 = column, byte 7 = level, byte 8 = row, byte 9 = rotation."
+    },
+    "6_placed_item_menu": {
+      "inputs": "Enter in the object-select state with the cursor over the placed item",
+      "observed": "Menu rmlo2 rows Rearrange / Remove / Layout / Remove All, cursor starts on Rearrange.",
+      "help": {"Rearrange": "Move furniture.", "Remove": "Clear away furniture.", "Layout": "Place a piece of furniture in your Mog House.", "Remove All": "Clear away all furnishings from this floor of your Mog House."},
+      "escape": "Escape from rmlo2 returns to the no-menu object-select state; Escape from that state leaves Layout entirely (see step 7)."
+    },
+    "7_leave_layout": {
+      "observed": "Escape in the object-select state, or Back in rmlo1, returns to the myroom menu with the normal view and sends c2s 0x0FA with a zero body.",
+      "c2s_0x0FA_exit": "16 bytes: fa08 <seq16> then 12 zero bytes. Example fa088d09000000000000000000000000",
+      "chat": "'Obtained key item: Moghancement: Experience.' appeared after the exit that followed the first bed placement in a session; exits with no bed placed gave no such line. Whether later placements repeat it is unobserved."
+    },
+    "8_persistence": {"observed": "Stopped the client and relaunched char 7. The Simple Bed is drawn at its stored cell in the normal view and in the Layout top view."},
+    "9_rearrange_remove": {
+      "rearrange": "Rmlo2 > Rearrange returns to placement mode with the item's footprint drawn as red cells on the grid at its stored cell. Moving and Enter send the same 0x0FA layout as a placement with the new column and row, and the menu leaves to the no-menu state. The extra is updated in place.",
+      "remove": {"c2s_0x0FB": "8 bytes: fb04 <seq16> then u16 item id, u8 slot, u8 container. Example fb048e0802000101", "confirmation": "None. Menu leaves to the no-menu state with no chat line.", "stored_extra": "All 24 bytes zero (placed bit cleared). The item stays in the list."}
+    },
+    "10_remove_all": {
+      "prompt": "Remove All opens the prompt 'Clear away all furniture?' with Yes / No; the cursor starts on No. Help bar reads 'Select furniture to place in your room.' underneath.",
+      "result": "Left then Enter (Yes) sent one 0x0FB per placed item (one item placed: fb04630917000201), cleared the extra, and returned to the no-menu state. Multi-item order is unobserved.",
+      "escape": "Escape from the prompt means No and returns to object-select with nothing sent."
+    }
+  },
+  "differences_to_kuluu": "See the Bead notes for reason classes.",
+  "unobserved": [
+    "Rotation key and rotation extra byte",
+    "Camera numeric values (no getter)",
+    "Mog Safe 2 list",
+    "Server s2c replies for place/remove (tap held c2s only)",
+    "Reason the start cell rejects Enter",
+    "Remove All with several placed items"
+  ],
+  "end_state": "Char 7 offline. Mog Safe rows 1-4 have zero extra, as at the start."
+}

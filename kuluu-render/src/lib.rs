@@ -122,6 +122,8 @@ pub mod look_resolver;
 pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod mog_layout;
 pub mod mog_layout_view;
 pub mod moon_material;
 pub mod motion_facing;

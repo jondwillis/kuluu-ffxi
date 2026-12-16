@@ -8,7 +8,9 @@
 //! at the upper right; the Layout menu stays drawn behind it and the root
 //! menu does not. Input stays with the dialog input owner; this module reads
 //! the snapshot frame and the `InputMode::Dialog` cursor and writes the
-//! shared menu lists only. Other submenus keep their generic owners.
+//! shared menu lists only. The plugin also adds the Layout furnishing list
+//! ([`crate::hud::mog_layout_list`]). Other submenus keep their generic
+//! owners.
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
@@ -82,8 +84,21 @@ const JOB_GRID_HELP: (&str, &str) = ("Change Jobs", "Select the job you want to 
 const MAIN_LEVEL_TINT: Color = Color::srgb_u8(255, 214, 51);
 const SUB_LEVEL_TINT: Color = Color::srgb_u8(84, 168, 255);
 
-/// Help of the Layout view while no menu is drawn.
+/// Help of the Layout view while no menu is drawn, and of the placement grid.
 const LAYOUT_PLACE_HELP: &str = "Select furniture to place in your room.";
+
+/// Help line of the furnishing list. Its title is the safe and its count.
+const LAYOUT_LIST_HELP: &str = "Select an item.";
+
+/// Rows of a placed furnishing's menu with their help lines
+/// (docs/mog-layout-reference-observations-20261216.json). The help title is
+/// Layout for each row.
+const LAYOUT_ITEM_ROWS: [(&str, &str); 4] = [
+    ("Rearrange", "Move furniture."),
+    ("Remove", "Clear away furniture."),
+    LAYOUT_ROWS[0],
+    LAYOUT_ROWS[1],
+];
 
 /// Help bar title and line of the safe chooser rows.
 const SAFE_HELP: [(&str, &str, &str); 2] = [
@@ -136,13 +151,24 @@ impl Plugin for MogHouseMenuPresentationPlugin {
         }
         app.init_resource::<MogHouseMenuOwned>()
             .init_resource::<MogHouseMenuHelp>()
-            .add_systems(self.spawn_schedule, spawn_mog_house_menu)
+            .init_resource::<crate::hud::item_dat_root::ItemDatRoot>()
+            .init_resource::<crate::hud::item_dat_root::ItemIconCache>()
+            .add_systems(
+                self.spawn_schedule,
+                (
+                    spawn_mog_house_menu,
+                    crate::hud::mog_layout_list::spawn_layout_list,
+                ),
+            )
             .add_systems(
                 Update,
-                update_mog_house_menu
-                    .in_set(MogHouseMenuPresentationSet)
-                    .before(MenuListSet)
-                    .before(crate::hud::menu_help_bar::update_menu_help_bar),
+                (
+                    update_mog_house_menu
+                        .before(MenuListSet)
+                        .before(crate::hud::menu_help_bar::update_menu_help_bar),
+                    crate::hud::mog_layout_list::update_layout_list,
+                )
+                    .in_set(MogHouseMenuPresentationSet),
             );
     }
 }
@@ -271,12 +297,15 @@ struct Presentation {
     help: Option<(String, String)>,
 }
 
+/// What a frame at `level` draws. `list_title` is the help title of the
+/// furnishing list.
 fn presentation(
     level: MogHouseMenuLevel,
     choices: &[String],
     colors: &[Vec<ChoiceColorRun>],
     cursor: Option<usize>,
     home_house: bool,
+    list_title: Option<String>,
 ) -> Presentation {
     let label = cursor.and_then(|cursor| choices.get(cursor));
     let labels = || choices.iter().map(String::as_str);
@@ -289,6 +318,14 @@ fn presentation(
         })
     };
     let layout_rows = || LAYOUT_ROWS.iter().map(|(row, _)| *row);
+    let layout_help = |rows: &[(&str, &str)]| {
+        label.and_then(|label| {
+            rows.iter()
+                .find(|(row, _)| row == label)
+                .map(|(_, line)| ("Layout".to_string(), line.to_string()))
+        })
+    };
+    let place_help = || Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string()));
     match level {
         MogHouseMenuLevel::Root => Presentation {
             lower: Some(menu_rows(choices, cursor, home_house)),
@@ -317,12 +354,23 @@ fn presentation(
         MogHouseMenuLevel::Layout => Presentation {
             lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
             chooser: None,
-            help: label.and_then(|label| {
-                LAYOUT_ROWS
-                    .iter()
-                    .find(|(row, _)| row == label)
-                    .map(|(_, line)| ("Layout".to_string(), line.to_string()))
-            }),
+            help: layout_help(&LAYOUT_ROWS),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::LayoutItem => Presentation {
+            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            help: layout_help(&LAYOUT_ITEM_ROWS),
+            ..Presentation::default()
+        },
+        // The list module draws the furnishing list and its card.
+        MogHouseMenuLevel::LayoutList => Presentation {
+            help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
+            ..Presentation::default()
+        },
+        // The grid draws no menu. The Remove All confirm is in the shared
+        // Yes | No window over the no-menu view, whose help stays.
+        MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::LayoutRemoveAll => Presentation {
+            help: place_help(),
             ..Presentation::default()
         },
         // The Layout menu stays behind the chooser with its first row marked.
@@ -335,7 +383,7 @@ fn presentation(
         MogHouseMenuLevel::LayoutPlace => Presentation {
             lower: None,
             chooser: None,
-            help: Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string())),
+            help: place_help(),
             ..Presentation::default()
         },
     }
@@ -496,6 +544,10 @@ fn update_mog_house_menu(
                 &dialog.choice_colors,
                 cursor,
                 snap.mog_house_in_home_nation(),
+                dialog.layout_list_container().map(|container| {
+                    let listed = dialog.item_rows.iter().flatten().count();
+                    crate::hud::mog_layout_list::list_title(container, listed, snap)
+                }),
             )
         })
         .unwrap_or_default();
@@ -554,7 +606,14 @@ mod tests {
             |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
         let safes = labels(&["Mog Safe", "Mog Safe 2"]);
 
-        let gardening = presentation(MogHouseMenuLevel::GardeningSafe, &safes, &[], Some(1), true);
+        let gardening = presentation(
+            MogHouseMenuLevel::GardeningSafe,
+            &safes,
+            &[],
+            Some(1),
+            true,
+            None,
+        );
         assert!(gardening.lower.is_none());
         assert_eq!(gardening.chooser.unwrap().cursor, Some(1));
         assert_eq!(
@@ -566,7 +625,14 @@ mod tests {
         );
 
         let layout_rows = labels(&["Layout", "Remove All", "Back"]);
-        let layout = presentation(MogHouseMenuLevel::Layout, &layout_rows, &[], Some(2), true);
+        let layout = presentation(
+            MogHouseMenuLevel::Layout,
+            &layout_rows,
+            &[],
+            Some(2),
+            true,
+            None,
+        );
         assert!(layout.chooser.is_none());
         assert!(layout.lower.unwrap().focused);
         assert_eq!(
@@ -574,7 +640,14 @@ mod tests {
             Some(("Layout".into(), "Quit rearranging the furniture.".into()))
         );
 
-        let chooser = presentation(MogHouseMenuLevel::LayoutSafe, &safes, &[], Some(0), true);
+        let chooser = presentation(
+            MogHouseMenuLevel::LayoutSafe,
+            &safes,
+            &[],
+            Some(0),
+            true,
+            None,
+        );
         let behind = chooser.lower.unwrap();
         assert_eq!(behind.rows.len(), 3);
         assert!(!behind.focused);
@@ -586,6 +659,7 @@ mod tests {
             &[],
             Some(0),
             true,
+            None,
         );
         assert!(place.lower.is_none() && place.chooser.is_none());
         assert_eq!(
@@ -594,6 +668,44 @@ mod tests {
                 "Layout".into(),
                 "Select furniture to place in your room.".into()
             ))
+        );
+
+        let list = presentation(
+            MogHouseMenuLevel::LayoutList,
+            &labels(&["Simple Bed", "Maple Table"]),
+            &[],
+            Some(0),
+            true,
+            Some("Mog Safe 3/50".into()),
+        );
+        assert!(list.lower.is_none() && list.chooser.is_none());
+        assert_eq!(
+            list.help,
+            Some(("Mog Safe 3/50".into(), "Select an item.".into()))
+        );
+
+        for level in [
+            MogHouseMenuLevel::LayoutPlacing,
+            MogHouseMenuLevel::LayoutRemoveAll,
+        ] {
+            let grid = presentation(level, &[], &[], None, true, None);
+            assert!(grid.lower.is_none() && grid.chooser.is_none());
+            assert_eq!(grid.help, place.help);
+        }
+
+        let item_rows = labels(&["Rearrange", "Remove", "Layout", "Remove All"]);
+        let item = presentation(
+            MogHouseMenuLevel::LayoutItem,
+            &item_rows,
+            &[],
+            Some(1),
+            true,
+            None,
+        );
+        assert_eq!(item.lower.unwrap().rows.len(), 4);
+        assert_eq!(
+            item.help,
+            Some(("Layout".into(), "Clear away furniture.".into()))
         );
     }
 
@@ -608,14 +720,14 @@ mod tests {
                 code: JOB_RUN_DIM,
             }],
         ];
-        let locked = presentation(MogHouseMenuLevel::JobType, &rows, &dim, Some(1), true);
+        let locked = presentation(MogHouseMenuLevel::JobType, &rows, &dim, Some(1), true, None);
         let list = locked.lower.expect("the chooser draws in the menu window");
         assert!(list.rows[0].enabled && !list.rows[1].enabled);
         assert_eq!(
             locked.help,
             Some(("Support Job".into(), "Set your support job.".into()))
         );
-        let open = presentation(MogHouseMenuLevel::JobType, &rows, &[], Some(0), true);
+        let open = presentation(MogHouseMenuLevel::JobType, &rows, &[], Some(0), true, None);
         assert!(open.lower.unwrap().rows.iter().all(|row| row.enabled));
         assert_eq!(
             open.help,
@@ -635,7 +747,14 @@ mod tests {
             run(JOB_RUN_SUB_LEVEL, 11, 15),
             Vec::new(),
         ];
-        let grid = presentation(MogHouseMenuLevel::JobGrid, &cells, &colors, Some(2), true);
+        let grid = presentation(
+            MogHouseMenuLevel::JobGrid,
+            &cells,
+            &colors,
+            Some(2),
+            true,
+            None,
+        );
         assert!(grid.lower.is_none() && grid.chooser.is_none());
         let [left, right] = grid.grid.expect("the grid window");
         assert_eq!(left.rows.len(), 2);

@@ -26,8 +26,8 @@ use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 use crate::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
-/// furniture and plays the job-change effect; the Layout editor joins this
-/// group when it exists.
+/// furniture, plays the job-change effect and draws the Layout editor's grid
+/// and preview.
 pub struct MogHousePlugins;
 
 impl PluginGroup for MogHousePlugins {
@@ -35,6 +35,7 @@ impl PluginGroup for MogHousePlugins {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(PlacedFurnitureViewPlugin)
             .add(crate::scheduler_runtime::JobChangeEffectPlugin)
+            .add(crate::mog_layout::MogLayoutPlugin)
     }
 }
 
@@ -69,7 +70,7 @@ struct LoadingFurnitureModel {
 
 /// The furnishing table, read once from the install.
 #[derive(Resource, Default)]
-enum FurnishingTableSource {
+pub(crate) enum FurnishingTableSource {
     #[default]
     Unread,
     Reading(Task<Option<FurnishingTable>>),
@@ -79,7 +80,7 @@ enum FurnishingTableSource {
 impl FurnishingTableSource {
     /// The table once it has been read. `Some(None)` means the install has
     /// no readable table, so nothing is drawn.
-    fn poll(
+    pub(crate) fn poll(
         &mut self,
         root: Option<&Arc<ffxi_dat::DatRoot>>,
     ) -> Option<Option<Arc<FurnishingTable>>> {
@@ -108,7 +109,9 @@ impl FurnishingTableSource {
 
 /// The placements the current room shows: the player's own Mog House, and
 /// only the furnishings stored on the floor the player stands on.
-fn shown_placements(snapshot: &SceneSnapshot) -> impl Iterator<Item = &FurnishingPlacement> {
+pub(crate) fn shown_placements(
+    snapshot: &SceneSnapshot,
+) -> impl Iterator<Item = &FurnishingPlacement> {
     let floor = snapshot
         .myroom
         .map(|room| u8::from(room.sub_map == ffxi_proto::decode::ServerLoginMyroom::SUB_MAP_2F));

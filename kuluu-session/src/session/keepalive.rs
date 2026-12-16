@@ -439,6 +439,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::EndEventBack
             | AgentCommand::EndEvent
             | AgentCommand::EventCancelInput
+            | AgentCommand::PlaceFurniture { .. }
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await
@@ -1368,6 +1369,10 @@ impl<'a> Keepalive<'a> {
                     ),
                     self.ctx.mog.house_open,
                 );
+                self.local_menu
+                    .set_layout_floor(self.ctx.mog.myroom.map_or(0, |room| {
+                        u8::from(room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F)
+                    }));
                 let dialog = self.local_menu.open_mog_menu(self.ctx.mog.job_info);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
@@ -1589,6 +1594,7 @@ impl<'a> Keepalive<'a> {
         // item picker current (category 0; index 0 is Gil).
         if sub.opcode == ffxi_proto::map::s2c::ITEM_LIST {
             if let Ok(l) = decode::ItemList::decode(sub.data) {
+                self.local_menu.furnishings_mut().apply_list(&l);
                 if l.category == 0 {
                     if l.item_no == 0 || l.quantity == 0 {
                         self.inv_mirror.remove(&l.index);
@@ -1600,6 +1606,7 @@ impl<'a> Keepalive<'a> {
             }
         } else if sub.opcode == ffxi_proto::map::s2c::ITEM_ATTR {
             if let Ok(a) = decode::ItemAttr::decode(sub.data) {
+                self.local_menu.furnishings_mut().apply_attr(&a);
                 if a.category == 0 {
                     if a.item_no == 0 || a.quantity == 0 {
                         self.inv_mirror.remove(&a.index);
@@ -1611,6 +1618,7 @@ impl<'a> Keepalive<'a> {
             }
         } else if sub.opcode == ffxi_proto::map::s2c::ITEM_NUM {
             if let Ok(n) = decode::ItemNum::decode(sub.data) {
+                self.local_menu.furnishings_mut().apply_num(&n);
                 if n.category == 0 {
                     if n.quantity == 0 {
                         self.inv_mirror.remove(&n.index);

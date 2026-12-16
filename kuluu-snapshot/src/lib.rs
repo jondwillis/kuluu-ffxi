@@ -2889,6 +2889,17 @@ pub enum MogHouseMenuLevel {
     LayoutSafe,
     /// The Layout view with no menu, after Escape from the Layout menu.
     LayoutPlace,
+    /// The furnishings of one safe, which a Layout safe row opens.
+    /// [`DialogState::nums`] holds the container and [`DialogState::item_rows`]
+    /// the item of each row.
+    LayoutList,
+    /// The grid where a furnishing is moved to a cell, with no menu.
+    /// [`DialogState::nums`] holds the [`LayoutEdit`].
+    LayoutPlacing,
+    /// The menu of a placed furnishing: Rearrange, Remove, Layout, Remove All.
+    LayoutItem,
+    /// The Yes / No question of Remove All, over the view with no menu.
+    LayoutRemoveAll,
     /// The Main Job and Support Job chooser the Change Jobs row opens.
     JobType,
     /// The grid of 22 job cells, two columns wide, under the chooser.
@@ -2909,12 +2920,16 @@ pub const JOB_RUN_DIM: u8 = 242;
 pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 11] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
         Self::LayoutSafe,
         Self::LayoutPlace,
+        Self::LayoutList,
+        Self::LayoutPlacing,
+        Self::LayoutItem,
+        Self::LayoutRemoveAll,
         Self::JobType,
         Self::JobGrid,
     ];
@@ -2926,6 +2941,10 @@ impl MogHouseMenuLevel {
             Self::Layout => "Mog Layout",
             Self::LayoutSafe => "Mog Layout Safe",
             Self::LayoutPlace => "Mog Layout Place",
+            Self::LayoutList => "Mog Layout List",
+            Self::LayoutPlacing => "Mog Layout Placing",
+            Self::LayoutItem => "Mog Layout Item",
+            Self::LayoutRemoveAll => "Mog Layout Remove All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
         }
@@ -2933,7 +2952,90 @@ impl MogHouseMenuLevel {
 
     /// The levels that show the room from above with the player hidden.
     pub fn is_layout_view(self) -> bool {
-        matches!(self, Self::Layout | Self::LayoutSafe | Self::LayoutPlace)
+        matches!(
+            self,
+            Self::Layout
+                | Self::LayoutSafe
+                | Self::LayoutPlace
+                | Self::LayoutList
+                | Self::LayoutPlacing
+                | Self::LayoutItem
+                | Self::LayoutRemoveAll
+        )
+    }
+
+    /// The Layout levels with no menu window, where the reference draws the
+    /// compass: placement, the view with no menu, and the Remove All question
+    /// over it (docs/mog-layout-reference-observations-20261216.json).
+    pub fn shows_layout_compass(self) -> bool {
+        matches!(
+            self,
+            Self::LayoutPlace | Self::LayoutPlacing | Self::LayoutRemoveAll
+        )
+    }
+}
+
+/// A floor cell of the Layout grid and the furnishing's facing in quarter turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LayoutCell {
+    pub column: i8,
+    pub row: i8,
+    pub rotation: i8,
+}
+
+/// The furnishing that a [`MogHouseMenuLevel::LayoutPlacing`] frame moves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LayoutEdit {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    /// The stored cell when Rearrange started the placement.
+    pub from: Option<LayoutCell>,
+}
+
+impl LayoutEdit {
+    /// The edit as [`DialogState::nums`].
+    pub fn to_nums(self) -> Vec<i32> {
+        let mut nums = vec![
+            i32::from(self.container),
+            i32::from(self.slot),
+            i32::from(self.item),
+        ];
+        if let Some(from) = self.from {
+            nums.extend([
+                i32::from(from.column),
+                i32::from(from.row),
+                i32::from(from.rotation),
+            ]);
+        }
+        nums
+    }
+
+    /// The edit [`Self::to_nums`] wrote.
+    pub fn from_nums(nums: &[i32]) -> Option<Self> {
+        let byte = |n: i32| u8::try_from(n).ok();
+        let cell = |n: i32| i8::try_from(n).ok();
+        let (container, slot, item) = match nums {
+            [container, slot, item, ..] => {
+                (byte(*container)?, byte(*slot)?, u16::try_from(*item).ok()?)
+            }
+            _ => return None,
+        };
+        let from = match nums[3..] {
+            [] => None,
+            [column, row, rotation] => Some(LayoutCell {
+                column: cell(column)?,
+                row: cell(row)?,
+                rotation: cell(rotation)?,
+            }),
+            _ => return None,
+        };
+        Some(Self {
+            container,
+            slot,
+            item,
+            from,
+        })
     }
 }
 
@@ -2977,6 +3079,27 @@ impl DialogState {
         MogHouseMenuLevel::ALL
             .into_iter()
             .find(|level| level.prompt() == prompt)
+    }
+
+    /// The furnishing this frame places, when it is the Layout grid.
+    pub fn layout_edit(&self) -> Option<LayoutEdit> {
+        (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutPlacing))
+            .then(|| LayoutEdit::from_nums(&self.nums))
+            .flatten()
+    }
+
+    /// The safe whose furnishings this frame lists, when it is the Layout list.
+    pub fn layout_list_container(&self) -> Option<u8> {
+        (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutList))
+            .then(|| self.nums.first().and_then(|&n| u8::try_from(n).ok()))
+            .flatten()
+    }
+
+    /// Whether this frame draws as one Yes / No row, where Left and Right
+    /// move the cursor.
+    pub fn is_yes_no_row(&self) -> bool {
+        self.is_exit_confirm()
+            || self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutRemoveAll)
     }
 
     /// Whether an event script opened this text-entry frame, such as the
@@ -3947,6 +4070,30 @@ pub enum ClientFrame {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_layout_edit_round_trips_through_the_frame_nums() {
+        use super::{LayoutCell, LayoutEdit};
+
+        let place = LayoutEdit {
+            container: 1,
+            slot: 2,
+            item: 23,
+            from: None,
+        };
+        let rearrange = LayoutEdit {
+            from: Some(LayoutCell {
+                column: 2,
+                row: 10,
+                rotation: 0,
+            }),
+            ..place
+        };
+        for edit in [place, rearrange] {
+            assert_eq!(LayoutEdit::from_nums(&edit.to_nums()), Some(edit));
+        }
+        assert_eq!(LayoutEdit::from_nums(&[1, 2]), None);
+    }
 
     #[test]
     fn event_map_v100_and_authored_postcard_records_roundtrip() {

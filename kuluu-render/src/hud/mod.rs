@@ -97,6 +97,7 @@ pub mod menu_help_bar;
 pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod mog_house_menu;
+pub mod mog_layout_list;
 pub mod navigation_hud;
 pub mod network_status;
 pub mod overlay;
