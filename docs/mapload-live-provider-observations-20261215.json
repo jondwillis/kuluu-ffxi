@@ -1,0 +1,121 @@
+{
+  "scope": {
+    "bead": "kuluu-next-f6s0.18.21",
+    "title": "MAPLOAD resource handoff and existing-context provider: live call-through observation",
+    "date": "2026-12-15",
+    "actor": "implement-ad37-w9",
+    "statement": "Per-frame record of the event-resource lookup, readiness predicate, scene-script instance tick and destroy, '@ini' child lookup, and the MAPLOAD handler pass counter and existing-context word, from the 0x032 packet until the event ends. Guest addresses stay in the private patch inside the published artifact."
+  },
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "2026-11-02",
+    "profile": "baseline",
+    "private_build": "clone of reference/xi-on-anything at the pin, plus 13 call-through wraps and one host addon (FFXI_MAPLOAD_LOG)",
+    "private_patch_sha256": "d6cdf112787f197bfbe053b968409020bdb99e92ab3ba6285e819ab88d02e86b",
+    "app_executable_sha256": "eeb6bd514a2530e891c4b91e80806b253c46f59cab7b97aca6c260dc1924a5f2",
+    "host64_sha256": "295c7ce62a3287ec8487314df385be96e9b6f7c538b30b58a015e484b2445268",
+    "game_install": "build/game-installs/30261102_0"
+  },
+  "scenario": {
+    "server": "ephemeral local LSB server, slot 0 (isolated: !cs is isolated work)",
+    "character": "Surveyref (GM level 5 on the local DB)",
+    "zone": "31 Monarch Linn, entered with !zone 31",
+    "steps": [
+      "run 1: !cs 15, then Enter presses through all dialogue until the compass returns",
+      "run 2: !cs 15 again after run 1 ended (cache retention check)",
+      "map transition with a scene active: !zone 30 while the run-2 scene instance ticked",
+      "run 3: !zone 31, then !cs 15",
+      "reset with a scene active: !cs 15 again while the run-3 scene was active"
+    ],
+    "timing": "--timing launch; frame numbers are the reference frame counter; times are host monotonic seconds"
+  },
+  "instrumentation": {
+    "method": "call-through wraps: each logger reads arguments, calls the original, and logs the result; no behavior change",
+    "loggers": [
+      "MAPLOAD handler (opcode 0x34 and 0x35 forms): pass counter, existing-context word, yield flag, event pc on entry and exit",
+      "event-resource lookup: key, pre-existing cache entries for the key, result hit, miss or null, resource root, pending-load count",
+      "readiness predicate (nested calls only): resource root, pending count, returned byte",
+      "scene-script instance tick (enter, leave, done byte) and destroy (flags, caller class)",
+      "'@ini' child lookup on the scene manager, and the instance create and constructor paths",
+      "scene start (selector), second-stage start, scene teardown, event reset"
+    ],
+    "packet_tap": "reference_packet_tap.py for s2c 0x032, 0x033, 0x034, 0x052, 0x05c, 0x00a"
+  },
+  "observations": {
+    "packet_to_reset": {
+      "result": "The event reset runs within one frame of each s2c 0x032 (+36 ms, +26 ms, +25 ms; clock alignment error about 0.03 s).",
+      "counter_at_reset": 0,
+      "existing_context_at_reset": 0
+    },
+    "mapload_passes": {
+      "result": "Each MAPLOAD opcode takes exactly three handler passes on three consecutive frames. The pass counter goes 0 -> 1 -> 300 -> 0. The event pc stays on the opcode for passes 1 and 2 and advances by 3 bytes after pass 3.",
+      "existing_context_word": "0 on every pass of every observed MAPLOAD (6 opcodes over three runs; no handler entry or exit saw a nonzero value). The nonzero branch was not reached.",
+      "first_mapload_delay": "Run 1: pass 1 came 6.3 s after the reset (cold resource load). Run 2: 13 frames after the reset. Run 3: 166 frames after the reset.",
+      "opcode_forms": "Both forms (0x34 and 0x35) were seen. Both follow the same 0 -> 1 -> 300 -> 0 pattern. The event used both forms.",
+      "selectors_seen": {
+        "6": "key 106 (scene for !cs 15 in zone 31)",
+        "34": "key 134",
+        "540": "key 640",
+        "31": "key 131 (0x35 form at event end: zone script reload)"
+      },
+      "selector_to_key": "key = selector + 100 for every observed selector (6, 30, 31, 34, 104, 106, 234, 540, 744; the last four at the title screen). Consistent with the static rule (selector < 600 or >= 700 adds 100)."
+    },
+    "pass_3_order": [
+      "if a scene instance from an earlier MAPLOAD exists, destroy it (flags 1, not through tick completion)",
+      "scene teardown",
+      "scene start with the selector, then second-stage start, which runs teardown again",
+      "lookup of the selector key (miss in every observation), which parses the resource and constructs one scene-script instance during the parse; the instance's first tick runs during that parse",
+      "lookup of key 7052 (miss in every observation)",
+      "'@ini' child lookup on the new container: returns 0 and creates nothing",
+      "start and second-stage start return 0; the handler exits with counter 0 and pc advanced"
+    ],
+    "key_106": {
+      "result": "miss",
+      "occurrences": 3,
+      "note": "Miss in all three runs, including run 2 right after run 1 ended. The event-resource cache keeps no key-106 entry after the scene ends. Pending-load count was 0 at return in every case.",
+      "root_address_reuse": "The new resource root reuses the freed address of the previous scene root each time (allocator reuse), so an equal root pointer across scenes does not mean a cache hit."
+    },
+    "raw_1_source": {
+      "result": "The raw 1 is the readiness predicate's ready result, not tick completion.",
+      "evidence": "11,728 nested readiness calls returned 1 with pending count 0. The scene instance for key 106 ticked 1,237 times; each tick returned 0 and its done byte stayed 0."
+    },
+    "ini_child": {
+      "result": "absent",
+      "evidence": "The '@ini' child lookup ran once per scene start (title, zone 30 and 31 entry, selectors 6, 34, 540). It returned 0 each time and never reached the instance create path."
+    },
+    "scene_instance_lifecycle": {
+      "creation": "One instance per MAPLOAD, constructed inside the key lookup's resource parse, not through the '@ini' create path.",
+      "run": "It ticks once per frame from the scheduler. Each tick checks readiness of its own resource handle (ready, pending 0).",
+      "completion": "Never completed by its own tick (done byte stayed 0).",
+      "destruction": [
+        "next MAPLOAD pass 3: destroyed before teardown (run 1: key-106 instance destroyed at the selector-34 MAPLOAD)",
+        "map transition with a scene active: destroyed at zone-out, outside the MAPLOAD handler, then scene teardown; zone-in then starts the zone scene (selector = zone id) with a miss lookup and no '@ini' child"
+      ]
+    },
+    "other_scene_instances": "Many short-lived instances of the same class come from the effect path. They end through tick completion (done byte 1) or through a forced destroy with done 0. They are not part of the MAPLOAD handoff.",
+    "event_end": "s2c 0x052 arrived at the end of run 1. The last MAPLOAD (0x35 form) reloaded the zone scene (selector 31). Dismissal needed Escape after the last dialogue line; the compass then returned.",
+    "reset_with_scene_active": "Not reproduced: !cs 15 during an active event made the server send no 0x032, and no reset call ran."
+  },
+  "evidence": {
+    "artifact": "artifacts/mapload-live-provider-20261215 (published to the kuluu tier)",
+    "files": {
+      "mapload-trace.log": "ce56852128c022bfb8ff0d81dd35ca178dc23df182b20c825f84759b6ec97546",
+      "tap4.json": "48b9de128e63317734f45e6f5c677517bcfb2bf98d981bdbf808bf0eb2cf5ac7",
+      "mapload-trace.patch": "d6cdf112787f197bfbe053b968409020bdb99e92ab3ba6285e819ab88d02e86b"
+    },
+    "frames": ["cs1-b.png (scene start)", "cs1-c.png", "cs1-e.png (mid-event)", "cs1-h.png (after dismissal, compass back)"]
+  },
+  "cleanup": {
+    "reference": "stopped with stop_client.py --reference-port; PID exit confirmed",
+    "local_server": "lock released, server removed",
+    "fixture": "no DB row changed except GM zone moves on the ephemeral local server",
+    "leases": "build, reference-port, account released; host reservation released"
+  },
+  "remaining": [
+    "nonzero existing-context word: not reached in any observed MAPLOAD",
+    "lookup hit and null result: not reached; key 106 missed every time",
+    "actor or model absence during MAPLOAD: not exercised",
+    "event reset with a scene active: !cs cannot produce it (the server refuses a second event); needs a packet injection on a local server",
+    "Kuluu implementation of the three-pass handoff and scene-instance lifetime, then a paired comparison"
+  ]
+}
