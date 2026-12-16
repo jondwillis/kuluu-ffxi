@@ -1935,6 +1935,8 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         // map, which is the zone map without an override.
         EventCue::SceneMapLoad { map } if map == zone => CutsceneCue::SceneMapRestore,
         EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
+        EventCue::ActorAttachmentsReleased => CutsceneCue::ActorAttachmentsReleased,
+        EventCue::SceneReset => CutsceneCue::SceneReset,
         EventCue::SceneSubArea { sub_area } => CutsceneCue::SceneSubArea { sub_area },
         EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
         EventCue::WeatherOverride {
@@ -7873,6 +7875,21 @@ pub(crate) mod tests {
         assert_eq!(
             resolve_cue(EventCue::SceneMapLoad { map: 31 }, 0, 31, 0),
             ResolvedCue::Scene(CutsceneCue::SceneMapRestore)
+        );
+    }
+
+    /// The MAPLOAD pass 1 release and pass 3 reset cross to the renderer as
+    /// scene cues, whatever the zone
+    /// (docs/mapload-actor-attachment-map-20261216.json).
+    #[test]
+    fn map_load_release_and_reset_resolve_to_scene_cues() {
+        assert_eq!(
+            resolve_cue(EventCue::ActorAttachmentsReleased, 0, 31, 0),
+            ResolvedCue::Scene(CutsceneCue::ActorAttachmentsReleased)
+        );
+        assert_eq!(
+            resolve_cue(EventCue::SceneReset, 0, 31, 0),
+            ResolvedCue::Scene(CutsceneCue::SceneReset)
         );
     }
 

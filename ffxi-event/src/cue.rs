@@ -510,6 +510,15 @@ pub enum EventCue {
     /// with a 0x35 that selects their own zone, which brings the zone map back
     /// (docs/mapload-live-provider-observations-20261215.json).
     SceneMapLoad { map: u16 },
+    /// 0x34 or 0x35, first pass: every present actor gives up its model and
+    /// the sub-models and effects bound to it. Its next update builds the
+    /// model again from its look. The event actor flags stay
+    /// (docs/mapload-actor-attachment-map-20261216.json).
+    ActorAttachmentsReleased,
+    /// 0x34 or 0x35, third pass, before [`Self::SceneMapLoad`]: the scene
+    /// and the camera framing go back to their start state
+    /// (docs/mapload-actor-attachment-map-20261216.json).
+    SceneReset,
     /// 0x75 case 0: open the sub-area interior `sub_area`, read from the
     /// operand at +2. Zone 80 event 175 opens interior 329 of map 230, and
     /// the reference then reads that interior's DAT (file 429).

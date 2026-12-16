@@ -1,0 +1,79 @@
+{
+  "scope": {
+    "bead": "kuluu-next-f6s0.18.85",
+    "title": "MAPLOAD pass 1 actor attachment kinds and pass 3 scene reset, mapped to their creators and to Kuluu state",
+    "date": "2026-12-16",
+    "actor": "implement-ad37-w12",
+    "statement": "Static reading of the pinned build, labelled static. It extends docs/mapload-fault-path-observations-20261216.json case_2_actor_or_model_absence. Guest addresses stay in build/implement-ad37-w12/ and build/implement-9e1d-w11/notes-addresses.md."
+  },
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_install": "build/game-installs/30261102_0",
+    "method": "Disassembly comments of the generated C and the call index build/implement-9e1d-w9/idx.pkl, read as evidence only"
+  },
+  "correction": "The fault-path record calls the released objects event-scoped. They are not. Pass 1 releases the model of every present actor and the sub-models bound to it. Each kind is created by the actor's own per-frame model build, not by an event opcode. The model-exists bit is the one docs/s2c-03a-magicschedulor-spec-20261206.md names (actor word +0x120 bit 9).",
+  "pass_1": {
+    "label": "static",
+    "walk": "Both 0x34 and 0x35 walk the whole actor table on pass 1 and call one per-actor release service on each present actor.",
+    "kinds": [
+      {
+        "kind": "mount-style sub-model",
+        "gate": "+0x120 bit 0x400; a 2-bit mode in +0x120 bits 11-12",
+        "release": "model action 7, 8 or 9 by mode, then destroy the sub-model and clear its link on the model; the model's motion tag goes back to blank",
+        "creator": "actor per-frame model build (sets the gate when it builds the sub-model)",
+        "event_opcodes": "none direct. The build reads actor state that 0x7E (Mount) writes, but that link is not traced.",
+        "kuluu_state": "none separate: Kuluu draws the mount from the actor look"
+      },
+      {
+        "kind": "single attachment A",
+        "gate": "+0x134 bit 0x20000",
+        "release": "destroy the object, clear its link on the model; always clears one halfword (+0x202) even with the gate clear",
+        "creator": "actor per-frame model build",
+        "event_opcodes": "none direct",
+        "kuluu_state": "none"
+      },
+      {
+        "kind": "10 per-slot attachments",
+        "gate": "+0x134 bits 9 to 18, one bit per slot",
+        "release": "destroy each slot object. The clear mask covers bits 9-16 only, so slots 8 and 9 keep their bit.",
+        "creator": "actor per-frame model build",
+        "event_opcodes": "none direct",
+        "kuluu_state": "none"
+      },
+      {
+        "kind": "single attachments B and C",
+        "gate": "+0x134 bit 0x40000 and bit 0x80000",
+        "release": "destroy the object, clear its link on the model",
+        "creator": "actor per-frame model build",
+        "event_opcodes": "none direct",
+        "kuluu_state": "none"
+      },
+      {
+        "kind": "actor model",
+        "gate": "+0x120 bit 0x200 (model exists)",
+        "release": "model action 3 when +0x128 bit 4 is set; destroy the model, null it, clear both bits; model state byte 1 or 2 -> 3",
+        "creator": "actor per-frame model build. With the bit clear, the next update builds the model again from the look.",
+        "event_opcodes": "none direct. 0xB6 look and model cues change what the rebuild draws.",
+        "kuluu_state": "the actor's model and the effects and event motions bound to it: kuluu-render ActiveSchedulers event routines and FfxiRenderActor cutscene actions"
+      },
+      {
+        "kind": "packed state field",
+        "gate": "always",
+        "release": "a 4-bit field in +0x124 is shifted into its saved place",
+        "creator": "not traced",
+        "event_opcodes": "not traced",
+        "kuluu_state": "none"
+      }
+    ],
+    "kept": "The event actor flags (+0x120 bit 0x200000, +0x128 bits other than 4, +0x12C) are not touched. Kuluu event_actor_flags must stay.",
+    "kuluu": "ffxi-event emits EventCue::ActorAttachmentsReleased on pass 1. kuluu-session resolves it to CutsceneCue::ActorAttachmentsReleased. The render consumer that drops actor-bound effects and event motions is not written yet."
+  },
+  "pass_3": {
+    "label": "static",
+    "order": "graphics reset (three entries released), scene manager created when absent, a fixed scene object recreated, camera and scene globals reset (a pointer cleared, six floats zeroed, an index and a counter zeroed, a 50-frame limit set), then the operand read and the scene start",
+    "event_opcodes": "No direct opcode handler writes the reset globals. Their writers are not traced to an opcode.",
+    "kuluu_state": "kuluu-render SceneMapCamera framing and route ownership",
+    "kuluu": "ffxi-event emits EventCue::SceneReset before SceneMapLoad on pass 3. kuluu-session resolves it to CutsceneCue::SceneReset. scene_map_camera ends the scene framing on it and keeps the saved chase rig."
+  },
+  "timing": "Neither cue adds a pass. Pass count, counter values and pointer advance are unchanged (ffxi-event map_load tests)."
+}

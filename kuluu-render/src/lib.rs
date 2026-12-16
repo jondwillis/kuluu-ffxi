@@ -91,6 +91,8 @@ pub mod teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod actor_attachment_release;
 pub mod afterimage;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod area_effect_indicator;

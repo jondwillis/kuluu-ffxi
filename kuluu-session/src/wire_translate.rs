@@ -802,6 +802,8 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         },
         Cue::SceneMapLoad { map } => wire::CutsceneCue::SceneMapLoad { map },
         Cue::SceneMapRestore => wire::CutsceneCue::SceneMapRestore,
+        Cue::ActorAttachmentsReleased => wire::CutsceneCue::ActorAttachmentsReleased,
+        Cue::SceneReset => wire::CutsceneCue::SceneReset,
         Cue::SceneSubArea { sub_area } => wire::CutsceneCue::SceneSubArea { sub_area },
         Cue::WindOverride { base, width } => wire::CutsceneCue::WindOverride { base, width },
         Cue::WeatherOverride {
