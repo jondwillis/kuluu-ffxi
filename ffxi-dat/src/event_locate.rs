@@ -15,10 +15,6 @@ pub const EVENT_DAT_LO_OFFSET: u32 = 5820;
 /// file id 84991 (ROM9/5/53.DAT).
 pub const EVENT_DAT_HI_OFFSET: u32 = 84735;
 
-/// VTABLE/FTABLE file id of a zone's event-bytecode DAT. Resolve it through
-/// [`crate::archive::DatRoot::resolve`] at every use rather than caching the
-/// path: a client build can re-home a base file id and leave the superseded copy
-/// on disk, where a cached path still finds it.
 /// File id of the overlay event-bytecode DAT an instance zone-in selects with `ZoneSubNo`.
 /// `None` outside the overlay range.
 pub fn overlay_event_dat_file_id(sub_no: u16) -> Option<u32> {
@@ -27,6 +23,10 @@ pub fn overlay_event_dat_file_id(sub_no: u16) -> Option<u32> {
         .then(|| 65_611 + u32::from(sub_no) + 1000)
 }
 
+/// VTABLE/FTABLE file id of a zone's event-bytecode DAT. Resolve it through
+/// [`crate::archive::DatRoot::resolve`] at every use rather than caching the
+/// path: a client build can re-home a base file id and leave the superseded copy
+/// on disk, where a cached path still finds it.
 pub fn event_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {
