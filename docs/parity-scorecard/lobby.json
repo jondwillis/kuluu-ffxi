@@ -589,11 +589,10 @@
   {
    "family": "lobby",
    "scenario": "Lobby socket dropped after 0x26: FFXI-3101 'Transmission error with lobby server.' box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'Login failed' with a socket-read diagnostic.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json case F; frames artifacts/implement-ad37-lobby-20261215/k-aF-*; reference docs/lobby-refusal-paired-observations-20261202.json case F",
+   "reason": "2026-12-15 Kuluu check on 2ca6a87d3 (baseline, provider closes the view socket on 0x26): box 'Error code: FFXI-3101 / Transmission error with lobby server.' with one OK, as the reference case F. The after-OK destination is the intentional login-destination row.",
    "identity": "november"
   },
   {

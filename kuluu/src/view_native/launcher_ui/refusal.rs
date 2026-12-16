@@ -51,6 +51,8 @@ fn sentence_entry(code: u16) -> Option<u16> {
         201 => 17,
         208 => 22,
         206 => 23,
+        214 => 24,
+        215 => 25,
         305 => 31,
         308 => 34,
         314 => 40,
@@ -242,6 +244,8 @@ mod tests {
             (305, "Unable to connect to world server."),
             (308, "Could not connect to world server."),
             (201, "Same character is already logged in."),
+            (214, "Expansion pack area not registered."),
+            (215, "Expansion pack area not installed."),
             (101, "Transmission error with lobby server."),
         ] {
             let (heading, sentence) = notice(RefusalPath::Select, code).box_text(Some(&table));

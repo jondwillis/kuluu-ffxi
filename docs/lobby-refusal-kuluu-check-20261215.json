@@ -148,6 +148,28 @@
         "k-B308-afterok.png"
       ],
       "verdict": "matched"
+    },
+    {
+      "id": "F",
+      "path": "login",
+      "scenario": "view socket dropped after 0x26 (provider drop_after_0x26)",
+      "build": "build/implement-ad37/fix1/kuluu (2ca6a87d3)",
+      "profile": "baseline",
+      "inputs": "login form Enter on Log in, then OK Enter",
+      "kuluu": {
+        "box": "Error code: FFXI-3101 / Transmission error with lobby server.",
+        "buttons": [
+          "OK"
+        ],
+        "after_ok": "login form (see the intentional login-destination row)"
+      },
+      "log": "RefusalNotice { path: Login, code: Some(101) }",
+      "reference": "docs/lobby-refusal-paired-observations-20261202.json case F",
+      "frames": [
+        "k-aF-box.png",
+        "k-aF-afterok.png"
+      ],
+      "verdict": "matched"
     }
   ],
   "fix_found": "Before 2ca6a87d3 the OK Enter of a select refusal also reached the title menu on its first frame and opened the roster."

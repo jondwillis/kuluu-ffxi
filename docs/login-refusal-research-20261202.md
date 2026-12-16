@@ -71,6 +71,8 @@ Text entry numbers are d_msg records in ROM/165/70.DAT. The "LSB trigger" column
 | 201 | 3201 | 2 | 17 | Same character is already logged in. / Please wait a few minutes before trying to reconnect. | Account or character session already active | Title menu (observed box) |
 | 206 | 3206 | 2 | 23 | Unable to log on to area server. / Server currently congested. | Zone server refuses | Title menu (inferred; select path not traced) |
 | 208 | 3208 | 2 | 22 | Unable to log on to world server. / Server currently congested. | `isZoneAtPlayerCap` | Title menu (inferred; select path not traced) |
+| 214 | 3214 | 2 | 24 | Expansion pack area not registered. | Synthetic provider (S10/S11, 2026-12-04) | Title menu from select; login exits |
+| 215 | 3215 | 2 | 25 | Expansion pack area not installed. | Synthetic provider (S10/S11, 2026-12-04) | Title menu from select; login exits |
 | 305 | 3305 | 2 | 31 | Unable to connect to world server. / Specified operation failed. | Generic select or zone failure | Title menu (inferred; select path not traced) |
 | 308 | 3308 | 2 | 34 | Could not connect to world server. / Please check this title's news for announcements. | World unavailable | Title menu (inferred; select path not traced) |
 | 313 | 3313 | 2 | 39 (name buffer) | The character name you entered is unavailable. / Please choose another name. | Name taken | Creation stage |
