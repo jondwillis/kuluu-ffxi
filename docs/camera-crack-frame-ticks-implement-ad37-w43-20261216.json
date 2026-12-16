@@ -1,0 +1,55 @@
+{
+  "bead": "kuluu-next-f6s0.31.1",
+  "actor": "implement-ad37-w43",
+  "date": "2026-12-16",
+  "title": "Zeruhn Mines crack: the free eye's side shift depends on whole ticks per frame, not on the side test",
+  "place": "Zone 172, character staged by SQL at (-89.688, 6.585, -212.458), rot 0, then logged in. Wire coordinates: y is height and grows down. The crack axis is z -212.458; camera right is wire -z.",
+  "reference": {
+    "identity": "reference/xi-on-anything pin 4cb22de, baseline profile, FFXI_MOTIONLOG, character Surveyref (charid 9), shared trial server.",
+    "at_30_fps": "Divisor 2 (baseline). w42 log (docs/camera-crack-eye-trace-implement-ad37-w42-20261216.json): eye z -212.458 on every camera row; x -93.688 seed, -91.2776, then -91.2464 settled.",
+    "at_60_fps": {
+      "launch": "run-reference.py --fps-divisor 1 (60 FPS, one tick a frame). Raw log build/implement-ad37-w43/motion60.log, not in Git; 9398 camera rows.",
+      "first_rows_eye": [
+        [-93.688, 4.585, -212.458],
+        [-91.2776, 5.4889, -212.458],
+        [-91.1716, 5.5469, -212.3139],
+        [-90.8733, 5.6141, -212.3429],
+        [-91.3324, 5.5932, -212.2983],
+        [-90.8679, 5.6070, -212.3434]
+      ],
+      "steady": "The eye alternates every frame between (-91.3268, -212.2984) and (-90.8671, -212.3432) for the rest of the run (4677 rows each). Largest axis offset 0.1597.",
+      "reading": "With one tick a frame the reference eye leaves the axis. Its side test shifts the eye in the crack, so the test runs and is not one-sided."
+    }
+  },
+  "geometry": {
+    "method": "Lateral rays on the zone 172 MZB at the eye points (scratch probe, not in Git).",
+    "walls_from_axis": {
+      "reference_settled_eye": "left -0.1932, right +0.1796: neither inside the 0.17 span",
+      "kuluu_squeezed_eye_x_-91.397": "left -0.1495, right +0.1417: both span ends lie past a wall"
+    },
+    "side_test_readings": {
+      "front_faces_only": "refuted: at reference tick 1 the eye would shift +0.33",
+      "back_faces_only": "refuted: the shift would be -0.008, the reference shows 0 at 30 FPS and a shift at 60 FPS",
+      "squeeze_keeps_eye": "refuted by the 60 FPS observation: the reference eye shifts",
+      "two_sided_second_test_wins": "consistent: a replay at one tick a frame alternates (-91.32, -212.29) / (-90.85, -212.34), as the reference does at 60 FPS"
+    }
+  },
+  "cause": "One band tick from the settled eye (1.558 behind) reaches about 1.96, short of the end wall at 2.06, so the terrain ray misses. The eye then stands where the crack is 0.29 wide, and the side test shifts it about 0.32. Two ticks reach past the wall; the ray hit puts the eye back at hit - 0.5 on the axis. The reference at 30 FPS always runs two ticks a frame. Kuluu at a 30 FPS cap had frames of 0.94 ticks after long frames (live trace below), and the replay's first frame was 0.33 ticks.",
+  "kuluu_before": {
+    "live": "target/debug/kuluu at 4a18a3762 with trace prints, --timing (30 FPS), baseline menu profile, Surveynat (charid 10). On axis at x -91.2464 until t 6.28 s; a 0.939-tick frame then ran one band step, the terrain ray missed (reach 1.961), clear_sides moved the eye to z -212.246, and it stayed off axis (last x -90.8335, z -212.3344).",
+    "replay": "zz-camera-replay of the w42 trace (6916 rows, log-timestamp frame times): largest axis offset 0.147, settled x -90.888."
+  },
+  "rule": "The free-eye band runs only on frames of at least one reference frame (2 ticks, less a 0.1 tick tolerance for render-clock jitter). A shorter frame carries its time to the next frame. A longer frame runs its whole ticks and drops the part tick. The side test and the band per tick are unchanged.",
+  "kuluu_after": {
+    "replay": {
+      "w42_trace_6916_rows": "largest axis offset 0.0000, settled x -91.2464",
+      "retimed_1_30_s": "largest axis offset 0.0000, settled x -91.2464",
+      "retimed_1_60_s": "largest axis offset 0.0000, settled x -91.2464",
+      "w42_ref_rec_a_130_rows": "largest axis offset 0.0000, settled x -91.2464",
+      "w42_ref_rec_b_130_rows": "on axis; ends in front of the player (x -89.361). This constant-height input ended in front before the change too (w42 caveat); it is a replay seeding artifact."
+    },
+    "live_crack": "--timing, baseline menu profile, 1848 frames over 70 s, 385 of them under 1.9 ticks: eye z -212.458 on every frame; settled (-91.2467, 5.4070, -212.458), 1.5587 behind (reference 1.558).",
+    "live_reeds": "Carpenters' Landing, heading 0: zone-in at (-180, -1.21, -131.6) eye 1.221 behind, 1.140 above the feet (reference 1.256 / 1.14); !pos -181.0 -1.9 -131.4 2 eye 0.471 (reference 0.468).",
+    "frames": "build/implement-ad37-w43/shots/zm-crack-final_kuluu.png, not in Git: the camera straight behind the player in the crack."
+  }
+}
