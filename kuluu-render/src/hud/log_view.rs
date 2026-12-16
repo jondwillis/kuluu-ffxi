@@ -97,6 +97,10 @@ const STRIP_HEIGHT_PX: f32 = 12.0;
 /// Height that the strip takes from a full-screen log.
 pub const FULL_LOG_STRIP_PX: f32 = STRIP_HEIGHT_PX;
 
+/// Publishes [`LogViewMode`] for the frame. Readers order after it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct LogViewSet;
+
 /// Owns [`LogViewMode`] and the full-screen log's tab strip.
 pub struct LogViewPlugin;
 
@@ -104,7 +108,7 @@ impl Plugin for LogViewPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<LogViewMode>().add_systems(
             Update,
-            (sync_log_view_mode, update_tab_strip, hide_compass_and_clock).chain(),
+            (sync_log_view_mode.in_set(LogViewSet), update_tab_strip).chain(),
         );
     }
 }
@@ -151,32 +155,6 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                 ));
         }
     });
-}
-
-/// The reference draws neither the compass nor the clock over the full-screen
-/// log, so both hide while it is open.
-fn hide_compass_and_clock(
-    view: Res<LogViewMode>,
-    arrival: Option<Res<crate::zone_arrival::ZoneArrivalState>>,
-    mut panels: Query<
-        (&mut Visibility, Has<crate::hud::compass::CompassPanel>),
-        Or<(
-            With<crate::hud::compass::CompassPanel>,
-            With<crate::hud::vana_clock::VanaClockPanel>,
-        )>,
-    >,
-) {
-    // The compass also stays hidden under the zone streaming banner; the clock line stays.
-    let streaming = arrival.is_some_and(|state| state.is_streaming());
-    let full = *view == LogViewMode::FullScreen;
-    for (mut visibility, is_compass) in &mut panels {
-        let want = if full || (streaming && is_compass) {
-            Visibility::Hidden
-        } else {
-            Visibility::Inherited
-        };
-        visibility.set_if_neq(want);
-    }
 }
 
 /// Shows the strip while the full-screen log is open and highlights the
@@ -288,10 +266,6 @@ mod tests {
             .commands()
             .spawn(Node::default())
             .with_children(spawn_tab_strip);
-        let compass = app
-            .world_mut()
-            .spawn((crate::hud::compass::CompassPanel, Visibility::Inherited))
-            .id();
         app.update();
         app.update();
         let world = app.world_mut();
@@ -308,7 +282,6 @@ mod tests {
             .map(|(c, _)| c.0)
             .collect();
         assert_eq!(marked, [2]);
-        assert_eq!(world.get::<Visibility>(compass), Some(&Visibility::Hidden));
         *world.resource_mut::<InputMode>() = InputMode::World;
         app.update();
         let world = app.world_mut();
@@ -318,9 +291,5 @@ mod tests {
             .unwrap()
             .display;
         assert_eq!(display, Display::None);
-        assert_eq!(
-            world.get::<Visibility>(compass),
-            Some(&Visibility::Inherited)
-        );
     }
 }

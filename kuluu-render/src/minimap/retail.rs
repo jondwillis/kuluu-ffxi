@@ -43,6 +43,35 @@ impl MapCalibration {
     }
 }
 
+/// How the zone map under the player is drawn, from its zone-map row.
+///
+/// A row that names no map key item is a route chart: in game 30261102_0 these
+/// are exactly the vessel zones (1, 3, 46, 47, 58, 59 and 220 to 228). On the
+/// ferry, airship and Manaclipper the reference shows the whole chart with no
+/// position marker, grid label or Map side menu, and draws no compass
+/// (docs/ferry-paired-observations-survey-67d9-p9-20261205.json,
+/// docs/port-jeuno-airship-crossing-observations-20261122.json).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum ZoneMapKind {
+    /// No zone-map row applies to the position.
+    #[default]
+    None,
+    /// A key-item map with a grid, a position and markers.
+    Gridded,
+    /// A whole-route chart without a position.
+    RouteChart,
+}
+
+impl ZoneMapKind {
+    pub fn of(record: Option<&ZoneMapRecord>) -> Self {
+        match record {
+            None => Self::None,
+            Some(rec) if rec.key_item.is_some() => Self::Gridded,
+            Some(_) => Self::RouteChart,
+        }
+    }
+}
+
 /// The zone map under the player and the grid cell on it. The clock label,
 /// the Map window image and `<pos>` all read this one selection, as the
 /// reference's label, open and availability paths share one query
@@ -60,6 +89,8 @@ pub struct CurrentMapCell {
     /// A map row applies to the position: the exact row, else the zone's sub 0
     /// row. The current-area Map window refuses when this is false.
     pub available: bool,
+    /// The kind of the row that applies: the exact row, else the sub 0 row.
+    pub kind: ZoneMapKind,
 }
 
 impl CurrentMapCell {
@@ -71,17 +102,25 @@ impl CurrentMapCell {
         let cell = record
             .filter(|rec| rec.key_item.is_some())
             .map(|rec| zone_map_to_aabb(&rec).world_to_grid(feet));
-        let available = record.is_some()
-            || records
+        let applied = record.or_else(|| {
+            records
                 .iter()
-                .any(|rec| rec.zone_id == zone && rec.sub_zone_id == 0);
+                .find(|rec| rec.zone_id == zone && rec.sub_zone_id == 0)
+                .copied()
+        });
         Self {
             zone: Some(zone),
             map_number,
             record,
             cell,
-            available,
+            available: applied.is_some(),
+            kind: ZoneMapKind::of(applied.as_ref()),
         }
+    }
+
+    /// The map under the player is a route chart.
+    pub fn route_chart(&self) -> bool {
+        self.kind == ZoneMapKind::RouteChart
     }
 
     /// The position is in a zone and no map row applies to it.
@@ -572,6 +611,32 @@ mod tests {
         let fallback = CurrentMapCell::select(200, 9, &[row, sub0], feet);
         assert!(fallback.available && fallback.record.is_none());
         assert!(!CurrentMapCell::default().no_applicable_map());
+    }
+
+    #[test]
+    fn the_row_that_applies_sets_the_map_kind() {
+        let [gridded, _] = garlaige_rows();
+        let chart = ZoneMapRecord {
+            zone_id: 223,
+            sub_zone_id: 0,
+            key_item: None,
+            ..gridded
+        };
+        let feet = Vec3::ZERO;
+        assert_eq!(
+            CurrentMapCell::select(200, 1, &[gridded], feet).kind,
+            ZoneMapKind::Gridded
+        );
+        let cabin = CurrentMapCell::select(223, 0, &[chart], feet);
+        assert!(cabin.route_chart());
+        assert_eq!(cabin.label(), None, "a route chart has no grid position");
+        assert!(
+            CurrentMapCell::select(223, 4, &[chart], feet).route_chart(),
+            "a map number without a row takes the sub 0 chart"
+        );
+        let nowhere = CurrentMapCell::select(200, 0, &[gridded], feet);
+        assert_eq!(nowhere.kind, ZoneMapKind::None);
+        assert_eq!(CurrentMapCell::default().kind, ZoneMapKind::None);
     }
 
     #[test]

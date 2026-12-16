@@ -5,14 +5,21 @@ pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
 mod marker_menu;
+mod no_map_stamp;
 mod placed_marker;
+mod route_chart;
 mod self_marker;
 use crate::hud::style::pt;
 use list_name::list_name;
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
+use no_map_stamp::spawn_no_map_stamp;
+pub(crate) use no_map_stamp::update_map_no_map_stamp;
 use placed_marker::spawn_placed_markers;
+pub(crate) use route_chart::publish_map_route_chart;
+use route_chart::update_map_route_chart_layers;
+pub use route_chart::MapRouteChartSet;
 use self_marker::spawn_self_marker;
 pub(crate) use self_marker::{animate_map_self_marker, update_map_self_marker};
 pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPaint};
@@ -67,33 +74,26 @@ impl Plugin for MapScreenPresentationPlugin {
             .add_systems(
                 Update,
                 (
-                    load_viewed_map,
+                    load_viewed_map.after(MapRouteChartSet),
                     update_map_view.after(load_viewed_map),
                     update_map_screen_image.after(update_map_view),
                     update_map_screen_markers
-                        .after(crate::hud::widescan_tracking::WideScanTrackingSet),
+                        .after(crate::hud::widescan_tracking::WideScanTrackingSet)
+                        .after(MapRouteChartSet),
                     update_map_widescan_dots.after(update_map_view),
                     update_map_placed_markers.after(update_map_view),
-                    update_map_self_marker,
+                    update_map_self_marker.after(MapRouteChartSet),
                     animate_map_self_marker,
                     update_map_panel,
                     update_map_marker_menu,
-                    update_map_side_menu,
+                    update_map_side_menu.after(MapRouteChartSet),
+                    update_map_route_chart_layers.after(MapRouteChartSet),
                     publish_stop_tracking_prompt,
                     update_map_no_map_stamp.after(crate::minimap::retail::MapOwnershipSet),
                 ),
             );
     }
 }
-
-/// Blank parchment the Map window shows without the zone's map key item. It is
-/// the plain-parchment reading of [`MAP_IMAGE_ALPHA`] over the scrim, so the
-/// window keeps its tone with or without a map
-/// (docs/map-ownership-observations.md).
-const NO_MAP_PARCHMENT: Color = Color::srgb_u8(112, 97, 61);
-
-/// The embossed NO MAP stamp: a darker brown, faint like the reference's.
-const NO_MAP_STAMP_COLOR: Color = Color::srgba_u8(64, 48, 26, 140);
 
 /// The panel width, `scale` times the shared panel width. The reference Map
 /// menu, Markers list and Wide Scan list are each one shared width wide.
@@ -379,6 +379,10 @@ pub struct MapScreenState {
     pub focus: Option<Vec2>,
     /// An event script opened this map; the open-edge reset leaves it as set.
     pub event_view: bool,
+    /// The window shows the live zone's route chart
+    /// ([`crate::minimap::retail::ZoneMapKind::RouteChart`]): the whole chart
+    /// with no position, markers or command menu.
+    pub route_chart: bool,
     pub event_selection: Option<EventMapSelection>,
     /// The player's map zoom while an event view overrides it. The event view
     /// ends by restoring it.
@@ -462,6 +466,13 @@ pub fn map_pan_offset(dir: Vec2, secs: f32, window_width: f32) -> Vec2 {
 /// The November map view uses 200 out of 512 horizontal units and the vertical midpoint.
 pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 
+/// Image and backdrop alpha of a map that hides the world: an event map and a
+/// route chart. Linear-light equivalents fitted to the Bastok event frames
+/// (`docs/bastok-opening-map-observations.md`). The reference airship and ferry
+/// charts give the same effective coverage of about 0.2 over black
+/// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
+const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
+
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
@@ -484,6 +495,9 @@ impl MapScreenState {
     /// names it. The reference leaves the cell blank while a marker is being
     /// placed.
     pub fn help_title(&self) -> Option<&'static str> {
+        if self.route_chart {
+            return Some("");
+        }
         match self.mode {
             MapSubMode::WideScan => Some(MapSubMode::WideScan.title()),
             MapSubMode::ChangeMap => Some(crate::hud::map_change::SEARCH_BY_AREA_TITLE),
@@ -588,6 +602,18 @@ pub(crate) fn update_map_view(
         map_view.visible_aabb = None;
         return;
     };
+    let aspect = q_root
+        .single()
+        .ok()
+        .map(|node| node.size())
+        .filter(|size| size.x > 0.0 && size.y > 0.0)
+        .map_or(MAP_FALLBACK_ASPECT, |size| size.y / size.x);
+    if map_state.route_chart {
+        // The reference fits the chart to the window width from its top
+        // edge, wherever the player stands, and keeps no focus.
+        map_view.visible_aabb = Some(map_visible_window(full, full.min, MapZoom::MIN, aspect));
+        return;
+    }
     let focus = map_state
         .focus
         .or_else(|| {
@@ -598,12 +624,6 @@ pub(crate) fn update_map_view(
             Some(Vec2::new(player.translation.x, player.translation.z))
         })
         .unwrap_or((full.min + full.max) * 0.5);
-    let aspect = q_root
-        .single()
-        .ok()
-        .map(|node| node.size())
-        .filter(|size| size.x > 0.0 && size.y > 0.0)
-        .map_or(MAP_FALLBACK_ASPECT, |size| size.y / size.x);
     let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
     let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
     if map_state.focus != Some(held) {
@@ -1028,46 +1048,6 @@ pub(crate) fn refresh_change_map_catalog(
     *catalog = ChangeMapCatalog::from_dll(&dll).with_names(root);
 }
 
-/// Spawns the NO MAP parchment, hidden, between the map image and its markers.
-fn spawn_no_map_stamp(root: &mut ChildSpawnerCommands) {
-    // Kuluu-owned stamp art: a border box and live text, scaled by
-    // the window rather than copied from the reference's bitmap.
-    root.spawn((
-        MapNoMapStamp,
-        Node {
-            position_type: PositionType::Absolute,
-            top: Val::ZERO,
-            left: Val::ZERO,
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            display: Display::None,
-            align_items: AlignItems::Center,
-            justify_content: JustifyContent::Center,
-            ..default()
-        },
-        BackgroundColor(NO_MAP_PARCHMENT),
-    ))
-    .with_children(|stamp| {
-        stamp
-            .spawn((
-                Node {
-                    padding: UiRect::axes(Val::Vh(4.0), Val::Vh(1.5)),
-                    border: UiRect::all(Val::Vh(0.8)),
-                    border_radius: BorderRadius::all(Val::Vh(2.0)),
-                    ..default()
-                },
-                BorderColor::all(NO_MAP_STAMP_COLOR),
-            ))
-            .with_children(|frame| {
-                frame.spawn((
-                    Text::new("NO MAP"),
-                    style::text_font(bevy::text::FontSize::Vh(9.0)),
-                    TextColor(NO_MAP_STAMP_COLOR),
-                ));
-            });
-    });
-}
-
 pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
 
@@ -1293,29 +1273,6 @@ fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
     .into()
 }
 
-/// Shows the blank NO MAP parchment while the player lacks the map's key item.
-pub(crate) fn update_map_no_map_stamp(
-    mode: Res<InputMode>,
-    ownership: Option<Res<crate::minimap::retail::MapOwnership>>,
-    map_state: Res<MapScreenState>,
-    scene_state: Res<SceneState>,
-    mut q: Query<&mut Node, With<MapNoMapStamp>>,
-) {
-    // A Change Map preview shows another zone's map, which this gate does not
-    // cover; an event map is not the zone map.
-    let live = map_state
-        .viewed_override(scene_state.snapshot.zone_id.unwrap_or(0))
-        .is_none();
-    let shown =
-        map_open(&mode) && ownership.is_some_and(|o| o.no_map) && live && !map_state.event_view;
-    let want = if shown { Display::Flex } else { Display::None };
-    for mut node in &mut q {
-        if node.display != want {
-            node.display = want;
-        }
-    }
-}
-
 /// Reset the submode to the command submenu on the rising edge of the Map
 /// screen opening, so a fresh open always lands on Markers/Wide Scan/Change Map
 /// rather than whatever submode the previous session left behind. A map that an
@@ -1400,10 +1357,8 @@ pub(crate) fn update_map_screen_image(
     if !map_open(&mode) {
         return;
     }
-    let (image_alpha, backdrop_alpha) = if map_state.event_view {
-        // Linear-light equivalents fitted to the Bastok event frames.
-        // See `docs/bastok-opening-map-observations.md`.
-        (0.408, 0.909)
+    let (image_alpha, backdrop_alpha) = if map_state.event_view || map_state.route_chart {
+        OPAQUE_MAP_ALPHAS
     } else {
         (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)
     };
@@ -1815,7 +1770,9 @@ pub(super) fn update_map_side_menu(
     map_state: Res<MapScreenState>,
     mut root_q: Query<(&mut Node, &mut MenuList), With<MapSideMenuRoot>>,
 ) {
+    // A route chart has no command menu.
     let shown = map_open(&mode)
+        && !map_state.route_chart
         && matches!(
             map_state.mode,
             MapSubMode::Command | MapSubMode::WideScan | MapSubMode::ChangeMap

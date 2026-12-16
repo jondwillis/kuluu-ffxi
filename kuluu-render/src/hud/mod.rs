@@ -479,6 +479,10 @@ impl Plugin for HudPlugin {
             Update,
             (
                 map_screen::reset_map_screen_on_open,
+                map_screen::publish_map_route_chart
+                    .after(map_screen::reset_map_screen_on_open)
+                    .after(crate::minimap::retail::CurrentMapCellSet)
+                    .in_set(map_screen::MapRouteChartSet),
                 map_screen::refresh_change_map_catalog,
             ),
         );
