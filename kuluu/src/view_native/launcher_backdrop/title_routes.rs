@@ -192,7 +192,12 @@ impl TitlePlayback {
                     // Both reachable title effects use neutral RGB and a unit UV scale.
                     feedback = Fade {
                         from: feedback.alpha(timed.frame as f32),
-                        to: f32::from(stage.id[3].saturating_mul(2)) / 255.0,
+                        to: f32::from(
+                            stage
+                                .afterimage
+                                .map_or(0, |a| a.strength())
+                                .saturating_mul(2),
+                        ) / 255.0,
                         start: timed.frame,
                         duration: stage.duration_frames,
                     };
