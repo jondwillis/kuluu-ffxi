@@ -1,5 +1,6 @@
 mod event_view;
 mod landmarks;
+mod list_name;
 pub use event_view::EventMapSelection;
 #[cfg(test)]
 mod event_view_tests;
@@ -7,6 +8,7 @@ mod marker_menu;
 mod placed_marker;
 mod self_marker;
 use crate::hud::style::pt;
+use list_name::list_name;
 pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
@@ -970,7 +972,7 @@ fn panel_rows(
                     PanelRow {
                         text: match typing {
                             Some(entry) => format!("{entry}{MARKER_NAME_CARET}"),
-                            None => held.map(|m| m.label.clone()).unwrap_or_default(),
+                            None => held.map(|m| list_name(&m.label)).unwrap_or_default(),
                         },
                         detail: String::new(),
                         color: theme::TEXT,
