@@ -1,0 +1,43 @@
+{
+  "bead": "kuluu-next-f6s0.31.1",
+  "actor": "implement-ad37-w43",
+  "date": "2026-12-16",
+  "scope": "Own San d'Oria Mog House 1F free camera at the south wall and with its back to the door",
+  "identity": {
+    "host": "Mac mini, shared xi-trial server, one Kuluu slot",
+    "kuluu": "target/debug/kuluu sha256 03215c7a5c87f4b3 (commit 65b0d7107), scripts/run-client.py --menu-profile baseline --timing, 15 FPS launch, RUST_LOG=camera_trace=trace",
+    "character": "charid 10 Surveynat (account svnat1111), staged by UPDATE chars SET moghouse=10; restored to zone 230, prevzone 100, pos 0 -0.01 0, rot 192, moghouse 0 and checked by SELECT",
+    "reference": "not launched: recorded observations ref-sh49 (artifacts/parity-survey-20261111/ref-sh49/x49-g..j-state.json and the 2026-11-14 Bead note) and artifacts/zz37/ref/door_trio.jsonl, door_seq.jsonl and door_*.png (docs/furniture-camera-collision-door-paired-observations-20261202.json)"
+  },
+  "readback": "Kuluu eye from the key-drive world_input camera block (view_translation, chase_yaw, chase_pitch) and camera_trace final camera state; wire coordinates (x, height, z) = world (x, y, -z). Camera yaw set with a {camera:{yaw}} request at the reference yaw (-3.6 deg; +2.3 deg at x=1), after a +0.5 or -0.5 rad pre-turn for history.",
+  "cases": [
+    {
+      "id": "south-wall",
+      "inputs": "spawn (0,0) with the camera south of the player, hold numpad2 (back) 5 s",
+      "reference": "x49-g..j: player stops at z -7.78; Bead note: the camera stops at the wall, sits at the character, looks north into the room, character hidden. zz37 eye clamp near this wall: z -7.80 to -7.81 at height 1.14.",
+      "kuluu": "player stops at z -7.773; eye at (0.000, 1.140, -7.810), 0.037 behind the feet, looking north (forward 0, -0.002, +1). Frame build/implement-ad37-w43/mh/w1-southwall_kuluu.png shows the room interior, the Moogle at the far wall and no character.",
+      "result": "matched"
+    },
+    {
+      "id": "door",
+      "inputs": "!pos to each reference spot, yaw at the reference value, pre-turn +0.5 then -0.5 rad",
+      "table": [
+        {"pos": [0, -4.5], "reference": "3.000 eye (-0.189, -7.494)", "kuluu": "3.000 eye (-0.188, -7.494) both histories"},
+        {"pos": [0, -5.5], "reference": "2.747 (-0.173, -8.242) or 2.315 (-0.145, -7.811)", "kuluu": "2.315 (-0.145, -7.811); 2.31 at (-0.101, -7.810) and -8.27 at yaw +0.35 after a key turn"},
+        {"pos": [0, -6.5], "reference": "1.318 (-0.128, -7.812) height 1.141", "kuluu": "1.319 (-0.129, -7.812) height 1.140"},
+        {"pos": [1, -5.5], "reference": "2.741 (1.108, -8.239) or 2.302 (1.091, -7.800)", "kuluu": "2.302 (1.092, -7.800)"},
+        {"pos": [-1, -5.5], "reference": "2.743 (-1.172, -8.237) or 2.305 (-1.145, -7.801)", "kuluu": "2.743 (-1.172, -8.237) after the -0.5 pre-turn; 2.306 (-1.145, -7.802) after the +0.5 pre-turn"},
+        {"pos": [2, -5.5], "reference": "1.253 (1.921, -6.751)", "kuluu": "1.253 (1.921, -6.751)"},
+        {"pos": [-2, -5.5], "reference": "1.253 (-2.079, -6.751)", "kuluu": "1.253 (-2.079, -6.751)"}
+      ],
+      "frames": "Kuluu build/implement-ad37-w43/mh/k_x-1_near_kuluu.png vs artifacts/zz37/ref/door_x-1_z-5.5_off.png; k_x0_z-6.5_kuluu.png vs ref/door_x0_z-6.5_on.png; k_x0_z-4.5p_kuluu.png vs ref/door_x0_z-4.5_on.png. Same beams, lantern, window and far wall in the same order and placement.",
+      "result": "matched: both history states and every eye position within 0.003"
+    }
+  ],
+  "deviations": [
+    "The reference frames use Shadecheck's saved zoom (focal 242 units), so the reference character draws about 1.6x smaller than Kuluu at focal 350. That is the saved-zoom row owned by kuluu-next-ray3 (docs/mog-house-camera-framing-observations-20261215.json), not camera collision.",
+    "The furniture differs: zz37 layout A (wardrobe, bookshelf, oak table) on charid 7; charid 10 has its own bench. All of it is north of the player, away from the eye.",
+    "In one Kuluu run at (-1,-5.5) the -0.5 pre-turn gave 2.306, not 2.743. The reference also changed state between repeats at one spot.",
+    "The x49-h reference frame is offloaded to /Volumes/Sidecar, which was not mounted. The south-wall reference comes from the x49 state files, the Bead note and the zz37 eye clamp."
+  ]
+}
