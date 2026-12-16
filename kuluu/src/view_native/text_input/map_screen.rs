@@ -25,7 +25,11 @@ pub fn map_zoom_hold_system(
     mode: Res<InputMode>,
     mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
 ) {
-    if !kuluu_render::hud::map_screen::map_open(&mode) || map_state.marker_entry.is_some() {
+    // A route chart always shows whole.
+    if !kuluu_render::hud::map_screen::map_open(&mode)
+        || map_state.marker_entry.is_some()
+        || map_state.route_chart
+    {
         return;
     }
     let zoom_in =
@@ -80,8 +84,13 @@ pub fn map_pan_hold_system(
     mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
 ) {
     use kuluu_render::hud::map_screen::{map_open, map_pan_offset, MAP_FOCUS_ANCHOR};
-    // A Change Map preview shows its whole map, which has nothing to pan.
-    if !map_open(&mode) || map_state.marker_entry.is_some() || map_state.viewed.is_some() {
+    // A Change Map preview and a route chart show their whole map, which has
+    // nothing to pan.
+    if !map_open(&mode)
+        || map_state.marker_entry.is_some()
+        || map_state.viewed.is_some()
+        || map_state.route_chart
+    {
         return;
     }
     let dir = map_pan_direction(&bindings, &keys);
@@ -150,6 +159,13 @@ pub(super) fn handle_map_key(
     }
 
     match map_state.mode {
+        // A route chart draws no command menu, so only Cancel acts.
+        MapSubMode::Command if map_state.route_chart => {
+            if bindings.matches_logical(Action::NavCancel, key) {
+                return close_map_screen(stack, map_state);
+            }
+            None
+        }
         MapSubMode::Command => {
             if map_state.stop_tracking_prompt.is_some() {
                 super::widescan_input::handle_stop_prompt_key(key, bindings, map_state, cmd_tx);
@@ -759,6 +775,44 @@ mod tests {
             kuluu_render::hud::map_screen::MapSubMode::Markers
         );
         assert!(sent.is_empty());
+    }
+
+    #[test]
+    fn a_route_chart_ignores_the_command_keys_and_closes_on_cancel() {
+        let (mut scene_state, mut stack, cmd_tx, mut cmd_rx, mut world) = map_key_harness(None);
+        let mut map_state = MapScreenState {
+            route_chart: true,
+            ..Default::default()
+        };
+        let mut press = |key: Key, code: KeyCode, map_state: &mut MapScreenState| {
+            handle_map_key(
+                &key,
+                code,
+                &Bindings::default(),
+                &mut stack,
+                &mut scene_state,
+                &cmd_tx,
+                map_state,
+                world.resource_mut::<MapMarkers>(),
+                &MapView::default(),
+                &ChangeMapCatalog::default(),
+                true,
+            )
+        };
+        assert!(press(Key::ArrowDown, KeyCode::ArrowDown, &mut map_state).is_none());
+        assert!(press(Key::Enter, KeyCode::Enter, &mut map_state).is_none());
+        assert_eq!(map_state.cursor, 0);
+        assert_eq!(
+            map_state.mode,
+            kuluu_render::hud::map_screen::MapSubMode::Command
+        );
+        assert!(cmd_rx.try_recv().is_err());
+        assert!(press(Key::Escape, KeyCode::Escape, &mut map_state).is_none());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Root,
+            "the Map closed"
+        );
     }
 
     fn held(keys: &[KeyCode]) -> ButtonInput<KeyCode> {

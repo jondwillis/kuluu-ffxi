@@ -63,9 +63,44 @@ impl Plugin for NavigationHudPlugin {
                         .after(crate::hud::widescan_tracking::WideScanTrackingSet),
                     weather_icon::update_weather_icon,
                     vana_clock::apply_vana_clock_visibility,
+                    hide_compass_and_clock
+                        .after(crate::hud::log_view::LogViewSet)
+                        .after(crate::minimap::retail::CurrentMapCellSet),
                 )
                     .in_set(NavigationHudSet),
             );
+    }
+}
+
+/// Hides the readouts where the reference draws none. The full-screen log
+/// covers the compass and the clock. The zone streaming banner and a route
+/// chart zone ([`crate::minimap::retail::ZoneMapKind::RouteChart`]) hide only
+/// the compass. The clock keeps its place under the empty compass slot.
+pub(crate) fn hide_compass_and_clock(
+    view: Option<Res<crate::hud::log_view::LogViewMode>>,
+    arrival: Option<Res<crate::zone_arrival::ZoneArrivalState>>,
+    #[cfg(not(target_arch = "wasm32"))] map: Option<Res<crate::minimap::retail::CurrentMapCell>>,
+    mut panels: Query<
+        (&mut Visibility, Has<compass::CompassPanel>),
+        Or<(
+            With<compass::CompassPanel>,
+            With<vana_clock::VanaClockPanel>,
+        )>,
+    >,
+) {
+    let full = view.is_some_and(|view| *view == crate::hud::log_view::LogViewMode::FullScreen);
+    let streaming = arrival.is_some_and(|state| state.is_streaming());
+    #[cfg(not(target_arch = "wasm32"))]
+    let route_chart = map.is_some_and(|cell| cell.route_chart());
+    #[cfg(target_arch = "wasm32")]
+    let route_chart = false;
+    for (mut visibility, is_compass) in &mut panels {
+        let want = if full || (is_compass && (streaming || route_chart)) {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
+        visibility.set_if_neq(want);
     }
 }
 
@@ -142,6 +177,50 @@ mod tests {
         assert_eq!(count::<compass::CompassLabel>(&mut app), 4);
         assert_eq!(count::<vana_clock::VanaClockOrb>(&mut app), 1);
         assert_eq!(count::<weather_icon::WeatherIconPanel>(&mut app), 1);
+    }
+
+    /// The full-screen log hides both readouts; a route chart zone hides
+    /// only the compass, so the clock keeps its place.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_log_hides_both_readouts_and_a_route_chart_only_the_compass() {
+        use crate::hud::log_view::LogViewMode;
+        use crate::minimap::retail::{CurrentMapCell, ZoneMapKind};
+        let mut app = App::new();
+        app.add_systems(Update, hide_compass_and_clock);
+        let compass = app
+            .world_mut()
+            .spawn((compass::CompassPanel, Visibility::Inherited))
+            .id();
+        let clock = app
+            .world_mut()
+            .spawn((vana_clock::VanaClockPanel, Visibility::Inherited))
+            .id();
+        let shown = |app: &App| {
+            let world = app.world();
+            [compass, clock].map(|e| world.get::<Visibility>(e) == Some(&Visibility::Inherited))
+        };
+        app.update();
+        assert_eq!(shown(&app), [true, true], "no providers hide nothing");
+
+        app.insert_resource(CurrentMapCell {
+            kind: ZoneMapKind::RouteChart,
+            ..default()
+        });
+        app.update();
+        assert_eq!(shown(&app), [false, true]);
+
+        app.insert_resource(LogViewMode::FullScreen);
+        app.update();
+        assert_eq!(shown(&app), [false, false]);
+
+        app.insert_resource(LogViewMode::default());
+        app.insert_resource(CurrentMapCell {
+            kind: ZoneMapKind::Gridded,
+            ..default()
+        });
+        app.update();
+        assert_eq!(shown(&app), [true, true]);
     }
 
     /// Without the plugin the stack keeps an empty cluster and no readout.
