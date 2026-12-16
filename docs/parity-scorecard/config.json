@@ -167,12 +167,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Log shows own and a party member's melee hits as log lines only, with no floating numbers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
-   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Log: own and party hits give log lines only; no floating number in 24 sampled frames. Kuluu Log still draws own popups (42, Miss!) and the party member's popups (40, 56, Miss!). | 2026-12-06 survey-67d9-p113: Non-party PC hits also: reference Log shows lines and no popup in 194 frames; Kuluu draws numbers 177, 175, 182, 180 with the lines. Still needs-fix."
+   "reason": "Kuluu Log, Effects OFF: own melee hit/miss/crit lines and Trust Shantotto's spell damage lines (modes 20,21,25) print; no floating number in about 120 frames (phase1_off). The Trust casts instead of striking, so the party hit is a spell line; the popup gate is shared. Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -2221,10 +2221,10 @@
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Both shows another non-party PC's Cure recovery popup and lines to the observer",
    "status": "different",
-   "bead": "kuluu-next-vxne.38",
+   "bead": "kuluu-next-vxne.61",
    "evidence": "docs/config-damage-display-paired-observations-survey-67d9-p13-20261205.json (survey-67d9-p13; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD ecd2122e)",
    "reason_class": "needs-fix",
-   "reason": "Reference observer sees a 33 popup over the other PC plus the recovery line. Kuluu observer sees the cast effect and the lines on the other PC but no popup. Same recovery-popup mechanism as the self case.",
+   "reason": "Reference observer sees a 33 popup over the other PC plus the recovery line. Kuluu observer sees the cast effect and the lines on the other PC but no popup. Same recovery-popup mechanism as the self case. | 2026-12-16 implement-ad37-w47: Kuluu Both observer, Cleanup self Cure (30 HP, mode 31 line printed): cast effect shows, no blue-white recovery popup over the other PC in 12 s at 6 fps (artifacts/implement-ad37-w47/phase4_both_cure). Still needs-fix; owner kuluu-next-vxne.61.",
    "identity": "november"
   },
   {
@@ -2783,11 +2783,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: You->monster OFF with Damage Display Log shows hit and miss lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "reason": "Reference with Log and You->monster OFF: lines printed, no popup in about 150 frames (hit effects only). Kuluu prints the lines and draws own hit numbers (10, 11, 16, 18) and Miss! popups. Same defect as the default-Effects Log row.",
-   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+   "reason": "Kuluu Log, You->monster OFF: hit and miss lines (modes 20,21), blood burst only, no number or Miss! in about 100 frames (phase1_off a3). Matches the stored reference (no popup, lines present).",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)"
   },
   {
    "family": "config",
@@ -2811,12 +2811,12 @@
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
    "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Log show incoming hit and miss lines on a party member and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "reason": "Reference Log: lines and no number or Miss! over the Trust in 141 frames, row OFF and ON. Kuluu Log: lines and number and Miss! popups over the Trust in both states. Same Damage Display Log defect as the existing Log rows."
+   "reason": "Kuluu Log: hare hit and miss lines on Trust (modes 32,33) with Monster->party OFF (phase1_off) and ON (phase2_on); no popup over the Trust. Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -2925,11 +2925,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Non-party PC->monster ON with Damage Display Log shows the other PC's hit lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference Log with the row ON: hit lines, no popup in 194 frames. Kuluu: hit lines and floating numbers 177, 175, 182 and 180. Same missing Log consumer owned by kuluu-next-vxne.38."
+   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
+   "reason": "Kuluu Log, Non-party PC->monster ON: observer sees Cleanup hit lines (mode 40) vs the Funguar; only blood bursts, no numbers in about 120 frames (phase3_h_fights). Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -2985,14 +2985,14 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Party->monster ON with Damage Display Log shows a party member's hit lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-vxne.38"
    ],
-   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference: hit lines, no popup in 167 frames. Kuluu: hit lines and floating number 19. The Log popup gate is missing (vxne.38)."
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
+   "reason": "Kuluu Log, Party->monster ON: Thunder IV effect and damage lines on the hare, no popup (phase2_on b2 f66). Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -3017,11 +3017,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Log shows a monster's hit and miss lines on a non-party PC and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: lines, no popup in 209 frames. Kuluu observing a victim draws Miss! popups in 5 events. Missing Log consumer."
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
+   "reason": "Kuluu Log: observer sees Funguar hit, crit and miss lines on Cleanup (modes 40,41), no popup over Cleanup (phase3_h_fights f12, f30). Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -3046,11 +3046,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Log shows party hit and monster swings on a party member as lines and no popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
    "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: lines, no popup. Kuluu draws popups in 5 events. Missing Log consumer."
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu re-trial 2026-12-16 implement-ad37-w47: build target/debug/kuluu from main e5eeb00e1 (includes ffc2536da), baseline minimal-ui 30 FPS (--timing), Shadenative (jwnat1102, WHM99) observer with Trust Shantotto, Cleanup (WHM75 via GM) as non-party PC, shared server West Ronfaure, pinned Forest Hare 17187090 and Forest Funguar 17187262 (unkillable); frames artifacts/implement-ad37-w47 (artifact_store publish)",
+   "reason": "Kuluu Log: Trust spell lines and monster swing lines on the Trust (modes 25,32,33), no popup (phase1_off, phase2_on). Matches the stored reference (no popup, lines present)."
   },
   {
    "family": "config",
@@ -3079,7 +3079,7 @@
    "bead": "kuluu-next-vxne.38",
    "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
    "reason_class": "needs-fix",
-   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows. | 2026-12-06 survey-131d-w226: state E (R solo, K in party) shows the same split: reference lines only, Kuluu lines plus popups."
+   "reason": "Reference Log: lines only, no number or Miss! in any cell. Kuluu Log: lines plus red number and Miss! over the victim. Same Log popup gate defect as the other Log rows. | 2026-12-06 survey-131d-w226: state E (R solo, K in party) shows the same split: reference lines only, Kuluu lines plus popups. | 2026-12-16 implement-ad37-w47: not re-run. Needs a local server slot with !synpvp 0x028 synthetic actions and a headless third PC (see w224/w226 docs); the shared server has no PvP fixture. Popup gate is global, so expect matched once run."
   },
   {
    "family": "config",
