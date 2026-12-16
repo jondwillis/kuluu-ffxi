@@ -1,0 +1,4968 @@
+{
+ "bead": "kuluu-next-f6s0.31.1",
+ "actor": "implement-ad37-w42",
+ "date": "2026-12-16",
+ "title": "Zeruhn Mines crack: per-tick reference eye vs Kuluu eye from zone-in",
+ "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, --timing (30 FPS), FFXI_MOTIONLOG, character Surveyref (charid 9) staged by SQL to zone 172 (-89.688, 6.585, -212.458), rot 0, then logged in (zone-in, not !pos). Log columns: t, 0, player xyz, eye xyz, look xyz, flag; wire coordinates (y height, grows down). Raw log build/implement-ad37-w42/motion.log (not in Git); 1354 rows with a camera, first 130 used.",
+ "kuluu": "kuluu/examples/zz-camera-replay (resolve_camera on the real zone 172 MZB), temporary eprintln in keep_clearance (not committed). Input = the reference player columns per tick (eased actor y 6.7309 on the first row, then 6.5104), anchor_rise 1.14. Tick 0 of the Kuluu column is the eye after 90 settle frames at the first row. The look point is the KC look printed by keep_clearance (the pivot).",
+ "caveat": "Replay input is the reference actor trace, not a live Kuluu zone-in. Holding the player y at 6.5104 from the first row (variant b) puts the Kuluu eye in front of the player (x -89.36) and no lateral jump, so the replay depends on the first-row history. w61's live Kuluu zone-in reached bearing 185 / 1.218, the same family as this replay's end state.",
+ "answer": {
+  "first_difference": "Tick 1 (t 0.0055 s, the first row after the seed). Reference eye (-91.2776, 5.4889, -212.458); Kuluu eye (-90.9225, 5.5914, -212.2272). Difference x +0.3551, y +0.1025 (down), z +0.2308. Look points: reference (-89.688, 6.085, -212.458), Kuluu (-89.688, 5.590, -212.458): y differs 0.495 on that tick (the reference look eases), x and z equal.",
+  "reference_eye_leaves_axis": "No. Eye z is exactly -212.458 on all 1354 camera rows of the zone-in log (max |dz| 0.0), and the look z and x are the player's. The eye x goes -93.688 (seed, 4.0 behind) -> -91.2776 -> -91.2464 settled (1.558 behind).",
+  "kuluu_step": "clear_sides, called from keep_clearance, on tick 1 only. After the floor and ceiling rays the eye is (-91.3968, 5.5919, -212.4580), still on axis; clear_sides then moves it to z -212.1385 (+0.3195 along the camera right). keep_clearance ran (eye moved 0.148 > EYE_CLEARANCE_MOVED) because the player's eased y fell 0.22 on that row. On ticks 2-129 clear_sides returns the eye unchanged or keep_clearance is skipped; the offset persists because the band follows the displaced eye (z -212.2272 -> -212.2823 -> -212.2942 settled, 0.164 off axis, 0.683 in front of the reference eye x). keep_clearance's floor/ceiling part adds no lateral movement.",
+  "not_established": "Why the reference side test does not shift the eye: the reference log has no per-step eye. The crack side walls are 0.18 and 0.19 from the axis (w61). Unverified hypothesis: the reference side test does not run on that tick, or its two spans find the same surface. Kuluu's clear_sides found a one-sided hit on tick 1 and shifted the eye 0.3195."
+ },
+ "mog_house_wall": "not measured in this dispatch",
+ "ticks": [
+  {
+   "tick": 0,
+   "t": 0.0,
+   "ref_eye": [
+    -93.688,
+    4.585,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    6.085,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -91.2486,
+    5.5918,
+    -212.458
+   ],
+   "kuluu_look": null,
+   "note": "ref row is the seeded unsettled eye (4.0 behind); kuluu row is the eye after 90 settle frames; not compared"
+  },
+  {
+   "tick": 1,
+   "t": 0.0055,
+   "ref_eye": [
+    -91.2776,
+    5.4889,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    6.085,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.9225,
+    5.5914,
+    -212.2272
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -91.39684,
+     5.5918856,
+     -212.45801
+    ],
+    "eye_after_clear_sides": [
+     -91.39684,
+     5.5918856,
+     -212.13847
+    ],
+    "clear_sides_lateral_z": 0.3195,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.5900383,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.3551,
+    0.1025,
+    0.2308
+   ],
+   "diff_look": [
+    0.0,
+    -0.495,
+    -0.0
+   ]
+  },
+  {
+   "tick": 2,
+   "t": 0.0361,
+   "ref_eye": [
+    -91.2541,
+    5.5256,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.7915,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6277,
+    5.5829,
+    -212.2823
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.627686,
+     5.5829053,
+     -212.2823
+    ],
+    "eye_after_clear_sides": [
+     -90.627686,
+     5.5829053,
+     -212.2823
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.5676675,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6264,
+    0.0573,
+    0.1757
+   ],
+   "diff_look": [
+    0.0,
+    -0.2238,
+    -0.0
+   ]
+  },
+  {
+   "tick": 3,
+   "t": 0.0718,
+   "ref_eye": [
+    -91.2485,
+    5.5365,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.6219,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.628,
+    5.571,
+    -212.2822
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.62798,
+     5.570987,
+     -212.28224
+    ],
+    "eye_after_clear_sides": [
+     -90.62798,
+     5.570987,
+     -212.28224
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.533983,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6205,
+    0.0345,
+    0.1758
+   ],
+   "diff_look": [
+    0.0,
+    -0.0879,
+    -0.0
+   ]
+  },
+  {
+   "tick": 4,
+   "t": 0.1106,
+   "ref_eye": [
+    -91.2481,
+    5.535,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.5231,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6283,
+    5.5528,
+    -212.2822
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.62835,
+     5.5528336,
+     -212.28218
+    ],
+    "eye_after_clear_sides": [
+     -90.62835,
+     5.5528336,
+     -212.28218
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.4985037,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6198,
+    0.0178,
+    0.1758
+   ],
+   "diff_look": [
+    0.0,
+    -0.0246,
+    -0.0
+   ]
+  },
+  {
+   "tick": 5,
+   "t": 0.1468,
+   "ref_eye": [
+    -91.2485,
+    5.5273,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.4649,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6285,
+    5.5327,
+    -212.2822
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.62848,
+     5.532695,
+     -212.28217
+    ],
+    "eye_after_clear_sides": [
+     -90.62848,
+     5.532695,
+     -212.28217
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.470584,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.62,
+    0.0054,
+    0.1758
+   ],
+   "diff_look": [
+    0.0,
+    0.0057,
+    -0.0
+   ]
+  },
+  {
+   "tick": 6,
+   "t": 0.1755,
+   "ref_eye": [
+    -91.2489,
+    5.5165,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.4301,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6242,
+    5.5149,
+    -212.283
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.62419,
+     5.5149465,
+     -212.28296
+    ],
+    "eye_after_clear_sides": [
+     -90.62419,
+     5.5149465,
+     -212.28296
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.4525585,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6247,
+    -0.0016,
+    0.175
+   ],
+   "diff_look": [
+    0.0,
+    0.0225,
+    -0.0
+   ]
+  },
+  {
+   "tick": 7,
+   "t": 0.2093,
+   "ref_eye": [
+    -91.2489,
+    5.5046,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.409,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6173,
+    5.4952,
+    -212.2843
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.61733,
+     5.495169,
+     -212.28426
+    ],
+    "eye_after_clear_sides": [
+     -90.61733,
+     5.495169,
+     -212.28426
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.4344645,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6316,
+    -0.0094,
+    0.1737
+   ],
+   "diff_look": [
+    0.0,
+    0.0255,
+    0.0
+   ]
+  },
+  {
+   "tick": 8,
+   "t": 0.2441,
+   "ref_eye": [
+    -91.2488,
+    5.4925,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.396,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6102,
+    5.4762,
+    -212.2856
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.61021,
+     5.476239,
+     -212.28557
+    ],
+    "eye_after_clear_sides": [
+     -90.61021,
+     5.476239,
+     -212.28557
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.4196205,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6386,
+    -0.0163,
+    0.1724
+   ],
+   "diff_look": [
+    0.0,
+    0.0236,
+    0.0
+   ]
+  },
+  {
+   "tick": 9,
+   "t": 0.2756,
+   "ref_eye": [
+    -91.2486,
+    5.4809,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3877,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.6038,
+    5.4604,
+    -212.2868
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.6038,
+     5.4603653,
+     -212.28676
+    ],
+    "eye_after_clear_sides": [
+     -90.6038,
+     5.4603653,
+     -212.28676
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.4091415,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6448,
+    -0.0205,
+    0.1712
+   ],
+   "diff_look": [
+    0.0,
+    0.0214,
+    0.0
+   ]
+  },
+  {
+   "tick": 10,
+   "t": 0.3118,
+   "ref_eye": [
+    -91.2484,
+    5.47,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3824,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5973,
+    5.4447,
+    -212.288
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.59734,
+     5.4447064,
+     -212.28796
+    ],
+    "eye_after_clear_sides": [
+     -90.59734,
+     5.4447064,
+     -212.28796
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3995657,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6511,
+    -0.0253,
+    0.17
+   ],
+   "diff_look": [
+    0.0,
+    0.0172,
+    0.0
+   ]
+  },
+  {
+   "tick": 11,
+   "t": 0.3471,
+   "ref_eye": [
+    -91.2482,
+    5.4599,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3789,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5916,
+    5.4313,
+    -212.289
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.5916,
+     5.4313016,
+     -212.28903
+    ],
+    "eye_after_clear_sides": [
+     -90.5916,
+     5.4313016,
+     -212.28903
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.392494,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6566,
+    -0.0286,
+    0.169
+   ],
+   "diff_look": [
+    0.0,
+    0.0136,
+    0.0
+   ]
+  },
+  {
+   "tick": 12,
+   "t": 0.3826,
+   "ref_eye": [
+    -91.248,
+    5.4506,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3765,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5866,
+    5.4199,
+    -212.29
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.586555,
+     5.419874,
+     -212.28996
+    ],
+    "eye_after_clear_sides": [
+     -90.586555,
+     5.419874,
+     -212.28996
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.387083,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6614,
+    -0.0307,
+    0.168
+   ],
+   "diff_look": [
+    0.0,
+    0.0106,
+    0.0
+   ]
+  },
+  {
+   "tick": 13,
+   "t": 0.4177,
+   "ref_eye": [
+    -91.2477,
+    5.4422,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3749,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5823,
+    5.4104,
+    -212.2908
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": true,
+    "eye_after_vertical": [
+     -90.58229,
+     5.4103556,
+     -212.29076
+    ],
+    "eye_after_clear_sides": [
+     -90.58229,
+     5.4103556,
+     -212.29076
+    ],
+    "clear_sides_lateral_z": 0.0,
+    "clear_sides_shift_x": 0.0
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3830295,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6654,
+    -0.0318,
+    0.1672
+   ],
+   "diff_look": [
+    0.0,
+    0.0081,
+    0.0
+   ]
+  },
+  {
+   "tick": 14,
+   "t": 0.4511,
+   "ref_eye": [
+    -91.2476,
+    5.4346,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3737,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5788,
+    5.4027,
+    -212.2914
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3800983,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6688,
+    -0.0319,
+    0.1666
+   ],
+   "diff_look": [
+    0.0,
+    0.0064,
+    0.0
+   ]
+  },
+  {
+   "tick": 15,
+   "t": 0.4837,
+   "ref_eye": [
+    -91.2474,
+    5.4277,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3728,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.576,
+    5.3966,
+    -212.2919
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3778934,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6714,
+    -0.0311,
+    0.1661
+   ],
+   "diff_look": [
+    0.0,
+    0.0051,
+    0.0
+   ]
+  },
+  {
+   "tick": 16,
+   "t": 0.5249,
+   "ref_eye": [
+    -91.2473,
+    5.4216,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3722,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5733,
+    5.3909,
+    -212.2924
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3757534,
+    -212.458
+   ],
+   "diff_eye": [
+    0.674,
+    -0.0307,
+    0.1656
+   ],
+   "diff_look": [
+    0.0,
+    0.0036,
+    0.0
+   ]
+  },
+  {
+   "tick": 17,
+   "t": 0.5577,
+   "ref_eye": [
+    -91.2471,
+    5.416,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3718,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5714,
+    5.3868,
+    -212.2928
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3745317,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6757,
+    -0.0292,
+    0.1652
+   ],
+   "diff_look": [
+    0.0,
+    0.0027,
+    -0.0
+   ]
+  },
+  {
+   "tick": 18,
+   "t": 0.5925,
+   "ref_eye": [
+    -91.247,
+    5.4111,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3715,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5697,
+    5.3834,
+    -212.2931
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3735294,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6773,
+    -0.0277,
+    0.1649
+   ],
+   "diff_look": [
+    0.0,
+    0.002,
+    -0.0
+   ]
+  },
+  {
+   "tick": 19,
+   "t": 0.6244,
+   "ref_eye": [
+    -91.2469,
+    5.4067,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3712,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5685,
+    5.3808,
+    -212.2933
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3728313,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6784,
+    -0.0259,
+    0.1647
+   ],
+   "diff_look": [
+    0.0,
+    0.0016,
+    0.0
+   ]
+  },
+  {
+   "tick": 20,
+   "t": 0.6606,
+   "ref_eye": [
+    -91.2469,
+    5.4027,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.371,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5675,
+    5.3785,
+    -212.2935
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.372216,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6794,
+    -0.0242,
+    0.1645
+   ],
+   "diff_look": [
+    0.0,
+    0.0012,
+    0.0
+   ]
+  },
+  {
+   "tick": 21,
+   "t": 0.695,
+   "ref_eye": [
+    -91.2468,
+    5.3992,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3709,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5666,
+    5.3768,
+    -212.2937
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3717794,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6802,
+    -0.0224,
+    0.1643
+   ],
+   "diff_look": [
+    0.0,
+    0.0009,
+    0.0
+   ]
+  },
+  {
+   "tick": 22,
+   "t": 0.729,
+   "ref_eye": [
+    -91.2467,
+    5.396,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3708,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5659,
+    5.3754,
+    -212.2938
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3714514,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6808,
+    -0.0206,
+    0.1642
+   ],
+   "diff_look": [
+    0.0,
+    0.0007,
+    0.0
+   ]
+  },
+  {
+   "tick": 23,
+   "t": 0.7638,
+   "ref_eye": [
+    -91.2467,
+    5.3932,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3707,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5654,
+    5.3743,
+    -212.2939
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.371196,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6813,
+    -0.0189,
+    0.1641
+   ],
+   "diff_look": [
+    0.0,
+    0.0005,
+    0.0
+   ]
+  },
+  {
+   "tick": 24,
+   "t": 0.8094,
+   "ref_eye": [
+    -91.2467,
+    5.3907,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3706,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.565,
+    5.3733,
+    -212.294
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3709455,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6817,
+    -0.0174,
+    0.164
+   ],
+   "diff_look": [
+    0.0,
+    0.0003,
+    0.0
+   ]
+  },
+  {
+   "tick": 25,
+   "t": 0.8328,
+   "ref_eye": [
+    -91.2466,
+    5.3885,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3706,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5647,
+    5.3728,
+    -212.294
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370857,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6819,
+    -0.0157,
+    0.164
+   ],
+   "diff_look": [
+    0.0,
+    0.0003,
+    0.0
+   ]
+  },
+  {
+   "tick": 26,
+   "t": 0.8679,
+   "ref_eye": [
+    -91.2466,
+    5.3865,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3705,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5645,
+    5.3723,
+    -212.2941
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3707447,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6821,
+    -0.0142,
+    0.1639
+   ],
+   "diff_look": [
+    0.0,
+    0.0002,
+    0.0
+   ]
+  },
+  {
+   "tick": 27,
+   "t": 0.9056,
+   "ref_eye": [
+    -91.2466,
+    5.3847,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3705,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5643,
+    5.3718,
+    -212.2941
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370654,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6823,
+    -0.0129,
+    0.1639
+   ],
+   "diff_look": [
+    0.0,
+    0.0002,
+    0.0
+   ]
+  },
+  {
+   "tick": 28,
+   "t": 0.9352,
+   "ref_eye": [
+    -91.2465,
+    5.3831,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3705,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5641,
+    5.3715,
+    -212.2941
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3706017,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6824,
+    -0.0116,
+    0.1639
+   ],
+   "diff_look": [
+    0.0,
+    0.0001,
+    0.0
+   ]
+  },
+  {
+   "tick": 29,
+   "t": 0.9747,
+   "ref_eye": [
+    -91.2465,
+    5.3817,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3705,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.564,
+    5.3713,
+    -212.2941
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370546,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6825,
+    -0.0104,
+    0.1639
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 30,
+   "t": 1.0072,
+   "ref_eye": [
+    -91.2465,
+    5.3805,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3705,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5639,
+    5.3711,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370513,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6826,
+    -0.0094,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 31,
+   "t": 1.045,
+   "ref_eye": [
+    -91.2465,
+    5.3793,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5637,
+    5.3709,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370483,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6828,
+    -0.0084,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0001,
+    0.0
+   ]
+  },
+  {
+   "tick": 32,
+   "t": 1.0781,
+   "ref_eye": [
+    -91.2465,
+    5.3784,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5636,
+    5.3708,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704634,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0076,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0001,
+    0.0
+   ]
+  },
+  {
+   "tick": 33,
+   "t": 1.1115,
+   "ref_eye": [
+    -91.2464,
+    5.3775,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5636,
+    5.3707,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370448,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6828,
+    -0.0068,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 34,
+   "t": 1.1487,
+   "ref_eye": [
+    -91.2464,
+    5.3767,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5636,
+    5.3707,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704357,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6828,
+    -0.006,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 35,
+   "t": 1.1807,
+   "ref_eye": [
+    -91.2464,
+    5.376,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5636,
+    5.3707,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704276,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6828,
+    -0.0053,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 36,
+   "t": 1.217,
+   "ref_eye": [
+    -91.2464,
+    5.3754,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704205,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0048,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 37,
+   "t": 1.259,
+   "ref_eye": [
+    -91.2464,
+    5.3748,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704147,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0042,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 38,
+   "t": 1.3028,
+   "ref_eye": [
+    -91.2464,
+    5.3743,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.37041,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0037,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 39,
+   "t": 1.337,
+   "ref_eye": [
+    -91.2464,
+    5.3739,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704076,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0033,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 40,
+   "t": 1.3726,
+   "ref_eye": [
+    -91.2464,
+    5.3735,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370405,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0029,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 41,
+   "t": 1.4033,
+   "ref_eye": [
+    -91.2464,
+    5.3732,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370404,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0026,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 42,
+   "t": 1.441,
+   "ref_eye": [
+    -91.2464,
+    5.3729,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704023,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0023,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 43,
+   "t": 1.4738,
+   "ref_eye": [
+    -91.2464,
+    5.3726,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370402,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.002,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 44,
+   "t": 1.5105,
+   "ref_eye": [
+    -91.2464,
+    5.3723,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704014,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0017,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 45,
+   "t": 1.5452,
+   "ref_eye": [
+    -91.2464,
+    5.3721,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.370401,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0015,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 46,
+   "t": 1.58,
+   "ref_eye": [
+    -91.2464,
+    5.3719,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704004,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0013,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 47,
+   "t": 1.6229,
+   "ref_eye": [
+    -91.2464,
+    5.3718,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704004,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0012,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 48,
+   "t": 1.6547,
+   "ref_eye": [
+    -91.2464,
+    5.3716,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3704,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.001,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 49,
+   "t": 1.6978,
+   "ref_eye": [
+    -91.2464,
+    5.3715,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0009,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 50,
+   "t": 1.7314,
+   "ref_eye": [
+    -91.2464,
+    5.3714,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0008,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 51,
+   "t": 1.7653,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 52,
+   "t": 1.7995,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 53,
+   "t": 1.8344,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 54,
+   "t": 1.8664,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 55,
+   "t": 1.903,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 56,
+   "t": 1.9367,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 57,
+   "t": 1.968,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 58,
+   "t": 2.0024,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 59,
+   "t": 2.0395,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 60,
+   "t": 2.0742,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 61,
+   "t": 2.1145,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 62,
+   "t": 2.1576,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 63,
+   "t": 2.1922,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 64,
+   "t": 2.2277,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 65,
+   "t": 2.2598,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 66,
+   "t": 2.2946,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 67,
+   "t": 2.3305,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 68,
+   "t": 2.3655,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 69,
+   "t": 2.4028,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 70,
+   "t": 2.4311,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 71,
+   "t": 2.468,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 72,
+   "t": 2.5025,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 73,
+   "t": 2.5373,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 74,
+   "t": 2.5696,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 75,
+   "t": 2.6098,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 76,
+   "t": 2.649,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 77,
+   "t": 2.6917,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 78,
+   "t": 2.7206,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 79,
+   "t": 2.7551,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 80,
+   "t": 2.7896,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 81,
+   "t": 2.8217,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 82,
+   "t": 2.8573,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 83,
+   "t": 2.8957,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 84,
+   "t": 2.9275,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 85,
+   "t": 2.9614,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 86,
+   "t": 2.9956,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 87,
+   "t": 3.0293,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 88,
+   "t": 3.0643,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 89,
+   "t": 3.1003,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 90,
+   "t": 3.146,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 91,
+   "t": 3.181,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 92,
+   "t": 3.2159,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 93,
+   "t": 3.2476,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 94,
+   "t": 3.2842,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 95,
+   "t": 3.3178,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 96,
+   "t": 3.3552,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 97,
+   "t": 3.3882,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 98,
+   "t": 3.4229,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 99,
+   "t": 3.4578,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 100,
+   "t": 3.5002,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 101,
+   "t": 3.5285,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45798
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 102,
+   "t": 3.5669,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.458
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "tick": 103,
+   "t": 3.6013,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 104,
+   "t": 3.6325,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 105,
+   "t": 3.668,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 106,
+   "t": 3.7031,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 107,
+   "t": 3.7348,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 108,
+   "t": 3.7703,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 109,
+   "t": 3.8068,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 110,
+   "t": 3.8391,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 111,
+   "t": 3.8749,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 112,
+   "t": 3.912,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 113,
+   "t": 3.9463,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 114,
+   "t": 3.9813,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 115,
+   "t": 4.0153,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 116,
+   "t": 4.0497,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 117,
+   "t": 4.0834,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 118,
+   "t": 4.1233,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 119,
+   "t": 4.1537,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 120,
+   "t": 4.188,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 121,
+   "t": 4.2252,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 122,
+   "t": 4.2598,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 123,
+   "t": 4.2936,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 124,
+   "t": 4.3273,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 125,
+   "t": 4.3611,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 126,
+   "t": 4.3969,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 127,
+   "t": 4.4288,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 128,
+   "t": 4.4653,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "tick": 129,
+   "t": 4.4993,
+   "ref_eye": [
+    -91.2464,
+    5.3713,
+    -212.458
+   ],
+   "ref_look": [
+    -89.688,
+    5.3704,
+    -212.458
+   ],
+   "kuluu_eye": [
+    -90.5635,
+    5.3706,
+    -212.2942
+   ],
+   "keep_clearance": {
+    "ran_clear_sides": false
+   },
+   "kuluu_look": [
+    -89.688,
+    5.3703995,
+    -212.45801
+   ],
+   "diff_eye": [
+    0.6829,
+    -0.0007,
+    0.1638
+   ],
+   "diff_look": [
+    0.0,
+    -0.0,
+    -0.0
+   ]
+  }
+ ]
+}
