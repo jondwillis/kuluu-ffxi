@@ -1,0 +1,14 @@
+{
+ "name": "rabao-pilgrim-moogle-gaol-line",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-jo28.1: Gaol line at Rabao 3/8/117.5 (Talk, Talk, Down x3, Return). Kuluu chat state omits the speaker, so the value is the reference text minus its Pilgrim Moogle prefix.",
+ "recorded_at": 1797453050,
+ "ref": {
+  "chat[-1].text": "Moglophones II are designed to withstand the nefarious energies of...you-know-where."
+ },
+ "ref_missing": []
+}
