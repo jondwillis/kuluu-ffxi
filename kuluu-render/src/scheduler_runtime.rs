@@ -1469,12 +1469,15 @@ fn compile_root(
 /// Opcodes 0x03 and 0x57 start the named routine as a new task and run its first update at
 /// once, in the caller's frame, with that frame's full time step. In the pinned game
 /// (30261102_0) the start path is 0x10056BB0 or 0x10056C70, then 0x100748C0, which calls the
-/// task's update slot. The new task is linked before its caller, so the frame's walk does not
-/// update it again. Its stages up to one frame of ticks therefore run in the call frame.
+/// task's update slot.
 const CALL_START_OPCODES: [u8; 2] = [0x03, START_SUBROUTINE_OPCODE];
 
-/// Ticks in one frame of the reference's frame-locked routine clock (2 ticks a frame at 30 fps).
-const CALL_BIRTH_TICKS: u32 = 2;
+/// Ticks a called child has run by the end of its birth frame. Reference observation
+/// (docs/melee-0x2b-frame-after-call-implement-ad37-w35-20261216.json): `dada` is first seen
+/// at elapsed 6 in the frame after its call, so it ran 4 ticks (two frames of the 2-tick clock)
+/// in the call frame. With 4, Kuluu's melee 0x2B frame matches the reference on every measured
+/// player and Forest Hare row (docs/melee-0x2b-steady30-implement-ad37-w36-20261216.json).
+const CALL_BIRTH_TICKS: u32 = 4;
 
 /// Opcode 0x57 starts its named routine as a child task with the caller's caster and target, and
 /// the caller continues on the same frame. The child evaluates its own conditions against that
@@ -11645,7 +11648,7 @@ mod tests {
             .find(|t| t.stage.kind == StageKind::DamageCallback)
             .expect("the inlined 0x2B survives");
         assert_eq!(
-            cb.frame, 34,
+            cb.frame, 32,
             "call frame + the callback's own delay - the child's first-update ticks"
         );
         let marker = active
@@ -11658,7 +11661,7 @@ mod tests {
                 ) && &t.stage.id == b"dam0"
             })
             .expect("the control-flow call survives as a marker");
-        assert_eq!(marker.frame, 34);
+        assert_eq!(marker.frame, 32);
         assert!(
             active.stages.iter().all(|t| !t.stage.id.starts_with(b"sb")),
             "no branch of an unevaluated switch is taken"
@@ -14594,10 +14597,10 @@ mod tests {
                 .find(|s| s.stage.id == *b"cor?")
                 .unwrap()
                 .frame,
-            109,
+            107,
             "the 0x03 child's stage 104 lands at 7 + 104 - CALL_BIRTH_TICKS"
         );
-        decide_model(&mut routine, 109, 1);
+        decide_model(&mut routine, 107, 1);
         assert_eq!(admitted_ids(&routine), vec![*b"ded?", *b"cor?"]);
         let mut replay = ActiveScheduler::from_routine(&lookup, b"root").unwrap();
         decide_model(&mut replay, 7, 1);

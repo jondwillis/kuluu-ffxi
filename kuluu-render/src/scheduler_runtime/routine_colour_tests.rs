@@ -219,8 +219,9 @@ fn alexander_effect_fades_the_body_out_between_frames_120_and_191() {
     assert_eq!(rig.gain(), INVISIBLE_GAIN, "gone by frame 194");
 }
 
-/// Model 2782: `dead` calls `efde` in another directory; `efde` sets alpha 0 at once at frame
-/// 68. `dead` ends at frame 2, and the body stays invisible after the routine retires.
+/// Model 2782: `dead` calls `efde` in another directory; `efde` sets alpha 0 at its tick 68,
+/// which the call's birth ticks bring to tick 64 of `dead`. `dead` ends at frame 2, and the
+/// body stays invisible after the routine retires.
 #[test]
 fn a_called_routine_hides_the_body_at_its_frame_and_the_task_outlives_the_routine() {
     let mut rig = Rig::new(EntityKind::Mob);
@@ -229,8 +230,8 @@ fn a_called_routine_hides_the_body_at_its_frame_and_the_task_outlives_the_routin
         routine(*b"efde", vec![caster(68, GONE, 0)]),
     ];
     rig.run(*b"dead", &schedulers);
-    rig.frames(64);
-    assert_eq!(rig.gain(), 0.0, "opaque before frame 68");
+    rig.frames(60);
+    assert_eq!(rig.gain(), 0.0, "opaque before tick 64");
     rig.frames(8);
     assert_eq!(rig.gain(), INVISIBLE_GAIN);
     rig.frames(600);
