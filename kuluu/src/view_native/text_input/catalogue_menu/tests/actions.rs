@@ -845,6 +845,66 @@ pub(super) fn pet_command_rows_need_a_pet_and_follow_the_observed_order() {
     );
 }
 
+/// Summoner command kinds as the November install records them
+/// (docs/ability-group-records-20261201.txt): Blood Pact: Rage groups kind 6
+/// and Ward kind 10; Healing Ruby (bit 0) is a ward and Poison Nails (bit 1)
+/// a rage.
+pub(super) fn summoner_kinds(ordinal: u16) -> Option<(u8, Option<u8>)> {
+    Some(match ordinal {
+        600..=602 | 762 => (KIND_PET_COMMAND, None),
+        603 => (KIND_PET_COMMAND, Some(6)),
+        684 => (KIND_PET_COMMAND, Some(10)),
+        1024 => (10, None),
+        1025 => (6, None),
+        _ => (1, None),
+    })
+}
+
+#[test]
+pub(super) fn summoner_pet_commands_list_the_pact_groups_in_ability_order() {
+    // Elemental Siphon (75) is a plain job ability.
+    let known = [250, 172, 91, 90, 89, 88, 75];
+    let ordinals = pet_command_ordinals(true, &known, &[0, 1], summoner_kinds);
+    // Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward,
+    // Avatar's Favor, then the pacts.
+    assert_eq!(ordinals, [600, 601, 602, 603, 684, 762, 1024, 1025]);
+    let tree = build_rows(&ordinals, KIND_PET_COMMAND, summoner_kinds).unwrap();
+    assert_eq!(
+        tree,
+        [
+            AbilityRow::Action(600),
+            AbilityRow::Action(601),
+            AbilityRow::Action(602),
+            AbilityRow::Group {
+                ability: 603,
+                members: vec![1025]
+            },
+            AbilityRow::Group {
+                ability: 684,
+                members: vec![1024]
+            },
+            AbilityRow::Action(762),
+        ]
+    );
+    // A pact group with no pact of its kind is not listed.
+    assert_eq!(
+        pet_command_ordinals(true, &known, &[0], summoner_kinds),
+        [600, 601, 602, 684, 762, 1024]
+    );
+}
+
+#[test]
+pub(super) fn pet_command_rows_send_the_slash_pet_ability_id() {
+    assert_eq!(
+        pet_ordinal_action(JOB_ORDINAL_BASE + 88),
+        MenuRowAction::Domain(MenuActionId(88))
+    );
+    assert_eq!(
+        pet_ordinal_action(PET_ORDINAL_BASE + 1),
+        MenuRowAction::Domain(MenuActionId(513))
+    );
+}
+
 #[test]
 pub(super) fn pet_command_rows_act_on_the_job_ability_id() {
     assert_eq!(

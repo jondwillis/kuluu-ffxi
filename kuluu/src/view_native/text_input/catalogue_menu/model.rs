@@ -761,8 +761,11 @@ pub(super) const PET_ORDINAL_BASE: u16 = 1024;
 
 /// The ordinals of the Pet Command rows. Without a pet the list is empty. With
 /// one it holds the job abilities the player has whose command kind is a pet
-/// command, then the pet's own abilities. Groups such as Blood Pact are not
-/// listed here.
+/// command, then the pet's own abilities. A pet-command group such as Blood
+/// Pact: Rage is listed only when the pet has an ability of the kind it
+/// groups. The reference listed Rage and Ward for Carbuncle (ref-sh63) and no
+/// Ready for a charmed pet
+/// (docs/mount-petcommand-observation-implement-0013-w32-20261212.json).
 pub(super) fn pet_command_ordinals(
     has_pet: bool,
     job_known: &[u16],
@@ -772,11 +775,23 @@ pub(super) fn pet_command_ordinals(
     if !has_pet {
         return Vec::new();
     }
+    let pet: Vec<u16> = pet_known
+        .iter()
+        .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE))
+        .collect();
+    let has_member = |member: u8| {
+        pet.iter()
+            .any(|&ordinal| kinds(ordinal).is_some_and(|(kind, _)| kind == member))
+    };
     let mut commands: Vec<u16> = job_known
         .iter()
         .copied()
         .filter(|&id| id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE)
-        .filter(|&id| kinds(JOB_ORDINAL_BASE + id) == Some((KIND_PET_COMMAND, None)))
+        .filter(|&id| match kinds(JOB_ORDINAL_BASE + id) {
+            Some((KIND_PET_COMMAND, None)) => true,
+            Some((KIND_PET_COMMAND, Some(member))) => has_member(member),
+            _ => false,
+        })
         .collect();
     commands.sort_unstable();
     commands.dedup();
@@ -789,15 +804,12 @@ pub(super) fn pet_command_ordinals(
     commands
         .into_iter()
         .map(|id| JOB_ORDINAL_BASE + id)
-        .chain(
-            pet_known
-                .iter()
-                .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE)),
-        )
+        .chain(pet)
         .collect()
 }
 
-/// The namespace category and raw ability id a Pet Command ordinal stands for.
+/// The namespace category and raw ability id a command ordinal stands for:
+/// a job ability below 1024, a pet ability from 1024.
 pub(super) fn pet_ordinal_origin(ordinal: u16) -> (AbilityCategory, u16) {
     if ordinal < PET_ORDINAL_BASE {
         (
@@ -807,6 +819,15 @@ pub(super) fn pet_ordinal_origin(ordinal: u16) -> (AbilityCategory, u16) {
     } else {
         (AbilityCategory::Pet, ordinal - PET_ORDINAL_BASE)
     }
+}
+
+/// The ability id a Pet Command row sends for its command ordinal. A job
+/// ability sends its own id and a pet ability 512 plus its bit, as `/pet`
+/// does (docs/action-shorthand-observations.json).
+pub(super) fn pet_ordinal_action(ordinal: u16) -> MenuRowAction {
+    MenuRowAction::Domain(MenuActionId(u64::from(
+        ordinal.saturating_sub(JOB_ORDINAL_BASE),
+    )))
 }
 
 /// The Mount list rows, one per owned mount in mount number order. A mount
@@ -866,20 +887,40 @@ pub(super) struct CategoryRows {
 }
 
 /// The rows of one ability list, their icon selectors, and the groups among
-/// them with their members. Only Job Abil. has groups. None until every row
-/// has text and metadata.
+/// them with their members. Job Abil. and Pet Command have groups. A group's
+/// members are command ordinals. None until every row has text and metadata.
 pub(super) fn category_rows(
     text: &OriginalCommandText,
     art: &CatalogueArtAccess,
     category: AbilityCategory,
     ids: &[u16],
 ) -> Option<CategoryRows> {
-    let tree = if category == AbilityCategory::Job {
-        build_rows(ids, |id| {
+    let tree: Vec<AbilityRow> = match category {
+        AbilityCategory::Job => build_rows(ids, JOB_ABILITY_KIND, |id| {
             art.command_kinds(command_row_namespaces(category, id)?.metadata)
         })?
-    } else {
-        ids.iter().map(|&id| AbilityRow::Action(id)).collect()
+        .into_iter()
+        .map(|entry| match entry {
+            AbilityRow::Group { ability, members } => AbilityRow::Group {
+                ability,
+                members: members.iter().map(|id| JOB_ORDINAL_BASE + id).collect(),
+            },
+            action => action,
+        })
+        .collect(),
+        AbilityCategory::Pet => build_rows(ids, KIND_PET_COMMAND, |ordinal| {
+            art.command_kinds(CatalogueCommandMetadataId(ordinal))
+        })?
+        .into_iter()
+        .map(|entry| match entry {
+            AbilityRow::Group { ability, members } => AbilityRow::Group {
+                ability: ability - JOB_ORDINAL_BASE,
+                members,
+            },
+            action => action,
+        })
+        .collect(),
+        _ => ids.iter().map(|&id| AbilityRow::Action(id)).collect(),
     };
     let (mut rows, mut icons, mut groups) =
         (Vec::new(), std::collections::BTreeMap::new(), Vec::new());
@@ -887,8 +928,8 @@ pub(super) fn category_rows(
         // A Pet Command row is a job ability or a pet ability, told apart by ordinal.
         if let (AbilityCategory::Pet, AbilityRow::Action(ordinal)) = (category, entry) {
             let (origin, raw) = pet_ordinal_origin(*ordinal);
-            let action = MenuRowAction::Domain(MenuActionId(u64::from(raw)));
-            let (entry_row, selectors) = ability_row(text, art, origin, raw, action)?;
+            let (entry_row, selectors) =
+                ability_row(text, art, origin, raw, pet_ordinal_action(*ordinal))?;
             icons.insert(entry_row.id, selectors);
             rows.push(entry_row);
             continue;
@@ -900,7 +941,13 @@ pub(super) fn category_rows(
                 (*ability, MenuRowAction::OpenPage(group_page(*ability)))
             }
         };
-        let (entry_row, selectors) = ability_row(text, art, category, id, action)?;
+        // Group rows are job abilities in both lists.
+        let origin = if matches!(entry, AbilityRow::Group { .. }) {
+            AbilityCategory::Job
+        } else {
+            category
+        };
+        let (entry_row, selectors) = ability_row(text, art, origin, id, action)?;
         icons.insert(entry_row.id, selectors);
         rows.push(entry_row);
     }
@@ -911,8 +958,9 @@ pub(super) fn category_rows(
     })
 }
 
-/// The list a group row opens: its members as rows, on the model of the
-/// list that holds the group. None until every member has text and metadata.
+/// The list a group row opens: its members, given as command ordinals, as
+/// rows on the model of the list that holds the group. None until every
+/// member has text and metadata.
 pub(super) fn group_child_page(
     snapshot: &SceneSnapshot,
     text: &OriginalCommandText,
@@ -924,9 +972,9 @@ pub(super) fn group_child_page(
 ) -> Option<(Vec<MenuProviderRow>, CataloguePage)> {
     let built: Vec<_> = members
         .iter()
-        .map(|&id| {
-            let action = MenuRowAction::Domain(MenuActionId(u64::from(id)));
-            ability_row(text, art, AbilityCategory::Job, id, action)
+        .map(|&ordinal| {
+            let (origin, raw) = pet_ordinal_origin(ordinal);
+            ability_row(text, art, origin, raw, pet_ordinal_action(ordinal))
         })
         .collect::<Option<_>>()?;
     let icons = built

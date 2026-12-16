@@ -51,11 +51,10 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Pet Command (Deploy, Retrieve, Maneuvers) after Activate",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/p14.png, artifacts/parity-survey-61fc/w4/pairs/p16.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Pet Command shows 'No abilities available.'; no pet gauge.",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k24_pup_kuluu.png, k25_retrieve_kuluu.png vs artifacts/parity-survey-61fc/w4/notes.md (p9, p16); Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "reason": "Both list Deploy, Deactivate, Retrieve, Fire..Dark Maneuver with help 'Orders your automaton to attack.'; Retrieve logs '<name> uses Retrieve.'.",
    "identity": "november"
   },
   {
@@ -292,12 +291,11 @@
   {
    "family": "jobs",
    "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-20261111/ref-sh63 and nat-sh63; kuluu-next-f6s0.22.3; docs/pet-target-owner-acceptance.json",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k4_rage_kuluu.png, k5_ward_kuluu.png, k17_release_kuluu.png vs ref-sh63 text and artifacts/implement-c262-w49-pets/s18_release_ref.png; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The November reference Pet Command menu grouped Blood Pact: Rage and Ward alongside Assault, Retreat and Release. Kuluu showed nine ungrouped pacts. A later Kuluu trial observed ordinary Release and actor clearance."
+   "reason": "Pacts are grouped under Blood Pact: Rage and Ward; /pet Release logs '<name> uses Release.', removes the gauge and fades the avatar."
   },
   {
    "family": "jobs",

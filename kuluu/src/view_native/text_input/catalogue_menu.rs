@@ -2,7 +2,7 @@
 
 use super::ability_groups::{
     build_rows, group_of_page, group_page, recast_counters, recast_dim, row_ability,
-    unavailable_secs, AbilityRow,
+    unavailable_secs, AbilityRow, JOB_ABILITY_KIND,
 };
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
