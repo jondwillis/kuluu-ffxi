@@ -222,7 +222,6 @@ fn party_title_survives_member_departure_until_breakup() {
     let mut app = App::new();
     app.init_resource::<SceneState>()
         .init_resource::<Target>()
-        .init_resource::<crate::graphics_settings::GraphicsSettings>()
         .init_resource::<PartyFrameSettings>()
         .init_resource::<NameColorTable>()
         .add_systems(Startup, spawn_party_frames)
@@ -280,8 +279,8 @@ fn party_title_survives_member_departure_until_breakup() {
 #[test]
 fn content_key_tracks_name_color_table_generation() {
     let snap = kuluu_snapshot::SceneSnapshot::default();
-    let a = party_content_key(&snap, 0, 0, false);
-    let b = party_content_key(&snap, 1, 0, false);
+    let a = party_content_key(&snap, 0, 0);
+    let b = party_content_key(&snap, 1, 0);
     assert_eq!(a.party, b.party, "same scene, only the table moved");
     assert_ne!(a.name_color_generation, b.name_color_generation);
     assert_ne!(a, b, "late table load must force a rebuild");
@@ -290,35 +289,9 @@ fn content_key_tracks_name_color_table_generation() {
 #[test]
 fn content_key_tracks_self_identity_for_alliance_grouping() {
     let mut snap = kuluu_snapshot::SceneSnapshot::default();
-    let unknown = party_content_key(&snap, 0, 0, false);
+    let unknown = party_content_key(&snap, 0, 0);
     snap.self_char_id = Some(42);
-    assert_ne!(unknown, party_content_key(&snap, 0, 0, false));
-}
-
-#[test]
-fn content_key_tracks_job_display_gate() {
-    let snap = kuluu_snapshot::SceneSnapshot::default();
-    let a = party_content_key(&snap, 0, 0, false);
-    let b = party_content_key(&snap, 0, 0, true);
-    assert_eq!(a.name_color_generation, b.name_color_generation);
-    assert_ne!(a.job_display, b.job_display);
-    assert_ne!(a, b, "job gate toggle must force a rebuild");
-}
-
-#[test]
-fn hp_ramp_bands() {
-    let hi = hp_ramp(100).to_srgba();
-    let lo = hp_ramp(5).to_srgba();
-    assert!(hi.green > hi.red, "high hp should be green-dominant");
-    assert!(lo.red > lo.green, "low hp should be red-dominant");
-}
-
-#[test]
-fn baseline_solo_frame_has_no_target_distance() {
-    assert!(
-        !PartyFrameSettings::default().show_target_distance,
-        "the reference Solo frame shows no distance; the target panel owns it"
-    );
+    assert_ne!(unknown, party_content_key(&snap, 0, 0));
 }
 
 #[test]
@@ -376,154 +349,6 @@ fn test_member(name: &str) -> kuluu_snapshot::PartyMember {
     }
 }
 
-/// Spawns one L1 row under a host and returns (row node, name line node).
-fn spawn_l1_row(name: &str, scale: f32) -> (Node, Node) {
-    let mut app = App::new();
-    let settings = PartyFrameSettings { scale, ..default() };
-    let member = test_member(name);
-    app.add_systems(Startup, move |mut commands: Commands| {
-        commands.spawn(Node::default()).with_children(|host| {
-            spawn_row_l1(
-                host,
-                &member,
-                &settings,
-                member.name.clone().unwrap(),
-                Color::WHITE,
-                None,
-                None,
-                false,
-                false,
-                false,
-            );
-        });
-    });
-    app.update();
-    let world = app.world_mut();
-    let row = world
-        .query_filtered::<&Node, With<PartyRowTarget>>()
-        .single(world)
-        .unwrap()
-        .clone();
-    let name_text = world
-        .query::<(&Text, &ChildOf)>()
-        .iter(world)
-        .find(|(t, _)| t.0 == name)
-        .map(|(_, parent)| parent.parent())
-        .unwrap();
-    let line = world.get::<Node>(name_text).unwrap().clone();
-    (row, line)
-}
-
-#[test]
-fn l1_name_line_sits_above_the_bar_and_reserves_its_rise() {
-    for scale in [0.75, 1.0, 1.5] {
-        let (row, line) = spawn_l1_row("Launchtwo", scale);
-        let name_px = NAME_PX * scale.max(0.75);
-        let top = -name_px * L1_NAME_LINE_RISE_EM;
-        assert_eq!(line.top, pt(top), "scale {scale}");
-        assert_eq!(
-            row.margin.top,
-            pt(-(L1_ROW_BORDER_PX + top)),
-            "the row reserves the name rise at scale {scale}"
-        );
-        assert_eq!(line.overflow.x, OverflowAxis::Clip);
-    }
-}
-
-#[test]
-fn l2_row_spawns_with_outlined_unwrapped_text() {
-    let mut app = App::new();
-    let member = test_member("Launchtwo");
-    app.add_systems(Startup, move |mut commands: Commands| {
-        commands.spawn(Node::default()).with_children(|host| {
-            spawn_row_l2(
-                host,
-                &member,
-                &PartyFrameSettings::default(),
-                member.name.clone().unwrap(),
-                Color::WHITE,
-                None,
-                false,
-                false,
-            );
-        });
-    });
-    app.update();
-    let world = app.world_mut();
-    let texts: Vec<(String, bool)> = world
-        .query::<(&Text, Has<TextShadow>)>()
-        .iter(world)
-        .map(|(t, shadow)| (t.0.clone(), shadow))
-        .collect();
-    for want in ["Launchtwo", "34"] {
-        assert!(
-            texts.iter().any(|(t, shadow)| t == want && *shadow),
-            "{want} is outlined: {texts:?}"
-        );
-    }
-}
-
-#[test]
-fn l1_long_name_does_not_wrap() {
-    let mut app = App::new();
-    let member = test_member("Abcdefghijklmnop");
-    app.add_systems(Startup, move |mut commands: Commands| {
-        commands.spawn(Node::default()).with_children(|host| {
-            spawn_row_l1(
-                host,
-                &member,
-                &PartyFrameSettings::default(),
-                member.name.clone().unwrap(),
-                Color::WHITE,
-                Some("12.3".into()),
-                None,
-                false,
-                false,
-                false,
-            );
-        });
-    });
-    app.update();
-    let world = app.world_mut();
-    let layout = world
-        .query::<(&Text, &TextLayout)>()
-        .iter(world)
-        .find(|(t, _)| t.0 == "Abcdefghijklmnop")
-        .map(|(_, l)| *l)
-        .expect("name text has an explicit layout");
-    assert_eq!(layout.linebreak, bevy::text::LineBreak::NoWrap);
-}
-
-#[test]
-fn layout_defaults_a_reference_bc_l2() {
-    let s = PartyFrameSettings::default();
-    assert_eq!(layout_for(0, &s), RowLayout::Reference);
-    assert_eq!(layout_for(1, &s), RowLayout::L2);
-    assert_eq!(layout_for(2, &s), RowLayout::L2);
-}
-
-#[test]
-fn layout_override_cycles_through_every_layout() {
-    let mut s = PartyFrameSettings::default();
-    let mut seen = vec![];
-    for _ in 0..LAYOUT_CHOICES {
-        cycle_setting(UiSettingKey::LayoutA, &mut s);
-        seen.push(layout_for(0, &s));
-    }
-    assert_eq!(
-        seen,
-        [
-            RowLayout::L1,
-            RowLayout::L2,
-            RowLayout::Reference,
-            RowLayout::Reference
-        ]
-    );
-    assert_eq!(s.layout_a, 0, "a full cycle returns to the default");
-    cycle_setting(UiSettingKey::LayoutB, &mut s);
-    assert_eq!(layout_for(1, &s), RowLayout::L1, "forced L1 on B");
-}
-
 #[test]
 fn reference_name_uses_one_cell_for_the_ellipsis() {
     assert_eq!(reference_name("Launchtwo", 10), "Launchtwo");
@@ -540,7 +365,7 @@ fn reference_name_and_value_fit_the_panel_without_touching() {
     let content = style::space::PANEL_WIDTH.pt() - 2.0 - 2.0 * REF_PAD_X;
     for value in ["0", "34", "1234", "9999/9999"] {
         for name in ["Launchtwo", "Abcdefghijklmnop"] {
-            let shown = reference_name(name, reference_name_budget(value, 1.0));
+            let shown = reference_name(name, reference_name_budget(value));
             let used = shown.chars().count() as f32 * advance(style::text_size::NAME.pt())
                 + REF_NAME_VALUE_GAP_PX
                 + value.chars().count() as f32 * advance(style::text_size::VALUE.pt())
@@ -557,8 +382,8 @@ fn reference_name_and_value_fit_the_panel_without_touching() {
 fn content_key_tracks_zone_short_name_generation() {
     let snap = kuluu_snapshot::SceneSnapshot::default();
     assert_ne!(
-        party_content_key(&snap, 0, 0, false),
-        party_content_key(&snap, 0, 1, false),
+        party_content_key(&snap, 0, 0),
+        party_content_key(&snap, 0, 1),
         "a late short-name table load must force a rebuild"
     );
 }
@@ -593,16 +418,13 @@ fn reference_row_parts(
             spawn_member_row(
                 host,
                 &member,
-                RowLayout::Reference,
+                false,
                 &PartyFrameSettings::default(),
                 &NameColorTable::default(),
                 None,
                 Some(&short),
                 Some(1),
-                None,
                 &snap,
-                snap.self_pos.pos,
-                false,
             );
         });
     });
@@ -687,14 +509,11 @@ fn reference_row_spawns_name_value_and_bars() {
             spawn_row_ref(
                 host,
                 &member,
-                &PartyFrameSettings {
-                    show_tp: false,
-                    ..default()
-                },
+                false,
+                &PartyFrameSettings { show_tp: false },
                 member.name.clone().unwrap(),
                 Color::WHITE,
                 None,
-                false,
             );
         });
     });
@@ -759,11 +578,7 @@ fn reference_primary_resource_follows_roster_mp_independently_of_tp() {
     let mut app = App::new();
     app.init_resource::<SceneState>()
         .init_resource::<Target>()
-        .init_resource::<crate::graphics_settings::GraphicsSettings>()
-        .insert_resource(PartyFrameSettings {
-            show_tp: false,
-            ..default()
-        })
+        .insert_resource(PartyFrameSettings { show_tp: false })
         .init_resource::<NameColorTable>()
         .add_systems(Startup, spawn_party_frames)
         .add_systems(Update, update_party_frame_system);
@@ -824,7 +639,6 @@ fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
     let mut app = App::new();
     app.init_resource::<SceneState>()
         .init_resource::<Target>()
-        .init_resource::<crate::graphics_settings::GraphicsSettings>()
         .init_resource::<PartyFrameSettings>()
         .init_resource::<NameColorTable>()
         .add_systems(Startup, spawn_party_frames)
@@ -923,33 +737,6 @@ fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
     }
 }
 
-#[test]
-fn min_rows_cycles_0_to_6() {
-    let mut s = PartyFrameSettings::default();
-    for _ in 0..7 {
-        cycle_setting(UiSettingKey::MinRows, &mut s);
-    }
-    assert_eq!(s.min_rows, 1, "full cycle returns to default");
-}
-
-#[test]
-fn activity_marker_priority() {
-    use kuluu_snapshot::CharFlags;
-    let label = |f: &CharFlags| activity_marker(f).map(|(l, _)| l);
-    assert!(label(&CharFlags::default()).is_none());
-    let mut f = CharFlags {
-        bazaar: true,
-        ..Default::default()
-    };
-    assert_eq!(label(&f), Some("Baz"));
-    f.lfg = true;
-    assert_eq!(label(&f), Some("LFP"), "lfg outranks bazaar");
-    f.away = true;
-    assert_eq!(label(&f), Some("Away"), "away outranks lfp");
-    f.linkdead = true;
-    assert_eq!(label(&f), Some("D/C"), "link-dead is top priority");
-}
-
 /// A two-word zone whose first word starts with multi-byte chars must not
 /// hit a non-char-boundary byte slice (pre-fix this panicked).
 #[test]
@@ -1037,14 +824,6 @@ fn own_party_rows_start_with_the_player_whoever_leads() {
 }
 
 #[test]
-fn hp_value_modes() {
-    let m = member(1, 0);
-    assert_eq!(hp_value_text(&m, 0), "800");
-    assert_eq!(hp_value_text(&m, 1), "80%");
-    assert_eq!(hp_value_text(&m, 2), "800/1000");
-}
-
-#[test]
 fn tp_numeral_turns_blue_from_1000_tp() {
     assert_eq!(tp_numeral_color(0), TP_BELOW_FULL);
     assert_eq!(tp_numeral_color(999), TP_BELOW_FULL);
@@ -1052,4 +831,68 @@ fn tp_numeral_turns_blue_from_1000_tp() {
         assert_eq!(tp_numeral_color(tp), TP_FULL);
     }
     assert_eq!(TP_FULL, Color::srgb_u8(57, 138, 211));
+}
+
+/// An alliance row draws the name, HP value, HP gauge and MP numeral, and no
+/// MP gauge or TP numeral (kuluu-next-f6s0.26.3, live pair 2026-12-16).
+#[test]
+fn alliance_row_draws_only_the_hp_gauge() {
+    let mut app = App::new();
+    let mut member = test_member("Surveytwo");
+    member.mp = 73;
+    member.tp = 1345;
+    app.add_systems(Startup, move |mut commands: Commands| {
+        commands.spawn(Node::default()).with_children(|host| {
+            spawn_row_ref(
+                host,
+                &member,
+                true,
+                &PartyFrameSettings { show_tp: true },
+                member.name.clone().unwrap(),
+                Color::WHITE,
+                None,
+            );
+        });
+    });
+    app.update();
+    let world = app.world_mut();
+    let roles: Vec<RefRowText> = world.query::<&RefRowText>().iter(world).copied().collect();
+    assert_eq!(roles, [RefRowText::Name, RefRowText::Hp, RefRowText::Mp]);
+    let gauges = world
+        .query_filtered::<(), With<GaugeTrack>>()
+        .iter(world)
+        .count();
+    assert_eq!(gauges, 1, "the HP gauge only");
+}
+
+/// Windows B and C stand in the right column at mid-height, untitled, with
+/// room for six rows; window A stays under the target panel.
+#[test]
+fn alliance_windows_stand_at_the_right_middle() {
+    let mut app = App::new();
+    app.add_systems(Startup, spawn_party_frames);
+    app.update();
+    let world = app.world_mut();
+    let mut places: Vec<(u8, HudRegion)> = world
+        .query::<(&PartyFrameRoot, &HudPlace)>()
+        .iter(world)
+        .map(|(root, place)| (root.party_no, place.region))
+        .collect();
+    places.sort_by_key(|(party_no, _)| *party_no);
+    assert_eq!(
+        places,
+        [
+            (0, HudRegion::RightColumn),
+            (1, HudRegion::RightMiddle),
+            (2, HudRegion::RightMiddle)
+        ]
+    );
+    for (host, node) in world.query::<(&PartyRowsHost, &Node)>().iter(world) {
+        let want = if host.party_no == 0 {
+            Val::Auto
+        } else {
+            ALLIANCE_ROW_PITCH.times(ALLIANCE_ROW_SLOTS).val()
+        };
+        assert_eq!(node.min_height, want);
+    }
 }

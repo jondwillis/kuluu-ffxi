@@ -55,11 +55,6 @@ enhanced-mob-hp-under = []
 # particle_draw's alpha chain.
 enhanced-particle-alpha-20 = []
 
-# Enhanced (non-retail) party-frame Job column: L1 rows gain a job-icon column.
-# Retail's party frame shows no jobs; without this feature a persisted
-# `job_display` can never light it, and the Debug -> Retail+ row does not exist.
-enhanced-job-display = []
-
 # Enhanced (non-retail) on-screen shutdown/logout countdown banner: the centered
 # "Logout in Xs" / "Shutdown in Xs" panel driven by the 0x053 ticks. Retail's
 # client shows only the system chat lines for those same ticks; without this

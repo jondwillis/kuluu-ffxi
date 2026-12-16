@@ -11,7 +11,7 @@
 //! +--------------------------------------+-----------+
 //! | LeftStack, StatusIcons (from top)    | RightMenus |
 //! |                                      | (from top) |
-//! |              Centre                  |            |
+//! |              Centre                  | RightMiddle|
 //! |                                      | RightColumn|
 //! | LowerLeft (from bottom)              | (from bot) |
 //! +--------------------------------------+-----------+
@@ -48,12 +48,14 @@ pub enum HudRegion {
     RightMenus,
     /// Right column, from the bottom: the target and party panels.
     RightColumn,
+    /// Right column, centred on its height: the alliance windows.
+    RightMiddle,
     /// Middle of the window: dialogs and prompts.
     Centre,
 }
 
 impl HudRegion {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Window,
         Self::TopBar,
         Self::StatusIcons,
@@ -62,6 +64,7 @@ impl HudRegion {
         Self::AboveChat,
         Self::RightMenus,
         Self::RightColumn,
+        Self::RightMiddle,
         Self::Centre,
     ];
 
@@ -141,6 +144,13 @@ impl HudRegion {
                 align_self: AlignSelf::End,
                 flex_direction: FlexDirection::Column,
                 row_gap: space::PANEL_COLUMN_GAP.val(),
+                ..cell(2, 2)
+            },
+            Self::RightMiddle => Node {
+                align_self: AlignSelf::Center,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                row_gap: space::GUTTER.val(),
                 ..cell(2, 2)
             },
             Self::Centre => Node {

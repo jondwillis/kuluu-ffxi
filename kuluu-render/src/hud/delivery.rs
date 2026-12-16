@@ -1236,7 +1236,6 @@ const COMMITTED_NAME: Color = Color::srgb(207.0 / 255.0, 191.0 / 255.0, 0.0);
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn update_delivery_screen(
     state: Res<SceneState>,
-    frame_settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     screen: Res<DeliveryScreenState>,
     inv: Res<DeliveryInventory>,
     dat_root: Res<ItemDatRoot>,
@@ -1471,7 +1470,7 @@ pub(crate) fn update_delivery_screen(
         // rests on the panel chrome's edge.
         let flat_edge = match (focused, tag.0) {
             (true, _) => theme::CURSOR,
-            (false, FrameId::SpinnerBox) => crate::hud::chrome::panel_edge(&frame_settings),
+            (false, FrameId::SpinnerBox) => crate::hud::chrome::PANEL_EDGE,
             (false, _) => theme::CELL_EDGE,
         };
         let (edge, fill) = match tag.0 {

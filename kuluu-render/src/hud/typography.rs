@@ -100,7 +100,6 @@ fn apply_role_fonts(
     ),
     page: Option<Res<status_panel::StatusPageOpen>>,
     labels: Query<(Entity, Has<menu_help_bar::MenuHelpCounter>), ItalicLabels>,
-    names: Query<Entity, With<party_frame::PartyMemberName>>,
     rows: Query<(Entity, &party_frame::RefRowText)>,
     equipment: Query<(Entity, &equipment_screen::EquipText)>,
     job_cells: Query<
@@ -161,9 +160,6 @@ fn apply_role_fonts(
         FontSource::Handle(owned(super::FontRole::Title).unwrap_or_else(|| menu.0.clone()));
     for entity in &menu_labels {
         select(entity, &menu_face, false);
-    }
-    for entity in &names {
-        select(entity, &named, false);
     }
     for (entity, role) in &rows {
         use party_frame::RefRowText;
@@ -256,14 +252,6 @@ mod tests {
                         ChildOf(parent),
                     ))
                     .id();
-                let name = app
-                    .world_mut()
-                    .spawn((
-                        party_frame::PartyMemberName,
-                        Text::new("Readability"),
-                        TextFont::from_font_size(11.0),
-                    ))
-                    .id();
                 let reference_name = app
                     .world_mut()
                     .spawn((
@@ -292,7 +280,6 @@ mod tests {
                 };
                 assert_eq!(font(&app, title), title_source);
                 assert_eq!(font(&app, stroke), title_source);
-                assert_eq!(font(&app, name), name_source);
                 assert_eq!(font(&app, reference_name), name_source);
                 assert_eq!(font(&app, body), regular(&app));
                 assert_eq!(

@@ -213,9 +213,6 @@ pub struct HudPanels {
     /// Rolling panel-position capture to panelpositions.txt. Runtime-only,
     /// default off so the game does not spam a log unasked. No persist.
     pub position_log: bool,
-    /// Party-frame UI Settings panel (Debug menu): layout overrides, bar
-    /// toggles, distance readouts, scale. Runtime-only, no persist.
-    pub ui_settings: bool,
     /// Debug weather gate (Debug menu Weather row): when true, suppresses the
     /// active-weather modifier (ambient tint/brightness, sun mul, lightning)
     /// and precipitation particles so scene-graphic errors can be isolated.
@@ -596,7 +593,6 @@ mod tests {
             ("startup", "spawn_target_panel"),
             ("update", "update_target_panel_system"),
             ("update", "update_target_lock_art_system"),
-            ("update", "pulse_engaged_badge_color_system"),
             ("startup", "fill_compass_clock_cluster"),
             ("update", "update_compass"),
             ("update", "update_vana_clock"),

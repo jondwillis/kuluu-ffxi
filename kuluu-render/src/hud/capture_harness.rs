@@ -12,9 +12,6 @@
 //! ```
 //!
 //! `HUD_CAPTURE_SIZE=WxH` changes the viewport (default 1280x720).
-//! `HUD_CAPTURE_PROFILE=enhanced` turns on Target details, the XIUI L1
-//! Party A layout, and box chrome, to verify the enhanced selections
-//! separately.
 //! `HUD_CAPTURE_SCALE=F` emulates display scale factor F: the image is F
 //! times larger and UiScale is F, so layout and text rasterize as on a
 //! scale-F display. (An image target scale factor other than 1 renders black
@@ -101,9 +98,6 @@ fn reference_content() -> bool {
     std::env::var("HUD_CAPTURE_CONTENT").as_deref() == Ok("refb")
 }
 
-fn enhanced_profile() -> bool {
-    std::env::var("HUD_CAPTURE_PROFILE").as_deref() == Ok("enhanced")
-}
 const SELF_ID: u32 = 5;
 const TARGET_ID: u32 = 17_000_100;
 
@@ -467,16 +461,6 @@ fn capture_reference_scenarios() {
         snapshot: snapshot(),
         ..default()
     };
-    let party_settings = if enhanced_profile() {
-        party_frame::PartyFrameSettings {
-            show_target_details: true,
-            layout_a: 1,
-            box_chrome: true,
-            ..default()
-        }
-    } else {
-        default()
-    };
     App::new()
         .add_plugins(
             DefaultPlugins
@@ -501,7 +485,7 @@ fn capture_reference_scenarios() {
         .init_resource::<crate::ui_font::UiFont>()
         .add_systems(Startup, crate::ui_font::load_ui_font)
         .add_systems(Update, crate::ui_font::apply_ui_font)
-        .insert_resource(party_settings)
+        .init_resource::<party_frame::PartyFrameSettings>()
         .init_resource::<crate::hud::chrome::ScanlineTexture>()
         .init_resource::<chat_panel::ActiveChatTab>()
         .init_resource::<chat_panel::ChatScroll>()
@@ -543,7 +527,6 @@ fn capture_reference_scenarios() {
                 drive,
                 export_geometry,
                 party_frame::update_party_frame_system,
-                party_frame::update_party_dist_text_system,
                 target_panel::update_target_panel_system,
                 chat_panel::update_chat_panel,
                 chat_input::update_chat_input,

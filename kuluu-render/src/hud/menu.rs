@@ -398,7 +398,6 @@ pub const DEBUG_STAIR_STATUS: &str = "Show Stair Status";
 pub const DEBUG_GRAPHICS_DEBUG: &str = "Graphics Debug";
 pub const DEBUG_POSITION_LOG: &str = "Panel Pos Log";
 pub const DEBUG_NAMEPLATES: &str = "Nameplate Debug";
-pub const DEBUG_UI_SETTINGS: &str = "UI Settings";
 
 /// Retail+ section (dev-only Debug menu): a separator row, the section label,
 /// then the DLSS On/Off toggle plus — in enhanced builds only — Mob HP Under /
@@ -412,9 +411,6 @@ pub const RETAIL_DLSS_MENU: &str = "DLSS On/Off";
 /// Gates the mob/pet HP readout on nameplates (billboard bar + pct suffix;
 /// default off). The row exists only with `enhanced-mob-hp-under`.
 pub const RETAIL_MOB_HP_UNDER: &str = "Mob HP Under";
-/// Gates the party-frame Job column (unverified lead: the reference shows none; default off). The row
-/// exists only with `enhanced-job-display`.
-pub const RETAIL_JOB_DISPLAY: &str = "Job Display";
 /// Debug dev row: [on] = the player character takes knockback displacement
 /// (the reference behavior, the default); off drops the travel only — flinch,
 /// facing and the movement lock still play. The row exists only with
@@ -448,14 +444,11 @@ const DEBUG_ENTRIES: &[&str] = &[
     DEBUG_GRAPHICS_DEBUG,
     DEBUG_POSITION_LOG,
     DEBUG_NAMEPLATES,
-    DEBUG_UI_SETTINGS,
     DEBUG_RETAIL_SEPARATOR,
     DEBUG_RETAIL_LABEL,
     RETAIL_DLSS_MENU,
     #[cfg(feature = "enhanced-mob-hp-under")]
     RETAIL_MOB_HP_UNDER,
-    #[cfg(feature = "enhanced-job-display")]
-    RETAIL_JOB_DISPLAY,
     #[cfg(feature = "enhanced-ignore-knockback-self")]
     RETAIL_KNOCKBACK,
     RETAIL_CAMERA_LEASH,
@@ -2292,13 +2285,6 @@ fn format_row_body(
                         if settings.mob_hp_under { "on" } else { "off" }
                     );
                 }
-                #[cfg(feature = "enhanced-job-display")]
-                if label == RETAIL_JOB_DISPLAY {
-                    return format!(
-                        "{label:<14}[{}]",
-                        if settings.job_display { "on" } else { "off" }
-                    );
-                }
                 #[cfg(feature = "enhanced-ignore-knockback-self")]
                 if label == RETAIL_KNOCKBACK {
                     return format!(
@@ -2358,7 +2344,6 @@ pub fn debug_panel_state(
         DEBUG_GRAPHICS_DEBUG => panels.graphics_debug,
         DEBUG_POSITION_LOG => panels.position_log,
         DEBUG_NAMEPLATES => panels.nameplate_debug,
-        DEBUG_UI_SETTINGS => panels.ui_settings,
         _ => false,
     }
 }
