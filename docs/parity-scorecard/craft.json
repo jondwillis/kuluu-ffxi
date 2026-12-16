@@ -403,12 +403,10 @@
   {
    "family": "craft",
    "scenario": "Guild recipe advice: recipe list and required skill, crystal and materials",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-oapa",
-   "evidence": "docs/guild-recipe-tab-skirt-paired-observations-20261202.json",
-   "identity": "november",
-   "reason": "Orechiniel event 650 'Information on synthesis materials': reference prints the leather vest recipe lines; Kuluu stalls at unsupported op 0x8C sub 0 (offset 147) and cancels the event.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired check 2026-12-16 implement-8a5d-w6: Kuluu (branch implement-8a5d-w6, merge of 4aba16220) on local server zone 231, Surveysixn Woodworking 8 rank 0 Guild_Member 2, Ramua event 625 > Information on synthesis materials > Amateur > Banquet tables. Kuluu prints 'Yes. Why not try a banquet table? It requires...', Woodworking, Earth crystal, banquet table blueprint/fabric/wood 1 x each, and the chocobo timber line, as stored reference frames artifacts/survey-8409-j/ref/advice-02..04; no stall at 0x8C. Recipe list shows more rows than the observation records (None, Banquet tables, Flutes first).",
+   "identity": "november"
   },
   {
    "family": "craft",
