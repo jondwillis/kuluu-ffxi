@@ -76,7 +76,7 @@
    "family": "pets",
    "scenario": "GEO luopan: own luopan pet gauge (name and HP bar beside the party box)",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.22.3",
+   "bead": "kuluu-next-f6s0.22.20",
    "evidence": "artifacts/parity-survey-61fc/w11/pairs/geo03.png, artifacts/parity-survey-61fc/w4/pairs/g6.png and g7.png",
    "identity": "november",
    "reason_class": "needs-fix",
