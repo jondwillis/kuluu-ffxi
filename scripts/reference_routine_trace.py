@@ -9,7 +9,7 @@ When a routine is first seen, the listener lists the command offsets whose opcod
 trace can name the frame at which the routine's command pointer first reached or passed the damage
 callback. It uses only xi.memory reads, xi.events and xi.game entity reads.
 
-  reference_routine_trace.py --port 54301 install
+  reference_routine_trace.py --port 54301 install [--per-frame]
   reference_routine_trace.py --port 54301 read --out trace.jsonl   # drains the ring, appends
   reference_routine_trace.py --port 54301 remove
 """
@@ -24,7 +24,7 @@ from reference_particle_census import lookup_pin  # noqa: E402
 from reference_readback import read_stamp_commit  # noqa: E402
 
 NAME = "kuluu_routine_trace"
-MAX_RING = 6000
+MAX_RING = 24000
 
 INSTALL = r"""
 local T = rawget(_G, '@NAME@')
@@ -51,6 +51,13 @@ end
 T.h0 = xi.events.on('packet_in', function(e)
   if e.id == 0x028 then push({ f = T.frame, ev = 'pkt28', size = e.size }) end
 end, '@NAME@.pkt')
+if @PER_FRAME@ == 1 then
+  T.h2 = xi.events.on('text_in', function(e)
+    if e.blocked then return end
+    local txt = tostring(e.modified or e.data or '')
+    push({ f = T.frame, ev = 'text', mode = e.mode_modified or e.mode, text = string.sub(txt, 1, 48) })
+  end, '@NAME@.txt')
+end
 T.h1 = xi.events.on('frame', function()
   T.frame = T.frame + 1
   local mgr = rd(@TASKS@)
@@ -89,9 +96,10 @@ T.h1 = xi.events.on('frame', function()
           pos = pos + len * 4
           guard = guard + 1
         end
-        s = { step = -2, op = -2 }
+        local nm = name_at(res + @NODE_NAME@)
+        s = { step = -2, op = -2, id = nm }
         T.seen[task] = s
-        push({ f = T.frame, ev = 'new', task = task, id = name_at(res + @NODE_NAME@), dir = dir,
+        push({ f = T.frame, ev = 'new', task = task, id = nm, dir = dir,
                caster = rd(rd(actor + @ACTOR_RECORD@) + @RECORD_SID@),
                target = rd(rd(tgt + @ACTOR_RECORD@) + @RECORD_SID@),
                cb = offs, step = step, el = m.read_float(task + @R_ELAPSED@) })
@@ -101,6 +109,10 @@ T.h1 = xi.events.on('frame', function()
                el = m.read_float(task + @R_ELAPSED@), wait = m.read_float(task + @R_WAIT@) })
         s.step = step
         s.op = op
+      end
+      if @PER_FRAME@ == 1 and (string.sub(s.id, 1, 3) == 'ati' or s.id == 'dada') then
+        push({ f = T.frame, ev = 'el', task = task, id = s.id, step = step,
+               el = m.read_float(task + @R_ELAPSED@) })
       end
     end
     n = n + 1
@@ -116,6 +128,7 @@ end, '@NAME@.frame')
 T.remove = function()
   pcall(xi.events.off, 'packet_in', '@NAME@.pkt')
   pcall(xi.events.off, 'frame', '@NAME@.frame')
+  pcall(xi.events.off, 'text_in', '@NAME@.txt')
   _G.@NAME@ = nil
 end
 return { installed = true }
@@ -132,8 +145,9 @@ return out
 REMOVE = "local T = rawget(_G, '@NAME@') if T then T.remove() end return { removed = T ~= nil }"
 
 
-def install_code(pin):
+def install_code(pin, per_frame=False):
     subs = {
+        "@PER_FRAME@": "1" if per_frame else "0",
         "@NAME@": NAME,
         "@MAX_RING@": str(MAX_RING),
         "@TASKS@": str(pin["task_manager"]),
@@ -165,7 +179,9 @@ def main(argv=None):
     ap.add_argument("--port", type=int, required=True)
     ap.add_argument("--game-build", default="30261102_0")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("install")
+    p = sub.add_parser("install")
+    p.add_argument("--per-frame", action="store_true",
+                   help="also log each frame's elapsed for every ati? routine and dada ('el' records) and each chat line ('text' records)")
     p = sub.add_parser("read")
     p.add_argument("--out", required=True, help="append records as JSON lines")
     sub.add_parser("remove")
@@ -173,7 +189,7 @@ def main(argv=None):
     ctl = Control(args.port)
     if args.cmd == "install":
         pin = lookup_pin(read_stamp_commit(None, args.port), args.game_build)
-        print(json.dumps(ctl.lua(install_code(pin))))
+        print(json.dumps(ctl.lua(install_code(pin, args.per_frame))))
     elif args.cmd == "read":
         doc = ctl.lua(READ.replace("@NAME@", NAME))
         recs = doc.get("records") or []
