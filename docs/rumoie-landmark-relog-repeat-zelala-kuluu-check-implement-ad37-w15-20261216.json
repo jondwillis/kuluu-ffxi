@@ -1,0 +1,34 @@
+{
+ "actor": "implement-ad37-w15",
+ "date": "2026-12-16",
+ "beads": ["kuluu-next-rvly.29", "kuluu-next-f6s0.18.52"],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline menu profile, isolated runtime, Kuluu build of main with 703912dec",
+  "character": "Shadenative (charid 8), restored by UPDATE after the trial"
+ },
+ "reference_frames": ["artifacts/survey-8409-n/ref/p01-relog-mk.png", "artifacts/survey-8409-n/ref/p05-return-mk.png"],
+ "checks": [
+  {
+   "scenario": "Relog with the same profile; Map > Markers in zones 230, 231 and 232",
+   "kuluu": "Zone 230 lists only Home in slot 1 and draws the landmark dots. Zones 231 and 232 list no markers (Home belongs to 230) and draw dots for their landmarks.",
+   "frames": "build/implement-ad37-w15/shots/y1, z2, z3",
+   "result": "matched"
+  },
+  {
+   "scenario": "Second Rumoie tour in the same session",
+   "kuluu": "markers.json chars keeps {230: Home slot 0}. Landmarks hold 5 (230), 5 (231) and 2 (232) entries with no duplicates. The Southern Markers list shows only Home.",
+   "frames": "build/implement-ad37-w15/shots/r1-r3",
+   "result": "matched"
+  },
+  {
+   "scenario": "Zelala 'Mark me up!' in Windurst Waters (zone 238)",
+   "kuluu": "Full dialogue ran through Waters, Woods and Heavens Tower narration to the end. Input mode stayed dialog, then returned to world. No map window opened and no marker list was drawn. The log shows no map event.",
+   "frames": "build/implement-ad37-w15/shots/zl4, zl9",
+   "result": "different, unchanged by 703912dec",
+   "cause": "ffxi-event/src/opcode_meta.rs lists 0xB9 with size 8, but ffxi-event/src/vm.rs has no OP constant or arm for it. The VM skips it by size, so no EventCue::MapOpen or MapMarker is pushed and event_map_sync_system never receives a ViewerEvent. Opcodes 0x89, 0x8B and 0xC8 already map to cues. The survey calls the script opcode 0xB9, so confirm that the Zelala script uses it before adding an arm."
+  }
+ ],
+ "note": "Landmark labels in the second tour carry spaces (Melody Minstrel), unlike the first tour (MelodyMinstrel). This follows a main change to localized labels."
+}
