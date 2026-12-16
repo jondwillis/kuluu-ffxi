@@ -82,7 +82,7 @@
    "family": "content",
    "scenario": "Level cap and support job restriction line colour",
    "status": "different",
-   "bead": "kuluu-next-ynvc",
+   "bead": "kuluu-next-vxne.63",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png",
    "reason_class": "needs-fix",
    "reason": "Reference pink-red (mode 123); Kuluu yellow.",
