@@ -1,0 +1,195 @@
+{
+  "scope": {
+    "bead": "kuluu-next-f6s0.18.84",
+    "title": "Qualify MAPLOAD fault paths: null lookup, actor/model absence, reset with scene active, nonzero context word",
+    "date": "2026-12-16",
+    "actor": "implement-ad37-w10 (reference-researcher)",
+    "statement": "Fault and edge paths of MAPLOAD opcodes 0x34 and 0x35 in the zone 31 !cs 15 event. Sibling of docs/mapload-live-provider-observations-20261215.json, which records the normal path. Each case is labelled observed live, static, or not reached. Forced cases are adapter-completeness evidence only: no unmodified route reaches them."
+  },
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "2026-11-02",
+    "profile": "baseline",
+    "private_build": "clone of reference/xi-on-anything at the pin, plus the 13 call-through wraps and the mapload_trace host addon of the 20261215 record, extended with a fault-injection control file (FFXI_MAPLOAD_FAULT)",
+    "private_patch_sha256": "0e52b000d31e423b18553b05ce5805030b71f9920ae288bd8e23fe1390e1385c",
+    "app_executable_sha256": "5ffa9fd16cd1e52fa80b065d3ec06e492454bffab384ffc54c56bf2fe4311d1b",
+    "host64_sha256": "f84dc5ba1882017959bb778f5b4c272930629231df00ee564e9983b7431a4ebc",
+    "game_install": "build/game-installs/30261102_0"
+  },
+  "scenario": {
+    "server": "local LSB slot 0, lazy mode, ports 57431,57430,57001; synthetic packets injected with the GM command !inject synthetic/<file>.bin",
+    "character": "Surveyref (GM level 5), leased account svref1111",
+    "zone": "31 Monarch Linn",
+    "steps": [
+      "Launch the private build with run-reference.py --timing --accept-agreement, control port 54373",
+      "Arm a fault through the control file, then send !cs 15 and press Enter through the dialogue until the target MAPLOAD runs",
+      "Run A: unresolved-id null on scene key 134 (selector 34, the second MAPLOAD of the event)",
+      "Run B1: silent null on scene key 134; B2: second !cs 15, then inject the event's own s2c 0x032 while the key-106 scene is active; B3: force the context word nonzero before pass 3 of the selector-34 0x34",
+      "Run C: fresh login, !cs 15, force the context word nonzero before pass 3 of the event-end 0x35 (selector 31)"
+    ],
+    "timing": "--timing frame pacing; frame numbers below are trace frame counters of each run"
+  },
+  "instrumentation": {
+    "method": "Call-through wraps log entry and exit of the MAPLOAD handler, scene start, resource lookup, '@ini' child lookup, scene-script instance create and destroy, scene teardown and event reset. A control file is re-read every 15 frames; a new generation re-arms the hooks.",
+    "loggers": {
+      "nullkey": "Replace the requested resource id with an unresolvable id so the original lookup takes its own unresolved-id path and returns null",
+      "nullsilent": "Return null from the lookup without calling it, modelling a read or parse failure that makes no error report",
+      "forcectx": "Write 1 to the existing-context word at handler entry when the counter is 300 (pass 3)"
+    },
+    "packet_tap": "scripts/reference_packet_tap.py --payload on the client port; confirmed the injected 0x032 reached the client"
+  },
+  "observations": {
+    "case_1_null_lookup": {
+      "label": "observed live (two variants) and static",
+      "inputs": "!cs 15, second MAPLOAD 0x34 with selector 34, scene resource key 134 forced to a null lookup result",
+      "static": [
+        "The handler has no error check on the scene start result.",
+        "With a null primary resource, the map load stores the null entry, skips the reference and registration steps, and still runs its map setup.",
+        "The scene manager's container setter stores null and returns early. The '@ini' child lookup on a null container creates no scene-script instance.",
+        "An unresolved id (negative size query) makes the DAT service raise error report 2003. A read failure or a parse failure frees the buffer and returns null with no report of its own."
+      ],
+      "pass_count_and_counter": "Unchanged in both variants: 3 passes on consecutive updates, counter 0 -> 1 -> 300 -> 0, pass-abort flag set on each pass, pc advances 3 bytes (script offset 0x266 -> 0x269) after pass 3 only",
+      "pass_3_order": "destroy the previous scene-script instance (key 106 scene), teardown, scene start selector 34, a second start step that runs teardown again, lookup 134 -> null, lookup of the auxiliary resource misses, '@ini' child lookup with a null container (no create), handler leaves with counter 0",
+      "variant_unresolved_id": {
+        "run": "A, frames 6469-6471",
+        "on_screen": "Black scene with the modal 'Error code: FFXI-2003 / Failed to read data.'",
+        "after": "The event VM stalls: no scene-script instance, no further opcodes. The client exited cleanly (game start returned 0) about 21 s (642 frames) after the modal.",
+        "cleanup": "Instance destroy and teardown ran before the lookup, as on the normal path. Nothing was created after the null."
+      },
+      "variant_silent": {
+        "run": "B1",
+        "on_screen": "Flat dark-gray clear colour: no map geometry and no actors. Dialogue text and HUD stay; the event continues normally.",
+        "recovery": "The next MAPLOAD (selector 540, key 640, frame 4859) destroyed no instance because none existed, ran teardown and start, loaded key 640, and drew the full scene again. The event-end 0x35 (selector 31, frame 6592, pc 0x995 -> 0x998) ran normally; the compass returned on a black screen with the chat log."
+      }
+    },
+    "case_2_actor_or_model_absence": {
+      "label": "static; live pass-1 run without forced absence",
+      "static": [
+        "Pass 1 walks the whole actor table (2304 entries), skips empty entries and calls the per-actor preparation service on each present actor.",
+        "That service only releases event-scoped attachments, each gated by an actor flag bit: an effect attachment (it first sends model action 7, 8 or 9 by mode), 10 per-slot attachments, three single attachments, and an event-owned model object (optional model action 3, then destroy, null, and state byte 1 or 2 -> 3).",
+        "It always clears one halfword and updates a packed 4-bit state field.",
+        "It loads nothing, waits on nothing and does not check model readiness. The model is read only when an attachment flag is set, so an actor without a loaded model and without flags changes nothing.",
+        "Pass 3 preparation is global, not per actor: graphics reset, scene manager creation when absent, a fixed scene object recreated, camera and scene globals reset."
+      ],
+      "pass_count_and_counter": "The counter step, yield and pass abort are unconditional, so actor or model absence does not change pass count, counter values or timing.",
+      "live": "Run A pass 1 destroyed tracked effect instances (the attachment release path) and kept the normal pass timing.",
+      "not_reached": "A missing actor or missing model during an event-owned attachment was not forced live: no hook exists for it and the static path shows no wait or error branch to observe."
+    },
+    "case_3_reset_with_scene_active": {
+      "label": "observed live: refused",
+      "inputs": "Run B2: second !cs 15. Reset at frame 7274 (counter 0, context word 0). First MAPLOAD at frames 7287-7289 started key 106; pc 0x0004. While the key-106 scene was active at the first dialogue, the captured 0x032 of the same event was injected.",
+      "result": "The client printed chat mode 191 'Another event was called while current event was running.' No reset, no MAPLOAD, no instance destroy and no teardown followed. The running event continued.",
+      "static": "The event-start routine checks an event-active byte. When it is set, it prints message 0x81 (mode 191) and returns without reset. Otherwise it records the event fields, sets the byte and calls reset. Two other event-start variants begin with the same guard; a fourth reset caller was not traced.",
+      "conclusion": "A reset with a scene active is not reachable through a server event start while an event runs. Two stores clear the byte; their callers were not traced.",
+      "kuluu_check": {
+        "label": "observed live, paired with the reference half above",
+        "commit": "3365f271a",
+        "build": "target/debug/kuluu, --features native-window",
+        "executable_sha256": "2e809f7fb2debaabeea0b441038a5e0715528f9107fb509c27ee8138df47afcd",
+        "scenario": "local LSB slot 0 (lazy, --why inject), Kuluu ports 57431,57430,57001,57002; Shadenative (charid 8, account jwnat1102) via run-client.py --menu-profile baseline --timing; !zone 31, then !cs 15",
+        "injected_packet": "the same s2c 0x032 as the reference run with the actor id field set to charid 8 (unique_no=8, act_index=1024, event 15)",
+        "times_utc_2026_12_16": {
+          "cutscene_session_opened": "03:19:25.848",
+          "map_load_pass_counter_0_pc_1": "03:19:31.914",
+          "event_scene_start_map_6_file_106": "03:19:31.966",
+          "inject_0x032_received": "03:19:43.248",
+          "event_scene_start_map_34_file_134": "03:20:16.868",
+          "event_scene_start_map_540_file_640": "03:20:52.204",
+          "event_scene_start_map_31_file_131_keep": "03:21:40.539",
+          "event_step_outcome_ended": "03:23:47.910"
+        },
+        "result": [
+          "The chat log shows 'Another event was called while current event was running.' between the event's dialogue lines (frame k1-after-inject). The client log has no text line for it.",
+          "No new event started: one 'cutscene session opened' line in the whole run, and one 'map load pass op=0x34 counter=0 exec_pointer=1' line (the original first MAPLOAD).",
+          "The running event continued on the same task (unique_no=8, event 15) with scene file 106 active, then ran its later MAPLOADs (134, 640, 131 keep) and ended after Enter presses and one Escape; the compass returned (frame k2-end)."
+        ],
+        "comparison": "matched: same refusal text and chat placement, no reset, no new event, running event and scene continue to a normal end. Scene drawing of file 106 differs (Kuluu shows the player on a sky background) but belongs to scene-rendering rows, not this one.",
+        "frames": [
+          "build/implement-ad37-w10/fault/k0-scene106_kuluu.png",
+          "build/implement-ad37-w10/fault/k1-after-inject_kuluu.png",
+          "build/implement-ad37-w10/fault/k2-end_kuluu.png"
+        ],
+        "log": "build/implement-ad37-w10/fault/kuluu-c3.log (binary bytes; use grep -a)",
+        "cleanup": "stop_client.py --key-drive 61237 (PID exit confirmed); local slot 0 lock released; account:jwnat1102 released; host reservation released; injected packet files removed"
+      }
+    },
+    "case_4_nonzero_context_word": {
+      "label": "static (unreachable) plus forced live runs (adapter-completeness evidence only)",
+      "static": "The prior q1 finding stands: every store to the word writes zero, so no unmodified route reaches the branch. 0x34 pass 1 clears the word; 0x35 pass 1 does not.",
+      "forced_0x34": {
+        "run": "B3, frame 11435, selector 34, pc 0x266",
+        "result": "Pass 3 with the word forced to 1: counter 300 -> 0, teardown only (it destroyed the active key-106 scene-script instance), no scene start, no lookup, pass-abort flag not set, word cleared, pc +3 to 0x269, yield set.",
+        "after": "The reference process ended abruptly within the next frame (exit status 138, a bus error) with no error dialog. Probably later opcodes use the torn-down scene; this is forced, unreachable state."
+      },
+      "forced_0x35": {
+        "run": "C, frame 4722, selector 31, pc 0x995",
+        "result": "Pass 3 with the word forced to 1: counter 300 -> 0, no teardown, no scene start, pass-abort flag not set, word cleared, pc +3 to 0x998, yield set. The event continued (a scene-script instance was created on the same frame) and ended normally.",
+        "on_screen": "Black screen with the dialogue log; after the event the compass returned. Same as the normal event end."
+      }
+    },
+    "kuluu_comparison": [
+      {
+        "case": "1 unresolved-id null",
+        "kuluu": "ffxi-event map_load.rs emits a SceneMapLoad cue and advances; no FFXI-2003 modal or client exit for a missing scene resource is established.",
+        "reason_class": "undecided",
+        "note": "Reached only with a damaged or missing DAT. Decide whether Kuluu shows the FFXI-2003 'Failed to read data.' error."
+      },
+      {
+        "case": "1 silent null",
+        "kuluu": "Pass count, counter and pc advance match. Scene drawing on a missing resource is not established.",
+        "reason_class": "undecided",
+        "note": "Reference draws only the clear colour and lets the event continue until the next MAPLOAD recovers."
+      },
+      {
+        "case": "2 actor or model absence",
+        "kuluu": "Kuluu runs no actor preparation work in passes 1 and 3; pass timing matches.",
+        "reason_class": "needs-fix",
+        "note": "The preparation work is now qualified: release of event-scoped actor attachments in pass 1, global scene and camera reset in pass 3. The map_load.rs comment that calls it unqualified is out of date. Absence does not change timing."
+      },
+      {
+        "case": "3 reset with scene active",
+        "kuluu": "kuluu-session refuses the trigger with the same mode-191 text; paired live check matched (case_3 kuluu_check).",
+        "reason_class": "none: matches the observation",
+        "note": "Paired comparison on 2026-12-16: matched."
+      },
+      {
+        "case": "4 nonzero context word",
+        "kuluu": "Kuluu keeps no context word.",
+        "reason_class": "intentional (reference-defect not applicable; unreachable branch)",
+        "note": "The forced runs confirm the branch shape only. No change is needed while the word has no nonzero writer."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact": "none published",
+    "files": [
+      "build/implement-ad37-w10/fault/fault-trace.patch (private patch, sha256 above)",
+      "build/implement-ad37-w10/fault/trace-runA.log, ref1-runA.log",
+      "build/implement-ad37-w10/fault/trace-runB.log, ref2-runB.log",
+      "build/implement-ad37-w10/fault/trace-runC.log, ref3.log",
+      "build/implement-ad37-w10/fault/tapA1.json, tapB1.json, tapC.json",
+      "build/implement-9e1d-w11/notes-addresses.md (private guest addresses stay in build/)"
+    ],
+    "frames": [
+      "build/implement-ad37-w10/fault/a1-after-null.png (FFXI-2003 modal)",
+      "build/implement-ad37-w10/fault/b1-null134.png, b1b-null134-later.png (silent null, clear colour)",
+      "build/implement-ad37-w10/fault/b2-after640.png (recovered at key 640)",
+      "build/implement-ad37-w10/fault/b3-end.png (normal event end)",
+      "build/implement-ad37-w10/fault/c0-scene106.png, c1-after-inject.png (overlap refusal)",
+      "build/implement-ad37-w10/fault/d1-forced35.png, d2-forced35-end.png (forced 0x35)"
+    ]
+  },
+  "cleanup": {
+    "reference": "run A exited by itself; run B ended with exit status 138 after the forced 0x34; run C stopped with stop_client.py --reference-port 54373, PID exit confirmed",
+    "local_server": "slot 0 lock released, server removed; injected packet file removed from the packets directory",
+    "fixture": "no DB row changed except GM zone moves on the ephemeral local server",
+    "leases": "build:/Volumes/Kuluu/src/xi-ref-mapload, reference-port:54373 and account:svref1111 released; host reservation released",
+    "private_build": "the mapload_trace addon edit in /Volumes/Kuluu/src/xi-ref-mapload stays uncommitted; the original addon is saved as build/implement-ad37-w10/fault/mapload_trace.c.orig"
+  },
+  "remaining": [
+    "Whether the FFXI-2003 modal closes the client on its own timeout or on the OK key is not settled.",
+    "The exact fault behind the bus error after a forced 0x34 is not identified; it needs no Kuluu work while the branch is unreachable.",
+    "A missing model during an event-owned attachment release was not forced live.",
+    "Kuluu scene drawing for a missing scene resource needs a decision (case 1 rows are undecided)."
+  ]
+}
