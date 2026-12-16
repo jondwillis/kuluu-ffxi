@@ -232,7 +232,13 @@ type WindowFilter = (
     Without<CardLine>,
 );
 type NameFilter = (Without<CardLine>, Without<ListCount>);
-type CountFilter = (With<ListCount>, Without<CardLine>, Without<ListName>);
+type CountFilter = (
+    With<ListCount>,
+    Without<CardLine>,
+    Without<ListName>,
+    Without<MogLayoutListWindow>,
+    Without<MogLayoutDetailCard>,
+);
 
 /// The list's parts.
 #[derive(SystemParam)]
@@ -409,6 +415,14 @@ pub(super) fn update_layout_list(
 mod tests {
     use super::*;
     use kuluu_snapshot::{ContainerView, InventoryItem};
+
+    /// Bevy refuses a system whose queries could reach one component twice.
+    #[test]
+    fn the_update_system_has_disjoint_queries() {
+        let mut world = World::new();
+        let mut system = IntoSystem::into_system(update_layout_list);
+        system.initialize(&mut world);
+    }
 
     /// The list and its card take the compass and clock's place while shown.
     #[test]
