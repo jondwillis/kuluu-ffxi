@@ -170,6 +170,86 @@
         "k-aF-afterok.png"
       ],
       "verdict": "matched"
+    },
+    {
+      "id": "S10-214",
+      "path": "select",
+      "code": 214,
+      "build": "build/implement-ad37/fix2/kuluu (4996a381f)",
+      "profile": "baseline",
+      "inputs": "title menu Enter, down to slot Refused, Enter, confirm Enter, OK Enter",
+      "kuluu": {
+        "box": "Error code: FFXI-3214 / Expansion pack area not registered.",
+        "buttons": [
+          "OK"
+        ],
+        "after_ok": "title menu, Select Character focused"
+      },
+      "reference": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json S10",
+      "frames": [
+        "k-S214-box.png",
+        "k-S214-afterok.png"
+      ],
+      "verdict": "matched"
+    },
+    {
+      "id": "S11-214",
+      "path": "login",
+      "code": 214,
+      "build": "build/implement-ad37/fix2/kuluu (4996a381f)",
+      "profile": "baseline",
+      "inputs": "login form Enter on Log in",
+      "kuluu": {
+        "box": "Error code: FFXI-3214 / Expansion pack area not registered.",
+        "buttons": [
+          "OK"
+        ]
+      },
+      "reference": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json S11",
+      "frames": [
+        "k-L214-box.png"
+      ],
+      "verdict": "matched"
+    },
+    {
+      "id": "S10-215",
+      "path": "select",
+      "code": 215,
+      "build": "build/implement-ad37/fix2/kuluu (4996a381f)",
+      "profile": "baseline",
+      "inputs": "title menu Enter, down to slot Refused, Enter, confirm Enter, OK Enter",
+      "kuluu": {
+        "box": "Error code: FFXI-3215 / Expansion pack area not installed.",
+        "buttons": [
+          "OK"
+        ],
+        "after_ok": "title menu, Select Character focused"
+      },
+      "reference": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json S10",
+      "frames": [
+        "k-S215-box.png",
+        "k-S215-afterok.png"
+      ],
+      "verdict": "matched"
+    },
+    {
+      "id": "S11-215",
+      "path": "login",
+      "code": 215,
+      "build": "build/implement-ad37/fix2/kuluu (4996a381f)",
+      "profile": "baseline",
+      "inputs": "login form Enter on Log in",
+      "kuluu": {
+        "box": "Error code: FFXI-3215 / Expansion pack area not installed.",
+        "buttons": [
+          "OK"
+        ]
+      },
+      "reference": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json S11",
+      "frames": [
+        "k-L215-box.png"
+      ],
+      "verdict": "matched"
     }
   ],
   "fix_found": "Before 2ca6a87d3 the OK Enter of a select refusal also reached the title menu on its first frame and opened the roster."

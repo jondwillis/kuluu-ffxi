@@ -919,22 +919,20 @@
   {
    "family": "lobby",
    "scenario": "Lobby errors 3214 and 3215 at character select",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S10; frames s10-ref-err, s10d-ref-err, s10-kul-2, s10c-kul-2; provider log lp-s10b/lp-s10d; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json S10-214/215; frames artifacts/implement-ad37-lobby-20261215/k-S21*; reference docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows 'Error code: FFXI-3214 Expansion pack area not registered.' and 'FFXI-3215 ... not installed.' with one OK, then the title menu with Select Character highlighted. Kuluu waits on the data-port ack after 0x07, never reads the view 0x04 error, and after 20 s shows a 'server did not respond' box."
+   "reason": "2026-12-15 Kuluu check on 4996a381f (baseline, staged provider select_error 214 and 215): boxes 'Error code: FFXI-3214 / Expansion pack area not registered.' and 'FFXI-3215 / Expansion pack area not installed.' with one OK, as the reference. OK returns to the title menu with Select Character focused."
   },
   {
    "family": "lobby",
    "scenario": "Lobby errors 3214 and 3215 at login",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S11; frames s11a-ref-err, s11a-kul-1, s11b-ref-err, s11b-kul-1; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json S11-214/215; frames artifacts/implement-ad37-lobby-20261215/k-L21*; reference docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the FFXI-3214 and FFXI-3215 boxes with the ROM sentence and one OK. Kuluu shows 'server rejected the client version with loginErrors code 214 (unknown)'; the code names for table indexes 24 and 25 are missing. The after-OK exit is already scored intentional."
+   "reason": "2026-12-15 Kuluu check on 4996a381f (baseline, staged provider login_error 214 and 215): boxes 'Error code: FFXI-3214 / Expansion pack area not registered.' and 'FFXI-3215 / Expansion pack area not installed.' with one OK, as the reference. The after-OK destination is the intentional login-destination row."
   },
   {
    "family": "lobby",
