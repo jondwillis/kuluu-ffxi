@@ -3121,7 +3121,7 @@
    "identity": "november",
    "scenario": "Monster family Light Elemental: idle, approach and melee at matched camera (Qufim Island, 17293353, model 442)",
    "status": "matched",
-   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters."
+   "reason": "Same model, idle pose, approach motion and melee swing in both clients across 12 s of frames at 8 fps; mob placed 10 yalms ahead of both characters. Re-checked 2026-12-16 after the element ambient became the terrain ambient (kuluu-next-2ptj): same model and motion, body tone not worse (docs/particle-element-ambient-paired-implement-ad37-w29-20261216.json)."
   },
   {
    "family": "world-render",
