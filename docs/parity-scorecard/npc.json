@@ -265,11 +265,10 @@
   {
    "family": "npc",
    "scenario": "Regime reward lines colour (gil, tabs, EXP)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/r1.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference mode 131 reward lines cream/white; Kuluu yellow.",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w48: Kuluu target/debug/kuluu on main 543e690d5 plus the engage change, baseline minimal-ui, game 30261102_0, account jwnat1102 Shadenative (identity november), stored reference from the row's earlier evidence; GM !messagebasic injection; frame build/implement-ad37-w48/cap1_kuluu.png (chat_log modes 129, 131, 38 read from pair_drive state).",
+   "reason": "Gil and EXP lines draw cream-white in mode 131; tabs share the mode 131 mapping.",
    "identity": "november"
   },
   {

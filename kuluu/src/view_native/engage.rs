@@ -33,18 +33,25 @@ impl Rejection {
     /// The entry of the install's battle message table that words this
     /// refusal, as feedback for a typed `/attack`.
     pub fn feedback(self, target: &Entity) -> CommandFeedback {
-        let (index, target_name) = match self {
-            Rejection::TooFar => (basic_message::TOO_FAR_AWAY, target.name.clone()),
-            Rejection::Claimed => (basic_message::ALREADY_CLAIMED, None),
-        };
-        CommandFeedback::GameMessage {
-            resource: MessageResource::Basic,
-            index,
-            target_name,
-            number: None,
+        match self {
+            // The table entry carries no chat mode; the reference printed
+            // the line in mode 122.
+            Rejection::TooFar => CommandFeedback::GameMessageInMode {
+                log_mode: TOO_FAR_CHAT_MODE,
+                resource: MessageResource::Basic,
+                index: basic_message::TOO_FAR_AWAY,
+                target_name: Some(articled_name(target)),
+            },
+            Rejection::Claimed => CommandFeedback::game_message(
+                MessageResource::Basic,
+                basic_message::ALREADY_CLAIMED,
+            ),
         }
     }
 }
+
+/// The chat mode of the too-far-away line in the reference.
+const TOO_FAR_CHAT_MODE: u8 = 122;
 
 /// The reason the server would refuse an engage, or None when the client sees
 /// no reason to withhold the command. Range is checked first, mirroring the
@@ -63,6 +70,17 @@ pub fn rejection(
     claimed_by_other(target, self_char_id, party).then_some(Rejection::Claimed)
 }
 
+/// The target's name as the reference words it in a refusal: a monster or
+/// pet takes "The", a player or an NPC does not
+/// (docs/combat-world-nov-retrial-survey-131d-w450-20261208.json).
+fn articled_name(target: &Entity) -> String {
+    let name = target.name.as_deref().unwrap_or("your target");
+    match target.kind {
+        kuluu_snapshot::EntityKind::Mob | kuluu_snapshot::EntityKind::Pet => format!("The {name}"),
+        _ => name.to_owned(),
+    }
+}
+
 /// [`rejection`] worded for callers that print a plain line.
 pub fn rejection_line(
     target: &Entity,
@@ -71,10 +89,7 @@ pub fn rejection_line(
     party: &[PartyMember],
 ) -> Option<String> {
     Some(match rejection(target, self_pos, self_char_id, party)? {
-        Rejection::TooFar => format!(
-            "{} is too far away.",
-            target.name.as_deref().unwrap_or("your target")
-        ),
+        Rejection::TooFar => format!("{} is too far away.", articled_name(target)),
         Rejection::Claimed => "Cannot attack. Your target is already claimed.".into(),
     })
 }
@@ -169,7 +184,7 @@ mod tests {
             let t = mob(1, x, 0.0, z, 0);
             assert_eq!(
                 rejection_line(&t, HERE, Some(SELF), &[]),
-                Some("Mob 1 is too far away.".into()),
+                Some("The Mob 1 is too far away.".into()),
                 "dist {x}/{z}"
             );
         }
@@ -207,7 +222,7 @@ mod tests {
         let t = mob(1, 40.0, 0.0, 0.0, OTHER);
         assert_eq!(
             rejection_line(&t, HERE, Some(SELF), &[]),
-            Some("Mob 1 is too far away.".into())
+            Some("The Mob 1 is too far away.".into())
         );
     }
 

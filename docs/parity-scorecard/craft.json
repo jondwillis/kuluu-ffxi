@@ -256,11 +256,10 @@
   {
    "family": "craft",
    "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
-   "reason_class": "needs-fix",
-   "reason": "Order now matches: skill line before a success line (live, t3/n-1.png) and after a failure line (unit test a_failure_prints_before_a_later_line). Kuluu still draws the line bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w48: Kuluu target/debug/kuluu on main 543e690d5 plus the engage change, baseline minimal-ui, game 30261102_0, account jwnat1102 Shadenative (identity november), stored reference from the row's earlier evidence; GM !messagebasic injection; frame build/implement-ad37-w48/cap1_kuluu.png (chat_log modes 129, 131, 38 read from pair_drive state). Order and result line matched in the 2026-12-01 live synthesis trial named in the earlier evidence.",
+   "reason": "Skill line draws in mode 129 pale yellow with the lower-case skill name (same mode 129 injection check).",
    "identity": "november"
   },
   {
@@ -459,12 +458,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: skill level line uses the lower-case skill name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case fish-skill-level-line; artifacts/survey-8409-o/cases/setskill/chat.json",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w48: Kuluu target/debug/kuluu on main 543e690d5 plus the engage change, baseline minimal-ui, game 30261102_0, account jwnat1102 Shadenative (identity november), stored reference from the row's earlier evidence; GM !messagebasic injection; frame build/implement-ad37-w48/cap1_kuluu.png (chat_log modes 129, 131, 38 read from pair_drive state).",
    "identity": "november",
-   "reason": "Reference: \"Shadecheck's fishing skill reaches level 30.\" Kuluu: \"Shadenative's Fishing skill reaches level 30.\" (capitalised skill name). Same mechanism as ynvc's lower-case skill names.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu prints \"Shadenative's fishing skill reaches level 30.\" in mode 129, pale yellow."
   },
   {
    "family": "craft",
@@ -479,10 +477,9 @@
   {
    "family": "craft",
    "scenario": "Fishing skill-up line",
-   "status": "different",
-   "evidence": "artifacts/survey-c8a2/wr/ref/sk1.png; artifacts/survey-c8a2/wr/kuluu/sk1.png; artifacts/survey-c8a2/wr/ref/chat-excerpts.txt",
-   "reason": "Reference (message 38 sent by GM, mode 129): \"Surveysevr's fishing skill rises 0.1 points.\" with a lower-case skill name; Kuluu prints \"Fishing skill rises\" capitalised. A natural skill-up was not reached in 25 casts. Same fix as the skill-level line.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w48: Kuluu target/debug/kuluu on main 543e690d5 plus the engage change, baseline minimal-ui, game 30261102_0, account jwnat1102 Shadenative (identity november), stored reference from the row's earlier evidence; GM !messagebasic injection; frame build/implement-ad37-w48/cap1_kuluu.png (chat_log modes 129, 131, 38 read from pair_drive state).",
+   "reason": "Kuluu prints \"Shadenative's fishing skill rises 0.1 points.\" in mode 129 (message 38 by GM), lower-case name, pale yellow.",
    "identity": "november",
    "bead": "kuluu-next-ynvc"
   },
