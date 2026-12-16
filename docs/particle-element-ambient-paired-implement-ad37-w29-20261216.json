@@ -1,0 +1,30 @@
+{
+  "actor": "implement-ad37-w29",
+  "recorded": "2026-12-16",
+  "bead": "kuluu-next-2ptj",
+  "label": "synthetic provider (local slot 0; not LSB-produced behaviour). Reference pin 4cb22de1, game 30261102_0, baseline profile, 15 FPS. Kuluu debug build of commit 39cc0dae2 (element ambient = terrain landscape ambient, scale 1.0), baseline menu profile, minimal-ui. Characters Shadecheck (reference) and Shadenative (Kuluu), accounts jwref1102 and jwnat1102.",
+  "frames": "artifacts/particle-element-ambient-2ptj (published with artifact_store.py publish; fetch with artifact_store.py fetch particle-element-ambient-2ptj). d1,d3,d6: ice elemental; q5, q10: Light Elemental new build; q8: Light Elemental old (2x) build. Measure script br.py in the same directory.",
+  "recipes": {
+    "ice_elemental": "Recipe of docs/monster-paired-ice-elemental-implement-6f5f-w26-20261214.json: synmob --zone 105 --model 9, !addtime from the reference only, !zone 105, !pos -720 -17 113 105 twice, !synmob (reference only), !hide on both, disengage by GetMobByID. Camera: camera_view.py reference --pitch -0.25 --look-rot 224 --start-rot 0; camera_view.py kuluu --pitch -0.25 --look-rot 224 --distance 3. Clock 13:37 (D-7), daylight. A second Synmob (17209345) was present because the first persisted and !synmob was repeated; one was attacking, so these are melee frames, not pure idle.",
+    "light_elemental": "synmob --zone 126 --model 442 (and --zone 103 --model 436, not trialled), !zone 126, !synmob from the reference, same camera. Clocks 7:07 (new, dawn), 10:04 (new), 11:40 (old 2x build), 13:17 (new)."
+  },
+  "ice_elemental_measure": "Pixels in a box around the mob with B > R + 15 and B >= G; quartiles of B/R and median luminance (same metric as the w26 doc). Six frame pairs.",
+  "ice_elemental_results": {
+    "d1": {"reference_br": [1.15, 1.22, 1.28], "kuluu_br": [1.15, 1.21, 1.28], "reference_luma": 203, "kuluu_luma": 204},
+    "d2": {"reference_br": [1.18, 1.25, 1.3], "kuluu_br": [1.14, 1.19, 1.24], "reference_luma": 201, "kuluu_luma": 193},
+    "d3": {"reference_br": [1.14, 1.19, 1.23], "kuluu_br": [1.15, 1.2, 1.26], "reference_luma": 196, "kuluu_luma": 195},
+    "d4": {"reference_br": [1.15, 1.2, 1.26], "kuluu_br": [1.18, 1.23, 1.28], "reference_luma": 194, "kuluu_luma": 190},
+    "d5": {"reference_br": [1.15, 1.19, 1.24], "kuluu_br": [1.15, 1.19, 1.26], "reference_luma": 192, "kuluu_luma": 184},
+    "d6": {"reference_br": [1.15, 1.2, 1.27], "kuluu_br": [1.14, 1.2, 1.25], "reference_luma": 201, "kuluu_luma": 196},
+    "summary": "B/R median 1.19 to 1.25 reference, 1.19 to 1.23 Kuluu; luma 192 to 203 reference, 184 to 204 Kuluu. For comparison the w26 recorded idle B/R median 1.21 (reference) and 1.23 (Kuluu under the doubled ambient). The pale blue-white body did not turn deeper blue without the 2x: the match was not tuned against the doubled ambient."
+  },
+  "ice_elemental_verdict": "matched within the 0.9 tolerance (hue and luminance agree in six frame pairs). Kuluu draws more tinted pixels in its box (about 1.5 to 2 times), which comes from the unmatched camera standoff (Kuluu clamps the distance to 3 yalms and the view pitch differs), not from tone.",
+  "light_elemental": {
+    "reference": "Translucent glowing body: yellow-white core at 10:04, white-yellow at 13:17, dark visible shard facets, orbiting white sparks and a white ring.",
+    "kuluu_new": "Same structure: white core, grey-blue shard facets, orbiting rings. At 13:17 the core is somewhat larger and whiter than the reference's. At 10:04 the core is white with a faint pink edge where the reference is yellow-green.",
+    "kuluu_old_2x": "At 11:40 the 2x build blows the body out to a white mass with the shards mostly hidden.",
+    "verdict": "Not worse; closer to the reference than the 2x build (shard facets are visible, as in the reference). A residual hue and glow-size difference (yellow-green against white or pink at 10:04) exists with the 2x build too and does not come from the ambient. The Light Elemental row (model, idle, approach, melee) stays matched; it never covered body tone. Not paired at the same clock as the 2x build: the clocks differ (11:40 against 13:17), so the old/new comparison is qualitative."
+  },
+  "not_trialled": "Fire Elemental, Valkurm Dunes (row 4502): zone 103 and model 436 were seeded on the slot, but the clients were not taken there.",
+  "residual_difference": "Light Elemental core hue and glow size at some hours. Cause candidates: element material or light colour, the glow billboard blend, the zone-time light for the element (Qufim ToD). Not ambient. Follow-up Bead: see kuluu-next-2ptj notes."
+}
