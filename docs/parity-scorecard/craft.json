@@ -525,11 +525,9 @@
   {
    "family": "craft",
    "scenario": "Fishing fight: the local character is drawn once with the rod raised",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.16",
-   "evidence": "docs/fishing-branches-paired-observations-20261202.json case B2; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/idx-survey-w35 98ed9689 (main fe313e89), xi-trial Selbina bank445/bank40, survey-485f-w56 2026-12-02",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws two overlapping copies of the local body during the fight in 4 of 5 frames; reference draws one.",
+   "evidence": "Kuluu main 54ee5eef2 (implement-ad37-w38, 2026-12-16, mini): nine fight frames after status 57 on Surveysixn at Selbina bank show one body with both hands on the rod, as reference rz_fight_before.png (docs/fishing-branches-paired-observations-20261202.json case B2). Frames: artifact fishing-fight-one-body-implement-ad37-w38.",
    "identity": "november"
   },
   {
