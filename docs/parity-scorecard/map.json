@@ -203,19 +203,18 @@
    "scenario": "Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
    "status": "matched",
    "bead": "kuluu-next-f6s0.18.52",
-   "evidence": "artifacts/city-map-markers-568a/trial.json and paired-marker-labels.json",
+   "evidence": "artifacts/city-map-markers-568a/trial.json and paired-marker-labels.json; storage re-checked docs/rumoie-landmark-tour-kuluu-check-implement-ad37-w15-20261215.json",
    "identity": "november",
    "reason": "Both clients retained the same ordered names after the accepted tour. There were five markers for Southern San d’Oria, five for Northern San d’Oria and two for Port San d’Oria."
   },
   {
    "family": "map",
    "scenario": "Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.52",
-   "evidence": "artifacts/city-map-markers-568a/trial.json",
+   "evidence": "docs/rumoie-landmark-tour-kuluu-check-implement-ad37-w15-20261215.json; artifacts/city-map-markers-568a/trial.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "When advancing the Northern San d’Oria step, the reference continued the tour dialogue and displayed the landmark list. Kuluu opened the manual Name entry prompt."
+   "reason": "Kuluu check 2026-12-15 on 703912dec against the stored reference frame r-city13.png: Confirm through the Northern step continues the tour and the list stays read-only, with no Name entry."
   },
   {
    "family": "map",
