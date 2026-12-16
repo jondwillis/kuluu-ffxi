@@ -442,6 +442,21 @@ impl MmbLoadRadii {
     }
 }
 
+/// The point placement loads are ordered and gated from. An event scene map holds
+/// placements in its own coordinates, far from the player's zone position, so the
+/// view camera stands in until the scene ends.
+fn mmb_load_origin(
+    scene_map: bool,
+    self_pos: Option<Vec3>,
+    view_pos: Option<Vec3>,
+) -> Option<Vec3> {
+    if scene_map {
+        view_pos.or(self_pos)
+    } else {
+        self_pos
+    }
+}
+
 /// Queue order: entity spawns first, then zone placements by distance over their own
 /// load radius. A key above 1 lies outside that radius, as does every later key.
 fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3, radii: MmbLoadRadii) -> f32 {
@@ -489,7 +504,11 @@ pub fn process_load_mmb_requests(
         Option<Res<crate::dat_mzb::ClippingPlane>>,
     ),
     draw: Res<crate::dat_mzb::DrawDistance>,
-    self_q: Query<&GlobalTransform, With<crate::components::IsSelf>>,
+    (self_q, view_q, scene): (
+        Query<&GlobalTransform, With<crate::components::IsSelf>>,
+        Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
+        Option<Res<crate::snapshot::SceneState>>,
+    ),
     mut in_flight: ResMut<MmbLoadInFlight>,
     actor_root: Res<crate::ffxi_actor_render::ActorDatRoot>,
 ) {
@@ -520,7 +539,14 @@ pub fn process_load_mmb_requests(
         return;
     }
 
-    let self_pos = self_q.single().ok().map(|t| t.translation());
+    let scene_map = scene
+        .as_deref()
+        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
+    let self_pos = mmb_load_origin(
+        scene_map,
+        self_q.single().ok().map(|t| t.translation()),
+        view_q.single().ok().map(|t| t.translation()),
+    );
     if !mmb_repass_needed(
         new_events,
         parse_completed,
@@ -1090,9 +1116,9 @@ fn mesh_debug_bundle(
 #[cfg(test)]
 mod tests {
     use super::{
-        drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_repass_needed,
-        submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb, MmbLoadRadii,
-        MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
+        drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origin,
+        mmb_repass_needed, submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb,
+        MmbLoadRadii, MmbParseCache, NamedTexture, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
@@ -1106,6 +1132,21 @@ mod tests {
         assert!(mmb_repass_needed(false, false, true, false, None, None));
         assert!(mmb_repass_needed(false, false, false, true, None, None));
         assert!(!mmb_repass_needed(false, false, false, false, None, None));
+    }
+
+    #[test]
+    fn a_scene_map_loads_placements_from_the_view_camera() {
+        let player = Some(Vec3::new(12.0, 0.0, 540.0));
+        let view = Some(Vec3::new(-20.0, 1.0, 285.0));
+        assert_eq!(mmb_load_origin(false, player, view), player);
+        assert_eq!(mmb_load_origin(true, player, view), view);
+        assert_eq!(mmb_load_origin(true, player, None), player);
+
+        let radii = MmbLoadRadii::new(crate::dat_mzb::DrawDistance::default().world, 1.0);
+        let hall = zone_placement_at(Vec3::new(-20.0, 0.0, 300.0));
+        let key = |o: Option<Vec3>| mmb_load_order_key(&hall, o.unwrap(), radii);
+        assert!(key(player) > 1.0, "the player is out of the scene's range");
+        assert!(key(view) <= 1.0, "the camera is inside it");
     }
 
     #[test]

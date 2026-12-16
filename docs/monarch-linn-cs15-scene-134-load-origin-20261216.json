@@ -1,0 +1,19 @@
+{
+  "id": "monarch-linn-cs15-scene-134-load-origin-20261216",
+  "bead": "kuluu-next-f6s0.18.88",
+  "author": "implement-ad37-w20",
+  "date": "2026-12-16",
+  "scope": "Zone 31 '!cs 15' scene 134 (MAPLOAD selector 34, DAT file 134): why Kuluu drew a white field instead of the hazy pillared hall.",
+  "measurement": {
+    "dat": "Zone DAT 134 (ROM3/0/33.DAT, install 30261102_0): 8094 MMB placements, 116 within 104 yalms of the scene camera eye (FFXI -20.2, z -285.4): en_hall1, en_hall2, en_gate01..05, si_post01_h x20, en_post03 x12, _id_ehl1, _id_fl2 and others. All have LOD far 1000, so no LOD or draw-distance cull applies.",
+    "kuluu_before": "zone_lod readout during scene 134 held 0 placements for the first pages, then 89 about 6 s after the scene began, once the hidden player had been moved into scene coordinates. Placements in the scene were drawn (drawn=true) once they existed.",
+    "cause": "kuluu-render dat_mmb process_load_mmb_requests ordered and gated zone placement loads by distance from the IsSelf position. The scene map holds placements in its own coordinates, more than 800 yalms from the player's zone position, so every scene placement sat outside the load radius and stayed in the queue until the event moved the player."
+  },
+  "fix": "dat_mmb mmb_load_origin: while SceneState.snapshot.event_scene_zone is set, placement loads are ordered and gated from the ZoneViewCamera, as cull_entities_by_distance already does.",
+  "kuluu_after": {
+    "build": "worker branch implement-ad37-w20, debug, --menu-profile baseline --timing, shared server, Surveynat.",
+    "frames": "build/implement-ad37-w20/cap p09..p11 against artifacts/zone31-cs15-scene-w16/cap p07..p11 ref (not tracked).",
+    "observed": "The first scene 134 page (p09) shows the hazy hall with the ceiling light, pillars and floor from the start. p10 shows the lit hex ceiling, the two pillars, the door arch and the floor, in the reference layout. zone_lod readout: 119 placements from the first scene page.",
+    "remaining_difference": "Kuluu's haze is lighter and the stone darker than the reference, whose fog covers more of the hall. Layout, order and proportion match."
+  }
+}
