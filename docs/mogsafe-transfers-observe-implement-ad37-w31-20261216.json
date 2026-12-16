@@ -1,0 +1,12 @@
+{
+ "bead": "kuluu-next-f6s0.24.1.2",
+ "parent": "kuluu-next-f6s0.24.1",
+ "worker": "implement-ad37-w31",
+ "date": "2026-12-16",
+ "setup": "Pair jwref1102/jwnat1102: reference Shadecheck (char 7, baseline profile, pin as built) and Kuluu Shadenative (char 8, baseline menu profile, Minimum graphics, worktree build). Own Mog House (moghouse = charid, zone 230). Route: numpad minus, Mog House (Up wraps), Storage, Mog Safe, Right to the inventory pane.",
+ "fixture": "Inventory slot 14 set to Fire Crystal x12 on both by UPDATE. Mog Safe filled to 50/50 with Potion x1 filler rows (slots 1-50; char 8 already held one Rabbit Hide moved by the trial). Prior state in build/implement-ad37-w31/prior.sql. Restored by UPDATE plus deletion of the filler rows; verified by SELECT.",
+ "escape_in_quantity_step": "Both: Enter on Fire Crystal x12 opens 'No. of Items' with spinner All 1 /12. Escape closes it, cursor stays on the item, help 'Move an item to your Mog Safe', no chat line, DB unchanged. Matched.",
+ "full_safe_destination": "Both: Enter on a single item (Hume M Boots) and on the Fire Crystal x12 stack with the safe at 50/50 moves nothing: no quantity step, no message, DB counts unchanged. Matched.",
+ "already_recorded": "Stack quantity step, partial and All moves, no merge, full inventory destination and equipped items were scored by w74 and w76 (rows 82, 106-109).",
+ "not_observed": "Scrollbar past 10 rows beyond the first screen (both panes show a thumb at 10+ rows in the frames)."
+}

@@ -1033,6 +1033,24 @@
    "identity": "november",
    "reason": "Both show 'What will you do?' with Retrieve an item, Confirm storable items, Nothing in the same order and placement, cursor on Retrieve, under 'Porter Moogle : Is that a moogle storage slip 01 I see, kupo?'. Confirm storable items then lists 'Moogle storage slip 01 (p. 1/11).'",
    "reason_class": ""
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe: Escape in the No. of Items step returns to the inventory pane with nothing moved",
+   "status": "matched",
+   "evidence": "2026-12-16 implement-ad37-w31 pair jwref1102/jwnat1102 (Shadecheck char 7 reference pin baseline, Shadenative char 8 Kuluu target/debug/kuluu baseline Minimum), xi-trial, own Mog House; shots untracked at build/implement-ad37-w31/shots (q0,q1,e0,f1,f3)",
+   "reason": "Fire Crystal x12 in the inventory pane: Enter opens 'No. of Items' (help 'Set the number of items.', spinner All < 1 /12 > 1). Escape closes the step in both clients, the cursor stays on Fire Crystal, help returns to 'Move an item to your Mog Safe', no chat line, char_inventory unchanged (slot 14 x12).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.1.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Safe: Enter on inventory items with the Mog Safe full (50/50) moves nothing",
+   "status": "matched",
+   "evidence": "2026-12-16 implement-ad37-w31 pair jwref1102/jwnat1102 (Shadecheck char 7 reference pin baseline, Shadenative char 8 Kuluu target/debug/kuluu baseline Minimum), xi-trial, own Mog House; shots untracked at build/implement-ad37-w31/shots (q0,q1,e0,f1,f3)",
+   "reason": "Safe filled to 50/50 with Potion rows (fixture rows, removed after). Enter on Hume M Boots (single) and on Fire Crystal x12 (stack): no quantity step, no move, no chat line in both clients; DB counts unchanged (inventory 17 rows incl. gil, safe 50).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.1.2"
   }
  ]
 }
