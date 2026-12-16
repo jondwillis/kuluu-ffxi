@@ -80,7 +80,7 @@
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al11n.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu titles it 'Party B', adds 'New' labels, green bars and a red leader tint, and stacks it above the party window."
+   "reason": "kuluu-next-ucg3.24 (commit adbd6cc4d) draws windows B/C untitled at the right edge mid-height, six-row box, reference rows without the New label, green bars, red tint or MP gauge; unit tests only. Needs a live alliance pair to score."
   },
   {
    "family": "party",
