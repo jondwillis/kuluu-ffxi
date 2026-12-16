@@ -285,12 +285,11 @@
   {
    "family": "map",
    "scenario": "Rumoie's repeated landmark tour: landmarks stay out of the ten Markers slots and the manual marker keeps slot 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.29",
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'map: City landmark annotation'; frames artifacts/survey-8409-n/{ref,kul}/o10-after-tour.png, p01-relog-mk.png, p05-return-mk.png",
+   "evidence": "docs/rumoie-landmark-relog-repeat-zelala-kuluu-check-implement-ad37-w15-20261216.json; reference artifacts/survey-8409-n/ref/p01-relog-mk.png, p05-return-mk.png",
    "identity": "november",
-   "reason": "Reference Markers lists only 'Home' and draws landmarks as map dots; Kuluu fills slots 2-6 with ItemDepository, Melody Minstrel, Weather Report, Traveling Bard and Reputation.",
-   "reason_class": "needs-fix"
+   "reason": "After relog and a repeated tour, Kuluu lists only Home in slot 1 and draws landmarks as dots, as the reference does. No duplicates."
   },
   {
    "family": "map",
@@ -482,7 +481,7 @@
    "bead": "kuluu-next-f6s0.18.52",
    "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json scenario opcode 0xB9",
    "identity": "november",
-   "reason": "survey-131d-w269 2026-12-07: the reference opens the map on Windurst Waters then Walls and fills the marker list; Kuluu shows the same text and dimming but no map window."
+   "reason": "Re-checked 2026-12-16 after 703912dec: still no map window. The VM has no arm for 0xB9, so it is skipped by size and no map cue reaches event_map_sync_system. See docs/rumoie-landmark-relog-repeat-zelala-kuluu-check-implement-ad37-w15-20261216.json."
   },
   {
    "scenario": "Full Map open when the player is K.O. (!hp 0): the map closes",
