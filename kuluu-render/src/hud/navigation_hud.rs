@@ -63,9 +63,12 @@ impl Plugin for NavigationHudPlugin {
                         .after(crate::hud::widescan_tracking::WideScanTrackingSet),
                     weather_icon::update_weather_icon,
                     vana_clock::apply_vana_clock_visibility,
+                    #[cfg(not(target_arch = "wasm32"))]
                     hide_compass_and_clock
                         .after(crate::hud::log_view::LogViewSet)
                         .after(crate::minimap::retail::CurrentMapCellSet),
+                    #[cfg(target_arch = "wasm32")]
+                    hide_compass_and_clock.after(crate::hud::log_view::LogViewSet),
                 )
                     .in_set(NavigationHudSet),
             );
