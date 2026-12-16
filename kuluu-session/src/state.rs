@@ -1587,6 +1587,12 @@ pub enum CutsceneCue {
     },
     /// 0x34 or 0x35 selected the event's own zone: the zone map comes back.
     SceneMapRestore,
+    /// 0x34 or 0x35, first pass: each actor gives up its model attachments
+    /// and its event motions. The event actor flags stay.
+    ActorAttachmentsReleased,
+    /// 0x34 or 0x35, third pass, before the scene start: the scene camera
+    /// framing goes back to its start state.
+    SceneReset,
     /// 0x75 case 0: open the sub-area interior `sub_area`.
     SceneSubArea {
         sub_area: u16,

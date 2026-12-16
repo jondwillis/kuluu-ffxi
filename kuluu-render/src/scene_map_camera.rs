@@ -238,6 +238,11 @@ pub fn frame_scene_map_camera(
                     });
                 }
             }
+            // The MAPLOAD reset before each scene start: the next scene frames
+            // itself again from the race framing (docs/mapload-actor-attachment-map-20261216.json).
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::SceneReset,
+            } => state.end_scene(),
             ViewerEvent::Cutscene {
                 cue: CutsceneCue::SceneMapRestore,
             }
@@ -616,5 +621,20 @@ mod tests {
         assert_eq!((chase.yaw, chase.pitch, chase.distance), (0.7, 0.2, 4.2));
         assert!(chase.snap_to_anchor);
         assert!(app.world().resource::<SceneMapCamera>().shown.is_none());
+    }
+
+    /// The MAPLOAD reset before a second scene start gives the camera back to
+    /// the race framing, and it keeps the chase rig saved for the zone map.
+    #[test]
+    fn the_scene_reset_drops_the_framing_and_keeps_the_saved_rig() {
+        let mut app = app(1);
+        app.world_mut().resource_mut::<ChaseCamera>().yaw = 0.7;
+        enter_scene(&mut app);
+        assert!(app.world().resource::<SceneMapCamera>().shown.is_some());
+        push(&mut app, CutsceneCue::SceneReset);
+        app.update();
+        let state = app.world().resource::<SceneMapCamera>();
+        assert!(!state.route_owns_camera);
+        assert_eq!(state.saved_chase.map(|rig| rig.yaw), Some(0.7));
     }
 }

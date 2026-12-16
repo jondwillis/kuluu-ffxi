@@ -16,11 +16,11 @@
 //! every pass, so its retained-context branch is unreachable and Kuluu keeps
 //! no word. The two opcodes therefore behave the same.
 //!
-//! Pass 1 in the reference releases event-scoped actor attachments, and pass 3
-//! resets the scene and camera before the start
-//! (`docs/mapload-fault-path-observations-20261216.json`, case 2). Neither
-//! changes the pass count or timing. Kuluu does not run this work here yet;
-//! kuluu-next-f6s0.18.85 tracks it.
+//! Pass 1 releases the model and model attachments of every present actor.
+//! Pass 3 resets the scene and the camera before the start. Each pass emits
+//! one cue for this work, and the cue consumers own the state. Neither changes
+//! the pass count or timing (`docs/mapload-fault-path-observations-20261216.json`
+//! case 2, `docs/mapload-actor-attachment-map-20261216.json`).
 //!
 //! A scene resource that does not resolve still takes the same three passes and
 //! advance (case 1). What the scene shows then is a render-side decision.
@@ -86,7 +86,11 @@ impl EventVm {
             exec_pointer = self.exec_pointer,
             "map load pass"
         );
+        if pass == 0 {
+            self.cues.push(EventCue::ActorAttachmentsReleased);
+        }
         if pass == MAPLOAD_FINAL_PASS {
+            self.cues.push(EventCue::SceneReset);
             let map = self.getworkofs(1, 0) as u16;
             tracing::debug!(
                 keep = op != OP_MAPLOAD,
