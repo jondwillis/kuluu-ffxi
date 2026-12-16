@@ -229,7 +229,8 @@ pub use self_chat::*;
 // v135: CutsceneCue::ActorAttachmentsReleased and SceneReset (0x34/0x35 passes 1 and 3).
 // v136: ViewerEvent::MapMarkerRemoved - event script 0xB9 clears an event marker slot.
 // v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
-pub const PROTOCOL_VERSION: u32 = 137;
+// v138: SceneSnapshot.play_time_synced_unix - the clock second of the s2c 0x00A PlayTime report.
+pub const PROTOCOL_VERSION: u32 = 138;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1496,8 +1497,13 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub auction: AuctionUi,
 
+    /// Total play time in seconds when the server last reported it.
     #[serde(default)]
     pub play_time_s: u64,
+
+    /// The [`recast_now_unix`] second of that report; zero before any report.
+    #[serde(default)]
+    pub play_time_synced_unix: u32,
 
     /// Self fishing state, present while the player is fishing. Drives the self pose and
     /// the mini-game HUD.
@@ -2105,6 +2111,13 @@ pub struct CheckMessage {
 }
 
 impl SceneSnapshot {
+    /// Total play time in seconds at clock second `now`: the server's report
+    /// plus the time since it arrived. `None` before the server reports it.
+    pub fn play_time_total_s(&self, now: u32) -> Option<u64> {
+        (self.play_time_synced_unix != 0)
+            .then(|| self.play_time_s + u64::from(now.saturating_sub(self.play_time_synced_unix)))
+    }
+
     /// True when the character has visited `zone`, by [`Self::zones_visited`].
     /// Bit `n % 8` of byte `n / 8` is zone `n`; an id past the set is not
     /// visited.
@@ -4784,6 +4797,7 @@ mod tests {
             bazaar: None,
             auction: sample_auction(),
             play_time_s: 0,
+            play_time_synced_unix: 0,
             self_fishing: None,
             self_server_status: 0,
             self_mount: None,
@@ -5078,7 +5092,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 137;
+        const VERSION: u32 = 138;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5527,6 +5541,7 @@ mod tests {
             "bazaar",
             "auction",
             "play_time_s",
+            "play_time_synced_unix",
             "self_fishing",
             "self_server_status",
             "self_mount",

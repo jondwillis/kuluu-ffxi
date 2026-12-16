@@ -1115,7 +1115,7 @@ fn info_facts<'a>(
 ) -> crate::view_native::slash_commands::SlashFacts<'a> {
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
-        play_time_s: Some(snapshot.play_time_s),
+        play_time_s: snapshot.play_time_total_s(kuluu_snapshot::recast_now_unix()),
         chat_mode_prefix: slash_writers
             .default_chat_mode
             .as_ref()

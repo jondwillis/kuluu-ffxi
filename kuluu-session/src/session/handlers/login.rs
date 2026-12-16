@@ -169,6 +169,10 @@ pub(super) fn handle(
                     });
                 }
 
+                if let Some(seconds) = login.play_time {
+                    let _ = event_tx.send(AgentEvent::PlayTimeSynced { seconds });
+                }
+
                 // 0x057 WEATHER is only broadcast on a weather *change*
                 // (vendor/server/src/map/zone.cpp CZone::SetWeather is its sole construction
                 // site), so without this a zoning character renders the default

@@ -3242,6 +3242,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::HumanReleased { .. } => (),
         AgentEvent::MusicChanged { .. } => (),
         AgentEvent::DeathTimerUpdated { .. } => (),
+        AgentEvent::PlayTimeSynced { .. } => (),
         AgentEvent::DeathMenuUpdated { .. } => (),
         AgentEvent::MusicVolumeChanged { .. } => (),
         AgentEvent::LevelUp { .. } => (),
