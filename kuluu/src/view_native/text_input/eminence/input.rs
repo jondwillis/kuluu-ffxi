@@ -1,0 +1,216 @@
+//! Routes Enter and the Yes | No answers of the Records of Eminence branch.
+//!
+//! Enter on an objective row opens its detail. An available objective asks
+//! `Set objective?` with the cursor on Yes; a current one asks `Remove
+//! objective?` with the cursor on No (docs/roe-observations.json steps 5 to
+//! 7). A completable current objective opens the detail alone, and the next
+//! Enter asks `Receive rewards?` with the cursor on Yes. A completed objective
+//! that cannot repeat opens the detail with no question.
+//!
+//! The prompt is a menu level; the detail is not. Yes sends the request and
+//! No sends nothing; both close only the prompt. The detail stays drawn over
+//! the list, whose cursor stays on the objective. Escape on the prompt does
+//! the same, and a second Escape closes the detail and leaves the list open.
+//! The Vana'Bout detail follows the same levels (`vanabout_removal`).
+
+use bevy::prelude::*;
+use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute, MenuRowId};
+use kuluu_render::hud::vanabout_detail::DetailQuestion;
+use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
+use kuluu_session::state::AgentCommand;
+
+use super::model::{
+    default_cursor, page_category, request, EminenceRequest, ObjectiveStatus, Offer, CURRENT_PAGE,
+    DETAIL_PAGE, NO, YES,
+};
+use super::publish::EminencePages;
+use crate::view_native::input::CommandTx;
+use crate::view_native::text_input::provider_menu::ProviderMenuAction;
+use crate::view_native::text_input::quests_menu::RoeObjectives;
+
+const PROMPT_LEVEL: MenuKind = MenuKind::Provided {
+    route: MenuRoute::Quests,
+    page: DETAIL_PAGE,
+};
+
+fn list_level(page: MenuPageId) -> MenuKind {
+    MenuKind::Provided {
+        route: MenuRoute::Quests,
+        page,
+    }
+}
+
+fn is_list_page(page: MenuPageId) -> bool {
+    page == CURRENT_PAGE || page_category(page).is_some()
+}
+
+/// The objective whose detail is open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Target {
+    pub id: u16,
+    pub list_page: MenuPageId,
+    /// Stack depth and cursor of the list level the detail stands over.
+    list_depth: usize,
+    list_cursor: usize,
+    /// The open prompt's question; `None` while the detail stands alone.
+    pub prompt: Option<DetailQuestion>,
+}
+
+#[derive(Resource, Default, Debug)]
+pub struct OpenDetail {
+    pub target: Option<Target>,
+}
+
+fn open_prompt(stack: &mut MenuStack, target: &mut Target, question: DetailQuestion) {
+    stack.push(PROMPT_LEVEL);
+    if let Some(level) = stack.current_mut() {
+        level.cursor = default_cursor(question);
+    }
+    target.prompt = Some(question);
+}
+
+/// Enter on an objective row opens its detail or reopens its prompt. Yes
+/// and No answer the prompt.
+pub(super) fn apply_actions(
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    scene: Option<Res<SceneState>>,
+    objectives: Res<RoeObjectives>,
+    mut mode: ResMut<InputMode>,
+    mut open: ResMut<OpenDetail>,
+    mut requests: MessageWriter<EminenceRequest>,
+) {
+    for action in actions.read() {
+        let selection = action.selection;
+        let page = selection.projection.page;
+        if selection.projection.route != MenuRoute::Quests || providers.resolve(selection).is_err()
+        {
+            continue;
+        }
+        let InputMode::Menu(stack) = &mut *mode else {
+            continue;
+        };
+        let Some(level) = stack.current().map(|level| (level.kind, level.cursor)) else {
+            continue;
+        };
+        if is_list_page(page) && level.0 == list_level(page) {
+            let Ok(id) = u16::try_from(action.action.0) else {
+                continue;
+            };
+            let (Some(objective), Some(scene)) = (objectives.0.get(id), scene.as_deref()) else {
+                continue;
+            };
+            let offer = Offer::of(
+                ObjectiveStatus::of(&scene.snapshot, objective),
+                objective.required,
+            );
+            match open.target.as_mut() {
+                Some(target) if target.id == id && target.list_page == page => {
+                    if let (None, Some(question)) = (target.prompt, offer.question) {
+                        open_prompt(stack, target, question);
+                    }
+                }
+                Some(_) => {}
+                None => {
+                    let mut target = Target {
+                        id,
+                        list_page: page,
+                        list_depth: stack.levels.len(),
+                        list_cursor: level.1,
+                        prompt: None,
+                    };
+                    if let (true, Some(question)) = (offer.at_once, offer.question) {
+                        open_prompt(stack, &mut target, question);
+                    }
+                    open.target = Some(target);
+                }
+            }
+            continue;
+        }
+        if page != DETAIL_PAGE || level.0 != PROMPT_LEVEL {
+            continue;
+        }
+        let Some(target) = open.target.as_mut() else {
+            continue;
+        };
+        let Some(question) = target.prompt else {
+            continue;
+        };
+        match MenuRowId(action.action.0) {
+            YES => {
+                if let Some(request) = request(question, target.id) {
+                    requests.write(request);
+                }
+            }
+            NO => {}
+            _ => continue,
+        }
+        target.prompt = None;
+        stack.pop();
+    }
+}
+
+fn command(request: EminenceRequest) -> AgentCommand {
+    match request {
+        EminenceRequest::Set(id) => AgentCommand::SetObjective { id },
+        EminenceRequest::Remove(id) => AgentCommand::RemoveObjective { id },
+        EminenceRequest::Claim(id) => AgentCommand::ClaimObjective { id },
+    }
+}
+
+/// Sends c2s 0x10C, 0x10D or 0x10E for each confirmed request.
+pub(super) fn send_requests(
+    mut requests: MessageReader<EminenceRequest>,
+    command_tx: Option<Res<CommandTx>>,
+) {
+    for request in requests.read() {
+        if let Some(command_tx) = command_tx.as_deref() {
+            let _ = command_tx.0.try_send(command(*request));
+        }
+    }
+}
+
+/// Keeps the detail in step with the menu stack. A closed prompt leaves the
+/// detail over the list with its cursor held. A popped list level closes
+/// the detail and puts the list back. Anything else closes the detail: the
+/// objective left the list, the route cleared, or the menu closed.
+pub(super) fn validate(
+    providers: Res<MenuProviders>,
+    pages: Res<EminencePages>,
+    mut mode: ResMut<InputMode>,
+    mut open: ResMut<OpenDetail>,
+) {
+    let Some(target) = open.target.as_mut() else {
+        return;
+    };
+    let present = providers.root_ready(MenuRoute::Quests)
+        && pages
+            .page(target.list_page)
+            .is_some_and(|page| page.objective(target.id).is_some());
+    if let (true, InputMode::Menu(stack)) = (present, &mut *mode) {
+        let list = list_level(target.list_page);
+        let at_list = stack.levels.len() == target.list_depth
+            && stack.current().is_some_and(|level| level.kind == list);
+        let prompt_open = stack.levels.iter().any(|level| level.kind == PROMPT_LEVEL);
+        if target.prompt.is_some() && prompt_open {
+            return;
+        }
+        if at_list {
+            target.prompt = None;
+            if let Some(level) = stack.current_mut() {
+                level.cursor = target.list_cursor;
+            }
+            return;
+        }
+        if target.prompt.is_none() && stack.levels.len() + 1 == target.list_depth {
+            stack.push(list);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = target.list_cursor;
+            }
+        }
+    }
+    if let InputMode::Menu(stack) = &mut *mode {
+        stack.levels.retain(|level| level.kind != PROMPT_LEVEL);
+    }
+    open.target = None;
+}

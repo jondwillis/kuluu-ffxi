@@ -68,6 +68,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::quests_menu::QuestsMenuPlugin)
             .add(kuluu_render::hud::vanabout_detail::VanaboutDetailPresentationPlugin)
             .add(super::vanabout_removal::VanaboutRemovalPlugin)
+            .add(super::eminence::EminencePlugin)
             .add(kuluu_render::hud::own_bazaar::OwnBazaarPresentationPlugin)
             .add(super::bazaar::BazaarPlugin)
             .add(kuluu_render::hud::synthesis::SynthesisPresentationPlugin)

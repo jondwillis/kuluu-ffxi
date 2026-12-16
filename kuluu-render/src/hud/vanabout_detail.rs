@@ -11,6 +11,10 @@
 //! docs/lock-bundle-ak76-paired-observations-w103-20261203.json and
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json).
 //!
+//! A Records of Eminence objective opens the same pane through
+//! [`QuestsDetailOverlay`], with the `Set objective?`, `Remove objective?` or
+//! `Receive rewards?` question (docs/roe-observations.json).
+//!
 //! The pane follows the reference's order and grouping. Layout is flexbox
 //! with the shared spacing tokens; no reference pixel positions are used.
 
@@ -27,6 +31,10 @@ pub const VANABOUT_DETAIL_PAGE: MenuPageId = MenuPageId(5);
 
 /// The first question (77.DAT entry 115).
 pub const REMOVE_QUESTION: &str = "Remove objective?";
+/// The question before a Records of Eminence objective is set.
+pub const SET_QUESTION: &str = "Set objective?";
+/// The question before a completed objective's rewards are claimed.
+pub const CLAIM_QUESTION: &str = "Receive rewards?";
 /// The hold question (77.DAT entry 525).
 pub const HOLD_QUESTION: &str =
     "Deselecting the objective will clear your progress. Select and hold Yes to proceed.";
@@ -41,9 +49,20 @@ const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
 const SECTION_GAP: Length = space::GUTTER.times(3.0);
 
+/// The question over the Yes | No row.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DetailQuestion {
+    Set,
+    #[default]
+    Remove,
+    /// The Vana'Bout hold question, drawn with its gauge.
+    Hold,
+    Claim,
+}
+
 /// What the pane shows. `prompt` is false for a fixed Vana'Bout Domain row,
-/// whose detail has no question or answers. `question_hold` selects the hold
-/// question; `hold` is the filled part of its gauge, from 0 to 1.
+/// whose detail has no question or answers. `hold` is the filled part of the
+/// hold gauge, from 0 to 1.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VanaboutDetail {
     pub title: String,
@@ -53,16 +72,17 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub prompt: bool,
-    pub question_hold: bool,
+    pub question: DetailQuestion,
     pub hold: f32,
 }
 
 impl VanaboutDetail {
     pub fn question(&self) -> &'static str {
-        if self.question_hold {
-            HOLD_QUESTION
-        } else {
-            REMOVE_QUESTION
+        match self.question {
+            DetailQuestion::Set => SET_QUESTION,
+            DetailQuestion::Remove => REMOVE_QUESTION,
+            DetailQuestion::Hold => HOLD_QUESTION,
+            DetailQuestion::Claim => CLAIM_QUESTION,
         }
     }
 
@@ -85,6 +105,19 @@ impl VanaboutDetail {
 #[derive(Resource, Default, Debug, Clone, PartialEq)]
 pub struct VanaboutDetailView(pub Option<VanaboutDetail>);
 
+/// A detail that another Quests owner draws over its own pages: the prompt
+/// level `prompt_page`, and `list_page` once the prompt has closed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuestsDetailOverlayView {
+    pub detail: VanaboutDetail,
+    pub prompt_page: MenuPageId,
+    pub list_page: MenuPageId,
+}
+
+/// The open overlay detail, or `None`.
+#[derive(Resource, Default, Debug, Clone, PartialEq)]
+pub struct QuestsDetailOverlay(pub Option<QuestsDetailOverlayView>);
+
 /// Present while this plugin draws the detail page.
 #[derive(Resource)]
 pub struct VanaboutDetailPresentationAvailable;
@@ -104,11 +137,13 @@ impl Plugin for VanaboutDetailPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(VanaboutDetailPresentationAvailable)
             .init_resource::<VanaboutDetailView>()
+            .init_resource::<QuestsDetailOverlay>()
             .add_systems(Update, update_surface.before(chrome::apply_panel_chrome));
     }
 }
 
-fn open_cursor(mode: Option<&InputMode>) -> Option<usize> {
+/// The top Quests page and its cursor.
+fn open_level(mode: Option<&InputMode>) -> Option<(MenuPageId, usize)> {
     let InputMode::Menu(stack) = mode? else {
         return None;
     };
@@ -116,13 +151,21 @@ fn open_cursor(mode: Option<&InputMode>) -> Option<usize> {
     let MenuKind::Provided { route, page } = level.kind else {
         return None;
     };
-    if route != MenuRoute::Quests {
-        return None;
-    }
+    (route == MenuRoute::Quests).then_some((page, level.cursor))
+}
+
+/// The answer cursor when `page` draws the detail: the prompt's cursor on
+/// the prompt page, and none on the list page, where the detail stays drawn
+/// after its prompt closes.
+fn cursor_on(
+    page: MenuPageId,
+    cursor: usize,
+    prompt: MenuPageId,
+    list: MenuPageId,
+) -> Option<usize> {
     match page {
-        VANABOUT_DETAIL_PAGE => Some(level.cursor),
-        // The detail stays drawn over the list after its prompt closes.
-        VANABOUT_PAGE => Some(0),
+        page if page == prompt => Some(cursor),
+        page if page == list => Some(0),
         _ => None,
     }
 }
@@ -131,10 +174,20 @@ fn update_surface(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
     view: Res<VanaboutDetailView>,
+    overlay: Option<Res<QuestsDetailOverlay>>,
     surfaces: Query<(Entity, &Surface)>,
 ) {
-    let want = open_cursor(mode.as_deref())
-        .zip(view.0.clone())
+    let open = open_level(mode.as_deref());
+    let vanabout = open
+        .and_then(|(page, cursor)| cursor_on(page, cursor, VANABOUT_DETAIL_PAGE, VANABOUT_PAGE))
+        .zip(view.0.clone());
+    let overlaid = || {
+        let (page, cursor) = open?;
+        let view = overlay.as_deref()?.0.clone()?;
+        cursor_on(page, cursor, view.prompt_page, view.list_page).zip(Some(view.detail))
+    };
+    let want = vanabout
+        .or_else(overlaid)
         .map(|(cursor, detail)| DrawKey { detail, cursor });
     let Some(key) = want else {
         for (entity, _) in &surfaces {
@@ -191,7 +244,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
                 return;
             }
             pane.spawn(line(detail.question(), theme::TEXT));
-            if detail.question_hold {
+            if detail.question == DetailQuestion::Hold {
                 spawn_gauge(pane, detail.hold);
             }
             pane.spawn(Node {
@@ -239,7 +292,7 @@ mod tests {
     use super::*;
     use crate::MenuStack;
 
-    fn sample(question_hold: bool) -> VanaboutDetail {
+    fn sample(hold: bool) -> VanaboutDetail {
         VanaboutDetail {
             title: "Here We Go Again (VB)".into(),
             description: "Special Reward: 30 plaudits.".into(),
@@ -248,7 +301,11 @@ mod tests {
             rewards: "1000 Spa. 5000 EXP".into(),
             repeatable: false,
             prompt: true,
-            question_hold,
+            question: if hold {
+                DetailQuestion::Hold
+            } else {
+                DetailQuestion::Remove
+            },
             hold: 0.0,
         }
     }
@@ -327,6 +384,61 @@ mod tests {
         app.world_mut().resource_mut::<VanaboutDetailView>().0 = None;
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+    }
+
+    /// An overlay detail draws on its prompt page with the prompt cursor and
+    /// stays on its list page after the prompt closes.
+    #[test]
+    fn an_overlay_draws_on_its_prompt_and_list_pages() {
+        let (prompt, list) = (MenuPageId(7), MenuPageId(6));
+        let mut app = app(prompt, 1);
+        app.init_resource::<QuestsDetailOverlay>();
+        let mut detail = sample(false);
+        detail.question = DetailQuestion::Set;
+        app.world_mut().resource_mut::<QuestsDetailOverlay>().0 = Some(QuestsDetailOverlayView {
+            detail,
+            prompt_page: prompt,
+            list_page: list,
+        });
+        app.update();
+        assert_eq!(surfaces(&mut app), 1);
+        let cursor = app
+            .world_mut()
+            .query::<&Surface>()
+            .iter(app.world())
+            .map(|surface| surface.0.cursor)
+            .next();
+        assert_eq!(cursor, Some(1));
+        let texts: Vec<String> = app
+            .world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts.contains(&SET_QUESTION.to_owned()));
+        for (page, drawn) in [(list, 1), (MenuPageId(99), 0)] {
+            let mut stack = crate::MenuStack::root();
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Quests,
+                page,
+            });
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            assert_eq!(surfaces(&mut app), drawn);
+        }
+    }
+
+    #[test]
+    fn each_question_has_its_wording() {
+        let mut detail = sample(false);
+        for (question, text) in [
+            (DetailQuestion::Set, "Set objective?"),
+            (DetailQuestion::Remove, "Remove objective?"),
+            (DetailQuestion::Claim, "Receive rewards?"),
+        ] {
+            detail.question = question;
+            assert_eq!(detail.question(), text);
+        }
     }
 
     #[test]

@@ -260,6 +260,17 @@ impl RoeCategoryTree {
         })
     }
 
+    /// A tree of the given categories, for callers that build one without
+    /// an install.
+    pub fn from_categories(categories: impl IntoIterator<Item = RoeCategory>) -> Self {
+        Self {
+            categories: categories
+                .into_iter()
+                .map(|category| (category.key, category))
+                .collect(),
+        }
+    }
+
     pub fn get(&self, key: u16) -> Option<&RoeCategory> {
         self.categories.get(&key)
     }

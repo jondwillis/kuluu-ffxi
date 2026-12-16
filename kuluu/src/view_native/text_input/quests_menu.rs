@@ -14,9 +14,14 @@
 //! Enter on a removable list row opens the detail and removal prompt, which
 //! `vanabout_removal` owns.
 //!
+//! The Records of Eminence Current and Objective List rows open the pages
+//! of `eminence` when its plugin publishes an [`EminenceEntry`]; without it
+//! they open nothing. Objective List opens only once the session's RoE state
+//! is ready.
+//!
 //! Not modelled yet: the Records of Eminence heading and value block, the
-//! Current objective count, the quest log, the quest-log open gate, and the
-//! Objective List.
+//! Current objective count on the root, the quest log, and the quest-log
+//! open gate.
 
 use std::ops::RangeInclusive;
 
@@ -33,6 +38,7 @@ use kuluu_render::hud::vanabout_list::{
 use kuluu_render::{InputMode, MenuKind, MenuLevel, SceneState};
 use kuluu_snapshot::{RoeActiveLog, Stage};
 
+use super::eminence::EminenceEntry;
 use crate::view_native::{AppPhase, DatRootRes};
 
 pub(super) const OWNER: MenuProviderId = MenuProviderId("native-quests");
@@ -171,21 +177,22 @@ fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPa
     }
 }
 
-/// The Quests root. Only the Vana'Bout row opens a page; it is dim until
-/// [`vanabout_available`].
-fn root_page(vanabout: bool) -> MenuPageContent {
+/// The Quests root. The Vana'Bout row is dim until [`vanabout_available`].
+/// `eminence` gives the pages the Records of Eminence rows open, with the
+/// Objective List page only once the session's RoE state is ready.
+fn root_page(
+    vanabout: bool,
+    eminence: (Option<MenuPageId>, Option<MenuPageId>),
+) -> MenuPageContent {
+    let open =
+        |page: Option<MenuPageId>| page.map_or(MenuRowAction::ReadOnly, MenuRowAction::OpenPage);
     page(
         "Quests",
         vec![
             row(CURRENT_QUESTS, "Current", true, MenuRowAction::ReadOnly),
             row(COMPLETED_QUESTS, "Completed", true, MenuRowAction::ReadOnly),
-            row(CURRENT_OBJECTIVES, "Current", true, MenuRowAction::ReadOnly),
-            row(
-                OBJECTIVE_LIST,
-                "Objective List",
-                true,
-                MenuRowAction::ReadOnly,
-            ),
+            row(CURRENT_OBJECTIVES, "Current", true, open(eminence.0)),
+            row(OBJECTIVE_LIST, "Objective List", true, open(eminence.1)),
             row(
                 VANABOUT,
                 "Vana'Bout",
@@ -237,6 +244,7 @@ fn publish(
     input: Option<Res<ProviderMenuInputAvailable>>,
     objectives: Res<RoeObjectives>,
     presenter: Option<Res<VanaboutListPresentationAvailable>>,
+    eminence: Option<Res<EminenceEntry>>,
     mut view: ResMut<VanaboutListView>,
     mut providers: ResMut<MenuProviders>,
 ) {
@@ -258,7 +266,19 @@ fn publish(
         .unwrap_or_default();
     view.set_if_neq(VanaboutListView { rows });
     let pages = [
-        (MenuPageId::ROOT, root_page(vanabout_available(log))),
+        (
+            MenuPageId::ROOT,
+            root_page(
+                vanabout_available(log),
+                (
+                    eminence.as_deref().map(|entry| entry.current),
+                    eminence
+                        .as_deref()
+                        .filter(|_| snapshot.roe.ready)
+                        .map(|entry| entry.objective_list),
+                ),
+            ),
+        ),
         (
             VANABOUT_PAGE,
             vanabout_page(&view.rows, presenter.is_some()),

@@ -93,6 +93,7 @@ pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 
 pub mod bazaar;
+pub mod eminence;
 pub mod help_desk;
 pub mod help_desk_pages;
 pub mod linkshell;
