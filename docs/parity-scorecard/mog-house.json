@@ -702,10 +702,10 @@
    "family": "mog-house",
    "scenario": "Mog House 2F door: Change floors returns to 1F",
    "status": "different",
-   "bead": "kuluu-next-f6s0.24.5",
+   "bead": "kuluu-next-f6s0.24.22",
    "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json case 'mog-house: Mog House return camera framing'; frames artifacts/survey-8409-n/ref/h11-2fdoormenu.png, h12-down-12.png; kul/h26-menu.png, h27-down-10.png",
    "identity": "november",
-   "reason": "Reference returns to Mog House 1F. Kuluu's three-row 'Where to?' menu sent Change floors to Mog Garden with a server 'Error executing: stack index 2, expected string, received number' line.",
+   "reason": "Reference returns to Mog House 1F. Kuluu's three-row 'Where to?' menu sent Change floors to Mog Garden with a server 'Error executing: stack index 2, expected string, received number' line. Re-trial triage implement-ad37 2026-12-15: f6s0.24.5 (closed, ebd485b2c) kept the older 'Where to?' destination list for 2F, so this row is unchanged; owner moved to f6s0.24.22, which reworks the same destination-list menu.",
    "reason_class": "needs-fix"
   },
   {
