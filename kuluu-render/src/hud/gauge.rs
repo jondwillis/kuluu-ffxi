@@ -124,40 +124,22 @@ impl GaugeKind {
     }
 }
 
-/// How the body is painted. Caps and geometry are the same in both.
+/// How the body is painted. Caps and geometry are the same in each.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GaugePaint {
     /// The measured row shading of the baseline profile.
     Reference,
-    /// The `hp_ramp_colors` restyle: one fill colour on a plain track.
-    Flat { fill: Color, track: Color },
     /// The measured track and caps with the fill shaded from one colour, for
     /// a resource that has no measured fill rows of its own.
     Tinted { fill: Color },
 }
 
 impl GaugePaint {
-    /// Background colours of the body and the fill. The row shading draws
-    /// in child nodes, so these stay clear in the reference paint.
-    pub fn backgrounds(self) -> (Color, Color) {
-        match self {
-            Self::Reference | Self::Tinted { .. } => (Color::NONE, Color::NONE),
-            Self::Flat { fill, track } => (track, fill),
-        }
-    }
-
-    pub fn bands_display(self) -> Display {
-        match self {
-            Self::Reference | Self::Tinted { .. } => Display::Flex,
-            Self::Flat { .. } => Display::None,
-        }
-    }
-
     /// Row shading of the fill at full opacity.
     fn fill_bands(self, kind: GaugeKind) -> BackgroundGradient {
         match self {
             Self::Tinted { fill } => tinted_fill_bands(kind, fill, 1.0),
-            Self::Reference | Self::Flat { .. } => row_bands(kind.art().fill),
+            Self::Reference => row_bands(kind.art().fill),
         }
     }
 }
@@ -205,7 +187,7 @@ pub struct GaugeTrack;
 #[derive(Component)]
 pub struct GaugeFill;
 
-/// Marks the row-shading layers that the flat paint hides.
+/// Marks the row-shading layers of a gauge.
 #[derive(Component)]
 pub struct GaugeBands;
 
@@ -288,7 +270,6 @@ impl Gauge {
             (art.width.times(scale).val(), 0.0, 0.0)
         };
         let mut overlay_parts = None;
-        let (track_bg, fill_bg) = paint.backgrounds();
         let mut track = Entity::PLACEHOLDER;
         let mut fill = Entity::PLACEHOLDER;
         let mut bands = [Entity::PLACEHOLDER; 2];
@@ -314,14 +295,14 @@ impl Gauge {
                             overflow: Overflow::clip(),
                             ..default()
                         },
-                        BackgroundColor(track_bg),
+                        BackgroundColor(Color::NONE),
                     ))
                     .with_children(|body| {
-                        bands[0] = spawn_bands(body, row_bands(art.track), paint);
+                        bands[0] = spawn_bands(body, row_bands(art.track));
                         fill = body
-                            .spawn((GaugeFill, fill_node(percent), BackgroundColor(fill_bg)))
+                            .spawn((GaugeFill, fill_node(percent), BackgroundColor(Color::NONE)))
                             .with_children(|f| {
-                                bands[1] = spawn_bands(f, paint.fill_bands(kind), paint);
+                                bands[1] = spawn_bands(f, paint.fill_bands(kind));
                             })
                             .id();
                         if let Some(layer) = overlay {
@@ -332,7 +313,6 @@ impl Gauge {
                                     layer_bands = spawn_bands(
                                         f,
                                         tinted_fill_bands(kind, layer.fill, layer.opacity),
-                                        GaugePaint::Reference,
                                     );
                                 })
                                 .id();
@@ -387,11 +367,7 @@ fn spawn_cap(
     ));
 }
 
-fn spawn_bands(
-    parent: &mut ChildSpawnerCommands,
-    shading: BackgroundGradient,
-    paint: GaugePaint,
-) -> Entity {
+fn spawn_bands(parent: &mut ChildSpawnerCommands, shading: BackgroundGradient) -> Entity {
     parent
         .spawn((
             GaugeBands,
@@ -401,7 +377,6 @@ fn spawn_bands(
                 right: pt(0.0),
                 top: pt(0.0),
                 bottom: pt(0.0),
-                display: paint.bands_display(),
                 ..default()
             },
             shading,
@@ -505,22 +480,6 @@ mod tests {
         assert_ne!(
             tinted_fill_bands(GaugeKind::Hp, Color::WHITE, 1.0),
             tinted_fill_bands(GaugeKind::Hp, Color::WHITE, 0.5)
-        );
-    }
-
-    #[test]
-    fn the_flat_paint_hides_the_row_shading() {
-        let paint = GaugePaint::Flat {
-            fill: Color::WHITE,
-            track: Color::BLACK,
-        };
-        let (world, parts) = spawn(paint);
-        for band in parts.bands {
-            assert_eq!(world.get::<Node>(band).unwrap().display, Display::None);
-        }
-        assert_eq!(
-            world.get::<BackgroundColor>(parts.fill).unwrap().0,
-            Color::WHITE
         );
     }
 }

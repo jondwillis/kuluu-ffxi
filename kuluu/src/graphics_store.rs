@@ -70,7 +70,7 @@ fn take<T: serde::de::DeserializeOwned>(v: &serde_json::Value, key: &str) -> Opt
 ///
 /// `dlss_supported` is deliberately NOT read back — it is `#[serde(skip)]`
 /// runtime capability, set by update_dlss_availability_system at startup.
-/// The Retail+ gates (`dlss_menu_enabled`, `job_display`, `mob_hp_under`) DO
+/// The Retail+ gates (`dlss_menu_enabled`, `mob_hp_under`) DO
 /// round-trip: they are user choices that must survive a restart (default off
 /// when absent). A pre-rename file carries the former `dynamic_light_count`
 /// key; both spellings load.
@@ -203,9 +203,6 @@ fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
     }
     if let Some(x) = take(&v, "dlss_menu_enabled") {
         s.dlss_menu_enabled = x;
-    }
-    if let Some(x) = take(&v, "job_display") {
-        s.job_display = x;
     }
     if let Some(x) = take(&v, "mob_hp_under") {
         s.mob_hp_under = x;

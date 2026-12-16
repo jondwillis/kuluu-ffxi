@@ -18,8 +18,7 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use crate::hud::party_frame::PartyFrameSettings;
-use crate::hud::style::{space, theme, Length};
+use crate::hud::style::{space, Length};
 use crate::hud::window_pattern::{
     dotted_edge_image, overlay_image, ChromeShape, FrameEdge, WindowPattern, WindowType,
 };
@@ -172,7 +171,6 @@ impl PanelChrome {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ChromeState {
     Reference,
-    Box,
     Bare,
 }
 
@@ -255,19 +253,12 @@ pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChro
     (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
 }
 
-/// Resting frame edge for panels that recolor their frame for state.
-pub fn panel_edge(settings: &PartyFrameSettings) -> Color {
-    if settings.box_chrome {
-        theme::FRAME_EDGE
-    } else {
-        Color::NONE
-    }
-}
+/// Resting frame edge for panels that recolor their frame for state. The
+/// reference chrome draws its edge with layers, so the border stays clear.
+pub const PANEL_EDGE: Color = Color::NONE;
 
-fn desired(chrome: &PanelChrome, settings: &PartyFrameSettings, help_visible: bool) -> ChromeState {
-    if settings.box_chrome {
-        ChromeState::Box
-    } else if chrome.follows_help_bar && !help_visible {
+fn desired(chrome: &PanelChrome, help_visible: bool) -> ChromeState {
+    if chrome.follows_help_bar && !help_visible {
         ChromeState::Bare
     } else {
         ChromeState::Reference
@@ -462,7 +453,6 @@ fn layer(node: Node) -> (ChromeLayer, Node) {
 #[allow(clippy::type_complexity)]
 pub fn apply_panel_chrome(
     mut commands: Commands,
-    settings: Res<PartyFrameSettings>,
     pattern: Option<Res<WindowPattern>>,
     scanlines: Res<ScanlineTexture>,
     help: Query<&Node, With<HelpRowSurface>>,
@@ -480,7 +470,7 @@ pub fn apply_panel_chrome(
     let help_visible = help.iter().any(|node| node.display != Display::None);
     let kind = pattern.map(|p| p.kind).unwrap_or_default();
     for (entity, mut chrome, mut fill, mut border, children) in &mut panels {
-        let want = desired(&chrome, &settings, help_visible);
+        let want = desired(&chrome, help_visible);
         if chrome.applied == Some((want, kind)) {
             continue;
         }
@@ -490,8 +480,7 @@ pub fn apply_panel_chrome(
             if layers.contains(*child) {
                 commands.entity(*child).despawn();
             }
-            // The title stays under every chrome but the bare one. Its rule
-            // is reference chrome.
+            // The bare chrome hides the title and its rule.
             if title_rows.contains(*child) {
                 commands
                     .entity(*child)
@@ -517,10 +506,6 @@ pub fn apply_panel_chrome(
             }
         }
         match want {
-            ChromeState::Box => {
-                fill.0 = theme::FRAME_BG;
-                *border = BorderColor::all(theme::FRAME_EDGE);
-            }
             ChromeState::Bare => {
                 fill.0 = Color::NONE;
                 *border = BorderColor::all(Color::NONE);
@@ -728,11 +713,11 @@ pub fn apply_panel_chrome(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::style::theme;
 
-    fn app(settings: PartyFrameSettings) -> App {
+    fn app() -> App {
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
-            .insert_resource(settings)
             .init_resource::<ScanlineTexture>()
             .add_systems(Update, apply_panel_chrome);
         app
@@ -763,7 +748,7 @@ mod tests {
 
     #[test]
     fn reference_chrome_replaces_the_box_frame_with_rules_and_fill() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
         app.update();
         let world = app.world();
@@ -810,7 +795,7 @@ mod tests {
 
     #[test]
     fn a_title_row_draws_the_top_rule_on_both_sides_of_its_title() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         let panel = spawn_titled_panel(&mut app);
         app.update();
         assert_eq!(
@@ -832,29 +817,8 @@ mod tests {
     }
 
     #[test]
-    fn the_box_chrome_keeps_the_title_and_hides_its_rule() {
-        let mut app = app(PartyFrameSettings::default());
-        let panel = spawn_titled_panel(&mut app);
-        app.update();
-        app.world_mut()
-            .resource_mut::<PartyFrameSettings>()
-            .box_chrome = true;
-        app.update();
-        app.update();
-        assert_eq!(layer_count(&mut app, panel), 0);
-        assert_eq!(title_rules(&mut app), [Visibility::Hidden; 2]);
-        app.world_mut()
-            .resource_mut::<PartyFrameSettings>()
-            .box_chrome = false;
-        app.update();
-        app.update();
-        assert_eq!(layer_count(&mut app, panel), 3);
-        assert_eq!(title_rules(&mut app), [Visibility::Inherited; 2]);
-    }
-
-    #[test]
     fn a_menu_frame_takes_the_reference_chrome() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         let panel = app.world_mut().spawn(menu_frame()).id();
         app.update();
         assert_eq!(
@@ -865,30 +829,8 @@ mod tests {
     }
 
     #[test]
-    fn box_chrome_selection_restores_the_frame() {
-        let mut app = app(PartyFrameSettings::default());
-        let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
-        app.update();
-        app.world_mut()
-            .resource_mut::<PartyFrameSettings>()
-            .box_chrome = true;
-        app.update();
-        app.update();
-        let world = app.world();
-        assert_eq!(
-            world.get::<BackgroundColor>(panel).unwrap().0,
-            theme::FRAME_BG
-        );
-        assert_eq!(
-            world.get::<BorderColor>(panel).unwrap().left,
-            theme::FRAME_EDGE
-        );
-        assert_eq!(layer_count(&mut app, panel), 0);
-    }
-
-    #[test]
     fn network_chrome_follows_the_help_bar() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         // The help bar carries its own chrome, as in the HUD.
         let help = app
             .world_mut()
@@ -918,7 +860,7 @@ mod tests {
 
     #[test]
     fn a_following_panel_shows_its_title_only_while_framed() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         let help = app
             .world_mut()
             .spawn((
@@ -993,7 +935,7 @@ mod tests {
 
     #[test]
     fn a_window_type_change_redraws_every_panel_with_that_pattern() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         let panel = app.world_mut().spawn(menu_frame()).id();
         app.update();
         let type_one = first_fill_stop(&mut app, panel);
@@ -1024,7 +966,7 @@ mod tests {
             (WindowType::Lavender, 6),
             (WindowType::BlueMarble, 8),
         ] {
-            let mut app = app(PartyFrameSettings::default());
+            let mut app = app();
             app.insert_resource(WindowPattern { kind, effect: true });
             let panel = app.world_mut().spawn(menu_frame()).id();
             app.update();
@@ -1034,7 +976,7 @@ mod tests {
 
     #[test]
     fn a_plain_fill_type_draws_no_overlay_tile() {
-        let mut app = app(PartyFrameSettings::default());
+        let mut app = app();
         app.insert_resource(WindowPattern {
             kind: WindowType::Lavender,
             effect: true,
@@ -1045,17 +987,5 @@ mod tests {
         let mut tiles = world.query::<&ImageNode>();
         assert_eq!(tiles.iter(world).count(), 0);
         let _ = panel;
-    }
-
-    #[test]
-    fn resting_edge_matches_the_selected_chrome() {
-        assert_eq!(panel_edge(&PartyFrameSettings::default()), Color::NONE);
-        assert_eq!(
-            panel_edge(&PartyFrameSettings {
-                box_chrome: true,
-                ..default()
-            }),
-            theme::FRAME_EDGE
-        );
     }
 }

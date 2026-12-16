@@ -85,10 +85,6 @@ enhanced-entity-hover-card = ["kuluu-render?/enhanced-entity-hover-card"]
 enhanced-mob-hp-under = ["kuluu-render?/enhanced-mob-hp-under"]
 # Enhanced (non-retail): +20% particle alpha for hit flashes. See kuluu-render.
 enhanced-particle-alpha-20 = ["kuluu-render?/enhanced-particle-alpha-20"]
-# Enhanced (non-retail) party-frame Job column: L1 rows gain a job-icon column.
-# Retail's party frame shows no jobs; without this feature a persisted
-# `job_display` can never light it, and the Debug -> Retail+ row does not exist.
-enhanced-job-display = ["kuluu-render?/enhanced-job-display"]
 # Enhanced (non-retail) on-screen shutdown/logout countdown banner; retail shows
 # only the 0x053 system chat lines. See kuluu-render for details.
 enhanced-shutdown-counter = ["kuluu-render?/enhanced-shutdown-counter"]

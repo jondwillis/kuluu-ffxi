@@ -698,15 +698,6 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub dlss_menu_enabled: bool,
 
-    /// Retail+ gate for the party-frame Job column. OFF by default — retail's
-    /// party frame shows no job abbreviations; ours is an enhancement, so it
-    /// stays hidden unless explicitly enabled in the dev-only Debug menu. The
-    /// `enhanced-job-display` feature is its compile-time half: without it this
-    /// field cannot light the column (the row doesn't exist either).
-    /// Persisted here so the choice sticks across runs.
-    #[serde(default)]
-    pub job_display: bool,
-
     /// Retail+ gate for the mob/pet HP readout on nameplates — both the green
     /// bar under the billboard plate and the "{name} {pct}%" suffix in the UI
     /// plates. OFF by default: retail shows no mob HP, so ours stays hidden
@@ -1055,7 +1046,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Vanilla,
@@ -1104,7 +1094,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Vanilla,
@@ -1153,7 +1142,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso2x,
@@ -1202,7 +1190,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso4x,
@@ -1255,7 +1242,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso8x,
@@ -1305,7 +1291,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                job_display: false,
                 mob_hp_under: false,
                 ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso16x,
@@ -1620,8 +1605,7 @@ impl GraphicsSettings {
                 let was_dlss = matches!(self.anti_aliasing, AaMode::Dlss);
                 let dlss_quality = self.dlss_quality;
                 let dlss_supported = self.dlss_supported;
-                let (dlss_menu_enabled, job_display, mob_hp_under) =
-                    (self.dlss_menu_enabled, self.job_display, self.mob_hp_under);
+                let (dlss_menu_enabled, mob_hp_under) = (self.dlss_menu_enabled, self.mob_hp_under);
                 let nr = (
                     self.neural_uplift,
                     self.nr_intensity,
@@ -1645,7 +1629,6 @@ impl GraphicsSettings {
                 self.dlss_quality = dlss_quality;
                 self.dlss_supported = dlss_supported;
                 self.dlss_menu_enabled = dlss_menu_enabled;
-                self.job_display = job_display;
                 self.mob_hp_under = mob_hp_under;
                 (
                     self.neural_uplift,
@@ -1872,11 +1855,10 @@ impl GraphicsSettings {
     /// not un-detect DLSS support (the availability system only writes it
     /// once at startup). The Vanilla+ gates are user choices too — a reset
     /// returns quality knobs to Minimum on the selected fidelity axis but
-    /// keeps the menu/Job/Mob-HP decisions.
+    /// keeps the menu and Mob-HP decisions.
     pub fn reset_to_minimum(&mut self) {
         let dlss_supported = self.dlss_supported;
         let dlss_menu_enabled = self.dlss_menu_enabled;
-        let job_display = self.job_display;
         let mob_hp_under = self.mob_hp_under;
         let config = (
             self.minimap_radar,
@@ -1893,7 +1875,6 @@ impl GraphicsSettings {
         ) = config;
         self.dlss_supported = dlss_supported;
         self.dlss_menu_enabled = dlss_menu_enabled;
-        self.job_display = job_display;
         self.mob_hp_under = mob_hp_under;
     }
 
@@ -3785,18 +3766,17 @@ mod tests {
     fn retail_gates_survive_preset_cycle_and_reset() {
         let mut s = GraphicsSettings {
             dlss_menu_enabled: true,
-            job_display: true,
             mob_hp_under: true,
             ..Default::default()
         };
         s.cycle(GraphicsField::Preset, 1);
         assert!(
-            s.dlss_menu_enabled && s.job_display && s.mob_hp_under,
+            s.dlss_menu_enabled && s.mob_hp_under,
             "preset cycle kept the gates"
         );
         s.reset_to_minimum();
         assert!(
-            s.dlss_menu_enabled && s.job_display && s.mob_hp_under,
+            s.dlss_menu_enabled && s.mob_hp_under,
             "menu reset kept the gates"
         );
     }

@@ -873,7 +873,6 @@ pub fn update_chat_panel(
     scroll: Res<ChatScroll>,
     battle_scroll: Res<BattleScroll>,
     debug_scroll: Res<DebugScroll>,
-    hud_settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     mut panel_q: Query<(
         &ChatPanel,
         &mut BorderColor,
@@ -971,7 +970,7 @@ pub fn update_chat_panel(
         let chat_focused = focus.is_some();
         let chat_expanded = focus.is_some_and(|s| s.chat_expanded);
         let focused = scroll_offset != 0 || chat_focused;
-        let want_border = crate::hud::chrome::panel_edge(&hud_settings); // no focus outline
+        let want_border = crate::hud::chrome::PANEL_EDGE; // no focus outline
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }

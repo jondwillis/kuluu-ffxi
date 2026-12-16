@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use bevy::text::LineHeight;
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, ReactorGoal};
 
-use crate::hud::gauge::{Gauge, GaugeKind, GaugePaint};
+use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::style::{self, theme};
 use crate::lock_on::LockOn;
@@ -21,26 +21,6 @@ pub struct TargetHeader;
 pub struct TargetHpFill;
 
 #[derive(Component)]
-pub struct TargetHpText;
-
-#[derive(Component)]
-pub struct TargetDistText;
-
-/// The "Engaged" text row. The reference marks engagement with the frame
-/// colour and the Locked tag only, so the row shows with the optional
-/// target details and never in the baseline.
-#[derive(Component)]
-pub struct TargetEngagedBadge;
-
-fn engaged_row_text(engaged: bool, details: bool) -> &'static str {
-    if engaged && details {
-        "⚔ Engaged"
-    } else {
-        ""
-    }
-}
-
-#[derive(Component)]
 pub struct TargetLockBadge;
 
 /// Ordering label for the target panel's presentation systems.
@@ -48,7 +28,7 @@ pub struct TargetLockBadge;
 pub struct TargetPanelSet;
 
 /// Owns the target panel: its entities, its name, HP and lock rows, the New
-/// Adventurer marker, the lock art and the engaged badge pulse.
+/// Adventurer marker and the lock art.
 ///
 /// It reads [`Target`], [`LockOn`] and the scene snapshot and submits no
 /// command, so omitting it leaves targeting unchanged.
@@ -67,8 +47,7 @@ impl TargetPanelPlugin {
 
 impl Plugin for TargetPanelPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SwingPulse>()
-            .add_systems(self.spawn_schedule, spawn_target_panel)
+        app.add_systems(self.spawn_schedule, spawn_target_panel)
             .add_systems(
                 Update,
                 (
@@ -76,20 +55,11 @@ impl Plugin for TargetPanelPlugin {
                     // The party frame loads its art from the same atlas first.
                     (update_target_marker_system, update_target_lock_art_system)
                         .after(crate::hud::party_frame::update_party_frame_system),
-                    (detect_swing_pulse_system, pulse_engaged_badge_color_system).chain(),
                 )
                     .in_set(TargetPanelSet),
             );
     }
 }
-
-#[derive(Resource, Debug, Default, Clone, Copy)]
-pub struct SwingPulse {
-    pub last_swing_secs: f32,
-    pub prev_battle_count: usize,
-}
-
-const PULSE_DECAY_SECS: f32 = 0.25;
 
 // Reference target panel at 1:1 UI pixels (docs/hud-reference-baseline.md):
 // a title on the top rule, the name, and the HP gauge right-aligned.
@@ -104,18 +74,9 @@ pub struct TargetTitle;
 #[derive(Component)]
 pub struct TargetHpGauge;
 
-/// Target HP gauge body; its color follows the HP colors selection.
+/// Target HP gauge body.
 #[derive(Component)]
 pub struct TargetHpTrack;
-
-/// Measured per-row shading on the target bar; hidden under the ramp
-/// selection.
-#[derive(Component)]
-pub struct TargetBarBands;
-
-/// Line holding the optional target details.
-#[derive(Component)]
-pub struct TargetDetailsRow;
 
 /// The New Adventurer '?' on the frame's top edge (reference draw log,
 /// artifacts/kuluu-5gx-20261101 drawlog/self-draws.txt). Other nameplate
@@ -665,17 +626,6 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 spawn_lock_arrow(row, 2);
             });
 
-            p.spawn((
-                TargetEngagedBadge,
-                Node {
-                    display: Display::None,
-                    ..default()
-                },
-                Text::new(""),
-                style::text_font(style::text_size::SMALL),
-                TextColor(theme::DANGER),
-            ));
-
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
@@ -694,38 +644,6 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 commands.entity(gauge.root).insert(TargetHpGauge);
                 commands.entity(gauge.track).insert(TargetHpTrack);
                 commands.entity(gauge.fill).insert(TargetHpFill);
-                for band in gauge.bands {
-                    commands.entity(band).insert(TargetBarBands);
-                }
-            });
-
-            // Target details (kind, HP percent, distance) on their own line,
-            // so the reference-width panel never overflows. Hidden in the
-            // baseline, which shows only the name and bar.
-            p.spawn((
-                TargetDetailsRow,
-                Node {
-                    flex_direction: FlexDirection::Row,
-                    justify_content: JustifyContent::FlexEnd,
-                    column_gap: pt(4.0),
-                    padding: UiRect::right(pt(HP_BAR_RIGHT_INSET_PX)),
-                    display: Display::None,
-                    ..default()
-                },
-            ))
-            .with_children(|row| {
-                row.spawn((
-                    TargetHpText,
-                    Text::new("—"),
-                    style::text_font(style::text_size::SMALL),
-                    TextColor(theme::MUTED),
-                ));
-                row.spawn((
-                    TargetDistText,
-                    Text::new(""),
-                    style::text_font(style::text_size::SMALL),
-                    TextColor(theme::MUTED),
-                ));
             });
         });
 }
@@ -740,62 +658,25 @@ pub struct TargetGauge<'w, 's> {
         (
             With<TargetHpGauge>,
             Without<TargetHpFill>,
-            Without<TargetBarBands>,
             Without<TargetPanel>,
-            Without<TargetDetailsRow>,
-            Without<TargetEngagedBadge>,
         ),
     >,
-    track:
-        Query<'w, 's, &'static mut BackgroundColor, (With<TargetHpTrack>, Without<TargetHpFill>)>,
-    bands: Query<
-        'w,
-        's,
-        &'static mut Node,
-        (
-            With<TargetBarBands>,
-            Without<TargetHpFill>,
-            Without<TargetPanel>,
-            Without<TargetDetailsRow>,
-            Without<TargetEngagedBadge>,
-        ),
-    >,
-    fill: Query<
-        'w,
-        's,
-        (&'static mut Node, &'static mut BackgroundColor),
-        (
-            With<TargetHpFill>,
-            Without<TargetPanel>,
-            Without<TargetDetailsRow>,
-            Without<TargetEngagedBadge>,
-        ),
-    >,
+    fill: Query<'w, 's, &'static mut Node, (With<TargetHpFill>, Without<TargetPanel>)>,
 }
 
 impl TargetGauge<'_, '_> {
-    fn apply(&mut self, shown: bool, pct: u8, paint: GaugePaint) {
-        let (track_bg, fill_bg) = paint.backgrounds();
+    fn apply(&mut self, shown: bool, pct: u8) {
         if let Ok(mut node) = self.root.single_mut() {
             let display = if shown { Display::Flex } else { Display::None };
             if node.display != display {
                 node.display = display;
             }
         }
-        for mut node in self.bands.iter_mut() {
-            if node.display != paint.bands_display() {
-                node.display = paint.bands_display();
-            }
-        }
-        if let Ok(mut track) = self.track.single_mut() {
-            track.set_if_neq(BackgroundColor(track_bg));
-        }
-        if let Ok((mut fill, mut bg)) = self.fill.single_mut() {
+        if let Ok(mut fill) = self.fill.single_mut() {
             let width = Val::Percent((pct as f32).clamp(0.0, 100.0));
             if fill.width != width {
                 fill.width = width;
             }
-            bg.set_if_neq(BackgroundColor(fill_bg));
         }
     }
 }
@@ -807,79 +688,20 @@ pub fn update_target_panel_system(
     mode: Res<crate::InputMode>,
     state: Res<SceneState>,
     lock_on: Res<LockOn>,
-    settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
     layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
-    mut details_row_q: Query<
-        &mut Node,
-        (
-            With<TargetDetailsRow>,
-            Without<TargetPanel>,
-            Without<TargetHpFill>,
-        ),
-    >,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
-        (
-            With<TargetHeader>,
-            Without<TargetHpText>,
-            Without<TargetDistText>,
-            Without<TargetEngagedBadge>,
-            Without<TargetLockBadge>,
-        ),
+        (With<TargetHeader>, Without<TargetLockBadge>),
     >,
     mut gauge: TargetGauge,
-    mut hp_text_q: Query<
-        (&mut Text, &mut TextColor),
-        (
-            With<TargetHpText>,
-            Without<TargetHeader>,
-            Without<TargetDistText>,
-            Without<TargetEngagedBadge>,
-            Without<TargetLockBadge>,
-        ),
-    >,
-    mut dist_q: Query<
-        &mut Text,
-        (
-            With<TargetDistText>,
-            Without<TargetHeader>,
-            Without<TargetHpText>,
-            Without<TargetEngagedBadge>,
-            Without<TargetLockBadge>,
-        ),
-    >,
-    mut engaged_q: Query<
-        (&mut Text, &mut Node),
-        (
-            With<TargetEngagedBadge>,
-            Without<TargetPanel>,
-            Without<TargetHpFill>,
-            Without<TargetDetailsRow>,
-            Without<TargetBarBands>,
-            Without<TargetHeader>,
-            Without<TargetHpText>,
-            Without<TargetDistText>,
-            Without<TargetLockBadge>,
-        ),
-    >,
-    mut lock_q: Query<
-        &mut Text,
-        (
-            With<TargetLockBadge>,
-            Without<TargetHeader>,
-            Without<TargetHpText>,
-            Without<TargetDistText>,
-            Without<TargetEngagedBadge>,
-        ),
-    >,
+    mut lock_q: Query<&mut Text, (With<TargetLockBadge>, Without<TargetHeader>)>,
 ) {
     if !state.is_changed()
         && !target.is_changed()
         && !mode.is_changed()
         && !lock_on.is_changed()
-        && !settings.is_changed()
         && !name_colors.is_changed()
         && !layout.as_ref().is_some_and(|layout| layout.is_changed())
     {
@@ -931,24 +753,10 @@ pub fn update_target_panel_system(
     let want_border = if engaged_on_this {
         theme::DANGER
     } else {
-        crate::hud::chrome::panel_edge(&settings)
+        crate::hud::chrome::PANEL_EDGE
     };
     if panel_border.left != want_border {
         *panel_border = BorderColor::all(want_border);
-    }
-    if let Ok((mut text, mut node)) = engaged_q.single_mut() {
-        let want = engaged_row_text(engaged_on_this, settings.show_target_details);
-        let display = if want.is_empty() {
-            Display::None
-        } else {
-            Display::Flex
-        };
-        if node.display != display {
-            node.display = display;
-        }
-        if text.as_str() != want {
-            **text = want.to_string();
-        }
     }
 
     if let Ok(mut text) = lock_q.single_mut() {
@@ -981,97 +789,14 @@ pub fn update_target_panel_system(
     }
 
     let pct = ent.hp_pct.unwrap_or(0);
-    let paint = if settings.hp_ramp_colors {
-        GaugePaint::Flat {
-            fill: hp_color(pct),
-            track: theme::CELL_BG,
-        }
-    } else {
-        GaugePaint::Reference
-    };
     let hidden = ent.target_hp_hidden_by_flags()
         || ent.is_door()
         || crate::nameplate::model_suppresses_name(ent.look.as_ref());
-    gauge.apply(!hidden, pct, paint);
-
-    let details = settings.show_target_details;
-    if let Ok(mut row) = details_row_q.single_mut() {
-        let want = if details {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if row.display != want {
-            row.display = want;
-        }
-    }
-    if let Ok((mut text, _tc)) = hp_text_q.single_mut() {
-        let want = match ent.hp_pct {
-            _ if !details => String::new(),
-            Some(p) => format!("[{}] {p}%", ent.kind.tag()),
-            None => format!("[{}] —", ent.kind.tag()),
-        };
-        if **text != want {
-            **text = want;
-        }
-    }
-
-    if let Ok(mut text) = dist_q.single_mut() {
-        let dx = snap.self_pos.pos.x - ent.pos.x;
-        let dy = snap.self_pos.pos.y - ent.pos.y;
-        let dz = snap.self_pos.pos.z - ent.pos.z;
-        let d = (dx * dx + dy * dy + dz * dz).sqrt();
-        let want = if details {
-            format!("d={d:.1}y")
-        } else {
-            String::new()
-        };
-        if **text != want {
-            **text = want;
-        }
-    }
-}
-
-pub fn detect_swing_pulse_system(
-    time: Res<Time>,
-    state: Res<crate::snapshot::SceneState>,
-    mut pulse: ResMut<SwingPulse>,
-) {
-    let count = crate::snapshot::rendered_chat(&state)
-        .iter()
-        .filter(|l| l.channel.is_battle_action())
-        .count();
-    if count > pulse.prev_battle_count {
-        pulse.last_swing_secs = time.elapsed_secs();
-    }
-    pulse.prev_battle_count = count;
-}
-
-pub fn pulse_engaged_badge_color_system(
-    time: Res<Time>,
-    pulse: Res<SwingPulse>,
-    mut q: Query<&mut TextColor, With<TargetEngagedBadge>>,
-) {
-    let Ok(mut tc) = q.single_mut() else {
-        return;
-    };
-    let elapsed = (time.elapsed_secs() - pulse.last_swing_secs).max(0.0);
-    let t = (elapsed / PULSE_DECAY_SECS).clamp(0.0, 1.0);
-
-    let base = theme::DANGER.to_srgba();
-    let flash = bevy::prelude::Color::WHITE.to_srgba();
-    let r = flash.red + (base.red - flash.red) * t;
-    let g = flash.green + (base.green - flash.green) * t;
-    let b = flash.blue + (base.blue - flash.blue) * t;
-    let want = bevy::prelude::Color::srgb(r, g, b);
-    if tc.0 != want {
-        tc.0 = want;
-    }
+    gauge.apply(!hidden, pct);
 }
 
 /// The header is the name, as on the reference, with the master's name in
-/// parentheses on a second line for a pet or charmed monster. The kind tag
-/// moves to the optional details line.
+/// parentheses on a second line for a pet or charmed monster.
 fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
     let raw = ent.name.as_deref().unwrap_or("?");
     let name = if ent.is_door() {
@@ -1130,14 +855,6 @@ fn master_name<'a>(snap: &'a kuluu_snapshot::SceneSnapshot, ent: &WireEntity) ->
         .and_then(|e| e.name.as_deref())
 }
 
-fn hp_color(pct: u8) -> Color {
-    match pct {
-        76..=100 => theme::HEALTH_HIGH,
-        26..=75 => theme::HEALTH_MID,
-        _ => theme::HEALTH_LOW,
-    }
-}
-
 #[cfg(test)]
 mod header_tests {
     use super::*;
@@ -1182,7 +899,6 @@ mod plugin_tests {
         assert!(panels(&mut app).is_empty());
         app.world_mut().run_schedule(EnterGame);
         assert_eq!(panels(&mut app), [Display::None]);
-        assert!(app.world().contains_resource::<SwingPulse>());
     }
 }
 
@@ -1201,7 +917,6 @@ mod tests {
             .init_resource::<Target>()
             .init_resource::<InputMode>()
             .init_resource::<LockOn>()
-            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
             .init_resource::<crate::nameplate_color::NameColorTable>()
             .add_systems(Startup, spawn_target_panel)
             .add_systems(Update, update_target_panel_system);
@@ -1340,7 +1055,6 @@ mod tests {
             .init_resource::<Target>()
             .init_resource::<InputMode>()
             .init_resource::<LockOn>()
-            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
             .init_resource::<crate::nameplate_color::NameColorTable>()
             .add_systems(Startup, spawn_target_panel)
             .add_systems(Update, update_target_panel_system);
@@ -1777,13 +1491,6 @@ mod tests {
     }
 
     #[test]
-    fn the_engaged_row_needs_the_optional_target_details() {
-        assert_eq!(engaged_row_text(true, false), "");
-        assert_eq!(engaged_row_text(false, true), "");
-        assert_eq!(engaged_row_text(true, true), "⚔ Engaged");
-    }
-
-    #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
             format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None),
@@ -1818,54 +1525,5 @@ mod tests {
         snap.char_name = Some("Shadenative".into());
         snap.self_pet_targid = Some(0x0111);
         assert_eq!(master_name(&snap, &hare), Some("Shadenative"));
-    }
-
-    #[test]
-    fn hp_bands() {
-        assert_eq!(hp_color(100), theme::HEALTH_HIGH);
-        assert_eq!(hp_color(50), theme::HEALTH_MID);
-        assert_eq!(hp_color(10), theme::HEALTH_LOW);
-    }
-
-    #[test]
-    fn swing_pulse_default_starts_at_zero() {
-        let p = SwingPulse::default();
-        assert_eq!(p.last_swing_secs, 0.0);
-        assert_eq!(p.prev_battle_count, 0);
-    }
-
-    fn step_pulse(pulse: &mut SwingPulse, count: usize, now: f32) {
-        if count > pulse.prev_battle_count {
-            pulse.last_swing_secs = now;
-        }
-        pulse.prev_battle_count = count;
-    }
-
-    #[test]
-    fn swing_pulse_latches_on_battle_line_growth() {
-        let mut p = SwingPulse::default();
-
-        step_pulse(&mut p, 0, 1.0);
-        assert_eq!(p.last_swing_secs, 0.0);
-
-        step_pulse(&mut p, 1, 2.0);
-        assert_eq!(p.last_swing_secs, 2.0);
-
-        step_pulse(&mut p, 1, 2.5);
-        assert_eq!(p.last_swing_secs, 2.0);
-
-        step_pulse(&mut p, 3, 3.0);
-        assert_eq!(p.last_swing_secs, 3.0);
-    }
-
-    #[test]
-    fn swing_pulse_does_not_latch_on_count_shrink() {
-        let mut p = SwingPulse {
-            last_swing_secs: 5.0,
-            prev_battle_count: 256,
-        };
-        step_pulse(&mut p, 200, 10.0);
-        assert_eq!(p.last_swing_secs, 5.0, "shrink must not latch");
-        assert_eq!(p.prev_battle_count, 200);
     }
 }

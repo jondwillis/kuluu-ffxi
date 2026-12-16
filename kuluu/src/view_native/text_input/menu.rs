@@ -315,8 +315,6 @@ fn handle_retail_plus_row(
     graphics: &mut kuluu_render::GraphicsSettings,
     scene_state: &mut SceneState,
 ) -> bool {
-    #[cfg(feature = "enhanced-job-display")]
-    use kuluu_render::hud::menu::RETAIL_JOB_DISPLAY;
     #[cfg(feature = "enhanced-ignore-knockback-self")]
     use kuluu_render::hud::menu::RETAIL_KNOCKBACK;
     #[cfg(feature = "enhanced-mob-hp-under")]
@@ -364,18 +362,6 @@ fn handle_retail_plus_row(
             );
             true
         }
-        #[cfg(feature = "enhanced-job-display")]
-        RETAIL_JOB_DISPLAY => {
-            graphics.job_display = !graphics.job_display;
-            push_system_chat_line(
-                scene_state,
-                format!(
-                    "[menu] {label}: {}",
-                    if graphics.job_display { "on" } else { "off" }
-                ),
-            );
-            true
-        }
         #[cfg(feature = "enhanced-ignore-knockback-self")]
         RETAIL_KNOCKBACK => {
             // [on] reports the feature live: knockback applied (the default).
@@ -415,7 +401,7 @@ fn toggle_debug_panel(
         DEBUG_AUTO_ENTER_CS, DEBUG_ENTITY_LIST, DEBUG_FOG, DEBUG_FORCE_18, DEBUG_GRAPHICS_DEBUG,
         DEBUG_MESH, DEBUG_NAMEPLATES, DEBUG_NET_STATUS, DEBUG_NOCLIP, DEBUG_PERF,
         DEBUG_POSITION_LOG, DEBUG_PRINT_POS, DEBUG_SOUND, DEBUG_STAIR_DRAW, DEBUG_STAIR_STATUS,
-        DEBUG_TARGET_CYCLE, DEBUG_UI_SETTINGS, DEBUG_WEATHER,
+        DEBUG_TARGET_CYCLE, DEBUG_WEATHER,
     };
 
     // Print Pos is a button, not a toggle: fire and return before the
@@ -504,10 +490,6 @@ fn toggle_debug_panel(
         DEBUG_NAMEPLATES => {
             hud_panels.nameplate_debug = !hud_panels.nameplate_debug;
             hud_panels.nameplate_debug
-        }
-        DEBUG_UI_SETTINGS => {
-            hud_panels.ui_settings = !hud_panels.ui_settings;
-            hud_panels.ui_settings
         }
         DEBUG_NET_STATUS => {
             net_status.0 = !net_status.0;
