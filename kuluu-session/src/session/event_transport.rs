@@ -502,6 +502,9 @@ fn encode_scene_actions(
             SceneAction::PendingTag(tag) => {
                 Some(encode_pending_tag(*sequence, identity, zone, &tag))
             }
+            SceneAction::RecipeRequest(request) => {
+                Some(super::build_subpacket_recipe(*sequence, &request))
+            }
             SceneAction::PlayerSnap(next) => {
                 dialog.set_snap_shown(true);
                 let drawn = session_position(next, *position);

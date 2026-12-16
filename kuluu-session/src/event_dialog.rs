@@ -939,6 +939,14 @@ impl DialogSession {
         }
     }
 
+    /// s2c 0x031's recipe into the VM's Work_Zone and parameter extension;
+    /// releases the 0x8C poll on the next step. No-op when no VM event runs.
+    pub fn apply_recipe_reply(&mut self, reply: &ffxi_event::RecipeReply) {
+        if let Some(runner) = self.runner.as_mut() {
+            runner.apply_recipe_reply(reply);
+        }
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table, where
     /// 0xB4 case 1 reads them; lands before the next step even while a tag is
     /// held (research/XiPackets/world/server/0x005D). No-op when no VM event
