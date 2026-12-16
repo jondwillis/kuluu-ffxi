@@ -22,6 +22,7 @@ stops before it changes the tree, so concurrent sessions keep their working file
 Each run sets `core.hooksPath` to the main worktree's `.githooks`, so a new clone runs that hook.
 """
 import argparse
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -61,6 +62,21 @@ BLOCKED_PATHS = re.compile(
 )
 # Spotlight marker files in the ignored build directories. They hold no content, so they may publish.
 ALLOWED_MARKERS = re.compile(r"(build|target|artifacts)/\.metadata_never_index")
+# Permissively licensed font files may publish when SOURCES.md beside them lists their SHA-256.
+FONT_FILE = re.compile(r"kuluu-render/assets/fonts/[^/]+\.(ttf|otf)")
+FONT_SOURCES = "kuluu-render/assets/fonts/SOURCES.md"
+
+
+def font_listed(path, data, sources):
+    """True when path is a font file whose SHA-256 the font SOURCES.md text records."""
+    return bool(FONT_FILE.fullmatch(path) and data) and hashlib.sha256(data).hexdigest() in sources
+
+
+def listed_font_at(tip, path):
+    if not FONT_FILE.fullmatch(path):
+        return False
+    data = subprocess.run(["git", "cat-file", "blob", f"{tip}:{path}"], capture_output=True).stdout
+    return font_listed(path, data, git("show", f"{tip}:{FONT_SOURCES}", check=False).stdout)
 
 
 def git(*args, check=True, timeout=None, env=None):
@@ -93,7 +109,7 @@ def scan(base, tip="HEAD"):
         added, _, path = row.split("\t", 2)
         if BLOCKED_PATHS.search(path) and not ALLOWED_MARKERS.fullmatch(path):
             problems.append(f"blocked path: {path}")
-        if added == "-":
+        if added == "-" and not listed_font_at(tip, path):
             problems.append(f"binary file: {path}")
         size = git("cat-file", "-s", f"{tip}:{path}", check=False).stdout.strip()
         if size.isdigit() and int(size) > MAX_BYTES:

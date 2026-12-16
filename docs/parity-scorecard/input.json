@@ -859,9 +859,10 @@
    "identity": "november",
    "scenario": "Chat log mouse wheel: rows per notch in the open full log; compact log ignores the wheel",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "intentional",
    "evidence": "Paired live trial 2026-12-13 implement-6f5f-w1, pin 4cb22de, game 30261102_0, baseline, 45 /echo lines, full log open (F, Enter). Reference executable, stock host AND host with cumulative-lZ patch (build/w-m22/wheel-absolute-lz.patch): 1 Line notch = 1 row, 3 notches = 3 rows, down likewise; compact log 0 rows (patched). The game creates no DirectInput mouse on this host, so it takes the window-message wheel path (1 row per notch); the patch changes nothing. Kuluu cb99a1ecf build ac0aeb5d5: 1 notch = 2 rows, 3 = 6, down 2 and 6; compact log 0. Frames: docs/chat-log-wheel-paired-trial-20261213.md.",
-   "reason": "Full log differs: reference executable 1 row per notch, Kuluu 2. Static research of the original binary says 2 on a DirectInput mouse (retail Windows), so the pinned executable and the original binary disagree on this host. Needs a human preference on which governs. Compact log matches (0)."
+   "reason": "User decision 2026-12-16: Kuluu keeps 2 rows per notch, the original binary's rate on its normal mouse path (static research, docs/chat-log-wheel-static-research-20261213.md). The pinned executable gives 1 row because its platform layer offers no DirectInput mouse, so the game falls back to its window-message path. Compact log matches (0).",
+   "intent": "reference-defect"
   }
  ]
 }

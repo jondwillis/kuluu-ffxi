@@ -38,6 +38,15 @@ class ScanPatternTest(unittest.TestCase):
         ]:
             self.assertFalse(flagged(line), line)
 
+    def test_only_fonts_listed_in_sources_may_publish_as_binary(self):
+        data = b"font bytes"
+        digest = hub_push.hashlib.sha256(data).hexdigest()
+        sources = f"- SHA-256: `{digest}`"
+        self.assertTrue(hub_push.font_listed("kuluu-render/assets/fonts/A-Bold.ttf", data, sources))
+        self.assertFalse(hub_push.font_listed("kuluu-render/assets/fonts/A-Bold.ttf", b"other", sources))
+        self.assertFalse(hub_push.font_listed("kuluu-render/assets/fonts/A.png", data, sources))
+        self.assertFalse(hub_push.font_listed("assets/fonts/A-Bold.ttf", data, sources))
+
     def test_game_and_build_paths_are_blocked(self):
         for path in ["build/game-installs/x/ROM/0/0.DAT", "reference/xi-on-anything/generated/a.c",
                      "target-perf/debug/kuluu", ".beads/embeddeddolt/x", "local-login.json"]:
