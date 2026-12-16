@@ -1,0 +1,28 @@
+{
+  "bead": "kuluu-next-f6s0.19.14",
+  "actor": "implement-ad37-w26",
+  "date": "2026-12-16",
+  "question": "Frames from the s2c 0x028 to the 0x2B damage callback for one melee swing, both clients, same setup",
+  "setup": "West Ronfaure (zone 100) near (-440,370); Surveyref (reference) and Surveynat (Kuluu) level 5 hand-to-hand vs Forest Hare; baseline profile; Kuluu debug build, 30 fps frame spikes, --timing",
+  "method": {
+    "reference": "scripts/reference_routine_trace.py: Lua frame hook walks the task list; records pkt28 frame, each routine first sight (id, dir, steps whose opcode is 0x2B), step changes. 0x2B frame = frame where the child routine 'dada' (opcode 0x03 child, 0x2B at step offset 10) first appears, minus the 0x028 frame.",
+    "kuluu": "battle_log debug lines 'held' and 'released cause=Callback' (Bevy frame delta) paired with COMBAT_ARM swing=<routine> lines by order and actor id (26 of 26 matched)."
+  },
+  "reference_frames_after_0x028": {
+    "player_hm_b": {"ati0": {"n": 11, "frames": 16, "child_start_step_frame": 15, "routine_elapsed": 34}, "ati1": {"n": 5, "frames": 14, "child_start_step_frame": 12, "routine_elapsed": 28}, "ati2": {"n": 0}},
+    "hare_usa_": {"ati0": {"n": 20, "frames": 15}, "ati1": {"n": 18, "frames": 14}, "ati2": {"n": 17, "frames": 12}},
+    "routine_clock": "2 ticks per frame, routine starts at 0x028 frame +1 with elapsed 4"
+  },
+  "kuluu_frames_held_to_callback": {
+    "player": {"ati0": [19], "ati1": [16, 17, 16, 16], "ati2": [20, 20, 21, 20]},
+    "hare_on_player": {"ati0": [17, 17, 16, 16, 16, 16, 17, 16], "ati1": [16, 16, 16, 15, 16], "ati2": [13, 13, 14, 14]}
+  },
+  "answer": {
+    "frames_match_within_1": false,
+    "per_routine_delta_kuluu_minus_reference": {"hare_ati0": "+1 to +2", "hare_ati1": "+2", "hare_ati2": "+1 to +2", "player_ati0": "+3 (n=1)", "player_ati1": "+2 to +3"},
+    "divergence_1": "Routine choice. Reference hand-to-hand player used only ati0 and ati1 in 16 swings (never ati2). Kuluu drew ati2 in 4 of 9 player swings, and that swing lasts 20-21 frames, which produces the earlier 15-21 range.",
+    "divergence_2": "Every routine reaches 0x2B about 1.5 to 2 frames later in Kuluu. The reference playback is frame-locked at 2 ticks per frame from 0x028 +1. The wait opcodes and routine rate were not shown different (the routine shapes ati0/1/2 differ by 3 to 4 frames in both clients, same order). The residual is the start frame or the clock: Kuluu merges atk0+ati0 into one wall-time timeline, and the held stamp may lead the 0x028 by up to 1 frame, so about 1 frame of the delta may be measurement offset. Not isolated further.",
+    "owner": "kuluu-render/src/scheduler_runtime.rs: swing_routine_for / standing_swing_routine (seed % variants draws every carried ati?) for divergence 1; ActiveScheduler::effects_only_merged and the melee arm system (start tick and wall-time advance) for divergence 2."
+  },
+  "tool": "scripts/reference_routine_trace.py (install, read --out, remove)"
+}

@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Frame-stamped effect-routine trace for a reference client you own (kuluu-next-f6s0.19.14).
+
+Read-only. It installs a `frame` listener through the control port's `lua` command. Each frame the
+listener walks the task manager's routine tasks (addresses from reference_particle_census.PINS, the
+same pinned build) and logs, for each routine, its first sight, every change of its current command,
+and its end. It also stamps every s2c 0x028 with the same frame counter.
+When a routine is first seen, the listener lists the command offsets whose opcode is 0x2B, so the
+trace can name the frame at which the routine's command pointer first reached or passed the damage
+callback. It uses only xi.memory reads, xi.events and xi.game entity reads.
+
+  reference_routine_trace.py --port 54301 install
+  reference_routine_trace.py --port 54301 read --out trace.jsonl   # drains the ring, appends
+  reference_routine_trace.py --port 54301 remove
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from reference_packet_tap import Control  # noqa: E402
+from reference_particle_census import lookup_pin  # noqa: E402
+from reference_readback import read_stamp_commit  # noqa: E402
+
+NAME = "kuluu_routine_trace"
+MAX_RING = 6000
+
+INSTALL = r"""
+local T = rawget(_G, '@NAME@')
+if T and T.remove then T.remove() end
+T = { ring = {}, frame = 0, seen = {} }
+_G.@NAME@ = T
+local m = xi.memory
+local function rd(a)
+  if a == nil or a < 65536 then return 0 end
+  local ok, v = pcall(m.read_uint32, a)
+  if ok and v ~= nil then return v end
+  return 0
+end
+local function name_at(a)
+  if a < 65536 then return '' end
+  local ok, b = pcall(m.read_bytes, a, 4)
+  if not ok or b == nil then return '' end
+  return (string.gsub(b, '[^%w]', '_'))
+end
+local function push(r)
+  T.ring[#T.ring + 1] = r
+  if #T.ring > @MAX_RING@ then table.remove(T.ring, 1) end
+end
+T.h0 = xi.events.on('packet_in', function(e)
+  if e.id == 0x028 then push({ f = T.frame, ev = 'pkt28', size = e.size }) end
+end, '@NAME@.pkt')
+T.h1 = xi.events.on('frame', function()
+  T.frame = T.frame + 1
+  local mgr = rd(@TASKS@)
+  if mgr == 0 then return end
+  local task = rd(mgr + @TASK_HEAD@)
+  local n = 0
+  local live = {}
+  while task ~= 0 and n < @MAX_TASKS@ do
+    if rd(task) == @ROUTINE_VTABLE@ then
+      live[task] = true
+      local cmd = rd(task + @R_CMD@)
+      local first = rd(task + @R_START@)
+      local s = T.seen[task]
+      local step = -1
+      local op = -1
+      if cmd ~= 0 and first ~= 0 and cmd >= first then
+        step = (cmd - first) / 4
+        op = rd(cmd) % 256
+      end
+      if s == nil then
+        local res = rd(rd(task + @R_RES@))
+        local node = res
+        local parent = rd(rd(node + @PARENT@))
+        local dir = ''
+        if parent ~= 0 and parent ~= node then dir = name_at(parent + @NODE_NAME@) end
+        local actor = rd(task + @R_LINKS@ + @LINK_FIRST@)
+        local tgt = rd(task + @R_LINKS@ + @LINK_SECOND@)
+        local offs = {}
+        local pos = first
+        local guard = 0
+        while pos ~= 0 and guard < 3000 do
+          local w = rd(pos)
+          local len = math.floor(w / 256) % 32
+          if len == 0 then break end
+          if w % 256 == 0x2B then offs[#offs + 1] = (pos - first) / 4 end
+          pos = pos + len * 4
+          guard = guard + 1
+        end
+        s = { step = -2, op = -2 }
+        T.seen[task] = s
+        push({ f = T.frame, ev = 'new', task = task, id = name_at(res + @NODE_NAME@), dir = dir,
+               caster = rd(rd(actor + @ACTOR_RECORD@) + @RECORD_SID@),
+               target = rd(rd(tgt + @ACTOR_RECORD@) + @RECORD_SID@),
+               cb = offs, step = step, el = m.read_float(task + @R_ELAPSED@) })
+      end
+      if s.step ~= step then
+        push({ f = T.frame, ev = 'step', task = task, step = step, op = op,
+               el = m.read_float(task + @R_ELAPSED@), wait = m.read_float(task + @R_WAIT@) })
+        s.step = step
+        s.op = op
+      end
+    end
+    n = n + 1
+    task = rd(task + @TASK_NEXT@)
+  end
+  for k, _ in pairs(T.seen) do
+    if not live[k] then
+      push({ f = T.frame, ev = 'end', task = k })
+      T.seen[k] = nil
+    end
+  end
+end, '@NAME@.frame')
+T.remove = function()
+  pcall(xi.events.off, 'packet_in', '@NAME@.pkt')
+  pcall(xi.events.off, 'frame', '@NAME@.frame')
+  _G.@NAME@ = nil
+end
+return { installed = true }
+"""
+
+READ = r"""
+local T = rawget(_G, '@NAME@')
+if not T then return { installed = false } end
+local out = { installed = true, frame = T.frame, records = T.ring }
+T.ring = {}
+return out
+"""
+
+REMOVE = "local T = rawget(_G, '@NAME@') if T then T.remove() end return { removed = T ~= nil }"
+
+
+def install_code(pin):
+    subs = {
+        "@NAME@": NAME,
+        "@MAX_RING@": str(MAX_RING),
+        "@TASKS@": str(pin["task_manager"]),
+        "@TASK_HEAD@": str(pin["task_head"]),
+        "@TASK_NEXT@": str(pin["task_next"]),
+        "@MAX_TASKS@": str(pin["max_tasks"]),
+        "@ROUTINE_VTABLE@": str(pin["routine_vtable"]),
+        "@R_RES@": str(pin["routine_resource"]),
+        "@R_CMD@": str(pin["routine_command"]),
+        "@R_START@": str(pin["routine_start"]),
+        "@R_ELAPSED@": str(pin["routine_elapsed"]),
+        "@R_WAIT@": str(pin["routine_wait"]),
+        "@R_LINKS@": str(pin["routine_links"]),
+        "@LINK_FIRST@": str(pin["link_first"]),
+        "@LINK_SECOND@": str(pin["link_second"]),
+        "@ACTOR_RECORD@": str(pin["actor_record"]),
+        "@RECORD_SID@": str(pin["record_server_id"]),
+        "@PARENT@": str(pin["node_parent"]),
+        "@NODE_NAME@": str(pin["node_name"]),
+    }
+    code = INSTALL
+    for key, value in subs.items():
+        code = code.replace(key, value)
+    return code
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--port", type=int, required=True)
+    ap.add_argument("--game-build", default="30261102_0")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("install")
+    p = sub.add_parser("read")
+    p.add_argument("--out", required=True, help="append records as JSON lines")
+    sub.add_parser("remove")
+    args = ap.parse_args(argv)
+    ctl = Control(args.port)
+    if args.cmd == "install":
+        pin = lookup_pin(read_stamp_commit(None, args.port), args.game_build)
+        print(json.dumps(ctl.lua(install_code(pin))))
+    elif args.cmd == "read":
+        doc = ctl.lua(READ.replace("@NAME@", NAME))
+        recs = doc.get("records") or []
+        if isinstance(recs, dict):
+            recs = [recs[k] for k in sorted(recs, key=int)]
+        with open(args.out, "a") as fh:
+            for r in recs:
+                fh.write(json.dumps(r) + "\n")
+        print(f"{len(recs)} records, frame {doc.get('frame')}")
+    else:
+        print(json.dumps(ctl.lua(REMOVE.replace("@NAME@", NAME))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
