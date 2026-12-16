@@ -1,0 +1,59 @@
+From ec890205b415749ed21c7d4b33122db136d54e26 Mon Sep 17 00:00:00 2001
+From: Jon Willis <906671+jondwillis@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:50:50 -0800
+Subject: [PATCH] Log the material, colour-vertex sources and landscape vertex
+ colour range of each captured draw
+
+---
+ runtime/portable/d3d8.c | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index a875d93..7bfef61 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3200,6 +3200,15 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+             fprintf(f, " [%d type %u diffuse %.3f %.3f %.3f dir %.4f %.4f %.4f]", i, v[0], u2f(v[1]), u2f(v[2]), u2f(v[3]),
+                 u2f(v[16]), u2f(v[17]), u2f(v[18]));
+     }
++    {
++        /* the material as set (D3DMATERIAL8: diffuse, ambient, specular, emissive, power) and the
++         * render states that pick its sources: COLORVERTEX 141, DIFFUSE/AMBIENT/EMISSIVE
++         * MATERIALSOURCE 145, 147, 148 (0 material, 1 color1, 2 color2) */
++        const uint32_t* m = g_dev.cur.mat;
++        fprintf(f, "\n  mat dif %.3f %.3f %.3f %.3f amb %.3f %.3f %.3f %.3f emi %.3f %.3f %.3f colorvertex %u src d%u a%u e%u",
++            u2f(m[0]), u2f(m[1]), u2f(m[2]), u2f(m[3]), u2f(m[4]), u2f(m[5]), u2f(m[6]), u2f(m[7]), u2f(m[12]), u2f(m[13]),
++            u2f(m[14]), crs[141], crs[145], crs[147], crs[148]);
++    }
+     if (!d->vs.rhw)
+     {
+         const float* P = g_dev.cur.xf[3];
+@@ -3249,6 +3258,25 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+                 u2f(rd32(base + at + 8)));
+     }
+     fprintf(f, "  box %.2f..%.2f  %.2f..%.2f  %.4f..%.4f\n", lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]);
++    if (g_dev.cur.vs == 0x152 && stride == 36)
++    { /* the vertex colour range (bytes) of XYZ|NORMAL|DIFFUSE|TEX1 draws */
++        uint32_t cmin[4] = { 255, 255, 255, 255 }, cmax[4] = { 0, 0, 0, 0 };
++        for (uint32_t i = 0; i < n; ++i)
++        {
++            uint32_t at = (first + i) * stride + 24;
++            if (at > size - 4)
++                break;
++            uint32_t c = rd32(base + at);
++            for (int k = 0; k < 4; ++k)
++            {
++                uint32_t b = (c >> (8 * k)) & 255;
++                cmin[k] = b < cmin[k] ? b : cmin[k];
++                cmax[k] = b > cmax[k] ? b : cmax[k];
++            }
++        }
++        fprintf(f, "  vcolor bgra min %u %u %u %u max %u %u %u %u\n", cmin[0], cmin[1], cmin[2], cmin[3], cmax[0], cmax[1], cmax[2],
++            cmax[3]);
++    }
+ }
+ 
+ /* --- the scene's end, for the back end's scene effects (gfx_scene_done) ------------------------------
+-- 
+2.48.1
+

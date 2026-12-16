@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "origin": "implement-ad37-w27, 2026-12-16, Beads kuluu-next-dwfc.8.3 and kuluu-next-f6s0.18.89",
+  "source_evidence": "commit ec89020 on branch kuluu/drawlog-material-20261216 in /Volumes/Kuluu/src/xi-ref-fog, on top of c99668e (fog-light-drawlog.patch)",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "requires": ["fog-light-drawlog.patch"],
+  "sha256": "ba992ba641b97c94731d03cb26816c69b8c26229940c7516db5521632210419d",
+  "files": ["runtime/portable/d3d8.c"],
+  "reuse": "Platform-host patch only (cap_draw in the d3d8 layer). No generated or original game code included.",
+  "application": [
+    "Clone the pin into an isolated directory and lease build:<clone>.",
+    "git apply fog-light-drawlog.patch, then this patch.",
+    "Copy build/ and generated/ from the submodule, then run build/venv/bin/python tools/build_posix.py app --game <install>.",
+    "Launch with FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --reference-root <clone> --reference-profile baseline.",
+    "Create <path>.go to capture the next frame (checked every 30 frames)."
+  ],
+  "output": [
+    "  mat dif <r g b a> amb <r g b a> emi <r g b> colorvertex <RS 141> src d<RS 145> a<RS 147> e<RS 148>",
+    "  vcolor bgra min <b g r a> max <b g r a>   (only for vertex shader handle 0x152 with a 36-byte stride)"
+  ],
+  "limitations": [
+    "The material is the device state at the draw. Source 0 is the material, 1 is COLOR1 (vertex diffuse), 2 is COLOR2.",
+    "The vertex colour range covers the vertices of the draw call only; it is not a histogram.",
+    "Specular and power are not printed."
+  ]
+}
