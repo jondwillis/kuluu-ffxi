@@ -15,6 +15,12 @@
 //! docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json.
 //! The window also draws a list cursor arrow, header page arrows, a scrollbar
 //! and eight full rows; the cursor reaches the eighth before the list scrolls.
+//!
+//! The same window draws each page in [`QuestsListPages`]: the Records of
+//! Eminence Current list and Objective List levels share the reference list
+//! layout (docs/roe-observations.json). Such a page sets its own heading and
+//! an optional text for an empty list. A row with a name and no progress
+//! draws only its name.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -177,12 +183,37 @@ pub struct VanaboutListView {
     pub rows: Vec<VanaboutListRow>,
 }
 
+/// One more Quests list page that this window draws.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuestsListPage {
+    pub heading: String,
+    /// One entry per provider row, in the same order.
+    pub rows: Vec<VanaboutListRow>,
+    /// The text drawn when the page has no rows.
+    pub empty: Option<String>,
+}
+
+/// The Quests list pages other than Vana'Bout, by page id.
+#[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
+pub struct QuestsListPages(pub Vec<(MenuPageId, QuestsListPage)>);
+
+impl QuestsListPages {
+    pub fn get(&self, page: MenuPageId) -> Option<&QuestsListPage> {
+        self.0
+            .iter()
+            .find(|(id, _)| *id == page)
+            .map(|(_, content)| content)
+    }
+}
+
 #[derive(Component)]
 struct Surface(DrawKey);
 
 #[derive(Clone, PartialEq)]
 struct DrawKey {
     projection: MenuProjectionKey,
+    heading: String,
+    empty: Option<String>,
     rows: Vec<VanaboutListRow>,
     cursor: usize,
     first: usize,
@@ -200,6 +231,7 @@ impl Plugin for VanaboutListPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(VanaboutListPresentationAvailable)
             .init_resource::<VanaboutListView>()
+            .init_resource::<QuestsListPages>()
             .add_message::<PointerPress>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
@@ -223,11 +255,13 @@ pub fn first_visible_row(previous: usize, cursor: usize, rows: usize) -> usize {
         .min(last_top)
 }
 
-/// The open Vana'Bout page and its cursor.
+/// The open list page, its cursor and projection: the Vana'Bout page or a
+/// page in [`QuestsListPages`].
 fn open_page<'a>(
     mode: Option<&InputMode>,
     dynamic: Option<&'a DynamicMenu>,
-) -> Option<(usize, &'a MenuProjection)> {
+    pages: Option<&QuestsListPages>,
+) -> Option<(MenuPageId, usize, &'a MenuProjection)> {
     let InputMode::Menu(stack) = mode? else {
         return None;
     };
@@ -235,11 +269,12 @@ fn open_page<'a>(
     let MenuKind::Provided { route, page } = level.kind else {
         return None;
     };
-    if route != MenuRoute::Quests || page != VANABOUT_PAGE {
+    let listed = page == VANABOUT_PAGE || pages.is_some_and(|pages| pages.get(page).is_some());
+    if route != MenuRoute::Quests || !listed {
         return None;
     }
     let projection = dynamic?.provider_projection(level.kind)?;
-    Some((level.cursor, projection))
+    Some((page, level.cursor, projection))
 }
 
 fn update_surface(
@@ -247,19 +282,31 @@ fn update_surface(
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<VanaboutListView>,
+    pages: Option<Res<QuestsListPages>>,
     surfaces: Query<(Entity, &Surface)>,
     mut first: Local<usize>,
 ) {
-    let Some((cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
+    let open = open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref());
+    let Some((page, cursor, projection)) = open else {
         *first = 0;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
         return;
     };
+    let (heading, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
+        Some(content) if page != VANABOUT_PAGE => (
+            content.heading.clone(),
+            content.empty.clone(),
+            content.rows.clone(),
+        ),
+        _ => (HEADING.to_owned(), None, view.rows.clone()),
+    };
     let key = DrawKey {
         projection: projection.key,
-        rows: view.rows.clone(),
+        heading,
+        empty,
+        rows,
         cursor,
         first: first_visible_row(*first, cursor, projection.rows.len()),
     };
@@ -288,6 +335,8 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     let cursor = key.cursor;
     let total = projection.rows.len();
     let first = key.first;
+    let heading = key.heading.clone();
+    let empty = key.empty.clone().filter(|_| total == 0);
     let shown: Vec<(usize, MenuRowSelection, VanaboutListRow)> = projection
         .rows
         .iter()
@@ -315,7 +364,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         ))
         .with_children(|panel| {
             panel.spawn((
-                Text::new(HEADING),
+                Text::new(heading),
                 style::text_font(text_size::BODY),
                 style::text_outline(),
                 TextColor(theme::TEXT),
@@ -334,6 +383,18 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                     ..default()
                 })
                 .with_children(|rows| {
+                    if let Some(empty) = empty {
+                        rows.spawn((
+                            Text::new(empty),
+                            style::text_font(text_size::BODY),
+                            style::text_outline(),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::Center,
+                                ..default()
+                            },
+                        ));
+                    }
                     for (index, selection, row) in shown {
                         spawn_row(rows, index, selection, &row, index == cursor);
                     }
@@ -424,6 +485,30 @@ pub fn scrollbar_thumb(first: usize, total: usize) -> (f32, f32) {
     (first as f32 / total, VISIBLE_ROWS as f32 / total)
 }
 
+fn spawn_cursor_arrow(line: &mut ChildSpawnerCommands, selected: bool) {
+    if !selected {
+        return;
+    }
+    line.spawn(Node {
+        position_type: PositionType::Absolute,
+        left: CURSOR_ARROW_LEFT.val(),
+        top: ROW_HEIGHT.plus(ARROW.times(-1.0)).times(0.5).val(),
+        ..default()
+    })
+    .with_children(|slot| {
+        slot.spawn(chevron(0.0, CURSOR_ROW));
+    });
+}
+
+fn row_name(name: &str, colour: Color) -> impl Bundle {
+    (
+        Text::new(name),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(colour),
+    )
+}
+
 fn spawn_row(
     panel: &mut ChildSpawnerCommands,
     index: usize,
@@ -446,6 +531,10 @@ fn spawn_row(
         ))
         .with_children(|line| {
             let Some(progress) = row.progress_text() else {
+                if let Some(name) = &row.name {
+                    spawn_cursor_arrow(line, selected);
+                    line.spawn(row_name(name, row.class.text_colour(selected)));
+                }
                 return;
             };
             let look = row.class.look();
@@ -460,22 +549,10 @@ fn spawn_row(
                 ..default()
             })
             .insert(BackgroundColor(look.orb));
-            if selected {
-                line.spawn(Node {
-                    position_type: PositionType::Absolute,
-                    left: CURSOR_ARROW_LEFT.val(),
-                    top: ROW_HEIGHT.plus(ARROW.times(-1.0)).times(0.5).val(),
-                    ..default()
-                })
-                .with_children(|slot| {
-                    slot.spawn(chevron(0.0, CURSOR_ROW));
-                });
-            }
-            line.spawn((
-                Text::new(row.name.clone().unwrap_or_default()),
-                style::text_font(text_size::BODY),
-                style::text_outline(),
-                TextColor(row.class.text_colour(selected)),
+            spawn_cursor_arrow(line, selected);
+            line.spawn(row_name(
+                &row.name.clone().unwrap_or_default(),
+                row.class.text_colour(selected),
             ));
             line.spawn(Node {
                 position_type: PositionType::Absolute,
@@ -527,6 +604,7 @@ fn pointer_intents(
     mut presses: MessageReader<PointerPress>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
+    pages: Option<Res<QuestsListPages>>,
     rows: Query<&Row>,
     hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
     parents: Query<&ChildOf>,
@@ -534,7 +612,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
-    if open_page(mode.as_deref(), dynamic.as_deref()).is_none() {
+    if open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref()).is_none() {
         return;
     }
     for (row, state) in &hovered {
@@ -760,6 +838,83 @@ mod tests {
             view_row(43, Some("A"), 6, Some(1000)).gauge_fraction(),
             0.006
         );
+    }
+
+    /// A page from [`QuestsListPages`] draws its heading, its empty text and
+    /// a name-only row for a row without progress.
+    #[test]
+    fn a_listed_page_draws_its_heading_empty_text_and_name_only_rows() {
+        let page = MenuPageId(6);
+        let mut app = app(Vec::new(), 0);
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("roe-list-test");
+        providers.register(MenuRoute::Quests, owner).unwrap();
+        let publish = |providers: &mut MenuProviders, labels: &[&str]| {
+            let rows = labels
+                .iter()
+                .enumerate()
+                .map(|(index, label)| MenuProviderRow {
+                    id: MenuRowId(index as u64),
+                    label: (*label).into(),
+                    help: String::new(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                })
+                .collect();
+            let content = MenuPageContent {
+                title: "RoE".into(),
+                rows,
+                vertical: MenuVerticalPolicy::Wrap,
+                presentation: MenuPresentation {
+                    surface: MenuSurface::FeatureOwned,
+                    ..default()
+                },
+            };
+            providers
+                .publish_presented(MenuRoute::Quests, owner, page, content)
+                .unwrap();
+            providers.projection(MenuRoute::Quests, page).cloned()
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.insert_resource(DynamicMenu {
+            provider: publish(&mut providers, &[]),
+            ..default()
+        });
+        app.insert_resource(QuestsListPages(vec![(
+            page,
+            QuestsListPage {
+                heading: "Current 0/30".into(),
+                rows: Vec::new(),
+                empty: Some("No current objectives.".into()),
+            },
+        )]));
+        app.update();
+        let drawn = texts(&mut app);
+        assert!(drawn.contains(&"Current 0/30".to_owned()));
+        assert!(drawn.contains(&"No current objectives.".to_owned()));
+        assert!(!drawn.contains(&HEADING.to_owned()));
+
+        app.insert_resource(DynamicMenu {
+            provider: publish(&mut providers, &["Tutorial"]),
+            ..default()
+        });
+        app.insert_resource(QuestsListPages(vec![(
+            page,
+            QuestsListPage {
+                heading: "Objective List".into(),
+                rows: vec![view_row(0, Some("Tutorial"), 0, None)],
+                empty: None,
+            },
+        )]));
+        app.update();
+        let drawn = texts(&mut app);
+        assert!(drawn.contains(&"Tutorial".to_owned()));
+        assert!(drawn.iter().all(|text| !text.contains('/')), "{drawn:?}");
     }
 
     #[test]

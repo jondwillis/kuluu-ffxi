@@ -1,0 +1,93 @@
+use bevy::prelude::*;
+use ffxi_dat::roe_category::{RoeCategoryTree, ROE_ROOT_KEY};
+use kuluu_render::hud::menu_navigation::MenuNavigationSet;
+use kuluu_render::hud::vanabout_detail::QuestsDetailOverlay;
+use kuluu_render::hud::vanabout_list::QuestsListPages;
+
+use super::input::{apply_actions, send_requests, validate, OpenDetail};
+use super::model::{category_page, EminenceEntry, EminenceRequest, RoeCategories, CURRENT_PAGE};
+use super::publish::{publish_detail, publish_pages, EminencePages};
+use crate::view_native::text_input::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use crate::view_native::{AppPhase, DatRootRes};
+
+/// The stages of the branch in one frame.
+///
+/// `Publish` runs in [`MenuNavigationSet::Providers`]: it rebuilds the pages
+/// when the snapshot's RoE state changed and describes the open detail.
+/// `Actions` runs in [`NativeProviderMenuSet::Effects`], after navigation
+/// resolved the frame's keys: it answers Enter, Yes and No, sends the
+/// confirmed requests, then checks the detail against the menu stack. A
+/// request changes no row by itself; the rows follow the server's next
+/// s2c 0x111 in the next `Publish`.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EminenceSet {
+    Publish,
+    Actions,
+}
+
+/// The Records of Eminence branch of the Quests window: the Current list,
+/// the Objective List levels, the objective detail and its Yes | No prompt.
+/// Without this plugin the Quests root keeps its rows and they open nothing.
+pub struct EminencePlugin;
+
+impl Plugin for EminencePlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(EminenceEntry {
+            current: CURRENT_PAGE,
+            objective_list: category_page(ROE_ROOT_KEY),
+        })
+        .init_resource::<RoeCategories>()
+        .init_resource::<EminencePages>()
+        .init_resource::<OpenDetail>()
+        .init_resource::<QuestsListPages>()
+        .init_resource::<QuestsDetailOverlay>()
+        .add_message::<ProviderMenuAction>()
+        .add_message::<EminenceRequest>()
+        .configure_sets(
+            Update,
+            EminenceSet::Publish.in_set(MenuNavigationSet::Providers),
+        )
+        .configure_sets(
+            Update,
+            EminenceSet::Actions.in_set(NativeProviderMenuSet::Effects),
+        )
+        .add_systems(
+            Update,
+            load_categories.run_if(resource_exists_and_changed::<DatRootRes>),
+        )
+        .add_systems(
+            Update,
+            (
+                (publish_pages, publish_detail)
+                    .chain()
+                    .in_set(EminenceSet::Publish),
+                (apply_actions, send_requests, validate)
+                    .chain()
+                    .in_set(EminenceSet::Actions),
+            )
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+fn load_categories(root: Res<DatRootRes>, mut categories: ResMut<RoeCategories>) {
+    categories.0 = root
+        .get()
+        .map(|root| RoeCategoryTree::open_from_root(root))
+        .unwrap_or_default();
+}
+
+/// Clears the branch when play ends: disconnect, logout or character
+/// switch. A zone change clears it through `publish_pages` and `validate`.
+fn reset(
+    mut open: ResMut<OpenDetail>,
+    mut pages: ResMut<EminencePages>,
+    mut lists: ResMut<QuestsListPages>,
+    mut overlay: ResMut<QuestsDetailOverlay>,
+) {
+    open.target = None;
+    *pages = EminencePages::default();
+    lists.0.clear();
+    overlay.0 = None;
+}
