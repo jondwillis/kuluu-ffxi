@@ -4122,10 +4122,10 @@
    "scenario": "Xarcabard storybook event 68 (zone 112, GM startEvent(68), no input): player status after the early 0x05B update",
    "status": "different",
    "bead": "kuluu-next-f6s0.18.87",
-   "evidence": "docs/xarcabard-event-68-frame-tick-20261216.json",
+   "evidence": "docs/xarcabard-event-68-status-after-update-20261216.json",
    "identity": "november",
-   "reason": "Reference player status reads 0 from about +14 s, after the early update; Kuluu keeps status 4 for the whole 366 s window. Whether movement input differs is not yet measured.",
-   "reason_class": "undecided"
+   "reason": "Same s2c bytes in both: 0x052 5204xxxx 01000000 (EventRecvPending) then 0x037 with the status byte at offset 48 still 04. The reference reads status 0 from that 0x052 receipt (client-side); Kuluu derives status only from 0x037 and keeps 4. A numpad8/6/2 hold moves neither client while the slideshow runs. Fix: handle 0x052 case 1 as a local status reset (kuluu-next-f6s0.18.87).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "npc",
