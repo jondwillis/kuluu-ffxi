@@ -15,4 +15,11 @@
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
 - Use: menu list labels.
 
+`DejaVuSansMono-Bold.ttf` is unmodified from the same release archive.
+
+- Archive path: `dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono-Bold.ttf`
+- SHA-256: `bce60f1b4421acd9ea51ba6623d7024ecbe6817a953e3654df62a5e6bdf8f769`
+- Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
+- Use: event subtitles.
+
 The existing `DejaVuSansMono.ttf` remains the default font for other interface text.
