@@ -82,7 +82,11 @@ impl CommandsContext {
                     NPC_INTERACT_YALMS
                 };
                 let reach = yalms * yalms;
-                (kind, dx * dx + dy * dy + dz * dz <= reach)
+                // The reference opens the Mog House exit door from the room
+                // centre, about 8 yalms away (docs/mog-house-exit-destinations-
+                // observations-20261215.json); the room holds no farther spot.
+                let in_room_door = e.id == kuluu_snapshot::MH_DOOR_NPC_ID;
+                (kind, in_room_door || dx * dx + dy * dy + dz * dz <= reach)
             }
             None => (CommandsTargetKind::None, false),
         };
@@ -177,5 +181,28 @@ mod tests {
         assert_eq!(untargeted.entry.self_id, 3);
         assert_eq!(untargeted.entry.zone_generation, 9);
         assert!(untargeted.can_fish && !untargeted.mounted);
+    }
+
+    #[test]
+    fn the_mog_house_exit_door_is_in_reach_from_across_the_room() {
+        use kuluu_snapshot::EntityKind;
+        let mut scene = snapshot();
+        let mut door = entity(kuluu_snapshot::MH_DOOR_NPC_ID, EntityKind::Npc, 8.0);
+        door.look = Some(kuluu_snapshot::EntityLook::Door {
+            size: 0,
+            door_id: None,
+        });
+        let lever = kuluu_snapshot::Entity {
+            id: 12,
+            ..door.clone()
+        };
+        scene.entities = vec![entity(3, EntityKind::Pc, 0.0), door, lever];
+        let reach = |id| {
+            CommandsContext::observe(&scene, Some(id), false, false)
+                .unwrap()
+                .in_range
+        };
+        assert!(reach(kuluu_snapshot::MH_DOOR_NPC_ID));
+        assert!(!reach(12), "another door keeps the 4 yalm reach");
     }
 }

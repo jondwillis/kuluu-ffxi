@@ -2,12 +2,34 @@
  "bead": "kuluu-next-f6s0.24.5",
  "date": "2026-12-15",
  "identity": "Kuluu worktree build of implement-e684-w20 (baseline profile) on xi-trial, character Surveythrn (charid 14) in its own Mog House, Southern San d'Oria; chars row staged moghouse=14 pos_zone=230 pos 0,0,0, mhflag 167 (bit 0 set, 2F unlocked as published), restored by UPDATE to moghouse=0 zone 107 pos 599.234,0,-325 rot 128",
- "reference": "Recorded observations only (docs/mog-house-visitor-door-paired-observations-20261202.json hx2, docs/mog-house-host-exit-run-b-paired-observations-20261202.json S3). No live reference run: the reference control port 54300 was held by another worker and the launched client could not be driven.",
+ "reference": "Live reference run 2026-12-15 (implement-ad37-w4), pinned xi-on-anything baseline profile 1280x720 15 FPS, control port 54301, xi-trial, character Surveythrr (charid 13, account sv3ref1114) in its own Mog House: chars row staged pos_zone=230 pos 0,0,0 rot 192 moghouse=13, char_stats mhflag 167 (2F unlocked). Recorded earlier text: docs/mog-house-visitor-door-paired-observations-20261202.json hx2, docs/mog-house-host-exit-run-b-paired-observations-20261202.json S3.",
  "reference_recorded": "Door menu 'Which area do you want to exit to?' rows Stay in your room / Area you entered from / Change floors / Select an area to exit to; help bar 'Area / Select area to exit to.'; cursor on row 1.",
  "kuluu_observed": {
-  "tab": "From the room centre with the default camera (door behind it) Tab selects only the Moogle. With the camera turned to the door, the second Tab selects 'Door: / Back to Town' with no HP bar, but Enter answers 'Target out of range.' until the character walks to the door (numpad8, 3.5 s).",
-  "menu": "Prompt 'Which area do you want to exit to?', four rows in order Stay in your room. / Area you entered from. / Change floors. / Select an area to exit to., cursor on the first row, help bar 'Area' / 'Select area to exit to.', no top-level Mog Garden.",
-  "second_list": "Prompt 'Select an area to exit to.' with the three San d'Oria districts and Cancel; no help bar, no dim Mog Garden row (reference second list not recorded here)."
+  "identity": "Kuluu build of implement-ad37-w4 (baseline profile), Surveythrn (charid 14) in its own Mog House, same fixture shape as the reference run; restored by UPDATE afterwards.",
+  "tab": "From the room centre with the default camera Tab 1 selects the Moogle, Tab 2 the 'Door: / Back to Town', Tab 3 the Moogle again. Same as the reference.",
+  "enter_on_door": "Enter opens the door menu at once; no 'Target out of range.' (the exit door is always in reach, as in the reference).",
+  "first_list": "Prompt, four rows and the 'Area / Select area to exit to.' help bar match; cursor on row 1; window bottom-left above the chat log.",
+  "second_list": "Same window and prompt, four rows with no scroll bar (the window grows one row for the exit lists), Southern/Northern/Port San d'Oria and a purple Mog Garden row, help bar kept, cursor on row 1.",
+  "escape": "Returns to the first list with the cursor on row 4.",
+  "frames": [
+   "kul2-door1_kuluu.png",
+   "kul4-door1_kuluu.png",
+   "kul4-list2_kuluu.png",
+   "kul4-esc_kuluu.png"
+  ],
+  "frame_dir": "artifacts/implement-ad37-w4/",
+  "residual": "Kuluu row pitch is 20 px against the reference's 16 px and the window is about 6 px taller; the chat log above holds stale lines in the Kuluu frames only because the fixture was reused. Presentation difference inside the tolerance.",
+  "golden": "None recorded: no kuluu state path exposes dialog rows (input_mode only), so a golden cannot decide these rows. The frames decide them."
  },
- "not_covered": ["Reference Tab from the room centre", "Reference second list rows and help", "Placement of the list window (Kuluu draws it centred)"]
+ "not_covered": [
+  "Enter on the dim Mog Garden row (not pressed)",
+  "Reference with a character whose door has no extra destinations is covered by rows 889/890"
+ ],
+ "reference_observed": {
+  "tab_from_room_centre": "Default camera (door behind it, fireplace ahead). Tab 1 selects Moogle (frame ref-tab1_ref.png). Tab 2 selects 'Door: / Back to Town', no HP bar (ref-tab2_ref.png). Tab 3 returns to Moogle (ref-tab3_ref.png). Enter on the door at once opens its menu, with no 'Target out of range' (ref-door1_ref.png).",
+  "first_list": "Prompt 'Which area do you want to exit to?', rows Stay in your room. / Area you entered from. / Change floors. / Select an area to exit to., cursor on row 1; help bar title 'Area', line 'Select area to exit to.'. The window sits bottom-left in the chat-log position (about x 16-382, y 595-697 of 1280x720), not centred.",
+  "second_list": "Row 4 + Enter. Same window and same prompt 'Which area do you want to exit to?', same help bar 'Area / Select area to exit to.'. Rows: Southern San d'Oria. / Northern San d'Oria. / Port San d'Oria. / Mog Garden. (purple, dim). No Cancel row. Cursor starts on row 1 and can move onto the dim Mog Garden row (ref-list2_ref.png, ref-list2-down3_ref.png).",
+  "escape": "Escape from the second list returns to the first list with the cursor on row 4 (Select an area to exit to.) (ref-list2-esc_ref.png).",
+  "frames": "artifacts/implement-ad37-w4/ref-*.png"
+ }
 }

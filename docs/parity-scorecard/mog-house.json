@@ -153,21 +153,19 @@
   {
    "family": "mog-house",
    "scenario": "Exit door: Tab reaches the door from the room centre",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu worktree build implement-e684-w20 baseline profile, Surveythrn, against the recorded reference (pin 4cb22de, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Tab from the room centre skips the door while the default camera faces away; with the camera turned the door is selected, then Enter is out of range until walking up. Reference Tab not measured live.",
+   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu build of implement-ad37-w4 (baseline profile), Surveythrn, against live reference frames of Surveythrr (artifacts/implement-ad37-w4/ref-*_ref.png vs kul2/kul4-*_kuluu.png), 2026-12-15",
+   "reason": "Tab from the room centre cycles Moogle, Door ('Door: / Back to Town', no HP bar), Moogle as in the reference; Enter on the door opens its menu at once with no out-of-range line.",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Exit door: two-level destination list with exit quests done",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.5",
-   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu worktree build implement-e684-w20 baseline profile, Surveythrn, against the recorded reference (pin 4cb22de, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "First list now matches the recorded reference. Second list ('Select an area to exit to.') has no help bar and no dim Mog Garden row, and the reference second list is not yet recorded.",
+   "evidence": "docs/mog-house-exit-destinations-observations-20261215.json; Kuluu build of implement-ad37-w4 (baseline profile), Surveythrn, against live reference frames of Surveythrr (artifacts/implement-ad37-w4/ref-*_ref.png vs kul2/kul4-*_kuluu.png), 2026-12-15",
+   "reason": "Second list matches: same window and prompt, four rows with no scroll bar, Southern/Northern/Port San d'Oria and a purple Mog Garden row, help bar kept, cursor on row 1; Escape returns to the first list on row 4. Residual: row pitch 20 vs 16 px, window about 6 px taller (presentation, inside tolerance).",
    "identity": "november"
   },
   {
