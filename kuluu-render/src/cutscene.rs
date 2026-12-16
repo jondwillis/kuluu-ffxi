@@ -936,6 +936,7 @@ impl PluginGroup for CutscenePlugins {
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(crate::cutscene_self_placement::CutsceneSelfPlacementPlugin)
+            .add(crate::actor_attachment_release::ActorAttachmentReleasePlugin)
             .add(crate::scene_map_camera::SceneMapCameraPlugin);
         group
     }

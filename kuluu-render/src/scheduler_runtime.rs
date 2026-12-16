@@ -777,6 +777,12 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.cutscene_motion_actor.is_some())
     }
 
+    /// Drop every routine an event cue started and report whether none remain.
+    pub(crate) fn drop_event_routines(&mut self) -> bool {
+        self.routines.retain(|r| r.cutscene_motion_actor.is_none());
+        self.routines.is_empty()
+    }
+
     /// Whether routine instance `instance` is exempt from the Effects relation rows.
     pub fn routine_relation_exempt(&self, instance: u64) -> bool {
         self.routines
