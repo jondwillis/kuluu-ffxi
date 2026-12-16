@@ -22,6 +22,9 @@ const CATEGORY_PAGE_BASE: u64 = 0x1_0000;
 
 /// The title bar of every RoE level (77.DAT entry 133).
 pub const TITLE: &str = "RoE";
+/// The heading of the category tree root when its record has no name
+/// (77.DAT entry 110).
+pub const OBJECTIVE_LIST: &str = "Objective List";
 /// The text of an empty Current list.
 pub const NO_CURRENT: &str = "No current objectives.";
 /// The slots a character can fill; the denominator of `Current n/30`.
@@ -90,13 +93,7 @@ impl ObjectiveStatus {
             },
             None if !objective.repeatable && snapshot.roe.is_completed(objective.id) => Self::Done,
             None => Self::Available {
-                full: snapshot.roe_active_log.as_ref().is_some_and(|log| {
-                    log.current_slots()
-                        .iter()
-                        .filter(|(index, _)| *index < RoeActiveLog::SET_SLOTS)
-                        .count()
-                        >= RoeActiveLog::SET_SLOTS
-                }),
+                full: set_count(snapshot) >= CURRENT_LIMIT,
             },
         }
     }
@@ -107,6 +104,17 @@ impl ObjectiveStatus {
             Self::Done | Self::Available { .. } => 0,
         }
     }
+}
+
+/// The objectives in slots 0 to 29, the ones the player set. Slots 63 and
+/// 42 are listed in Current but not counted.
+pub fn set_count(snapshot: &SceneSnapshot) -> usize {
+    snapshot.roe_active_log.as_ref().map_or(0, |log| {
+        log.current_slots()
+            .iter()
+            .filter(|(index, _)| *index < RoeActiveLog::SET_SLOTS)
+            .count()
+    })
 }
 
 /// What Enter on an objective row offers: the question, and whether the
@@ -241,7 +249,7 @@ pub fn current_page(snapshot: &SceneSnapshot, objectives: &RoeObjectiveTable) ->
         })
         .collect();
     ListPage {
-        heading: format!("Current {}/{CURRENT_LIMIT}", slots.len()),
+        heading: format!("Current {}/{CURRENT_LIMIT}", set_count(snapshot)),
         rows,
         empty: Some(NO_CURRENT.into()),
     }
@@ -311,7 +319,12 @@ pub fn category_pages(
         pages.push((
             category_page(key),
             ListPage {
-                heading: category.name.clone(),
+                heading: if category.name.is_empty() && key == ffxi_dat::roe_category::ROE_ROOT_KEY
+                {
+                    OBJECTIVE_LIST.into()
+                } else {
+                    category.name.clone()
+                },
                 rows,
                 empty: None,
             },

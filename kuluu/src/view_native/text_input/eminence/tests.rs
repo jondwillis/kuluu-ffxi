@@ -71,7 +71,7 @@ fn tree() -> RoeCategoryTree {
     RoeCategoryTree::from_categories([
         category(
             ROE_ROOT_KEY,
-            "Objective List",
+            "",
             vec![
                 child(RoeChildKey::Category(TUTORIAL), always),
                 child(RoeChildKey::Category(OTHER), always),
@@ -305,7 +305,10 @@ fn the_current_list_counts_and_orders_slots_63_42_then_0_to_29() {
     );
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
-    assert_eq!(current.heading, "Current 2/30");
+    assert_eq!(
+        current.heading, "Current 1/30",
+        "slots 63 and 42 are not counted"
+    );
     let rows: Vec<_> = current
         .rows
         .iter()
@@ -334,6 +337,10 @@ fn the_objective_list_follows_the_category_tree_for_a_new_character() {
     assert_eq!(basics.heading, "Basics");
     assert_eq!(basics.rows[0].progress_text().as_deref(), Some("0/1"));
     let root = lists.get(category_page(ROE_ROOT_KEY)).unwrap();
+    assert_eq!(
+        root.heading, "Objective List",
+        "an unnamed root takes the label"
+    );
     assert_eq!(
         root.rows[0].progress_text(),
         None,
