@@ -1,0 +1,16 @@
+{
+ "name": "interaction-linkshell2-l2-received-mode-w4",
+ "specs": [
+  "chat[mode=214].mode",
+  "chat[-1].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797452698,
+ "ref": {
+  "chat[mode=214].mode": 214,
+  "chat[-1].mode": 214
+ },
+ "ref_missing": []
+}
