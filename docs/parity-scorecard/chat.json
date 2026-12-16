@@ -246,12 +246,12 @@
   {
    "family": "chat",
    "scenario": "Ctrl+R pre-fills a Tell draft with the last incoming sender",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-6vlq",
-   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+R reply); docs/two-client-social-paired-observations-20261128.json case tell_ctrl_r; frames artifacts/survey-8409-e/cases/ctrlr-r-send2, artifacts/survey-8409-e/k1/ctrlr-k-open.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "artifacts/parity-survey-61fc/g7/notes.md (Ctrl+R reply); docs/two-client-social-paired-observations-20261128.json case tell_ctrl_r; frames artifacts/survey-8409-e/cases/ctrlr-r-send2, artifacts/survey-8409-e/k1/ctrlr-k-open.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); docs/ctrl-alt-chords-kuluu-observations-implement-ad37-w54-20261216.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Ctrl+R opens the Tell line prefilled '/tell Surveysixn ' after an incoming tell; Kuluu Ctrl+R does nothing (no Ctrl+letter bindings). Tracked by kuluu-next-6vlq."
+   "reason_class": null,
+   "reason": "Paired 2026-12-16 (implement-ad37-w54, d02332b96): after an incoming tell from Surveythrr, Ctrl+R opens the chat line with '/tell Surveythrr ' unsent, as the reference prefills '/tell Surveysixn '. The mode label differs as in the Ctrl chat-mode row."
   },
   {
    "family": "chat",
