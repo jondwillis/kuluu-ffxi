@@ -99,7 +99,42 @@
       },
       "result": "same exit and the same arrival point as the reference"
     },
-    "dim_gap": "The session emits a code 5 colour run on the Change floors. row (unit-tested), but the frame shows it white. The pre-existing dim Mog Garden. row in Select an area also draws white. kuluu-render event_query dialog_text_color maps code 5 to magenta (255,79,255), the race-select marker colour, so the code also has no dim meaning there. The cause of the white draw is not found."
+    "dim_gap": "Resolved. Two causes: the first check ran run-client's default enhanced menu profile, whose centred panel ignores row colours; and the session tagged the dim rows with event palette code 5, which event_query maps to magenta (255,79,255). The fix adds snapshot run code 243 (CHOICE_RUN_UNAVAILABLE) for client-local unavailable rows; both menu presentations draw it in theme MUTED.",
+    "dim_recheck": {
+      "binary": "build/implement-ad37-w11/fix2/kuluu (md5 74e28382084afb38372fcd980e97ed41), worktree source of this commit, --menu-profile baseline, 15 FPS",
+      "fixture": "host Surveythrr (13) Open Mog in its own house; party rows 13/14 partyid 13; visitor ran !exec player:visitMogHouse(13, GetNPCByID(17719323))",
+      "frames": [
+        "k3_visitor_menu_kuluu.png",
+        "k3_areas_kuluu.png",
+        "k3_leave_row_kuluu.png"
+      ],
+      "measured_glyph_peak_rgb": {
+        "kuluu_change_floors": [
+          148,
+          161,
+          189
+        ],
+        "kuluu_normal_row": [
+          232,
+          235,
+          242
+        ],
+        "reference_change_floors": [
+          158,
+          158,
+          202
+        ],
+        "reference_normal_row": [
+          255,
+          255,
+          255
+        ],
+        "reference_frame": "r_visitor_menu_ref.png"
+      },
+      "select_an_area": "Mog Garden. draws in the same muted colour below the three San d'Oria rows",
+      "leave": "Leave Mog House. arrives at zone 230 157.579,163.164, as the reference",
+      "result": "Change floors. draws dim, in the same order and placement as the reference; the dim colour is within the 0.9 presentation tolerance (muted blue-grey against dim lavender)"
+    }
   },
   "frames_dir_note": "Frames are kept out of Git under build/implement-ad37-w11/ev/ on the Mac mini."
 }

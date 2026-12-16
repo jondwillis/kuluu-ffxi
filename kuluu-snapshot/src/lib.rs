@@ -2900,6 +2900,12 @@ pub const JOB_RUN_MAIN_LEVEL: u8 = 240;
 pub const JOB_RUN_SUB_LEVEL: u8 = 241;
 pub const JOB_RUN_DIM: u8 = 242;
 
+/// Text colour run code of a client-local menu row the character cannot
+/// choose, such as a visitor's Change floors or the Mog Garden exit. The
+/// reference draws these rows dim lavender, not in an event palette colour
+/// (docs/mog-house-visitor-signal-observations-20261215.json).
+pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
+
 impl MogHouseMenuLevel {
     pub const ALL: [Self; 7] = [
         Self::Root,
@@ -2939,6 +2945,14 @@ impl DialogState {
     /// Whether this frame is the exit door's destination list.
     pub fn is_exit_destinations(&self) -> bool {
         self.npc_id == MH_DOOR_NPC_ID && self.prompt.as_deref() == Some(MH_EXIT_DESTINATIONS_PROMPT)
+    }
+
+    /// Whether row `choice` carries a [`CHOICE_RUN_UNAVAILABLE`] run, so it
+    /// draws dim.
+    pub fn choice_unavailable(&self, choice: usize) -> bool {
+        self.choice_colors
+            .get(choice)
+            .is_some_and(|runs| runs.iter().any(|run| run.code == CHOICE_RUN_UNAVAILABLE))
     }
 
     /// Whether this frame is the client-local Delivery Box chooser.

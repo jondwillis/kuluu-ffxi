@@ -481,10 +481,12 @@ fn load_event_query_pointer(
 /// The text colour `{SetColor:n}` selects in a selection row. Code 5 is
 /// measured in the reference's Ancestry Moogle menu: its "Selected" and
 /// "Changing" markers draw about RGB 255,79,255. Other codes are unmeasured,
-/// so their runs keep the default colour.
+/// so their runs keep the default colour. A client-local unavailable row
+/// draws in the muted text colour, as the reference draws it dim lavender.
 fn dialog_text_color(code: u8) -> Option<Color> {
     match code {
         5 => Some(Color::srgb_u8(255, 79, 255)),
+        kuluu_snapshot::CHOICE_RUN_UNAVAILABLE => Some(theme::MUTED),
         _ => None,
     }
 }
@@ -1070,6 +1072,45 @@ mod tests {
             display::<EventQueryScrollTrack>(&mut app),
             Some(Display::None)
         );
+    }
+
+    /// A local menu row the character cannot choose draws dim; the event
+    /// palette's code 5 keeps its magenta.
+    #[test]
+    fn an_unavailable_door_row_draws_muted() {
+        use kuluu_snapshot::{ChoiceColorRun, CHOICE_RUN_UNAVAILABLE};
+        let mut app = app(true);
+        let mut list = DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            ..selection(
+                kuluu_snapshot::MH_EXIT_DESTINATIONS_PROMPT,
+                &[
+                    "Stay.",
+                    "Leave Mog House.",
+                    "Change floors.",
+                    "Select an area.",
+                ],
+            )
+        };
+        let run = ChoiceColorRun {
+            start: 0,
+            end: 14,
+            code: CHOICE_RUN_UNAVAILABLE,
+        };
+        list.choice_colors = vec![vec![], vec![], vec![run], vec![]];
+        show(&mut app, Some(list), 1);
+        let world = app.world_mut();
+        let named: Vec<(usize, String, Color)> = world
+            .query::<(&EventQueryRowSpan, &TextSpan, &TextColor)>()
+            .iter(world)
+            .filter_map(|(span, text, color)| match *span {
+                EventQueryRowSpan::ItemName(slot) if !text.0.is_empty() => {
+                    Some((slot, text.0.clone(), color.0))
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(named, [(2, "Change floors.".to_string(), theme::MUTED)]);
     }
 
     #[test]

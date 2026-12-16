@@ -44,8 +44,8 @@ pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
 /// The last row of the second list; the reference draws it dim.
 pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
-/// The text colour code of a row the character cannot choose (purple).
-const DIALOG_COLOR_UNAVAILABLE: u8 = 5;
+/// The text colour code of a row the character cannot choose (dim).
+const DIALOG_COLOR_UNAVAILABLE: u8 = kuluu_snapshot::CHOICE_RUN_UNAVAILABLE;
 
 /// What the exit door offers, derived from session state in one place.
 ///
