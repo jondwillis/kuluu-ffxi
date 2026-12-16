@@ -9490,6 +9490,51 @@ fn layout_end_request_matches_the_observed_bytes() {
     assert_eq!(codec::build_subpacket_layout_end(0x00c4), want);
 }
 
+/// The Layout placements the reference sent, with the sequence bytes taken
+/// from each (docs/mog-layout-reference-observations-20261216.json).
+#[test]
+fn layout_place_requests_match_the_observed_bytes() {
+    let place = |sync, item, slot, column, row| {
+        codec::build_subpacket_layout_place(
+            sync,
+            crate::furnishing::LayoutPlacement {
+                container: 1,
+                slot,
+                item,
+                column,
+                row,
+                rotation: 0,
+            },
+        )
+    };
+    let hex = |bytes: Vec<u8>| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    assert_eq!(
+        hex(place(0x072e, 2, 1, 0, 9)),
+        "fa082e07020001010000000900000000"
+    );
+    assert_eq!(
+        hex(place(0x0859, 2, 1, 2, 8)),
+        "fa085908020001010002000800000000"
+    );
+    assert_eq!(
+        hex(place(0x08e6, 23, 2, 2, 10)),
+        "fa08e608170002010002000a00000000"
+    );
+}
+
+/// The Layout Remove and Remove All requests the reference sent.
+#[test]
+fn layout_remove_requests_match_the_observed_bytes() {
+    assert_eq!(
+        codec::build_subpacket_layout_remove(0x088e, 2, 1, 1),
+        [0xfb, 0x04, 0x8e, 0x08, 0x02, 0x00, 0x01, 0x01]
+    );
+    assert_eq!(
+        codec::build_subpacket_layout_remove(0x0963, 23, 2, 1),
+        [0xfb, 0x04, 0x63, 0x09, 0x17, 0x00, 0x02, 0x01]
+    );
+}
+
 /// The request the reference sent for `/itemsearch "Onion Sword"`.
 #[test]
 fn item_search_request_matches_the_observed_bytes() {

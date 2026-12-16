@@ -809,6 +809,7 @@ pub fn update_target_panel_system(
     lock_on: Res<LockOn>,
     settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
+    layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut details_row_q: Query<
         &mut Node,
@@ -880,6 +881,7 @@ pub fn update_target_panel_system(
         && !lock_on.is_changed()
         && !settings.is_changed()
         && !name_colors.is_changed()
+        && !layout.as_ref().is_some_and(|layout| layout.is_changed())
     {
         return;
     }
@@ -892,6 +894,9 @@ pub fn update_target_panel_system(
         crate::InputMode::SubTarget(st) => st.candidate.or(target.id),
         // The reference hides the target window while the trade window is open.
         crate::InputMode::Trade => None,
+        // The reference Mog House Layout view drew no target window
+        // (docs/mog-layout-reference-observations-20261216.json).
+        _ if layout.as_deref().is_some_and(|layout| layout.active) => None,
         _ => target.id,
     };
     let Some(target_id) = target_id else {

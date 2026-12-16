@@ -240,25 +240,35 @@ fn exit_confirm_question(dialog: &DialogState) -> String {
     )
 }
 
-/// Draws the Mog House exit confirm in the shared Yes | No window, with the
-/// cursor of the dialog input. The window holds no other question while this
-/// frame is open and clears again when it closes.
+/// The question the Layout Remove All confirm asks
+/// (docs/mog-layout-reference-observations-20261216.json).
+pub const LAYOUT_REMOVE_ALL_QUESTION: &str = "Clear away all furniture?";
+
+/// The question a Mog House Yes | No frame writes to the shared window.
+fn yes_no_question(dialog: &DialogState) -> Option<String> {
+    if dialog.is_exit_confirm() {
+        return Some(exit_confirm_question(dialog));
+    }
+    (dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::LayoutRemoveAll))
+        .then(|| LAYOUT_REMOVE_ALL_QUESTION.to_string())
+}
+
+/// Draws the Mog House exit confirm and the Layout Remove All confirm in the
+/// shared Yes | No window, with the cursor of the dialog input. The window
+/// holds no other question while such a frame is open and clears again when
+/// it closes.
 fn publish_exit_confirm(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     mut prompt: ResMut<crate::hud::yes_no_prompt::YesNoPrompt>,
 ) {
-    let dialog = state
-        .snapshot
-        .dialog
-        .as_ref()
-        .filter(|dialog| dialog.is_exit_confirm());
-    let want = dialog.map(|dialog| {
+    let want = state.snapshot.dialog.as_ref().and_then(|dialog| {
+        let question = yes_no_question(dialog)?;
         let cursor = match &*mode {
             InputMode::Dialog(cursor) => cursor.cursor as usize,
             _ => dialog.default_choice.unwrap_or(1) as usize,
         };
-        (exit_confirm_question(dialog), cursor.min(1))
+        Some((question, cursor.min(1)))
     });
     match want {
         Some(want) => {
@@ -267,10 +277,10 @@ fn publish_exit_confirm(
             }
         }
         None => {
-            let own = prompt
-                .0
-                .as_ref()
-                .is_some_and(|(text, _)| text.ends_with(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT));
+            let own = prompt.0.as_ref().is_some_and(|(text, _)| {
+                text.ends_with(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT)
+                    || text == LAYOUT_REMOVE_ALL_QUESTION
+            });
             if own {
                 prompt.0 = None;
             }

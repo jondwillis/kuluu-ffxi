@@ -1,7 +1,10 @@
 //! Placed Mog House furnishings, decoded once from s2c 0x020 extdata.
 
-use ffxi_proto::decode::{FurnishingExtdata, ItemAttr};
+use std::collections::BTreeMap;
+
+use ffxi_proto::decode::{FurnishingExtdata, ItemAttr, ItemList, ItemNum};
 use kuluu_snapshot::FurnishingPlacement;
+use serde::{Deserialize, Serialize};
 
 /// Item ids the reference builds as furniture. Its furniture model map
 /// (`FFXiMain.dll` 30261102_0 VA 0x101CE3D0) gives no model to
@@ -25,12 +28,86 @@ pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
     })
 }
 
+/// The safes whose furnishings Layout lists and places: Mog Safe and Mog Safe 2.
+pub const LAYOUT_CONTAINERS: [u8; 2] = [1, 9];
+
+/// A Layout placement or rearrangement that the session sends as c2s 0x0FA.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LayoutPlacement {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub column: i8,
+    pub row: i8,
+    pub rotation: i8,
+}
+
+/// The items of the Layout safes, kept by the session loop from s2c 0x01F,
+/// 0x020 and 0x01E, so that the Layout menus can list and remove furnishings.
+#[derive(Debug, Default, Clone)]
+pub struct SafeFurnishings {
+    slots: BTreeMap<(u8, u8), (u16, Option<FurnishingPlacement>)>,
+}
+
+impl SafeFurnishings {
+    /// s2c 0x01F: an item in a slot. The same item keeps its placement.
+    pub fn apply_list(&mut self, list: &ItemList) {
+        if !LAYOUT_CONTAINERS.contains(&list.category) {
+            return;
+        }
+        let key = (list.category, list.index);
+        if list.item_no == 0 || list.quantity == 0 {
+            self.slots.remove(&key);
+        } else if self.slots.get(&key).map(|(item, _)| *item) != Some(list.item_no) {
+            self.slots.insert(key, (list.item_no, None));
+        }
+    }
+
+    /// s2c 0x020: an item with its extdata, which holds the placement.
+    pub fn apply_attr(&mut self, attr: &ItemAttr) {
+        if !LAYOUT_CONTAINERS.contains(&attr.category) {
+            return;
+        }
+        let key = (attr.category, attr.index);
+        if attr.item_no == 0 || attr.quantity == 0 {
+            self.slots.remove(&key);
+        } else {
+            self.slots.insert(key, (attr.item_no, placement(attr)));
+        }
+    }
+
+    /// s2c 0x01E: a quantity change. Zero empties the slot.
+    pub fn apply_num(&mut self, num: &ItemNum) {
+        if LAYOUT_CONTAINERS.contains(&num.category) && num.quantity == 0 {
+            self.slots.remove(&(num.category, num.index));
+        }
+    }
+
+    /// The furnishings of `container` as (slot, item), in slot order.
+    pub fn rows(&self, container: u8) -> Vec<(u8, u16)> {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .filter(|(_, (item, _))| is_furnishing_item(*item))
+            .map(|(&(_, slot), &(item, _))| (slot, item))
+            .collect()
+    }
+
+    /// The furnishings placed on `floor`, in container and slot order.
+    pub fn placed(&self, floor: u8) -> Vec<FurnishingPlacement> {
+        self.slots
+            .values()
+            .filter_map(|(_, placement)| *placement)
+            .filter(|placement| placement.floor == floor)
+            .collect()
+    }
+}
+
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::state::{AgentEvent, InventoryUpdate, ItemSlot, SessionState};
 
-    fn attr(category: u8, index: u8, item_no: u16, extdata: &[u8]) -> ItemAttr {
+    pub(crate) fn attr(category: u8, index: u8, item_no: u16, extdata: &[u8]) -> ItemAttr {
         let mut body = [0u8; 37];
         body[0] = 1;
         body[8..10].copy_from_slice(&item_no.to_le_bytes());
@@ -74,7 +151,7 @@ mod tests {
         );
     }
 
-    const BED: &[u8] = &[0, 0x40, 0, 0, 0, 0, 0, 0, 6];
+    pub(crate) const BED: &[u8] = &[0, 0x40, 0, 0, 0, 0, 0, 0, 6];
     const POT: &[u8] = &[0x0B, 0x40, 0, 0, 0x02, 0x36, 0, 0, 0, 0];
 
     #[test]
@@ -135,6 +212,43 @@ mod tests {
         furnishing(&mut state, &attr(1, 2, 2, BED));
         furnishing(&mut state, &attr(1, 2, 2, &[]));
         assert!(state.furnishings.is_empty(), "taken down in Layout");
+    }
+
+    fn list(category: u8, index: u8, item_no: u16, quantity: u32) -> ItemList {
+        let mut body = [0u8; 12];
+        body[0..4].copy_from_slice(&quantity.to_le_bytes());
+        body[4..6].copy_from_slice(&item_no.to_le_bytes());
+        body[6] = category;
+        body[7] = index;
+        ItemList::decode(&body).unwrap()
+    }
+
+    #[test]
+    fn the_layout_mirror_lists_safe_furnishings_and_their_placements() {
+        let mut safes = SafeFurnishings::default();
+        safes.apply_attr(&attr(1, 3, 217, &[]));
+        safes.apply_attr(&attr(1, 1, 2, BED));
+        safes.apply_list(&list(1, 2, 23, 1));
+        // Herb Seeds and inventory items are not Layout rows.
+        safes.apply_list(&list(1, 4, 572, 12));
+        safes.apply_list(&list(0, 5, 2, 1));
+        safes.apply_list(&list(9, 1, 217, 1));
+        assert_eq!(safes.rows(1), [(1, 2), (2, 23), (3, 217)]);
+        assert_eq!(safes.rows(9), [(1, 217)]);
+        let placed: Vec<_> = safes.placed(0).iter().map(|p| (p.slot, p.row)).collect();
+        assert_eq!(placed, [(1, 6)]);
+        assert!(safes.placed(1).is_empty());
+
+        // An item list for the same item keeps the placement.
+        safes.apply_list(&list(1, 1, 2, 1));
+        assert_eq!(safes.placed(0).len(), 1);
+        safes.apply_attr(&attr(1, 1, 2, &[]));
+        assert!(safes.placed(0).is_empty(), "removed in Layout");
+        let mut num = [0u8; 8];
+        num[4..6].copy_from_slice(&[1, 3]);
+        safes.apply_num(&ItemNum::decode(&num).unwrap());
+        safes.apply_list(&list(1, 2, 0, 0));
+        assert_eq!(safes.rows(1), [(1, 2)]);
     }
 
     #[test]

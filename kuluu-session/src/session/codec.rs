@@ -725,6 +725,37 @@ pub fn build_subpacket_layout_end(sync: u16) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x0FA for a Layout placement of the furnishing in `container` `slot`
+/// at the cell (docs/mog-layout-reference-observations-20261216.json). The
+/// level byte was 0 in every observed placement.
+pub fn build_subpacket_layout_place(
+    sync: u16,
+    edit: crate::furnishing::LayoutPlacement,
+) -> Vec<u8> {
+    let mut buf = build_subpacket_layout_end(sync);
+    buf[4..6].copy_from_slice(&edit.item.to_le_bytes());
+    buf[6] = edit.slot;
+    buf[7] = edit.container;
+    buf[9] = edit.column as u8;
+    buf[11] = edit.row as u8;
+    buf[12] = edit.rotation as u8;
+    buf
+}
+
+/// c2s 0x0FB: Layout Remove of the placed furnishing in `container` `slot`.
+pub fn build_subpacket_layout_remove(sync: u16, item: u16, slot: u8, container: u8) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::MYROOM_REMOVE,
+        2,
+        sync,
+    ));
+    buf[4..6].copy_from_slice(&item.to_le_bytes());
+    buf[6] = slot;
+    buf[7] = container;
+    buf
+}
+
 /// c2s 0x053 with no items: the form `/lockstyle` sends.
 pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
     use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};

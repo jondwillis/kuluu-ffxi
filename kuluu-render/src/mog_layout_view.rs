@@ -25,10 +25,14 @@ const ROOM_CENTRE: Vec3 = Vec3::ZERO;
 /// north there.
 const FRAME_UP: Vec3 = Vec3::NEG_Z;
 
-/// Whether the Layout view is open this frame.
-#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+/// Whether the Layout view is open this frame, and the floor point it looks
+/// down at.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
 pub struct MogLayoutView {
     pub active: bool,
+    /// Offset from the room centre. The placement cursor's owner moves it so
+    /// the cursor stays at the frame centre, as the reference camera did.
+    pub centre: Vec3,
 }
 
 /// The system that writes the Layout view's camera pose. Hosts order it after
@@ -66,10 +70,11 @@ fn track_layout_view(state: Res<SceneState>, mut view: ResMut<MogLayoutView>) {
     }
 }
 
-/// The pose that looks straight down at the room's floor centre.
-pub fn layout_camera_pose() -> Transform {
-    Transform::from_translation(ROOM_CENTRE + Vec3::Y * EYE_HEIGHT)
-        .looking_at(ROOM_CENTRE, FRAME_UP)
+/// The pose that looks straight down at `centre`, an offset from the room's
+/// floor centre.
+pub fn layout_camera_pose(centre: Vec3) -> Transform {
+    let target = ROOM_CENTRE + centre;
+    Transform::from_translation(target + Vec3::Y * EYE_HEIGHT).looking_at(target, FRAME_UP)
 }
 
 fn place_layout_camera(
@@ -79,7 +84,7 @@ fn place_layout_camera(
     if !view.active {
         return;
     }
-    let pose = layout_camera_pose();
+    let pose = layout_camera_pose(view.centre);
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
@@ -144,7 +149,7 @@ mod tests {
         ] {
             show(&mut app, Some(level));
             let pose = app.world().get::<Transform>(camera).unwrap();
-            assert_eq!(pose.translation, layout_camera_pose().translation);
+            assert_eq!(pose.translation, layout_camera_pose(Vec3::ZERO).translation);
             assert!(pose.forward().dot(Vec3::NEG_Y) > 0.999);
             assert_eq!(
                 *app.world().get::<Visibility>(body).unwrap(),

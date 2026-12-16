@@ -2432,12 +2432,13 @@ fn handle_dialog_key(
             {
                 0
             }
-            // The exit confirm is one horizontal row: Left and Right move.
+            // The exit and Remove All confirms are one horizontal row: Left
+            // and Right move.
             None if scene_state
                 .snapshot
                 .dialog
                 .as_ref()
-                .is_some_and(|d| d.is_exit_confirm()) =>
+                .is_some_and(|d| d.is_yes_no_row()) =>
             {
                 match dx {
                     -1 => cursor.cursor.saturating_sub(1),

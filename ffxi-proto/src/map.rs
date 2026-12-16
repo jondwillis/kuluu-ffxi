@@ -146,10 +146,15 @@ pub mod c2s {
     // (docs/mog-house-services-observations.json).
     pub const MYROOM_OPEN: u16 = 0x0CB;
 
-    // Sent when the player leaves the Mog House Layout view. With no
-    // furnishing moved the body was twelve zero bytes
-    // (docs/mog-house-services-observations.json); its fields are not decoded.
+    // Mog House Layout. Leaving the view sends a zero body
+    // (docs/mog-house-services-observations.json). A placement sends the item,
+    // slot, container, column, level, row and rotation
+    // (docs/mog-layout-reference-observations-20261216.json).
     pub const MYROOM_LAYOUT: u16 = 0x0FA;
+
+    // Mog House Layout Remove: the item, slot and container of a placed
+    // furnishing (docs/mog-layout-reference-observations-20261216.json).
+    pub const MYROOM_REMOVE: u16 = 0x0FB;
 
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
