@@ -33,6 +33,9 @@ pub use delivery::DeliveryUiPlugin;
 mod macros;
 pub use macros::{MacroEditingPlugin, MacroExecutionPlugin, MacroPlugins};
 
+mod equip_sets;
+pub use equip_sets::EquipmentSetPlugin;
+
 mod status_selection;
 pub use status_selection::StatusSelectionPlugin;
 
@@ -177,6 +180,8 @@ pub struct SlashWriters<'w, 's> {
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
+    /// Absent without the equipment set editor; `/equipset` then refuses.
+    pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
     pub set_sub_area: MessageWriter<'w, kuluu_render::sub_area_activation::SetSubArea>,

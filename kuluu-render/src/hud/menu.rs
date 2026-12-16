@@ -825,6 +825,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         | MenuKind::EquipSetOptions { .. } => super::macro_menu::macro_entries(kind).unwrap_or(&[]),
         // Drawn by `hud::macro_editor`; the keys move a 2x10 grid.
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => &[],
+        // Drawn by `hud::equip_set`; its owner moves the grid and piece list.
+        MenuKind::EquipSetEdit { .. } | MenuKind::EquipSetPiece { .. } => &[],
+        MenuKind::EquipSetConfirm { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -876,6 +879,9 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
             super::macro_menu::macro_title(kind).unwrap_or("Macro")
         }
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
+        MenuKind::EquipSetEdit { .. } => "Equipment",
+        MenuKind::EquipSetPiece { .. } => "Storage Options",
+        MenuKind::EquipSetConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -928,6 +934,8 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::ConfigList(_)
             | MenuKind::MacroEditor { .. }
             | MenuKind::MacroEdit { .. }
+            | MenuKind::EquipSetEdit { .. }
+            | MenuKind::EquipSetPiece { .. }
     )
 }
 
@@ -937,6 +945,11 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
         || matches!(kind, MenuKind::TreasureAction { .. })
         // The Yes/No window answers the row; the root column stays drawn.
         || matches!(kind, MenuKind::SessionExitConfirm { .. })
+        // `hud::equip_set` hangs Options and the questions beside the set list.
+        || matches!(
+            kind,
+            MenuKind::EquipSetOptions { .. } | MenuKind::EquipSetConfirm { .. }
+        )
         || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic
             .provider_projection(kind)
@@ -1820,6 +1833,21 @@ fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pa
         })
 }
 
+/// The set list stays drawn, without focus, under its Options and questions.
+fn retained_equip_set_list(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(
+        stack.current()?.kind,
+        MenuKind::EquipSetOptions { .. } | MenuKind::EquipSetConfirm { .. }
+    ) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    matches!(level.kind, MenuKind::EquipSets { .. }).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     if !matches!(stack.current()?.kind, MenuKind::Currencies { .. }) {
         return None;
@@ -1890,6 +1918,7 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
         .or_else(|| retained_progression_status(stack))
         .or_else(|| retained_friend_list(stack))
         .or_else(|| retained_config_categories(stack))
+        .or_else(|| retained_equip_set_list(stack))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }
 
@@ -1923,6 +1952,7 @@ pub(super) fn update_main_menu(
     scene: Res<crate::snapshot::SceneState>,
     dynamic: Res<DynamicMenu>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
+    equip_sets: Option<Res<super::equip_set::EquipmentSets>>,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuPane>)>,
     mut pane_q: Query<(&mut Node, &mut MenuList), With<MainMenuPane>>,
     mut row_q: Query<&mut ProviderMenuRow>,
@@ -2042,7 +2072,11 @@ pub(super) fn update_main_menu(
                         row: row.id,
                     }),
             );
-            let label_owned: String = if view.kind == MenuKind::Root
+            let label_owned: String = if let (MenuKind::EquipSets { page }, Some(sets)) =
+                (view.kind, equip_sets.as_deref())
+            {
+                sets.row_label(usize::from(super::macro_menu::list_index(page, list_idx)))
+            } else if view.kind == MenuKind::Root
                 || is_dynamic(view.kind)
                 || matches!(view.kind, MenuKind::Provided { .. })
             {

@@ -671,9 +671,29 @@ pub enum MenuKind {
         page: u8,
     },
 
-    /// Inert Options for one zero-based equipment set (mcresmn).
+    /// Options for one zero-based equipment set (mcresmn), beside the list.
     EquipSetOptions {
         set: u8,
+    },
+
+    /// Slot grid of one equipment set (mcresed); the cursor is the
+    /// equipment index of the selected slot.
+    EquipSetEdit {
+        set: u8,
+    },
+
+    /// Piece list for one slot of a set: Remove, Keep, then the items
+    /// that fit. The cursor is the row.
+    EquipSetPiece {
+        set: u8,
+        slot: u8,
+    },
+
+    /// Yes/No question that replaces Options before it changes a set;
+    /// the cursor is 0 Yes, 1 No.
+    EquipSetConfirm {
+        set: u8,
+        ask: crate::hud::equip_set::EquipSetAsk,
     },
 
     /// Browsable canned-emote list under Communication; rows come from the

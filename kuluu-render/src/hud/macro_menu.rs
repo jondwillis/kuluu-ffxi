@@ -3,8 +3,8 @@
 //! Observed in artifacts/awa-macros-20261030: Macros opens Edit Macro and
 //! Edit Equip. Set. Books are 2 pages of 20 and equipment sets 10 pages of 20.
 //! Up/Down wrap inside a page; Left/Right turn the page, keep the row, and
-//! wrap. Each list opens an Options level whose rows stay inert here: macro
-//! data, editing, and execution have no owner yet.
+//! wrap. Each list opens an Options level. The macro and equipment set
+//! owners act on its rows.
 use std::sync::LazyLock;
 
 use bevy::prelude::*;
@@ -70,12 +70,10 @@ pub fn macro_title(kind: MenuKind) -> Option<&'static str> {
     })
 }
 
-/// Paste is drawn dim with an empty clipboard but the cursor still lands on it.
+/// Book Paste is drawn dim but the cursor still lands on it. The equipment
+/// set Options window dims Paste only while nothing is copied.
 pub fn macro_entry_dimmed(kind: MenuKind, label: &str) -> bool {
-    matches!(
-        kind,
-        MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. }
-    ) && label == "Paste"
+    matches!(kind, MenuKind::MacroBookOptions { .. }) && label == "Paste"
 }
 
 /// The same list kind on the next or previous page, wrapping.
@@ -159,6 +157,28 @@ pub fn macro_help(kind: MenuKind, cursor: usize) -> Option<(String, String)> {
                 _ => "",
             },
         ),
+        // The grid help names the selected slot, as the reference's Edit
+        // frame showed. The piece list keeps the slot help and a question
+        // keeps its Options row help (unobserved).
+        MenuKind::EquipSetEdit { set } => titled(
+            &set_label(set),
+            crate::equip_slot::EquipmentIndex::from_index(cursor as u8)
+                .map_or("", super::equipment_screen::slot_help),
+        ),
+        MenuKind::EquipSetPiece { set, slot } => titled(
+            &set_label(set),
+            crate::equip_slot::EquipmentIndex::from_index(slot)
+                .map_or("", super::equipment_screen::slot_help),
+        ),
+        MenuKind::EquipSetConfirm { set, ask } => {
+            use super::equip_set::EquipSetAsk;
+            let row = match ask {
+                EquipSetAsk::Paste => 3,
+                EquipSetAsk::Delete => 4,
+                EquipSetAsk::UseCurrent => 5,
+            };
+            macro_help(MenuKind::EquipSetOptions { set }, row)
+        }
         _ => None,
     }
 }

@@ -137,6 +137,36 @@ pub(super) fn apply_slash_outcome(
                 return SlashApplyReceipt::default();
             }
         }
+        SlashOutcome::EquipSet { set, echo, line } => {
+            let chosen = slash_writers
+                .equip_sets
+                .as_deref()
+                .filter(|sets| sets.page_stored(set))
+                .and_then(|sets| sets.get(set))
+                .cloned();
+            let Some(chosen) = chosen else {
+                return apply_slash_outcome_feedback(
+                    slash_writers,
+                    CommandFeedback::CommandError { echo: line },
+                );
+            };
+            let send = |command| {
+                let _ = cmd_tx.try_send(command);
+            };
+            let items = match (
+                slash_writers.item_icons.as_deref_mut(),
+                slash_writers.item_root.as_deref(),
+            ) {
+                (Some(icons), Some(root)) if echo => icons.table(root),
+                _ => None,
+            };
+            let wear = super::equip_sets::Wear {
+                send: &send,
+                items: items.as_deref(),
+            };
+            super::equip_sets::equip_set(&chosen, set, scene_state, &wear, echo);
+            return SlashApplyReceipt::default();
+        }
         SlashOutcome::LinkshellMake { slot } => {
             let held = slash_writers
                 .chat_availability
@@ -350,6 +380,16 @@ fn apply_core_outcome(
         _ => unreachable!("tooling outcomes are applied before this match"),
     }
     receipt
+}
+
+fn apply_slash_outcome_feedback(
+    slash_writers: &mut SlashWriters,
+    feedback: CommandFeedback,
+) -> SlashApplyReceipt {
+    slash_writers
+        .feedback
+        .write(crate::view_native::command_feedback::CommandFeedbackEmitted(feedback));
+    SlashApplyReceipt::default()
 }
 
 fn apply_sub_area(

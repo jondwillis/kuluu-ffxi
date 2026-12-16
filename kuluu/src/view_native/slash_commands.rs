@@ -873,9 +873,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "<number>",
         summary: "wear an equipment set",
-        // Kuluu keeps no equipment sets, and the reference refuses the
-        // number of a set that holds nothing.
-        handler: command_error,
+        handler: equip_set_command,
     },
     Command {
         names: &["lockstyleset"],
@@ -1231,6 +1229,29 @@ fn command_error(c: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// `/equipset N [echo]` names a set from 1 to 200. The apply step checks the
+/// stored set, so a set whose page has no file gets the command error.
+fn equip_set_command(c: &SlashCtx) -> SlashOutcome {
+    let mut words = c.rest.split_whitespace();
+    let set = words
+        .next()
+        .and_then(|w| w.parse::<u16>().ok())
+        .filter(|n| (1..=200).contains(n));
+    let echo = match words.next() {
+        None => Some(false),
+        Some(w) if w.eq_ignore_ascii_case("echo") => Some(true),
+        Some(_) => None,
+    };
+    match (set, echo, words.next()) {
+        (Some(n), Some(echo), None) => SlashOutcome::EquipSet {
+            set: u8::try_from(n - 1).unwrap_or(0),
+            echo,
+            line: c.line.to_owned(),
+        },
+        _ => command_error(c),
+    }
+}
+
 /// A retail command Kuluu answers only in part. The reference output for the
 /// missing form is unknown, so the player sees nothing and the log names the
 /// command.
@@ -1417,6 +1438,13 @@ pub enum SlashOutcome {
     /// decides the answer, so the apply step resolves it. `slot` is zero-based.
     LinkshellMessage {
         slot: usize,
+        line: String,
+    },
+    /// `/equipset`: wear zero-based stored set `set`. The apply step answers
+    /// a set with no page file with the command error that echoes `line`.
+    EquipSet {
+        set: u8,
+        echo: bool,
         line: String,
     },
     /// The make words. A held shell makes the pearl; otherwise the command is silent.
@@ -3372,6 +3400,20 @@ pub(crate) mod tests {
     /// Rows of docs/action-shorthand-observations.json for a player with no
     /// pet, no Trust and no saved set.
     #[test]
+    fn equipset_names_a_zero_based_set_and_its_echo() {
+        for (line, want, want_echo) in
+            [("/equipset 1", 0, false), ("/equipset 200 echo", 199, true)]
+        {
+            match parse_knowing(line, None) {
+                SlashOutcome::EquipSet { set, echo, .. } => {
+                    assert_eq!((set, echo), (want, want_echo), "{line}")
+                }
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
     fn shorthand_words_refuse_as_the_reference_does() {
         for line in [
             "/pet",
@@ -3384,8 +3426,9 @@ pub(crate) mod tests {
             "/mount",
             "/mount Zzzqq",
             "/equipset",
-            "/equipset 1",
-            "/equipset 1 echo",
+            "/equipset 0",
+            "/equipset 201",
+            "/equipset 1 loud",
             "/lockstyleset zzz",
             "/lockstyleset 1",
             "/returntrust",
