@@ -16,8 +16,14 @@
 //! every pass, so its retained-context branch is unreachable and Kuluu keeps
 //! no word. The two opcodes therefore behave the same.
 //!
-//! The reference calls an opaque actor preparation service in passes 1 and 3.
-//! Its effects are not qualified, so Kuluu runs no equivalent work there.
+//! Pass 1 in the reference releases event-scoped actor attachments, and pass 3
+//! resets the scene and camera before the start
+//! (`docs/mapload-fault-path-observations-20261216.json`, case 2). Neither
+//! changes the pass count or timing. Kuluu does not run this work here yet;
+//! kuluu-next-f6s0.18.85 tracks it.
+//!
+//! A scene resource that does not resolve still takes the same three passes and
+//! advance (case 1). What the scene shows then is a render-side decision.
 
 use super::{EventVm, StepResult, OP_MAPLOAD};
 use crate::cue::EventCue;

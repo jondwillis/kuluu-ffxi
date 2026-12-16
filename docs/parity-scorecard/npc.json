@@ -4080,6 +4080,15 @@
    "evidence": "docs/mapload-three-pass-kuluu-check-w10-20261215.json; reference half docs/mapload-live-provider-observations-20261215.json",
    "reason": "Kuluu check 2026-12-15 on local slot 0 (Kuluu commit 3365f271a, debug native-window, baseline menu profile, 30 FPS) against the recorded reference half (pin 4cb22de, game 30261102_0). Both: three passes per MAPLOAD on consecutive updates, counter 0 to 1 to 300 to 0, pc +3 after pass 3 only, selectors 6, 34, 540 then 0x35 of 31, keys selector+100, reset in the 0x032 update.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM reset with a MAPLOAD scene active: a second s2c 0x032 for the running zone 31 !cs 15 event, injected while scene 106 is shown, is refused with 'Another event was called while current event was running.' and the event continues",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.84",
+   "evidence": "docs/mapload-fault-path-observations-20261216.json case_3_reset_with_scene_active (reference half and kuluu_check)",
+   "reason": "Paired 2026-12-16 on local slot 0 with the same injected 0x032 (reference pin 4cb22de, game 30261102_0; Kuluu commit 3365f271a, debug native-window, baseline menu profile, 30 FPS). Both print the warning line in the chat log, run no reset, no new MAPLOAD and no teardown, and finish the running event normally.",
+   "identity": "november"
   }
  ]
 }
