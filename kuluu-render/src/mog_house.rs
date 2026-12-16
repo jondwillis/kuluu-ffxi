@@ -68,7 +68,16 @@ pub struct PlacedFurniture(pub FurnishingPlacement);
 pub(crate) struct LoadingFurnitureModel {
     file_id: u32,
     task: Task<Vec<usize>>,
+    /// The chunks once read, held while the floor under the model has no
+    /// lighting yet.
+    chunks: Option<Vec<usize>>,
+    /// Frames the chunks have waited for the floor's lighting.
+    unlit_frames: u16,
 }
+
+/// Frames a read model waits for the floor's lights before it is requested
+/// without them, as on a floor with no lighting.
+const UNLIT_WAIT_FRAMES: u16 = 150;
 
 impl LoadingFurnitureModel {
     pub(crate) fn start(root: Arc<ffxi_dat::DatRoot>, file_id: u32) -> Self {
@@ -76,6 +85,8 @@ impl LoadingFurnitureModel {
             file_id,
             task: AsyncComputeTaskPool::get()
                 .spawn(async move { crate::static_look_model::mmb_chunks(&root, file_id) }),
+            chunks: None,
+            unlit_frames: 0,
         }
     }
 }
@@ -191,19 +202,35 @@ fn sync_placed_furniture(
     }
 }
 
+/// Requests each read model with the lights and area of the floor under it,
+/// so it is lit like the room's own models. The reference lit a placed bed
+/// like the floor around it (Layout frames s10_placed and s12b on Bead
+/// kuluu-next-f6s0.24.3.3).
 fn request_furniture_models(
     mut commands: Commands,
     mut loading: Query<(Entity, &Transform, &mut LoadingFurnitureModel)>,
+    collision: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
     mut models: MessageWriter<LoadMmbRequest>,
 ) {
     for (entity, transform, mut pending) in &mut loading {
-        let Some(chunks) = future::block_on(future::poll_once(&mut pending.task)) else {
+        if pending.chunks.is_none() {
+            pending.chunks = future::block_on(future::poll_once(&mut pending.task));
+        }
+        if pending.chunks.is_none() {
             continue;
-        };
-        for chunk_idx in chunks {
+        }
+        let ground = collision
+            .as_ref()
+            .and_then(|collision| collision.lighting_at(transform.translation));
+        if ground.is_none() && pending.unlit_frames < UNLIT_WAIT_FRAMES {
+            pending.unlit_frames += 1;
+            continue;
+        }
+        let ground = ground.unwrap_or_default();
+        for chunk_idx in pending.chunks.take().unwrap_or_default() {
             models.write(LoadMmbRequest {
-                light_bindings: Default::default(),
-                area_id: 0,
+                light_bindings: ground.lights,
+                area_id: ground.area,
                 file_id: pending.file_id,
                 chunk_idx,
                 world_pos: transform.translation,
