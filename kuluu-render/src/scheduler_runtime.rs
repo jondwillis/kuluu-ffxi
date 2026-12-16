@@ -1463,8 +1463,18 @@ fn compile_root(
         branches,
         out,
     }
-    .inline(name, 0, &[]);
+    .inline(name, 0, 0, &[]);
 }
+
+/// Opcodes 0x03 and 0x57 start the named routine as a new task and run its first update at
+/// once, in the caller's frame, with that frame's full time step. In the pinned game
+/// (30261102_0) the start path is 0x10056BB0 or 0x10056C70, then 0x100748C0, which calls the
+/// task's update slot. The new task is linked before its caller, so the frame's walk does not
+/// update it again. Its stages up to one frame of ticks therefore run in the call frame.
+const CALL_START_OPCODES: [u8; 2] = [0x03, START_SUBROUTINE_OPCODE];
+
+/// Ticks in one frame of the reference's frame-locked routine clock (2 ticks a frame at 30 fps).
+const CALL_BIRTH_TICKS: u32 = 2;
 
 /// Opcode 0x57 starts its named routine as a child task with the caller's caster and target, and
 /// the caller continues on the same frame. The child evaluates its own conditions against that
@@ -1494,7 +1504,8 @@ struct RoutineCompiler<'a, 'd> {
 impl RoutineCompiler<'_, '_> {
     // Inlines `name` at `base_frame` into one timeline. Every stage carries the guards of the
     // branches that must hold for it to run: `outer` from the callers, then the routine's own.
-    fn inline(&mut self, name: &[u8; 4], base_frame: u32, outer: &[Guard]) {
+    // A child started by a call has already run `birth_ticks` of its own time in the call frame.
+    fn inline(&mut self, name: &[u8; 4], base_frame: u32, birth_ticks: u32, outer: &[Guard]) {
         if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
             return;
         }
@@ -1503,7 +1514,7 @@ impl RoutineCompiler<'_, '_> {
         };
         self.path.push(*name);
         let stages = selected_stages(routine).map(|t| TimedStage {
-            frame: base_frame + t.frame,
+            frame: base_frame + t.frame.saturating_sub(birth_ticks),
             stage: t.stage,
         });
         let items = if routine.has_control_flow() {
@@ -1522,7 +1533,7 @@ impl RoutineCompiler<'_, '_> {
                 // An unresolved link takes the no-child path: nothing runs and nothing holds. A
                 // resolved child's own links reach past the caster, so it runs through `lookup`.
                 if caster.get(&timed.stage.id).is_some() {
-                    self.inline(&timed.stage.id, timed.frame, &guards);
+                    self.inline(&timed.stage.id, timed.frame, 0, &guards);
                     hold += routine_tasks::RoutineTasks::blocking_hold_frames(
                         self.lookup,
                         timed.stage.id,
@@ -1550,7 +1561,16 @@ impl RoutineCompiler<'_, '_> {
                         None if timed.stage.id == DADA_IMPACT_MARKER => {
                             self.out.push((timed, guards))
                         }
-                        _ => self.inline(&timed.stage.id, timed.frame, &guards),
+                        _ => {
+                            let birth = if timed.stage.kind == StageKind::SubRoutine
+                                && CALL_START_OPCODES.contains(&timed.stage.raw_type)
+                            {
+                                CALL_BIRTH_TICKS
+                            } else {
+                                0
+                            };
+                            self.inline(&timed.stage.id, timed.frame, birth, &guards)
+                        }
                     }
                 }
                 StageKind::Motion if self.motion == MotionStages::Suppress => {}
@@ -11591,8 +11611,8 @@ mod tests {
 
     // /D2 - a control-flow child survives flattening as a marker stage at its call
     // frame: with a degraded global dir, `call dada` (the impact carrier) must still fire the
-    // reaction instead of vanishing. The inlined DamageCallback and the dam0 marker both land at call +
-    // delay; no branch of the switch is taken.
+    // reaction instead of vanishing. The inlined DamageCallback and the dam0 marker both land at
+    // call + delay - CALL_BIRTH_TICKS; no branch of the switch is taken.
     #[test]
     fn control_flow_call_survives_flattening_as_a_marker() {
         let mut switch = make_scheduler(
@@ -11624,7 +11644,10 @@ mod tests {
             .iter()
             .find(|t| t.stage.kind == StageKind::DamageCallback)
             .expect("the inlined 0x2B survives");
-        assert_eq!(cb.frame, 36, "call frame + the callback's own delay");
+        assert_eq!(
+            cb.frame, 34,
+            "call frame + the callback's own delay - the child's first-update ticks"
+        );
         let marker = active
             .stages
             .iter()
@@ -11635,7 +11658,7 @@ mod tests {
                 ) && &t.stage.id == b"dam0"
             })
             .expect("the control-flow call survives as a marker");
-        assert_eq!(marker.frame, 36);
+        assert_eq!(marker.frame, 34);
         assert!(
             active.stages.iter().all(|t| !t.stage.id.starts_with(b"sb")),
             "no branch of an unevaluated switch is taken"
@@ -14571,9 +14594,10 @@ mod tests {
                 .find(|s| s.stage.id == *b"cor?")
                 .unwrap()
                 .frame,
-            111
+            109,
+            "the 0x03 child's stage 104 lands at 7 + 104 - CALL_BIRTH_TICKS"
         );
-        decide_model(&mut routine, 111, 1);
+        decide_model(&mut routine, 109, 1);
         assert_eq!(admitted_ids(&routine), vec![*b"ded?", *b"cor?"]);
         let mut replay = ActiveScheduler::from_routine(&lookup, b"root").unwrap();
         decide_model(&mut replay, 7, 1);

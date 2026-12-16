@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-f6s0.19.14",
+ "actor": "implement-ad37-w34",
+ "date": "2026-12-16",
+ "question": "What elapsed does a routine started by a call or start opcode have in its birth frame? Does the rule hold for every call-born routine? Does it explain the melee 0x2B lateness and the early spell lines?",
+ "method": "Static reading of the November image (game 30261102_0, generated FFXiMain.unpacked.dll disassembly comments) plus a decode of the installed DAT routines. No live launch.",
+ "routine_clock": {
+  "per_frame_update": "The task walk calls each routine's update slot once a frame. The update adds the frame time step to elapsed and subtracts it from the wait. While the wait is 0 or less it runs the current command and adds that command's duration to the wait. Overshoot carries into the next wait. A command's duration is the wait after it, before the next command.",
+  "packet_started_parent": "A routine started outside the walk (the 0x028 handler) gets its first update at start and one more in the same frame's walk: elapsed 4 at first sight, as w26 recorded for ati0/ati1."
+ },
+ "call_birth_rule": {
+  "observable": "A routine started by opcode 0x03 or 0x57 starts at elapsed 0 and wait 0. It runs its first update at once, inside the caller's command, with the full frame time step (2 ticks at 30 fps). It is linked before its caller in the walk, so it is not updated again in that frame. After the call frame its elapsed is one frame step. Its commands up to that many ticks run in the call frame.",
+  "addresses": "Opcode 0x03 handler 0x1005946D and opcode 0x57 handler 0x100596CA start the child through 0x10056BB0 (or 0x10056C70 for an 's' name). Those call 0x100748C0, which sets the current task to the child and calls its update slot (vtable 0x1032C860 + 0x20 = 0x10057E10). The constructor links it through 0x10075120 before the current task.",
+  "general": "Yes for 0x03 and 0x57 call-born routines. It is a property of task start, not of dada. A start with a catch-up argument (0x10056B20, used only by the catch-up advance 0x100575A0 and by a 600-tick resume) is a separate case and does not apply to swing or spell calls.",
+  "kuluu_rule": "RoutineCompiler::inline places a 0x03 or 0x57 child stage authored at child tick t at call tick + max(t - 2, 0). Blocking links (0x3B, 0x3C) keep call tick + t."
+ },
+ "dada": {
+  "dat": "ROM/0/0.DAT offset 530432: t0 call atpr (duration 4), t4 call crtl, t4 0x2B, t4 call dam0.",
+  "callers": "Hume male unarmed ati1 (ROM/32/21.DAT): motion at t0 (duration 26), 0x57 skaz at t26 (duration 6), 0x03 dada at t32.",
+  "static_prediction": "dada's 0x2B runs one frame after the call frame: child tick 4 minus the 2 ticks of its first update.",
+  "conflict_with_w33": "w33 recorded dada first seen at elapsed 6 in its 0x2B frame. The static path gives elapsed 2 in the birth frame and 4 one frame later. The raw w26 trace (ref_trace.jsonl) is not on this host, so the record could not be re-read. The difference is 1 frame. A live reference trace that logs every routine's elapsed per frame with its parent would settle it."
+ },
+ "spells": "The rule moves every 0x03/0x57 child stage up to 1 frame earlier. It does not explain spell lines that are 3 to 5 frames early, and it can make them up to 1 frame earlier. The spell cause is elsewhere."
+}

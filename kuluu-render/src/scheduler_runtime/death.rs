@@ -417,17 +417,19 @@ mod tests {
 
     /// The shape of the PC skeleton DAT `dead` routine: it starts the face DAT's `vded` at frame
     /// 0 beside the collapse, and `vded` picks one voice from a random block on frame 1.
-    fn self_death_routines() -> HashMap<ffxi_dat::datid::DatId, ffxi_dat::scheduler::Scheduler> {
+    fn self_death_routines(
+        voice_frame: u32,
+    ) -> HashMap<ffxi_dat::datid::DatId, ffxi_dat::scheduler::Scheduler> {
         use ffxi_dat::scheduler::{Scheduler, StageKind};
         let mut voices: Vec<_> = DEATH_VOICES
             .iter()
             .map(|(name, _)| {
-                let mut voice = stage(VOICE_FRAME, StageKind::SoundOnCaster, 0x0A, *name);
+                let mut voice = stage(voice_frame, StageKind::SoundOnCaster, 0x0A, *name);
                 voice.stage.random_group = Some(0);
                 voice
             })
             .collect();
-        voices.push(stage(VOICE_FRAME, StageKind::Unknown, 0x00, [0; 4]));
+        voices.push(stage(voice_frame, StageKind::Unknown, 0x00, [0; 4]));
         let dead = Scheduler {
             name: *b"dead",
             stages: vec![
@@ -461,6 +463,10 @@ mod tests {
     /// The local player alive, with its render actor carrying the death routines and the face
     /// SEPs, plus the K.O. music owner beside the death admission.
     fn self_death_app() -> (App, Entity) {
+        self_death_app_with_voice_at(VOICE_FRAME)
+    }
+
+    fn self_death_app_with_voice_at(voice_frame: u32) -> (App, Entity) {
         let mut app = App::new();
         app.init_resource::<crate::snapshot::SceneState>()
             .init_resource::<crate::snapshot::EventLog>()
@@ -515,7 +521,7 @@ mod tests {
             ChildOf(wire),
             crate::ffxi_actor_render::render_actor_with_routines_for_test(
                 SELF_ID,
-                self_death_routines(),
+                self_death_routines(voice_frame),
             ),
         ));
         let snapshot = &mut app
@@ -590,11 +596,12 @@ mod tests {
     }
 
     /// A revive or a despawn (zone change, disconnect) that lands before the voice frame stops
-    /// the `dead` routine, so its voice never plays.
+    /// the `dead` routine, so its voice never plays. The authored voice at `vded` frame 1 runs in
+    /// the call frame (CALL_BIRTH_TICKS), so this case authors it later.
     #[test]
     fn a_revive_or_despawn_before_the_voice_frame_cancels_the_voice() {
         for despawn in [false, true] {
-            let (mut app, wire) = self_death_app();
+            let (mut app, wire) = self_death_app_with_voice_at(8);
             publish_ko(&mut app, true);
             step(&mut app, 0.0);
             assert!(
