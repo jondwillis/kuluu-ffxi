@@ -1,0 +1,50 @@
+{
+  "bead": "kuluu-next-f6s0.19.14",
+  "actor": "implement-ad37-w35",
+  "date": "2026-12-16",
+  "question": "Does the reference run dada's 0x2B in the call frame (w33 reading) or one frame after the parent ati? calls it (w34 static reading)?",
+  "setup": {
+    "mob": "Forest Hare 17186893, West Ronfaure (zone 100), held with setUnkillable(true) and NO_MOVE, placed 2 yalms from the player",
+    "reference_player": "Surveyref (char 9), 30 fps (--timing), scripts/reference_routine_trace.py install --per-frame",
+    "kuluu_player": "Surveynat (char 10), branch implement-ad37-w34 (commit 2f55c5a0b, CALL_BIRTH_TICKS=2) merged unchanged, 30 fps target (--timing), RUST_LOG=info,combat=debug,kuluu_render::battle_log=debug",
+    "fixture_restore": "chars 9 and 10 restored by UPDATE (pos_zone 230, prevzone 100, pos -110/0/-55, rot 112 and 29, hp 0, death 103 and 411); hare setUnkillable(false), NO_MOVE 0, despawned",
+    "raw_trace_locator": "artifact_store.py fetch melee-routine-trace-implement-ad37-w35 (artifacts/.store/melee-routine-trace-implement-ad37-w35.tar.zst; files ref_trace.jsonl, ref_trace_pf.jsonl, ref_trace_pf2.jsonl, analyze.py, an2.py)"
+  },
+  "reference_answer": {
+    "swings": "about 85 in ref_trace_pf2 (player ati0 n>=12, player ati1 non-critical n>=3, hare ati0/ati1/ati2 n>=10 each)",
+    "call_to_0x2B_frames": 1,
+    "reading": "In every swing the parent ati? updates with a +4 elapsed jump in frame F-1 and starts the sibling hit and damage children there. dada is first seen in frame F, with elapsed 6 and command pointer -1 (not yet started). The damage chat line is stamped in frame F. So the 0x2B runs one frame after the call frame. w34's frame offset is right.",
+    "w34_premise_corrected": "A child started by the call is not seen at elapsed 2. dada first shows elapsed 6; sibling children show 2, 4 or 6. A rule that places a child stage at call tick + max(t-2,0) fits the frame offset, but the observed first-sight elapsed is not 2.",
+    "parent_elapsed_at_F_minus_2_to_plus_1": {
+      "player_ati0": [30, 34, 38, 40],
+      "player_ati1": [28, 30, 34, 36],
+      "hare_ati0": [28, 30, 34, 36],
+      "hare_ati1": [26, 28, 32, 34],
+      "hare_ati2": [22, 24, 28, 30]
+    },
+    "pkt28_to_0x2B_frames": {
+      "player_ati0": 16,
+      "player_ati1": 14,
+      "hare_ati0": 15,
+      "hare_ati1": 14,
+      "hare_ati2": 12
+    },
+    "note": "Player ati1 swings with no dada are critical hits (crtl routine); excluded."
+  },
+  "kuluu_check": {
+    "method": "battle_log 'held' to 'released cause=Callback' paired with COMBAT_ARM lines; the same span as the reference pkt28 to 0x2B. Reported in Bevy frames and in seconds times 30.",
+    "client_fps_overall": 25.8,
+    "fps_note": "The client averaged 25.8 fps with perf spikes, so Bevy frame counts read low. Seconds times 30 is the fair comparison.",
+    "rows": {
+      "player_ati0": {"n": 15, "ref": 16, "kuluu_frames_median": 16, "kuluu_t30_median": 17.6, "t30_range": [15.9, 18.8]},
+      "player_ati1": {"n": 14, "ref": 14, "kuluu_frames_median": 15, "kuluu_t30_median": 16.0, "t30_range": [13.9, 16.4]},
+      "hare_ati0": {"n": 19, "ref": 15, "kuluu_frames_median": 15, "kuluu_t30_median": 16.4, "t30_range": [14.3, 16.9]},
+      "hare_ati1": {"n": 25, "ref": 14, "kuluu_frames_median": 14, "kuluu_t30_median": 15.4, "t30_range": [13.9, 18.1]},
+      "hare_ati2": {"n": 12, "ref": 12, "kuluu_frames_median": 11.5, "kuluu_t30_median": 13.1, "t30_range": [11.7, 14.0]}
+    },
+    "delta_t30_vs_reference": {"player_ati0": 1.6, "player_ati1": 2.0, "hare_ati0": 1.4, "hare_ati1": 1.4, "hare_ati2": 1.1},
+    "delta_frames_vs_reference": {"player_ati0": 0, "player_ati1": 1, "hare_ati0": 0, "hare_ati1": 0, "hare_ati2": -0.5}
+  },
+  "verdict": "Within 1 frame by Bevy frame count (client at 26 fps); 1.1 to 2.0 frames late by time at 30 fps. Time is the correct basis because the callback is clock driven, so w34 narrows the gap (w34 prediction was +1 to +2 frames) but a residual of about 1.5 frames stays. Player ati1 is the largest at +2.0. Rerun at a steady 30 fps (--fps-cap 60 --fps-divisor 1 is not needed; close other clients) to separate the perf-spike bias from a real residual.",
+  "spells": "w34's rule moves child stages at most 1 frame earlier; spells run 3 to 5 frames early on the reference, so the rule does not explain them. They need their own Bead."
+}
