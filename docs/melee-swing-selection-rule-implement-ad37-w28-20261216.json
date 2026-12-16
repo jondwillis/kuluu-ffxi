@@ -1,0 +1,42 @@
+{
+  "bead": "kuluu-next-f6s0.19.14",
+  "actor": "implement-ad37-w28",
+  "date": "2026-12-16",
+  "question": "How does the reference pick the standing swing routine (ati0/ati1/ati2) for a 0x028 melee action, and why does the Hume male player never play ati2?",
+  "method": "Static trace of the November image (game 30261102_0, pin 4cb22de, reference/xi-on-anything/generated FFXiMain.unpacked.dll disassembly comments) plus DAT listing of the installed files. No live launch. The observed sequences come from build/implement-ad37-w26/ref_trace.jsonl (docs/melee-swing-variant-rule-implement-ad37-w26-20261216.json).",
+  "supersedes": "The w26 note 'counter cycle, not random' in docs/melee-swing-variant-rule-implement-ad37-w26-20261216.json. There is no counter: the pick is a random draw that excludes the previous swing.",
+  "dispatch": {
+    "parent_routine": "Each melee 0x028 starts acti/hwat on the attacker. Its routine opcode 0x24 (routine interpreter 0x10057fb0, case 0x1005a95e) runs the swing pick and starts the picked routine as a child. Opcode 0x5d (case 0x1005aa0f) is the same pick for the eight-direction 'at'+nn..nw family.",
+    "family_choice": "Chooser 0x100d6850. Render.Flags1 bits 1-3 of the attacker's entity (record +0x124, >>1 & 7): a value other than 0 or 4 first tries the 'a1i?'/'a2i?'/'a3i?' family (value & 3 picks 1/2/3). Otherwise, or with no match, the 'at??' family.",
+    "name_build": "Builder 0x100d6940. First letter from the target result's animation: 1 'b', 2 'c', 3 'd', 4 the fixed routine 'ls05', else 'a'. Second letter 't'. Third letter 'i' when standing, or r/b/l/f from the travel direction when the attacker moves. The digit is a wildcard."
+  },
+  "selection_rule": {
+    "candidates": "E = every type-7 resource whose first three bytes match the built name, in enumeration order over the attacker's routine scopes (the actor's own list, then two model scopes). Count function 0x100ce780, lookup 0x100ce480.",
+    "count": "n = len(E). n == 0: no swing routine. n == 1: E[0].",
+    "first_swing": "When the attacker's last-swing field is empty (zero), n is reduced by one before the draw, so the last enumerated member cannot be the first swing.",
+    "draw": "idx = rand() % n. rand is the process-wide C runtime generator (0x10315fe0); srand runs once at startup. The order is not reproducible across runs.",
+    "no_repeat": "If E[idx] equals the attacker's last-swing name, the lookup takes the next member E[idx+1]; past the end it falls back to E[0]. An immediate repeat therefore never happens while the field holds the previous swing.",
+    "state": "Last-swing name: one 4CC per actor object (field +0x7c4). Set to the started routine's name on a successful pick (0x1005e7a0); set to zero when the pick finds nothing. Other routine-start opcodes (callers at 0x1005a9fd, 0x1005ae69, 0x1005aece) and vtable slot 0x2f8 (0x100d67b0) also write it with their own routine name.",
+    "reset": "Zeroed only by the actor-object constructor (0x100c5d60, beside the idl?/wlk?/run?/btl? defaults). Engage and disengage do not touch it. Not verified: whether a zone change rebuilds the player's actor object."
+  },
+  "fit_to_observation": {
+    "n2": "With two candidates the rule is deterministic after the first swing: ati0, ati1, ati0, ... This is the observed hm_b player sequence (24 swings, strict alternation, actor 9; 4 swings actor 10).",
+    "n3": "With three candidates in order ati0, ati1, ati2 the successor of E[k] is E[k+1] with probability 2/3 and E[k+2] with 1/3, never E[k]. Observed mob transitions: 0->1 15, 0->2 5, 1->2 19, 1->0 4, 2->0 18, 2->1 6 (67 transitions, 52 to the +1 successor). The usa_ DATs (ROM/4/109, ROM/4/110 and others) list ati0, ati1, ati2 in that order.",
+    "repeat": "One 0->0 in 46 usa_ swings: consistent with another routine start overwriting the last-swing field between swings."
+  },
+  "why_no_ati2_for_the_player": {
+    "unarmed_block": "An empty main hand loads main model 0 (Hume male file 8392). Its Info byte 0x03 (motion index) is 10, so the battle block is 9672 + 10 = 9682 (ROM/32/21.DAT). That block carries ati0 and ati1 only (no at2 clip, no ati2 routine).",
+    "race_wide_block": "Race-wide block 9672 (ROM/32/13.DAT) carries ati0, ati1, ati2. Weapon blocks 9673, 9675-9681 also carry three; 9674 (motion index 2) carries ati0-2 plus bti0, bti1, cti0, dti0.",
+    "reference": "The reference counts n = 2 for the unarmed player, so its scopes hold only the weapon block's ati members. Kuluu's own note at ffxi_actor_render.rs drop_borrowed_family_members states the same load rule for clips (retail loads the weapon blocks and nothing else).",
+    "kuluu": "load_pc pushes the weapon block 9682 and then race-wide 9672 into battle_dirs. derive_animation_sets unions their schedulers, so 9672's ati2 joins the ati family. drop_borrowed_family_members filters clips only, not routines.",
+    "weapon_dependence": "Yes. The candidate set is the ati family of the main weapon's battle block (plus the off-hand block for a dual wielder). Unarmed gives two; most weapon types give three."
+  },
+  "kuluu_change": {
+    "candidate_set": "Owner: kuluu-render/src/ffxi_actor_render.rs load_pc. Apply the borrowed-family rule to routines: when weapon_dir_count > 0, a race-wide routine whose three-letter family a weapon block authors does not join the routine map. Then the unarmed Hume male carries ati0 and ati1 only.",
+    "pick": "Owner: kuluu-render/src/scheduler_runtime.rs standing_swing_routine and swing_routine_for. Replace seed % len with: candidates in DAT order; n -= 1 when the actor has no last swing; idx = uniform draw % n; if candidates[idx] is the last swing take candidates[idx + 1], or candidates[0] past the end.",
+    "state": "A per-actor last-swing DatId (component on the actor entity, or a map keyed by actor id). Set on each started swing routine; cleared when the pick finds no routine; dropped with the actor entity (zone change). Engage and disengage leave it.",
+    "one_answer": "Both consumers (scheduler_runtime dispatch_melee_action_started and the ffxi_actor_render pose pass that calls swing_routine_for) must read one pick per event. Compute it once per event_index and memoise it beside melee_travel_for_event, instead of recomputing from the seed.",
+    "draw_source": "Any uniform draw is within the reference behaviour, because the reference order is not reproducible. Seed it from event_index so tests stay deterministic.",
+    "tests": "n = 2 gives strict alternation from either start; n = 3 never repeats and the first swing is never the last member; the unarmed Hume male routine map lacks ati2 while a sword block keeps it."
+  }
+}
