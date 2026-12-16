@@ -702,9 +702,22 @@ pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
     mode_blocks_walking(mode) || matches!(mode, InputMode::Check | InputMode::Bazaar)
 }
 
-/// The window or chat line a pressed compact-keyboard chord opens, built from
+/// The sender of the newest incoming Tell, whom the reply chord addresses.
+/// An echo of a sent Tell has no sender and never counts.
+fn last_tell_sender(chat: &[kuluu_snapshot::ChatLine]) -> Option<&str> {
+    chat.iter()
+        .rev()
+        .find(|line| line.channel == kuluu_snapshot::ChatChannel::Tell && !line.sender.is_empty())
+        .map(|line| line.sender.as_str())
+}
+
+/// The window or chat line a pressed Ctrl or Alt letter chord opens, built from
 /// the same menu stack and chat buffer the main menu and `/` open.
-fn compact_chord_mode(bindings: &Bindings, pressed: &dyn Fn(Action) -> bool) -> Option<InputMode> {
+fn chord_mode(
+    bindings: &Bindings,
+    pressed: &dyn Fn(Action) -> bool,
+    reply_to: Option<&str>,
+) -> Option<InputMode> {
     const WINDOWS: [(Action, MenuKind); 6] = [
         (Action::OpenItems, MenuKind::Items),
         (Action::OpenMagic, MenuKind::Magic),
@@ -729,7 +742,11 @@ fn compact_chord_mode(bindings: &Bindings, pressed: &dyn Fn(Action) -> bool) -> 
         return Some(InputMode::Menu(stack));
     }
     let (action, prefix) = CHAT.iter().find(|(action, _)| pressed(*action))?;
-    let mut buffer = ChatBuffer::with_prefix(prefix);
+    let line = match (action, reply_to) {
+        (Action::ChatReply, Some(sender)) => format!("/tell {sender} "),
+        _ => (*prefix).to_string(),
+    };
+    let mut buffer = ChatBuffer::with_prefix(&line);
     buffer.swallow_key = bindings.get(*action).map(|bind| bind.key);
     buffer.origin = kuluu_render::input_mode::ChatOrigin::World;
     Some(InputMode::Chat(buffer))
@@ -885,7 +902,10 @@ pub fn handle_input_system(
         return;
     }
 
-    if !matches!(*mode, InputMode::Chat(_)) && just(Action::ToggleFirstPerson) {
+    let first_person_chord = matches!(*mode, InputMode::World) && just(Action::ChordFirstPerson);
+    if !matches!(*mode, InputMode::Chat(_))
+        && (just(Action::ToggleFirstPerson) || first_person_chord)
+    {
         chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
         camera_transition.begin(**camera_mode, chase.distance);
         cursor_lock.locked = false;
@@ -934,7 +954,11 @@ pub fn handle_input_system(
         *mode = InputMode::Menu(MenuStack::root());
         return;
     }
-    if let Some(opened) = compact_chord_mode(bindings, &|a| just(a)) {
+    if let Some(opened) = chord_mode(
+        bindings,
+        &|a| just(a),
+        last_tell_sender(&state.snapshot.chat),
+    ) {
         *mode = opened;
         return;
     }
@@ -994,7 +1018,7 @@ pub fn handle_input_system(
         }
     }
 
-    let nearest = if just(Action::TargetNearestNpc) {
+    let nearest = if just(Action::TargetNearestNpc) || just(Action::ChordTargetNpc) {
         Some(super::nearest_target::Candidates::F8)
     } else if enter_acquire {
         Some(super::nearest_target::Candidates::Everyone)
@@ -1070,7 +1094,7 @@ pub fn handle_input_system(
         };
         rest_stance.kind = next;
     }
-    if bindings.just_pressed(Action::Heal, keys) {
+    if bindings.just_pressed(Action::Heal, keys) || just(Action::ChordHeal) {
         toggle_heal(&mut rest_stance, &cmd_tx);
     }
 
@@ -6523,6 +6547,41 @@ mod tests {
             let moves = drive.moves_over(STANDING_TICKS);
             assert!(moves.is_empty(), "{policy:?} standing sent {moves:?}");
         }
+    }
+
+    fn tell_line(sender: &str, text: &str) -> kuluu_snapshot::ChatLine {
+        kuluu_snapshot::ChatLine {
+            spans: Vec::new(),
+            channel: kuluu_snapshot::ChatChannel::Tell,
+            sender: sender.into(),
+            text: text.into(),
+            server_ts: 0,
+            local_seq: 0,
+            stamp: String::new(),
+            relation: None,
+            result: None,
+        }
+    }
+
+    #[test]
+    fn the_reply_chord_addresses_the_newest_incoming_tell() {
+        let chat = [
+            tell_line("Alpha", "one"),
+            tell_line("Beta", "two"),
+            tell_line("", ">>Gamma : sent"),
+        ];
+        assert_eq!(last_tell_sender(&chat), Some("Beta"));
+        let bindings = kuluu_render::keybinds::Preset::Standard.bindings();
+        let reply = |a: Action| a == Action::ChatReply;
+        let Some(InputMode::Chat(buffer)) = chord_mode(&bindings, &reply, Some("Beta")) else {
+            panic!("reply opens a chat line");
+        };
+        assert_eq!(buffer.text, "/tell Beta ");
+        let Some(InputMode::Chat(blank)) = chord_mode(&bindings, &reply, None) else {
+            panic!("reply opens a chat line");
+        };
+        assert_eq!(blank.text, "/tell ");
+        assert_eq!(last_tell_sender(&[]), None);
     }
 
     /// Compact A and D run to the camera's left and right and leave the camera

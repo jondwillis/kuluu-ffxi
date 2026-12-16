@@ -1,0 +1,308 @@
+{
+ "bead": "kuluu-next-6vlq",
+ "kuluu_commit": "d02332b96",
+ "identity": "november",
+ "zone": "South Gustaberg (107)",
+ "profile": "baseline menus, minimal-ui, Standard keyboard preset, executable target/debug/kuluu built at the commit",
+ "method": "key-drive chord {key,modifiers:[ctrl|alt]} from world, 1 s wait, world_input and menu_stack readback, screenshot, Escape twice; H and V repeated to undo",
+ "results": {
+  "ctrl": {
+   "ctrl-b": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-e": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Equipment"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-j": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-i": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Items"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-l": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-m": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Magic"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-p": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-q": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-r": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-s": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-t": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-u": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-x": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-w": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-f": {
+    "mode": "passive_cursor",
+    "status": 0,
+    "kinds": [
+     "LogWindow"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-h": {
+    "mode": "world",
+    "status": 33,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "ctrl-v": {
+    "mode": "world",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 0.0
+   },
+   "ctrl-y": {
+    "mode": "world",
+    "status": 0,
+    "kinds": [],
+    "target": 17215500,
+    "cam": 4.0
+   }
+  },
+  "alt": {
+   "alt-b": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-e": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Equipment"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-j": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-i": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Items"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-l": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-m": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Magic"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-p": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-q": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-r": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-s": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-t": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-u": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-x": {
+    "mode": "chat",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-w": {
+    "mode": "menu",
+    "status": 0,
+    "kinds": [
+     "Root",
+     "Abilities"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-f": {
+    "mode": "passive_cursor",
+    "status": 0,
+    "kinds": [
+     "LogWindow"
+    ],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-h": {
+    "mode": "world",
+    "status": 33,
+    "kinds": [],
+    "target": null,
+    "cam": 4.0
+   },
+   "alt-v": {
+    "mode": "world",
+    "status": 0,
+    "kinds": [],
+    "target": null,
+    "cam": 0.0
+   },
+   "alt-y": {
+    "mode": "world",
+    "status": 0,
+    "kinds": [],
+    "target": 17215500,
+    "cam": 4.0
+   }
+  }
+ },
+ "ctrl_r_reply": "Surveythrr sent '/tell Surveythrn hello w54'; Ctrl+R on Surveythrn opened input_mode chat with draft '/tell Surveythrr ' (unsent)",
+ "differences": "Chat line shows 'Say> /prefix _' for every chord-opened line; the reference shows the chat-mode label (Linkshell, Assist E, Tell) above the input and a note such as 'No Linkshell'. Draft text matches. Ctrl+Y selected a target in the open field; the Target box and the reference candidate order were not compared. Ctrl+N not implemented."
+}

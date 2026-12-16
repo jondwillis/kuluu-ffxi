@@ -466,7 +466,13 @@ pub(crate) fn text_input_system(
                 if cutscene_mode.holds_player() {
                     continue;
                 }
-                if bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key) {
+                if bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key)
+                    || bindings.matches_press(
+                        Action::ChordLogWindow,
+                        ev.key_code,
+                        events.held.as_deref(),
+                    )
+                {
                     if slash_writers.graphics.chat_layout
                         != kuluu_render::graphics_settings::ChatLayout::Tabbed
                     {
