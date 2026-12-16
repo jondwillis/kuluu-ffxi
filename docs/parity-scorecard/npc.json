@@ -4151,8 +4151,8 @@
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.18.89",
-   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
-   "reason": "Reference haze is bright white and the door tracery glows white; Kuluu draws a grey-green haze, darker stone and faint tracery. Both clients use scene DAT 134 weat/fine at a held 12:00 with the same fog and directional light; Kuluu scales the terrain ambient by byte/510 (ambient_to_color), half the reference byte/255."
+   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16); docs/weather-record-ambient-drawlog-observations-20261216.json",
+   "reason": "Kuluu draws the scene 134 hall haze dimmer and the door tracery without its white glow. Lighting inputs (clock, weather records, terrain ambient 0x004F4B38, material, lights, fog) match in both clients (docs/weather-record-ambient-drawlog-observations-20261216.json); the w25 ambient-scale cause is refuted. Candidate: the reference's 8 screen-copy quad pairs after the actors, which Kuluu lacks."
   },
   {
    "family": "npc",
