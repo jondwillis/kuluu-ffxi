@@ -544,9 +544,10 @@ fn update_mog_house_menu(
                 &dialog.choice_colors,
                 cursor,
                 snap.mog_house_in_home_nation(),
-                dialog
-                    .layout_list_container()
-                    .map(|container| crate::hud::mog_layout_list::list_title(container, snap)),
+                dialog.layout_list_container().map(|container| {
+                    let listed = dialog.item_rows.iter().flatten().count();
+                    crate::hud::mog_layout_list::list_title(container, listed, snap)
+                }),
             )
         })
         .unwrap_or_default();

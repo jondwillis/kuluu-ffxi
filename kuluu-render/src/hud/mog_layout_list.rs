@@ -32,8 +32,11 @@ const DETAIL_WIDTH: f32 = 366.0;
 /// Lines the detail card can show under the item name.
 const DETAIL_LINES: usize = 8;
 
-/// The help title of the list: the safe's name, then its count and capacity.
-pub fn list_title(container: u8, snapshot: &SceneSnapshot) -> String {
+/// The help title of the list: the safe's name, then the count of listed
+/// furnishings and the safe's capacity. The reference showed "Mog Safe 3/50"
+/// for three furnishings and a stack of Herb Seeds
+/// (docs/mog-layout-reference-observations-20261216.json).
+pub fn list_title(container: u8, listed: usize, snapshot: &SceneSnapshot) -> String {
     let name = if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
         "Mog Safe 2"
     } else {
@@ -42,8 +45,7 @@ pub fn list_title(container: u8, snapshot: &SceneSnapshot) -> String {
     let Some(view) = snapshot.containers.iter().find(|view| view.id == container) else {
         return name.to_string();
     };
-    let count = view.items.iter().filter(|item| item.item_no != 0).count();
-    format!("{name} {count}/{}", view.capacity)
+    format!("{name} {listed}/{}", view.capacity)
 }
 
 #[derive(Component)]
@@ -376,7 +378,7 @@ mod tests {
     }
 
     #[test]
-    fn the_title_counts_the_safe_against_its_capacity() {
+    fn the_title_counts_the_listed_furnishings_against_the_capacity() {
         let item = |index, item_no| InventoryItem {
             container: 1,
             index,
@@ -398,7 +400,7 @@ mod tests {
             }],
             ..SceneSnapshot::default()
         };
-        assert_eq!(list_title(1, &snapshot), "Mog Safe 3/50");
-        assert_eq!(list_title(9, &snapshot), "Mog Safe 2");
+        assert_eq!(list_title(1, 2, &snapshot), "Mog Safe 2/50");
+        assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
     }
 }
