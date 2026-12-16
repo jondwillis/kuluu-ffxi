@@ -232,12 +232,11 @@
   {
    "family": "pets",
    "scenario": "Pet dies or goes out of range: pet gauge removal and lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k22_range60_kuluu.png, k23_range100_kuluu.png vs docs/job-solo-gm-paired-observations-20261128.json h15-pet-death-range; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k31_wyvern_called_kuluu.png, k32_range210_kuluu.png, k33_killed_far_kuluu.png, k36_killed_near_kuluu.png, k37_dismissed_kuluu.png vs docs/job-solo-gm-paired-observations-20261128.json h15-pet-death-range; Kuluu PetState build (implement-ad37-w45), baseline, shared xi-trial, West Ronfaure, Surveynat DRG75 (2026-12-16)",
    "identity": "november",
-   "reason": "Kuluu keeps the wyvern gauge with no line while the wyvern entity is in update range, but drops it once the entity leaves range (160 yalms), though 0x068 PetSync still arrives. The reference keeps it at 60 yalms. Death removal not re-checked.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu keeps the wyvern gauge with no line at 210 yalms, after the entity leaves update range (and at 60 yalms, k22 from aec731ae2), and removes it with no line when the wyvern dies near or far. The reference keeps it at 60 yalms and removes it on death with no line."
   },
   {
    "family": "pets",
