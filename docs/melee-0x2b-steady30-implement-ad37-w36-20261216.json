@@ -1,0 +1,129 @@
+{
+  "bead": "kuluu-next-f6s0.19.14",
+  "actor": "implement-ad37-w36",
+  "date": "2026-12-16",
+  "question": "Does the call-birth rule CALL_BIRTH_TICKS=2 (main 2c4858ab3) bring the melee 0x2B within 1 frame of the reference by time x 30, and does CALL_BIRTH_TICKS=4 close the remaining residual?",
+  "setup": {
+    "client": "Surveynat (char 10), baseline menu profile, run-client.py --timing (15 fps launch raised to a 30 fps cap)",
+    "target": "Forest Hare 17186896 in West Ronfaure, held with setUnkillable + updateEnmity, placed at x-2 in front of the player (heading 128)",
+    "log_filter": "RUST_LOG=info,combat=debug,kuluu_render::battle_log=debug",
+    "measure": "held seq=... frame=... to released cause=Callback, paired to the preceding COMBAT_ARM swing=atiN; frames from Bevy FrameCount, t30 = seconds x 30",
+    "reference": "docs/melee-0x2b-frame-after-call-implement-ad37-w35-20261216.json (player 16/14, hare 15/14/12 frames, call to 0x2B one frame)"
+  },
+  "fps_note": "The client averaged about 28 fps in both runs (perf summary 28.0 fps), not 30. Bevy frame counts therefore read about 7 percent low and seconds x 30 is the fair measure.",
+  "build_cb2_main": {
+    "call_birth_ticks": 2,
+    "commit": "2c4858ab3",
+    "rows": {
+      "player_ati0": {
+        "swings": 11,
+        "bevy_frames_median": 17,
+        "bevy_frames_range": "16-17",
+        "t30_median": 18.1,
+        "t30_range": "17.3-18.7",
+        "reference_frames": 16,
+        "delta_frames": 1,
+        "delta_t30": 2.1
+      },
+      "player_ati1": {
+        "swings": 12,
+        "bevy_frames_median": 15,
+        "bevy_frames_range": "14-16",
+        "t30_median": 16.3,
+        "t30_range": "14.9-17.3",
+        "reference_frames": 14,
+        "delta_frames": 1,
+        "delta_t30": 2.3
+      },
+      "hare_ati0": {
+        "swings": 27,
+        "bevy_frames_median": 15,
+        "bevy_frames_range": "14-16",
+        "t30_median": 16.2,
+        "t30_range": "15.0-17.3",
+        "reference_frames": 15,
+        "delta_frames": 0,
+        "delta_t30": 1.2
+      },
+      "hare_ati1": {
+        "swings": 40,
+        "bevy_frames_median": 14,
+        "bevy_frames_range": "13-15",
+        "t30_median": 15.2,
+        "t30_range": "14.0-16.4",
+        "reference_frames": 14,
+        "delta_frames": 0,
+        "delta_t30": 1.2
+      },
+      "hare_ati2": {
+        "swings": 21,
+        "bevy_frames_median": 13,
+        "bevy_frames_range": "11-13",
+        "t30_median": 13.3,
+        "t30_range": "11.9-14.2",
+        "reference_frames": 12,
+        "delta_frames": 1,
+        "delta_t30": 1.3
+      }
+    }
+  },
+  "build_cb4_scratch": {
+    "call_birth_ticks": 4,
+    "commit": "scratch, not committed (one constant changed)",
+    "rows": {
+      "player_ati0": {
+        "swings": 13,
+        "bevy_frames_median": 16,
+        "bevy_frames_range": "15-17",
+        "t30_median": 17.2,
+        "t30_range": "15.8-17.9",
+        "reference_frames": 16,
+        "delta_frames": 0,
+        "delta_t30": 1.2
+      },
+      "player_ati1": {
+        "swings": 13,
+        "bevy_frames_median": 14,
+        "bevy_frames_range": "13-15",
+        "t30_median": 15.3,
+        "t30_range": "13.8-16.2",
+        "reference_frames": 14,
+        "delta_frames": 0,
+        "delta_t30": 1.3
+      },
+      "hare_ati0": {
+        "swings": 34,
+        "bevy_frames_median": 15,
+        "bevy_frames_range": "13-15",
+        "t30_median": 15.5,
+        "t30_range": "13.9-16.1",
+        "reference_frames": 15,
+        "delta_frames": 0,
+        "delta_t30": 0.5
+      },
+      "hare_ati1": {
+        "swings": 42,
+        "bevy_frames_median": 14,
+        "bevy_frames_range": "12-14",
+        "t30_median": 14.6,
+        "t30_range": "12.9-15.2",
+        "reference_frames": 14,
+        "delta_frames": 0,
+        "delta_t30": 0.6
+      },
+      "hare_ati2": {
+        "swings": 19,
+        "bevy_frames_median": 12,
+        "bevy_frames_range": "11-12",
+        "t30_median": 12.5,
+        "t30_range": "11.9-13.2",
+        "reference_frames": 12,
+        "delta_frames": 0,
+        "delta_t30": 0.5
+      }
+    }
+  },
+  "reading": "CALL_BIRTH_TICKS=4 lowers every row by about 0.8 to 1.0 t30 (two ticks are one reference frame, so one frame is the nominal step). By Bevy frames all five rows are within 0 frames of the reference. By t30 the three hare rows are +0.4 to +0.6, inside the 1 frame tolerance; the two player rows are +1.2 and +1.3, 0.2 to 0.3 outside it. Each tick of CALL_BIRTH_TICKS moves t30 by about 0.45 frame, so a value of 5 or 6 is predicted to centre the player rows near +0.8 or +0.3 and the hare rows near +0.1 or -0.3. That prediction is not measured.",
+  "decision": "The constant was not committed: the brief's acceptance (every row within 1 frame by frames and by time) is met by frames but not by time on the two player rows. CALL_BIRTH_TICKS stays 2 on main.",
+  "next_check": "Build CALL_BIRTH_TICKS=5 (and 6) and rerun the same swings; commit the value that keeps all five t30 rows within 1 frame, then update the cb-pinning tests (control_flow_call_survives_flattening_as_a_marker, model_root_decides, the death cancel test, the 'lands at 7 + 104 - CALL_BIRTH_TICKS' tests)."
+}
