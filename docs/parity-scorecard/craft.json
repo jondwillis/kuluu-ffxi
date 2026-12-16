@@ -624,12 +624,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: /logout during the fight is refused ('You cannot use that command at this time.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.86",
-   "evidence": "docs/fishing-paired-observations-20261202.json case L1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference refuses with the mode-123 line and the fight continues; Kuluu logs out about 3 s later ('server logout state=1').",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "Kuluu on main 543e690d5, local slot 1, baseline, implement-8a5d-w1 2026-12-16: West Ronfaure bank, Willow Rod + Little Worm, agent fish until status 57, chat /logout: pink 'You cannot use that command at this time.' in chat, status stays 57, fight continues, session stays. Reference half: docs/fishing-paired-observations-20261202.json case L1 (rl_fight_l1.png).",
+   "reason": "Both refuse with the mode-123 line and the fight continues.",
+   "identity": "november"
   },
   {
    "family": "craft",

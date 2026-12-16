@@ -740,12 +740,11 @@
   {
    "family": "items",
    "scenario": "Interaction pair: Item list with the item information card open when fishing begins: list, Options box and card close and do not reopen at lock end",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.38",
-   "evidence": "Kuluu-only check on 63a2e5f83, local slot 1, baseline: Items list with its Use/Options box open, agent fish cast: menu_stack closed and input world at status 56; the item information card is part of the Items mode and was not drawn separately. Golden interaction-pairs-fishing-menu-blocked-w372 --require-match exit 0.",
-   "reason": "Fix 63a2e5f83 (WindowLockPlugin) landed; the Kuluu-only check covered the Items list and its Use/Options box but not the item information card, which was not drawn. Re-check with the card open.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "Kuluu-only check on main 543e690d5 (build idx-8a5d), local slot 1, baseline, implement-8a5d-w1 2026-12-16: Items list with Use box and item information card (Mandraguard) drawn, then agent {cmd:fish} at the West Ronfaure bank: frame shows list, box and card gone at status 56, menu_stack.open false; golden interaction-pairs-fishing-menu-blocked-w372 --require-match exit 0. Reference half stored (survey-7861-w12 c1b, c3c, c3d).",
+   "reason": "Card, list and Options box close at the fishing lock as on the reference; nothing reopens. Fix 63a2e5f83.",
+   "identity": "november"
   },
   {
    "family": "items",
