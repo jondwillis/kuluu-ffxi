@@ -46,6 +46,13 @@ const FREE_INNER_PUSH: f32 = 0.125;
 const FREE_OUTER_DISTANCE: f32 = 6.0;
 const FREE_OUTER_PULL: f32 = 0.012;
 const FREE_FAR_DISTANCE: f32 = 100.0;
+/// Ticks of one reference frame at the baseline 30 FPS.
+const REFERENCE_FRAME_TICKS: f32 = 2.0;
+/// How far above a whole tick count a frame's ticks may sit and still run that count.
+const WHOLE_TICK_TOLERANCE: f32 = 1e-3;
+/// How far below a whole tick count the render clock may leave a frame and still run that count.
+/// Kuluu's frame times jitter around the 30 FPS frame; the reference runs two whole ticks a frame.
+const FRAME_TICK_TOLERANCE: f32 = 0.1;
 /// Ticks after an inner push or a tilt before the eye's height gap is held again.
 const FREE_HEIGHT_HOLDOFF_TICKS: f32 = 10.0;
 /// Ticks the focus still follows the seed's anchor after a seat on a seed above the floor, before it
@@ -130,6 +137,8 @@ pub struct LeashState {
     first_person: bool,
     /// Ticks left before the free eye moves again after first person ends.
     freeze: f32,
+    /// Clock ticks of short frames that the band has not run yet, less than one reference frame.
+    band_carry: f32,
     /// The player's ground position last frame, so a different one now is character movement.
     player: Option<Vec2>,
     /// A Chase Cam swing is running: movement started it and it has not yet reached its dead zone.
@@ -213,6 +222,25 @@ struct EyeHeight {
     holdoff: f32,
 }
 
+/// The band time of this frame, in whole ticks of at least one reference frame.
+///
+/// Reference observation: the reference moves its free eye once a frame, by that frame's whole
+/// ticks, two at the baseline 30 FPS. A one-tick step can stop the eye short of a wall that two
+/// ticks reach, and the side test then shifts it. The reference eye at 60 FPS leaves the axis in
+/// the Zeruhn Mines crack this way; at 30 FPS it stays on the axis
+/// (docs/camera-crack-frame-ticks-implement-ad37-w43-20261216.json). A render frame shorter than a
+/// reference frame runs no band and carries its time to the next frame. A longer frame drops its
+/// part tick, as the reference's whole-tick count does.
+fn band_seconds(dt: f32, carry: &mut f32) -> f32 {
+    let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC + *carry;
+    if ticks < REFERENCE_FRAME_TICKS - FRAME_TICK_TOLERANCE {
+        *carry = ticks;
+        return 0.0;
+    }
+    *carry = 0.0;
+    (ticks + FRAME_TICK_TOLERANCE).floor() / super::input::RETAIL_MOVE_TICKS_PER_SEC
+}
+
 /// One frame of the reference's free eye. It keeps its spot while the focus moves inside the
 /// distance band. Past 6.0 yalms it is drawn toward the focus in proportion to the excess. Inside
 /// 3.0 it is pushed away, in 3D and then horizontally. The eye has no height follow of its own.
@@ -236,7 +264,8 @@ fn follow_free_eye(
         holdoff = FREE_HEIGHT_HOLDOFF_TICKS;
     }
     // Whole ticks run as the reference runs them; a fractional frame splits into equal sub-steps.
-    let steps = ticks.ceil().clamp(0.0, 240.0);
+    // The tolerance keeps a whole count that float time leaves a hair above it.
+    let steps = (ticks - WHOLE_TICK_TOLERANCE).ceil().clamp(0.0, 240.0);
     let share = if steps > 0.0 { ticks / steps } else { 0.0 };
     for _ in 0..steps as usize {
         if *freeze > 0.0 {
@@ -874,6 +903,7 @@ pub fn resolve_camera(
         .is_some_and(|last| (last - chase.pitch).abs() > 1e-5);
     let mut eye_holdoff = 0.0;
     let mut freeze = leash_state.freeze;
+    let mut band_carry = leash_state.band_carry;
     // Camera input ends a recovery, as the reference's input countdown does.
     let mut trail = leash_state.trail;
     let held_off = leash_state.eye_height.is_some_and(|h| h.holdoff > 0.0);
@@ -940,7 +970,7 @@ pub fn resolve_camera(
                 let (eye, height) = follow_free_eye(
                     e,
                     pivot,
-                    dt,
+                    band_seconds(dt, &mut band_carry),
                     boom_dir(chase.yaw, chase.pitch),
                     leash_state.eye_height,
                     false,
@@ -1064,6 +1094,7 @@ pub fn resolve_camera(
         trail,
         first_person: false,
         freeze,
+        band_carry,
         player: Some(pivot_xz),
         swing,
         seat_hold,

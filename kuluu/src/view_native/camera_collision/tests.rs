@@ -2075,3 +2075,24 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     );
     assert_eq!(outside, 0.0);
 }
+
+#[test]
+fn band_runs_whole_ticks_of_at_least_one_reference_frame() {
+    let ticks = |dt_ticks: &[f32]| {
+        let mut carry = 0.0;
+        dt_ticks
+            .iter()
+            .map(|&t| {
+                let rate = super::super::input::RETAIL_MOVE_TICKS_PER_SEC;
+                (band_seconds(t / rate, &mut carry) * rate).round() as u32
+            })
+            .collect::<Vec<_>>()
+    };
+    // Jitter around the 30 FPS frame still runs two ticks a frame, and a long frame drops its part
+    // tick.
+    assert_eq!(ticks(&[1.96, 2.05, 2.69, 1.9999]), [2, 2, 2, 2]);
+    // A short frame runs no band and gives its time to the next frame.
+    assert_eq!(ticks(&[0.94, 2.2, 0.33, 6.48]), [0, 3, 0, 6]);
+    // One tick a frame at 60 FPS runs the band every other frame.
+    assert_eq!(ticks(&[1.0, 1.0, 1.0, 1.0]), [0, 2, 0, 2]);
+}

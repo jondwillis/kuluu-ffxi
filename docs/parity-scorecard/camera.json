@@ -181,10 +181,10 @@
    "identity": "november",
    "bead": "kuluu-next-f6s0.31.1",
    "scenario": "Camera eye in a narrow Zeruhn Mines tunnel crack (!pos -89.688 6.585 -212.458 172, heading 0)",
-   "status": "different",
-   "evidence": "docs/camera-reeds-zeruhn-paired-implement-6f5f-w61-20261214.json case \"Zeruhn Mines tunnel wall, settled pose\" (implement-6f5f-w61, 2026-12-14, MacBookPro local slot 0; reference pin 4cb22de baseline; game 30261102_0; Kuluu sha256 95e16703 baseline menu profile)",
-   "reason_class": "needs-fix",
-   "reason": "The reference eye stays straight behind at 1.558 (MZB hit 2.06 minus 0.5). Kuluu's side clearance moves it sideways to bearing 185, and it settles at 1.218. Neither client puts the camera inside the character here."
+   "status": "matched",
+   "evidence": "docs/camera-crack-frame-ticks-implement-ad37-w43-20261216.json \"kuluu_after\" (implement-ad37-w43, 2026-12-16, mini shared trial server; reference pin 4cb22de baseline 30 FPS eye log from docs/camera-crack-eye-trace-implement-ad37-w42-20261216.json; game 30261102_0; Kuluu --timing baseline menu profile)",
+   "reason_class": null,
+   "reason": "Fresh Kuluu zone-in at 30 FPS: the eye stays on the crack axis on all 1848 frames and settles 1.5587 straight behind (-91.2467, z -212.458); the recorded reference eye stays on the axis and settles 1.558 behind (-91.2464). The band now runs only on frames of at least one reference frame (2 ticks), as the reference does at 30 FPS."
   },
   {
    "family": "camera",
