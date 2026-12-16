@@ -814,6 +814,13 @@ pub struct SessionState {
     #[serde(default)]
     pub cs_mount_armed: bool,
 
+    /// Latched when s2c 0x052 mode 1 (EventRecvPending) arrives during an active event
+    /// (`AgentEvent::EventStatusReleased`). The reference then reads player status 0
+    /// while the server still sends the event byte in 0x037, so that byte is kept off
+    /// `self_server_status` until the event ends or another status arrives.
+    #[serde(default)]
+    pub event_status_released: bool,
+
     /// Latched self appearance from 0x00A LOGIN / 0x051 GRAP_LIST. Ordering
     /// proof: 0x051 can land before self's entity exists, and `ZoneChanged`
     /// clears `entities`, so the last-known look is re-applied on upsert.
@@ -2596,6 +2603,7 @@ impl SessionState {
             | AgentEvent::EventDialog { .. }
             | AgentEvent::EventCancelPolicyChanged { .. }
             | AgentEvent::DialogDismissed
+            | AgentEvent::EventStatusReleased
             | AgentEvent::EventEnded => self.apply_event_scene_event(event),
             AgentEvent::FishingCast { .. }
             | AgentEvent::FishingServerPhase { .. }
@@ -3045,6 +3053,10 @@ pub enum AgentEvent {
     /// and clears the countdown here.
     LogoutCountdownCancelled,
     EventEnded,
+
+    /// s2c 0x052 mode 1 arrived while an event was active: the player status reads 0
+    /// from here, whatever event byte 0x037 still carries.
+    EventStatusReleased,
 
     ActionStarted {
         actor_id: u32,

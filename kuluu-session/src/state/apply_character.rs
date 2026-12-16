@@ -412,6 +412,12 @@ impl SessionState {
                 if scoped {
                     self.received_self_server_status = Some(*status);
                 }
+                if self.event_status_released {
+                    if *status == ffxi_proto::decode::animation::EVENT {
+                        return receipt_changed;
+                    }
+                    self.event_status_released = false;
+                }
                 if self.cs_mount_armed && !ffxi_proto::decode::animation::is_mounted(*status) {
                     return receipt_changed;
                 }
@@ -800,8 +806,15 @@ impl SessionState {
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
-            AgentEvent::EventStart { .. }
-            | AgentEvent::KeyRotated { .. }
+            AgentEvent::EventStart { .. } => std::mem::take(&mut self.event_status_released),
+            AgentEvent::EventStatusReleased => {
+                let changed = !self.event_status_released
+                    || self.self_server_status != ffxi_proto::decode::animation::NONE;
+                self.event_status_released = true;
+                self.self_server_status = ffxi_proto::decode::animation::NONE;
+                changed
+            }
+            AgentEvent::KeyRotated { .. }
             | AgentEvent::CutsceneStarted { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
@@ -943,6 +956,7 @@ impl SessionState {
                 changed
             }
             AgentEvent::EventEnded => {
+                self.event_status_released = false;
                 // The shop is deliberately untouched: it is not event-scoped
                 // (a vendor runs `showText` + `sendMenu`, not `startEvent` —
                 // vendor/server/scripts/globals/shop.lua), and the server even

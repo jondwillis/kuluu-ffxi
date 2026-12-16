@@ -1383,6 +1383,14 @@ impl<'a> Keepalive<'a> {
                 }
             }
         }
+        if sub.opcode == ffxi_proto::map::s2c::EVENTUCOFF
+            && eventucoff_control(sub.data).is_some_and(|control| {
+                u32::from(control.case) == ffxi_proto::map::event_position_wire::EVENT_RECV_PENDING
+            })
+            && self.dialog_session.active_end().is_some()
+        {
+            let _ = self.event_tx.send(AgentEvent::EventStatusReleased);
+        }
         event_transport::receive(
             &mut self.dialog_session,
             &mut self.ctx.cutscene,

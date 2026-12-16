@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-f6s0.18.87",
+ "date": "2026-12-16",
+ "actor": "implement-ad37-w23",
+ "scenario": "Xarcabard zone 112 (569.312,-0.098,-270.158), GM !exec player:startEvent(68), no input; shared server; Kuluu release build of main 5d469775a (native-window), baseline menu profile; reference baseline (15 FPS); characters Shadenative (8) and Shadecheck (7), positions set by UPDATE and restored by UPDATE (verified)",
+ "question": "Which input sets player status 0 in the reference after the early 0x05B (end_para 0, mode 1)?",
+ "answer": "The client's own handling of the s2c 0x052 mode 1 (EventRecvPending) ack, not the server. 0x037 after the update still carries status 4 in both runs.",
+ "kuluu": {
+  "c2s_0x05B": "5b0a2101 08000000 00000000 0004 0100 7000 4400 (unique_no 8, end_para 0, act_index 1024, mode 1, zone 112, event 68), +13.4 s after GM",
+  "s2c_0x052": "5204 1001 01000000 (size 8, seq 0x0110; mode word 1 = EventRecvPending), 0.45 s after the 0x05B; logged twice (same datagram)",
+  "s2c_0x037_before": "status byte (offset 48) 04 from the GM start",
+  "s2c_0x037_after": "status byte 04 (3730 1101 ... 0004 0000 ...); full 96 bytes in build/implement-ad37-w23/k.log, map_packet trace",
+  "player_status": "4 before and after the update, polled to +45 s; input_mode becomes menu at about +19 s",
+  "movement": "numpad8, numpad6, numpad2 each held 2 s: position unchanged (569.312,-270.158,-0.093)"
+ },
+ "reference": {
+  "c2s_0x05B": "5b0a6d01 11000000 00000000 0104 0100 7000 4400 (previous run, docs/xarcabard-event-68-frame-tick-20261216.json); not re-tapped here: one tap direction at a time",
+  "s2c_0x052": "run 1: 5204 5400 01000000 at tap t 41408.99. run 2: 5204 6200 01000000 at tap t 41702.811",
+  "s2c_0x037_before": "status byte (offset 48) 04: 96 bytes 37305500... see build/implement-ad37-w23/ref_s2c.json",
+  "s2c_0x037_after": "status byte 04 at 41409.39 (run 1) and 41703.149 (run 2); the packet is the same except the sequence and one counter byte",
+  "player_status": "run 1: 4 until about +14.7 s, 0 from +16.7 s. run 2 (polls every 0.35 s): 4 at 41702.642, 0 at 41703.017; 0x052 received at 41702.811, between the two",
+  "ordering": "The c2s 0x05B leaves about 0.35 to 0.45 s before the 0x052 (Kuluu round trip 0.45 s). Status still read 4 at 41702.642, after the send would have left, and flipped to 0 around the 0x052 receipt. So receipt of 0x052 mode 1, not the send, clears status. Resolution is about 0.35 s.",
+  "movement": "numpad8, numpad6, numpad2 each held 2 s: position unchanged (569.312,-270.158,-0.0896) although status reads 0. The slideshow blocks movement through the event state, not through status."
+ },
+ "movement_summary": "No movement in either client. Movement cannot separate the two statuses while the event runs. Escape and Enter did not end the event in either client.",
+ "kuluu_derivation_site": "Kuluu keeps status from AgentEvent::SelfServerStatus, sent from the 0x037 handler in kuluu-session/src/session/handlers/entity.rs (about line 191). A local reset belongs where s2c 0x052 mode 1 is handled for an active event: kuluu-session/src/session/event_transport.rs handle EVENTUCOFF arm (EVENT_RECV_PENDING, dialog.acknowledge_event()) and handle_eventucoff in kuluu-session/src/session/mod.rs, which would emit a status-0 update for the self actor (clear the SelfServerStatus event hold).",
+ "open": "Whether the reference resets status to 0 on every 0x052 mode 1 ack, or only when an event is active, is not measured. The reference clears status 4 to 0 with no 0x037 change; later 0x037 packets with byte 04 did not return it to 4 within 15 s in run 1.",
+ "evidence_paths": "build/implement-ad37-w23/ (poll1.jsonl, fast.jsonl, ref_s2c.json, ref_s2c2.json, k.log, move.txt, chars_before.txt), host JonathaMini8044.lan",
+ "restore": "chars 7 and 8 restored by UPDATE to the saved zone, prevzone, position and rotation; verified by select",
+ "fix_check": {
+  "commit": "see git log on branch implement-ad37-w23 (fix after 07f1f36c0)",
+  "build": "target/release/kuluu, worktree implement-ad37-w23, shared server, char 21 Surveysixn (account sv6nat1114; jwnat1102 and svnat1111 were in use by other workers, so they were not launched)",
+  "design": "New AgentEvent::EventStatusReleased, sent from kuluu-session session/keepalive.rs when s2c 0x052 mode 1 arrives while dialog_session.active_end() is Some. SessionState.event_status_released latches it, sets self_server_status 0, and drops 0x037 status bytes equal to animation::EVENT (4) until EventEnded, EventStart, a zone change, or a different status byte.",
+  "result": "0x052 `5204 9500 01000000` ack at 08:54:19.05 UTC; status_presentation 4 until then, 0 at +0.30 s (poll 08:54:19.35 UTC) and 0 afterwards, with later 0x037 bytes still 04. Input numpad8, 6, 2 held 2 s each: position unchanged (569.312,-270.158,-0.093), input_mode menu.",
+  "harness_fields": "key-drive player.status is the raw last 0x037 receipt (stays 4 by design, a genuine receipt); player.status_presentation is the game status the reactor and renderer read (0 after the ack). The reference status compares to status_presentation.",
+  "gate": "The reset is gated on an active event. Open: whether the reference also resets on a mode-1 ack with no event active.",
+  "evidence_paths": "build/implement-ad37-w23/kfast2.jsonl, k4.log, move2.txt"
+ }
+}
