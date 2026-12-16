@@ -159,21 +159,19 @@
   {
    "family": "transport",
    "scenario": "Airship and ferry: on-board HUD and route chart",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "November ref-sh15/nat-sh15 and docs/port-jeuno-airship-crossing-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The scheduled airship comparison shows a fitted route chart without the side menu in the reference. Kuluu crops the chart toward its upper-left corner and retains the generic Map side menu and A-1 marker. After closing the chart, only Kuluu draws a compass. Chart opacity and the ferry scenario need their own checks.",
+   "evidence": "artifacts/f6s0-30-1-vessel-hud-20261216/z223_map, z223_closed2 vs map1_ref, closed1_ref; Kuluu commit 3104cf229 (branch from main b47492b63), target/debug/kuluu sha256 b29f63d1, baseline menu profile, game 30261102_0, Surveynat (svnat1111) on xi-trial, 2026-12-16, implement-ad37-w41",
+   "reason": "Matched 2026-12-16: in zone 223 Kuluu fits the whole chart to the window width from its top, at the reference opacity, with an empty left title, no (A-1), no side menu and no position marker. After the chart closes, neither client draws a compass; the clock shows (?-?).",
    "identity": "november"
   },
   {
    "family": "transport",
    "scenario": "Airship and ferry: arrival camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.30.1)",
-   "reason_class": "needs-fix",
-   "reason": "After zone-in on the ferry the reference camera sits at the normal distance behind the character; Kuluu's camera starts very close behind the character facing the other way.",
+   "evidence": "artifacts/f6s0-30-1-vessel-hud-20261216/z223_closed, z227_t1, z220_t1, z3_t1 vs f1796446015_ref.png, mc_onboard_ref.png; Kuluu commit 3104cf229 (branch from main b47492b63), target/debug/kuluu sha256 b29f63d1, baseline menu profile, game 30261102_0, Surveynat (svnat1111) on xi-trial, 2026-12-16, implement-ad37-w41",
+   "reason": "Matched 2026-12-16: after GM zone-in to the airship (223), both ferries (220, 227) and the Manaclipper (3), Kuluu's camera is at the normal distance behind the character, facing the same way, as in the reference frames.",
    "identity": "november"
   },
   {
@@ -651,12 +649,11 @@
   {
    "family": "transport",
    "scenario": "Manaclipper: on-deck HUD hides the compass",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-paired-observations-20261128.json case manaclipper-dhalmel-tour; artifacts/survey-8409-f/cases/mc/06-ride-arrive sheet-r.png/sheet-k.png",
+   "evidence": "artifacts/f6s0-30-1-vessel-hud-20261216/z3_closed_kuluu.png vs mc_onboard_ref.png (survey-8409-f/cases/mc/05-onboard/r.png); Kuluu commit 3104cf229 (branch from main b47492b63), target/debug/kuluu sha256 b29f63d1, baseline menu profile, game 30261102_0, Surveynat (svnat1111) on xi-trial, 2026-12-16, implement-ad37-w41",
    "identity": "november",
-   "reason": "Reference hides the compass on deck and shows only the clock line; Kuluu draws the compass.",
-   "reason_class": "needs-fix"
+   "reason": "Matched 2026-12-16: on the Manaclipper deck Kuluu draws no compass and shows only the clock line with (?-?), as the reference."
   },
   {
    "family": "transport",
@@ -1136,22 +1133,20 @@
   {
    "family": "transport",
    "scenario": "Ship bound for Selbina (227) route chart: fitted chart without side menu, no position marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "evidence": "artifacts/f6s0-30-1-vessel-hud-20261216/z227_map_kuluu.png vs map1_ref.png; Kuluu commit 3104cf229 (branch from main b47492b63), target/debug/kuluu sha256 b29f63d1, baseline menu profile, game 30261102_0, Surveynat (svnat1111) on xi-trial, 2026-12-16, implement-ad37-w41",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the whole route chart with title bar, anchor and Selbina, no menu, no (A-1). Kuluu shows the chart cropped toward the upper left, translucent, with the Map label, (A-1) and the Markers, Wide Scan, Change Map menu. Same as the Selbina to Mhaura and airship rows, now on the Mhaura to Selbina direction."
+   "reason": "Matched 2026-12-16: same chart placement, anchor, Selbina label, title bar and opacity as the reference; no menu, no (A-1), no position marker."
   },
   {
    "family": "transport",
    "scenario": "Ship bound for Selbina (227) cabin HUD: compass hidden, clock shows (?-?)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "artifacts/survey-67d9-p9/ride/ and map1/map2 (untracked); docs/ferry-paired-observations-survey-67d9-p9-20261205.json; Kuluu target/debug/kuluu built 2026-12-04 19:41 at main 64b9fd22, minimal-ui profile",
+   "evidence": "artifacts/f6s0-30-1-vessel-hud-20261216/z227_closed2_kuluu.png vs f1796446015_ref.png; Kuluu commit 3104cf229 (branch from main b47492b63), target/debug/kuluu sha256 b29f63d1, baseline menu profile, game 30261102_0, Surveynat (svnat1111) on xi-trial, 2026-12-16, implement-ad37-w41",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Clock line (?-?) matches in both clients. Reference draws no compass in the cabin; Kuluu draws the compass in every cabin frame, including after the chart closes."
+   "reason": "Matched 2026-12-16: Kuluu draws no compass in the cabin, before and after the chart; the clock shows (?-?) as in the reference."
   },
   {
    "family": "transport",
