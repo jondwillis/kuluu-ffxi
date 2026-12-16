@@ -4163,6 +4163,16 @@
    "evidence": "docs/event-opening-fade-paired-implement-ad37-w24-20261216.json (implement-ad37-w24, 2026-12-16; reference 4cb22de baseline 30 FPS, Kuluu build at or after 3a0f4f7dd, shared server pair svref1111/svnat1111)",
    "reason": "Dense bursts at 28 fps in both clients, each aligned on its own fade onset: black after 0.98 s in both, fade-in 2.06 s against 2.03 s, normalized b within 0.05 at 0.5, 1.0, 1.5 and 2.0 s after black. Time to equal fraction differs by up to 0.13 s in the upper third. The event start delay from the command (T0) is a separate undecided difference: 9.1 s Kuluu, 10.4 s reference in this pair.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "scenario": "Bastok Mines opening event (zone 234, GM startEvent(1)): time from the command to the start of the screen fade",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-f6s0.18.90",
+   "evidence": "docs/event-opening-fade-paired-implement-ad37-w24-20261216.json",
+   "reason": "Kuluu starts 9.13 s after the send, the reference 10.40 s; one pair, reference onset from frames."
   }
  ]
 }
