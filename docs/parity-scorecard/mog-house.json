@@ -703,8 +703,8 @@
    "scenario": "Mog House 2F door: Change floors returns to 1F",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/mog-house-change-floors-c2s-observations-20261215.json; frames artifacts/implement-ad37-mh-20261215/ref-t9.png, kuluu-k5.png, kuluu-k6.png",
-   "identity": "reference 4cb22de game 30261102_0; Kuluu build/implement-ad37/fix3/kuluu at 0e9016beb",
+   "evidence": "docs/mog-house-change-floors-c2s-observations-20261215.json; frames artifacts/implement-ad37-mh-20261215/ref-t9.png, kuluu-k5.png, kuluu-k6.png; Kuluu build/implement-ad37/fix3/kuluu at 0e9016beb",
+   "identity": "november",
    "reason": "Both clients on 2F choose Change floors and arrive on Mog House 1F ('=== Area: Mog House 1F ==='). Kuluu now sends the reference's 0x05E bytes: room exit bit 1, mode 126, zero position and ActIndex. implement-ad37 2026-12-15, Surveythrr and Surveythrn on xi-trial, Mac mini."
   },
   {
