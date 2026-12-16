@@ -154,11 +154,10 @@
   {
    "family": "party",
    "scenario": "Invitation line colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.63",
-   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
-   "reason_class": "needs-fix",
-   "reason": "The party invitation line colour differs: Kuluu draws it in its single yellow log colour, not the reference colour for that message class.",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w52 (Kuluu only, stored reference docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json line 29): Kuluu target/debug/kuluu on main dbfe03235 (contains 4524d69f7), baseline minimal-ui, game 30261102_0, accounts svnat1111 Surveynat invites sv3nat1114 Surveythrn in zone 230 via /pcmd add. chat_log: mode 135 'Surveynat invites you to join a party.'; dominant bright pixel (240,240,224) (45 px), reference (240,240,224); frame build/implement-ad37-w52/inv/invite_kuluu.png. Declined; both unpartied.",
+   "reason": "Kuluu now draws the invitation line as game message mode 135 in cream-white (240,240,224), the same text and colour as the reference.",
    "identity": "november"
   },
   {
