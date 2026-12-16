@@ -9,7 +9,7 @@ When a routine is first seen, the listener lists the command offsets whose opcod
 trace can name the frame at which the routine's command pointer first reached or passed the damage
 callback. It uses only xi.memory reads, xi.events and xi.game entity reads.
 
-  reference_routine_trace.py --port 54301 install [--per-frame]
+  reference_routine_trace.py --port 54301 install [--per-frame | --per-frame-all]
   reference_routine_trace.py --port 54301 read --out trace.jsonl   # drains the ring, appends
   reference_routine_trace.py --port 54301 remove
 """
@@ -51,7 +51,7 @@ end
 T.h0 = xi.events.on('packet_in', function(e)
   if e.id == 0x028 then push({ f = T.frame, ev = 'pkt28', size = e.size }) end
 end, '@NAME@.pkt')
-if @PER_FRAME@ == 1 then
+if @PER_FRAME@ >= 1 then
   T.h2 = xi.events.on('text_in', function(e)
     if e.blocked then return end
     local txt = tostring(e.modified or e.data or '')
@@ -110,7 +110,7 @@ T.h1 = xi.events.on('frame', function()
         s.step = step
         s.op = op
       end
-      if @PER_FRAME@ == 1 and (string.sub(s.id, 1, 3) == 'ati' or s.id == 'dada') then
+      if @PER_FRAME@ >= 1 and (@PER_FRAME@ == 2 or string.sub(s.id, 1, 3) == 'ati' or s.id == 'dada') then
         push({ f = T.frame, ev = 'el', task = task, id = s.id, step = step,
                el = m.read_float(task + @R_ELAPSED@) })
       end
@@ -145,9 +145,9 @@ return out
 REMOVE = "local T = rawget(_G, '@NAME@') if T then T.remove() end return { removed = T ~= nil }"
 
 
-def install_code(pin, per_frame=False):
+def install_code(pin, per_frame=0):
     subs = {
-        "@PER_FRAME@": "1" if per_frame else "0",
+        "@PER_FRAME@": str(int(per_frame)),
         "@NAME@": NAME,
         "@MAX_RING@": str(MAX_RING),
         "@TASKS@": str(pin["task_manager"]),
@@ -182,6 +182,8 @@ def main(argv=None):
     p = sub.add_parser("install")
     p.add_argument("--per-frame", action="store_true",
                    help="also log each frame's elapsed for every ati? routine and dada ('el' records) and each chat line ('text' records)")
+    p.add_argument("--per-frame-all", action="store_true",
+                   help="like --per-frame, but log the elapsed of every routine each frame (spell trees: main, shwh, wash, tgt0, mdam)")
     p = sub.add_parser("read")
     p.add_argument("--out", required=True, help="append records as JSON lines")
     sub.add_parser("remove")
@@ -189,7 +191,8 @@ def main(argv=None):
     ctl = Control(args.port)
     if args.cmd == "install":
         pin = lookup_pin(read_stamp_commit(None, args.port), args.game_build)
-        print(json.dumps(ctl.lua(install_code(pin, args.per_frame))))
+        level = 2 if args.per_frame_all else int(args.per_frame)
+        print(json.dumps(ctl.lua(install_code(pin, level))))
     elif args.cmd == "read":
         doc = ctl.lua(READ.replace("@NAME@", NAME))
         recs = doc.get("records") or []

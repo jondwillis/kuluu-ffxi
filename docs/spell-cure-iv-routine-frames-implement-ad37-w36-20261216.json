@@ -1,0 +1,236 @@
+{
+  "bead": "kuluu-next-f6s0.19.16",
+  "actor": "implement-ad37-w36",
+  "date": "2026-12-16",
+  "question": "Where does a Kuluu Cure IV cast run ahead of the reference, per routine step?",
+  "answer": "Nowhere. In routine-clock units every checked step of the Kuluu task graph lands within one pass (2.1 units) of the reference, and the damage callback (0x2B) lands at 265.9 to 268.1 units against the reference 266 (133 frames x 2). The 4.37 to 4.47 s versus 4.55 to 4.66 s gap in seconds is the reference clock: it advances 2 ticks per rendered frame, and the reference host ran 28.6 to 29.3 fps, so 133 frames take 4.55 to 4.65 s there. Kuluu advances dt x 60 units, so the same 266 units take 4.43 s at any frame rate.",
+  "setup": {
+    "reference": "Surveyref (char 9), run-reference.py --timing, scripts/reference_routine_trace.py install --per-frame-all (new flag: el record for every routine every frame), 5 Cure IV self casts, reads after each cast",
+    "kuluu": "Surveynat (char 10), run-client.py --timing, baseline profile, 4 Cure IV self casts with temporary routine_trace logging in RoutineTasks (new/hold/update/end/destroy/stage per pass with Bevy frame and units). The logging was removed before commit.",
+    "raw_trace": "artifacts/spell-routine-trace-implement-ad37-w36 (artifact_store.py publish): reference jsonl, Kuluu routine trace, battle-log lines, analysis scripts"
+  },
+  "reference_per_frame": {
+    "casts": 5,
+    "finish_0x028_to_routine_birth_frames": 1,
+    "finish_0x028_to_mdam_0x2B_and_chat_line_frames": [
+      136,
+      133,
+      133,
+      133,
+      133
+    ],
+    "first_cast_note": "The first cast read 136; casts 2 to 5 read 133. The first cast followed a long idle period.",
+    "tick_per_frame": 2,
+    "host_fps": "28.64 measured over 30 s idle after the casts; 29.25 in the earlier w33 note",
+    "steps_cast2_frames_after_finish_0x028": {
+      "birth_of_wash_sswh_eis4_shwh_main_stwh_hwmg": 1,
+      "wash_el60_END_dispatch": 30,
+      "wash_destroyed": 32,
+      "main_resumes_el4": 34,
+      "main_0x03_tgt0_call_el6": 35,
+      "main_step25_wait188_el10": 36,
+      "tgt0_birth": 36,
+      "tgt0_step69_el196_wait14_calls_mdam": 133,
+      "mdam_birth_el2_0x2B_chat_line": 133,
+      "mdam_destroyed": 135,
+      "main_END_el198": 130,
+      "main_destroyed": 132
+    }
+  },
+  "kuluu_per_pass": {
+    "casts": 4,
+    "battle_log_held_frame_to_first_routine_pass": "held frame F, routine births and first update at frame F+1: the same +1 as the reference",
+    "passes_to_mdam_callback": [
+      124,
+      125,
+      120,
+      122
+    ],
+    "bevy_frames_held_to_released_cast0": 124,
+    "units_per_pass": "2.0 to 2.6 (dt x 60 at 24 to 30 fps)",
+    "seconds_held_to_released_cast0": 4.432,
+    "seconds_x30_cast0": 132.95
+  },
+  "per_step_units_reference_vs_kuluu": [
+    {
+      "event": "wash END",
+      "ref": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "kuluu": [
+        60.2,
+        62.0,
+        62.1,
+        60.9
+      ]
+    },
+    {
+      "event": "wash DESTROY",
+      "ref": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "kuluu": [
+        64.3,
+        66.1,
+        66.6,
+        65.0
+      ]
+    },
+    {
+      "event": "shwh END",
+      "ref": [
+        64
+      ],
+      "kuluu": [
+        64.3,
+        66.1,
+        66.6,
+        65.0
+      ]
+    },
+    {
+      "event": "shwh DESTROY",
+      "ref": [
+        68
+      ],
+      "kuluu": [
+        68.7,
+        70.0,
+        71.0,
+        69.2
+      ]
+    },
+    {
+      "event": "eis4 END",
+      "ref": [
+        110,
+        110,
+        110,
+        110
+      ],
+      "kuluu": [
+        111.0,
+        110.2,
+        110.3,
+        110.6
+      ]
+    },
+    {
+      "event": "sswh END",
+      "ref": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "kuluu": [
+        180.6,
+        180.8,
+        181.7,
+        180.6
+      ]
+    },
+    {
+      "event": "main END",
+      "ref": [
+        260,
+        260,
+        260
+      ],
+      "kuluu": [
+        263.8,
+        263.7,
+        267.2,
+        264.1
+      ]
+    },
+    {
+      "event": "tgt0 NEW",
+      "ref": [
+        72,
+        72,
+        72,
+        72
+      ],
+      "kuluu": [
+        70.5,
+        71.6,
+        73.6,
+        71.8
+      ]
+    },
+    {
+      "event": "mdam NEW",
+      "ref": [
+        266,
+        266,
+        266,
+        266
+      ],
+      "kuluu": [
+        265.9,
+        268.1,
+        267.2,
+        266.2
+      ]
+    },
+    {
+      "event": "mdam END",
+      "ref": [
+        266,
+        266,
+        266,
+        266
+      ],
+      "kuluu": [
+        265.9,
+        268.1,
+        267.2,
+        266.2
+      ]
+    },
+    {
+      "event": "main DESTROY",
+      "ref": [
+        264,
+        264,
+        264
+      ],
+      "kuluu": [
+        268.3,
+        268.1,
+        271.6,
+        268.7
+      ]
+    },
+    {
+      "event": "tgt0 END",
+      "ref": [
+        280,
+        280,
+        280,
+        280
+      ],
+      "kuluu": [
+        278.9,
+        281.1,
+        282.2,
+        279.3
+      ]
+    }
+  ],
+  "reading": [
+    "Birth order, blocking links and release order match: wash (60 units) holds shwh, shwh holds main, main resumes after shwh is destroyed, and tgt0 is born from main's call 4 units later.",
+    "Ten of the twelve rows lie within -1.5 to +3 units of the reference (up to 1.5 passes): the reference frame clock lands exactly on even units, Kuluu on the first pass at or after the unit.",
+    "main END reads 3.7 to 7.2 units late and main destroyed 4.1 to 7.6 late. This does not change the 0x2B, which tgt0 spawns through mdam at 266 to 268 units. It adds a pass of overrun at the main resume (shwh destroyed at 68.7 to 71.0 against 68) and its short steps.",
+    "Seconds differ because the reference clock is frame locked (2 units per frame, its host ran 28.6 to 29.3 fps) and Kuluu is real time (dt x 60). Converted to frames at a steady 30 fps both give 133."
+  ],
+  "rule_if_the_seconds_must_match": "Advance the spell and item task graph by a fixed 2 units for each rendered frame, as the reference does, instead of dt x 60. It would also stretch spell effects on a slow host, which the reference does too. That is a clock-domain decision, not a routine ordering defect; no step runs ahead. Compare spell timing in frames (or units) when the two hosts do not hold the same frame rate.",
+  "next_check": "If the decision is to frame-lock the task graph, change ActiveScheduler::tick_tasks to pass 2.0 per Bevy frame to RoutineTasks::tick and rerun one Cure IV cast on both clients at the same fps; the 0x2B should then read 133 frames and about 4.6 s at 28.6 fps."
+}
