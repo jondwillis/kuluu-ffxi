@@ -2,19 +2,32 @@
 //! (docs/mog-layout-reference-observations-20261216.json).
 //!
 //! While the snapshot's frame is the Layout placement level, this module keeps
-//! the placement cursor, draws the blue cell grid over the floor, a
-//! translucent preview of the furnishing's footprint with a facing arrow, and,
-//! for Rearrange, the furnishing's old footprint as red cells. It moves the
-//! Layout camera so the cursor stays at the frame centre. The dialog input
+//! the placement cursor and draws the blue cell grid on the floor. At the
+//! cursor it draws a bright, translucent copy of the furnishing's model, the
+//! footprint's cell lines and a facing arrow. Rearrange draws the footprint as
+//! red cells while it is over the furnishing's old cell. The cell lines and
+//! the arrow draw over every model; the floor grid does not. The module moves
+//! the Layout camera so the cursor stays at the frame centre. The dialog input
 //! owner steps the cursor and sends the placement; the session owns the
 //! levels and the packets. Placed furniture is drawn without this plugin.
 
 use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
+use bevy::pbr::{
+    ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
+    MaterialPlugin,
+};
 use bevy::prelude::*;
-use kuluu_snapshot::{LayoutCell, LayoutEdit, SceneSnapshot};
+use bevy::render::render_resource::{
+    AsBindGroup, CompareFunction, DepthBiasState, RenderPipelineDescriptor,
+    SpecializedMeshPipelineError,
+};
+use kuluu_snapshot::{FurnishingPlacement, LayoutCell, LayoutEdit, SceneSnapshot};
 
-use crate::mog_house::{shown_placements, FurnishingTableSource};
+use crate::ffxi_zone_material::FfxiZoneMaterial;
+use crate::mog_house::{
+    furniture_transform, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
+};
 use crate::mog_layout_view::{MogLayoutCameraSet, MogLayoutView};
 use crate::snapshot::SceneState;
 
@@ -30,13 +43,26 @@ pub const GRID_ROWS: i8 = 24;
 const CENTRE_COLUMNS: std::ops::RangeInclusive<i8> = 9..=10;
 const CENTRE_ROWS: std::ops::RangeInclusive<i8> = 11..=12;
 
-/// Height of the grid and the previews above the floor, so they draw over it.
-const LIFT: f32 = 0.02;
+/// Height of the floor grid above the floor. The reference rug hid the grid,
+/// so the grid sits below the rug's top.
+const LIFT: f32 = 0.005;
 
-const GRID_TINT: LinearRgba = LinearRgba::new(0.1, 0.35, 1.0, 0.9);
-const PREVIEW_TINT: LinearRgba = LinearRgba::new(0.75, 0.85, 1.0, 0.35);
-const OLD_FOOTPRINT_TINT: LinearRgba = LinearRgba::new(1.0, 0.1, 0.05, 0.45);
-const ARROW_TINT: LinearRgba = LinearRgba::new(1.0, 0.85, 0.2, 0.9);
+/// How far each red cell is drawn inside its cell edges.
+const CELL_INSET: f32 = 0.03;
+
+/// Moves the always-on-top parts to the end of the translucent draw order,
+/// after the preview model.
+const ON_TOP_SORT_BIAS: f32 = 1000.0;
+
+const GRID_TINT: LinearRgba = LinearRgba::new(0.25, 0.3, 1.0, 0.85);
+const CELL_TINT: LinearRgba = LinearRgba::new(0.15, 0.15, 0.15, 0.8);
+const OLD_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
+const ARROW_TINT: LinearRgba = LinearRgba::new(1.0, 0.8, 0.8, 0.7);
+
+/// The preview model's tint over its lit colour, and its opacity. The
+/// reference preview was much brighter than the placed model and showed the
+/// floor through it.
+const PREVIEW_TINT: Vec4 = Vec4::new(4.6, 4.2, 3.0, 0.9);
 
 /// A footprint on the floor grid: its south-west cell and its size in cells.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,9 +96,12 @@ impl Footprint {
     }
 }
 
-/// The cell a new placement starts at: the footprint centred on the grid.
+/// The cell a new placement starts at: the footprint centred on the grid,
+/// rounded west. The column rule is inferred from the 4x6 bed, which the
+/// reference started at column 7, not 8. The 3x5 table's start column was not
+/// measured.
 pub fn start_cell(width: i8, depth: i8) -> (i8, i8) {
-    ((GRID_COLUMNS - width) / 2, (GRID_ROWS - depth) / 2)
+    ((GRID_COLUMNS - width - 1) / 2, (GRID_ROWS - depth) / 2)
 }
 
 /// `footprint` moved by `columns` and `rows`, kept on the grid. The reference
@@ -116,6 +145,14 @@ impl MogLayoutCursor {
         }
     }
 
+    /// Whether Rearrange's footprint is over the furnishing's old cell.
+    pub fn over_old_cell(&self) -> bool {
+        let old = self.edit.and_then(|edit| edit.from);
+        old.zip(self.footprint).is_some_and(|(cell, footprint)| {
+            (cell.column, cell.row) == (footprint.column, footprint.row)
+        })
+    }
+
     /// The cell Enter places at, or `None` while the cursor is blocked.
     pub fn target(&self) -> Option<LayoutCell> {
         let footprint = self.footprint?;
@@ -136,11 +173,18 @@ impl Plugin for MogLayoutPlugin {
         app.init_resource::<FurnishingTableSource>()
             .init_resource::<MogLayoutCursor>()
             .init_resource::<MogLayoutView>()
+            .add_plugins(MaterialPlugin::<OnTopMaterial>::default())
             .add_systems(
                 Update,
-                (sync_layout_cursor, draw_layout_grid)
+                (
+                    sync_layout_cursor,
+                    draw_layout_grid,
+                    show_layout_preview,
+                    tint_layout_preview,
+                )
                     .chain()
-                    .before(MogLayoutCameraSet),
+                    .before(MogLayoutCameraSet)
+                    .before(crate::mog_house::PlacedFurnitureSet),
             );
     }
 }
@@ -210,13 +254,18 @@ fn sync_layout_cursor(
     };
 }
 
-/// The parts this plugin draws.
+/// The parts this plugin draws besides the preview model.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 enum LayoutPart {
+    /// The floor's cell lines. Furnishings and the rug hide them.
     Grid,
-    Preview,
+    /// The footprint's cell lines, drawn over everything.
+    Cells,
+    /// The footprint as separate red cells, shown instead of [`Self::Cells`]
+    /// while the footprint is over the furnishing's old cell.
+    RedCells,
+    /// The facing arrow, drawn over everything.
     Arrow,
-    OldFootprint,
 }
 
 /// The Bevy-space centre of `footprint` on `floor` and its size along x and z.
@@ -237,6 +286,11 @@ fn footprint_on_floor(floor: u8, footprint: Footprint) -> Option<(Vec3, Vec2)> {
     ))
 }
 
+fn line_mesh(positions: Vec<[f32; 3]>) -> Mesh {
+    Mesh::new(PrimitiveTopology::LineList, RenderAssetUsages::default())
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+}
+
 /// The cell lines of the whole floor as a line list, in Bevy space.
 fn grid_mesh(floor: u8) -> Option<Mesh> {
     let corner = |column: i8, row: i8| {
@@ -252,10 +306,49 @@ fn grid_mesh(floor: u8) -> Option<Mesh> {
         positions.push(corner(0, row)?);
         positions.push(corner(GRID_COLUMNS, row)?);
     }
-    Some(
-        Mesh::new(PrimitiveTopology::LineList, RenderAssetUsages::default())
-            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions),
-    )
+    Some(line_mesh(positions))
+}
+
+/// The cell lines of a `width` by `depth` footprint, centred on the origin.
+fn cell_lines_mesh(width: i8, depth: i8) -> Mesh {
+    let cell = ffxi_dat::furnishing::CELL;
+    let (half_x, half_z) = (f32::from(width) * cell / 2.0, f32::from(depth) * cell / 2.0);
+    let mut positions = Vec::new();
+    for column in 0..=width {
+        let x = f32::from(column) * cell - half_x;
+        positions.extend([[x, 0.0, -half_z], [x, 0.0, half_z]]);
+    }
+    for row in 0..=depth {
+        let z = f32::from(row) * cell - half_z;
+        positions.extend([[-half_x, 0.0, z], [half_x, 0.0, z]]);
+    }
+    line_mesh(positions)
+}
+
+/// Each cell of a `width` by `depth` footprint as its own square, inset so a
+/// gap shows between neighbours, centred on the origin.
+fn cell_squares_mesh(width: i8, depth: i8) -> Mesh {
+    let cell = ffxi_dat::furnishing::CELL;
+    let (half_x, half_z) = (f32::from(width) * cell / 2.0, f32::from(depth) * cell / 2.0);
+    let mut positions = Vec::new();
+    for column in 0..width {
+        for row in 0..depth {
+            let west = f32::from(column) * cell - half_x + CELL_INSET;
+            let east = west + cell - 2.0 * CELL_INSET;
+            let north = f32::from(row) * cell - half_z + CELL_INSET;
+            let south = north + cell - 2.0 * CELL_INSET;
+            let corners = [
+                [west, 0.0, north],
+                [east, 0.0, north],
+                [east, 0.0, south],
+                [west, 0.0, south],
+            ];
+            for side in 0..4 {
+                positions.extend([corners[side], corners[(side + 1) % 4]]);
+            }
+        }
+    }
+    line_mesh(positions)
 }
 
 /// A flat triangle that points south, Bevy +Z.
@@ -266,7 +359,7 @@ fn arrow_mesh() -> Mesh {
     )
     .with_inserted_attribute(
         Mesh::ATTRIBUTE_POSITION,
-        vec![[-0.2, 0.0, -0.15], [0.2, 0.0, -0.15], [0.0, 0.0, 0.3]],
+        vec![[-0.15, 0.0, -0.12], [0.15, 0.0, -0.12], [0.0, 0.0, 0.22]],
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0, 1.0, 0.0]; 3])
     .with_inserted_indices(Indices::U16(vec![0, 2, 1]))
@@ -282,9 +375,46 @@ fn overlay_material(tint: LinearRgba) -> StandardMaterial {
     }
 }
 
-/// The grid's floor, so a floor change rebuilds its mesh.
-#[derive(Component)]
-struct GridFloor(u8);
+/// A material that draws over every model, after the other translucent
+/// meshes.
+type OnTopMaterial = ExtendedMaterial<StandardMaterial, DrawOnTop>;
+
+fn on_top_material(tint: LinearRgba) -> OnTopMaterial {
+    ExtendedMaterial {
+        base: StandardMaterial {
+            depth_bias: ON_TOP_SORT_BIAS,
+            ..overlay_material(tint)
+        },
+        extension: DrawOnTop {},
+    }
+}
+
+/// Turns off the depth test, so the mesh is never hidden.
+#[derive(Asset, AsBindGroup, TypePath, Debug, Clone, Default)]
+pub struct DrawOnTop {}
+
+impl MaterialExtension for DrawOnTop {
+    fn specialize(
+        _pipeline: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        if let Some(depth) = descriptor.depth_stencil.as_mut() {
+            depth.depth_compare = Some(CompareFunction::Always);
+            depth.depth_write_enabled = Some(false);
+            // The base material turns its sort bias into a depth bias, which
+            // line meshes refuse. Without a depth test it changes nothing.
+            depth.bias = DepthBiasState::default();
+        }
+        Ok(())
+    }
+}
+
+/// The floor of the grid mesh, or the size of a footprint mesh, so a change
+/// rebuilds the mesh.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+struct PartShape(i8, i8);
 
 fn draw_layout_grid(
     mut commands: Commands,
@@ -292,63 +422,61 @@ fn draw_layout_grid(
     mut view: ResMut<MogLayoutView>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut on_top: ResMut<Assets<OnTopMaterial>>,
     mut parts: Query<(
         Entity,
         &LayoutPart,
         &mut Transform,
         &mut Visibility,
-        Option<&GridFloor>,
+        &PartShape,
     )>,
 ) {
     let placing = cursor.footprint;
-    let centre = placing
-        .and_then(|footprint| footprint_on_floor(cursor.floor, footprint))
-        .map_or(Vec3::ZERO, |(centre, _)| Vec3::new(centre.x, 0.0, centre.z));
+    let on_floor = placing.and_then(|footprint| footprint_on_floor(cursor.floor, footprint));
+    let centre = on_floor.map_or(Vec3::ZERO, |(centre, _)| Vec3::new(centre.x, 0.0, centre.z));
     if view.centre != centre {
         view.centre = centre;
     }
     if placing.is_none() && parts.is_empty() {
         return;
     }
-    if parts.is_empty() {
-        spawn_parts(&mut commands, cursor.floor, &mut meshes, &mut materials);
+    if let (true, Some(footprint)) = (parts.is_empty(), placing) {
+        spawn_parts(
+            &mut commands,
+            cursor.floor,
+            footprint,
+            &mut meshes,
+            &mut materials,
+            &mut on_top,
+        );
         return;
     }
-    let old = cursor
-        .edit
-        .and_then(|edit| edit.from)
-        .zip(placing)
-        .map(|(cell, footprint)| Footprint {
-            column: cell.column,
-            row: cell.row,
-            ..footprint
-        });
-    for (entity, part, mut transform, mut visibility, grid_floor) in &mut parts {
-        let pose = match part {
-            LayoutPart::Grid => {
-                if placing.is_some() && grid_floor.is_some_and(|floor| floor.0 != cursor.floor) {
-                    if let Some(mesh) = grid_mesh(cursor.floor) {
-                        commands
-                            .entity(entity)
-                            .insert((Mesh3d(meshes.add(mesh)), GridFloor(cursor.floor)));
-                    }
-                }
-                placing.map(|_| Transform::IDENTITY)
+    let over_old = cursor.over_old_cell();
+    for (entity, part, mut transform, mut visibility, shape) in &mut parts {
+        let want_shape = match (part, placing) {
+            (LayoutPart::Grid, _) => PartShape(cursor.floor as i8, 0),
+            (LayoutPart::Arrow, _) | (_, None) => *shape,
+            (_, Some(footprint)) => PartShape(footprint.width, footprint.depth),
+        };
+        if placing.is_some() && *shape != want_shape {
+            let mesh = match part {
+                LayoutPart::Grid => grid_mesh(cursor.floor),
+                LayoutPart::Cells => Some(cell_lines_mesh(want_shape.0, want_shape.1)),
+                LayoutPart::RedCells => Some(cell_squares_mesh(want_shape.0, want_shape.1)),
+                LayoutPart::Arrow => None,
+            };
+            if let Some(mesh) = mesh {
+                commands
+                    .entity(entity)
+                    .insert((Mesh3d(meshes.add(mesh)), want_shape));
             }
-            LayoutPart::Preview => placing
-                .and_then(|footprint| footprint_on_floor(cursor.floor, footprint))
-                .map(|(centre, size)| {
-                    Transform::from_translation(centre).with_scale(Vec3::new(size.x, 1.0, size.y))
-                }),
-            LayoutPart::Arrow => placing
-                .and_then(|footprint| footprint_on_floor(cursor.floor, footprint))
-                .map(|(centre, _)| Transform::from_translation(centre + Vec3::Y * LIFT)),
-            LayoutPart::OldFootprint => old
-                .and_then(|footprint| footprint_on_floor(cursor.floor, footprint))
-                .map(|(centre, size)| {
-                    Transform::from_translation(centre - Vec3::Y * LIFT / 2.0)
-                        .with_scale(Vec3::new(size.x, 1.0, size.y))
-                }),
+        }
+        let at_footprint = || on_floor.map(|(centre, _)| Transform::from_translation(centre));
+        let pose = match part {
+            LayoutPart::Grid => placing.map(|_| Transform::IDENTITY),
+            LayoutPart::Cells => at_footprint().filter(|_| !over_old),
+            LayoutPart::RedCells => at_footprint().filter(|_| over_old),
+            LayoutPart::Arrow => at_footprint(),
         };
         let want = if pose.is_some() {
             Visibility::Visible
@@ -367,40 +495,149 @@ fn draw_layout_grid(
 fn spawn_parts(
     commands: &mut Commands,
     floor: u8,
+    footprint: Footprint,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    on_top: &mut Assets<OnTopMaterial>,
 ) {
     let Some(grid) = grid_mesh(floor) else {
         return;
     };
-    let unit = meshes.add(Plane3d::new(Vec3::Y, Vec2::splat(0.5)));
     commands.spawn((
         LayoutPart::Grid,
-        GridFloor(floor),
+        PartShape(floor as i8, 0),
         Mesh3d(meshes.add(grid)),
         MeshMaterial3d(materials.add(overlay_material(GRID_TINT))),
         Transform::IDENTITY,
         Visibility::Hidden,
     ));
-    for (part, tint) in [
-        (LayoutPart::Preview, PREVIEW_TINT),
-        (LayoutPart::OldFootprint, OLD_FOOTPRINT_TINT),
+    let (width, depth) = (footprint.width, footprint.depth);
+    for (part, tint, mesh) in [
+        (LayoutPart::Cells, CELL_TINT, cell_lines_mesh(width, depth)),
+        (
+            LayoutPart::RedCells,
+            OLD_CELL_TINT,
+            cell_squares_mesh(width, depth),
+        ),
+        (LayoutPart::Arrow, ARROW_TINT, arrow_mesh()),
     ] {
         commands.spawn((
             part,
-            Mesh3d(unit.clone()),
-            MeshMaterial3d(materials.add(overlay_material(tint))),
+            PartShape(width, depth),
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(on_top.add(on_top_material(tint))),
             Transform::IDENTITY,
             Visibility::Hidden,
         ));
     }
+}
+
+/// The root of the placement preview model. Its MMB meshes are its children.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+struct LayoutPreview {
+    item: u16,
+}
+
+/// A preview mesh whose material is already the preview's copy.
+#[derive(Component)]
+struct PreviewTinted;
+
+/// Keeps one preview model of the furnishing at the cursor cell.
+fn show_layout_preview(
+    mut commands: Commands,
+    cursor: Res<MogLayoutCursor>,
+    dat_root: Option<Res<crate::dat_root::SharedDatRoot>>,
+    mut source: ResMut<FurnishingTableSource>,
+    mut previews: Query<(Entity, &LayoutPreview, &mut Transform, &mut Visibility)>,
+) {
+    let placement =
+        cursor
+            .edit
+            .zip(cursor.footprint)
+            .map(|(edit, footprint)| FurnishingPlacement {
+                container: edit.container,
+                slot: edit.slot,
+                item: edit.item,
+                floor: cursor.floor,
+                column: footprint.column,
+                level: 0,
+                row: footprint.row,
+                rotation: 0,
+            });
+    let mut shown = false;
+    for (entity, preview, _, _) in &previews {
+        if placement.is_some_and(|placement| placement.item == preview.item) && !shown {
+            shown = true;
+        } else {
+            commands.entity(entity).despawn();
+        }
+    }
+    let Some(placement) = placement else {
+        return;
+    };
+    let Some(Some(table)) = source.poll(dat_root.as_deref().and_then(|root| root.get())) else {
+        return;
+    };
+    let Some((pose, file_id)) = furniture_transform(&table, &placement) else {
+        return;
+    };
+    // Over its own old cell the placed model stands there already.
+    let want = if cursor.over_old_cell() {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    if shown {
+        for (_, preview, mut transform, mut visibility) in &mut previews {
+            if preview.item != placement.item {
+                continue;
+            }
+            if *transform != pose {
+                *transform = pose;
+            }
+            if *visibility != want {
+                *visibility = want;
+            }
+        }
+        return;
+    }
+    let Some(root) = dat_root.as_deref().and_then(|root| root.get()).cloned() else {
+        return;
+    };
     commands.spawn((
-        LayoutPart::Arrow,
-        Mesh3d(meshes.add(arrow_mesh())),
-        MeshMaterial3d(materials.add(overlay_material(ARROW_TINT))),
-        Transform::IDENTITY,
-        Visibility::Hidden,
+        LayoutPreview {
+            item: placement.item,
+        },
+        crate::components::InGameEntity,
+        pose,
+        want,
+        LoadingFurnitureModel::start(root, file_id),
     ));
+}
+
+/// Gives each new preview mesh a bright, translucent copy of its material.
+fn tint_layout_preview(
+    mut commands: Commands,
+    previews: Query<(), With<LayoutPreview>>,
+    meshes: Query<(Entity, &MeshMaterial3d<FfxiZoneMaterial>, &ChildOf), Without<PreviewTinted>>,
+    mut materials: ResMut<Assets<FfxiZoneMaterial>>,
+) {
+    for (entity, material, child_of) in &meshes {
+        if !previews.contains(child_of.parent()) {
+            continue;
+        }
+        let Some(source) = materials.get(&material.0) else {
+            continue;
+        };
+        let mut preview = source.duplicate();
+        preview.tint = PREVIEW_TINT;
+        preview.alpha_mode = AlphaMode::Blend;
+        preview.material_flags.flags.y = 1.0;
+        preview.render_key.depth_write = false;
+        commands
+            .entity(entity)
+            .insert((MeshMaterial3d(materials.add(preview)), PreviewTinted));
+    }
 }
 
 #[cfg(test)]
@@ -416,7 +653,7 @@ mod tests {
 
     #[test]
     fn a_new_placement_starts_centred_on_the_grid() {
-        assert_eq!(start_cell(4, 6), (8, 9));
+        assert_eq!(start_cell(4, 6), (7, 9));
         assert_eq!(start_cell(3, 5), (8, 9));
     }
 
@@ -485,7 +722,7 @@ mod tests {
         let (north, south) = span(&zs);
         assert!((west + 6.0).abs() < 1e-4 && (east - 6.0).abs() < 1e-4);
         assert!((north + 7.2).abs() < 1e-4 && (south - 7.2).abs() < 1e-4);
-        // The bed's start footprint is centred on the room centre.
+        // A 4x6 footprint at column 8 is centred on the room centre.
         let (centre, size) = footprint_on_floor(0, BED).unwrap();
         assert!(centre.x.abs() < 1e-4 && centre.z.abs() < 1e-4);
         assert!(size.abs_diff_eq(Vec2::new(2.4, 3.6), 1e-4));

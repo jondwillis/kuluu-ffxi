@@ -93,7 +93,7 @@
    "family": "movement",
    "scenario": "Placed furniture blocks movement in the Mog House",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.24.3",
+   "bead": "kuluu-next-f6s0.24.3.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu",
    "reason_class": "needs-fix",
    "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",

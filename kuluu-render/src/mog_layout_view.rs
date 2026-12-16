@@ -12,10 +12,22 @@ use crate::camera::OperatorCamera;
 use crate::components::IsSelf;
 use crate::snapshot::SceneState;
 
-/// Height of the eye above the room's floor centre. The reference pose was
-/// not read out. At the default field of view this height gives the rug the
-/// width it has in the reference frame, a quarter of a 16:9 frame.
-const EYE_HEIGHT: f32 = 10.0;
+/// Height of the eye above the floor point it looks at. The reference pose
+/// was not read out; this height and [`LAYOUT_FOV_DEG`] are solved from two
+/// sizes in paired 1280x720 Layout frames: the rug on the floor and the
+/// hanging lamp box, about 5.5 units above it.
+const EYE_HEIGHT: f32 = 7.3;
+
+/// How far south of the floor point the eye sits. The reference frames show a
+/// slight tilt: cells near the top of the frame measured smaller than cells
+/// near the bottom, and the lamp box sat north of the rug centre by the
+/// amount an eye this far south gives.
+const EYE_SOUTH: f32 = 0.15;
+
+/// The vertical field of view of the Layout view, wider than the chase
+/// camera's. It is the angle that drew the rug and the lamp box at the
+/// reference sizes in Kuluu frames, solved with [`EYE_HEIGHT`].
+pub const LAYOUT_FOV_DEG: f32 = 75.0;
 
 /// The floor centre of the observed room, the first floor of the San d'Oria
 /// Mog House. Other rooms were not observed.
@@ -50,6 +62,7 @@ impl Plugin for MogLayoutViewPlugin {
             (
                 track_layout_view,
                 place_layout_camera.in_set(MogLayoutCameraSet),
+                widen_layout_fov.after(crate::camera::apply_view_fov_system),
                 hide_self_in_layout_view
                     .after(crate::camera::self_visibility_for_camera_mode_system),
             )
@@ -70,11 +83,13 @@ fn track_layout_view(state: Res<SceneState>, mut view: ResMut<MogLayoutView>) {
     }
 }
 
-/// The pose that looks straight down at `centre`, an offset from the room's
-/// floor centre.
+/// The pose that looks down at `centre`, an offset from the room's floor
+/// centre, from slightly south of it.
 pub fn layout_camera_pose(centre: Vec3) -> Transform {
     let target = ROOM_CENTRE + centre;
-    Transform::from_translation(target + Vec3::Y * EYE_HEIGHT).looking_at(target, FRAME_UP)
+    // Bevy south is +Z.
+    let eye = target + Vec3::new(0.0, EYE_HEIGHT, EYE_SOUTH);
+    Transform::from_translation(eye).looking_at(target, FRAME_UP)
 }
 
 fn place_layout_camera(
@@ -88,6 +103,25 @@ fn place_layout_camera(
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
+    }
+}
+
+/// Sets the Layout field of view. The camera owner writes its own field of
+/// view every frame, so it restores the view when Layout closes.
+fn widen_layout_fov(
+    view: Res<MogLayoutView>,
+    mut cameras: Query<&mut Projection, With<OperatorCamera>>,
+) {
+    if !view.active {
+        return;
+    }
+    let fov = LAYOUT_FOV_DEG.to_radians();
+    for mut projection in &mut cameras {
+        if let Projection::Perspective(perspective) = &mut *projection {
+            if perspective.fov != fov {
+                perspective.fov = fov;
+            }
+        }
     }
 }
 
@@ -131,12 +165,21 @@ mod tests {
     fn the_layout_levels_own_the_camera_and_hide_the_player() {
         let mut app = app();
         let start = Transform::from_xyz(3.0, 2.0, 1.0);
-        let camera = app.world_mut().spawn((OperatorCamera, start)).id();
+        let camera = app
+            .world_mut()
+            .spawn((OperatorCamera, start, Projection::default()))
+            .id();
+        let fov = |app: &App| match app.world().get::<Projection>(camera).unwrap() {
+            Projection::Perspective(perspective) => perspective.fov,
+            _ => unreachable!(),
+        };
+        let chase_fov = fov(&app);
         let body = app.world_mut().spawn((IsSelf, Visibility::Inherited)).id();
 
         for level in [MogHouseMenuLevel::Root, MogHouseMenuLevel::GardeningSafe] {
             show(&mut app, Some(level));
             assert_eq!(*app.world().get::<Transform>(camera).unwrap(), start);
+            assert_eq!(fov(&app), chase_fov);
             assert_eq!(
                 *app.world().get::<Visibility>(body).unwrap(),
                 Visibility::Inherited
@@ -151,6 +194,8 @@ mod tests {
             let pose = app.world().get::<Transform>(camera).unwrap();
             assert_eq!(pose.translation, layout_camera_pose(Vec3::ZERO).translation);
             assert!(pose.forward().dot(Vec3::NEG_Y) > 0.999);
+            assert!(pose.forward().z < 0.0, "the eye looks slightly north");
+            assert!((fov(&app) - LAYOUT_FOV_DEG.to_radians()).abs() < 1e-6);
             assert_eq!(
                 *app.world().get::<Visibility>(body).unwrap(),
                 Visibility::Hidden
