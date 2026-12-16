@@ -77,6 +77,7 @@ pub(super) fn handle(
                 });
                 mog.mog_zone_flag = login.myroom.is_some_and(|m| m.mog_zone_flag != 0);
                 mog.mh_2f_unlocked = None;
+                mog.mh_guest = None;
                 if let Some(ev) = login.zone_in_event {
                     tracing::info!(
                         event_id = ev.event_para,

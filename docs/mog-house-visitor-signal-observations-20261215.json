@@ -1,0 +1,105 @@
+{
+  "bead": "kuluu-next-f6s0.24.22",
+  "date": "2026-12-15",
+  "actor": "implement-ad37-w11",
+  "identity": {
+    "reference": "reference/xi-on-anything pin 4cb22de, game 30261102_0, baseline settings, control port 54311",
+    "kuluu_base": "build/implement-ad37-w11/base/kuluu, md5 2b79ee2368cc1bc92c5892fbbc92f761, commit 0e9016beb, key-drive 58411",
+    "server": "shared trial server (xi-trial)"
+  },
+  "fixture": {
+    "host_reference": "Surveythrr (charid 13), own Mog House in Southern San d'Oria",
+    "visitor_reference": "Surveythrr (charid 13) visiting Surveythrn (charid 14) through Fulchia: 'Visit the Mog House of a party member.' > 'Surveythrn'",
+    "kuluu": "Surveythrn (charid 14), host with Open Mog on",
+    "party": "Surveythrr leader, Surveythrn member, formed in game",
+    "restore": "chars 13 and 14 restored by UPDATE; party rows removed after the trial"
+  },
+  "frames": {
+    "reference_owner_1f": "build/implement-ad37-w11/ev/r_owner_menu_ref.png",
+    "reference_owner_1f_partied": "build/implement-ad37-w11/ev/r_owner_menu_party_ref.png",
+    "reference_visitor_1f": "build/implement-ad37-w11/ev/r_visitor_menu_ref.png"
+  },
+  "door_menu": {
+    "prompt": "Which area do you want to exit to?",
+    "owner_rows": [
+      "Stay in your room.",
+      "Area you entered from.",
+      "Change floors.",
+      "Select an area to exit to."
+    ],
+    "visitor_rows": [
+      "Stay in your room.",
+      "Leave Mog House.",
+      "Change floors. (dim, same lavender as the dim Mog Garden row)",
+      "Select an area to exit to."
+    ],
+    "cursor": "first row in both",
+    "help_bar": "Area | Select area to exit to. (both)"
+  },
+  "visitor_leave": {
+    "c2s_0x05E": "5e0c85007a6d727100000000000000000000000000000100",
+    "note": "Same bytes as the owner's 'Area you entered from.' exit (docs/mog-house-change-floors-c2s-observations-20261215.json): exit bit 1, mode 0.",
+    "arrival": {
+      "zone": "Southern San d'Oria (230)",
+      "x": 157.579,
+      "horizontal": 163.164,
+      "vertical": -2
+    }
+  },
+  "s2c_comparison": {
+    "method": "reference_packet_tap.py s2c payload taps: owner zone-in after Change floors (tap2), visitor zone-in through Fulchia (tap4), owner zone-in partied after leaving (tap6).",
+    "0x00A": "Owner and visitor identical except clock fields 0x38-0x3D and 0xA0-0xA1. MyRoom bytes 0xA4-0xAB '20a0030000002101' in both. No visitor field.",
+    "0x0DD": "Visitor case: host member MoghouseFlg 1, self 0. Owner partied: same layout, only the sequence differs.",
+    "0x0DF": "Only the sequence differs.",
+    "0x037": "flags0 byte at packet offset 0x2B (payload 0x27): 0x02 in town before the visit, 0x06 in the host's house (bit 0x04, flags0 bit 26), 0x02 again after Leave, 0x02 in the own house partied.",
+    "0x067": "Not tapped in this trial. Its guest byte is 1 in another character's house and 0 in the own (docs/storage-command-observations.json).",
+    "0x096_0x097": "Not sent."
+  },
+  "finding": "No 0x00A field marks a visitor. Two self packets do: 0x037 flags0 bit 26 and the 0x067 guest byte. Kuluu reads the 0x067 guest byte, which it already decodes, for MogHouseOccupancy.",
+  "open": [
+    "Whether the reference keys its menu on 0x037 bit 26 or on the 0x067 byte is not isolated; no packet injection was run.",
+    "A visitor without 2F unlock or exit quests was not observed; Kuluu gives every visitor the four-row list.",
+    "Enter on the dim Change floors row and the visitor Select an area list were not observed."
+  ],
+  "kuluu_check": {
+    "binary": "build/implement-ad37-w11/fix/kuluu (md5 be638197ab36ef9f30ee763abb02fc23), worktree source of this commit, baseline menus, 15 FPS",
+    "occupancy_source": "0x067 self CharSync guest byte (MOG_HOUSE_GUEST_OFFSET 0x1C); the 0x037 flags0 bit 26 was not used",
+    "owner_menu": {
+      "frame": "k_owner_menu_kuluu.png",
+      "rows": [
+        "Stay in your room.",
+        "Area you entered from.",
+        "Change floors.",
+        "Select an area to exit to."
+      ],
+      "result": "same rows and order as the reference owner frame"
+    },
+    "visitor_menu": {
+      "frames": [
+        "k_visitor_menu_kuluu.png",
+        "k_visitor_leave_row_kuluu.png"
+      ],
+      "title": "Door: Back to Town",
+      "prompt": "Which area do you want to exit to?",
+      "rows": [
+        "Stay in your room.",
+        "Leave Mog House.",
+        "Change floors.",
+        "Select an area to exit to."
+      ],
+      "result": "rows and order match the reference visitor menu; Change floors. is drawn in normal white, not dim"
+    },
+    "visitor_leave": {
+      "c2s": "0x05E Home exit_bit 1 exit_mode 0 (log: sending 0x05E MAPRECT kind=Home)",
+      "arrival": {
+        "zone": 230,
+        "x": 157.5792,
+        "horizontal": 163.1642,
+        "vertical": -2.0
+      },
+      "result": "same exit and the same arrival point as the reference"
+    },
+    "dim_gap": "The session emits a code 5 colour run on the Change floors. row (unit-tested), but the frame shows it white. The pre-existing dim Mog Garden. row in Select an area also draws white. kuluu-render event_query dialog_text_color maps code 5 to magenta (255,79,255), the race-select marker colour, so the code also has no dim meaning there. The cause of the white draw is not found."
+  },
+  "frames_dir_note": "Frames are kept out of Git under build/implement-ad37-w11/ev/ on the Mac mini."
+}

@@ -38,6 +38,8 @@ pub const CONFIRM_NO_ROW: &str = "No";
 pub const WHERE_TO_PROMPT: &str = kuluu_snapshot::MH_EXIT_DESTINATIONS_PROMPT;
 pub const STAY_ROW: &str = "Stay in your room.";
 pub const HOME_ROW: &str = "Area you entered from.";
+/// A visitor's second row, in place of [`HOME_ROW`].
+pub const LEAVE_ROW: &str = "Leave Mog House.";
 pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
 /// The last row of the second list; the reference draws it dim.
@@ -62,6 +64,29 @@ impl MogExitOptions {
             Self::Destinations
         } else {
             Self::ConfirmOnly
+        }
+    }
+}
+
+/// Whose Mog House the player stands in.
+///
+/// The 0x067 self sync carries a guest byte: 1 in another character's house and
+/// 0 in the player's own (docs/storage-command-observations.json). The door menu
+/// differs by occupancy (docs/mog-house-visitor-signal-observations-20261215.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum MogHouseOccupancy {
+    #[default]
+    Owner,
+    Visitor,
+}
+
+impl MogHouseOccupancy {
+    /// An unknown guest byte gives the owner's door, as before this byte was read.
+    pub fn from_guest(guest: Option<bool>) -> Self {
+        if guest == Some(true) {
+            Self::Visitor
+        } else {
+            Self::Owner
         }
     }
 }
@@ -463,13 +488,17 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// Opens what the exit door offers: the Moogle confirm for a character
-    /// with no extra destination, otherwise the destination list.
+    /// Opens what the exit door offers. A visitor gets the visitor list. An owner
+    /// with no extra destination gets the Moogle confirm, otherwise the destination list.
     pub fn open_mh_exit(
         &mut self,
         myroom: &MyRoomInfo,
         mh_2f_unlocked: Option<bool>,
+        occupancy: MogHouseOccupancy,
     ) -> DialogState {
+        if occupancy == MogHouseOccupancy::Visitor {
+            return self.open_mh_visitor_destinations(myroom);
+        }
         match MogExitOptions::for_room(myroom, mh_2f_unlocked) {
             MogExitOptions::ConfirmOnly => self.open_mh_confirm(myroom),
             MogExitOptions::Destinations => self.open_mh_destinations(myroom, mh_2f_unlocked),
@@ -545,6 +574,41 @@ impl LocalMenuSession {
             rows,
         });
         // The reference opens this list on its first row every time.
+        dialog.default_choice = Some(0);
+        dialog
+    }
+
+    /// The door list in another character's house. The reference shows four rows
+    /// with "Change floors." dim. "Leave Mog House." sent the owner's home exit
+    /// bytes and arrived at the entry point
+    /// (docs/mog-house-visitor-signal-observations-20261215.json).
+    fn open_mh_visitor_destinations(&mut self, myroom: &MyRoomInfo) -> DialogState {
+        let exit_bit = myroom.exit_bit;
+        let mut rows = vec![
+            (STAY_ROW.to_string(), Action::Close),
+            (
+                LEAVE_ROW.to_string(),
+                Action::Exit(MogHouseExit::Home { exit_bit }),
+            ),
+            (CHANGE_FLOORS_ROW.to_string(), Action::Inert),
+        ];
+        if !district_rows(exit_bit).is_empty() {
+            rows.push((SELECT_AREA_ROW.to_string(), Action::OpenAreas { exit_bit }));
+        }
+        let mut colors = vec![Vec::new(); rows.len()];
+        colors[2] = vec![ChoiceColorRun {
+            start: 0,
+            end: CHANGE_FLOORS_ROW.len() as u32,
+            code: DIALOG_COLOR_UNAVAILABLE,
+        }];
+        let mut dialog = self.open_root(Menu {
+            view: MenuView { grid: None, colors },
+            level: None,
+            npc_id: MH_DOOR_ENTITY_ID,
+            npc_name: MH_DOOR_NAME,
+            prompt: WHERE_TO_PROMPT.to_string(),
+            rows,
+        });
         dialog.default_choice = Some(0);
         dialog
     }
@@ -1351,7 +1415,7 @@ mod tests {
     fn a_character_without_progress_gets_the_yes_no_confirm() {
         for unlocked in [None, Some(false)] {
             let mut s = LocalMenuSession::new();
-            let f = s.open_mh_exit(&room(0, 1), unlocked);
+            let f = s.open_mh_exit(&room(0, 1), unlocked, MogHouseOccupancy::Owner);
             assert_eq!(f.npc_name.as_deref(), Some("Moogle"));
             assert_eq!(f.prompt.as_deref(), Some("Heading outside, kupo?"));
             assert_eq!(f.choices, vec!["Yes", "No"]);
@@ -1361,7 +1425,7 @@ mod tests {
                 Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 0)),
                 _ => panic!("Yes zones to the entry area"),
             }
-            let f = s.open_mh_exit(&room(0, 1), unlocked);
+            let f = s.open_mh_exit(&room(0, 1), unlocked, MogHouseOccupancy::Owner);
             assert!(matches!(pick(&mut s, &f, "No"), Advance::Close));
         }
     }
@@ -1371,7 +1435,7 @@ mod tests {
     #[test]
     fn the_unlocked_destination_list_has_four_rows_and_opens_on_the_first() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mh_exit(&room(0, 1), Some(true));
+        let f = s.open_mh_exit(&room(0, 1), Some(true), MogHouseOccupancy::Owner);
         assert_eq!(
             f.prompt.as_deref(),
             Some("Which area do you want to exit to?")
@@ -1386,6 +1450,46 @@ mod tests {
             ]
         );
         assert_eq!(f.default_choice, Some(0));
+    }
+
+    /// Reference visitor in another character's 1F: Stay, Leave Mog House., a dim
+    /// Change floors., and Select an area. Leave sends the home exit.
+    #[test]
+    fn a_visitor_gets_leave_and_a_dim_change_floors() {
+        for unlocked in [None, Some(false), Some(true)] {
+            let mut s = LocalMenuSession::new();
+            let f = s.open_mh_exit(&room(0, 1), unlocked, MogHouseOccupancy::Visitor);
+            assert_eq!(f.npc_name.as_deref(), Some(MH_DOOR_NAME));
+            assert_eq!(f.prompt.as_deref(), Some(WHERE_TO_PROMPT));
+            assert_eq!(
+                f.choices,
+                vec![
+                    "Stay in your room.",
+                    "Leave Mog House.",
+                    "Change floors.",
+                    "Select an area to exit to."
+                ]
+            );
+            assert_eq!(f.default_choice, Some(0));
+            assert_eq!(colour_code(&f, 2), Some(DIALOG_COLOR_UNAVAILABLE));
+            assert!([0, 1, 3].iter().all(|&row| colour_code(&f, row).is_none()));
+            assert!(
+                matches!(pick(&mut s, &f, CHANGE_FLOORS_ROW), Advance::Frame(_)),
+                "the dim row only redraws"
+            );
+            match pick(&mut s, &f, LEAVE_ROW) {
+                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 0)),
+                _ => panic!("Leave zones to the entry area"),
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_known_guest_byte_makes_a_visitor() {
+        use MogHouseOccupancy::{Owner, Visitor};
+        assert_eq!(MogHouseOccupancy::from_guest(Some(true)), Visitor);
+        assert_eq!(MogHouseOccupancy::from_guest(Some(false)), Owner);
+        assert_eq!(MogHouseOccupancy::from_guest(None), Owner);
     }
 
     #[test]
