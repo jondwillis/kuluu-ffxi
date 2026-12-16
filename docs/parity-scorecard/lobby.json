@@ -608,11 +608,10 @@
   {
    "family": "lobby",
    "scenario": "Lobby refusal at character select (305, 308): ROM sentence under the FFXI code line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "The 2ca6a87d3 build logs RefusalNotice Select code 305, but no box frame was captured: case.py chose the slot twice. Next check: case.py B305/B308 with one Enter per step.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json B-305/B-308; frames artifacts/implement-ad37-lobby-20261215/k-B305-*, k-B308-*; reference docs/lobby-refusal-paired-observations-20261202.json",
+   "reason": "2026-12-15 Kuluu check on 2ca6a87d3 (baseline, slot Refused, provider select_error): FFXI-3305 and FFXI-3308 boxes carry the reference ROM sentences word for word; OK returns to the title menu. Reference half: B-305/B-308 of the 2026-12-02 paired record.",
    "identity": "november"
   },
   {
