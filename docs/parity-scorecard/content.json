@@ -81,11 +81,11 @@
   {
    "family": "content",
    "scenario": "Level cap and support job restriction line colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.63",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w50: Kuluu target/debug/kuluu on branch commit 24924c510, baseline minimal-ui, game 30261102_0, account sv5nat1114 Surveyfivn (identity november), stored reference reason from this row; GM !messagebasic injection; frame build/implement-ad37-w50/lines_kuluu.png, chat_log modes read from pair_drive state and glyph pixels sampled mid-glyph.",
    "reason_class": "needs-fix",
-   "reason": "Reference pink-red (mode 123); Kuluu yellow.",
+   "reason": "Messages 314, 107 and 477 log as mode 123 and draw pink-red (255,127,177) as the reference.",
    "identity": "november"
   },
   {

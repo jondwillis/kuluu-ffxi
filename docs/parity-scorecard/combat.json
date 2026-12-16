@@ -248,9 +248,9 @@
    "scenario": "Too-far-away line text",
    "status": "different",
    "bead": "kuluu-next-vxne.63",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w450-20261208.json (survey-131d-w450)",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w50: Kuluu target/debug/kuluu on branch commit 24924c510, baseline minimal-ui, game 30261102_0, account sv5nat1114 Surveyfivn (identity november), stored reference reason from this row; GM !messagebasic injection; frame build/implement-ad37-w50/lines_kuluu.png, chat_log modes read from pair_drive state and glyph pixels sampled mid-glyph.",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'The Forest Hare is too far away.' (mode 122); Kuluu prints 'Forest Hare is too far away.' without the article and outside chat_log.",
+   "reason": "Reference prints 'The Forest Hare is too far away.' (mode 122). Kuluu now logs the server message 78 as mode 122 (seen live, yellow) and the local refusal word 'The <name> is too far away.' (unit-tested). A live distant mob with the article was not in reach without a zone lease.",
    "identity": "november"
   },
   {
@@ -417,11 +417,11 @@
   {
    "family": "combat",
    "scenario": "Defeat: fall line colours",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.64",
-   "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-ynvc)",
+   "evidence": "Own 'was defeated by' line seen pink (mode 38) live 2026-12-16 implement-ad37-w50 (GM !messagebasic 97, build/implement-ad37-w50/lines_kuluu.png); another player's line drawn white (mode 44) in a two-Kuluu-client trial, Bead kuluu-next-f6s0.19.8 (implement-d933-w22 build/implement-d933-w22/f/e3_kuluu.png), matching the reference frame e3_ref.png.",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the own fall line pink and another player's white; Kuluu prints both yellow.",
+   "reason": "Own line pink, another player's white, as the reference. A GM !hp 0 prints 'falls to the ground.' (message 20) in default yellow on both sides in Kuluu; the reference colour for that line was not observed.",
    "identity": "november"
   },
   {
