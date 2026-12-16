@@ -4135,6 +4135,25 @@
    "evidence": "docs/mapload-attachment-release-paired-check-20261216.json",
    "identity": "november",
    "reason": "Kuluu (main 004bcc64e) vs stored reference frames: no snow, hall or door carry-over into the next scene; 106, 640 and 131 start with the same framing. Scene 134 hall backdrop differs and has its own Bead (kuluu-next-f6s0.18.88). Pages matched by scene, not index; MAPLOAD trace log unavailable."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "scenario": "Zone 31 !cs 15 scene 134 (Bahamut's hall): scene map geometry, shots and their order on the dialogue pages",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.88",
+   "evidence": "docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
+   "reason": "Hall, pillars, hex ceiling light, door arch and both shots in the reference order after 265d9eeb5. Tone is scored in its own row."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "scenario": "Zone 31 !cs 15 scene 134 (Bahamut's hall): haze brightness and door tracery glow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.18.89",
+   "evidence": "docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
+   "reason": "Reference haze is bright white and the door tracery glows white; Kuluu draws a grey-green haze, darker stone and faint tracery."
   }
  ]
 }
