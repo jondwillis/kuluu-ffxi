@@ -47,6 +47,9 @@ For per-actor motion playback (clip, frame, completed loops, loop limit, clip mo
 - Both files share one shape. `t_mono` matches `burst_capture.py` stamps. `transitions` lists start, loop, finish and end per layer.
 - Both are read-only. The reference offsets come from static reading only; the first paired run checks them (kuluu-next-4kep).
 
+For wall contact (no bounce, no facing flip), run `python3 scripts/wall_contact_check.py run --slot N --credentials FILE --character NAME --executable PATH` on a local slot (`list` shows the cases; `analyze LOG --kind headon|oblique` rescores a client log).
+- Four Kuluu-only cases: Port San d'Oria head-on and rot 215 oblique, Bastok Mines head-on and oblique. Limits come from the reference traces; the script header lists them.
+
 For event opcode 0xAE sub effects, run `reference_readback.py --port P --event-ae [--index N]`.
 - It reads name colour (subs 1-2), motion tag (3-4), leader `link_index` (5-6) and `field_20c` (7-8) per slot.
 - pair_drive paths: `event_actors[index=N].name_colour|field_20c|link_index`. Kuluu reads `not_modelled`.
