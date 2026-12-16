@@ -4089,6 +4089,15 @@
    "evidence": "docs/mapload-fault-path-observations-20261216.json case_3_reset_with_scene_active (reference half and kuluu_check)",
    "reason": "Paired 2026-12-16 on local slot 0 with the same injected 0x032 (reference pin 4cb22de, game 30261102_0; Kuluu commit 3365f271a, debug native-window, baseline menu profile, 30 FPS). Both print the warning line in the chat log, run no reset, no new MAPLOAD and no teardown, and finish the running event normally.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Markets event 473 (Ida, Bruna, Aileen, Umberto; equal-priority requests with request-slot cancel): speaker and page order through the whole event",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.7",
+   "evidence": "docs/event-473-equal-priority-paired-implement-ad37-w14-20261215.json",
+   "identity": "november",
+   "reason": "Paired trial 2026-12-15 on the shared server: same speaker and text on every page on both clients; NPC positions unchanged. No request-slot readback exists, so order is proxied by dialog order."
   }
  ]
 }

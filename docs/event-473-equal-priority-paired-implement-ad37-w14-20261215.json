@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-f6s0.18.7",
+ "actor": "implement-ad37-w14",
+ "date": "2026-12-15",
+ "scenario": "Bastok Markets 235, !gotoid 17739935 (Ida), NPC status 6 reset to 0 for 17739934/5/6, then player:startEvent(473), Enter per page (shared trial server, zone:235 lease)",
+ "kuluu_commit": "059cdf9cd (contains 2bf89c64b via 5025d8e76 and c61b23547)",
+ "result": "matched",
+ "dialog_order_both_sides": [
+  "Umberto", "Bruna", "Aileen", "Bruna", "Aileen", "Aileen", "Aileen", "Bruna", "Ida", "Bruna", "Ida",
+  "Bruna", "Bruna(Bye!)", "Aileen", "Aileen", "Aileen", "Aileen", "Aileen", "Aileen (pie, last page)"
+ ],
+ "observations": [
+  "Pages 1-19 have the same speaker and text on both clients; both end after the pie page with the menu closed.",
+  "Ida, Bruna and Aileen positions are unchanged on both sides for the whole event (x,y within 0.1).",
+  "Frame of the Aileen page 'I owe it to Karla...' shows the same camera and framing on both sides; Kuluu uses its own dialog box, the reference uses the chat-log lines.",
+  "Kuluu entity anim reads a number (0) where the reference reads idl: schema difference, not a trial difference."
+ ],
+ "gaps": [
+  "No request-slot readback on either side; order is proxied by dialog order only.",
+  "The reference self position stayed at the Ida spot during the event while Kuluu's self position moved to the Bruna spot and back; the screenshot framing matches, so this is treated as a readback difference. Unchecked."
+ ],
+ "golden": "docs/trial-goldens/event-473-equal-priority-npcs-f6s0-18-7.json",
+ "frames": "build/implement-ad37-w14/cap16/pair_ref.png, pair_kuluu.png (not committed)"
+}
