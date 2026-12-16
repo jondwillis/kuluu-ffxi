@@ -45,7 +45,9 @@ impl Plugin for CursorPlugin {
                     entity_hover_writer_system,
                     ui_hover_writer_system,
                     resolve_cursor_style_system,
-                    apply_cursor_icon_system,
+                    apply_cursor_icon_system.run_if(not(resource_exists::<
+                        crate::game_pointer::GamePointerSpriteActive,
+                    >)),
                     #[cfg(not(target_arch = "wasm32"))]
                     apply_cursor_lock_system,
                 )
@@ -110,7 +112,10 @@ fn ui_hover_writer_system(
     }
 }
 
-fn resolve_cursor_style_system(mut style: ResMut<CursorStyle>, mut req: ResMut<CursorRequests>) {
+pub(crate) fn resolve_cursor_style_system(
+    mut style: ResMut<CursorStyle>,
+    mut req: ResMut<CursorRequests>,
+) {
     let want = if req.rotate {
         CursorStyle::Rotate
     } else if req.hand {

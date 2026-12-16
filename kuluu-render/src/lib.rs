@@ -75,6 +75,7 @@ pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
 pub mod fishing_spot;
+pub mod game_pointer;
 pub mod gpu_assets;
 pub mod graphics;
 #[cfg(not(target_arch = "wasm32"))]
@@ -742,7 +743,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_plugins(entity_typography::EntityTypographyPlugin::default())
             .add_plugins(nameplate_color::NameColorPlugin)
             .add_plugins(PickingPlugin)
-            .add_plugins(CursorPlugin)
+            .add_plugins((CursorPlugin, game_pointer::GamePointerSpritePlugin))
             .add_message::<ToastEvent>()
             .add_systems(Startup, ui_font::load_ui_font)
             .add_systems(
