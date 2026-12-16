@@ -1,0 +1,15 @@
+{
+  "beads": ["kuluu-next-f6s0.18.52", "kuluu-next-rvly.29"],
+  "scenario": "Southern San d'Oria, Rumoie 'Mark me up!' tour with key item 385 held and a manual 'Home' marker in slot 1",
+  "identity": {"reference": "stored frames artifacts/city-map-markers-568a/r-city13.png and artifacts/survey-8409-n/ref/o10-after-tour.png (pin 4cb22de, game 30261102_0, baseline)", "kuluu": "main at 703912dec, baseline menu, isolated profile"},
+  "character": "Shadenative (char 8), leased account jwnat1102",
+  "host": "Mac mini, shared trial server",
+  "inputs": "Accept the tour; press Confirm about 15 times through the Southern, Northern and Port narration; open Map > Markers; open Change Name on the Home slot and cancel.",
+  "results": {
+    "confirm_during_narration": "No Name entry opened; the Markers list stayed read-only (reference r-city13.png keeps a read-only list).",
+    "markers_after_tour": "Markers shows only Home in slot 1; landmarks draw as map dots. markers.json keeps Home under chars and 12 landmarks (5 Southern, 5 Northern, 2 Port) under landmarks, same names and order as paired-marker-labels.json.",
+    "manual_edit": "Change Name on Home still accepts inline text."
+  },
+  "kuluu_frames": "worktree implement-ad37-w15 build/implement-ad37-w15/shots/{v6,v10,w1,x1,x2}_kuluu.png and markers-after.json (local only)",
+  "not_checked": ["same-character relog (rvly.29 p01)", "return after relog (p05)", "repeated tour", "other cities, including Zelala in Windurst Waters (zone 238)"]
+}

@@ -4098,6 +4098,15 @@
    "evidence": "docs/event-473-equal-priority-paired-implement-ad37-w14-20261215.json",
    "identity": "november",
    "reason": "Paired trial 2026-12-15 on the shared server: same speaker and text on every page on both clients; NPC positions unchanged. No request-slot readback exists, so order is proxied by dialog order."
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 Gumbah: event model-slot visibility hides the wep4 sheet at his hand (steps e19a, e21, e27)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.41",
+   "evidence": "docs/gumbah-model-slot-visibility-check-implement-ad37-w13-20261215.json",
+   "identity": "november",
+   "reason": "Kuluu check on 3e5871130 against stored reference frames: neither client draws the sheet on the checked steps; before the fix Kuluu drew it at the hand."
   }
  ]
 }
