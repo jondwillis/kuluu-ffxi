@@ -195,7 +195,9 @@ pub(crate) fn job_abbrev(job_id: u8) -> String {
 }
 
 pub fn play_time_chat_line(snap: &kuluu_snapshot::SceneSnapshot) -> String {
-    let total = snap.play_time_s;
+    let total = snap
+        .play_time_total_s(kuluu_snapshot::recast_now_unix())
+        .unwrap_or(snap.play_time_s);
     let days = total / 86_400;
     let hours = (total % 86_400) / 3_600;
     let mins = (total % 3_600) / 60;

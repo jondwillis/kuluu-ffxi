@@ -354,6 +354,10 @@ impl SessionState {
                 }
                 changed
             }
+            AgentEvent::PlayTimeSynced { seconds } => {
+                self.play_time = Some((*seconds, kuluu_snapshot::recast_now_unix()));
+                true
+            }
             AgentEvent::DeathMenuUpdated { offer } => {
                 let changed = self.death_menu_offer != *offer;
                 self.death_menu_offer = *offer;

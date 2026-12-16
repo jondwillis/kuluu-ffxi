@@ -187,6 +187,10 @@ impl Plugin for StatusMenuCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Status & Menus", STATUS_MENU_COMMANDS)
             .unwrap_or_else(|e| panic!("StatusMenuCommandsPlugin: {e}"));
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Information", INFO_COMMANDS)
+            .unwrap_or_else(|e| panic!("StatusMenuCommandsPlugin: {e}"));
         app.add_plugins(StatusMenuOutcomePlugin);
     }
 }

@@ -168,6 +168,7 @@ pub struct SlashWriters<'w, 's> {
     pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
     pub chat_availability: Option<Res<'w, chat_availability::SelfChatAvailability>>,
     pub default_chat_mode: Option<Res<'w, kuluu_render::input_mode::DefaultChatMode>>,
+    synthesis_screen: Option<Res<'w, kuluu_render::hud::synthesis::SynthesisScreen>>,
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
@@ -1118,6 +1119,32 @@ fn apply_chat_action(
     }
 }
 
+/// The facts the information commands read.
+fn info_facts<'a>(
+    scene_state: &'a SceneState,
+    slash_writers: &'a SlashWriters,
+) -> crate::view_native::slash_commands::SlashFacts<'a> {
+    let snapshot = &scene_state.snapshot;
+    crate::view_native::slash_commands::SlashFacts {
+        play_time_s: snapshot.play_time_total_s(kuluu_snapshot::recast_now_unix()),
+        chat_mode_prefix: slash_writers
+            .default_chat_mode
+            .as_ref()
+            .map(|mode| mode.0.command_prefix()),
+        synthesis_history_empty: slash_writers
+            .synthesis_screen
+            .as_ref()
+            .map(|screen| screen.history.is_empty()),
+        recasts: snapshot.ability_recasts_received.then_some(
+            crate::view_native::slash_commands::RecastFacts {
+                timers: &snapshot.ability_recasts,
+                now: kuluu_snapshot::recast_now_unix(),
+            },
+        ),
+        ..Default::default()
+    }
+}
+
 fn apply_chat_action_in(
     action: ChatAction,
     mode: &mut InputMode,
@@ -1273,6 +1300,7 @@ fn apply_chat_action_in(
                         fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
+                        ..info_facts(scene_state, slash_writers)
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);

@@ -112,6 +112,9 @@ pub struct CommandSurface {
     /// The install's spell names and kinds, the vocabulary of `/magic`,
     /// `/ninjutsu` and `/song`. `None` when the spell tables could not be read.
     spells: Option<SpellVocabulary>,
+    /// The install's patch stamp, which `/ver` prints. `None` when the install
+    /// carries no stamp.
+    client_version: Option<String>,
 }
 
 /// One spell as the install names and classes it.
@@ -252,6 +255,21 @@ impl PetCommandVocabulary {
             .map(|ordinal| ordinal - ABILITY_ORDINAL_BASE)
     }
 
+    /// The job ability the player holds under this name, in any letter case.
+    pub fn job_ability(&self, name: &str, job_known: &[u16]) -> Option<(u16, &str)> {
+        job_known
+            .iter()
+            .filter_map(|&id| id.checked_add(ABILITY_ORDINAL_BASE).map(|o| (id, o)))
+            .filter(|&(_, ordinal)| ordinal < PET_ORDINAL_BASE)
+            .find_map(|(id, ordinal)| {
+                let entry = self.entry(ordinal)?;
+                entry
+                    .name
+                    .eq_ignore_ascii_case(name)
+                    .then_some((id, entry.name.as_str()))
+            })
+    }
+
     /// The ability id `/bstpet <number>` sends: the pet's ready moves in the
     /// order of the server's pet bits, counted from one. A pet whose
     /// abilities are all blood pacts has none.
@@ -277,7 +295,18 @@ impl CommandSurface {
             mount_names: ffxi_dat::MenuTextTable::default(),
             pet_commands: None,
             spells: None,
+            client_version: None,
         }
+    }
+
+    pub fn with_client_version(mut self, version: Option<String>) -> Self {
+        self.client_version = version;
+        self
+    }
+
+    /// The selected install's patch stamp, such as `30261102_0`.
+    pub fn client_version(&self) -> Option<&str> {
+        self.client_version.as_deref()
     }
 
     pub fn with_spells(mut self, vocabulary: SpellVocabulary) -> Self {
@@ -336,6 +365,9 @@ impl CommandSurface {
                     )
                 })
                 .unwrap_or_default(),
+        );
+        let surface = surface.with_client_version(
+            dat_root.and_then(|root| ffxi_dat::ClientProfile::probe_in(root).patch_version),
         );
         let surface = match dat_root.and_then(PetCommandVocabulary::from_dat_root) {
             Some(vocabulary) => surface.with_pet_commands(vocabulary),

@@ -640,6 +640,9 @@ pub struct SessionState {
     #[serde(default)]
     pub death_homepoint_secs: Option<u32>,
 
+    /// Total play time in seconds and the local Unix second it was read at.
+    pub play_time: Option<(u32, u32)>,
+
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).
     /// `None` is the ordinary home-point-only menu.
@@ -2500,6 +2503,7 @@ impl SessionState {
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
+            | AgentEvent::PlayTimeSynced { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
@@ -3348,6 +3352,11 @@ pub enum AgentEvent {
 
     DeathTimerUpdated {
         seconds_until_homepoint: Option<u32>,
+    },
+
+    /// The character's total play time in seconds, from s2c 0x00A `PlayTime`.
+    PlayTimeSynced {
+        seconds: u32,
     },
 
     /// s2c 0x0F9 `GP_SERV_COMMAND_RES`
@@ -4510,6 +4519,10 @@ pub enum AgentCommand {
 
     /// Send the search comment (c2s 0x0E0).
     RegisterSearchComment,
+
+    /// Ask the server for its message again (c2s 0x04B, command 1). The
+    /// reply prints the lines as at login. `/servmes`.
+    RequestServerMessage,
 
     /// Tell the server the `/jobmasterdisp` state (c2s 0x11B).
     SetJobMasteryDisplay {

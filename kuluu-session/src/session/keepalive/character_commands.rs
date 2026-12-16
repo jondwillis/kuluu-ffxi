@@ -53,6 +53,23 @@ impl Keepalive<'_> {
                         .collect();
                 }
             }
+            AgentCommand::RequestServerMessage => {
+                // A reply still in flight must not meet the new request.
+                self.server_message = crate::server_message::ServerMessageFetch::default();
+                let payload = build_subpacket_server_message_request(self.sub_seq, 0, 0);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "server message request send failed");
+                }
+            }
             AgentCommand::RegisterSearchComment => {
                 let empty = self.search_comment.iter().all(String::is_empty);
                 if empty || self.search_comment_sent.as_ref() != Some(&self.search_comment) {

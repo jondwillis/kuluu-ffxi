@@ -3,11 +3,10 @@
   {
    "family": "slash-commands",
    "scenario": "/ver with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints 'version 30261102_0' in mode 191. Kuluu prints '/ver: not supported yet'.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -433,11 +432,10 @@
   {
    "family": "slash-commands",
    "scenario": "/playtime with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference prints elapsed character playtime in days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -1141,11 +1139,10 @@
   {
    "family": "slash-commands",
    "scenario": "/lastsynth with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "With no synthesis history, the reference prints 'You cannot perform this action because no synthesis history exists.' Kuluu reports /lastsynth as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -1669,11 +1666,10 @@
   {
    "family": "slash-commands",
    "scenario": "/cm with no argument, solo outdoors with /say selected",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference chat-mode alias reports '(chatmode : /say )'. Kuluu reports /chatmode as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -1922,11 +1918,10 @@
   {
    "family": "slash-commands",
    "scenario": "/playlog with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference playtime alias reports days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -2018,11 +2013,10 @@
   {
    "family": "slash-commands",
    "scenario": "/servmes with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -2048,11 +2042,10 @@
   {
    "family": "slash-commands",
    "scenario": "/smes with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference server-message alias replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu.",
    "identity": "november"
   },
   {
@@ -2135,12 +2128,11 @@
   {
    "family": "slash-commands",
    "scenario": "/recast \"<ability>\" with an argument: remaining time line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat, text and mode match the recorded reference (no reference launched)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference '/recast Berserk' after Berserk prints '[Berserk] 4:37' (mode 121); Kuluu prints '/recast: not supported yet'"
+   "reason": "Kuluu prints the recorded reference line for this command; checked live in Kuluu."
   },
   {
    "family": "slash-commands",

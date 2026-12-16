@@ -126,6 +126,11 @@ pub struct ServerLogin {
     /// the raw counter needs.
     pub dead_counter: Option<u32>,
 
+    /// `PlayTime` in seconds, the character's total time played when the
+    /// packet was built (vendor/server/src/map/packets/s2c/0x00a_login.h).
+    /// `None` when the body stopped short of the field.
+    pub play_time: Option<u32>,
+
     /// Weather in force as the character zones in.
     ///
     /// The server sends 0x057 WEATHER only when the weather *changes*
@@ -300,6 +305,9 @@ impl ServerLogin {
     /// research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x00A.h).
     pub const DEAD_COUNTER_OFFSET: usize = 0xA0;
 
+    /// `PlayTime`, the u32 before `DeadCounter`.
+    pub const PLAY_TIME_OFFSET: usize = 0x9C;
+
     /// `ConfData`, the character's config word: the same `playerConfig` words s2c 0x0B4 carries
     /// at its body start (vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN
     /// ConfData and 0x0b4_config.h). Login is the first place the word arrives, so a toggle
@@ -389,6 +397,13 @@ impl ServerLogin {
                     .unwrap(),
             )
         });
+        let play_time = (body.len() >= Self::PLAY_TIME_OFFSET + 4).then(|| {
+            u32::from_le_bytes(
+                body[Self::PLAY_TIME_OFFSET..Self::PLAY_TIME_OFFSET + 4]
+                    .try_into()
+                    .unwrap(),
+            )
+        });
         let weather = (body.len() >= Self::WEATHER_OFFSET_TIME_OFFSET + 4).then(|| {
             let u16_at = |off: usize| u16::from_le_bytes(body[off..off + 2].try_into().unwrap());
             let u32_at = |off: usize| u32::from_le_bytes(body[off..off + 4].try_into().unwrap());
@@ -417,6 +432,7 @@ impl ServerLogin {
             zone_in_event,
             look: LookData::decode_grap_id_tbl(body, Self::GRAP_ID_TBL_OFFSET),
             dead_counter,
+            play_time,
             weather,
         })
     }
@@ -641,6 +657,7 @@ mod server_login_tests {
             Some(DEAD_COUNTER_UNITS_PER_SECOND * (DEAD_COUNTER_PADDING_SECS + REMAINING_SECS))
         );
         assert_eq!(alive.seconds_until_homepoint(), None);
+        assert_eq!(alive.play_time, Some(0xDEAD_BEEF));
 
         buf[PosHead::HPP_OFFSET] = 0;
         let ko = ServerLogin::decode(&buf).unwrap();

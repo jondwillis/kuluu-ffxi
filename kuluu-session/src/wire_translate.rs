@@ -135,7 +135,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         stats: s.char_stats.map(char_stats_to_wire),
         bazaar: s.bazaar.as_ref().map(bazaar_to_wire),
         auction: auction_to_wire(&s.auction),
-        play_time_s: 0,
+        play_time_s: s.play_time.map_or(0, |(seconds, _)| u64::from(seconds)),
+        play_time_synced_unix: s.play_time.map_or(0, |(_, at)| at),
 
         self_fishing: s.self_fishing.map(|f| wire::SelfFishing {
             phase: f.phase,
