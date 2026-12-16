@@ -1,0 +1,22 @@
+{
+ "bead": "kuluu-next-f6s0.18.82",
+ "date": "2026-12-16",
+ "fix": "ffxi-event EventVm opcode 0x57 (3 bytes) adds max(trunc(frame delta * 60), 1) to the work slot at +1, then advances 3. Commit ba0cfc9b8 on branch implement-ad37-w18; unit tests frame_tick_opcode_*.",
+ "scenario": "Zone 112 (569.312,-0.098,-270.158), no input, GM !exec player:startEvent(68), local server slot 0 (--zones 112), baseline profiles, 15 FPS",
+ "kuluu": {
+  "build": "target/release/kuluu in worktree implement-ad37-w18 (ba0cfc9b8), char 18 Surveyfivn",
+  "pointer_40123": "released after 60 polls (about 1 s); the actor 17236375 task then advanced 40148, 40173, 40186, 40224, 40249 ... 41497 over 366 s",
+  "early_update": "scene PendingTag SendTag end_para 0 at +13.3 s from cutscene session open; server answered 0x052",
+  "player_status": "4 for the whole 366 s window; the event had not closed (actor script length 45557, pointer 41497 at +366 s)",
+  "other_holds": "master slot 15 at 2227 and actor 17236387 slot 15 at 27 still poll while the slideshow runs; they do not block actor 17236375"
+ },
+ "reference": {
+  "run": "clean start, no open menu, fresh c2s 0x05B tap, frames every 2 s for 140 s, char 17 Surveyfivr",
+  "c2s_0x05B": "5b0a6d01 11000000 00000000 0104 0100 7000 4400 at +14.6 s (+/-0.07 s): end_para 0, mode 1 (early update), zone 112, event 68; no second 0x05B in 140 s",
+  "player_status": "4 until +14 s, then 0; slideshow continues to +140 s",
+  "note": "The earlier +109 s reading (run r68a) came from frame-capture stalls on a cold start. A clean run gives +14.6 s."
+ },
+ "comparison": "The early 0x05B update arrives at +13.3 s in Kuluu and +14.6 s in the reference. Both runs show the slideshow still running with no final close inside their windows. Kuluu keeps player.status at 4 after the update; the reference client entity reads 0 (same open difference as the Jugner event 31 cutscene, undecided).",
+ "evidence_paths": "build/implement-ad37-w18/ (k2.log, ref68/drive.jsonl, tap_c2s.json, kdrive.out), host JonathaMini8044.lan",
+ "characters": "Local slot 0 ephemeral database; released with the slot."
+}
