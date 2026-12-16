@@ -2810,6 +2810,7 @@ fn frame_to_dialog(
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
+    let item_rows = tagged_item_rows(item_rows, &choices, &params);
     let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
         .into_iter()
         .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
@@ -2865,6 +2866,46 @@ fn frame_to_dialog(
         item_rows,
         choice_colors,
     }
+}
+
+/// The item each row names. A row the frame left open takes the first item
+/// tag in its label, with the id read from the frame parameters. The query
+/// window colours that item's name in the row.
+fn tagged_item_rows(
+    mut rows: Vec<Option<u16>>,
+    choices: &[String],
+    params: &[i32],
+) -> Vec<Option<u16>> {
+    let tag_item = |choice: &str| {
+        [MARKER_ITEM, MARKER_ITEM_LOG]
+            .into_iter()
+            .filter_map(|marker| {
+                let open = format!("{{{marker}:");
+                let at = choice.find(&open)?;
+                let digits: String = choice[at + open.len()..]
+                    .chars()
+                    .take_while(char::is_ascii_digit)
+                    .collect();
+                let index = digits.parse::<usize>().ok()?;
+                let id = u16::try_from(*params.get(index)?).ok()?;
+                (id != 0).then_some((at, id))
+            })
+            .min_by_key(|&(at, _)| at)
+            .map(|(_, id)| id)
+    };
+    for (index, choice) in choices.iter().enumerate() {
+        if rows.get(index).copied().flatten().is_some() {
+            continue;
+        }
+        let Some(id) = tag_item(choice) else {
+            continue;
+        };
+        if rows.len() <= index {
+            rows.resize(index + 1, None);
+        }
+        rows[index] = Some(id);
+    }
+    rows
 }
 
 /// The logged-in character that dialog text names and addresses.
@@ -7176,6 +7217,24 @@ pub(crate) mod tests {
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
+    }
+
+    /// A Magian trial row prints its item through a tag whose id rides the
+    /// frame parameters, so the row names that item for the query window.
+    #[test]
+    fn item_tag_rows_name_their_item() {
+        let tag = format!("{{{MARKER_ITEM}:1}}");
+        let log = format!("{{{MARKER_ITEM_LOG}:0}}");
+        let choices = vec![
+            format!("Required item: {tag}."),
+            "View details.".to_string(),
+            format!("Reward item: {log}."),
+            format!("Empty item: {{{MARKER_ITEM}:2}}."),
+        ];
+        let rows = tagged_item_rows(vec![None, None], &choices, &[19333, 19334, 0]);
+        assert_eq!(rows, vec![Some(19334), None, Some(19333)]);
+        let kept = tagged_item_rows(vec![Some(7)], &choices, &[19333, 19334, 0]);
+        assert_eq!(kept[0], Some(7), "a frame row is not replaced");
     }
 
     /// The live frame shape of the naming word list: the header holds only
