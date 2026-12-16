@@ -5325,7 +5325,7 @@ pub(crate) mod tests {
                 Some(42),
                 None
             )),
-            "Bao Bat"
+            "The Bao Bat"
         );
     }
 
@@ -5351,18 +5351,18 @@ pub(crate) mod tests {
                 Some(42),
                 None
             )),
-            "Bao Bat"
+            "The Bao Bat"
         );
     }
 
     /// The target named by the battle table's too-far entry.
     fn too_far_target(out: SlashOutcome) -> String {
         match out {
-            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+            SlashOutcome::Feedback(CommandFeedback::GameMessageInMode {
+                log_mode: 122,
                 resource: MessageResource::Basic,
                 index: command_surface::basic_message::TOO_FAR_AWAY,
                 target_name: Some(name),
-                ..
             }) => name,
             other => panic!("expected the range rejection, got {other:?}"),
         }

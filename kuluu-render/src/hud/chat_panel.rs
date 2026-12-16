@@ -629,6 +629,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(25 | 26 | 33) => Color::WHITE,
         Some(32) => MONSTER_HIT_ON_MEMBER_COLOR,
         Some(37) => MEMBER_DEFEAT_COLOR,
+        // The party invitation line: dominant bright pixels (240,240,224) in
+        // docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json.
+        Some(135) => Color::srgb_u8(240, 240, 224),
         Some(208) => Color::srgb_u8(224, 183, 255),
         // A trust's own line; mid-glyph sample of the reference's cyan
         // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
@@ -2267,6 +2270,14 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn party_invitation_line_draws_cream_white() {
+        assert_eq!(
+            game_message_color(Some(135)),
+            Some(Color::srgb_u8(240, 240, 224))
+        );
+    }
 
     #[test]
     fn command_error_lines_draw_white() {

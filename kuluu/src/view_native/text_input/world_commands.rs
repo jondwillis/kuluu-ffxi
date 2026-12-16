@@ -603,6 +603,7 @@ struct CommandEffects<'w> {
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
     availability: Option<Res<'w, SelfChatAvailability>>,
     key_handoff: Option<ResMut<'w, super::chat::ChatKeyHandoff>>,
+    feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
 }
 
 fn send(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, command: AgentCommand) -> bool {
@@ -654,13 +655,17 @@ fn run_context_command(
             let target = target?;
             // The server refuses these too; the local line saves the round
             // trip. The list stays open, as it does in the reference.
-            if let Some(line) = crate::view_native::engage::rejection_line(
+            if let Some(rejection) = crate::view_native::engage::rejection(
                 &target,
                 scene.snapshot.self_pos.pos,
                 scene.snapshot.self_char_id,
                 &scene.snapshot.party,
             ) {
-                push_system_chat_line(scene, line);
+                writers.feedback.write(
+                    crate::view_native::command_feedback::CommandFeedbackEmitted(
+                        rejection.feedback(&target),
+                    ),
+                );
                 return None;
             }
             let sent = send(
