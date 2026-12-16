@@ -485,12 +485,11 @@
   {
    "family": "map",
    "scenario": "Map Markers list and on-map marker labels with long names (Zelala tour: Melody Minstrel, Gold World Pass)",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-rvly.41",
-   "evidence": "docs/zelala-event-map-kuluu-check-implement-ad37-w19-20261216.json presentation_notes",
+   "evidence": "build/implement-ad37-w22/shots a5, a6 (Kuluu commit of branch implement-ad37-w22, baseline menu profile, shared xi-trial, Shadenative) against stored reference frames o2_ref, p9_ref in artifacts/build-survey-131d-w269. Reference list rows: Melody M..., Travelin...; Kuluu rows: Melody M..., Travelin.... On-map labels (Melody Minstrel, Traveling Bard) draw on one line in Kuluu, as in the reference.",
    "identity": "november",
-   "reason": "The reference truncates list names (Melody M...) and draws on-map labels on one line. Kuluu draws full list names past the panel edge and wraps on-map labels."
+   "reason": "Kuluu cuts long Markers list names with an ellipsis inside the column and draws on-map labels without wrapping, as the reference does."
   },
   {
    "scenario": "Full Map open when the player is K.O. (!hp 0): the map closes",

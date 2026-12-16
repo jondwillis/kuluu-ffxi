@@ -107,6 +107,7 @@ pub(super) fn spawn_placed_markers(overlay_layer: &mut ChildSpawnerCommands) {
                     crate::hud::style::text_font(11.0),
                     TextColor(PLACED_LABEL_COLOR),
                     crate::hud::style::text_outline(),
+                    TextLayout::new(Justify::Left, LineBreak::NoWrap),
                     Node {
                         position_type: PositionType::Absolute,
                         left: px(
@@ -124,6 +125,21 @@ pub(super) fn spawn_placed_markers(overlay_layer: &mut ChildSpawnerCommands) {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn placed_labels_lay_out_on_one_line() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn_empty().with_children(spawn_placed_markers);
+            })
+            .unwrap();
+        let mut labels = world.query::<(&MapPlacedLabel, &TextLayout)>();
+        assert!(labels.iter(&world).count() > 0);
+        assert!(labels
+            .iter(&world)
+            .all(|(_, l)| l.linebreak == LineBreak::NoWrap));
+    }
 
     #[test]
     fn placed_dots_keep_their_roster_page_palette() {
