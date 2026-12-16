@@ -4107,6 +4107,15 @@
    "evidence": "docs/gumbah-model-slot-visibility-check-implement-ad37-w13-20261215.json",
    "identity": "november",
    "reason": "Kuluu check on 3e5871130 against stored reference frames: neither client draws the sheet on the checked steps; before the fix Kuluu drew it at the hand."
+  },
+  {
+   "family": "npc",
+   "scenario": "Xarcabard storybook event 68 (zone 112, GM startEvent(68), no input): the master tag 74 timer ends and the early 0x05B update is sent",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.82",
+   "evidence": "docs/xarcabard-event-68-frame-tick-20261216.json",
+   "identity": "november",
+   "reason": "Early 0x05B at +13.3 s in Kuluu and +14.6 s in the reference; slideshow runs in both with no close inside the window. Kuluu player.status stays 4 while the reference reads 0 (the open undecided status readback difference)."
   }
  ]
 }
