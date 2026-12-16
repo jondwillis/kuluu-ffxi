@@ -816,10 +816,10 @@
    "scenario": "Visitor exit door menu: Stay, 'Leave Mog House.', dimmed Change floors and Select an area",
    "status": "different",
    "bead": "kuluu-next-f6s0.24.22",
-   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24)",
+   "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24); Kuluu check docs/mog-house-visitor-signal-observations-20261215.json kuluu_check (implement-ad37-w11 dc169b064, 2026-12-15)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu visitor door is not Tab-targetable and opens the owner 'Where to?' list with Change floors enabled and no Stay row; the leave destination matches."
+   "reason": "Rows, order and Leave now match: Kuluu visitor lists Stay in your room., Leave Mog House., Change floors., Select an area to exit to.; Leave sends the home exit and arrives at 157.579,163.164. Kuluu draws Change floors. white; the reference draws it dim."
   },
   {
    "family": "mog-house",
