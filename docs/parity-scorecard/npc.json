@@ -4209,6 +4209,16 @@
    "evidence": "docs/narration-line-times-implement-ad37-w24-20261216.json (two reference runs, game clock rebuilt from per-frame xi.clock)",
    "reason": "Line appear times from line 1 in reference game seconds agree with Kuluu's recorded durations within 0.30 s through line 9 (two runs). Line 7 to 8 spacing is 0.3 s longer in the reference.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "bead": "kuluu-next-f6s0.18.45",
+   "identity": "november",
+   "scenario": "Event 7F 34 narration subtitle: glyph weight and dark edge (Bastok Mines event 1, Galka line)",
+   "status": "different",
+   "reason_class": "undecided",
+   "evidence": "implement-9e1d 2026-12-15 paired crop, region 340x60+44+340 at 1280x720: Kuluu build e1078d74e build/implement-9e1d/m13/narr/f000029.png vs reference pin 4cb22de build/implement-9e1d/r43/e04_ref.png (host where 9e1d ran). Pixels above 230: Kuluu 796, reference 2296; mean above 160: 210.5 vs 240.3. Reference uses the game DAT font (0 texture replacements).",
+   "reason": "Kuluu draws regular-weight subtitle glyphs; the reference draws heavier pure-white glyphs with a dark edge. The fix (DejaVu Sans Mono Bold, branch implement-9e1d-s52, 701dd0bfc) is blocked by the hub scan, which refuses binary files. Decision needed: allow permissively licensed fonts under kuluu-render/assets/fonts/ through the scan, or use synthetic emboldening."
   }
  ]
 }
