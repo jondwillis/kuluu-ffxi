@@ -234,12 +234,20 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    pub(super) fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
+    fn item_table(&mut self) -> Option<&ffxi_dat::item_dat::ItemTable> {
         let root = self.root.as_ref();
-        let table = self
-            .items
+        self.items
             .get_or_insert_with(|| root.map(|r| ffxi_dat::item_dat::ItemTable::open(r.root())))
-            .as_ref()?;
+            .as_ref()
+    }
+
+    /// The DAT item type of `item_id`, which tells flowerpots and seeds apart.
+    pub(super) fn item_type(&mut self, item_id: u16) -> Option<u8> {
+        Some(self.item_table()?.lookup(item_id)?.item_type)
+    }
+
+    pub(super) fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
+        let table = self.item_table()?;
         let item = table.lookup(item_id)?;
         Some(ItemForms {
             singular: item.log_name,

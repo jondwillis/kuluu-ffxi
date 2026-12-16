@@ -886,15 +886,18 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .run_if(in_state(AppPhase::InGame)),
     );
 
-    // The Layout view writes its pose after the chase, collision and cutscene
-    // writers.
-    app.add_plugins(kuluu_render::mog_layout_view::MogLayoutViewPlugin)
-        .configure_sets(
-            Update,
-            kuluu_render::mog_layout_view::MogLayoutCameraSet
-                .after(kuluu_render::cutscene_camera::advance_cutscene_camera_task)
-                .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system),
-        );
+    // The Layout and Gardening views write their pose after the chase,
+    // collision and cutscene writers.
+    app.add_plugins((
+        kuluu_render::mog_layout_view::MogLayoutViewPlugin,
+        kuluu_render::mog_gardening_view::MogGardeningViewPlugin,
+    ))
+    .configure_sets(
+        Update,
+        kuluu_render::mog_layout_view::MogLayoutCameraSet
+            .after(kuluu_render::cutscene_camera::advance_cutscene_camera_task)
+            .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system),
+    );
 
     app.add_systems(
         Update,

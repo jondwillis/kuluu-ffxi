@@ -100,6 +100,20 @@ const LAYOUT_ITEM_ROWS: [(&str, &str); 4] = [
     LAYOUT_ROWS[1],
 ];
 
+/// Rows of the menu of an empty flowerpot with their help lines, under the
+/// title Gardening
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+/// A sown pot shows Empty Pot in place of Plant Seeds. No frame showed the
+/// help of Empty Pot, so that row has an empty help line.
+const POT_ROWS: [(&str, &str); 3] = [
+    ("Examine", "Check on how this plant is growing."),
+    ("Plant Seeds", "Sow seeds into this flowerpot."),
+    ("Exit", "Return."),
+];
+const POT_HELP_TITLE: &str = "Gardening";
+/// The row of [`POT_ROWS`] that opened the seed chooser.
+const PLANT_SEEDS: usize = 1;
+
 /// Help bar title and line of the safe chooser rows.
 const SAFE_HELP: [(&str, &str, &str); 2] = [
     (
@@ -326,6 +340,7 @@ fn presentation(
         })
     };
     let place_help = || Some(("Layout".to_string(), LAYOUT_PLACE_HELP.to_string()));
+    let pot_rows = || POT_ROWS.iter().map(|(row, _)| *row);
     match level {
         MogHouseMenuLevel::Root => Presentation {
             lower: Some(menu_rows(choices, cursor, home_house)),
@@ -384,6 +399,43 @@ fn presentation(
             lower: None,
             chooser: None,
             help: place_help(),
+            ..Presentation::default()
+        },
+        // The list module draws the pots and the seeds and their card.
+        MogHouseMenuLevel::GardeningPotList | MogHouseMenuLevel::GardeningSeedList => {
+            Presentation {
+                help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
+                ..Presentation::default()
+            }
+        }
+        MogHouseMenuLevel::GardeningPot => Presentation {
+            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            help: label.map(|label| {
+                let line = POT_ROWS
+                    .iter()
+                    .find(|(row, _)| row == label)
+                    .map_or("", |(_, line)| line);
+                (POT_HELP_TITLE.to_string(), line.to_string())
+            }),
+            ..Presentation::default()
+        },
+        // The pot menu stays behind the seed chooser and the Sow question
+        // with Plant Seeds marked.
+        MogHouseMenuLevel::GardeningSeedSafe => Presentation {
+            lower: Some(plain_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            help: safe_help(),
+            ..Presentation::default()
+        },
+        // The questions are in the shared Yes | No window. The help bar is
+        // blank. The reference drew no pot menu behind Throw this away?.
+        MogHouseMenuLevel::GardeningSowConfirm => Presentation {
+            lower: Some(plain_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            help: Some((String::new(), String::new())),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::GardeningEmptyConfirm => Presentation {
+            help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
     }
@@ -544,10 +596,18 @@ fn update_mog_house_menu(
                 &dialog.choice_colors,
                 cursor,
                 snap.mog_house_in_home_nation(),
-                dialog.layout_list_container().map(|container| {
-                    let listed = dialog.item_rows.iter().flatten().count();
-                    crate::hud::mog_layout_list::list_title(container, listed, snap)
-                }),
+                dialog
+                    .layout_list_container()
+                    .map(|container| {
+                        let listed = dialog.item_rows.iter().flatten().count();
+                        crate::hud::mog_layout_list::list_title(container, listed, snap)
+                    })
+                    .or_else(|| {
+                        // The Gardening lists name the safe with no count.
+                        dialog.gardening_list().map(|list| {
+                            crate::hud::mog_layout_list::safe_name(list.container).to_string()
+                        })
+                    }),
             )
         })
         .unwrap_or_default();
@@ -707,6 +767,76 @@ mod tests {
             item.help,
             Some(("Layout".into(), "Clear away furniture.".into()))
         );
+    }
+
+    /// Frames 06, 07, 09, 10, 11 and 22 of
+    /// docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json.
+    #[test]
+    fn the_gardening_levels_use_the_windows_the_reference_used() {
+        let labels =
+            |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
+        let at = |level, rows: &[String], cursor, title: Option<&str>| {
+            presentation(level, rows, &[], cursor, true, title.map(String::from))
+        };
+        let pots = labels(&["Brass Flowerpot"]);
+        let list = at(
+            MogHouseMenuLevel::GardeningPotList,
+            &pots,
+            Some(0),
+            Some("Mog Safe"),
+        );
+        assert!(list.lower.is_none() && list.chooser.is_none());
+        assert_eq!(
+            list.help,
+            Some(("Mog Safe".into(), "Select an item.".into()))
+        );
+
+        let pot_rows = labels(&["Examine", "Plant Seeds", "Exit"]);
+        let pot = at(MogHouseMenuLevel::GardeningPot, &pot_rows, Some(1), None);
+        let menu = pot.lower.unwrap();
+        assert!(menu.focused && pot.chooser.is_none());
+        assert_eq!(menu.cursor, Some(1));
+        assert_eq!(
+            pot.help,
+            Some(("Gardening".into(), "Sow seeds into this flowerpot.".into()))
+        );
+        let sown = labels(&["Examine", "Empty Pot", "Exit"]);
+        let help = at(MogHouseMenuLevel::GardeningPot, &sown, Some(2), None).help;
+        assert_eq!(help, Some(("Gardening".into(), "Return.".into())));
+
+        let safes = labels(&["Mog Safe", "Mog Safe 2"]);
+        let chooser = at(MogHouseMenuLevel::GardeningSeedSafe, &safes, Some(0), None);
+        let behind = chooser.lower.unwrap();
+        assert!(!behind.focused);
+        assert_eq!(behind.cursor, Some(1), "Plant Seeds stays marked");
+        assert!(chooser.chooser.unwrap().focused);
+
+        let seeds = at(
+            MogHouseMenuLevel::GardeningSeedList,
+            &labels(&["Herb Seeds"]),
+            Some(0),
+            Some("Mog Safe"),
+        );
+        assert!(seeds.lower.is_none() && seeds.chooser.is_none());
+
+        let blank = Some((String::new(), String::new()));
+        let yes_no = labels(&["Yes", "No"]);
+        let sow = at(
+            MogHouseMenuLevel::GardeningSowConfirm,
+            &yes_no,
+            Some(1),
+            None,
+        );
+        assert_eq!(sow.lower.unwrap().cursor, Some(1));
+        assert_eq!(sow.help, blank);
+        let empty = at(
+            MogHouseMenuLevel::GardeningEmptyConfirm,
+            &yes_no,
+            Some(1),
+            None,
+        );
+        assert!(empty.lower.is_none() && empty.chooser.is_none());
+        assert_eq!(empty.help, blank);
     }
 
     #[test]

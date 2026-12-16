@@ -46,6 +46,7 @@ impl Keepalive<'_> {
                         }
                         let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                     }
+                    crate::local_menu::Back::Gardening(step) => self.gardening_step(step).await,
                     crate::local_menu::Back::Close => {
                         self.local_menu.clear();
                         let _ = self.event_tx.send(AgentEvent::EventEnded);
@@ -616,9 +617,36 @@ impl Keepalive<'_> {
                 let dialog = self.local_menu.open_delivery_pick(slot, &items);
                 let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
             }
+            crate::local_menu::Advance::Gardening(step) => self.gardening_step(step).await,
             crate::local_menu::Advance::Close => {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
             }
         }
+    }
+
+    /// Prints the step's Moogle lines, sends its request and shows its frame.
+    async fn gardening_step(&mut self, step: crate::local_menu::GardeningStep) {
+        for text in step.lines {
+            let _ = self.event_tx.send(AgentEvent::ChatLine {
+                line: ChatLine {
+                    spans: Vec::new(),
+                    channel: ChatChannel::GameMessage {
+                        log_mode: Some(LAYOUT_LINE_LOG_MODE),
+                    },
+                    sender: String::new(),
+                    text: text.into(),
+                    server_ts: 0,
+                    relation: None,
+                    result: None,
+                },
+            });
+        }
+        if let Some(request) = step.request {
+            let payload = build_subpacket_gardening(self.sub_seq, request);
+            self.send_layout_request(&payload).await;
+        }
+        let _ = self
+            .event_tx
+            .send(AgentEvent::EventDialog { dialog: step.frame });
     }
 }

@@ -244,13 +244,24 @@ fn exit_confirm_question(dialog: &DialogState) -> String {
 /// (docs/mog-layout-reference-observations-20261216.json).
 pub const LAYOUT_REMOVE_ALL_QUESTION: &str = "Clear away all furniture?";
 
+/// The questions of the Gardening Sow and Empty Pot confirms
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+pub const GARDENING_SOW_QUESTION: &str = "Sow seeds?";
+pub const GARDENING_EMPTY_QUESTION: &str = "Throw this away?";
+
 /// The question a Mog House Yes | No frame writes to the shared window.
 fn yes_no_question(dialog: &DialogState) -> Option<String> {
+    use kuluu_snapshot::MogHouseMenuLevel;
     if dialog.is_exit_confirm() {
         return Some(exit_confirm_question(dialog));
     }
-    (dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::LayoutRemoveAll))
-        .then(|| LAYOUT_REMOVE_ALL_QUESTION.to_string())
+    let question = match dialog.mog_house_menu_level()? {
+        MogHouseMenuLevel::LayoutRemoveAll => LAYOUT_REMOVE_ALL_QUESTION,
+        MogHouseMenuLevel::GardeningSowConfirm => GARDENING_SOW_QUESTION,
+        MogHouseMenuLevel::GardeningEmptyConfirm => GARDENING_EMPTY_QUESTION,
+        _ => return None,
+    };
+    Some(question.to_string())
 }
 
 /// Draws the Mog House exit confirm and the Layout Remove All confirm in the
@@ -279,7 +290,12 @@ fn publish_exit_confirm(
         None => {
             let own = prompt.0.as_ref().is_some_and(|(text, _)| {
                 text.ends_with(kuluu_snapshot::MH_EXIT_CONFIRM_PROMPT)
-                    || text == LAYOUT_REMOVE_ALL_QUESTION
+                    || [
+                        LAYOUT_REMOVE_ALL_QUESTION,
+                        GARDENING_SOW_QUESTION,
+                        GARDENING_EMPTY_QUESTION,
+                    ]
+                    .contains(&text.as_str())
             });
             if own {
                 prompt.0 = None;

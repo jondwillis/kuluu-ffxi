@@ -1595,6 +1595,10 @@ impl<'a> Keepalive<'a> {
         if sub.opcode == ffxi_proto::map::s2c::ITEM_LIST {
             if let Ok(l) = decode::ItemList::decode(sub.data) {
                 self.local_menu.furnishings_mut().apply_list(&l);
+                let resolver = &mut self.ctx.sysmes_resolver;
+                self.local_menu
+                    .furnishings_mut()
+                    .classify(|item| resolver.item_type(item));
                 if l.category == 0 {
                     if l.item_no == 0 || l.quantity == 0 {
                         self.inv_mirror.remove(&l.index);
@@ -1607,6 +1611,10 @@ impl<'a> Keepalive<'a> {
         } else if sub.opcode == ffxi_proto::map::s2c::ITEM_ATTR {
             if let Ok(a) = decode::ItemAttr::decode(sub.data) {
                 self.local_menu.furnishings_mut().apply_attr(&a);
+                let resolver = &mut self.ctx.sysmes_resolver;
+                self.local_menu
+                    .furnishings_mut()
+                    .classify(|item| resolver.item_type(item));
                 if a.category == 0 {
                     if a.item_no == 0 || a.quantity == 0 {
                         self.inv_mirror.remove(&a.index);

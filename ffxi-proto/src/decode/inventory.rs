@@ -220,6 +220,36 @@ impl FurnishingExtdata {
     }
 }
 
+/// The planting state of a flowerpot, from its item extdata. The placement
+/// bytes are those of [`FurnishingExtdata`].
+///
+/// Reference observation
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json):
+/// after a sow the server set byte 0 to 1 and byte 4 to 2 for Herb Seeds;
+/// Empty Pot cleared both. Values above 1 (growth stages) were not observed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FlowerpotExtdata {
+    pub stage: u8,
+    pub seed: u8,
+}
+
+impl FlowerpotExtdata {
+    const OFF_STAGE: usize = 0;
+    const OFF_SEED: usize = 4;
+
+    pub fn decode(extdata: &[u8; 24]) -> Self {
+        Self {
+            stage: extdata[Self::OFF_STAGE],
+            seed: extdata[Self::OFF_SEED],
+        }
+    }
+
+    /// Something grows in the pot, so the pot menu offers Empty Pot.
+    pub fn is_sown(self) -> bool {
+        self.stage != 0
+    }
+}
+
 /// Augment words of a standard augmented item, from its extdata.
 ///
 /// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind
@@ -440,6 +470,16 @@ mod item_tests {
                 rotation: 3
             }
         );
+    }
+
+    #[test]
+    fn flowerpot_extdata_reads_the_sown_and_emptied_pot() {
+        // The pot's 0x020 extdata after the sow and after Empty Pot.
+        let sown = FlowerpotExtdata::decode(&extdata(&[1, 0x40, 0, 0, 2, 0x19, 8, 0, 9]));
+        assert_eq!(sown, FlowerpotExtdata { stage: 1, seed: 2 });
+        assert!(sown.is_sown());
+        let emptied = FlowerpotExtdata::decode(&extdata(&[0, 0x40, 0, 0, 0, 0x19, 8, 0, 9]));
+        assert!(!emptied.is_sown());
     }
 
     #[test]

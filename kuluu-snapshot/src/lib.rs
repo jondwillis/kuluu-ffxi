@@ -2904,6 +2904,22 @@ pub enum MogHouseMenuLevel {
     JobType,
     /// The grid of 22 job cells, two columns wide, under the chooser.
     JobGrid,
+    /// The placed flowerpots of one safe, which the Gardening safe row opens.
+    /// The view looks at the pot under the cursor. [`DialogState::nums`]
+    /// holds the container, then the slot of each row.
+    GardeningPotList,
+    /// The menu of one flowerpot: Examine, Plant Seeds or Empty Pot, Exit.
+    /// [`DialogState::nums`] holds the [`GardeningPot`].
+    GardeningPot,
+    /// The safe chooser that Plant Seeds opens, over the pot menu.
+    GardeningSeedSafe,
+    /// The seeds of one safe. [`DialogState::nums`] holds the
+    /// [`GardeningPot`], the container, then the slot of each row.
+    GardeningSeedList,
+    /// The Yes / No question before seeds are sown.
+    GardeningSowConfirm,
+    /// The Yes / No question before a sown flowerpot is emptied.
+    GardeningEmptyConfirm,
 }
 
 /// Text colour run codes of the Change Jobs frames. The job grid marks the
@@ -2920,7 +2936,7 @@ pub const JOB_RUN_DIM: u8 = 242;
 pub const CHOICE_RUN_UNAVAILABLE: u8 = 243;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 17] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -2932,6 +2948,12 @@ impl MogHouseMenuLevel {
         Self::LayoutRemoveAll,
         Self::JobType,
         Self::JobGrid,
+        Self::GardeningPotList,
+        Self::GardeningPot,
+        Self::GardeningSeedSafe,
+        Self::GardeningSeedList,
+        Self::GardeningSowConfirm,
+        Self::GardeningEmptyConfirm,
     ];
 
     pub fn prompt(self) -> &'static str {
@@ -2947,7 +2969,28 @@ impl MogHouseMenuLevel {
             Self::LayoutRemoveAll => "Mog Layout Remove All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
+            Self::GardeningPotList => "Mog Gardening Pots",
+            Self::GardeningPot => "Mog Gardening Pot",
+            Self::GardeningSeedSafe => "Mog Gardening Seed Safe",
+            Self::GardeningSeedList => "Mog Gardening Seeds",
+            Self::GardeningSowConfirm => "Mog Gardening Sow",
+            Self::GardeningEmptyConfirm => "Mog Gardening Empty",
         }
+    }
+
+    /// The Gardening levels that show one flowerpot up close
+    /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+    /// The safe chooser before the pot list keeps the room view.
+    pub fn is_gardening_view(self) -> bool {
+        matches!(
+            self,
+            Self::GardeningPotList
+                | Self::GardeningPot
+                | Self::GardeningSeedSafe
+                | Self::GardeningSeedList
+                | Self::GardeningSowConfirm
+                | Self::GardeningEmptyConfirm
+        )
     }
 
     /// The levels that show the room from above with the player hidden.
@@ -3039,6 +3082,44 @@ impl LayoutEdit {
     }
 }
 
+/// The flowerpot that the Gardening levels after the pot list act on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GardeningPot {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+}
+
+impl GardeningPot {
+    /// The pot as the first three [`DialogState::nums`].
+    pub fn to_nums(self) -> [i32; 3] {
+        [
+            i32::from(self.container),
+            i32::from(self.slot),
+            i32::from(self.item),
+        ]
+    }
+
+    /// The pot [`Self::to_nums`] wrote at the start of `nums`.
+    pub fn from_nums(nums: &[i32]) -> Option<Self> {
+        match nums {
+            [container, slot, item, ..] => Some(Self {
+                container: u8::try_from(*container).ok()?,
+                slot: u8::try_from(*slot).ok()?,
+                item: u16::try_from(*item).ok()?,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// The safe and the slot of each row of a Gardening item list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GardeningList {
+    pub container: u8,
+    pub slots: Vec<u8>,
+}
+
 impl DialogState {
     /// Whether this frame is the exit door's Yes / No confirm, drawn as one
     /// horizontal row.
@@ -3099,7 +3180,46 @@ impl DialogState {
     /// move the cursor.
     pub fn is_yes_no_row(&self) -> bool {
         self.is_exit_confirm()
-            || self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutRemoveAll)
+            || matches!(
+                self.mog_house_menu_level(),
+                Some(
+                    MogHouseMenuLevel::LayoutRemoveAll
+                        | MogHouseMenuLevel::GardeningSowConfirm
+                        | MogHouseMenuLevel::GardeningEmptyConfirm
+                )
+            )
+    }
+
+    /// The safe and row slots of the open Gardening pot list or seed list.
+    pub fn gardening_list(&self) -> Option<GardeningList> {
+        let rows = match self.mog_house_menu_level()? {
+            MogHouseMenuLevel::GardeningPotList => &self.nums[..],
+            MogHouseMenuLevel::GardeningSeedList => self.nums.get(3..)?,
+            _ => return None,
+        };
+        let (&container, slots) = rows.split_first()?;
+        Some(GardeningList {
+            container: u8::try_from(container).ok()?,
+            slots: slots
+                .iter()
+                .map(|&slot| u8::try_from(slot).ok())
+                .collect::<Option<_>>()?,
+        })
+    }
+
+    /// The safe and slot of the flowerpot a Gardening frame looks at. On the
+    /// pot list it is the pot on `cursor`.
+    pub fn gardening_pot(&self, cursor: usize) -> Option<(u8, u8)> {
+        let level = self.mog_house_menu_level()?;
+        if level == MogHouseMenuLevel::GardeningPotList {
+            let list = self.gardening_list()?;
+            return Some((list.container, *list.slots.get(cursor)?));
+        }
+        level
+            .is_gardening_view()
+            .then(|| GardeningPot::from_nums(&self.nums))
+            .flatten()
+            .map(|pot| (pot.container, pot.slot))
     }
 
     /// Whether an event script opened this text-entry frame, such as the
@@ -4093,6 +4213,55 @@ mod tests {
             assert_eq!(LayoutEdit::from_nums(&edit.to_nums()), Some(edit));
         }
         assert_eq!(LayoutEdit::from_nums(&[1, 2]), None);
+    }
+
+    #[test]
+    fn a_gardening_frame_names_its_list_and_the_pot_it_looks_at() {
+        use super::{DialogState, GardeningList, GardeningPot, MogHouseMenuLevel, MOG_MENU_NPC_ID};
+
+        let at = |level: MogHouseMenuLevel, nums: Vec<i32>| DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            nums,
+            ..Default::default()
+        };
+        let pots = at(MogHouseMenuLevel::GardeningPotList, vec![1, 3, 7]);
+        assert_eq!(
+            pots.gardening_list(),
+            Some(GardeningList {
+                container: 1,
+                slots: vec![3, 7],
+            })
+        );
+        assert_eq!(pots.gardening_pot(1), Some((1, 7)));
+        assert_eq!(pots.gardening_pot(2), None);
+
+        let pot = GardeningPot {
+            container: 1,
+            slot: 3,
+            item: 217,
+        };
+        assert_eq!(GardeningPot::from_nums(&pot.to_nums()), Some(pot));
+        let mut nums = pot.to_nums().to_vec();
+        nums.extend([1, 2]);
+        let seeds = at(MogHouseMenuLevel::GardeningSeedList, nums);
+        assert_eq!(
+            seeds.gardening_list(),
+            Some(GardeningList {
+                container: 1,
+                slots: vec![2],
+            })
+        );
+        assert_eq!(seeds.gardening_pot(0), Some((1, 3)));
+        let sow = at(
+            MogHouseMenuLevel::GardeningSowConfirm,
+            pot.to_nums().to_vec(),
+        );
+        assert!(sow.is_yes_no_row());
+        assert_eq!(sow.gardening_list(), None);
+        assert_eq!(sow.gardening_pot(0), Some((1, 3)));
+        let chooser = at(MogHouseMenuLevel::GardeningSafe, Vec::new());
+        assert_eq!(chooser.gardening_pot(0), None);
     }
 
     #[test]
