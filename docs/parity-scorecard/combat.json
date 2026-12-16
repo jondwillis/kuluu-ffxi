@@ -246,11 +246,10 @@
   {
    "family": "combat",
    "scenario": "Too-far-away line text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.63",
-   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w50: Kuluu target/debug/kuluu on branch commit 24924c510, baseline minimal-ui, game 30261102_0, account sv5nat1114 Surveyfivn (identity november), stored reference reason from this row; GM !messagebasic injection; frame build/implement-ad37-w50/lines_kuluu.png, chat_log modes read from pair_drive state and glyph pixels sampled mid-glyph.",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'The Forest Hare is too far away.' (mode 122). Kuluu now logs the server message 78 as mode 122 (seen live, yellow) and the local refusal word 'The <name> is too far away.' (unit-tested). A live distant mob with the article was not in reach without a zone lease.",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w52 (Kuluu only, stored reference docs/combat-world-nov-retrial-survey-131d-w450-20261208.json: 'The Forest Hare is too far away.' mode 122): Kuluu main dbfe03235, accounts sv3nat1114 Surveythrn in South Gustaberg (107), Tab-selected Huge Hornet, GM !messagebasic 78. chat_log mode 122 'The Huge Hornet is too far away.' (article present), mid-glyph yellow (255,255,114) from the mode-122 colour; frame build/implement-ad37-w52/far/far_mob2_kuluu.png.",
+   "reason": "Kuluu prints 'The <name> is too far away.' with the article as mode 122 in yellow, as the reference does.",
    "identity": "november"
   },
   {
