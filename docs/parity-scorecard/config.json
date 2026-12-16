@@ -1022,21 +1022,21 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Log shows battle lines and no floating damage popups",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
-   "reason_class": "needs-fix",
-   "reason": "Reference Log mode prints hit/miss lines with no popups (xu T2). Kuluu Log also spawns a damage popup (\"19\", t2_sheet frame 5). Kuluu ignores the mode. | 2026-12-05 survey-131d-w61: Re-trial: reference Log shows no number or Miss! for 12 own and monster hit and miss events; Kuluu draws numbers for own hits (18, 22, 29). Still needs-fix. | 2026-12-05 survey-67d9-p50: incoming hare melee in Log, reference lines and sparks with no popup in 208 frames; Kuluu draws Miss! popups. Still needs-fix.",
-   "evidence": "reference artifacts/survey-e1c4-xu/ T2; Kuluu artifacts/survey-e1c4-xy/kuluu/t2_sheet.png, t2_00..15; pin 4cb22de, game 30261102_0; docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary); docs/damage-display-log-incoming-survey-67d9-p50-20261205.json (survey-67d9-p50)"
+   "reason_class": null,
+   "reason": "Reference Log mode prints hit/miss lines with no popups (xu T2). Kuluu Log also spawns a damage popup (\"19\", t2_sheet frame 5). Kuluu ignores the mode. | 2026-12-05 survey-131d-w61: Re-trial: reference Log shows no number or Miss! for 12 own and monster hit and miss events; Kuluu draws numbers for own hits (18, 22, 29). Still needs-fix. | 2026-12-05 survey-67d9-p50: incoming hare melee in Log, reference lines and sparks with no popup in 208 frames; Kuluu draws Miss! popups. Still needs-fix. | 2026-12-16 implement-ad37-w46: Kuluu Log in West Ronfaure melee shows own hit, miss and monster lines and no popup in 1 s frames (logc3, logd4).",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T2; Kuluu artifacts/survey-e1c4-xy/kuluu/t2_sheet.png, t2_00..15; pin 4cb22de, game 30261102_0; docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary); docs/damage-display-log-incoming-survey-67d9-p50-20261205.json (survey-67d9-p50); artifacts/implement-ad37-w46"
   },
   {
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen self Cure shows a recovery popup on the caster and no log line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.38",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen mode shows a blue-white \"54\" popup on the caster and no recovery line (xu T6). Kuluu prints \"Surveytwon recovers 54 HP.\" and no popup was seen in 24 frames at 0.5 s.",
-   "evidence": "reference artifacts/survey-e1c4-xu/ T6; Kuluu artifacts/survey-e1c4-xy/kuluu/t6cure_sheet.png"
+   "reason_class": null,
+   "reason": "Reference Screen mode shows a blue-white \"54\" popup on the caster and no recovery line (xu T6). Kuluu prints \"Surveytwon recovers 54 HP.\" and no popup was seen in 24 frames at 0.5 s. | 2026-12-16 implement-ad37-w46: Screen with the log kept visible: no casts Cure or recovers line (scr_after), blue-white recovery popup over the caster (sr_sheet frame 4).",
+   "evidence": "reference artifacts/survey-e1c4-xu/ T6; Kuluu artifacts/survey-e1c4-xy/kuluu/t6cure_sheet.png; artifacts/implement-ad37-w46"
   },
   {
    "family": "config",
