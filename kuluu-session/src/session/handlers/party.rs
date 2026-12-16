@@ -80,15 +80,7 @@ pub(super) fn handle(
         s2c::GROUP_SOLICIT_REQ => {
             if let Some(inviter) = decode_party_invitation(sub.data) {
                 let _ = event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::System,
-                        sender: "<server>".into(),
-                        text: party_invitation_text(sub.data, &inviter),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                    },
+                    line: party_invitation_line(sub.data, &inviter),
                 });
                 let _ = event_tx.send(AgentEvent::PartyInvitation {
                     from: Some(inviter),

@@ -7584,6 +7584,18 @@ fn party_invitation_text_follows_the_kind_byte() {
 }
 
 #[test]
+fn party_invitation_line_uses_the_reference_log_mode() {
+    let line = party_invitation_line(&party_invitation_body(), "Launchtwo");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(135)
+        }
+    );
+    assert_eq!(line.text, "Launchtwo invites you to join a party.");
+}
+
+#[test]
 fn party_standard_messages_use_reference_text() {
     // s2c 0x009 body from the leader capture: UniqueNo 5, ActIndex 1024, MesNo 11.
     let declined = [5, 0, 0, 0, 0x00, 0x04, 0x0B, 0x00, 0];
