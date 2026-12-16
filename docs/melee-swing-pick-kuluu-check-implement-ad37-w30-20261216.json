@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-f6s0.19.15",
+  "actor": "implement-ad37-w30",
+  "date": "2026-12-16",
+  "setup": "Surveynat (char 10, Hume male, no weapon) on xi-trial, West Ronfaure (147,-49.7,116), held unkillable Forest Funguar 17187262 (mobhere + setUnkillable + updateEnmity), /attack <t> after facing it; Kuluu debug build of commit 932025030, --timing --fps-cap 30, RUST_LOG combat and kuluu_render::battle_log at debug",
+  "player_swing_sequence": ["ati1","ati0","ati1","ati0","ati1","ati0","ati1","ati0","ati1","ati0","ati1","ati0"],
+  "player_ati2": 0,
+  "player_consecutive_repeats": 0,
+  "usa_swing_sequence": ["ati0","ati1","ati2","ati1","ati2","ati0","ati1","ati0","ati1","ati2","ati0","ati1","ati0","ati1","ati0","ati1","ati2","ati0","ati1","ati2","ati1","ati2","ati0","ati1"],
+  "usa_consecutive_repeats": 0,
+  "frames_held_to_callback": {
+    "note": "battle-log held frame to released cause=Callback frame, paired to COMBAT_ARM by order and actor; the 1.5 to 2 frame start offset of f6s0.19.14 is not fixed here",
+    "player_ati0": [18, 18, 18, 19, 18],
+    "player_ati1": [16, 16, 15, 16, 16, 17],
+    "usa_ati0": [14, 15, 15, 16, 15, 16, 15, 16],
+    "usa_ati1": [12, 12, 12, 12, 12, 11, 12, 12, 13],
+    "usa_ati2": [11, 11, 10, 10, 11, 11]
+  },
+  "reference_frames_w26": {"player_ati0": 16, "player_ati1": 14, "usa_ati0": 15, "usa_ati1": 14, "usa_ati2": 12},
+  "answer": "The player draws only ati0 and ati1 in strict alternation and never ati2, as the reference does; no swing repeats its predecessor. Player frames to 0x2B are 15-19 against reference 14-16, still +2 (start offset, f6s0.19.14). The earlier 20-21 frame ati2 swings are gone.",
+  "fixture": "char_stats hp 0 death 411 and chars position restored by UPDATE; scratch in build/implement-ad37-w30/"
+}
