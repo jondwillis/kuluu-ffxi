@@ -156,7 +156,7 @@
    "family": "party",
    "scenario": "Invitation line colour",
    "status": "different",
-   "bead": "kuluu-next-ynvc",
+   "bead": "kuluu-next-vxne.63",
    "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
    "reason_class": "needs-fix",
    "reason": "The party invitation line colour differs: Kuluu draws it in its single yellow log colour, not the reference colour for that message class.",

@@ -558,7 +558,7 @@
    "family": "status",
    "scenario": "Limit point gain line at level 99",
    "status": "different",
-   "bead": "kuluu-next-ynvc",
+   "bead": "kuluu-next-vxne.63",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p102-xp-crop.png",
    "reason_class": "needs-fix",
    "reason": "Same text; reference cream (mode 131), Kuluu yellow; order vs GM reply reversed (kuluu-next-0x8c.3).",
