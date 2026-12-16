@@ -1,0 +1,24 @@
+{
+ "title": "Live alliance check: ally nameplate and Target colour, 0x0DC alliance invite text, alliance list and Party menu row (implement-8a5d-w9)",
+ "date": "2026-12-16",
+ "identities": {
+  "kuluu": "target/idx-8a5d/debug/kuluu from main 543e690d5, minimal-ui, fps cap 30",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, run-reference.py --timing",
+  "server": "local slot 0 (--why db), zone 230 Southern San d'Oria, characters moved to zone 230 by SQL"
+ },
+ "fixture": "Party A: Surveyref (reference, leader) + Surveynat (Kuluu). Party B: Surveythrn (leader, Kuluu) + Surveyfoun (Kuluu). Reference '/acmd add Surveythrn', Kuluu party_respond accept on Surveythrn. Observer: Surveynat.",
+ "measurements": {
+  "nameplate_own_party_Surveyref": [145, 191, 191],
+  "nameplate_ally_Surveythrn": [97, 145, 190],
+  "nameplate_ally_Surveyfoun": [96, 143, 188],
+  "target_ally_Surveythrn": [114, 171, 225],
+  "target_own_party_Surveyref": [171, 225, 225],
+  "note": "Own-party reads 0.885 of the recorded reference (193,255,255) and the ally reads 0.88 of (130,193,255) in the Target window; the nameplate ally blue has the reference ratio 0.51:0.76:1 of (131,195,255) at the same 0.75 distance shading as the own-party cyan. The ally is no longer own-party cyan."
+ },
+ "alliance_invite_text": {
+  "kuluu_invitee_log": "Surveyref invites you to form an alliance with their party.",
+  "reference_recorded": "Surveytwor invites you to form an alliance with their party."
+ },
+ "alliance_list_window": "Kuluu draws the second window untitled at the right edge above the party window, as the reference does, but still adds a green 'New' flag, full green HP bars, a red leader tint and a yellow dot; the reference rows show name, HP number, pink bar and MP number only. Frames: build/implement-8a5d-w9/f/al1_ref.png, al1_kuluu.png.",
+ "party_menu": "kuluu-render/src/hud/party_menu.rs LEADER_ROWS still sets enabled:false on 'Alliance'; the reference enables it. /acmd stays unsupported (kuluu-next-1yjl.12)."
+}

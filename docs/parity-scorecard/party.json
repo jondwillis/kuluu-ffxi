@@ -103,12 +103,11 @@
   {
    "family": "party",
    "scenario": "Alliance invite prompt text shown to the invited leader",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/c-al03r.png, artifacts/parity-survey-61fc/w11/pairs/c-al04n.png",
+   "evidence": "docs/alliance-ally-colour-live-check-implement-8a5d-w9-20261216.json (live alliance, local server, 2026-12-16)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Surveytwor invites you to form an alliance with their party.; Kuluu prints the party text Surveytwor invites you to join a party. (0x0DC Kind ignored)."
+   "reason": "Kuluu invitee log: Surveyref invites you to form an alliance with their party."
   },
   {
    "family": "party",

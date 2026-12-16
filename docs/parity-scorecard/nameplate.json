@@ -156,21 +156,19 @@
   {
    "family": "nameplate",
    "scenario": "Alliance member of another party: name colour in the world nameplate",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.4",
-   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case nameplate-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ s1c, a2, a3",
-   "reason_class": "needs-fix",
-   "reason": "Reference: an allied member of the other party keeps the non-party PC blue (131,195,255), before and after the alliance; the own-party member is pale cyan. Kuluu colours the allied member with the own-party cyan (145,191,191 against 146,192,192). Fix in kuluu-next-8kco.",
+   "evidence": "docs/alliance-ally-colour-live-check-implement-8a5d-w9-20261216.json (live alliance, local server, 2026-12-16)",
+   "reason": "Live three-Kuluu plus reference alliance: allied member draws non-party blue at the reference ratio; own-party stays pale cyan.",
    "identity": "november"
   },
   {
    "family": "nameplate",
    "scenario": "Alliance member of another party: Target window name colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.36.4",
-   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case target-ally-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ pi_on_f2, pi_on_f11, t2, t4",
-   "reason_class": "needs-fix",
-   "reason": "Reference Target window: allied leader blue (130,193,255), own-party member pale cyan (193,255,255). Kuluu: allied leader (171,225,226) equals own-party (171,225,225). Same decision owner as the nameplate row (kuluu-next-8kco).",
+   "evidence": "docs/alliance-ally-colour-live-check-implement-8a5d-w9-20261216.json (live alliance, local server, 2026-12-16)",
+   "reason": "Live three-Kuluu plus reference alliance: allied member draws non-party blue at the reference ratio; own-party stays pale cyan.",
    "identity": "november"
   },
   {
