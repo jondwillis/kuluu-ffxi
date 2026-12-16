@@ -121,31 +121,28 @@
   {
    "family": "unsurveyed",
    "scenario": "Abilities menu category help text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
-   "reason_class": "needs-fix",
-   "reason": "Abilities rows match, but Kuluu's help bar is empty on Job Traits; the reference shows 'View bonuses and other traits of current jobs.'.",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k2_traits_help_kuluu.png vs ref-sh63 text; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "reason": "Job Traits shows 'View bonuses and other traits of current jobs.' in the help bar, as the reference does.",
    "identity": "november"
   },
   {
    "family": "unsurveyed",
    "scenario": "Pet Command list rows and help text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
-   "reason_class": "needs-fix",
-   "reason": "Reference Pet Command lists Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward and Avatar's Favor with help text; Kuluu lists nine raw blood pacts and none of those rows.",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k3_petcmd_kuluu.png, k4_rage_kuluu.png, k5_ward_kuluu.png vs ref-sh63 text; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "reason": "Both list Assault, Retreat, Release, Blood Pact: Rage, Blood Pact: Ward, Avatar's Favor with help 'Orders the avatar to attack.'; Rage and Ward open their pacts.",
    "identity": "november"
   },
   {
    "family": "unsurveyed",
    "scenario": "Pet Assault from the menu: target selection and log lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
-   "reason_class": "needs-fix",
-   "reason": "The reference Pet Command list has Assault, which opens a target picker and reports the order. Kuluu listed blood pacts without Assault.",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k14_pick_kuluu.png, k16_fight_kuluu.png vs ref-sh63 text and artifacts/implement-c262-w49-pets/s16_assault_ref.png; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "reason": "Assault opens the picker on the nearest mob in view with 'Select target of ability.'; Enter logs '<name> uses Assault.', the pet's hit and defeat lines, and returns to Commands on Abilities.",
    "identity": "november"
   },
   {
@@ -160,11 +157,10 @@
   {
    "family": "unsurveyed",
    "scenario": "Pet status box: name, HP bar and Next timer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a pet box with the pet name and HP bar above the Target box, plus 'Next 0:00' with the list open; Kuluu shows only 'Next 0:00' while the list is open and no box otherwise.",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k3_petcmd_kuluu.png, k1_summoned_kuluu.png vs ref-sh63 text and artifacts/implement-c262-w49-pets/s15_assault_ref.png; Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "reason": "Pet name over an HP bar beside the party box while the pet is out; 'Next 0:00' in a box above it while the Pet Command list is open. Kuluu counts down after a pact (k19, 0:47); the reference countdown is not recorded.",
    "identity": "november"
   },
   {
