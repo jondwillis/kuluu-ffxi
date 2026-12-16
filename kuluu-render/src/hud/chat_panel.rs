@@ -927,7 +927,14 @@ pub fn update_chat_panel(
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
-    let event_open = state.snapshot.dialog.is_some();
+    // The Layout levels of the Mog House menu do not hold the log: the
+    // reference showed one row on entering Layout and none a little later
+    // (Layout frames s04a and s12a on Bead kuluu-next-f6s0.24.3).
+    let event_open = state.snapshot.dialog.as_ref().is_some_and(|dialog| {
+        !dialog
+            .mog_house_menu_level()
+            .is_some_and(|level| level.is_layout_view())
+    });
     let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
     // The event input bar takes the log's place: the log is hidden and gives
     // up its height.
@@ -3145,6 +3152,27 @@ mod tests {
         assert!(
             measured_chat_bounds(&mut app).0 < initial.0,
             "the idle hide starts when the event closes"
+        );
+    }
+
+    #[test]
+    fn the_mog_house_layout_view_lets_the_rows_hide() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let level = kuluu_snapshot::MogHouseMenuLevel::Layout;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                ..Default::default()
+            });
+        for _ in 0..700 {
+            app.update();
+        }
+        assert!(
+            measured_chat_bounds(&mut app).0 < initial.0,
+            "the Layout view does not hold the rows"
         );
     }
 

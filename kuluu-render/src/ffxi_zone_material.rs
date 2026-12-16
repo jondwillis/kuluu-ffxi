@@ -248,6 +248,15 @@ impl FfxiZoneMaterial {
         self.sort_depth_bias = bias;
         self
     }
+
+    /// A copy with its own instance buffers, so its tint and flags can
+    /// change without changing this material.
+    pub fn duplicate(&self) -> Self {
+        Self {
+            instance_id: NEXT_ZONE_INSTANCE_ID.fetch_add(1, Ordering::Relaxed),
+            ..self.clone()
+        }
+    }
 }
 
 struct ZoneInstanceBuffers {

@@ -62,10 +62,22 @@ impl Plugin for PlacedFurnitureViewPlugin {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlacedFurniture(pub FurnishingPlacement);
 
+/// A furnishing model whose MMB chunks are being read. Once they are known,
+/// the model is requested with the holding entity as its parent.
 #[derive(Component)]
-struct LoadingFurnitureModel {
+pub(crate) struct LoadingFurnitureModel {
     file_id: u32,
     task: Task<Vec<usize>>,
+}
+
+impl LoadingFurnitureModel {
+    pub(crate) fn start(root: Arc<ffxi_dat::DatRoot>, file_id: u32) -> Self {
+        Self {
+            file_id,
+            task: AsyncComputeTaskPool::get()
+                .spawn(async move { crate::static_look_model::mmb_chunks(&root, file_id) }),
+        }
+    }
 }
 
 /// The furnishing table, read once from the install.
@@ -122,9 +134,9 @@ pub(crate) fn shown_placements(
         .filter(move |placement| own_room && Some(placement.floor) == floor)
 }
 
-/// The DAT-space transform of `placement`, or `None` when it has no floor
-/// pose or no model.
-fn furniture_transform(
+/// The DAT-space transform of `placement` and its model file, or `None` when
+/// it has no floor pose or no model.
+pub(crate) fn furniture_transform(
     table: &FurnishingTable,
     placement: &FurnishingPlacement,
 ) -> Option<(Transform, u32)> {
@@ -174,11 +186,7 @@ fn sync_placed_furniture(
             Visibility::default(),
         ));
         if let Some(root) = dat_root.get().cloned() {
-            furniture.insert(LoadingFurnitureModel {
-                file_id,
-                task: AsyncComputeTaskPool::get()
-                    .spawn(async move { crate::static_look_model::mmb_chunks(&root, file_id) }),
-            });
+            furniture.insert(LoadingFurnitureModel::start(root, file_id));
         }
     }
 }
