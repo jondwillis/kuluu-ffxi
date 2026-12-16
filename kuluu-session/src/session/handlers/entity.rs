@@ -81,6 +81,7 @@ pub(super) fn handle(
                             let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });
                         }
                         if let Some(guest) = sync.mog_house_guest {
+                            mog.mh_guest = Some(guest);
                             let _ = event_tx.send(AgentEvent::MogHouseGuestUpdated { guest });
                         }
                     }

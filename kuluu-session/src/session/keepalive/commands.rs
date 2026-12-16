@@ -265,9 +265,13 @@ impl Keepalive<'_> {
                         && self.dialog_session.active_end().is_none()
                     {
                         if let Some(myroom) = self.ctx.mog.myroom {
-                            let dialog = self
-                                .local_menu
-                                .open_mh_exit(&myroom, self.ctx.mog.mh_2f_unlocked);
+                            let dialog = self.local_menu.open_mh_exit(
+                                &myroom,
+                                self.ctx.mog.mh_2f_unlocked,
+                                crate::local_menu::MogHouseOccupancy::from_guest(
+                                    self.ctx.mog.mh_guest,
+                                ),
+                            );
                             let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                         }
                     }

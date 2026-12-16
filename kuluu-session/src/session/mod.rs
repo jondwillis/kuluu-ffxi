@@ -187,6 +187,8 @@ struct SelfMogState {
     /// spawns at the forced origin and must skip the zoneline seed repair.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
+    /// The 0x067 self-sync guest byte: true in another character's house.
+    mh_guest: Option<bool>,
     job_info: Option<crate::state::JobInfoState>,
     /// Home nation from the last s2c 0x061.
     nation: Option<u8>,
