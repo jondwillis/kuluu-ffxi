@@ -83,6 +83,21 @@ fn apply_event_maps(
                 }
             }
             kuluu_snapshot::ViewerEvent::MapClosed => close_event_map(mode, map_state),
+            ViewerEvent::MapMarkerRemoved { map_id, slot } => {
+                let open_zone = map_state
+                    .event_view
+                    .then(|| map_state.event_selection.map(|s| s.record.zone_id))
+                    .flatten();
+                // A named zone loads its page hidden in the reference, which
+                // ends an open event map
+                // (docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+                if map_id.is_some() && map_state.event_view {
+                    close_event_map(mode, map_state);
+                }
+                if let Some(zone) = map_id.or(open_zone) {
+                    markers.set_landmark(zone, usize::from(*slot), None);
+                }
+            }
             _ => {}
         }
     }
@@ -376,6 +391,76 @@ mod tests {
         assert!(!map_state.event_view);
         assert_eq!(map_state.zoom, player);
         assert_eq!(map_state.mode, MapSubMode::Command);
+    }
+
+    fn landmark_label(world: &World, zone: u16, slot: usize) -> Option<String> {
+        world.resource::<MapMarkers>().landmark_slots(zone)[slot].map(|m| m.label.clone())
+    }
+
+    fn marker(map_id: u16, slot: u16, label: &str) -> ViewerEvent {
+        ViewerEvent::MapMarkerInSlot {
+            map_id,
+            slot,
+            x_milli: -46_430,
+            y_milli: 212_363,
+            label: label.into(),
+        }
+    }
+
+    /// Zelala's tour (zone 238 event 960): 0xB9 clears old slots with the map
+    /// closed, then 0x8D opens a page and 0xB8 fills it.
+    #[test]
+    fn marker_removal_clears_the_slot_and_a_named_zone_ends_the_event_map() {
+        let mut world = world_with_zone(Some(238));
+        push(&mut world, marker(238, 2, "Old"));
+        run(&mut world);
+        assert_eq!(landmark_label(&world, 238, 2).as_deref(), Some("Old"));
+
+        push(
+            &mut world,
+            ViewerEvent::MapMarkerRemoved {
+                map_id: Some(238),
+                slot: 2,
+            },
+        );
+        push(
+            &mut world,
+            ViewerEvent::MapOpenOnSubmap {
+                map_id: 238,
+                submap: 1,
+                tutorial: false,
+            },
+        );
+        push(&mut world, marker(238, 1, "Melody Minstrel"));
+        run(&mut world);
+        assert_eq!(landmark_label(&world, 238, 2), None);
+        assert_eq!(
+            landmark_label(&world, 238, 1).as_deref(),
+            Some("Melody Minstrel")
+        );
+        assert!(mode_is_map_open(&world));
+
+        push(
+            &mut world,
+            ViewerEvent::MapMarkerRemoved {
+                map_id: None,
+                slot: 1,
+            },
+        );
+        run(&mut world);
+        assert_eq!(landmark_label(&world, 238, 1), None);
+        assert!(mode_is_map_open(&world), "the open-map case keeps the map");
+
+        push(
+            &mut world,
+            ViewerEvent::MapMarkerRemoved {
+                map_id: Some(239),
+                slot: 1,
+            },
+        );
+        run(&mut world);
+        assert!(mode_is_world(&world));
+        assert!(!world.resource::<MapScreenState>().event_view);
     }
 
     #[test]

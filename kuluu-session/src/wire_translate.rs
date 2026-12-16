@@ -730,6 +730,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             },
         }),
         AgentEvent::MapClosed => Some(wire::ViewerEvent::MapClosed),
+        AgentEvent::MapMarkerRemoved { map_id, slot } => {
+            Some(wire::ViewerEvent::MapMarkerRemoved { map_id, slot })
+        }
 
         _ => None,
     }

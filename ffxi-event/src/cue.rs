@@ -631,7 +631,7 @@ pub enum EventCue {
     /// size, in place of the size its look selects. Case 0x17 scales the local
     /// player and case 0x0F the event actor.
     ActorScale { actor: ActorLookup, percent: u16 },
-    /// The tutorial opener requests a signed submap. The zone-only opener leaves it unspecified.
+    /// 0xC8 and 0x8D name a signed submap; 0x89 leaves it unspecified.
     MapOpen {
         map_id: i32,
         submap: Option<i16>,
@@ -647,6 +647,10 @@ pub enum EventCue {
     },
     /// 0x8A CLOSE_MAP: close the map window (research/XiEvents/OpCodes/0x008A.md).
     MapClose,
+    /// 0xB9 cases 0 and 1: clear an event marker slot's position and label.
+    /// Case 0 names the zone and also ends any open event map. Case 1 has
+    /// `map_id` `None` and clears the slot on the map that is open.
+    MapMarkerRemove { map_id: Option<i32>, slot: u16 },
 }
 
 impl EventCue {

@@ -227,7 +227,8 @@ pub use self_chat::*;
 // v133: ChatLine.result - the 0x028 action and result a battle-log line reports.
 // v134: SceneSnapshot.roe - Records of Eminence currencies, completed set and readiness.
 // v135: CutsceneCue::ActorAttachmentsReleased and SceneReset (0x34/0x35 passes 1 and 3).
-pub const PROTOCOL_VERSION: u32 = 135;
+// v136: ViewerEvent::MapMarkerRemoved - event script 0xB9 clears an event marker slot.
+pub const PROTOCOL_VERSION: u32 = 136;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3800,6 +3801,12 @@ pub enum ViewerEvent {
         y_milli: i32,
         label: String,
     },
+    /// Event script 0xB9 clears an event marker slot. A named zone also ends
+    /// an open event map; `None` clears the slot on the open event map.
+    MapMarkerRemoved {
+        map_id: Option<u16>,
+        slot: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -4727,7 +4734,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 135;
+        const VERSION: u32 = 136;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
