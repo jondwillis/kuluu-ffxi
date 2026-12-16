@@ -1,0 +1,42 @@
+{
+ "id": "event-map-page-marker-static-research-implement-ad37-w19-20261216",
+ "bead": "kuluu-next-f6s0.18.52",
+ "author": "implement-ad37-w19",
+ "date": "2026-12-16",
+ "method": "Static reading of the pinned reference generated C as evidence only (reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, November generated tree, game 30261102_0). The jump table entries were read from generated/FFXiMain.unpacked.dll at 0x100BC960. Event bytecode of zone 238 was walked from build/game-installs/30261102_0 ROM/21/47.DAT with the Kuluu width table and the scripts/event_dat_flag_scan.py helpers (scratch build/implement-ad37-w19). No client or server was launched for this record. No generated code or bytecode is copied; behaviour is described.",
+ "question": "Which event opcodes does Zelala's 'Mark me up!' tour run, and what does each do to the map window and its event markers?",
+ "dispatch": {
+  "switch": "0x100BC280, jump table 0x100BC960",
+  "handlers": {
+   "0x89": "0x100B9300",
+   "0x8B": "0x100B9490",
+   "0x8D": "0x100B9330",
+   "0xB8": "0x100B9600",
+   "0xB9": "0x100B9820",
+   "0xC8": "0x100B9370"
+  },
+  "page_helper": "All six call one map-page helper 0x100B2570(mode, zone, page, help, 0). It does nothing when the mode and zone match the current event map and the page is negative or the same. Otherwise it loads the page and stores mode, zone and page. Mode 1 shows the window; mode 4 loads it hidden. A second helper 0x100B2A60 ends the event map: when a zone is stored it closes the window and clears the stored zone and page."
+ },
+ "opcodes": {
+  "0x89": "Width 3. Zone work@1, page -1, help off, mode 1.",
+  "0xC8": "Width 7. Zone work@1, page work@3, help = work@5 != 0, mode 1.",
+  "0x8D": "Width 5. Zone work@1, page work@3, help off, mode 1. It is 0xC8 with help off, or 0x89 with a named page.",
+  "0x8B": "Width 25. Zone work@1, slot work@3, x work@5, y work@7 (thousandths of a unit), 16-byte name at +9 with '_' rewritten to ' '. With no event map open: load the zone hidden (page -1), write the slot position and name, end the hidden load. With an event map open: switch the window to the zone (page -1), write the slot and refresh it.",
+  "0xB8": "Width 27. 0x8B with a page operand: zone work@1, page work@3, slot work@5, x work@7, y work@9, name at +11. Same open and closed branches, on the named page.",
+  "0xB9": "Width 8 in every case. Case byte @1. Case 0: zone work@2, page work@4, slot work@6; load the page hidden (mode 4), clear the slot position, set its name empty, then end the event map. An open event map therefore closes. Case 1: clear slot work@6 on the loaded map; no load and no close. Other cases change nothing."
+ },
+ "zelala_event": {
+  "location": "zone 238 Windurst Waters, actor 0x010EE10F (index 271), event 960",
+  "sequence": [
+   "0xB9 case 0 removes zone 238 page 1 slots 1-6, zone 239 slots 1-8, zone 241 slots 1-7 and zone 240 slots 1-6.",
+   "0x8D opens zone 238 page 1; 0xB8 marks slots 1, 4, 5 and 6, one per dialogue line; 0x8A closes.",
+   "0x8D opens zone 239 page 0; 0xB8 marks slots 1-5; 0x8A closes.",
+   "0x8D opens zone 241 page 0; 0xB8 marks slots 5-7; 0x8A closes.",
+   "0x8D opens zone 240 page 0; 0xB8 marks slots 1, 2 and 6; 0x8A closes."
+  ],
+  "not_used": "0x89 and 0x8B do not occur in event 960."
+ },
+ "scan": "A walk of every zone event DAT reached 0x8D 565 times and 0xB8 702 times (most in zones 238-241, 26, 44 and 208), 0xB9 case 0 157 times and case 1 twice (zone 257).",
+ "kuluu_before": "ffxi-event treated 0x8D and 0xB8 as skips and had no arm for 0xB9, so the tour emitted no map cue. That is the cause of the zone 238 difference in docs/rumoie-landmark-relog-repeat-zelala-kuluu-check-implement-ad37-w15-20261216.json.",
+ "kuluu_limits": "Kuluu's marker cue does not carry the 0xB8 page. An open event map keeps its current page, where the reference switches to the named page. Zelala always names the page its 0x8D opened."
+}

@@ -2585,6 +2585,7 @@ impl SessionState {
             | AgentEvent::CutsceneStarted { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
+            | AgentEvent::MapMarkerRemoved { .. }
             | AgentEvent::MapClosed
             | AgentEvent::EventActorPlaced { .. }
             | AgentEvent::EventActorModel { .. }
@@ -3364,6 +3365,13 @@ pub enum AgentEvent {
     /// Event script 0x8A CLOSE_MAP (research/XiEvents/OpCodes/0x008A.md):
     /// close the Map screen.
     MapClosed,
+
+    /// Event script 0xB9: clear an event marker slot. `map_id` `None` means
+    /// the event map that is open; a named zone also ends an open event map.
+    MapMarkerRemoved {
+        map_id: Option<u16>,
+        slot: u16,
+    },
 
     LevelUp {
         player_id: u32,

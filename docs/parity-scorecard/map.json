@@ -476,12 +476,21 @@
   {
    "family": "map",
    "scenario": "Event map marker edit (opcode 0xB9, zone 238 Zelala 'Mark me up!'): the map window opens and fills the marker list during the dialogue",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.52",
+   "evidence": "docs/zelala-event-map-kuluu-check-implement-ad37-w19-20261216.json",
+   "identity": "november",
+   "reason": "Kuluu check on e5ac50228 against the stored reference frames: the map opens on Windurst Waters, then Windurst Walls, with the same pages, views and Markers rows in the same order. Kuluu does not truncate long list names (separate row)."
+  },
+  {
+   "family": "map",
+   "scenario": "Map Markers list and on-map marker labels with long names (Zelala tour: Melody Minstrel, Gold World Pass)",
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.18.52",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json scenario opcode 0xB9",
+   "evidence": "docs/zelala-event-map-kuluu-check-implement-ad37-w19-20261216.json presentation_notes",
    "identity": "november",
-   "reason": "Re-checked 2026-12-16 after 703912dec: still no map window. The VM has no arm for 0xB9, so it is skipped by size and no map cue reaches event_map_sync_system. See docs/rumoie-landmark-relog-repeat-zelala-kuluu-check-implement-ad37-w15-20261216.json."
+   "reason": "The reference truncates list names (Melody M...) and draws on-map labels on one line. Kuluu draws full list names past the panel edge and wraps on-map labels."
   },
   {
    "scenario": "Full Map open when the player is K.O. (!hp 0): the map closes",

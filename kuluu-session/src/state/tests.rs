@@ -3295,6 +3295,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AuctionCancelResult { .. } => (),
         AgentEvent::MapOpen { .. } => (),
         AgentEvent::MapMarkerPlaced { .. } => (),
+        AgentEvent::MapMarkerRemoved { .. } => (),
         AgentEvent::MapClosed
         | AgentEvent::EventActorPlaced { .. }
         | AgentEvent::EventActorModel { .. } => (),

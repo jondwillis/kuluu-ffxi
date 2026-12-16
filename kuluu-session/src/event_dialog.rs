@@ -1834,6 +1834,8 @@ pub enum MapOp {
     },
     /// Close the Map screen.
     Close,
+    /// Clear an event marker slot on zone `map_id`, or on the open event map.
+    RemoveMarker { map_id: Option<u16>, slot: u16 },
 }
 
 /// The cue's motion resource across the wire boundary: the VM's type is
@@ -1857,6 +1859,9 @@ fn snapshot_motion(motion: ffxi_event::ExtSchedulerMotion) -> kuluu_snapshot::Ex
 /// research/XiEvents/OpCodes/0x002D.md
 pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) -> ResolvedCue {
     let actor = |lookup| resolve_actor(lookup, event_entity);
+    if let Some(op) = map_op(&cue) {
+        return ResolvedCue::Map(op);
+    }
     ResolvedCue::Scene(match cue {
         EventCue::ActorRetention {
             actor: target,
@@ -2106,33 +2111,10 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
                 fade_frames,
             }
         }
-        EventCue::MapOpen {
-            map_id,
-            submap,
-            tutorial,
-        } => {
-            return ResolvedCue::Map(MapOp::Open {
-                map_id: map_id as u16,
-                submap,
-                tutorial,
-            })
-        }
-        EventCue::MapMarker {
-            map_id,
-            slot,
-            x_milli,
-            y_milli,
-            name,
-        } => {
-            return ResolvedCue::Map(MapOp::Marker {
-                map_id: map_id as u16,
-                slot,
-                x_milli,
-                y_milli,
-                label: map_marker_label(&name),
-            });
-        }
-        EventCue::MapClose => return ResolvedCue::Map(MapOp::Close),
+        EventCue::MapOpen { .. }
+        | EventCue::MapMarker { .. }
+        | EventCue::MapClose
+        | EventCue::MapMarkerRemove { .. } => unreachable!("map cues resolve before this match"),
         EventCue::Emote {
             actor,
             emote_id,
@@ -2379,6 +2361,9 @@ impl CutsceneScope {
                         label,
                     },
                     MapOp::Close => AgentEvent::MapClosed,
+                    MapOp::RemoveMarker { map_id, slot } => {
+                        AgentEvent::MapMarkerRemoved { map_id, slot }
+                    }
                 };
                 let _ = event_tx.send(ev);
             }
@@ -4258,6 +4243,40 @@ mod zone_text_skew_tests {
 }
 
 /// A map marker's label: its name bytes up to the first NUL.
+/// The map request of an event map cue, `None` for any other cue.
+fn map_op(cue: &EventCue) -> Option<MapOp> {
+    Some(match *cue {
+        EventCue::MapOpen {
+            map_id,
+            submap,
+            tutorial,
+        } => MapOp::Open {
+            map_id: map_id as u16,
+            submap,
+            tutorial,
+        },
+        EventCue::MapMarker {
+            map_id,
+            slot,
+            x_milli,
+            y_milli,
+            name,
+        } => MapOp::Marker {
+            map_id: map_id as u16,
+            slot,
+            x_milli,
+            y_milli,
+            label: map_marker_label(&name),
+        },
+        EventCue::MapClose => MapOp::Close,
+        EventCue::MapMarkerRemove { map_id, slot } => MapOp::RemoveMarker {
+            map_id: map_id.map(|id| id as u16),
+            slot,
+        },
+        _ => return None,
+    })
+}
+
 fn map_marker_label(name: &[u8]) -> String {
     // The map reserves the last byte for its terminator.
     let display_bytes = &name[..name.len() - 1];

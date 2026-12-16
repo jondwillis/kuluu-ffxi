@@ -1,0 +1,46 @@
+{
+ "actor": "implement-ad37-w19",
+ "date": "2026-12-16",
+ "beads": ["kuluu-next-f6s0.18.52"],
+ "identity": {
+  "reference": "stored observation: docs/event-opcode-witness-paired-survey-131d-w269-20261207.json scenarios[2] (reference pin 4cb22de1, baseline profile, game 30261102_0)",
+  "reference_frames": "artifacts/build-survey-131d-w269/o2_ref.png, o3_ref.png, o4_ref.png, p9_ref.png (artifact_store fetch build-survey-131d-w269; not committed)",
+  "kuluu": "target/debug/kuluu of branch implement-ad37-w19 at e5ac50228, --features native-window, baseline menu profile, minimal-ui 15 FPS",
+  "server": "shared xi-trial",
+  "character": "Surveynat (charid 10); position and keyitems restored by UPDATE after the trial and verified equal to the before dump"
+ },
+ "scenario": "!addkeyitem MAP_OF_THE_WINDURST_AREA, !pos 169.855 -0.295 -1 238, Enter to target Zelala (index 271), Enter to talk, choose 'Mark me up!', then Enter through the dialogue",
+ "steps": [
+  {
+   "step": "'Let me start with the Windurst Waters.' then the minstrel line",
+   "reference": "o2_ref: map window titled Windurst Waters over the dimmed scene, centred on Melody Minstrel; Markers list row 2 Melody M...",
+   "kuluu": "z12: map window titled Windurst Waters over the dimmed scene, the same view centred on Melody Minstrel; Markers list row 2 Melody Minstrel",
+   "result": "matched"
+  },
+  {
+   "step": "Item depository and reputation lines",
+   "reference": "o3_ref, o4_ref: the view pans to Huntsman's Court; ItemDepository in row 5, then Reputation in row 6",
+   "kuluu": "z13, z14: the same pans; ItemDepository in row 5, then Reputation in row 6",
+   "result": "matched"
+  },
+  {
+   "step": "Windurst Walls and Heavens Tower lines",
+   "reference": "p9_ref: title Windurst Walls, view on Heavens Tower with Gold World Pass, Immigration and Melody Minstrel; rows 2-6 Melody M..., Travelin..., Gold Worl..., Immigrati..., Melody M...",
+   "kuluu": "z17 to z22: title Windurst Walls; the list empties, then fills Melody Minstrel, Traveling Bard, Gold World Pass, Immigration, Melody Minstrel in rows 2-6; the same view on Heavens Tower with the same three markers",
+   "result": "matched"
+  },
+  {
+   "step": "Windurst Woods and Port Windurst lines, end of event",
+   "reference": "not in the stored frames",
+   "kuluu": "z29: Port Windurst page with its markers; z39: after the last line the map closes and input returns to world",
+   "result": "not compared"
+  }
+ ],
+ "presentation_notes": [
+  "Kuluu draws full marker names in the Markers list and they run past the panel's right edge; the reference truncates them (Melody M..., Travelin...).",
+  "Kuluu wraps on-map marker labels (Melody / Minstrel, Gold / World / Pass); the reference draws one line."
+ ],
+ "frames": "build/implement-ad37-w19/shots/z01-z39_kuluu.png (not committed)",
+ "result": "matched",
+ "row": "map: Event map marker edit (opcode 0xB9, zone 238 Zelala 'Mark me up!')"
+}

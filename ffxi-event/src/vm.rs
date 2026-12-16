@@ -384,9 +384,10 @@ const OP_TALK_DTURA: u8 = 0x4A;
 const OP_TALK_LOOKAT: u8 = 0x79;
 const OP_CLOSE_MAP: u8 = 0x8A;
 const OP_OPEN_MAP: u8 = 0x89;
-const OP_OPEN_MAP_PROPS: u8 = 0x8D;
+const OP_OPEN_MAP_PAGE: u8 = 0x8D;
 const OP_MAP_MARKER: u8 = 0x8B;
-const OP_MAP_ADD_MARK: u8 = 0xB8;
+const OP_MAP_PAGE_MARKER: u8 = 0xB8;
+const OP_MAP_MARKER_REMOVE: u8 = 0xB9;
 const OP_MAP_TUTORIAL: u8 = 0xC8;
 const OP_HIDE_HUD: u8 = 0x67;
 const OP_SHOW_HUD: u8 = 0x68;
@@ -669,12 +670,20 @@ const SET_CLOCK_DATE_HOUR: u32 = 0;
 const MAP_OPEN_ID_OFS: usize = 1; // 0x00C8
 const MAP_OPEN_SUBMAP_OFS: usize = 3;
 const MAP_OPEN_TUTORIAL_OFS: usize = 5;
-const MAP_MARKER_ID_OFS: usize = 1; // 0x008B
+const MAP_MARKER_ID_OFS: usize = 1; // 0x008B, 0x00B8
+/// 0x8B's slot operand. 0xB8 puts its page operand here and its slot two bytes later.
 const MAP_MARKER_SLOT_OFS: usize = 3;
-const MAP_MARKER_X_OFS: usize = 5; // 0x008B
-const MAP_MARKER_Y_OFS: usize = 7; // 0x008B
-const MAP_MARKER_NAME_OFS: usize = 9; // 0x008B, 16 bytes
+const MAP_PAGE_MARKER_SLOT_OFS: usize = 5; // 0x00B8
+/// 0x8B's operands after the slot, measured from the slot: x, y, then the 16-byte name.
+const MAP_MARKER_X_FROM_SLOT: usize = 2;
+const MAP_MARKER_Y_FROM_SLOT: usize = 4;
+const MAP_MARKER_NAME_FROM_SLOT: usize = 6;
 const OPEN_MAP_ID_OFS: usize = 1; // 0x0089, 0x008D
+const OPEN_MAP_PAGE_OFS: usize = 3; // 0x008D
+/// 0xB9 operands: the case byte, then zone, page and slot work operands.
+const MAP_MARKER_REMOVE_CASE_OFS: usize = 1;
+const MAP_MARKER_REMOVE_ID_OFS: usize = 2;
+const MAP_MARKER_REMOVE_SLOT_OFS: usize = 6;
 const CHOCOBO_CASE_OFS: usize = 1; // 0x007E
 const CHOCOBO_TARGET_OFS: usize = 2;
 const CHOCOBO_MOUNT_ID_OFS: usize = 6;
@@ -3748,24 +3757,32 @@ impl EventVm {
                 // 0x8B places a named marker on the player's map —
                 // research/XiEvents/OpCodes/0x008B.md.
                 OP_MAP_MARKER => {
-                    let mut name = [0u8; 16];
-                    for (slot, byte) in name.iter_mut().enumerate() {
-                        *byte = self.byte_at(MAP_MARKER_NAME_OFS + slot);
+                    self.cues.push(self.map_marker_cue(MAP_MARKER_SLOT_OFS));
+                    self.advance(op);
+                }
+                // 0xB8 is 0x8B with a page operand before the slot. The cue
+                // drops the page, so an open event map keeps its current page;
+                // the reference switches to the named page. Zelala names the
+                // page its 0x8D opened (docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+                OP_MAP_PAGE_MARKER => {
+                    self.cues
+                        .push(self.map_marker_cue(MAP_PAGE_MARKER_SLOT_OFS));
+                    self.advance(op);
+                }
+                // 0xB9 cases 0 and 1 clear a marker slot; other cases do
+                // nothing (docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+                OP_MAP_MARKER_REMOVE => {
+                    let slot = self.getworkofs(MAP_MARKER_REMOVE_SLOT_OFS, 0) as u16;
+                    match self.byte_at(MAP_MARKER_REMOVE_CASE_OFS) {
+                        0 => self.cues.push(EventCue::MapMarkerRemove {
+                            map_id: Some(self.getworkofs(MAP_MARKER_REMOVE_ID_OFS, 0)),
+                            slot,
+                        }),
+                        1 => self
+                            .cues
+                            .push(EventCue::MapMarkerRemove { map_id: None, slot }),
+                        _ => {}
                     }
-                    // Retail rewrites underscores to spaces before the rename
-                    // (research/XiEvents/OpCodes/0x008B.md).
-                    for b in &mut name {
-                        if *b == b'_' {
-                            *b = b' ';
-                        }
-                    }
-                    self.cues.push(EventCue::MapMarker {
-                        map_id: self.getworkofs(MAP_MARKER_ID_OFS, 0),
-                        slot: self.getworkofs(MAP_MARKER_SLOT_OFS, 0) as u16,
-                        x_milli: self.getworkofs(MAP_MARKER_X_OFS, 0),
-                        y_milli: self.getworkofs(MAP_MARKER_Y_OFS, 0),
-                        name,
-                    });
                     self.advance(op);
                 }
                 // 0x89 opens the map on the work-slot zone id, sub-menus
@@ -3778,8 +3795,16 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                OP_OPEN_MAP_PROPS => self.advance(op),
-                OP_MAP_ADD_MARK => self.advance(op),
+                // 0x8D opens the map like 0x89, on the page its second
+                // operand names (docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+                OP_OPEN_MAP_PAGE => {
+                    self.cues.push(EventCue::MapOpen {
+                        map_id: self.getworkofs(OPEN_MAP_ID_OFS, 0),
+                        submap: Some(self.getworkofs(OPEN_MAP_PAGE_OFS, 0) as i16),
+                        tutorial: false,
+                    });
+                    self.advance(op);
+                }
                 OP_CLOSE_MAP => {
                     self.cues.push(EventCue::MapClose);
                     self.advance(op);
@@ -4447,6 +4472,27 @@ impl EventVm {
             status_event,
             mount_id,
         });
+    }
+
+    /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
+    /// slot operand is at `slot_ofs`. Both reference handlers rewrite
+    /// underscores in the name to spaces (identified binary, FFXiMain.dll
+    /// 0x100B9490 and 0x100B9600; docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+    fn map_marker_cue(&self, slot_ofs: usize) -> EventCue {
+        let mut name = [0u8; 16];
+        for (index, byte) in name.iter_mut().enumerate() {
+            *byte = match self.byte_at(slot_ofs + MAP_MARKER_NAME_FROM_SLOT + index) {
+                b'_' => b' ',
+                b => b,
+            };
+        }
+        EventCue::MapMarker {
+            map_id: self.getworkofs(MAP_MARKER_ID_OFS, 0),
+            slot: self.getworkofs(slot_ofs, 0) as u16,
+            x_milli: self.getworkofs(slot_ofs + MAP_MARKER_X_FROM_SLOT, 0),
+            y_milli: self.getworkofs(slot_ofs + MAP_MARKER_Y_FROM_SLOT, 0),
+            name,
+        }
     }
 
     fn byte_at(&self, index: usize) -> u8 {
@@ -8431,6 +8477,77 @@ mod tests {
         );
     }
 
+    /// 0x8D opens the map on its zone and page operands, help off.
+    #[test]
+    fn open_map_page_opcode_names_its_page() {
+        let mut ops = REF1.to_vec();
+        ops.extend_from_slice(&REF2);
+        assert_eq!(
+            cues_of(OP_OPEN_MAP_PAGE, &ops, vec![0, 238, 1]),
+            [EventCue::MapOpen {
+                map_id: 238,
+                submap: Some(1),
+                tutorial: false
+            }]
+        );
+    }
+
+    /// 0xB8 reads 0x8B's operands two bytes later, after its page operand.
+    /// Zelala's first Windurst Waters marker (zone 238 event 960).
+    #[test]
+    fn page_marker_opcode_skips_the_page_and_rewrites_the_name() {
+        let mut ops = Vec::new();
+        for sel in [0x8001u16, 0x8002, 0x8003, 0x8004, 0x8005] {
+            ops.extend_from_slice(&sel.to_le_bytes());
+        }
+        let mut name = [0u8; 16];
+        name[..15].copy_from_slice(b"Melody_Minstrel");
+        ops.extend_from_slice(&name);
+        assert_eq!(
+            cues_of(
+                OP_MAP_PAGE_MARKER,
+                &ops,
+                vec![0, 238, 1, 1, (-46430i32) as u32, 212363]
+            ),
+            [EventCue::MapMarker {
+                map_id: 238,
+                slot: 1,
+                x_milli: -46430,
+                y_milli: 212363,
+                name: *b"Melody Minstrel\0",
+            }]
+        );
+    }
+
+    /// 0xB9 case 0 names the zone, case 1 the open map; other cases emit
+    /// nothing. Every case is 8 bytes wide.
+    #[test]
+    fn marker_remove_opcode_clears_by_case() {
+        let operands = |case: u8| {
+            let mut ops = vec![case];
+            for sel in [REF1, REF2, REF3] {
+                ops.extend_from_slice(&sel);
+            }
+            ops
+        };
+        let refs = vec![0, 239, 0, 8];
+        assert_eq!(
+            cues_of(OP_MAP_MARKER_REMOVE, &operands(0), refs.clone()),
+            [EventCue::MapMarkerRemove {
+                map_id: Some(239),
+                slot: 8
+            }]
+        );
+        assert_eq!(
+            cues_of(OP_MAP_MARKER_REMOVE, &operands(1), refs.clone()),
+            [EventCue::MapMarkerRemove {
+                map_id: None,
+                slot: 8
+            }]
+        );
+        assert!(cues_of(OP_MAP_MARKER_REMOVE, &operands(2), refs).is_empty());
+    }
+
     /// `OP_OPEN_MAP` opens the map on the work-slot zone id, sub-menus
     /// hidden (research/XiEvents/OpCodes/0x0089.md).
     #[test]
@@ -9325,12 +9442,7 @@ mod tests {
 
     #[test]
     fn partial_presentation_opcodes_keep_baseline_skip_without_effects() {
-        for op in [
-            OP_SET_SOUND_VOLUME,
-            OP_CHANGE_SOUND_VOLUME,
-            OP_OPEN_MAP_PROPS,
-            OP_MAP_ADD_MARK,
-        ] {
+        for op in [OP_SET_SOUND_VOLUME, OP_CHANGE_SOUND_VOLUME] {
             let size = OPCODE_META[op as usize].size as usize;
             let mut program = vec![op];
             program.resize(size, 0);

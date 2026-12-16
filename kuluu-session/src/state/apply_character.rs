@@ -805,6 +805,7 @@ impl SessionState {
             | AgentEvent::CutsceneStarted { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
+            | AgentEvent::MapMarkerRemoved { .. }
             | AgentEvent::MapClosed => false,
             AgentEvent::EventActorPlaced {
                 id,
