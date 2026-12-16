@@ -487,7 +487,7 @@
    "scenario": "Map Markers list and on-map marker labels with long names (Zelala tour: Melody Minstrel, Gold World Pass)",
    "status": "different",
    "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.18.52",
+   "bead": "kuluu-next-rvly.41",
    "evidence": "docs/zelala-event-map-kuluu-check-implement-ad37-w19-20261216.json presentation_notes",
    "identity": "november",
    "reason": "The reference truncates list names (Melody M...) and draws on-map labels on one line. Kuluu draws full list names past the panel edge and wraps on-map labels."
