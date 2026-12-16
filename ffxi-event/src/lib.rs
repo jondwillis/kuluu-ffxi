@@ -19,6 +19,7 @@
 //! payload in [`PendingTag`].
 
 pub mod cancel_enable;
+pub mod casting_time;
 pub mod cue;
 pub mod opcode_meta;
 pub mod runner;
@@ -29,6 +30,7 @@ pub mod vm;
 mod test_support;
 
 pub use cancel_enable::{CancelEnable, RELEASE_BLOCK_FLAG};
+pub use casting_time::CastingTimeReadout;
 pub use cue::{
     dat_id_helper, event_motion_dat_id, tpc_b_for_waist, tpc_motion_packages, ActorLookup,
     EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, TpcMotionPackages, EMOTE_ANIMATION_KEY,

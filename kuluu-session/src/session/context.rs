@@ -47,6 +47,8 @@ pub(super) struct MapConnectionContext {
     pub(super) zoneline_spawn_fallback: Option<Vec3>,
     pub(super) blue_magic_receipts: BlueMagicReceiptScope,
     pub(super) vana_clock: ServerVanaClock,
+    /// The Casting Time readout the host's gauge publishes; each event VM reads it.
+    pub(super) casting_time: ffxi_event::CastingTimeReadout,
 }
 
 #[cfg(test)]
@@ -90,6 +92,7 @@ impl MapConnectionContext {
             zoneline_spawn_fallback: None,
             blue_magic_receipts: BlueMagicReceiptScope::new(false),
             vana_clock: Default::default(),
+            casting_time: Default::default(),
             event_tx,
         }
     }

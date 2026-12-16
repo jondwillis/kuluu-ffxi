@@ -227,6 +227,7 @@ impl<'a> Keepalive<'a> {
         if let Some(race) = self_race {
             dialog_session.set_player_race(race);
         }
+        dialog_session.set_casting_time_readout(ctx.casting_time.clone());
         // The zone-in 0x00A reached the handlers before this loop began.
         dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {

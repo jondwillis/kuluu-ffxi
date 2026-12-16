@@ -50,6 +50,9 @@ fn bridge_connecting(
         .auth
         .is_playonline()
         .then(|| selection.initial_state.auth.clone());
+    // Event scripts read the Casting Time pane through this shared readout.
+    let casting_time = kuluu_render::hud::preparation_gauge::EventCastingTimeReadout::default();
+    commands.insert_resource(casting_time.clone());
     let cfg = kuluu_session::session::Config {
         server: server.server.clone(),
         map_host_override: ports.map_host_override.clone(),
@@ -65,6 +68,7 @@ fn bridge_connecting(
 
         event_end: event_end_policy(dev_event_release.is_some()),
         dat_root: dat_root_res.0.clone(),
+        casting_time: casting_time.0.clone(),
     };
 
     let _guard = runtime.0.enter();

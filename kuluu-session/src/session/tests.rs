@@ -6249,6 +6249,7 @@ fn fixture_config() -> Config {
         playonline_session: None,
         event_end: EventEndPolicy::PlayerDrivenWithDevRelease,
         dat_root: None,
+        casting_time: Default::default(),
     }
 }
 

@@ -265,6 +265,8 @@ pub struct DialogSession {
     /// The client game clock 0x83 stores, synced from the zone-in `GameTime`
     /// and nowhere else. `None` before the first zone-in.
     game_clock: Option<ffxi_event::vm::ClientGameClock>,
+    /// The Casting Time pane readout installed on every event VM.
+    casting_time: ffxi_event::CastingTimeReadout,
     /// Motion holds awaiting the renderer's finish report, keyed by the wire
     /// actor the cue named plus its key: the value is the VM's own unresolved
     /// lookup (for the release), the count of outstanding issues for the pair
@@ -347,6 +349,7 @@ impl DialogSession {
             group: Default::default(),
             weather_forecast: None,
             game_clock: None,
+            casting_time: Default::default(),
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
             text_input_open: false,
@@ -564,6 +567,7 @@ impl DialogSession {
                 if let Some(clock) = self.game_clock {
                     runner.set_game_clock(clock);
                 }
+                runner.set_casting_time_readout(self.casting_time.clone());
                 if let Some(strings) = &start_strings {
                     runner.apply_pending_str(strings);
                 }
@@ -1211,6 +1215,11 @@ impl DialogSession {
     /// The logged-in character the dialog markers name.
     pub fn player(&self) -> &DialogPlayer {
         &self.player
+    }
+
+    /// Install the host's Casting Time readout for every later event VM.
+    pub fn set_casting_time_readout(&mut self, readout: ffxi_event::CastingTimeReadout) {
+        self.casting_time = readout;
     }
 
     /// Sync the client game clock from the zone-in `GameTime`.

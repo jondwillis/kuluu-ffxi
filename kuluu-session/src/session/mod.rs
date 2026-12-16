@@ -399,6 +399,11 @@ pub struct Config {
     pub event_end: EventEndPolicy,
 
     pub dat_root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
+
+    /// The Casting Time pane readout that event scripts read (0xB4 case 9).
+    /// The host's gauge publishes into it; a host without a gauge keeps the
+    /// default, which reads as a closed pane.
+    pub casting_time: ffxi_event::CastingTimeReadout,
 }
 
 /// Who may send the 0x05B that ends a server event the client has not ended.
@@ -761,6 +766,7 @@ async fn run_map_session(
         zoneline_spawn_fallback: spawn_fallback,
         blue_magic_receipts,
         vana_clock,
+        casting_time: cfg.casting_time.clone(),
     };
     let self_login_received = drain_zone_flood(
         map,

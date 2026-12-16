@@ -31,9 +31,18 @@ impl Plugin for PreparationGaugePlugin {
                 )
                     .chain(),
             )
-            .add_systems(Update, apply_inputs.in_set(PreparationGaugeSet::Apply));
+            .add_systems(Update, apply_inputs.in_set(PreparationGaugeSet::Apply))
+            .add_systems(
+                Update,
+                publish_event_readout.in_set(PreparationGaugeSet::Present),
+            );
     }
 }
+
+/// The session's Casting Time readout for event scripts. The host inserts it
+/// with the session; the gauge publishes into it after each application.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct EventCastingTimeReadout(pub ffxi_event::CastingTimeReadout);
 
 /// Authoritative session generation; absence disables the consumer and clears its state.
 /// Providers must use a fresh generation after reconnecting or zoning.
@@ -111,6 +120,14 @@ impl PreparationGauge {
         self.sample
     }
 
+    /// The open pane's remaining units, truncated, or `None` when no action
+    /// holds the pane. Event opcode 0xB4 case 9 reads this value
+    /// (docs/event-casting-gauge-observations.json).
+    pub fn remaining_units(&self) -> Option<u32> {
+        self.sample.action?;
+        Some(self.sample.remaining.max(0.0).trunc() as u32)
+    }
+
     fn reconcile_scope(&mut self, scope: Option<u64>) {
         if self.scope != scope {
             *self = Self { scope, ..default() };
@@ -166,6 +183,15 @@ fn apply_inputs(
     gauge.reconcile_scope(scope.0);
     for input in inputs.read() {
         gauge.apply(*input);
+    }
+}
+
+fn publish_event_readout(
+    gauge: Res<PreparationGauge>,
+    readout: Option<Res<EventCastingTimeReadout>>,
+) {
+    if let Some(readout) = readout {
+        readout.0.publish(gauge.remaining_units());
     }
 }
 

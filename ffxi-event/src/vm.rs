@@ -697,6 +697,8 @@ const WORK_LOCAL_LEN: usize = 80;
 const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 const WORK_ZONE_BASE: u32 = 4096;
+/// [`OP_WINDOW`] case 9: read the Casting Time pane's remaining units.
+const CASTING_TIME_READ: u8 = 0x09;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -1045,6 +1047,9 @@ pub struct EventVm {
     game_clock: Option<ClientGameClock>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
+    /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
+    /// a host that never installs it, where case 9 writes 0 as for a closed pane.
+    casting_time: Option<crate::CastingTimeReadout>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
     /// (research/XiEvents/OpCodes/0x0082.md): every RID chunk of the event
     /// zone's resource DAT (ffxi-dat zone_interaction). The host loads it once
@@ -1406,6 +1411,7 @@ impl EventVm {
             weather_forecast: None,
             game_clock: None,
             event_data_entry_67: None,
+            casting_time: None,
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
             dat_root: None,
@@ -1766,6 +1772,14 @@ impl EventVm {
     pub fn set_event_data_entry_67(&mut self, value: Option<u32>) {
         self.event_data_entry_67 = value;
         let mut land = |child: &mut EventVm| child.set_event_data_entry_67(value);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the Casting Time pane readout that [`OP_WINDOW`] case 9 reads.
+    /// Child VMs read the same handle.
+    pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
+        self.casting_time = Some(readout.clone());
+        let mut land = |child: &mut EventVm| child.set_casting_time_readout(readout.clone());
         self.for_each_child_vm(&mut land);
     }
 
@@ -4188,6 +4202,17 @@ impl EventVm {
                                 0
                             };
                             self.setworkstr(2, self.event_strings()[idx]);
+                        }
+                        // [`OP_WINDOW`] case 9: the Casting Time pane's
+                        // remaining units go to the +2 destination, or 0
+                        // when the pane is closed, whatever kind opened it.
+                        (OP_WINDOW, CASTING_TIME_READ) => {
+                            let units = self
+                                .casting_time
+                                .as_ref()
+                                .and_then(crate::CastingTimeReadout::remaining)
+                                .unwrap_or(0);
+                            self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
                         }
                         (OP_WINDOW, EVENT_STRING_WRITE) => {
                             let slot = usize::try_from(self.getworkofs(4, 0))
@@ -10765,6 +10790,36 @@ mod tests {
             assert_eq!(e.exec_pointer(), 3);
             assert!(e.take_cues().is_empty());
             assert_eq!(e.actor_state.lock().unwrap().work_local[2], expected);
+        }
+    }
+
+    /// 0xB4 case 9 writes the open pane's remaining units to a WorkLocal or
+    /// Work_Zone destination, and 0 when the pane is closed or not installed.
+    #[test]
+    fn window_case_9_reads_casting_time_remaining() {
+        let readout = crate::CastingTimeReadout::default();
+        // (installed, published, destination operand, expected)
+        for (installed, published, dest, expected) in [
+            (false, None, [0x03, 0x00], 0u32),
+            (true, None, [0x03, 0x00], 0),
+            (true, Some(437), [0x03, 0x00], 437),
+            (true, Some(437), [0x05, 0x10], 437),
+        ] {
+            readout.publish(published);
+            let mut e = vm(vec![OP_WINDOW, 0x09, dest[0], dest[1], OP_END], vec![]);
+            e.actor_state.lock().unwrap().work_local[3] = 99;
+            e.work_zone.lock().unwrap()[5] = 99;
+            if installed {
+                e.set_casting_time_readout(readout.clone());
+            }
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.exec_pointer(), 4);
+            let written = if dest[1] == 0x10 {
+                e.work_zone.lock().unwrap()[5]
+            } else {
+                e.actor_state.lock().unwrap().work_local[3]
+            };
+            assert_eq!(written, expected, "installed {installed}, {published:?}");
         }
     }
 

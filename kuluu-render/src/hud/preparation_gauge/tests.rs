@@ -308,3 +308,21 @@ fn matches_all_twenty_eight_transcribed_positive_potion_percentages() {
     }
     assert_eq!(matched, 28);
 }
+
+#[test]
+fn remaining_units_truncate_while_open_and_clear_on_removal() {
+    let mut gauge = gauge();
+    assert_eq!(gauge.remaining_units(), None);
+    apply(&mut gauge, begin(1, 600));
+    assert_eq!(gauge.remaining_units(), Some(600));
+    apply(
+        &mut gauge,
+        PreparationEvent::Step {
+            ordinal: 1,
+            factor: 163,
+        },
+    );
+    assert_eq!(gauge.remaining_units(), Some(437));
+    apply(&mut gauge, PreparationEvent::End { action: 1 });
+    assert_eq!(gauge.remaining_units(), None);
+}

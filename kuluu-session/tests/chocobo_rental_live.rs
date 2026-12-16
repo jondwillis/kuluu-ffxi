@@ -337,6 +337,7 @@ async fn chocobo_rental_npc_completes_server_handoff() {
         playonline_session: None,
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
+        casting_time: Default::default(),
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);

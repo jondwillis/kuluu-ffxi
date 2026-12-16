@@ -444,6 +444,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
                 playonline_session,
 
                 event_end: session::EventEndPolicy::Immediate,
+                casting_time: Default::default(),
                 dat_root: dat_root.clone(),
             };
             let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(64);

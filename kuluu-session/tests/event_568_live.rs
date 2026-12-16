@@ -218,6 +218,7 @@ async fn event_568_full_playback_against_live_lsb() {
         playonline_session: None,
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
+        casting_time: Default::default(),
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);

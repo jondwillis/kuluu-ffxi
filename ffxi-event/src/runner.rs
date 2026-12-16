@@ -373,6 +373,12 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Install the Casting Time pane readout; see
+    /// [`EventVm::set_casting_time_readout`].
+    pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
+        self.vm.set_casting_time_readout(readout);
+    }
+
     /// Install the install's DAT root the VM resolves motion DATs against to
     /// read authored routine lengths; see [`EventVm::set_dat_root`]. The
     /// session shares its `Arc<DatRoot>` across every runner it drives so the

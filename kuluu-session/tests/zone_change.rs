@@ -64,6 +64,7 @@ async fn zone_change_reconnects_with_rotated_key() {
         playonline_session: None,
         dat_root: None,
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
+        casting_time: Default::default(),
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);
