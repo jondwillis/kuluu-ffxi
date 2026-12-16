@@ -501,14 +501,15 @@ pub enum EventCue {
         flag: EventActorFlag,
         set: bool,
     },
-    /// 0x34 map load: show the event's own scene map in place of the zone.
-    /// `map` is the map number the operand reads, usually through a
-    /// reference: a zone id, or 744 for the roster map. Zone 80 event 175
-    /// reads 230 and draws the Southern San d'Oria inn
+    /// 0x34 or 0x35 map load, on the third pass of its handoff: start the
+    /// scene that `map` selects. `map` is the value operand slot 1 reads,
+    /// usually through a reference: a zone id, or 744 for the roster map.
+    /// Zone 80 event 175 reads 230 and draws the Southern San d'Oria inn
     /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// Both opcodes start a scene in the same way. The observed events end
+    /// with a 0x35 that selects their own zone, which brings the zone map back
+    /// (docs/mapload-live-provider-observations-20261215.json).
     SceneMapLoad { map: u16 },
-    /// 0x35 map load keeping state: reload the zone map the event replaced.
-    SceneMapRestore,
     /// 0x75 case 0: open the sub-area interior `sub_area`, read from the
     /// operand at +2. Zone 80 event 175 opens interior 329 of map 230, and
     /// the reference then reads that interior's DAT (file 429).

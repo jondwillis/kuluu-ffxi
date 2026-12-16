@@ -875,6 +875,11 @@ impl EventVm {
             } else if let Some(record) = queue.record_mut(key) {
                 record.body = Some(body);
             }
+            drop(queue);
+            // The task that raised the abort keeps its record; later actors wait for the next pass.
+            if self.actor_pass_aborted() {
+                break;
+            }
         }
         surfaced.unwrap_or_else(|| {
             if scheduler
@@ -2429,3 +2434,6 @@ mod deferred_opcode_tests;
 
 #[cfg(test)]
 mod request_slot_tests;
+
+#[cfg(test)]
+mod map_load_tests;
