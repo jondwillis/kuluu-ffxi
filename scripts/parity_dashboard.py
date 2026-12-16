@@ -115,6 +115,8 @@ def flow_data():
     """Return the flow report for the last FLOW_DAYS days, or None when it cannot be built; the rest still renders."""
     try:
         since = (datetime.date.today() - datetime.timedelta(days=FLOW_DAYS)).isoformat()
+        for failure in flow_report.sync_peers():
+            print(f'peer flow data not copied: {failure}', file=sys.stderr)
         return flow_report.collect(since)
     except Exception as error:
         print(f'flow section left out: {type(error).__name__}: {error}', file=sys.stderr)

@@ -581,5 +581,20 @@ class Probe(unittest.TestCase):
         self.assertEqual(len(state['probes']), 1)
 
 
+
+class PeerDataTest(unittest.TestCase):
+    def test_flags_of_an_earlier_day_are_left_out(self):
+        now = flow_report.datetime(2027, 1, 15, 12).timestamp()  # local noon, so ten minutes earlier is the same day
+        hosts = {'a': {'updated': now - 600, 'flags': [{'key': 'fresh'}]},
+                 'b': {'updated': now - 3 * 86400, 'flags': [{'key': 'old'}]}}
+        self.assertEqual([item['key'] for item in flow_report.current_flags(hosts, now)], ['fresh'])
+
+    def test_peer_dirs_include_ssh_copies(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            (Path(scratch) / 'peers' / 'mini').mkdir(parents=True)
+            with mock.patch.dict('os.environ', {'KULUU_FLOW_DIR': scratch, 'KULUU_FLOW_PEERS': ''}):
+                self.assertEqual(flow_report.peer_dirs(), [Path(scratch) / 'peers' / 'mini'])
+                self.assertEqual(flow_report.sync_peers(), [])
+
 if __name__ == '__main__':
     unittest.main()
