@@ -3841,7 +3841,7 @@ fn session_with_zone_scoped_interactions() -> SessionState {
             ..Default::default()
         },
     });
-    s.apply_event(&AgentEvent::OwnPetSynced { targid: Some(17) });
+    s.apply_event(&own_pet_sync(17));
     s.apply_event(&AgentEvent::EntityMasterSet {
         act_index: 0x0111,
         master_act_index: Some(0x0400),
@@ -3938,9 +3938,7 @@ fn retired_pet_index_does_not_transfer_ownership_to_a_new_entity() {
         entity: pet,
         pos_present: true,
     });
-    s.apply_event(&AgentEvent::OwnPetSynced {
-        targid: Some(0x0111),
-    });
+    s.apply_event(&own_pet_sync(0x0111));
     s.apply_event(&AgentEvent::EntityMasterSet {
         act_index: 0x0111,
         master_act_index: Some(0x0400),
@@ -3961,9 +3959,7 @@ fn retired_pet_index_does_not_transfer_ownership_to_a_new_entity() {
 #[test]
 fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
     let mut s = SessionState::default();
-    s.apply_event(&AgentEvent::OwnPetSynced {
-        targid: Some(0x0111),
-    });
+    s.apply_event(&own_pet_sync(0x0111));
     let clear = AgentEvent::EntityMasterSet {
         act_index: 0x0111,
         master_act_index: None,
@@ -3979,9 +3975,7 @@ fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
 #[test]
 fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
     let mut s = SessionState::default();
-    s.apply_event(&AgentEvent::OwnPetSynced {
-        targid: Some(0x0111),
-    });
+    s.apply_event(&own_pet_sync(0x0111));
     s.apply_event(&AgentEvent::EntityMasterSet {
         act_index: 0x0111,
         master_act_index: Some(0x0400),
@@ -4006,6 +4000,68 @@ fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
     assert_eq!(s.entity_masters[&0x0111], 0x0400);
 }
 
+/// A 0x068 up form for the own pet at `act_index`.
+fn own_pet_sync(act_index: u16) -> AgentEvent {
+    AgentEvent::OwnPetSynced {
+        pet: Some(kuluu_snapshot::PetState {
+            act_index,
+            name: Some("Wyvern".into()),
+            hp_pct: 100,
+            mp_pct: 0,
+            tp: 0,
+        }),
+    }
+}
+
+/// The pet entity leaving update range keeps the 0x068 pet state; the
+/// despawn form, a zone change and a disconnect end it.
+#[test]
+fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Wyvern"), EntityKind::Pet);
+    pet.act_index = 0x0711;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    assert!(s.apply_event(&own_pet_sync(0x0711)));
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    let mut hurt = own_pet_sync(0x0711);
+    if let AgentEvent::OwnPetSynced { pet: Some(p) } = &mut hurt {
+        p.name = None;
+        p.hp_pct = 40;
+    }
+    assert!(s.apply_event(&hurt));
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert!(snapshot.entities.is_empty());
+    let own = snapshot.own_pet.expect("pet state outlives the entity");
+    assert_eq!((own.act_index, own.hp_pct), (0x0711, 40));
+    assert_eq!(
+        own.name.as_deref(),
+        Some("Wyvern"),
+        "a nameless sync keeps the name"
+    );
+
+    assert!(s.apply_event(&AgentEvent::OwnPetSynced { pet: None }));
+    assert_eq!(s.own_pet, None);
+    assert_eq!(s.self_pet_targid, None);
+
+    s.apply_event(&own_pet_sync(0x0711));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.own_pet, None);
+
+    s.apply_event(&own_pet_sync(0x0711));
+    assert!(s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(s.own_pet, None);
+}
+
 /// After zoning, the pet returns only through a fresh owner sync.
 #[test]
 fn pet_index_returns_with_the_next_owner_sync() {
@@ -4017,7 +4073,7 @@ fn pet_index_returns_with_the_next_owner_sync() {
         mog_zone_flag: false,
     });
     assert!(s.self_pet_targid.is_none());
-    assert!(s.apply_event(&AgentEvent::OwnPetSynced { targid: Some(23) }));
+    assert!(s.apply_event(&own_pet_sync(23)));
     assert_eq!(s.self_pet_targid, Some(23));
 }
 

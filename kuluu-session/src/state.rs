@@ -517,6 +517,10 @@ pub struct SessionState {
     #[serde(default)]
     pub self_vitals_ready: bool,
     pub self_pet_targid: Option<u16>,
+    /// The own pet's 0x068 state. It stays while the pet entity is outside
+    /// update range and clears on the despawn form, a zone change or logout.
+    #[serde(default)]
+    pub own_pet: Option<kuluu_snapshot::PetState>,
     /// Zone-scoped master act index by pet act index, reconciled from entity ownership receipts.
     #[serde(default)]
     pub entity_masters: std::collections::BTreeMap<u16, u16>,
@@ -2304,6 +2308,7 @@ impl SessionState {
             || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
+            || self.own_pet.is_some()
             || !self.entity_masters.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
@@ -2318,6 +2323,7 @@ impl SessionState {
         self.player_search = PlayerSearch::Idle;
         self.shop = None;
         self.self_pet_targid = None;
+        self.own_pet = None;
         self.entity_masters.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
@@ -2805,12 +2811,12 @@ pub enum AgentEvent {
 
     /// 0x068 PetSync is sent to the pet's owner only, so every one we receive
     /// describes our own pet: `Some` is the up variant carrying the pet's
-    /// targid, `None` the despawn shape. The server redirects PET-flagged
-    /// actions at this pet (vendor/server/src/map/ai/helpers/targetfind.cpp
+    /// targid, name and vitals, `None` the despawn shape. The server redirects
+    /// PET-flagged actions at this pet (vendor/server/src/map/ai/helpers/targetfind.cpp
     /// CTargetFind::getValidTarget TARGET_PET).
     OwnPetSynced {
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        targid: Option<u16>,
+        pet: Option<kuluu_snapshot::PetState>,
     },
 
     /// 0x067 names the master of a pet or charmed monster; `None` when the
