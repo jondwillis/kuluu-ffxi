@@ -2228,6 +2228,15 @@
    "evidence": "docs/combat-rdm4-spell-ws-aggro-paired-e684-w30-20261215.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 832280d7e989 (76bda5027), implement-e684-w30 2026-12-15 local slot 0",
    "reason": "Both: 'defeats the Wild Rabbit.' (36), 'gains 120 experience points.' (131), 'attains level 5!' (121), same order. Kuluu also prints Records of Eminence lines for its own objective (kuluu-next-0x8c.5).",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "/ws after a server-side engage (GM player:engage), main-hand sword, TP 1000, mob in front: 'uses Fast Blade'; out of battle refusal",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.75",
+   "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json A-kuluu-ws-battle-state (stored reference half); Kuluu main 543e690d5 debug build, implement-8a5d-w2 2026-12-16 local slot 0, char Shadenative, frames build/implement-8a5d-w2/eng and off",
+   "reason": "Before engage '/ws \"Fast Blade\" <t>' prints 'You can only use that command during battle.'. After GM player:engage Kuluu sends it and prints 'Shadenative readies Fast Blade.' then 'Shadenative uses Fast Blade.' plus damage, as the reference accepts /ws after a server engage. After /attackoff the refusal prints again.",
+   "identity": "november"
   }
  ]
 }
