@@ -603,6 +603,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     ));
     app.add_plugins((
         crate::macro_store::MacroStorePlugin,
+        crate::equip_set_store::EquipmentSetStorePlugin,
         kuluu_render::hud::macro_bar::MacroBarPlugin,
         kuluu_render::hud::macro_editor::MacroEditorPlugin,
     ));
@@ -668,6 +669,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
+        text_input::EquipmentSetPlugin,
     ));
     app.add_plugins(
         text_input::provider_menu::NativeCommandMenuPlugins

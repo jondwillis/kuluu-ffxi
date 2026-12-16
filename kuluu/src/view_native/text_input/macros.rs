@@ -99,20 +99,17 @@ impl Plugin for MacroEditingPlugin {
     }
 }
 
-/// The book and set lists and their Options, whose confirm this plugin owns.
+/// The book list and its Options, whose confirm this plugin owns.
 fn owns_macro_list(kind: MenuKind) -> bool {
     matches!(
         kind,
-        MenuKind::MacroBooks { .. }
-            | MenuKind::EquipSets { .. }
-            | MenuKind::MacroBookOptions { .. }
-            | MenuKind::EquipSetOptions { .. }
+        MenuKind::MacroBooks { .. } | MenuKind::MacroBookOptions { .. }
     )
 }
 
-/// Confirm on the macro book and set lists, by key or by a row click. A
-/// book or set row opens its Options; Book Options Confirm replaces Options
-/// with the editor grid, so Escape returns to the book list. Other Options rows and every Equip. Set option stay
+/// Confirm on the macro book list, by key or by a row click. A book row
+/// opens its Options; Book Options Confirm replaces Options with the editor
+/// grid, so Escape returns to the book list. Other Book Options rows stay
 /// unavailable (kuluu-next-awa).
 fn macro_list_confirm_system(
     mut events: KeyEventStreams,
@@ -159,16 +156,13 @@ fn confirm_macro_list(stack: &mut MenuStack, dynamic: &kuluu_render::hud::menu::
         MenuKind::MacroBooks { page } => stack.push(MenuKind::MacroBookOptions {
             book: list_index(page, cursor),
         }),
-        MenuKind::EquipSets { page } => stack.push(MenuKind::EquipSetOptions {
-            set: list_index(page, cursor),
-        }),
         MenuKind::MacroBookOptions { book } if cursor == 0 => {
             if let Some(level) = stack.current_mut() {
                 level.kind = MenuKind::MacroEditor { book, set: 0 };
                 level.cursor = 0;
             }
         }
-        MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. } => {
+        MenuKind::MacroBookOptions { .. } => {
             let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
             kuluu_session::unimplemented::note(label);
         }
@@ -926,19 +920,6 @@ mod tests {
     }
 
     /// A row click on a set list confirms that row, as Enter does.
-    #[test]
-    fn a_row_click_opens_that_sets_options() {
-        let mut app = list_app(MenuKind::EquipSets { page: 0 });
-        app.world_mut()
-            .resource_mut::<Messages<kuluu_render::hud::menu::MenuRowActivated>>()
-            .write(kuluu_render::hud::menu::MenuRowActivated {
-                slot: 3,
-                provider: None,
-            });
-        app.update();
-        assert_eq!(top(&app), (MenuKind::EquipSetOptions { set: 3 }, 0));
-    }
-
     fn composed(group: bevy::app::PluginGroupBuilder) -> App {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
@@ -977,6 +958,23 @@ mod tests {
             .world()
             .get_resource::<MenuConfirmOwners>()
             .is_some_and(|owners| owners.owns(MenuKind::MacroBooks { page: 0 })));
+    }
+
+    /// Without the equipment set plugin, Macros > Edit Macro still opens a
+    /// book's Options and its editor, and no set level gains an owner.
+    #[test]
+    fn edit_macro_works_without_the_equipment_set_plugin() {
+        let mut app = composed(MacroPlugins.build());
+        assert!(!has_system(&mut app, "equip_set_input_system"));
+        assert!(!app
+            .world()
+            .resource::<MenuConfirmOwners>()
+            .owns(MenuKind::EquipSets { page: 0 }));
+        let mut app = list_app(MenuKind::MacroBooks { page: 0 });
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBookOptions { book: 0 }, 0));
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 0, set: 0 }, 0));
     }
 
     fn grid_app(cursor: usize) -> App {

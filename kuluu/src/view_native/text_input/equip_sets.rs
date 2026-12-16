@@ -1,0 +1,607 @@
+//! Keys for Macros > Edit Equip. Set: the set list, its Options, the Yes/No
+//! questions, the slot grid and the item list.
+//! Escape and the list and Options cursors stay with the generic menu keys.
+
+use super::*;
+
+use ffxi_dat::item_dat::ItemTable;
+
+use kuluu_render::hud::equip_set::{
+    apply_plan, default_name, piece_rows, EquipSet, EquipSetAsk, EquipmentSets, NAME_MAX,
+};
+use kuluu_render::hud::macro_menu::list_index;
+
+/// Options rows, in the order the reference lists them.
+const EDIT: usize = 0;
+const CHANGE_NAME: usize = 1;
+const COPY: usize = 2;
+const PASTE: usize = 3;
+const DELETE: usize = 4;
+const USE_CURRENT: usize = 5;
+const EQUIP: usize = 6;
+
+/// The equipment set editor: the sets, their store-facing resource and its keys.
+pub struct EquipmentSetPlugin;
+
+impl Plugin for EquipmentSetPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<EquipmentSets>()
+            .init_resource::<MenuConfirmOwners>()
+            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
+            .add_systems(
+                Update,
+                (equip_set_input_system, forget_closed_editor)
+                    .chain()
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
+        app.world_mut()
+            .resource_mut::<MenuConfirmOwners>()
+            .register(owns_equip_sets);
+    }
+}
+
+fn owns_equip_sets(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::EquipSets { .. }
+            | MenuKind::EquipSetOptions { .. }
+            | MenuKind::EquipSetEdit { .. }
+            | MenuKind::EquipSetPiece { .. }
+            | MenuKind::EquipSetConfirm { .. }
+    )
+}
+
+/// What one key did, for the caller to claim it.
+#[derive(Debug, PartialEq, Eq)]
+enum Handled {
+    Claimed,
+    Passed,
+}
+
+/// The sets and the session an option changes.
+#[derive(SystemParam)]
+struct SetSession<'w> {
+    sets: ResMut<'w, EquipmentSets>,
+    scene_state: ResMut<'w, SceneState>,
+    cmd_tx: Option<Res<'w, CommandTx>>,
+    item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
+    item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
+}
+
+/// How a set is worn: the equip command sink and the item names for the
+/// not-found lines.
+pub(super) struct Wear<'a> {
+    pub send: &'a dyn Fn(AgentCommand),
+    pub items: Option<&'a ItemTable>,
+}
+
+fn equip_set_input_system(
+    mut events: KeyEventStreams,
+    mut clicks: MessageReader<kuluu_render::hud::menu::MenuRowActivated>,
+    bindings: Res<Bindings>,
+    mut mode: ResMut<InputMode>,
+    mut claims: ResMut<WorldKeyClaims>,
+    session: SetSession,
+) {
+    let SetSession {
+        mut sets,
+        mut scene_state,
+        cmd_tx,
+        mut item_icons,
+        item_root,
+    } = session;
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    let send = |command: AgentCommand| {
+        if let Some(tx) = cmd_tx.as_deref() {
+            let _ = tx.0.try_send(command);
+        }
+    };
+    let items = match (item_icons.as_deref_mut(), item_root.as_deref()) {
+        (Some(icons), Some(root)) if !keys.is_empty() || !clicked.is_empty() => icons.table(root),
+        _ => None,
+    };
+    let send = Wear {
+        send: &send,
+        items: items.as_deref(),
+    };
+    for key in keys {
+        if !stack.current().is_some_and(|l| owns_equip_sets(l.kind)) {
+            break;
+        }
+        let handled = equip_set_key(&key, &bindings, stack, &mut sets, &mut scene_state, &send);
+        if handled == Handled::Claimed {
+            claims.claim(&key);
+        }
+    }
+    for slot in clicked {
+        let Some(level) = stack.current_mut().filter(|l| owns_equip_sets(l.kind)) else {
+            continue;
+        };
+        level.cursor = slot;
+        confirm(stack, &mut sets, &mut scene_state, &send);
+    }
+}
+
+/// The clipboard and a name edit last while the set list is open.
+fn forget_closed_editor(mode: Res<InputMode>, mut sets: ResMut<EquipmentSets>) {
+    let open = matches!(&*mode, InputMode::Menu(stack)
+        if stack.levels.iter().any(|l| matches!(l.kind, MenuKind::EquipSets { .. })));
+    if !open && (sets.clipboard.is_some() || sets.naming.is_some()) {
+        sets.clipboard = None;
+        sets.naming = None;
+    }
+}
+
+fn equip_set_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    scene_state: &mut SceneState,
+    send: &Wear,
+) -> Handled {
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return Handled::Passed;
+    };
+    if sets.naming.is_some() && matches!(kind, MenuKind::EquipSets { .. }) {
+        name_key(key, bindings, sets);
+        return Handled::Claimed;
+    }
+    let confirm_key = bindings.matches_logical(Action::NavConfirm, key);
+    let (dx, dy) = nav_step(key, bindings);
+    match kind {
+        MenuKind::EquipSets { .. } | MenuKind::EquipSetOptions { .. } if confirm_key => {
+            confirm(stack, sets, scene_state, send);
+            Handled::Claimed
+        }
+        MenuKind::EquipSetConfirm { .. } if dx != 0 || dy != 0 => {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = 1 - level.cursor.min(1);
+            }
+            Handled::Claimed
+        }
+        MenuKind::EquipSetEdit { .. } if dx != 0 || dy != 0 => {
+            let slot = u8::try_from(cursor).unwrap_or(0);
+            if let Some(level) = stack.current_mut() {
+                level.cursor =
+                    usize::from(kuluu_render::hud::equipment_screen::grid_move(slot, dx, dy));
+            }
+            Handled::Claimed
+        }
+        MenuKind::EquipSetPiece { slot, .. } if dy != 0 => {
+            let rows = piece_rows(&scene_state.snapshot, slot).len().max(1);
+            if let Some(level) = stack.current_mut() {
+                level.cursor =
+                    (level.cursor as i64 + i64::from(dy)).rem_euclid(rows as i64) as usize;
+            }
+            Handled::Claimed
+        }
+        MenuKind::EquipSetConfirm { .. }
+        | MenuKind::EquipSetEdit { .. }
+        | MenuKind::EquipSetPiece { .. }
+            if confirm_key =>
+        {
+            confirm(stack, sets, scene_state, send);
+            Handled::Claimed
+        }
+        _ => Handled::Passed,
+    }
+}
+
+fn nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
+    if bindings.matches_logical(Action::NavUp, key) {
+        (0, -1)
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        (0, 1)
+    } else if bindings.matches_logical(Action::NavLeft, key) {
+        (-1, 0)
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        (1, 0)
+    } else {
+        (0, 0)
+    }
+}
+
+/// Typing into a set row, after its old name as the reference showed it.
+/// Enter keeps the text, or the numbered name when it is empty; Escape keeps
+/// the old name (unobserved).
+fn name_key(key: &Key, bindings: &Bindings, sets: &mut EquipmentSets) {
+    let Some((set, mut text)) = sets.naming.take() else {
+        return;
+    };
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
+        let name = if text.is_empty() {
+            default_name(usize::from(set))
+        } else {
+            text
+        };
+        sets.rename(set, name);
+        return;
+    }
+    if bindings.matches_logical_outside_text(Action::NavCancel, key) {
+        return;
+    }
+    match key {
+        Key::Backspace => {
+            text.pop();
+        }
+        Key::Space if text.len() < NAME_MAX => text.push(' '),
+        Key::Character(s) => {
+            for c in s.chars().filter(|c| c.is_ascii_graphic() || *c == ' ') {
+                if text.len() < NAME_MAX {
+                    text.push(c);
+                }
+            }
+        }
+        _ => {}
+    }
+    sets.naming = Some((set, text));
+}
+
+/// Enter on the top level, or a click on one of its rows.
+fn confirm(
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    scene_state: &mut SceneState,
+    send: &Wear,
+) {
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return;
+    };
+    match kind {
+        MenuKind::EquipSets { page } => {
+            let set = list_index(page, cursor);
+            if sets.naming.as_ref().is_some_and(|(s, _)| *s == set) {
+                return;
+            }
+            sets.naming = None;
+            stack.push(MenuKind::EquipSetOptions { set });
+        }
+        MenuKind::EquipSetOptions { set } => option(stack, sets, scene_state, send, set, cursor),
+        MenuKind::EquipSetConfirm { set, ask } => {
+            stack.pop();
+            if cursor == 0 {
+                answer_yes(sets, scene_state, set, ask);
+            }
+        }
+        MenuKind::EquipSetEdit { set } => {
+            let slot = u8::try_from(cursor).unwrap_or(0);
+            stack.push(MenuKind::EquipSetPiece { set, slot });
+        }
+        MenuKind::EquipSetPiece { set, slot } => {
+            if let Some(row) = piece_rows(&scene_state.snapshot, slot).get(cursor) {
+                sets.set_piece(set, usize::from(slot), row.piece);
+            }
+            stack.pop();
+        }
+        _ => {}
+    }
+}
+
+fn option(
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    scene_state: &mut SceneState,
+    send: &Wear,
+    set: u8,
+    row: usize,
+) {
+    let ask = |stack: &mut MenuStack, ask: EquipSetAsk| {
+        stack.pop();
+        stack.push(MenuKind::EquipSetConfirm { set, ask });
+        if let Some(level) = stack.current_mut() {
+            level.cursor = 1;
+        }
+    };
+    match row {
+        EDIT => {
+            if let Some(level) = stack.current_mut() {
+                level.kind = MenuKind::EquipSetEdit { set };
+                level.cursor = 0;
+            }
+        }
+        CHANGE_NAME => {
+            stack.pop();
+            let name = sets.get(set).map(|s| s.name.clone()).unwrap_or_default();
+            sets.naming = Some((set, name));
+        }
+        COPY => {
+            sets.clipboard = sets.get(set).cloned();
+            stack.pop();
+        }
+        PASTE if sets.clipboard.is_some() => ask(stack, EquipSetAsk::Paste),
+        PASTE => {}
+        DELETE => ask(stack, EquipSetAsk::Delete),
+        USE_CURRENT => ask(stack, EquipSetAsk::UseCurrent),
+        EQUIP => {
+            if let Some(chosen) = sets.get(set) {
+                equip_set(chosen, set, scene_state, send, true);
+            }
+            stack.pop();
+        }
+        // Style Lock: an empty set returns to the list. A filled set needs
+        // the 0x053 set command, which the session does not send yet.
+        _ => {
+            stack.pop();
+        }
+    }
+}
+
+fn answer_yes(sets: &mut EquipmentSets, scene_state: &SceneState, set: u8, ask: EquipSetAsk) {
+    match ask {
+        EquipSetAsk::Paste => {
+            sets.paste(set);
+        }
+        EquipSetAsk::Delete => sets.delete(set),
+        EquipSetAsk::UseCurrent => {
+            let name = sets.get(set).map(|s| s.name.clone()).unwrap_or_default();
+            sets.store(set, EquipSet::from_worn(name, &scene_state.snapshot));
+        }
+    }
+}
+
+/// Wear a stored set: one equip change per slot it changes. With `echo` it
+/// names each item it did not find, then prints the reference's notice.
+/// The reference sends the whole set as one 0x051 packet; the session has
+/// only the per-slot 0x050 change, which the server applies the same way.
+/// `/equipset N` calls this with `echo` only when the line asks for it.
+pub(super) fn equip_set(
+    chosen: &EquipSet,
+    set: u8,
+    scene_state: &mut SceneState,
+    send: &Wear,
+    echo: bool,
+) {
+    let plan = apply_plan(chosen, &scene_state.snapshot);
+    for entry in &plan.entries {
+        (send.send)(AgentCommand::Equip {
+            container: entry.container,
+            container_index: entry.index,
+            equip_slot: entry.equip_slot,
+        });
+    }
+    if echo {
+        for &item_no in &plan.missing {
+            let name = send
+                .items
+                .and_then(|t| t.lookup(item_no))
+                .map(|item| item.log_name)
+                .filter(|name| !name.is_empty())
+                .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_owned))
+                .unwrap_or_else(|| format!("item {item_no}"));
+            scene_state.push_local_toast(not_found_line(name));
+        }
+        let notice = format!("Set #{} equipped.", u16::from(set) + 1);
+        scene_state.push_local_toast(game_line(202, notice));
+    }
+}
+
+/// "Unable to find the <item>." with the item name highlighted.
+fn not_found_line(name: String) -> kuluu_snapshot::ChatLine {
+    use kuluu_snapshot::{ChatSpan, ChatSpanKind};
+    let spans = vec![
+        ChatSpan {
+            text: "Unable to find the ".into(),
+            kind: ChatSpanKind::Text,
+        },
+        ChatSpan {
+            text: name,
+            kind: ChatSpanKind::Item,
+        },
+        ChatSpan {
+            text: ".".into(),
+            kind: ChatSpanKind::Text,
+        },
+    ];
+    let mut line = game_line(123, spans.iter().map(|s| s.text.as_str()).collect());
+    line.spans = spans;
+    line
+}
+
+fn game_line(log_mode: u8, text: String) -> kuluu_snapshot::ChatLine {
+    kuluu_snapshot::ChatLine {
+        channel: kuluu_snapshot::ChatChannel::GameMessage {
+            log_mode: Some(log_mode),
+        },
+        text,
+        ..Default::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::equip_set::SetPiece;
+
+    fn app_at(kind: MenuKind) -> App {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(32);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(WorldKeyClaims::default());
+        app.init_resource::<kuluu_render::hud::menu::DynamicMenu>();
+        app.add_message::<kuluu_render::hud::menu::MenuRowActivated>();
+        app.insert_resource(EquipmentSets::for_char(1));
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Macros);
+        stack.push(MenuKind::EquipSets { page: 0 });
+        if kind != (MenuKind::EquipSets { page: 0 }) {
+            stack.push(kind);
+        }
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_systems(
+            Update,
+            (equip_set_input_system, forget_closed_editor)
+                .chain()
+                .before(text_input_system),
+        );
+        app
+    }
+
+    fn tap(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: KeyCode::Enter,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn top(app: &App) -> (MenuKind, usize) {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().map(|l| (l.kind, l.cursor)).unwrap(),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    fn sets(app: &App) -> &EquipmentSets {
+        app.world().resource::<EquipmentSets>()
+    }
+
+    fn options_row(app: &mut App, row: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = row;
+        }
+    }
+
+    #[test]
+    fn a_set_row_opens_its_options_and_edit_opens_the_grid() {
+        let mut app = app_at(MenuKind::EquipSets { page: 0 });
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 2;
+        }
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::EquipSetOptions { set: 2 }, 0));
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::EquipSetEdit { set: 2 }, 0));
+        tap(&mut app, Key::ArrowRight);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::EquipSetPiece { set: 2, slot: 1 }, 0));
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::EquipSetEdit { set: 2 }, 1));
+        assert_eq!(sets(&app).get(2).unwrap().pieces[1], SetPiece::Remove);
+    }
+
+    #[test]
+    fn delete_asks_with_the_cursor_on_no() {
+        let mut app = app_at(MenuKind::EquipSetOptions { set: 0 });
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .set_piece(0, 4, SetPiece::Remove);
+        options_row(&mut app, DELETE);
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            top(&app),
+            (
+                MenuKind::EquipSetConfirm {
+                    set: 0,
+                    ask: EquipSetAsk::Delete
+                },
+                1
+            )
+        );
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        assert!(!sets(&app).get(0).unwrap().is_empty());
+        options_row(&mut app, 0);
+        tap(&mut app, Key::Enter);
+        options_row(&mut app, DELETE);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::ArrowLeft);
+        tap(&mut app, Key::Enter);
+        assert!(sets(&app).get(0).unwrap().is_empty());
+    }
+
+    #[test]
+    fn paste_waits_for_a_copy() {
+        let mut app = app_at(MenuKind::EquipSetOptions { set: 1 });
+        options_row(&mut app, PASTE);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSetOptions { set: 1 });
+        options_row(&mut app, COPY);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        assert!(sets(&app).clipboard.is_some());
+    }
+
+    #[test]
+    fn change_name_types_on_the_row() {
+        let mut app = app_at(MenuKind::EquipSetOptions { set: 0 });
+        options_row(&mut app, CHANGE_NAME);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        assert_eq!(sets(&app).row_label(0), "Set001_");
+        for c in "Heal and more".chars() {
+            tap(&mut app, Key::Character(c.to_string().into()));
+        }
+        assert_eq!(sets(&app).row_label(0), "Set001Heal_");
+        tap(&mut app, Key::Enter);
+        assert_eq!(sets(&app).get(0).unwrap().name, "Set001Heal");
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+    }
+
+    #[test]
+    fn a_row_click_opens_that_sets_options() {
+        let mut app = app_at(MenuKind::EquipSets { page: 0 });
+        app.world_mut()
+            .resource_mut::<Messages<kuluu_render::hud::menu::MenuRowActivated>>()
+            .write(kuluu_render::hud::menu::MenuRowActivated {
+                slot: 3,
+                provider: None,
+            });
+        app.update();
+        assert_eq!(top(&app), (MenuKind::EquipSetOptions { set: 3 }, 0));
+    }
+
+    #[test]
+    fn equip_on_an_empty_set_prints_the_notice() {
+        let mut app = app_at(MenuKind::EquipSetOptions { set: 4 });
+        options_row(&mut app, EQUIP);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        let state = app.world().resource::<SceneState>();
+        let text = format!("{:?}", state.local_toasts);
+        assert!(text.contains("Set #5 equipped."), "{text}");
+    }
+
+    #[test]
+    fn a_missing_piece_is_named_before_the_notice() {
+        let mut app = app_at(MenuKind::EquipSetOptions { set: 0 });
+        let mut set = EquipSet::blank(0);
+        set.pieces[0] = SetPiece::Item {
+            item_no: 16534,
+            container: 0,
+            index: 5,
+        };
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .store(0, set);
+        options_row(&mut app, EQUIP);
+        tap(&mut app, Key::Enter);
+        let state = app.world().resource::<SceneState>();
+        let lines: Vec<&str> = state.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert!(lines[0].starts_with("Unable to find the "), "{lines:?}");
+        assert_eq!(lines[1], "Set #1 equipped.");
+        let first = &state.local_toasts[0];
+        assert_eq!(first.spans[1].kind, kuluu_snapshot::ChatSpanKind::Item);
+    }
+}

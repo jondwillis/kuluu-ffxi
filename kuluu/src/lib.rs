@@ -12,6 +12,8 @@ pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
 #[cfg(feature = "native-window")]
+pub mod equip_set_store;
+#[cfg(feature = "native-window")]
 pub mod graphics_store;
 #[cfg(feature = "native-window")]
 pub mod item_order_store;
