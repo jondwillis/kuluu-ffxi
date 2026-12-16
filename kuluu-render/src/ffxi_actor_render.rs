@@ -14970,7 +14970,15 @@ mod pose_resolution_tests {
         resolve((0.0, 1.0), "amr?");
         resolve((-1.0, 0.0), "amb?");
         resolve((0.0, -1.0), "aml?");
-        resolve((0.0, 0.0), "at0?");
+        // The standing swing is drawn over the weapon block's `ati?` routines, so either one may answer.
+        let standing = pose_with_travel((0.0, 0.0)).expect("standing swing posed nothing");
+        assert!(
+            ["at0?", "at1?"]
+                .iter()
+                .any(|wildcard| standing.parameterized_match(&DatId::from_str(wildcard))),
+            "standing swing resolved {}, expected at0? or at1?",
+            standing.as_str()
+        );
     }
 
     #[test]
