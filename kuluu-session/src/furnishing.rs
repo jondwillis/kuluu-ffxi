@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use ffxi_proto::decode::{FurnishingExtdata, ItemAttr, ItemList, ItemNum};
-use kuluu_snapshot::FurnishingPlacement;
+use ffxi_proto::decode::{FlowerpotExtdata, FurnishingExtdata, ItemAttr, ItemList, ItemNum};
+use kuluu_snapshot::{FurnishingPlacement, GardeningPot};
 use serde::{Deserialize, Serialize};
 
 /// Item ids the reference builds as furniture. Its furniture model map
@@ -42,11 +42,46 @@ pub struct LayoutPlacement {
     pub rotation: i8,
 }
 
+/// What Gardening does with an item, from its DAT item type. In the item DAT
+/// of game build 30261102_0 the flowerpots 216 to 221 have type 12 and the
+/// Herb, Vegetable, Fruit, Grain and Wildgrass Seeds have type 11. The
+/// reference listed a Brass Flowerpot as a pot and Herb Seeds as seeds
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GardeningKind {
+    Flowerpot,
+    Seeds,
+}
+
+impl GardeningKind {
+    const FLOWERPOT_TYPE: u8 = 12;
+    const SEEDS_TYPE: u8 = 11;
+
+    pub fn from_item_type(item_type: u8) -> Option<Self> {
+        match item_type {
+            Self::FLOWERPOT_TYPE => Some(Self::Flowerpot),
+            Self::SEEDS_TYPE => Some(Self::Seeds),
+            _ => None,
+        }
+    }
+}
+
+/// One item of a Layout safe.
+#[derive(Debug, Clone, Copy)]
+struct SafeItem {
+    item: u16,
+    quantity: u32,
+    placement: Option<FurnishingPlacement>,
+    pot: FlowerpotExtdata,
+}
+
 /// The items of the Layout safes, kept by the session loop from s2c 0x01F,
-/// 0x020 and 0x01E, so that the Layout menus can list and remove furnishings.
+/// 0x020 and 0x01E, so that the Layout and Gardening menus can list them.
 #[derive(Debug, Default, Clone)]
 pub struct SafeFurnishings {
-    slots: BTreeMap<(u8, u8), (u16, Option<FurnishingPlacement>)>,
+    slots: BTreeMap<(u8, u8), SafeItem>,
+    /// The Gardening kind of each item seen, or `None` for other items.
+    kinds: BTreeMap<u16, Option<GardeningKind>>,
 }
 
 impl SafeFurnishings {
@@ -58,12 +93,26 @@ impl SafeFurnishings {
         let key = (list.category, list.index);
         if list.item_no == 0 || list.quantity == 0 {
             self.slots.remove(&key);
-        } else if self.slots.get(&key).map(|(item, _)| *item) != Some(list.item_no) {
-            self.slots.insert(key, (list.item_no, None));
+            return;
+        }
+        match self.slots.get_mut(&key) {
+            Some(slot) if slot.item == list.item_no => slot.quantity = list.quantity,
+            _ => {
+                self.slots.insert(
+                    key,
+                    SafeItem {
+                        item: list.item_no,
+                        quantity: list.quantity,
+                        placement: None,
+                        pot: FlowerpotExtdata::decode(&[0; 24]),
+                    },
+                );
+            }
         }
     }
 
-    /// s2c 0x020: an item with its extdata, which holds the placement.
+    /// s2c 0x020: an item with its extdata, which holds the placement and
+    /// the flowerpot state.
     pub fn apply_attr(&mut self, attr: &ItemAttr) {
         if !LAYOUT_CONTAINERS.contains(&attr.category) {
             return;
@@ -72,23 +121,51 @@ impl SafeFurnishings {
         if attr.item_no == 0 || attr.quantity == 0 {
             self.slots.remove(&key);
         } else {
-            self.slots.insert(key, (attr.item_no, placement(attr)));
+            self.slots.insert(
+                key,
+                SafeItem {
+                    item: attr.item_no,
+                    quantity: attr.quantity,
+                    placement: placement(attr),
+                    pot: FlowerpotExtdata::decode(&attr.extdata),
+                },
+            );
         }
     }
 
     /// s2c 0x01E: a quantity change. Zero empties the slot.
     pub fn apply_num(&mut self, num: &ItemNum) {
-        if LAYOUT_CONTAINERS.contains(&num.category) && num.quantity == 0 {
-            self.slots.remove(&(num.category, num.index));
+        if !LAYOUT_CONTAINERS.contains(&num.category) {
+            return;
         }
+        let key = (num.category, num.index);
+        if num.quantity == 0 {
+            self.slots.remove(&key);
+        } else if let Some(slot) = self.slots.get_mut(&key) {
+            slot.quantity = num.quantity;
+        }
+    }
+
+    /// Records the Gardening kind of each new item, from `item_type`, its
+    /// DAT item type.
+    pub fn classify(&mut self, mut item_type: impl FnMut(u16) -> Option<u8>) {
+        for slot in self.slots.values() {
+            self.kinds
+                .entry(slot.item)
+                .or_insert_with(|| item_type(slot.item).and_then(GardeningKind::from_item_type));
+        }
+    }
+
+    fn kind(&self, item: u16) -> Option<GardeningKind> {
+        self.kinds.get(&item).copied().flatten()
     }
 
     /// The furnishings of `container` as (slot, item), in slot order.
     pub fn rows(&self, container: u8) -> Vec<(u8, u16)> {
         self.slots
             .range((container, 0)..=(container, u8::MAX))
-            .filter(|(_, (item, _))| is_furnishing_item(*item))
-            .map(|(&(_, slot), &(item, _))| (slot, item))
+            .filter(|(_, slot)| is_furnishing_item(slot.item))
+            .map(|(&(_, index), slot)| (index, slot.item))
             .collect()
     }
 
@@ -96,9 +173,41 @@ impl SafeFurnishings {
     pub fn placed(&self, floor: u8) -> Vec<FurnishingPlacement> {
         self.slots
             .values()
-            .filter_map(|(_, placement)| *placement)
+            .filter_map(|slot| slot.placement)
             .filter(|placement| placement.floor == floor)
             .collect()
+    }
+
+    /// The flowerpots of `container` placed on `floor`, in slot order.
+    pub fn placed_pots(&self, container: u8, floor: u8) -> Vec<GardeningPot> {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .filter(|(_, slot)| {
+                self.kind(slot.item) == Some(GardeningKind::Flowerpot)
+                    && slot.placement.is_some_and(|placed| placed.floor == floor)
+            })
+            .map(|(&(_, index), slot)| GardeningPot {
+                container,
+                slot: index,
+                item: slot.item,
+            })
+            .collect()
+    }
+
+    /// The seeds in `container` as (slot, item), in slot order.
+    pub fn seeds(&self, container: u8) -> Vec<(u8, u16)> {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .filter(|(_, slot)| self.kind(slot.item) == Some(GardeningKind::Seeds))
+            .map(|(&(_, index), slot)| (index, slot.item))
+            .collect()
+    }
+
+    /// Whether the flowerpot `pot` holds a plant, so its menu offers Empty Pot.
+    pub fn pot_is_sown(&self, pot: GardeningPot) -> bool {
+        self.slots
+            .get(&(pot.container, pot.slot))
+            .is_some_and(|slot| slot.item == pot.item && slot.pot.is_sown())
     }
 }
 
@@ -249,6 +358,48 @@ pub(crate) mod tests {
         safes.apply_num(&ItemNum::decode(&num).unwrap());
         safes.apply_list(&list(1, 2, 0, 0));
         assert_eq!(safes.rows(1), [(1, 2)]);
+    }
+
+    #[test]
+    fn gardening_lists_placed_pots_and_seeds_by_their_item_type() {
+        let mut safes = SafeFurnishings::default();
+        let placed_pot = [0, 0x40, 0, 0, 0, 0, 8, 0, 9];
+        safes.apply_attr(&attr(1, 1, 217, &placed_pot));
+        safes.apply_attr(&attr(1, 2, 218, &[]));
+        safes.apply_list(&list(1, 3, 572, 3));
+        safes.apply_attr(&attr(1, 4, 2, BED));
+        safes.apply_list(&list(9, 5, 572, 2));
+        safes.classify(|item| match item {
+            217 | 218 => Some(12),
+            572 => Some(11),
+            _ => Some(10),
+        });
+        let pot = GardeningPot {
+            container: 1,
+            slot: 1,
+            item: 217,
+        };
+        assert_eq!(
+            safes.placed_pots(1, 0),
+            [pot],
+            "the unplaced pot is not listed"
+        );
+        assert!(safes.placed_pots(1, 1).is_empty());
+        assert_eq!(safes.seeds(1), [(3, 572)]);
+        assert_eq!(safes.seeds(9), [(5, 572)]);
+
+        assert!(!safes.pot_is_sown(pot));
+        let sown = [1, 0x40, 0, 0, 2, 0x19, 8, 0, 9];
+        safes.apply_attr(&attr(1, 1, 217, &sown));
+        assert!(safes.pot_is_sown(pot));
+        safes.apply_attr(&attr(1, 1, 217, &placed_pot));
+        assert!(!safes.pot_is_sown(pot), "Empty Pot clears byte 0");
+
+        // A seed stack that runs out leaves the list.
+        let mut num = [0u8; 8];
+        num[4..6].copy_from_slice(&[1, 3]);
+        safes.apply_num(&ItemNum::decode(&num).unwrap());
+        assert!(safes.seeds(1).is_empty());
     }
 
     #[test]

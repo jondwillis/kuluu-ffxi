@@ -37,15 +37,20 @@ const DETAIL_LINES: usize = 8;
 /// for three furnishings and a stack of Herb Seeds
 /// (docs/mog-layout-reference-observations-20261216.json).
 pub fn list_title(container: u8, listed: usize, snapshot: &SceneSnapshot) -> String {
-    let name = if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
-        "Mog Safe 2"
-    } else {
-        "Mog Safe"
-    };
+    let name = safe_name(container);
     let Some(view) = snapshot.containers.iter().find(|view| view.id == container) else {
         return name.to_string();
     };
     format!("{name} {listed}/{}", view.capacity)
+}
+
+/// The name of the Mog Safe that `container` is, as list titles show it.
+pub fn safe_name(container: u8) -> &'static str {
+    if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
+        "Mog Safe 2"
+    } else {
+        "Mog Safe"
+    }
 }
 
 #[derive(Component)]
@@ -64,7 +69,7 @@ struct ListBar(usize);
 struct ListIcon(usize);
 
 #[derive(Component)]
-struct ListCount;
+struct ListCount(usize);
 
 #[derive(Component)]
 struct ListName(usize);
@@ -107,7 +112,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                     ListRow,
                     ListBar(slot),
                     ListIcon(slot),
-                    ListCount,
+                    ListCount(slot),
                     ListName(slot),
                 );
             }
@@ -227,7 +232,13 @@ type WindowFilter = (
     Without<CardLine>,
 );
 type NameFilter = (Without<CardLine>, Without<ListCount>);
-type CountFilter = (With<ListCount>, Without<CardLine>, Without<ListName>);
+type CountFilter = (
+    With<ListCount>,
+    Without<CardLine>,
+    Without<ListName>,
+    Without<MogLayoutListWindow>,
+    Without<MogLayoutDetailCard>,
+);
 
 /// The list's parts.
 #[derive(SystemParam)]
@@ -236,7 +247,7 @@ pub(super) struct ListParts<'w, 's> {
     bars: Query<'w, 's, (&'static ListBar, &'static mut Visibility)>,
     icons: Query<'w, 's, (&'static ListIcon, &'static mut ImageNode), Without<CardIcon>>,
     names: Query<'w, 's, (&'static ListName, &'static mut Text), NameFilter>,
-    counts: Query<'w, 's, &'static mut Text, CountFilter>,
+    counts: Query<'w, 's, (&'static ListCount, &'static mut Text, &'static mut Node), CountFilter>,
 }
 
 /// The detail card's parts.
@@ -256,16 +267,55 @@ pub(super) struct CardParts<'w, 's> {
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
 }
 
-/// The furnishings of the open list frame, or `None` when no list is open.
-fn listed_items(snap: &SceneSnapshot, owned: &MogHouseMenuOwned, hidden: bool) -> Option<Vec<u16>> {
-    snap.dialog
-        .as_ref()
-        .filter(|dialog| {
-            snap.delivery_box.is_none()
-                && mog_house_menu_frame(dialog, Some(owned), hidden)
-                && dialog.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutList)
-        })
-        .map(|dialog| dialog.item_rows.iter().flatten().copied().collect())
+/// One row of an open list: the item and the count its icon shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ListedItem {
+    item: u16,
+    count: String,
+}
+
+/// The rows of the open list frame, or `None` when no list is open. The
+/// Layout list and the Gardening pot list show no count. The seed list
+/// shows the stack size, as the reference drew "3" on its Herb Seeds
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+fn listed_items(
+    snap: &SceneSnapshot,
+    owned: &MogHouseMenuOwned,
+    hidden: bool,
+) -> Option<Vec<ListedItem>> {
+    let dialog = snap.dialog.as_ref().filter(|dialog| {
+        snap.delivery_box.is_none() && mog_house_menu_frame(dialog, Some(owned), hidden)
+    })?;
+    let level = dialog.mog_house_menu_level()?;
+    let counted = match level {
+        MogHouseMenuLevel::LayoutList | MogHouseMenuLevel::GardeningPotList => None,
+        MogHouseMenuLevel::GardeningSeedList => dialog.gardening_list(),
+        _ => return None,
+    };
+    let count = |row: usize| {
+        let list = counted.as_ref()?;
+        let slot = *list.slots.get(row)?;
+        let stack = snap
+            .containers
+            .iter()
+            .find(|view| view.id == list.container)?
+            .items
+            .iter()
+            .find(|item| item.index == slot)?;
+        crate::hud::item_screen::stack_count_label(stack.item_no, stack.quantity)
+    };
+    Some(
+        dialog
+            .item_rows
+            .iter()
+            .flatten()
+            .enumerate()
+            .map(|(row, &item)| ListedItem {
+                item,
+                count: count(row).unwrap_or_default(),
+            })
+            .collect(),
+    )
 }
 
 /// The frame and cursor the list draws.
@@ -296,7 +346,7 @@ pub(super) fn update_layout_list(
     }
     let items = items.unwrap_or_default();
     *top = page_top(*top, cursor, items.len());
-    let row_item = |slot: usize| items.get(*top + slot).copied();
+    let row_item = |slot: usize| items.get(*top + slot).map(|row| row.item);
     for (ListBar(slot), mut visibility) in &mut list.bars {
         let want = if row_item(*slot).is_some() && *top + slot == cursor {
             Visibility::Inherited
@@ -315,10 +365,23 @@ pub(super) fn update_layout_list(
         let name = row_item(*slot).map(|item| art.name(item));
         text.set_if_neq(Text(name.unwrap_or_default()));
     }
-    for mut text in &mut list.counts {
-        text.set_if_neq(Text(String::new()));
+    for (ListCount(slot), mut text, mut node) in &mut list.counts {
+        let count = items
+            .get(*top + slot)
+            .map(|row| row.count.clone())
+            .unwrap_or_default();
+        // The plate's count is hidden until its owner shows it.
+        let display = if count.is_empty() {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        text.set_if_neq(Text(count));
     }
-    let focused = items.get(cursor).copied();
+    let focused = items.get(cursor).map(|row| row.item);
     let (name, lines, footer) = match focused {
         Some(item) => {
             item_ui::focus_detail_with_footer(Some(item), None, snap, &art.root, &mut art.cache)
@@ -352,6 +415,14 @@ pub(super) fn update_layout_list(
 mod tests {
     use super::*;
     use kuluu_snapshot::{ContainerView, InventoryItem};
+
+    /// Bevy refuses a system whose queries could reach one component twice.
+    #[test]
+    fn the_update_system_has_disjoint_queries() {
+        let mut world = World::new();
+        let mut system = IntoSystem::into_system(update_layout_list);
+        system.initialize(&mut world);
+    }
 
     /// The list and its card take the compass and clock's place while shown.
     #[test]
@@ -402,5 +473,55 @@ mod tests {
         };
         assert_eq!(list_title(1, 2, &snapshot), "Mog Safe 2/50");
         assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
+    }
+
+    /// The seed list badges each stack with its size; the pot list does not
+    /// (frames 06 and 10 of the Gardening record).
+    #[test]
+    fn the_seed_list_shows_the_stack_size_and_the_pot_list_none() {
+        use kuluu_snapshot::{DialogState, MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let item = |index, item_no, quantity| InventoryItem {
+            container: 1,
+            index,
+            item_no,
+            quantity,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let frame = |level: MogHouseMenuLevel, nums: Vec<i32>, item: u16| DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            nums,
+            item_rows: vec![Some(item)],
+            ..Default::default()
+        };
+        let mut snapshot = SceneSnapshot {
+            containers: vec![ContainerView {
+                id: 1,
+                capacity: 50,
+                items: vec![item(1, 217, 1), item(2, 572, 3)],
+            }],
+            ..SceneSnapshot::default()
+        };
+        let listed = |snapshot: &SceneSnapshot| {
+            listed_items(snapshot, &MogHouseMenuOwned, false)
+                .unwrap()
+                .into_iter()
+                .map(|row| (row.item, row.count))
+                .collect::<Vec<_>>()
+        };
+        snapshot.dialog = Some(frame(
+            MogHouseMenuLevel::GardeningSeedList,
+            vec![1, 1, 217, 1, 2],
+            572,
+        ));
+        assert_eq!(listed(&snapshot), [(572, "3".to_string())]);
+        snapshot.dialog = Some(frame(MogHouseMenuLevel::GardeningPotList, vec![1, 1], 217));
+        assert_eq!(listed(&snapshot), [(217, String::new())]);
     }
 }

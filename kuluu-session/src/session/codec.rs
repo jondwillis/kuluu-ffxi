@@ -756,6 +756,45 @@ pub fn build_subpacket_layout_remove(sync: u16, item: u16, slot: u8, container: 
     buf
 }
 
+/// c2s 0x0FC, 0x0FD or 0x0FE for a Gardening request, laid out as the
+/// reference sent them
+/// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+/// Sow ends with two container bytes, both 1 in every observed sow. Which
+/// one is the seed container is not known; this sends the pot's first. Empty
+/// sends 1 after the container, which was the only value seen.
+pub fn build_subpacket_gardening(
+    sync: u16,
+    request: crate::local_menu::GardeningRequest,
+) -> Vec<u8> {
+    use crate::local_menu::GardeningRequest;
+    use ffxi_proto::map::c2s::{MYROOM_PLANT_EMPTY, MYROOM_PLANT_EXAMINE, MYROOM_PLANT_SOW};
+    let (opcode, pot, len) = match request {
+        GardeningRequest::Examine(pot) => (MYROOM_PLANT_EXAMINE, pot, 8),
+        GardeningRequest::Sow { pot, .. } => (MYROOM_PLANT_SOW, pot, 12),
+        GardeningRequest::Empty(pot) => (MYROOM_PLANT_EMPTY, pot, 12),
+    };
+    let mut buf = vec![0u8; len];
+    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
+    buf[4..6].copy_from_slice(&pot.item.to_le_bytes());
+    match request {
+        GardeningRequest::Sow { seed, .. } => {
+            buf[6..8].copy_from_slice(&seed.item.to_le_bytes());
+            buf[8] = pot.slot;
+            buf[9] = seed.slot;
+            buf[10] = pot.container;
+            buf[11] = seed.container;
+        }
+        GardeningRequest::Examine(_) | GardeningRequest::Empty(_) => {
+            buf[6] = pot.slot;
+            buf[7] = pot.container;
+        }
+    }
+    if matches!(request, GardeningRequest::Empty(_)) {
+        buf[8] = 1;
+    }
+    buf
+}
+
 /// c2s 0x053 with no items: the form `/lockstyle` sends.
 pub fn build_subpacket_style_lock(sync: u16, mode: crate::state::StyleLockMode) -> Vec<u8> {
     use ffxi_proto::map::{c2s::LOCK_STYLE, style_lock::BODY_LEN};
@@ -1849,6 +1888,38 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// The Gardening requests of the reference run with the pot in Mog Safe
+    /// slot 1 and Herb Seeds in slot 2
+    /// (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+    #[test]
+    fn gardening_requests_match_the_observed_bytes() {
+        use crate::local_menu::{GardeningRequest, SeedStack};
+        use kuluu_snapshot::GardeningPot;
+        let pot = GardeningPot {
+            container: 1,
+            slot: 1,
+            item: 217,
+        };
+        let seed = SeedStack {
+            container: 1,
+            slot: 2,
+            item: 572,
+        };
+        let build = |request| super::build_subpacket_gardening(0x011c, request);
+        assert_eq!(
+            build(GardeningRequest::Examine(pot)),
+            [0xfd, 0x04, 0x1c, 0x01, 0xd9, 0x00, 0x01, 0x01]
+        );
+        assert_eq!(
+            build(GardeningRequest::Sow { pot, seed }),
+            [0xfc, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x3c, 0x02, 0x01, 0x02, 0x01, 0x01]
+        );
+        assert_eq!(
+            build(GardeningRequest::Empty(GardeningPot { slot: 3, ..pot })),
+            [0xfe, 0x06, 0x1c, 0x01, 0xd9, 0x00, 0x03, 0x01, 0x01, 0x00, 0x00, 0x00]
+        );
+    }
 
     /// The captured Rabbit to Lapinion request: 164 bytes, header 02 53, job 0x17 at
     /// offset 8, mask 1 at 0x0A and species 0x0102 at 0x0C.

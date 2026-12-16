@@ -156,6 +156,14 @@ pub mod c2s {
     // furnishing (docs/mog-layout-reference-observations-20261216.json).
     pub const MYROOM_REMOVE: u16 = 0x0FB;
 
+    // Mog House Gardening, with the flowerpot's item, slot and container
+    // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+    // Sow adds the seed item and slot and two container bytes. Examine has no
+    // more. Empty adds one byte 1 and three zero bytes.
+    pub const MYROOM_PLANT_SOW: u16 = 0x0FC;
+    pub const MYROOM_PLANT_EXAMINE: u16 = 0x0FD;
+    pub const MYROOM_PLANT_EMPTY: u16 = 0x0FE;
+
     // GP_CLI_COMMAND_MYROOM_JOB, vendor/server/src/map/packets/c2s/0x100_myroom_job.h.
     // Mog House job change: MainJobIndex u8, SupportJobIndex u8 (0 = keep current).
     pub const MYROOM_JOB: u16 = 0x100;

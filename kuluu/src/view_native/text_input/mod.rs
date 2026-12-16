@@ -2432,6 +2432,22 @@ fn handle_dialog_key(
             {
                 0
             }
+            // The Gardening pot menu wraps; Up from Examine reaches Exit
+            // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
+            None if scene_state
+                .snapshot
+                .dialog
+                .as_ref()
+                .and_then(|d| d.mog_house_menu_level())
+                == Some(kuluu_snapshot::MogHouseMenuLevel::GardeningPot) =>
+            {
+                let rows = max_index + 1;
+                match dy {
+                    -1 => (cursor.cursor + rows - 1) % rows,
+                    1 => (cursor.cursor + 1) % rows,
+                    _ => cursor.cursor,
+                }
+            }
             // The exit and Remove All confirms are one horizontal row: Left
             // and Right move.
             None if scene_state
@@ -3615,6 +3631,42 @@ mod dialog_esc_gate_tests {
                 &mut moogle_storage,
             );
             assert_eq!(cursor.cursor, want, "npc {npc_id}");
+        }
+    }
+
+    /// Up from Examine on the pot menu wraps to Exit, as the reference did.
+    #[test]
+    fn the_gardening_pot_menu_cursor_wraps() {
+        let bindings = Bindings::default();
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut moogle_storage = view_house::MoogleStorageRequest::default();
+        let mut scene_state = SceneState::default();
+        scene_state.snapshot.dialog = Some(DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(
+                kuluu_snapshot::MogHouseMenuLevel::GardeningPot
+                    .prompt()
+                    .into(),
+            ),
+            choices: vec!["Examine".into(), "Empty Pot".into(), "Exit".into()],
+            ..Default::default()
+        });
+        let mut cursor = DialogCursor::default();
+        for (key, want) in [
+            (Key::ArrowUp, 2),
+            (Key::ArrowUp, 1),
+            (Key::ArrowDown, 2),
+            (Key::ArrowDown, 0),
+        ] {
+            handle_dialog_key(
+                &key,
+                &bindings,
+                &mut cursor,
+                &mut scene_state,
+                &cmd_tx,
+                &mut moogle_storage,
+            );
+            assert_eq!(cursor.cursor, want);
         }
     }
 

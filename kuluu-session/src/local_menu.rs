@@ -9,6 +9,13 @@
 use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
+mod gardening;
+pub use gardening::{
+    GardeningRequest, GardeningStep, SeedStack, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_EMPTY_LINE,
+    EXAMINE_ROW, EXAMINE_SOWN_LINE, EXIT_ROW, PLANT_SEEDS_ROW, POT_LIST_LINE, SEED_SAFE_LINE,
+    SOW_LINE,
+};
+
 use crate::delivery_box::item_name;
 use crate::furnishing::{LayoutPlacement, SafeFurnishings};
 use kuluu_snapshot::{
@@ -298,6 +305,8 @@ enum Action {
     RemoveAll,
     /// No to Remove All: the view with no menu.
     ObjectSelect,
+    /// A row of a Gardening level.
+    Gardening(gardening::GardeningAction),
 }
 
 /// What a frame carries beyond its rows: the grid of the job cells and the
@@ -373,6 +382,9 @@ pub enum Advance {
         removed: Vec<FurnishingPlacement>,
         frame: DialogState,
     },
+    /// A Gardening step: the session prints its lines, sends its request and
+    /// shows its frame.
+    Gardening(GardeningStep),
     /// Receive/Send picked: the session opens the box (0x04D DeliOpen/PostOpen)
     /// and renders the content menu once the server-side flow settles.
     DeliveryOpen {
@@ -407,6 +419,8 @@ pub enum Back {
     Frame(DialogState),
     /// The Layout view closed; see [`Advance::LayoutLeft`].
     LayoutLeft(DialogState),
+    /// The Gardening pot list again, with its line.
+    Gardening(GardeningStep),
     /// Escape at the root: the caller closes the menu.
     Close,
 }
@@ -438,6 +452,9 @@ pub struct LocalMenuSession {
     furniture: SafeFurnishings,
     /// The floor of the room the Layout menus edit: 0, or 1 on the second floor.
     layout_floor: u8,
+    /// The pot menu rows last chosen, for empty and for sown pots. The
+    /// reference starts each pot menu on its row until the session ends.
+    garden_rows: [u32; 2],
 }
 
 impl LocalMenuSession {
@@ -507,6 +524,11 @@ impl LocalMenuSession {
     /// grid goes to the view with no menu and sends nothing
     /// (docs/mog-layout-reference-observations-20261216.json).
     pub fn back(&mut self) -> Back {
+        if !self.suspended {
+            if let Some(back) = self.gardening_back() {
+                return back;
+            }
+        }
         match self.levels.last().and_then(|menu| menu.level) {
             Some(MogHouseMenuLevel::Layout) if !self.suspended => {
                 Back::Frame(self.set(layout_place_menu()))
@@ -894,8 +916,11 @@ impl LocalMenuSession {
         };
         let action = match choice.and_then(|c| menu.rows.get(c as usize)) {
             Some((_, action)) => action.clone(),
-            // An empty Layout list, or the grid, keeps the view open.
-            None if menu.level.is_some_and(MogHouseMenuLevel::is_layout_view) => {
+            // An empty Layout or Gardening list, or the grid, keeps the view open.
+            None if menu
+                .level
+                .is_some_and(|level| level.is_layout_view() || level.is_gardening_view()) =>
+            {
                 return Advance::Frame(frame(menu));
             }
             None => {
@@ -1054,6 +1079,7 @@ impl LocalMenuSession {
                 frame: self.object_select(),
             },
             Action::ObjectSelect => Advance::Frame(self.object_select()),
+            Action::Gardening(action) => self.gardening(action, choice),
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
                 let menu = mog_menu(self.nomad, self.home_house, self.house_open);
@@ -1211,13 +1237,15 @@ fn mog_level(level: MogHouseMenuLevel, rows: Vec<(String, Action)>) -> Menu {
 }
 
 /// Mog Safe and Mog Safe 2. In Layout each opens the furnishings of its
-/// container. Enter on a Gardening safe was not observed, so there both rows
-/// leave the chooser as it is.
+/// container. In Gardening, Mog Safe opens its placed flowerpots.
 fn safe_chooser_menu(level: MogHouseMenuLevel) -> Menu {
-    let open = |container| match level {
-        MogHouseMenuLevel::LayoutSafe => Action::OpenLayoutList { container },
-        _ => Action::Inert,
-    };
+    if level == MogHouseMenuLevel::GardeningSafe {
+        return mog_level(
+            level,
+            gardening::safe_rows(|container| gardening::GardeningAction::OpenPotList { container }),
+        );
+    }
+    let open = |container| Action::OpenLayoutList { container };
     let [safe, safe2] = crate::furnishing::LAYOUT_CONTAINERS;
     mog_level(
         level,
@@ -1796,7 +1824,7 @@ mod tests {
         assert_eq!(level(&safes), Some(MogHouseMenuLevel::GardeningSafe));
         assert_eq!(safes.choices, [MOG_SAFE_ROW, MOG_SAFE2_ROW]);
         assert!(matches!(
-            pick(&mut s, &safes, MOG_SAFE_ROW),
+            pick(&mut s, &safes, MOG_SAFE2_ROW),
             Advance::Frame(frame) if frame.choices == safes.choices
         ));
         assert!(matches!(s.back(), Back::Frame(frame) if frame.choices == root.choices));
