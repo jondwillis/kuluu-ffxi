@@ -160,6 +160,7 @@ impl SessionState {
                 self.clear_spell_recasts();
                 self.conquest_world = None;
                 self.conquest_points = None;
+                self.clear_roe();
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -203,10 +204,11 @@ impl SessionState {
                     || self.conquest_points.is_some()
                     || self.synthesis_result.is_some()
                     || self.roe_active_log.is_some()
+                    || self.roe != Default::default()
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
                     || self.map_marker_masks.is_some();
-                self.roe_active_log = None;
+                self.clear_roe();
                 self.unity_info = Default::default();
                 self.progression = Default::default();
                 self.map_marker_masks = None;

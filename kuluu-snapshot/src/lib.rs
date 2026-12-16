@@ -225,7 +225,8 @@ pub use self_chat::*;
 // v131: ViewerEvent::JobChangeEffectStarted - the Mog House job-change effect.
 // v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
 // v133: ChatLine.result - the 0x028 action and result a battle-log line reports.
-pub const PROTOCOL_VERSION: u32 = 133;
+// v134: SceneSnapshot.roe - Records of Eminence currencies, completed set and readiness.
+pub const PROTOCOL_VERSION: u32 = 134;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1725,6 +1726,9 @@ pub struct SceneSnapshot {
     /// they arrive.
     #[serde(default)]
     pub map_marker_masks: Option<MapMarkerMasks>,
+    /// The Records of Eminence currencies, completed set and readiness.
+    #[serde(default)]
+    pub roe: RoeState,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -1781,6 +1785,67 @@ pub struct RoeLogSlot {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RoeActiveLog {
     pub slots: Vec<RoeLogSlot>,
+}
+
+impl RoeActiveLog {
+    /// Log slots a character can undertake objectives in.
+    pub const SET_SLOTS: usize = 30;
+    /// The timed-record slot, listed first in Current.
+    pub const TIMED_SLOT: usize = 63;
+    /// The development-record slot, listed second in Current.
+    pub const DEVELOPMENT_SLOT: usize = 42;
+
+    /// The slots the Current list shows, in order: slot 63, slot 42, then
+    /// slots 0 to 29, each only when it holds an objective. Slots 43 to 62
+    /// are Vana'Bout objectives and never appear. Reference observation:
+    /// docs/roe-data-sources-20261215.md section 2.
+    pub fn current_slots(&self) -> Vec<(usize, RoeLogSlot)> {
+        [Self::TIMED_SLOT, Self::DEVELOPMENT_SLOT]
+            .into_iter()
+            .chain(0..Self::SET_SLOTS)
+            .filter_map(|slot| {
+                let entry = *self.slots.get(slot)?;
+                (entry.id != 0).then_some((slot, entry))
+            })
+            .collect()
+    }
+}
+
+/// The Records of Eminence totals received with s2c 0x110.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RoeCurrencies {
+    pub sparks: u32,
+    pub deeds: u16,
+    pub plaudits: u16,
+    pub unity_daily_index: u8,
+    pub unity_weekly_index: u8,
+}
+
+/// Records of Eminence session state beside the active log.
+///
+/// `ready` flips when s2c 0x110, 0x111 and the last page of 0x112 have all
+/// arrived; the Objective List opens only then. Reference observation:
+/// docs/roe-data-sources-20261215.md section 2.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RoeState {
+    pub currencies: Option<RoeCurrencies>,
+    /// The completed-objective bit set: 512 bytes once any page arrived,
+    /// empty before. Objective `N` is bit `N & 7` of byte `N >> 3`.
+    pub completed: Vec<u8>,
+    /// The last page of the completed set has arrived.
+    pub completed_ready: bool,
+    pub ready: bool,
+}
+
+impl RoeState {
+    pub const COMPLETED_BYTES: usize = 512;
+
+    /// Whether the server marked objective `id` completed.
+    pub fn is_completed(&self, id: u16) -> bool {
+        self.completed
+            .get(usize::from(id >> 3))
+            .is_some_and(|byte| byte & (1 << (id & 7)) != 0)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -4387,6 +4452,7 @@ mod tests {
             player_search: PlayerSearchView::default(),
             progression: ProgressionValues::default(),
             map_marker_masks: None,
+            roe: RoeState::default(),
         }
     }
 
@@ -4640,7 +4706,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 133;
+        const VERSION: u32 = 134;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5135,6 +5201,7 @@ mod tests {
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
+            "roe",
             "unity_info",
             "map_marker_masks",
         ];
@@ -5291,7 +5358,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

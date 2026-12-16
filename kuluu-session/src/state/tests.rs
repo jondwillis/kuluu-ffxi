@@ -2928,6 +2928,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkRequestCancel { .. } => (),
         AgentCommand::RequestConquest => (),
         AgentCommand::RemoveObjective { .. } => (),
+        AgentCommand::SetObjective { .. } => (),
+        AgentCommand::ClaimObjective { .. } => (),
         AgentCommand::LinkshellName { .. } => (),
         AgentCommand::LinkshellEquip { .. } => (),
         AgentCommand::LinkshellUnequip { .. } => (),
@@ -3135,6 +3137,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TradeSlot { .. } => (),
         AgentEvent::CurrenciesUpdated { .. } => (),
         AgentEvent::RoeActiveLogReceived { .. } => (),
+        AgentEvent::RoeCurrenciesReceived { .. } => (),
+        AgentEvent::RoeCompletedPageReceived { .. } => (),
         AgentEvent::ConquestUpdated { .. } => (),
         AgentEvent::SynthesisResultReceived { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
@@ -6648,5 +6652,104 @@ fn roe_active_log_replaces_the_log_and_clears_on_disconnect() {
     state.apply_event(&AgentEvent::Disconnected {
         reason: String::new(),
     });
+    assert_eq!(state.roe_active_log, None);
+}
+
+fn roe_log_of(slots: &[(usize, u16, u32)]) -> kuluu_snapshot::RoeActiveLog {
+    let mut log = kuluu_snapshot::RoeActiveLog {
+        slots: vec![kuluu_snapshot::RoeLogSlot::default(); 64],
+    };
+    for &(slot, id, count) in slots {
+        log.slots[slot] = kuluu_snapshot::RoeLogSlot { id, count };
+    }
+    log
+}
+
+fn roe_page(page: u16, byte0: u8) -> AgentEvent {
+    let mut bits = vec![0u8; 128];
+    bits[0] = byte0;
+    AgentEvent::RoeCompletedPageReceived { page, bits }
+}
+
+#[test]
+fn the_roe_current_list_orders_slot_63_then_42_then_0_to_29() {
+    let log = roe_log_of(&[
+        (5, 100, 0),
+        (0, 101, 1),
+        (29, 102, 2),
+        (30, 103, 0),
+        (43, 104, 0),
+        (42, 105, 3),
+        (63, 106, 4),
+    ]);
+    let order: Vec<(usize, u16)> = log
+        .current_slots()
+        .into_iter()
+        .map(|(slot, entry)| (slot, entry.id))
+        .collect();
+    assert_eq!(order, [(63, 106), (42, 105), (0, 101), (5, 100), (29, 102)]);
+}
+
+#[test]
+fn the_roe_objective_list_is_ready_only_after_all_three_packets() {
+    let mut state = SessionState::default();
+    let currencies = AgentEvent::RoeCurrenciesReceived {
+        currencies: kuluu_snapshot::RoeCurrencies {
+            sparks: 100,
+            ..Default::default()
+        },
+    };
+    let log = AgentEvent::RoeActiveLogReceived {
+        log: roe_log_of(&[(0, 1, 0)]),
+    };
+    assert!(state.apply_event(&currencies));
+    assert!(!state.roe.ready);
+    state.apply_event(&log);
+    assert!(!state.roe.ready, "the completed set has not arrived");
+    for page in 0..3 {
+        state.apply_event(&roe_page(page, 0));
+        assert!(!state.roe.ready, "page {page} is not the last");
+    }
+    state.apply_event(&roe_page(3, 0));
+    assert!(state.roe.ready);
+    assert!(state.roe.completed_ready);
+    let snapshot = crate::wire_translate::state_to_snapshot(&state);
+    assert!(snapshot.roe.ready);
+    assert_eq!(snapshot.roe.currencies.map(|c| c.sparks), Some(100));
+    state.apply_event(&roe_page(0, 0b10));
+    assert!(!state.roe.ready, "page 0 starts a new set");
+    assert!(state.roe.is_completed(1));
+    assert!(!state.roe.is_completed(0));
+    state.apply_event(&roe_page(3, 0));
+    assert!(state.roe.ready);
+}
+
+#[test]
+fn the_roe_state_clears_on_zone_change_and_disconnect() {
+    let setup = |state: &mut SessionState| {
+        state.apply_event(&AgentEvent::RoeCurrenciesReceived {
+            currencies: Default::default(),
+        });
+        state.apply_event(&AgentEvent::RoeActiveLogReceived {
+            log: roe_log_of(&[]),
+        });
+        state.apply_event(&roe_page(3, 0));
+        assert!(state.roe.ready);
+    };
+    let mut state = SessionState::default();
+    setup(&mut state);
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(state.roe, Default::default());
+    assert_eq!(state.roe_active_log, None);
+    setup(&mut state);
+    state.apply_event(&AgentEvent::Disconnected {
+        reason: String::new(),
+    });
+    assert_eq!(state.roe, Default::default());
     assert_eq!(state.roe_active_log, None);
 }

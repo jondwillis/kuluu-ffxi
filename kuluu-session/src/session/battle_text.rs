@@ -907,6 +907,9 @@ pub(super) fn mes_basic_resource_name(
             .unwrap_or_else(|| format!("status #{id}")),
         // The install's adjective form ("paralyzed"). Without the install table
         // the noun is the closest wording left.
+        sysmes::MesBasicResource::RoeObjective => tables
+            .roe_objective_name(id as u16)
+            .unwrap_or_else(|| format!("objective #{id}")),
         sysmes::MesBasicResource::StatusAdjective => tables
             .status_adjective(id as u16)
             .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
@@ -935,6 +938,8 @@ pub(crate) struct MesBasicTables {
     skill_names: Option<sysmes::SkillNameDat>,
     /// The install's monster TP move names, for action ids from 256.
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
+    /// The install's Records of Eminence objective names, for inline kind 0x41.
+    roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
@@ -975,6 +980,7 @@ impl MesBasicTables {
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
+            roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
         })
     }
 
@@ -988,7 +994,13 @@ impl MesBasicTables {
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
+            roe_objectives: Default::default(),
         }
+    }
+
+    /// A Records of Eminence objective's name from the install table.
+    pub(super) fn roe_objective_name(&self, id: u16) -> Option<String> {
+        self.roe_objectives.get(id).map(|o| o.name.clone())
     }
 
     /// A monster TP move's name from the install table.

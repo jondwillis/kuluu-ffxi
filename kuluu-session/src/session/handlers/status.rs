@@ -8,6 +8,8 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::FISH,
     s2c::CLISTATUS,
     s2c::ROE_ACTIVELOG,
+    s2c::ROE_UNITY,
+    s2c::ROE_LOG,
     s2c::CLISTATUS2,
     s2c::MISCDATA,
     s2c::MERIT_LIST,
@@ -89,6 +91,31 @@ pub(super) fn handle(
             {
                 let _ = event_tx.send(AgentEvent::RoeActiveLogReceived {
                     log: roe_active_log(&log),
+                });
+            }
+        }
+        s2c::ROE_UNITY => {
+            if let Ok(c) = decode::RoeCurrencies::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::RoeCurrenciesReceived {
+                    currencies: kuluu_snapshot::RoeCurrencies {
+                        sparks: c.sparks,
+                        deeds: c.deeds,
+                        plaudits: c.plaudits,
+                        unity_daily_index: c.unity_daily_index,
+                        unity_weekly_index: c.unity_weekly_index,
+                    },
+                });
+            }
+        }
+        s2c::ROE_LOG => {
+            if let Ok(p) = decode::RoeCompletedPage::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::RoeCompletedPageReceived {
+                    page: p.page,
+                    bits: p.bits.to_vec(),
                 });
             }
         }

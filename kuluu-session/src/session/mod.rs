@@ -64,10 +64,10 @@ pub use codec::{
     build_subpacket_item_use, build_subpacket_job_mastery_display, build_subpacket_layout_end,
     build_subpacket_map_markers_req, build_subpacket_motion, build_subpacket_myroom_job,
     build_subpacket_pbx, build_subpacket_remove_objective, build_subpacket_reqlogout,
-    build_subpacket_reqsubmapnum, build_subpacket_search_comment, build_subpacket_shop_buy,
-    build_subpacket_shop_sell_req, build_subpacket_shop_sell_set, build_subpacket_sit,
-    build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
-    build_subpacket_tracking_start, log_action_sent,
+    build_subpacket_reqsubmapnum, build_subpacket_roe_request, build_subpacket_search_comment,
+    build_subpacket_shop_buy, build_subpacket_shop_sell_req, build_subpacket_shop_sell_set,
+    build_subpacket_sit, build_subpacket_style_lock, build_subpacket_tracking_end,
+    build_subpacket_tracking_list, build_subpacket_tracking_start, log_action_sent,
 };
 
 struct NpcNameResolver {
