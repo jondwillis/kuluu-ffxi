@@ -3,8 +3,9 @@
 //! Observed on the pinned reference (game 30261102_0, baseline profile): a melee hit, a
 //! critical hit, weapon-skill damage, spell damage, a ranged hit and Jump's damage show their
 //! number, including zero; a melee or ranged miss shows "Miss!"; a closed skillchain shows its
-//! damage as a second number; a Cure that restores HP shows nothing. Magic-burst damage shows a
-//! number in the earlier survey captures. docs/combat-popup-observations.md lists the trials.
+//! damage as a second number. A Cure that restores HP shows its amount as a blue-white number
+//! over the one healed (survey-67d9-p13: the player and another character outside the party).
+//! Magic-burst damage shows a number in the earlier survey captures. docs/combat-popup-observations.md lists the trials.
 //! Ranged critical and "pummels" hits share the observed ranged hit's family and show too.
 //! Other result messages (parry, other job-ability forms, additional-effect damage) were not
 //! observed showing text and stay silent.
@@ -17,6 +18,10 @@ use super::BattleBitReader;
 const MSG_HIT_DMG: u16 = 1;
 const MSG_MAGIC_DMG: u16 = 2;
 const MSG_HIT_MISS: u16 = 15;
+/// "<target> recovers N HP."
+const MSG_RECOVER_HP: u16 = 24;
+/// "<caster> casts <spell>. <target> recovers N HP."
+const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 const MSG_HIT_CRIT: u16 = 67;
 const MSG_DAMAGE: u16 = 185;
 const MSG_MAGIC_BURST_DAMAGE: u16 = 252;
@@ -45,6 +50,7 @@ fn main_text(message: u16, value: u32) -> Option<CombatPopupText> {
         | MSG_RANGED_CRIT
         | MSG_RANGED_SQUARELY
         | MSG_RANGED_PUMMELS => Some(CombatPopupText::Damage(value)),
+        MSG_RECOVER_HP | MSG_MAGIC_RECOVERS_HP => Some(CombatPopupText::Recovery(value)),
         MSG_HIT_MISS | MSG_RANGED_MISS => Some(CombatPopupText::Miss),
         _ => None,
     }
@@ -172,6 +178,18 @@ mod tests {
     const HARE: u64 = 0x0106_403D;
 
     #[test]
+    fn a_cure_result_is_a_recovery_popup_on_the_healed_target() {
+        let mut w = Bits::header(PC, 1, 4);
+        w.put(PC, 32);
+        w.put(1, 4);
+        w.result(54, 7, None);
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("popups");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, PC as u32);
+        assert_eq!(results[0].text, CombatPopupText::Recovery(54));
+    }
+
+    #[test]
     fn a_double_attack_round_keeps_each_swing_in_order() {
         let mut w = Bits::header(PC, 1, 1);
         w.put(HARE, 32);
@@ -221,11 +239,8 @@ mod tests {
     }
 
     #[test]
-    fn healing_and_parries_show_nothing() {
-        let mut w = Bits::header(PC, 2, 4);
-        w.put(PC, 32);
-        w.put(1, 4);
-        w.result(36, 7, None);
+    fn parries_show_nothing() {
+        let mut w = Bits::header(PC, 1, 4);
         w.put(HARE, 32);
         w.put(1, 4);
         w.result(0, 70, None);

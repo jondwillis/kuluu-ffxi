@@ -4,6 +4,9 @@
 //! - One popup per result, centred above the struck actor just under its nameplate. Damage on
 //!   another player character shows nothing, even in the party; a miss on one still shows. A new
 //!   popup on the same actor draws at the same place over an older one; popups do not stack.
+//! - HP a spell restores shows as a blue-white number over the one healed, the player or another
+//!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion.
+//! - Config > Misc. > Damage Display Log draws no popups (`crate::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
 //!   red; "Miss!" is light green. All have a dark outline and bold oblique glyphs, filled with a
 //!   vertical gradient. A popup shrinks with distance as the nameplate does, staying about twice
@@ -35,6 +38,7 @@ use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
+use crate::damage_display::DamageDisplayMode;
 use crate::hud::style::Length;
 use crate::nameplate_billboard::{
     legibility_scale_for_view_depth, scale_for_view_depth, NameplateLettering,
@@ -93,6 +97,9 @@ const OTHER_DAMAGE_FILL: (Color, Color) =
 const SELF_DAMAGE_FILL: (Color, Color) =
     (Color::srgb_u8(248, 128, 124), Color::srgb_u8(240, 100, 96));
 const MISS_FILL: (Color, Color) = (Color::srgb_u8(230, 255, 230), Color::srgb_u8(172, 232, 172));
+/// HP recovery reads blue-white in the reference (survey-67d9-p13 "cyan-white", e1c4-xu "blue-white").
+const RECOVERY_FILL: (Color, Color) =
+    (Color::srgb_u8(244, 252, 255), Color::srgb_u8(170, 214, 252));
 
 /// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
 /// number's settled bounce it rests 0.5 yalm under the anchor, then [`POPUP_LIFT`] raises it on
@@ -144,6 +151,7 @@ impl PluginGroup for CombatPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(crate::scheduler_runtime::additional_effect::SkillchainEffectPlugin)
+            .add(crate::damage_display::DamageDisplayPlugin)
             .add(CombatPopupPlugin)
             .add(BattleLogReleasePlugin)
     }
@@ -195,6 +203,7 @@ impl Default for CombatPopupFont {
 pub enum PopupStyle {
     OtherDamage,
     SelfDamage,
+    Recovery,
     Miss,
 }
 
@@ -202,6 +211,7 @@ impl PopupStyle {
     fn of(text: CombatPopupText, target_id: u32, self_id: Option<u32>) -> Self {
         match text {
             CombatPopupText::Miss => Self::Miss,
+            CombatPopupText::Recovery(_) => Self::Recovery,
             CombatPopupText::Damage(_) if self_id == Some(target_id) => Self::SelfDamage,
             CombatPopupText::Damage(_) => Self::OtherDamage,
         }
@@ -211,6 +221,7 @@ impl PopupStyle {
         match self {
             Self::OtherDamage => OTHER_DAMAGE_FILL,
             Self::SelfDamage => SELF_DAMAGE_FILL,
+            Self::Recovery => RECOVERY_FILL,
             Self::Miss => MISS_FILL,
         }
     }
@@ -452,6 +463,7 @@ fn release_combat_popups(
     time: Res<Time>,
     state: Res<SceneState>,
     face: Res<CombatPopupFont>,
+    mode: Option<Res<DamageDisplayMode>>,
     mut images: ResMut<Assets<Image>>,
     mut stages: MessageReader<SchedulerStageEvent>,
     q_id: Query<&WorldEntity>,
@@ -472,26 +484,33 @@ fn release_combat_popups(
     }
     pending.expire(now, &mut due);
     let self_id = state.snapshot.self_char_id;
+    let mode = mode.as_deref().copied().unwrap_or_default();
     for result in due {
         let target_kind = q_id
             .iter()
             .find(|w| w.id == result.target_id)
             .map(|w| w.kind);
-        if shows_on_screen(result, target_kind, self_id) {
+        if shows_on_screen(result, target_kind, self_id, mode) {
             spawn_popup(&mut commands, &mut images, &face, result, self_id);
         }
     }
 }
 
-/// Whether a released result draws. Damage on a player character other than the local player
-/// shows nothing, in or out of the party; a miss on that player still shows "Miss!".
+/// Whether a released result draws. Damage Display Log draws nothing, and a switch away from it
+/// shows only later results. Otherwise damage on a player character other than the local player
+/// shows nothing, in or out of the party; a miss on that player still shows "Miss!", and a
+/// recovery shows on any target.
 fn shows_on_screen(
     result: CombatPopupResult,
     target_kind: Option<EntityKind>,
     self_id: Option<u32>,
+    mode: DamageDisplayMode,
 ) -> bool {
+    if !mode.shows_popups() {
+        return false;
+    }
     match result.text {
-        CombatPopupText::Miss => true,
+        CombatPopupText::Miss | CombatPopupText::Recovery(_) => true,
         CombatPopupText::Damage(_) => {
             target_kind != Some(EntityKind::Pc) || self_id == Some(result.target_id)
         }
@@ -507,7 +526,7 @@ fn spawn_popup(
 ) {
     let style = PopupStyle::of(result.text, result.target_id, self_id);
     let text = match result.text {
-        CombatPopupText::Damage(value) => value.to_string(),
+        CombatPopupText::Damage(value) | CombatPopupText::Recovery(value) => value.to_string(),
         CombatPopupText::Miss => "Miss!".to_string(),
     };
     tracing::debug!(target: "combat", "POPUP target={} text={text} style={style:?}", result.target_id);
