@@ -125,6 +125,16 @@ const MSG_SKILL_REACHES_LEVEL: u16 = 53;
 /// "You have undertaken <objective>." for a Records of Eminence set
 /// (vendor/server/src/map/enums/msg_basic.h ROEStart, server contract).
 pub(super) const MSG_ROE_START: u16 = 704;
+/// "<player> gains N limit points." at level 99, and the level cap and support
+/// job restriction lines. The Bead kuluu-next-vxne.63 records the reference
+/// modes from the ynvc re-trial: 131 for limit points, 123 for restrictions.
+const MSG_LIMIT_POINTS: u16 = 371;
+const MSG_LEVEL_RESTRICTION: [u16; 3] = [314, 107, 477];
+/// "<target> is too far away." from the server, reference mode 122.
+const MSG_TOO_FAR_AWAY: u16 = 78;
+const LIMIT_POINTS_MODE: u8 = 131;
+const RESTRICTION_MODE: u8 = 123;
+const TOO_FAR_AWAY_MODE: u8 = 122;
 /// The reference logged the Records of Eminence set line as mode 121
 /// (docs/roe-observations.json).
 const ROE_START_MODE: u8 = 121;
@@ -227,6 +237,12 @@ pub(super) fn battle_log_mode(
     }
     if message_num == MSG_ROE_START {
         return Some(ROE_START_MODE);
+    }
+    match message_num {
+        MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
+        MSG_TOO_FAR_AWAY => return Some(TOO_FAR_AWAY_MODE),
+        n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
+        _ => {}
     }
     if self_id == 0 {
         return None;
@@ -342,7 +358,11 @@ pub(super) fn classify(
     };
     for line in lines {
         let moves = line.channel == ChatChannel::Battle
-            || (line.channel == ChatChannel::System && log_mode == OUT_OF_SIGHT_MODE);
+            || (line.channel == ChatChannel::System
+                && matches!(
+                    log_mode,
+                    OUT_OF_SIGHT_MODE | RESTRICTION_MODE | LIMIT_POINTS_MODE
+                ));
         if moves {
             line.relation = relation;
             line.channel = ChatChannel::GameMessage {
@@ -401,6 +421,17 @@ mod tests {
     const ME: u32 = 7;
     const MOB: u32 = 0x0100_4001;
     const ALLY: u32 = 9;
+
+    #[test]
+    fn session_printed_lines_take_their_reference_modes() {
+        let party = PartyRoster::default();
+        let mode = |m| battle_log_mode(m, 0, ME, ME, &party, None);
+        assert_eq!(mode(371), Some(131));
+        assert_eq!(mode(78), Some(122));
+        for m in [314, 107, 477] {
+            assert_eq!(mode(m), Some(123));
+        }
+    }
 
     #[test]
     fn a_roe_start_message_logs_on_mode_121_for_any_actor() {
