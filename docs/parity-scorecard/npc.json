@@ -4125,7 +4125,6 @@
    "evidence": "docs/xarcabard-event-68-status-after-update-20261216.json",
    "identity": "november",
    "reason": "Kuluu after the fix, same GM start: 0x052 mode 1 at 08:54:19.05 UTC, game status (status_presentation) 4 then 0 within 0.30 s, later 0x037 event bytes ignored; numpad8/6/2 holds move neither client. Reference reads 0 from the same ack. The raw last-receipt field player.status stays 4 by design."
-  
   },
   {
    "family": "npc",
@@ -4173,6 +4172,15 @@
    "bead": "kuluu-next-f6s0.18.90",
    "evidence": "docs/event-opening-fade-paired-implement-ad37-w24-20261216.json",
    "reason": "Kuluu starts 9.13 s after the send, the reference 10.40 s; one pair, reference onset from frames."
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines opening event (zone 234, GM startEvent(1)): time from the command to the start of the screen fade",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.90",
+   "evidence": "docs/event-opening-start-gate-implement-ad37-w24-20261216.json (two paired runs with packet taps, implement-ad37-w24, 2026-12-16)",
+   "reason": "Both clients wait for the same 22 serial participant replies, about 0.40 s each. From the 0x032 to the event start: Kuluu 8.90 s, reference about 9.1 s (run A); from the command: Kuluu 9.68 s, reference about 9.5 s (run C). Within 0.2 s. An earlier single pair showed 1.3 s; it did not reproduce.",
+   "identity": "november"
   }
  ]
 }

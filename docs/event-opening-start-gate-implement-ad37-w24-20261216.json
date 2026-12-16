@@ -1,0 +1,323 @@
+{
+ "bead": "kuluu-next-f6s0.18.90",
+ "actor": "implement-ad37-w24",
+ "date": "2026-12-16",
+ "setup": "Same as docs/event-opening-fade-paired-implement-ad37-w24-20261216.json: zone 234, GM !exec player:startEvent(1), pair svref1111 char 9 and svnat1111 char 10, Kuluu build/implement-9e1d/kuluu-9cce38be5, reference 4cb22de baseline 30 FPS. Chars 9 and 10 only; char 8 never used.",
+ "clock": "Reference packet tap t_mono and capture_windows t_mono are one host monotonic clock. Kuluu stamps come from its own map_client 'recv' log lines (wall clock, same host); each is reported relative to the 0x032 arrival or the send in the same client. The reference tap holds one direction, so s2c (run A) and c2s (run C) are separate runs. Kuluu logs no c2s 0x016; its request count is inferred from the 0x00E replies.",
+ "run_A_s2c": {
+  "reference_t_after_0x032_s": [
+   {
+    "id": "0xd",
+    "t": -0.0
+   },
+   {
+    "id": "0x32",
+    "t": 0.0
+   },
+   {
+    "id": "0xd",
+    "t": 0.38
+   },
+   {
+    "id": "0xe",
+    "t": 0.791
+   },
+   {
+    "id": "0xe",
+    "t": 1.166
+   },
+   {
+    "id": "0xe",
+    "t": 1.61
+   },
+   {
+    "id": "0xe",
+    "t": 1.953
+   },
+   {
+    "id": "0xe",
+    "t": 2.399
+   },
+   {
+    "id": "0xe",
+    "t": 2.778
+   },
+   {
+    "id": "0xe",
+    "t": 3.226
+   },
+   {
+    "id": "0xe",
+    "t": 3.568
+   },
+   {
+    "id": "0xe",
+    "t": 4.014
+   },
+   {
+    "id": "0xe",
+    "t": 4.392
+   },
+   {
+    "id": "0xe",
+    "t": 4.805
+   },
+   {
+    "id": "0xe",
+    "t": 5.219
+   },
+   {
+    "id": "0xe",
+    "t": 5.631
+   },
+   {
+    "id": "0xe",
+    "t": 6.044
+   },
+   {
+    "id": "0xe",
+    "t": 6.456
+   },
+   {
+    "id": "0xe",
+    "t": 6.869
+   },
+   {
+    "id": "0xe",
+    "t": 7.28
+   },
+   {
+    "id": "0xe",
+    "t": 7.693
+   },
+   {
+    "id": "0xe",
+    "t": 8.102
+   },
+   {
+    "id": "0xe",
+    "t": 8.513
+   },
+   {
+    "id": "0xe",
+    "t": 8.925
+   }
+  ],
+  "reference_last_0x00E_s": 8.925,
+  "reference_first_frame_below_0.43_s": 9.162,
+  "reference_black_s": 10.079,
+  "kuluu_t_after_0x032_s": [
+   [
+    "0x032",
+    0.0
+   ],
+   [
+    "0x00e",
+    0.824
+   ],
+   [
+    "0x00e",
+    1.225
+   ],
+   [
+    "0x00e",
+    1.624
+   ],
+   [
+    "0x00e",
+    2.024
+   ],
+   [
+    "0x00e",
+    2.425
+   ],
+   [
+    "0x00e",
+    2.824
+   ],
+   [
+    "0x00e",
+    3.228
+   ],
+   [
+    "0x00e",
+    3.623
+   ],
+   [
+    "0x00e",
+    4.023
+   ],
+   [
+    "0x00e",
+    4.424
+   ],
+   [
+    "0x00e",
+    4.823
+   ],
+   [
+    "0x00e",
+    5.225
+   ],
+   [
+    "0x00e",
+    5.625
+   ],
+   [
+    "0x00e",
+    6.024
+   ],
+   [
+    "0x00e",
+    6.424
+   ],
+   [
+    "0x00e",
+    6.825
+   ],
+   [
+    "0x00e",
+    7.225
+   ],
+   [
+    "0x00e",
+    7.624
+   ],
+   [
+    "0x00e",
+    8.024
+   ],
+   [
+    "0x00e",
+    8.424
+   ],
+   [
+    "0x00e",
+    8.824
+   ],
+   [
+    "event program resolved",
+    8.895
+   ]
+  ],
+  "kuluu_0x00E_count": 21,
+  "note": "0x032 to event start: reference about 9.1 s (onset is the first dropped frame, so it carries the 33 ms frame interval plus fade ramp; true onset about 9.1), Kuluu 8.90 s. Difference about 0.2 s."
+ },
+ "run_C_c2s": {
+  "send_to_reference_0x0B5_s": 0.201,
+  "reference_c2s": [
+   {
+    "id": "0xb5",
+    "t_after_send": 0.201
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 0.612
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 1.024
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 1.437
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 1.849
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 2.264
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 2.678
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 3.087
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 3.497
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 3.913
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 4.36
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 4.77
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 5.182
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 5.594
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 6.004
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 6.415
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 6.827
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 7.237
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 7.648
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 8.06
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 8.474
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 8.882
+   },
+   {
+    "id": "0x16",
+    "t_after_send": 9.296
+   }
+  ],
+  "reference_fade_onset_after_send_s": "about 9.5 (black at 10.48 minus the 1.0 s fade-out; frame brightness drops from 9.78)",
+  "kuluu": [
+   [
+    "0x0B5 send",
+    0.135
+   ],
+   [
+    "0x032",
+    0.515
+   ],
+   [
+    "event program resolved",
+    9.683
+   ]
+  ],
+  "note": "Reference 22 requests 0x016, one every 0.41 s (12 frames at 30 FPS), last at 9.30 s after the send. Kuluu event start 9.68 s after the send; reference about 9.5 s. Difference about 0.2 s, reference earlier."
+ },
+ "earlier_run_2_gap": "The earlier single pair (docs/event-opening-fade-paired-implement-ad37-w24-20261216.json) gave 9.13 s Kuluu and 10.40 s reference. Two later pairs (A and C) give 0.2 s or less. Run 2 is an unreproduced outlier. Likely cause: the reference sends one 0x016 per 12 frames, so a slow reference frame rate at that moment stretches its gate; the run-2 reference capture overlapped the zone-in of a fresh launch. No Kuluu skip of the participant gate is seen: Kuluu waits for all 22 0x00E replies (8.82 s) and starts 0.07 s after the last.",
+ "participants": "22 requested and answered in both clients at about 0.40 s per participant.",
+ "verdict": "Gap is not a gate skipped by Kuluu. Both clients wait for the same 22 serial participant replies. Start time agrees within 0.2 s. Row scored matched.",
+ "cleanup": "Both clients stopped with stop_client.py. Chars 9 and 10 restored by UPDATE of the position columns; dump before and after differs only in playtime and the login and logout timestamps. Leases and host capacity released. Char 8 (another worker's fixture) was not touched or used by this actor."
+}
