@@ -12,6 +12,11 @@
 //! entity record, name plate and target data but has no body, so it takes no
 //! budget position and no mesh.
 //!
+//! While an event draws its own scene map (opcode 0x34) the radius does not
+//! apply. The scene's actors stand in the scene map's coordinates, hundreds of
+//! yalms from the player's zone position, and the reference draws them
+//! (docs/monarch-linn-cs15-scene-camera-20261215.json).
+//!
 //! The reference view test of an actor body tests the top, bottom and left
 //! planes of the view, each with its own margin, and has no right plane. A body
 //! is in view when its middle is not behind the camera and lies no farther than
@@ -238,6 +243,7 @@ struct BudgetInputs<'w> {
     limit: Res<'w, CharacterModelsLimit>,
     log: Option<Res<'w, EventLog>>,
     cutscene: Option<Res<'w, CutsceneActorState>>,
+    scene: Option<Res<'w, crate::snapshot::SceneState>>,
 }
 
 #[derive(SystemParam)]
@@ -281,7 +287,11 @@ fn apply_actor_draw_budget(
         limit,
         log,
         cutscene,
+        scene,
     } = inputs;
+    let scene_map = scene
+        .as_deref()
+        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
     let BodyQueries {
         parts,
         parents,
@@ -359,6 +369,7 @@ fn apply_actor_draw_budget(
                 return false;
             };
             entity.kind == EntityKind::Npc
+                && !scene_map
                 && player.zip(at).is_some_and(|(p, at)| {
                     let flat = (at.translation() - p).with_y(0.0);
                     flat.length_squared() > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
@@ -745,6 +756,34 @@ mod tests {
         assert!(!left_out.contains(&0), "34 yalms: body kept");
         // 29 counted bodies at limit 25: the budget still culls its own share.
         assert_eq!(left_out.len(), 1 + 29 - 24);
+    }
+
+    /// Monarch Linn event 15 shows its actors in scene map 640, about 450 yalms
+    /// from the player's zone position.
+    #[test]
+    fn a_scene_map_draws_npcs_beyond_the_player_radius() {
+        let mut s = scene(1);
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[0])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                0.0, 0.0, -450.0,
+            )));
+        assert_eq!(s.settle(), vec![0], "zone play: no body beyond 35 yalms");
+
+        let mut scene_state = crate::snapshot::SceneState::default();
+        scene_state.snapshot.event_scene_zone = Some(540);
+        s.app.insert_resource(scene_state);
+        assert!(s.settle().is_empty(), "a scene map keeps the body");
     }
 
     #[test]

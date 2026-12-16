@@ -1,0 +1,44 @@
+{
+  "id": "monarch-linn-cs15-scene-camera-20261215",
+  "bead": "kuluu-next-f6s0.18.86",
+  "author": "implement-ad37-w17",
+  "date": "2026-12-15",
+  "scope": "Zone 31 (Monarch Linn) '!cs 15': which camera and which scene model the reference and Kuluu draw after each MAPLOAD.",
+  "event_ops": {
+    "source": "Kuluu's ffxi-event VM run offline on zone 31 event 15 with zero parameters (retail-2026-11 install 30261102_0). Op names and operands are read as evidence only.",
+    "maploads": "Four MAPLOADs with selectors 6, 34, 540 and 31. Each emits ActorAttachmentsReleased, then SceneReset, then SceneMapLoad.",
+    "camera": "The event has no 0x46 DEFCAMERA, so it emits no CameraLock cue. Its shots are schedulers of DAT 30821 on actor 0x101F0B1 (tags s028, s029, s030, s103, s032, s102, se3e, s031 and later). Each names camera route c0NN (chunk kind 6) in the same file.",
+    "self_hide": "Each scene hides the local player with ActorHide on 0x7FFFFFF0 (steps 33, 256 and 599) and shows it again at step 854, after the last MAPLOAD."
+  },
+  "reference": {
+    "frames": "Stored paired frames p01..p25 in artifacts/zone31-cs15-scene-w16/cap (not tracked).",
+    "observed": "p01 and p02 show the snowy cliffs of scene model 106 from scripted shots, with one small figure in p02. No page shows the chase view behind the player. The camera follows route shots although no 0x46 lock ran.",
+    "scene_keys": "docs/mapload-live-provider-observations-20261215.json: key = selector + 100 for each observed selector, including 540 -> 640."
+  },
+  "kuluu_before": {
+    "build": "b4c34b5d7, debug, --menu-profile baseline --timing, shared server, Shadenative (charid 8).",
+    "observed": "Every page shows the player from behind on the chase camera, with sky behind it.",
+    "causes": [
+      "kuluu-render cutscene_camera advance_cutscene_camera_task cleared every camera task while CutsceneMode::camera_locked was false. The log shows 'cutscene camera route started routine=s028 camera=c028' and later s029, but no route frame reached the camera.",
+      "kuluu-render camera self_visibility_for_camera_mode_system wrote Visibility::Inherited on the self body each frame and undid the ActorHide on the player ('cutscene actor hide id=8' was logged).",
+      "kuluu-render snapshot effective_zone_file_id mapped scene selector 540 to 84175 (the zone-id formula). That file does not exist; the reference loads 640, a zone model file (MZB and MMB chunks).",
+      "kuluu-render dat_mzb cull_entities_by_distance measured from the IsSelf position. The scene actors stand in the scene map's coordinates, more than 500 yalms from the player's zone position, so all were Hidden (model_draws inherited_meshes 0).",
+      "kuluu-render actor_draw_budget apply_actor_draw_budget removed every NPC farther than NPC_ACTOR_RADIUS (35 yalms) from the player on the ground plane from the operator camera's VisibleEntities. During scene 3, model_draws showed visible_meshes 0 while inherited_meshes and view_meshes were full."
+    ]
+  },
+  "kuluu_fix": [
+    "A running route drives the camera with or without the DEFCAMERA lock. Only an explicit 0x46 case 0 (CameraLock false) kills the route and the hold. With no lock and no route, the chase keeps the camera.",
+    "CutsceneHidden on the self body keeps it hidden.",
+    "ffxi_dat::zone_dat::scene_map_dat_file_id: a listed zone takes its zone DAT; other selectors outside 600..700 take selector + 100.",
+    "dat_mzb cull_entities_by_distance measures from the ZoneViewCamera while SceneState.snapshot.event_scene_zone is set.",
+    "actor_draw_budget skips the NPC radius while SceneState.snapshot.event_scene_zone is set."
+  ],
+  "kuluu_after": {
+    "build": "worker branch implement-ad37-w17, debug, --menu-profile baseline --timing, shared server, Shadenative.",
+    "pages": "40 pages, Enter each page, compared with the stored reference pages artifacts/zone31-cs15-scene-w16/cap/pNN_ref.png.",
+    "scene_106": "Snow cliffs on the route shots, the player hidden, the falling figure drawn small against the snow. Layout matches the reference pages.",
+    "scene_134": "Differs. The glowing door and the event actor draw on a white field. The reference shows a white-hazed hall with pillars and floor. Camera eye Bevy (-20.2, 1.08, 285.4); fog 0..104 for landscape and entity. Cause not found.",
+    "scene_640": "Green chamber, Nag'molada and the two robed actors draw on the close-ups and wide shots, as in the reference. Shot framing differs in some close-ups (distance and angle).",
+    "scene_131": "Black, as in the reference."
+  }
+}
