@@ -226,7 +226,8 @@ pub use self_chat::*;
 // v132: ProgressionValues.merit_levels - the merit levels and next costs of s2c 0x08C.
 // v133: ChatLine.result - the 0x028 action and result a battle-log line reports.
 // v134: SceneSnapshot.roe - Records of Eminence currencies, completed set and readiness.
-pub const PROTOCOL_VERSION: u32 = 134;
+// v135: CutsceneCue::ActorAttachmentsReleased and SceneReset (0x34/0x35 passes 1 and 3).
+pub const PROTOCOL_VERSION: u32 = 135;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3413,6 +3414,12 @@ pub enum CutsceneCue {
     SceneMapLoad { map: u16 },
     /// 0x34 or 0x35 selected the event's own zone: the zone map comes back.
     SceneMapRestore,
+    /// 0x34 or 0x35, first pass: each actor gives up its model attachments
+    /// and its event motions. The event actor flags stay.
+    ActorAttachmentsReleased,
+    /// 0x34 or 0x35, third pass, before the scene start: the scene camera
+    /// framing goes back to its start state.
+    SceneReset,
     /// 0x75 case 0: the event opens sub-area interior `sub_area`.
     SceneSubArea { sub_area: u16 },
     /// 0x97: set the scene wind pair for the rest of the event.
