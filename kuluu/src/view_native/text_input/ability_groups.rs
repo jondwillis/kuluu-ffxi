@@ -11,7 +11,7 @@ use kuluu_snapshot::ability_charges::{charge_profile, ChargeState};
 use kuluu_snapshot::SceneSnapshot;
 
 /// Kind of a plain job ability record.
-const JOB_ABILITY_KIND: u8 = 1;
+pub(super) const JOB_ABILITY_KIND: u8 = 1;
 /// Group child pages sit above the sort pages and the category pages.
 const GROUP_PAGE_BASE: u64 = 1 << 16;
 
@@ -31,11 +31,13 @@ pub(super) fn group_of_page(page: MenuPageId) -> Option<u16> {
     (page.0 >= GROUP_PAGE_BASE).then_some((page.0 & 0xFFFF) as u16)
 }
 
-/// Files `ids` under the groups among them. `kinds` returns a record's own
+/// Files `ids` under the groups among them. A group is a record of kind
+/// `group_kind` that names a member kind. `kinds` returns a record's own
 /// kind and the kind it groups. A member whose group is not known stays in
 /// the list, and a record without metadata ends the build.
 pub(super) fn build_rows(
     ids: &[u16],
+    group_kind: u8,
     kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>,
 ) -> Option<Vec<AbilityRow>> {
     let records = ids
@@ -44,13 +46,13 @@ pub(super) fn build_rows(
         .collect::<Option<Vec<_>>>()?;
     let group_kinds: Vec<u8> = records
         .iter()
-        .filter_map(|(_, (kind, member))| member.filter(|_| *kind == JOB_ABILITY_KIND))
+        .filter_map(|(_, (kind, member))| member.filter(|_| *kind == group_kind))
         .collect();
     Some(
         records
             .iter()
             .filter_map(|&(id, (kind, member))| match member {
-                Some(member_kind) if kind == JOB_ABILITY_KIND => Some(AbilityRow::Group {
+                Some(member_kind) if kind == group_kind => Some(AbilityRow::Group {
                     ability: id,
                     members: records
                         .iter()
@@ -162,7 +164,7 @@ mod tests {
     fn rolls_and_shots_nest_under_their_groups_in_list_order() {
         let ids = [16, 97, 105, 114, 123, 124, 125, 126, 20];
         assert_eq!(
-            build_rows(&ids, kinds).unwrap(),
+            build_rows(&ids, JOB_ABILITY_KIND, kinds).unwrap(),
             vec![
                 AbilityRow::Action(16),
                 AbilityRow::Group {
@@ -182,7 +184,7 @@ mod tests {
     #[test]
     fn a_group_without_members_is_still_a_group() {
         assert_eq!(
-            build_rows(&[97, 123], kinds).unwrap(),
+            build_rows(&[97, 123], JOB_ABILITY_KIND, kinds).unwrap(),
             vec![
                 AbilityRow::Group {
                     ability: 97,
@@ -195,7 +197,7 @@ mod tests {
 
     #[test]
     fn grouping_follows_the_record_kind_for_another_job() {
-        let rows = build_rows(&[210, 223, 215, 216, 218], kinds).unwrap();
+        let rows = build_rows(&[210, 223, 215, 216, 218], JOB_ABILITY_KIND, kinds).unwrap();
         assert_eq!(
             rows,
             vec![
@@ -211,14 +213,16 @@ mod tests {
     #[test]
     fn pet_command_records_and_orphan_members_stay_in_the_list() {
         assert_eq!(
-            build_rows(&[91, 105], kinds).unwrap(),
+            build_rows(&[91, 105], JOB_ABILITY_KIND, kinds).unwrap(),
             vec![AbilityRow::Action(91), AbilityRow::Action(105)]
         );
     }
 
     #[test]
     fn a_record_without_metadata_ends_the_build() {
-        assert!(build_rows(&[16, 17], |id| (id != 17).then_some((1, None))).is_none());
+        assert!(build_rows(&[16, 17], JOB_ABILITY_KIND, |id| (id != 17)
+            .then_some((1, None)))
+        .is_none());
     }
 
     #[test]

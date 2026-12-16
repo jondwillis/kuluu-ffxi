@@ -797,7 +797,13 @@ pub(super) fn canonical_command_icons_use_real_namespaces_without_changing_raw_a
             .find(|row| row.id == MenuRowId(full))
             .unwrap();
         assert_eq!(row.label, label);
-        assert_eq!(row.action, MenuRowAction::Domain(MenuActionId(raw)));
+        // A Pet Command row sends 512 plus the pet bit, as /pet does.
+        let action = if category == AbilityCategory::Pet {
+            512 + raw
+        } else {
+            raw
+        };
+        assert_eq!(row.action, MenuRowAction::Domain(MenuActionId(action)));
         let selectors = app.world().resource::<CatalogueModels>().abilities[&category.page()]
             .icons
             .as_ref()
