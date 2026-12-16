@@ -132,12 +132,14 @@ async fn run_auth_then_open(
     tracing::debug!(user, "auth task: logging in");
     let session = authenticate(auth, user, pass, pol)
         .await
-        .map_err(|e| anyhow!("login: {e}"))?;
+        .map_err(|e| e.context("login"))?;
     tracing::debug!("auth task: login succeeded, opening lobby");
+    // `context` keeps the typed `LobbyRefusal` in the chain, so the refusal
+    // box can read its code; reformatting the error into a new one drops it.
     let handle = lobby
         .open(&session)
         .await
-        .map_err(|e| anyhow!("opening lobby: {e}"))?;
+        .map_err(|e| e.context("opening lobby"))?;
 
     tracing::info!(
         char_count = handle.chars().len(),
@@ -226,7 +228,7 @@ pub(super) fn poll_auth_system(
             ));
         }
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "auth failed");
+            tracing::error!(error = format!("{e:#}"), "auth failed");
             // A notice waits for the roster; with no roster it is dropped.
             notice.0 = None;
             error_box.msg.0 = format!("{e:#}");
