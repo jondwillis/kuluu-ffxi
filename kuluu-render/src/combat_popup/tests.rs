@@ -3,6 +3,7 @@ use std::time::Duration;
 
 const PLAYER: u32 = 0x0000_0007;
 const HARE: u32 = 0x0106_403D;
+const OTHER: u32 = 0x0000_0008;
 
 fn damage(target_id: u32, value: u32) -> CombatPopupResult {
     CombatPopupResult {
@@ -163,15 +164,54 @@ fn a_ranged_finish_shows_at_its_impact_delay() {
 
 #[test]
 fn damage_on_another_player_shows_nothing_but_a_miss_still_shows() {
-    const OTHER: u32 = 0x0000_0008;
     let pc = Some(kuluu_snapshot::EntityKind::Pc);
     let mob = Some(kuluu_snapshot::EntityKind::Mob);
     let me = Some(PLAYER);
-    assert!(!shows_on_screen(damage(OTHER, 1), pc, me));
-    assert!(shows_on_screen(miss(OTHER), pc, me));
-    assert!(shows_on_screen(damage(PLAYER, 1), pc, me));
-    assert!(shows_on_screen(damage(HARE, 43), mob, me));
-    assert!(shows_on_screen(damage(HARE, 43), None, me), "kind unknown");
+    let both = DamageDisplayMode::Both;
+    assert!(!shows_on_screen(damage(OTHER, 1), pc, me, both));
+    assert!(shows_on_screen(miss(OTHER), pc, me, both));
+    assert!(shows_on_screen(damage(PLAYER, 1), pc, me, both));
+    assert!(shows_on_screen(damage(HARE, 43), mob, me, both));
+    assert!(
+        shows_on_screen(damage(HARE, 43), None, me, both),
+        "kind unknown"
+    );
+}
+
+fn recovery(target_id: u32, value: u32) -> CombatPopupResult {
+    CombatPopupResult {
+        target_id,
+        text: CombatPopupText::Recovery(value),
+        skillchain: false,
+    }
+}
+
+#[test]
+fn log_draws_no_popup_of_any_kind_and_both_and_screen_draw_them() {
+    let pc = Some(kuluu_snapshot::EntityKind::Pc);
+    let me = Some(PLAYER);
+    let results = [damage(PLAYER, 5), miss(PLAYER), recovery(PLAYER, 54)];
+    for result in results {
+        assert!(!shows_on_screen(result, pc, me, DamageDisplayMode::Log));
+        assert!(shows_on_screen(result, pc, me, DamageDisplayMode::Both));
+        assert!(shows_on_screen(result, pc, me, DamageDisplayMode::Screen));
+    }
+}
+
+#[test]
+fn a_recovery_shows_on_another_player_character_and_is_blue_white() {
+    let pc = Some(kuluu_snapshot::EntityKind::Pc);
+    assert!(shows_on_screen(
+        recovery(OTHER, 33),
+        pc,
+        Some(PLAYER),
+        DamageDisplayMode::Both
+    ));
+    let style = PopupStyle::of(CombatPopupText::Recovery(33), OTHER, Some(PLAYER));
+    assert_eq!(style, PopupStyle::Recovery);
+    let (top, bottom) = style.fill();
+    let (top, bottom) = (top.to_srgba(), bottom.to_srgba());
+    assert!(bottom.blue > bottom.red && top.blue >= top.red);
 }
 
 fn popup_app(with_popups: bool) -> App {
@@ -247,6 +287,21 @@ fn a_popup_spawns_over_its_target_and_is_gone_after_its_lifetime() {
         advance(&mut app, 0.1);
     }
     assert!(popups(&mut app).is_empty());
+}
+
+#[test]
+fn log_mode_spawns_no_popup_and_removing_the_plugin_leaves_the_log_alone() {
+    let mut app = popup_app(true);
+    *app.world_mut().resource_mut::<DamageDisplayMode>() = DamageDisplayMode::Log;
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+    assert!(popups(&mut app).is_empty(), "Log draws no popups");
+    assert!(
+        app.world().resource::<PendingCombatPopups>().is_empty(),
+        "the result is consumed, not kept for a later mode"
+    );
+    let mut without = popup_app(false);
+    advance(&mut without, CALLBACK_FALLBACK_SECS + 0.05);
+    assert!(popups(&mut without).is_empty());
 }
 
 #[test]

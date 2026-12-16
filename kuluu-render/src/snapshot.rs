@@ -298,8 +298,12 @@ impl SceneState {
     }
 
     /// Judges the session lines that arrived since the last call against the
-    /// Chat Filters policy and remembers the ones it drops.
-    pub fn admit_server_chat(&mut self, policy: &crate::chat_filter::ChatFilterPolicy) {
+    /// Chat Filters policy and the Damage Display mode, and remembers the ones they drop.
+    pub fn admit_server_chat(
+        &mut self,
+        policy: &crate::chat_filter::ChatFilterPolicy,
+        damage_display: crate::damage_display::DamageDisplayMode,
+    ) {
         let base = self.snapshot.chat_base_seq;
         let total = base + self.snapshot.chat.len() as u64;
         if total < self.chat_admitted {
@@ -309,7 +313,8 @@ impl SceneState {
         }
         self.chat_hidden = self.chat_hidden.split_off(&base);
         for seq in self.chat_admitted.max(base)..total {
-            if policy.hides(&self.snapshot.chat[(seq - base) as usize]) {
+            let line = &self.snapshot.chat[(seq - base) as usize];
+            if policy.hides(line) || damage_display.hides_line(line) {
                 self.chat_hidden.insert(seq);
             }
         }
@@ -532,8 +537,10 @@ pub fn ingest_system<
     mut events: ResMut<EventLog>,
     mut table: ResMut<EntityTable>,
     policy: Option<Res<crate::chat_filter::ChatFilterPolicy>>,
+    damage_display: Option<Res<crate::damage_display::DamageDisplayMode>>,
 ) {
     let policy = policy.as_deref().copied().unwrap_or_default();
+    let damage_display = damage_display.as_deref().copied().unwrap_or_default();
     // Clearing through the tracked ResMut would tick SceneState every frame,
     // poisoning is_changed()/resource_changed gating for every consumer.
     state.bypass_change_detection().dirty = false;
@@ -541,7 +548,7 @@ pub fn ingest_system<
     if let Some(snap) = source.poll_snapshot() {
         state.snapshot = *snap;
         state.observe_server_chat();
-        state.admit_server_chat(&policy);
+        state.admit_server_chat(&policy, damage_display);
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -551,7 +558,7 @@ pub fn ingest_system<
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
         state.observe_server_chat();
-        state.admit_server_chat(&policy);
+        state.admit_server_chat(&policy, damage_display);
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -782,6 +789,20 @@ mod tests {
     }
 
     #[test]
+    fn screen_drops_battle_lines_on_arrival_and_log_keeps_them() {
+        use crate::damage_display::DamageDisplayMode;
+        let off = crate::chat_filter::ChatFilterPolicy::default();
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![battle_line(20, "hit"), battle_line(52, "starts casting")];
+        state.admit_server_chat(&off, DamageDisplayMode::Log);
+        assert_eq!(texts(&state), ["hit", "starts casting"]);
+        state.snapshot.chat.push(battle_line(31, "recovers"));
+        state.snapshot.chat.push(battle_line(52, "starts casting"));
+        state.admit_server_chat(&off, DamageDisplayMode::Screen);
+        assert_eq!(texts(&state), ["hit", "starts casting", "starts casting"]);
+    }
+
+    #[test]
     fn a_filtered_line_is_dropped_on_arrival_and_a_toggle_leaves_the_log_alone() {
         use crate::chat_filter::ChatFilterPolicy;
         let off = ChatFilterPolicy::default();
@@ -790,32 +811,32 @@ mod tests {
         };
         let mut state = SceneState::default();
         state.snapshot.chat = vec![battle_line(20, "hit before")];
-        state.admit_server_chat(&off);
+        state.admit_server_chat(&off, Default::default());
         state.snapshot.chat.push(battle_line(20, "hit hidden"));
         state.snapshot.chat.push(battle_line(28, "mob hit"));
         state.snapshot.chat.push(battle_line(29, "mob miss hidden"));
         state.snapshot.chat.push(on(ChatChannel::Say));
-        state.admit_server_chat(&own_rows);
+        state.admit_server_chat(&own_rows, Default::default());
         assert_eq!(texts(&state).len(), 3);
         assert_eq!(texts(&state)[..2], ["hit before", "mob hit"]);
 
         // Switching the rows off again restores nothing and moves nothing.
-        state.admit_server_chat(&off);
+        state.admit_server_chat(&off, Default::default());
         assert_eq!(texts(&state).len(), 3);
         state.snapshot.chat.push(battle_line(20, "hit after"));
-        state.admit_server_chat(&off);
+        state.admit_server_chat(&off, Default::default());
         assert_eq!(texts(&state).len(), 4);
         assert_eq!(texts(&state)[2..], ["hello", "hit after"]);
 
         // A restarted history is judged afresh; eviction prunes the record.
         state.snapshot.chat = vec![battle_line(20, "new history")];
         state.snapshot.chat_base_seq = 0;
-        state.admit_server_chat(&own_rows);
+        state.admit_server_chat(&own_rows, Default::default());
         assert!(texts(&state).is_empty());
         state.snapshot.chat = vec![battle_line(28, "kept")];
         state.snapshot.chat_base_seq = 5;
         state.chat_admitted = 5;
-        state.admit_server_chat(&off);
+        state.admit_server_chat(&off, Default::default());
         assert_eq!(texts(&state), ["kept"]);
         assert!(state.chat_hidden.is_empty());
     }
@@ -824,7 +845,7 @@ mod tests {
     fn ingest_without_a_policy_resource_admits_every_line() {
         let mut state = SceneState::default();
         state.snapshot.chat = vec![battle_line(20, "own hit")];
-        state.admit_server_chat(&Default::default());
+        state.admit_server_chat(&Default::default(), Default::default());
         assert_eq!(texts(&state), ["own hit"]);
     }
 

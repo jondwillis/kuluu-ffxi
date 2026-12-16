@@ -3773,6 +3773,8 @@ pub enum CutsceneCue {
 pub enum CombatPopupText {
     /// The result's damage, including zero.
     Damage(u32),
+    /// HP the result restored.
+    Recovery(u32),
     Miss,
 }
 
