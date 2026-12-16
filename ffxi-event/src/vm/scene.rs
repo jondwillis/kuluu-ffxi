@@ -322,6 +322,7 @@ impl EventVm {
         vm.entity_positions = self.entity_positions.clone();
         vm.weather_forecast = self.weather_forecast.clone();
         vm.game_clock = self.game_clock;
+        vm.event_data_entry_67 = self.event_data_entry_67;
         vm.zone_rects = self.zone_rects.clone();
         vm.current_zone = self.current_zone;
         vm.dat_root = self.dat_root.clone();
