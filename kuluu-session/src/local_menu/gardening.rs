@@ -18,15 +18,16 @@ use crate::state::DialogState;
 
 /// Printed each time the pot list is shown, also after Escape, No and Yes.
 pub const POT_LIST_LINE: &str = "Moogle : Choose a flowerpot, kupo.";
-/// Printed when Plant Seeds is chosen.
+/// Printed when a safe is chosen in the seed chooser, as the seed list opens.
 pub const SEED_SAFE_LINE: &str = "Moogle : Choose which type of seeds to plant, kupo.";
 /// Printed when a seed row is chosen, before "Sow seeds?".
 pub const SOW_LINE: &str = "Moogle : Plant these seeds, kupo?";
 /// Examine on an empty pot.
 pub const EXAMINE_EMPTY_LINE: &str = "Moogle : There is no plant in this flowerpot, kupo.";
-/// Examine on a sown pot. The reference printed this wording once and "There
-/// are seeds in this pot, kupo." twice; what selects one is not known.
-pub const EXAMINE_SOWN_LINE: &str = "Moogle : There are seeds planted in this flowerpot, kupo.";
+/// Examine on a sown pot. The reference printed this wording twice and "There
+/// are seeds planted in this flowerpot, kupo." once; what selects one is not
+/// known.
+pub const EXAMINE_SOWN_LINE: &str = "Moogle : There are seeds in this pot, kupo.";
 /// Printed when Empty Pot is chosen, before "Throw this away?".
 pub const EMPTY_LINES: [&str; 2] = [
     "Moogle : This plant will be gone forever if I throw it out, kupo.",
@@ -97,8 +98,12 @@ pub(super) enum GardeningAction {
 impl LocalMenuSession {
     /// Runs the Gardening row `choice` of the current level.
     pub(super) fn gardening(&mut self, action: GardeningAction, choice: Option<u32>) -> Advance {
-        if self.levels.last().and_then(|menu| menu.level) == Some(MogHouseMenuLevel::GardeningPot) {
-            self.garden_row = choice.unwrap_or_default();
+        if let Some(menu) = self.levels.last() {
+            if menu.level == Some(MogHouseMenuLevel::GardeningPot) {
+                let sown = GardeningPot::from_nums(&menu.view.nums)
+                    .is_some_and(|pot| self.furniture.pot_is_sown(pot));
+                self.garden_rows[usize::from(sown)] = choice.unwrap_or_default();
+            }
         }
         let step = |lines: Vec<&'static str>, request, frame| {
             Advance::Gardening(GardeningStep {
@@ -129,12 +134,11 @@ impl LocalMenuSession {
                     self.set(menu),
                 )
             }
-            GardeningAction::PlantSeeds(pot) => {
-                step(vec![SEED_SAFE_LINE], None, self.push(seed_safe_menu(pot)))
-            }
+            GardeningAction::PlantSeeds(pot) => Advance::Frame(self.push(seed_safe_menu(pot))),
             GardeningAction::OpenSeedList { pot, container } => {
                 let seeds = self.furniture.seeds(container);
-                Advance::Frame(self.push(seed_list_menu(pot, container, &seeds)))
+                let list = seed_list_menu(pot, container, &seeds);
+                step(vec![SEED_SAFE_LINE], None, self.push(list))
             }
             GardeningAction::PickSeed { pot, seed } => {
                 step(vec![SOW_LINE], None, self.push(sow_menu(pot, seed)))
@@ -227,9 +231,10 @@ impl LocalMenuSession {
     }
 
     /// plnt1 for an empty pot, plnt6 for a sown one. The cursor starts on the
-    /// row last chosen in any pot menu.
+    /// row last chosen in a pot menu of the same kind.
     fn pot_menu(&self, pot: GardeningPot) -> Menu {
-        let (label, action) = if self.furniture.pot_is_sown(pot) {
+        let sown = self.furniture.pot_is_sown(pot);
+        let (label, action) = if sown {
             (EMPTY_POT_ROW, GardeningAction::AskEmpty(pot))
         } else {
             (PLANT_SEEDS_ROW, GardeningAction::PlantSeeds(pot))
@@ -249,7 +254,7 @@ impl LocalMenuSession {
             ],
         );
         menu.view.nums = pot.to_nums().to_vec();
-        menu.view.default_choice = Some(self.garden_row.min(2));
+        menu.view.default_choice = Some(self.garden_rows[usize::from(sown)].min(2));
         menu
     }
 }
@@ -465,16 +470,14 @@ mod tests {
         let mut s = session();
         let list = pot_list(&mut s);
         let menu = shown(row(&mut s, &list, "Brass Flowerpot"));
-        let chooser = step(row(&mut s, &menu, PLANT_SEEDS_ROW));
-        assert_eq!(chooser.lines, [SEED_SAFE_LINE]);
-        assert_eq!(
-            level(&chooser.frame),
-            Some(MogHouseMenuLevel::GardeningSeedSafe)
-        );
+        let chooser = shown(row(&mut s, &menu, PLANT_SEEDS_ROW));
+        assert_eq!(level(&chooser), Some(MogHouseMenuLevel::GardeningSeedSafe));
         // Mog Safe 2 did nothing in the reference.
-        let same = shown(row(&mut s, &chooser.frame, MOG_SAFE2_ROW));
-        assert_eq!(same.choices, chooser.frame.choices);
-        let seeds = shown(row(&mut s, &chooser.frame, MOG_SAFE_ROW));
+        let same = shown(row(&mut s, &chooser, MOG_SAFE2_ROW));
+        assert_eq!(same.choices, chooser.choices);
+        let opened = step(row(&mut s, &chooser, MOG_SAFE_ROW));
+        assert_eq!(opened.lines, [SEED_SAFE_LINE], "the line follows the safe");
+        let seeds = opened.frame;
         assert_eq!(level(&seeds), Some(MogHouseMenuLevel::GardeningSeedList));
         assert_eq!(seeds.item_rows, [Some(572)]);
         assert_eq!(seeds.nums, [1, 1, 217, 1, 2]);
@@ -498,8 +501,8 @@ mod tests {
         // The pot menu remembers Plant Seeds.
         let menu = shown(row(&mut s, &no.frame, "Brass Flowerpot"));
         assert_eq!(menu.default_choice, Some(1));
-        let chooser = step(row(&mut s, &menu, PLANT_SEEDS_ROW)).frame;
-        let seeds = shown(row(&mut s, &chooser, MOG_SAFE_ROW));
+        let chooser = shown(row(&mut s, &menu, PLANT_SEEDS_ROW));
+        let seeds = step(row(&mut s, &chooser, MOG_SAFE_ROW)).frame;
         let ask = step(row(&mut s, &seeds, "Herb Seeds")).frame;
         let yes = step(row(&mut s, &ask, CONFIRM_YES_ROW));
         assert_eq!(yes.lines, [POT_LIST_LINE]);
@@ -521,8 +524,15 @@ mod tests {
     fn empty_pot_asks_first_and_yes_sends_0x0fe() {
         let mut s = session();
         s.furnishings_mut().apply_attr(&attr(1, 1, 217, &SOWN));
+        // The pot menus of empty and sown pots each keep their own row.
+        s.garden_rows[0] = 1;
         let list = pot_list(&mut s);
         let menu = shown(row(&mut s, &list, "Brass Flowerpot"));
+        assert_eq!(
+            menu.default_choice,
+            Some(0),
+            "a first sown view is on Examine"
+        );
         let ask = step(row(&mut s, &menu, EMPTY_POT_ROW));
         assert_eq!(ask.lines, EMPTY_LINES);
         assert_eq!(
@@ -555,8 +565,8 @@ mod tests {
         });
         let list = pot_list(&mut s);
         let menu = shown(row(&mut s, &list, "Brass Flowerpot"));
-        let chooser = step(row(&mut s, &menu, PLANT_SEEDS_ROW)).frame;
-        let seeds = shown(row(&mut s, &chooser, MOG_SAFE_ROW));
+        let chooser = shown(row(&mut s, &menu, PLANT_SEEDS_ROW));
+        let seeds = step(row(&mut s, &chooser, MOG_SAFE_ROW)).frame;
         assert!(seeds.choices.is_empty());
         let kept = shown(s.advance(Some(0)));
         assert_eq!(level(&kept), Some(MogHouseMenuLevel::GardeningSeedList));

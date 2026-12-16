@@ -241,7 +241,7 @@ pub(super) struct ListParts<'w, 's> {
     bars: Query<'w, 's, (&'static ListBar, &'static mut Visibility)>,
     icons: Query<'w, 's, (&'static ListIcon, &'static mut ImageNode), Without<CardIcon>>,
     names: Query<'w, 's, (&'static ListName, &'static mut Text), NameFilter>,
-    counts: Query<'w, 's, (&'static ListCount, &'static mut Text), CountFilter>,
+    counts: Query<'w, 's, (&'static ListCount, &'static mut Text, &'static mut Node), CountFilter>,
 }
 
 /// The detail card's parts.
@@ -289,15 +289,14 @@ fn listed_items(
     let count = |row: usize| {
         let list = counted.as_ref()?;
         let slot = *list.slots.get(row)?;
-        let quantity = snap
+        let stack = snap
             .containers
             .iter()
             .find(|view| view.id == list.container)?
             .items
             .iter()
-            .find(|item| item.index == slot)?
-            .quantity;
-        Some(quantity.to_string())
+            .find(|item| item.index == slot)?;
+        crate::hud::item_screen::stack_count_label(stack.item_no, stack.quantity)
     };
     Some(
         dialog
@@ -360,11 +359,20 @@ pub(super) fn update_layout_list(
         let name = row_item(*slot).map(|item| art.name(item));
         text.set_if_neq(Text(name.unwrap_or_default()));
     }
-    for (ListCount(slot), mut text) in &mut list.counts {
+    for (ListCount(slot), mut text, mut node) in &mut list.counts {
         let count = items
             .get(*top + slot)
             .map(|row| row.count.clone())
             .unwrap_or_default();
+        // The plate's count is hidden until its owner shows it.
+        let display = if count.is_empty() {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
         text.set_if_neq(Text(count));
     }
     let focused = items.get(cursor).map(|row| row.item);

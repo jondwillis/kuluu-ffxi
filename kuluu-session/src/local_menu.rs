@@ -452,9 +452,9 @@ pub struct LocalMenuSession {
     furniture: SafeFurnishings,
     /// The floor of the room the Layout menus edit: 0, or 1 on the second floor.
     layout_floor: u8,
-    /// The pot menu row last chosen. The reference starts every pot menu on
-    /// it until the session ends.
-    garden_row: u32,
+    /// The pot menu rows last chosen, for empty and for sown pots. The
+    /// reference starts each pot menu on its row until the session ends.
+    garden_rows: [u32; 2],
 }
 
 impl LocalMenuSession {

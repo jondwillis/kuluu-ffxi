@@ -301,6 +301,19 @@ fn plain_rows<'a>(
     }
 }
 
+/// Rows drawn as pill buttons, as the reference drew the Gardening rows.
+fn pill_rows<'a>(
+    labels: impl Iterator<Item = &'a str>,
+    cursor: Option<usize>,
+    focused: bool,
+) -> MenuList {
+    let mut list = plain_rows(labels, cursor, focused);
+    for row in &mut list.rows {
+        row.pill = true;
+    }
+    list
+}
+
 /// What the two windows and the help bar show for one frame.
 #[derive(Default)]
 struct Presentation {
@@ -362,7 +375,7 @@ fn presentation(
         },
         MogHouseMenuLevel::GardeningSafe => Presentation {
             lower: None,
-            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
             ..Presentation::default()
         },
@@ -409,7 +422,7 @@ fn presentation(
             }
         }
         MogHouseMenuLevel::GardeningPot => Presentation {
-            lower: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: label.map(|label| {
                 let line = POT_ROWS
                     .iter()
@@ -422,15 +435,15 @@ fn presentation(
         // The pot menu stays behind the seed chooser and the Sow question
         // with Plant Seeds marked.
         MogHouseMenuLevel::GardeningSeedSafe => Presentation {
-            lower: Some(plain_rows(pot_rows(), Some(PLANT_SEEDS), false)),
-            chooser: Some(plain_rows(labels(), cursor, cursor.is_some())),
+            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            chooser: Some(pill_rows(labels(), cursor, cursor.is_some())),
             help: safe_help(),
             ..Presentation::default()
         },
         // The questions are in the shared Yes | No window. The help bar is
         // blank. The reference drew no pot menu behind Throw this away?.
         MogHouseMenuLevel::GardeningSowConfirm => Presentation {
-            lower: Some(plain_rows(pot_rows(), Some(PLANT_SEEDS), false)),
+            lower: Some(pill_rows(pot_rows(), Some(PLANT_SEEDS), false)),
             help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
@@ -796,6 +809,7 @@ mod tests {
         let menu = pot.lower.unwrap();
         assert!(menu.focused && pot.chooser.is_none());
         assert_eq!(menu.cursor, Some(1));
+        assert!(menu.rows.iter().all(|row| row.pill), "pill buttons");
         assert_eq!(
             pot.help,
             Some(("Gardening".into(), "Sow seeds into this flowerpot.".into()))
