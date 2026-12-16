@@ -535,6 +535,9 @@ fn prepare_actor_parts(
                 ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
+                model_slot: crate::model_slot_visibility::prop_slot_of_mesh_name(
+                    &skel_mesh.id.as_str(),
+                ),
             });
         }
     }
@@ -1546,6 +1549,8 @@ struct BuiltGroup {
     light_multiplier: f32,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
+    /// The model slot whose prop this mesh draws ([`crate::model_slot_visibility`]).
+    model_slot: Option<u8>,
 }
 
 fn default_reflection_covers_alpha(properties: &ffxi_dat::skel_mesh::RenderProperties) -> bool {
@@ -3142,6 +3147,11 @@ fn build_actor_children(
                 ChildOf(actor_root),
             ))
             .id();
+        if let Some(slot) = built.model_slot {
+            commands
+                .entity(child)
+                .insert(crate::model_slot_visibility::ActorModelSlot(slot));
+        }
         if let Some(aabb) = entity_aabb_from_joints(&parts.bind_joints, &built.joint_aabbs) {
             commands.entity(child).insert((
                 aabb,
@@ -8499,6 +8509,7 @@ mod actor_texture_tests {
                 ambient_from_material: true,
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
+                model_slot: None,
             }],
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,
@@ -8878,6 +8889,7 @@ mod mesh_dedup_tests {
                 ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
+                model_slot: None,
             })
             .collect();
         Arc::new(PreparedActor {
@@ -17012,6 +17024,7 @@ mod actor_bounds_tests {
                 ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
+                model_slot: None,
             }],
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,

@@ -679,6 +679,25 @@ impl ActiveScheduler {
         }
     }
 
+    /// The one-frame 0x75 SetModelVisibility stages that have started by `frame`, in timeline
+    /// order. A stage that lasts one frame sets a slot's state and does not expire with the
+    /// routine: a model's `init` calls `wof4` (one frame) to hide its slot 4 prop until an event
+    /// routine calls `won4`. Longer stages are intervals and are left to
+    /// [`Self::for_each_visibility_override_at`].
+    pub fn for_each_started_slot_toggle(&self, frame: u32, mut f: impl FnMut(&ModelVisibility)) {
+        for (index, t) in self.stages.iter().enumerate() {
+            if self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::SetModelVisibility
+                && t.stage.duration_frames <= 1
+                && t.frame <= frame
+            {
+                if let Some(mv) = t.stage.model_visibility {
+                    f(&mv);
+                }
+            }
+        }
+    }
+
     /// The routine timeline ends when its last stage ends, not when it starts: a trailing
     /// AnimationLock must keep the routine alive for its whole `duration_frames`.
     pub fn last_frame(&self) -> u32 {
@@ -844,6 +863,17 @@ impl ActiveSchedulers {
             });
         }
         hidden
+    }
+
+    /// Fold the slot toggles of every running routine onto `state`, the newest routine last.
+    pub fn fold_slot_toggles(&self, state: &mut [Option<bool>; 5]) {
+        for r in &self.routines {
+            r.for_each_started_slot_toggle(r.current_frame(), |mv| {
+                if let Some(entry) = state.get_mut(mv.slot as usize) {
+                    *entry = Some(mv.hidden);
+                }
+            });
+        }
     }
 
     /// StopRoutine: drop every entry named `name`. xim stops each matching sequence on the
@@ -9212,6 +9242,36 @@ mod tests {
             [false, false, true, false, false],
             "the later routine re-shows sub"
         );
+    }
+
+    // A one-frame 0x75 stage sets a slot's state (Gumbah's `init` calls `wof4` to hide the
+    // slot 4 coupon); a longer stage is an interval and never latches.
+    #[test]
+    fn one_frame_visibility_stages_fold_into_slot_state() {
+        let vis_stage = |frame: u32, hidden: bool, slot: u16, dur: u16| -> TimedStage {
+            let mut t = stage(frame, StageKind::SetModelVisibility, 0x75, *b"    ");
+            t.stage.duration_frames = dur;
+            t.stage.model_visibility = Some(ModelVisibility {
+                hidden,
+                slot,
+                if_engaged: false,
+            });
+            t
+        };
+        let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"wof4",
+            vec![vis_stage(0, true, 4, 1), vis_stage(0, true, 0, 30)],
+        )));
+        let mut state = [None; 5];
+        scheds.fold_slot_toggles(&mut state);
+        assert_eq!(state, [None, None, None, None, Some(true)]);
+
+        scheds.push(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"won4",
+            vec![vis_stage(0, false, 4, 1)],
+        )));
+        scheds.fold_slot_toggles(&mut state);
+        assert_eq!(state[4], Some(false), "the newer routine shows the prop");
     }
 
     /// A routine's timeline ends when its last stage ends: a trailing AnimationLock longer than

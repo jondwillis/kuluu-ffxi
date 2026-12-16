@@ -78,6 +78,8 @@ pub mod gpu_assets;
 pub mod graphics;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod local_mount_view_visibility;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod model_slot_visibility;
 pub mod mount_departure;
 pub mod movement_lock;
 pub mod npc_arrival_timing;
@@ -633,6 +635,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins((
             dat_mmb::DatOverlayPlugin,
             corpse_fade::BaselineCorpseFadePlugin,
+            model_slot_visibility::ModelSlotVisibilityPlugin,
             teleport_body::BaselineTeleportBodyPlugin,
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
