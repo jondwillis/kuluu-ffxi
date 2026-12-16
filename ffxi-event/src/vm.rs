@@ -3,6 +3,9 @@ use completion::{CompletionPhase, EventCompletion};
 mod map_load;
 use map_load::ActorPass;
 
+mod recipe;
+pub use recipe::{RecipeReply, RecipeRequest};
+
 pub mod scene;
 
 use std::sync::{Arc, Mutex};
@@ -1127,6 +1130,9 @@ struct EventSignals {
     map_load_passes: u16,
     /// The abort marker of the current actor pass; see [`ActorPass`].
     actor_pass: ActorPass,
+    /// Set by a sending 0x8C case and cleared by the s2c 0x031 reply. The
+    /// reference keeps it across events; Kuluu starts each event clear.
+    recipe_pending: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1156,6 +1162,7 @@ impl Default for EventSignals {
             music_load_units: 0.0,
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
+            recipe_pending: false,
         }
     }
 }
@@ -1584,6 +1591,9 @@ impl EventVm {
         }
         if self.wait.is_some() {
             return Park::TimedWait;
+        }
+        if let Some(park) = self.recipe_park() {
+            return park;
         }
         if self.update_yielded {
             return Park::Yield;
@@ -3030,7 +3040,8 @@ impl EventVm {
                     }
                     _ => self.exec_pointer += 2,
                 },
-                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RECIPE | OP_RANKING => {
+                OP_RECIPE => return self.step_recipe(),
+                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RANKING => {
                     return StepResult::Unimplemented(op);
                 }
                 OP_JUMP => {
@@ -9151,7 +9162,7 @@ mod tests {
 
     #[test]
     fn unsupported_query_workflows_do_not_send_or_fabricate_results() {
-        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RECIPE, OP_RANKING] {
+        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RANKING] {
             for case in 0..=10 {
                 let mut data = vec![op, case];
                 for _ in 0..9 {

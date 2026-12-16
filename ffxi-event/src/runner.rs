@@ -469,6 +469,12 @@ impl DialogRunner {
         self.vm.apply_pending_num(num);
     }
 
+    /// s2c 0x031's recipe into Work_Zone; releases the 0x8C poll on the next
+    /// step.
+    pub fn apply_recipe_reply(&mut self, reply: &crate::vm::RecipeReply) {
+        self.vm.apply_recipe_reply(reply);
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table; lands
     /// before the next step even while a tag is held, like
     /// [`Self::apply_pending_num`].

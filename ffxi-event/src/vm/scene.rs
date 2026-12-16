@@ -131,6 +131,9 @@ pub enum SceneAction {
         position: EventPosition,
         end_para: u32,
     },
+    /// Opcode 0x8C asks for a recipe with c2s 0x058; s2c 0x031 answers it
+    /// through [`EventVm::apply_recipe_reply`].
+    RecipeRequest(super::RecipeRequest),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;

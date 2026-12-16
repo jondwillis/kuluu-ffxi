@@ -53,6 +53,42 @@ impl PendingStr {
     }
 }
 
+/// One s2c 0x031 `GP_SERV_COMMAND_RECIPE` as words
+/// (vendor/server/src/map/packets/s2c/0x031_recipe.h). A detail reply holds
+/// the product, skills, crystal and key item in `head`, then eight items and
+/// eight counts in `body`. A list reply holds sixteen recipe items in `body`
+/// and the next-page item in `next`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Recipe {
+    pub head: [u16; 6],
+    pub body: [u16; 16],
+    pub mode: u16,
+    pub next: u16,
+}
+
+impl Recipe {
+    /// Body size after the 4-byte sub-header.
+    pub(crate) const SIZE: usize = (6 + 16 + 2) * std::mem::size_of::<u16>();
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        let words: Vec<u16> = body[..Self::SIZE]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|w| u16::from_le_bytes(*w))
+            .collect();
+        Ok(Self {
+            head: words[..6].try_into().unwrap(),
+            body: words[6..22].try_into().unwrap(),
+            mode: words[22],
+            next: words[23],
+        })
+    }
+}
+
 // vendor/server/src/map/packets/s2c/0x10e_reqsubmapnum.h GP_SERV_COMMAND_REQSUBMAPNUM::PacketData.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReqSubMapNum {
@@ -150,6 +186,24 @@ mod tests {
         assert!(matches!(
             PendingStr::decode(&[0; PendingStr::SIZE - 1]),
             Err(DecodeError::Truncated(PendingStr::SIZE, _))
+        ));
+    }
+
+    #[test]
+    fn recipe_reply_splits_at_the_wire_offsets() {
+        let mut body = [0u8; Recipe::SIZE];
+        for (i, w) in body.as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            *w = (i as u16 + 1).to_le_bytes();
+        }
+        let recipe = Recipe::decode(&body).unwrap();
+        assert_eq!(recipe.head, [1, 2, 3, 4, 5, 6], "+0x04..+0x0F");
+        assert_eq!(recipe.body[0], 7, "+0x10");
+        assert_eq!(recipe.body[15], 22, "+0x2E");
+        assert_eq!(recipe.mode, 23, "+0x30");
+        assert_eq!(recipe.next, 24, "+0x32");
+        assert!(matches!(
+            Recipe::decode(&body[..Recipe::SIZE - 1]),
+            Err(DecodeError::Truncated(Recipe::SIZE, _))
         ));
     }
 

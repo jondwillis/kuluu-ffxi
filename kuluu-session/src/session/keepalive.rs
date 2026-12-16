@@ -1573,6 +1573,23 @@ impl<'a> Keepalive<'a> {
             return true;
         }
 
+        // s2c RECIPE answers the c2s RECIPE an event's 0x8C sent; the
+        // recipe lands in Work_Zone and releases the 0x8C poll.
+        if sub.opcode == ffxi_proto::map::s2c::RECIPE {
+            match decode::Recipe::decode(sub.data) {
+                Ok(r) => self
+                    .dialog_session
+                    .apply_recipe_reply(&ffxi_event::RecipeReply {
+                        head: r.head,
+                        body: r.body,
+                        mode: r.mode,
+                        next: r.next,
+                    }),
+                Err(e) => warn_decode_err(sub.opcode, e),
+            }
+            return true;
+        }
+
         // s2c PENDINGSTR copies four 16-byte strings into
         // PTR_EventStrings, the table the event VM's 0xB4
         // case 1 reads; it must land before the next step even
