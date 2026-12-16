@@ -1,0 +1,100 @@
+{
+  "bead": "kuluu-next-f6s0.24.4",
+  "rows": "docs/parity-scorecard/mog-house.json rows 2472-2476 (observation only; no row moved)",
+  "identity": {
+    "reference_pin": "reference/baseline.json source_commit 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (build 2026-11-02)",
+    "profile": "baseline, 1280x720, 15 FPS pacing (no timing evidence)",
+    "actor": "implement-ad37-w39",
+    "date": "2026-12-16",
+    "account": "jwref1102 Shadecheck char 7, own Mog House 1F, Southern San d'Oria (chars.moghouse=7, pos_zone 230)",
+    "fixture": "Mog Safe: Brass Flowerpot id 217 placed (extra 004000000000080009..., column 8, row 9) and Herb Seeds id 572 x3. Run 2: pot in safe slot 3, seeds in safe slot 2 x1. Seeds also put in Mog Safe 2 (container 9) slot 5 x2.",
+    "frames": "artifact store name mog-gardening-ref-implement-ad37-w39 (22 files: frames + motion.log). Fetch with artifact_store.py fetch.",
+    "capture": "scripts/reference_packet_tap.py c2s (ids 1-0x11F, 0x15 0x5A 0x11 0x0D excluded) and s2c (same range minus 0x0D 0x0E 0x37 0xDF 0x63 0x0F 0x0B) with --payload, one direction per pass; chat from control chat_log (mode field); camera from FFXI_MOTIONLOG rows."
+  },
+  "menu_levels": {
+    "note": "Names are the reference window resource names read with scripts/reference_menu.py.",
+    "0_myroom": "myroom: Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel. Gardening help: 'Grow plants in flowerpots.'",
+    "1_bankmenu": "Gardening > chooser Mog Safe / Mog Safe 2 (bankmenu, cursor Mog Safe). Help: 'Select furnishing from your Mog Safe.' (Safe 2: 'Select furnishing from your Mog Safe 2.')",
+    "2_pot_list": "inventor list titled Mog Safe, help 'Select an item.', placed flowerpots only (Brass Flowerpot). Detail panel lower left: name, 'Furnishing:', 'A sturdy flowerpot made of brass.', 'STG:1'. The camera cuts to the pot when this list opens.",
+    "3_pot_menu_empty": "plnt1 rows Examine / Plant Seeds / Exit. Help: Examine 'Check on how this plant is growing.'; Plant Seeds 'Sow seeds into this flowerpot.'; Exit 'Return.'. Cursor starts on Examine the first time; later visits start on the row last used in this session (it is remembered across pot openings, also after Yes/No).",
+    "4_pot_menu_sown": "plnt6 rows Examine / Empty Pot / Exit. Cursor starts on Examine in the first view after planting, then remembers the last row (Empty Pot after an Empty Pot prompt). Examine help is the same as plnt1.",
+    "5_seed_chooser": "Plant Seeds opens bankmenu Mog Safe / Mog Safe 2 again. The pot menu is hidden while the chooser is open. Help 'Select furnishing from your Mog Safe.'",
+    "6_seed_list": "inventor list titled Mog Safe, help 'Select an item.'. Rows: Herb Seeds with icon and quantity badge (3). Detail panel: 'Bag of herb seeds' and 'Seeds for some kind of herb.'. Only seeds in that safe are listed (inventory seeds are not). When the safe has no seeds the list is an empty panel with an empty detail box; Enter on the empty row does nothing.",
+    "7_sow_confirm": "comyn horizontal prompt 'Sow seeds?' Yes / No; cursor starts on No (row 1). Yes is left of No. The help bar is blank. Enter on No, or Escape, returns to the pot list (not the seed list), the pot menu stays under it, and the Moogle line 'Choose a flowerpot, kupo.' prints again. Nothing is sent.",
+    "8_empty_confirm": "comyn 'Throw this away?' Yes / No; cursor on No; help bar blank. No returns to the pot list with 'Choose a flowerpot, kupo.'.",
+    "escape": "Escape from the pot menu returns to the pot list (line 'Choose a flowerpot, kupo.' again). Escape from the pot list returns to myroom with the cursor on Gardening and the normal camera; there is no chooser step in between on the way back.",
+    "mog_safe_2": "Enter on Mog Safe 2 did nothing in the reference whether the pot menu or the top chooser was open: no list, no Moogle line. Seeds staged in container 9 were not listed, so the client gates Safe 2 on data it did not receive (unlocked or capacity state unknown). Not resolved."
+  },
+  "chat_lines": {
+    "legend": "mode 141 = Moogle line (yellow, 'Moogle : ' prefix). mode 121 = system line. A line is 'client-made' when no s2c packet arrived with it in the s2c pass. Raw text starts with a few SJIS control bytes that show as junk in the control log; they are not visible.",
+    "pot_list_opened": {"text": "Moogle : Choose a flowerpot, kupo.", "mode": 141, "source": "client-made (no c2s packet and no s2c packet with it); prints every time the pot list is shown, including after Escape, No and Yes"},
+    "plant_seeds_chooser": {"text": "Moogle : Choose which type of seeds to plant, kupo.", "mode": 141, "source": "client-made; printed when Plant Seeds is chosen, before the list"},
+    "sow_confirm": {"text": "Moogle : Plant these seeds, kupo?", "mode": 141, "source": "client-made"},
+    "examine_empty": {"text": "Moogle : There is no plant in this flowerpot, kupo.", "mode": 141, "source": "client-made; only s2c 0x0FA arrives, no 0x029", "variants": "same text in 8 tries"},
+    "examine_sown": {"text": ["Moogle : There are seeds in this pot, kupo.", "Moogle : There are seeds planted in this flowerpot, kupo."], "mode": 141, "source": "client-made line, with s2c 0x029 and 0x0FA", "variants": "Two wordings seen: 'seeds in this pot' twice (pot slot 1, run 1), 'seeds planted in this flowerpot' once (pot slot 3, run 2). The Bead text 'seeds planted in this flowerpot' matches the second. The selector is not established; possibly random or per-state. Treat both as valid."},
+    "examine_sown_detail": {"text": "In this flower pot:\\n Seeds sown: bag of herb seeds", "mode": 121, "source": "arrives with s2c 0x029 (message with item id 572); the item name is drawn green (item colour)"},
+    "empty_pot_prompt": {"text": ["Moogle : This plant will be gone forever if I throw it out, kupo.", "Moogle : Throw it away, kupo!?"], "mode": 141, "source": "client-made; printed when Empty Pot is chosen, before the Throw this away? prompt"},
+    "sow_result": {"text": "Your moogle plants the bag of herb seeds in the flowerpot.", "mode": 121, "source": "server s2c 0x009 (item id 572 as 'Para0 572') after the sow; item name drawn green. Order: 'Choose a flowerpot, kupo.' (client, list re-shown) then this line."},
+    "empty_pot_result": "No line was printed after Empty Pot Yes except 'Moogle : Choose a flowerpot, kupo.' (client-made, list re-shown)."
+  },
+  "camera": {
+    "source": "FFXI_MOTIONLOG rows: t, 0, player x, y, z, eye x, y, z, look x, y, z, flag. y is negative up. No FOV is exposed by the log or by xi.*; FOV unobserved (frames show the pot about 200 px wide, rim at 40 percent of frame height).",
+    "normal_room_view": "eye (-0.0007,-2.6399,-4.0000) look (0,-1.14,0) with the player at the origin facing +x: standoff 4.0 yalms, eye 2.64 above floor.",
+    "pot_view": "eye (-0.1283,-0.4000,-0.2138) look (-0.9000,-0.4000,-1.5000): horizontal pitch 0, eye height 0.4, look height 0.4, horizontal standoff 1.5 yalms from the look point.",
+    "pot_view_is_fixed": "Identical rows with the player at (0,0) and at (-4.23,0.65): the camera depends on the pot, not on the player. The pot-to-eye direction is (0.514,0.857) in x,z (59 degrees), so the yaw is fixed, not derived from the player. Only one pot position was tested; the pot sits at column 8, row 9 and its look point is (-0.9,-1.5) in the same room coordinates, so the pot-cell to room-coordinate map is not established (needs a second pot).",
+    "enter_leave": "Cut (no easing seen at 1.2 s sampling) when the pot list opens after Mog Safe is chosen; restored to the normal view when the pot list is left with Escape. The pot menu, seed chooser, seed list and both prompts keep the pot view."
+  },
+  "steps": {
+    "1_enter_gardening": {"frame": "05_gard_enter.png", "inputs": "numpad-, Up (wraps to Mog House), Enter, Down x3, Enter", "observed": "chooser Mog Safe / Mog Safe 2. No packet and no Moogle line.", "packets": []},
+    "2_pick_safe_pot_list": {"frame": "06_safe_sel.png", "inputs": "Enter on Mog Safe", "observed": "Camera cuts to the pot; list of placed flowerpots; Moogle 'Choose a flowerpot, kupo.'", "packets": []},
+    "3_pot_menu_empty": {"frame": "07_pot_menu.png", "inputs": "Enter on the pot", "observed": "plnt1 Examine / Plant Seeds / Exit", "packets": []},
+    "4_examine_empty": {"frame": "08_examine.png", "observed": "Moogle 'There is no plant in this flowerpot, kupo.' Menu stays.", "c2s": ["0x0FD 8 bytes: fd04 <seq16> d900 01 01 = item id 217 (LE), slot 1, container 1 (run 2: slot 3: fd04 1c01 d900 0301)"], "s2c": ["0x0FA 16 bytes: fa08 <seq16> d900 0000 0000 0101 00000000 (echo of item id, then slot/container 01 01 at bytes 10-11)"]},
+    "5_plant_seeds_chooser": {"frames": ["09_plant.png"], "observed": "bankmenu Mog Safe / Mog Safe 2 over the pot view; pot menu hidden.", "packets": []},
+    "6_seed_list": {"frame": "10_plant_safe.png", "observed": "Herb Seeds list; empty list frame 74.png.", "packets": []},
+    "7_sow_confirm": {"frame": "11_confirm.png", "observed": "Sow seeds? Yes/No, cursor No.", "packets": []},
+    "8_no": {"frame": "12_no.png", "observed": "Returns to pot list; 'Choose a flowerpot, kupo.'", "packets": []},
+    "9_yes_sow": {
+      "frame": "20_yes.png",
+      "inputs": "Left, Enter",
+      "c2s": ["0x0FC 12 bytes: fc06 <seq16> d900 3c02 01 02 01 01 (run 1, pot slot 1, seeds slot 2) and fc06 <seq16> d900 3c02 03 02 01 01 (run 2, pot slot 3, seeds slot 2): u16 pot item id 217, u16 seed item id 572, u8 pot slot, u8 seed slot, then 01 01 (container of each; both Mog Safe 1). Which of the last two bytes is which container is not separated; Mog Safe 2 could not be tested."],
+      "s2c_in_order": [
+        "0x01E 12 bytes: 1e06 <seq16> 01000000 01 02 0000 (seed stack update: value 1, container 1, slot 2; the stack went 3 to 2)",
+        "0x009 28 bytes: 090e <seq16> 00000000 00000000 84000050 ... 'Para0 572 ' (message-text packet carrying item id 572; produces the result line)",
+        "0x0FA 16 bytes: fa08 <seq16> d900 0000 0000 0101 00000000",
+        "0x020 44 bytes: item attributes of the pot (qty 1, id 217, container 1, slot 1) with the new 24-byte extra 01400000 02190800 09000000 8e27f22e 0ea1f22e 00000000",
+        "0x01D 12 bytes: 1d06 <seq16> 01 12 0000 ffff 0300"
+      ],
+      "observed": "Moogle 'Choose a flowerpot, kupo.' (client) then the system line 'Your moogle plants the bag of herb seeds in the flowerpot.' with the item name green. Pot list shown again; pot menu now plnt6.",
+      "after_sql": "pot extra 01 40 00 00 02 xx 08 00 09 00 00 00 <u32 time> <u32 time> 00000000: byte 0 = 1 (sown), byte 1 = 0x40 placed, byte 4 = 2 (seed kind, herb), byte 6 column 8, byte 8 row 9, then two u32 timestamps. Seed stack 3 to 2 (a stack at 0 leaves the list)."
+    },
+    "10_pot_menu_sown": {"frame": "21_pot_menu_sown.png", "observed": "plnt6 Examine / Empty Pot / Exit, cursor on Examine.", "packets": []},
+    "11_examine_sown": {"frames": ["27_examine.png"], "c2s": ["0x0FD same layout as step 4 (fd04 <seq16> d900 01 01)"], "s2c": ["0x029 28 bytes: 290e <seq16> 07000000 07000000 3c020000 00000000 0004 0004 0001 0000 (message packet; data 0x23C = 572 is the seed item id, message 0x0100)", "0x0FA 16 bytes as above"], "observed": "Moogle line (two wordings, see chat_lines) then system line 'In this flower pot:' and ' Seeds sown: bag of herb seeds' (item green)."},
+    "12_empty_pot": {
+      "frames": ["22_examine_sown.png (prompt)", "29_empty_yes.png"],
+      "inputs": "Up from Examine wraps to Exit, Up again Empty Pot. Enter. Left, Enter for Yes.",
+      "observed": "'Throw this away?' Yes / No with the cursor on No; Moogle lines 'This plant will be gone forever if I throw it out, kupo.' and 'Throw it away, kupo!?'. Yes returns to the pot list, no result line; the pot is empty again (plnt1) and the stored extra byte 0 is 0.",
+      "c2s": ["0x0FE 12 bytes: fe06 <seq16> d900 01 01 01 000000 (pot id 217, slot 1, container 1, then 01 000000; run 2 with pot slot 3: fe06 3301 d900 03 01 01 000000)"],
+      "s2c_in_order": ["0x0FA 16 bytes as above", "0x020 44 bytes: the pot with extra 00400000 00190800 09000000 000000... (sown byte and seed byte cleared, placement kept)", "0x01D 12 bytes: 1d06 <seq16> 01 12 0000 ffff 0300"]
+    },
+    "13_safe2_and_empty_list": {"frames": ["44_safe2_list.png", "74.png"], "observed": "See menu_levels mog_safe_2 and 6_seed_list."}
+  },
+  "differences_to_kuluu": "Kuluu stops at the Mog Safe chooser (local_menu OpenSafeChooser(GardeningSafe)). It has none of the levels, lines, packets or the pot camera above.",
+  "unobserved": [
+    "Pot-cell to room-coordinate map and the FOV of the pot view (needs a second pot position; FOV has no readback)",
+    "Mog Safe 2 seed list (Enter was inert; cause unknown)",
+    "Which of the two trailing 01 bytes of 0x0FC is the seed container",
+    "The 0x0FE trailing 01 byte meaning",
+    "The selector between the two sown-Examine wordings",
+    "Help text of the Empty Pot row (no frame with it highlighted)",
+    "Crystal feeding, growth stages, harvest (see kuluu-next-f6s0.24.4.1 and docs/world-npc-mog-house-paired-observations-20261128.json); do not repeat staged-exdata harvest on the shared server (map crash 2026-11-28)",
+    "Examine on a pot while its extra holds a growth stage"
+  ],
+  "end_state": "Char 7 restored by DELETE of the staged Mog Safe rows (it had no location 1 or 9 rows) and UPDATE of chars to zone 235, prev zone 235, pos 569.312/-0.095/-270.158 rot 126, moghouse 0; verified by SELECT. Client stopped with stop_client.py.",
+  "implementation_outline": {
+    "local_menu_levels": ["GardeningSafe chooser (exists)", "GardeningPotList (items: placed furnishings whose item is a flowerpot, from FurnishingPlacement of the chosen safe; Escape returns to myroom)", "GardeningPotMenu (plnt1: Examine, Plant Seeds, Exit; plnt6: Examine, Empty Pot, Exit; cursor remembered per session)", "GardeningSeedSafe (chooser, safes)", "GardeningSeedList (that safe only; empty list is an empty panel)", "ConfirmSow (Yes/No, cursor No)", "ConfirmEmptyPot (Yes/No, cursor No)"],
+    "packets": "c2s 0x0FD examine {id,slot,container}; 0x0FC sow {pot id, seed id, pot slot, seed slot, 01, 01}; 0x0FE empty {id, slot, container, 01, 0,0,0}. Decode s2c 0x020 extra byte 0 for pot state (0 empty, 1 sown) and byte 4 for the seed kind; 0x029 and 0x009 carry the sown examine and sow result text.",
+    "client_lines": "Moogle lines are client-made from the menu transitions; only the sow result ('Your moogle plants...') and the sown Examine detail ('In this flower pot:' / ' Seeds sown: ...') come from the server messages.",
+    "camera": "Named pot camera: eye at pot + 1.5 yalms along fixed direction (0.514, 0.857), eye height 0.4, look at the pot centre at height 0.4, cut on entry, restored on leaving the pot list."
+  }
+}
