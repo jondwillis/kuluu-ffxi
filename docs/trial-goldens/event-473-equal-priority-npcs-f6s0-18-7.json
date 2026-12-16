@@ -1,0 +1,24 @@
+{
+ "name": "event-473-equal-priority-npcs-f6s0-18-7",
+ "specs": [
+  "entities[name=Ida].pos.x",
+  "entities[name=Ida].pos.y",
+  "entities[name=Bruna].pos.x",
+  "entities[name=Bruna].pos.y",
+  "entities[name=Aileen].pos.x",
+  "entities[name=Aileen].pos.y"
+ ],
+ "loose": false,
+ "tol": 0.1,
+ "note": "",
+ "recorded_at": 1797395130,
+ "ref": {
+  "entities[name=Ida].pos.x": -64.316,
+  "entities[name=Ida].pos.y": -108.175,
+  "entities[name=Bruna].pos.x": -51.73,
+  "entities[name=Bruna].pos.y": -136.169,
+  "entities[name=Aileen].pos.x": -49.501,
+  "entities[name=Aileen].pos.y": -138.818
+ },
+ "ref_missing": []
+}
