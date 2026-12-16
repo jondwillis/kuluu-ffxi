@@ -42,6 +42,19 @@ use crate::ui_element_atlas::{
 
 /// Row slots the selection window draws. A longer selection scrolls.
 pub const QUERY_VISIBLE_ROWS: usize = 3;
+/// Row slots the window spawns. The Mog House exit lists draw one more row than other selections.
+const QUERY_SLOTS: usize = 4;
+/// Rows the exit door's lists show, and the window height that fits them without a scrollbar.
+const EXIT_VISIBLE_ROWS: usize = 4;
+const EXIT_WINDOW_HEIGHT_PX: f32 = 108.0;
+
+fn visible_rows(dialog: &DialogState) -> usize {
+    if dialog.is_exit_destinations() {
+        EXIT_VISIBLE_ROWS
+    } else {
+        QUERY_VISIBLE_ROWS
+    }
+}
 
 // The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
@@ -61,7 +74,7 @@ const TITLE_AT: Vec2 = Vec2::new(6.0, 7.0);
 const ROW_LEFT_PX: f32 = 28.0;
 /// Top of each row slot's line box. The reference rows sit 20, 41 and 61 px
 /// below the title: a 20.5 px pitch on whole pixels.
-const ROW_TOPS_PX: [f32; QUERY_VISIBLE_ROWS] = [27.0, 48.0, 68.0];
+const ROW_TOPS_PX: [f32; QUERY_SLOTS] = [27.0, 48.0, 68.0, 89.0];
 /// Labels stop short of the scrollbar column.
 const ROW_WIDTH_PX: f32 = 326.0;
 /// The hand's node from the focused row's top-left. The hand's quads hang
@@ -173,6 +186,7 @@ pub struct EventQueryViewport {
 
 impl EventQueryViewport {
     fn follow(&mut self, dialog: &DialogState, cursor: usize) {
+        let visible = visible_rows(dialog);
         let same = self.frame.as_ref().is_some_and(|(event, prompt, choices)| {
             *event == dialog.event_id && *prompt == dialog.prompt && *choices == dialog.choices
         });
@@ -188,10 +202,10 @@ impl EventQueryViewport {
         let cursor = cursor.min(total.saturating_sub(1));
         if cursor < self.start {
             self.start = cursor;
-        } else if cursor >= self.start + QUERY_VISIBLE_ROWS {
-            self.start = cursor + 1 - QUERY_VISIBLE_ROWS;
+        } else if cursor >= self.start + visible {
+            self.start = cursor + 1 - visible;
         }
-        self.start = self.start.min(total.saturating_sub(QUERY_VISIBLE_ROWS));
+        self.start = self.start.min(total.saturating_sub(visible));
     }
 
     fn clear(&mut self) {
@@ -581,6 +595,17 @@ fn update_event_query_window(
     };
     viewport.follow(dialog, cursor.unwrap_or(0));
     let start = viewport.start;
+    let visible = visible_rows(dialog);
+    let height = pt(if visible == EXIT_VISIBLE_ROWS {
+        EXIT_WINDOW_HEIGHT_PX
+    } else {
+        WINDOW_SIZE.y
+    });
+    for mut window in &mut windows {
+        if window.height != height {
+            window.height = height;
+        }
+    }
 
     let title = crate::ui_font::drawable_text(dialog.prompt.as_deref().unwrap_or_default());
     for mut text in &mut titles {
@@ -593,7 +618,7 @@ fn update_event_query_window(
         if button.choice != choice as u32 {
             button.choice = choice as u32;
         }
-        let want = if choice < dialog.choices.len() {
+        let want = if choice < dialog.choices.len() && row.slot < visible {
             Display::Flex
         } else {
             Display::None
@@ -605,7 +630,7 @@ fn update_event_query_window(
     // Each slot's label as text, highlighted run and rest. An item row draws
     // its item's name in the item colour. Another row draws its first run
     // that has a palette colour in that colour.
-    let runs: Vec<([String; 3], Color)> = (0..QUERY_VISIBLE_ROWS)
+    let runs: Vec<([String; 3], Color)> = (0..QUERY_SLOTS)
         .map(|slot| {
             let choice = start + slot;
             let raw = dialog
@@ -661,7 +686,7 @@ fn update_event_query_window(
     let focused_slot = cursor
         .map(|cursor| cursor.min(dialog.choices.len() - 1))
         .and_then(|cursor| cursor.checked_sub(start))
-        .filter(|slot| *slot < QUERY_VISIBLE_ROWS);
+        .filter(|slot| *slot < visible);
     for (mut node, mut visibility) in &mut pointers {
         let Some(slot) = focused_slot else {
             visibility.set_if_neq(Visibility::Hidden);
@@ -682,7 +707,7 @@ fn update_event_query_window(
             &mut thumb,
             start,
             dialog.choices.len(),
-            QUERY_VISIBLE_ROWS,
+            visible,
         );
     }
 }
@@ -1025,6 +1050,26 @@ mod tests {
             Some(Display::Flex)
         );
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    /// The reference draws the exit door's four destinations in one window with
+    /// no scroll bar.
+    #[test]
+    fn exit_destination_lists_draw_four_rows_without_a_scroll_bar() {
+        let mut app = app(true);
+        let list = DialogState {
+            npc_id: kuluu_snapshot::MH_DOOR_NPC_ID,
+            ..selection(
+                kuluu_snapshot::MH_EXIT_DESTINATIONS_PROMPT,
+                &["Southern.", "Northern.", "Port.", "Mog Garden."],
+            )
+        };
+        show(&mut app, Some(list), 0);
+        assert_eq!(drawn_rows(&mut app).len(), EXIT_VISIBLE_ROWS);
+        assert_eq!(
+            display::<EventQueryScrollTrack>(&mut app),
+            Some(Display::None)
+        );
     }
 
     #[test]

@@ -40,6 +40,10 @@ pub const STAY_ROW: &str = "Stay in your room.";
 pub const HOME_ROW: &str = "Area you entered from.";
 pub const CHANGE_FLOORS_ROW: &str = "Change floors.";
 pub const SELECT_AREA_ROW: &str = "Select an area to exit to.";
+/// The last row of the second list; the reference draws it dim.
+pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
+/// The text colour code of a row the character cannot choose (purple).
+const DIALOG_COLOR_UNAVAILABLE: u8 = 5;
 
 /// What the exit door offers, derived from session state in one place.
 ///
@@ -414,8 +418,22 @@ impl LocalMenuSession {
         if self.suspended || self.levels.len() < 2 {
             return None;
         }
-        self.levels.pop();
-        self.levels.last().map(frame)
+        let left = self.levels.pop()?;
+        let mut back = frame(self.levels.last()?);
+        back.query_serial = self.levels.len() as u32 - 1;
+        // The reference returns to the first exit list on the row that opened the second.
+        if left
+            .rows
+            .last()
+            .is_some_and(|(label, _)| label == MOG_GARDEN_ROW)
+        {
+            back.default_choice = back
+                .choices
+                .iter()
+                .position(|label| label == SELECT_AREA_ROW)
+                .map(|row| row as u32);
+        }
+        Some(back)
     }
 
     /// One Escape. In the Layout menu the reference leaves the view from above
@@ -745,7 +763,12 @@ impl LocalMenuSession {
                 self.clear();
                 Advance::Exit(kind)
             }
-            Action::OpenAreas { exit_bit } => Advance::Frame(self.push(areas_menu(exit_bit))),
+            Action::OpenAreas { exit_bit } => {
+                // The reference opens the second list on its first row.
+                let mut list = self.push(areas_menu(exit_bit));
+                list.default_choice = Some(0);
+                Advance::Frame(list)
+            }
             Action::OpenJobType => match self.job_info {
                 Some(info) => Advance::JobsOpened {
                     line: (!self.nomad).then_some(CHANGE_JOBS_MOOGLE_LINE),
@@ -880,8 +903,10 @@ impl LocalMenuSession {
 
     /// Drill one level down; [`Self::pop`] is what comes back up.
     fn push(&mut self, menu: Menu) -> DialogState {
-        let f = frame(&menu);
+        let mut f = frame(&menu);
         self.levels.push(menu);
+        // A level is its own frame to the cursor bookkeeping, which hashes the row count but not the labels.
+        f.query_serial = self.levels.len() as u32 - 1;
         f
     }
 }
@@ -916,8 +941,12 @@ fn frame(menu: &Menu) -> DialogState {
     }
 }
 
+/// The second destination list. The reference keeps the first list's prompt
+/// and help bar, lists the districts and ends on a dim Mog Garden row; it has
+/// no Cancel row, so Escape goes back (docs/mog-house-exit-destinations-
+/// observations-20261215.json).
 fn areas_menu(exit_bit: u8) -> Menu {
-    let rows = district_rows(exit_bit)
+    let mut rows: Vec<(String, Action)> = district_rows(exit_bit)
         .iter()
         .map(|&(label, slot)| {
             (
@@ -925,14 +954,20 @@ fn areas_menu(exit_bit: u8) -> Menu {
                 Action::Exit(MogHouseExit::from_bit_slot(exit_bit, slot)),
             )
         })
-        .chain(std::iter::once((CANCEL_ROW.to_string(), Action::Back)))
         .collect();
+    rows.push((MOG_GARDEN_ROW.to_string(), Action::Inert));
+    let mut colors = vec![Vec::new(); rows.len() - 1];
+    colors.push(vec![ChoiceColorRun {
+        start: 0,
+        end: MOG_GARDEN_ROW.len() as u32,
+        code: DIALOG_COLOR_UNAVAILABLE,
+    }]);
     Menu {
-        view: MenuView::default(),
+        view: MenuView { grid: None, colors },
         level: None,
         npc_id: MH_DOOR_ENTITY_ID,
         npc_name: MH_DOOR_NAME,
-        prompt: SELECT_AREA_ROW.to_string(),
+        prompt: WHERE_TO_PROMPT.to_string(),
         rows,
     }
 }
@@ -1644,10 +1679,15 @@ mod tests {
     fn district_submenu_maps_slots_to_city_exits() {
         let mut s = LocalMenuSession::new();
         let f = s.open_mh_destinations(&room(0, 3), None);
+        let root_serial = f.query_serial;
         let f = match pick(&mut s, &f, SELECT_AREA_ROW) {
             Advance::Frame(f) => f,
             _ => panic!("area row opens the district submenu"),
         };
+        assert_ne!(
+            f.query_serial, root_serial,
+            "the lists differ as frames, so the cursor resets"
+        );
         assert_eq!(
             f.choices,
             vec![
@@ -1655,8 +1695,26 @@ mod tests {
                 "Windurst Walls",
                 "Port Windurst",
                 "Windurst Woods",
-                CANCEL_ROW,
+                MOG_GARDEN_ROW,
             ]
+        );
+        assert_eq!(f.prompt.as_deref(), Some(WHERE_TO_PROMPT));
+        assert_eq!(f.default_choice, Some(0), "the second list opens on row 1");
+        let back = s.pop().expect("Escape returns to the first list");
+        let row = back.default_choice.expect("the cursor row is named") as usize;
+        assert_eq!(
+            back.choices[row], SELECT_AREA_ROW,
+            "the first list returns on the row that opened the second"
+        );
+        let f = match pick(&mut s, &back, SELECT_AREA_ROW) {
+            Advance::Frame(f) => f,
+            _ => panic!("area row reopens the district submenu"),
+        };
+        assert_eq!(colour_code(&f, 4), Some(DIALOG_COLOR_UNAVAILABLE));
+        assert!(colour_code(&f, 0).is_none());
+        assert!(
+            matches!(pick(&mut s, &f, MOG_GARDEN_ROW), Advance::Frame(_)),
+            "the dim row only redraws"
         );
         match pick(&mut s, &f, "Windurst Walls") {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (3, 2)),

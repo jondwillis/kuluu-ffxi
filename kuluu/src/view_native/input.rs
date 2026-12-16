@@ -2852,7 +2852,14 @@ where
                     center_off = Some(off);
                 }
             }
-            let center_off = center_off?;
+            // The reference's Tab reaches the Mog House exit door from the room
+            // centre although it stands behind the default camera, between the
+            // Moogle and itself (docs/mog-house-exit-destinations-observations-20261215.json).
+            let center_off = if e.id == kuluu_snapshot::MH_DOOR_NPC_ID {
+                center_off.unwrap_or(MH_DOOR_OFF_VIEW_NDC)
+            } else {
+                center_off?
+            };
 
             let dx = e.pos.x - from.x;
             let dy = e.pos.y - from.y;
@@ -3020,6 +3027,8 @@ const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
 const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
 
 const NDC_PENALTY_YALMS: f32 = 10.0;
+/// Screen offset scored for the exit door while it is out of view.
+const MH_DOOR_OFF_VIEW_NDC: f32 = 1.0;
 
 const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
 
@@ -7496,6 +7505,28 @@ mod tests {
         ];
         let order = build_tab_candidates(&entities, from0(), None, &[], &[], fake_proj);
         assert_eq!(order, vec![3, 1, 2]);
+    }
+
+    /// Reference: Tab from the Mog House centre selects the Moogle, then the
+    /// exit door behind the camera, then the Moogle again.
+    #[test]
+    fn the_exit_door_stays_in_the_cycle_while_behind_the_camera() {
+        let door_id = kuluu_snapshot::MH_DOOR_NPC_ID;
+        let entities = vec![
+            ent_k(5, 2.0, EntityKind::Npc),
+            ent_k(door_id, 0.0, EntityKind::Npc),
+        ];
+        let behind = |p: Vec3| (p.x != 0.0).then(|| Vec3::new(p.x / 100.0, 0.0, 0.5));
+        assert_eq!(drive(&entities, None, 3, behind), vec![5, door_id, 5]);
+        let other = vec![
+            ent_k(5, 2.0, EntityKind::Npc),
+            ent_k(9, 0.0, EntityKind::Npc),
+        ];
+        assert_eq!(
+            build_tab_candidates(&other, from0(), None, &[], &[], behind),
+            vec![5],
+            "another entity behind the camera stays out of the cycle"
+        );
     }
 
     #[test]
