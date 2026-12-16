@@ -567,7 +567,15 @@ pub fn update_dialog_options_system(
         let (want_text, want_color) = match choice {
             _ if in_grid(lbl.choice) => (String::new(), theme::TEXT),
             Some(opt) if lbl.choice == cursor => (format!("{CURSOR_MARKER} {opt}"), theme::CURSOR),
-            Some(opt) => (format!("  {opt}"), theme::TEXT),
+            Some(opt) => {
+                let unavailable = dialog.is_some_and(|d| d.choice_unavailable(lbl.choice as usize));
+                let color = if unavailable {
+                    theme::MUTED
+                } else {
+                    theme::TEXT
+                };
+                (format!("  {opt}"), color)
+            }
             None => (String::new(), theme::TEXT),
         };
         if **text != want_text {
@@ -1078,6 +1086,27 @@ mod tests {
             let labels = row_labels(app.world_mut());
             assert_eq!(labels[0], "  Helping people.");
             assert_eq!(labels[2], format!("{CURSOR_MARKER} Making easy money."));
+        }
+
+        /// The centred panel draws an unavailable row muted unless the cursor
+        /// is on it.
+        #[test]
+        fn an_unavailable_row_draws_muted_in_the_panel() {
+            let mut app = app_with_panel();
+            let mut frame = g4a_menu_frame();
+            frame.choice_colors = vec![Vec::new(); frame.choices.len()];
+            frame.choice_colors[2] = vec![kuluu_snapshot::ChoiceColorRun {
+                start: 0,
+                end: 1,
+                code: kuluu_snapshot::CHOICE_RUN_UNAVAILABLE,
+            }];
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(frame);
+            app.world_mut()
+                .insert_resource(InputMode::Dialog(DialogCursor::default()));
+            run_draw(&mut app);
+            let colors = row_colors(app.world_mut());
+            assert_eq!(colors[1], theme::TEXT);
+            assert_eq!(colors[2], theme::MUTED);
         }
 
         /// Event 503's A6 HIDE_HUD is live through every narration beat (B1–B8)
