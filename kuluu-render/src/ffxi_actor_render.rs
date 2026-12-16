@@ -1164,6 +1164,49 @@ fn drop_borrowed_family_members(
     )
 }
 
+/// The routine twin of [`drop_borrowed_family_members`]: a race-wide routine whose three-letter family a weapon
+/// block authors is not the actor's. An unarmed Hume male loads battle block 9682 with only `ati0` and `ati1`, so
+/// the race block's `ati2` is not a swing the reference can draw.
+fn drop_borrowed_family_routines(
+    routines: Arc<HashMap<DatId, Scheduler>>,
+    weapon_dirs: &[ResourceDir],
+    race_dirs: &[ResourceDir],
+) -> Arc<HashMap<DatId, Scheduler>> {
+    let names = |dirs: &[ResourceDir]| -> std::collections::HashSet<DatId> {
+        dirs.iter()
+            .flat_map(|dir| dir.collect_schedulers())
+            .map(|sched| DatId::from_name(&sched.name))
+            .collect()
+    };
+    retain_weapon_families(routines, &names(weapon_dirs), &names(race_dirs))
+}
+
+/// The set arithmetic of [`drop_borrowed_family_routines`] over routine names.
+fn retain_weapon_families(
+    routines: Arc<HashMap<DatId, Scheduler>>,
+    weapon_names: &std::collections::HashSet<DatId>,
+    race_names: &std::collections::HashSet<DatId>,
+) -> Arc<HashMap<DatId, Scheduler>> {
+    let family = |id: &DatId| [id.0[0], id.0[1], id.0[2]];
+    let weapon_families: std::collections::HashSet<[u8; 3]> =
+        weapon_names.iter().map(family).collect();
+    let borrowed = |id: &DatId| {
+        race_names.contains(id)
+            && !weapon_names.contains(id)
+            && weapon_families.contains(&family(id))
+    };
+    if !routines.keys().any(borrowed) {
+        return routines;
+    }
+    Arc::new(
+        routines
+            .iter()
+            .filter(|(id, _)| !borrowed(id))
+            .map(|(id, sched)| (*id, sched.clone()))
+            .collect(),
+    )
+}
+
 /// A PC's model and motion sets. `sub_model` is the look's sub slot word, which decides dual wield ([`pc_dual_wields`]).
 #[allow(clippy::too_many_arguments)]
 pub fn load_pc_with_sub_model(
@@ -1422,10 +1465,14 @@ pub fn load_pc_with_sub_model(
 
     let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(&anim_dirs, &battle_dirs);
-    let battle_clips = if weapon_dir_count == 0 {
-        battle_clips
+    let (battle_clips, routines) = if weapon_dir_count == 0 {
+        (battle_clips, routines)
     } else {
-        drop_borrowed_family_members(battle_clips, &battle_dirs[..weapon_dir_count])
+        let (weapon_dirs, race_dirs) = battle_dirs.split_at(weapon_dir_count);
+        (
+            drop_borrowed_family_members(battle_clips, weapon_dirs),
+            drop_borrowed_family_routines(routines, weapon_dirs, race_dirs),
+        )
     };
     let battle_clips = if waist_battle_clips.is_empty() {
         battle_clips
@@ -7795,17 +7842,24 @@ pub fn dispatch_action_overlay(
                     if let Some(anim) =
                         animation.and_then(ffxi_proto::melee::AttackAnimation::from_wire)
                     {
-                        routine = DatId::from_name(&crate::scheduler_runtime::swing_routine_for(
-                            anim,
-                            travel,
+                        routine = DatId::from_name(&melee_travel.swing_for_event(
                             event_index,
-                            &|name: [u8; 4]| {
-                                routine_motion_clip(
-                                    &actor.routines,
-                                    &actor.rejected_routines,
-                                    DatId::from_name(&name),
+                            actor_id,
+                            |last| {
+                                crate::scheduler_runtime::swing_routine_for(
+                                    anim,
+                                    travel,
+                                    event_index,
+                                    last,
+                                    &|name: [u8; 4]| {
+                                        routine_motion_clip(
+                                            &actor.routines,
+                                            &actor.rejected_routines,
+                                            DatId::from_name(&name),
+                                        )
+                                        .is_some()
+                                    },
                                 )
-                                .is_some()
                             },
                         ));
                         looping = false;
@@ -15842,6 +15896,29 @@ mod pose_resolution_tests {
             .map(|clip| clip.id.as_str())
             .collect();
         assert_eq!(kept, ["otd1", "btl0", "dfm1"]);
+    }
+
+    /// The routine twin: a family a weapon block authors keeps only that block's routines, so an unarmed
+    /// Hume male's block (`ati0`, `ati1`) hides the race block's `ati2` while the race block's other families stay.
+    #[test]
+    fn the_race_wide_block_lends_no_routine_to_a_family_the_weapon_block_authors() {
+        let ids = |names: &[&[u8; 4]]| -> std::collections::HashSet<DatId> {
+            names.iter().map(|n| DatId::from_name(n)).collect()
+        };
+        let weapon = ids(&[b"ati0", b"ati1"]);
+        let race = ids(&[b"ati0", b"ati1", b"ati2", b"bti0"]);
+        let sched = |name: &[u8; 4]| Scheduler {
+            name: *name,
+            ..Default::default()
+        };
+        let routines: HashMap<DatId, Scheduler> = [b"ati0", b"ati1", b"ati2", b"bti0"]
+            .iter()
+            .map(|n| (DatId::from_name(n), sched(n)))
+            .collect();
+        let kept = retain_weapon_families(Arc::new(routines), &weapon, &race);
+        let mut names: Vec<String> = kept.keys().map(|id| id.as_str()).collect();
+        names.sort();
+        assert_eq!(names, ["ati0", "ati1", "bti0"]);
     }
 
     /// The self pose reads the wire motion only under the goals where the

@@ -5778,12 +5778,23 @@ pub fn swing_routine_for(
     animation: ffxi_proto::melee::AttackAnimation,
     travel: actor_state::Direction,
     seed: u64,
+    last_swing: Option<[u8; 4]>,
     carried: &impl Fn([u8; 4]) -> bool,
 ) -> [u8; 4] {
     if let Some(moving) = moving_swing_routine(animation, travel).filter(|r| carried(*r)) {
         return moving;
     }
-    standing_swing_routine(animation, seed, carried).unwrap_or(*b"ati0")
+    standing_swing_routine(animation, seed, last_swing, carried).unwrap_or(*b"ati0")
+}
+
+/// A Kuluu-owned uniform draw from a swing's event index (splitmix64 finaliser). The reference draws from a
+/// process-wide C `rand`; only the distribution is observable, so a keyed hash stands in and lets both
+/// consumers of one swing agree without a shared generator.
+fn swing_draw(seed: u64) -> u64 {
+    let mut z = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
 }
 
 /// The limb's standing routine drawn across its authored variants (`ati?`, `bt?`, `ct?`, `dt?`), lowest digit
@@ -5792,6 +5803,7 @@ pub fn swing_routine_for(
 fn standing_swing_routine(
     animation: ffxi_proto::melee::AttackAnimation,
     seed: u64,
+    last_swing: Option<[u8; 4]>,
     carried: &impl Fn([u8; 4]) -> bool,
 ) -> Option<[u8; 4]> {
     let limb = swing_limb_prefix(animation)?;
@@ -5803,7 +5815,14 @@ fn standing_swing_routine(
     if variants.len() == 1 {
         return Some(first);
     }
-    Some(variants[(seed % variants.len() as u64) as usize])
+    // The reference draws over one fewer routine once the actor has swung, then steps past the previous swing:
+    // two routines alternate strictly and three never repeat.
+    let span = variants.len() - usize::from(last_swing.is_some());
+    let idx = (swing_draw(seed) % span as u64) as usize;
+    if Some(variants[idx]) == last_swing {
+        return Some(variants[(idx + 1) % variants.len()]);
+    }
+    Some(variants[idx])
 }
 
 /// The three letters of a limb's standing routine name (`ati`/`bti`/`cti`/`dti`), digit slot free.
@@ -5828,9 +5847,38 @@ fn swing_limb_prefix(animation: ffxi_proto::melee::AttackAnimation) -> Option<[u
 #[derive(Resource, Default)]
 pub struct MeleeTravel {
     answered: std::collections::VecDeque<(u64, actor_state::Direction)>,
+    swings: std::collections::VecDeque<(u64, [u8; 4])>,
+    last_swing: std::collections::HashMap<u32, [u8; 4]>,
 }
 
+/// Actors whose last swing is remembered; a full map resets, so departed actors do not accumulate.
+const LAST_SWING_CAP: usize = 256;
+
 impl MeleeTravel {
+    /// The swing routine for one melee start: picked on first sight with the actor's previous swing, replayed
+    /// to the other consumer, and recorded as that actor's last swing. The last swing outlives engage and
+    /// disengage, as the reference keeps it on the actor object.
+    pub fn swing_for_event(
+        &mut self,
+        event_index: u64,
+        actor_id: u32,
+        pick: impl FnOnce(Option<[u8; 4]>) -> [u8; 4],
+    ) -> [u8; 4] {
+        if let Some((_, routine)) = self.swings.iter().find(|(index, _)| *index == event_index) {
+            return *routine;
+        }
+        let routine = pick(self.last_swing.get(&actor_id).copied());
+        if self.last_swing.len() >= LAST_SWING_CAP && !self.last_swing.contains_key(&actor_id) {
+            self.last_swing.clear();
+        }
+        self.last_swing.insert(actor_id, routine);
+        self.swings.push_back((event_index, routine));
+        while self.swings.len() > EVENT_LOG_CAP {
+            self.swings.pop_front();
+        }
+        routine
+    }
+
     /// The travel bucket for one melee start: classified on first sight and replayed thereafter, so
     /// `swing_routine_for` cannot be handed two different answers for the same swing.
     pub fn for_event(
@@ -6010,7 +6058,11 @@ pub fn dispatch_melee_action_started(
         let swing_seed = event_index;
         let swing = result
             .map(|(_, animation)| {
-                swing_routine_for(animation, travel, swing_seed, &|r| lookup.get(&r).is_some())
+                melee_travel.swing_for_event(event_index, actor_id, |last| {
+                    swing_routine_for(animation, travel, swing_seed, last, &|r| {
+                        lookup.get(&r).is_some()
+                    })
+                })
             })
             .unwrap_or(*b"ati0");
         let merged = [MELEE_VOICE_ROUTINE, swing];
@@ -12165,7 +12217,13 @@ mod tests {
         let three = holds(&[*b"ati0", *b"ati1", *b"ati2"]);
         let picks: Vec<[u8; 4]> = (0..6)
             .map(|seed| {
-                swing_routine_for(AttackAnimation::RightAttack, Direction::None, seed, &three)
+                swing_routine_for(
+                    AttackAnimation::RightAttack,
+                    Direction::None,
+                    seed,
+                    None,
+                    &three,
+                )
             })
             .collect();
         assert!(
@@ -12186,6 +12244,7 @@ mod tests {
                     AttackAnimation::RightAttack,
                     Direction::None,
                     seed as u64,
+                    None,
                     &three
                 ),
                 "the same seed drew differently"
@@ -12198,14 +12257,20 @@ mod tests {
                 AttackAnimation::RightAttack,
                 Direction::Right,
                 3,
+                None,
                 &with_travel
             ),
             *b"atr0",
             "a carried travelling routine must win the pick"
         );
 
-        let standing_only =
-            swing_routine_for(AttackAnimation::RightAttack, Direction::Left, 1, &three);
+        let standing_only = swing_routine_for(
+            AttackAnimation::RightAttack,
+            Direction::Left,
+            1,
+            None,
+            &three,
+        );
         assert!(
             matches!(&standing_only, b"ati0" | b"ati1" | b"ati2"),
             "an uncarried travel direction falls back to the standing draw, got {standing_only:?}"
@@ -12214,7 +12279,13 @@ mod tests {
         let one = holds(&[*b"bti0"]);
         for seed in 0..4 {
             assert_eq!(
-                swing_routine_for(AttackAnimation::LeftAttack, Direction::None, seed, &one),
+                swing_routine_for(
+                    AttackAnimation::LeftAttack,
+                    Direction::None,
+                    seed,
+                    None,
+                    &one
+                ),
                 *b"bti0",
                 "a limb with one variant draws it every time"
             );
@@ -12222,17 +12293,70 @@ mod tests {
 
         let kicks = holds(&[*b"ati0", *b"cti1"]);
         assert_eq!(
-            swing_routine_for(AttackAnimation::RightKick, Direction::None, 7, &kicks),
+            swing_routine_for(AttackAnimation::RightKick, Direction::None, 7, None, &kicks),
             *b"cti1",
             "the kick draws its own limb, not the main hand"
         );
 
         let nothing = holds(&[]);
         assert_eq!(
-            swing_routine_for(AttackAnimation::LeftAttack, Direction::None, 5, &nothing),
+            swing_routine_for(
+                AttackAnimation::LeftAttack,
+                Direction::None,
+                5,
+                None,
+                &nothing
+            ),
             *b"ati0",
             "an uncarried limb falls through to ati0 exactly as before"
         );
+    }
+
+    /// The reference never repeats the previous swing: two carried routines alternate, three never repeat, and
+    /// the draw still reaches every routine over many swings.
+    #[test]
+    fn a_swing_never_repeats_the_previous_one() {
+        use ffxi_actor::actor_state::Direction;
+        use ffxi_proto::melee::AttackAnimation;
+
+        for carried in [vec![*b"ati0", *b"ati1"], vec![*b"ati0", *b"ati1", *b"ati2"]] {
+            let has = holds(&carried);
+            let mut last = None;
+            let mut seen = std::collections::BTreeSet::new();
+            for seed in 0..200 {
+                let pick = swing_routine_for(
+                    AttackAnimation::RightAttack,
+                    Direction::None,
+                    seed,
+                    last,
+                    &has,
+                );
+                assert_ne!(Some(pick), last, "repeat at seed {seed}");
+                seen.insert(pick);
+                last = Some(pick);
+            }
+            assert_eq!(seen.len(), carried.len(), "{carried:?} drew {seen:?}");
+        }
+    }
+
+    /// Per-actor last swing, and one pick per melee start shared by both consumers.
+    #[test]
+    fn the_pick_is_memoised_per_event_and_remembered_per_actor() {
+        let mut memo = MeleeTravel::default();
+        let first = memo.swing_for_event(1, 9, |last| {
+            assert_eq!(last, None);
+            *b"ati0"
+        });
+        assert_eq!(first, *b"ati0");
+        assert_eq!(memo.swing_for_event(1, 9, |_| unreachable!()), *b"ati0");
+        memo.swing_for_event(2, 9, |last| {
+            assert_eq!(last, Some(*b"ati0"));
+            *b"ati1"
+        });
+        memo.swing_for_event(3, 4, |last| {
+            assert_eq!(last, None, "another actor has its own last swing");
+            *b"ati1"
+        });
     }
 
     fn holds(names: &[[u8; 4]]) -> impl Fn([u8; 4]) -> bool {
