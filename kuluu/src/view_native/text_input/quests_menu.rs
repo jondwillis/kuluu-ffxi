@@ -474,11 +474,14 @@ mod tests {
         RoeObjectiveTable::from_objectives(records.iter().map(|&(id, name, required)| {
             ffxi_dat::roe_objective::RoeObjective {
                 id,
+                date: 0,
+                repeatable: false,
                 name: name.into(),
                 description: String::new(),
                 required,
                 sparks: 0,
                 exp: 0,
+                capacity_points: 0,
                 accolades: 0,
             }
         }))

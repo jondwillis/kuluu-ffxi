@@ -51,6 +51,7 @@ pub mod pol1;
 pub mod primer;
 mod qualified_text;
 pub mod resource_dir;
+pub mod roe_category;
 pub mod roe_objective;
 pub mod scheduler;
 pub mod search_regions;

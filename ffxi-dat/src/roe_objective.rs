@@ -8,8 +8,9 @@
 //!
 //! The file holds 0x1400-byte records, one per objective id, and every byte
 //! is rotated left by 5 bits. A record opens with eight u32 values: the
-//! record key `0xE000 + id`, a `YYYYMMDD` date, a timed flag, the required
-//! count, sparks, EXP, one unread value, and Unity accolades. A d_msg field
+//! record key `0xE000 + id`, a `YYYYMMDD` date, a repeatable flag (0 is not
+//! repeatable), the required count, sparks, EXP, capacity points, and Unity
+//! accolades (docs/roe-data-sources-20261215.md section 1). A d_msg field
 //! table follows at 0x20: short name, an integer, full name, ".",
 //! description, "".
 
@@ -25,13 +26,16 @@ pub const ROE_OBJECTIVE_FILE_ID: u32 = 55672;
 /// Builds whose table was read. Others keep safe rejection.
 pub const ROE_OBJECTIVE_CLIENTS: &[&str] = &["retail-2026-11"];
 
-const RECORD_LEN: usize = 0x1400;
+pub(crate) const RECORD_LEN: usize = 0x1400;
 const BYTE_ROTATION: u32 = 5;
 const RECORD_KEY_BASE: u32 = 0xE000;
 const KEY_WORD: usize = 0;
+const DATE_WORD: usize = 1;
+const REPEATABLE_WORD: usize = 2;
 const REQUIRED_WORD: usize = 3;
 const SPARKS_WORD: usize = 4;
 const EXP_WORD: usize = 5;
+const CAPACITY_WORD: usize = 6;
 const ACCOLADES_WORD: usize = 7;
 const FIELDS_OFFSET: usize = 0x20;
 const NAME_FIELD: usize = 0;
@@ -41,12 +45,18 @@ const DESCRIPTION_FIELD: usize = 4;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoeObjective {
     pub id: u16,
+    /// `YYYYMMDD` of the record.
+    pub date: u32,
+    /// False when the detail draws "(Not Repeatable)".
+    pub repeatable: bool,
     pub name: String,
     pub description: String,
     /// The count that completes the objective.
     pub required: u32,
     pub sparks: u32,
     pub exp: u32,
+    /// Capacity point reward; 0 in most records.
+    pub capacity_points: u32,
     pub accolades: u32,
 }
 
@@ -65,10 +75,7 @@ impl RoeObjectiveTable {
         }
         let mut objectives = HashMap::new();
         for stored in bytes.as_chunks::<RECORD_LEN>().0 {
-            let record: Vec<u8> = stored
-                .iter()
-                .map(|b| b.rotate_right(BYTE_ROTATION))
-                .collect();
+            let record = unrotate(stored);
             if let Some(objective) = parse_record(&record) {
                 objectives.insert(objective.id, objective);
             }
@@ -118,6 +125,14 @@ impl RoeObjectiveTable {
     }
 }
 
+/// Plain bytes of one stored record or file chunk.
+pub(crate) fn unrotate(stored: &[u8]) -> Vec<u8> {
+    stored
+        .iter()
+        .map(|b| b.rotate_right(BYTE_ROTATION))
+        .collect()
+}
+
 /// The shared text reader maps each byte to one character. A Shift-JIS lead
 /// byte and its trail, such as the black star in an objective description,
 /// are rejoined here into the character the pair encodes.
@@ -153,6 +168,8 @@ fn parse_record(record: &[u8]) -> Option<RoeObjective> {
     let name = text(fields, NAME_FIELD).filter(|n| !n.is_empty())?;
     Some(RoeObjective {
         id,
+        date: word(DATE_WORD)?,
+        repeatable: word(REPEATABLE_WORD)? != 0,
         name,
         description: text(fields, DESCRIPTION_FIELD)
             .map(|text| pair_symbols(&text))
@@ -160,6 +177,7 @@ fn parse_record(record: &[u8]) -> Option<RoeObjective> {
         required: word(REQUIRED_WORD)?,
         sparks: word(SPARKS_WORD)?,
         exp: word(EXP_WORD)?,
+        capacity_points: word(CAPACITY_WORD)?,
         accolades: word(ACCOLADES_WORD)?,
     })
 }
@@ -174,7 +192,7 @@ mod tests {
     /// One stored record: header words, then a field table of strings.
     fn stored_record(key: u32, required: u32, strings: &[&str]) -> Vec<u8> {
         let mut plain = vec![0u8; RECORD_LEN];
-        let header = [key, 20261110, 0, required, 500, 2500, 0, 0];
+        let header = [key, 20261110, 1, required, 500, 2500, 7, 0];
         for (i, w) in header.iter().enumerate() {
             plain[i * 4..i * 4 + 4].copy_from_slice(&w.to_le_bytes());
         }
@@ -207,6 +225,9 @@ mod tests {
         assert_eq!(lizard.name, "Lizard Skins (VBD)");
         assert_eq!(lizard.description, "Hunt.");
         assert_eq!((lizard.required, lizard.sparks, lizard.exp), (1, 500, 2500));
+        assert_eq!(lizard.date, 20261110);
+        assert!(lizard.repeatable);
+        assert_eq!(lizard.capacity_points, 7);
     }
 
     #[test]
@@ -247,5 +268,28 @@ mod tests {
         );
         let star = &table.get(2988).unwrap().description;
         assert!(star.contains("from \u{2605}Return"), "{star:?}");
+    }
+
+    /// Record 1 against the observation in docs/roe-data-sources-20261215.md.
+    #[test]
+    fn installed_first_step_forward_decodes_every_word() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !ROE_OBJECTIVE_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let table = RoeObjectiveTable::open_from_root(&root);
+        let first = table.get(1).expect("objective 1");
+        assert_eq!(first.name, "First Step Forward");
+        assert_eq!(first.date, 20131211);
+        assert!(!first.repeatable);
+        assert_eq!((first.required, first.sparks, first.exp), (1, 100, 300));
+        assert_eq!((first.capacity_points, first.accolades), (0, 0));
+        assert!(first
+            .description
+            .starts_with("Speak to one of the following"));
     }
 }
