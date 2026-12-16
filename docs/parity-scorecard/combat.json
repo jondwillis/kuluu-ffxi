@@ -57,19 +57,19 @@
    "scenario": "Combat log colours by message class",
    "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1; artifacts/implement-ad37-w46",
    "reason_class": "needs-fix",
-   "reason": "Paired kill frames: damage taken pink, own hits white, defeat yellow, EXP and level-up white, loot item names green in both. Skill-rise colour not observed; the skill-case row stays open under kuluu-next-ynvc.",
+   "reason": "Paired kill frames: damage taken pink, own hits white, defeat yellow, EXP and level-up white, loot item names green in both. Skill-rise colour not observed; the skill-case row stays open under kuluu-next-ynvc. | 2026-12-16 implement-ad37-w46: own miss white, damage taken (255,198,186), skill rise (255,255,218), defeat (255,255,97), experience (255,255,231) set by log mode in chat_panel.rs; frame b1_kuluu.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Skill-name case in skill-rise lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints \"sword skill reaches level 150.\" in lower case; Kuluu prints 'Sword skill'. Re-observed on the November pin (survey-131d-w429). Reobserved at WAR1 (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json): reference mode 129 \"hand-to-hand skill rises 0.1 points.\"; Kuluu \"Hand-to-Hand skill rises 0.1 points.\" with chat_log mode null.",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11); artifacts/implement-ad37-w46 (b1_kuluu.png)",
+   "reason_class": null,
+   "reason": "Reference prints \"sword skill reaches level 150.\" in lower case; Kuluu prints 'Sword skill'. Re-observed on the November pin (survey-131d-w429). Reobserved at WAR1 (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json): reference mode 129 \"hand-to-hand skill rises 0.1 points.\"; Kuluu \"Hand-to-Hand skill rises 0.1 points.\" with chat_log mode null. | 2026-12-16 implement-ad37-w46: Kuluu prints \"Shadenative's hand-to-hand skill rises 0.2 points.\" lower case (f2c9f046e), as the reference.",
    "identity": "november"
   },
   {

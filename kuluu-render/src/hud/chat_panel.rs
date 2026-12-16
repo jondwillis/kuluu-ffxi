@@ -588,19 +588,21 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // read pure white (docs/status-message-observations.json).
         None | Some(9 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
-        Some(121 | 127 | 131 | 136 | 138) => ECHO_TEXT_COLOR,
+        // Skill-up lines (129) share the option-line cream; the reward and
+        // experience lines (131) are a shade paler, as sampled from the paired kill frames.
+        Some(121 | 127 | 129 | 136 | 138) => ECHO_TEXT_COLOR,
+        Some(131) => REWARD_MESSAGE_COLOR,
         Some(123) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
         // top): the player's hit (20) and a monster's miss on the player (29)
-        // are white, a monster's hit on the player (28) is pink. The pink is
-        // the most common bright sample of the downscaled frame, so it is
-        // approximate. Own misses (21) and recovery (31) are unobserved and
-        // keep the battle colour.
-        Some(20 | 29) => Color::WHITE,
+        // are white, a monster's hit on the player (28) is salmon, and the
+        // player's own miss (21) is white. Recovery (31) is unobserved and
+        // keeps the battle colour.
+        Some(20 | 21 | 29) => Color::WHITE,
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
-        Some(21 | 31) => ACTION_TEXT_COLOR,
+        Some(31) => ACTION_TEXT_COLOR,
         // A third party's hits and misses (40, 41) were Battle lines and keep
         // the battle colour; their colour was not observed.
         // The starts-casting (52) and ability-use (65) lines keep it too.
@@ -639,8 +641,9 @@ const GAME_MESSAGE_FAINT_LOG_MODE: u8 = 0xA1;
 
 // Mid-glyph colours of the observed game-message modes in `game_message_color`.
 const REFUSAL_MESSAGE_COLOR: Color = Color::srgb_u8(255, 127, 177);
-const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 163, 196);
-const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 96);
+const MONSTER_HIT_ON_PLAYER_COLOR: Color = Color::srgb_u8(255, 198, 186);
+const REWARD_MESSAGE_COLOR: Color = Color::srgb_u8(255, 255, 231);
+const OWN_DEFEAT_COLOR: Color = Color::srgb_u8(255, 255, 97);
 const DEFEATED_BY_COLOR: Color = Color::srgb_u8(255, 132, 187);
 const MONSTER_HIT_ON_MEMBER_COLOR: Color = Color::srgb_u8(255, 200, 238);
 const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
@@ -2289,19 +2292,20 @@ mod tests {
     #[test]
     fn fighter_combat_lines_draw_by_observed_mode() {
         assert_eq!(game_message_color(Some(20)), Some(Color::WHITE));
-        assert_eq!(game_message_color(Some(29)), Some(Color::WHITE));
+        for mode in [21, 29] {
+            assert_eq!(game_message_color(Some(mode)), Some(Color::WHITE));
+        }
         assert_eq!(
             game_message_color(Some(28)),
             Some(MONSTER_HIT_ON_PLAYER_COLOR)
         );
-        for mode in [21, 31] {
-            assert_eq!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
-        }
+        assert_eq!(game_message_color(Some(31)), Some(ACTION_TEXT_COLOR));
         assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
         assert_eq!(game_message_color(Some(38)), Some(DEFEATED_BY_COLOR));
-        for mode in [121, 131] {
+        for mode in [121, 129] {
             assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
         }
+        assert_eq!(game_message_color(Some(131)), Some(REWARD_MESSAGE_COLOR));
     }
 
     #[test]
