@@ -1,0 +1,368 @@
+{
+ "bead": "kuluu-next-f6s0.19.14",
+ "actor": "implement-ad37-w33",
+ "date": "2026-12-16",
+ "question": "For one player swing and one usa_ swing, log the 0x028 frame, the merged melee scheduler creation frame and start elapsed, the ticks per frame, and the tick of each wait opcode to the 0x2B. Name the diverging step. Explain why player and mob diverge in opposite directions. State the exact Kuluu change.",
+ "setup": "Surveynat (Kuluu, 30 fps cap, --timing, debug build with temporary melee_w33 trace) vs held Forest Funguar (id 17187262, model 376, DAT 1676) in West Ronfaure. 59 swings (player 19, mob 40). Reference data: docs/battle-log-melee-0x2b-frame-implement-ad37-w26-20261216.json and its raw ref_trace.jsonl (Forest Hare, DAT usa_ ROM/4/109-110).",
+ "kuluu_measured": {
+  "a_0x028_applied_frame": "The 0x028 event and the merged scheduler are made in the same Bevy frame in every swing (creation frame minus ingest frame = 0 in 59 of 59). The battle-log chat line is held 0 or 1 frame later (it is the chat arrival, not the 0x028 apply).",
+  "b_scheduler_created": "Same frame as the 0x028 apply. start_elapsed = 0.0 ticks. The scheduler ticks in that same frame, so elapsed after the first tick is the frame dt: mean 2.1-2.3 ticks (range 1.6-2.6).",
+  "c_ticks_per_frame": "60 ticks per second of wall time (tick_active_schedulers adds time.delta_secs()). At the 30 fps cap: mean 2.05-2.16, min 1.41, max 2.6 ticks per frame. Reference: exactly 2.",
+  "d_wait_opcodes_and_frames": {
+   "funguar_ati0": {
+    "n": 14,
+    "create_minus_ingest": [
+     0
+    ],
+    "start_elapsed_ticks": [
+     0.0
+    ],
+    "first_tick_elapsed_mean": 2.11,
+    "ticks_per_frame_mean": 2.14,
+    "ticks_per_frame_min": 1.41,
+    "ticks_per_frame_max": 2.6,
+    "skaz_tick": [
+     20
+    ],
+    "skaz_frames_after_0x028": [
+     0,
+     8,
+     8,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "atpr_tick": [
+     30
+    ],
+    "atpr_frames_after_0x028": [
+     0,
+     13,
+     13,
+     13,
+     13,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14
+    ],
+    "callback_tick": [
+     34
+    ],
+    "callback_frames_after_0x028": [
+     2,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     15,
+     16,
+     16,
+     16,
+     16,
+     16
+    ]
+   },
+   "funguar_ati1": {
+    "n": 14,
+    "create_minus_ingest": [
+     0
+    ],
+    "start_elapsed_ticks": [
+     0.0
+    ],
+    "first_tick_elapsed_mean": 2.05,
+    "ticks_per_frame_mean": 2.05,
+    "ticks_per_frame_min": 1.66,
+    "ticks_per_frame_max": 2.48,
+    "skaz_tick": [
+     16
+    ],
+    "skaz_frames_after_0x028": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7,
+     7
+    ],
+    "atpr_tick": [
+     22
+    ],
+    "atpr_frames_after_0x028": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     10,
+     10
+    ],
+    "callback_tick": [
+     26
+    ],
+    "callback_frames_after_0x028": [
+     11,
+     11,
+     11,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ]
+   },
+   "funguar_ati2": {
+    "n": 8,
+    "create_minus_ingest": [
+     0
+    ],
+    "start_elapsed_ticks": [
+     0.0
+    ],
+    "first_tick_elapsed_mean": 2.25,
+    "ticks_per_frame_mean": 2.15,
+    "ticks_per_frame_min": 1.5,
+    "ticks_per_frame_max": 2.6,
+    "skaz_tick": [
+     14
+    ],
+    "skaz_frames_after_0x028": [
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "atpr_tick": [
+     20
+    ],
+    "atpr_frames_after_0x028": [
+     8,
+     8,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "callback_tick": [
+     24
+    ],
+    "callback_frames_after_0x028": [
+     10,
+     10,
+     10,
+     11,
+     11,
+     11,
+     11,
+     11
+    ]
+   },
+   "player_ati0": {
+    "n": 9,
+    "create_minus_ingest": [
+     0
+    ],
+    "start_elapsed_ticks": [
+     0.0
+    ],
+    "first_tick_elapsed_mean": 2.14,
+    "ticks_per_frame_mean": 2.14,
+    "ticks_per_frame_min": 1.42,
+    "ticks_per_frame_max": 2.6,
+    "skaz_tick": [
+     32
+    ],
+    "skaz_frames_after_0x028": [
+     14,
+     14,
+     14,
+     14,
+     14,
+     15,
+     15,
+     15,
+     15
+    ],
+    "atpr_tick": [
+     36
+    ],
+    "atpr_frames_after_0x028": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     17,
+     17,
+     17,
+     17
+    ],
+    "callback_tick": [
+     40
+    ],
+    "callback_frames_after_0x028": [
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     19,
+     19
+    ]
+   },
+   "player_ati1": {
+    "n": 10,
+    "create_minus_ingest": [
+     0
+    ],
+    "start_elapsed_ticks": [
+     0.0
+    ],
+    "first_tick_elapsed_mean": 2.28,
+    "ticks_per_frame_mean": 2.16,
+    "ticks_per_frame_min": 1.43,
+    "ticks_per_frame_max": 2.6,
+    "skaz_tick": [
+     26
+    ],
+    "skaz_frames_after_0x028": [
+     11,
+     11,
+     11,
+     11,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "atpr_tick": [
+     32
+    ],
+    "atpr_frames_after_0x028": [
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     14,
+     15
+    ],
+    "callback_tick": [
+     36
+    ],
+    "callback_frames_after_0x028": [
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     16,
+     17
+    ]
+   }
+  },
+  "stage_ticks_static": "Same ticks as the live log. Player block 9682: ati0 skaz 32, call 36, DamageCallback 40; ati1 skaz 26, call 32, DamageCallback 36. Funguar 1676: ati0 skaz 20, call 30, cb 34; ati1 skaz 16, call 22, cb 26; ati2 skaz 14, call 20, cb 24. Hare usa_ (ROM/4/109,110): ati0 call 32 cb 36; ati1 call 30 cb 34; ati2 call 26 cb 30. In every case cb = call + 4 ticks ('call' = the atpr SubRoutine stage and its StartRoutineMarker)."
+ },
+ "reference": {
+  "clock": "routine created at 0x028 frame +1 with elapsed 4 (elapsed 2 at the 0x028 frame), 2 ticks per frame, frame-locked",
+  "player_hm_b": {
+   "ati0": {
+    "skaz_frame": 15,
+    "hit_and_dada_born_frame": 16,
+    "0x2B_frame": 16
+   },
+   "ati1": {
+    "skaz_frame": 12,
+    "hit_and_dada_born_frame": 14,
+    "0x2B_frame": 14
+   }
+  },
+  "hare_usa_": {
+   "ati0": {
+    "hit_and_dada_born_frame": 15,
+    "0x2B_frame": 15
+   },
+   "ati1": {
+    "hit_and_dada_born_frame": 14,
+    "0x2B_frame": 14
+   },
+   "ati2": {
+    "hit_and_dada_born_frame": 12,
+    "0x2B_frame": 12
+   }
+  },
+  "dada_birth": "The child 'dada' is first seen with elapsed 6 in the frame it is born. Its 0x2B step is reached in that same frame (it lives one frame). In the same frame the reference also births se_h, hit1, ef_h, chit, sdam, vdam and damg."
+ },
+ "answer": {
+  "start_frame": "Not the cause. Kuluu creates and first ticks on the 0x028 frame: elapsed 2.1-2.3 after the first tick. Reference elapsed at the 0x028 frame is 2. The difference is under 0.3 tick.",
+  "start_elapsed": "Not the cause. The 0.0 start is offset by the first tick in the same frame. Stage ticks already carry the +4 start of the reference clock, so Kuluu and reference tick coordinates match.",
+  "tick_rate": "Small, opposite-signed term. Kuluu runs 2.05-2.16 ticks per frame on wall time against exactly 2. It makes Kuluu about 1 frame early over 14 frames. Under the 2 ticks per frame lock it vanishes.",
+  "wait_opcodes_before_the_call": "Match. Player ati1: skaz tick 26 fires in frame 11-12 (reference skaz frame 12). Call tick 32 fires in frame 14 (reference hit1 and dada born in frame 14). Player ati0: skaz 14-15 (15), call 16-17 (16).",
+  "diverging_step": "The wait between the swing's call of the impact carrier and the DamageCallback. In Kuluu the call stage (atpr SubRoutine and its StartRoutineMarker) and the inlined `dada` DamageCallback are 4 ticks (2 frames) apart (cb = call + 4 in all 14 routine rows). In the reference `dada` is born in the call frame with elapsed 6, which is more than its 4-tick wait, so 0x2B runs in the call frame itself. Kuluu starts the inlined child at elapsed 0.",
+  "player_vs_mob_opposite_signs": "The two signs are not a clock effect. (1) Kuluu has a constant +2 frames from the dada delay on every routine and every actor: player +2..+3 against the player reference, hare +1..+2 in w26. (2) The w30 mob rows used a Forest Funguar (model 376, DAT 1676), but the reference rows are a Forest Hare (usa_ DAT 109/110). The Funguar DAT is authored shorter: cb tick 34/26/24 against 36/34/30 for hare (1, 4 and 3 frames). Predicted Funguar frames: reference 15/14/12 + 2 - 1/4/3 = 16/12/11. Measured Funguar: 15-16/11-12/10-11. So the mob 'early' sign is a model mismatch (different DAT) laid over the same +2 lateness. It is not a second defect.",
+  "exact_kuluu_change": {
+   "function": "RoutineCompiler::inline in kuluu-render/src/scheduler_runtime.rs (about line 1507), the stage mapping `frame: base_frame + t.frame`.",
+   "rule": "When the routine being inlined is the impact carrier `dada`, place its stages at base_frame + t.frame.saturating_sub(DADA_BIRTH_ELAPSED_TICKS), with DADA_BIRTH_ELAPSED_TICKS = 6 (the reference elapsed of dada on its first frame). The 4-tick DamageCallback and its dam0 marker then land on the call tick. The merged stage list gives cb = call tick: player ati0 36, ati1 32; hare 32/30/26. Keep the existing marker path when `dada` is missing (DADA_IMPACT_MARKER).",
+   "tests_to_update": "control_flow_call_survives_flattening_as_a_marker asserts frame 36 ('call frame + the callback's own delay'); it must assert 32. Real-DAT tests that pin DamageCallback ticks (40/36 for 9682) need the new ticks.",
+   "predicted_result": "Player: callback frames 16-17 (ati0, reference 16) and 14 (ati1, reference 14); measured call frames are 16-17 and 14. Hare ati0/ati1/ati2 at the wall-time rate: about 14/13/12 against 15/14/12. The remaining -1 on ati0/ati1 is the tick-rate term: make tick_active_schedulers advance melee schedulers by exactly 2/60 s per rendered frame to remove it.",
+   "second_step_optional": "Frame-lock the melee scheduler: elapsed += 2.0/ROUTINE_FPS per frame (not time.delta_secs()) for the swing scheduler, only after the first fix is verified, because it needs a paired hare trial."
+  },
+  "confidence": "High that the wait between call and callback is the divergence for player rows (call frame matches the reference to 0-1 frames, callback is +2). Medium for the hare rows (no live hare Kuluu run this session; relies on w26 frames and DAT ticks). Not verified by a fix: this Bead asks for the question only."
+ },
+ "temporary_instrumentation": "Targets melee_w33 trace lines in snapshot.rs ingest_system, dispatch_melee_action_started and tick_active_schedulers. Reverted, not committed.",
+ "fixture": "Surveynat (char 10) was K.O.; revived with !exec player:sendRaise(3) plus Enter after a DB UPDATE of hp. Restored: hp 0, mp 65, death 411, pos_zone 230, prevzone 100, pos -110/0/-55 rot 29. Mob 17187262 setUnkillable(false), NO_MOVE 0, despawned."
+}
