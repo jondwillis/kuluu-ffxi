@@ -4154,6 +4154,15 @@
    "bead": "kuluu-next-f6s0.18.89",
    "evidence": "docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
    "reason": "Reference haze is bright white and the door tracery glows white; Kuluu draws a grey-green haze, darker stone and faint tracery."
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines opening event (!zone 234, !exec player:startEvent(1)): screen fade-out then fade-in level at the start of the event",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.39",
+   "evidence": "docs/event-opening-fade-paired-implement-ad37-w24-20261216.json (implement-ad37-w24, 2026-12-16; reference 4cb22de baseline 30 FPS, Kuluu build at or after 3a0f4f7dd, shared server pair svref1111/svnat1111)",
+   "reason": "Dense bursts at 28 fps in both clients, each aligned on its own fade onset: black after 0.98 s in both, fade-in 2.06 s against 2.03 s, normalized b within 0.05 at 0.5, 1.0, 1.5 and 2.0 s after black. Time to equal fraction differs by up to 0.13 s in the upper third. The event start delay from the command (T0) is a separate undecided difference: 9.1 s Kuluu, 10.4 s reference in this pair.",
+   "identity": "november"
   }
  ]
 }
