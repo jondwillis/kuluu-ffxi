@@ -4126,6 +4126,15 @@
    "identity": "november",
    "reason": "Reference player status reads 0 from about +14 s, after the early update; Kuluu keeps status 4 for the whole 366 s window. Whether movement input differs is not yet measured.",
    "reason_class": "undecided"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 31 !cs 15: actor models and effects from the previous scene after each MAPLOAD (pass 1 release) and scene start framing (pass 3 reset)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.85",
+   "evidence": "docs/mapload-attachment-release-paired-check-20261216.json",
+   "identity": "november",
+   "reason": "Kuluu (main 004bcc64e) vs stored reference frames: no snow, hall or door carry-over into the next scene; 106, 640 and 131 start with the same framing. Scene 134 hall backdrop differs and has its own Bead (kuluu-next-f6s0.18.88). Pages matched by scene, not index; MAPLOAD trace log unavailable."
   }
  ]
 }

@@ -1,0 +1,23 @@
+{
+  "id": "mapload-attachment-release-paired-check-20261216",
+  "bead": "kuluu-next-f6s0.18.85",
+  "author": "implement-ad37-w21",
+  "date": "2026-12-16",
+  "scope": "Zone 31 '!cs 15': after each MAPLOAD, does Kuluu show the same actor models and effects as the stored reference, with nothing from the previous scene carried over, and the same scene start framing?",
+  "kuluu": "local main 004bcc64e (includes 716aa008d), debug native-window, --menu-profile baseline --timing, shared server, Shadenative (charid 8), two runs of 70 pages, Enter each 1.5 s.",
+  "reference": "artifacts/zone31-cs15-scene-w16/cap/pNN_ref.png (70 pages, not tracked).",
+  "frames": "build/implement-ad37-w21/cap (run 2) and build/implement-ad37-w21/run1/cap (run 1), pNN_kuluu.png, not in Git. Sheets: build/implement-ad37-w21/sheet1..5.png (run 2).",
+  "limits": [
+    "The MAPLOAD trace was not available: RUST_LOG with event_trace=trace produced no event lines in this build's log. Pages after each MAPLOAD were found from the scene change on screen (snow 106, hall 134, green chamber 640, black 131).",
+    "Kuluu page numbers are not aligned with the reference. Both runs start the event late or advance pages at a different rate, so pairs are matched by scene and dialogue text, not by index."
+  ],
+  "pairs": [
+    {"scene": "106 snow cliffs", "reference": "p01 p02 p03 p04", "kuluu_run1": "p08 p09 p10 p11 (snow cliffs, small falling figure)", "kuluu_run2": "p02", "carry_over": "none (no pre-event chase-view player model in view)", "framing": "cliff top looking down with a small figure, same layout as the reference"},
+    {"scene": "134 hall", "reference": "p07 p08 p09 p10 p11 p13 p14 p15", "kuluu_run1": "p13 p14 p15 p16 p17", "kuluu_run2": "p03 p04 p05 p06 p07 p08", "carry_over": "none (no snow geometry or snow figure)", "framing": "differs: Kuluu draws the glowing door and player on a white field; the reference hall has pillars, floor and a pink ceiling effect. This is the 134 backdrop issue in kuluu-next-f6s0.18.88 and is excluded here."},
+    {"scene": "640 green chamber", "reference": "p18 p19 p20 p21 p22 p23", "kuluu_run1": "p19 p20 p21 p22 p23", "kuluu_run2": "p10 p11 p13 p14", "carry_over": "none (no door, hall effect or hall light shaft)", "framing": "first page is the wide shot of the throne alcove in both, then Nag'molada close-up, then the wide shot with the two robed actors; run 1 lags the reference by one page"},
+    {"scene": "131 black", "reference": "p35 p36..p70", "kuluu_run1": "p36..p70", "kuluu_run2": "p26 onward", "carry_over": "none (all frames black with chat only)", "framing": "black, same as the reference"}
+  ],
+  "result": "Attachment release: matches. At every scene change no actor model or effect from the previous scene appears in the next. Scene start framing matches for 106, 640 and 131; 134 differs because of the white backdrop (kuluu-next-f6s0.18.88).",
+  "not_covered": "Effects attached by non-visual opcodes cannot be seen in frames. The pass 1 and pass 3 cues are covered by unit tests and the w10 trace check.",
+  "row": "docs/parity-scorecard/npc.json, identity november"
+}
