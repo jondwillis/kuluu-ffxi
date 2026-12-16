@@ -742,7 +742,13 @@ pub fn advance_cutscene_camera_task(
         match &events.recent[(g - first_global) as usize] {
             kuluu_snapshot::ViewerEvent::CutsceneEnded
             | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. }
+            // DEFCAMERA case 0: retail kills every camera task and re-seats the chase at
+            // the player (research/XiEvents/OpCodes/0x0046.md); drop route and hold, hand
+            // the focal back to the settings default.
+            | kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: false },
+            } => {
                 tasks.clear();
                 *logged_start = false;
                 restore_projection(&settings, &mut q_cam);
@@ -752,26 +758,20 @@ pub fn advance_cutscene_camera_task(
     }
     *cursor = total;
 
-    if !mode.camera_locked {
-        // DEFCAMERA case 0: retail kills every camera task and re-seats the chase at the player
-        // (research/XiEvents/OpCodes/0x0046.md); drop route and hold, hand the focal back to the
-        // settings default.
-        if tasks.is_active() || tasks.held().is_some() {
-            tasks.clear();
-            restore_projection(&settings, &mut q_cam);
-        }
-        return;
-    }
-
+    // A route drives the camera without a DEFCAMERA lock: Monarch Linn event 15 runs
+    // its scene shots with no 0x46, and the reference draws them
+    // (docs/monarch-linn-cs15-scene-camera-20261215.json). Only the lock freezes a
+    // camera that no route moved.
     let live = tasks.live_attach_matrix(&q_attach, &q_children, &q_render);
     let Some(frame) = tasks.advance(time.delta_secs(), live) else {
         let held = match tasks.held() {
             Some(held) => Some(held),
-            None => q_cam
+            None if mode.camera_locked => q_cam
                 .iter()
                 .next()
                 .and_then(|(cam_t, proj)| capture_current_camera(cam_t, proj))
                 .map(CameraFrame::from),
+            None => None,
         };
         if let Some(held) = held {
             tasks.set_held(held);
@@ -1569,6 +1569,11 @@ mod tests {
         );
 
         app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: false },
+            });
         hold_step(&mut app, 2);
         let tasks = app.world().resource::<CutsceneCameraTasks>();
         assert!(
@@ -1580,6 +1585,45 @@ mod tests {
         assert!(
             (fov - default_fov).abs() < 1e-5,
             "focal not restored: {fov}"
+        );
+    }
+
+    /// Monarch Linn event 15 runs its route shots with no DEFCAMERA: the route takes the
+    /// camera from the chase and holds its last frame, and an unlocked camera that no
+    /// route moved stays with the chase.
+    #[test]
+    fn a_route_drives_the_camera_without_a_lock() {
+        let mut app = hold_app();
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        hold_step(&mut app, 2);
+        let (chase_eye, _) = hold_cam(&mut app);
+        assert!(
+            (chase_eye - Vec3::new(99.0, 50.0, -99.0)).length() < 1e-4,
+            "unlocked camera with no route left the chase: {chase_eye:?}"
+        );
+        let task = CutsceneCameraTask::start(
+            &resource(
+                CameraSmoothType::Linear,
+                0,
+                vec![
+                    point([0.0; 3], 280.0, [0.0, 1.0, 0.0], 0.0),
+                    point([4.0, 0.0, 0.0], 682.0, [4.0, 1.0, 0.0], 0.5),
+                ],
+            ),
+            60.0,
+            current_state(),
+            default_chase(),
+            None,
+        );
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(task);
+        hold_step(&mut app, 60);
+        hold_step(&mut app, 30);
+        let (held_eye, _) = hold_cam(&mut app);
+        assert!(
+            (held_eye - Vec3::new(4.0, 0.0, 0.0)).length() < 1e-3,
+            "route lost to the chase without a lock: {held_eye:?}"
         );
     }
 

@@ -1135,17 +1135,24 @@ pub fn self_body_fade_system(
     };
 }
 
-/// Hides the self body once its fade reaches zero.
+/// Hides the self body once its fade reaches zero, or while a running event's
+/// ActorHide holds it (docs/monarch-linn-cs15-scene-camera-20261215.json).
 pub fn self_visibility_for_camera_mode_system(
     fade: Res<SelfBodyFade>,
-    mut q_self: Query<&mut Visibility, With<IsSelf>>,
+    mut q_self: Query<
+        (
+            &mut Visibility,
+            Has<crate::scheduler_runtime::CutsceneHidden>,
+        ),
+        With<IsSelf>,
+    >,
 ) {
-    let want = if fade.opacity <= 0.0 {
-        Visibility::Hidden
-    } else {
-        Visibility::Inherited
-    };
-    for mut vis in q_self.iter_mut() {
+    for (mut vis, event_hidden) in q_self.iter_mut() {
+        let want = if event_hidden || fade.opacity <= 0.0 {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
         if *vis != want {
             *vis = want;
         }
@@ -1447,6 +1454,27 @@ mod tests {
             .id();
         let cam = app.world_mut().spawn((OperatorCamera, camera)).id();
         (app, body, cam)
+    }
+
+    #[test]
+    fn an_event_hide_keeps_the_self_body_hidden_until_released() {
+        let (mut app, body, _) = entry_app(1.0, 1.5, Transform::from_xyz(0.0, 1.0, -3.0));
+        app.world_mut()
+            .entity_mut(body)
+            .insert(crate::scheduler_runtime::CutsceneHidden);
+        step_frame(&mut app, 1.0 / 60.0);
+        assert_eq!(
+            app.world().get::<Visibility>(body),
+            Some(&Visibility::Hidden)
+        );
+        app.world_mut()
+            .entity_mut(body)
+            .remove::<crate::scheduler_runtime::CutsceneHidden>();
+        step_frame(&mut app, 1.0 / 60.0);
+        assert_eq!(
+            app.world().get::<Visibility>(body),
+            Some(&Visibility::Inherited)
+        );
     }
 
     fn step_frame(app: &mut App, dt: f32) {

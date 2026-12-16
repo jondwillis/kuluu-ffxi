@@ -64,8 +64,8 @@ pub fn is_moghouse_model_file(file_id: u32) -> bool {
 }
 
 /// The model DAT of `zone_id` by the zone-id file formula alone, with no
-/// zone-table membership check, for an event scene map (opcode 0x34) that
-/// names a zone the server does not list.
+/// zone-table membership check. [`scene_map_dat_file_id`] uses it for the
+/// unobserved scene selector band.
 pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {
@@ -73,6 +73,25 @@ pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
     } else {
         id + ZONE_DAT_HI_OFFSET
     }
+}
+
+/// Scene map selectors outside this band load resource `selector + 100`.
+const SCENE_MAP_PLUS_100_GAP: std::ops::Range<u16> = 600..700;
+const SCENE_MAP_RESOURCE_OFFSET: u32 = 100;
+
+/// The model DAT an event scene map (opcode 0x34 or 0x35) draws for `selector`.
+/// A listed zone takes its zone DAT. Otherwise the reference loads resource
+/// `selector + 100` outside 600..700: Monarch Linn event 15 loads 640 for
+/// selector 540 (docs/mapload-live-provider-observations-20261215.json). The
+/// 600..700 band is unobserved and keeps the zone-id formula.
+pub fn scene_map_dat_file_id(selector: u16) -> u32 {
+    zone_id_to_mzb_file_id(selector).unwrap_or_else(|| {
+        if SCENE_MAP_PLUS_100_GAP.contains(&selector) {
+            zone_model_dat_file_id(selector)
+        } else {
+            u32::from(selector) + SCENE_MAP_RESOURCE_OFFSET
+        }
+    })
 }
 
 /// The single render key: which MZB DAT file the client should draw. The Mog House
@@ -250,6 +269,14 @@ mod tests {
         assert_eq!(effective_zone_dat_file_id(None, None), None);
         assert_eq!(zone_model_dat_file_id(300), 83935);
         assert_eq!(zone_model_dat_file_id(230), 330);
+    }
+
+    #[test]
+    fn unlisted_scene_map_selectors_load_resource_selector_plus_100() {
+        assert_eq!(scene_map_dat_file_id(540), 640);
+        assert_eq!(scene_map_dat_file_id(6), 106);
+        assert_eq!(scene_map_dat_file_id(ROSTER_MAP), ROSTER_MAP_FILE);
+        assert_eq!(scene_map_dat_file_id(650), zone_model_dat_file_id(650));
     }
 
     #[test]

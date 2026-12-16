@@ -3643,10 +3643,16 @@ pub fn cull_mzb_by_distance(
 /// sync_entities_system, so this pass leaves both untouched (the latter
 /// kind-agnostic on purpose); re-showing either would undo the owning system
 /// mid-scene or every frame.
+///
+/// While an event scene map is loaded the distance is measured from the view
+/// camera: the scene's actors stand in the scene map's coordinates, far from
+/// the player's zone position (docs/monarch-linn-cs15-scene-camera-20261215.json).
 pub fn cull_entities_by_distance(
     draw: Res<DrawDistance>,
     table: Res<EntityTable>,
+    scene: Option<Res<SceneState>>,
     self_q: Query<&GlobalTransform, With<IsSelf>>,
+    view_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     mut ent_q: Query<
         (
             &WorldEntity,
@@ -3657,10 +3663,18 @@ pub fn cull_entities_by_distance(
         Without<IsSelf>,
     >,
 ) {
-    let Ok(self_t) = self_q.single() else {
+    let scene_map = scene
+        .as_deref()
+        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
+    let origin = if scene_map {
+        view_q.single()
+    } else {
+        self_q.single()
+    };
+    let Ok(origin) = origin else {
         return;
     };
-    let self_pos = self_t.translation();
+    let self_pos = origin.translation();
     let cull_sq = draw.mob * draw.mob;
 
     for (ent, ent_t, cutscene_hidden, mut vis) in ent_q.iter_mut() {
@@ -5512,6 +5526,55 @@ mod cull_tests {
             *app.world().get::<Visibility>(vis_out_of_range).unwrap(),
             Visibility::Hidden,
             "out-of-range visible entity is hidden by distance-culling (control)"
+        );
+    }
+
+    /// Monarch Linn event 15 places its actors in the scene map's coordinates, hundreds of
+    /// yalms from the player's zone position: the cull measures from the view camera there.
+    #[test]
+    fn a_scene_map_culls_actors_from_the_view_camera() {
+        let mut app = App::new();
+        app.init_resource::<DrawDistance>()
+            .init_resource::<EntityTable>()
+            .init_resource::<SceneState>()
+            .add_systems(Update, cull_entities_by_distance);
+        app.world_mut().spawn((
+            IsSelf,
+            GlobalTransform::from(Transform::from_xyz(12.5, 0.0, 539.6)),
+        ));
+        app.world_mut().spawn((
+            crate::weather::ZoneViewCamera,
+            GlobalTransform::from(Transform::from_xyz(-60.0, 110.0, 20.0)),
+        ));
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 16904370,
+                    act_index: 0xB2,
+                    kind: EntityKind::Npc,
+                },
+                GlobalTransform::from(Transform::from_xyz(-73.2, 132.2, 11.4)),
+                Visibility::Inherited,
+            ))
+            .id();
+
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(actor),
+            Some(&Visibility::Hidden),
+            "zone play culls from the player"
+        );
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_scene_zone = Some(540);
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(actor),
+            Some(&Visibility::Inherited),
+            "the scene map culls from the view camera"
         );
     }
 
