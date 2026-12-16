@@ -1,0 +1,55 @@
+{
+  "bead": "kuluu-next-f6s0.24.22",
+  "date": "2026-12-15",
+  "reference": "Live reference run (implement-ad37), pinned xi-on-anything 4cb22de, game 30261102_0, baseline profile 1280x720 15 FPS, control port 54302, host Mac mini, xi-trial. Character Surveythrr (charid 13, account sv3ref1114) in its own Southern San d'Oria Mog House; char_stats mhflag 167 (2F unlocked).",
+  "fixture": {
+    "staging": "UPDATE chars SET pos_zone=230,pos 0,0,0,pos_rot=192,moghouse=13 WHERE charid=13",
+    "restore": "UPDATE chars SET pos_zone=248,pos_prevzone=220,pos_x=0.000,pos_y=-0.010,pos_z=0.000,pos_rot=192,moghouse=0 WHERE charid=13; verified by SELECT after the session row cleared"
+  },
+  "tool": "scripts/reference_packet_tap.py --port 54302 install --direction c2s --ids 0x05E,0x0E7,0x01A --payload (plain buffer before encryption)",
+  "inputs": "Tab Tab targets 'Door: / Back to Town'; Enter opens 'Which area do you want to exit to?'; Down Down puts the cursor on 'Change floors.'; Enter. On 2F the door is behind the start position: hold 'a' 1.6 s, then Tab.",
+  "cases": {
+    "1F_change_floors": {
+      "result": "=== Area: Mog House 2F ===",
+      "c2s": [
+        {
+          "id": "0x05E",
+          "size": 24,
+          "hex": "5e0c50007a6d72710000000000000000000000000000017d"
+        }
+      ],
+      "player_position": "0,0,0"
+    },
+    "2F_change_floors": {
+      "result": "=== Area: Mog House 1F ===",
+      "c2s": [
+        {
+          "id": "0x05E",
+          "size": 24,
+          "hex": "5e0c52007a6d72710000000000000000000000000000017e"
+        }
+      ],
+      "player_position": "x -3.58, y -5.81 (control labels): the position words are still zero",
+      "frame": "t9 (menu on 2F, cursor on Change floors)"
+    },
+    "1F_area_you_entered_from": {
+      "result": "=== Area: Southern San d'Oria === at 159.5, 161.1",
+      "c2s": [
+        {
+          "id": "0x05E",
+          "size": 24,
+          "hex": "5e0c98007a6d727100000000000000000000000000000100"
+        }
+      ],
+      "frame": "t10 (cursor on Area you entered from.)"
+    }
+  },
+  "unfiltered_check": "An all-id c2s tap over the 2F step showed one 0x05E before the zone change, then the zone-in burst (0x00D, 0x00A, 0x011, 0x00C, 0x061, ...). No 0x0E7.",
+  "reading": "Bytes 4..7 are the RectID 'zmrq'. Bytes 8..21 (position and ActIndex) are zero. Byte 0x16 is the room's exit bit (1 for this San d'Oria house) in all three requests. Byte 0x17 is the mode: 0 for the area you entered from, 125 for 1F to 2F, 126 for 2F to 1F.",
+  "kuluu_before": "Kuluu sent byte 0x16 = 0 for both floor changes and filled bytes 8..21 with its position and ActIndex. On 2F the server answered 'stack index 2, expected string, received number' and Kuluu did not reach 1F (re-trial triage 2026-12-15).",
+  "frames": "build/implement-ad37/mh/t2, t6, t9, t10 (pair_ref.png); scratch, not published",
+  "not_covered": [
+    "Mog Garden row (dim in this house; not pressed)",
+    "Select an area district exits (Kuluu sends bit and slot; no byte record yet)"
+  ]
+}

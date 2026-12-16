@@ -520,10 +520,11 @@ impl LocalMenuSession {
             ),
         ];
         if on_2f || mh_2f_unlocked == Some(true) {
+            let exit_bit = myroom.exit_bit;
             let target = if on_2f {
-                MogHouseExit::Mog1F
+                MogHouseExit::Mog1F { exit_bit }
             } else {
-                MogHouseExit::Mog2F
+                MogHouseExit::Mog2F { exit_bit }
             };
             rows.push((CHANGE_FLOORS_ROW.to_string(), Action::Exit(target)));
         }
@@ -1627,9 +1628,12 @@ mod tests {
     #[test]
     fn terminal_exit_rows_map_to_lsb_wire_pairs() {
         assert_eq!(MogHouseExit::Home { exit_bit: 1 }.wire_pair(), (1, 0));
-        assert_eq!(MogHouseExit::Mog2F.wire_pair(), (0, 125));
-        assert_eq!(MogHouseExit::Mog1F.wire_pair(), (0, 126));
-        assert_eq!(MogHouseExit::MogGarden.wire_pair(), (0, 127));
+        assert_eq!(MogHouseExit::Mog2F { exit_bit: 1 }.wire_pair(), (1, 125));
+        assert_eq!(MogHouseExit::Mog1F { exit_bit: 1 }.wire_pair(), (1, 126));
+        assert_eq!(
+            MogHouseExit::MogGarden { exit_bit: 1 }.wire_pair(),
+            (1, 127)
+        );
 
         let mut s = LocalMenuSession::new();
         let f = s.open_mh_destinations(&room(0, 1), Some(true));
@@ -1657,13 +1661,13 @@ mod tests {
 
         let f = s.open_mh_destinations(&room(ServerLoginMyroom::SUB_MAP_2F, 1), None);
         match pick(&mut s, &f, CHANGE_FLOORS_ROW) {
-            Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 126), "2F goes down"),
+            Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 126), "2F goes down"),
             _ => panic!("2F must always show Change floors."),
         }
 
         let f = s.open_mh_destinations(&room(0, 1), Some(true));
         match pick(&mut s, &f, CHANGE_FLOORS_ROW) {
-            Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 125), "1F goes up"),
+            Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 125), "1F goes up"),
             _ => panic!("unlocked 1F must show Change floors."),
         }
 

@@ -1742,23 +1742,14 @@ pub(crate) fn build_subpacket_actor_request(sync: u16, act_index: u16) -> Vec<u8
 /// [`build_subpacket_maprect_mh_exit`]; also the `pending_maprect` line id.
 pub(crate) const ZMRQ_LE: u32 = u32::from_le_bytes(*b"zmrq");
 
-pub(crate) fn build_subpacket_maprect_mh_exit(
-    sync: u16,
-    exit_bit: u8,
-    exit_mode: u8,
-    x: f32,
-    y: f32,
-    z: f32,
-    act_index: u16,
-) -> Vec<u8> {
+/// The Mog House exit request. The reference leaves the position and ActIndex
+/// words zero for this RectID, wherever the player stands
+/// (docs/mog-house-change-floors-c2s-observations-20261215.json).
+pub(crate) fn build_subpacket_maprect_mh_exit(sync: u16, exit_bit: u8, exit_mode: u8) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(0x05E, 6, sync));
 
     buf[4..8].copy_from_slice(&ZMRQ_LE.to_le_bytes());
-    buf[8..12].copy_from_slice(&x.to_le_bytes());
-    buf[12..16].copy_from_slice(&y.to_le_bytes());
-    buf[16..20].copy_from_slice(&z.to_le_bytes());
-    buf[20..22].copy_from_slice(&act_index.to_le_bytes());
     buf[22] = exit_bit;
     buf[23] = exit_mode;
     buf

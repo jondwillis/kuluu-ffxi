@@ -999,11 +999,44 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
         panic!("{HOME_ROW} must be a terminal exit");
     };
     let (bit, mode) = kind.wire_pair();
-    let buf = build_subpacket_maprect_mh_exit(7, bit, mode, 1.0, 2.0, 3.0, 0x42);
+    let buf = build_subpacket_maprect_mh_exit(7, bit, mode);
     assert_eq!(&buf[4..8], b"zmrq", "RectID fourcc");
     assert_eq!(buf[22], 1, "MyRoomExitBit for {HOME_ROW}");
     assert_eq!(buf[23], 0, "MyRoomExitMode for {HOME_ROW}");
     assert_eq!(u32::from_le_bytes(*b"zmrq"), ZMRQ_LE);
+}
+
+/// The three c2s 0x05E payloads the reference sent from a San d'Oria Mog House
+/// (docs/mog-house-change-floors-c2s-observations-20261215.json), byte for byte.
+#[test]
+fn mog_house_exit_matches_the_reference_payloads() {
+    use crate::state::MogHouseExit;
+    let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02x}")).collect::<String>();
+    let cases = [
+        (
+            0x50,
+            MogHouseExit::Mog2F { exit_bit: 1 },
+            "5e0c50007a6d72710000000000000000000000000000017d",
+        ),
+        (
+            0x52,
+            MogHouseExit::Mog1F { exit_bit: 1 },
+            "5e0c52007a6d72710000000000000000000000000000017e",
+        ),
+        (
+            0x98,
+            MogHouseExit::Home { exit_bit: 1 },
+            "5e0c98007a6d727100000000000000000000000000000100",
+        ),
+    ];
+    for (sync, kind, want) in cases {
+        let (bit, mode) = kind.wire_pair();
+        assert_eq!(
+            hex(&build_subpacket_maprect_mh_exit(sync, bit, mode)),
+            want,
+            "{kind:?}"
+        );
+    }
 }
 
 #[test]

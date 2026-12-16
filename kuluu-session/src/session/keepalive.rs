@@ -1812,32 +1812,14 @@ impl<'a> Keepalive<'a> {
     /// Sends the 0x05E MAPRECT that leaves the Mog House by `kind`, or reports
     /// an error while the own actor index is unknown.
     async fn send_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
-        let Some(act_index) = self.ctx.self_act_index else {
-            let _ = self.event_tx.send(AgentEvent::Error {
-                message: "MogHouseExit before self ActIndex known".into(),
-            });
-            return;
-        };
         let (exit_bit, exit_mode) = kind.wire_pair();
         tracing::info!(
             ?kind,
             exit_bit,
             exit_mode,
-            pos = format!(
-                "({:.2},{:.2},{:.2})",
-                self.ctx.self_pos.pos.x, self.ctx.self_pos.pos.y, self.ctx.self_pos.pos.z,
-            ),
             "sending 0x05E MAPRECT (zmrq mog-house exit)",
         );
-        let payload = build_subpacket_maprect_mh_exit(
-            self.sub_seq,
-            exit_bit,
-            exit_mode,
-            self.ctx.self_pos.pos.x,
-            self.ctx.self_pos.pos.y,
-            self.ctx.self_pos.pos.z,
-            act_index,
-        );
+        let payload = build_subpacket_maprect_mh_exit(self.sub_seq, exit_bit, exit_mode);
         self.sub_seq = self.sub_seq.wrapping_add(1);
         if let Err(e) = self
             .map

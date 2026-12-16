@@ -4787,11 +4787,23 @@ pub enum MogHouseExit {
         slot: u8,
     },
 
-    Mog1F,
+    /// The floor and garden exits echo the room's MyRoomExitBit, as "Area you
+    /// entered from" does: the reference sends bit 1 with mode 126 for 2F to 1F
+    /// in a San d'Oria house (docs/mog-house-change-floors-c2s-observations-20261215.json).
+    Mog1F {
+        #[serde(default)]
+        exit_bit: u8,
+    },
 
-    Mog2F,
+    Mog2F {
+        #[serde(default)]
+        exit_bit: u8,
+    },
 
-    MogGarden,
+    MogGarden {
+        #[serde(default)]
+        exit_bit: u8,
+    },
 }
 
 impl MogHouseExit {
@@ -4818,9 +4830,9 @@ impl MogHouseExit {
             MogHouseExit::Jeuno { slot } => (4, slot),
             MogHouseExit::Whitegate { slot } => (5, slot),
             MogHouseExit::Adoulin { slot } => (9, slot),
-            MogHouseExit::Mog1F => (0, 126),
-            MogHouseExit::Mog2F => (0, 125),
-            MogHouseExit::MogGarden => (0, 127),
+            MogHouseExit::Mog1F { exit_bit } => (exit_bit, 126),
+            MogHouseExit::Mog2F { exit_bit } => (exit_bit, 125),
+            MogHouseExit::MogGarden { exit_bit } => (exit_bit, 127),
         }
     }
 }
