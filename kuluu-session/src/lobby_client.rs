@@ -1043,7 +1043,9 @@ async fn read_view_refusal(
     stage: &str,
 ) -> anyhow::Error {
     if have == 0 {
-        return anyhow::anyhow!("{stage}: the lobby closed the view socket");
+        // A closed socket is a transport drop, so it carries an I/O error.
+        return anyhow::Error::from(std::io::Error::from(std::io::ErrorKind::UnexpectedEof))
+            .context(format!("{stage}: the lobby closed the view socket"));
     }
     let rest_of_size = lobby_io("view reply", async {
         stream.read_exact(&mut size_bytes[have..]).await?;

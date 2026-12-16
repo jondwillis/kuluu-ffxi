@@ -905,11 +905,11 @@ pub(super) fn mes_basic_resource_name(
             .status_noun(id as u16)
             .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("status #{id}")),
-        // The install's adjective form ("paralyzed"). Without the install table
-        // the noun is the closest wording left.
         sysmes::MesBasicResource::RoeObjective => tables
             .roe_objective_name(id as u16)
             .unwrap_or_else(|| format!("objective #{id}")),
+        // The install's adjective form ("paralyzed"). Without the install table
+        // the noun is the closest wording left.
         sysmes::MesBasicResource::StatusAdjective => tables
             .status_adjective(id as u16)
             .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
