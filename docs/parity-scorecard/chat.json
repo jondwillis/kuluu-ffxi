@@ -228,12 +228,11 @@
   {
    "family": "chat",
    "scenario": "Linkshell 2 (/l2) chat with a second equipped shell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.60",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); artifacts/parity-survey-61fc/g1/l2rc.png; artifacts/parity-survey-61fc/g1/l2nc.png; ref2 chat_log modes 213/214/217",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); artifacts/parity-survey-61fc/g1/l2rc.png; artifacts/parity-survey-61fc/g1/l2nc.png; ref2 chat_log modes 213/214/217; docs/trial-goldens/interaction-linkshell2-l2-received-mode-w4.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines. Re-trial 2026-12-07 (survey-131d-w305, docs/chat-tell-ls2-retrial-survey-131d-w305-20261207.json): the received and own /l2 lines now match ('[2]<Name> text', green); only the zone-in shell lines remain missing in Kuluu."
+   "reason": "Re-trial 2026-12-16 (implement-8a5d-w4, local slot 3, main 543e690d5): Surveyref and Surveynat each with LS1 and LS2 pearls equipped (No.2 = ls). '/l2 hello' prints own '[2]<Name> hello' (mode 213) and received '[2]<Name> hello' (mode 214), both green, on both clients; modes match in the golden. The zone-in shell lines are the separate row 'Linkshell message shown at zone-in'."
   },
   {
    "family": "chat",
