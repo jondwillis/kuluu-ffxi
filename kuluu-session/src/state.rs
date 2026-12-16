@@ -4511,6 +4511,10 @@ pub enum AgentCommand {
     /// Send the search comment (c2s 0x0E0).
     RegisterSearchComment,
 
+    /// Ask the server for its message again (c2s 0x04B, command 1). The
+    /// reply prints the lines as at login. `/servmes`.
+    RequestServerMessage,
+
     /// Tell the server the `/jobmasterdisp` state (c2s 0x11B).
     SetJobMasteryDisplay {
         shown: bool,

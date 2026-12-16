@@ -51,6 +51,8 @@ mod status_menus;
 #[cfg(test)]
 use status_menus::*;
 pub use status_menus::{StatusMenuCommandsPlugin, StatusMenuOutcome, StatusMenuOutcomePlugin};
+mod info;
+use info::INFO_COMMANDS;
 mod item;
 pub use item::ItemActionDispatchPlugin;
 pub(crate) use item::{submit_action, ItemSubmissionBoundary, ItemUseRequest};
@@ -169,6 +171,25 @@ pub struct SlashFacts<'a> {
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
     pub nearest_non_player: Option<u32>,
+    /// The session play time in seconds. `None` until the server reports it.
+    pub play_time_s: Option<u64>,
+    /// The chat editor's default channel as its command prefix, such as
+    /// `/say `. `None` without a chat owner.
+    pub chat_mode_prefix: Option<&'a str>,
+    /// Whether the synthesis History holds no recipe. `None` without a
+    /// synthesis owner.
+    pub synthesis_history_empty: Option<bool>,
+    /// The job ability recast timers. `None` until the server's list arrives.
+    pub recasts: Option<RecastFacts<'a>>,
+}
+
+/// Job ability recast expiries and the clock they are read against.
+#[derive(Clone, Copy)]
+pub struct RecastFacts<'a> {
+    /// (recast group id, absolute expiry) pairs.
+    pub timers: &'a [(u16, u32)],
+    /// [`kuluu_snapshot::recast_now_unix`] at the time of the command.
+    pub now: u32,
 }
 
 /// The server's ability lists as `/pet` and `/bstpet` read them.
@@ -1702,6 +1723,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     registry
         .register("Status & Menus", STATUS_MENU_COMMANDS)
         .unwrap();
+    registry.register("Information", INFO_COMMANDS).unwrap();
     registry
         .register("Combat & Targeting", COMBAT_COMMANDS)
         .unwrap();
@@ -1871,7 +1893,6 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "volunteer",
     "translate",
     "befriend",
-    "recast",
     "mailbox",
     "layout",
     "remodel",
@@ -2627,6 +2648,12 @@ pub(crate) mod tests {
             (&["jobemote"], 0x00ec),
             (&["?"], 0x0103),
             (&["recast"], 0x002e),
+            (&["ver"], 0x0210),
+            (&["playtime", "playlog"], 0x0211),
+            (&["chatmode", "cm"], 0x0212),
+            (&["lastsynth"], 0x0213),
+            (&["servmes", "smes"], 0x0214),
+            (&["targetpc"], 0x0215),
             // The numbers of the rows below only keep the groups apart.
             (&["ninjutsu", "nin"], 0x0201),
             (&["song", "so"], 0x0202),
@@ -6897,9 +6924,9 @@ pub(crate) mod tests {
     /// to do. A word that is no command prints nothing, as in the reference.
     #[test]
     fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
-        match parse_slash_t("/recast Cure", &empty_entities(), origin(), None, None) {
+        match parse_slash_t("/targetpc zzz", &empty_entities(), origin(), None, None) {
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { feature }) => {
-                assert_eq!(feature, "/recast");
+                assert_eq!(feature, "/targetpc");
                 let feedback = || CommandFeedback::Unimplemented {
                     feature: feature.clone(),
                 };
@@ -7083,6 +7110,134 @@ pub(crate) mod tests {
     fn a_bare_retail_command_kuluu_lacks_prints_the_reference_refusal() {
         let out = parse_slash_t("/recast", &empty_entities(), origin(), None, None);
         assert!(is_command_error(&out, "/recast"), "{out:?}");
+    }
+
+    fn parse_info(line: &str, surface: &CommandSurface, facts: SlashFacts) -> SlashOutcome {
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            surface,
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    fn mode_line_of(out: &SlashOutcome) -> Option<(u8, &str)> {
+        match out {
+            SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode, text }) => {
+                Some((*log_mode, text))
+            }
+            _ => None,
+        }
+    }
+
+    /// Reference lines of docs/slash-command-november-retrial-observations.json.
+    #[test]
+    fn information_commands_print_the_reference_lines() {
+        let surface = test_surface().with_client_version(Some("30261102_0".into()));
+        let facts = SlashFacts {
+            play_time_s: Some(3 * 86_400 + 5 * 3_600 + 28 * 60 + 8),
+            chat_mode_prefix: Some("/say "),
+            synthesis_history_empty: Some(true),
+            ..Default::default()
+        };
+        let line = |text: &str| {
+            mode_line_of(&parse_info(text, &surface, facts)).map(|(m, t)| (m, t.to_owned()))
+        };
+        assert_eq!(line("/ver"), Some((191, "version 30261102_0".into())));
+        assert_eq!(
+            line("/ver example"),
+            Some((191, "version 30261102_0".into()))
+        );
+        let play = Some((
+            139,
+            "Total time played is: 3 days, 5 hours, 28 minutes and 8 seconds.".to_owned(),
+        ));
+        assert_eq!(line("/playtime"), play);
+        assert_eq!(line("/playlog"), play);
+        let chat = Some((157, "(chatmode : /say )".to_owned()));
+        assert_eq!(line("/chatmode"), chat);
+        assert_eq!(line("/cm"), chat);
+        assert_eq!(
+            line("/lastsynth"),
+            Some((
+                123,
+                "You cannot perform this action because no synthesis history exists.".into()
+            ))
+        );
+        for word in ["/servmes", "/smes"] {
+            assert!(
+                matches!(
+                    parse_info(word, &surface, facts),
+                    SlashOutcome::Command(AgentCommand::RequestServerMessage)
+                ),
+                "{word}"
+            );
+        }
+    }
+
+    /// A missing provider prints the command error, not a line of Kuluu's own.
+    #[test]
+    fn information_commands_without_a_provider_print_the_command_error() {
+        let surface = test_surface();
+        for word in ["/ver", "/playtime", "/chatmode", "/lastsynth"] {
+            let out = parse_info(word, &surface, SlashFacts::default());
+            assert!(is_command_error(&out, word), "{word}: {out:?}");
+        }
+    }
+
+    /// The Berserk cooldown of artifacts/parity-survey-61fc/g5 printed
+    /// `[Berserk] 4:37` in mode 121.
+    #[test]
+    fn recast_prints_the_remaining_time_of_a_cooling_ability() {
+        use crate::view_native::command_surface::PetCommandEntry;
+        let berserk = ffxi_vocab::ability_names::id_for("Berserk").expect("Berserk");
+        let group = ffxi_vocab::recast::ability_recast_id(berserk).expect("recast group");
+        let surface =
+            test_surface().with_pet_commands(PetCommandVocabulary::new(vec![PetCommandEntry {
+                ordinal: 512 + berserk,
+                kind: 1,
+                name: "Berserk".into(),
+            }]));
+        let timers = [(group, 1_000 + 277)];
+        let job = [berserk];
+        let facts = SlashFacts {
+            abilities: Some(AbilityFacts {
+                job: &job,
+                pet: &[],
+            }),
+            recasts: Some(RecastFacts {
+                timers: &timers,
+                now: 1_000,
+            }),
+            ..Default::default()
+        };
+        for line in ["/recast Berserk", "/recast \"berserk\""] {
+            let out = parse_info(line, &surface, facts);
+            assert_eq!(mode_line_of(&out), Some((121, "[Berserk] 4:37")), "{line}");
+        }
+        let ready = SlashFacts {
+            recasts: Some(RecastFacts {
+                timers: &timers,
+                now: 2_000,
+            }),
+            ..facts
+        };
+        let out = parse_info("/recast Berserk", &surface, ready);
+        assert!(matches!(
+            out,
+            SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+        ));
+        let bare = parse_info("/recast", &surface, facts);
+        assert!(is_command_error(&bare, "/recast"), "{bare:?}");
     }
 
     /// Aliases come from the install's table, so a command answers to every

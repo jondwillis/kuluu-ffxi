@@ -3019,6 +3019,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::SetChatFilters { .. } => (),
         AgentCommand::SetSearchCommentLine { .. } => (),
         AgentCommand::RegisterSearchComment => (),
+        AgentCommand::RequestServerMessage => (),
         AgentCommand::SetJobMasteryDisplay { .. } => (),
         AgentCommand::Heal { .. } => (),
         AgentCommand::Sit { .. } => (),
