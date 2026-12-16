@@ -1085,9 +1085,10 @@ fn macros_open_the_observed_book_shell_and_send_nothing() {
     assert_eq!(top(&stack), (MenuKind::Root, 17), "back on Macros");
 }
 
-/// Edit Equip. Set: ten pages wrap both ways.
+/// Edit Equip. Set: ten pages wrap both ways. The generic menu keys send
+/// nothing on a set row.
 #[test]
-fn equip_sets_page_through_ten_pages_and_stay_inert() {
+fn equip_sets_page_through_ten_pages() {
     let mut harness = Harness::new();
     let mut world = marker_world();
     let mut stack = MenuStack::root();
@@ -1106,9 +1107,8 @@ fn equip_sets_page_through_ten_pages_and_stay_inert() {
         stack.current().unwrap().kind,
         MenuKind::EquipSets { page: 9 }
     );
-    // MacroEditingPlugin opens the set's Options
-    // (macros::tests::a_row_click_opens_that_sets_options); here Enter sends
-    // nothing.
+    // EquipmentSetPlugin opens the set's Options
+    // (equip_sets::tests::a_set_row_opens_its_options_and_edit_opens_the_grid).
     key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
     assert!(harness._cmd_rx.try_recv().is_err(), "Edit sends nothing");
 }
