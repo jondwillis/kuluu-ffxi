@@ -122,6 +122,12 @@ const MSG_USES_ABILITY_ON: u16 = 119;
 const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
 const MSG_SKILL_REACHES_LEVEL: u16 = 53;
+/// "You have undertaken <objective>." for a Records of Eminence set
+/// (vendor/server/src/map/enums/msg_basic.h ROEStart, server contract).
+pub(super) const MSG_ROE_START: u16 = 704;
+/// The reference logged the Records of Eminence set line as mode 121
+/// (docs/roe-observations.json).
+const ROE_START_MODE: u8 = 121;
 
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
 /// action packet before it, so its log line precedes the killing hit's line.
@@ -218,6 +224,9 @@ pub(super) fn battle_log_mode(
     let caster_kind = kinds.caster;
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
+    }
+    if message_num == MSG_ROE_START {
+        return Some(ROE_START_MODE);
     }
     if self_id == 0 {
         return None;
@@ -392,6 +401,19 @@ mod tests {
     const ME: u32 = 7;
     const MOB: u32 = 0x0100_4001;
     const ALLY: u32 = 9;
+
+    #[test]
+    fn a_roe_start_message_logs_on_mode_121_for_any_actor() {
+        let party = PartyRoster::default();
+        assert_eq!(
+            battle_log_mode(MSG_ROE_START, ME, ME, ME, &party, None),
+            Some(121)
+        );
+        assert_eq!(
+            battle_log_mode(MSG_ROE_START, 0, 0, 0, &party, None),
+            Some(121)
+        );
+    }
 
     #[test]
     fn the_player_as_target_and_as_actor_take_the_observed_modes() {

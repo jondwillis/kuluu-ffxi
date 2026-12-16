@@ -331,6 +331,26 @@ impl Keepalive<'_> {
                     tracing::warn!(%error, id, "objective removal send failed");
                 }
             }
+            AgentCommand::SetObjective { id } | AgentCommand::ClaimObjective { id } => {
+                let opcode = if matches!(cmd, AgentCommand::SetObjective { .. }) {
+                    ffxi_proto::map::c2s::ROE_START
+                } else {
+                    ffxi_proto::map::c2s::ROE_CLAIM
+                };
+                let payload = build_subpacket_roe_request(opcode, self.sub_seq, id);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(error) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(%error, id, "objective request send failed");
+                }
+            }
             AgentCommand::RequestConquest => {
                 let payload = build_subpacket_conquest(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

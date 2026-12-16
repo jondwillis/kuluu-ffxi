@@ -689,6 +689,10 @@ pub struct SessionState {
     /// The Records of Eminence log from the last s2c 0x111 of this session.
     #[serde(default)]
     pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
+    /// The Records of Eminence currencies, completed set and readiness;
+    /// cleared on zone change and disconnect.
+    #[serde(default)]
+    pub roe: kuluu_snapshot::RoeState,
     /// The Unity Information values; cleared on disconnect.
     #[serde(default)]
     pub unity_info: kuluu_snapshot::UnityInfoValues,
@@ -2338,6 +2342,46 @@ impl SessionState {
         mapped || own_pet
     }
 
+    /// Drops the Records of Eminence log, currencies and completed set. The
+    /// server resends all three after a zone change or login.
+    fn clear_roe(&mut self) {
+        self.roe_active_log = None;
+        self.roe = Default::default();
+    }
+
+    /// Sets `roe.ready` once the currencies, the log and the last completed
+    /// page have all arrived.
+    fn refresh_roe_ready(&mut self) {
+        self.roe.ready = self.roe.currencies.is_some()
+            && self.roe_active_log.is_some()
+            && self.roe.completed_ready;
+    }
+
+    /// Copies one completed-set page into place. Page 3 completes the set and
+    /// page 0 starts a new one, as the reference does. Returns whether the
+    /// state changed.
+    fn apply_roe_completed_page(&mut self, page: u16, bits: &[u8]) -> bool {
+        use kuluu_snapshot::RoeState;
+        const PAGE_BYTES: usize = RoeState::COMPLETED_BYTES / 4;
+        if page >= 4 || bits.len() != PAGE_BYTES {
+            return false;
+        }
+        let before = self.roe.clone();
+        if self.roe.completed.len() != RoeState::COMPLETED_BYTES {
+            self.roe.completed = vec![0; RoeState::COMPLETED_BYTES];
+        }
+        let start = usize::from(page) * PAGE_BYTES;
+        self.roe.completed[start..start + PAGE_BYTES].copy_from_slice(bits);
+        if page == 0 {
+            self.roe.completed_ready = false;
+        }
+        if page == 3 {
+            self.roe.completed_ready = true;
+        }
+        self.refresh_roe_ready();
+        self.roe != before
+    }
+
     fn clear_spell_recasts(&mut self) -> bool {
         // Keep the epoch floor after clear, including same-zone replacement and self removal.
         self.spell_recast_version.1 = u64::MAX;
@@ -2480,6 +2524,8 @@ impl SessionState {
             | AgentEvent::MapMarkerMasksReceived { .. }
             | AgentEvent::JobPointBalancesReceived { .. }
             | AgentEvent::RoeActiveLogReceived { .. }
+            | AgentEvent::RoeCurrenciesReceived { .. }
+            | AgentEvent::RoeCompletedPageReceived { .. }
             | AgentEvent::CurrenciesUpdated { .. }
             | AgentEvent::StatusIconsUpdated { .. }
             | AgentEvent::AbilityRecastsUpdated { .. }
@@ -2716,6 +2762,15 @@ pub enum AgentEvent {
     /// s2c 0x111: the whole Records of Eminence log, in slot order.
     RoeActiveLogReceived {
         log: kuluu_snapshot::RoeActiveLog,
+    },
+    /// s2c 0x110: the Records of Eminence currency totals.
+    RoeCurrenciesReceived {
+        currencies: kuluu_snapshot::RoeCurrencies,
+    },
+    /// s2c 0x112: one 128-byte page (0 to 3) of the completed-objective bits.
+    RoeCompletedPageReceived {
+        page: u16,
+        bits: Vec<u8>,
     },
     /// Raw s2c 0x113 (page 1) or 0x118 (page 2) CURRENCIES body.
     CurrenciesUpdated {
@@ -4422,6 +4477,16 @@ pub enum AgentCommand {
 
     /// Remove the active Vana'Bout objective `id` (c2s 0x10D).
     RemoveObjective {
+        id: u16,
+    },
+
+    /// Undertake Records of Eminence objective `id` (c2s 0x10C).
+    SetObjective {
+        id: u16,
+    },
+
+    /// Claim the rewards of Records of Eminence objective `id` (c2s 0x10E).
+    ClaimObjective {
         id: u16,
     },
 

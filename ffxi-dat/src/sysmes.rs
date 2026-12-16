@@ -19,8 +19,9 @@
 use crate::dmsg::{
     self, parse_inline_tag, split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO,
     CC_INLINE_TAG, CC_NEWLINE, CC_NUM, INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL,
-    INLINE_KIND_NUM2, INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM,
-    MARKER_KEY_ITEM, PRINTABLE,
+    INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE, INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE,
+    MARKER_ITEM, MARKER_KEY_ITEM, NAME_QUOTE_CLOSE_TRAIL, NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL,
+    PRINTABLE,
 };
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
@@ -225,6 +226,8 @@ pub enum MesBasicResource {
     StatusEffect,
     /// The effect's adjective form ("paralyzed"), see [`StatusNameDat`].
     StatusAdjective,
+    /// A Records of Eminence objective's name, by objective id.
+    RoeObjective,
 }
 
 /// The English status-effect name table, `ROM/180/102.DAT` on the
@@ -628,6 +631,9 @@ struct Composer {
     fully_rendered: bool,
     resources: Vec<MesBasicResourceRef>,
     item_slots: Vec<usize>,
+    /// The open quote ahead of a Records of Eminence name was dropped, so
+    /// the matching close quote drops too.
+    roe_name_quoted: bool,
 }
 
 impl Composer {
@@ -640,6 +646,7 @@ impl Composer {
             fully_rendered: true,
             resources: Vec::new(),
             item_slots: Vec::new(),
+            roe_name_quoted: false,
         }
     }
 
@@ -828,6 +835,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     None if tag.kind == INLINE_KIND_STATUS_ADJECTIVE => {
                         c.push_resource(MesBasicResource::StatusAdjective, slot, params)
                     }
+                    None if tag.kind == INLINE_KIND_ROE_OBJECTIVE => {
+                        c.push_resource(MesBasicResource::RoeObjective, slot, params)
+                    }
                     None => c.fully_rendered = false,
                 }
                 i += tag.len;
@@ -899,6 +909,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         } else if PRINTABLE.contains(&b) {
             let ch = b as char;
             c.push_text(ch.encode_utf8(&mut [0u8; 4]));
+        } else if let Some(skipped) = roe_name_quote(entry, i, &mut c.roe_name_quoted) {
+            i += skipped;
+            continue;
         } else if dmsg::is_sjis_lead(b) {
             match dmsg::sjis_pair(b, entry.get(i + 1).copied()) {
                 Some(ch) => c.push_text(ch.encode_utf8(&mut [0u8; 4])),
@@ -923,6 +936,33 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         fully_rendered,
         resources,
         item_slots,
+    }
+}
+
+/// The byte length of a quote mark that the reference does not draw around a
+/// Records of Eminence objective name. The recorded line for entry 704 reads
+/// "You have undertaken First Step Forward." with no quote marks
+/// (docs/roe-observations.json), though the entry brackets the name tag with
+/// the quote pair. Returns `None` for any other bytes.
+fn roe_name_quote(entry: &[u8], at: usize, quoted: &mut bool) -> Option<usize> {
+    const QUOTE_LEN: usize = 2;
+    let pair = entry.get(at..at + QUOTE_LEN)?;
+    match pair {
+        [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => {
+            let tag = parse_inline_tag(entry, at + QUOTE_LEN)?;
+            if entry.get(at + QUOTE_LEN) != Some(&CC_INLINE_TAG)
+                || tag.kind != INLINE_KIND_ROE_OBJECTIVE
+            {
+                return None;
+            }
+            *quoted = true;
+            Some(QUOTE_LEN)
+        }
+        [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] if *quoted => {
+            *quoted = false;
+            Some(QUOTE_LEN)
+        }
+        _ => None,
     }
 }
 
@@ -1109,6 +1149,28 @@ mod tests {
             );
         }
         assert_eq!(compose(b"Next: \x0a\x01", &p).line.to_plain(), "Next: 0");
+    }
+
+    /// Entry 704 as the install holds it: text, quote pair around a kind 0x41
+    /// tag on parameter 0.
+    #[test]
+    fn a_roe_objective_name_prints_without_the_quote_pair() {
+        let entry = b"You have undertaken \x87\xB2\x01\x05A\x82\x80\x80\x80.\x87\xB3";
+        let mut p = SysMesParams::default();
+        p.names[0] = Some("First Step Forward");
+        let composed = compose(entry, &p);
+        assert!(composed.fully_rendered);
+        assert_eq!(
+            composed.resources,
+            vec![MesBasicResourceRef {
+                kind: MesBasicResource::RoeObjective,
+                slot: 0
+            }]
+        );
+        assert_eq!(
+            composed.line.to_plain(),
+            "You have undertaken First Step Forward."
+        );
     }
 
     #[test]

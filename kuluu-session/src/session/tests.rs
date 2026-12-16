@@ -3393,6 +3393,45 @@ fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
     data
 }
 
+/// Message 704 names the objective through the install's objective table and
+/// logs on mode 121. The recorded line has no quote marks
+/// (docs/roe-observations.json). Self-skips without game files.
+#[test]
+fn a_roe_start_message_names_the_objective_on_mode_121() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let mut data = vec![0u8; 24];
+    data[0..4].copy_from_slice(&23u32.to_le_bytes());
+    data[4..8].copy_from_slice(&23u32.to_le_bytes());
+    data[8..12].copy_from_slice(&1u32.to_le_bytes());
+    data[20..22].copy_from_slice(&704u16.to_le_bytes());
+    let names = std::collections::HashMap::new();
+    let kinds = std::collections::HashMap::new();
+    let lines = super::decode_battle_message(
+        &data,
+        &names,
+        &kinds,
+        true,
+        Some(&tables),
+        23,
+        &super::PartyRoster::default(),
+    );
+    assert_eq!(lines.len(), 1, "got: {lines:?}");
+    assert_eq!(lines[0].text, "You have undertaken First Step Forward.");
+    assert_eq!(
+        lines[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+}
+
 /// The speech the trust's own table gives a summon (entry 1) and a farewell
 /// (entry 11) prints as "(Name) line" on the trust-speech log mode; an unused
 /// slot, or no table, prints nothing rather than the placeholder. Self-skips without game files.
@@ -9558,6 +9597,50 @@ fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     despawn[6] = 0x20;
     assert_eq!(feed(&despawn), None);
     assert_eq!(feed(&motion), Some(EntityKind::Npc));
+}
+
+/// c2s 0x10C, 0x10D and 0x10E share one 8-byte layout. The 0x10E fixture is
+/// the packet the reference sent in the paired survey
+/// (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S6).
+#[test]
+fn roe_requests_carry_the_objective_id_after_the_header() {
+    use ffxi_proto::map::c2s;
+    assert_eq!(
+        build_subpacket_roe_request(c2s::ROE_CLAIM, 0x032D, 0x042B),
+        [0x0e, 0x05, 0x2d, 0x03, 0x2b, 0x04, 0x00, 0x00]
+    );
+    assert_eq!(
+        build_subpacket_roe_request(c2s::ROE_START, 5, 1),
+        [0x0c, 0x05, 0x05, 0x00, 0x01, 0x00, 0x00, 0x00]
+    );
+    assert_eq!(
+        build_subpacket_roe_request(c2s::REMOVE_OBJECTIVE, 5, 1),
+        build_subpacket_remove_objective(5, 1)
+    );
+}
+
+/// The three RoE packets decode into events carrying the doc layouts' fields.
+#[test]
+fn roe_currency_and_completed_packets_become_events() {
+    let mut currencies = [0u8; 16];
+    currencies[0..4].copy_from_slice(&1500u32.to_le_bytes());
+    currencies[4..6].copy_from_slice(&2u16.to_le_bytes());
+    currencies[6..8].copy_from_slice(&3u16.to_le_bytes());
+    let events = sub_packet_events(ffxi_proto::map::s2c::ROE_UNITY, &currencies);
+    assert!(matches!(
+        events.as_slice(),
+        [AgentEvent::RoeCurrenciesReceived { currencies }]
+            if currencies.sparks == 1500 && currencies.deeds == 2 && currencies.plaudits == 3
+    ));
+    let mut page = [0u8; 132];
+    page[1] = 0x04;
+    page[128] = 2;
+    let events = sub_packet_events(ffxi_proto::map::s2c::ROE_LOG, &page);
+    assert!(matches!(
+        events.as_slice(),
+        [AgentEvent::RoeCompletedPageReceived { page: 2, bits }]
+            if bits.len() == 128 && bits[1] == 0x04
+    ));
 }
 
 #[test]

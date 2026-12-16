@@ -142,6 +142,10 @@ pub(crate) const INLINE_KIND_STATUS: u8 = 0x13;
 /// the parameter holds. The "is <status>" lines of the basic-message table
 /// (entries 203 and 236) use it.
 pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
+/// Records of Eminence objective name of the objective id the parameter
+/// holds. Basic-message entry 704 ("You have undertaken ...") uses it
+/// (docs/roe-data-sources-20261215.md section 3).
+pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
 /// Title name of the title id the parameter holds. The title changer's
 /// menu rows and song in zone 230 use it: entry 8991 lists rows for
 /// parameters 1 to 28, and entry 8984 opens with parameter 6
@@ -830,9 +834,9 @@ pub const ELEMENT_ICON_COUNT: u32 = 8;
 
 const ELEMENT_ICON_LEAD: u8 = 0xEF;
 const ELEMENT_ICON_FIRST_TRAIL: u8 = 0x1F;
-const NAME_QUOTE_LEAD: u8 = 0x87;
-const NAME_QUOTE_OPEN_TRAIL: u8 = 0xB2;
-const NAME_QUOTE_CLOSE_TRAIL: u8 = 0xB3;
+pub(crate) const NAME_QUOTE_LEAD: u8 = 0x87;
+pub(crate) const NAME_QUOTE_OPEN_TRAIL: u8 = 0xB2;
+pub(crate) const NAME_QUOTE_CLOSE_TRAIL: u8 = 0xB3;
 
 /// The game's own drawing for a double-byte code outside the standard: the
 /// element icons and the curved double quotation marks around names.

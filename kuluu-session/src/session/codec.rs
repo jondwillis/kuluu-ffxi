@@ -1210,6 +1210,17 @@ pub fn build_subpacket_remove_objective(sync: u16, id: u16) -> [u8; 8] {
     buf
 }
 
+/// c2s 0x10C (undertake) and 0x10E (claim), 8 bytes each: the header, then the
+/// objective id as a u32. Same layout as 0x10D, from the pinned reference
+/// (docs/roe-data-sources-20261215.md section 2; 0x10E bytes
+/// `0e052d032b040000` in the paired survey observation).
+pub fn build_subpacket_roe_request(opcode: u16, sync: u16, id: u16) -> [u8; 8] {
+    let mut buf = [0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, 2, sync));
+    buf[4..8].copy_from_slice(&u32::from(id).to_le_bytes());
+    buf
+}
+
 /// Linkshell slot 1 or 2 as the linkshell packets carry it.
 fn linkshell_slot_number(second: bool) -> u8 {
     if second {

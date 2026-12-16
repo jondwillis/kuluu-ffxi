@@ -124,7 +124,17 @@ impl SessionState {
             AgentEvent::RoeActiveLogReceived { log } => {
                 let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());
+                self.refresh_roe_ready();
                 changed
+            }
+            AgentEvent::RoeCurrenciesReceived { currencies } => {
+                let changed = self.roe.currencies != Some(*currencies);
+                self.roe.currencies = Some(*currencies);
+                self.refresh_roe_ready();
+                changed
+            }
+            AgentEvent::RoeCompletedPageReceived { page, bits } => {
+                self.apply_roe_completed_page(*page, bits)
             }
             AgentEvent::CurrenciesUpdated { page, body } => {
                 let slot = if *page == 2 {

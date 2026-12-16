@@ -209,6 +209,12 @@ pub mod c2s {
     // removal prompt (docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json).
     pub const REMOVE_OBJECTIVE: u16 = 0x10D;
 
+    // GP_CLI_COMMAND_ROE_START and _CLAIM, vendor/server/src/map/enums/packet_c2s.h.
+    // Same 8-byte layout as REMOVE_OBJECTIVE (docs/roe-data-sources-20261215.md
+    // section 2): undertake an objective, and claim its rewards.
+    pub const ROE_START: u16 = 0x10C;
+    pub const ROE_CLAIM: u16 = 0x10E;
+
     // vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.h GP_CLI_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::C2S_REQSUBMAPNUM;
 
@@ -683,6 +689,12 @@ pub mod s2c {
     // GP_SERV_COMMAND_ROE_ACTIVELOG, vendor/server/src/map/packets/s2c/
     // 0x111_roe_activelog.h. The whole Records of Eminence log.
     pub const ROE_ACTIVELOG: u16 = 0x111;
+
+    // GP_SERV_COMMAND_UNITY and _ROE_LOG, vendor/server/src/map/packets/s2c/
+    // 0x110_unity.h and 0x112_roe_log.h. Sparks, Deeds and Plaudits,
+    // and one page of the completed-objective bit set.
+    pub const ROE_UNITY: u16 = 0x110;
+    pub const ROE_LOG: u16 = 0x112;
 
     // GP_SERV_COMMAND_FISH, vendor/server/src/map/enums/packet_s2c.h. Sent to start
     // the fishing mini-game with the hooked fish's stats.

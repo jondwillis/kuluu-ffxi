@@ -516,6 +516,8 @@ impl<'a> Keepalive<'a> {
             AgentCommand::CancelBuff { .. }
             | AgentCommand::CheckTarget { .. }
             | AgentCommand::RemoveObjective { .. }
+            | AgentCommand::SetObjective { .. }
+            | AgentCommand::ClaimObjective { .. }
             | AgentCommand::RequestConquest
             | AgentCommand::RequestCurrencies { .. }
             | AgentCommand::ItemSearch { .. }
