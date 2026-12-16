@@ -222,12 +222,11 @@
   {
    "family": "pets",
    "scenario": "BST jug pet: pet name and HP gauge",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h15-pet-death-range",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k41_call_beast_kuluu.png, k42_petcmd_kuluu.png, k43_ready_help_kuluu.png, k44_ready_list_kuluu.png, k45_leave_kuluu.png vs docs/job-solo-gm-paired-observations-20261128.json h08-bst-call-ready and h15-pet-death-range; Kuluu PetState build 7636dc082 (implement-ad37-w45), baseline, shared xi-trial, West Ronfaure, Surveynat BST75 with Jug of carrot broth (2026-12-16)",
    "identity": "november",
-   "reason": "Reference removes the jug pet and wyvern gauge on death with no chat line, and keeps it at 60 yalms with no line. Kuluu prints no lines either but has no pet gauge to show or remove.",
-   "reason_class": "needs-fix"
+   "reason": "After Call Beast, Kuluu draws the HareFamiliar name over its HP bar beside the party box, as the reference does. It removes the gauge with no line on Leave. Pet Command lists Fight, Heel, Leave, Stay, Snarl and Ready. Ready opens Foot Kick, Dust Cloud, Whirl Claws and Wild Carrot, with the help text from the install DAT."
   },
   {
    "family": "pets",
