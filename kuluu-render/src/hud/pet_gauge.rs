@@ -69,11 +69,18 @@ fn attach_pet_gauge(
     });
 }
 
-/// The own pet's name and HP percent, while the session reports it up.
+/// The own pet's name and HP percent from the session's 0x068 pet state.
+/// The state outlives the pet entity, so the gauge stays while the pet is
+/// outside update range. A state without a name takes the entity's name.
 pub(crate) fn own_pet(snap: &kuluu_snapshot::SceneSnapshot) -> Option<(&str, u8)> {
-    let targid = snap.self_pet_targid?;
-    let pet = snap.entities.iter().find(|e| e.act_index == targid)?;
-    Some((pet.name.as_deref()?, pet.hp_pct.unwrap_or(100)))
+    let pet = snap.own_pet.as_ref()?;
+    let name = pet.name.as_deref().or_else(|| {
+        snap.entities
+            .iter()
+            .find(|e| e.act_index == pet.act_index)
+            .and_then(|e| e.name.as_deref())
+    })?;
+    Some((name, pet.hp_pct))
 }
 
 fn update_pet_gauge(
@@ -143,8 +150,18 @@ mod tests {
         }
     }
 
+    fn pet_state(act_index: u16, name: Option<&str>, hp_pct: u8) -> kuluu_snapshot::PetState {
+        kuluu_snapshot::PetState {
+            act_index,
+            name: name.map(Into::into),
+            hp_pct,
+            mp_pct: 0,
+            tp: 0,
+        }
+    }
+
     #[test]
-    fn the_gauge_follows_the_own_pet_receipt() {
+    fn the_gauge_follows_the_own_pet_state() {
         let mut snap = kuluu_snapshot::SceneSnapshot {
             entities: vec![
                 entity(0x10, "Moogle", Some(20)),
@@ -153,9 +170,26 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(own_pet(&snap), None);
-        snap.self_pet_targid = Some(0x11);
+        snap.own_pet = Some(pet_state(0x11, Some("Carbuncle"), 64));
         assert_eq!(own_pet(&snap), Some(("Carbuncle", 64)));
-        snap.self_pet_targid = None;
+        snap.own_pet = None;
         assert_eq!(own_pet(&snap), None);
+    }
+
+    #[test]
+    fn the_gauge_stays_while_the_pet_is_out_of_update_range() {
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            own_pet: Some(pet_state(0x711, Some("Wyvern"), 80)),
+            ..Default::default()
+        };
+        assert_eq!(own_pet(&snap), Some(("Wyvern", 80)));
+        snap.entities = vec![entity(0x711, "Forest Hare", Some(100))];
+        assert_eq!(
+            own_pet(&snap),
+            Some(("Wyvern", 80)),
+            "the state names the pet"
+        );
+        snap.own_pet = Some(pet_state(0x711, None, 80));
+        assert_eq!(own_pet(&snap), Some(("Forest Hare", 80)));
     }
 }

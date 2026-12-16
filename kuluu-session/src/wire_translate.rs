@@ -29,6 +29,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         self_char_id: s.char_id,
         self_pet_targid: s.self_pet_targid,
+        own_pet: s.own_pet.clone(),
         entity_masters: s
             .entity_masters
             .iter()

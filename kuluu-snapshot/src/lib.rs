@@ -228,7 +228,8 @@ pub use self_chat::*;
 // v134: SceneSnapshot.roe - Records of Eminence currencies, completed set and readiness.
 // v135: CutsceneCue::ActorAttachmentsReleased and SceneReset (0x34/0x35 passes 1 and 3).
 // v136: ViewerEvent::MapMarkerRemoved - event script 0xB9 clears an event marker slot.
-pub const PROTOCOL_VERSION: u32 = 136;
+// v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
+pub const PROTOCOL_VERSION: u32 = 137;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1295,6 +1296,19 @@ pub struct ReconnectInfo {
     pub at_unix_ms: u64,
 }
 
+/// The player's own pet as 0x068 PetSync reports it to the owner.
+/// The server keeps sending it while the pet is outside entity update range,
+/// so it stays when the pet entity leaves the scene.
+/// vendor/server/src/map/packets/pet_sync.cpp
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PetState {
+    pub act_index: u16,
+    pub name: Option<String>,
+    pub hp_pct: u8,
+    pub mp_pct: u8,
+    pub tp: u16,
+}
+
 /// A pet or charmed monster and the act index of its master.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntityMaster {
@@ -1346,6 +1360,11 @@ pub struct SceneSnapshot {
     /// vendor/server/src/map/packets/pet_sync.cpp
     #[serde(default)]
     pub self_pet_targid: Option<u16>,
+
+    /// The own pet's state from 0x068 PetSync; `None` after the despawn form,
+    /// a zone change or logout.
+    #[serde(default)]
+    pub own_pet: Option<PetState>,
 
     /// Known masters of pets and charmed monsters, reconciled by the session.
     /// The player's own pet also has the dedicated `self_pet_targid` receipt.
@@ -4714,6 +4733,13 @@ mod tests {
             producer_monotonic_ms: 1_500,
             self_char_id: Some(0xCAFE_F00D),
             self_pet_targid: Some(0x010E),
+            own_pet: Some(PetState {
+                act_index: 0x010E,
+                name: Some("Wyvern".into()),
+                hp_pct: 88,
+                mp_pct: 40,
+                tp: 1200,
+            }),
             entity_masters: vec![EntityMaster {
                 act_index: 0x0111,
                 master_act_index: 0x0400,
@@ -5050,7 +5076,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 136;
+        const VERSION: u32 = 137;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5216,6 +5242,8 @@ mod tests {
         snapshot.entities[0].char_flags.npc_motion = true;
         snapshot.entities[0].name_vis = Some(0x08);
         snapshot.death_menu_offer = Some(DeathMenuOffer::Tractor);
+        let own_pet = snapshot.own_pet.clone();
+        assert!(own_pet.is_some());
         let bytes = postcard::to_allocvec(&Frame::Snapshot(Box::new(snapshot))).unwrap();
         let Frame::Snapshot(decoded) = postcard::from_bytes(&bytes).unwrap() else {
             panic!("expected snapshot");
@@ -5227,6 +5255,7 @@ mod tests {
         assert_eq!(decoded.entities[0].name_vis, Some(0x08));
         assert_eq!(decoded.chat[0].text, "hi");
         assert_eq!(decoded.death_menu_offer, Some(DeathMenuOffer::Tractor));
+        assert_eq!(decoded.own_pet, own_pet);
     }
 
     #[test]
@@ -5461,6 +5490,7 @@ mod tests {
             "progression",
             "self_char_id",
             "self_pet_targid",
+            "own_pet",
             "entity_masters",
             "dialog",
             "shop",
@@ -5702,7 +5732,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

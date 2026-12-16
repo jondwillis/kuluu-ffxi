@@ -93,23 +93,7 @@ pub(super) fn handle(
             if let Ok(pet) =
                 decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let _ = event_tx.send(AgentEvent::OwnPetSynced {
-                    targid: (pet.pet_targid != 0).then_some(pet.pet_targid),
-                });
-                if pet.pet_targid != 0 {
-                    let _ = event_tx.send(AgentEvent::EntityPatched {
-                        id: None,
-                        act_index: Some(pet.pet_targid),
-                        name: pet.name.as_deref().map(entity_display_name),
-                        kind: Some(EntityKind::Pet),
-                        hp_pct: Some(pet.hp_pct),
-                        allegiance: None,
-                        new_character: None,
-                        mentor: None,
-                        anonymous: None,
-                        away: None,
-                    });
-                }
+                send_own_pet(event_tx, &pet);
             }
         }
         s2c::ASSIST => {
@@ -315,4 +299,32 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name
+/// and HP while the entity is in the scene.
+fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
+    let _ = event_tx.send(AgentEvent::OwnPetSynced {
+        pet: (pet.pet_targid != 0).then(|| kuluu_snapshot::PetState {
+            act_index: pet.pet_targid,
+            name: pet.name.as_deref().map(entity_display_name),
+            hp_pct: pet.hp_pct,
+            mp_pct: pet.mp_pct,
+            tp: pet.tp,
+        }),
+    });
+    if pet.pet_targid != 0 {
+        let _ = event_tx.send(AgentEvent::EntityPatched {
+            id: None,
+            act_index: Some(pet.pet_targid),
+            name: pet.name.as_deref().map(entity_display_name),
+            kind: Some(EntityKind::Pet),
+            hp_pct: Some(pet.hp_pct),
+            allegiance: None,
+            new_character: None,
+            mentor: None,
+            anonymous: None,
+            away: None,
+        });
+    }
 }

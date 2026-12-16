@@ -570,9 +570,18 @@ impl SessionState {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
                 None => self.clear_entity_master(*act_index),
             },
-            AgentEvent::OwnPetSynced { targid } => {
-                let changed = self.self_pet_targid != *targid;
-                self.self_pet_targid = *targid;
+            AgentEvent::OwnPetSynced { pet } => {
+                let mut pet = pet.clone();
+                // A sync without a name slot keeps the name of the same pet.
+                if let (Some(next), Some(prev)) = (pet.as_mut(), self.own_pet.as_ref()) {
+                    if next.name.is_none() && next.act_index == prev.act_index {
+                        next.name.clone_from(&prev.name);
+                    }
+                }
+                let targid = pet.as_ref().map(|p| p.act_index);
+                let changed = self.self_pet_targid != targid || self.own_pet != pet;
+                self.self_pet_targid = targid;
+                self.own_pet = pet;
                 changed
             }
             AgentEvent::NameExtractionMiss { miss } => {
