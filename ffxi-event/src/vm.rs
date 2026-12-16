@@ -442,6 +442,8 @@ const XZY_COORD_SCALE: f32 = 0.001;
 const PENDING_NUM_WORK_ZONE_BASE: usize = 2;
 const OP_SLEEP: u8 = 0x6F;
 const OP_TURNWAIT: u8 = 0x70;
+/// Adds the frame delta in 60 Hz ticks to a work slot.
+const OP_FRAME_TICK: u8 = 0x57;
 const OP_LOADWAIT: u8 = 0x80;
 const OP_TURNCHECK: u8 = 0x76;
 const OP_ANIMWAIT: u8 = 0x99;
@@ -981,6 +983,8 @@ pub struct EventVm {
     dispatch_gate: DispatchGate,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
+    /// Elapsed seconds at `step_inner` entry, kept after `arm_wait` takes `step_elapsed`.
+    run_elapsed: f32,
     /// A 0x45 scheduler (or a twin) ran earlier in this update's run.
     /// Reference observation (docs/event-wait-arm-after-scheduler-20261215.json):
     /// a 0x1C WAIT armed in the same run after a 0x45 already reads two frame
@@ -1387,6 +1391,7 @@ impl EventVm {
             dispatch_gate: DispatchGate::Open,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
+            run_elapsed: 0.0,
             scheduler_started_in_run: false,
             update_yielded: false,
             pending_ack: None,
@@ -2667,6 +2672,7 @@ impl EventVm {
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
         self.update_yielded = false;
+        self.run_elapsed = self.step_elapsed.unwrap_or_default();
         if self.event_signals.lock().unwrap().completion.ready() {
             return StepResult::Waiting;
         }
@@ -2881,6 +2887,7 @@ impl EventVm {
                 // which is render state we do not model, so only its other path
                 // is reachable (research/XiEvents/OpCodes/0x0070.md).
                 OP_TURNWAIT => self.exec_pointer += 1,
+                OP_FRAME_TICK => self.op_frame_tick(),
                 OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1),
                 OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3),
                 // Case 0 sends the pending EVENTEND tag (EndPara = Work_Zone[1])
@@ -4507,6 +4514,14 @@ impl EventVm {
         })
     }
 
+    /// 0x57: add the frame delta in 60 Hz ticks (truncated, at least 1) to the slot at +1.
+    fn op_frame_tick(&mut self) {
+        let ticks = ((self.run_elapsed * WAIT_UNITS_PER_SEC) as i32).max(1);
+        let value = self.getworkofs(1, 0).wrapping_add(ticks);
+        self.setworkofs(1, value, 0);
+        self.exec_pointer += 3;
+    }
+
     /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
     /// index`, plus `shift`, to its backing store.
     fn getworkofs(&self, index: usize, shift: i32) -> i32 {
@@ -5141,6 +5156,49 @@ mod tests {
             event.work_zone(EVENT_PARAM_WORK_BASE + EVENT_PARAM_COUNT),
             0
         );
+    }
+
+    /// Master tag 74 of zone 112 loops IF / WAIT 1 / 0x57 / GOTO to count a 60-tick limit.
+    #[test]
+    fn frame_tick_opcode_ends_a_counted_wait_loop() {
+        let data = vec![
+            OP_IF,
+            DST[0],
+            DST[1],
+            SRC[0],
+            SRC[1],
+            3,
+            17,
+            0,
+            OP_WAIT,
+            0x00,
+            0x80,
+            OP_FRAME_TICK,
+            DST[0],
+            DST[1],
+            OP_GOTO,
+            0,
+            0,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![1, 60]);
+        let mut steps = 0;
+        while e.step() != StepResult::Done {
+            e.tick(1.0 / 60.0);
+            steps += 1;
+            assert!(steps < 400, "loop never ended at {}", e.exec_pointer());
+        }
+        assert!(e.work_zone(0) >= 60);
+        assert!(steps >= 30, "ended too early: {steps}");
+    }
+
+    /// The truncated frame delta adds more than 1 on a slow frame.
+    #[test]
+    fn frame_tick_opcode_adds_truncated_delta_ticks() {
+        let mut e = vm(vec![OP_FRAME_TICK, DST[0], DST[1], OP_END], vec![]);
+        e.tick(0.05);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(0), 3);
     }
 
     /// Operand selecting `work_zone[0]`, little-endian.
