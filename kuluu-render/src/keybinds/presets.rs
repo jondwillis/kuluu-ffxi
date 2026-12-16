@@ -131,9 +131,9 @@ fn compact_base() -> Vec<(Action, KeyBind)> {
     pairs
 }
 
-/// The reference's Ctrl or Alt plus letter chords, identical at both compact
-/// sizes: Ctrl is the primary bind and Alt the alternate.
-const COMPACT_CHORDS: [(Action, KeyCode); 14] = [
+/// The reference's Ctrl or Alt plus letter chords, identical at every keyboard
+/// size: Ctrl is the primary bind and Alt the alternate.
+const CHORDS: [(Action, KeyCode); 18] = [
     (Action::OpenItems, KeyCode::KeyI),
     (Action::OpenMagic, KeyCode::KeyM),
     (Action::OpenAbilities, KeyCode::KeyJ),
@@ -148,13 +148,21 @@ const COMPACT_CHORDS: [(Action, KeyCode); 14] = [
     (Action::ChatUnity, KeyCode::KeyU),
     (Action::ChatLinkshell2, KeyCode::KeyX),
     (Action::ChatAssist, KeyCode::KeyQ),
+    (Action::ChordHeal, KeyCode::KeyH),
+    (Action::ChordFirstPerson, KeyCode::KeyV),
+    (Action::ChordLogWindow, KeyCode::KeyF),
+    (Action::ChordTargetNpc, KeyCode::KeyY),
 ];
 
-fn compact_alternates(bindings: &mut Bindings) {
-    for (action, key) in COMPACT_CHORDS {
+fn bind_chords(bindings: &mut Bindings) {
+    for (action, key) in CHORDS {
         bindings.insert(action, KeyBind::with(key, Modifiers::CTRL));
         bindings.set_alternate(action, KeyBind::with(key, Modifiers::ALT));
     }
+}
+
+fn compact_alternates(bindings: &mut Bindings) {
+    bind_chords(bindings);
     for (action, key) in [
         (Action::CameraPitchUp, KeyCode::KeyI),
         (Action::CameraPitchDown, KeyCode::KeyK),
@@ -209,6 +217,7 @@ pub fn standard() -> Bindings {
         (Action::SelectActiveWindow, KeyBind::new(KeyCode::NumpadAdd)),
     ]);
     let mut bindings = Bindings::from_pairs(pairs);
+    bind_chords(&mut bindings);
     bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter));
     bindings.set_alternate(Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract));
     // The reference also opens the Log Window on F with the full keyboard.
@@ -624,7 +633,7 @@ mod tests {
     fn compact_chords_fire_on_ctrl_or_alt_and_not_on_the_bare_letter() {
         for preset in [Preset::Compact1, Preset::Compact2] {
             let bindings = preset.bindings();
-            for (action, letter) in COMPACT_CHORDS {
+            for (action, letter) in CHORDS {
                 for modifier in [KeyCode::ControlLeft, KeyCode::AltRight] {
                     let keys = chord_keys(modifier, letter);
                     assert!(
@@ -661,11 +670,22 @@ mod tests {
     }
 
     #[test]
-    fn full_layout_binds_no_chords() {
+    fn the_full_layout_binds_the_same_chords_once_each() {
         let bindings = Preset::Standard.bindings();
-        for (action, letter) in COMPACT_CHORDS {
-            assert_eq!(bindings.get(action), None, "{action:?}");
-            assert!(!bindings.just_pressed(action, &chord_keys(KeyCode::ControlLeft, letter)));
+        for (action, letter) in CHORDS {
+            for modifier in [KeyCode::ControlLeft, KeyCode::AltLeft] {
+                let keys = chord_keys(modifier, letter);
+                assert!(bindings.just_pressed(action, &keys), "{action:?}");
+                let others = CHORDS
+                    .iter()
+                    .filter(|(other, _)| *other != action)
+                    .filter(|(other, _)| bindings.just_pressed(*other, &keys))
+                    .count();
+                assert_eq!(others, 0, "{action:?} shares its combination");
+            }
+            let mut bare = bevy::input::ButtonInput::default();
+            bare.press(letter);
+            assert!(!bindings.just_pressed(action, &bare), "{action:?}");
         }
     }
 }

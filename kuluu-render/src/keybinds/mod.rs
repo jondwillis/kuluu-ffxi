@@ -70,8 +70,8 @@ pub enum Action {
 
     OpenMenu,
 
-    // Compact-keyboard Ctrl or Alt letter chords. Each opens a window or a
-    // prefilled chat line from the world; the Full keyboard binds none.
+    // Ctrl or Alt letter chords of the reference keyboards. Each opens a window
+    // or a prefilled chat line from the world.
     OpenItems,
     OpenMagic,
     OpenAbilities,
@@ -86,6 +86,14 @@ pub enum Action {
     ChatUnity,
     ChatLinkshell2,
     ChatAssist,
+    /// Ctrl or Alt with H: the heal toggle.
+    ChordHeal,
+    /// Ctrl or Alt with V: the first-person view toggle.
+    ChordFirstPerson,
+    /// Ctrl or Alt with F: the log window, as the bare F key.
+    ChordLogWindow,
+    /// Ctrl or Alt with Y: the nearest NPC target, as F8.
+    ChordTargetNpc,
 
     ConfirmAction,
 
