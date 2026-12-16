@@ -1100,6 +1100,22 @@ pub(super) fn party_invitation_text(data: &[u8], inviter: &str) -> String {
     }
 }
 
+/// The reference logs the invitation in mode 135
+/// (docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json).
+pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
+    ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(135),
+        },
+        sender: "<server>".into(),
+        text: party_invitation_text(data, inviter),
+        server_ts: 0,
+        relation: None,
+        result: None,
+    }
+}
+
 /// The message number of an s2c 0x009 body.
 pub(super) fn std_message_number(data: &[u8]) -> Option<u16> {
     const MES_NO_OFFSET: usize = 6;

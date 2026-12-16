@@ -557,11 +557,11 @@
   {
    "family": "status",
    "scenario": "Limit point gain line at level 99",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.63",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p102-xp-crop.png",
+   "evidence": "Paired re-trial 2026-12-16 implement-ad37-w50: Kuluu target/debug/kuluu on branch commit 24924c510, baseline minimal-ui, game 30261102_0, account sv5nat1114 Surveyfivn (identity november), stored reference reason from this row; GM !messagebasic injection; frame build/implement-ad37-w50/lines_kuluu.png, chat_log modes read from pair_drive state and glyph pixels sampled mid-glyph.",
    "reason_class": "needs-fix",
-   "reason": "Same text; reference cream (mode 131), Kuluu yellow; order vs GM reply reversed (kuluu-next-0x8c.3).",
+   "reason": "Message 371 logs as mode 131 and draws cream (255,255,231) as the reference; the GM reply order difference stays with kuluu-next-0x8c.3.",
    "identity": "november"
   },
   {
