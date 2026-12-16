@@ -4151,8 +4151,8 @@
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.18.89",
-   "evidence": "docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
-   "reason": "Reference haze is bright white and the door tracery glows white; Kuluu draws a grey-green haze, darker stone and faint tracery."
+   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16)",
+   "reason": "Reference haze is bright white and the door tracery glows white; Kuluu draws a grey-green haze, darker stone and faint tracery. Both clients use scene DAT 134 weat/fine at a held 12:00 with the same fog and directional light; Kuluu scales the terrain ambient by byte/510 (ambient_to_color), half the reference byte/255."
   },
   {
    "family": "npc",
