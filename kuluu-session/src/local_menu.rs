@@ -2074,10 +2074,17 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-        // On the second floor nothing is placed.
+        // On the second floor nothing is placed: the object cursor falls back
+        // to the Layout menu, whose Remove All then removes nothing.
         s.set_layout_floor(1);
-        s.advance(Some(0));
-        s.advance(Some(3));
+        let menu = match s.advance(Some(0)) {
+            Advance::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
+        let ask = match pick(&mut s, &menu, "Remove All") {
+            Advance::Frame(frame) => frame,
+            other => panic!("{other:?}"),
+        };
         assert!(matches!(
             pick(&mut s, &ask, CONFIRM_YES_ROW),
             Advance::LayoutRemoved { removed, .. } if removed.is_empty()
