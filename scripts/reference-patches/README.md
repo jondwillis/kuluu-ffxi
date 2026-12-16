@@ -153,6 +153,14 @@ Launch with `FFXI_DRAWLOG=<private absolute path> scripts/run-reference.py --ref
 Create `<path>.go` to capture one frame. The launcher has no marker for this patch.
 The scene-light record behind the directional scene light is described in `docs/scene-light-record-20261203.json`.
 
+## Material draw log
+
+`drawlog-material.patch` (sha256 `ba992ba6...2210419d`, see `drawlog-material.json` and Bead `kuluu-next-dwfc.8.3`) changes only `cap_draw` in `runtime/portable/d3d8.c`.
+It applies on top of `fog-light-drawlog.patch`. It is commit `ec89020` on branch `kuluu/drawlog-material-20261216` in `/Volumes/Kuluu/src/xi-ref-fog`.
+
+Each draw gains a `mat` line: the material diffuse, ambient and emissive, and render states 141, 145, 147 and 148.
+Draws with vertex shader handle 0x152 and a 36-byte stride also gain a `vcolor` line with the byte range of the vertex diffuse colour.
+
 ## Model draws
 
 `model-draws.patch` (sha256 `b4c1483e...2a664b`, see `model-draws.json` and Bead `kuluu-next-vxne.15`) records which actor models the reference calls in each frame.
