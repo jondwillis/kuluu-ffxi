@@ -3,6 +3,7 @@
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
+use bevy::text::{Font, FontSource};
 
 use crate::hud::dialog::subtitle_frame;
 use crate::hud::event_query::EventDialogPresentationSet;
@@ -18,6 +19,12 @@ const LEFT_PX: f32 = 85.0;
 const TOP_PX: f32 = 342.0;
 const LINE_PX: f32 = 16.0;
 const TEXT_PX: f32 = style::text_size::BODY.pt();
+
+/// The reference draws narration in a heavier cut than the body face.
+const SUBTITLE_FONT: &[u8] = include_bytes!("../../assets/fonts/DejaVuSansMono-Bold.ttf");
+
+#[derive(Resource, Default)]
+struct SubtitleFont(Handle<Font>);
 
 /// Draws message frames as unboxed text while the HUD is hidden. Add it with
 /// the baseline event presentation; without it the centred panel draws them.
@@ -37,16 +44,51 @@ impl BaselineEventSubtitlePlugin {
 impl Plugin for BaselineEventSubtitlePlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
-        app.add_systems(self.spawn_schedule, spawn_event_subtitle)
+        app.init_resource::<SubtitleFont>()
+            .add_systems(Startup, load_subtitle_font)
+            .add_systems(self.spawn_schedule, spawn_event_subtitle)
             .add_systems(
                 Update,
                 update_event_subtitle.in_set(EventDialogPresentationSet),
+            )
+            .add_systems(
+                PostUpdate,
+                apply_subtitle_font.before(bevy::ui::UiSystems::Prepare),
             );
     }
 }
 
 #[derive(Component)]
 pub struct EventSubtitle;
+
+/// Skips apps without font assets, such as headless test apps.
+fn load_subtitle_font(fonts: Option<ResMut<Assets<Font>>>, mut face: ResMut<SubtitleFont>) {
+    if let Some(mut fonts) = fonts {
+        face.0 = fonts.add(Font::from_bytes(SUBTITLE_FONT.to_vec()));
+    }
+}
+
+/// Keeps the bold face on the subtitle and its spans after the shared HUD
+/// font reset, which writes the body face into every new `TextFont`.
+fn apply_subtitle_font(
+    face: Res<SubtitleFont>,
+    roots: Query<(Entity, Option<&Children>), With<EventSubtitle>>,
+    mut fonts: Query<&mut TextFont>,
+) {
+    if face.0 == Handle::default() {
+        return;
+    }
+    let source = FontSource::Handle(face.0.clone());
+    for (root, children) in &roots {
+        for entity in std::iter::once(root).chain(children.into_iter().flatten().copied()) {
+            if let Ok(mut font) = fonts.get_mut(entity) {
+                if font.font != source {
+                    font.font = source.clone();
+                }
+            }
+        }
+    }
+}
 
 fn spawn_event_subtitle(mut commands: Commands) {
     commands.spawn((
@@ -157,6 +199,43 @@ mod tests {
                 ("9".to_string(), Color::WHITE),
             ]
         );
+    }
+
+    #[test]
+    fn a_subtitle_and_its_spans_draw_in_the_bold_face() {
+        let fire = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<crate::ui_font::UiFont>()
+            .add_plugins(BaselineEventSubtitlePlugin::new(Startup))
+            .add_systems(Startup, crate::ui_font::load_ui_font)
+            .add_systems(Update, crate::ui_font::apply_ui_font);
+        let mut state = SceneState::default();
+        state.snapshot.dialog = Some(message(&format!("Difficulty: {fire}9")));
+        app.insert_resource(state).insert_resource(HudHidden {
+            manual: false,
+            cutscene: true,
+            zoning: false,
+        });
+        for _ in 0..3 {
+            app.update();
+        }
+        let bold = FontSource::Handle(app.world().resource::<SubtitleFont>().0.clone());
+        let body = FontSource::Handle(app.world().resource::<crate::ui_font::UiFont>().0.clone());
+        assert_ne!(bold, body);
+        let world = app.world_mut();
+        let root = world
+            .query_filtered::<Entity, With<EventSubtitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(world.get::<TextFont>(root).unwrap().font, bold);
+        let spans: Vec<Entity> = world.get::<Children>(root).unwrap().iter().collect();
+        assert!(!spans.is_empty());
+        for span in spans {
+            if let Some(font) = world.get::<TextFont>(span) {
+                assert_eq!(font.font, bold);
+            }
+        }
     }
 
     #[test]
