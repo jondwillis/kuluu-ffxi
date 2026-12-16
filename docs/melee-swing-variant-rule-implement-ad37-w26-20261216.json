@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-f6s0.19.14",
+  "actor": "implement-ad37-w26",
+  "date": "2026-12-16",
+  "question": "By what rule does the reference choose among a model's ati0/ati1/ati2 melee routines?",
+  "method": "Observation only: per-actor order of first sight of each swing routine in build/implement-ad37-w26/ref_trace.jsonl (scripts/reference_routine_trace.py). The static trace of the image's selection was not done.",
+  "observed_sequences_by_swing_order": {
+    "player_hm_b_surveyref_24_swings": "0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1",
+    "player_hm_b_surveynat_seen_from_reference": "0 1 0",
+    "hare_usa_17186877_46_swings": "mostly 0 1 2 repeating; some gaps (for example 0 2 1 2 0 2) where overlapping swings were not sampled",
+    "hare_17186876": "1 2 1 2 0 2 0",
+    "orcish_grappler_skl_17186886": "1 2 0 1 2 0 1 2 0 1 2 0",
+    "orcish_grappler_skl_17186887": "0 0 0 0"
+  },
+  "finding": "The draw is not random. The player hand-to-hand swing strictly alternates ati0, ati1 over 24 swings (a random draw over three would show ati2 about one in three: probability of none in 27 is below 1e-4). Mobs step through ati0, ati1, ati2 in order. The variant count differs by model: hm_b uses 2 variants in play, usa_ and skl_ use 3. Kuluu carries an hm_b ati2, so either the reference does not count it as a swing variant or it keys the variant on something else (weapon or skill type, hand, or the action message) that is constant in these swings.",
+  "kuluu_change": {
+    "owner": "kuluu-render/src/scheduler_runtime.rs standing_swing_routine",
+    "rule": "Replace seed % variants.len() with a per-actor swing counter modulo the variant count: ati0, ati1, ati2 in order for mobs; for the player hand-to-hand model limit the cycle to ati0, ati1 until the reference rule for ati2 is found.",
+    "open": "Why hm_b ati2 is skipped: check which clip ati2 is in the hm_b DAT and whether the reference skips it by a flag. Needs a static trace or a trial with a weapon equipped (ati2 may belong to weapon types)."
+  },
+  "start_offset_next": "The 1.5 to 2 frame offset needs the Kuluu start tick measured against the 0x028 frame: log the frame the melee arm creates the merged scheduler and the tick of its 0x2B, compare with the reference start at 0x028+1 and elapsed 4 at 2 ticks per frame. If Kuluu starts at tick 0 on the 0x028 frame, add the +1 frame and the 4-tick start; then re-measure."
+}
