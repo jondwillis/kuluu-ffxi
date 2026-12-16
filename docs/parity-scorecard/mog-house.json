@@ -360,11 +360,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House > Layout: camera height and hidden compass",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k20_rmlo1, k22_list, k26_rmlo2 vs ref s02d_layout, s03b_list)",
-   "reason_class": "needs-fix",
-   "reason": "The compass is now hidden in rmlo1, the list and rmlo2, as in the reference. The camera still differs: the reference top view has a stronger perspective (near fireplace box 127 px wide vs Kuluu 74 px at the same carpet width), so its camera is lower with a wider field of view.",
+   "evidence": "2026-12-16 implement-ad37-w37: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit bfd3855fa target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w37/kf (k11_layout, k14b_place vs ref s02d_layout, s04a_place)",
+   "reason": "Matched: the compass is hidden in rmlo1, the list and rmlo2, and the lower, wider camera draws the lamp box 128x120 px (ref 127x120) and the rug at the reference size and place.",
    "identity": "november"
   },
   {
@@ -450,11 +449,10 @@
   {
    "family": "mog-house",
    "scenario": "Layout: placement grid, translucent preview and scrolling camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k23_place, k24_left8, k27_rearr vs ref s04a_place, s12a)",
-   "reason_class": "needs-fix",
-   "reason": "Grid of 20x24 cells, centred footprint start, arrow, help and the camera that follows the footprint match. Differences: Kuluu draws the preview as a flat pale rectangle, the reference draws the translucent furnishing model under the grid lines; a placed furnishing model hides Kuluu's grid, preview and red old footprint, the reference draws them over it.",
+   "evidence": "2026-12-16 implement-ad37-w37: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit bfd3855fa target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w37/kf (k14b_place, k23b_place, k24_place_idle, k18b_rearr vs ref s04a_place, s12a)",
+   "reason": "Matched: the preview is a bright translucent copy of the bed model at start column 7; footprint cell lines and arrow draw over it; the floor grid is hidden by the rug; Rearrange draws red cells over the old cell, and the camera follows the footprint. The preview is slightly less saturated (median 196,160,104 vs 255,209,119), within tolerance.",
    "identity": "november"
   },
   {
@@ -496,12 +494,11 @@
   {
    "family": "mog-house",
    "scenario": "Layout view: chat log collapses to one line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.3",
-   "evidence": "2026-12-16 implement-ad37-w32: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit dba23f6cb target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w32/kf (k20_rmlo1, k22_list vs ref s02d_layout, s03b_list)",
+   "evidence": "2026-12-16 implement-ad37-w37: reference docs/mog-layout-reference-observations-20261216.json (pin 4cb22de1 game 30261102_0, Shadecheck char 7, frames build/implement-ad37-w32/ref) vs Kuluu commit bfd3855fa target/debug/kuluu, baseline menu profile, Minimum 15 FPS, Shadenative char 8, own Southern San d'Oria Mog House 1F, xi-trial; Kuluu frames untracked at build/implement-ad37-w37/kf (k11_layout, k12_layout_idle, k24_place_idle, k20b_out vs ref s02d_layout, s04a_place, s12a)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shrinks the chat log to its last line while the Layout view is up; Kuluu keeps five lines, so the list detail card and lower-left menus sit higher."
+   "reason": "Matched: in the Layout levels the log no longer holds open; it collapses to the newest line and then hides, as in the reference (one line in s04a, none in s12a). Leaving Layout restores the normal log and view."
   },
   {
    "family": "mog-house",
@@ -600,7 +597,7 @@
    "family": "mog-house",
    "scenario": "Place a mannequin through Mog House Layout",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.24.3",
+   "bead": "kuluu-next-f6s0.24.3.2",
    "evidence": "artifacts/parity-survey-61fc/w5/notes.md lines 58–64 and ref2/me11.png, ref2/mg15.png. Room-entry control in pairs/mh2.png.",
    "reason_class": "needs-fix",
    "reason": "The reference placed a Hume male mannequin through Mog Safe in Layout. Mannequin placement was not paired; Kuluu opens Layout, but the earlier furnishing picker was unavailable. The separate room-entry captures address furniture rendering.",
