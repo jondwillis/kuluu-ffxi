@@ -29,6 +29,7 @@ The JSON report carries `decisions`: scripts/decisions.py entries and the trial'
 build/flow/<host>.json in the main checkout. scripts/goal runs it from its lease loop.
 Every other view reads those host files and Git, so it is fast and safe to run often.
 A host also reads the other host's files from KULUU_FLOW_PEERS (default: the Mac mini's checkout on /Volumes/Kuluu).
+Where such a folder does not exist, the views first copy it from the mini over ssh into build/flow/peers/.
 
 Views: `--summary` (default) prints the FLOW lines for a batch report. `--line` prints one status line.
 `--flags` lists measured inefficiencies. `--verdict` applies the rule in .agents/goals/trial.json.
@@ -146,16 +147,50 @@ def main_checkout():
 
 MAIN = main_checkout()
 HOST = socket.gethostname()
+PEER_DEFAULT = '/Volumes/Kuluu/src/kuluu/build/flow'
 
 
 def flow_dir():
     return Path(os.environ.get('KULUU_FLOW_DIR') or MAIN / 'build' / 'flow')
 
 
+def peer_names():
+    return [name for name in os.environ.get('KULUU_FLOW_PEERS', PEER_DEFAULT).split(os.pathsep) if name]
+
+
 def peer_dirs():
-    names = os.environ.get('KULUU_FLOW_PEERS', '/Volumes/Kuluu/src/kuluu/build/flow').split(os.pathsep)
+    """Return the peer flow folders: each configured one that is not this host's, then each ssh copy in peers/."""
     own = flow_dir().resolve()
-    return [Path(name) for name in names if name and Path(name).resolve() != own]
+    found = [Path(name) for name in peer_names() if Path(name).resolve() != own]
+    copies = flow_dir() / 'peers'
+    return found + (sorted(path for path in copies.iterdir() if path.is_dir()) if copies.is_dir() else [])
+
+
+def sync_peers():
+    """Copy each configured peer folder that this host cannot read from the Mac mini over ssh into peers/.
+
+    The default peer folder is a path on the mini, so only the mini reads it directly. The copy leaves out
+    the large *.state.json transcript offsets, which only their own host reads. Return the folders that failed.
+    """
+    import synthetic_provider
+    target = os.environ.get('KULUU_LOCK_SSH') or synthetic_provider.DEFAULT_SSH
+    failed = []
+    for name in peer_names():
+        if Path(name).is_dir():
+            continue
+        copy = flow_dir() / 'peers' / target
+        copy.mkdir(parents=True, exist_ok=True)
+        command = ['rsync', '-rt', '--timeout=20', '-e', 'ssh -o BatchMode=yes -o ConnectTimeout=5',
+                   '--exclude=*.state.json', '--include=*.json', '--include=*.jsonl', '--exclude=*',
+                   f'{target}:{name.rstrip("/")}/', f'{copy}/']
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=40)
+        except subprocess.TimeoutExpired:
+            failed.append(f'{target}:{name} (timed out)')
+            continue
+        if result.returncode:
+            failed.append(f"{target}:{name} ({(result.stderr.strip().splitlines() or ['rsync failed'])[-1]})")
+    return failed
 
 
 def read_json(path, default):
@@ -1014,6 +1049,12 @@ def host_files():
     return found
 
 
+def current_flags(hosts, now):
+    """Return the flags of each host file written today. An older file's flags describe a finished day."""
+    return [item for host in hosts.values() if local_day(host.get('updated', 0)) == local_day(now)
+            for item in host.get('flags') or []]
+
+
 def collect(since, now=None):
     """Join the host files with the repository and tracker counts into one report."""
     now = now or time.time()
@@ -1068,7 +1109,7 @@ def collect(since, now=None):
             'buckets': {name: {**{key: round(cell.get(key, 0)) for key in BUCKET_COUNTS},
                                'none': round(cell.get('workers', 0) - cell.get('either', 0))}
                         for name, cell in sorted(buckets.items(), key=lambda item: bucket_order(item[0]))}})
-    flags = [item for host in hosts.values() for item in host.get('flags') or []]
+    flags = current_flags(hosts, now)
     report = {'generated': round(now), 'host': HOST,
               'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60),
                                'current': host.get('schema') == SCHEMA} for name, host in hosts.items()},
@@ -1465,6 +1506,8 @@ def main(argv=None):
     for name in ('summary', 'line', 'flags', 'verdict', 'json', 'quiet'):
         view.add_argument(f'--{name}', action='store_true')
     args = parser.parse_args(argv)
+    for failure in sync_peers():
+        print(f'peer flow data not copied: {failure}', file=sys.stderr)
     if args.update:
         update(notify=args.notify)
         if args.quiet:
