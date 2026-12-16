@@ -2792,11 +2792,41 @@
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle Gaol line names the item (Moglophones II)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-jo28.1",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
+   "evidence": "docs/trial-goldens/rabao-pilgrim-moogle-gaol-line.json (implement-8a5d-w3 paired trial 2026-12-16, local server, Kuluu main 543e690d5; frames build/implement-8a5d-w3/gaol_ref.png, gaol_kuluu.png)",
+   "reason_class": null,
+   "reason": "Paired Gaol line text matches: 'Moglophones II are designed to withstand the nefarious energies of...you-know-where.' Colour span differs, see the separate row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle Gaol line colours the whole item token 'Moglophones II'",
+   "status": "different",
+   "bead": "kuluu-next-vk3o",
+   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the item name; Kuluu prints ' are designed...' with the name missing.",
+   "reason": "Reference colours 'Moglophones II'; Kuluu colours only 'Moglophone'.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle choice menu has no header line above 'Inquire about what?'",
+   "status": "different",
+   "bead": "kuluu-next-mlf4",
+   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu adds a '???' header; the reference shows none.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle choice menu shows no image fragment beside 'Inquire about what?'",
+   "status": "different",
+   "bead": "kuluu-next-uv2m",
+   "evidence": "build/implement-8a5d-w3/L2_ref.png and L2_kuluu.png, gaol_ref.png and gaol_kuluu.png (implement-8a5d-w3 paired trial 2026-12-16, local server)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a wing-shaped fragment beside the prompt; the reference draws none.",
    "identity": "november"
   },
   {
