@@ -51,5 +51,11 @@
   "not_covered": [
     "Mog Garden row (dim in this house; not pressed)",
     "Select an area district exits (Kuluu sends bit and slot; no byte record yet)"
-  ]
+  ],
+  "kuluu_check": {
+    "identity": "build/implement-ad37/fix3/kuluu at 0e9016beb, baseline menu profile, key-drive 54872, Surveythrn (charid 14, sv3nat1114) staged moghouse=14 zone 230, restored by UPDATE to zone 107 moghouse 0",
+    "result": "1F Change floors reached '=== Area: Mog House 2F ===' (zone generation 3); 2F Change floors reached '=== Area: Mog House 1F ===' (generation 5). No server error line.",
+    "frames": "artifacts/implement-ad37-mh-20261215/kuluu-k2.png (1F menu), kuluu-k3.png (2F), kuluu-k5.png (2F menu), kuluu-k6.png (1F); reference ref-t2/t6/t9/t10",
+    "side_note": "On 2F, Kuluu's Tab targeted the door while the character faced away from it; the reference targeted nothing until the character turned (frames ref t4/t5, kuluu k4)."
+  }
 }
