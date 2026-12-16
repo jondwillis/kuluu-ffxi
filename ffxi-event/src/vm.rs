@@ -1,5 +1,7 @@
 mod completion;
 use completion::{CompletionPhase, EventCompletion};
+mod map_load;
+use map_load::ActorPass;
 
 pub mod scene;
 
@@ -462,11 +464,6 @@ const TRANSPAR_SIZE: usize = 9;
 const TRANSPAR_ACTOR_OFS: usize = 1;
 const TRANSPAR_ALPHA_OFS: usize = 5;
 const TRANSPAR_FRAMES_OFS: usize = 7;
-/// 0x0034.md (and 0x0035.md, the same handler without the zone close) spreads
-/// its zone load over three `EventIdle` ticks driven by two file-scope counters,
-/// advancing only on the last; the net effect of the sequence is +3, and this VM
-/// has no frame clock to spend the first two on.
-const MAPLOAD_SIZE: usize = 3;
 /// 0x0058.md is `ExecPointer++; RetFlag = 1`; 0x009A.md yields only while the
 /// music server is mid-read, which [`MUSIC_LOAD_UNITS`] models.
 const YIELD_SIZE: usize = 1;
@@ -1108,6 +1105,10 @@ struct EventSignals {
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
+    /// The pass counter that 0x34 and 0x35 share. Event start resets it with the signals.
+    map_load_passes: u16,
+    /// The abort marker of the current actor pass; see [`ActorPass`].
+    actor_pass: ActorPass,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1135,6 +1136,8 @@ impl Default for EventSignals {
             string_tables: std::array::from_fn(|_| None),
             music_track: None,
             music_load_units: 0.0,
+            map_load_passes: 0,
+            actor_pass: ActorPass::Continue,
         }
     }
 }
@@ -2612,6 +2615,7 @@ impl EventVm {
         self.update_yielded = false;
         let owner = self.scene.is_none() || self.owns_scheduler();
         if owner {
+            self.clear_actor_pass_abort();
             if !self.event_signals.lock().unwrap().completion.active {
                 self.apply_server_cancel();
                 self.apply_cancel_input();
@@ -2632,16 +2636,21 @@ impl EventVm {
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Running;
         }
-        if owner {
+        // An aborted pass skips the post-actor checks and completion
+        // submission. Their pending inputs wait for the next pass.
+        let aborted = owner && self.actor_pass_aborted();
+        if owner && !aborted {
             self.apply_server_cancel();
             self.apply_cancel_input();
+        }
+        if owner {
             // The next update finds no new initialization and opens dispatch.
             self.dispatch_gate = match self.dispatch_gate {
                 DispatchGate::Held => DispatchGate::Opening,
                 _ => DispatchGate::Open,
             };
         }
-        if owner && self.completion_result().is_some() {
+        if owner && !aborted && self.completion_result().is_some() {
             let mut signals = self.event_signals.lock().unwrap();
             signals.forecast = ForecastResource::Unavailable;
             result = if signals.completion.cancelled {
@@ -4003,15 +4012,7 @@ impl EventVm {
                     });
                     self.exec_pointer += TRANSPAR_SIZE;
                 }
-                OP_MAPLOAD => {
-                    let map = self.getworkofs(1, 0) as u16;
-                    self.cues.push(EventCue::SceneMapLoad { map });
-                    self.exec_pointer += MAPLOAD_SIZE;
-                }
-                OP_MAPLOAD_KEEP => {
-                    self.cues.push(EventCue::SceneMapRestore);
-                    self.exec_pointer += MAPLOAD_SIZE;
-                }
+                OP_MAPLOAD | OP_MAPLOAD_KEEP => return self.map_load_pass(op),
                 // 0x9A yields in place until the music load runs out, then
                 // advances (docs/reference-citation-events-vm3-contracts.json).
                 OP_MUSICREADWAIT if self.event_signals.lock().unwrap().music_load_units > 0.0 => {
@@ -6738,8 +6739,6 @@ mod tests {
             (OP_LOADWAIT, LOADWAIT_SIZE),
             (OP_TURNCHECK, LOADWAIT_SIZE),
             (OP_TRANSPAR, TRANSPAR_SIZE),
-            (OP_MAPLOAD, MAPLOAD_SIZE),
-            (OP_MAPLOAD_KEEP, MAPLOAD_SIZE),
             (OP_MUSICREADWAIT, YIELD_SIZE),
             (OP_YIELD, YIELD_SIZE),
         ] {
@@ -6758,28 +6757,6 @@ mod tests {
             );
             assert_eq!(e.exec_pointer(), size, "op 0x{op:02X} advanced wrong size");
         }
-    }
-
-    /// 0x34 names the event's scene map by the value its operand reads, here
-    /// a reference, and 0x35 gives the zone back. The Ancestry Moogle event
-    /// reads map 744 through reference 0x8010
-    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
-    #[test]
-    fn map_load_opcodes_emit_scene_map_cues() {
-        let mut data = vec![OP_MAPLOAD];
-        data.extend_from_slice(&0x8001u16.to_le_bytes());
-        data.push(OP_MAPLOAD_KEEP);
-        data.extend_from_slice(&0u16.to_le_bytes());
-        data.push(OP_END);
-        let mut event = vm(data, vec![0, 744]);
-        assert_eq!(event.step(), StepResult::Done);
-        assert_eq!(
-            event.take_cues(),
-            [
-                EventCue::SceneMapLoad { map: 744 },
-                EventCue::SceneMapRestore
-            ]
-        );
     }
 
     /// 0x75 case 0 opens the sub-area its operand reads and takes 4 bytes;

@@ -4071,6 +4071,15 @@
    "evidence": "Reference: implement-9e1d 2026-12-15, ref 4cb22de1 game 30261102_0 baseline, mini, local LSB slot 0, char 18; !exec player:startEvent(1), Enter every ~4 s; reference_readback.py --event-d8 --index 2 log build/implement-9e1d/r43/hani.log, frames e11_ref.png/e12_ref.png. Kuluu: build/implement-9e1d/kuluu-246ad6bc7 with the enhanced menu profile (run-client default; the facing comes from the event VM in kuluu-session, which no profile plugin changes), same server and character, KULUU_TRACE_YAW=17735682, build/implement-9e1d/m10/client.log, adv-01.png/adv-02.png.",
    "note": "Heading units (4096 per turn): reference 0xD8 rotation 2336 at placement, 2700 from the advance after 'Hani : Excuse me...' through the next advance, then 1076 and 1639 as Hani steps and walks off. Kuluu yaw 2336, 2700 at adv-01 and adv-02, then about 990 and 1640. Same values at the scored steps.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM MAPLOAD 0x34/0x35: zone 31 !cs 15 takes three passes on three consecutive updates per opcode (counter 0, 1, 300, 0), advances pc 3 after the third, and starts scene keys 106, 134, 640 and 131 (0x35 reads its operand)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.20",
+   "evidence": "docs/mapload-three-pass-kuluu-check-w10-20261215.json; reference half docs/mapload-live-provider-observations-20261215.json",
+   "reason": "Kuluu check 2026-12-15 on local slot 0 (Kuluu commit 3365f271a, debug native-window, baseline menu profile, 30 FPS) against the recorded reference half (pin 4cb22de, game 30261102_0). Both: three passes per MAPLOAD on consecutive updates, counter 0 to 1 to 300 to 0, pc +3 after pass 3 only, selectors 6, 34, 540 then 0x35 of 31, keys selector+100, reset in the 0x032 update.",
+   "identity": "november"
   }
  ]
 }

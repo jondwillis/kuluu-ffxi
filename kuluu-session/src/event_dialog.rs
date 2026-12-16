@@ -1844,7 +1844,7 @@ fn snapshot_motion(motion: ffxi_event::ExtSchedulerMotion) -> kuluu_snapshot::Ex
 /// running event belongs to, and `player_id`, the server id the LocalPlayer
 /// lookup resolves to. `zone` is the event's zone, carried on the
 /// ZoneScheduler cue so the host resolves its key out of the zone's own model
-/// DAT (the VM does not know it).
+/// DAT (the VM does not know it). A scene map load of `zone` restores the zone map.
 /// research/XiEvents/OpCodes/0x002D.md
 pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) -> ResolvedCue {
     let actor = |lookup| resolve_actor(lookup, event_entity);
@@ -1931,8 +1931,10 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
+        // A scene start that selects the event's own zone draws that zone's
+        // map, which is the zone map without an override.
+        EventCue::SceneMapLoad { map } if map == zone => CutsceneCue::SceneMapRestore,
         EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
-        EventCue::SceneMapRestore => CutsceneCue::SceneMapRestore,
         EventCue::SceneSubArea { sub_area } => CutsceneCue::SceneSubArea { sub_area },
         EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
         EventCue::WeatherOverride {
@@ -7857,6 +7859,21 @@ pub(crate) mod tests {
                 ResolvedCue::Scene(CutsceneCue::PlayerControl { locked })
             );
         }
+    }
+
+    /// 0x34 and 0x35 both start the scene their operand selects. The zone 31
+    /// !cs 15 event ends on a start of selector 31, its own zone
+    /// (docs/mapload-live-provider-observations-20261215.json).
+    #[test]
+    fn a_scene_start_of_the_event_zone_restores_the_zone_map() {
+        assert_eq!(
+            resolve_cue(EventCue::SceneMapLoad { map: 6 }, 0, 31, 0),
+            ResolvedCue::Scene(CutsceneCue::SceneMapLoad { map: 6 })
+        );
+        assert_eq!(
+            resolve_cue(EventCue::SceneMapLoad { map: 31 }, 0, 31, 0),
+            ResolvedCue::Scene(CutsceneCue::SceneMapRestore)
+        );
     }
 
     /// 0xB6 case 0 on an entity actor reaches the session state as an

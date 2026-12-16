@@ -1,0 +1,50 @@
+{
+ "scope": {
+  "bead": "kuluu-next-f6s0.18.20",
+  "title": "MAPLOAD 0x34/0x35 three-pass handoff: Kuluu check against the recorded reference half",
+  "date": "2026-12-15",
+  "actor": "implement-ad37-w10",
+  "reference_half": "docs/mapload-live-provider-observations-20261215.json (zone 31, !cs 15, pin 4cb22de, game 30261102_0)"
+ },
+ "identity": {
+  "kuluu_commit": "3365f271a (branch implement-ad37-w10)",
+  "kuluu_build": "debug, --features native-window",
+  "kuluu_executable_sha256": "2e809f7fb2debaabeea0b441038a5e0715528f9107fb509c27ee8138df47afcd",
+  "profile": "baseline menu profile, minimal-ui, --timing (30 FPS)",
+  "game_install": "build/game-installs/30261102_0",
+  "server": "ephemeral local LSB server, slot 0 (lazy)",
+  "character": "Shadenative (GM level 5 on the local DB)",
+  "log": "RUST_LOG=info,event_trace=trace,ffxi_event=debug; the map load pass trace logs the counter on handler entry"
+ },
+ "steps": [
+  "!zone 31 from zone 234",
+  "!cs 15, then Enter presses through the dialogue",
+  "Escape after the last dialogue line"
+ ],
+ "observations": {
+  "packet_to_reset": "s2c 0x032 received at 02:10:55.583386; the cutscene session opened at 02:10:55.583938 (same update). Fresh event signals give counter 0.",
+  "mapload_passes": [
+   {"op": "0x34", "pc": 1, "entry_counters": [0, 1, 300], "times": ["02:11:01.663552", "02:11:01.680761", "02:11:01.714953"], "pc_after": 4, "selector": 6, "key": 106},
+   {"op": "0x34", "pc": 614, "entry_counters": [0, 1, 300], "times": ["02:11:44.814394", "02:11:44.847780", "02:11:44.881052"], "pc_after": 617, "selector": 34, "key": 134},
+   {"op": "0x34", "pc": 1119, "entry_counters": [0, 1, 300], "times": ["02:12:28.813513", "02:12:28.849714", "02:12:28.880764"], "pc_after": 1122, "selector": 540, "key": 640},
+   {"op": "0x35", "pc": 2453, "entry_counters": [0, 1, 300], "times": ["02:13:46.080685", "02:13:46.114434", "02:13:46.148808"], "pc_after": 2456, "selector": 31, "key": 131}
+  ],
+  "pass_spacing": "Each MAPLOAD took three passes on three consecutive event updates (33.3 ms apart; the first pair of the first MAPLOAD 17 ms apart, the update that resolved the event program). The counter returned to 0 after the third pass.",
+  "actor_pass_abort": "First MAPLOAD: only the root actor 16904369 stepped during passes 1 to 3. The update after pass 3 stepped the root and the 11 other participating actors.",
+  "keep_form": "The 0x35 at pc 2453 read operand slot 1 (31) and started that scene like 0x34. The session resolved it as the zone-map restore: zone file 131 reloaded in the same update.",
+  "first_mapload_delay": "6.08 s after the 0x032. Kuluu waited for the 0x00e participant spawns before the event program resolved. The reference run 1 delay was 6.3 s with a cold resource load. The causes differ; this check does not score that delay.",
+  "event_end": "After the last line the event parked on completion. Escape ended it, s2c 0x052 arrived, and the compass returned with the zone 31 map drawn (build/implement-ad37-w10/cap/after-esc_kuluu.png, not in Git)."
+ },
+ "comparison": {
+  "pass_count_and_counter": "match: 3 passes, 0 -> 1 -> 300 -> 0 for every MAPLOAD (reference: 6 opcodes over 3 runs, same pattern)",
+  "pass_frames": "match: three consecutive updates",
+  "pc_advance": "match: +3 after pass 3 only",
+  "selectors_and_keys": "match: 6/106, 34/134, 540/640 (0x34) and 31/131 (0x35 at event end), in the reference order",
+  "keep_form_operand": "match: 0x35 starts the scene its operand selects",
+  "reset_timing": "match: reset in the update that handled the 0x032"
+ },
+ "remaining": [
+  "Fault paths (null lookup, actor or model absence, reset with a scene active, nonzero context) stay with kuluu-next-f6s0.18.84.",
+  "Roster selector 744 renders zone file 83935 in Kuluu; the reference scene key is 844. Not reached in this scenario."
+ ]
+}

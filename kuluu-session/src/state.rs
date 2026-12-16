@@ -829,14 +829,15 @@ pub struct SessionState {
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
 
-    /// The map number whose model an event scene map (opcode 0x34) shows in
-    /// place of the current zone's. Cleared by 0x35, event end and zone change.
+    /// The map number whose model an event scene map (opcode 0x34 or 0x35)
+    /// shows in place of the current zone's. Cleared by a scene start of the
+    /// event's own zone, event end and zone change.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
 
     /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
-    /// place of its shell. Cleared with the scene map: by 0x34, 0x35, event
-    /// end and zone change.
+    /// place of its shell. Cleared with the scene map: by any 0x34 or 0x35
+    /// scene start, event end and zone change.
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
@@ -1578,13 +1579,13 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
-    /// 0x34: the event shows its own scene map in place of the zone. `map`
-    /// is the map number the operand reads: a zone id, or 744 for the roster
-    /// map (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// 0x34 or 0x35: the event shows its own scene map in place of the zone.
+    /// `map` is the map number the operand reads: a zone id, or 744 for the
+    /// roster map (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     SceneMapLoad {
         map: u16,
     },
-    /// 0x35: the zone map the event replaced comes back.
+    /// 0x34 or 0x35 selected the event's own zone: the zone map comes back.
     SceneMapRestore,
     /// 0x75 case 0: open the sub-area interior `sub_area`.
     SceneSubArea {

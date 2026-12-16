@@ -133,9 +133,7 @@ fn the_scene_is_the_inn_interior_of_the_present_day_town_and_the_zone_comes_back
         .filter(|cue| {
             matches!(
                 cue,
-                EventCue::SceneMapLoad { .. }
-                    | EventCue::SceneSubArea { .. }
-                    | EventCue::SceneMapRestore
+                EventCue::SceneMapLoad { .. } | EventCue::SceneSubArea { .. }
             )
         })
         .collect();
@@ -146,7 +144,7 @@ fn the_scene_is_the_inn_interior_of_the_present_day_town_and_the_zone_comes_back
             &EventCue::SceneSubArea {
                 sub_area: INN_SUB_AREA
             },
-            &EventCue::SceneMapRestore
+            &EventCue::SceneMapLoad { map: ZONE }
         ]
     );
 }
