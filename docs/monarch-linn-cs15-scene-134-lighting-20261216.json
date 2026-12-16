@@ -1,0 +1,57 @@
+{
+ "title": "Zone 31 !cs 15 scene 134 (Bahamut's hall): lighting inputs in each client, and the input that differs",
+ "bead": "kuluu-next-f6s0.18.89",
+ "recorded_by": "implement-ad37-w25",
+ "date": "2026-12-16",
+ "label": "Shared LSB server, character Shadecheck (account lease jwref1102). Reference pin xi-on-anything baseline profile, game 30261102_0, 15 FPS, control port 54310. Kuluu debug build of f993a91f3 (worktree implement-ad37-w25), default run-client.py launch. Both clients ran !zone 31 then !cs 15 and stepped 14 dialogue pages with Enter; the scene 134 hall shows from page 10 in each.",
+ "question": "Which lighting inputs does each client apply to scene 134, and which input makes the haze and tracery difference?",
+ "answer": "Both clients apply the same inputs: the scene DAT 134 weat/fine records at a held clock of 12:00, fog (255,255,255) over 0..104, landscape sun bytes (108,125,117) times 1.81 from straight above, and landscape ambient bytes (114,110,78). The zone 31 DAT does not take part. The input that differs is the scale of the terrain ambient term: Kuluu stores it as tint x byte/510, at most 0.5, so the hall walls get half the ambient that the reference sets (tint x byte/255, at most 1.0). The reference terrain value is inferred from the documented D3DRS_AMBIENT rule, not read during a terrain draw.",
+ "inputs": {
+  "clock": {
+   "reference": {"value": "held at 12:00 (override_ticks 2593800, sync flag off)", "source": "pair_state clock_hold section on the control port during the scene"},
+   "kuluu": {"value": "held at 12:00 by the cutscene (override_ticks 2592000, origin cutscene)", "source": "key-drive clock_hold query on pages 1-14"},
+   "note": "Event opcode 0x77 in cs 15 holds the hour at 12 and sets weather 0 (fine). Kuluu ffxi-event vm.rs OP_STOP_CLOCK and cutscene.rs drain_cutscene_clock carry it. The live Vana time was about 23:50 for both runs, so the held clock, not the live clock, picks the record."
+  },
+  "weather_type": {
+   "reference": {"value": "fine (server weather 14 thdr is stored, the event shows fine)", "source": "pair_state env section"},
+   "kuluu": {"value": "fine, weather 0", "source": "key-drive env query on pages 1-14"}
+  },
+  "record_source": {
+   "reference": {"value": "scene DAT 134 (ROM3/0/33) d_si/weat/fine, interpolated half way between the 06:00 and 18:00 keyframes", "source": "live xi.memory read of the environment object [0x1065DCBC]: keyframe +0x0C entity sun (193,221,171), +0x10 entity ambient (177,176,161), +0x2C landscape sun (108,125,117), +0x34 landscape ambient (114,110,78), fog (255,255,255), fog max 104, diffuse multiplier 1.81 at +0x24 and +0x44. Each equals the midpoint of the 06:00 and 18:00 DAT records."},
+   "kuluu": {"value": "scene DAT 134 weat/fine sampled at the held 12:00", "source": "kuluu-render weather.rs load_zone_weather reads effective_zone_file_id (snapshot.rs), which maps the 0x34 scene selector 34 to file 134; sample_zone_weather samples at the VanaClock hour"},
+   "zone_31_records": "ROM3/0/30 d_ba/weat holds outdoor records with dark blue-grey fog over about 300..720. Neither client uses them in the scene."
+  },
+  "fog": {
+   "reference": {"value": "colour (255,255,255), landscape and entity range 0..104, far clip 110", "source": "live keyframe words (80FFFFFF, 42D00000) and the DAT record"},
+   "kuluu": {"value": "colour fog_landscape (255,255,255), DistanceFog Linear 0..104 times draw_distance_scale times the clipping factor", "source": "weather.rs apply_zone_weather and zone_distance_fog; the scale factors were not read in this run"}
+  },
+  "directional_light": {
+   "reference": {"value": "one directional light, direction (0,1,0) in FFXI space (to light: up), colour (0.4235,0.4902,0.4588) times diffuse multiplier 1.81 = (0.767,0.887,0.830). The environment flag word at env-0x1C is 1, so the record branch of the light builder runs, not the fixed white branch.", "source": "live read: env+0x14C direction, env+0x16C colour, [env-0x1C] = 1, keyframe +0x44 = 1.81 (docs/scene-light-record-20261203.json for the layout)"},
+   "kuluu": {"value": "indoor record: direction from the landscape moon bytes (0,127,0), colour sun_land/255 times 1.81 = (0.767,0.887,0.830); no tint because G is above 0.8", "source": "ffxi-dat weather.rs parse_weather_record and diffuse_to_color; kuluu-render sun_moon.rs landscape_lighting indoor branch"},
+   "verdict": "same"
+  },
+  "ambient": {
+   "bytes": "(114,110,78), the 12:00 midpoint of 06:00 (120,113,92) and 18:00 (107,107,63)",
+   "reference": {"value": "D3DRS_AMBIENT = tint x byte/255 = (0.622,0.587,0.444), clamp 1.0", "source": "docs/particle-element-light-ambient-observations-20261212.json ambient rule (the area landscape ambient, tint (1.3917,1.3606,1.4529) when all channels are below 0.8). The live global 0x1065DBEC (D3DLIGHT8 ambient member) reads 0, as that document states. Not read during a terrain draw."},
+   "kuluu": {"value": "COLOR_BIAS x byte/510 = (0.313,0.293,0.222), clamp 0.5", "source": "ffxi-dat/src/weather.rs ambient_to_color, consumed by kuluu-render/src/sun_moon.rs landscape_lighting into FfxiLightingUniform.ambient, summed in kuluu-render/src/zone_ffxi.wesl scene_irradiance"},
+   "verdict": "differs by a factor of 2"
+  }
+ },
+ "pixel_check": {
+  "frames": "reference artifacts/zone31-cs15-scene-w16/cap p07_ref and p09_ref; Kuluu build/implement-ad37-w20/cap p10_kuluu and p11_kuluu (same scene; the fresh captures of this run show the same tone)",
+  "means": {
+   "p09_ref": {"wall": [125, 122, 114], "pillar": [133, 133, 123], "door": [176, 181, 166], "near_floor": [249, 249, 249]},
+   "p11_kuluu": {"wall": [93, 89, 81], "pillar": [89, 86, 81], "door": [143, 147, 126], "near_floor": [217, 231, 217]}
+  },
+  "prediction": "With the inputs above, a lit floor (N.L = 1) gets (1.08,1.18,1.05) x vertex colour in Kuluu and (1.39,1.47,1.27) in the reference, a ratio of 1.21..1.29: 217 x 1.29 saturates to 255, as the reference floor does. A wall lit mostly by ambient gets up to 2x in the reference; the measured wall ratio is 1.35..1.6 with the white fog added to both. The halved ambient also lets the green sun term set the Kuluu cast."
+ },
+ "door_tracery": {
+  "materials": "The en_gate01..05, en_hall1, en_hall1_w, en_post03 and si_post* submeshes of scene DAT 134 use blending words 0x0000, 0x2000 and 0x8000 only. No additive or emissive flag exists. The 0x8000 piller and kabe3 sheets are alpha-blend glow panes with vertex colour (235,235,255) or (255,255,255) and alpha 0..126; Kuluu draws them as AlphaMode::Blend (kuluu-render dat_mmb.rs submesh_alpha_mode). The tracery parts (sin_tile, tile, kabe2) are opaque with vertex colours up to 255.",
+  "verdict": "The tracery glow comes from vertex colour times lighting under MODULATE2X, so it follows the same ambient scale. It is not a material-class difference. The reference blend state of the 0x8000 panes was not read live."
+ },
+ "kuluu_owner": "ffxi-dat/src/weather.rs ambient_to_color (the byte/510 scale and 0.5 clamp), consumed by kuluu-render/src/sun_moon.rs landscape_lighting and kuluu-render/src/zone_ffxi.wesl scene_irradiance",
+ "open_checks": [
+  "Read D3DRS_AMBIENT during a terrain (zone block) draw in scene 134 with the drawlog build (/Volumes/Kuluu/src/xi-ref-fog, lease build:<clone>) to confirm the byte/255 scale for terrain; the vertex-colour scale of terrain draws decides whether /510 compensates elsewhere.",
+  "Read Kuluu draw_distance_scale and the clipping factor in the baseline launch; a value above 1 thins the fog."
+ ]
+}
