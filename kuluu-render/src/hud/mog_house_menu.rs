@@ -219,8 +219,9 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
             MogHouseMenuWindow,
             // The reference draws no compass or clock while this menu shows.
             crate::hud::item_screen::CoversCompassClock,
-            // The window stands on the chat log and follows its top edge.
-            HudPlace::at(HudRegion::AboveChat),
+            // The window stands on the chat log and follows its top edge. It
+            // comes first in the row, left of the Sow seeds? question.
+            HudPlace::at(HudRegion::AboveChat).order(-1),
             menu_list::frame(),
             GlobalZIndex(style::WINDOW_Z),
         ))
