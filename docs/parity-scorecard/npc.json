@@ -4165,16 +4165,6 @@
   },
   {
    "family": "npc",
-   "identity": "november",
-   "scenario": "Bastok Mines opening event (zone 234, GM startEvent(1)): time from the command to the start of the screen fade",
-   "status": "different",
-   "reason_class": "undecided",
-   "bead": "kuluu-next-f6s0.18.90",
-   "evidence": "docs/event-opening-fade-paired-implement-ad37-w24-20261216.json",
-   "reason": "Kuluu starts 9.13 s after the send, the reference 10.40 s; one pair, reference onset from frames."
-  },
-  {
-   "family": "npc",
    "scenario": "Bastok Mines opening event (zone 234, GM startEvent(1)): time from the command to the start of the screen fade",
    "status": "matched",
    "bead": "kuluu-next-f6s0.18.90",
