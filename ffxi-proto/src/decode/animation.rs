@@ -4,6 +4,9 @@ pub const NONE: u8 = 0;
 
 pub const ATTACK: u8 = 1;
 
+/// The server animation byte while a player is in an event (`ANIMATION_EVENT`).
+pub const EVENT: u8 = 4;
+
 pub const HEALING: u8 = 33;
 
 pub const SIT: u8 = 47;

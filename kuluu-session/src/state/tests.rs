@@ -3187,6 +3187,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::LogoutCountdown { .. } => (),
         AgentEvent::LogoutCountdownCancelled { .. } => (),
         AgentEvent::EventEnded { .. } => (),
+        AgentEvent::EventStatusReleased => (),
         AgentEvent::ActionStarted { .. } => (),
         AgentEvent::SelfCastStarted { .. } => (),
         AgentEvent::SelfCastProgress { .. } => (),
@@ -6753,4 +6754,54 @@ fn the_roe_state_clears_on_zone_change_and_disconnect() {
     });
     assert_eq!(state.roe, Default::default());
     assert_eq!(state.roe_active_log, None);
+}
+
+#[test]
+fn event_status_release_sets_status_zero() {
+    use ffxi_proto::decode::animation::{EVENT, NONE};
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::SelfServerStatus {
+        status: EVENT,
+        mount_id: 0,
+    });
+    assert_eq!(s.self_server_status, EVENT);
+    assert!(s.apply_event(&AgentEvent::EventStatusReleased));
+    assert_eq!(s.self_server_status, NONE);
+    assert!(s.event_status_released);
+}
+
+#[test]
+fn event_byte_after_release_keeps_status_zero_until_event_ends() {
+    use ffxi_proto::decode::animation::{ATTACK, EVENT, NONE};
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::SelfServerStatus {
+        status: EVENT,
+        mount_id: 0,
+    });
+    s.apply_event(&AgentEvent::EventStatusReleased);
+
+    // The 0x037 that follows the 0x052 still carries the event byte.
+    s.apply_event(&AgentEvent::SelfServerStatus {
+        status: EVENT,
+        mount_id: 0,
+    });
+    assert_eq!(s.self_server_status, NONE, "the event byte must not return");
+    assert!(s.event_status_released);
+
+    // The event ends, so the next event byte applies normally.
+    s.apply_event(&AgentEvent::EventEnded);
+    s.apply_event(&AgentEvent::SelfServerStatus {
+        status: EVENT,
+        mount_id: 0,
+    });
+    assert_eq!(s.self_server_status, EVENT);
+
+    // A different byte after a release also ends the hold.
+    s.apply_event(&AgentEvent::EventStatusReleased);
+    s.apply_event(&AgentEvent::SelfServerStatus {
+        status: ATTACK,
+        mount_id: 0,
+    });
+    assert_eq!(s.self_server_status, ATTACK);
+    assert!(!s.event_status_released);
 }

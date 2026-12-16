@@ -162,6 +162,7 @@ impl SessionState {
                 self.conquest_points = None;
                 self.clear_roe();
                 self.cs_mount_armed = false;
+                self.event_status_released = false;
                 self.clear_zone_scoped_interactions();
 
                 // Wide-scan is per-zone (server rebuilds it from the new zone's
@@ -216,6 +217,7 @@ impl SessionState {
                 self.conquest_points = None;
                 self.synthesis_result = None;
                 self.cs_mount_armed = false;
+                self.event_status_released = false;
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
                 self.storage_access = None;

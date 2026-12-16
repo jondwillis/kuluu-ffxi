@@ -26,5 +26,14 @@
  "kuluu_derivation_site": "Kuluu keeps status from AgentEvent::SelfServerStatus, sent from the 0x037 handler in kuluu-session/src/session/handlers/entity.rs (about line 191). A local reset belongs where s2c 0x052 mode 1 is handled for an active event: kuluu-session/src/session/event_transport.rs handle EVENTUCOFF arm (EVENT_RECV_PENDING, dialog.acknowledge_event()) and handle_eventucoff in kuluu-session/src/session/mod.rs, which would emit a status-0 update for the self actor (clear the SelfServerStatus event hold).",
  "open": "Whether the reference resets status to 0 on every 0x052 mode 1 ack, or only when an event is active, is not measured. The reference clears status 4 to 0 with no 0x037 change; later 0x037 packets with byte 04 did not return it to 4 within 15 s in run 1.",
  "evidence_paths": "build/implement-ad37-w23/ (poll1.jsonl, fast.jsonl, ref_s2c.json, ref_s2c2.json, k.log, move.txt, chars_before.txt), host JonathaMini8044.lan",
- "restore": "chars 7 and 8 restored by UPDATE to the saved zone, prevzone, position and rotation; verified by select"
+ "restore": "chars 7 and 8 restored by UPDATE to the saved zone, prevzone, position and rotation; verified by select",
+ "fix_check": {
+  "commit": "see git log on branch implement-ad37-w23 (fix after 07f1f36c0)",
+  "build": "target/release/kuluu, worktree implement-ad37-w23, shared server, char 21 Surveysixn (account sv6nat1114; jwnat1102 and svnat1111 were in use by other workers, so they were not launched)",
+  "design": "New AgentEvent::EventStatusReleased, sent from kuluu-session session/keepalive.rs when s2c 0x052 mode 1 arrives while dialog_session.active_end() is Some. SessionState.event_status_released latches it, sets self_server_status 0, and drops 0x037 status bytes equal to animation::EVENT (4) until EventEnded, EventStart, a zone change, or a different status byte.",
+  "result": "0x052 `5204 9500 01000000` ack at 08:54:19.05 UTC; status_presentation 4 until then, 0 at +0.30 s (poll 08:54:19.35 UTC) and 0 afterwards, with later 0x037 bytes still 04. Input numpad8, 6, 2 held 2 s each: position unchanged (569.312,-270.158,-0.093), input_mode menu.",
+  "harness_fields": "key-drive player.status is the raw last 0x037 receipt (stays 4 by design, a genuine receipt); player.status_presentation is the game status the reactor and renderer read (0 after the ack). The reference status compares to status_presentation.",
+  "gate": "The reset is gated on an active event. Open: whether the reference also resets on a mode-1 ack with no event active.",
+  "evidence_paths": "build/implement-ad37-w23/kfast2.jsonl, k4.log, move2.txt"
+ }
 }
