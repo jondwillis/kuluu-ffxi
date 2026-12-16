@@ -1,0 +1,25 @@
+{
+  "bead": "kuluu-next-f6s0.32.14",
+  "actor": "implement-ad37",
+  "date": "2026-12-15",
+  "host": "JonathaMini8044.lan",
+  "commit": "2ca6a87d3",
+  "build": "build/implement-ad37/fix1/kuluu (debug, native-window)",
+  "install": "build/game-installs/30261102_0",
+  "reference": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, frames artifacts/survey-e1c4-yp/)",
+  "frames": "artifacts/implement-ad37-lobby-20261215/",
+  "provider": "scripts/lobby_provider.py with scripts/lobby-provider/lobby-error.json (login path) and a copy of artifacts/survey-e1c4-yp/prov2.py with its fixture (select path), ports 54370-54373, account jwnat1102",
+  "cases": [
+    {"case": "login 331", "profile": "compact", "frames": ["k-A331-0-01-box.png", "k-A331-0-02-afterok.png"], "kuluu": "Error code: FFXI-3331 / The game's data has been updated. Please return to the PlayOnline FINAL FANTASY XI top page and download the latest version. / OK", "result": "match"},
+    {"case": "login 332", "profile": "compact", "frames": ["k-A332-0-01-box.png"], "kuluu": "Error code: FFXI-3332 / Could not connect to lobby server. Please check this title's news for announcements. / OK", "result": "match"},
+    {"case": "login 208", "profile": "compact", "frames": ["k-A208-0-01-box.png"], "kuluu": "Error code: FFXI-3208 / Unable to log on to world server. Server currently congested. / OK", "result": "match"},
+    {"case": "login 201", "profile": "compact", "frames": ["k-A201-0-01-box.png"], "kuluu": "Error code: FFXI-3201 / Same character is already logged in. Please wait a few minutes before trying to reconnect. / OK", "result": "match"},
+    {"case": "login 250 (unknown)", "profile": "compact", "frames": ["k-A250-0-01-box.png"], "kuluu": "Error code: FFXI-3250 / OK", "result": "match"},
+    {"case": "transport drop after 0x26", "profile": "compact", "frames": ["k-aF-01-box.png"], "kuluu": "Error code: FFXI-3101 / Transmission error with lobby server. / OK", "result": "match"},
+    {"case": "select 208, OK by Enter", "profile": "baseline", "frames": ["v-04-box.png", "v-05-afterok.png"], "kuluu": "FFXI-3208 box; after OK the title menu with Select Character highlighted", "result": "match"},
+    {"case": "select 332, twice", "profile": "baseline", "frames": ["v-332-1-box.png", "v-332-1-afterok.png", "v-332-2-box.png", "v-332-2-afterok.png"], "kuluu": "FFXI-3332 box both times; after OK the title menu with Select Character highlighted", "result": "match"},
+    {"case": "select 206", "profile": "baseline", "frames": ["v-206-box.png", "v-206-afterok.png"], "kuluu": "Error code: FFXI-3206 / Unable to log on to area server. Server currently congested. / OK; after OK the title menu", "result": "match"},
+    {"case": "select 305, 308", "profile": "compact", "frames": [], "kuluu": "Log shows RefusalNotice { path: Select, code: Some(305) }; no box frame captured", "result": "pending", "note": "The forwarded-select fixture answered 201 after the 206 handoff left a server session, as survey-e1c4-yp recorded. case.py timing chose the slot twice."}
+  ],
+  "fix_found": "Before 2ca6a87d3 the OK Enter of a select refusal also reached the title menu on its first frame and opened the roster."
+}

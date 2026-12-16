@@ -571,21 +571,19 @@
   {
    "family": "lobby",
    "scenario": "Lobby refusal at login (codes 331, 332, 208, 201): FFXI-3xxx code line and ROM sentence with a single OK",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows 'Login failed' with a diagnostic sentence and 'Back to login'. Information and wording differ.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json; reference docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp)",
+   "reason": "implement-ad37 2026-12-15 on 2ca6a87d3: 331, 332, 208, 201 each show the FFXI-3xxx code line, the reference's DAT sentence and one OK. Heading colour and chrome are within tolerance.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Lobby refusal at login with an unknown code (250): code line only",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows a diagnostic sentence, not the bare FFXI-3250 line.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json; reference docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp)",
+   "reason": "implement-ad37 2026-12-15 on 2ca6a87d3: code 250 shows only 'Error code: FFXI-3250' and OK, as the reference.",
    "identity": "november"
   },
   {
@@ -600,32 +598,39 @@
   },
   {
    "family": "lobby",
-   "scenario": "Lobby refusal at character select (208, 206, 305, 308): ROM sentence under the FFXI code line",
+   "scenario": "Lobby refusal at character select (208, 206): ROM sentence under the FFXI code line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.14",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json; reference docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp)",
+   "reason": "implement-ad37 2026-12-15 on 2ca6a87d3, baseline profile: 208 and 206 show the reference's code line, sentence and one OK.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby refusal at character select (305, 308): ROM sentence under the FFXI code line",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.14",
    "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
    "reason_class": "needs-fix",
-   "reason": "Code line matches; Kuluu prints the raw 'lobby select: server refused ...' sentence instead of the ROM text.",
+   "reason": "The 2ca6a87d3 build logs RefusalNotice Select code 305, but no box frame was captured: case.py chose the slot twice. Next check: case.py B305/B308 with one Enter per step.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Lobby refusal at character select code 332 shows the FFXI-3332 box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "One clean Kuluu run showed no box and stayed on the character list; repeat in re-trial.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json; reference docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp)",
+   "reason": "implement-ad37 2026-12-15 on 2ca6a87d3, baseline profile, run twice: FFXI-3332 'Could not connect to lobby server. / Please check this title's news for announcements.' and OK.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Lobby refusal at character select: OK returns to the title menu with Select Character highlighted",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.14",
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp, 248b3118); frames artifacts/survey-e1c4-yp/",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu returns to the character list instead of the title menu.",
+   "evidence": "docs/lobby-refusal-kuluu-check-20261215.json; reference docs/lobby-refusal-paired-observations-20261202.json (survey-e1c4-yp)",
+   "reason": "implement-ad37 2026-12-15 on 2ca6a87d3, baseline profile: after OK (Enter) on 208, 206 and 332 (twice), the title menu shows with Select Character highlighted.",
    "identity": "november"
   },
   {
