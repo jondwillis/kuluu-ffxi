@@ -25,13 +25,10 @@
 
 use bevy::prelude::*;
 
-use crate::scheduler_runtime::SchedulerStageEvent;
+use crate::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
 use crate::snapshot::EventLog;
 use ffxi_dat::scheduler::{Afterimage, StageKind};
 use kuluu_snapshot::ViewerEvent;
-
-/// Routine frames per second of the drive's duration and step.
-const DRIVE_FPS: f32 = 60.0;
 
 /// The reference renders, and so feeds the history back, at this rate.
 const REFERENCE_FEEDBACK_HZ: f32 = 30.0;
@@ -174,7 +171,7 @@ impl AfterimageBlend {
 /// Steps before it starts, so a drive's first visible step lands on the frame after its stage.
 fn advance_afterimage(time: Res<Time>, mut state: ResMut<AfterimageState>) {
     if state.is_driving() {
-        state.advance(time.delta_secs() * DRIVE_FPS);
+        state.advance(time.delta_secs() * ROUTINE_FPS);
     }
 }
 
