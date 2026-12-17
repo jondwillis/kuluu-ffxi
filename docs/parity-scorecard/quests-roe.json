@@ -93,7 +93,7 @@
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata\u2019s summary. Kuluu\u2019s Quests entry was dimmed in the paired journal trial."
+   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
   },
   {
    "family": "quests-roe",
@@ -160,7 +160,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "artifacts/parity-survey-61fc/g8/notes.md (rb1/m6.png) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
    "identity": "november",
-   "reason": "Timed record Vanquish Lizards 0/20 appears in the Current list with a bar and its detail shows the Limited-time Challenge tag. Reference frame m6.png is archived and unreadable; compared against the recorded text."
+   "reason": "Timed record Vanquish Lizards 0/20 appears in the Current list with a bar and its detail shows the Limited-time Challenge tag. Reference frame m6.png (readable 2026-12-17) shows the timed record Vanquish Undead 0/20 with a bar under the header 'Current 1/30'; Kuluu counts slot 63 in the header the same way."
   },
   {
    "family": "quests-roe",
