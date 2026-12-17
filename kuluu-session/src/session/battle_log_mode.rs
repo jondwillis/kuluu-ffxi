@@ -42,31 +42,58 @@
 //! the damage line under it is one log entry in mode 20, as own hits are.
 
 use crate::state::{ActorRelation, ChatChannel, ChatLine, EntityKind};
-use std::collections::HashSet;
 
-/// The ids of the party the player sits in, as the server's party table and
-/// member attributes name them. It tells a party member from an outsider when
-/// a battle line is classified.
+/// The ids of the party and alliance the player sits in, as the server's
+/// party table and member attributes name them. It tells a party member from
+/// an alliance member and from an outsider when a battle line is classified.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub(crate) struct PartyRoster(HashSet<u32>);
+pub(crate) struct PartyRoster {
+    /// Each member's party number in the alliance, when the group list gave one.
+    members: std::collections::HashMap<u32, Option<u8>>,
+    /// The player's own party number, once the player's group list entry arrived.
+    own_party: Option<u8>,
+}
 
 impl PartyRoster {
     /// Replaces the roster with the members of a new party table.
     pub(crate) fn replace(&mut self, ids: impl IntoIterator<Item = u32>) {
-        self.0 = ids.into_iter().collect();
+        self.members = ids.into_iter().map(|id| (id, None)).collect();
     }
 
+    /// Adds a member whose party number is not known.
     pub(crate) fn insert(&mut self, id: u32) {
-        self.0.insert(id);
+        self.members.entry(id).or_insert(None);
+    }
+
+    /// Records a member's party number from a group list entry. `is_self`
+    /// marks the player's own entry, which sets the party the others compare to.
+    pub(crate) fn set_party(&mut self, id: u32, party_no: u8, is_self: bool) {
+        let known = (party_no != ffxi_proto::decode::NO_PARTY).then_some(party_no);
+        self.members.insert(id, known);
+        if is_self {
+            self.own_party = known;
+        }
     }
 
     /// Forgets the party on a zone change or a new session.
     pub(crate) fn clear(&mut self) {
-        self.0.clear();
+        self.members.clear();
+        self.own_party = None;
     }
 
+    /// True for a member of the player's own party. A member whose party
+    /// number is unknown counts as party.
     fn contains(&self, id: u32) -> bool {
-        id != 0 && self.0.contains(&id)
+        id != 0
+            && self
+                .members
+                .get(&id)
+                .is_some_and(|no| no.is_none() || self.own_party.is_none() || *no == self.own_party)
+    }
+
+    /// True for a member of another party of the player's alliance.
+    fn is_ally(&self, id: u32) -> bool {
+        id != 0 && self.members.contains_key(&id) && !self.contains(id)
     }
 }
 
@@ -116,6 +143,10 @@ const MSG_READIES: u16 = 43;
 const MSG_UNABLE_TO_SEE: u16 = 5;
 /// "You cannot see <target>.", a weapon skill refused out of sight.
 const MSG_CANNOT_SEE: u16 = 217;
+/// "<caster> uses <skill>, but misses <target>."
+const MSG_SKILL_MISS: u16 = 188;
+/// "<caster> uses <skill>. <target> is <status>." and its sibling wordings.
+const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
 /// "<target>'s <skill> skill rises 0.N points."
@@ -187,6 +218,21 @@ const OWN_CAST_ON_MONSTER_MODE: u8 = 50;
 const OWN_READIES_MODE: u8 = 110;
 /// The player's own action refused because the target is out of sight.
 const OUT_OF_SIGHT_MODE: u8 = 122;
+/// The weapon-skill readies line of an NPC-class actor, and the effect line
+/// of an NPC-class skill (docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json).
+const NPC_STATUS_EFFECT_MODE: u8 = 112;
+/// Alliance member lines, observed from a party observer
+/// (docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json):
+/// the member's hits and casts, miss, starts-casting, the monster's readies,
+/// effect, skill miss, damage and miss against the member.
+const ALLY_HIT_MODE: u8 = 163;
+const ALLY_MISS_MODE: u8 = 164;
+const ALLY_STARTS_CASTING_MODE: u8 = 168;
+const ALLY_EFFECT_MODE: u8 = 174;
+const ALLY_READIES_MODE: u8 = 177;
+const ALLY_SKILL_MISS_MODE: u8 = 181;
+const ALLY_DAMAGE_TAKEN_MODE: u8 = 185;
+const ALLY_EVADE_MODE: u8 = 186;
 /// The player's own hits, and own spell and weapon-skill damage, on another.
 const OWN_HIT_MODE: u8 = 20;
 
@@ -208,15 +254,49 @@ impl From<Option<EntityKind>> for ActorKinds {
     }
 }
 
-/// The relation of a third-party hit or miss line, from the acting entity's
-/// kind. Pets, NPCs and entities of unknown kind have none, so their lines
-/// stay unclassified.
-fn third_party_relation(caster_kind: Option<EntityKind>) -> Option<ActorRelation> {
-    match caster_kind? {
-        EntityKind::Pc => Some(ActorRelation::OtherPc),
-        EntityKind::Mob => Some(ActorRelation::MonsterOnOther),
-        EntityKind::Npc | EntityKind::Pet | EntityKind::Other => None,
+/// The relation of a third-party hit or miss line from the kinds of its
+/// two sides. A character acting is [`ActorRelation::OtherPc`]. A character
+/// outside the party that a monster acts on is [`ActorRelation::MonsterOnOther`].
+/// When neither side is a character, the line is an NPC line. The session
+/// cannot tell the player's pet or a party member's pet from another pet, so
+/// pets count as NPCs. Entities of unknown kind have no relation.
+fn third_party_relation(kinds: ActorKinds) -> Option<ActorRelation> {
+    let non_pc = |kind| {
+        matches!(
+            kind,
+            EntityKind::Mob | EntityKind::Npc | EntityKind::Pet | EntityKind::Other
+        )
+    };
+    match (kinds.caster?, kinds.target) {
+        (EntityKind::Pc, _) => Some(ActorRelation::OtherPc),
+        (caster, Some(target)) if non_pc(caster) && non_pc(target) => Some(ActorRelation::Npc),
+        (EntityKind::Mob, _) => Some(ActorRelation::MonsterOnOther),
+        _ => None,
     }
+}
+
+/// The mode of a line that has an alliance member on one side, after the
+/// player and the party were ruled out.
+fn ally_mode(message_num: u16, caster_ally: bool) -> Option<u8> {
+    let damage = matches!(
+        message_num,
+        MSG_HIT
+            | MSG_CRITICAL_HIT
+            | MSG_SPELL_DAMAGE
+            | MSG_SKILL_DAMAGE
+            | MSG_SKILL_DAMAGE_SECONDARY
+    );
+    Some(match (message_num, caster_ally) {
+        (_, true) if damage => ALLY_HIT_MODE,
+        (MSG_MISS, true) => ALLY_MISS_MODE,
+        (MSG_STARTS_CASTING, true) => ALLY_STARTS_CASTING_MODE,
+        (_, false) if damage => ALLY_DAMAGE_TAKEN_MODE,
+        (MSG_MISS, false) => ALLY_EVADE_MODE,
+        (MSG_SKILL_MISS, false) => ALLY_SKILL_MISS_MODE,
+        (MSG_READIES, false) => ALLY_READIES_MODE,
+        (n, false) if MSG_STATUS_EFFECT.contains(&n) => ALLY_EFFECT_MODE,
+        _ => return None,
+    })
 }
 
 /// The mode of a line for `message_num` between `caster` and `target`, as the
@@ -258,9 +338,26 @@ pub(super) fn battle_log_mode(
             _ => {}
         }
     }
+    let unrelated =
+        !on_self && caster != self_id && !party.contains(caster) && !party.contains(target);
+    let caster_ally = party.is_ally(caster);
+    if unrelated && (caster_ally || party.is_ally(target)) {
+        if let Some(mode) = ally_mode(message_num, caster_ally) {
+            return Some(mode);
+        }
+    }
+    if unrelated && !caster_ally && !party.is_ally(target) {
+        let npc_sides = third_party_relation(kinds) == Some(ActorRelation::Npc);
+        if npc_sides && message_num == MSG_READIES {
+            return Some(OWN_READIES_MODE);
+        }
+        if npc_sides && MSG_STATUS_EFFECT.contains(&message_num) {
+            return Some(NPC_STATUS_EFFECT_MODE);
+        }
+    }
     if matches!(message_num, MSG_STARTS_CASTING | MSG_USES_ABILITY_ON) {
-        let observed_actor =
-            caster == self_id || (!party.contains(caster) && caster_kind == Some(EntityKind::Pc));
+        let observed_actor = caster == self_id
+            || (!party.contains(caster) && !caster_ally && caster_kind == Some(EntityKind::Pc));
         return observed_actor.then_some(if message_num == MSG_STARTS_CASTING {
             STARTS_CASTING_MODE
         } else {
@@ -323,14 +420,15 @@ pub(super) fn battle_log_mode(
         (MSG_MISS, false, false) if caster_in_party => 26,
         (MSG_MISS, false, false) if target_in_party => 33,
         (MSG_DEFEATS, false, false) if caster_in_party => 37,
-        (MSG_HIT | MSG_CRITICAL_HIT, false, false)
-            if third_party_relation(caster_kind).is_some() =>
+        (MSG_HIT | MSG_CRITICAL_HIT, false, false) if third_party_relation(kinds).is_some() => {
+            THIRD_PARTY_HIT_MODE
+        }
+        (MSG_SPELL_DAMAGE | MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, false, false)
+            if third_party_relation(kinds) == Some(ActorRelation::Npc) =>
         {
             THIRD_PARTY_HIT_MODE
         }
-        (MSG_MISS, false, false) if third_party_relation(caster_kind).is_some() => {
-            THIRD_PARTY_MISS_MODE
-        }
+        (MSG_MISS, false, false) if third_party_relation(kinds).is_some() => THIRD_PARTY_MISS_MODE,
         _ => return None,
     })
 }
@@ -352,7 +450,8 @@ pub(super) fn classify(
         return;
     };
     let relation = match log_mode {
-        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(kinds.caster),
+        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(kinds),
+        OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => Some(ActorRelation::Npc),
         STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
         _ => None,
     };
@@ -850,5 +949,111 @@ mod tests {
         classify(&mut lines, MSG_SKILL_DAMAGE, MOB, ME, ME, &party, None);
         join_own_damage_entry(&mut lines, MSG_SKILL_DAMAGE);
         assert_eq!(lines.len(), 2);
+    }
+
+    const FRIEND: u32 = 21;
+    const SOLDIER: u32 = 0x0100_4010;
+    const SPORE_MSG: u16 = 242;
+
+    fn kinds(caster: EntityKind, target: EntityKind) -> ActorKinds {
+        ActorKinds {
+            caster: Some(caster),
+            target: Some(target),
+        }
+    }
+
+    #[test]
+    fn alliance_members_take_the_ally_modes_and_party_members_keep_theirs() {
+        let mut party = PartyRoster::default();
+        party.set_party(ME, 0, true);
+        party.set_party(ALLY, 0, false);
+        party.set_party(FRIEND, 1, false);
+        let mode = |message, caster, target| {
+            battle_log_mode(
+                message,
+                caster,
+                target,
+                ME,
+                &party,
+                kinds(EntityKind::Pc, EntityKind::Mob),
+            )
+        };
+        assert_eq!(mode(MSG_HIT, FRIEND, MOB), Some(163));
+        assert_eq!(mode(MSG_SPELL_DAMAGE, FRIEND, MOB), Some(163));
+        assert_eq!(mode(MSG_MISS, FRIEND, MOB), Some(164));
+        assert_eq!(mode(MSG_STARTS_CASTING, FRIEND, MOB), Some(168));
+        assert_eq!(mode(MSG_READIES, MOB, FRIEND), Some(177));
+        assert_eq!(mode(SPORE_MSG, MOB, FRIEND), Some(174));
+        assert_eq!(mode(MSG_SKILL_MISS, MOB, FRIEND), Some(181));
+        assert_eq!(mode(MSG_MISS, MOB, FRIEND), Some(186));
+        assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, FRIEND), Some(185));
+        assert_eq!(mode(MSG_HIT, MOB, FRIEND), Some(185));
+        assert_eq!(
+            mode(MSG_HIT, ALLY, MOB),
+            Some(25),
+            "party wins over alliance"
+        );
+        assert_eq!(mode(MSG_HIT, MOB, ALLY), Some(32));
+    }
+
+    #[test]
+    fn npc_lines_take_the_observed_modes_and_relation() {
+        let party = PartyRoster::default();
+        let npc = kinds(EntityKind::Npc, EntityKind::Mob);
+        let mode = |message, caster, target, kinds| {
+            battle_log_mode(message, caster, target, ME, &party, kinds)
+        };
+        assert_eq!(mode(MSG_HIT, SOLDIER, MOB, npc), Some(40));
+        assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, SOLDIER, npc), Some(40));
+        assert_eq!(mode(MSG_MISS, SOLDIER, MOB, npc), Some(41));
+        assert_eq!(mode(MSG_READIES, MOB, SOLDIER, npc), Some(110));
+        assert_eq!(mode(SPORE_MSG, MOB, SOLDIER, npc), Some(112));
+        assert_eq!(
+            mode(MSG_READIES, MOB, SOLDIER, ActorKinds::default()),
+            None,
+            "unknown kinds"
+        );
+        let mut lines = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        classify(&mut lines, MSG_HIT, SOLDIER, MOB, ME, &party, npc);
+        assert_eq!(lines[0].relation, Some(ActorRelation::Npc));
+        let mut own = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        classify(&mut own, MSG_READIES, ME, MOB, ME, &party, None);
+        assert_eq!(own[0].relation, None, "own readies keep no relation");
+    }
+
+    #[test]
+    fn a_character_on_either_side_keeps_the_line_out_of_the_npc_class() {
+        let party = PartyRoster::default();
+        let relation = |caster, target| third_party_relation(kinds(caster, target));
+        assert_eq!(
+            relation(EntityKind::Mob, EntityKind::Pc),
+            Some(ActorRelation::MonsterOnOther)
+        );
+        assert_eq!(
+            relation(EntityKind::Pc, EntityKind::Mob),
+            Some(ActorRelation::OtherPc)
+        );
+        assert_eq!(
+            relation(EntityKind::Pet, EntityKind::Npc),
+            Some(ActorRelation::Npc)
+        );
+        assert_eq!(relation(EntityKind::Pet, EntityKind::Pc), None);
+        assert_eq!(
+            battle_log_mode(
+                MSG_READIES,
+                MOB,
+                ALLY,
+                ME,
+                &party,
+                kinds(EntityKind::Mob, EntityKind::Pc)
+            ),
+            None
+        );
     }
 }

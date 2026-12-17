@@ -33,6 +33,16 @@
 //! | 52, other PC | starts-casting by a character outside the party | Special actions started on/by others (C3) |
 //! | 65, own | the player's "uses <ability> on" line | Special action effects on/by you (B5) |
 //! | 65, other PC | ability use by a character outside the party | Special action effects on/by others (C2) |
+//! | 40, NPC | hit between entities unrelated to the player | Attacks by NPCs (B11) |
+//! | 41, NPC | miss between entities unrelated to the player | Missed attacks by NPCs (B12) |
+//! | 110, NPC | an NPC readies a skill | Special actions started on/by NPCs (B25) |
+//! | 112, NPC | the effect line of an NPC skill | Special action effects on/by NPCs (B10) |
+//! | 168, 177 | alliance member starts casting; monster readies at one | Special actions started on/by allies (B24) |
+//! | 174 | monster skill effect on an alliance member | Special action effects on/by allies (B18) |
+//! | 163 | alliance member hit or cast | Attacks by allies (B19) |
+//! | 164 | alliance member miss | Missed attacks by allies (B20) |
+//! | 181, 186 | monster misses an alliance member | Attacks evaded by allies (B21) |
+//! | 185 | monster damage on an alliance member | Damage taken by allies (B22) |
 //! | 210 | trust speech | Messages from alter egos (C17) |
 //!
 //! The mode 40 and 41 rows are the bits in implement-ec11-w6's notes on
@@ -40,9 +50,12 @@
 //! case reference_OFF/ON for others). The mode 52 and 65 rows are from
 //! docs/config-chat-filters-paired-observations-w78-20261203.json (own and
 //! other player's Provoke) and docs/config-chat-filters-foes-w99-20261203.json
-//! (starts-casting by another player). Not consumed: party, allies, foes, NPC
+//! (starts-casting by another player). Not consumed: party, foes,
 //! started and effect rows, lots and synthesis. Those rows have
-//! source-derived but unobserved selectors only.
+//! source-derived but unobserved selectors only. The NPC rows are from
+//! docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json
+//! and the allies rows from
+//! docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json.
 
 use bevy::prelude::*;
 use kuluu_snapshot::{ActorRelation, ChatChannel, ChatLine};
@@ -98,6 +111,16 @@ const fn battle_row_bit(log_mode: u8, relation: Option<ActorRelation>) -> Option
         (41, Some(ActorRelation::MonsterOnOther)) => RowBit::High(0),
         (31, None) => RowBit::Low(5),
         (52, None) => RowBit::Low(4),
+        (110, Some(ActorRelation::Npc)) => RowBit::Low(25),
+        (112, Some(ActorRelation::Npc)) => RowBit::Low(10),
+        (40, Some(ActorRelation::Npc)) => RowBit::Low(11),
+        (41, Some(ActorRelation::Npc)) => RowBit::Low(12),
+        (168 | 177, _) => RowBit::Low(24),
+        (174, _) => RowBit::Low(18),
+        (163, _) => RowBit::Low(19),
+        (164, _) => RowBit::Low(20),
+        (181 | 186, _) => RowBit::Low(21),
+        (185, _) => RowBit::Low(22),
         (52, Some(ActorRelation::OtherPc)) => RowBit::High(3),
         (65, None) => RowBit::Low(5),
         (65, Some(ActorRelation::OtherPc)) => RowBit::High(2),
@@ -248,5 +271,75 @@ mod tests {
             !policy(1 << 4).hides(&result),
             "row 12 hides only the start line"
         );
+    }
+
+    #[test]
+    fn each_npc_row_hides_only_npc_lines_of_its_mode() {
+        use ActorRelation::{MonsterOnOther, Npc, OtherPc};
+        // (mode, first word) of rows 44, 45, 42 and 43.
+        let rows = [(40, 1 << 11), (41, 1 << 12), (110, 1 << 25), (112, 1 << 10)];
+        for (mode, bit) in rows {
+            assert!(words(bit, 0).hides(&related(mode, Npc)), "mode {mode}");
+            assert!(
+                !words(!bit, !0).hides(&related(mode, Npc)),
+                "mode {mode} OFF"
+            );
+            for (other, _) in rows {
+                if other != mode {
+                    assert!(
+                        !words(bit, 0).hides(&related(other, Npc)),
+                        "{mode} hides {other}"
+                    );
+                }
+            }
+        }
+        // Rows 36-39 and 41 ON leave the NPC lines of the shared modes visible.
+        let others_rows = (1 << 28) | (1 << 29);
+        assert!(!words(others_rows, 0b11).hides(&related(40, Npc)));
+        assert!(!words(others_rows, 0b11).hides(&related(41, Npc)));
+        // Rows 42-45 leave the others' lines of those modes visible.
+        let npc_rows = (1 << 11) | (1 << 12) | (1 << 25) | (1 << 10);
+        for relation in [OtherPc, MonsterOnOther] {
+            assert!(!words(npc_rows, 0).hides(&related(40, relation)));
+            assert!(!words(npc_rows, 0).hides(&related(41, relation)));
+        }
+        assert!(!words(npc_rows, 0).hides(&line(Some(110))), "own readies");
+    }
+
+    #[test]
+    fn each_allies_row_hides_only_its_observed_modes() {
+        // (row bit, modes the row hides) of rows 24-29.
+        let rows: [(u32, &[u8]); 6] = [
+            (24, &[168, 177]),
+            (18, &[174]),
+            (19, &[163]),
+            (20, &[164]),
+            (21, &[181, 186]),
+            (22, &[185]),
+        ];
+        for (bit, modes) in rows {
+            for &mode in modes {
+                assert!(words(1 << bit, 0).hides(&line(Some(mode))), "mode {mode}");
+                assert!(
+                    !words(!(1 << bit), !0).hides(&line(Some(mode))),
+                    "{mode} OFF"
+                );
+            }
+            for (other, others) in rows {
+                if other != bit {
+                    for &mode in others {
+                        assert!(
+                            !words(1 << bit, 0).hides(&line(Some(mode))),
+                            "{bit} hides {mode}"
+                        );
+                    }
+                }
+            }
+        }
+        let party_modes = [25, 26, 33, 32, 51, 105, 107, 109];
+        let allies_on = (0b11111 << 18) | (1 << 24);
+        for mode in party_modes {
+            assert!(!words(allies_on, 0).hides(&line(Some(mode))), "{mode}");
+        }
     }
 }

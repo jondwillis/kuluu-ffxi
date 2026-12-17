@@ -231,7 +231,8 @@ pub use self_chat::*;
 // v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
 // v138: SceneSnapshot.play_time_synced_unix - the clock second of the s2c 0x00A PlayTime report.
 // v139: SceneSnapshot.blacklist and blacklist_reply - s2c 0x041 and 0x042.
-pub const PROTOCOL_VERSION: u32 = 139;
+// v140: ActorRelation::Npc - the NPC relation class of a battle line.
+pub const PROTOCOL_VERSION: u32 = 140;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1095,6 +1096,9 @@ pub enum ActorRelation {
     OtherPc,
     /// A monster acts on a character that is neither the player nor a party member.
     MonsterOnOther,
+    /// Neither side is the player, a party or alliance member, or a character:
+    /// the NPC rows of Config > Chat Filters govern the line.
+    Npc,
 }
 
 /// The Party > Member List answer as the window needs it.
@@ -5121,7 +5125,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 139;
+        const VERSION: u32 = 140;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

@@ -547,6 +547,8 @@ pub(super) fn decode_battle2_action(
                     tar_id = target_id,
                     category = cmd_no,
                     lines = lines.len(),
+                    caster_kind = ?entity_kind(actor_id, kind_cache),
+                    target_kind = ?entity_kind(target_id as u32, kind_cache),
                 );
                 battle_log_mode::classify(
                     &mut lines,
