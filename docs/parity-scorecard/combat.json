@@ -2239,7 +2239,7 @@
   },
   {
    "family": "combat",
-   "bead": "kuluu-next-f6s0.19.1",
+   "bead": "kuluu-next-f6s0.19.18",
    "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json; local server slot 0, build kuluu-d2e00680b, reference pin 4cb22de1 game 30261102_0, implement-ad37-w74 2026-12-17",
    "identity": "november",
    "scenario": "Dual wield: swing routine and engaged idle with a dagger in the Sub slot (WAR99/NIN49)",
