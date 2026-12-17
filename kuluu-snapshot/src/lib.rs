@@ -233,7 +233,8 @@ pub use self_chat::*;
 // v139: SceneSnapshot.blacklist and blacklist_reply - s2c 0x041 and 0x042.
 // v140: ActorRelation::Npc - the NPC relation class of a battle line.
 // v141: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
-pub const PROTOCOL_VERSION: u32 = 141;
+// v142: ViewerEvent::FollowUpSwings - the swings of a basic attack's 0x028 after the first.
+pub const PROTOCOL_VERSION: u32 = 142;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3937,6 +3938,17 @@ pub struct CombatPopupResult {
     pub skillchain: bool,
 }
 
+/// One result of a basic attack's 0x028 after the first. The fields hold the same bits as
+/// `ViewerEvent::ActionStarted` holds for the first result.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FollowUpSwing {
+    /// `(resolution, animation)`, as `ActionStarted.result`.
+    pub result: (u8, u16),
+    /// `(info, hit_distortion, knockback)`, as `ActionStarted.outcome`.
+    pub outcome: (u8, u8, u8),
+    pub value: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ViewerEvent {
     ZoneChanged {
@@ -4029,6 +4041,15 @@ pub enum ViewerEvent {
         /// Complete received first-result value; zero is present and absence is unknown.
         #[serde(default)]
         first_value: Option<u32>,
+    },
+
+    /// The results after the first of one basic-attack 0x028 on its primary target, in packet
+    /// order. The attacker plays one swing for each result, after the swing before it ends.
+    /// The event follows the `ActionStarted` of the same 0x028.
+    FollowUpSwings {
+        actor_id: u32,
+        target_id: u32,
+        swings: Vec<FollowUpSwing>,
     },
 
     /// Every target of one 0x028 whose result landed with a knockback level:
@@ -5212,7 +5233,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 141;
+        const VERSION: u32 = 142;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

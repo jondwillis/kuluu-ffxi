@@ -340,6 +340,7 @@ impl SessionState {
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
+            | AgentEvent::FollowUpSwings { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. } => false,

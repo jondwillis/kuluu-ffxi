@@ -35,6 +35,7 @@ pub mod additional_effect;
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
+pub mod follow_up_swing;
 mod job_change;
 pub use job_change::JobChangeEffectPlugin;
 #[cfg(test)]
@@ -6017,6 +6018,8 @@ pub fn dispatch_melee_action_started(
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    time: Res<Time>,
+    mut follow_ups: ResMut<follow_up_swing::FollowUpSwings>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -6088,14 +6091,23 @@ pub fn dispatch_melee_action_started(
                 })
             })
             .unwrap_or(*b"ati0");
-        let merged = [MELEE_VOICE_ROUTINE, swing];
+        // The voice routine starts once per round, with its first swing.
+        let merged: &[[u8; 4]] = if follow_ups.is_follow_up(event_index) {
+            &[swing]
+        } else {
+            &[MELEE_VOICE_ROUTINE, swing]
+        };
         let offhand_context = resolved_offhand_context(
             lookup.get(&swing).map(|routine| routine.name),
             q_look.get(actor_entity).ok().map(|look| &look.0),
             root.0.as_deref(),
             dll.as_ref().and_then(|dll| dll.0.as_deref()),
         );
-        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, &merged) else {
+        if let Some(swing_only) = ActiveScheduler::effects_only(&lookup, &swing) {
+            let swing_secs = swing_only.end_frame() as f32 / ROUTINE_FPS;
+            follow_ups.swing_armed(actor_id, time.elapsed_secs() + swing_secs);
+        }
+        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, merged) else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} merged-none swing={}",
                     actor_id,
                     fourcc(swing));
@@ -6891,12 +6903,18 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<ActionDatRoot>();
             app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
+            app.init_resource::<follow_up_swing::FollowUpSwings>();
             // The one-frame hand-off of an authored heading to the local walker. It is taken by
             // the client's movement dispatch whichever way that tick goes,
             // and reset with the other transient actor state when in-game entities despawn.
             app.init_resource::<crate::rotation_drives::SelfAuthoredHeading>();
             app.init_resource::<crate::ffxi_actor_render::SelfKnockback>();
             app.add_systems(Startup, load_global_effect_dir);
+            app.add_systems(
+                Update,
+                follow_up_swing::release_follow_up_swings
+                    .before(crate::ffxi_actor_render::dispatch_action_overlay),
+            );
             // Ordered ahead of the poll so a root change landing on the same frame as an
             // in-flight dll cannot have the poll's `remove_resource::<ActionMainDllTask>`
             // applied over the freshly spawned one (Bevy applies commands per system,

@@ -102,6 +102,13 @@ pub(super) fn handle(
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
+            if let Some((actor_id, target_id, swings)) = decode_battle2_follow_up_swings(sub.data) {
+                let _ = event_tx.send(AgentEvent::FollowUpSwings {
+                    actor_id,
+                    target_id,
+                    swings,
+                });
+            }
             if let Some((actor_id, hits)) = decode_battle2_knockbacks(sub.data) {
                 let _ = event_tx.send(AgentEvent::Knockbacks { actor_id, hits });
             }

@@ -2518,6 +2518,7 @@ impl SessionState {
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
+            | AgentEvent::FollowUpSwings { .. }
             | AgentEvent::AdditionalEffect(..)
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. }
@@ -3476,6 +3477,13 @@ pub enum AgentEvent {
     Knockbacks {
         actor_id: u32,
         hits: Vec<KnockbackHit>,
+    },
+
+    /// The results after the first of one basic-attack s2c 0x028 on its primary target.
+    FollowUpSwings {
+        actor_id: u32,
+        target_id: u32,
+        swings: Vec<kuluu_snapshot::FollowUpSwing>,
     },
 
     /// The first target's first result of one s2c 0x028 carried a non-zero add-effect kind.
