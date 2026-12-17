@@ -389,10 +389,7 @@ impl DialogSession {
             .map(|dat| dat.actors_with_event(event_id))
             .unwrap_or_default()
             .into_iter()
-            .map(|actor| {
-                (actor != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR)
-                    .then_some((actor & ACTOR_INDEX_MASK) as u16)
-            })
+            .map(participant_entity_index)
             .collect()
     }
 
@@ -2155,6 +2152,19 @@ fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     CutsceneActor::Entity {
         server_id: lookup.server_id().unwrap_or(event_entity),
     }
+}
+
+/// First block actor of the alias range. Ids from here up name the player or
+/// a party-style lookup, never a zone entity.
+const ACTOR_ALIAS_BASE: u32 = 0x7FFF_FFC0;
+
+/// The entity index the load gate waits on for a block actor, or `None` for an
+/// alias that has no zone entity. The reference resolves 0x7FFFFFF0 to the
+/// local player and the other ids in the range through party-style lookups
+/// (docs/event-participant-load-gate-static-research-20261207.json). No zone
+/// entity has indices 0x3F1 to 0x3F5, so waiting on them would never finish.
+fn participant_entity_index(actor: u32) -> Option<u16> {
+    (actor < ACTOR_ALIAS_BASE).then_some((actor & ACTOR_INDEX_MASK) as u16)
 }
 
 /// One [`CutsceneCue::EventParticipant`] for each actor whose DAT block lists
@@ -6082,6 +6092,22 @@ pub(crate) mod tests {
                 assert!(session.active_end().is_none());
             }
         }
+    }
+
+    /// Balga's Dais event 32000 lists the player alias and 0x7FFFFFF1..5 ahead
+    /// of the entrance NPCs. Only real entities are waited on.
+    #[test]
+    fn participant_load_skips_alias_actors() {
+        let actors = [
+            0x7FFF_FFF0,
+            0x7FFF_FFF1,
+            0x7FFF_FFF5,
+            0x7FFF_FFC0,
+            17_375_821,
+            17_375_848,
+        ];
+        let indices: Vec<Option<u16>> = actors.into_iter().map(participant_entity_index).collect();
+        assert_eq!(indices, [None, None, None, None, Some(589), Some(616)]);
     }
 
     #[test]

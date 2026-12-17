@@ -1,0 +1,21 @@
+{
+ "bead": ["kuluu-next-ucg3.20"],
+ "actor": "implement-3e9d-w2",
+ "date": "2026-12-17",
+ "method": "Live paired trial on a local lazy server (slot 0, --why inject). Both clients !zone 261, then !inject synthetic/reive-momentum-row-candidate-0x075.bin; cleanup with !inject synthetic/objective-clear-empty.bin. The stored reference frame artifacts/survey-67d9-p37/g1_ref.png is absent, so the reference was launched live.",
+ "identity": {
+  "kuluu": "target/debug/kuluu at 4d5fd60cf (sha256 prefix e794d769), run-client.py minimal-ui, 15 FPS",
+  "reference": "pin 4cb22de baseline, game 30261102_0, run-reference.py 15 FPS, identity november",
+  "characters": "Shadenative (Kuluu) and Shadecheck (reference), zone 261 Ceizak Battlegrounds at 431,178"
+ },
+ "frames": "artifacts/retrial-ucg3.20-w2/ (inj_ref.png, inj_kuluu.png, inj_crop.png top: reference, bottom: Kuluu; clr_* after the clear)",
+ "observations": {
+  "presence": "Both clients draw the row after the 0x075 injection and remove it after the clear packet.",
+  "label": "Both read 'Reive Momentum'. Reference italic, Kuluu upright (presentation).",
+  "colour": "Both fill the bar pink over a blue-grey track with olive end caps.",
+  "fill": "Pink fill about 40% of the bar on both.",
+  "placement": "Top left, name above the bar, starting at the left edge. Neither client had status icons in this state; the row sits in the same place on both, above where the buff icons draw."
+ },
+ "golden": "docs/trial-goldens/reive-momentum-row-0x075.json covers zone.id=zone_id only: neither side exposes a state path for the objective rows, so the row is scored from frames.",
+ "verdict": "matched"
+}

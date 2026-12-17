@@ -28,11 +28,10 @@
   {
    "family": "content",
    "scenario": "Battlefield: time-limit box in the HUD",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b25.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows only the status icons, no countdown box.",
+   "evidence": "Paired 2026-12-17 implement-3e9d-w3: Kuluu worktree branch implement-3e9d-w3 (fix 0fb6033e5), baseline menu profile, local --full server, Charming Trio via orb trade; Kuluu artifacts/implement-3e9d-w3/yxn4.117/c1_kuluu.png, c2_kuluu.png, c3_kuluu.png, x2_kuluu.png vs reference artifacts/implement-3e9d-w1/ucg3.4/r_c1_ref.png, r_c2_ref.png, r_x3_ref.png. Box 14:55 at ~5 s after entry vs reference 14:56; countdown 13:43 to 11:33 over 129 s wall clock (130 s shown), within 1 s; Level Restriction then Battlefield icon right of the box as the reference; box and icons cleared on leaving (GM leaveBattlefield, real Run away not driven).",
+   "reason": "Countdown box and status icons draw and clear as the reference.",
    "identity": "november"
   },
   {
@@ -63,12 +62,11 @@
   {
    "family": "content",
    "scenario": "Battlefield time-limit box after entry",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg6-1.png",
+   "evidence": "Paired 2026-12-17 implement-3e9d-w3: Kuluu worktree branch implement-3e9d-w3 (fix 0fb6033e5), baseline menu profile, local --full server, Charming Trio via orb trade; Kuluu artifacts/implement-3e9d-w3/yxn4.117/c1_kuluu.png, c2_kuluu.png, c3_kuluu.png, x2_kuluu.png vs reference artifacts/implement-3e9d-w1/ucg3.4/r_c1_ref.png, r_c2_ref.png, r_x3_ref.png. Box 14:55 at ~5 s after entry vs reference 14:56; countdown 13:43 to 11:33 over 129 s wall clock (130 s shown), within 1 s; Level Restriction then Battlefield icon right of the box as the reference; box and icons cleared on leaving (GM leaveBattlefield, real Run away not driven).",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the 15:00 countdown box at the upper left after entry; Kuluu draws none (known)."
+   "reason": "Countdown box and status icons draw and clear as the reference."
   },
   {
    "family": "content",
@@ -1498,11 +1496,10 @@
   {
    "family": "content",
    "scenario": "Reive Momentum gauge after a 0x075 progress row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); re-trial docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a pink Reive Momentum progress row after the 0x075 row (generic objective row; the client has no Reive-specific gauge); Kuluu draws nothing. Kuluu lacks the 0x075 row renderer: owner kuluu-next-ucg3.20. Re-trial survey-67d9-p37 2026-12-05 at 3dab2887 unchanged.",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); re-trial docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887); paired re-trial docs/reive-momentum-row-paired-check-w2-20261217.json; artifacts/retrial-ucg3.20-w2/ (implement-3e9d-w2 2026-12-17, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 4d5fd60cf)",
+   "reason": "Both clients draw a pink 'Reive Momentum' progress row at the top left after the 0x075 row, same label, colour, fill and placement, and remove it on the clear packet. Name italic in the reference, upright in Kuluu (presentation). Renderer landed in 277158f91.",
    "identity": "november"
   },
   {
