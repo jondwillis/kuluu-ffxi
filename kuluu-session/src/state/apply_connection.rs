@@ -682,6 +682,8 @@ impl SessionState {
                 mentor,
                 anonymous,
                 away,
+                gm_level,
+                gm_icon,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -745,6 +747,20 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.away) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.away = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = gm_level {
+                        if existing.char_flags.as_ref().map(|f| f.gm_level) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.gm_level = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = gm_icon {
+                        if existing.char_flags.as_ref().map(|f| f.gm_icon) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.gm_icon = *n;
                             changed = true;
                         }
                     }

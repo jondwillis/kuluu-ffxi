@@ -52,6 +52,12 @@ pub struct CharStatus {
     pub anonymous: bool,
     /// Bit 7 of the same word, carried while `/away` was on.
     pub away: bool,
+    /// Self visible GM level, `Flags0.GmLevel` (bits 29..31 of the word at
+    /// body 0x24, char_status.cpp). Self never receives its own 0x0D, so this
+    /// is the only channel for the own plate's GM colour and badge.
+    pub gm_level: u8,
+    /// `Flags1.GmIconFlag` (bit 31 of the word at body 0x28): hides the GM badge.
+    pub gm_icon: bool,
 }
 
 impl CharStatus {
@@ -66,6 +72,10 @@ impl CharStatus {
     pub(crate) const HPP_MASK: u32 = 0xFF;
     pub(crate) const ANONYMOUS_BIT: u32 = 1 << 5;
     pub(crate) const AWAY_BIT: u32 = 1 << 7;
+    pub(crate) const GM_LEVEL_SHIFT: u32 = 29;
+    pub(crate) const GM_LEVEL_MASK: u32 = 0x7;
+    pub(crate) const FLAGS1_OFFSET: usize = 0x28;
+    pub(crate) const GM_ICON_BIT: u32 = 1 << 31;
     pub(crate) const SPEED_OFFSET: usize = 0x28;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
@@ -126,6 +136,8 @@ impl CharStatus {
             mentor: body[Self::FLAGS3_OFFSET] & Self::MENTOR_BIT != 0,
             anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
             away: flags0 & Self::AWAY_BIT != 0,
+            gm_level: ((flags0 >> Self::GM_LEVEL_SHIFT) & Self::GM_LEVEL_MASK) as u8,
+            gm_icon: rd(Self::FLAGS1_OFFSET) & Self::GM_ICON_BIT != 0,
         })
     }
 
@@ -770,6 +782,8 @@ mod char_status_tests {
                 mentor: false,
                 anonymous: false,
                 away: false,
+                gm_level: 0,
+                gm_icon: false,
             }
             .seconds_until_homepoint()
         };
@@ -1044,5 +1058,18 @@ mod coherent_job_context_tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn char_status_decodes_the_self_gm_level_and_icon_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN + 0x40];
+        let status = CharStatus::decode(&body).unwrap();
+        assert_eq!((status.gm_level, status.gm_icon), (0, false));
+        body[CharStatus::FLAGS0_OFFSET + 3] = 7 << 5;
+        body[CharStatus::FLAGS1_OFFSET + 3] = 0x80;
+        let status = CharStatus::decode(&body).unwrap();
+        assert_eq!((status.gm_level, status.gm_icon), (7, true));
+        assert_eq!(status.allegiance, 0);
+        assert_eq!(status.hpp, 0);
     }
 }

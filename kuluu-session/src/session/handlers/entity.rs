@@ -65,6 +65,8 @@ pub(super) fn handle(
                             mentor: None,
                             anonymous: None,
                             away: None,
+                            gm_level: None,
+                            gm_icon: None,
                         });
                     }
                 }
@@ -190,6 +192,8 @@ pub(super) fn handle(
                         mentor: Some(cs.mentor),
                         anonymous: Some(cs.anonymous),
                         away: Some(cs.away),
+                        gm_level: Some(cs.gm_level),
+                        gm_icon: Some(cs.gm_icon),
                     });
                 }
             }
@@ -325,6 +329,8 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             mentor: None,
             anonymous: None,
             away: None,
+            gm_level: None,
+            gm_icon: None,
         });
     }
 }

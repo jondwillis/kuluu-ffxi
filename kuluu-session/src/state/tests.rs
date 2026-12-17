@@ -1409,6 +1409,8 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1434,6 +1436,8 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1463,6 +1467,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1480,6 +1486,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             mentor: None,
             anonymous: None,
             away: None,
+            gm_level: None,
+            gm_icon: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1495,6 +1503,8 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
@@ -1523,6 +1533,8 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         mentor: None,
         anonymous: Some(anonymous),
         away: Some(away),
+        gm_level: None,
+        gm_icon: None,
     };
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1554,6 +1566,8 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     };
 
     assert!(s.apply_event(&patch(true)));
@@ -1629,6 +1643,8 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         mentor: None,
         anonymous: None,
         away: None,
+        gm_level: None,
+        gm_icon: None,
     });
     assert!(s.entities.is_empty());
 }

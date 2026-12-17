@@ -2905,6 +2905,13 @@ pub enum AgentEvent {
         /// player's own nameplate.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         away: Option<bool>,
+        /// Self visible GM level out of 0x037 `Flags0.GmLevel`; it selects the
+        /// GM colour and badge on the player's own nameplate.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        gm_level: Option<u8>,
+        /// Self GM-badge-hidden flag out of 0x037 `Flags1.GmIconFlag`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        gm_icon: Option<bool>,
     },
     ChatLine {
         line: ChatLine,
