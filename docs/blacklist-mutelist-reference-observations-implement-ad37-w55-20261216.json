@@ -1,0 +1,142 @@
+{
+ "schema": "kuluu.reference-observations/1",
+ "date": "2026-12-16",
+ "actor": "implement-ad37-w55",
+ "bead": "kuluu-next-1yjl.7",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "profile": "run-reference.py --reference-profile baseline --accept-agreement --timing, 1280x720",
+  "manifests": [
+   "reference/xi-on-anything/build/milestone-evidence/launches/baseline-qhdtdb7j/runtime/reference-profile.json",
+   "reference/xi-on-anything/build/milestone-evidence/launches/baseline-xe9feook/runtime/reference-profile.json"
+  ],
+  "host": "JonathaMini8044",
+  "server": "xi-trial (local LSB)",
+  "accounts": "jwref1102 char Shadecheck (blocker, control port 54310); jwnat1102 char Shadenative (peer, also a reference, control port 54311). Both in Rabao (247) at one spot after !bring.",
+  "frames": "artifacts/implement-ad37-w55/ (published with scripts/artifact_store.py publish implement-ad37-w55); local copies build/implement-ad37-w55/frames/",
+  "packet_method": "scripts/reference_packet_tap.py: c2s (packet_out, plain buffer) and s2c (packet_in) with --payload, one direction at a time."
+ },
+ "fixture": {
+  "start": "Blacklist of Shadecheck empty (window shows 'No entries in blacklist.').",
+  "end": "Blacklist empty: verified by the Blacklist window and by the s2c 0x041 list after zone-in (entry slots all zero, entry count 0). Shadecheck self-add test entry removed. Mute state untouched. No database edits.",
+  "friction_note": "Peer was first moved with '!pos 3 117.5 8 247'. That put it out of Say range of the blocker (the client state axes are swapped). Use '!bring <peer>' from the blocker."
+ },
+ "window": {
+  "menu_names": ["blklist (list)", "blkmain (side menu)"],
+  "empty": {
+   "frame": "01-blacklist-empty.png, 02-empty-enter.png",
+   "layout": "Title bar at top-left reads 'Blacklist'; the Help area to its right is blank. A dark-blue panel at the top-left holds one pink line 'No entries in blacklist.' There is no cursor row. No Options box.",
+   "keys": "Enter, Up and Down do nothing (menu stays blklist). Escape closes to the world (menu empty)."
+  },
+  "one_entry": {
+   "frame": "04-one-entry.png",
+   "layout": "Same panel; the first row is the name 'Shadenative' on a highlighted (cursor) bar, italic small text. Help text stays blank while on the list.",
+   "enter": "Enter opens side menu blkmain (frame 05-side-menu.png): the Help area reads 'Delete from blacklist.'; an 'Options' box at the top-right holds one row 'Delete' (highlighted); the list panel dims.",
+   "escape_from_side_menu": "Returns to blklist (06-side-escape.png), list unchanged.",
+   "delete": "Enter on Delete removes the entry at once. No confirmation prompt. No chat line. The menu returns to blklist now showing 'No entries in blacklist.' (07-after-delete-enter.png). Escape then closes to the world."
+  },
+  "open_packets": "Opening and closing the window sends no c2s packet other than the 0x015 position stream. The list is held client-side."
+ },
+ "commands": {
+  "/blacklist, /blist (no argument)": "Opens window blklist, no chat line.",
+  "/blist add <name>": "Sends c2s 0x03D (add). Server replies s2c 0x042. Log line, mode 121: 'Added to blacklist.' on success; 'Failed to add to blacklist.' on failure (unknown name, name already listed). The window does not open. Words after the first name are ignored. Adding oneself succeeds on this server.",
+  "/blist delete <name>": "Sends c2s 0x03D (delete). Reply s2c 0x042. Mode 121: 'Removed from blacklist.' on success; 'Failed to remove from blacklist.' for a name not in the list.",
+  "/blist del <name>": "Not an alias: it printed nothing and sent no list change (second 'del' call with the entry already gone). Treat only 'delete' as the verb.",
+  "/blist add and /blist delete with no name": "Open the Blacklist window like the bare command.",
+  "/blist <unknown word>": "Opens the Blacklist window.",
+  "while a menu or window is open": "'/blist add' and '/blist delete' with a name were not tried with a window open. Bare forms printed mode 123 'You must close the currently open window to use that command.' when the window was already open (sent while blklist was open).",
+  "/mutelist add <name>": "Opens menu scresult. Mode 121 'Search result: 0 people found in all known areas.' The peer's Say, Tell and Shout stayed visible afterward. It does not mute. '/mutelist delete <name>' does the same (opens scresult, same line).",
+  "/tell <name> by a player on your blacklist": "Mode 123 'That command cannot be used on players on your blacklist.' The line is client-side: no list change and no peer output. '/t <name>' does the same.",
+  "/pcmd add <name> to a listed player": "Printed nothing in the log. Peer not checked. Unobserved beyond that."
+ },
+ "chat_effect": {
+  "method": "Peer sends from its own client; the blocker's chat_log and frame are read. Control: with the blacklist empty and the peer in range, the same lines appear.",
+  "blacklisted": {
+   "say": "hidden (no log line)",
+   "tell": "hidden (no log line); the peer's own client shows its '>>Shadecheck : ...' echo and no error",
+   "shout": "hidden",
+   "yell": "hidden (yell sent from the peer's client, no line on the blocker)",
+   "evidence": "frames 09-blocked-say-tell.png, 13-blocked-all.png"
+  },
+  "after_delete": {
+   "say": "shown: 'Shadenative : un say three' (mode 9)",
+   "tell": "shown: 'Shadenative>> un tell three' (mode 12)",
+   "shout": "shown: 'Shadenative : un shout three' (mode 10)",
+   "evidence": "14-unblocked.png"
+  },
+  "note_on_chat_log": "chat_log texts lose their first character ('hadenative: ...'); the drawn log shows 'Shadenative : ...'. Modes: say 9, tell 12, shout 10 on the receiver; 121 for list replies; 123 for command refusals.",
+  "no_log_line_when_hidden": true
+ },
+ "mutelist": {
+  "frames": "10-mutelist-add.png, 11-say-after-mutelist.png",
+  "reference": "'/mutelist add Shadenative' opens Search Results (scresult) with 'Search result: 0 people found in all known areas.' The peer's Tell was shown afterward. Say was not in range for that trial, so say suppression under mutelist is confirmed only by the later range control (see unobserved); Shout after it was shown.",
+  "conclusion": "The argument form does not mute. The LSB assist mute list is a separate mentor feature (see Bead notes) and was not staged."
+ },
+ "packets": {
+  "provenance": "Observed bytes on the reference UDP stream through the addon packet tap on pin 4cb22de, 2026-12-16. Layouts are interoperability contracts, not code.",
+  "header": "Every packet starts with u16 little-endian: bits 0-8 packet id, bits 9-15 size in 4-byte words. A u16 sync counter follows at offset 2.",
+  "c2s_0x03D_blacklist_edit": {
+   "size": 28,
+   "layout": [
+    "0 u16 header (id 0x03D, size 7 words)",
+    "2 u16 sync (client counter)",
+    "4 u32 target account id (0 on add; the listed id on delete)",
+    "8 char[16] name, NUL padded",
+    "24 u8 operation: 0 add, 1 delete",
+    "25 3 bytes zero"
+   ],
+   "add_example_hex": "3d0ec2000000000053686164656e6174697665000000000000000000",
+   "delete_example_hex": "3d0e0401ed03000053686164656e6174697665000000000001000000",
+   "note": "Add sent id 0. Delete from the window sent 0x000003ED (1005), the account id of the peer (char id 8), taken from the 0x042 reply. '/blist delete <name>' is the same packet type with the same name."
+  },
+  "s2c_0x042_blacklist_result": {
+   "size": 28,
+   "layout": [
+    "0 u16 header (id 0x042, size 7 words)",
+    "2 u16 sync",
+    "4 u32 account id of the target (0 on failure)",
+    "8 char[16] name (blank on failure)",
+    "24 u8 result: 0 add ok, 1 delete ok, 2 failure",
+    "25 3 bytes zero"
+   ],
+   "examples_hex": {
+    "add_ok": "420e2901ed03000053686164656e6174697665000000000000000000",
+    "delete_ok": "420e3c01ed03000053686164656e6174697665000000000001000000",
+    "add_failed": "420e6801000000000000000000000000000000000000000002000000",
+    "delete_failed": "420e7301000000000000000000000000000000000000000002000000"
+   },
+   "client_use": "The result byte drives the mode-121 line: 0 'Added to blacklist.', 1 'Removed from blacklist.', 2 'Failed to add to blacklist.' or 'Failed to remove from blacklist.' by the pending operation."
+  },
+  "s2c_0x041_blacklist_list": {
+   "size": 248,
+   "sent": "On every zone-in, after the 0x00A zone packet (3 of 3 zone-ins).",
+   "layout": [
+    "0 u16 header (id 0x041, size 62 words)",
+    "2 u16 sync",
+    "4 12 entries of 20 bytes: u32 char id, char[16] name",
+    "244 tail: 4 bytes. Byte 245 was 1 with one entry and 0 with none. Byte 244 read 2 then 3 on separate sends (meaning unknown)."
+   ],
+   "one_entry_example_hex": "417c0b000800000053686164656e6174697665" ,
+   "note": "The entry id here was the char id (8), where 0x042 and c2s 0x03D carry the account id 1005. The two ids differ; keep both fields as received. Slots past the count are zero. Capacity of 12 slots is from the packet size, not from filling the list."
+  },
+  "not_seen": "No c2s request for the list at window open. The Search (/mutelist, /recruitlist) request rides the TCP search channel and was not tapped here (see the 2026-11-20 TCP record in the Bead notes)."
+ },
+ "differences_from_kuluu": [
+  {"row": "slash-commands /blacklist, /blist no argument", "kuluu": "At 860602508 Kuluu printed 'not supported yet' or opened nothing; blklist window absent.", "reason_class": "needs-fix"},
+  {"row": "communication Blacklist: /blist add hides say and tell", "kuluu": "Not supported.", "reason_class": "needs-fix"},
+  {"row": "communication /mutelist add <name> opens Search Results, does not mute", "kuluu": "At 860602508 /mutelist opens the empty Search Results. The argument is not parsed; confirm it still opens scresult and does not mute.", "reason_class": "needs-fix"},
+  {"row": "chat Mute list: blacklist add and remove, and suppression of the peer's Say", "kuluu": "Not supported.", "reason_class": "needs-fix"}
+ ],
+ "unobserved": [
+  "Blacklist behavior on a character that logs in with a populated list beyond the 0x041 packet bytes (login, not zone-in).",
+  "Sorting of several entries, a full list (12 entries) and the refusal on a 13th add.",
+  "Add of an offline player name.",
+  "'/blist add' with a name while a window is open.",
+  "Party, linkshell, Search or trade interaction with a blacklisted player; '/pcmd add' printed nothing.",
+  "Tell reply with the peer hidden for the peer's own client (the peer saw its echo only).",
+  "Tail byte meanings in 0x041.",
+  "Mutelist: the peer's Say in range after '/mutelist add' (blacklist was empty). The Say control in range later showed lines normally with an empty list, so the argument form is expected not to mute, but a say sent exactly after '/mutelist add' in range was not captured."
+ ]
+}
