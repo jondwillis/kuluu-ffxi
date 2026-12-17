@@ -242,7 +242,7 @@
    "family": "quests-roe",
    "scenario": "Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
    "status": "different",
-   "bead": "kuluu-next-f6s0.21.9",
+   "bead": "kuluu-next-f6s0.21.11",
    "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
    "identity": "november",
    "reason_class": "needs-fix",
