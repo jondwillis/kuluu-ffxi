@@ -426,9 +426,9 @@
    "scenario": "Spell casting animation and aura: white magic (Cure)",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.4",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png",
+   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure.png, artifacts/survey-485f/w50/pairs/E_cure_osc.png",
    "identity": "november",
-   "reason": "Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4).",
+   "reason": "Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Re-trial requested by the earlier row. Cure bubbles orbit at a smaller radius near hand height with small dim sparkles; the reference arcs wide and rises above the head with large stars. The violet haze is faint grey in Kuluu. Earlier: matched (kuluu-next-ptu4).",
    "reason_class": "needs-fix"
   },
   {
@@ -1115,9 +1115,9 @@
    "scenario": "Spell effect particles: Cure bubble path under sine oscillation (kr10 ops 0x29 to 0x2B)",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.4",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure_osc.png, artifacts/survey-485f/w50/pairs/E_cure2.png",
+   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W2_cure_kr10; docs/effects-particle-paired-observations-20261202.json cases.D_sine_oscillation_0x29_0x2B_cure_kr10; artifacts/survey-485f/w50/pairs/E_cure_osc.png, artifacts/survey-485f/w50/pairs/E_cure2.png",
    "reason_class": "needs-fix",
-   "reason": "Reference bubbles travel wide arcs around the player and rise above head height. Kuluu bubbles orbit tighter near hand height and leave a narrow vertical trail. Cure II orb start shows the same difference.",
+   "reason": "Re-checked after the sway fix (d34785419): Kuluu bubbles and small sparkles stay above the right shoulder; the reference arcs around the body from hand height with large stars. Reference bubbles travel wide arcs around the player and rise above head height. Kuluu bubbles orbit tighter near hand height and leave a narrow vertical trail. Cure II orb start shows the same difference.",
    "identity": "november"
   },
   {
@@ -2324,12 +2324,11 @@
   {
    "family": "world-render",
    "scenario": "La Theine wata spray: reference runs two generator nodes per wata id (wta2/3/4: 16 live particles each), Kuluu one (8 each); wta6 matches (census harness)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.4",
-   "evidence": "docs/effects-particle-census-paired-observations-20261203-w42.json (survey-4ce9-w42, effects-particle, pin 4cb22de, game 30261102_0, baseline, xi-trial); census commands scripts/reference_particle_census.py and agent particle_census; static cause in docs/effects-la-theine-spray-paired-observations-20261203-w36.json",
+   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W1_wata_census; reference counts docs/effects-particle-paired-observations-survey-131d-w6-20261205.json block_L_dwfc.4.4",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The zone DAT lists effe/wata twice in ROM/0/115.DAT. The reference runs both copies (2 nodes, 16 particles); Kuluu drops the exact duplicate (1 instance, 8 particles). Spray density is half. Same rule as the duplicated-directory gap; no remaster rationale."
+   "reason": "Kuluu commit d34785419 runs both La Theine wata copies: wta2/3/4 two nodes and 16 live particles each, wta6 16-17, against reference 16. Earlier: different (Kuluu 8)."
   },
   {
    "family": "world-render",
@@ -18305,19 +18304,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 368) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }

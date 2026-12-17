@@ -1,0 +1,28 @@
+{
+ "label": "kuluu-next-dwfc.4.4 Kuluu census check after the byte-exact zone generator dedup",
+ "actor": "implement-ad37-w75",
+ "date": "2026-12-17",
+ "setup": "Kuluu only, local slot 0 (--why time, --zones 102), Surveynat GM 5 as WHM99/RDM, Kuluu commit d34785419 (target/debug/kuluu of branch implement-ad37-w75), baseline menu profile, minimal-ui graphics, game 30261102_0. Reference half: stored counts.",
+ "reference": [
+  "docs/effects-particle-paired-observations-survey-131d-w6-20261205.json block_L_dwfc.4.4: wta2/wta3/wta4 reference 16 each, wta6 reference 16, reference 2 instances per generator",
+  "docs/lock-bundle-8nbt-paired-observations-implement-ad37-w66-20261217.json legs.T1: reference 16 per wata id, Kuluu 8"
+ ],
+ "legs": {
+  "W1_wata_census": {
+   "scene": "La Theine !pos 379.45 51.86 294.24 102, Vana 15:34, key-drive particle_census id wata, six samples 3 s apart after 8 s settle",
+   "kuluu": {"wta2": {"instances": 2, "emitting": 2, "live": [16, 16, 16, 16, 16, 16]},
+             "wta3": {"instances": 2, "emitting": 2, "live": [16, 16, 16, 16, 16, 16]},
+             "wta4": {"instances": 2, "emitting": 2, "live": [16, 16, 16, 16, 16, 16]},
+             "wta6": {"instances": 1, "emitting": 1, "live": [9, 13, 16, 17, 16, 17]},
+             "other_wata_ids": "instances 2 (wat1..wat8, wta1, wta5, wtb1..wtb9, wtc1..wtc3), none emitting at this pose"},
+   "verdict": "matched: wta2/3/4 run two nodes with 16 live particles each, as the reference; wta6 steady 16-17 against reference 16"
+  },
+  "W2_cure_kr10": {
+   "scene": "La Theine !pos 395 41 272 102, camera pitch 0.25 yaw -1.5708, /ma \"Cure\" <me>, 50 frames at 0.15 s (same script shape as artifacts/survey-485f/w50 run_k_spells.py)",
+   "kuluu_frames": "build/implement-ad37-w75/E_cure (git-ignored), sheet build/implement-ad37-w75/cure_sheet.png",
+   "reference_frames": "artifacts/survey-485f/w50/ref/E_cure",
+   "observation": "Kuluu bubbles and sparkles now stay above the right shoulder at head height with a few small sparkles; the reference arcs from hand height around the body with a dense trail of large blue-white stars. The stored reference camera is closer than Kuluu's, so radius is compared against body width.",
+   "verdict": "different / needs-fix: the sway formula landed, but the path still does not circle the body at hand height and the sparkles stay small"
+  }
+ }
+}
