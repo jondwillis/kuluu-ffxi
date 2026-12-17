@@ -129,6 +129,7 @@ fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
             // The reference hides the Commands window under these lists.
             retain_root_backdrop: false,
             counter: None,
+            underlined_row: None,
         },
     }
 }

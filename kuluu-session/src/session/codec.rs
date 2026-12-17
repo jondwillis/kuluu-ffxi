@@ -1527,6 +1527,18 @@ pub(crate) fn build_subpacket_merit_spend(sync: u16, merit_id: u16, raise: bool)
     buf
 }
 
+/// c2s 0x0BE: the Mode Switch rows, EXP or Limit Points.
+pub(crate) fn build_subpacket_merit_mode(sync: u16, limit: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::MERIT_SPEND,
+        3,
+        sync,
+    ));
+    buf[4..12].copy_from_slice(&ffxi_proto::progression::merit_mode_body(limit));
+    buf
+}
+
 /// c2s 0x11C: Cancel Request of the Link character menu. Body u32 target
 /// character id, then the observed tail 00 00 01 00.
 pub(crate) fn build_subpacket_link_request_cancel(sync: u16, target_id: u32) -> Vec<u8> {

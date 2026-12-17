@@ -532,6 +532,7 @@ mod tests {
                         surface: MenuSurface::FeatureOwned,
                         retain_root_backdrop: true,
                         counter: None,
+                        underlined_row: None,
                     },
                 },
             )

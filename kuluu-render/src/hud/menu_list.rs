@@ -85,6 +85,8 @@ pub(super) struct MenuListRow {
     /// Draws the row as a pill button without an icon, as the reference Map
     /// menus do.
     pub pill: bool,
+    /// Draws a rule under the row, as Mode Switch marks the active mode.
+    pub underlined: bool,
 }
 
 impl MenuListRow {
@@ -103,6 +105,7 @@ impl MenuListRow {
             label_width: None,
             slot_pill: None,
             pill: false,
+            underlined: false,
         }
     }
 
@@ -123,6 +126,10 @@ pub(super) enum NoteIcon {
     /// A red arrow, as the reference Tell row draws before its recipient.
     Arrow,
 }
+
+/// The rule under the active Mode Switch row, red as in the reference.
+const UNDERLINE_WIDTH: Length = Length::points(2.0);
+const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
 /// The note arrow glyph and its red, as the reference Tell row draws it
 /// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
@@ -401,6 +408,7 @@ fn draw_menu_lists(
             &Children,
             &mut BackgroundGradient,
             &mut Node,
+            &mut BorderColor,
         ),
         (Without<MenuListSlot>, Without<RowPart>, Without<MenuList>),
     >,
@@ -519,7 +527,7 @@ fn draw_menu_lists(
                     }
                     continue;
                 }
-                if let Ok((mut cursor, cell_children, mut fill, mut cell_node)) =
+                if let Ok((mut cursor, cell_children, mut fill, mut cell_node, mut rule)) =
                     cells.get_mut(child)
                 {
                     if *cursor != pointer {
@@ -561,6 +569,17 @@ fn draw_menu_lists(
                     };
                     if *fill != want {
                         *fill = want;
+                    }
+                    let (rule_width, rule_color) = if row.underlined {
+                        (UNDERLINE_WIDTH.val(), UNDERLINE_COLOR)
+                    } else {
+                        (Val::ZERO, Color::NONE)
+                    };
+                    if cell_node.border.bottom != rule_width {
+                        cell_node.border.bottom = rule_width;
+                    }
+                    if rule.bottom != rule_color {
+                        rule.bottom = rule_color;
                     }
                     let radius = BorderRadius::all(radius.val());
                     if cell_node.border_radius != radius {

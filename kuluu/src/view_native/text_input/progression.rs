@@ -3,8 +3,8 @@
 //! list of Job Points.
 //!
 //! The pages and counters come from the balances of s2c 0x063 types 2 and 5,
-//! the merit levels of s2c 0x08C, and the held unlock key items. A page is
-//! published only while its unlock holds. The reference flows are in
+//! the merit levels of s2c 0x08C. A page is published once its balances
+//! arrive; the unlock key items do not gate it. The reference flows are in
 //! docs/merit-job-master-level-register-20261213.md,
 //! docs/merit-spend-observations-20261122.json and
 //! docs/merit-spend-packets-20261214.md.
@@ -180,6 +180,8 @@ enum MeritAction {
     ConfirmNo(usize, Spend),
     PromptYes(usize, Spend),
     PromptNo(usize, Spend),
+    /// Enter on a Mode Switch row: Limit Points when true, else EXP.
+    Mode(bool),
 }
 
 impl MeritAction {
@@ -191,13 +193,15 @@ impl MeritAction {
             Self::ConfirmNo(row, spend) => (4, row, spend.index()),
             Self::PromptYes(row, spend) => (5, row, spend.index()),
             Self::PromptNo(row, spend) => (6, row, spend.index()),
+            Self::Mode(limit) => (7, usize::from(limit), 0),
         };
         MenuActionId(kind * 100 + row as u64 * 2 + spend)
     }
 
     fn of(id: MenuActionId) -> Option<Self> {
-        (0..HP_MP_ROWS.len())
-            .flat_map(|row| {
+        [Self::Mode(false), Self::Mode(true)]
+            .into_iter()
+            .chain((0..HP_MP_ROWS.len()).flat_map(|row| {
                 std::iter::once(Self::Select(row)).chain(Spend::ALL.into_iter().flat_map(
                     move |spend| {
                         [
@@ -209,7 +213,7 @@ impl MeritAction {
                         ]
                     },
                 ))
-            })
+            }))
             .find(|action| action.id() == id)
     }
 }
@@ -337,6 +341,7 @@ fn list_page(
             surface: MenuSurface::FeatureOwned,
             retain_root_backdrop,
             counter: None,
+            underlined_row: None,
         },
         ..page(title, rows)
     }
@@ -353,7 +358,7 @@ fn job_level(snap: &SceneSnapshot, job: u8) -> u8 {
 }
 
 /// The merit pages, published while Limit Breaker is held.
-fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
+fn merit_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
     let menu = page(
         "Merit Points",
         vec![
@@ -407,19 +412,33 @@ fn merit_pages() -> Vec<(MenuPageId, MenuPageContent)> {
             )
         })
         .collect();
-    let mode = page(
-        "Mode Switch",
-        vec![
-            row(300, "EXP", EXP_HELP, true, MenuRowAction::ReadOnly),
-            row(
-                301,
-                "Limit Points",
-                LIMIT_HELP,
-                true,
-                MenuRowAction::ReadOnly,
-            ),
-        ],
-    );
+    // The server mode underlines its row; it changes only after the 0x063 answer.
+    let limit_mode = snap.progression.merit.is_some_and(|merit| merit.limit_mode);
+    let mode = MenuPageContent {
+        presentation: MenuPresentation {
+            underlined_row: Some(MenuRowId(if limit_mode { 301 } else { 300 })),
+            ..default()
+        },
+        ..page(
+            "Mode Switch",
+            vec![
+                row(
+                    300,
+                    "EXP",
+                    EXP_HELP,
+                    true,
+                    MenuRowAction::Domain(MeritAction::Mode(false).id()),
+                ),
+                row(
+                    301,
+                    "Limit Points",
+                    LIMIT_HELP,
+                    true,
+                    MenuRowAction::Domain(MeritAction::Mode(true).id()),
+                ),
+            ],
+        )
+    };
     vec![
         (MERIT_MENU, menu),
         (MERIT_CATEGORIES, list_page("Categories", categories, false)),
@@ -526,7 +545,7 @@ fn publish(
     };
     let mut pages = Vec::new();
     if merit_points_open(snap) {
-        pages.extend(merit_pages());
+        pages.extend(merit_pages(snap));
         pages.extend(spend_pages(snap, prompt.is_some()));
     }
     if job_points_open(snap) {
@@ -596,6 +615,7 @@ fn step(stack: &mut MenuStack, action: MeritAction, snap: &SceneSnapshot) -> Eff
             });
         }
         MeritAction::PromptNo(..) => return_to_list(stack),
+        MeritAction::Mode(limit) => return Effect::Send(AgentCommand::SetMeritMode { limit }),
     }
     Effect::None
 }
@@ -848,8 +868,15 @@ fn panel_under(stack: &MenuStack, snap: &SceneSnapshot) -> ProgressionPanelView 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::hud::status_panel::{KEY_ITEM_JOB_BREAKER, KEY_ITEM_LIMIT_BREAKER};
     use kuluu_snapshot::{JobPointBalance, JobPointValues, MeritLevel, MeritValues};
+
+    fn snap_progression() -> kuluu_snapshot::ProgressionValues {
+        kuluu_snapshot::ProgressionValues {
+            merit: Some(MeritValues::default()),
+            job_points: Some(JobPointValues::default()),
+            ..Default::default()
+        }
+    }
 
     fn snap() -> SceneSnapshot {
         let mut snap = SceneSnapshot {
@@ -861,6 +888,7 @@ mod tests {
             limit_points: 0,
             merit_points: 30,
             max_merit_points: 30,
+            limit_mode: false,
         });
         let mut jobs = vec![JobPointBalance::default(); 24];
         jobs[1].job_points = 500;
@@ -870,7 +898,7 @@ mod tests {
 
     #[test]
     fn merit_pages_follow_the_observed_menu() {
-        let pages = merit_pages();
+        let pages = merit_pages(&snap());
         let labels = |id| -> Vec<String> {
             pages
                 .iter()
@@ -899,7 +927,6 @@ mod tests {
         let mut app = App::new();
         let mut snapshot = snap();
         snapshot.stage = Stage::InZone;
-        snapshot.key_items = vec![KEY_ITEM_LIMIT_BREAKER, KEY_ITEM_JOB_BREAKER];
         let scene = SceneState {
             snapshot,
             ..Default::default()
@@ -926,20 +953,23 @@ mod tests {
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
-            .key_items = vec![KEY_ITEM_JOB_BREAKER];
+            .progression
+            .merit = None;
         app.update();
         assert!(key(&app).is_none(), "a lost unlock removes its pages");
     }
 
     #[test]
     fn merit_sub_pages_keep_the_categories_title() {
-        let titles: Vec<_> = merit_pages()
+        let titles: Vec<_> = merit_pages(&snap())
             .into_iter()
             .filter(|(id, _)| *id == MERIT_CATEGORIES || *id == MERIT_HP_MP)
             .map(|(_, content)| content.title)
             .collect();
         assert_eq!(titles, ["Categories", "Categories"]);
-        let hp_mp = merit_pages().into_iter().find(|(id, _)| *id == MERIT_HP_MP);
+        let hp_mp = merit_pages(&snap())
+            .into_iter()
+            .find(|(id, _)| *id == MERIT_HP_MP);
         let rows = hp_mp.unwrap().1.rows;
         assert!(rows.iter().all(|row| row.help == CATEGORY_HELP));
     }
@@ -1191,10 +1221,35 @@ mod tests {
     }
 
     #[test]
-    fn pages_follow_the_unlock_key_items() {
-        let mut snap = snap();
+    fn pages_follow_the_received_balances() {
+        let mut snap = SceneSnapshot::default();
         assert!(!merit_points_open(&snap) && !job_points_open(&snap));
-        snap.key_items = vec![KEY_ITEM_LIMIT_BREAKER, KEY_ITEM_JOB_BREAKER];
+        snap.progression = snap_progression();
         assert!(merit_points_open(&snap) && job_points_open(&snap));
+    }
+
+    #[test]
+    fn mode_switch_underlines_the_server_mode_and_sends_the_choice() {
+        let mode_page = |snap: &SceneSnapshot| {
+            merit_pages(snap)
+                .into_iter()
+                .find(|(id, _)| *id == MODE_SWITCH)
+                .unwrap()
+                .1
+        };
+        let mut snap = snap();
+        let page = mode_page(&snap);
+        assert_eq!(page.presentation.underlined_row, Some(MenuRowId(300)));
+        snap.progression.merit.as_mut().unwrap().limit_mode = true;
+        let page = mode_page(&snap);
+        assert_eq!(page.presentation.underlined_row, Some(MenuRowId(301)));
+        let MenuRowAction::Domain(id) = page.rows[0].action else {
+            panic!("EXP is a domain action");
+        };
+        let mut stack = MenuStack::root();
+        assert!(matches!(
+            step(&mut stack, MeritAction::of(id).unwrap(), &snap),
+            Effect::Send(AgentCommand::SetMeritMode { limit: false })
+        ));
     }
 }

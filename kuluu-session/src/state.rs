@@ -4476,6 +4476,12 @@ pub enum AgentCommand {
         raise: bool,
     },
 
+    /// Earn Limit Points (`limit`) or experience points from Mode Switch
+    /// (c2s 0x0BE). The server answers with s2c 0x063 type 2.
+    SetMeritMode {
+        limit: bool,
+    },
+
     /// Cancel the request to join the party of `target_id` (c2s 0x11C), from
     /// Cancel Request in the Link character menu.
     LinkRequestCancel {

@@ -6365,6 +6365,9 @@ pub struct MeritValues {
     pub limit_points: u16,
     pub merit_points: u8,
     pub max_merit_points: u8,
+    /// True while Limit Points are earned in place of experience points.
+    #[serde(default)]
+    pub limit_mode: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

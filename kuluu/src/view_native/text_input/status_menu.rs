@@ -351,7 +351,8 @@ mod progression_tests {
         stack.push(MenuKind::Status);
         stack.current_mut().unwrap().cursor = row;
         let mut scene = SceneState::default();
-        scene.snapshot.key_items = vec![606, 2544];
+        scene.snapshot.progression.merit = Some(Default::default());
+        scene.snapshot.progression.job_points = Some(Default::default());
         let mut page = StatusPageOpen::None;
         let bindings = kuluu_render::keybinds::presets::compact1();
         status_menu_key(
@@ -417,7 +418,7 @@ mod progression_tests {
         assert_eq!(
             stack.current().unwrap().kind,
             MenuKind::Status,
-            "dim without Job Breaker"
+            "dim until the Job Point balances arrive"
         );
     }
 }
