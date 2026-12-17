@@ -1,0 +1,110 @@
+{
+ "bead": "kuluu-next-f6s0.19.19",
+ "actor": "implement-ad37-w78",
+ "date": "2026-12-17",
+ "identity": "november",
+ "method": "Observation only. Reference routine traces and motion traces recorded by implement-ad37-w74 (docs/dual-wield-offhand-paired-observations-20261217-w74.json), re-read for stage waits. Authored stage delays read from the 30261102_0 routines with Kuluu's DAT parser. No recomp C read.",
+ "evidence": {
+  "reference": "pin 4cb22de1, game 30261102_0, local server, Shadecheck (Hume male) WAR99/NIN49 and NIN99/WAR49, Bronze Dagger main; sub dagger, Buckler or empty",
+  "routine_traces": "reference_routine_trace.py: trace_dag2.jsonl and trace_dagger.jsonl (dagger sub), trace_empty.jsonl (empty sub), trace_buck.jsonl (Buckler sub), in build/implement-ad37-w74 of that worker's worktree",
+  "motion_traces": "motion_trace.py: mr_dag2.json, mr_empty.json, mr_buck.json, same folder"
+ },
+ "authored_delays_hume_male_dagger": {
+  "dual ati0": "AnimationLock 34, skaz 6, dada 58; end 98",
+  "dual ati2": "38, 6, 66; end 110",
+  "dual ati3": "30, 6, 50; end 86",
+  "dual bti1 and bti2": "28, 6, 56; end 90",
+  "dual bti3": "22, 8, 38; end 68",
+  "single ati0": "34, 8, 56; end 98",
+  "single ati1": "30, 6, 52; end 88",
+  "single ati2": "30, 8, 60; end 98"
+ },
+ "traced_end_frames": {
+  "note": "Routine frames at 60 Hz from the routine's start to its end, as the trace's el counter reports them (2-frame steps).",
+  "dual rounds": "ati2 68, ati0 60, ati3 52, bti2 54, bti1 54, bti3 38; a three-swing round (ati2, bti2, bti1) gives the same values",
+  "one-swing rounds": "ati2 88, ati0 88, ati1 78",
+  "double-attack rounds, no sub weapon or Buckler": "first ati0 60, second ati1 52 or ati2 60"
+ },
+ "motion_rates": "Reference swing clip rate: ar*/al* 1.4286 in every dual-wield sample; at00/at20 1.0 in one-swing rounds and 1.4286 in double-attack rounds; at10 0.9318 and 1.3312 (0.9318 / 0.7).",
+ "contract": [
+  "A round whose 0x028 carries two or more swing results plays every swing, the first included, with each stage delay at 0.7 of its authored value and each swing clip at 1/0.7 of its rate.",
+  "A round of one swing keeps the authored clock.",
+  "The swing routine ends 10 frames (60 Hz) before its last delay is due, at either speed: 0.7 x authored end - 10, or authored end - 10.",
+  "The next swing of the round starts on the frame the swing before it ends (docs/dual-wield-follow-up-swing-timing-20261217-w76.json)."
+ ],
+ "limits": "Every trace used Bronze Dagger main. Whether the 0.7 scale depends on weapon delay is not observed. Job and trait level do not change it: NIN99/WAR49 and WAR99/NIN49 give the same waits.",
+ "kuluu_check": {
+  "build": "implement-ad37-w78 debug build (kuluu --features native-window), local server slot 1, Shadenative WAR99/NIN49, Bronze Dagger main, held Forest Funguar 17187261, motion trace at 30 FPS, 2026-12-17",
+  "dual_wield_right_to_left_start_s": {
+   "ar0? (ati0)": {
+    "kuluu": [
+     0.971,
+     1.013,
+     0.986,
+     0.984,
+     0.981
+    ],
+    "reference_mr_dag2": [
+     0.981,
+     0.991,
+     1.027,
+     0.944,
+     0.962,
+     0.995,
+     1.0
+    ]
+   },
+   "ar2? (ati2)": {
+    "kuluu": [
+     1.138,
+     1.129
+    ],
+    "reference_mr_dag2": [
+     1.033,
+     1.123,
+     1.092,
+     1.141
+    ]
+   },
+   "ar3? (ati3)": {
+    "kuluu": [
+     0.84
+    ],
+    "reference_mr_dag2": [
+     0.824,
+     0.864,
+     0.892
+    ]
+   },
+   "al?? to al?? (bti to bti)": {
+    "kuluu": [
+     0.909,
+     0.901
+    ],
+    "reference_mr_dag2": [
+     0.92,
+     0.922
+    ]
+   }
+  },
+  "dual_wield_clip_rate_median": {
+   "kuluu": {
+    "ar0": 1.427,
+    "ar3": 1.427,
+    "al1": 1.437,
+    "al2": 1.427,
+    "al3": 1.426
+   },
+   "reference_mr_dag2": {
+    "ar0": 1.362,
+    "ar2": 1.415,
+    "ar3": 1.388,
+    "al1": 1.409,
+    "al2": 1.427,
+    "al3": 1.405
+   }
+  },
+  "single_weapon": "Empty sub: one-swing rounds play at00/at10 at rate 0.96-1.03 and repeat about 3.2 s apart (reference 0.88-1.05, about 3.3 s). Double-attack rounds start the second swing 0.88-1.0 s after the first (reference 0.82-0.96 s), with at2? at rate 1.41-1.45.",
+  "verdict": "Within one 30 FPS frame of the reference for each routine; the 0.9-1.1 s band of the Bead holds for ar0? and the reference itself spans 0.82-1.14 s by routine."
+ }
+}

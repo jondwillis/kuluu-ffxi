@@ -3,6 +3,10 @@
 //! Each later swing starts on the frame the swing before it ends, and the `atk0` voice routine
 //! starts once per round (docs/dual-wield-follow-up-swing-timing-20261217-w76.json).
 //!
+//! Every swing of a round with more than one result, the first included, runs faster than its
+//! authored clock: [`round_swing_speed`]. A swing routine ends [`SWING_END_LEAD_FRAMES`] before
+//! its last delay is due (docs/dual-wield-swing-tempo-20261217-w78.json).
+//!
 //! [`release_follow_up_swings`] pushes each later result into the event log as its own basic-attack
 //! `ActionStarted` when the swing before it ends. The melee dispatch and the pose pass then play it
 //! as they play the first swing. Only [`super::dispatch_melee_action_started`] reads swing ends.
@@ -14,6 +18,31 @@ use std::collections::{HashMap, HashSet, VecDeque};
 /// How long a queued swing waits for the swing before it to be armed. A swing that the melee
 /// dispatch drops (an untracked actor, a model with no swing routine) never reports an end.
 const ARM_TIMEOUT_SECS: f32 = 2.0;
+
+/// The delay scale of each swing in a round of two or more swings. Reference routine traces show
+/// every stage delay at 0.7 of its authored value and the swing clips at 1/0.7 of their rate, in
+/// dual-wield and in double-attack rounds alike. A round of one swing keeps its authored clock.
+const MULTI_SWING_DELAY_SCALE: f32 = 0.7;
+
+/// How many routine frames before its last delay is due a swing routine ends, at either speed.
+/// The reference ends a one-swing `ati2` (authored delays 98) at frame 88.
+pub const SWING_END_LEAD_FRAMES: f32 = 10.0;
+
+/// The routine clock speed of each swing in a round. `multi_swing` is whether the round's 0x028
+/// carries more than one swing result.
+pub fn round_swing_speed(multi_swing: bool) -> f32 {
+    if multi_swing {
+        1.0 / MULTI_SWING_DELAY_SCALE
+    } else {
+        1.0
+    }
+}
+
+/// Seconds from a swing's start to its end, when the next swing of the round starts.
+/// `authored_frames` is the routine's end frame on its authored clock.
+pub fn swing_duration_secs(authored_frames: u32, speed: f32) -> f32 {
+    (authored_frames as f32 / speed - SWING_END_LEAD_FRAMES).max(0.0) / super::ROUTINE_FPS
+}
 
 /// The rest of each attacker's current round, and the log indices of the swings released from it.
 #[derive(Resource, Default, Debug)]
@@ -35,6 +64,12 @@ impl FollowUpSwings {
     /// Whether the log entry at `event_index` is a later swing of a round, not the round's start.
     pub fn is_follow_up(&self, event_index: u64) -> bool {
         self.released.contains(&event_index)
+    }
+
+    /// Whether the log entry at `event_index`, a basic attack of `actor_id`, swings in a round of
+    /// more than one swing. Read after [`release_follow_up_swings`] has seen the entry.
+    pub fn in_multi_swing_round(&self, actor_id: u32, event_index: u64) -> bool {
+        self.is_follow_up(event_index) || self.rounds.contains_key(&actor_id)
     }
 
     /// Records when the swing that the melee dispatch armed for `actor_id` ends.
@@ -247,6 +282,57 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    /// Hume male dagger routines on 30261102_0 against the reference trace end frames
+    /// (docs/dual-wield-swing-tempo-20261217-w78.json): dual `ati2` (authored 110) ends at
+    /// 68, `bti3` (68) at 38, and a one-swing `ati2` (98) at 88.
+    #[test]
+    fn a_swing_lasts_its_traced_length_at_the_round_speed() {
+        let frames = |authored, multi| {
+            swing_duration_secs(authored, round_swing_speed(multi)) * super::super::ROUTINE_FPS
+        };
+        assert!((frames(110, true) - 67.0).abs() < 0.01);
+        assert!((frames(68, true) - 37.6).abs() < 0.01);
+        assert!((frames(98, false) - 88.0).abs() < 0.01);
+        assert!((round_swing_speed(true) - 1.4286).abs() < 0.001);
+        assert_eq!(round_swing_speed(false), 1.0);
+    }
+
+    #[test]
+    fn every_swing_of_a_round_with_follow_ups_is_multi_swing() {
+        let mut app = app();
+        push(&mut app, round_start());
+        advance(&mut app, 0.0);
+        let lone = pushed(&app) - 1;
+        assert!(!app
+            .world()
+            .resource::<FollowUpSwings>()
+            .in_multi_swing_round(ATTACKER, lone));
+
+        push(&mut app, round_start());
+        let first = pushed(&app) - 1;
+        push(
+            &mut app,
+            ViewerEvent::FollowUpSwings {
+                actor_id: ATTACKER,
+                target_id: MOB,
+                swings: vec![swing(1, 25)],
+            },
+        );
+        advance(&mut app, 0.0);
+        assert!(app
+            .world()
+            .resource::<FollowUpSwings>()
+            .in_multi_swing_round(ATTACKER, first));
+        app.world_mut()
+            .resource_mut::<FollowUpSwings>()
+            .swing_armed(ATTACKER, 0.5);
+        advance(&mut app, 0.6);
+        let (last, _) = last_event(&app);
+        let follow_ups = app.world().resource::<FollowUpSwings>();
+        assert!(follow_ups.is_follow_up(last));
+        assert!(follow_ups.in_multi_swing_round(ATTACKER, last));
     }
 
     #[test]

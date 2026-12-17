@@ -306,6 +306,11 @@ pub struct ActiveScheduler {
     /// [`Self::fitting_motion_loops`]).
     fitted_motion: bool,
 
+    /// Routine frames per frame of game time: each delay lasts its authored frames over this,
+    /// and each Motion stage's clip plays this much faster. 1.0 except for the swings of a
+    /// multi-swing attack round ([`follow_up_swing::round_swing_speed`]).
+    speed: f32,
+
     /// True when s2c 0x038 started this routine under a name other than `hov1`. The Config >
     /// Effects relation rows then leave its particles alone: a paired trial drew `hit2` with
     /// You -> you ON, and removed `hov1` under the same row.
@@ -365,6 +370,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            speed: 1.0,
             relation_exempt: false,
             assets: None,
             loop_start: None,
@@ -431,6 +437,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            speed: 1.0,
             relation_exempt: false,
             assets: None,
             loop_start: None,
@@ -463,6 +470,7 @@ impl ActiveScheduler {
             tasks: None,
             item_motion: false,
             fitted_motion: false,
+            speed: 1.0,
             relation_exempt: false,
             assets: None,
             loop_start: None,
@@ -525,6 +533,12 @@ impl ActiveScheduler {
     /// Marks the routine as started by s2c 0x038, so the Effects relation rows leave it alone.
     pub fn relation_exempt(mut self, exempt: bool) -> Self {
         self.relation_exempt = exempt;
+        self
+    }
+
+    /// Runs the routine `speed` times faster than its authored clock, Motion clips included.
+    pub fn at_speed(mut self, speed: f32) -> Self {
+        self.speed = speed;
         self
     }
 
@@ -765,6 +779,15 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.item_motion)
     }
 
+    /// The clock speed of routine instance `instance` ([`ActiveScheduler::at_speed`]), or 1.0
+    /// when no such routine runs.
+    pub fn routine_speed(&self, instance: u64) -> f32 {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .map_or(1.0, |r| r.speed)
+    }
+
     /// Whether the routine instance `instance` fits its Motion loops to their stage durations.
     pub fn runs_fitted_motion(&self, instance: u64) -> bool {
         self.routines
@@ -998,6 +1021,7 @@ pub fn tick_active_schedulers(
         let mut context = ModelRoutineContext::default();
         context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
         for sched in &mut scheds.routines {
+            let dt = dt * sched.speed;
             sched.elapsed += dt;
             let frame_now = sched.current_frame();
             sched.branches.decide_with(frame_now, |test| {
@@ -3345,6 +3369,9 @@ pub fn dispatch_motion_stages(
         let fitted_motion = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_fitted_motion(ev.identity.routine_instance));
+        let speed = q_scheds
+            .get(ev.actor)
+            .map_or(1.0, |s| s.routine_speed(ev.identity.routine_instance));
         let event_motion = event_routine();
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
@@ -3397,6 +3424,7 @@ pub fn dispatch_motion_stages(
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }
+                actor.speed_up_action(speed);
             }
         }
     }
@@ -6103,11 +6131,16 @@ pub fn dispatch_melee_action_started(
             root.0.as_deref(),
             dll.as_ref().and_then(|dll| dll.0.as_deref()),
         );
+        let speed = follow_up_swing::round_swing_speed(
+            follow_ups.in_multi_swing_round(actor_id, event_index),
+        );
         if let Some(swing_only) = ActiveScheduler::effects_only(&lookup, &swing) {
-            let swing_secs = swing_only.end_frame() as f32 / ROUTINE_FPS;
+            let swing_secs = follow_up_swing::swing_duration_secs(swing_only.end_frame(), speed);
             follow_ups.swing_armed(actor_id, time.elapsed_secs() + swing_secs);
         }
-        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, merged) else {
+        let Some(active) = ActiveScheduler::effects_only_merged(&lookup, merged)
+            .map(|active| active.at_speed(speed))
+        else {
             tracing::debug!(target: "combat", "COMBAT_DROP actor={} merged-none swing={}",
                     actor_id,
                     fourcc(swing));

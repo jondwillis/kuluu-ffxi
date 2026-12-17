@@ -2239,13 +2239,12 @@
   },
   {
    "family": "combat",
-   "bead": "kuluu-next-f6s0.19.18",
-   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json (stored reference half, pin 4cb22de1 game 30261102_0); docs/dual-wield-follow-up-swing-timing-20261217-w76.json kuluu_check; Kuluu implement-ad37-w76 debug build, local server slot 0, 2026-12-17",
+   "bead": "kuluu-next-f6s0.19.19",
+   "evidence": "docs/dual-wield-swing-tempo-20261217-w78.json kuluu_check; stored reference half docs/dual-wield-offhand-paired-observations-20261217-w74.json (pin 4cb22de1 game 30261102_0); Kuluu implement-ad37-w78 debug build, local server slot 1, 2026-12-17",
    "identity": "november",
    "scenario": "Dual wield: swing routine and engaged idle with a dagger in the Sub slot (WAR99/NIN49)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu now plays ar* then al* each round like the reference (39 s: 8 rounds, 10 al* clips; reference 16 bti in 30 s). Engaged idle btl0 on both. Remaining: tempo. Reference starts the left swing 0.9-1.1 s after the right; Kuluu after 1.86 s, its full routine at 60 fps. Single-weapon tempo matches."
+   "status": "matched",
+   "reason": "Kuluu plays ar* then al* each round, and now starts the left swing 0.84-1.14 s after the right by routine (ati3 0.84, ati0 0.97-1.01, ati2 1.13-1.14); reference 0.82-0.89, 0.94-1.03, 1.03-1.14. Swing clips play at 1.43 (reference 1.36-1.43). Engaged idle btl0 on both."
   },
   {
    "family": "combat",

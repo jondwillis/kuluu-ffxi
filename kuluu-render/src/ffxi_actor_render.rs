@@ -2404,6 +2404,20 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
     }
 
+    /// Plays the current action `speed` times faster: its clips at that multiple of their rate,
+    /// over that fraction of its remaining time. The Motion stage of a routine running at
+    /// [`crate::scheduler_runtime::ActiveScheduler::at_speed`] and the body of a swing in a
+    /// multi-swing round ([`dispatch_action_overlay`]) take their speed this way.
+    pub fn speed_up_action(&mut self, speed: f32) {
+        if speed == 1.0 || speed <= 0.0 {
+            return;
+        }
+        if let Some(action) = self.action.as_mut() {
+            action.authored_rate = Some(action.authored_rate.unwrap_or(1.0) * speed);
+            action.remaining /= speed;
+        }
+    }
+
     /// Starts a Motion stage that fits one loop of its primary clip into the stage duration.
     ///
     /// The rate is [`fitted_loop_rate`] of the primary clip, and every layer shares it. Each
@@ -2926,7 +2940,8 @@ struct ActionPlayback {
     /// resolves (see [`settle_motion_clip`]). `None` releases the overlay to idle instead.
     settle: Option<DatId>,
 
-    /// Clip frames per skeleton frame for an item Motion stage, shared by every layer.
+    /// Clip frames per skeleton frame for an item Motion stage or a sped-up swing
+    /// ([`FfxiRenderActor::speed_up_action`]), shared by every layer.
     /// `None` plays each clip at its natural rate.
     authored_rate: Option<f32>,
 
@@ -7732,6 +7747,7 @@ pub fn dispatch_action_overlay(
     mut last_seen: Local<u64>,
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
+    follow_ups: Option<Res<crate::scheduler_runtime::follow_up_swing::FollowUpSwings>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -7934,6 +7950,16 @@ pub fn dispatch_action_overlay(
                     authored_rate: None,
                     item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
                 });
+                // The swing body keeps the pace of its routine, which the melee dispatch speeds
+                // up for a round of several swings.
+                if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+                    let multi_swing = follow_ups
+                        .as_ref()
+                        .is_some_and(|f| f.in_multi_swing_round(actor_id, event_index));
+                    actor.speed_up_action(
+                        crate::scheduler_runtime::follow_up_swing::round_swing_speed(multi_swing),
+                    );
+                }
             }
         }
     }
@@ -14414,7 +14440,16 @@ mod pose_resolution_tests {
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
-                        dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                        dispatch_action_overlay(
+                            events,
+                            motion,
+                            travel_memo,
+                            q,
+                            last,
+                            suffix,
+                            root,
+                            None,
+                        )
                     },
                 )
                 .unwrap();
@@ -14468,6 +14503,96 @@ mod pose_resolution_tests {
         (world, ent)
     }
 
+    // docs/dual-wield-swing-tempo-20261217-w78.json: the body of each swing in a round of
+    // several swings plays at the routine's speed, 1/0.7; a one-swing round keeps the natural rate.
+    #[test]
+    fn a_swing_of_a_multi_swing_round_plays_its_body_faster() {
+        use crate::scheduler_runtime::follow_up_swing::{
+            release_follow_up_swings, round_swing_speed, FollowUpSwings,
+        };
+        use bevy::ecs::system::RunSystemOnce;
+
+        let swing_rate = |follow_up_count: usize| -> Option<f32> {
+            let skeleton = Skeleton {
+                id: DatId::from_str("test"),
+                joints: Vec::new(),
+                references: Vec::new(),
+                bounding_boxes: Vec::new(),
+                look_at_limits: Vec::new(),
+            };
+            let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
+            actor.world_id = 1;
+            actor.routines = Arc::new(synth_routines(&[(b"ati0", b"at0?")]));
+            let (mut world, ent) = ranged_overlay_world(actor);
+            world.init_resource::<Time>();
+            world.init_resource::<FollowUpSwings>();
+            let right = ffxi_proto::melee::AttackAnimation::RightAttack.to_wire();
+            let mut log = world.resource_mut::<crate::snapshot::EventLog>();
+            log.push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: 1,
+                action_id: 0,
+                action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+                target_id: Some(2),
+                result: Some((0, right)),
+                animation: Some(right),
+                outcome: None,
+                first_value: None,
+            });
+            if follow_up_count > 0 {
+                log.push(kuluu_snapshot::ViewerEvent::FollowUpSwings {
+                    actor_id: 1,
+                    target_id: 2,
+                    swings: vec![
+                        kuluu_snapshot::FollowUpSwing {
+                            result: (0, right),
+                            outcome: (0, 1, 0),
+                            value: 1,
+                        };
+                        follow_up_count
+                    ],
+                });
+            }
+            world.run_system_once(release_follow_up_swings).unwrap();
+            world
+                .run_system_once(
+                    |events: Res<crate::snapshot::EventLog>,
+                     motion: Res<crate::combat_stance::EntityMotion>,
+                     travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                     q: Query<&mut FfxiRenderActor>,
+                     last: Local<u64>,
+                     suffix: ResMut<SpellSuffixCache>,
+                     root: Res<ActorDatRoot>,
+                     follow_ups: Option<Res<FollowUpSwings>>| {
+                        dispatch_action_overlay(
+                            events,
+                            motion,
+                            travel_memo,
+                            q,
+                            last,
+                            suffix,
+                            root,
+                            follow_ups,
+                        )
+                    },
+                )
+                .unwrap();
+            let action = world.entity(ent).get::<FfxiRenderActor>()?.action?;
+            assert_eq!(action.clip_id, DatId::from_str("at0?"));
+            action.authored_rate
+        };
+
+        assert_eq!(
+            swing_rate(0),
+            None,
+            "a one-swing round keeps the natural rate"
+        );
+        assert_eq!(
+            swing_rate(1),
+            Some(round_swing_speed(true)),
+            "the first swing of a two-swing round plays at the round speed"
+        );
+    }
+
     fn push_and_dispatch(world: &mut World, actor_id: u32, kind: u8, animation: Option<u16>) {
         use bevy::ecs::system::RunSystemOnce;
         const CALG: u32 = 0x676C6163;
@@ -14496,7 +14621,16 @@ mod pose_resolution_tests {
                  last: Local<u64>,
                  suffix: ResMut<SpellSuffixCache>,
                  root: Res<ActorDatRoot>| {
-                    dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                    dispatch_action_overlay(
+                        events,
+                        motion,
+                        travel_memo,
+                        q,
+                        last,
+                        suffix,
+                        root,
+                        None,
+                    )
                 },
             )
             .unwrap();
@@ -14713,7 +14847,16 @@ mod pose_resolution_tests {
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
-                        dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                        dispatch_action_overlay(
+                            events,
+                            motion,
+                            travel_memo,
+                            q,
+                            last,
+                            suffix,
+                            root,
+                            None,
+                        )
                     },
                 )
                 .unwrap();
@@ -14812,7 +14955,16 @@ mod pose_resolution_tests {
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
-                        dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                        dispatch_action_overlay(
+                            events,
+                            motion,
+                            travel_memo,
+                            q,
+                            last,
+                            suffix,
+                            root,
+                            None,
+                        )
                     },
                 )
                 .unwrap();
@@ -14921,7 +15073,16 @@ mod pose_resolution_tests {
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
-                        dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                        dispatch_action_overlay(
+                            events,
+                            motion,
+                            travel_memo,
+                            q,
+                            last,
+                            suffix,
+                            root,
+                            None,
+                        )
                     },
                 )
                 .unwrap();
