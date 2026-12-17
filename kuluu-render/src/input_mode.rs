@@ -629,6 +629,9 @@ pub enum MenuKind {
     /// The leader's treasure method list, opened from the Party rows.
     PartyDistribution,
 
+    /// The Form and Dissolve rows, opened from the leader's Alliance row.
+    PartyAlliance,
+
     /// Player Search criteria menu (reference searchma): observed rows and
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
     Search,
