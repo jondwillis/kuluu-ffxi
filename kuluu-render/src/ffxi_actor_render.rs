@@ -2294,12 +2294,15 @@ impl FfxiRenderActor {
         };
     }
 
-    /// Native flinch admission over legacy low-priority slots.
-    /// Prepared requests belong to their explicit provider and never pass this gate.
+    /// Flinch admission: every legacy slot holds a low-priority clip, or the baseline provider
+    /// holds an idle selection. A rejected baseline actor never admits one.
     /// Legacy provenance: research/xim EffectRoutineInterpolatedEffects.kt `currentlyIdle`.
     pub fn is_pose_idle(&self) -> bool {
-        if self.prepared_motion.is_some() || self.baseline_rejection.is_some() {
+        if self.baseline_rejection.is_some() {
             return false;
+        }
+        if self.prepared_motion.is_some() {
+            return self.baseline_pose_idle();
         }
         self.coordinator.animations.iter().flatten().all(|a| {
             a.current_animation

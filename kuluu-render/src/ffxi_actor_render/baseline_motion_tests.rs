@@ -331,3 +331,29 @@ fn playback_samples_report_the_prepared_queue_nodes() {
     });
     assert!(done.is_some(), "the completed pass reports one loop");
 }
+
+#[test]
+fn an_idle_selection_admits_a_hit_reaction_through_the_provider() {
+    let mut actor = baseline_actor(&["idl0", "dfm0"], &[]);
+    assert!(!actor.is_pose_idle(), "no selection is held yet");
+    step(&mut actor, 1);
+    assert!(actor.is_pose_idle(), "the idle loop admits a flinch");
+    let flinch = actor.flinch_clip(true).expect("the model ships dfm?");
+    actor.begin_completion_motion(
+        flinch,
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 10.0,
+            max_loops: 1,
+            transition_in: HalfFrames::from_flinch_total(10.0),
+            transition_out: HalfFrames::from_flinch_total(10.0),
+        },
+    );
+    step(&mut actor, 2);
+    assert!(!actor.is_pose_idle(), "the reaction owns the pose");
+    let reaction = body(&actor)
+        .into_iter()
+        .find(|node| node.clip.as_str() == "dfm0")
+        .expect("the reaction is queued on the body role");
+    assert_eq!(reaction.requested_loops, 1);
+}

@@ -152,7 +152,8 @@ impl Plugin for ActorMotionClockPlugin {
 /// timer contract in `docs/original-capped-clock-observations.json`. The counter starts when the
 /// plugin builds, so the driver's initial timestamp of zero is the same instant.
 /// A frame shorter than the divisor's sixtieths of a second publishes nothing; the original pacer
-/// waits there instead, and the next reading carries the elapsed time. Requires
+/// waits there instead. A later frame publishes at the boundary where that wait would end, from
+/// [`CappedMotionClock::paced_boundary`], so the clock runs at the original pacer's rate. Requires
 /// `ActorMotionClockPlugin` with capped settings.
 pub struct PlatformMotionClockPlugin;
 
@@ -180,10 +181,18 @@ impl Plugin for PlatformMotionClockPlugin {
 
 fn submit_platform_readings(
     origin: Res<PlatformClockOrigin>,
+    driver: Res<CappedClockDriver>,
     mut readings: ResMut<MotionClockReadings>,
 ) {
     // The original counter is 32 bits wide; truncation is its unsigned rollover.
-    let now = MotionTimestamp(origin.0.elapsed().as_millis() as u32);
+    let host = MotionTimestamp(origin.0.elapsed().as_millis() as u32);
+    // A host frame inside the paced step publishes nothing, as the original pacer still waits.
+    // Invalid settings submit the host time, so the publication records the error.
+    let now = match driver.clock.paced_boundary(host, driver.settings) {
+        Ok(Some(boundary)) => boundary,
+        Ok(None) => return,
+        Err(_) => host,
+    };
     let _ = readings.submit(ClockReadings {
         sample: now,
         budget: now,
