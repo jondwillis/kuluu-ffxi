@@ -260,12 +260,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.21.11",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21.12",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | Kuluu re-trial implement-ad37-w73 2026-12-17, local server slot 0 (--why inject, fixture roe-activelog-0x111-development-slot42), build 47a440d00, frame build/implement-ad37-w73/q_cur2.png/pair_kuluu.png (untracked), reference half artifacts/survey-f8a8/w103/ref d02_roe_current_slot42",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Needs a local server with s2c 0x111 inject; not run in the 2026-12-17 re-trial. Left to kuluu-next-f6s0.21.11."
+   "reason": "Kuluu Current list reads 'Current 1/30' with Unlocking Alter Ego Points 0/1, as the reference."
   },
   {
    "family": "quests-roe",
