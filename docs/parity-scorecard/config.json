@@ -2454,11 +2454,11 @@
   {
    "family": "config",
    "scenario": "GM countdown (player:countdown(20)) draws a timer box at the upper left",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "docs/chat-filters-survey-131d-w85-20261205.json (survey-131d-w85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e790d39, HEAD e8b3a174, saved profile; chars Surveyref 9 / Surveynat 10, Port San d'Oria, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a 0:15 to 0:00 box at the upper left for the server countdown outside a battlefield. Kuluu draws none (same gap as the battlefield time-limit box).",
+   "evidence": "docs/chat-filters-survey-131d-w85-20261205.json (survey-131d-w85; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha256 1aa60e790d39, HEAD e8b3a174, saved profile; chars Surveyref 9 / Surveynat 10, Port San d'Oria, xi-trial) | docs/objective-utility-0x075-kuluu-check-w60-20261216.json second_check (implement-ad37-w60, Kuluu sha256 444f2a98)",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-16: '!exec player:countdown(20)' opens the box at the upper left, ' 0:17' then ' 0:00', as the reference reading '0:15 then 0:00' in the evidence file. No chat line on either side.",
    "identity": "november"
   },
   {

@@ -16,8 +16,7 @@
   "kuluu_frames": "build/implement-ad37-w60/trial/<name>_kuluu.png (archived with build-implement-ad37-w60)",
   "not_checked": [
     "fence-red, fence-blue, fence-removed-by-countdown: the fence is not drawn (kuluu-next-ucg3.20.1)",
-    "countdown in a real battlefield with status icons beside the box (rows 1193, 1197)",
-    "GM player:countdown(20) (row 1091)"
+    "countdown in a real battlefield with status icons beside the box (rows 1193, 1197)"
   ],
   "cases": [
     {
@@ -118,5 +117,24 @@
       "verdict": "matched",
       "notes": "Duration 7200 shows ' 1:59:57' (h:mm:ss branch)."
     }
-  ]
+  ],
+  "second_check": {
+    "identity": "target/debug/kuluu sha256 444f2a98b0f151ff at commit 5e279b644 (main merged; the countdown reads the server clock VanaClock), same profile, local slot 1 --zones 230, Lobbyrone",
+    "cases": [
+      {
+        "case": "GM !exec player:countdown(20)",
+        "kuluu": "gm-countdown-a, gm-countdown-b",
+        "reference": "docs/chat-filters-survey-131d-w85-20261205.json gap2 countdown: 'a timer box 0:15 then 0:00 at the upper left'",
+        "verdict": "matched",
+        "notes": "Box at the top left reads ' 0:17' in red (below the 60 s warning) and then grey ' 0:00'; the box stays open."
+      },
+      {
+        "case": "countdown 900 s with two status icons",
+        "kuluu": "icons-box",
+        "reference": "docs/battlefield-time-limit-box-20261202.md section 4 (b25, b26, enter2: icons start right of the box)",
+        "verdict": "not scored",
+        "notes": "Box ' 14:58' with Protect and Shell icons to its right on the same row. The battlefield frames b25, b26, bg5-1 are links to /Volumes/Sidecar, which is not mounted, and no battlefield was entered."
+      }
+    ]
+  }
 }
