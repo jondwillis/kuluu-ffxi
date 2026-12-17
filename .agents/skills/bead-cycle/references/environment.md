@@ -120,7 +120,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - Allocate an auxiliary target when concurrent runs need isolation.
 - Lower the Kuluu frame cap for checks that do not depend on timing.
 - Format your own Rust files with `rustfmt --edition 2021`. `cargo fmt` rewrites other sessions' files.
-- Disk: the [shared storage policy](../../../../docs/storage-hygiene.md) covers Sidecar offload and worktree retirement.
+- Disk: the [shared storage policy](../../../../docs/storage-hygiene.md) covers artifact tiers and worktree retirement.
   The hourly hygiene job tiers idle artifacts when free space falls below the reserve. Mount Kuluu so it can.
   Run `python3 scripts/storage_hygiene.py --apply` to act at once.
   Preserve active sessions and evidence. Record the recovery and the next verification check in Beads.
