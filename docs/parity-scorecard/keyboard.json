@@ -3,11 +3,10 @@
   {
    "family": "keyboard",
    "scenario": "Ctrl+Y selects an eligible nearby NPC and shows the Target box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.13.7",
-   "evidence": "docs/ctrl-n-and-chat-label-observations-implement-ad37-w54-20261216.json",
-   "reason_class": "needs-fix",
-   "reason": "West Ronfaure heading 194: both select Colmaie with the Target box. At the second pose the reference selected Goblin Footprint 22 yalms to the side; Kuluu selects nothing because its view test is narrower.",
+   "evidence": "docs/nearest-target-cull-window-implement-ad37-w56-20261216.md",
+   "reason": "Both poses select the reference actor: Colmaie at heading 194 and Goblin Footprint at the second pose, with the Target set.",
    "identity": "november"
   },
   {

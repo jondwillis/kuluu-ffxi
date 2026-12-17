@@ -79,9 +79,26 @@ pub fn nearest_in_view(
         heading: snapshot.self_pos.heading,
         self_id: snapshot.self_char_id,
     };
+    let to_view = camera_global.affine().inverse();
     nearest_target(&snapshot.entities, viewer, candidates, |world_pos| {
-        camera.world_to_ndc(&camera_global, world_pos)
+        let ndc = camera.world_to_ndc(&camera_global, world_pos);
+        let view = to_view.transform_point3(world_pos);
+        reference_cull_window(view, ndc)
     })
+}
+
+/// The reference keeps drawing actors out to the screen-right side of the camera plane,
+/// where a symmetric frustum would cull them (kuluu-next-7m8.13.7; the cull sweeps of
+/// kuluu-next-7m8.13.3 measured about +90 degrees right and -45 left). `view` is the point
+/// in camera space (looking down -Z, +X right); `ndc` is its normal projection.
+fn reference_cull_window(view: Vec3, ndc: Option<Vec3>) -> Option<Vec3> {
+    let in_frustum =
+        ndc.is_some_and(|n| (0.0..=1.0).contains(&n.z) && n.x.abs() <= 1.0 && n.y.abs() <= 1.0);
+    if in_frustum {
+        return ndc;
+    }
+    let right_of_view = view.x > 0.0 && view.z <= 0.0;
+    right_of_view.then_some(Vec3::new(1.0, 0.0, 0.5))
 }
 
 fn drawn<F>(feet: Vec3, project: &F) -> bool
@@ -184,6 +201,25 @@ mod tests {
         assert_eq!(
             nearest_target(&actors, viewer(232), Candidates::NonPlayers, behind_camera),
             None
+        );
+    }
+
+    #[test]
+    fn the_cull_window_reaches_past_the_right_edge_but_not_the_left() {
+        let outside = Some(Vec3::new(3.0, 0.0, 0.9));
+        let right = reference_cull_window(Vec3::new(20.0, 0.0, -2.0), outside);
+        assert!(
+            right.is_some_and(|n| n.x.abs() <= 1.0),
+            "right of the camera"
+        );
+        assert_eq!(
+            reference_cull_window(Vec3::new(-20.0, 0.0, -2.0), outside),
+            None
+        );
+        assert_eq!(
+            reference_cull_window(Vec3::new(20.0, 0.0, 2.0), None),
+            None,
+            "behind"
         );
     }
 
