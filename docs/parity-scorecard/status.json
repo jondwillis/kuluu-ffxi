@@ -911,32 +911,32 @@
   {
    "family": "status",
    "scenario": "Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
-   "reason_class": "needs-fix",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
+   "reason_class": null,
    "identity": "november",
-   "reason": "Reference draws up to six named progress bars; a later packet replaces the earlier rows; a negative row shows its name without a bar; Mode 0xFFFE draws the bar only when Progress >= 0. Kuluu drops s2c 0x075, so nothing is drawn."
+   "reason": "Kuluu check 2026-12-16: six rows, two rows below the box, and a name-only row for negative Progress, as in reference 02, 03, 06. Names upright, not italic; row pitch slightly looser. Inside tolerance."
   },
   {
    "family": "status",
    "scenario": "Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 07, 08 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
-   "reason_class": "needs-fix",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
+   "reason_class": null,
    "identity": "november",
-   "reason": "Reference draws two emblems around 'MScore - SScore', then 'Marchland' and 'Stronghold' bars; with SOverride the second reads 'Balamor's Adumbration' (DAT source of these strings still to find). Kuluu drops s2c 0x075, so nothing is drawn."
+   "reason": "Kuluu check 2026-12-16: emblem, '12 - 7', emblem; Marchland and Stronghold bars; override reads ' 3 -15' and Balamor's Adumbration, as in reference 07, 08. Emblems are owned discs."
   },
   {
    "family": "status",
    "scenario": "Objective help in the top Help strip (0x075 help ids)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it; re-observed docs/lock-bundle-mixed2-paired-observations-20261203.json trial 232-objective-hud (Kuluu still draws neither); docs/lock-bundle-mixed2-paired-observations-20261203-w34.json member 232 (survey-4ce9-w34, lock mixed2, pin 4cb22de, game 30261102_0, baseline; reconfirms Kuluu draws nothing for this 0x075 injection)",
-   "reason_class": "needs-fix",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
+   "reason_class": null,
    "identity": "november",
-   "reason": "Reference shows 'title | description' (description id + 19) once in the shared top Help strip; it stays shown until a help packet with both ids 0. Kuluu drops s2c 0x075, so nothing is drawn."
+   "reason": "Kuluu check 2026-12-16: top Help strip 'Objectives | Vanquish the behemoth!' and the phase help over the rows, as in reference 09 and 18; close hides the strip at once (reference empties, then hides within 6 s)."
   },
   {
    "family": "status",
@@ -951,22 +951,22 @@
   {
    "family": "status",
    "scenario": "Objective utility clear packet closes countdown and rows but keeps help",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 19 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
-   "reason_class": "needs-fix",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
+   "reason_class": null,
    "identity": "november",
-   "reason": "Reference: an all-zero 0x075 (Mode 0) closes the countdown and rows; help and gate stay because their flags (0x04/0x08) are absent. Kuluu drops s2c 0x075, so nothing is drawn."
+   "reason": "Kuluu check 2026-12-16: the all-zero packet closes the box and rows and keeps the Help strip, as in reference 19."
   },
   {
    "family": "status",
    "scenario": "Objective utility state clears on zone change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 20, 21 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
-   "reason_class": "needs-fix",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
+   "reason_class": null,
    "identity": "november",
-   "reason": "Reference: after a zone change no countdown, rows, help or fence remain and the objective state reads all zero. Kuluu drops s2c 0x075, so nothing is drawn."
+   "reason": "Kuluu check 2026-12-16: box, rows and help shown, then none after !zone (zone 230 to 230 on a lazy local server; the reference went to 231), as in reference 20, 21."
   },
   {
    "family": "status",
@@ -1021,22 +1021,22 @@
   {
    "family": "status",
    "scenario": "Objective utility countdown from 0x075 shows h:mm:ss (677:52:44) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-countdown-hms (g231_count, g231_count2) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synLimbus: Limbus 0x075 time-limit box absent in Kuluu)",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a top-left countdown box reading 677:52:44 (hours, white). Kuluu draws no countdown box after two injections, with and without a prior tell. Kuluu has no 0x075 decoder or HUD; the presenter must also print hours above 59:59."
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-16: a 7200 s countdown shows ' 1:59:57' in the same box (h:mm:ss branch). The value differs from 677:52:44 only by the injected Timestamp."
   },
   {
    "family": "status",
    "scenario": "Objective utility phase help strip and Phase Gauge row from 0x075 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario objective-phase-help-rows (g231_phase) (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); reconfirmed in a kill-driven fight by survey-131d-w84 (docs/domain-invasion-fight-survey-131d-w84-20261205.json): reference draws 'Phase 1', 'Phase 2' and 'Phase 3' strips with the Phase Gauge row changing per wave (synthetic titles 13/14 and percentages); Kuluu draws no strip in any phase.",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the help strip \"Phase 1 | Perform the requisite number of skillchains!\" and a \"Phase Gauge\" progress row. Kuluu draws neither because it has no 0x075 objective HUD."
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-16: the help strip reads '*Phase 1* | Perform the requisite number of skillchains!' with progress rows below, as in reference 18. Row names come from the packet; a 'Phase Gauge' row draws the same way."
   },
   {
    "family": "status",
