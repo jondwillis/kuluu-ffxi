@@ -102,7 +102,12 @@ pub(super) fn spawn_album_capture(
             let result = writer
                 .as_deref()
                 .map_or(PlayerScreenshotResult::Failed, |writer| {
-                    commit_frame(writer, &character, &event.image)
+                    commit_frame(
+                        writer,
+                        &character,
+                        chrono::Local::now().naive_local(),
+                        &event.image,
+                    )
                 });
             results.write(result);
         },
@@ -112,6 +117,7 @@ pub(super) fn spawn_album_capture(
 fn commit_frame(
     writer: &ScreenshotAlbumWriter,
     character: &str,
+    at: chrono::NaiveDateTime,
     frame: &Image,
 ) -> PlayerScreenshotResult {
     let outcome = frame
@@ -121,7 +127,7 @@ fn commit_frame(
         .ok()
         .and_then(|frame| {
             writer
-                .commit(character, chrono::Local::now().naive_local(), &frame)
+                .commit(character, at, &frame)
                 .map_err(|error| tracing::warn!(?error, "album capture not saved"))
                 .ok()
         });
@@ -255,7 +261,10 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let dir = root.path().join("FinalFantasyXI");
         let writer = ScreenshotAlbumWriter::new(dir.clone());
-        let press = || commit_frame(&writer, "Surveyfivn", &frame());
+        let at = chrono::NaiveDate::from_ymd_opt(2024, 1, 2)
+            .and_then(|date| date.and_hms_opt(3, 4, 5))
+            .unwrap();
+        let press = || commit_frame(&writer, "Surveyfivn", at, &frame());
 
         // Missing folder: fails, and the folder is not created.
         assert_eq!(press(), PlayerScreenshotResult::Failed);
@@ -271,21 +280,15 @@ mod tests {
         std::fs::create_dir(&dir).unwrap();
         assert_eq!(press(), PlayerScreenshotResult::Saved { count: 1 });
 
-        // A directory occupying every name the next second could take is not
-        // practical; one occupying the current name proves the count rule.
-        let name =
-            ScreenshotAlbumWriter::file_name("Surveyfivn", chrono::Local::now().naive_local());
-        let occupied = dir.join(&name);
+        // The last save took this name. A directory on it makes the press fail
+        // and writes nothing else; once it clears, the same press saves.
+        let occupied = dir.join(ScreenshotAlbumWriter::file_name("Surveyfivn", at));
+        std::fs::remove_file(&occupied).unwrap();
+        std::fs::create_dir(&occupied).unwrap();
         let before = written(&dir);
-        if !occupied.exists() {
-            std::fs::create_dir(&occupied).unwrap();
-            let result = press();
-            std::fs::remove_dir(&occupied).unwrap();
-            // The clock may tick between creating the directory and pressing.
-            if result == PlayerScreenshotResult::Failed {
-                assert_eq!(written(&dir), before + 1);
-            }
-        }
+        assert_eq!(press(), PlayerScreenshotResult::Failed);
+        assert_eq!(written(&dir), before);
+        std::fs::remove_dir(&occupied).unwrap();
         assert!(matches!(press(), PlayerScreenshotResult::Saved { .. }));
     }
 
@@ -297,16 +300,16 @@ mod tests {
             std::fs::write(root.path().join(format!("old{n}.jpg")), b"x").unwrap();
         }
         assert_eq!(
-            commit_frame(&writer, "Sur", &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
             PlayerScreenshotResult::Saved { count: 200 }
         );
         assert_eq!(
-            commit_frame(&writer, "Sur", &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
             PlayerScreenshotResult::Failed
         );
         std::fs::remove_file(root.path().join("old0.jpg")).unwrap();
         assert_eq!(
-            commit_frame(&writer, "Sur", &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
             PlayerScreenshotResult::Saved { count: 200 }
         );
         let _ = (AlbumError::Full, DynamicImage::new_rgb8(1, 1));
