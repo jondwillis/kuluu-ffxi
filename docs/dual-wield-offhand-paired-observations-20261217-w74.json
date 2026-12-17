@@ -1,0 +1,31 @@
+{
+ "bead": "kuluu-next-f6s0.19.1",
+ "actor": "implement-ad37-w74",
+ "date": "2026-12-17",
+ "identity": "november",
+ "build": "build/implement-ad37/kuluu-d2e00680b; reference baseline pin 4cb22de1, game 30261102_0",
+ "setup": "Local server slot 0 (--why other). West Ronfaure. Shadecheck (reference) and Shadenative (Kuluu), WAR99/NIN49 (dagger case first run on NIN99/WAR49), Bronze Dagger (16448) main. Two Forest Funguar (17187262, 17187261) pinned 2.8 yalms from each character with pair_drive hold-mob; each client engaged its own mob. Reference routine read with reference_routine_trace.py; both clients' clips with motion_trace.py, 28 to 30 s windows.",
+ "cases": {
+  "dagger_sub": {
+   "sub_look": "reference 28836 and Kuluu [164,164] on both characters (model 164 qualifies the November range rule)",
+   "reference": "Each round names routine ati? (right) then bti? (left, about 25 frames later): 16 bti records in 30 s. Clips per character: right ar00/ar20/ar30 (9 swings) and left al10/al20/al30 (8 swings). Engaged idle btl0.",
+   "kuluu": "Only the right set ar00/ar20/ar30 plays: 7 swings in 28 s, zero al* clips, for both characters. Engaged idle btl0 (same as reference).",
+   "verdict": "different: Kuluu plays no left-hand swing with a dagger sub"
+  },
+  "buckler_sub": {
+   "sub_look": "reference 28716 and Kuluu [164,44] (model 44 is in the excluded 0..63 range)",
+   "reference": "Routine ati1/ati2/ati0 plus atk0 only, no bti (0 records). Clips at00/at10/at20 (single-weapon set). Idle btl0.",
+   "kuluu": "Clips at00/at10/at20, no left clips. Idle btl0.",
+   "verdict": "matched: same routine family and clip set; the Kuluu sample lists a third layer slot (at?2) that the reference does not, in every case"
+  },
+  "empty_sub": {
+   "sub_look": "reference 28672 and Kuluu [164,0]",
+   "reference": "ati? plus atk0 only, no bti. Clips at00/at10/at20. Idle btl0.",
+   "kuluu": "Clips at00/at10/at20. Idle btl0.",
+   "verdict": "matched"
+  }
+ },
+ "limits": "Idle pose is compared by engaged clip name (btl0 on both), not by matched frames: the two cameras differ (reference chase view vs Kuluu chase view), so a frame diff was not scored. Kuluu has no routine-name readback; its routine choice is read through the clips it plays. Buckler needs a job that can wear it (WAR); NIN cannot.",
+ "hold_mob_tool": "pair_drive hold-mob as committed (74c28f0df) did not hold: its second line `m:setPos(..);m:clearPath()` errors ('A command error occurred', GetMobByID(..):clearPath is not a method here) and the two lines went out back to back, so the mob was never placed. Fixed in this commit: setPos takes a rotation argument, no clearPath, 2.2 s between the lines. With the fix the mob held at the target for 10+ s in both clients (position readback every 2 s, no movement) after spawnmob, mobhere, hold-mob. One mob walked off when hold-mob came before mobhere settled; repeating mobhere then hold-mob held it.",
+ "traps": "A mob claimed by one character cannot be engaged by the other (server refuses, attack_issued stays false): use one mob per character. Equipment cannot change while mobs are attacking or while engaged: send /attackoff and !despawnmob first. Reference '/equip sub' with no item empties the slot; agent equip with container_index 0 empties it on Kuluu."
+}

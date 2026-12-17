@@ -2236,6 +2236,34 @@
    "evidence": "docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json A-kuluu-ws-battle-state (stored reference half); Kuluu main 543e690d5 debug build, implement-8a5d-w2 2026-12-16 local slot 0, char Shadenative, frames build/implement-8a5d-w2/eng and off",
    "reason": "Before engage '/ws \"Fast Blade\" <t>' prints 'You can only use that command during battle.'. After GM player:engage Kuluu sends it and prints 'Shadenative readies Fast Blade.' then 'Shadenative uses Fast Blade.' plus damage, as the reference accepts /ws after a server engage. After /attackoff the refusal prints again.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "bead": "kuluu-next-f6s0.19.1",
+   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json; local server slot 0, build kuluu-d2e00680b, reference pin 4cb22de1 game 30261102_0, implement-ad37-w74 2026-12-17",
+   "identity": "november",
+   "scenario": "Dual wield: swing routine and engaged idle with a dagger in the Sub slot (WAR99/NIN49)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays a right swing (ati?, clips ar*) then a left swing (bti?, clips al*) each round: 16 bti routines in 30 s. Kuluu plays only the right set, 7 swings in 28 s and no al* clip, on both characters, although both clients show sub model 164. Engaged idle is btl0 on both. Kuluu does not render the left-hand swing."
+  },
+  {
+   "family": "combat",
+   "bead": "kuluu-next-f6s0.19.1",
+   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json; local server slot 0, build kuluu-d2e00680b, reference pin 4cb22de1 game 30261102_0, implement-ad37-w74 2026-12-17",
+   "identity": "november",
+   "scenario": "Dual wield: swing routine and engaged idle with a buckler in the Sub slot (WAR99/NIN49)",
+   "status": "matched",
+   "reason": "Sub model 44 (excluded range). Reference uses ati? only (0 bti), clips at00/at10/at20; Kuluu plays the same at00/at10/at20 set and no left clip. Engaged idle btl0 on both. Compared by clip names, not frames."
+  },
+  {
+   "family": "combat",
+   "bead": "kuluu-next-f6s0.19.1",
+   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json; local server slot 0, build kuluu-d2e00680b, reference pin 4cb22de1 game 30261102_0, implement-ad37-w74 2026-12-17",
+   "identity": "november",
+   "scenario": "Dual wield: swing routine and engaged idle with an empty Sub slot (WAR99/NIN49)",
+   "status": "matched",
+   "reason": "Reference uses ati? only (0 bti), clips at00/at10/at20; Kuluu plays the same set. Engaged idle btl0 on both. Compared by clip names, not frames."
   }
  ]
 }

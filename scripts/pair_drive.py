@@ -16,7 +16,7 @@ Verbs (--side ref|kuluu|both, default both):
   face X Y Z TX TZ     put each leased character at X Y Z (setPos coordinates) turned toward TX TZ (!exec player:setPos
                        with a rotation), so /attack sees the target. Run after !pos; untested live
   hold-mob ID X Y Z    pin a spawned mob (NO_MOVE, unkillable) and place it at X Y Z, sent once from --side
-                       (default ref): GM lines change the server, not one client. Lines from earlier trials; untested here
+                       (default ref): GM lines change the server, not one client. Held a spawned mob 10+ s live (w74); run it after !mobhere has settled
   text TEXT            type literal text into an open text field
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
@@ -843,12 +843,12 @@ def face_line(x, y, z, tx, tz):
 def hold_mob_lines(mob_id, x, y, z):
     """GM lines that stop a mob roaming, keep it alive, and put it at (x, y, z) in setPos coordinates.
 
-    Pin before placing: a placed mob that can still move walks off before the next line.
+    Pin before placing: a placed mob that can still move walks off before the next line. Lines go 2.2 s apart, as GM lines need.
     Each `!exec` runs in its own environment, so each line looks the mob up again.
     """
     mob = f"local m=GetMobByID({int(mob_id)})"
     return [f"!exec {mob};m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
-            f"!exec {mob};m:setPos({x:g},{y:g},{z:g});m:clearPath()"]
+            f"!exec {mob};m:setPos({x:g},{y:g},{z:g},0)"]
 
 
 def check_line(line, limit=MAX_LINE_BYTES):
@@ -957,7 +957,9 @@ class Pair:
         if side == "both":
             raise DriveError("hold-mob changes the server; send it from one side (ref or kuluu)")
         lines = hold_mob_lines(mob_id, x, y, z)
-        for line in lines:
+        for index, line in enumerate(lines):
+            if index:
+                self.sleep(2.2)
             self.chat(line, side)
         return {"lines": lines, "side": side}
 
