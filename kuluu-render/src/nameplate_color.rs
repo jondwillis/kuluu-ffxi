@@ -281,8 +281,7 @@ const DEFAULT_ROW: [Color; NAME_COLOR_COUNT] = [
 /// actually produces, the checks that run after it here (claim, party, yell) and
 /// the PC row this function ends on land on that same white; falling through is
 /// the faithful port. Retail's GM rows sit between the allegiance block and the
-/// claim branch; this port hoists them into `pre_claim_color`, ahead of the
-/// allegiance block, and a GM takes the same row either way.
+/// claim branch; `pre_claim_color` applies them only without a team allegiance.
 /// Self receives its own byte via 0x037
 /// `Flags2.BallistaFlg` (the server skips its own 0x0D), decoded into this same
 /// field.
@@ -308,13 +307,8 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
     // the colour and keeps walking into the claim branch. Returning here is a
     // known kuluu divergence for the *colour*; `is_party_claimed` does not
     // inherit it, so an allegiance-carrying claim still raises battle music.
-    if (ALLEGIANCE_COLORED_MIN..=ALLEGIANCE_COLORED_MAX).contains(&flags.allegiance) {
-        if let Some(&(_, row)) = ALLEGIANCE_COLOR_INDICES
-            .iter()
-            .find(|(a, _)| *a == flags.allegiance)
-        {
-            return Row(row);
-        }
+    if let Some(row) = team_color_row(flags.allegiance) {
+        return Row(row);
     }
 
     if is_called_for_help(entity) {
@@ -387,12 +381,23 @@ fn pc_flags_are_real(kind: EntityKind) -> bool {
     matches!(kind, EntityKind::Pc)
 }
 
+/// The `ncol` row a nation/team allegiance takes, if it takes one.
+fn team_color_row(allegiance: u8) -> Option<usize> {
+    if !(ALLEGIANCE_COLORED_MIN..=ALLEGIANCE_COLORED_MAX).contains(&allegiance) {
+        return None;
+    }
+    ALLEGIANCE_COLOR_INDICES
+        .iter()
+        .find(|(a, _)| *a == allegiance)
+        .map(|&(_, row)| row)
+}
+
 /// The `NameColorSet` branches that return before retail reaches the
 /// claimed-monster block: doors/lifts/models and the dead
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet), then the
 /// GM rows, whose `state >= 3` lookup (:1663-1668) returns ahead of the claim
-/// branch at :1678 - and therefore also ahead of the allegiance colour, which
-/// retail merely writes on its way past.
+/// branch at :1678. A team allegiance (2..6) still wins over the GM row, as the
+/// paired reference trials show.
 fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
     use NameColorChoice::Row;
     if entity.is_door()
@@ -409,7 +414,13 @@ fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
     }
 
     let flags = &entity.char_flags;
-    if pc_flags_are_real(entity.kind) && flags.gm_level >= MIN_GM_LEVEL {
+    // A team allegiance (2..6) wins over the GM colour on the plate: the
+    // reference draws the team colour at every visible GM level
+    // (docs/xi-trial-allegiance-pond-paired-observations-survey-5ef9-w11-20261203.json).
+    if pc_flags_are_real(entity.kind)
+        && flags.gm_level >= MIN_GM_LEVEL
+        && team_color_row(flags.allegiance).is_none()
+    {
         if let Some(&row) = GM_COLOR_INDICES.get(usize::from(flags.gm_level)) {
             return Some(Row(row));
         }
@@ -733,18 +744,43 @@ mod tests {
         );
     }
 
-    /// Retail's `state >= 3` GM lookup returns, and it sits after the
-    /// allegiance block that only writes its colour - so a GM in a nation
-    /// allegiance draws the GM row.
+    /// The reference draws the team colour at every visible GM level; the GM
+    /// colour appears only without a team allegiance (allegiance 0 or 1).
     #[test]
-    fn gm_rows_outrank_a_nation_allegiance() {
-        let (allegiance, _) = ALLEGIANCE_COLOR_INDICES[0];
-        let mut gm = entity(EntityKind::Pc, STRANGER_ID);
-        gm.char_flags.allegiance = allegiance;
-        gm.char_flags.gm_level = MIN_GM_LEVEL;
+    fn a_team_allegiance_outranks_the_gm_colour() {
+        for (allegiance, row) in ALLEGIANCE_COLOR_INDICES {
+            for level in MIN_GM_LEVEL..=7 {
+                let mut gm = entity(EntityKind::Pc, STRANGER_ID);
+                gm.char_flags.allegiance = allegiance;
+                gm.char_flags.gm_level = level;
+                assert_eq!(
+                    name_color_choice(&gm, solo(&[])),
+                    NameColorChoice::Row(row),
+                    "allegiance {allegiance} level {level}"
+                );
+            }
+        }
+        for allegiance in [0u8, 1] {
+            let mut gm = entity(EntityKind::Pc, STRANGER_ID);
+            gm.char_flags.allegiance = allegiance;
+            gm.char_flags.gm_level = 3;
+            assert_eq!(
+                name_color_choice(&gm, solo(&[])),
+                NameColorChoice::Row(GM_COLOR_INDICES[3]),
+                "allegiance {allegiance}"
+            );
+        }
+    }
+
+    /// The own plate takes the GM colour from the self flags at allegiance 1.
+    #[test]
+    fn the_own_plate_takes_the_gm_colour_at_allegiance_one() {
+        let mut me = entity(EntityKind::Pc, SELF_ID);
+        me.char_flags.allegiance = 1;
+        me.char_flags.gm_level = 7;
         assert_eq!(
-            name_color_choice(&gm, solo(&[])),
-            NameColorChoice::Row(GM_COLOR_INDICES[usize::from(MIN_GM_LEVEL)])
+            name_color_choice(&me, solo(&[])),
+            NameColorChoice::Row(GM_COLOR_INDICES[7])
         );
     }
 
