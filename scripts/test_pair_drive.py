@@ -348,6 +348,22 @@ class ClientTest(Base):
             self.pair.chat("/heal", side="kuluu")
         self.assertNotIn({"key": "Enter"}, self.kul.drive_lines)
 
+    def test_null_input_mode_is_read_again_then_named(self):
+        self.kul.input_mode = None
+        with self.assertRaises(pd.DriveError) as caught:
+            self.pair.chat("/heal", side="kuluu")
+        self.assertIn("world_input query failed", str(caught.exception))
+        self.assertEqual(sum(1 for m in self.kul.drive_lines if m.get("query") == "world_input"), 6)
+
+    def test_face_line_turns_toward_the_target(self):
+        self.assertEqual(pd.face_line(0, 0, 0, 10, 0), "!exec player:setPos(0,0,0,0)")
+        self.assertEqual(pd.face_line(0, 0, 0, 0, -10), "!exec player:setPos(0,0,0,64)")
+        self.assertEqual(pd.face_line(5, 1.5, 5, -5, 5), "!exec player:setPos(5,1.5,5,128)")
+        with self.assertRaises(pd.DriveError):
+            pd.face_line(1, 0, 1, 1, 1)
+        self.pair.face(5, 1.5, 5, 5, 15, side="kuluu")
+        self.assertEqual(self.kul.agent_lines[-1]["text"], "!exec player:setPos(5,1.5,5,192)")
+
     def test_long_line_is_refused(self):
         with self.assertRaises(pd.DriveError):
             self.pair.chat("!" + "x" * 130)

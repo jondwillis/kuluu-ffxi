@@ -13,6 +13,8 @@ Verbs (--side ref|kuluu|both, default both):
   key KEY...           tap keys; --hold S holds each one
   chat LINE            send a chat or GM line by the route that works on that side
   slash LINE           close menus, send LINE, print only the chat lines it caused per side (--timeout, --settle)
+  face X Y Z TX TZ     put each leased character at X Y Z (setPos coordinates) turned toward TX TZ (!exec player:setPos
+                       with a rotation), so /attack sees the target. Run after !pos; untested live
   text TEXT            type literal text into an open text field
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
@@ -96,6 +98,7 @@ Exit codes: 0 ok, 1 drive error, 2 usage, 3 wait timeout, 4 producer died, 5 cap
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -745,9 +748,10 @@ class Kuluu:
             first, pause, last = slash_line.kuluu_steps(line)
             self.drive(first)
             sleep(pause)
-            mode = self.query("world_input").get("input_mode")
+            mode, status = self.chat_mode(sleep)
             if mode != "chat":
-                raise DriveError(f"chat line did not open (input_mode {mode}); close menus and clear the target")
+                why = f"; the world_input query failed (status {status!r}), retry when the client is not stalled" if mode is None else ""
+                raise DriveError(f"chat line did not open (input_mode {mode}); close menus and clear the target{why}")
             self.drive(last)
         else:
             raise DriveError(f"unknown Kuluu chat route {route!r}")
@@ -765,6 +769,18 @@ class Kuluu:
         lines = [{"seq": l.get("seq"), "mode": l.get("mode"), "text": l.get("text")} for l in reply.get("lines", [])]
         last = reply.get("last")
         return lines, mark if last is None else int(last) + 1
+
+    def chat_mode(self, sleep=time.sleep, tries=6, gap=0.4):
+        """Read input_mode after typing `/`. A busy client answers world_input with a failed status and a null
+        input_mode, which is not a closed chat line; read again before judging."""
+        reply = {}
+        for attempt in range(tries):
+            reply = self.query("world_input")
+            if reply.get("input_mode") is not None:
+                break
+            if attempt + 1 < tries:
+                sleep(gap)
+        return reply.get("input_mode"), reply.get("status")
 
     def menu_open(self):
         return self.query("world_input").get("input_mode") != "world"
@@ -808,6 +824,18 @@ def ref_windows(call):
                 for w in reply.get("windows") or [] if rm.short_name(w.get("name"))]
     except (rm.ReadbackError, OSError, KeyError, ValueError, TypeError, AttributeError):
         return None
+
+
+def facing_rotation(dx, dz):
+    """Server rotation byte (0..255) for a character that looks along (dx, dz) in setPos x/z terms."""
+    return round(math.atan2(-dz, dx) / (2 * math.pi) * 256) % 256
+
+
+def face_line(x, y, z, tx, tz):
+    """GM line that puts a character at (x, y, z) facing (tx, tz). Same x y z as the staging setPos."""
+    if (tx, tz) == (x, z):
+        raise DriveError("face target is at the character's own position")
+    return f"!exec player:setPos({x:g},{y:g},{z:g},{facing_rotation(tx - x, tz - z)})"
 
 
 def check_line(line, limit=MAX_LINE_BYTES):
@@ -901,6 +929,15 @@ class Pair:
             used[name] = client.chat((ref_line if name == "ref" else kuluu_line) or line, route, sleep=self.sleep)
         self.last_send = self.clock()
         return used
+
+    def face(self, x, y, z, tx, tz, side="both"):
+        """Re-place each leased character at (x, y, z) turned toward (tx, tz), so /attack can see the mob.
+
+        `!pos` ignores heading and a GM lookAt is overwritten by the client, so the line is `player:setPos`
+        with a rotation. Pass the coordinates the character already stands on.
+        """
+        line = face_line(x, y, z, tx, tz)
+        return {"line": line, "routes": self.chat(line, side)}
 
     def close_menus(self, side="both", tries=8):
         """Press Escape until the side is back in the world: a Kuluu input_mode of world, a reference state with no menu."""
@@ -1421,6 +1458,8 @@ def run_step(pair, step):
     elif verb == "slash":
         return {"slash": pair.slash(step["line"], side, step.get("ref_line"), step.get("kuluu_line"), step.get("route", "auto"),
                                     float(step.get("timeout", 8)), float(step.get("settle", 1.0)))}
+    elif verb == "face":
+        return {"face": pair.face(*(float(step[k]) for k in ("x", "y", "z", "tx", "tz")), side)}
     elif verb == "text":
         pair.text(step["text"], side)
     elif verb == "reset":
@@ -1545,6 +1584,9 @@ def build_parser():
     sl.add_argument("--route", default="auto")
     sl.add_argument("--timeout", type=float, default=8.0)
     sl.add_argument("--settle", type=float, default=1.0)
+    fc = sub.add_parser("face", parents=[common])
+    for name in ("x", "y", "z", "tx", "tz"):
+        fc.add_argument(name, type=float)
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
@@ -1628,6 +1670,8 @@ def _run_verb(args):
             print(json.dumps(pair.chat(args.line, args.side, args.ref_line, args.kuluu_line, args.route)))
         elif args.verb == "slash":
             print(json.dumps(pair.slash(args.line, args.side, args.ref_line, args.kuluu_line, args.route, args.timeout, args.settle)))
+        elif args.verb == "face":
+            print(json.dumps(pair.face(args.x, args.y, args.z, args.tx, args.tz, args.side)))
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":

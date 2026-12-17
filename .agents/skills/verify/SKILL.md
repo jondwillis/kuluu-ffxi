@@ -93,6 +93,9 @@ Results read from the agent socket (`chat_line`, `action_started`, `inventory_up
 | `/equip body "Hume Tunic"` | `equip_updated` slot 5; `char_equip` row. Kuluu prints no `Equipment changed.` line. |
 
 A character with stale job rows prints `Unable to use job ability.`. Send `!changejob WAR 99` through the agent `chat` command first (a GM line cannot be typed this way).
+Equip route: `pair_drive.py slash '/equip main "Excalibur"'` per side, or `key slash`, `text`, `key enter`. Both show `equip_updated`. The GM Lua route is `!exec player:equipItem(<itemId>,0,0)` (verified in the w38 and mog-house trials): a bare `equipItem` with an item that is not in the inventory, or on an equipped slot, does nothing, so `!additem` first.
+Engage needs facing, and `!pos` ignores heading. `pair_drive.py face X Y Z TX TZ` re-places both leased characters at X Y Z (the coordinates they stand on) turned toward TX TZ with `!exec player:setPos(x,y,z,rot)`. Run it after `!pos`, then `slash /attack <t>`. It is untested live. If the client heading overwrites it (a GM `lookAt` is), turn by key with `numpad4` and `numpad6`. A `slash` that reports `input_mode None` means the client stalled on the `world_input` query; `pair_drive` now reads again six times before it fails.
+`stop_client.py` and `host_capacity.py` accept a copied binary named `kuluu` or `kuluu-<suffix>` that was launched with `play`.
 A 2026-11-28 trial reported a command error for `/item "Scroll of Cure IV" <me>` in Kuluu; `kuluu-next-1yjl.47` tracks it. The agent `use_item` and `equip` commands exist as a fallback and were not exercised here.
 
 ### Typed key-drive input
