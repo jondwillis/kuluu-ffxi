@@ -233,7 +233,8 @@ fn chat_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
+        let over_choices = matches!(&*mode, InputMode::Chat(b) if b.dialog_return.is_some());
+        if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) && !over_choices {
             continue;
         }
         if let InputMode::Chat(buffer) = &mut *mode {

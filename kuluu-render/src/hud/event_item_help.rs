@@ -203,9 +203,7 @@ pub(super) fn update_event_item_help(
         crate::hud::event_query::presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
             .filter(|dialog| !dialog.choices.is_empty())
             .and_then(|dialog| {
-                let InputMode::Dialog(cursor) = &*mode else {
-                    return None;
-                };
+                let cursor = mode.dialog_cursor()?;
                 let choice = (cursor.cursor as usize).min(dialog.choices.len() - 1);
                 row_item(dialog, choice)
             });

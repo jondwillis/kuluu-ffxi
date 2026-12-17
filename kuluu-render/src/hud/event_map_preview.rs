@@ -399,8 +399,8 @@ pub fn follow_dialog_cursor(
     scene: Res<SceneState>,
     mut preview: ResMut<EventMapPreview>,
 ) {
-    let marker = match &*mode {
-        InputMode::Dialog(cursor) => scene.snapshot.dialog.as_ref().and_then(|dialog| {
+    let marker = match mode.dialog_cursor() {
+        Some(cursor) => scene.snapshot.dialog.as_ref().and_then(|dialog| {
             dialog
                 .map_rows
                 .get(cursor.cursor as usize)

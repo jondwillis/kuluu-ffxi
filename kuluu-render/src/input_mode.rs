@@ -149,6 +149,22 @@ pub struct SubTargetState {
 }
 
 impl InputMode {
+    /// The mode a closed chat line returns to: the choice menu it opened over,
+    /// or the world.
+    pub fn after_chat(dialog_return: Option<Box<DialogCursor>>) -> Self {
+        dialog_return.map_or(InputMode::World, |cursor| InputMode::Dialog(*cursor))
+    }
+
+    /// The event frame cursor that is on screen: the dialog cursor itself, or
+    /// the one a chat line opened over an event choice menu keeps.
+    pub fn dialog_cursor(&self) -> Option<&DialogCursor> {
+        match self {
+            InputMode::Dialog(cursor) => Some(cursor),
+            InputMode::Chat(buf) => buf.dialog_return.as_deref(),
+            _ => None,
+        }
+    }
+
     /// The full-log cursor state that is on screen. It is the passive cursor
     /// itself, or the one a `/tell` line opened from the Link menu sits over.
     pub fn passive_cursor(&self) -> Option<&PassiveCursorState> {
@@ -302,6 +318,10 @@ pub struct ChatBuffer {
     /// The full log and Link menu that stay on screen under this line. Tell
     /// from the Link menu sets it; the reference keeps both beneath the line.
     pub under_link_menu: Option<PassiveCursorState>,
+
+    /// The event choice menu cursor that stays on screen under this line. The
+    /// line opened over the menu, and closing it returns to that cursor row.
+    pub dialog_return: Option<Box<DialogCursor>>,
 
     /// A chord's letter key. The editor drops its first press so the chord that
     /// opened the line does not also type its letter.

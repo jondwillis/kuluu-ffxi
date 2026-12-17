@@ -275,9 +275,9 @@ fn publish_exit_confirm(
 ) {
     let want = state.snapshot.dialog.as_ref().and_then(|dialog| {
         let question = yes_no_question(dialog)?;
-        let cursor = match &*mode {
-            InputMode::Dialog(cursor) => cursor.cursor as usize,
-            _ => dialog.default_choice.unwrap_or(1) as usize,
+        let cursor = match mode.dialog_cursor() {
+            Some(cursor) => cursor.cursor as usize,
+            None => dialog.default_choice.unwrap_or(1) as usize,
         };
         Some((question, cursor.min(1)))
     });
@@ -617,10 +617,7 @@ fn update_event_query_window(
         return;
     };
 
-    let cursor = match &*mode {
-        InputMode::Dialog(cursor) => Some(cursor.cursor as usize),
-        _ => None,
-    };
+    let cursor = mode.dialog_cursor().map(|cursor| cursor.cursor as usize);
     viewport.follow(dialog, cursor.unwrap_or(0));
     let start = viewport.start;
     let visible = visible_rows(dialog);
