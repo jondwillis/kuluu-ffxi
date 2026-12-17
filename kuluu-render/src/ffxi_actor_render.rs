@@ -7962,7 +7962,10 @@ pub fn update_ffxi_render_actor_lighting(
         Res<crate::dat_mzb::MzbCollisionGeometry>,
         Local<crate::dat_mzb::GroundLightingMemo>,
     ),
-    weather: Res<crate::weather::ZoneWeather>,
+    (weather, scene_light): (
+        Res<crate::weather::ZoneWeather>,
+        Res<crate::sun_moon::SceneLight>,
+    ),
     clock: Res<crate::vana_time::VanaClock>,
     mut registry: ResMut<FfxiSkinRegistry>,
     graphics: Option<Res<crate::graphics_settings::GraphicsSettings>>,
@@ -8008,8 +8011,8 @@ pub fn update_ffxi_render_actor_lighting(
             _ => (Vec4::ZERO, Vec4::ZERO),
         }
     };
-    // research/xim EnvironmentSection.kt getLightingParams lights: actors take a single time-blended
-    // model light (the moon<->sun cross-fade), so dir0 carries the blend and dir1 is
+    // research/xim EnvironmentSection.kt getLightingParams lights: actors take a single
+    // model light (sun_moon::SceneLight), so dir0 carries it and dir1 is
     // unused. The procedural sun/moon DirectionalLights remain the fallback when the
     // zone ships no 0x2F records.
     let (dir0_dir, dir0_color, dir1_dir, dir1_color) = if zone_lighting.valid {
@@ -8077,7 +8080,7 @@ pub fn update_ffxi_render_actor_lighting(
         {
             lighting.fog_range = entity_fog(&record);
             let (ambient, direction, color) =
-                crate::sun_moon::actor_area_lighting(&record, minutes, zone_lighting.model_dir);
+                crate::sun_moon::actor_area_lighting(&record, &scene_light);
             lighting.ambient = ambient;
             lighting.dir0_dir = direction;
             lighting.dir0_color = color;

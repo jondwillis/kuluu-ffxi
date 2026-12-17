@@ -264,8 +264,7 @@ pub struct ZoneDirectionalLighting {
     pub valid: bool,
     pub indoors: bool,
 
-    // Single time-blended model light (research/xim EnvironmentSection.kt modelLightMix
-    // modelLightMix): moon<->sun cross-fade over minutes 355..365 / 1075..1085.
+    // The single model light: the direction and colour of sun_moon::SceneLight.
     pub model_dir: Vec3,
     pub model_color: Vec3,
     pub model_k: f32,

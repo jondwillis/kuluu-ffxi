@@ -657,7 +657,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<audio::AudioMuteState>();
 
-        app.add_plugins(weather::WeatherPlugin);
+        app.add_plugins((weather::WeatherPlugin, sun_moon::SceneLightPlugin));
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
 
@@ -825,7 +825,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_systems(
             Update,
             (
-                ffxi_actor_render::update_ffxi_render_actor_lighting,
+                ffxi_actor_render::update_ffxi_render_actor_lighting
+                    .after(sun_moon::sun_moon_system),
                 ffxi_actor_render::track_joint_nameplate_offsets
                     .in_set(ActorPresentationSet::Attachments)
                     .before(nameplate_billboard::update_nameplate_billboards_system),

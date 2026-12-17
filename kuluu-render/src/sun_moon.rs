@@ -528,21 +528,137 @@ pub(crate) fn landscape_lighting(
     }
 }
 
-// research/xim EnvironmentSection.kt modelLightMix: models swap moon->sun
-// at 06:00 (minute 360) and sun->moon at 18:00 (minute 1080), with a short blend
-// window on either side; t=1 means pure sun, t=0 means pure moon.
-pub(crate) fn model_light_mix(time_minutes: u32) -> f32 {
-    let m = (time_minutes % 1440) as f32;
-    if m < 355.0 {
-        0.0
-    } else if m < 365.0 {
-        (m - 355.0) / 10.0
-    } else if m < 1075.0 {
-        1.0
-    } else if m < 1085.0 {
-        (1085.0 - m) / 10.0
-    } else {
-        0.0
+/// Real seconds between scene-light updates. The recorded direction swing takes nine
+/// 0.1 blends between reads 0.31 s apart, so the light updates 30 times a second.
+const SCENE_LIGHT_STEP_S: f32 = 1.0 / 30.0;
+/// Share of the gap to the body's direction that the light closes each update.
+const SCENE_LIGHT_DIRECTION_RATE: f32 = 0.1;
+/// Share of the gap to the body's colour that the light closes each update.
+const SCENE_LIGHT_FADE_IN_RATE: f32 = 0.1;
+/// Share of the colour that the light loses each update while its colour is held at zero.
+const SCENE_LIGHT_FADE_OUT_RATE: f32 = 0.3;
+/// Cosine of the largest angle between the light and its body at which the body's colour shows.
+/// Inferred from the dawn record: the sun colour began to rise between cosines 0.45 and 0.54.
+/// The dusk moon colour is too dim to test it.
+const SCENE_LIGHT_COLOUR_GATE_COS: f32 = 0.5;
+/// A longer gap between frames snaps the light instead of replaying every update.
+const SCENE_LIGHT_MAX_BACKLOG_S: f32 = 10.0;
+
+/// Owns [`SceneLight`]. `sun_moon_system` advances it and the actor lighting reads it.
+pub struct SceneLightPlugin;
+
+impl Plugin for SceneLightPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SceneLight>();
+    }
+}
+
+/// The body that the scene light follows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SceneLightBody {
+    Sun,
+    #[default]
+    Moon,
+}
+
+/// The one directional light that lights actors outside, and its sun-to-moon swap.
+///
+/// The light follows the sun while the sun is at or above the horizon, and the moon
+/// otherwise. Each update moves the direction 0.1 of the way to its body and renormalises.
+/// The body's colour shows only while the light points within 60 degrees of the body.
+/// Until then the colour fades to zero at 0.3 an update; after it, the colour rises at
+/// 0.1 an update. So at each swap the colour goes out, the direction swings, and the new
+/// colour comes up over about a second
+/// (docs/lock-bundle-8nbt-paired-observations-w45-20261204.json g3-dawn-swap, g3-dusk-swap).
+///
+/// The colour is kept as weights of the area's sun and moon diffuse, so each area keeps its
+/// own colours. The light snaps on its first update, on a zone change, and on request.
+#[derive(Resource, Clone, Copy, Debug, Default)]
+pub struct SceneLight {
+    /// Unit direction toward the light, in Bevy axes.
+    pub direction: Vec3,
+    pub sun_weight: f32,
+    pub moon_weight: f32,
+    body: SceneLightBody,
+    backlog_s: f32,
+    zone_file: Option<u32>,
+    started: bool,
+    /// Set to make the next update snap to the body, as a mode change outside normal play does.
+    pub snap_requested: bool,
+}
+
+impl SceneLight {
+    pub fn body(&self) -> SceneLightBody {
+        self.body
+    }
+
+    /// Advances the light by `dt_s` real seconds toward the body that `sun_up` selects.
+    pub fn advance(
+        &mut self,
+        dt_s: f32,
+        sun_dir: Vec3,
+        moon_dir: Vec3,
+        sun_up: bool,
+        zone_file: Option<u32>,
+    ) {
+        self.body = if sun_up {
+            SceneLightBody::Sun
+        } else {
+            SceneLightBody::Moon
+        };
+        let target = match self.body {
+            SceneLightBody::Sun => sun_dir,
+            SceneLightBody::Moon => moon_dir,
+        };
+        self.backlog_s += dt_s.max(0.0);
+        if !self.started
+            || self.snap_requested
+            || zone_file != self.zone_file
+            || self.backlog_s > SCENE_LIGHT_MAX_BACKLOG_S
+        {
+            self.snap(target);
+            self.zone_file = zone_file;
+            return;
+        }
+        while self.backlog_s >= SCENE_LIGHT_STEP_S {
+            self.backlog_s -= SCENE_LIGHT_STEP_S;
+            self.step(target);
+        }
+    }
+
+    fn snap(&mut self, target: Vec3) {
+        self.direction = target.normalize_or_zero();
+        (self.sun_weight, self.moon_weight) = self.body_weights(1.0);
+        self.backlog_s = 0.0;
+        self.started = true;
+        self.snap_requested = false;
+    }
+
+    fn step(&mut self, target: Vec3) {
+        let blended = self.direction.lerp(target, SCENE_LIGHT_DIRECTION_RATE);
+        // Exact opposites cancel; the light then takes the body's direction.
+        self.direction = blended.try_normalize().unwrap_or(target);
+        let open = self.direction.dot(target) >= SCENE_LIGHT_COLOUR_GATE_COS;
+        let (rate, goal) = if open {
+            (SCENE_LIGHT_FADE_IN_RATE, 1.0)
+        } else {
+            (SCENE_LIGHT_FADE_OUT_RATE, 0.0)
+        };
+        let (sun_goal, moon_goal) = self.body_weights(goal);
+        self.sun_weight += rate * (sun_goal - self.sun_weight);
+        self.moon_weight += rate * (moon_goal - self.moon_weight);
+    }
+
+    fn body_weights(&self, weight: f32) -> (f32, f32) {
+        match self.body {
+            SceneLightBody::Sun => (weight, 0.0),
+            SceneLightBody::Moon => (0.0, weight),
+        }
+    }
+
+    /// The light's colour from one area's sun and moon diffuse.
+    pub fn colour(&self, sun: Vec3, moon: Vec3) -> Vec3 {
+        sun * self.sun_weight + moon * self.moon_weight
     }
 }
 
@@ -565,17 +681,16 @@ pub(crate) fn area_toward_light(
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn actor_area_lighting(
     record: &ffxi_dat::weather::WeatherRecord,
-    minutes: u32,
-    model_direction: Vec3,
+    scene_light: &SceneLight,
 ) -> (Vec4, Vec4, Vec4) {
     let ambient = Vec3::from_slice(&record.ambient_entity[..3]).extend(1.0);
     let sun = Vec3::from_slice(&record.sunlight_diffuse_entity[..3]);
     let moon = Vec3::from_slice(&record.moonlight_diffuse_entity[..3]);
-    let direction = area_toward_light(record, model_direction);
+    let direction = area_toward_light(record, scene_light.direction);
     let rgb = if record.indoors {
         sun
     } else {
-        moon.lerp(sun, model_light_mix(minutes))
+        scene_light.colour(sun, moon)
     };
     (
         ambient,
@@ -700,6 +815,8 @@ pub struct SunMoonRenderCfg<'w> {
     pub dat_celestials: Res<'w, DatCelestials>,
     pub procedural_discs: Option<Res<'w, ProceduralCelestialDiscs>>,
     pub weather_moon: Option<Res<'w, WeatherMoon>>,
+    pub scene_light: ResMut<'w, SceneLight>,
+    pub time: Res<'w, Time>,
 }
 
 /// The AnimationTest box's night-fx kill switches (panel checkboxes in
@@ -834,7 +951,6 @@ pub fn sun_moon_system(
     // diffuse colors are authoritative when the zone ships records; the synthetic
     // sun_color_for_hour/moon_color_for_phase path is the records.is_empty() fallback.
     let dat = render_cfg.zone_weather.current;
-    let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0) as u32;
 
     let indoors = dat.is_some_and(|rec| rec.indoors);
 
@@ -948,10 +1064,16 @@ pub fn sun_moon_system(
     }
 
     // Publish the entity(model) + landscape(terrain) split for the actor- and
-    // zone-material lighting consumers. The model light is a single moon<->sun
-    // blend (research/xim EnvironmentSection.kt modelLightMix); landscape feeds both
-    // sun(dir0) and moon(dir1) slots from the terrain block.
-    //
+    // zone-material lighting consumers. The model light is the one SceneLight;
+    // landscape feeds both sun(dir0) and moon(dir1) slots from the terrain block.
+    render_cfg.scene_light.advance(
+        render_cfg.time.delta_secs(),
+        sun_dir,
+        moon_dir,
+        sky.sun_altitude >= 0.0,
+        render_cfg.zone_weather.file_id,
+    );
+    let scene_light = *render_cfg.scene_light;
     let moon_up = sky.moon_altitude > 0.0;
     let zone_land = dat.map(|rec| landscape_lighting(&rec, sun_dir, moon_dir, moon_up));
     let land = zone_land;
@@ -1011,11 +1133,8 @@ pub fn sun_moon_system(
             rec.moonlight_diffuse_entity[1],
             rec.moonlight_diffuse_entity[2],
         ]);
-        let mix = model_light_mix(time_minutes);
-        let model_dir = moon_dir.lerp(sun_dir, mix).normalize_or_zero();
-        let sun_rgb = e_sun_hue * e_sun_k;
-        let moon_rgb = e_moon_hue * e_moon_k;
-        let model_rgb = moon_rgb.lerp(sun_rgb, mix);
+        let model_dir = scene_light.direction;
+        let model_rgb = scene_light.colour(e_sun_hue * e_sun_k, e_moon_hue * e_moon_k);
         // model_k can exceed 1.0 when the sampled sun or moon is untinted and overbright;
         // the actor shader saturates the lit vertex colour. Scalar max for the cranelift
         // dev backend, which can't lower glam's horizontal-max intrinsic.
@@ -1238,20 +1357,130 @@ mod tests {
         }
     }
 
-    // research/xim EnvironmentSection.kt modelLightMix: pure moon before 355, ramp to pure
-    // sun by 365, pure sun until 1075, ramp back to pure moon by 1085.
+    // A light that has followed `body` for a while, so the next update does not snap.
+    fn settled_light(body: SceneLightBody, direction: Vec3, weight: f32) -> SceneLight {
+        let mut light = SceneLight {
+            direction,
+            body,
+            started: true,
+            zone_file: Some(SELBINA_WEATHER_FILE),
+            ..SceneLight::default()
+        };
+        (light.sun_weight, light.moon_weight) = light.body_weights(weight);
+        light
+    }
+
+    const SELBINA_WEATHER_FILE: u32 = 248;
+    const UPDATES_PER_READ: f32 = 9.0;
+
+    fn advance_updates(light: &mut SceneLight, updates: f32, sun: Vec3, moon: Vec3, sun_up: bool) {
+        light.advance(
+            updates * SCENE_LIGHT_STEP_S + 1e-4,
+            sun,
+            moon,
+            sun_up,
+            Some(SELBINA_WEATHER_FILE),
+        );
+    }
+
+    // Reference record, Selbina 06:00 (docs/lock-bundle-8nbt-paired-observations-w45-20261204.json
+    // g3-dawn-swap): reads 0.31 s apart from 23.54 s, colour 0 then rising toward 0.6745.
     #[test]
-    fn model_light_mix_matches_xim_thresholds() {
-        assert_eq!(model_light_mix(0), 0.0);
-        assert_eq!(model_light_mix(354), 0.0);
-        assert_eq!(model_light_mix(355), 0.0);
-        assert!((model_light_mix(360) - 0.5).abs() < 1e-5);
-        assert_eq!(model_light_mix(365), 1.0);
-        assert_eq!(model_light_mix(720), 1.0);
-        assert_eq!(model_light_mix(1074), 1.0);
-        assert!((model_light_mix(1080) - 0.5).abs() < 1e-5);
-        assert_eq!(model_light_mix(1085), 0.0);
-        assert_eq!(model_light_mix(1200), 0.0);
+    fn the_dawn_swing_and_colour_rise_follow_the_reference_record() {
+        const SUN_RED: f32 = 0.6745;
+        let sun = Vec3::new(-0.99995, 0.0096, 0.0).normalize();
+        let moon = -sun;
+        let mut light = settled_light(SceneLightBody::Sun, Vec3::new(0.070604, 0.997504, 0.0), 0.0);
+        light.sun_weight = 0.0;
+        let reads = [
+            ([-0.719944, 0.694032], 0.231964),
+            ([-0.951961, 0.306219], 0.503058),
+            ([-0.992222, 0.124477], 0.608086),
+            ([-0.998639, 0.052157], 0.648776),
+        ];
+        for ([x, y], red) in reads {
+            advance_updates(&mut light, UPDATES_PER_READ, sun, moon, true);
+            let want = Vec3::new(x, y, 0.0);
+            assert!(
+                light.direction.angle_between(want).to_degrees() < 3.0,
+                "{} vs {want}",
+                light.direction
+            );
+            let got = light.colour(Vec3::splat(SUN_RED), Vec3::ZERO).x;
+            assert!((got - red).abs() < 0.05, "colour {got} vs {red}");
+        }
+    }
+
+    // Reference record, Selbina 18:00 (g3-dusk-swap): the sun colour is gone before the
+    // direction swings, and the moon direction is reached about 3.3 s after the swap.
+    #[test]
+    fn at_dusk_the_colour_goes_out_before_the_light_swings() {
+        let sun = Vec3::new(0.9999, 0.001, 0.0).normalize();
+        let moon = Vec3::new(-0.9999, 0.001, 0.0).normalize();
+        let mut light = settled_light(SceneLightBody::Sun, sun, 1.0);
+        const FADE_UPDATES: f32 = 18.0;
+        advance_updates(&mut light, FADE_UPDATES, sun, moon, false);
+        assert!(light.sun_weight < 0.01, "{}", light.sun_weight);
+        assert!(light.direction.angle_between(sun).to_degrees() < 5.0);
+
+        const SWING_UPDATES: f32 = 82.0;
+        advance_updates(&mut light, SWING_UPDATES, sun, moon, false);
+        assert!(light.direction.angle_between(moon).to_degrees() < 5.0);
+        assert_eq!(light.body(), SceneLightBody::Moon);
+    }
+
+    // The reference actor shading shows no step at 18:00. A face toward the moon, unlit by the
+    // setting sun, must stay unlit while the light swings over it.
+    #[test]
+    fn a_face_turned_from_the_setting_sun_is_not_lit_during_the_swing() {
+        let sun = Vec3::new(0.9999, 0.007, 0.0).normalize();
+        let moon = -sun + Vec3::new(0.0, 0.014, 0.0);
+        let face = moon.normalize();
+        let sun_colour = Vec3::new(0.745, 0.557, 0.337);
+        let mut light = settled_light(SceneLightBody::Sun, sun, 1.0);
+        const SWAP_UPDATES: u32 = 150;
+        for _ in 0..SWAP_UPDATES {
+            advance_updates(&mut light, 1.0, sun, moon.normalize(), false);
+            let lit = light.colour(sun_colour, Vec3::ZERO).x * face.dot(light.direction).max(0.0);
+            assert!(lit < 0.02, "lit {lit} at {}", light.direction);
+        }
+    }
+
+    #[test]
+    fn the_scene_light_snaps_on_its_first_update_and_on_a_zone_change() {
+        let sun = Vec3::new(-1.0, 0.2, 0.0).normalize();
+        let moon = -sun;
+        let mut light = SceneLight::default();
+        light.advance(
+            SCENE_LIGHT_STEP_S,
+            sun,
+            moon,
+            true,
+            Some(SELBINA_WEATHER_FILE),
+        );
+        assert_eq!(light.direction, sun);
+        assert_eq!((light.sun_weight, light.moon_weight), (1.0, 0.0));
+
+        light.advance(
+            SCENE_LIGHT_STEP_S,
+            sun,
+            moon,
+            false,
+            Some(SELBINA_WEATHER_FILE + 1),
+        );
+        assert_eq!(light.direction, moon);
+        assert_eq!((light.sun_weight, light.moon_weight), (0.0, 1.0));
+
+        light.snap_requested = true;
+        light.advance(
+            SCENE_LIGHT_STEP_S,
+            sun,
+            moon,
+            true,
+            Some(SELBINA_WEATHER_FILE + 1),
+        );
+        assert_eq!(light.direction, sun);
+        assert!(!light.snap_requested);
     }
 
     // The celestial discs are single-sided `Rectangle` quads under an unconditional
@@ -1307,6 +1536,7 @@ mod tests {
                 .init_resource::<crate::moon_material::CelestialColorTables>()
                 .init_resource::<crate::weather::ZoneWeather>()
                 .init_resource::<crate::weather::ZoneDirectionalLighting>()
+                .init_resource::<SceneLight>()
                 .insert_resource(DatCelestials { active: dat_active })
                 .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(
                     NOON_VANA_HOUR,
@@ -1352,6 +1582,7 @@ mod tests {
             .init_resource::<crate::moon_material::CelestialColorTables>()
             .init_resource::<crate::weather::ZoneWeather>()
             .init_resource::<crate::weather::ZoneDirectionalLighting>()
+            .init_resource::<SceneLight>()
             .init_resource::<DatCelestials>()
             .add_systems(Update, sun_moon_system);
         let sun = app
@@ -1377,6 +1608,8 @@ mod tests {
                 .resource_mut::<crate::weather::ZoneWeather>()
                 .current = Some(rec);
             app.insert_resource(crate::vana_time::VanaClock::anchored_at_hour(hour));
+            // The clock jumps hours between frames; the scene light would swing over seconds.
+            app.world_mut().resource_mut::<SceneLight>().snap_requested = true;
             app.update();
             let sky = app.world().resource::<VanaSky>();
             let sun_light = app.world().get::<DirectionalLight>(sun).unwrap();
@@ -1503,6 +1736,7 @@ mod tests {
             .init_resource::<crate::moon_material::CelestialColorTables>()
             .init_resource::<crate::weather::ZoneWeather>()
             .init_resource::<crate::weather::ZoneDirectionalLighting>()
+            .init_resource::<SceneLight>()
             .init_resource::<DatCelestials>()
             .add_systems(Update, sun_moon_system);
 
@@ -1570,6 +1804,7 @@ mod tests {
             .init_resource::<crate::moon_material::CelestialColorTables>()
             .init_resource::<crate::weather::ZoneWeather>()
             .init_resource::<crate::weather::ZoneDirectionalLighting>()
+            .init_resource::<SceneLight>()
             .init_resource::<DatCelestials>()
             .add_systems(Update, sun_moon_system);
 

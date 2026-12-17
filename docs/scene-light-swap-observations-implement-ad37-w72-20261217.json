@@ -1,0 +1,18 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "implement-ad37-w72",
+ "date": "2026-12-17",
+ "bead": "kuluu-next-fk50.15.5",
+ "setup": "local slot 1 (--why time), Surveynat, Kuluu target/debug/kuluu from branch implement-ad37-w72 (minimal-ui profile, baseline menu, --timing), Selbina !pos 46 1.04 -47.5 248, weather 1, camera pitch 0.3 look-rot 128 distance 4, capture_keydrive --burst 1260 frames, actor crop 570,318,700,510, luma 0.2126R+0.7152G+0.0722B. Reference half: stored records only (w45 g3-dawn-swap and g3-dusk-swap, w66 S1 and S2).",
+ "change": "The model light now follows the reference ordering: the colour fades out (0.3 per 1/30 s update), the direction swings (0.1 per update, normalized), and the new body colour rises (0.1 per update) once the direction is within 60 degrees of it. The swap starts when the sun crosses the horizon.",
+ "legs": {
+  "dusk": {"scene": "burst from 17:52 to about 18:23 Vana (Kuluu ran about 17 fps under the burst)",
+   "result": "Actor luma falls 55.1 to 53.2 by 18 s, drops 0.5 at 18.6 s (the swap), then holds at 52.4-52.7. No rise. Upper frame (rows 0-500) falls smoothly 82.5 to 69.8 with no step.",
+   "reference": "w66 S2: reference actor luma falls 101.6 to 93.7 with no rise; w45: reference colour reaches 0 before the direction swings.",
+   "verdict": "the Kuluu bump (w66: +12 percent) is gone; both clients fall smoothly: 18:00 row matched"},
+  "dawn": {"scene": "burst from 05:51 Vana, 28 fps",
+   "result": "Actor luma creeps 57.0 to 60.7 over 22 s, then rises 60.7 to 77.3 (+27 percent) between 22.64 s and 23.4 s (most of it in 0.4 s), then holds near 77-79.",
+   "reference": "w66 S1: +14 percent in about 0.4 s; w45: +50 percent in about 0.3 s after a 10 percent dip, then flat.",
+   "verdict": "rise inside the reference range and duration; 06:00 rows stay matched"}
+ }
+}
