@@ -160,7 +160,13 @@ fn blacklist_reply_system(
         return;
     }
     *seen = seq;
-    if silent.0 > 0 {
+    // Only a delete answer is silent, so a lost delete answer never hides a
+    // later add answer.
+    let delete_answer = matches!(
+        reply,
+        BlacklistReply::Removed | BlacklistReply::FailedRemove
+    );
+    if silent.0 > 0 && delete_answer {
         silent.0 -= 1;
         return;
     }
