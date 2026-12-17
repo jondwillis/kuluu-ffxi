@@ -104,6 +104,7 @@ pub fn shop_mode_sync_system(
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<ShopScreenState>,
     mut last_zone: Local<Option<u16>>,
+    mut anchor: Local<Option<(u32, kuluu_snapshot::Vec3)>>,
 ) {
     let zone = state.snapshot.zone_id;
     let zoned = zone.is_some() && last_zone.is_some() && *last_zone != zone;
@@ -135,7 +136,15 @@ pub fn shop_mode_sync_system(
         return;
     }
 
+    // A K.O. closes the window; the latch keeps it closed through the revive.
+    if kuluu_render::hud::death_prompt::is_dead(&state) {
+        *anchor = None;
+        close_shop(&cmd_tx, &mut mode, &mut screen);
+        return;
+    }
+
     if !matches!(*mode, InputMode::Shop) {
+        *anchor = None;
         if matches!(*mode, InputMode::World) {
             screen.reset();
             *mode = InputMode::Shop;
@@ -143,7 +152,7 @@ pub fn shop_mode_sync_system(
         return;
     }
 
-    if vendor_out_of_range(&state.snapshot, shop.vendor_id) {
+    if vendor_out_of_range(&state.snapshot, shop.vendor_id, &mut anchor) {
         close_shop(&cmd_tx, &mut mode, &mut screen);
         return;
     }
@@ -175,18 +184,27 @@ fn submit(cmd_tx: &Sender<AgentCommand>, scene_state: &mut SceneState, cmd: Agen
     false
 }
 
-/// Whether the vendor has left the player's reach. A shop with no resolved
-/// vendor (`vendor_id == 0`, e.g. one opened by a server-driven menu rather
-/// than a Talk) has no anchor to measure against and stays open; a vendor
-/// that despawned or fell out of the entity table counts as out of reach.
-fn vendor_out_of_range(snap: &kuluu_snapshot::SceneSnapshot, vendor_id: u32) -> bool {
+/// Whether the player has left the vendor's reach. The reference measures the
+/// player's movement against where the vendor stood when the window opened, so
+/// a vendor the server moves away does not close the window. A shop with no
+/// resolved vendor (`vendor_id == 0`, e.g. one opened by a server-driven menu
+/// rather than a Talk) has no anchor and stays open; a vendor that is not in
+/// the entity table when the window opens counts as out of reach.
+fn vendor_out_of_range(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    vendor_id: u32,
+    anchor: &mut Option<(u32, kuluu_snapshot::Vec3)>,
+) -> bool {
     if vendor_id == 0 {
         return false;
     }
-    match snap.entities.iter().find(|e| e.id == vendor_id) {
-        Some(vendor) => out_of_reach(snap.self_pos.pos, vendor.pos),
-        None => true,
+    if anchor.is_none_or(|(id, _)| id != vendor_id) {
+        match snap.entities.iter().find(|e| e.id == vendor_id) {
+            Some(vendor) => *anchor = Some((vendor_id, vendor.pos)),
+            None => return true,
+        }
     }
+    anchor.is_some_and(|(_, pos)| out_of_reach(snap.self_pos.pos, pos))
 }
 
 fn out_of_reach(me: kuluu_snapshot::Vec3, vendor: kuluu_snapshot::Vec3) -> bool {
@@ -870,13 +888,16 @@ mod tests {
     #[test]
     fn a_vendor_missing_from_the_zone_closes_the_window() {
         let snap = SceneSnapshot::default();
-        assert!(vendor_out_of_range(&snap, 7), "vendor is no longer spawned");
+        assert!(
+            vendor_out_of_range(&snap, 7, &mut None),
+            "vendor is no longer spawned"
+        );
     }
 
     #[test]
     fn a_shop_with_no_resolved_vendor_is_never_range_closed() {
         let snap = SceneSnapshot::default();
-        assert!(!vendor_out_of_range(&snap, 0));
+        assert!(!vendor_out_of_range(&snap, 0, &mut None));
     }
 
     /// Closing is a client decision that takes a round trip to reach the
@@ -1240,6 +1261,112 @@ mod plugin_tests {
         let scene = app.world().resource::<SceneState>();
         assert!(scene.snapshot.chat.is_empty());
         assert!(scene.local_toasts.is_empty());
+    }
+
+    fn add_vendor(app: &mut App) {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.shop.as_mut().unwrap().vendor_id = 7;
+        scene.snapshot.entities.push(kuluu_snapshot::Entity {
+            id: 7,
+            act_index: 54,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        });
+    }
+
+    /// The server moving the vendor away leaves the window open; the player
+    /// walking out of reach of the open position still closes it.
+    #[test]
+    fn a_vendor_moved_by_the_server_keeps_the_shop_open() {
+        let (mut app, mut rx) = app(true);
+        add_vendor(&mut app);
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .pos
+            .x = 14.0;
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
+        assert!(drain(&mut rx).is_empty());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = VENDOR_RANGE_YALMS + 1.0;
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+    }
+
+    /// A K.O. closes the window and the revive does not bring it back.
+    #[test]
+    fn a_ko_closes_the_shop_and_the_revive_does_not_reopen_it() {
+        let (mut app, mut rx) = app(true);
+        let member = |hp_pct| kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        };
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.party = vec![member(0)];
+        }
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ShopScreenState>().dismissed);
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+        app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![member(100)];
+        app.update();
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<ShopScreenState>().dismissed);
     }
 
     #[test]
