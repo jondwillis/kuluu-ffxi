@@ -181,6 +181,9 @@ pub struct SlashFacts<'a> {
     pub synthesis_history_empty: Option<bool>,
     /// The job ability recast timers. `None` until the server's list arrives.
     pub recasts: Option<RecastFacts<'a>>,
+    /// The Blacklist. `/tell` to a listed player is refused, and a delete
+    /// request carries the listed id.
+    pub blacklist: &'a [kuluu_snapshot::BlacklistEntryView],
 }
 
 /// Job ability recast expiries and the clock they are read against.
@@ -692,9 +695,9 @@ pub(crate) const SEARCH_COMMANDS: &[Command] = &[
     Command {
         names: &["mutelist"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[add | delete name]",
         summary: "open the Mute List",
-        handler: empty_list_search,
+        handler: mute_list_search,
     },
     Command {
         names: &["recruitlist"],
@@ -767,14 +770,33 @@ fn parse_search(c: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// `/mutelist` opens the empty list with or without `add <name>` or
+/// `delete <name>`; the reference mutes nobody for either
+/// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json).
+fn mute_list_search(c: &SlashCtx) -> SlashOutcome {
+    let words: Vec<&str> = c.rest.split_whitespace().collect();
+    let edit = matches!(
+        words.as_slice(),
+        [word, _] if word.eq_ignore_ascii_case("add") || word.eq_ignore_ascii_case("delete")
+    );
+    if words.is_empty() || edit {
+        return empty_list_view();
+    }
+    unsupported(c)
+}
+
 /// `/mutelist` and `/recruitlist` open Search Results with the World count
 /// line. Every observed fixture answers zero people, so the window opens
 /// empty and no query leaves (docs/slash-command-november-retrial-observations.json).
 fn empty_list_search(c: &SlashCtx) -> SlashOutcome {
-    use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
     if !c.rest.trim().is_empty() {
         return unsupported(c);
     }
+    empty_list_view()
+}
+
+fn empty_list_view() -> SlashOutcome {
+    use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
     SlashOutcome::PlayerSearch(PlayerSearchSubmit {
         scope: kuluu_snapshot::PlayerSearchScope::World,
         origin: SearchOrigin::Command,
@@ -800,6 +822,46 @@ pub(crate) const FRIEND_LIST_COMMANDS: &[Command] = &[Command {
         }
     },
 }];
+
+/// `/blacklist` and `/blist`. `add <name>` and `delete <name>` send the
+/// edit and open nothing; every other form opens the window, and words after
+/// the name are ignored. `del` is not a word
+/// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json).
+pub(crate) const BLACKLIST_COMMANDS: &[Command] = &[Command {
+    names: &["blacklist", "blist"],
+    set: CommandSet::Retail,
+    usage: "[add | delete name]",
+    summary: "open the Blacklist, or add or delete a player",
+    handler: blacklist,
+}];
+
+fn blacklist(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::blacklist::BlacklistOp;
+    let mut words = c.rest.split_whitespace();
+    let op = match words.next() {
+        Some(w) if w.eq_ignore_ascii_case("add") => BlacklistOp::Add,
+        Some(w) if w.eq_ignore_ascii_case("delete") => BlacklistOp::Delete,
+        _ => return SlashOutcome::OpenBlacklist,
+    };
+    let Some(name) = words.next() else {
+        return SlashOutcome::OpenBlacklist;
+    };
+    let name: String = name.chars().take(ffxi_proto::blacklist::NAME_LEN).collect();
+    let account_id = match op {
+        BlacklistOp::Add => 0,
+        BlacklistOp::Delete => c
+            .facts
+            .blacklist
+            .iter()
+            .find(|e| e.name.eq_ignore_ascii_case(&name))
+            .map_or(0, |e| e.id),
+    };
+    SlashOutcome::Command(AgentCommand::BlacklistEdit {
+        op,
+        name,
+        account_id,
+    })
+}
 
 /// Owns the player search words: registers [`SEARCH_COMMANDS`] with the
 /// shared dispatcher, which writes one `PlayerSearchSubmit` for each. The
@@ -1578,6 +1640,9 @@ pub enum SlashOutcome {
     /// `/friendlist`: the Friend List window, opened from the world.
     OpenFriendList,
 
+    /// `/blacklist`: the Blacklist window, opened from the world.
+    OpenBlacklist,
+
     /// A player search command; the player search owner sends it.
     PlayerSearch(crate::view_native::text_input::PlayerSearchSubmit),
 
@@ -1805,6 +1870,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     registry
         .register("Friend List", FRIEND_LIST_COMMANDS)
         .unwrap();
+    registry.register("Blacklist", BLACKLIST_COMMANDS).unwrap();
     registry
         .register("Status & Menus", STATUS_MENU_COMMANDS)
         .unwrap();
@@ -2740,6 +2806,7 @@ pub(crate) mod tests {
             (&["servmes", "smes"], 0x0214),
             (&["targetpc"], 0x0215),
             (&["friendlist", "flist"], 0x0216),
+            (&["blacklist", "blist"], 0x0219),
             (&["mutelist", "mlist"], 0x0217),
             (&["recruitlist", "rlist"], 0x0218),
             // The numbers of the rows below only keep the groups apart.
@@ -3927,10 +3994,15 @@ pub(crate) mod tests {
                 "{line}: {out:?}"
             );
         }
-        assert!(!matches!(
-            parse_with_registry("/mutelist add Someone", registry),
-            SlashOutcome::PlayerSearch(_)
-        ));
+        for line in ["/mutelist add Someone", "/mlist delete Someone"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::PlayerSearch(ref s) if s.empty_list
+                ),
+                "{line}"
+            );
+        }
         let all = all_plugin_commands();
         for line in ["/friendlist", "/flist"] {
             assert!(matches!(

@@ -411,11 +411,10 @@
   {
    "family": "slash-commands",
    "scenario": "/blacklist with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the Blacklist window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
+   "reason": "Kuluu opens the Blacklist window with no chat line, empty with the pink 'No entries in blacklist.' text.",
    "identity": "november"
   },
   {
@@ -1617,11 +1616,10 @@
   {
    "family": "slash-commands",
    "scenario": "/blist with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens Blacklist without a new chat line. Kuluu opens no window and reports /blacklist as unsupported.",
+   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
+   "reason": "Kuluu opens the Blacklist window with no chat line, as the reference alias does.",
    "identity": "november"
   },
   {

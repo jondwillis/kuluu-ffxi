@@ -1,5 +1,6 @@
 pub mod automaton;
 pub mod autotranslate;
+pub mod blacklist;
 pub mod blowfish;
 pub mod checksum;
 pub mod decode;

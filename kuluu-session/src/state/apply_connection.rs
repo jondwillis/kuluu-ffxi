@@ -282,6 +282,9 @@ impl SessionState {
                 changed
             }
             AgentEvent::ChatLine { line } => {
+                if self.blacklisted_speaker(line) {
+                    return false;
+                }
                 self.push_chat(line.clone());
                 true
             }
@@ -353,6 +356,43 @@ impl SessionState {
                     self.death_menu_offer = None;
                 }
                 changed
+            }
+            AgentEvent::BlacklistListed { list } => {
+                if list.reset {
+                    self.blacklist.clear();
+                }
+                self.blacklist.extend(list.entries.iter().cloned());
+                true
+            }
+            AgentEvent::BlacklistRequested { op } => {
+                self.blacklist_pending = Some(*op);
+                false
+            }
+            AgentEvent::BlacklistAnswered { result } => {
+                use ffxi_proto::blacklist::{BlacklistOp, BlacklistOutcome};
+                use kuluu_snapshot::BlacklistReply;
+                let pending = self.blacklist_pending.take();
+                let reply = match result.outcome {
+                    BlacklistOutcome::Added => {
+                        self.blacklist.retain(|e| e.name != result.name);
+                        self.blacklist.push(ffxi_proto::blacklist::BlacklistEntry {
+                            id: result.account_id,
+                            name: result.name.clone(),
+                        });
+                        BlacklistReply::Added
+                    }
+                    BlacklistOutcome::Deleted => {
+                        self.blacklist.retain(|e| e.name != result.name);
+                        BlacklistReply::Removed
+                    }
+                    BlacklistOutcome::Failed if pending == Some(BlacklistOp::Delete) => {
+                        BlacklistReply::FailedRemove
+                    }
+                    BlacklistOutcome::Failed => BlacklistReply::FailedAdd,
+                };
+                let seq = self.blacklist_reply.map_or(1, |(seq, _)| seq + 1);
+                self.blacklist_reply = Some((seq, reply));
+                true
             }
             AgentEvent::PlayTimeSynced { seconds } => {
                 self.play_time = Some((*seconds, kuluu_snapshot::recast_now_unix()));

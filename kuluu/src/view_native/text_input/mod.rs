@@ -48,6 +48,7 @@ pub use key_items_menu::KeyItemsMenuPlugin;
 mod party_menu_input;
 pub use party_menu_input::PartyMenuInputPlugin;
 
+mod blacklist_menu;
 mod friend_list_menu;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
@@ -1141,6 +1142,7 @@ fn info_facts<'a>(
                 now: kuluu_snapshot::recast_now_unix(),
             },
         ),
+        blacklist: &snapshot.blacklist,
         ..Default::default()
     }
 }
@@ -1327,6 +1329,9 @@ fn apply_chat_action_in(
                 let mode_override = match &outcome {
                     SlashOutcome::OpenMap => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
+                    }
+                    SlashOutcome::OpenBlacklist => {
+                        Some(InputMode::Menu(MenuStack::direct(MenuKind::Blacklist)))
                     }
                     SlashOutcome::OpenFriendList => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::FriendList)))

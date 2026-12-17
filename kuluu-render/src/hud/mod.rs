@@ -113,6 +113,7 @@ pub mod session_exit_prompt;
 pub mod stair_debug;
 pub mod yes_no_prompt;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
+pub mod blacklist;
 pub mod currencies;
 pub mod friend_list;
 pub mod party_frame;

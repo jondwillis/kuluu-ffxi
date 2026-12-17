@@ -231,12 +231,11 @@
   {
    "family": "communication",
    "scenario": "Blacklist: /blist add <name> hides that player's say and tell; Blacklist window list",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-15); docs/two-client-social-paired-observations-20261128.json case blacklist; frames artifacts/survey-8409-e/cases/blist-r-add, blist-r-window, blist-r-enter, blist-r-delete, blist-k-say2, blist-k-add (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference '/blist add Surveynat' prints 'Added to blacklist.' and hides that player's say and tell. '/blacklist' opens the Blacklist window listing the name; Enter opens a side menu whose first row removes the entry, and the player's say and tell are shown again. Kuluu prints '/blacklist: not supported yet'."
+   "reason": "Kuluu adds through c2s 0x03D, prints the s2c 0x042 answer, hides the listed player's Say, Tell, Shout and Yell, and opens the window with the Delete side menu."
   },
   {
    "family": "communication",
@@ -464,12 +463,11 @@
   {
    "family": "communication",
    "scenario": "/mutelist add <name> opens Search Results and does not mute the player",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case mutelist; frames artifacts/survey-8409-e/cases/mute-r, mute-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
    "identity": "november",
-   "reason": "Reference opens Search Results with 'Search result: 0 people found in all known areas.' and the named player's say is still shown. Kuluu prints '/mutelist: not supported yet'.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu opens Search Results with the zero-people line for the argument form and mutes nobody."
   },
   {
    "family": "communication",

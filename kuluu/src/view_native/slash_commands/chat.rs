@@ -203,6 +203,16 @@ pub(super) fn parse_tell(c: &SlashCtx) -> SlashOutcome {
     let text = parts.next().unwrap_or("").trim();
     if to.is_empty() || text.is_empty() {
         command_error(c)
+    } else if c
+        .facts
+        .blacklist
+        .iter()
+        .any(|e| e.name.eq_ignore_ascii_case(to))
+    {
+        SlashOutcome::Feedback(CommandFeedback::ModeLine {
+            log_mode: 123,
+            text: "That command cannot be used on players on your blacklist.".into(),
+        })
     } else {
         SlashOutcome::Command(AgentCommand::Tell {
             to: to.to_string(),
