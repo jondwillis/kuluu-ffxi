@@ -668,6 +668,7 @@ mod tests {
                     rows: rows
                         .iter()
                         .map(|row| MenuProviderRow {
+                            note: None,
                             id: MenuRowId(u64::from(row.slot)),
                             label: row.name.clone().unwrap_or_default(),
                             help: String::new(),
@@ -854,6 +855,7 @@ mod tests {
                 .iter()
                 .enumerate()
                 .map(|(index, label)| MenuProviderRow {
+                    note: None,
                     id: MenuRowId(index as u64),
                     label: (*label).into(),
                     help: String::new(),

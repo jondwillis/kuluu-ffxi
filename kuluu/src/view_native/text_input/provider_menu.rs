@@ -991,6 +991,7 @@ pub(super) mod tests {
 
     fn row(id: u64, enabled: bool, action: MenuRowAction) -> MenuProviderRow {
         MenuProviderRow {
+            note: None,
             id: MenuRowId(id),
             label: format!("Row {id}"),
             help: String::new(),

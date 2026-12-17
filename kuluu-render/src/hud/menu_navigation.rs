@@ -115,6 +115,8 @@ pub struct MenuProviderRow {
     pub help: String,
     pub enabled: bool,
     pub action: MenuRowAction,
+    /// A value drawn at the right end of the row.
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -541,6 +543,7 @@ mod tests {
 
     fn row(id: u64, enabled: bool) -> MenuProviderRow {
         MenuProviderRow {
+            note: None,
             id: MenuRowId(id),
             label: format!("Row {id}"),
             help: "Browse".into(),
@@ -1352,6 +1355,7 @@ mod catalogue_page_tests {
                     MenuVerticalPolicy::Wrap,
                     "Spells".into(),
                     vec![MenuProviderRow {
+                        note: None,
                         id: MenuRowId(1),
                         label: "Cure".into(),
                         help: String::new(),

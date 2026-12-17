@@ -696,6 +696,7 @@ fn publish(
     let rows = listed
         .iter()
         .map(|container| MenuProviderRow {
+            note: None,
             id: MenuRowId(u64::from(container.id)),
             label: container.label.into(),
             help: active_help.clone().unwrap_or_else(|| {
@@ -2859,6 +2860,7 @@ mod tests {
                 title: "View House".into(),
                 rows: vec![
                     MenuProviderRow {
+                        note: None,
                         id: MenuRowId(1),
                         label: "Mog Safe".into(),
                         help: String::new(),
@@ -2866,6 +2868,7 @@ mod tests {
                         action: MenuRowAction::Domain(MenuActionId(1)),
                     },
                     MenuProviderRow {
+                        note: None,
                         id: MenuRowId(9),
                         label: "Mog Safe 2".into(),
                         help: String::new(),

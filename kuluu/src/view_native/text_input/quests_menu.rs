@@ -19,9 +19,13 @@
 //! they open nothing. Objective List opens only once the session's RoE state
 //! is ready.
 //!
-//! Not modelled yet: the Records of Eminence heading and value block, the
-//! Current objective count on the root, the quest log, and the quest-log
-//! open gate.
+//! The root draws the Records of Eminence heading, the Current count out of
+//! 30 and the Plaudits, Sparks, Deeds, Unity Accolades and Number Completed
+//! values from the session's RoE state. The reference shows 0 for every
+//! value before s2c 0x110 arrives. Unity Accolades has no decoded source
+//! yet and stays 0.
+//!
+//! Not modelled yet: the quest log and the quest-log open gate.
 
 use std::ops::RangeInclusive;
 
@@ -36,7 +40,7 @@ use kuluu_render::hud::vanabout_list::{
     VanaboutListPresentationAvailable, VanaboutListRow, VanaboutListView, VanaboutRowClass,
 };
 use kuluu_render::{InputMode, MenuKind, MenuLevel, SceneState};
-use kuluu_snapshot::{RoeActiveLog, Stage};
+use kuluu_snapshot::{RoeActiveLog, RoeState, Stage};
 
 use super::eminence::EminenceEntry;
 use crate::view_native::{AppPhase, DatRootRes};
@@ -59,8 +63,14 @@ const COMPLETED_QUESTS: MenuRowId = MenuRowId(2);
 const CURRENT_OBJECTIVES: MenuRowId = MenuRowId(3);
 const OBJECTIVE_LIST: MenuRowId = MenuRowId(4);
 const VANABOUT: MenuRowId = MenuRowId(5);
-const OBJECTIVE_LIST_ROW: usize = 3;
-const VANABOUT_ROW: usize = 4;
+const HEADING: MenuRowId = MenuRowId(6);
+const PLAUDITS: MenuRowId = MenuRowId(7);
+const SPARKS: MenuRowId = MenuRowId(8);
+const DEEDS: MenuRowId = MenuRowId(9);
+const UNITY_ACCOLADES: MenuRowId = MenuRowId(10);
+const NUMBER_COMPLETED: MenuRowId = MenuRowId(11);
+const OBJECTIVE_LIST_ROW: usize = 4;
+const VANABOUT_ROW: usize = 5;
 
 /// The install's Records of Eminence objectives. Empty when the install's
 /// table is unavailable.
@@ -157,6 +167,7 @@ pub fn vanabout_rows(log: &RoeActiveLog, objectives: &RoeObjectiveTable) -> Vec<
 
 fn row(id: MenuRowId, label: &str, enabled: bool, action: MenuRowAction) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id,
         label: label.into(),
         help: String::new(),
@@ -183,15 +194,38 @@ fn page(title: &str, rows: Vec<MenuProviderRow>, surface: MenuSurface) -> MenuPa
 fn root_page(
     vanabout: bool,
     eminence: (Option<MenuPageId>, Option<MenuPageId>),
+    roe: &RoeState,
+    current: usize,
 ) -> MenuPageContent {
     let open =
         |page: Option<MenuPageId>| page.map_or(MenuRowAction::ReadOnly, MenuRowAction::OpenPage);
+    let currencies = roe.currencies.unwrap_or_default();
+    let completed = roe.completed.iter().map(|byte| byte.count_ones()).sum();
+    let valued = |mut row: MenuProviderRow, value: String| {
+        row.note = Some(value);
+        row
+    };
+    let stat = |id, label: &str, value: u32| {
+        valued(
+            row(id, label, false, MenuRowAction::ReadOnly),
+            value.to_string(),
+        )
+    };
     page(
         "Quests",
         vec![
             row(CURRENT_QUESTS, "Current", true, MenuRowAction::ReadOnly),
             row(COMPLETED_QUESTS, "Completed", true, MenuRowAction::ReadOnly),
-            row(CURRENT_OBJECTIVES, "Current", true, open(eminence.0)),
+            row(
+                HEADING,
+                "Records of Eminence",
+                false,
+                MenuRowAction::ReadOnly,
+            ),
+            valued(
+                row(CURRENT_OBJECTIVES, "Current", true, open(eminence.0)),
+                format!("{current}/{}", RoeActiveLog::SET_SLOTS),
+            ),
             row(OBJECTIVE_LIST, "Objective List", true, open(eminence.1)),
             row(
                 VANABOUT,
@@ -199,6 +233,11 @@ fn root_page(
                 vanabout,
                 MenuRowAction::OpenPage(VANABOUT_PAGE),
             ),
+            stat(PLAUDITS, "Plaudits", currencies.plaudits.into()),
+            stat(SPARKS, "Sparks", currencies.sparks),
+            stat(DEEDS, "Deeds", currencies.deeds.into()),
+            stat(UNITY_ACCOLADES, "Unity Accolades", 0),
+            stat(NUMBER_COMPLETED, "Number Completed", completed),
         ],
         MenuSurface::Generic,
     )
@@ -217,6 +256,7 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
                 _ => name,
             };
             MenuProviderRow {
+                note: None,
                 id: MenuRowId(u64::from(view.slot)),
                 label,
                 help: String::new(),
@@ -277,6 +317,8 @@ fn publish(
                         .filter(|_| snapshot.roe.ready)
                         .map(|entry| entry.objective_list),
                 ),
+                &snapshot.roe,
+                log.map_or(0, |log| log.current_slots().len()),
             ),
         ),
         (
@@ -464,12 +506,46 @@ mod tests {
             [
                 "Current",
                 "Completed",
+                "Records of Eminence",
                 "Current",
                 "Objective List",
-                "Vana'Bout"
+                "Vana'Bout",
+                "Plaudits",
+                "Sparks",
+                "Deeds",
+                "Unity Accolades",
+                "Number Completed",
             ]
         );
-        assert_eq!(root.rows[4].action, MenuRowAction::OpenPage(VANABOUT_PAGE));
+        assert_eq!(
+            root.rows[VANABOUT_ROW].action,
+            MenuRowAction::OpenPage(VANABOUT_PAGE)
+        );
+    }
+
+    #[test]
+    fn the_root_shows_the_count_and_the_currency_block() {
+        let roe = RoeState {
+            currencies: Some(kuluu_snapshot::RoeCurrencies {
+                sparks: 1234,
+                deeds: 56,
+                plaudits: 789,
+                ..default()
+            }),
+            ..default()
+        };
+        let notes = |page: MenuPageContent| {
+            page.rows
+                .into_iter()
+                .map(|row| row.note)
+                .collect::<Vec<_>>()
+        };
+        let fresh = notes(root_page(false, (None, None), &RoeState::default(), 0));
+        let values: Vec<_> = fresh.iter().flatten().map(String::as_str).collect();
+        assert_eq!(values, ["0/30", "0", "0", "0", "0", "0"]);
+        let filled = notes(root_page(false, (None, None), &roe, 2));
+        let values: Vec<_> = filled.iter().flatten().map(String::as_str).collect();
+        assert_eq!(values, ["2/30", "789", "1234", "56", "0", "0"]);
     }
 
     #[test]

@@ -94,6 +94,7 @@ fn category_rows_keep_provider_identity_focus_and_source_lifetime() {
             .iter()
             .enumerate()
             .map(|(i, label)| MenuProviderRow {
+                note: None,
                 id: MenuRowId(100 + i as u64),
                 label: (*label).into(),
                 help: String::new(),
@@ -235,6 +236,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
     let content = || {
         vec![
             MenuProviderRow {
+                note: None,
                 id: MenuRowId(10),
                 label: "First".into(),
                 help: String::new(),
@@ -242,6 +244,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
                 action: MenuRowAction::ReadOnly,
             },
             MenuProviderRow {
+                note: None,
                 id: MenuRowId(20),
                 label: "Unavailable".into(),
                 help: String::new(),
@@ -249,6 +252,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
                 action: MenuRowAction::ReadOnly,
             },
             MenuProviderRow {
+                note: None,
                 id: MenuRowId(30),
                 label: "Last".into(),
                 help: String::new(),

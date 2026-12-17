@@ -185,6 +185,7 @@ mod tests {
 
     fn control(id: u64, label: &str, enabled: bool) -> MenuProviderRow {
         MenuProviderRow {
+            note: None,
             id: MenuRowId(id),
             label: label.into(),
             help: String::new(),

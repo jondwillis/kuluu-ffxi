@@ -2108,6 +2108,7 @@ pub(super) fn update_main_menu(
             }
             want.rows.push(MenuListRow {
                 enabled: !disabled,
+                note: provided.and_then(|row| row.note.clone()),
                 // The reference draws the root commands and the Status rows as pills.
                 pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
                 ..MenuListRow::new(format_row_body(
@@ -2599,6 +2600,7 @@ mod tests {
                 MenuPageContent {
                     title: "Help Desk".into(),
                     rows: vec![MenuProviderRow {
+                        note: None,
                         id: MenuRowId(0),
                         label: "Q&A".into(),
                         help: "You can search Q&A by typing in keywords.".into(),

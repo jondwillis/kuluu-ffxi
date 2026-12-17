@@ -370,11 +370,10 @@
   {
    "family": "quests-roe",
    "scenario": "Quests header Plaudits, Sparks and Deeds read 0 before the 0x110 inject (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
-   "reason": "Kuluu Quests root lists Current, Completed, Current, Objective List, Vana'Bout with no 'Records of Eminence' heading, no Current count and no Plaudits/Sparks/Deeds/Unity Accolades/Number Completed block.",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored | Kuluu re-trial implement-ad37-w70 2026-12-17, build e8e8b0485 (kuluu-next-f6s0.21.9), shared server Shadenative, frame build/implement-ad37-w70/f/q_root_kuluu.png (untracked), reference half docs/roe-observations.json step 'Commands page 2 > Quests'",
+   "reason": "Kuluu Quests root shows the Records of Eminence heading, Current n/30, Objective List, Vana'Bout and Plaudits 0, Sparks 0, Deeds 0, Unity Accolades 0, Number Completed in reference order. The fixture character holds 1 active record and 13 completed, so Current reads 1/30 and Number Completed 13.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.9"
   },
   {

@@ -170,6 +170,7 @@ fn ordinary_rows_replace_only_their_text_and_share_the_existing_surface_gate() {
         .into_iter()
         .enumerate()
         .map(|(index, label)| MenuProviderRow {
+            note: None,
             id: MenuRowId(index as u64 + 1),
             label: label.into(),
             help: "Restores HP.".into(),
@@ -597,6 +598,7 @@ fn canonical_cursor_completed_ui_vertices_match_list_anchors() {
         let owner = MenuProviderId("completed-ui-cursor");
         let trait_rows: Vec<_> = (0..11)
             .map(|index| MenuProviderRow {
+                note: None,
                 id: MenuRowId(1559 + index),
                 label: format!("Trait {index}"),
                 help: String::new(),
@@ -619,6 +621,7 @@ fn canonical_cursor_completed_ui_vertices_match_list_anchors() {
                     MagicCategory::ALL
                         .iter()
                         .map(|category| MenuProviderRow {
+                            note: None,
                             id: MenuRowId(category.page().0),
                             label: category.label().into(),
                             help: String::new(),
@@ -638,6 +641,7 @@ fn canonical_cursor_completed_ui_vertices_match_list_anchors() {
                     AbilityCategory::ALL
                         .iter()
                         .map(|category| MenuProviderRow {
+                            note: None,
                             id: MenuRowId(category.page().0),
                             label: category.label().into(),
                             help: String::new(),
@@ -810,6 +814,7 @@ fn row_art_requires_complete_stable_identity_and_isolates_missing_icon_frames() 
         .get(app.world())
         .expect("synthetic art fixture provides valid system resources");
     let rows = vec![MenuProviderRow {
+        note: None,
         id: MenuRowId(77),
         label: "row".into(),
         help: String::new(),
@@ -875,6 +880,7 @@ fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() 
     synthetic_cursor(&mut app);
     let rows: Vec<_> = (1..=2)
         .map(|id| MenuProviderRow {
+            note: None,
             id: MenuRowId(id),
             label: format!("row{id}"),
             help: String::new(),
@@ -976,6 +982,7 @@ fn rendered_row_icons_are_neutral_ordered_gated_and_separate_from_text_status() 
     }
     let rows: Vec<_> = (1..=11)
         .map(|id| MenuProviderRow {
+            note: None,
             id: MenuRowId(id),
             label: format!("row{id}"),
             help: String::new(),

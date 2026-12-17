@@ -804,6 +804,7 @@ mod tests {
                     rows: labels
                         .iter()
                         .map(|(id, label)| MenuProviderRow {
+                            note: None,
                             id: *id,
                             label: (*label).into(),
                             help: String::new(),

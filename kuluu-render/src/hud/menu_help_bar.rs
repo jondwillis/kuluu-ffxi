@@ -1452,6 +1452,7 @@ mod tests {
                 MenuPageContent {
                     title: "Storage header".into(),
                     rows: vec![MenuProviderRow {
+                        note: None,
                         id: MenuRowId(1),
                         label: "Entry".into(),
                         help: "Browse details.".into(),
@@ -1667,6 +1668,7 @@ mod tests {
                 MenuVerticalPolicy::Wrap,
                 own_bazaar::MENU_TITLE.into(),
                 vec![MenuProviderRow {
+                    note: None,
                     id: MenuRowId(0),
                     label: "Set Prices".into(),
                     help: own_bazaar::SET_PRICES_HELP.into(),
@@ -1723,6 +1725,7 @@ mod tests {
                     MenuPageContent {
                         title: "Owned header".into(),
                         rows: vec![MenuProviderRow {
+                            note: None,
                             id: MenuRowId(1),
                             label: "Entry".into(),
                             help: "Owned help.".into(),
@@ -2301,6 +2304,7 @@ mod tests {
                 MenuVerticalPolicy::Wrap,
                 "Magic List".into(),
                 vec![MenuProviderRow {
+                    note: None,
                     id: MenuRowId(1),
                     label: "Cure".into(),
                     help: "Restores HP.".into(),
@@ -2364,6 +2368,7 @@ mod tests {
                 MenuVerticalPolicy::Wrap,
                 "Abilities".into(),
                 vec![MenuProviderRow {
+                    note: None,
                     id: MenuRowId(528),
                     label: "Mighty Strikes".into(),
                     help: "Turns all melee attacks into critical hits.".into(),
@@ -2435,6 +2440,7 @@ mod tests {
                 MenuVerticalPolicy::Clamp,
                 title.into(),
                 vec![MenuProviderRow {
+                    note: None,
                     id: MenuRowId(1),
                     label: "White Magic".into(),
                     help: hint.into(),

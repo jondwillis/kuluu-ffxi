@@ -3,11 +3,10 @@
   {
    "family": "roe",
    "scenario": "Quests window Records of Eminence branch (Current n/30, Objective List, Vana'Bout, Sparks, Deeds, Unity Accolades, Number Completed)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.9",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Quests root lists Current, Completed, Current, Objective List, Vana'Bout with no 'Records of Eminence' heading, no Current count and no Plaudits/Sparks/Deeds/Unity Accolades/Number Completed block. The Current, Objective List and detail branches match.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored | Kuluu re-trial implement-ad37-w70 2026-12-17, build e8e8b0485 (kuluu-next-f6s0.21.9), shared server Shadenative, frame build/implement-ad37-w70/f/q_root_kuluu.png (untracked), reference half docs/roe-observations.json step 'Commands page 2 > Quests'",
+   "reason": "Kuluu Quests root shows the Records of Eminence heading, Current n/30, Objective List, Vana'Bout and Plaudits 0, Sparks 0, Deeds 0, Unity Accolades 0, Number Completed in reference order. The fixture character holds 1 active record and 13 completed, so Current reads 1/30 and Number Completed 13.",
    "identity": "november"
   },
   {

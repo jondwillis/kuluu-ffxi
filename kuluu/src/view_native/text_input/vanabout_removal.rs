@@ -387,6 +387,7 @@ fn detail_of(
 
 fn answer_row(id: MenuRowId, label: &str) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id,
         label: label.into(),
         help: String::new(),
