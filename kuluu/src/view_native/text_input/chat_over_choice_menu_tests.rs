@@ -17,12 +17,17 @@ fn app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
             Update,
             dialog::dialog_input_system
                 .after(text_input_system)
+                .before(chat::ChatInputDispatchSet)
                 .before(mouse_nav_dispatch_system),
         );
     app.world_mut()
         .resource_mut::<NextState<crate::view_native::AppPhase>>()
         .set(crate::view_native::AppPhase::InGame);
     app.update();
+    // A VM event frame holds the cutscene input lock, as the Explorer Moogle does.
+    app.world_mut()
+        .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+        .active = true;
     app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
         event_id: 862,
         choices: vec!["A".into(), "B".into(), "Nowhere".into()],

@@ -29,10 +29,13 @@ impl Plugin for DialogUiPlugin {
                     cursor_sync_systems().before(super::bazaar_mode_sync_system),
                     // After the shared dispatcher, which ignores Dialog mode and the
                     // cutscene lock: a key that answers the frame must not reach
-                    // world or menu handling in the same frame.
+                    // world or menu handling in the same frame. Before the chat
+                    // editor: the Enter that closes a line over a choice menu must
+                    // not also answer it.
                     (dialog_input_system, super::auto_enter_cs_system)
                         .chain()
                         .after(super::text_input_system)
+                        .before(super::chat::ChatInputDispatchSet)
                         .before(super::mouse_nav_dispatch_system),
                     dialog_mouse_system
                         .after(super::mouse_nav_dispatch_system)
