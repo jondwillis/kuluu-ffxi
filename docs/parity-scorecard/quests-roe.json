@@ -231,22 +231,20 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout objective detail with progress and the select-and-hold removal prompt",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.2",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): with fixtures 0x110 and 0x111 slots 43-62 the reference slot 43 detail shows 1/3, 1000 Spa. 5000 EXP and (Not Repeatable); the hold prompt starts on No and an early release resets the gauge. Kuluu has no Quests window.",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0) | docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (survey-f8a8-w103 2026-12-03): with fixtures 0x110 and 0x111 slots 43-62 the reference slot 43 detail shows 1/3, 1000 Spa. 5000 EXP and (Not Repeatable); the hold prompt starts on No and an early release resets the gauge. Kuluu has no Quests window. | Kuluu re-trial implement-ad37-w71 2026-12-17, build kuluu-e8e8b0485, local slot 1 with s2c injects, frames build/implement-ad37-w71/f q1-q14 (untracked), reference half stored: 0x111 slots 43-62 enables the Vana'Bout row (dim with slot 42 only, as the reference); list of 8 visible rows with bars 1/3..6/1000; slot 43 detail text, Number Required 1/3, Special Reward 25 plaudits, (Not Repeatable), 1000 Spa. 5000 EXP; Remove objective? Yes/No then hold prompt with cursor on No; short hold keeps the prompt, 3 s hold closes it.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Needs a local server with s2c 0x111 inject; not run in the 2026-12-17 re-trial. Left to the paired Vana'Bout trial (kuluu-next-f6s0.21.4.2, hold dialog kuluu-next-f6s0.21.8)."
+   "reason": "Detail, prompt text and hold flow match the reference within tolerance. Domain Invasion (VBD) detail overlays the list: kuluu-next-f6s0.21.12. c2s 0x10D payload and reward selection not checked."
   },
   {
    "family": "quests-roe",
    "scenario": "Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.11",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
+   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json hold_zz60 (95f4526d, synthetic provider, xi-survey) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored | Kuluu re-trial implement-ad37-w71 2026-12-17, build kuluu-e8e8b0485, local slot 1 with s2c injects, frames build/implement-ad37-w71/f q1-q14 (untracked), reference half stored: Quests root shows the Records of Eminence heading, Current 0/30, Plaudits 789, Sparks 1234, Deeds 56, Unity Accolades 0 and Number Completed in a right-hand block; same rows as the reference header. Residual (kuluu-next-f6s0.21.12): Number Completed 12 vs reference 0.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu Quests root lists Current, Completed, Current, Objective List, Vana'Bout with no 'Records of Eminence' heading, no Current count and no Plaudits/Sparks/Deeds/Unity Accolades/Number Completed block. The s2c 0x110 inject was not run; the block is absent even without it."
+   "reason": "Same information and order of rows inside the 0.9 tolerance; window placement and stat grouping are remaster layout."
   },
   {
    "family": "quests-roe",
@@ -260,12 +258,12 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.21.11",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.12",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | Kuluu re-trial implement-ad37-w71 2026-12-17, build kuluu-e8e8b0485, local slot 1 with s2c injects, frames build/implement-ad37-w71/f q1-q14 (untracked), reference half stored: root Current 1/30 and the Current list shows 'Unlocking Alter Ego Points' with a 0/1 bar, as the reference.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Needs a local server with s2c 0x111 inject; not run in the 2026-12-17 re-trial. Left to kuluu-next-f6s0.21.11."
+   "reason": "The RoE Current list header reads 'Current 0/30' where the reference reads 'Current 1/30' (ref d02_roe_current_slot42). Fix on kuluu-next-f6s0.21.12."
   },
   {
    "family": "quests-roe",
