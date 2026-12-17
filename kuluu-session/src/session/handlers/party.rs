@@ -144,7 +144,11 @@ pub(super) fn handle(
                     zone_no = attrs.zone_no,
                     "0x0DD GROUP_LIST",
                 );
-                chat_receipts.party_mut().insert(attrs.unique_no);
+                chat_receipts.party_mut().set_party(
+                    attrs.unique_no,
+                    extra.party_no,
+                    attrs.unique_no == self_char_id,
+                );
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, Some(&extra)),
                 });
