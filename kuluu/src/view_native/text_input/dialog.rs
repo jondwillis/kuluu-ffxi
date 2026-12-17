@@ -99,6 +99,38 @@ pub(crate) fn cutscene_input_locked(
     cutscene_mode.active && scene_state.snapshot.dialog.is_some()
 }
 
+/// The chat keys open the line over an event choice menu, which stays on
+/// screen with its cursor row (`docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json`,
+/// G5). `/` starts the line with the slash its key would have typed.
+pub(crate) fn open_chat_over_choices(
+    mode: &mut InputMode,
+    scene_state: &SceneState,
+    ev: &KeyboardInput,
+    bindings: &Bindings,
+) -> bool {
+    let InputMode::Dialog(cursor) = &*mode else {
+        return false;
+    };
+    let choice_menu = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .is_some_and(|dialog| !dialog.text_entry && !dialog.choices.is_empty());
+    if !choice_menu || cursor.mog_house_origin.is_some() {
+        return false;
+    }
+    let mut buffer = if bindings.matches_logical(Action::OpenChat, &ev.logical_key) {
+        ChatBuffer::empty()
+    } else if bindings.matches_keycode(Action::OpenChatCommand, ev.key_code) {
+        ChatBuffer::with_prefix("/")
+    } else {
+        return false;
+    };
+    buffer.dialog_return = Some(Box::new(cursor.clone()));
+    *mode = InputMode::Chat(buffer);
+    true
+}
+
 /// An event start closes a menu the player opened. The reference closed the
 /// map, the Commands menu and the Items window when an event began, and did
 /// not restore them after it (kuluu-next-yxn4.35). The frame then takes
@@ -226,6 +258,7 @@ pub(crate) fn dialog_input_system(
         }
         let locked = cutscene_input_locked(&cutscene_mode, &scene_state);
         let cursor = match &mut *mode {
+            InputMode::Chat(_) => continue,
             InputMode::Dialog(cursor) => cursor,
             _ if locked => lock_cursor.reconcile(scene_state.snapshot.dialog.as_ref()),
             _ => {

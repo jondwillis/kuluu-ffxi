@@ -71,6 +71,8 @@ pub use inventory_menu::InventoryMenuPlugin;
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
+#[cfg(test)]
+mod chat_over_choice_menu_tests;
 mod dialog;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
@@ -451,7 +453,9 @@ pub(crate) fn text_input_system(
             chat_from.get_or_insert(index);
             continue;
         }
-        if ev.state != ButtonState::Pressed {
+        if ev.state != ButtonState::Pressed
+            || dialog::open_chat_over_choices(&mut mode, &scene_state, ev, &bindings)
+        {
             continue;
         }
         // Under the cutscene input lock every key belongs to DialogUiPlugin's
@@ -475,15 +479,7 @@ pub(crate) fn text_input_system(
                         events.held.as_deref(),
                     )
                 {
-                    if slash_writers.graphics.chat_layout
-                        != kuluu_render::graphics_settings::ChatLayout::Tabbed
-                    {
-                        slash_writers.active_chat_tab.0 =
-                            kuluu_render::hud::chat_panel::ChatKind::Social;
-                    }
-                    *mode = InputMode::PassiveCursor(
-                        kuluu_render::input_mode::PassiveCursorState::fresh_chat(),
-                    );
+                    *mode = focus_chat_log(&mut slash_writers);
                     continue;
                 }
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
@@ -916,8 +912,10 @@ fn handle_chat_key(
             ChatAction::Exit
         } else {
             let under_link_menu = buffer.under_link_menu;
+            let dialog_return = buffer.dialog_return.take();
             *buffer = ChatBuffer::empty();
             buffer.under_link_menu = under_link_menu;
+            buffer.dialog_return = dialog_return;
             ChatAction::Stay
         };
     }
@@ -1138,6 +1136,34 @@ fn refuse_map_without_area(
     }
 }
 
+/// The Commands list a closed chat line returns to, or the world. The list
+/// returns only while its own target is selected.
+fn commands_return_mode(
+    checkpoint: Option<kuluu_render::input_mode::CommandsChatReturn>,
+    current_target: Option<u32>,
+    scene_state: &SceneState,
+    slash_writers: &SlashWriters,
+) -> InputMode {
+    checkpoint
+        .filter(|checkpoint| {
+            current_target == checkpoint.stack.commands.and_then(|context| context.target)
+                && slash_writers
+                    .provider_menu
+                    .chat_return_valid(checkpoint, &scene_state.snapshot)
+        })
+        .map_or(InputMode::World, |checkpoint| {
+            InputMode::Menu(checkpoint.stack)
+        })
+}
+
+/// The full chat log focused from the world. A tabbed layout keeps its tab.
+fn focus_chat_log(slash_writers: &mut SlashWriters) -> InputMode {
+    if slash_writers.graphics.chat_layout != kuluu_render::graphics_settings::ChatLayout::Tabbed {
+        slash_writers.active_chat_tab.0 = kuluu_render::hud::chat_panel::ChatKind::Social;
+    }
+    InputMode::PassiveCursor(kuluu_render::input_mode::PassiveCursorState::fresh_chat())
+}
+
 fn apply_chat_action(
     action: ChatAction,
     mode: &mut InputMode,
@@ -1234,21 +1260,17 @@ fn apply_chat_action_in(
             if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
                 owner.clear_pending();
             }
+            if let InputMode::Chat(buffer) = mode {
+                if buffer.dialog_return.is_some() {
+                    *mode = InputMode::after_chat(buffer.dialog_return.take());
+                    return;
+                }
+            }
             let checkpoint = match mode {
                 InputMode::Chat(buffer) => buffer.commands_return.take(),
                 _ => None,
             };
-            *mode = checkpoint
-                .filter(|checkpoint| {
-                    // The list returns only while its own target is selected.
-                    current_target == checkpoint.stack.commands.and_then(|context| context.target)
-                        && slash_writers
-                            .provider_menu
-                            .chat_return_valid(checkpoint, &scene_state.snapshot)
-                })
-                .map_or(InputMode::World, |checkpoint| {
-                    InputMode::Menu(checkpoint.stack)
-                });
+            *mode = commands_return_mode(checkpoint, current_target, scene_state, slash_writers);
         }
         ChatAction::Submit => {
             if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
@@ -1285,9 +1307,13 @@ fn apply_chat_action_in(
                 InputMode::Chat(b) => (std::mem::take(&mut b.text), b.origin),
                 _ => return,
             };
+            let dialog_return = match mode {
+                InputMode::Chat(b) => b.dialog_return.take(),
+                _ => None,
+            };
             let trimmed = buffer.trim();
             if trimmed.is_empty() {
-                *mode = InputMode::World;
+                *mode = InputMode::after_chat(dialog_return);
                 return;
             }
             slash_writers.chat_history.push(trimmed);
@@ -1486,7 +1512,7 @@ fn apply_chat_action_in(
                     .expect("nonempty ordinary chat is qualified before consuming editor text");
                 send_plain_chat(kind, trimmed, cmd_tx, scene_state, slash_writers);
             }
-            *mode = InputMode::World;
+            *mode = InputMode::after_chat(dialog_return);
             if let (Some(target_id), Some(owner)) = (
                 attack_on_submitted,
                 slash_writers.engaged_menu.as_deref_mut(),

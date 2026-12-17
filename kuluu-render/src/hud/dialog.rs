@@ -386,9 +386,9 @@ pub fn update_dialog_panel_system(
     }
 
     if let Ok(mut text) = body_q.single_mut() {
-        let (cursor, entry) = match &*mode {
-            InputMode::Dialog(c) => (Some(c.cursor), c.entry.as_deref()),
-            _ => (None, None),
+        let (cursor, entry) = match mode.dialog_cursor() {
+            Some(c) => (Some(c.cursor), c.entry.as_deref()),
+            None => (None, None),
         };
         let want = format_body(dialog, cursor, entry);
         if **text != want {
@@ -445,10 +445,7 @@ pub fn update_dialog_grid_system(
         box_node.display = Display::Flex;
     }
 
-    let cursor = match &*mode {
-        InputMode::Dialog(c) => Some(c.cursor),
-        _ => None,
-    };
+    let cursor = mode.dialog_cursor().map(|c| c.cursor);
 
     for (frame, mut node, mut border) in &mut cell_q {
         let cell = grid.cells.get(frame.index);
@@ -545,10 +542,7 @@ pub fn update_dialog_options_system(
             .and_then(|d| d.grid.as_ref())
             .is_some_and(|g| g.cells.iter().any(|c| c.choice == Some(choice)))
     };
-    let cursor = match &*mode {
-        InputMode::Dialog(c) => c.cursor,
-        _ => 0,
-    };
+    let cursor = mode.dialog_cursor().map_or(0, |c| c.cursor);
 
     for (btn, mut node) in &mut rows {
         let want = if (btn.choice as usize) < choices.len() && !in_grid(btn.choice) {
