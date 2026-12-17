@@ -118,6 +118,7 @@ impl Keepalive<'_> {
     pub(super) async fn social_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             command @ (AgentCommand::PartyInvite { .. }
+            | AgentCommand::AllianceInvite { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
@@ -136,6 +137,23 @@ impl Keepalive<'_> {
                             Some(id) => Some(build_subpacket_group_invite(self.sub_seq, id)),
                             None => {
                                 tracing::info!(%name, "party invite: name not known; nothing sent");
+                                None
+                            }
+                        }
+                    }
+                    AgentCommand::AllianceInvite { name } => {
+                        match party_invite_target(
+                            name,
+                            &self.ctx.name_cache,
+                            Some(self.self_char_id),
+                        ) {
+                            Some(id) => Some(build_subpacket_group_invite_kind(
+                                self.sub_seq,
+                                id,
+                                PARTY_KIND_ALLIANCE,
+                            )),
+                            None => {
+                                tracing::info!(%name, "alliance invite: name not known; nothing sent");
                                 None
                             }
                         }

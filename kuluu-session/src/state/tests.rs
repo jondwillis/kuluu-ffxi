@@ -2967,6 +2967,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::SetCursorTarget { .. } => (),
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
+        AgentCommand::AllianceInvite { .. } => (),
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),

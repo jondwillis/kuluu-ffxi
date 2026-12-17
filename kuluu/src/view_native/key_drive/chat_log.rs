@@ -4,6 +4,9 @@
 //! returns lines with `seq >= since`, newest `limit` of them, oldest first. `last` is the newest
 //! `seq` in the snapshot, null when it holds no line.
 //!
+//! `hidden` is true for a line the Chat Filters policy, Damage Display or the Term Filter keeps out
+//! of the visible log. A driver reads it to check a filter row without a screenshot.
+//!
 //! `mode` is the retail log mode number, so a driver can pin lines such as modes 20 and 21. A game
 //! message carries its mode. A chat channel maps to the mode the reference printed it under in
 //! recorded trials. A channel with no recorded mode reads null instead of a guess.
@@ -32,6 +35,7 @@ fn log_mode(line: &ChatLine) -> Option<u16> {
 
 pub(super) fn response(
     snapshot: Option<&SceneSnapshot>,
+    hidden: Option<&std::collections::BTreeSet<u64>>,
     since: u64,
     limit: usize,
 ) -> serde_json::Value {
@@ -52,7 +56,8 @@ pub(super) fn response(
     let lines: Vec<_> = numbered[skip..]
         .iter()
         .map(|(seq, line)| {
-            serde_json::json!({"seq": seq, "mode": log_mode(line), "text": line.text})
+            let hidden = hidden.is_some_and(|set| set.contains(seq));
+            serde_json::json!({"seq": seq, "mode": log_mode(line), "text": line.text, "hidden": hidden})
         })
         .collect();
     let last = (!snapshot.chat.is_empty()).then(|| base + snapshot.chat.len() as u64 - 1);
@@ -114,21 +119,21 @@ mod tests {
 
     #[test]
     fn missing_scene_is_reported() {
-        let reading = response(None, 0, 50);
+        let reading = response(None, None, 0, 50);
         assert_eq!(reading["status"], "scene_unavailable");
         assert!(reading["lines"].as_array().unwrap().is_empty());
     }
 
     #[test]
     fn lines_carry_seq_and_retail_mode() {
-        let reading = response(Some(&snapshot()), 0, 50);
+        let reading = response(Some(&snapshot()), None, 0, 50);
         assert_eq!(reading["status"], "ok");
         assert_eq!(reading["last"], 14);
         let lines = reading["lines"].as_array().unwrap();
         assert_eq!(lines.len(), 5);
         assert_eq!(
             lines[0],
-            serde_json::json!({"seq": 10, "mode": 9, "text": "hello"})
+            serde_json::json!({"seq": 10, "mode": 9, "text": "hello", "hidden": false})
         );
         assert_eq!(lines[1]["mode"], 20);
         assert_eq!(lines[2]["mode"], 21);
@@ -137,11 +142,24 @@ mod tests {
     }
 
     #[test]
+    fn hidden_lines_are_flagged() {
+        let hidden = std::collections::BTreeSet::from([11]);
+        let reading = response(Some(&snapshot()), Some(&hidden), 0, 50);
+        let flags: Vec<bool> = reading["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|line| line["hidden"].as_bool().unwrap())
+            .collect();
+        assert_eq!(flags, [false, true, false, false, false]);
+    }
+
+    #[test]
     fn since_and_limit_select_the_newest_lines() {
         let snapshot = snapshot();
-        assert_eq!(seqs(&response(Some(&snapshot), 12, 50)), [12, 13, 14]);
-        assert_eq!(seqs(&response(Some(&snapshot), 0, 2)), [13, 14]);
-        let empty = response(Some(&SceneSnapshot::default()), 0, 50);
+        assert_eq!(seqs(&response(Some(&snapshot), None, 12, 50)), [12, 13, 14]);
+        assert_eq!(seqs(&response(Some(&snapshot), None, 0, 2)), [13, 14]);
+        let empty = response(Some(&SceneSnapshot::default()), None, 0, 50);
         assert!(empty["last"].is_null());
     }
 }
