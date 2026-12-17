@@ -312,8 +312,8 @@
       ],
       "contract": "Dual wield falls back to the animation-type byte when there is no sub model or no qualified offhand rule.",
       "disposition": "host-only/enhancement",
-      "evidence": "Pinned f_100d2f60 (funcs_013.c): sub slot 7 sets +0x8b5 at 0x100d3cfc and clears it at 0x100d3d2b when model&0xfff is in [0,0x3f], [0x75,0x8f], [0x1d7,0x1ff], [0x280,0x2bf] or [0x49c,0x4ab]; these equal the Kuluu Retail2026 ranges. Kuluu retail-2026-11 sets offhand_model_rule None, so the pinned game uses the legacy fallback, which has no reference counterpart.",
-      "limits": "Contradiction on the pinned build: the reference uses the range rule. Owned by kuluu-next-f6s0.19.1 (November evidence commented there). Dual wield rows are missing.",
+      "evidence": "Pinned f_100d2f60 (funcs_013.c): sub slot 7 sets +0x8b5 at 0x100d3cfc and clears it at 0x100d3d2b when model&0xfff is in [0,0x3f], [0x75,0x8f], [0x1d7,0x1ff], [0x280,0x2bf] or [0x49c,0x4ab]; these equal the Kuluu Retail2026 ranges. Kuluu retail-2026-11 selects OffhandModelRule::Retail2026 (kuluu-next-f6s0.19.1, d2e00680b); the animation-byte fallback remains for builds with no measured rule.",
+      "limits": "The range rule is selected for retail-2026-11 from static evidence only. No paired dual-wield trial has scored the rendered left-hand swing, reaction or idle pose yet. Dual wield rows are missing.",
       "next_existing_work": [
         "kuluu-next-f6s0.19.1",
         "kuluu-next-1yjl.44"
