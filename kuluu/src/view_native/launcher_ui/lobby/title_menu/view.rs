@@ -8,7 +8,7 @@ use kuluu_render::hud::style::space;
 use super::super::help_bar;
 use super::super::text::{label, lobby_entry};
 use super::super::title_config::TitleConfigOpen;
-use super::banners::spawn_banners;
+use super::banners::{spawn_banners, spawn_version};
 use super::input::perform;
 use super::model::{TitleCursor, TitleRow};
 use crate::view_native::launcher_ui::brand::{spawn_brand_mark, BrandMark};
@@ -61,8 +61,9 @@ pub(super) fn spawn_title_menu(
                 for (index, row) in TitleRow::ALL.into_iter().enumerate() {
                     spawn_row(column, index, row);
                 }
+                spawn_version(column, stamp.as_deref());
             });
-            spawn_banners(root, &opened, stamp.as_deref());
+            spawn_banners(root, &opened);
             help_bar::spawn(root, &help);
         });
 }

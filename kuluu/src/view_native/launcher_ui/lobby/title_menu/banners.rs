@@ -111,11 +111,7 @@ fn banner_text(text: impl Into<String>, size: Length, color: Color, shadow: bool
 }
 
 /// Spawns the banner column at the right edge of the title screen.
-pub(super) fn spawn_banners(
-    root: &mut ChildSpawnerCommands,
-    opened: &OpenedLobby,
-    stamp: Option<&str>,
-) {
+pub(super) fn spawn_banners(root: &mut ChildSpawnerCommands, opened: &OpenedLobby) {
     let registered = opened
         .0
         .lock()
@@ -170,8 +166,24 @@ pub(super) fn spawn_banners(
                     panel.spawn(banner_text(banner.name, text_size::BODY, color, lit));
                 });
         }
-        if let Some(text) = stamp.and_then(version_text) {
-            column.spawn(banner_text(text, text_size::SMALL, theme::MUTED, true));
-        }
+    });
+}
+
+/// Spawns the version line at the lower right of `area`, above the help bar.
+pub(super) fn spawn_version(area: &mut ChildSpawnerCommands, stamp: Option<&str>) {
+    let Some(text) = stamp.and_then(version_text) else {
+        return;
+    };
+    area.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            right: space::MARGIN.val(),
+            bottom: space::MARGIN.val(),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ))
+    .with_children(|holder| {
+        holder.spawn(banner_text(text, text_size::SMALL, theme::MUTED, true));
     });
 }
