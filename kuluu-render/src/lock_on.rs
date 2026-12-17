@@ -213,4 +213,42 @@ mod tests {
             assert_eq!(world.resource::<LockOn>().target_id, None);
         }
     }
+
+    /// The own defeat releases the target and the lock (kuluu-next-ewrr.1).
+    #[test]
+    fn the_own_defeat_releases_target_and_lock() {
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }];
+        scene.snapshot.entities = vec![targetable_entity(42)];
+        let mut world = World::new();
+        world.insert_resource(scene);
+        world.insert_resource(crate::scene::Target { id: Some(42) });
+        world.insert_resource(LockOn {
+            target_id: Some(42),
+        });
+        world
+            .run_system_once(crate::scene::auto_clear_target_system)
+            .unwrap();
+        assert_eq!(world.resource::<crate::scene::Target>().id, None);
+        assert_eq!(world.resource::<LockOn>().target_id, None);
+    }
 }

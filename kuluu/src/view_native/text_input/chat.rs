@@ -630,6 +630,49 @@ mod plugin_tests {
         assert_eq!(app.world().resource::<RestStance>().kind, RestKind::Sit);
     }
 
+    /// A defeated player's `/heal`, `/ma` and say text print the unconscious
+    /// refusal and send nothing (kuluu-next-ewrr.1).
+    #[test]
+    fn a_defeated_player_is_refused_heal_magic_and_say() {
+        use crate::test_support::SELF_ID;
+        let (mut app, mut rx) = app(true);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(SELF_ID);
+            scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+                id: SELF_ID,
+                act_index: 0,
+                name: None,
+                hp: 0,
+                mp: 0,
+                tp: 0,
+                hp_pct: 0,
+                mp_pct: 0,
+                zone_no: 0,
+                main_job: 0,
+                main_job_lv: 0,
+                sub_job: 0,
+                sub_job_lv: 0,
+                is_party_leader: false,
+                is_alliance_leader: false,
+                party_no: 0,
+                in_mog_house: false,
+            }];
+        }
+        for line in ["/heal", "/say hello", "hello"] {
+            submit_line(&mut app, line);
+            assert_eq!(
+                emitted_feedback(&mut app),
+                [CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WHILE_UNCONSCIOUS
+                )],
+                "{line}"
+            );
+        }
+        assert!(sent(&mut rx).is_empty());
+    }
+
     #[test]
     fn sit_while_resting_is_refused_and_the_character_keeps_resting() {
         use kuluu_render::combat_stance::{RestKind, RestStance};

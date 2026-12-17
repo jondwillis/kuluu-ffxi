@@ -210,10 +210,14 @@ pub fn auto_clear_target_system(
     mut lock_on: ResMut<crate::lock_on::LockOn>,
 ) {
     let entities = &state.snapshot.entities;
-    if should_clear_target(target.id, entities) {
+    // The reference releases the target when the own character is defeated
+    // and draws no Target box or lock marker while it is K.O.
+    // (kuluu-next-ewrr.1).
+    let self_defeated = crate::hud::death_prompt::is_dead(&state);
+    if self_defeated || should_clear_target(target.id, entities) {
         target.id = None;
     }
-    if should_clear_target(lock_on.target_id, entities) {
+    if self_defeated || should_clear_target(lock_on.target_id, entities) {
         lock_on.target_id = None;
     }
 }

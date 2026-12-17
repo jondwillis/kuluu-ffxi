@@ -92,8 +92,14 @@ fn death_input_system(
                 }
                 continue;
             }
-            if toggles {
+            // The side-by-side Yes/No moves on Left and Right only; Up and
+            // Down do nothing (kuluu-next-ewrr.1).
+            let sideways = bindings.matches_logical(Action::NavLeft, key)
+                || bindings.matches_logical(Action::NavRight, key);
+            if sideways {
                 selection.toggle();
+                claims.claim(key);
+            } else if toggles {
                 claims.claim(key);
             } else if bindings.matches_logical(Action::NavConfirm, key) {
                 if selection.accepts_offer() {
@@ -308,6 +314,17 @@ mod plugin_tests {
         press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
+    /// Up and Down leave the horizontal Yes/No on No (kuluu-next-ewrr.1).
+    #[test]
+    fn up_in_the_homepoint_confirm_keeps_no() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert!(sent(&mut rx).is_empty());
     }
 
     #[test]

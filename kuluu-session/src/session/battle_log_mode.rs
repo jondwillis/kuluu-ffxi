@@ -112,6 +112,8 @@ const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 const MSG_DEFEATS: u16 = 6;
 /// "<player> was defeated by the <monster>."
 const MSG_PLAYER_DEFEATED_BY: u16 = 97;
+/// "<player> falls to the ground." A GM `!hp 0` prints it for the fallen player.
+const MSG_FALLS_TO_GROUND: u16 = 20;
 /// "<target> recovers N HP."
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> casts <spell>. <target> recovers N HP."
@@ -395,6 +397,20 @@ pub(super) fn battle_log_mode(
     if message_num == MSG_PLAYER_DEFEATED_BY {
         return Some(44);
     }
+    // The fall line of a player: pink (mode 38) for the own character and
+    // white (mode 44) for another player, from the paired trial of
+    // kuluu-next-ewrr.1.
+    if message_num == MSG_FALLS_TO_GROUND {
+        if caster == self_id || on_self {
+            return Some(38);
+        }
+        if !matches!(
+            kinds.caster,
+            Some(EntityKind::Mob | EntityKind::Npc | EntityKind::Pet)
+        ) {
+            return Some(44);
+        }
+    }
     let by_self = caster == self_id && !on_self;
     let caster_in_party = caster != self_id && party.contains(caster);
     let target_in_party = !on_self && party.contains(target);
@@ -578,6 +594,8 @@ mod tests {
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
+        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), Some(38));
+        assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
     }
 
     #[test]
