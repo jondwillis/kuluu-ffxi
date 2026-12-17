@@ -107,7 +107,7 @@ impl ObjectiveStatus {
 }
 
 /// The objectives in slots 0 to 29, the ones the player set. Slots 63 and
-/// 42 are listed in Current but not counted.
+/// 42 are listed in Current but do not fill the 30 slots.
 pub fn set_count(snapshot: &SceneSnapshot) -> usize {
     snapshot.roe_active_log.as_ref().map_or(0, |log| {
         log.current_slots()
@@ -249,7 +249,7 @@ pub fn current_page(snapshot: &SceneSnapshot, objectives: &RoeObjectiveTable) ->
         })
         .collect();
     ListPage {
-        heading: format!("Current {}/{CURRENT_LIMIT}", set_count(snapshot)),
+        heading: format!("Current {}/{CURRENT_LIMIT}", slots.len()),
         rows,
         empty: Some(NO_CURRENT.into()),
     }
