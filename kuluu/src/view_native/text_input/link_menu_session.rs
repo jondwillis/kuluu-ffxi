@@ -56,6 +56,7 @@ fn start_searches(
             scope: PlayerSearchScope::World,
             origin: SearchOrigin::Command,
             filter: SearchFilter::default(),
+            empty_list: false,
             zone: None,
             name: Some(search.name.clone()),
         });

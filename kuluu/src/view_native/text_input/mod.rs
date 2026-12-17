@@ -1317,6 +1317,9 @@ fn apply_chat_action_in(
                     SlashOutcome::OpenMap => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
                     }
+                    SlashOutcome::OpenFriendList => {
+                        Some(InputMode::Menu(MenuStack::direct(MenuKind::FriendList)))
+                    }
                     SlashOutcome::OpenKeyItems => Some(InputMode::Menu(MenuStack::direct(
                         MenuKind::KeyItemCategories,
                     ))),

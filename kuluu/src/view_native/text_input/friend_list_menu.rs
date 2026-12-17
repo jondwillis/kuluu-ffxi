@@ -32,6 +32,14 @@ impl Plugin for FriendListMenuPlugin {
         app.world_mut()
             .resource_mut::<MenuConfirmOwners>()
             .register(|kind| matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)));
+        app.init_resource::<crate::view_native::slash_commands::SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<crate::view_native::slash_commands::SlashCommandRegistry>()
+            .register(
+                "Friend List",
+                crate::view_native::slash_commands::FRIEND_LIST_COMMANDS,
+            )
+            .unwrap_or_else(|e| panic!("FriendListMenuPlugin: {e}"));
     }
 }
 
