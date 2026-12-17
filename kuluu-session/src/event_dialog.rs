@@ -4291,7 +4291,6 @@ mod zone_text_skew_tests {
     }
 }
 
-/// A map marker's label: its name bytes up to the first NUL.
 /// The map request of an event map cue, `None` for any other cue.
 fn map_op(cue: &EventCue) -> Option<MapOp> {
     Some(match *cue {
@@ -4326,6 +4325,7 @@ fn map_op(cue: &EventCue) -> Option<MapOp> {
     })
 }
 
+/// A map marker's label: its name bytes up to the first NUL.
 fn map_marker_label(name: &[u8]) -> String {
     // The map reserves the last byte for its terminator.
     let display_bytes = &name[..name.len() - 1];

@@ -335,7 +335,6 @@ fn update_entity_kind(
     }
 }
 
-/// Seeds the own position from the first CHAR_PC update for the own character.
 /// Record what an entity update says about the entity's kind, trust flag,
 /// index, update flags, and heading.
 fn cache_entity_kind(
@@ -382,6 +381,7 @@ fn positioned_heading(head: &decode::PosHead, kept: u8) -> u8 {
     }
 }
 
+/// Seeds the own position from the first CHAR_PC update for the own character.
 fn seed_self_position(
     head: &decode::PosHead,
     current: Position,
