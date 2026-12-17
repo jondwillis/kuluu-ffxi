@@ -330,8 +330,8 @@ pub const KNOWN_CLIENTS: &[KnownClient] = &[
         ledger: LedgerExpectation::Present(ContentLedger::PatchTxt),
         item_layout: ItemBlockLayout::Retail2026,
         retail: true,
-        // This executable has no independently qualified offhand rule yet.
-        offhand_model_rule: None,
+        // The pinned game clears the sub-slot dual-wield flag for exactly the Retail2026 ranges.
+        offhand_model_rule: Some(OffhandModelRule::Retail2026),
     },
     // Square Enix retail PlayOnline install (polboot.exe + patch.txt, no
     // patch.cfg stamp): the developer's Phoenix bundle, measured in place.
@@ -580,6 +580,46 @@ mod tests {
         assert!(!OffhandModelRule::Retail2026.qualifies(first));
         assert!(!OffhandModelRule::Retail2026.qualifies(last));
         assert!(OffhandModelRule::Retail2026.qualifies(last + 1));
+    }
+
+    #[test]
+    fn retail_2026_11_selects_the_retail_rule_and_other_retail_builds_keep_theirs() {
+        let rule_of = |name: &str| {
+            KNOWN_CLIENTS
+                .iter()
+                .find(|c| c.name == name)
+                .unwrap()
+                .offhand_model_rule
+        };
+        assert_eq!(
+            rule_of("retail-2026-11"),
+            Some(OffhandModelRule::Retail2026)
+        );
+        assert_eq!(
+            rule_of("retail-2026-09"),
+            Some(OffhandModelRule::Retail2026)
+        );
+        assert_eq!(rule_of("retail-2026-10"), None);
+        let rule = rule_of("retail-2026-11").unwrap();
+        for (model, expect) in [
+            (0x3f, false),
+            (0x40, true),
+            (0x75, false),
+            (0x8f, false),
+            (0x90, true),
+            (0x1d7, false),
+            (0x1ff, false),
+            (0x200, true),
+            (0x280, false),
+            (0x2bf, false),
+            (0x2c0, true),
+            (0x49b, true),
+            (0x49c, false),
+            (0x4ab, false),
+            (0x4ac, true),
+        ] {
+            assert_eq!(rule.qualifies(model), expect, "{model:#x}");
+        }
     }
 
     fn encoded_ids(stride: usize, base: u32) -> Vec<u8> {
