@@ -1498,11 +1498,10 @@
   {
    "family": "content",
    "scenario": "Reive Momentum gauge after a 0x075 progress row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.20",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); re-trial docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887)",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a pink Reive Momentum progress row after the 0x075 row (generic objective row; the client has no Reive-specific gauge); Kuluu draws nothing. Kuluu lacks the 0x075 row renderer: owner kuluu-next-ucg3.20. Re-trial survey-67d9-p37 2026-12-05 at 3dab2887 unchanged.",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w46-20261202.json; artifacts/survey-f8a8-w46/ (survey-f8a8-w46 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu minimum 30 FPS, lock server); re-trial docs/content-odyssey-reive-observations-survey-67d9-p37-20261205.json; artifacts/survey-67d9-p37/ (survey-67d9-p37 2026-12-05, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 3dab2887); paired re-trial docs/reive-momentum-row-paired-check-w2-20261217.json; artifacts/retrial-ucg3.20-w2/ (implement-3e9d-w2 2026-12-17, local slot 0, reference 4cb22de baseline, Kuluu target/debug/kuluu at 4d5fd60cf)",
+   "reason": "Both clients draw a pink 'Reive Momentum' progress row at the top left after the 0x075 row, same label, colour, fill and placement, and remove it on the clear packet. Name italic in the reference, upright in Kuluu (presentation). Renderer landed in 277158f91.",
    "identity": "november"
   },
   {
