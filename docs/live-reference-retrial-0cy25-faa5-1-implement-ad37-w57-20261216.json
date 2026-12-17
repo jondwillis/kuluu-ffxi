@@ -1,0 +1,36 @@
+{
+ "schema": "live-reference-retrial/1",
+ "actor": "implement-ad37-w57",
+ "date": "2026-12-16",
+ "beads": ["kuluu-next-0cy.25", "kuluu-next-faa5.1"],
+ "identity": {
+  "host": "Mac mini (JonathaMini8044), both clients live at once, shared xi-trial server",
+  "kuluu": "target/debug/kuluu (dev profile) built at main 20363e1a9, --menu-profile baseline, --timing, --fps-cap 60, Shadenative, hidden window, RUST_LOG map_packet=trace",
+  "reference": "run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --timing, Shadecheck, control port 54357",
+  "identity_note": "november rows; scratch build/implement-ad37-w57 (not in Git)"
+ },
+ "c2s_0x015_cadence": {
+  "method": "reference: reference_packet_tap.py install --direction c2s --ids 0x015 --payload, t_mono stamps; Kuluu: map_packet trace out opcode 0x015 timestamps; same session, key numpad8 held on both at once after an idle span, zone 231 at !pos 108.392 -0.199 -11.292",
+  "reference": {"idle_gap_s": "0.409-0.416 (median 0.415)", "running_gap_s": "0.409-0.428 (median 0.415)", "running_step_yalm": "1.44 2.07 1.74 1.75 1.51 1.61"},
+  "kuluu": {"idle_gap_s": "0.397-0.402 (occasional 0.50 and one 2.4 s stall under a frame spike)", "running_gap_s": "0.398-0.402", "running_step_yalm": "0.96 1.66 1.62 1.23 0.98 1.12 1.10"},
+  "note_steps": "Both characters hit the same obstacle about 9.5 yalm east, so steps fall away after the first four packets; the fixed 2.00 versus 2.05 yalm figure in the earlier evidence is unchanged.",
+  "tolerance": "0.41 +-0.02 s",
+  "verdict": "matched",
+  "side_finding": "After each !pos jump both clients lengthen the send gap by 0.05 s per send while the server leaves a datagram unacknowledged (reference 0.43 to 1.2 s, Kuluu 0.5 to 2.3 s). Same backoff mechanism on a lagging server, so it is not a Kuluu-only difference; those spans were excluded."
+ },
+ "downloading_data_dots": {
+  "method": "'!zone 100' from Northern San d'Oria in each client. Reference: capture_windows.py 15 fps requested (17 fps written), 0.5 scale. Kuluu: capture_keydrive.py per-request 10 fps requested, 1280x720, frames missing in places. Phases read from per-circle peak luma.",
+  "reference": {
+   "order": "circle 1 (outermost) dims, then 2, 3, 4, then all four bright; mirrored on the right",
+   "black_load_period_s": "0.68 (dim onset 5.70, 6.38, 7.06)",
+   "bar_period_s": "0.68 (dim onset 8.53, 9.21, 9.89)"
+  },
+  "kuluu": {
+   "order": "circle 1 (outermost) dims, then 2, 3, 4, then all four bright",
+   "black_load_period_s": "0.70 (dim onset 7.0, 7.7, 8.4, 9.1)",
+   "bar_period_s": "0.70 (dim onset 12.81, 13.5, 14.21, 17.0 with intermediate onsets in capture gaps)"
+  },
+  "tolerance": "period within 0.05 s of the reference mean; phase order exact",
+  "verdict": "matched"
+ }
+}
