@@ -1464,6 +1464,7 @@ mod tests {
                         surface: MenuSurface::FeatureOwned,
                         retain_root_backdrop: false,
                         counter: Some((1, 50)),
+                        underlined_row: None,
                     },
                 },
             )

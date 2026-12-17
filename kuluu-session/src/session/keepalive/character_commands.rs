@@ -550,6 +550,24 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::SetMeritMode { limit } => {
+                let payload = build_subpacket_merit_mode(self.sub_seq, limit);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, limit, "merit mode switch failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("merit mode switch: {e}"),
+                    });
+                }
+            }
             _ => unreachable!("on_command routes no other command here"),
         }
         Ok(Flow::Next)

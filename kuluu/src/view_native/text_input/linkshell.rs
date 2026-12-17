@@ -691,6 +691,7 @@ fn page_content(
             surface,
             retain_root_backdrop: surface == MenuSurface::FeatureOwned,
             counter: None,
+            underlined_row: None,
         },
     }
 }

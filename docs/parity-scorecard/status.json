@@ -118,12 +118,11 @@
   {
    "family": "status",
    "scenario": "Dim Merit Points row at level 99 without unlocks: Enter does nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "evidence": "paired 2026-12-17 w80 local server: reference build/implement-ad37-w80/f/s3_ref.png and Kuluu build/implement-ad37-w80/f/k4_kuluu.png; both open Status > Merit Points with no key items (Surveyref/Surveynat level 99).",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With no merit unlocks (char_exp merits 0) the reference Merit Points row is selectable and Enter opens the Merit Points window (Categories and Mode Switch rows, Limit Points 0/10000, Merit Points 0/30 P). Kuluu leaves the row highlighted and Enter does nothing, so the row is not dim in the reference."
+   "reason": "Kuluu now enables Merit Points and Job Points when the 0x063 merit and job-point balances arrive, as the reference does; Enter opens the window with no unlocks."
   },
   {
    "family": "status",
@@ -882,12 +881,11 @@
   {
    "family": "status",
    "scenario": "Merit Mode Switch: change EXP and Limit Points modes",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.23.1",
    "identity": "november",
-   "evidence": "artifacts/survey-u69/mode.png; artifacts/survey-u69/exp.png; artifacts/survey-u69/limit.png; artifacts/survey-u69/log-after.json; artifacts/survey-root-43/merit69/merit2.png; kuluu-next-f6s0.23.1.2",
-   "reason_class": "needs-fix",
-   "reason": "November reference trial changed server mode 1 to 0 to 1 via EXP and Limit Points, with the underline following and no new chat line. Kuluu Merit Points remained dim so Mode Switch was unreachable. Starting jobs and modes differed; Kuluu switching is not inferred."
+   "evidence": "paired 2026-12-17 w80: reference s3_ref.png (Limit Points underlined) vs Kuluu build/implement-ad37-w80/f/k4_kuluu.png (EXP underlined) and k5_kuluu.png (Limit underlined); DB char_exp.mode 0 to 1 to 0 on Kuluu via c2s 0x0BE, matching the reference bytes.",
+   "reason": "Kuluu sends c2s 0x0BE body 02 00 or 02 01; the server mode changes and the underline follows the 0x063 balance packet. No chat line."
   },
   {
    "family": "status",

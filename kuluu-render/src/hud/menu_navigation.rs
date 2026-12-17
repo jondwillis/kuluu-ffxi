@@ -150,6 +150,8 @@ pub struct MenuPresentation {
     pub retain_root_backdrop: bool,
     /// Numerator and denominator for the shared header.
     pub counter: Option<(usize, usize)>,
+    /// The row drawn with an underline, as Mode Switch marks the active mode.
+    pub underlined_row: Option<MenuRowId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -762,7 +764,8 @@ mod tests {
             MenuPresentation {
                 surface: MenuSurface::Generic,
                 retain_root_backdrop: false,
-                counter: None
+                counter: None,
+                underlined_row: None,
             }
         );
         let generation = providers.generation;
@@ -975,6 +978,7 @@ mod tests {
                 surface: MenuSurface::FeatureOwned,
                 retain_root_backdrop: false,
                 counter: None,
+                underlined_row: None,
             },
         };
         let custom = providers
@@ -1033,6 +1037,7 @@ mod tests {
                         surface: MenuSurface::FeatureOwned,
                         retain_root_backdrop: false,
                         counter: None,
+                        underlined_row: None,
                     },
                 },
             )

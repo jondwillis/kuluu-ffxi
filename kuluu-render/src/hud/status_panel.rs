@@ -127,17 +127,16 @@ pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
         && crate::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
-/// The reference enables Merit Points while the player holds Limit Breaker,
-/// and Job Points while the player holds Job Breaker
-/// (docs/merit-job-master-level-register-20261213.md).
-pub use ffxi_vocab::key_item_names::{KEY_ITEM_JOB_BREAKER, KEY_ITEM_LIMIT_BREAKER};
-
+/// The reference enables Merit Points and Job Points once the server has sent
+/// their balances (s2c 0x063 types 2 and 5), with or without the unlock key
+/// items: a level 99 character with no key items opened both
+/// (docs/menu-family-november-reobserve-survey-131d-w446-20261208.json).
 pub fn merit_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
-    snap.key_items.contains(&KEY_ITEM_LIMIT_BREAKER)
+    snap.progression.merit.is_some()
 }
 
 pub fn job_points_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
-    snap.key_items.contains(&KEY_ITEM_JOB_BREAKER)
+    snap.progression.job_points.is_some()
 }
 
 pub fn status_entry_count() -> usize {
@@ -787,7 +786,8 @@ mod tests {
                 "Alter Ego Points"
             ]
         );
-        snap.key_items = vec![KEY_ITEM_LIMIT_BREAKER, KEY_ITEM_JOB_BREAKER];
+        snap.progression.merit = Some(Default::default());
+        snap.progression.job_points = Some(Default::default());
         let dim: Vec<&str> = STATUS_ENTRIES
             .iter()
             .filter(|e| status_entry_dimmed(e, &snap))
@@ -796,9 +796,9 @@ mod tests {
         assert_eq!(
             dim,
             ["Master Levels", "Magic Skl.", "Alter Ego Points"],
-            "the unlock key items enable the rows"
+            "received balances enable the rows"
         );
-        snap.key_items = vec![KEY_ITEM_JOB_BREAKER];
+        snap.progression.merit = None;
         assert!(status_entry_dimmed(
             STATUS_ENTRIES
                 .iter()

@@ -2109,6 +2109,9 @@ pub(super) fn update_main_menu(
             want.rows.push(MenuListRow {
                 enabled: !disabled,
                 note: provided.and_then(|row| row.note.clone()),
+                underlined: projection.zip(provided).is_some_and(|(projection, row)| {
+                    projection.presentation.underlined_row == Some(row.id)
+                }),
                 // The reference draws the root commands and the Status rows as pills.
                 pill: matches!(view.kind, MenuKind::Root | MenuKind::Status),
                 ..MenuListRow::new(format_row_body(
@@ -2612,6 +2615,7 @@ mod tests {
                         surface: MenuSurface::FeatureOwned,
                         retain_root_backdrop,
                         counter: None,
+                        underlined_row: None,
                     },
                 },
             )

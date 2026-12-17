@@ -729,6 +729,7 @@ fn publish(
                     // The container list leaves the Commands box showing behind it.
                     retain_root_backdrop: active.is_none(),
                     counter,
+                    underlined_row: None,
                 },
             },
         )
@@ -2881,6 +2882,7 @@ mod tests {
                     surface: MenuSurface::FeatureOwned,
                     retain_root_backdrop: false,
                     counter: None,
+                    underlined_row: None,
                 },
             };
             let key = providers

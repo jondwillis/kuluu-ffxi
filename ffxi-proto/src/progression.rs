@@ -20,6 +20,9 @@ pub const JOB_SLOTS: usize = 24;
 
 const LIMIT_POINTS: usize = 4;
 const MERIT_WORD: usize = 6;
+/// The reference's 0x063 type 2 carried 0x201E with EXP mode and 0xE01E with
+/// Limit Points mode: bits 15 and 14 follow the mode.
+const LIMIT_MODE_BIT: u16 = 0x8000;
 const MAX_MERITS: usize = 8;
 const MERITS_BYTES: usize = 9;
 const ACCESS: usize = 4;
@@ -33,6 +36,8 @@ pub struct MeritBalances {
     pub limit_points: u16,
     pub merit_points: u8,
     pub max_merit_points: u8,
+    /// True while Limit Points are earned in place of experience points.
+    pub limit_mode: bool,
 }
 
 impl MeritBalances {
@@ -49,6 +54,7 @@ impl MeritBalances {
             limit_points: u16::from_le_bytes([body[LIMIT_POINTS], body[LIMIT_POINTS + 1]]),
             merit_points: (word & 0x7f) as u8,
             max_merit_points: body[MAX_MERITS],
+            limit_mode: word & LIMIT_MODE_BIT != 0,
         }))
     }
 }
@@ -103,6 +109,7 @@ const MERIT_ENTRIES: usize = 4;
 const MERIT_ENTRY_BYTES: usize = 4;
 const MERIT_SPEND_BYTES: usize = 8;
 const MERIT_SPEND_KIND: u8 = 0x03;
+const MERIT_MODE_KIND: u8 = 0x02;
 
 /// One merit of s2c 0x08C: its id, the cost of its next level, and its level.
 ///
@@ -155,6 +162,15 @@ pub fn merit_spend_body(merit_id: u16, raise: bool) -> [u8; MERIT_SPEND_BYTES] {
     body
 }
 
+/// The body of c2s 0x0BE for the Mode Switch rows. The reference sent
+/// `02 00` for EXP and `02 01` for Limit Points, then six zero bytes.
+pub fn merit_mode_body(limit: bool) -> [u8; MERIT_SPEND_BYTES] {
+    let mut body = [0u8; MERIT_SPEND_BYTES];
+    body[0] = MERIT_MODE_KIND;
+    body[1] = u8::from(limit);
+    body
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,6 +196,23 @@ mod tests {
     fn merit_spend_matches_the_reference_bytes() {
         assert_eq!(merit_spend_body(0x42, true), [3, 1, 0x21, 0, 0, 0, 0, 0]);
         assert_eq!(merit_spend_body(0x40, false), [3, 0, 0x20, 0, 0, 0, 0, 0]);
+    }
+
+    /// Switching to EXP sent `be069f00 02000000 00000000`, to Limit Points
+    /// `be06b100 02010000 00000000`; the 0x063 answers carried 0x201E and 0xE01E.
+    #[test]
+    fn merit_mode_matches_the_reference_bytes() {
+        assert_eq!(merit_mode_body(false), [2, 0, 0, 0, 0, 0, 0, 0]);
+        assert_eq!(merit_mode_body(true), [2, 1, 0, 0, 0, 0, 0, 0]);
+        let mut body = [0u8; 12];
+        body[0] = 2;
+        body[6..8].copy_from_slice(&0xE01Eu16.to_le_bytes());
+        body[8] = 30;
+        assert!(MeritBalances::decode(&body).unwrap().unwrap().limit_mode);
+        body[6..8].copy_from_slice(&0x201Eu16.to_le_bytes());
+        let exp = MeritBalances::decode(&body).unwrap().unwrap();
+        assert!(!exp.limit_mode);
+        assert_eq!(exp.merit_points, 30);
     }
 
     #[test]

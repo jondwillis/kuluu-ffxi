@@ -529,6 +529,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::ItemSearch { .. }
             | AgentCommand::RequestCharacterStatus
             | AgentCommand::SpendMerit { .. }
+            | AgentCommand::SetMeritMode { .. }
             | AgentCommand::Heal { .. }
             | AgentCommand::Sit { .. } => self.status_command(cmd).await,
             AgentCommand::StyleLock { .. }

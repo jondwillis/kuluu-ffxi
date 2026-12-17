@@ -2977,6 +2977,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::SetUnityChat { .. } => (),
         AgentCommand::SpendMerit { .. } => (),
+        AgentCommand::SetMeritMode { .. } => (),
         AgentCommand::LinkRequestCancel { .. } => (),
         AgentCommand::RequestConquest => (),
         AgentCommand::RemoveObjective { .. } => (),

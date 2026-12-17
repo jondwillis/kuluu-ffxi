@@ -7737,6 +7737,20 @@ fn merit_spend_matches_the_reference_bytes() {
     );
 }
 
+/// The reference sent `be069f00 02000000 00000000` for EXP and
+/// `be06b100 02010000 00000000` for Limit Points in Mode Switch.
+#[test]
+fn merit_mode_matches_the_reference_bytes() {
+    assert_eq!(
+        build_subpacket_merit_mode(0x009f, false),
+        [0xbe, 0x06, 0x9f, 0x00, 0x02, 0x00, 0, 0, 0, 0, 0, 0]
+    );
+    assert_eq!(
+        build_subpacket_merit_mode(0x00b1, true),
+        [0xbe, 0x06, 0xb1, 0x00, 0x02, 0x01, 0, 0, 0, 0, 0, 0]
+    );
+}
+
 /// The reference sent `1c07d1030a00000000000100` for Cancel Request on the
 /// character with id 10 (kuluu-next-0v2r.5).
 #[test]

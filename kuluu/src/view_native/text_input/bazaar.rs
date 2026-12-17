@@ -106,6 +106,7 @@ fn page(
             surface,
             retain_root_backdrop: false,
             counter: None,
+            underlined_row: None,
         },
     }
 }
