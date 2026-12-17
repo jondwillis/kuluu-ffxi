@@ -847,10 +847,9 @@
   {
    "family": "communication",
    "scenario": "/mutelist opens the Mute List window and /mutelist add takes a name",
-   "status": "missing",
-   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case mute_list (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref/mu2, mu3, kuluu/mk1",
-   "reason": "Reference opens an empty Mute List window; Kuluu prints \"not supported yet\".",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Kuluu build 30261102_0 live check by implement-ad37-w53 (merge 9dc7a6f2c, 2026-12-16; Surveynat, no reference launched): /mutelist opens Search Results [0] with 'Search result: 0 people found in all known areas.'; reference: docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json and docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case mute_list (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref/mu2, mu3, kuluu/mk1",
+   "reason": "Empty Mute List: Kuluu opens the same empty Search Results window and logs the same line as the reference. '/mutelist add <name>' takes no name in the reference either (w55: it opens Search Results and mutes nobody), as Kuluu does.",
    "identity": "november",
    "bead": "kuluu-next-1yjl.7"
   },

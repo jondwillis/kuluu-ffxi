@@ -1372,11 +1372,10 @@
   {
    "family": "chat",
    "scenario": "Assist Mute List empty: /mutelist with no muted character opens the Mute List window with an empty Search Results list and logs 'Search result: 0 people found in all known areas.' (no error 199 line)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.69",
-   "evidence": "docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json; build frames b1_ref_ref.png (reference)",
-   "reason_class": "needs-fix",
-   "reason": "Reference (survey-131d-w392, local LSB slot 3) opens the Mute List with Search Results [0] and logs the 0-people line. Kuluu opens no window and prints no line (no Mute List yet). Error 199 'No characters are currently muted.' did not appear on the reference for /mutelist.",
+   "evidence": "Kuluu build 30261102_0 live check by implement-ad37-w53 (merge 9dc7a6f2c, 2026-12-16; Surveynat, no reference launched): /mutelist opens Search Results [0] with 'Search result: 0 people found in all known areas.'; reference: docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json and docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json; build frames b1_ref_ref.png (reference)",
+   "reason": "Kuluu opens the Mute List as Search Results [0] and logs the 0-people line with no error 199 line, as the reference did.",
    "identity": "november"
   },
   {
