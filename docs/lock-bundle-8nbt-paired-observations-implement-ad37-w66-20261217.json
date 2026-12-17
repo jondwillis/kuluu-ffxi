@@ -1,0 +1,30 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "implement-ad37-w66",
+ "date": "2026-12-17",
+ "setup": "local slot 0 (--why time), Surveyref/Surveynat GM 5, Kuluu build kuluu-d2e00680b (saved graphics profile, baseline menu), reference baseline pin 4cb22de1; artifacts: survey-ad37-w66",
+ "legs": {
+  "T1": {"bead": "kuluu-next-dwfc.4.4", "scene": "La Theine wta4 pose, 11:00, weather 1",
+   "result": "Live spray counts: reference 16 per wata id, Kuluu 8. Kuluu now reports its newest element; world ranges match the reference within about 0.5 yalm (wta4 ref x 366.7-374.7 y 50.2-52.0 z 294.3-298.9; Kuluu x 365.9-375.05 y 50.1-51.8 z 294.7-298.7). The 7 Hz sway was not resolvable at 2.5 Hz census sampling. No puff mist visible in either client.",
+   "verdict": "wata density row stays different (needs-fix); sway fix unimplemented"},
+  "M1": {"bead": "kuluu-next-fk50.15.1", "scene": "Mhaura 249, NPC 17797183",
+   "result": "12:00 window: both clients show the tile sign throughout (reference already on the 12:00 face because the clock jump left the sub state different; Kuluu has no latch). 16:00 window: both flip to the knot face, reference at capture 43, Kuluu at capture 44 (about 1.8 s apart). Entity anim path carries idl vs 0 and does not show the flip, so no golden was recorded.",
+   "verdict": "sign-face row already matched; 16:00 flip re-confirmed"},
+  "S1": {"bead": "kuluu-next-fk50.15.5", "scene": "Selbina 05:48-06:00, weather 1, 30 fps 40 s burst, actor crop 570,318,700,510",
+   "result": "Reference scene light swings through +y over about 3 s real; actor luma ramps 97 to 111 (+14 percent) in about 0.4 s at 31.3-31.7 s. Kuluu actor luma steps 60.4 to 71.5 (+18 percent) in one frame at 32.06 s, then +2 at 34.45 s. No 10 s ease any more. Kuluu absolute actor luma is about 0.6-0.7 of the reference (different character model and camera pose).",
+   "verdict": "timing within 1 s, magnitude 14 vs 18 percent: both 06:00 actor-light rows scored matched"},
+  "S2": {"bead": "kuluu-next-fk50.15.5", "scene": "Selbina 17:48-18:00, weather 1, 30 fps 40 s burst",
+   "result": "Reference light swing at 30.2-31.4 s. Reference actor luma falls 101.6 to 93.7 with no rise. Kuluu falls 70.2 to 66.2, then steps +12 percent (66.2 to 74.4) at 31.9 s and decays to 67.4 over about 8 s.",
+   "verdict": "18:00 swap bump is 12 percent (earlier trial 5 percent); no row moved"},
+  "SW": {"bead": "kuluu-next-fk50.15.2", "scene": "Selbina 47 half-hour steps from 01:30 to 23:30 (weather 0, camera pitch 0.3 request, reference pitch did not converge)",
+   "result": "Upper sky band (rows 6-25 percent of frame) Kuluu/reference mean ratio is 0.91-0.99 in 44 of 47 steps; outliers 0.79 (03:00), 0.80 (18:30), 0.77 (20:00) fall on swap or fast-change steps. Sea band ratio ranges 0.59-1.26 because the camera framing differs; not scored. Data in sw2/bands.json and sw2/steps.json.",
+   "verdict": "existing sky rows stay as scored"},
+  "MW": {"bead": "kuluu-next-fk50.15.5", "scene": "Selbina 03:50, weather 0, 8 consecutive days, moon inner-lit-pixel mean RGB, 3 frames each",
+   "result": "Kuluu/reference channel ratios: day0 0.93/0.94/0.94, day1 0.96/0.95/0.96, day2 0.96/0.95/0.96, day4 0.92/0.90/0.92, day6 0.96/0.96/0.96, day7 0.82/0.81/0.82. Days 3 and 5 contaminated by a non-moon bright object in the crop. Kuluu disc is 2-4 times larger in pixels. Reference camera pitch stuck near 0.24-0.31.",
+   "verdict": "hue order matches on 6 of 8 days; no row moved"}
+ },
+ "rows_moved": [
+  "Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
+  "Scene light at 06:00 Vana re-trial: Selbina actor light steps by about 30 percent within 1.4 s in the reference, eases in Kuluu (weather 1, 40 s)"
+ ]
+}
