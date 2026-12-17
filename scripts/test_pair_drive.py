@@ -364,6 +364,17 @@ class ClientTest(Base):
         self.pair.face(5, 1.5, 5, 5, 15, side="kuluu")
         self.assertEqual(self.kul.agent_lines[-1]["text"], "!exec player:setPos(5,1.5,5,192)")
 
+    def test_hold_mob_pins_before_placing_and_sends_from_one_side(self):
+        lines = pd.hold_mob_lines(17187262, -429.5, -50.4, 370)
+        self.assertEqual(lines, ["!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
+                                 "!exec local m=GetMobByID(17187262);m:setPos(-429.5,-50.4,370);m:clearPath()"])
+        for line in lines:
+            pd.check_line(line)
+        with self.assertRaises(pd.DriveError):
+            self.pair.hold_mob(17187262, 0, 0, 0, side="both")
+        self.pair.hold_mob(17187262, -429.5, -50.4, 370, side="kuluu")
+        self.assertEqual([m["text"] for m in self.kul.agent_lines[-2:]], lines)
+
     def test_long_line_is_refused(self):
         with self.assertRaises(pd.DriveError):
             self.pair.chat("!" + "x" * 130)

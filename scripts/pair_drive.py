@@ -15,6 +15,8 @@ Verbs (--side ref|kuluu|both, default both):
   slash LINE           close menus, send LINE, print only the chat lines it caused per side (--timeout, --settle)
   face X Y Z TX TZ     put each leased character at X Y Z (setPos coordinates) turned toward TX TZ (!exec player:setPos
                        with a rotation), so /attack sees the target. Run after !pos; untested live
+  hold-mob ID X Y Z    pin a spawned mob (NO_MOVE, unkillable) and place it at X Y Z, sent once from --side
+                       (default ref): GM lines change the server, not one client. Lines from earlier trials; untested here
   text TEXT            type literal text into an open text field
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
@@ -838,6 +840,17 @@ def face_line(x, y, z, tx, tz):
     return f"!exec player:setPos({x:g},{y:g},{z:g},{facing_rotation(tx - x, tz - z)})"
 
 
+def hold_mob_lines(mob_id, x, y, z):
+    """GM lines that stop a mob roaming, keep it alive, and put it at (x, y, z) in setPos coordinates.
+
+    Pin before placing: a placed mob that can still move walks off before the next line.
+    Each `!exec` runs in its own environment, so each line looks the mob up again.
+    """
+    mob = f"local m=GetMobByID({int(mob_id)})"
+    return [f"!exec {mob};m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
+            f"!exec {mob};m:setPos({x:g},{y:g},{z:g});m:clearPath()"]
+
+
 def check_line(line, limit=MAX_LINE_BYTES):
     if not isinstance(line, str) or not line:
         raise DriveError("chat line must be a non-empty string")
@@ -938,6 +951,15 @@ class Pair:
         """
         line = face_line(x, y, z, tx, tz)
         return {"line": line, "routes": self.chat(line, side)}
+
+    def hold_mob(self, mob_id, x, y, z, side="ref"):
+        """Pin and place one mob through one side. Sending from both sides would run each line twice."""
+        if side == "both":
+            raise DriveError("hold-mob changes the server; send it from one side (ref or kuluu)")
+        lines = hold_mob_lines(mob_id, x, y, z)
+        for line in lines:
+            self.chat(line, side)
+        return {"lines": lines, "side": side}
 
     def close_menus(self, side="both", tries=8):
         """Press Escape until the side is back in the world: a Kuluu input_mode of world, a reference state with no menu."""
@@ -1460,6 +1482,9 @@ def run_step(pair, step):
                                     float(step.get("timeout", 8)), float(step.get("settle", 1.0)))}
     elif verb == "face":
         return {"face": pair.face(*(float(step[k]) for k in ("x", "y", "z", "tx", "tz")), side)}
+    elif verb == "hold-mob":
+        return {"hold_mob": pair.hold_mob(int(step["id"]), *(float(step[k]) for k in ("x", "y", "z")),
+                                          step.get("side", "ref"))}
     elif verb == "text":
         pair.text(step["text"], side)
     elif verb == "reset":
@@ -1587,6 +1612,10 @@ def build_parser():
     fc = sub.add_parser("face", parents=[common])
     for name in ("x", "y", "z", "tx", "tz"):
         fc.add_argument(name, type=float)
+    hm = sub.add_parser("hold-mob", parents=[common])
+    hm.add_argument("id", type=int)
+    for name in ("x", "y", "z"):
+        hm.add_argument(name, type=float)
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
@@ -1672,6 +1701,8 @@ def _run_verb(args):
             print(json.dumps(pair.slash(args.line, args.side, args.ref_line, args.kuluu_line, args.route, args.timeout, args.settle)))
         elif args.verb == "face":
             print(json.dumps(pair.face(args.x, args.y, args.z, args.tx, args.tz, args.side)))
+        elif args.verb == "hold-mob":
+            print(json.dumps(pair.hold_mob(args.id, args.x, args.y, args.z, args.side if args.side != "both" else "ref")))
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":
