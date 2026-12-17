@@ -4607,7 +4607,7 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-fk50.15.5",
+   "bead": "kuluu-next-fk50.15.7",
    "identity": "november",
    "scenario": "Mount Zhayolm terrain light across the 06:00 swap and at dusk: Kuluu 0.84, 0.55, 0.39, 0.41 of the reference at 04:56, 05:41, 06:29, 06:53",
    "status": "different",

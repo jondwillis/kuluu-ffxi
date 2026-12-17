@@ -2059,7 +2059,7 @@
    "family": "world-render",
    "scenario": "Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
    "status": "different",
-   "bead": "kuluu-next-fk50.15.5",
+   "bead": "kuluu-next-fk50.15.7",
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
    "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both.",
