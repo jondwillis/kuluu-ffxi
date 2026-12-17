@@ -1,0 +1,25 @@
+//! The s2c 0x075 objective utility HUD: the time-limit box, the progress
+//! rows or scoreboard below it, and the objective line in the top Help strip
+//! (docs/objective-utility-0x075-observations-20261201.json and
+//! docs/battlefield-time-limit-box-20261202.md).
+//!
+//! Every member reads `SceneSnapshot::objective`, which the session builds
+//! packet by packet. The box and the rows share one column at the start of the
+//! status icon row, so the icons start right of them. Drawing the fence is not
+//! part of this tree.
+
+mod column;
+mod countdown;
+mod help;
+mod model;
+mod plugin;
+mod progress;
+
+pub use help::ObjectiveHelpText;
+pub use plugin::{
+    ObjectiveCountdownPlugin, ObjectiveHelpPlugin, ObjectiveProgressPlugin,
+    ObjectiveUtilityPlugins, ObjectiveUtilitySet,
+};
+
+#[cfg(test)]
+mod tests;

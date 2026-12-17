@@ -70,7 +70,11 @@ impl HudRegion {
 
     /// Order of the engaged vitals panel in [`Self::StatusIcons`], before the
     /// status icons.
-    pub const VITALS_ORDER: i8 = -1;
+    pub const VITALS_ORDER: i8 = -2;
+    /// Order of the objective column (the s2c 0x075 time-limit box and
+    /// progress rows) in [`Self::StatusIcons`]: after the engaged vitals,
+    /// before the status icons.
+    pub const OBJECTIVE_ORDER: i8 = -1;
     /// Order of the chat log in [`Self::LowerLeft`].
     pub const CHAT_ORDER: i8 = 0;
     /// Order of the surfaces above [`Self::AboveChat`] in [`Self::LowerLeft`].

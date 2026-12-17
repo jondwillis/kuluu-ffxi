@@ -530,6 +530,16 @@ pub mod theme {
     pub const COIN_HIGHLIGHT: Color = Color::Srgba(css::KHAKI);
     pub const COIN_FACE: Color = Color::Srgba(css::GOLD);
     pub const COIN_EDGE: Color = Color::Srgba(css::DARK_GOLDENROD);
+    /// Objective time-limit text at zero: reference colour 0x60 of a full 0x80.
+    pub const OBJECTIVE_EXPIRED: Color = Color::srgb_u8(191, 191, 191);
+    /// Objective time-limit text below its warning threshold: reference
+    /// colour (0x80, 0x40, 0x40) of a full 0x80.
+    pub const OBJECTIVE_WARNING: Color = Color::srgb_u8(255, 128, 128);
+    /// Light and dark of the owned scoreboard emblems.
+    pub const MARCHLAND_EMBLEM: [Color; 2] =
+        [Color::srgb_u8(217, 184, 133), Color::srgb_u8(120, 89, 56)];
+    pub const STRONGHOLD_EMBLEM: [Color; 2] =
+        [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
     pub const CURSOR_BG: Color = Color::srgba(0.20, 0.28, 0.45, 0.65);
     pub const CELL_BG: Color = Color::srgba(0.10, 0.13, 0.24, 0.85);

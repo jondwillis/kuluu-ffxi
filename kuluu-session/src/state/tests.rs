@@ -3300,6 +3300,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::BlacklistRequested { .. } => (),
         AgentEvent::BlacklistAnswered { .. } => (),
         AgentEvent::DeathMenuUpdated { .. } => (),
+        AgentEvent::ObjectiveUtilityReceived { .. } => (),
         AgentEvent::MusicVolumeChanged { .. } => (),
         AgentEvent::LevelUp { .. } => (),
         AgentEvent::SkillLevelUp { .. } => (),
@@ -6919,4 +6920,113 @@ fn event_byte_after_release_keeps_status_zero_until_event_ends() {
     });
     assert_eq!(s.self_server_status, ATTACK);
     assert!(!s.event_status_released);
+}
+
+/// Applies the recorded s2c 0x075 case `id` from
+/// docs/objective-utility-0x075-observations-20261201.json.
+fn apply_objective_case(state: &mut SessionState, id: &str) {
+    let record: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../docs/objective-utility-0x075-observations-20261201.json"
+    ))
+    .unwrap();
+    let hex = record["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["id"] == id)
+        .and_then(|case| case["packet_hex"].as_str())
+        .unwrap();
+    let bytes: Vec<u8> = (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect();
+    let packet = ffxi_proto::decode::ObjectiveUtility::decode(&bytes[4..]).unwrap();
+    state.apply_event(&AgentEvent::ObjectiveUtilityReceived {
+        packet: Box::new(packet),
+        countdown_ends_unix_ms: 9_000,
+    });
+}
+
+#[test]
+fn objective_utility_applies_each_packet_by_its_flags() {
+    use kuluu_snapshot::{ObjectiveHelp, ObjectiveProgressView, ObjectiveScoreboardView};
+    let rows = |state: &SessionState| match &state.objective.progress {
+        ObjectiveProgressView::Rows(rows) => rows
+            .iter()
+            .map(|row| (row.name.clone(), row.percent, row.bar))
+            .collect::<Vec<_>>(),
+        other => panic!("rows expected, got {other:?}"),
+    };
+    let mut state = SessionState::default();
+
+    apply_objective_case(&mut state, "help-over-rows");
+    let countdown = state.objective.countdown.unwrap();
+    assert_eq!((countdown.ends_unix_ms, countdown.warn_secs), (9_000, 60));
+    assert_eq!(
+        rows(&state),
+        [("Motivation".into(), 75, true), ("Pep".into(), 30, true)]
+    );
+    let phase = Some(ObjectiveHelp {
+        title: 12,
+        description: 1,
+    });
+    assert_eq!(state.objective.help, phase);
+
+    // No countdown flag closes the box; a new union replaces the rows.
+    apply_objective_case(&mut state, "rows-ffff");
+    assert_eq!(state.objective.countdown, None);
+    assert_eq!(rows(&state).len(), 6);
+    assert_eq!(rows(&state)[5].0, "Row Six Sixteen!");
+    assert_eq!(state.objective.help, phase);
+
+    apply_objective_case(&mut state, "rows-fffe");
+    assert_eq!(rows(&state)[1], ("Pep".into(), 0, false));
+
+    // Mode 0 closes the countdown and progress but leaves help.
+    apply_objective_case(&mut state, "clear-empty");
+    assert_eq!(state.objective.progress, ObjectiveProgressView::None);
+    assert_eq!(state.objective.help, phase);
+    apply_objective_case(&mut state, "help-close");
+    assert_eq!(state.objective.help, None);
+
+    // The fence follows every packet; the gate keeps its last flagged value.
+    apply_objective_case(&mut state, "fence-red");
+    let fence = state.objective.fence.unwrap();
+    assert_eq!((fence.radius, fence.blue), (8.0, false));
+    assert_eq!(state.objective.gate_id, Some(13));
+    apply_objective_case(&mut state, "fence-removed-by-countdown");
+    assert_eq!(state.objective.fence, None);
+    assert_eq!(state.objective.gate_id, Some(13));
+    assert!(state.objective.countdown.is_some());
+
+    apply_objective_case(&mut state, "scoreboard-override");
+    assert_eq!(
+        state.objective.progress,
+        ObjectiveProgressView::Scoreboard(ObjectiveScoreboardView {
+            marchland_score: 3,
+            stronghold_score: 15,
+            marchland_fill: 500,
+            stronghold_fill: 250,
+            stronghold_override: true,
+        })
+    );
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).objective,
+        state.objective
+    );
+}
+
+#[test]
+fn objective_utility_clears_on_zone_change() {
+    let mut state = SessionState::default();
+    apply_objective_case(&mut state, "zone-change");
+    assert!(state.objective.countdown.is_some() && state.objective.help.is_some());
+    assert!(state.objective.fence.is_some());
+    assert!(state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert_eq!(state.objective, kuluu_snapshot::ObjectiveView::default());
 }

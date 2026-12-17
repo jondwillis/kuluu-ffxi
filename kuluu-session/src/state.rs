@@ -656,6 +656,10 @@ pub struct SessionState {
     #[serde(default)]
     pub death_menu_offer: Option<ffxi_proto::decode::DeathMenuOffer>,
 
+    /// The s2c 0x075 objective utility, built up packet by packet.
+    #[serde(default)]
+    pub objective: kuluu_snapshot::ObjectiveView,
+
     #[serde(default)]
     pub current_weather: Option<u16>,
 
@@ -2337,6 +2341,7 @@ impl SessionState {
         let changed = self.event_wind.take().is_some()
             | self.event_weather.take().is_some()
             | !self.event_actor_flags.is_empty()
+            | (std::mem::take(&mut self.objective) != kuluu_snapshot::ObjectiveView::default())
             | changed;
         self.event_actor_flags.clear();
         self.dialog = None;
@@ -2526,6 +2531,7 @@ impl SessionState {
             | AgentEvent::BlacklistRequested { .. }
             | AgentEvent::BlacklistAnswered { .. }
             | AgentEvent::DeathMenuUpdated { .. }
+            | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
@@ -3400,6 +3406,14 @@ pub enum AgentEvent {
     /// default home-point-only menu; `Some` offers Raise/Reraise or Tractor.
     DeathMenuUpdated {
         offer: Option<ffxi_proto::decode::DeathMenuOffer>,
+    },
+
+    /// s2c 0x075, the objective utility. `countdown_ends_unix_ms` is the local
+    /// time its countdown reaches zero, read against the server clock at
+    /// receipt.
+    ObjectiveUtilityReceived {
+        packet: Box<ffxi_proto::decode::ObjectiveUtility>,
+        countdown_ends_unix_ms: u64,
     },
 
     MusicVolumeChanged {

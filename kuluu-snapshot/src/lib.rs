@@ -231,7 +231,8 @@ pub use self_chat::*;
 // v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
 // v138: SceneSnapshot.play_time_synced_unix - the clock second of the s2c 0x00A PlayTime report.
 // v139: SceneSnapshot.blacklist and blacklist_reply - s2c 0x041 and 0x042.
-pub const PROTOCOL_VERSION: u32 = 139;
+// v140: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
+pub const PROTOCOL_VERSION: u32 = 140;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1068,6 +1069,87 @@ pub enum BlacklistReply {
     FailedRemove,
 }
 
+/// The s2c 0x075 objective utility the HUD draws: the countdown box, the
+/// progress rows or scoreboard, the help line, and the fence. The session
+/// applies each packet's flags to the previous state and clears it on zoning
+/// (docs/objective-utility-0x075-observations-20261201.json `behaviour_rules`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ObjectiveView {
+    pub countdown: Option<ObjectiveCountdown>,
+    pub progress: ObjectiveProgressView,
+    /// The help title and description entry numbers. The strip stays until a
+    /// packet closes or replaces it, or the player zones.
+    pub help: Option<ObjectiveHelp>,
+    pub fence: Option<ObjectiveFenceView>,
+    /// The gate number of the last packet with flag 0x08.
+    pub gate_id: Option<u8>,
+}
+
+/// The time-limit box. It stays open at 0:00 until a packet closes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectiveCountdown {
+    /// The local wall-clock Unix millisecond at which the countdown reaches
+    /// zero, converted from the server timestamp at receipt.
+    pub ends_unix_ms: u64,
+    /// Remaining seconds below this draw red and pulse.
+    pub warn_secs: u32,
+}
+
+impl ObjectiveCountdown {
+    /// Whole seconds left at `now_unix_ms`, rounded up so the box shows the
+    /// full duration on receipt, and zero once the end has passed.
+    pub fn remaining_secs(&self, now_unix_ms: u64) -> u64 {
+        self.ends_unix_ms.saturating_sub(now_unix_ms).div_ceil(1000)
+    }
+}
+
+/// One progress row: a name and a percentage bar. `bar` is false for a mode
+/// 0xFFFE row whose progress is negative, which draws its name only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectiveRowView {
+    pub name: String,
+    pub percent: u8,
+    pub bar: bool,
+}
+
+/// The mode 0x1000 scoreboard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectiveScoreboardView {
+    pub marchland_score: i32,
+    pub stronghold_score: i32,
+    /// Bar fill fractions in thousandths.
+    pub marchland_fill: u16,
+    pub stronghold_fill: u16,
+    /// The second bar reads "Balamor's Adumbration" instead of "Stronghold".
+    pub stronghold_override: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ObjectiveProgressView {
+    #[default]
+    None,
+    Rows(Vec<ObjectiveRowView>),
+    Scoreboard(ObjectiveScoreboardView),
+}
+
+/// Entry numbers in the objective help table: the title entry and the
+/// description number, which reads entry `description + 19`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectiveHelp {
+    pub title: u16,
+    pub description: u16,
+}
+
+/// The fence circle in world units; `blue` selects blue pillars over red.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct ObjectiveFenceView {
+    pub x: f32,
+    pub z: f32,
+    pub radius: f32,
+    pub render_distance: f32,
+    pub blue: bool,
+}
+
 /// The 0x028 result a battle-log line belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BattleResultTag {
@@ -1531,6 +1613,10 @@ pub struct SceneSnapshot {
     /// prints each answer once.
     #[serde(default)]
     pub blacklist_reply: Option<(u32, BlacklistReply)>,
+
+    /// The s2c 0x075 objective utility state.
+    #[serde(default)]
+    pub objective: ObjectiveView,
 
     /// Self fishing state, present while the player is fishing. Drives the self pose and
     /// the mini-game HUD.
@@ -4827,6 +4913,7 @@ mod tests {
             play_time_synced_unix: 0,
             blacklist: Vec::new(),
             blacklist_reply: None,
+            objective: ObjectiveView::default(),
             self_fishing: None,
             self_server_status: 0,
             self_mount: None,
@@ -5121,7 +5208,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 139;
+        const VERSION: u32 = 140;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5573,6 +5660,7 @@ mod tests {
             "play_time_synced_unix",
             "blacklist",
             "blacklist_reply",
+            "objective",
             "self_fishing",
             "self_server_status",
             "self_mount",
@@ -5780,7 +5868,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

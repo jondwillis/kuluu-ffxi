@@ -257,6 +257,13 @@ impl VanaClock {
         if let Some(frozen) = self.title_at_earth_unix.or(self.frozen_at_earth_unix) {
             return frozen;
         }
+        self.live_earth_unix_now()
+    }
+
+    /// The server clock with every hold ignored: the zone-in anchor plus the
+    /// time since, or the system clock before the first anchor. Server
+    /// countdowns keep running through a cutscene, so they read this.
+    pub fn live_earth_unix_now(&self) -> f64 {
         if let (Some(anchor), Some(instant)) = (self.anchor_earth_unix, self.anchor_instant) {
             anchor as f64 + instant.elapsed().as_secs_f64()
         } else {

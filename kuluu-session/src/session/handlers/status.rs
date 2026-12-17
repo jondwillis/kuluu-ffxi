@@ -13,6 +13,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::CLISTATUS2,
     s2c::MISCDATA,
     s2c::MERIT_LIST,
+    s2c::BATTLEFIELD,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -171,9 +172,58 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
             }
         }
+        s2c::BATTLEFIELD => {
+            if let Ok(packet) = decode::ObjectiveUtility::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let countdown_ends_unix_ms = objective_countdown_end_ms(
+                    &packet,
+                    vana_clock.now(std::time::Instant::now()),
+                    now_unix_ms(),
+                );
+                let _ = event_tx.send(AgentEvent::ObjectiveUtilityReceived {
+                    packet: Box::new(packet),
+                    countdown_ends_unix_ms,
+                });
+            }
+        }
         // Treasure pool: 0x0D2 places an item (and/or gil) in a slot, 0x0D3
         // reports a lot, a win, or a loss against one.
         _ => return false,
     }
     true
+}
+
+fn now_unix_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
+
+/// The local Unix millisecond at which a 0x075 countdown reaches zero. The
+/// packet's `Timestamp + Duration` is a server second on the same epoch as
+/// `vana_now`, so the remaining time is measured against the server clock
+/// once and then runs on the local clock.
+fn objective_countdown_end_ms(
+    packet: &decode::ObjectiveUtility,
+    vana_now: u32,
+    now_unix_ms: u64,
+) -> u64 {
+    let end = i64::from(packet.timestamp) + i64::from(packet.duration);
+    let remaining_ms = (end - i64::from(vana_now)).max(0) as u64 * 1000;
+    now_unix_ms + remaining_ms
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_countdown_end_is_the_server_remaining_time_from_now() {
+        let mut packet = decode::ObjectiveUtility::decode(&[0; 168]).unwrap();
+        packet.timestamp = 1_000;
+        packet.duration = 600;
+        assert_eq!(objective_countdown_end_ms(&packet, 1_100, 5_000), 505_000);
+        assert_eq!(objective_countdown_end_ms(&packet, 1_700, 5_000), 5_000);
+    }
 }

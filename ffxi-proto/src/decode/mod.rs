@@ -78,6 +78,8 @@ mod inspect_message;
 pub use inspect_message::*;
 mod bazaar;
 pub use bazaar::*;
+mod objective_utility;
+pub use objective_utility::*;
 mod treasure;
 pub use treasure::*;
 mod auction;

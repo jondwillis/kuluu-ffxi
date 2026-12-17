@@ -145,6 +145,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             })
             .collect(),
         blacklist_reply: s.blacklist_reply,
+        objective: s.objective.clone(),
         play_time_synced_unix: s.play_time.map_or(0, |(_, at)| at),
 
         self_fishing: s.self_fishing.map(|f| wire::SelfFishing {

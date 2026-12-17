@@ -661,6 +661,9 @@ pub mod s2c {
     pub const LOGOUT: u16 = 0x00B;
     pub const CHAR_PC: u16 = 0x00D;
     pub const CHAR_NPC: u16 = 0x00E;
+    // The objective utility: countdown box, progress rows, help line and fence
+    // (docs/objective-utility-0x075-observations-20261201.json).
+    pub const BATTLEFIELD: u16 = 0x075;
     // GP_SERV_COMMAND_ENTITY_VIS, vendor/server/src/map/packets/s2c/0x077_entity_vis.h.
     pub const ENTITY_VIS: u16 = 0x077;
 

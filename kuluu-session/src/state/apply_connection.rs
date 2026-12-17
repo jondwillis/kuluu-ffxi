@@ -403,6 +403,14 @@ impl SessionState {
                 self.death_menu_offer = *offer;
                 changed
             }
+            AgentEvent::ObjectiveUtilityReceived {
+                packet,
+                countdown_ends_unix_ms,
+            } => {
+                let before = self.objective.clone();
+                apply_objective_utility(&mut self.objective, packet, *countdown_ends_unix_ms);
+                self.objective != before
+            }
             AgentEvent::WeatherUpdated {
                 weather_number,
                 transition_minutes,
@@ -1123,6 +1131,83 @@ impl SessionState {
             _ => unreachable!("apply_base_event routes no other event here"),
         }
     }
+}
+
+/// Applies one s2c 0x075 to the objective state by its flags
+/// (docs/objective-utility-0x075-observations-20261201.json `behaviour_rules`).
+/// Mode 0 closes the countdown and progress but leaves help, and the fence
+/// follows every packet.
+fn apply_objective_utility(
+    view: &mut kuluu_snapshot::ObjectiveView,
+    packet: &ffxi_proto::decode::ObjectiveUtility,
+    countdown_ends_unix_ms: u64,
+) {
+    use ffxi_proto::decode::ObjectiveProgress;
+    use kuluu_snapshot::{
+        ObjectiveCountdown, ObjectiveFenceView, ObjectiveHelp, ObjectiveProgressView,
+        ObjectiveRowView, ObjectiveScoreboardView,
+    };
+    let active = packet.mode != 0;
+    view.countdown = (active && packet.countdown).then_some(ObjectiveCountdown {
+        ends_unix_ms: countdown_ends_unix_ms,
+        warn_secs: packet.duration_warn,
+    });
+    let percent = |progress: i32| progress.clamp(0, 100) as u8;
+    let fill = |progress: u32, max: u32| match max {
+        0 => 0,
+        max => (u64::from(progress.min(max)) * 1000 / u64::from(max)) as u16,
+    };
+    view.progress = match &packet.progress {
+        _ if !active || !packet.progress_present => ObjectiveProgressView::None,
+        ObjectiveProgress::Rows(rows) => ObjectiveProgressView::Rows(
+            rows.iter()
+                .filter(|row| !row.name.is_empty())
+                .map(|row| ObjectiveRowView {
+                    name: row.name.clone(),
+                    percent: percent(row.progress),
+                    bar: true,
+                })
+                .collect(),
+        ),
+        ObjectiveProgress::RowsOptionalBar(rows) => ObjectiveProgressView::Rows(
+            rows.iter()
+                .filter(|row| !row.name.is_empty())
+                .map(|row| ObjectiveRowView {
+                    name: row.name.clone(),
+                    percent: percent(row.progress),
+                    bar: row.progress >= 0,
+                })
+                .collect(),
+        ),
+        ObjectiveProgress::Scoreboard(board) => {
+            ObjectiveProgressView::Scoreboard(ObjectiveScoreboardView {
+                marchland_score: board.marchland_score,
+                stronghold_score: board.stronghold_score,
+                marchland_fill: fill(board.marchland_progress, board.marchland_max),
+                stronghold_fill: fill(board.stronghold_progress, board.stronghold_max),
+                stronghold_override: board.stronghold_override != 0,
+            })
+        }
+        ObjectiveProgress::None => ObjectiveProgressView::None,
+    };
+    if packet.help_present {
+        view.help =
+            (packet.help_title != 0 && packet.help_description != 0).then_some(ObjectiveHelp {
+                title: packet.help_title,
+                description: packet.help_description,
+            });
+    }
+    if packet.gate_present {
+        view.gate_id = Some(packet.gate_id);
+    }
+    let fence = packet.fence;
+    view.fence = (fence.radius > 0.0).then_some(ObjectiveFenceView {
+        x: fence.x,
+        z: fence.z,
+        radius: fence.radius,
+        render_distance: fence.render_distance,
+        blue: fence.blue,
+    });
 }
 
 /// Chat-log mode of the `/lsmes` lines (reference capture, pin 4cb22de).

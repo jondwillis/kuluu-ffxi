@@ -68,6 +68,16 @@ pub const MOUNT_NAME_FILE_ID: u32 = 55681;
 /// "Calls forth your personal chocobo." (docs/mount-provider-observations.json).
 pub const MOUNT_HELP_FILE_ID: u32 = 55682;
 
+/// VTABLE/FTABLE file id of the objective help lines (`ROM/333/16.DAT` on the
+/// retail-2026-11 install) that s2c 0x075 names. Entries 1-18 are titles, such
+/// as 1 "Objectives"; a description number N reads entry N + 19
+/// (docs/objective-utility-0x075-observations-20261201.json).
+pub const OBJECTIVE_HELP_FILE_ID: u32 = 55679;
+
+/// The entry offset of an s2c 0x075 description number in
+/// [`OBJECTIVE_HELP_FILE_ID`].
+pub const OBJECTIVE_DESCRIPTION_BASE: u16 = 19;
+
 /// VTABLE/FTABLE file id of the chocobo naming words (`ROM/202/48.DAT`),
 /// indexed from zero: entry 0 reads "G", 12 "Ace", 830 "Firecracker". The
 /// reference binds this id as a constant, not through the client language
@@ -339,6 +349,31 @@ mod tests {
             assert_eq!(mounts.number(index), Some(icon), "entry {index}");
         }
         assert_eq!(mounts.number(u16::MAX), None);
+    }
+
+    /// The installed objective help table holds the title and description
+    /// lines the reference drew for s2c 0x075. Self-skips without an install.
+    #[test]
+    fn installed_objective_help_holds_the_observed_lines() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let help = MenuTextTable::open_from_root(&root, OBJECTIVE_HELP_FILE_ID);
+        assert_eq!(help.get(1), Some("Objectives"));
+        assert_eq!(help.get(12), Some("\u{2605}Phase 1\u{2605}"));
+        assert_eq!(
+            help.get(1 + OBJECTIVE_DESCRIPTION_BASE),
+            Some("Perform the requisite number of skillchains!")
+        );
+        assert_eq!(
+            help.get(17 + OBJECTIVE_DESCRIPTION_BASE),
+            Some("Vanquish the behemoth!")
+        );
     }
 
     #[test]
