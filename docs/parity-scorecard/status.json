@@ -942,7 +942,7 @@
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
-   "bead": "kuluu-next-ucg3.20",
+   "bead": "kuluu-next-ucg3.20.1",
    "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 12, 13, 15, 16 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
    "reason_class": "needs-fix",
    "identity": "november",
