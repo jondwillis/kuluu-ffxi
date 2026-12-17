@@ -1654,6 +1654,17 @@ impl LotRefusal {
             Self::InventoryFull => "You cannot cast lots. Your inventory is full.",
         }
     }
+
+    /// Chat log mode of the refusal line. The full-bag refusal prints in the
+    /// pink mode-123 refusal colour (docs/multi-client-followup-paired-observations-20261128.json,
+    /// case treasure-full-bag-lot-refusal). The colour of the one-of-a-kind
+    /// refusal is unobserved, so it keeps the system line.
+    pub fn log_mode(self) -> Option<u8> {
+        match self {
+            Self::AlreadyHeld => None,
+            Self::InventoryFull => Some(123),
+        }
+    }
 }
 
 impl LotRefusal {
@@ -1670,6 +1681,12 @@ mod lot_refusal_text_tests {
         for refusal in LotRefusal::ALL {
             assert!(!refusal.text().is_empty(), "{refusal:?}");
         }
+    }
+
+    #[test]
+    fn the_full_bag_refusal_takes_the_refusal_log_mode() {
+        assert_eq!(LotRefusal::InventoryFull.log_mode(), Some(123));
+        assert_eq!(LotRefusal::AlreadyHeld.log_mode(), None);
     }
 }
 

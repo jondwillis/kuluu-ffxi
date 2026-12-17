@@ -818,6 +818,21 @@ pub(super) fn handle_menu_key(
     None
 }
 
+/// Prints a refused lot's reason in the log mode the reference uses for it.
+fn push_lot_refusal(scene_state: &mut SceneState, refusal: kuluu_render::hud::menu::LotRefusal) {
+    let text = refusal.text().to_string();
+    match refusal.log_mode() {
+        Some(log_mode) => scene_state.push_local_toast(kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(log_mode),
+            },
+            text,
+            ..Default::default()
+        }),
+        None => push_system_chat_line(scene_state, text),
+    }
+}
+
 /// Sends the Cast Lot or Pass request for pool `slot`, unless the slot no
 /// longer holds `item_no`. A refused lot prints its reason and sends nothing.
 fn treasure_decision(
@@ -843,7 +858,7 @@ fn treasure_decision(
                 inventory_slot,
             },
             Err(refusal) => {
-                push_system_chat_line(scene_state, refusal.text().to_string());
+                push_lot_refusal(scene_state, refusal);
                 return;
             }
         },
@@ -1182,5 +1197,45 @@ mod menu_dispatch_tests {
             Some(S::Spell(1))
         );
         assert_eq!(sub_target_action_for(A::Dismount), None);
+    }
+    #[test]
+    fn a_full_bag_refuses_the_lot_in_the_refusal_log_mode() {
+        use kuluu_render::hud::menu::TREASURE_CAST_LOT;
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = SceneState::default();
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: ffxi_proto::map::container::LOC_INVENTORY,
+                capacity: 0,
+                ..Default::default()
+            });
+        scene
+            .snapshot
+            .treasure_pool
+            .push(kuluu_snapshot::TreasurePoolSlot {
+                slot: 0,
+                item_id: 12448,
+                ..Default::default()
+            });
+
+        treasure_decision(0, 12448, TREASURE_CAST_LOT, &tx, &mut scene);
+
+        assert!(rx.try_recv().is_err(), "a refused lot sends nothing");
+        let lines: Vec<_> = scene
+            .local_toasts
+            .iter()
+            .map(|l| (l.text.as_str(), l.channel))
+            .collect();
+        assert_eq!(
+            lines,
+            [(
+                "You cannot cast lots. Your inventory is full.",
+                kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(123)
+                }
+            )]
+        );
     }
 }
