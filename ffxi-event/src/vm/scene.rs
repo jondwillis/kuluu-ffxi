@@ -482,18 +482,20 @@ impl EventVm {
     /// A removal preserves queued records but revokes later request admission.
     /// Session triggers attach this provider before their initial dispatch. Raw
     /// standalone fixtures retain queue-only setup until a test binds a provider.
+    /// Identities without an event block are published too, because member
+    /// selectors resolve player characters, and players have no block.
     pub fn set_actor_presence(&mut self, actor: u32, table_position: Option<u16>) {
         self.identity_provider_attached = true;
         let Some(scene) = &self.scene else { return };
-        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
-            return;
-        }
         let Some(scheduler) = scene.scheduler.get() else {
             return;
         };
         let mut scheduler = scheduler.lock().unwrap();
         scheduler.require_current = true;
         scheduler.publish_identity(actor, table_position);
+        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
+            return;
+        }
         if let Some(queue) = scheduler.actors.get_mut(&actor) {
             if let Some(table_position) = table_position {
                 queue.dispatch.table_position = table_position;

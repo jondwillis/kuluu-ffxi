@@ -2326,6 +2326,58 @@ async fn selecting_the_initial_entry_publishes_both_passes_to_the_session() {
     assert!(host.dialog.take_published_dialogs().is_empty());
 }
 
+/// The participant load begins an event inside the event tick. That tick runs
+/// only the initialization update, and the next event tick runs readiness.
+#[tokio::test]
+async fn participant_load_begin_holds_the_first_selected_frame_to_the_next_event_tick() {
+    let speaking = |actor, string| EventBlock {
+        actor,
+        event_ids: vec![EVENT],
+        event_offsets: vec![0],
+        event_data: vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE_WAIT],
+        references: vec![string],
+    };
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![speaking(NPC, 0), speaking(NPC + 1, 1)],
+    });
+    host.dialog.note_actor_table_position(NPC + 1, INDEX + 1);
+    assert!(publication_begin(&mut host).await.is_empty());
+    assert_eq!(
+        take_published_prompt_prefixes(&mut host),
+        ["Balance", "Accepted:"]
+    );
+    for began_this_tick in [true, false] {
+        let mut ctx = super::super::MapConnectionContext::for_test(host.events.clone(), 0);
+        ctx.current_zone_id = ZONE;
+        ctx.self_pos = host.position;
+        ctx.pending_event_end = std::mem::take(&mut host.pending);
+        super::super::drive_event_tick(
+            &mut host.map,
+            &mut host.sequence,
+            0,
+            &mut host.dialog,
+            &mut ctx,
+            &host.events.clone(),
+            began_this_tick,
+        )
+        .await
+        .unwrap();
+        host.position = ctx.self_pos;
+        host.pending = ctx.pending_event_end;
+        if began_this_tick {
+            assert!(host.dialog.readiness_pending());
+            assert!(take_published_prompt_prefixes(&mut host).is_empty());
+        }
+    }
+    assert!(!host.dialog.readiness_pending());
+    assert_eq!(
+        take_published_prompt_prefixes(&mut host),
+        ["Balance", "Accepted:"],
+        "the next event tick publishes each selected entry"
+    );
+    host.dialog.clear();
+}
+
 #[tokio::test]
 async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
     let mut root = block(

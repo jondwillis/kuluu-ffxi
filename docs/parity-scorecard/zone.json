@@ -89,10 +89,10 @@
   {
    "family": "zone",
    "scenario": "'Downloading data' indicator dot animation",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-faa5.1",
    "evidence": "docs/downloading-data-animation-observations-20261120.json section kuluu_retrial_20261212 (implement-c262-w35, Kuluu 759301bff sha256 f789769c, baseline menus, local slot 0; frames build/implement-c262-w35/kd2 and kd3, git-ignored); docs/downloading-data-animation-observations-20261120.json",
-   "reason": "Re-trial 2026-12-12 (implement-c262-w35): italic label with three fixed periods between four mirrored circles per side growing toward it; dimmed pair advances inward then all brighten. Period 0.668 s on the black screen and 0.687 s on the bar against 0.693 and 0.684 s. | The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments.",
+   "reason": "Re-trial 2026-12-12 (implement-c262-w35): italic label with three fixed periods between four mirrored circles per side growing toward it; dimmed pair advances inward then all brighten. Period 0.668 s on the black screen and 0.687 s on the bar against 0.693 and 0.684 s. | The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments. Unverified: the animation period needs a new reference half, and the 2026-12-12 re-trial had no reference launch.",
    "identity": "november"
   },
   {

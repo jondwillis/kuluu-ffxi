@@ -59,8 +59,9 @@ const DIALOG_COLOR_UNAVAILABLE: u8 = kuluu_snapshot::CHOICE_RUN_UNAVAILABLE;
 /// What the exit door offers, derived from session state in one place.
 ///
 /// The reference lists several destinations once exit quests or the 2F unlock
-/// are done. Only the unlock is known to the session, so any other state gets
-/// the confirm that a character without progress sees.
+/// are done. The login packet's exit bit is non-zero only after the region's
+/// exit quest (vendor/server/src/map/packets/s2c/0x00a_login.cpp
+/// GetMogHouseLeavingFlag), so a known area list also opens the destinations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MogExitOptions {
     ConfirmOnly,
@@ -69,7 +70,10 @@ pub enum MogExitOptions {
 
 impl MogExitOptions {
     pub fn for_room(myroom: &MyRoomInfo, mh_2f_unlocked: Option<bool>) -> Self {
-        if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F || mh_2f_unlocked == Some(true) {
+        if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F
+            || mh_2f_unlocked == Some(true)
+            || !district_rows(myroom.exit_bit).is_empty()
+        {
             Self::Destinations
         } else {
             Self::ConfirmOnly
@@ -1638,17 +1642,17 @@ mod tests {
     fn a_character_without_progress_gets_the_yes_no_confirm() {
         for unlocked in [None, Some(false)] {
             let mut s = LocalMenuSession::new();
-            let f = s.open_mh_exit(&room(0, 1), unlocked, MogHouseOccupancy::Owner);
+            let f = s.open_mh_exit(&room(0, 0), unlocked, MogHouseOccupancy::Owner);
             assert_eq!(f.npc_name.as_deref(), Some("Moogle"));
             assert_eq!(f.prompt.as_deref(), Some("Heading outside, kupo?"));
             assert_eq!(f.choices, vec!["Yes", "No"]);
             assert_eq!(f.default_choice, Some(1));
             assert_eq!(f.npc_id, kuluu_snapshot::MH_DOOR_NPC_ID);
             match pick(&mut s, &f, "Yes") {
-                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (1, 0)),
+                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 0)),
                 _ => panic!("Yes zones to the entry area"),
             }
-            let f = s.open_mh_exit(&room(0, 1), unlocked, MogHouseOccupancy::Owner);
+            let f = s.open_mh_exit(&room(0, 0), unlocked, MogHouseOccupancy::Owner);
             assert!(matches!(pick(&mut s, &f, "No"), Advance::Close));
         }
     }
@@ -1718,11 +1722,29 @@ mod tests {
     #[test]
     fn the_destination_list_waits_for_the_unlock_or_the_second_floor() {
         use MogExitOptions::{ConfirmOnly, Destinations};
-        let options = |sub, unlocked| MogExitOptions::for_room(&room(sub, 1), unlocked);
+        let options = |sub, unlocked| MogExitOptions::for_room(&room(sub, 0), unlocked);
         assert_eq!(options(0, None), ConfirmOnly);
         assert_eq!(options(0, Some(false)), ConfirmOnly);
         assert_eq!(options(0, Some(true)), Destinations);
         assert_eq!(options(ServerLoginMyroom::SUB_MAP_2F, None), Destinations);
+    }
+
+    /// LSB sends a non-zero exit bit only after the region's exit quest, so the
+    /// area list opens without the 2F unlock and keeps "Select an area to exit to.".
+    #[test]
+    fn a_finished_exit_quest_opens_the_destinations_without_the_unlock() {
+        use MogExitOptions::Destinations;
+        for exit_bit in [1, 9] {
+            for unlocked in [None, Some(false)] {
+                assert_eq!(
+                    MogExitOptions::for_room(&room(0, exit_bit), unlocked),
+                    Destinations
+                );
+                let mut s = LocalMenuSession::new();
+                let f = s.open_mh_exit(&room(0, exit_bit), unlocked, MogHouseOccupancy::Owner);
+                assert_eq!(f.choices, vec![STAY_ROW, HOME_ROW, SELECT_AREA_ROW]);
+            }
+        }
     }
 
     /// Retail: "Esc backs out one level; esc at top level closes the menu."

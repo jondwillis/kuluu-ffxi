@@ -234,3 +234,59 @@ fn a_departed_member_clears_a_checked_request_poll() {
     assert_eq!(vm.request_phase(), RequestPhase::New);
     assert_eq!(vm.active_requests(MEMBER), vec![(8, 1)]);
 }
+
+const LOCAL_PLAYER: u32 = 0x0001_0002;
+const LOCAL_POSITION: u16 = 2;
+const PARTY_PLAYER: u32 = 0x0001_0006;
+const PARTY_POSITION: u16 = 6;
+
+/// Live sessions publish player characters, which have no event block, and
+/// report the local member by its raw identity.
+fn live_party_controller() -> EventVm {
+    let mut vm = controller(OP_REQSET, 0, vec![]);
+    vm.set_current_zone(i32::from(ZONE));
+    vm.set_actor_presence(OWNER, Some(1));
+    vm.set_actor_presence(LOCAL_PLAYER, Some(LOCAL_POSITION));
+    vm.set_actor_presence(PARTY_PLAYER, Some(PARTY_POSITION));
+    let member = |identity, table_position, member_number| GroupMember {
+        identity,
+        table_position,
+        member_number,
+        party_no: 0,
+        zone: ZONE,
+    };
+    vm.set_group_roster(GroupRoster {
+        members: vec![
+            member(LOCAL_PLAYER, LOCAL_POSITION, 1),
+            member(PARTY_PLAYER, PARTY_POSITION, 2),
+        ],
+        local_identity: LOCAL_PLAYER,
+        local_party_no: 0,
+    });
+    vm
+}
+
+#[test]
+fn members_without_event_blocks_resolve_from_live_presence() {
+    let vm = live_party_controller();
+    assert_eq!(
+        vm.reqset_actor(ActorLookup(0x7FFF_FFC1)),
+        Some(ZONE_PLAYER_ACTOR)
+    );
+    assert_eq!(
+        vm.reqset_actor(ActorLookup(0x7FFF_FFC2)),
+        Some(PARTY_PLAYER)
+    );
+    assert_eq!(
+        vm.reqset_actor(ActorLookup(0x7FFF_FFF1)),
+        Some(PARTY_PLAYER)
+    );
+}
+
+#[test]
+fn a_departed_blockless_member_stops_resolving() {
+    let mut vm = live_party_controller();
+    vm.set_actor_presence(PARTY_PLAYER, None);
+    assert_eq!(vm.reqset_actor(ActorLookup(0x7FFF_FFC2)), None);
+    assert_eq!(vm.reqset_actor(ActorLookup(0x7FFF_FFF1)), None);
+}

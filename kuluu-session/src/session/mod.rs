@@ -2587,6 +2587,46 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
     out
 }
 
+/// The event tick's drive of an active scene: the readiness update owed by an
+/// earlier tick's initialization, or the carry of a timed wait (0x1C/0x6F).
+/// An event that the participant load began on this tick runs only its
+/// initialization update, so its first selected dispatch waits for the next
+/// event tick (docs/event-global-init-observations.json readiness_handoff).
+async fn drive_event_tick(
+    map: &mut MapClient,
+    sub_seq: &mut u16,
+    server_last_seq: u16,
+    dialog_session: &mut crate::event_dialog::DialogSession,
+    ctx: &mut MapConnectionContext,
+    event_tx: &EventSender,
+    began_this_tick: bool,
+) -> Result<()> {
+    if began_this_tick {
+        return Ok(());
+    }
+    let Some(step) = event_transport::prepare(
+        dialog_session,
+        event_transport::Drive::Tick(EVENT_TICK_PERIOD.as_secs_f32()),
+        ctx.current_zone_id,
+        &ctx.pending_event_end,
+        sub_seq,
+        &mut ctx.self_pos,
+        event_tx,
+    ) else {
+        return Ok(());
+    };
+    let (advance, cues, dialogs) = step
+        .send(
+            map,
+            server_last_seq,
+            dialog_session,
+            &mut ctx.pending_event_end,
+        )
+        .await?;
+    publish_event_step(advance, cues, dialogs, ctx, dialog_session, event_tx);
+    Ok(())
+}
+
 /// Publish one sent event step as the session tick does: cues, queued dialogs,
 /// a dismissed frame, then the step's frame or end.
 fn publish_event_step(
