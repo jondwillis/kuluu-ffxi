@@ -195,7 +195,8 @@ Profiles on another filesystem are reported, rather than used to satisfy this di
 ## Artifact tiers
 
 `scripts/artifact_store.py` moves idle `artifacts/<name>` directories to removable volumes and keeps them reachable.
-Two tiers are defined, in priority order: `kuluu` (`/Volumes/Kuluu/src/kuluu/artifacts/.store`, the canonical copy) and `sidecar` (`/Volumes/Sidecar/kuluu-artifacts`, a fallback).
+One tier is defined: `kuluu` (`/Volumes/Kuluu/src/kuluu/artifacts/.store`). Both hosts reach it at that path.
+Do not add a tier on a volume that only one host mounts. A link into it dangles on the other host.
 `/Volumes/Kuluu` is the Mac mini checkout shared over SMB. The store uses only its `.store` subdirectory and never the mini's live artifact directories.
 Every offloaded directory has `artifacts/.index/<name>.json` and a gzipped manifest with the size, SHA-256, link target, and mode of each entry.
 `artifacts/<name>` becomes a symlink to the first available tier, so existing paths keep working.
@@ -204,7 +205,6 @@ Every offloaded directory has `artifacts/.index/<name>.json` and a gzipped manif
 python3 scripts/artifact_store.py status
 python3 scripts/artifact_store.py plan
 python3 scripts/artifact_store.py offload --until-free-gib 100
-python3 scripts/artifact_store.py replicate NAME   # add the Sidecar copy
 python3 scripts/artifact_store.py relink           # fail over after a volume change
 python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local disk
 ```
@@ -217,12 +217,11 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - SMB does not keep file modes, so verification ignores them and `fetch` restores them from the manifest.
 - `relink` switches a link to the next available tier. When no tier is available the link dangles, and `status` and `relink` name the volumes to mount.
 - `archive` packs a directory into one `NAME.tar.zst` on a tier and links `artifacts/NAME` to that file. It takes the same `--tier`, `--until-free-gib`, `--jobs`, and `--exclude` options as `offload`. One large sequential write is far faster than many small SMB writes. Zstd saves only about 25%, because most bytes are PNG.
-- The archive is verified by streaming it back through the hash manifest. An archived directory is not browsable. Run `fetch NAME` to unpack and verify it, and `replicate` copies the archive file to another tier.
+- The archive is verified by streaming it back through the hash manifest. An archived directory is not browsable. Run `fetch NAME` to unpack and verify it.
 - `--exclude NAME` leaves a directory in place, such as one a live session writes. A directory that changes during its copy stays local, and its copy becomes a `.partial` that `rsync --delete` tops up on the next run.
-- `--until-free-gib` skips a directory that does not fit in the tier instead of stopping, and the tool never fills a tier. Sidecar filled up in practice, so use Kuluu for the large directories.
+- `--until-free-gib` skips a directory that does not fit in the tier instead of stopping, and the tool never fills a tier.
 - Raise the file-descriptor limit (`ulimit -n 20000`) before a run with `--jobs 4`; rsync fails with "Too many open files" otherwise.
 - A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
-- `adopt NAME` indexes a directory that `offload_artifacts.py` already linked into Sidecar.
 - `stage-workers [--dry-run]` moves idle worker directories from `build/` to `artifacts/build-<actor>`, as step 3 of the sweep does.
 
 ### Shared index and publishing
@@ -253,50 +252,22 @@ python3 scripts/artifact_store.py share-index                # copy existing loc
 
 This is host tooling with no reference-client counterpart. `python3 -m unittest discover -s scripts -p test_artifact_store.py` covers unmounted tiers, marker mismatch, corrupt copies, failover, and fetch.
 
-## Sidecar storage and worktree retirement
+## External volumes and worktree retirement
 
 The reserve applies to the workspace filesystem, not to the sum of mounted volumes.
 Check both filesystems before selecting a storage action:
 
 ```sh
-df -h / /Volumes/Sidecar
+df -h / /Volumes/Kuluu
 python3 scripts/storage_hygiene.py
 python3 scripts/lease.py list
 git worktree list --porcelain
 ```
 
-If Sidecar is absent, do not create its mount point or redirect writes there.
-Confirm the mounted volume identity, writable space, and expected filesystem before use.
-A directory named `/Volumes/Sidecar` alone does not prove that the volume is mounted.
-The maintenance report estimates eligible intermediate savings; it does not authorize other deletion.
-
-Move an artifact directory only after its owner has finished writing and released its resources.
-Check leases, running processes, open files, and any associated build or trial session.
-A quiet process or an expired lease alone does not prove that a session is finished.
-Coordinate with its owner when ownership is unclear; preserve active evidence and runnable outputs.
+Move artifact directories only with `artifact_store.py`; it checks leases, open files, and idle age, and verifies each copy.
+Do not link Kuluu paths onto a volume that only one host mounts, such as a personal external disk.
 Do not move the Git common directory, the original `/Users/jon/src/ffxi`, or live databases.
 Do not replace a shared checkout, a running executable, or an active Cargo target.
-
-For an eligible artifact directory, use a unique destination on the mounted volume.
-`scripts/offload_artifacts.py` plans, prepares, and links direct children of `artifacts`.
-It requires the volume UUID and an owned `artifact:<absolute source>` lease.
-Review all other live leases and provide the exact inventory when the tool requests it.
-Run it without a mode flag for a read-only plan; use `--prepare` and then `--commit`.
-Use `--destination` to select a path below Sidecar when an existing verified copy is available.
-The tool keeps the local rollback directory and never deletes it.
-Copy without following symlinks, and preserve file contents, executable modes, links, and required metadata.
-Compare a complete source and destination manifest, including file hashes and symlink targets.
-Investigate hard links, extended attributes, and external links before accepting the copy.
-Keep the source unchanged while comparing, then check it again for concurrent writes.
-A successful copy command or matching aggregate size is not sufficient verification.
-
-While the owner and resources remain quiescent, retain a local rollback copy and replace the original path with a symlink.
-Use an absolute target under the verified mount and check that the link resolves to the verified destination.
-Read representative evidence and required executable or library files through the original path.
-After validation, retire the rollback copy only when its ownership and recovery requirements permit it.
-If the mount disappears or verification fails, stop the consumer and restore the original path from that copy.
-Never create a replacement directory at a missing mount path: it would write to the workspace disk.
-Record the source, destination, volume identity, checks, rollback state, and any affected Beads.
 
 The current hygiene tool does not follow symlinked targets or evict external-volume profiles.
 Moving a target behind a symlink removes it from this tool's enforced target budget and cleanup coverage.

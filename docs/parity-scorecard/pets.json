@@ -95,9 +95,9 @@
    "scenario": "Wyvern pet box",
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.3",
-   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k20_wyvern_kuluu.png vs recorded reference text (parity-survey-20261111 wy2, frame offline on Sidecar); Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
+   "evidence": "artifacts/implement-ad37-w45-f6s0-22-3/k20_wyvern_kuluu.png vs recorded reference text (parity-survey-20261111 wy2, frame not re-viewed); Kuluu aec731ae2 baseline, shared xi-trial, West Ronfaure, Surveynat SMN99/WHM49, DRG75, PUP75 (2026-12-16)",
    "identity": "november",
-   "reason": "After Call Wyvern, the wyvern's name over an HP bar appears in the pet gauge beside the party box, as the reference showed. Frame-level recheck pending: wy2.png is on the unmounted Sidecar volume."
+   "reason": "After Call Wyvern, the wyvern's name over an HP bar appears in the pet gauge beside the party box, as the reference showed. Frame-level recheck of wy2.png is pending."
   },
   {
    "family": "pets",

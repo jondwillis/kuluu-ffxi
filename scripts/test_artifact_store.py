@@ -312,16 +312,6 @@ class ArtifactStore(unittest.TestCase):
             result = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
         self.assertIn('another artifact_store', result['unavailable'])
 
-    def test_adopt_indexes_an_existing_link(self):
-        remote = Path(self.tiers[1]['mount']) / 'old' / 'case'
-        (remote / 'sub').mkdir(parents=True)
-        (remote / 'sub' / 'data').write_bytes(b'z')
-        (self.artifacts / 'case').symlink_to(remote)
-        entry = store.adopt('case')
-        self.assertEqual(entry['tiers'], {'second': str(remote)})
-        store.replicate('case', 'first')
-        self.assertEqual(sorted(store.load_entry('case')['tiers']), ['first', 'second'])
-
 
 class SharedIndex(ArtifactStore):
     """Two hosts share the first tier; each has its own artifacts directory and local index."""

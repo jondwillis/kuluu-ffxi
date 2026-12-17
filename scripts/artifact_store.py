@@ -6,7 +6,7 @@ The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a 
 to the first available tier, so existing paths keep working. `relink` fails over
 between tiers when a volume comes or goes.
 
-Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch, publish, share-index, stage-workers.
+Commands: status, plan, init, offload, archive, replicate, relink, fetch, publish, share-index, stage-workers.
 
 `stage-workers` moves idle worker directories from build/<actor> to artifacts/build-<actor> and links the
 old path there, so the tiering below also covers worker evidence.
@@ -50,7 +50,6 @@ PARTIAL = '.partial'
 ARCHIVE = '.tar.zst'
 DEFAULT_TIERS = [
     {'name': 'kuluu', 'mount': '/Volumes/Kuluu', 'root': '/Volumes/Kuluu/src/kuluu/artifacts/.store'},
-    {'name': 'sidecar', 'mount': '/Volumes/Sidecar', 'root': '/Volumes/Sidecar/kuluu-artifacts'},
 ]
 SHARED_TIER = 'kuluu'
 PUBLISH_REFUSED = {'network'}  # holds login credentials
@@ -535,7 +534,7 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     return entry
 
 
-def replicate(name, tier_name='sidecar'):
+def replicate(name, tier_name):
     config = load_config()
     entry = load_entry(name)
     if not entry:
@@ -561,26 +560,6 @@ def replicate(name, tier_name='sidecar'):
     entry['tiers'][tier_name] = str(destination)
     save_entry(entry)
     return entry
-
-
-def adopt(name):
-    """Index a directory that an earlier tool already moved and linked to a tier volume."""
-    config = load_config()
-    link = ARTIFACTS / name
-    if not link.is_symlink():
-        fail(f'{name} is not a symlink')
-    target = Path(os.readlink(link))
-    for tier in config['tiers']:
-        if target.is_relative_to(tier['mount']):
-            reason = tier_available(tier, config)
-            if reason:
-                fail(reason)
-            manifest = manifest_of(target)
-            entry = {'name': name, 'bytes': total_bytes(manifest), 'files': len(manifest),
-                     'tiers': {tier['name']: str(target)}, 'created': time.time()}
-            save_entry(entry, manifest)
-            return entry
-    fail(f'{name} does not link into a configured tier')
 
 
 def fetch(name):
@@ -1017,7 +996,7 @@ def main(argv=None):
     for name in ('offload', 'archive', 'replicate'):
         command = sub.add_parser(name)
         command.add_argument('names', nargs='*')
-        command.add_argument('--tier', default='sidecar' if name == 'replicate' else 'kuluu')
+        command.add_argument('--tier', required=name == 'replicate', default=None if name == 'replicate' else 'kuluu')
         command.add_argument('--idle-hours', type=float, default=IDLE_HOURS)
         if name != 'replicate':
             command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
@@ -1030,8 +1009,7 @@ def main(argv=None):
     publisher = sub.add_parser('publish')
     publisher.add_argument('names', nargs='+')
     publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
-    for name in ('adopt', 'fetch'):
-        sub.add_parser(name).add_argument('names', nargs='+')
+    sub.add_parser('fetch').add_argument('names', nargs='+')
     args = parser.parse_args(argv)
     if args.artifacts:
         global ARTIFACTS
@@ -1061,8 +1039,6 @@ def main(argv=None):
                     result = stage_workers(apply=not args.dry_run, idle_hours=args.idle_hours)
                 elif args.command == 'publish':
                     result = [publish(n, replace=args.replace) for n in args.names]
-                elif args.command == 'adopt':
-                    result = [adopt(n) for n in args.names]
                 else:
                     result = [fetch(n) for n in args.names]
         print(json.dumps(result, indent=1))
