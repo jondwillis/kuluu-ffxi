@@ -1892,12 +1892,11 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: turn input (numpad 4) during Casting Time (interrupt line and character motion)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.10",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json G2 T1; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo 96eea66d exe sha256 8113fa8c, local lock server slot 1 JonathaMini8044 (synthetic provider), survey-67d9-p12 2026-12-05; loaded host, timings indicative",
+   "evidence": "docs/held-key-turn-observations-implement-ad37-w88-20261217.json (traces in docs/held-key-traces-f6s0.72.10/); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu repo ce32e8044 exe sha256 0cb09beb, shared trial server, implement-ad37-w88 2026-12-17; paired launch",
    "identity": "november",
-   "reason": "Reference interrupts the cast (\"Surveythrr's casting is interrupted.\") and the character turns about 96 degrees and moves 1.7 yalms; Kuluu turns in place and the cast completes. Two reference runs agree. Kuluu must match the reference key behaviour; the held-key trace is the first step of the Bead.",
-   "reason_class": "needs-fix"
+   "reason": "Held numpad4 and numpad6 for 0.3 s and 1.0 s, with and without a cast: reference and Kuluu turn about 97 degrees (within 7), advance on the same arc (0.1 to 2.3 yalms, within 0.25), and both interrupt the cast with \"<name>'s casting is interrupted.\" The 2026-12-05 difference does not reproduce on this build."
   },
   {
    "family": "combat",

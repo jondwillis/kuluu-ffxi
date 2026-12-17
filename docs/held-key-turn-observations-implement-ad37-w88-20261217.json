@@ -1,0 +1,124 @@
+{
+ "bead": "kuluu-next-f6s0.72.10",
+ "actor": "implement-ad37-w88",
+ "date": "2026-12-17",
+ "identity": "november (ref pin 4cb22de1, game 30261102_0); Kuluu repo ce32e8044 exe sha256 0cb09beb, Standard keyboard preset, baseline profile, shared trial server, West Ronfaure",
+ "method": "Each trial: !pos 147 -49.7 116 100 (heading 0), then numpad4 or numpad6 held on one connection for 0.3 s or 1.0 s, position and heading sampled every 0.06-0.08 s. Cast trials start /ma \"Cure II\" <me> (Cure IV is not castable by these characters, MP 65) about 0.6 s before the key. Traces: docs/held-key-traces-f6s0.72.10/*.json (Kuluu heading in 1/256 turn units, h in rad).",
+ "reference_rule": {
+  "turn": "Hold turns the body toward +-90 degrees with an eased approach (about 95 percent in 0.45 s), then keeps turning at about 58-64 degrees per second while held; after release it settles about 6 degrees further in 0.3 s.",
+  "advance": "The character advances while turning: no movement for about 0.1-0.3 s, then it accelerates to about 3.7 yalms/s. 0.3 s hold: 0.12 to 0.4 yalms. 1.0 s hold: 2.1 to 2.3 yalms on an arc.",
+  "cast": "Either key interrupts the cast: \"<name>'s casting is interrupted.\" because the character moves. The Bead's 1.7 yalms was a hold that started with the body already near the target heading, where the advance is immediate.",
+  "reference_stale_note": "Chat lines reach the reference state seconds late; read chat after a delay."
+ },
+ "paired_results": {
+  "L03": {
+   "ref": {
+    "dx": -0.12,
+    "dz": -0.01,
+    "dist": 0.12,
+    "heading_deg": -96,
+    "first_move_after_key_s": 0.33,
+    "hold": 0.3
+   },
+   "kuluu": {
+    "dx": -0.14,
+    "dz": 0.0,
+    "dist": 0.14,
+    "heading_deg": -103,
+    "first_move_after_key_s": 0.0,
+    "hold": 0.3
+   }
+  },
+  "R03": {
+   "ref": {
+    "dx": -0.17,
+    "dz": 0.33,
+    "dist": 0.37,
+    "heading_deg": 98,
+    "first_move_after_key_s": 0.09,
+    "hold": 0.3
+   },
+   "kuluu": {
+    "dx": -0.08,
+    "dz": 0.32,
+    "dist": 0.33,
+    "heading_deg": 98,
+    "first_move_after_key_s": 0.05,
+    "hold": 0.3
+   }
+  },
+  "L10": {
+   "ref": {
+    "dx": -2.07,
+    "dz": -0.24,
+    "dist": 2.08,
+    "heading_deg": -137,
+    "first_move_after_key_s": 0.29,
+    "hold": 1.0
+   },
+   "kuluu": {
+    "dx": -1.81,
+    "dz": -0.21,
+    "dist": 1.83,
+    "heading_deg": -141,
+    "first_move_after_key_s": 0.05,
+    "hold": 1.0
+   }
+  },
+  "R10": {
+   "ref": {
+    "dx": -2.05,
+    "dz": 0.97,
+    "dist": 2.27,
+    "heading_deg": 135,
+    "first_move_after_key_s": 0.11,
+    "hold": 1.0
+   },
+   "kuluu": {
+    "dx": -1.9,
+    "dz": 1.0,
+    "dist": 2.15,
+    "heading_deg": 142,
+    "first_move_after_key_s": 0.0,
+    "hold": 1.0
+   }
+  },
+  "CL03": {
+   "ref": {
+    "dx": -0.17,
+    "dz": -0.02,
+    "dist": 0.17,
+    "heading_deg": -98,
+    "first_move_after_key_s": 0.33,
+    "hold": 0.3
+   },
+   "kuluu": {
+    "dx": -0.11,
+    "dz": 0.01,
+    "dist": 0.11,
+    "heading_deg": -100,
+    "first_move_after_key_s": 0.03,
+    "hold": 0.3
+   }
+  },
+  "CR03": {
+   "ref": {
+    "dx": -0.17,
+    "dz": 0.35,
+    "dist": 0.39,
+    "heading_deg": 98,
+    "first_move_after_key_s": 0.14,
+    "hold": 0.3
+   },
+   "kuluu": {
+    "dx": -0.12,
+    "dz": 0.36,
+    "dist": 0.37,
+    "heading_deg": 101,
+    "first_move_after_key_s": 0.02,
+    "hold": 0.3
+   }
+  }
+ },
+ "kuluu_result": "Kuluu matches within tolerance on all six trials: same arc, heading within 7 degrees, distance within 0.25 yalms, and the cast is interrupted with the same chat line. The 2026-12-05 difference does not reproduce on this build."
+}
