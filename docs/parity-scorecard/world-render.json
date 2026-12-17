@@ -1992,12 +1992,11 @@
   {
    "family": "world-render",
    "scenario": "Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.15.5",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g3-swap; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-implement-ad37-w66-20261217.json S1 | artifacts/survey-ad37-w66 | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu build kuluu-d2e00680b, reference pin 4cb22de1, implement-ad37-w66 2026-12-17",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): 30 fps capture across 06:00: reference actor luminance steps +37 percent within about 1 s; Kuluu steps +12 percent, then eases over about 10 s real time. Sky and sea show no step in either client. | survey-8nbt-w45 2026-12-04 re-trial at 9.9 fps (no lag): reference actor +50 percent within about 0.3 s after a 10 percent dip, scene-light colour 0 then 0.674 in about 1 s with the direction swing 22.3-24.5 s; Kuluu steps +47 percent at the same time (within 0.5 s) then rises a further 23 percent over about 10 s. Trajectory in docs/lock-bundle-8nbt-paired-observations-w45-20261204.json g3-dawn-swap.",
-   "reason_class": "needs-fix"
+   "reason": "implement-ad37-w66 2026-12-17 30 fps burst across 06:00 (weather 1): reference actor luma +14 percent in about 0.4 s; Kuluu +18 percent in one frame at the same moment (within 1 s). The 10 s ease is gone. Matched within the 0.9 tolerance. | earlier: survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): 30 fps capture across 06:00: reference actor luminance steps +37 percent within about 1 s; Kuluu steps +12 percent, then eases over about 10 s real time. Sky and sea show no step in either client. | survey-8nbt-w45 2026-12-04 re-trial at 9.9 fps (no lag): reference actor +50 percent within about 0.3 s after a 10 percent dip, scene-light colour 0 then 0.674 in about 1 s with the direction swing 22.3-24.5 s; Kuluu steps +47 percent at the same time (within 0.5 s) then rises a further 23 percent over about 10 s. Trajecto"
   },
   {
    "family": "world-render",

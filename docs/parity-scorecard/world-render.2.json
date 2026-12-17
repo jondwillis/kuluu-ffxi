@@ -4506,10 +4506,9 @@
    "bead": "kuluu-next-fk50.15.5",
    "identity": "november",
    "scenario": "Scene light at 06:00 Vana re-trial: Selbina actor light steps by about 30 percent within 1.4 s in the reference, eases in Kuluu (weather 1, 40 s)",
-   "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Reference actor crop luma rises 30.2 percent inside 1.4 s at the swap. Kuluu rises 15 percent over the run and 8.8 percent at most inside 1.2 s. Both change at about 35 s into the run. Capture: reference window grab 8.7 fps, Kuluu render-target readback 5.0 fps."
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-implement-ad37-w66-20261217.json S1 | artifacts/survey-ad37-w66 | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu build kuluu-d2e00680b, reference pin 4cb22de1, implement-ad37-w66 2026-12-17",
+   "reason": "implement-ad37-w66 2026-12-17 30 fps burst across 06:00 (weather 1): reference actor luma +14 percent in about 0.4 s; Kuluu +18 percent in one frame at the same moment (within 1 s). The 10 s ease is gone. Matched within the 0.9 tolerance. | earlier: Reference actor crop luma rises 30.2 percent inside 1.4 s at the swap. Kuluu rises 15 percent over the run and 8.8 percent at most inside 1.2 s. Both change at about 35 s into the run. Capture: reference window grab 8.7 fps, Kuluu render-target readback 5.0 fps."
   },
   {
    "family": "world-render",
