@@ -481,6 +481,10 @@ pub mod error_message {
     /// "You cannot use that command while mounted." The reference printed it
     /// for `/mount` typed while riding (docs/action-shorthand-observations.json).
     pub const WHILE_MOUNTED: u16 = 75;
+    /// "You cannot use that command while unconscious." The reference printed
+    /// it for `/heal`, `/ma` and say text typed while defeated
+    /// (artifacts/parity-survey-20261111 ref-sh52, ref-sh53).
+    pub const WHILE_UNCONSCIOUS: u16 = 79;
     /// "You cannot use that command while healing."
     pub const WHILE_HEALING: u16 = 81;
     /// "You cannot use that command at this time." The reference printed it

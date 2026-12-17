@@ -1059,6 +1059,70 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// While defeated the reference refuses `/heal`, `/ma` and say text with the
+/// unconscious line and sends nothing (kuluu-next-ewrr.1).
+fn refuse_command_outcomes(
+    outcome: &mut SlashOutcome,
+    scene_state: &SceneState,
+    check_window_open: bool,
+) {
+    refuse_check_with_window_open(outcome, check_window_open);
+    refuse_while_unconscious(outcome, scene_state);
+}
+
+fn refuse_while_unconscious(outcome: &mut SlashOutcome, scene_state: &SceneState) {
+    if kuluu_render::hud::death_prompt::is_dead(scene_state)
+        && matches!(
+            outcome,
+            SlashOutcome::Command(
+                AgentCommand::Heal { .. }
+                    | AgentCommand::Chat { .. }
+                    | AgentCommand::Action {
+                        kind: kuluu_session::state::ActionKind::CastMagic { .. },
+                        ..
+                    }
+            )
+        )
+    {
+        *outcome = SlashOutcome::Feedback(unconscious_refusal());
+    }
+}
+
+/// Sends plain chat text. While defeated the reference refuses it with the
+/// unconscious line and sends nothing (kuluu-next-ewrr.1).
+fn send_plain_chat(
+    kind: u8,
+    text: &str,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+    slash_writers: &mut SlashWriters,
+) {
+    if kuluu_render::hud::death_prompt::is_dead(scene_state) {
+        slash_writers.feedback.write(
+            crate::view_native::command_feedback::CommandFeedbackEmitted(unconscious_refusal()),
+        );
+        return;
+    }
+    echo_sent_chat(
+        scene_state,
+        &mut slash_writers.feedback,
+        kind,
+        text.to_string(),
+    );
+    let send_result = cmd_tx.try_send(AgentCommand::Chat {
+        kind,
+        text: text.to_string(),
+    });
+    if let Err(e) = send_result {
+        push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+    }
+}
+
+fn unconscious_refusal() -> crate::view_native::command_surface::CommandFeedback {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_UNCONSCIOUS)
+}
+
 /// `/map` stays in the world and prints the no-map line when no zone-map row
 /// applies to the player's position (artifacts/rvly.6-c7a1).
 fn refuse_map_without_area(
@@ -1306,7 +1370,7 @@ fn apply_chat_action_in(
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
-                refuse_check_with_window_open(&mut outcome, slash_writers.check_target.open);
+                refuse_command_outcomes(&mut outcome, scene_state, slash_writers.check_target.open);
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
@@ -1420,22 +1484,7 @@ fn apply_chat_action_in(
 
                 let kind = plain_kind
                     .expect("nonempty ordinary chat is qualified before consuming editor text");
-                echo_sent_chat(
-                    scene_state,
-                    &mut slash_writers.feedback,
-                    kind,
-                    trimmed.to_string(),
-                );
-                let send_result = cmd_tx.try_send(AgentCommand::Chat {
-                    kind,
-                    text: trimmed.to_string(),
-                });
-                if let Err(e) = send_result {
-                    push_system_chat_line(
-                        scene_state,
-                        format!("chat dropped (channel issue): {e}"),
-                    );
-                }
+                send_plain_chat(kind, trimmed, cmd_tx, scene_state, slash_writers);
             }
             *mode = InputMode::World;
             if let (Some(target_id), Some(owner)) = (
