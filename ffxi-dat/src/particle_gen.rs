@@ -1011,16 +1011,14 @@ pub struct ParticleGeneratorDef {
     // ParticleInitializers.kt OscillationAccelerationSetup). Present in 30 shipped generators.
     pub oscillation_accel_y: Option<[f32; 2]>,
 
-    // sec3 0x29 OscillationApplier (X): [rate-divisor, base-offset, unused-in-xim] — the
-    // integrator for the 0x3E acceleration: oscillationRate = 180f / payload0, baseOffset =
-    // payload1, payload2 has no effect (research/xim ParticleUpdaters.kt OscillationApplier).
-    // The acceleration is parsed but never moves a particle without it.
+    // sec3 0x29 oscillation applier (X): [frequency, phase, unread]. Each update adds
+    // sin(age × frequency / 60 + phase) × the 0x3E amplitude × frames
+    // (docs/reference-citation-effects-particle-contracts.json native_contracts.per_frame_ops).
+    // The 0x3E amplitude never moves a particle without it.
     pub oscillation_applier_x: Option<[f32; 3]>,
-    // sec3 0x2B OscillationApplier (Z): the Z-axis twin of 0x29 (research/xim
-    // ParticleUpdaters.kt OscillationApplier), the integrator for the 0x40 acceleration.
+    // sec3 0x2B oscillation applier (Z): the Z-axis twin of 0x29, for the 0x40 amplitude.
     pub oscillation_applier_z: Option<[f32; 3]>,
-    // sec3 0x2A OscillationApplier (Y): the Y-axis twin of 0x29 (research/xim
-    // ParticleUpdaters.kt OscillationApplier), the integrator for the 0x3F acceleration.
+    // sec3 0x2A oscillation applier (Y): the Y-axis twin of 0x29, for the 0x3F amplitude.
     pub oscillation_applier_y: Option<[f32; 3]>,
 
     // sec2 0x0B RotationVelocitySetup: radians per 60 Hz frame, stored on the element
@@ -2653,8 +2651,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_SCALE_UPDATER => scale_updater = true,
                 0x27 if payload + 4 <= body.len() => uv_scroll[0] = f32_le(body, payload),
                 0x28 if payload + 4 <= body.len() => uv_scroll[1] = f32_le(body, payload),
-                // research/xim ParticleUpdaters.kt OscillationApplier: oscillationRate =
-                // 180f / payload0, baseOffset = payload1, payload2 has no effect.
+                // Payload: frequency, phase, and a third float the applier does not read.
                 SEC3_OPCODE_OSCILLATION_APPLIER_X if payload + 12 <= body.len() => {
                     oscillation_applier_x = Some([
                         f32_le(body, payload),

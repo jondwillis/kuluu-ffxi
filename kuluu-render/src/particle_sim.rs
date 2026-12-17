@@ -1246,10 +1246,8 @@ struct Particle {
     // (research/xim Particle.kt — negateRotationY multiplies rotation.y by −1 in the
     // particle transform, set by IncrementalRotationApplier even for an all-zero payload).
     negate_rotation_y: bool,
-    // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67: the
-    // oscillation applier's direction source (research/xim ParticleUpdaters.kt
-    // getOscillationDirection reads ParticleTransform.relativeVelocity, not the total
-    // velocity; Particle.kt getTotalVelocity keeps the two transforms separate).
+    // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
+    // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
     rel_vel: Vec3,
     // Euler radians of the particle transform's velocityRotation: accumulated by the sec3
     // 0x26 VelocityRotator and replaced wholesale by the sec3 0x2F VelocityRotationUpdater.
@@ -1262,9 +1260,7 @@ struct Particle {
     // transform's alpha is 0, and per-particle alpha has no draw path of its own.
     color_transform: Option<[i32; 4]>,
 
-    // Some while the generator carries the sec2 0x3D marker (research/xim
-    // ParticleGeneratorSettings.kt OscillationParams): the per-axis acceleration (0x3E/0x3F/
-    // 0x40 base plus one variance draw) and the applier's last-amplitude memory.
+    // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
     // Unique within its generator; child generators reference their parent particle by it
     // (research/xim Particle.kt — children live on the parent particle).
@@ -1279,13 +1275,15 @@ struct Particle {
     cloud: Vec<SubParticle>,
 }
 
-// research/xim ParticleGeneratorSettings.kt OscillationParams — the per-particle oscillation
-// state the sec3 appliers integrate: per-axis acceleration and the applier's previous-amplitude
-// memory. [0]/[1]/[2] are the X/Y/Z axes.
+// The per-element oscillation slot that the sec3 0x29/0x2A/0x2B appliers read
+// (docs/reference-citation-effects-particle-contracts.json native_contracts.creation_ops
+// oscillation). `amplitude` holds the X/Y/Z amplitudes from 0x3E/0x3F/0x40, each base plus one
+// symmetric variance draw; an absent axis stays 0. `heading` is the 0x3D angle
+// (`oscillation_heading`) that turns the 0x29 and 0x2B adds in the horizontal plane.
 #[derive(Clone)]
 struct Oscillation {
-    accel: [f32; 3],
-    prev_amplitude: [f32; 3],
+    amplitude: [f32; 3],
+    heading: f32,
 }
 
 // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
@@ -4095,20 +4093,20 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             p.vel *= f;
             p.rel_vel *= f;
         }
-        // sec3 0x29/0x2A/0x2B OscillationApplier (X/Y/Z): after the base position step, add
-        // the amplitude change over the tick per active axis (research/xim
-        // ParticleUpdaters.kt OscillationApplier — particle.position += direction × delta).
-        for (axis, applier) in [(0, osc_applier_x), (1, osc_applier_y), (2, osc_applier_z)] {
-            if let (Some(applier), Some(osc)) = (applier, p.osc.as_mut()) {
-                p.pos += oscillation_delta(
-                    applier,
-                    axis,
-                    osc,
-                    p.rel_vel,
-                    p.age_frames - frames,
-                    p.age_frames,
-                    g.actor_local,
-                );
+        // sec3 0x29/0x2A/0x2B: after the base position step, each present applier adds its
+        // sway at the element's age before this update.
+        if let Some(osc) = &p.osc {
+            for (axis, applier) in [(0, osc_applier_x), (1, osc_applier_y), (2, osc_applier_z)] {
+                if let Some(applier) = applier {
+                    p.pos += oscillation_delta(
+                        applier,
+                        axis,
+                        osc,
+                        p.age_frames - frames,
+                        frames,
+                        g.vel_basis,
+                    );
+                }
             }
         }
         p.scale += p.scale_vel * frames;
@@ -4215,61 +4213,42 @@ fn continuous_active(g: &LiveGenerator) -> bool {
     !g.stopped && !emit_done(g)
 }
 
-// research/xim ParticleUpdaters.kt OscillationApplier — the position delta the applier adds
-// to a particle: with oscillationRate = 180f / divisor (a zero divisor is an infinite rate,
-// which xim skips), frequency = π × age / rate, and
-// baseAmplitude = 0.5 × (sin(baseOffset + frequency − π/2) + cos(baseOffset)), the amplitude
-// is 0.5 × accel × baseAmplitude × rate and the delta is its change since the previous
-// frame. The engine ticks by a variable frame count, so the previous amplitude is evaluated
-// at age − frames instead of read from memory (the two coincide while the applier runs
-// every tick). The direction is the particle's relative-velocity direction (getOscillationDirection:
-// X = forward, Y = forward × Ẑ, Z = forward × Ŷ, the FFXI-frame unit hats basised into the
-// integration frame for world-space generators; vel_basis is an involution with det +1, so it
-// commutes with the cross products), falling back to the unit axis when the relative velocity
-// is near zero.
+// The 0x29/0x2A/0x2B phase step per frame of age, scaled by the payload's first float.
+const OSCILLATION_PHASE_PER_FRAME: f32 = 1.0 / 60.0;
+
+// The position add of one sec3 oscillation applier over a `frames` update
+// (docs/reference-citation-effects-particle-contracts.json native_contracts.per_frame_ops
+// oscillation): d = sin(age × p4 / 60 + p8) × amplitude × frames, where p4 and p8 are the
+// payload's first two floats and age counts frames since spawn. 0x29 (axis 0) adds d along
+// (cos θ, 0, sin θ), 0x2A (axis 1) along DAT +Y, and 0x2B (axis 2) along (sin θ, 0, cos θ),
+// with θ the 0x3D heading. The add is built in the DAT frame and mapped into the
+// integration frame by `vel_basis`.
 fn oscillation_delta(
     applier: [f32; 3],
     axis: usize,
-    osc: &mut Oscillation,
-    rel_vel: Vec3,
-    prev_age_frames: f32,
+    osc: &Oscillation,
     age_frames: f32,
-    actor_local: bool,
+    frames: f32,
+    vel_basis: Vec3,
 ) -> Vec3 {
-    let divisor = applier[0];
-    if divisor == 0.0 {
-        return Vec3::ZERO;
-    }
-    let rate = 180.0 / divisor;
-    let base_offset = applier[1];
-    let amplitude = |age: f32| -> f32 {
-        let frequency = std::f32::consts::PI * (age / rate);
-        let base = 0.5
-            * ((base_offset + frequency - std::f32::consts::FRAC_PI_2).sin() + base_offset.cos());
-        0.5 * osc.accel[axis] * base * rate
+    let [frequency, phase, _] = applier;
+    let d = (age_frames * frequency * OSCILLATION_PHASE_PER_FRAME + phase).sin()
+        * osc.amplitude[axis]
+        * frames;
+    let (sin, cos) = osc.heading.sin_cos();
+    let dat = match axis {
+        0 => Vec3::new(cos * d, 0.0, sin * d),
+        1 => Vec3::new(0.0, d, 0.0),
+        _ => Vec3::new(sin * d, 0.0, cos * d),
     };
-    let delta = amplitude(age_frames) - amplitude(prev_age_frames);
-    osc.prev_amplitude[axis] = amplitude(age_frames);
-    let (y_hat, z_hat) = if actor_local {
-        (Vec3::Y, Vec3::Z)
-    } else {
-        (Vec3::new(0.0, -1.0, 0.0), Vec3::new(0.0, 0.0, -1.0))
-    };
-    let direction = if rel_vel.length() < 1e-7 {
-        match axis {
-            0 => Vec3::X,
-            1 => y_hat,
-            _ => z_hat,
-        }
-    } else {
-        let forward = rel_vel.normalize();
-        match axis {
-            0 => forward,
-            1 => forward.cross(z_hat).normalize_or_zero(),
-            _ => forward.cross(y_hat).normalize_or_zero(),
-        }
-    };
-    direction * delta
+    dat * vel_basis
+}
+
+// The sec2 0x3D heading: −atan2(dz, dx) of the element's DAT-frame spawn offset from the
+// generator origin (docs/reference-citation-effects-particle-contracts.json
+// native_contracts.creation_ops oscillation). A zero offset gives 0.
+fn oscillation_heading(offset_dat: Vec3) -> f32 {
+    -offset_dat.z.atan2(offset_dat.x)
 }
 
 // A batched (CheckFlag29, flags 0x20000000) sprite-sheet generator. FFXiMain.dll 30261102_0
@@ -4626,13 +4605,11 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         }
         ct
     });
-    // sec2 0x3D OscillationSetup + 0x3E/0x3F/0x40 OscillationAccelerationSetup: the
-    // per-particle oscillation state — each present axis gets acceleration + one [−1, 1)
-    // variance draw, absent axes stay 0 (research/xim ParticleInitializers.kt
-    // OscillationAccelerationSetup — acceleration + variance × RandHelper rand()).
+    // sec2 0x3D..0x40: the oscillation slot. `pos` is the spawn offset in the integration
+    // frame; `vel_basis` maps it back to the DAT frame for the heading.
     let osc = g.def.oscillation.then(|| {
-        let mut accel = [0.0f32; 3];
-        for (axis, block) in accel.iter_mut().zip([
+        let mut amplitude = [0.0f32; 3];
+        for (axis, block) in amplitude.iter_mut().zip([
             g.def.oscillation_accel_x,
             g.def.oscillation_accel_y,
             g.def.oscillation_accel_z,
@@ -4642,8 +4619,8 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             }
         }
         Oscillation {
-            accel,
-            prev_amplitude: [0.0; 3],
+            amplitude,
+            heading: oscillation_heading(pos * g.vel_basis),
         }
     });
     // sec2 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config):
@@ -8859,123 +8836,11 @@ mod tests {
         }
     }
 
-    // sec2 0x3D + 0x3E with the sec3 0x29 applier: the particle's x position sways with the
-    // applier's amplitude curve (research/xim ParticleUpdaters.kt OscillationApplier —
-    // rate = 180f / 2 = 90, baseOffset 0, so the amplitude peaks at half a period, 90 frames,
-    // and returns to zero at the full period).
-    #[test]
-    fn oscillation_applier_x_oscillates_the_position() {
-        let mut d = def(1000.0, 1.0, 1);
-        d.oscillation = true;
-        d.oscillation_accel_x = Some([0.5, 0.0]);
-        d.oscillation_applier_x = Some([2.0, 0.0, 0.0]);
+    // A stopped world-space generator holding one element at the origin with the given
+    // oscillation slot, so each test drives a known amplitude and heading.
+    fn oscillating(d: ParticleGeneratorDef, amplitude: [f32; 3], heading: f32) -> LiveGenerator {
         let mut g = live(d, 1000.0);
-        advance(&mut g, 1.0);
-        assert_eq!(
-            g.particles.len(),
-            2,
-            "one per period plus retail's closing iteration"
-        );
-        g.stopped = true;
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let x_peak = g.particles[0].pos.x;
-        assert!((x_peak - 22.5).abs() < 1e-2, "half-period peak: {x_peak}");
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let x_full = g.particles[0].pos.x;
-        assert!(x_full.abs() < 1e-2, "full-period return: {x_full}");
-    }
-
-    // sec3 0x2B OscillationApplier (Z): the z position sways with the amplitude curve
-    // (research/xim ParticleGeneratorParser.kt OscillationApplier). The default generator is
-    // world-space, so the FFXI +Z unit hat lands on Bevy −Z through the (x, −y, −z) basis —
-    // the peak is negative.
-    #[test]
-    fn oscillation_applier_z_oscillates_the_position() {
-        let mut d = def(1000.0, 1.0, 1);
-        d.oscillation = true;
-        d.oscillation_accel_z = Some([0.5, 0.0]);
-        d.oscillation_applier_z = Some([2.0, 0.0, 0.0]);
-        let mut g = live(d, 1000.0);
-        advance(&mut g, 1.0);
-        assert_eq!(
-            g.particles.len(),
-            2,
-            "one per period plus retail's closing iteration"
-        );
-        g.stopped = true;
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let z_peak = g.particles[0].pos.z;
-        assert!((z_peak + 22.5).abs() < 1e-2, "half-period peak: {z_peak}");
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let z_full = g.particles[0].pos.z;
-        assert!(z_full.abs() < 1e-2, "full-period return: {z_full}");
-    }
-
-    // sec3 0x2A OscillationApplier (Y): the y position sways with the amplitude curve
-    // (research/xim ParticleGeneratorParser.kt OscillationApplier). The default generator is
-    // world-space, so the FFXI +Y unit hat lands on Bevy −Y through the (x, −y, −z) basis —
-    // the peak is negative. The base velocity is zeroed so its drift does not mix into the
-    // asserted axis.
-    #[test]
-    fn oscillation_applier_y_oscillates_the_position() {
-        let mut d = def(1000.0, 1.0, 1);
-        d.init_velocity = [0.0; 3];
-        d.oscillation = true;
-        d.oscillation_accel_y = Some([0.5, 0.0]);
-        d.oscillation_applier_y = Some([2.0, 0.0, 0.0]);
-        let mut g = live(d, 1000.0);
-        advance(&mut g, 1.0);
-        assert_eq!(
-            g.particles.len(),
-            2,
-            "one per period plus retail's closing iteration"
-        );
-        g.stopped = true;
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let y_peak = g.particles[0].pos.y;
-        assert!((y_peak + 22.5).abs() < 1e-2, "half-period peak: {y_peak}");
-        for _ in 0..90 {
-            advance(&mut g, 1.0);
-        }
-        let y_full = g.particles[0].pos.y;
-        assert!(y_full.abs() < 1e-2, "full-period return: {y_full}");
-    }
-
-    // The 0x3E acceleration without the sec3 0x29 applier is parsed but never moves the
-    // particle (research/xim ParticleUpdaters.kt — the applier is the only integrator).
-    #[test]
-    fn oscillation_without_the_applier_stays_inert() {
-        let mut d = def(1000.0, 1.0, 1);
-        d.oscillation = true;
-        d.oscillation_accel_x = Some([0.5, 0.0]);
-        let mut g = live(d, 1000.0);
-        advance(&mut g, 1.0);
-        g.stopped = true;
-        for _ in 0..180 {
-            advance(&mut g, 1.0);
-        }
-        let p = &g.particles[0];
-        assert_eq!(p.pos.x, 0.0, "no applier, no x motion");
-    }
-
-    // With a relative velocity the applier moves the particle along it, not along the axis
-    // (research/xim ParticleUpdaters.kt getOscillationDirection — the X axis follows the
-    // relative-velocity direction).
-    #[test]
-    fn oscillation_applier_x_follows_the_relative_velocity_direction() {
-        let mut d = def(1000.0, 1.0, 1);
-        d.oscillation_applier_x = Some([2.0, 0.0, 0.0]);
-        let mut g = live(d, 1000.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
         g.stopped = true;
         g.particles.push(Particle {
             pos: Vec3::ZERO,
@@ -8991,29 +8856,139 @@ mod tests {
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
             negate_rotation_y: false,
-            rel_vel: Vec3::Y,
+            rel_vel: Vec3::ZERO,
             vel_rot: Vec3::ZERO,
             color_transform: None,
-            osc: Some(Oscillation {
-                accel: [0.5, 0.0, 0.0],
-                prev_amplitude: [0.0; 3],
-            }),
+            osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
         });
-        for _ in 0..90 {
+        g
+    }
+
+    // sec3 0x2A with A_y = 1, p4 = 60, p8 = 0: each update adds sin(age) × frames along DAT +Y,
+    // which the world basis maps to Bevy −Y. Ages are those before each update.
+    #[test]
+    fn oscillation_applier_y_adds_sin_age_times_frames() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation_applier_y = Some([60.0, 0.0, 0.0]);
+        let mut g = oscillating(d, [0.0, 1.0, 0.0], 0.0);
+        let mut expected = 0.0f32;
+        for (age, frames) in [(0.0f32, 1.0f32), (1.0, 2.0), (3.0, 1.0), (4.0, 3.0)] {
+            let before = g.particles[0].pos.y;
+            advance(&mut g, frames);
+            let step = g.particles[0].pos.y - before;
+            assert!(
+                (step + age.sin() * frames).abs() < 1e-5,
+                "age {age}, frames {frames}: {step}"
+            );
+            expected -= age.sin() * frames;
+        }
+        let p = &g.particles[0];
+        assert!((p.pos.y - expected).abs() < 1e-5, "sum: {}", p.pos.y);
+        assert_eq!((p.pos.x, p.pos.z), (0.0, 0.0), "vertical only");
+    }
+
+    // sec3 0x29 with heading 0 moves the element along x only, even with a relative velocity:
+    // the applier reads the 0x3D heading, never the velocity. p8 offsets the phase.
+    #[test]
+    fn oscillation_applier_x_with_zero_heading_moves_only_along_x() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation_applier_x = Some([60.0, 0.5, 0.0]);
+        let mut g = oscillating(d, [2.0, 0.0, 0.0], 0.0);
+        g.particles[0].rel_vel = Vec3::Y;
+        let mut expected = 0.0f32;
+        for age in 0..30 {
+            advance(&mut g, 1.0);
+            expected += (age as f32 + 0.5).sin() * 2.0;
+        }
+        let p = &g.particles[0];
+        assert!((p.pos.x - expected).abs() < 1e-4, "x: {}", p.pos.x);
+        assert_eq!((p.pos.y, p.pos.z), (0.0, 0.0), "x only");
+    }
+
+    // A heading θ turns the 0x29 add to (cos θ, sin θ) on DAT (x, z) and the 0x2B add to
+    // (sin θ, cos θ); DAT +Z is Bevy −Z under the world basis.
+    #[test]
+    fn oscillation_heading_turns_the_x_and_z_appliers() {
+        let theta = 0.6f32;
+        let first_step = |x_applier: bool| {
+            let mut d = def(1000.0, 1.0, 1);
+            let applier = Some([0.0, std::f32::consts::FRAC_PI_2, 0.0]);
+            if x_applier {
+                d.oscillation_applier_x = applier;
+            } else {
+                d.oscillation_applier_z = applier;
+            }
+            let mut g = oscillating(d, [1.0, 0.0, 1.0], theta);
+            advance(&mut g, 1.0);
+            g.particles[0].pos
+        };
+        let x = first_step(true);
+        assert!(
+            (x.x - theta.cos()).abs() < 1e-5 && (x.z + theta.sin()).abs() < 1e-5,
+            "0x29: {x}"
+        );
+        let z = first_step(false);
+        assert!(
+            (z.x - theta.sin()).abs() < 1e-5 && (z.z + theta.cos()).abs() < 1e-5,
+            "0x2B: {z}"
+        );
+    }
+
+    // 0x3D: θ = −atan2(dz, dx) of the DAT-frame spawn offset, so an offset on +Z gives −π/2 and
+    // 0x29 then pushes toward −Z, the mirror of the offset.
+    #[test]
+    fn oscillation_heading_negates_the_offset_angle() {
+        assert_eq!(oscillation_heading(Vec3::ZERO), 0.0);
+        assert!((oscillation_heading(Vec3::X)).abs() < 1e-6);
+        let z = oscillation_heading(Vec3::Z);
+        assert!((z + std::f32::consts::FRAC_PI_2).abs() < 1e-6, "+Z: {z}");
+        let xz = oscillation_heading(Vec3::new(1.0, 5.0, -1.0));
+        assert!(
+            (xz - std::f32::consts::FRAC_PI_4).abs() < 1e-6,
+            "(1, -1): {xz}"
+        );
+    }
+
+    // Emission seeds the heading from the spawn offset in the DAT frame, through the world basis.
+    #[test]
+    fn emission_seeds_the_oscillation_heading_from_the_spawn_offset() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation = true;
+        let mut g = live(d, 1000.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.setup_position = Vec3::new(0.0, 0.0, 2.0);
+        emit(&mut g, 100.0);
+        let osc = g.particles[0]
+            .osc
+            .as_ref()
+            .expect("0x3D allocates the slot");
+        assert!(
+            (osc.heading + std::f32::consts::FRAC_PI_2).abs() < 1e-6,
+            "heading: {}",
+            osc.heading
+        );
+    }
+
+    // The 0x3E amplitude without the sec3 0x29 applier never moves the element: only the
+    // appliers read the oscillation slot.
+    #[test]
+    fn oscillation_without_the_applier_stays_inert() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.oscillation = true;
+        d.oscillation_accel_x = Some([0.5, 0.0]);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        g.stopped = true;
+        for _ in 0..180 {
             advance(&mut g, 1.0);
         }
         let p = &g.particles[0];
-        assert!(
-            (p.pos.y - 22.5).abs() < 1e-2,
-            "along the relative velocity: {}",
-            p.pos.y
-        );
-        assert_eq!(p.pos.x, 0.0, "no x motion");
+        assert_eq!(p.pos.x, 0.0, "no applier, no x motion");
     }
 
     // kuluu-b5nt: rebuild_mesh only fires when its quantized inputs differ from the last BUILT
