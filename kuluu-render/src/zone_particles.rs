@@ -59,11 +59,13 @@ fn for_each_zone_generator(bytes: &[u8], mut visit: impl FnMut([u8; 4], [u8; 4],
     walk(&ffxi_dat::chunk::walk_tree(bytes), &mut visit);
 }
 
-/// The same emitter is sometimes authored twice (West Ronfaure's effe/fir1 campfire subtree
-/// appears in file 200 twice, byte for byte), and a second additive flame on the same spot
-/// doubles its brightness, so an exact repeat of (name, mesh, base position) collapses to
-/// one. A repeated NAME alone is not a repeat: many sit at distinct positions
-/// (Manaclipper's g000 under saki/, sira/ and shik/) and every one of them runs in retail.
+/// A chunk that repeats an earlier one byte for byte collapses to one generator. West Ronfaure
+/// (file 200) authors its effe/fir1 campfire subtree twice this way.
+///
+/// Copies that differ in any byte all run. La Theine's (file 202) wata chunks come in pairs
+/// with the same name, mesh and position that differ only in the word at +0x50. The
+/// reference runs two generator nodes for each such pair
+/// (docs/effects-particle-paired-observations-survey-131d-w6-20261205.json block L).
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -71,9 +73,7 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
         let Ok(Some(def)) = ParticleGeneratorDef::parse(data) else {
             return;
         };
-        if is_zone_static(&def)
-            && seen.insert((name, def.mesh_id, def.base_position.map(f32::to_bits)))
-        {
+        if is_zone_static(&def) && seen.insert((name, data.to_vec())) {
             out.push(ZoneStaticDef {
                 directory,
                 name,
@@ -508,6 +508,26 @@ mod tests {
             .collect();
         assert_eq!(fir1.len(), 4, "s_li, taki, effe/fir1, effe/fir2");
         assert_eq!(positions.len(), fir1.len(), "no two at one spot");
+    }
+
+    /// La Theine authors each wata spray chunk twice at one spot, the copies differing in one
+    /// word. Both run, as the reference's two generator nodes per id do; wta6 has one copy.
+    #[test]
+    fn real_dat_la_theine_wata_pairs_both_run() {
+        const LA_THEINE_ZONE_DAT: u32 = 202;
+        let Some(bytes) = zone_dat(LA_THEINE_ZONE_DAT) else {
+            return;
+        };
+        let defs = zone_static_defs(&bytes);
+        let count = |name: &[u8; 4]| {
+            defs.iter()
+                .filter(|d| &d.directory == b"wata" && &d.name == name)
+                .count()
+        };
+        for name in [b"wta2", b"wta3", b"wta4"] {
+            assert_eq!(count(name), 2, "{}", String::from_utf8_lossy(name));
+        }
+        assert_eq!(count(b"wta6"), 1);
     }
 
     fn haze_names(defs: &[ZoneHazeDef], directory: &[u8; 4]) -> Vec<String> {
