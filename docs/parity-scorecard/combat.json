@@ -436,11 +436,11 @@
   {
    "family": "combat",
    "scenario": "Defeat: chat commands refused while unconscious",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; reference prints 'You cannot use that command while unconscious.' for /heal and /ma; Kuluu prints nothing",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "While unconscious, the reference refused /heal and /ma with 'You cannot use that command while unconscious.' Kuluu printed no refusal.",
+   "reason": "/heal and /ma typed through the chat line print the pink 'You cannot use that command while unconscious.' in both clients (d1_*).",
    "identity": "november"
   },
   {
@@ -472,9 +472,9 @@
    "scenario": "Defeat: K.O. window removed before the zone change at expiry",
    "status": "different",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh69 vs nat-sh68, Kuluu build 684f2f58f294bb42, West Ronfaure, 60-minute wait",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2; build/implement-ad37-w62/expiry.log",
    "reason_class": "needs-fix",
-   "reason": "At timer expiry the reference removes the K.O. window and help text about 3 s before the zone change; Kuluu holds the window until the loading screen.",
+   "reason": "Re-trial: sampling at about 8 s steps shows the reference menu gone while the zone was still West Ronfaure (22:05:10) and Kuluu mid-transition in the same sample. The step is too coarse to time the 3 s gap. Needs a finer sampler or a frame burst.",
    "identity": "november"
   },
   {
@@ -711,21 +711,21 @@
   {
    "family": "combat",
    "scenario": "Defeat: target released and names greyed",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "Reference releases the target on defeat and greys defeated players' names; Kuluu keeps the target, ring and 'Locked' marker and keeps the own name blue.",
+   "reason": "Own defeat: both clients show no target box, a grey own name, and no lock. Scope is own defeat; a dead other player's target stays with kuluu-next-ewrr.2.",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Defeat: camera keeps the body in view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; pair k5 (kuluu-next-ewrr.1)",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the fallen body in the centre of the view; Kuluu shows the body at the bottom edge, partly off screen.",
+   "reason": "Both clients keep the fallen body in the centre of the view (ko1..ko6, d2_say).",
    "identity": "november"
   },
   {
@@ -739,11 +739,11 @@
   {
    "family": "combat",
    "scenario": "Defeat: 'falls to the ground' line colour for self and others",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-e; Kuluu yellow for both",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the own 'falls to the ground' line pink and another player's white; Kuluu prints both yellow.",
+   "reason": "Own line mode 38 (pink) and another player's mode 44 (white) in both clients, read from chat state and frames (p1, d2_say).",
    "identity": "november"
   },
   {
@@ -751,9 +751,9 @@
    "scenario": "Defeat: chat log height while the K.O. window is open",
    "status": "different",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; one line in Kuluu",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps four chat log lines while the K.O. window is open; Kuluu shrinks the log to one line.",
+   "reason": "Re-trial: with the K.O. window open the reference log shows four lines; Kuluu shows seven or eight lines (d2_say). Not fixed.",
    "identity": "november"
   },
   {
@@ -775,11 +775,11 @@
   {
    "family": "combat",
    "scenario": "Defeat: /say refused while unconscious",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-h; Kuluu sends the text",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "Reference refuses /say while unconscious with the pink 'You cannot use that command while unconscious.' and sends nothing; Kuluu sends the say text.",
+   "reason": "/say typed in the chat line prints the pink refusal in both clients and sends nothing (d2_say).",
    "identity": "november"
   },
   {
@@ -787,9 +787,9 @@
    "scenario": "Defeat confirm: chat log kept and help bar faded",
    "status": "different",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh53 vs nat-sh53, Kuluu build ca7b284b099aa9c5; pairs/hp-i",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "During the Return to Home Point confirm the reference keeps the chat log and fades the help bar; Kuluu hides the chat log and shows an empty help bar frame.",
+   "reason": "Re-trial: in the confirm Kuluu keeps the log (four lines, the box covers its top) but shows an empty help bar frame; the reference removes the bar. Fix in the next commit hides the bar; unverified live.",
    "identity": "november"
   },
   {

@@ -412,11 +412,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Horizontal Yes/No confirm ignores Up and Down",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ewrr.1",
-   "evidence": "Survey trials ref-sh33 and nat-sh33, 2026-11-13, November build, Kuluu build 8f7d8e4d, West Ronfaure; sheets ko2 and k6c (kuluu-next-ewrr.1)",
+   "evidence": "Paired trial 2026-12-16 implement-ad37-w62, Kuluu commit a70fe36b2 vs reference november, West Ronfaure, Surveyfivn/Surveyfivr; frames build/implement-ad37-w62/ko1..ko6, p1, d0, d1_*, d2_say, c1, c2",
    "reason_class": "needs-fix",
-   "reason": "In the horizontal Yes/No confirm the reference ignores Up and Down; Kuluu moves the cursor from No to Yes on Up.",
+   "reason": "Up then Enter keeps No in both clients; status stays 3 (c1, c2).",
    "identity": "november"
   },
   {
