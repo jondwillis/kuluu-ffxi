@@ -223,6 +223,8 @@ pub enum PartyIntent {
     ChangeLeader,
     /// Pick a member on the party list and remove them from the party.
     RemoveMember,
+    /// Ask the targeted party leader to form an alliance.
+    Alliance,
     /// Ask for the party id and open the Member List window.
     MemberList,
 }
@@ -389,7 +391,7 @@ const LEADER_ROWS: &[PartyRow] = &[
         ..row("Disband", "Disband party.")
     },
     PartyRow {
-        enabled: false,
+        intent: PartyIntent::Alliance,
         ..row("Alliance", "Form an alliance with another party.")
     },
     row(
@@ -414,6 +416,10 @@ const LEADER_ALONE_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
             PartyIntent::RemoveMember => PartyRow {
                 enabled: false,
                 ..row("Remove Member", REMOVE_MEMBER_HELP)
+            },
+            PartyIntent::Alliance => PartyRow {
+                enabled: false,
+                ..row("Alliance", "Form an alliance with another party.")
             },
             _ => LEADER_ROWS[i],
         };
@@ -732,7 +738,7 @@ mod tests {
     }
 
     #[test]
-    fn disband_differs_by_role_and_only_alliance_is_dim() {
+    fn disband_differs_by_role_and_no_row_is_dim_for_a_party_of_two() {
         let disband = |role: PartyRole| {
             *role
                 .rows()
@@ -749,6 +755,6 @@ mod tests {
             .flat_map(|role| role.rows().iter().filter(|row| !row.enabled))
             .map(|row| row.label)
             .collect();
-        assert_eq!(dim, ["Alliance"]);
+        assert!(dim.is_empty(), "{dim:?}");
     }
 }

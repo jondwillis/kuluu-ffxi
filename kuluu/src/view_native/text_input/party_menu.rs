@@ -40,6 +40,7 @@ fn apply_party_request(
     mode: Option<ResMut<InputMode>>,
     scene: Option<Res<kuluu_render::SceneState>>,
     cmd_tx: Option<Res<CommandTx>>,
+    target: Option<Res<kuluu_render::Target>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let (Some(mut mode), Some(scene)) = (mode, scene) else {
@@ -88,6 +89,22 @@ fn apply_party_request(
         }
         PartyIntent::DistributionMethod => {
             stack.pop();
+        }
+        // The reference answered a target already in the party with 'You
+        // cannot invite that person at this time.'; the server decides, so
+        // the request is sent for any named target (kuluu-next-f6s0.26.3).
+        PartyIntent::Alliance => {
+            let name = target
+                .as_ref()
+                .and_then(|target| target.id)
+                .and_then(|id| scene.snapshot.entities.iter().find(|e| e.id == id))
+                .and_then(|e| e.name.clone())
+                .filter(|name| !name.is_empty());
+            if let Some(name) = name {
+                if send(AgentCommand::AllianceInvite { name }) {
+                    stack.pop();
+                }
+            }
         }
         // The window opens once the request left the client, and before the
         // search answer arrives (docs/party-member-list-wire.json `map.order`).
@@ -270,6 +287,36 @@ mod tests {
             Ok(AgentCommand::PartyBreakup)
         ));
         assert_eq!(top(&leader.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn the_alliance_row_invites_the_targeted_character() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        {
+            let world = trial.app.world_mut();
+            let mut scene = world.resource_mut::<kuluu_render::SceneState>();
+            scene
+                .snapshot
+                .entities
+                .push(crate::view_native::text_input::text_tokens::tests::named_entity(9, "Other"));
+            world.insert_resource(kuluu_render::Target { id: Some(9) });
+            let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+                panic!("menu closed");
+            };
+            stack.party_request = Some(PartyIntent::Alliance);
+        }
+        trial.app.update();
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::AllianceInvite { name }) if name == "Other"
+        ));
+        assert_eq!(top(&trial.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn the_alliance_row_without_a_target_sends_nothing() {
+        let mut trial = trial(true, PartyIntent::Alliance);
+        assert!(trial.rx.try_recv().is_err());
     }
 
     #[test]
