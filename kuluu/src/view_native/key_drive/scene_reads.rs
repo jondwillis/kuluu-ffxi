@@ -27,6 +27,16 @@ impl Read {
             Self::ChatLog { since, limit } => chat_log::response(
                 snapshot,
                 scene.map(|scene| &scene.chat_hidden),
+                scene.map_or(
+                    chat_log::Toasts {
+                        lines: &[],
+                        pushed: 0,
+                    },
+                    |scene| chat_log::Toasts {
+                        lines: &scene.local_toasts,
+                        pushed: scene.local_toasts_pushed,
+                    },
+                ),
                 since,
                 limit,
             ),
