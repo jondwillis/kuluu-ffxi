@@ -93,7 +93,7 @@
    "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
+   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata\u2019s summary. Kuluu\u2019s Quests entry was dimmed in the paired journal trial."
   },
   {
    "family": "quests-roe",
@@ -454,6 +454,16 @@
    "evidence": "docs/interaction-pairs-roe-linkshell-paired-observation-survey-131d-w377-20261208.json; docs/trial-goldens/interaction-pairs-roe-menu-after-linkshell-line-w377.json",
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w377): reference quest00 and Kuluu Quests (depth 2, row Current, row index 2) stay open with the cursor on the Records of Eminence Current row, and the linkshell line prints as [1]<Bsender> in the one-row log on both. No linkshell equipped; the packet is printToPlayer LINKSHELL.",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence Current header counts the timed record (slot 63): n/30 with a timed record plus 2 regular objectives",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.21.13",
+   "evidence": "docs/roe-timed-record-header-count-observation-20261217.json; frames artifacts/implement-3e9d-w4/ (ref_current_3of30_timed_plus2.png, kuluu_current_3of30_timed_plus2.png)",
+   "reason_class": null,
+   "reason": "Live paired trial 2026-12-17, local slot 0, Kuluu build 47a440d00: both clients read Current 3/30 with the timed record Vanquish Arcana listed first and two regular objectives.",
    "identity": "november"
   }
  ]

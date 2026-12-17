@@ -1,0 +1,31 @@
+{
+ "bead": "kuluu-next-f6s0.21.13",
+ "date": "2026-12-17",
+ "question": "Does the Records of Eminence Current n/30 header count the timed record (slot 63)?",
+ "setup": "Local server slot 0 (--why db), characters Shadecheck (reference) and Shadenative (Kuluu 47a440d00 build), zone 230. chars.eminence staged identically offline: records 57 and 1 in player slots 0-1 plus timed record 4018 in slot 30 (bytes 60-61). Quests > Records of Eminence > Current.",
+ "reference": {
+  "header": "Current 3/30",
+  "rows": [
+   "Vanquish Arcana 0/20 (timed)",
+   "Total Successful Synthesis Attempts 0/30",
+   "First Step Forward 0/1"
+  ],
+  "frame": "artifacts/implement-3e9d-w4/ref_current_3of30_timed_plus2.png",
+  "control": "same reference without the timed record read 2/30 on the Quests root (no timed record, k=2)"
+ },
+ "kuluu": {
+  "header": "Current 3/30",
+  "root": "Current 3/30",
+  "rows": [
+   "Vanquish Arcana 0/20",
+   "Total Successful Synthesis Attempts 0/30",
+   "First Step Forward 0/1"
+  ],
+  "frames": [
+   "artifacts/implement-3e9d-w4/kuluu_current_3of30_timed_plus2.png",
+   "artifacts/implement-3e9d-w4/kuluu_quests_root_3of30.png"
+  ]
+ },
+ "answer": "The reference counts the timed record: k=2 regular plus one timed reads 3/30, timed row listed first. Kuluu matches. No code change.",
+ "fixture_note": "A first Kuluu launch showed 2/30 with no timed row because the previous session of the same character was still on the server and its logout save overwrote the staged blob. Wait until accounts_sessions holds only the other client before staging; the final run did."
+}
