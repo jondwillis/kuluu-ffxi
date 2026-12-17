@@ -506,11 +506,10 @@
   {
    "family": "chat",
    "scenario": "Mute list: blacklist add and remove, and suppression of the peer's Say and Tell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (differs from main HEAD), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; run 2 accounts jwref1102/jwnat1102 chars Shadecheck(7)/Shadenative(8) South Gustaberg zone 107 open plain x 579-591 y -340; scenario: reference /blacklist add then Say and Tell from the peer, then remove; Kuluu same slash command (frames ref/s2_blk_win.png, kuluu/s2_kblk_add.png, kuluu/s2_kblk_say.png)",
-   "reason": "Reference prints Added to blacklist. and Removed from blacklist., opens a Blacklist window and suppresses the peer's Say and Tell. Kuluu prints /blacklist: not supported yet and still shows the peer's lines.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json; Kuluu build 30261102_0 live two-client check by implement-ad37-w53 (Surveysevn and Shadenative, 2026-12-16): /blist add printed 'Added to blacklist.', the peer's Say, Tell, Shout and Yell left no log line, /t to the listed name printed the mode-123 refusal, the Blacklist window and Delete side menu matched the recorded layout, Delete printed no line and the chat showed again; /mutelist add opened Search Results [0] with the zero-people line; no reference launched",
+   "reason": "Kuluu prints the add line, hides the listed peer's Say and Tell, and shows them again after Delete.",
    "identity": "november"
   },
   {

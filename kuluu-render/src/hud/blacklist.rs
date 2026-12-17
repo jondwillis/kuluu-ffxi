@@ -177,7 +177,7 @@ fn update_blacklist_panels(
     let key = open.map(|(kind, cursor)| {
         (
             kind == MenuKind::BlacklistOptions,
-            (!names.is_empty()).then_some(cursor.min(names.len() - 1)),
+            names.len().checked_sub(1).map(|last| cursor.min(last)),
             names.clone(),
         )
     });
