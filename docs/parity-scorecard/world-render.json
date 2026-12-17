@@ -2059,10 +2059,10 @@
    "family": "world-render",
    "scenario": "Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
    "status": "different",
-   "bead": "kuluu-next-fk50.15.7",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "bead": "kuluu-next-fk50.15.8",
+   "evidence": "docs/zhayolm-terrain-light-retrial-implement-ad37-w77-20261217.json | docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both.",
+   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both. Re-trial implement-ad37-w77 2026-12-17 (Kuluu c81f6492, includes 610d06707): terrain dips 29 to 19 at 06:00 and recovers over 25 s, steps +57 percent at 18:00; reference smooth. The scene-light fix lights actors only. Follow-up kuluu-next-fk50.15.8.",
    "reason_class": "needs-fix"
   },
   {

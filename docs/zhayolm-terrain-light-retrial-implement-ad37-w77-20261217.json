@@ -1,0 +1,26 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "implement-ad37-w77",
+ "date": "2026-12-17",
+ "bead": "kuluu-next-fk50.15.7",
+ "follow_up": "kuluu-next-fk50.15.8",
+ "setup": "local slot 1 (--why time --zones 61), character Surveyfivn moved to zone 61 by SQL, Kuluu target/debug/kuluu sha256 c81f6492 (main 0267671eb, includes 610d06707), saved graphics profile, !addtime / !setweather 1 / !pos 682 -24 363 61, camera pitch 0.238 look-rot 0 (dawn) and 128 (dusk), 1280x720 key-drive frames, terrain crop x 0.1-0.45 y 0.30-0.60, luma 0.2126R+0.7152G+0.0722B.",
+ "reference_half": "stored frames of survey-131d-w327 leg7 (z61-*_ref.png in the build-survey-131d-w327 archive), same crop and luma",
+ "terrain_luma": {
+  "reference_dawn": {"04:56": 47.8, "05:41": 49.8, "06:29": 42.4, "06:53": 40.9},
+  "kuluu_dawn": {"04:56": 42.8, "05:41": 30.0, "06:29": 19.2, "06:53": 19.6},
+  "ratio_dawn": {"04:56": 0.895, "05:41": 0.602, "06:29": 0.453, "06:53": 0.479},
+  "reference_dusk": {"16:51": 26.7, "17:33": 28.9, "18:15": 39.3, "18:57": 33.9},
+  "kuluu_dusk": {"16:51": 23.7, "17:33": 19.8, "18:15": 25.9, "18:57": 22.2},
+  "ratio_dusk": {"16:51": 0.888, "17:33": 0.685, "18:15": 0.659, "18:57": 0.655},
+  "before_fix_ratio_dawn": [0.839, 0.548, 0.388, 0.409],
+  "before_fix_ratio_dusk": [0.698, 0.533, 0.612, 0.593],
+  "repeat": "two runs, lead 40 s and 90 s after the clock jump, gave identical values"
+ },
+ "series": {
+  "dawn_60_frames_1.5s_from_about_05:47": "terrain 29.4, 29.2, 29.0, 28.6, then 18.8 at the swap, 20.2, 21.7, 23.8, 26.9, 31.4, 34.6, 34.7 ... 35.4 (recovers in about 25 s); sky 84.5 rising to 100 across the swap",
+  "dusk_60_frames_1.5s_from_about_17:41": "terrain 18.5 falling to 17.2, then a step to 27.0 at the 18:00 swap, then 27.0 falling to 25.4"
+ },
+ "finding": "The scene-light fix changes the actor model light only (SceneLight lights actors). The terrain block of the zone weather record drives the terrain, so the terrain rows did not move to matched. Terrain ratios rose by 0.05 to 0.1 but stay under 0.9 from 05:41 on; Kuluu terrain still dips at 06:00 and steps up at 18:00 where the reference changes smoothly. After a clock jump past 06:00 the terrain stays at the dip level (19), unlike the natural run (35).",
+ "verdict": "both rows stay different, needs-fix, follow-up kuluu-next-fk50.15.8"
+}
