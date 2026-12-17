@@ -69,3 +69,63 @@ fn each_row_shows_its_lobby_help_entry() {
     assert_eq!(TitleRow::Config.help().0, 244);
     assert_eq!(TitleRow::Back.help().0, 103);
 }
+
+mod banners {
+    use super::super::banners::{banner_lit, version_text, BANNERS};
+
+    const ALL: u32 = 0x0FFF;
+
+    fn lit(registered: u32, installed: u32) -> Vec<usize> {
+        (0..BANNERS.len())
+            .filter(|k| banner_lit(*k, registered, installed))
+            .collect()
+    }
+
+    #[test]
+    fn eleven_banners_in_the_reference_order() {
+        assert_eq!(BANNERS.len(), 11);
+        assert_eq!(BANNERS[0].name, "Rise of the Zilart");
+        assert_eq!(BANNERS[10].name, "Seekers of Adoulin");
+    }
+
+    #[test]
+    fn full_mask_lights_every_banner() {
+        assert_eq!(lit(ALL, ALL), (0..11).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn treasures_of_aht_urhgan_dims_alone_without_its_bit() {
+        let others: Vec<usize> = (0..11).filter(|k| *k != 2).collect();
+        assert_eq!(lit(0x0FF7, ALL), others);
+    }
+
+    #[test]
+    fn missing_zilart_dims_it_and_the_three_it_gates() {
+        let others: Vec<usize> = vec![1, 2, 3, 7, 8, 9, 10];
+        assert_eq!(lit(0x0FFD, ALL), others);
+    }
+
+    #[test]
+    fn seekers_and_crystalline_dim_alone() {
+        assert_eq!(lit(0x07FF, ALL), (0..10).collect::<Vec<_>>());
+        let others: Vec<usize> = (0..11).filter(|k| *k != 4).collect();
+        assert_eq!(lit(0x0FDF, ALL), others);
+    }
+
+    #[test]
+    fn an_uninstalled_expansion_dims_even_when_registered() {
+        assert!(!banner_lit(3, ALL, ALL & !0x0010));
+        assert!(!banner_lit(4, ALL, ALL & !ZILART));
+    }
+
+    const ZILART: u32 = 0x0002;
+
+    #[test]
+    fn version_text_follows_the_stamp() {
+        assert_eq!(
+            version_text("30261102_0").as_deref(),
+            Some("ver.30261102_0")
+        );
+        assert_eq!(version_text(""), None);
+    }
+}

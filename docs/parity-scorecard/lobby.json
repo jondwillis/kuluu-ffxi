@@ -237,11 +237,10 @@
   {
    "family": "lobby",
    "scenario": "Title screen: expansion banners and version text",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference title screen shows the logo, eleven expansion banners and 'ver.30261102_0' over a rotating scene; Kuluu's launcher has no title screen and only a 'Server expansions' sentence.",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.4",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
+   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels.",
    "identity": "november"
   },
   {
@@ -890,22 +889,20 @@
   {
    "family": "lobby",
    "scenario": "Title banner lit or dim by expansion mask",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S3, S5; frames artifacts/survey-2xn8-w44 s3-ref-1, s5-ref-1, s3-kul-2, s5-kul-2; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.4",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S3, S5; frames artifacts/survey-2xn8-w44 s3-ref-1, s5-ref-1, s3-kul-2, s5-kul-2; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With the account mask 0x0FF7 the reference dims the Treasures of Aht Urhgan banner and lights the rest; Kuluu has no title banners and shows only the Server expansions line, which omits that name."
+   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels."
   },
   {
    "family": "lobby",
    "scenario": "Title banner RoZ gate (banners k=4..6)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S5; frames s5-ref-1, s5-kul-2; reference words I=0x0FFF R=0x0FFD; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.4",
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json (S5; frames s5-ref-1, s5-kul-2; reference words I=0x0FFF R=0x0FFD; local server slot 0, lobby provider 27caa2a5, reference pin 4cb22de1, game 30261102_0, baseline; synthetic provider, not LSB behaviour) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "With 0x0FFD (Rise of the Zilart absent) the reference also dims the three banners gated on it (Crystalline Prophecy, Moogle Kupo d'Etat, Shantotto Ascension). Kuluu omits only Rise of the Zilart from its line and still lists the three."
+   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels."
   },
   {
    "family": "lobby",
@@ -947,22 +944,20 @@
   {
    "family": "lobby",
    "scenario": "Title banners at mask 0x07FF: Seekers of Adoulin dim",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.4",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims Seekers of Adoulin; Kuluu draws no banners and only omits the name from its sentence."
+   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels."
   },
   {
    "family": "lobby",
    "scenario": "Title banners at mask 0x0FDF: A Crystalline Prophecy dim",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.4",
+   "evidence": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json (synthetic provider, local slot 1, reference baseline, game 30261102_0) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims only A Crystalline Prophecy; Kuluu draws no banners."
+   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels."
   },
   {
    "family": "lobby",

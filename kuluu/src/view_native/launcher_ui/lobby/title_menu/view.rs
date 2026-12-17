@@ -8,10 +8,12 @@ use kuluu_render::hud::style::space;
 use super::super::help_bar;
 use super::super::text::{label, lobby_entry};
 use super::super::title_config::TitleConfigOpen;
+use super::banners::{spawn_banners, spawn_version};
 use super::input::perform;
 use super::model::{TitleCursor, TitleRow};
 use crate::view_native::launcher_ui::brand::{spawn_brand_mark, BrandMark};
-use crate::view_native::launcher_ui::LauncherState;
+use crate::view_native::launcher_ui::client_era_check::active_install;
+use crate::view_native::launcher_ui::{LauncherState, OpenedLobby};
 use crate::view_native::DatRootRes;
 
 #[derive(Component)]
@@ -33,8 +35,14 @@ pub(super) fn spawn_title_menu(
     cursor: Res<TitleCursor>,
     mark: Option<Res<BrandMark>>,
     dat: Option<Res<DatRootRes>>,
+    opened: Res<OpenedLobby>,
 ) {
     let help = lobby_entry(dat.as_deref(), cursor.row().help());
+    let stamp = active_install(
+        &crate::launcher_store::load().settings,
+        dat.as_ref().and_then(|r| r.0.as_deref()),
+    )
+    .and_then(|install| install.patch_version);
     commands
         .spawn((TitleMenuRoot, super::super::screen_root()))
         .with_children(|root| {
@@ -53,7 +61,9 @@ pub(super) fn spawn_title_menu(
                 for (index, row) in TitleRow::ALL.into_iter().enumerate() {
                     spawn_row(column, index, row);
                 }
+                spawn_version(column, stamp.as_deref());
             });
+            spawn_banners(root, &opened);
             help_bar::spawn(root, &help);
         });
 }
