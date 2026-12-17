@@ -1308,7 +1308,7 @@
    "family": "chat",
    "scenario": "Interaction pair: chat line opened over an event choice menu sends a real say line (Enter sends, choice stays)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.72.13",
+   "bead": "kuluu-next-f6s0.72.39",
    "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial A. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
    "identity": "november",
    "reason": "Explorer Moogle choice menu. Reference: '/' then 's hello' opens the Say line over the menu, Enter sends 'Shadecheck : hello' (mode 1) and the choice stays. Kuluu: keys consumed, the first Enter picks Nowhere and ends the event, no say line. Same defect as kuluu-next-f6s0.72.13.",
