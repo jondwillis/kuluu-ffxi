@@ -224,12 +224,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk: Alangriche events 429 and 450 end silently and release the player (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.6",
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json member Alangriche 429 and 450; identities in that file",
+   "evidence": "docs/event-silent-idle-end-inputs-observations.json (paired four-input trial, w83 2026-12-17)",
    "identity": "november",
-   "reason": "Reference ends both silent events and starts event 421 on the next Talk. Kuluu emits event_start and never ends the event; later Talks start nothing until a zone reload.",
-   "reason_class": "needs-fix"
+   "reason": "Reference and Kuluu both stay in the idle event on talk, Enter and 30 s of no input, and both end it on Escape (reference sends cancel 0x5B)."
   },
   {
    "family": "activities",

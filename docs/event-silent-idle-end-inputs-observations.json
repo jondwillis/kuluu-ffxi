@@ -1,0 +1,46 @@
+{
+ "bead": "kuluu-next-f6s0.27.8.6",
+ "actor": "implement-ad37-w83",
+ "date": "2026-12-17",
+ "question": "After event 429 or 450 reaches its idle state, which input ends the event?",
+ "setup": "Local synthetic server, overlay alangriche-talk-420-429-450, zone 70 at -499.454 0 -371.542, Talk on Alangriche index 5 (17063941) with local var syntheticEvent 9 (429) or 10 (450). Reference: c2s packet tap ids 0x05B,0x01A,0x016 with payload. Kuluu: agent socket event stream (event_start, event_ended), commands via pair_drive key-drive and the agent action talk command.",
+ "reference_talk_path": "The reference has no agent talk command; Talk is Enter with Alangriche targeted, so cases (a) and (b) are the same input there.",
+ "citations": [
+  "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json case alangriche-429-450",
+  "artifacts/survey-a0a0-w2 (kn-events.jsonl: earlier Kuluu survey of events 421 to 429; holds no c2s for 429 or 450, so no input here was taken from it)"
+ ],
+ "reference_c2s": {
+  "429": {
+   "talk": "0x1A, then 0x16 x2, then one 0x5B Mode 1 (UPDATE_PENDING, EndPara 0, event 429) about 0.9 s later (SENDTAG); s2c 0x052 mode 1 reply",
+   "talk_again_idle": "nothing; server chat 'Another event was called while current event was running.'",
+   "enter": "nothing",
+   "escape": "0x5B Mode 0 End, EndPara 0x40000000 (cancel), event 429",
+   "idle_30s": "nothing"
+  },
+  "450": {
+   "talk": "0x1A only; no 0x5B",
+   "talk_again_idle": "nothing",
+   "enter": "nothing",
+   "escape": "0x5B Mode 0 End, EndPara 0x40000000 (cancel), event 450",
+   "idle_30s": "nothing"
+  }
+ },
+ "kuluu_events": {
+  "429": {
+   "talk": "event_start, event_status_released",
+   "talk_again_idle": "nothing",
+   "enter": "nothing",
+   "escape": "cutscene_ended and event_ended",
+   "idle_30s": "no event_ended in 42 s"
+  },
+  "450": {
+   "talk": "event_start",
+   "talk_again_idle": "nothing",
+   "enter": "nothing",
+   "escape": "cutscene_ended and event_ended",
+   "idle_30s": "no event_ended in 42 s"
+  }
+ },
+ "verdict": "Neither side ends the event on its own. In both, only Escape ends it (reference sends a cancel 0x5B). Kuluu matches the reference on all four inputs for both events. The earlier recorded claim that the next Talk starts event 421 at once was not reproduced in the reference.",
+ "limits": "Kuluu c2s packets were not tapped; Kuluu behavior is read from agent events. Escape cancel is not observed while a message is open."
+}
