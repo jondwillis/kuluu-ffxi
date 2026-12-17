@@ -4375,6 +4375,13 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// Invite another party leader into an alliance (c2s 0x06E, kind 5).
+    /// Only a party leader may send it; the invitee answers with
+    /// `PartyRespond`. Fixture support for alliance trials.
+    AllianceInvite {
+        name: String,
+    },
+
     /// Answer the pending party invitation (c2s 0x074): `/join` or `/decline`.
     PartyRespond {
         accept: bool,

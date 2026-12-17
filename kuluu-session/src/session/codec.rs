@@ -15,6 +15,8 @@ pub(crate) const GROUP_SOLICIT_RES: u16 = 0x074;
 pub(crate) const GROUP_CHANGE2: u16 = 0x077;
 /// vendor/server/src/map/enums/party_kind.h PartyKind::Party.
 const PARTY_KIND_PARTY: u8 = 0;
+/// PartyKind::Alliance in the same header.
+pub(crate) const PARTY_KIND_ALLIANCE: u8 = 5;
 /// The group kind byte of c2s 0x071 and 0x077 for linkshell No.1 (reference
 /// capture, kuluu-next-mwmc.3.1.1).
 const PARTY_KIND_LINKSHELL: u8 = 1;
@@ -25,10 +27,15 @@ const PARTY_KIND_LINKSHELL: u8 = 1;
 // by id across zones (0x06e_group_solicit_req.cpp; reference capture,
 // kuluu-next-5te).
 pub fn build_subpacket_group_invite(sync: u16, unique_no: u32) -> Vec<u8> {
+    build_subpacket_group_invite_kind(sync, unique_no, PARTY_KIND_PARTY)
+}
+
+/// The same request with an explicit group kind (0 party, 5 alliance).
+pub fn build_subpacket_group_invite_kind(sync: u16, unique_no: u32, kind: u8) -> Vec<u8> {
     let mut buf = vec![0u8; 12];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_SOLICIT_REQ, 3, sync));
     buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
-    buf[10] = PARTY_KIND_PARTY;
+    buf[10] = kind;
     buf
 }
 
@@ -2320,5 +2327,14 @@ mod tests {
         // The party commands keep the party kind byte.
         assert_eq!(build_subpacket_group_kick(0x073d, "Surveyfivr")[10], 0);
         assert_eq!(build_subpacket_group_leader(1, "Surveyfivr")[20..], [0; 4]);
+    }
+
+    #[test]
+    fn alliance_invite_sets_the_alliance_kind_byte() {
+        let party = build_subpacket_group_invite(0x0100, 14);
+        let alliance = build_subpacket_group_invite_kind(0x0100, 14, PARTY_KIND_ALLIANCE);
+        assert_eq!(party[10], 0);
+        assert_eq!(alliance[10], 5);
+        assert_eq!(party[..10], alliance[..10]);
     }
 }

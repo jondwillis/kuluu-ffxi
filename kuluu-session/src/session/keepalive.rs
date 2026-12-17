@@ -498,6 +498,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestServerMessage
             | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
             AgentCommand::PartyInvite { .. }
+            | AgentCommand::AllianceInvite { .. }
             | AgentCommand::PartyRespond { .. }
             | AgentCommand::PartyLeave
             | AgentCommand::PartyBreakup
