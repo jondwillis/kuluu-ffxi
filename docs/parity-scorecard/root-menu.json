@@ -241,11 +241,11 @@
   {
    "family": "root-menu",
    "scenario": "Ctrl+L, P, Q, R, S, T, U, X open the chat line in a chat mode",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6vlq",
-   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq; docs/ctrl-alt-chords-kuluu-observations-implement-ad37-w54-20261216.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 2026-12-16 (d02332b96) opens the chat line with the observed draft prefix for all eight, but draws the generic 'Say>' line label; the reference shows the mode label (Linkshell, Assist E, Tell, Unity...) and its note ('No Linkshell'). Draft text matches; the mode label does not.",
+   "evidence": "docs/ctrl-n-and-chat-label-observations-implement-ad37-w54-20261216.json; artifacts/survey-f643-menu/keys/ref-ctrl-*.png",
+   "reason_class": null,
+   "reason": "Fresh Kuluu frames show the reference mode tab (Say, Party, Tell, Linkshell 2 with No Linkshell, Unity with its name) over the typed prefix.",
    "identity": "november"
   },
   {
