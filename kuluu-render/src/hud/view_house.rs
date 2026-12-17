@@ -1359,6 +1359,7 @@ mod tests {
                     title: "View House".into(),
                     vertical: MenuVerticalPolicy::Clamp,
                     rows: vec![MenuProviderRow {
+                        note: None,
                         id: MenuRowId(1),
                         label: "Mog Safe".into(),
                         help: String::new(),

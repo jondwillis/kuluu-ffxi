@@ -75,6 +75,7 @@ fn publish_region_info(
         return;
     }
     let row = |index: u64, label: &str, page: Option<MenuPageId>| MenuProviderRow {
+        note: None,
         id: MenuRowId(index),
         label: label.into(),
         help: ROOT_HELP.into(),
@@ -125,6 +126,7 @@ fn map_page(title: &str, help: String) -> MenuPageContent {
     MenuPageContent {
         title: title.into(),
         rows: vec![MenuProviderRow {
+            note: None,
             id: MenuRowId(0),
             label: String::new(),
             help,

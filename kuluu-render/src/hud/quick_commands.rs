@@ -292,6 +292,7 @@ mod tests {
         let rows = command_rows(&context)
             .into_iter()
             .map(|row| MenuProviderRow {
+                note: None,
                 id: row.command.id(),
                 label: row.command.label().into(),
                 help: String::new(),
@@ -440,6 +441,7 @@ mod tests {
             DismountAnswer::ALL
                 .into_iter()
                 .map(|answer| MenuProviderRow {
+                    note: None,
                     id: answer.id(),
                     label: answer.label().into(),
                     help: String::new(),

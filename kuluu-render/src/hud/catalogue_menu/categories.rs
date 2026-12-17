@@ -123,6 +123,7 @@ mod tests {
                             .iter()
                             .enumerate()
                             .map(|(i, c)| MenuProviderRow {
+                                note: None,
                                 id: MenuRowId(i as u64),
                                 label: c.label().into(),
                                 help: String::new(),

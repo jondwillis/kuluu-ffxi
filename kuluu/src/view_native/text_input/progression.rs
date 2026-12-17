@@ -305,6 +305,7 @@ fn row(
     action: MenuRowAction,
 ) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id: MenuRowId(id),
         label: label.into(),
         help: help.into(),

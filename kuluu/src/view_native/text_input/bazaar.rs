@@ -84,6 +84,7 @@ fn ready(snapshot: &SceneSnapshot) -> bool {
 
 fn row(id: u64, label: &str, help: &str, enabled: bool, action: MenuRowAction) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id: MenuRowId(id),
         label: label.into(),
         help: help.into(),

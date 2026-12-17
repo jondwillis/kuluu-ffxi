@@ -99,6 +99,7 @@ fn list_content(page: &ListPage, owned: bool) -> MenuPageContent {
                 _ => name,
             };
             MenuProviderRow {
+                note: None,
                 id: row.id,
                 label,
                 help: String::new(),
@@ -120,6 +121,7 @@ fn list_content(page: &ListPage, owned: bool) -> MenuPageContent {
 
 fn answer(id: kuluu_render::hud::menu_navigation::MenuRowId, label: &str) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id,
         label: label.into(),
         help: String::new(),

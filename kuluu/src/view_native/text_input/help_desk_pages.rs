@@ -110,6 +110,7 @@ fn reload_data(root: Option<Res<DatRootRes>>, mut data: ResMut<HelpDeskData>) {
 
 fn row(id: usize, label: &str, action: MenuRowAction) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id: MenuRowId(id as u64),
         label: label.into(),
         help: String::new(),

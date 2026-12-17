@@ -615,6 +615,7 @@ const DROP_HELP: &str = "Dispose of this linkshell.";
 
 fn action_row(id: u64, label: &str, help: &str, action: MenuRowAction) -> MenuProviderRow {
     MenuProviderRow {
+        note: None,
         id: MenuRowId(id),
         label: label.into(),
         help: help.into(),
@@ -726,6 +727,7 @@ fn pages(
     let root_rows = rows
         .iter()
         .map(|row| MenuProviderRow {
+            note: None,
             id: MenuRowId(row.index.into()),
             label: row.kind.label().into(),
             help: "Select a Linkshell, Pearlsack, or Linkpearl.".into(),
@@ -810,6 +812,7 @@ fn pages(
                             _ => ("Kick", KICK_HELP),
                         };
                         MenuProviderRow {
+                            note: None,
                             enabled,
                             ..action_row(
                                 action as u64,

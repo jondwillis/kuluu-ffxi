@@ -569,6 +569,7 @@ mod tests {
                     title: "Help Desk".into(),
                     rows: (0..row_count)
                         .map(|index| MenuProviderRow {
+                            note: None,
                             id: MenuRowId(index as u64),
                             label: format!("Row {index}"),
                             help: String::new(),

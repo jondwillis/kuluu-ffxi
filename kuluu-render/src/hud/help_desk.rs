@@ -519,6 +519,7 @@ mod tests {
                         .iter()
                         .enumerate()
                         .map(|(index, (label, help))| MenuProviderRow {
+                            note: None,
                             id: MenuRowId(index as u64),
                             label: (*label).into(),
                             help: (*help).into(),

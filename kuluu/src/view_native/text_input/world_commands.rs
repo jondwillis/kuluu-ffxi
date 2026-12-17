@@ -227,6 +227,7 @@ fn publish(
     let rows = command_rows(&context)
         .into_iter()
         .map(|row| MenuProviderRow {
+            note: None,
             id: row.command.id(),
             label: row.command.label().into(),
             help: row.command.help(&context).map(help).unwrap_or_default(),
@@ -266,6 +267,7 @@ fn publish(
                     rows: DismountAnswer::ALL
                         .into_iter()
                         .map(|answer| MenuProviderRow {
+                            note: None,
                             id: answer.id(),
                             label: answer.label().into(),
                             help: String::new(),
@@ -354,6 +356,7 @@ fn publish(
                 _ => row.label().into(),
             };
             MenuProviderRow {
+                note: None,
                 id: row.id(),
                 label,
                 help: "Set your default chat mode.".into(),
@@ -1233,6 +1236,7 @@ mod tests {
                 WorldCommand::UNTARGETED
                     .into_iter()
                     .map(|row| MenuProviderRow {
+                        note: None,
                         id: row.id(),
                         label: row.label().into(),
                         help: String::new(),
@@ -1438,6 +1442,7 @@ mod tests {
                 "Catalogue".into(),
                 (0..rows)
                     .map(|id| MenuProviderRow {
+                        note: None,
                         id: MenuRowId(id + 1),
                         label: format!("Row {id}"),
                         help: String::new(),
@@ -1902,6 +1907,7 @@ mod tests {
                     MenuVerticalPolicy::Wrap,
                     "Chat".into(),
                     vec![MenuProviderRow {
+                        note: None,
                         id: WorldChatMode::Party.id(),
                         label: "Party".into(),
                         help: String::new(),
