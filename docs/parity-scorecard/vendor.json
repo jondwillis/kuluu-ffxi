@@ -683,12 +683,12 @@
   {
    "family": "vendor",
    "scenario": "Interaction pair: NPC shop window open and the player walks away with a movement key held (window stays open while walking, closes out of range)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.12",
-   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G8 walk input; xi-trial shared server, pair sv3ref1114/sv3nat1114 (Surveythrr 13 / Surveythrn 14), ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
+   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G8 walk input; xi-trial shared server, pair sv3ref1114/sv3nat1114 (Surveythrr 13 / Surveythrn 14), ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative; Kuluu check implement-ad37-w87 2026-12-17 on 4e7fb3bf4 (merged ce32e8044), Mac mini, shared xi-trial, Surveynat at Arlenne; reference range from survey-131d-w235 2026-12-06 (open at 5.11 yalms, closed at 6.13)",
    "identity": "november",
-   "reason": "Arlenne shop (zone 231) open, numpad8 held 2 s, 2 runs per side. Reference: the character walks 3.6 to 3.8 yalms with shopmain open and the window closes with no line near 8 yalms from the NPC. Kuluu: position unchanged, input_mode stays shop. Control walk without the window moves Kuluu 5 yalms. Kuluu must let movement through an open shop window and close it out of range.",
-   "reason_class": "needs-fix"
+   "reason": "Both walk with the shop window open when numpad8 is held and close it with no chat line out of range: the reference closes it at about 6.13 yalms (the loaded p24 run saw it near 8), Kuluu at its 6.0-yalm vendor range. Kuluu walked 9.9 yalms in 2 s and input_mode returned to world.",
+   "reason_class": null
   },
   {
    "family": "vendor",
