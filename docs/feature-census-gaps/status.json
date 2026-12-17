@@ -328,7 +328,7 @@
    "reachability": "LSB trial/private with GM setup",
    "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3). | docs/lock-bundle-mixed-paired-observations-20261203.json objective-countdown-hms and objective-phase-help-rows: Kuluu draws no 0x075 HUD (needs-fix kuluu-next-ucg3.20, raised to P2).",
+   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3). | docs/lock-bundle-mixed-paired-observations-20261203.json objective-countdown-hms and objective-phase-help-rows: Kuluu draws no 0x075 HUD (needs-fix kuluu-next-ucg3.20, raised to P2). | docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60, 2026-12-16): Kuluu decodes 0x075 and draws the countdown box, rows, scoreboard and help; 8 rows matched. The fence is stored but not drawn (kuluu-next-ucg3.20.1).",
    "triage": {
     "fixture_group": "escha-provider"
    },

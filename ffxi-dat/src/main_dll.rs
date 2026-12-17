@@ -318,6 +318,16 @@ impl MainDll {
         CommandTable { entries }
     }
 
+    /// The side names of the s2c 0x075 objective scoreboard.
+    ///
+    /// No DAT of the install holds them. The client keeps them in `.data` as
+    /// plain strings just before the `%2d -` score format, so they are found
+    /// by that format rather than by an address
+    /// (docs/objective-utility-0x075-observations-20261201.json).
+    pub fn objective_side_labels(&self) -> Option<ObjectiveSideLabels> {
+        objective_side_labels(&self.bytes, &scan_window(&self.bytes))
+    }
+
     pub fn zone_map(&self, zone_id: u16, sub_zone_id: u8) -> Option<ZoneMapRecord> {
         self.zone_maps(zone_id)
             .into_iter()
@@ -525,6 +535,48 @@ impl MainDll {
 /// The `.data` section's raw file span, clipped to the file, from the PE
 /// section table; `None` when the image has no parseable section table or
 /// no `.data` section.
+/// Scoreboard side names: the first side, the second side, and the name
+/// the second side takes when the packet sets its override.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ObjectiveSideLabels {
+    pub first: String,
+    pub second: String,
+    pub second_override: String,
+}
+
+const SCORE_FORMAT: &[u8] = b"\0%2d -\0";
+
+fn objective_side_labels(bytes: &[u8], window: &Range<usize>) -> Option<ObjectiveSideLabels> {
+    let data = bytes.get(window.clone())?;
+    let format = data
+        .windows(SCORE_FORMAT.len())
+        .position(|run| run == SCORE_FORMAT)?;
+    // The three names precede the format, last name first, each NUL-padded.
+    let mut end = format;
+    let mut names = Vec::with_capacity(3);
+    while names.len() < 3 {
+        while end > 0 && data[end - 1] == 0 {
+            end -= 1;
+        }
+        let start = data[..end]
+            .iter()
+            .rposition(|&b| b == 0)
+            .map_or(0, |nul| nul + 1);
+        let name = std::str::from_utf8(&data[start..end]).ok()?;
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_graphic() || b == b' ') {
+            return None;
+        }
+        names.push(name.to_owned());
+        end = start;
+    }
+    let [first, second, second_override]: [String; 3] = names.try_into().ok()?;
+    Some(ObjectiveSideLabels {
+        first,
+        second,
+        second_override,
+    })
+}
+
 fn data_section_span(bytes: &[u8]) -> Option<Range<usize>> {
     let data = pol1::find_section(bytes, &DATA_SECTION_NAME)?;
     let ptr = data.pointer_to_raw_data as usize;
@@ -653,6 +705,35 @@ mod tests {
             find_offset(&bytes, &FALLBACK_WINDOW, WEAPON_SKILL_HINT),
             Some(at)
         );
+    }
+
+    #[test]
+    fn installed_client_names_the_scoreboard_sides() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let Ok(dll) = MainDll::load(root.root()) else {
+            eprintln!("skipping: no FFXiMain.dll");
+            return;
+        };
+        let labels = dll.objective_side_labels().unwrap();
+        assert_eq!(
+            [labels.first, labels.second, labels.second_override],
+            ["Marchland", "Stronghold", "Balamor's Adumbration"]
+        );
+    }
+
+    #[test]
+    fn objective_side_labels_read_back_from_the_score_format() {
+        let mut bytes =
+            b"xx\0Balamor's Adumbration\0\0\0Stronghold\0\0Marchland\0\0\0%2d -\0".to_vec();
+        bytes.extend_from_slice(&[0; 8]);
+        let labels = objective_side_labels(&bytes, &(0..bytes.len())).unwrap();
+        assert_eq!(labels.first, "Marchland");
+        assert_eq!(labels.second, "Stronghold");
+        assert_eq!(labels.second_override, "Balamor's Adumbration");
+        assert!(objective_side_labels(b"\0\0%2d -\0", &(0..9)).is_none());
     }
 
     #[test]

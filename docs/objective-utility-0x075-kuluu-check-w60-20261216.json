@@ -1,0 +1,140 @@
+{
+  "bead": [
+    "kuluu-next-ucg3.20",
+    "kuluu-next-ucg3.4"
+  ],
+  "actor": "implement-ad37-w60",
+  "date": "2026-12-16",
+  "method": "Kuluu-only check against the stored reference frames of docs/objective-utility-0x075-observations-20261201.json. Each recorded packet was rendered with a fresh Timestamp by 'synthetic_provider.py local 0 render objective-utility-0x075' and injected with '!inject'. No reference launch.",
+  "identity": {
+    "kuluu": "target/debug/kuluu sha256 c99d93bb88930902 (branch implement-ad37-w60 before commit 277158f91; the countdown clock then read the system clock)",
+    "profile": "run-client.py minimal-ui, baseline menus, 15 FPS, 1280x720",
+    "server": "local slot 0, lazy, --zones 230, --why inject",
+    "character": "Lobbyrone (local slot account of survey8-ref-login.json), Southern San d'Oria 230 at 159,-2,158.7",
+    "reference": "artifacts/survey-d4e1/w3/ref/ (pin 4cb22de baseline, game 30261102_0, identity november)"
+  },
+  "kuluu_frames": "build/implement-ad37-w60/trial/<name>_kuluu.png (archived with build-implement-ad37-w60)",
+  "not_checked": [
+    "fence-red, fence-blue, fence-removed-by-countdown: the fence is not drawn (kuluu-next-ucg3.20.1)",
+    "countdown in a real battlefield with status icons beside the box (rows 1193, 1197)"
+  ],
+  "cases": [
+    {
+      "case": "countdown",
+      "kuluu": "01-countdown",
+      "reference": "01-countdown-crop",
+      "verdict": "matched",
+      "notes": "Box at the top left, x 16-144 y 46-70, hourglass at the left edge, ' 9:52' right-aligned in white. Same place, size, frame and order; Kuluu text upright, not italic."
+    },
+    {
+      "case": "countdown-warn",
+      "kuluu": "04-warn-a, 04-warn-b",
+      "reference": "04-countdown-warn-crop, 04-countdown-warn-b-crop",
+      "verdict": "matched",
+      "notes": "Red ' 0:41' then ' 0:37' with the alpha pulse; reference red ' 0:40', ' 0:39'."
+    },
+    {
+      "case": "countdown-expired",
+      "kuluu": "05-expired",
+      "reference": "05-countdown-expired-crop",
+      "verdict": "matched",
+      "notes": "Grey ' 0:00'; the box stays open."
+    },
+    {
+      "case": "rows-ffff",
+      "kuluu": "03-rows-countdown",
+      "reference": "02-rows-crop",
+      "verdict": "matched",
+      "notes": "Six rows, name above bar, pink fill 75/30/100/0/50/10, 16-character name in full; the countdown box closed (Flags lacks 0x01). Reference names italic, Kuluu upright; Kuluu row pitch about 20 px against 17 px."
+    },
+    {
+      "case": "rows-with-countdown",
+      "kuluu": "rows-with-countdown",
+      "reference": "03-crop",
+      "verdict": "matched",
+      "notes": "Box on top, two rows below; rows 3-6 gone."
+    },
+    {
+      "case": "rows-fffe",
+      "kuluu": "rows-fffe",
+      "reference": "06-crop",
+      "verdict": "matched",
+      "notes": "Pep draws its name only; Motivation and Row Three draw name and bar."
+    },
+    {
+      "case": "scoreboard",
+      "kuluu": "scoreboard",
+      "reference": "07-crop",
+      "verdict": "matched",
+      "notes": "Emblem '12 - 7' emblem; emblem Marchland bar 30%; emblem Stronghold bar 80%. Names read from the installed FFXiMain.dll. Emblems are owned discs, not the reference crest art."
+    },
+    {
+      "case": "scoreboard-override",
+      "kuluu": "scoreboard-override",
+      "reference": "08-crop",
+      "verdict": "matched",
+      "notes": "' 3 -15'; second bar labelled Balamor's Adumbration."
+    },
+    {
+      "case": "help",
+      "kuluu": "help",
+      "reference": "09-help",
+      "verdict": "matched",
+      "notes": "Top Help strip 'Objectives | Vanquish the behemoth!'."
+    },
+    {
+      "case": "help-close",
+      "kuluu": "help-close, help-close-b",
+      "reference": "11-crop, 11b-crop",
+      "verdict": "matched",
+      "notes": "Strip gone at the first capture (3 s); the reference empties at once and hides within about 6 s. Inside tolerance."
+    },
+    {
+      "case": "help-over-rows",
+      "kuluu": "help-over-rows",
+      "reference": "18-crop",
+      "verdict": "matched",
+      "notes": "Strip '*Phase 1* | Perform the requisite number of skillchains!'; box and two rows below the strip."
+    },
+    {
+      "case": "clear-empty",
+      "kuluu": "clear-empty",
+      "reference": "19-clear",
+      "verdict": "matched",
+      "notes": "Box and rows gone; the help strip stays."
+    },
+    {
+      "case": "zone-change",
+      "kuluu": "zone-before, zone-after, zone-after2",
+      "reference": "20-all-before-zone, 21-after-zone",
+      "verdict": "matched",
+      "notes": "Before: box, rows and strip. After '!zone 230' (lazy local server, only zone 230 loaded; the reference went to 231): none shown."
+    },
+    {
+      "case": "countdown h:mm:ss",
+      "kuluu": "hms",
+      "reference": "lock-bundle-mixed g231_count (row 3748)",
+      "verdict": "matched",
+      "notes": "Duration 7200 shows ' 1:59:57' (h:mm:ss branch)."
+    }
+  ],
+  "second_check": {
+    "identity": "target/debug/kuluu sha256 444f2a98b0f151ff at commit 5e279b644 (main merged; the countdown reads the server clock VanaClock), same profile, local slot 1 --zones 230, Lobbyrone",
+    "cases": [
+      {
+        "case": "GM !exec player:countdown(20)",
+        "kuluu": "gm-countdown-a, gm-countdown-b",
+        "reference": "docs/chat-filters-survey-131d-w85-20261205.json gap2 countdown: 'a timer box 0:15 then 0:00 at the upper left'",
+        "verdict": "matched",
+        "notes": "Box at the top left reads ' 0:17' in red (below the 60 s warning) and then grey ' 0:00'; the box stays open."
+      },
+      {
+        "case": "countdown 900 s with two status icons",
+        "kuluu": "icons-box",
+        "reference": "docs/battlefield-time-limit-box-20261202.md section 4 (b25, b26, enter2: icons start right of the box)",
+        "verdict": "not scored",
+        "notes": "Box ' 14:58' with Protect and Shell icons to its right on the same row. The battlefield frames b25, b26, bg5-1 are links to /Volumes/Sidecar, which is not mounted, and no battlefield was entered."
+      }
+    ]
+  }
+}

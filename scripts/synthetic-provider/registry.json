@@ -28699,6 +28699,29 @@
       "trials": []
     },
     {
+      "id": "objective-utility-0x075",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Objective display driven by the server: progress rows, help text and area fence"
+      ],
+      "owner_bead": "kuluu-next-ucg3.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x075",
+        "name": "objective utility",
+        "size": 172,
+        "fields": []
+      },
+      "layout_source": "docs/objective-utility-0x075-observations-20261201.json wire_contract (reference pin 4cb22de1, game 30261102_0). Timestamp u32 at packet offset 8 counts earth Unix seconds minus 1009810800.",
+      "values_note": "The recipe holds no fields. Render it over a recorded case hex (cases[].packet_hex) and patch Timestamp (8:u32) to the current server time for a running countdown.",
+      "requires_base": true,
+      "staging": {
+        "note": "python3 scripts/synthetic_provider.py local N render objective-utility-0x075 --base <case packet_hex> --set 8:u32=<unix - 1009810800> --name obj-<case>. Type the printed !inject line in the client under test."
+      },
+      "limits": "Client presentation only. No LSB content sends these packets on the trial server; each case applies on the next server buffer.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "assist-mute-mastery-rank6-0x01b",
       "census_gaps": [
         "Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)"

@@ -190,12 +190,12 @@
   {
    "family": "hud",
    "scenario": "Server countdown box (hourglass and m:ss timer)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.18",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-g-countdown | docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 01, 04, 05 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "evidence": "docs/objective-utility-0x075-kuluu-check-w60-20261216.json (implement-ad37-w60 2026-12-16; Kuluu sha256 c99d93bb, minimal-ui baseline menus, 1280x720, local server --why inject, Lobbyrone 230); reference docs/objective-utility-0x075-observations-20261201.json frames artifacts/survey-d4e1/w3/ref/",
    "identity": "november",
-   "reason": "Reference: !exec player:countdown(75) draws an upper-left hourglass box whose m:ss timer turns red near the end and stops at 0:00; countdown(0) leaves 0:00 showing. Kuluu draws nothing. 2026-12-01 0x075 injection: box at top left with hourglass and m:ss; red pulse below DurationWarn (60 s when 0); stays open as grey 0:00 after expiry.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu check 2026-12-16: hourglass box at the top left with ' m:ss' right-aligned, red below DurationWarn and grey at 0:00, as in reference 01, 04, 05.",
+   "reason_class": null
   },
   {
    "family": "hud",

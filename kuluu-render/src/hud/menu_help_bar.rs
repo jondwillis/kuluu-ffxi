@@ -1046,13 +1046,15 @@ pub fn update_menu_help_bar(
             false,
         ),
         // The held Ctrl/Alt bar. The K.O. prompt
-        // owns the bar while the player is down (kuluu-next-ehv).
+        // owns the bar while the player is down (kuluu-next-ehv). An s2c 0x075
+        // objective line shows when neither does (reference case 09-help).
         InputMode::World => (
             sources
                 .death
                 .as_ref()
                 .and_then(|help| help.0.clone())
                 .or_else(|| sources.macro_bar.as_ref().and_then(|help| help.0.clone()))
+                .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
                 .map(|(title, hint)| BarContent {
                     title,
                     counter: None,
@@ -1203,6 +1205,7 @@ pub struct HelpSources<'w> {
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
+    objective: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpText>>,
     // Map presentation providers are not installed on wasm.
     #[cfg(not(target_arch = "wasm32"))]
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,

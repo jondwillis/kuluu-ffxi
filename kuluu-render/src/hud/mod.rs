@@ -101,6 +101,7 @@ pub mod mog_house_menu;
 pub mod mog_layout_list;
 pub mod navigation_hud;
 pub mod network_status;
+pub mod objective_utility;
 pub mod overlay;
 pub mod preparation_admission;
 #[cfg(not(target_arch = "wasm32"))]
