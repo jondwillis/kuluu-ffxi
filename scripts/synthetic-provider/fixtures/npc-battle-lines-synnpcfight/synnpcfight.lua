@@ -6,6 +6,7 @@
 -- or a mob claimed by a PC, so every observer files their lines under the NPC rows.
 --   hold (default) inserts Synth_Soldier (allegiance player, a PC look) 8 yalms east of the GM
 --     and Synth_Funguar (allegiance mob, model 376) 1.5 yalms further east. Both are passive.
+--     `hold 0 npc` gives the Soldier the Funguar model, so no actor has a PC look.
 --   fight gives each combatant enmity for the other, so both auto-attack.
 --   skill [id] [ally|foe] makes the Funguar (or, with ally, the Soldier) use a mob skill on the
 --     other combatant. The default id is 308 (Frogkick). 309 is Spore.
@@ -99,12 +100,12 @@ local function despawn()
     return count
 end
 
-local function hold(player)
+local function hold(player, npcLook)
     if pair.soldier or pair.funguar then
         player:printToPlayer('A pair is already held: run !synnpcfight off first.')
         return
     end
-    local soldier = insert(player, 'Synth_Soldier', 8, allegiance('PLAYER', 1), SOLDIER_LOOK, nil)
+    local soldier = insert(player, 'Synth_Soldier', 8, allegiance('PLAYER', 1), npcLook and FUNGUAR_MODEL or SOLDIER_LOOK, nil)
     if not soldier then
         return
     end
@@ -149,7 +150,7 @@ end
 commandObj.onTrigger = function(player, mode, id, who)
     mode = mode or 'hold'
     if mode == 'hold' then
-        hold(player)
+        hold(player, who == 'npc')
     elseif mode == 'fight' then
         fight(player)
     elseif mode == 'skill' then
