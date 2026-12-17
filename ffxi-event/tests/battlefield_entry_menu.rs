@@ -1,9 +1,11 @@
 //! Burning Circle entry event 32000 at Balga's Dais (zone 146), driven the way the
 //! session drives an orb trade: the script opens the entry menu from the server's
-//! option mask in parameter 3. Skips without a retail DAT install.
+//! option mask in parameter 3. The scene is attached and the owner blocks are
+//! spawned as the session does; without them the script ends with no menu. Skips without a retail DAT install.
 
 use ffxi_dat::dmsg::StringDat;
 use ffxi_dat::event_dat::EventDat;
+use ffxi_event::vm::scene::EventPosition;
 use ffxi_event::{DialogRunner, DialogStep, EventVm};
 use std::time::Duration;
 
@@ -37,9 +39,18 @@ fn orb_trade_opens_the_entry_menu() {
         BC_ENTRANCE_INDEX,
         params,
         Duration::from_millis(33),
-        |r| r.set_current_zone(BALGAS_DAIS as i32),
+        |r| {
+            r.set_current_zone(BALGAS_DAIS as i32);
+            let dat = std::sync::Arc::new(dat.clone());
+            r.attach_scene(dat, block.actor, EventPosition::default());
+        },
     )
     .expect("runner");
+    for (owner, ordinal) in EventVm::owner_blocks(&dat, ENTRY_EVENT) {
+        if owner.actor != block.actor {
+            runner.spawn_owner(owner, ordinal);
+        }
+    }
     runner.finish_bootstrap();
     let mut step = runner.advance(None, &strings);
     for _ in 0..40 {
@@ -50,7 +61,12 @@ fn orb_trade_opens_the_entry_menu() {
         };
     }
     let DialogStep::Frame(frame) = step else {
-        panic!("expected the entry menu, got {step:?}");
+        panic!(
+            "expected the entry menu, got {step:?}: park {:?}, opcode {:#x}, pc {}",
+            runner.park(),
+            runner.current_opcode(),
+            runner.exec_pointer()
+        );
     };
     assert_eq!(frame.text, "Which battlefield will you enter?");
     assert_eq!(frame.choice_ids, [0, 1, 22]);
