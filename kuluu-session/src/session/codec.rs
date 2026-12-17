@@ -1489,6 +1489,25 @@ pub(crate) fn build_subpacket_unity_chat_setting(sync: u16, active: bool) -> Vec
     buf
 }
 
+/// c2s 0x03D: one Blacklist add or delete.
+pub(crate) fn build_subpacket_blacklist_edit(
+    sync: u16,
+    account_id: u32,
+    name: &str,
+    op: ffxi_proto::blacklist::BlacklistOp,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 28];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::blacklist::C2S_EDIT,
+        7,
+        sync,
+    ));
+    buf[4..28].copy_from_slice(&ffxi_proto::blacklist::encode_edit_body(
+        account_id, name, op,
+    ));
+    buf
+}
+
 /// c2s 0x0BE: one merit Raise or Lower, sent after the second Yes.
 pub(crate) fn build_subpacket_merit_spend(sync: u16, merit_id: u16, raise: bool) -> Vec<u8> {
     let mut buf = vec![0u8; 12];

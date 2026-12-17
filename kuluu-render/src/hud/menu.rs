@@ -287,6 +287,8 @@ pub struct DynamicMenu {
     pub(crate) config_pages: bool,
     /// The Friend List owner is installed, so Communication offers its row.
     pub(crate) friend_list: bool,
+    /// Entries in the Blacklist; the window owner sets it.
+    pub(crate) blacklist_len: usize,
     /// The Config submenu presenter is installed, so Windows, Log and Font
     /// Colors open their submenus.
     pub(crate) config_submenus: bool,
@@ -570,6 +572,8 @@ pub fn entry_count(kind: MenuKind, dynamic: &DynamicMenu, dlss_supported: bool) 
         dynamic
             .provider_projection(kind)
             .map_or(0, |projection| projection.rows.len())
+    } else if kind == MenuKind::Blacklist {
+        dynamic.blacklist_len
     } else if kind == MenuKind::Root {
         dynamic.root.entries().len()
     } else if kind.is_equipment_items() {
@@ -798,6 +802,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::BlueSpells => &[],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
+        MenuKind::Blacklist => &[],
+        MenuKind::BlacklistOptions => &[super::blacklist::DELETE_LABEL],
         MenuKind::FriendList => super::friend_list::FRIEND_LIST_ENTRIES,
         MenuKind::FriendView(super::friend_list::FriendView::OnlineStat) => {
             &["Online", "Away", "Invisible"]
@@ -857,6 +863,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::EquipInventory => "Equipment",
         MenuKind::EquipmentStorage => "Equipment",
         MenuKind::Communication => "Communication",
+        MenuKind::Blacklist | MenuKind::BlacklistOptions => "Blacklist",
         MenuKind::FriendList => "Friend List",
         MenuKind::FriendView(_) => "Friend List",
         // The list frame reads "Party" for every role; the help bar has the role title.
@@ -923,6 +930,8 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::Map
             | MenuKind::Currencies { .. }
             | MenuKind::FriendView(_)
+            | MenuKind::Blacklist
+            | MenuKind::BlacklistOptions
             | MenuKind::ConfigPage(_)
             | MenuKind::ConfigList(_)
             | MenuKind::MacroEditor { .. }

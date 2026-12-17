@@ -12,6 +12,8 @@ pub(super) const OPCODES: &[u16] = &[
     0x014,
     0x016,
     s2c::SYSTEMMES,
+    ffxi_proto::blacklist::S2C_LIST,
+    ffxi_proto::blacklist::S2C_RESULT,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -30,6 +32,16 @@ pub(super) fn handle(
     } = ctx;
     let self_char_name = self_char_name.as_str();
     match sub.opcode {
+        ffxi_proto::blacklist::S2C_LIST => {
+            if let Some(list) = ffxi_proto::blacklist::BlacklistList::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::BlacklistListed { list });
+            }
+        }
+        ffxi_proto::blacklist::S2C_RESULT => {
+            if let Some(result) = ffxi_proto::blacklist::BlacklistResult::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::BlacklistAnswered { result });
+            }
+        }
         s2c::EMOTE_LIST => {
             if let Ok(e) =
                 decode::EmoteList::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))

@@ -2499,6 +2499,57 @@ fn apply_event_caps_chat_history() {
 }
 
 #[test]
+fn a_blacklisted_speaker_leaves_no_chat_line_until_deleted() {
+    use ffxi_proto::blacklist::{BlacklistOp, BlacklistOutcome, BlacklistResult};
+    let say = |channel| AgentEvent::ChatLine {
+        line: ChatLine {
+            spans: Vec::new(),
+            channel,
+            sender: "Shadenative".into(),
+            text: "hi".into(),
+            server_ts: 0,
+            relation: None,
+            result: None,
+        },
+    };
+    let answer = |outcome| AgentEvent::BlacklistAnswered {
+        result: BlacklistResult {
+            account_id: 1005,
+            name: "Shadenative".into(),
+            outcome,
+        },
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BlacklistRequested {
+        op: BlacklistOp::Add,
+    });
+    s.apply_event(&answer(BlacklistOutcome::Added));
+    assert_eq!(s.blacklist.len(), 1);
+    for channel in [
+        ChatChannel::Say,
+        ChatChannel::Tell,
+        ChatChannel::Shout,
+        ChatChannel::Yell,
+    ] {
+        s.apply_event(&say(channel));
+    }
+    s.apply_event(&say(ChatChannel::Party));
+    assert_eq!(s.chat.len(), 1);
+    s.apply_event(&AgentEvent::BlacklistRequested {
+        op: BlacklistOp::Delete,
+    });
+    s.apply_event(&answer(BlacklistOutcome::Failed));
+    assert_eq!(
+        s.blacklist_reply.map(|(_, r)| r),
+        Some(kuluu_snapshot::BlacklistReply::FailedRemove)
+    );
+    s.apply_event(&answer(BlacklistOutcome::Deleted));
+    assert!(s.blacklist.is_empty());
+    s.apply_event(&say(ChatChannel::Say));
+    assert_eq!(s.chat.len(), 2);
+}
+
+#[test]
 fn apply_event_reports_real_mutations_only() {
     let mut s = SessionState::default();
 
@@ -2941,6 +2992,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::PlayerSearch { .. } => (),
         AgentCommand::PlayerSearchEmptyList { .. } => (),
+        AgentCommand::BlacklistEdit { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -3244,6 +3296,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::MusicChanged { .. } => (),
         AgentEvent::DeathTimerUpdated { .. } => (),
         AgentEvent::PlayTimeSynced { .. } => (),
+        AgentEvent::BlacklistListed { .. } => (),
+        AgentEvent::BlacklistRequested { .. } => (),
+        AgentEvent::BlacklistAnswered { .. } => (),
         AgentEvent::DeathMenuUpdated { .. } => (),
         AgentEvent::MusicVolumeChanged { .. } => (),
         AgentEvent::LevelUp { .. } => (),

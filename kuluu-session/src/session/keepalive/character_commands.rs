@@ -222,6 +222,29 @@ impl Keepalive<'_> {
                     request,
                 );
             }
+            AgentCommand::BlacklistEdit {
+                op,
+                name,
+                account_id,
+            } => {
+                let _ = self.event_tx.send(AgentEvent::BlacklistRequested { op });
+                let payload = build_subpacket_blacklist_edit(self.sub_seq, account_id, &name, op);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "blacklist edit send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("blacklist edit send: {e}"),
+                    });
+                }
+            }
             AgentCommand::PlayerSearchEmptyList { revision, scope } => {
                 let _ = self
                     .event_tx

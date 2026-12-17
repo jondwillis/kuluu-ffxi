@@ -136,6 +136,15 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         bazaar: s.bazaar.as_ref().map(bazaar_to_wire),
         auction: auction_to_wire(&s.auction),
         play_time_s: s.play_time.map_or(0, |(seconds, _)| u64::from(seconds)),
+        blacklist: s
+            .blacklist
+            .iter()
+            .map(|e| wire::BlacklistEntryView {
+                id: e.id,
+                name: e.name.clone(),
+            })
+            .collect(),
+        blacklist_reply: s.blacklist_reply,
         play_time_synced_unix: s.play_time.map_or(0, |(_, at)| at),
 
         self_fishing: s.self_fishing.map(|f| wire::SelfFishing {

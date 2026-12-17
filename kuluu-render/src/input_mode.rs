@@ -611,6 +611,12 @@ pub enum MenuKind {
     /// Communication > Friend List: To List, Messages and Online Stat.
     FriendList,
 
+    /// The Blacklist window (reference `blklist`), opened by `/blacklist`.
+    Blacklist,
+
+    /// Its Options side menu (`blkmain`): one row, Delete.
+    BlacklistOptions,
+
     /// One Friend List view. The Friend List rows stay drawn at its right.
     FriendView(crate::hud::friend_list::FriendView),
 

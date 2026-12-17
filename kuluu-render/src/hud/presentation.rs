@@ -63,6 +63,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(crate::hud::friend_list::FriendListPresentationPlugin::new(
                 s,
             ))
+            .add(crate::hud::blacklist::BlacklistPresentationPlugin::new(s))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
@@ -167,6 +168,7 @@ mod tests {
         without::<status_panel::StatusPresentationPlugin>("spawn_status_page_panel");
         without::<currencies::CurrencyPresentationPlugin>("spawn_currency_panel");
         without::<crate::hud::friend_list::FriendListPresentationPlugin>("spawn_friend_panels");
+        without::<crate::hud::blacklist::BlacklistPresentationPlugin>("spawn_blacklist_panels");
         without::<menu::MainMenuPresentationPlugin>("spawn_main_menu");
         without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
         without::<self_fishing::FishingPresentationPlugin>("spawn_fishing_hud");

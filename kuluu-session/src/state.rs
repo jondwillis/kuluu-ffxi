@@ -643,6 +643,13 @@ pub struct SessionState {
     /// Total play time in seconds and the local Unix second it was read at.
     pub play_time: Option<(u32, u32)>,
 
+    /// The Blacklist the server sent, as (id, name).
+    pub blacklist: Vec<ffxi_proto::blacklist::BlacklistEntry>,
+    /// The edit request awaiting its s2c 0x042 answer.
+    pub blacklist_pending: Option<ffxi_proto::blacklist::BlacklistOp>,
+    /// The last edit answer, numbered so a viewer prints each once.
+    pub blacklist_reply: Option<(u32, kuluu_snapshot::BlacklistReply)>,
+
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).
     /// `None` is the ordinary home-point-only menu.
@@ -2200,6 +2207,17 @@ impl SessionState {
 
     /// The one append path for chat, so `chat_dropped` cannot drift from the
     /// evictions that make it true.
+    /// A Say, Tell, Shout or Yell from a listed player leaves no log line.
+    fn blacklisted_speaker(&self, line: &ChatLine) -> bool {
+        matches!(
+            line.channel,
+            ChatChannel::Say | ChatChannel::Tell | ChatChannel::Shout | ChatChannel::Yell
+        ) && self
+            .blacklist
+            .iter()
+            .any(|entry| entry.name.eq_ignore_ascii_case(&line.sender))
+    }
+
     pub fn push_chat(&mut self, line: ChatLine) {
         self.chat.push(line);
         if self.chat.len() > CHAT_HISTORY_CAP {
@@ -2504,6 +2522,9 @@ impl SessionState {
             | AgentEvent::JobChangeEffectStart { .. }
             | AgentEvent::DeathTimerUpdated { .. }
             | AgentEvent::PlayTimeSynced { .. }
+            | AgentEvent::BlacklistListed { .. }
+            | AgentEvent::BlacklistRequested { .. }
+            | AgentEvent::BlacklistAnswered { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
@@ -3352,6 +3373,21 @@ pub enum AgentEvent {
 
     DeathTimerUpdated {
         seconds_until_homepoint: Option<u32>,
+    },
+
+    /// s2c 0x041: the Blacklist the server sends on zone-in.
+    BlacklistListed {
+        list: ffxi_proto::blacklist::BlacklistList,
+    },
+
+    /// c2s 0x03D left for `op`; the next s2c 0x042 answers it.
+    BlacklistRequested {
+        op: ffxi_proto::blacklist::BlacklistOp,
+    },
+
+    /// s2c 0x042: the answer to the pending edit.
+    BlacklistAnswered {
+        result: ffxi_proto::blacklist::BlacklistResult,
     },
 
     /// The character's total play time in seconds, from s2c 0x00A `PlayTime`.
@@ -4609,6 +4645,14 @@ pub enum AgentCommand {
     /// List: the session answers at once with an empty result for `scope`.
     /// The reference sends a filtered query whose answer is empty in every
     /// observed fixture; its filter bytes are not recorded.
+    /// Add `name` to the Blacklist, or delete the entry. `account_id` is 0 on
+    /// add and the listed id on delete.
+    BlacklistEdit {
+        op: ffxi_proto::blacklist::BlacklistOp,
+        name: String,
+        account_id: u32,
+    },
+
     PlayerSearchEmptyList {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,

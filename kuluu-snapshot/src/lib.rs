@@ -230,7 +230,8 @@ pub use self_chat::*;
 // v136: ViewerEvent::MapMarkerRemoved - event script 0xB9 clears an event marker slot.
 // v137: SceneSnapshot.own_pet - the 0x068 pet state, which outlives the pet entity's update range.
 // v138: SceneSnapshot.play_time_synced_unix - the clock second of the s2c 0x00A PlayTime report.
-pub const PROTOCOL_VERSION: u32 = 138;
+// v139: SceneSnapshot.blacklist and blacklist_reply - s2c 0x041 and 0x042.
+pub const PROTOCOL_VERSION: u32 = 139;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1050,6 +1051,23 @@ pub struct ChatLine {
     pub result: Option<BattleResultTag>,
 }
 
+/// One Blacklist entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BlacklistEntryView {
+    /// The id the server listed the player under; a delete request carries it.
+    pub id: u32,
+    pub name: String,
+}
+
+/// The answer to a Blacklist edit, as the log line it prints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BlacklistReply {
+    Added,
+    Removed,
+    FailedAdd,
+    FailedRemove,
+}
+
 /// The 0x028 result a battle-log line belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BattleResultTag {
@@ -1504,6 +1522,15 @@ pub struct SceneSnapshot {
     /// The [`recast_now_unix`] second of that report; zero before any report.
     #[serde(default)]
     pub play_time_synced_unix: u32,
+
+    /// The Blacklist, in the order the server sent it.
+    #[serde(default)]
+    pub blacklist: Vec<BlacklistEntryView>,
+
+    /// The last Blacklist edit answer with a running number, so a viewer
+    /// prints each answer once.
+    #[serde(default)]
+    pub blacklist_reply: Option<(u32, BlacklistReply)>,
 
     /// Self fishing state, present while the player is fishing. Drives the self pose and
     /// the mini-game HUD.
@@ -4798,6 +4825,8 @@ mod tests {
             auction: sample_auction(),
             play_time_s: 0,
             play_time_synced_unix: 0,
+            blacklist: Vec::new(),
+            blacklist_reply: None,
             self_fishing: None,
             self_server_status: 0,
             self_mount: None,
@@ -5092,7 +5121,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 138;
+        const VERSION: u32 = 139;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5542,6 +5571,8 @@ mod tests {
             "auction",
             "play_time_s",
             "play_time_synced_unix",
+            "blacklist",
+            "blacklist_reply",
             "self_fishing",
             "self_server_status",
             "self_mount",
@@ -5749,7 +5780,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
