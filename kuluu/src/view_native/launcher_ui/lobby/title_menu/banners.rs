@@ -2,10 +2,8 @@
 //! the reference order, each lit or dim from the account expansion mask.
 
 use bevy::prelude::*;
-use kuluu_render::hud::style::{space, text_size, theme};
+use kuluu_render::hud::style::{space, text_size, theme, Length};
 
-use super::super::text::label;
-use crate::view_native::launcher_ui::client_era_check::ClientEraStatus;
 use crate::view_native::launcher_ui::OpenedLobby;
 
 /// One title banner: its text and the expansion mask bit it represents.
@@ -79,9 +77,9 @@ pub(super) fn banner_lit(k: usize, registered: u32, installed: u32) -> bool {
     registered & needs == needs && installed & needs == needs
 }
 
-/// The version line from an install patch stamp; `None` when unknown.
+/// The version line from an install patch stamp; `None` for an empty stamp.
 pub(super) fn version_text(stamp: &str) -> Option<String> {
-    (stamp != "unknown" && !stamp.is_empty()).then(|| format!("ver.{stamp}"))
+    (!stamp.is_empty()).then(|| format!("ver.{stamp}"))
 }
 
 /// A banner panel.
@@ -91,11 +89,32 @@ pub(super) struct TitleBanner;
 const DIM_TEXT_ALPHA: f32 = 0.45;
 const DIM_EDGE_ALPHA: f32 = 0.25;
 
+/// A text run in `color` at `size`; only a lit run casts a shadow.
+fn banner_text(text: impl Into<String>, size: Length, color: Color, shadow: bool) -> impl Bundle {
+    (
+        Text::new(text.into()),
+        TextFont {
+            font_size: size.into(),
+            ..default()
+        },
+        TextColor(color),
+        TextShadow {
+            color: if shadow {
+                TextShadow::default().color
+            } else {
+                Color::NONE
+            },
+            ..default()
+        },
+        Pickable::IGNORE,
+    )
+}
+
 /// Spawns the banner column at the right edge of the title screen.
 pub(super) fn spawn_banners(
     root: &mut ChildSpawnerCommands,
     opened: &OpenedLobby,
-    era: &ClientEraStatus,
+    stamp: Option<&str>,
 ) {
     let registered = opened
         .0
@@ -123,7 +142,7 @@ pub(super) fn spawn_banners(
                 .spawn((
                     TitleBanner,
                     Node {
-                        width: space::PANEL_WIDTH.times(1.5).val(),
+                        width: space::PANEL_WIDTH.times(2.0).val(),
                         justify_content: JustifyContent::Center,
                         padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.times(2.0).val()),
                         border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
@@ -143,27 +162,16 @@ pub(super) fn spawn_banners(
                     Pickable::IGNORE,
                 ))
                 .with_children(|panel| {
-                    panel.spawn((
-                        label(banner.name),
-                        TextColor(if lit {
-                            theme::TEXT
-                        } else {
-                            theme::MUTED.with_alpha(DIM_TEXT_ALPHA)
-                        }),
-                        Pickable::IGNORE,
-                    ));
+                    let color = if lit {
+                        theme::TEXT
+                    } else {
+                        theme::MUTED.with_alpha(DIM_TEXT_ALPHA)
+                    };
+                    panel.spawn(banner_text(banner.name, text_size::BODY, color, lit));
                 });
         }
-        if let Some(text) = version_text(era.install_stamp()) {
-            column.spawn((
-                label(text),
-                TextFont {
-                    font_size: text_size::SMALL.into(),
-                    ..default()
-                },
-                TextColor(theme::MUTED),
-                Pickable::IGNORE,
-            ));
+        if let Some(text) = stamp.and_then(version_text) {
+            column.spawn(banner_text(text, text_size::SMALL, theme::MUTED, true));
         }
     });
 }

@@ -126,6 +126,6 @@ mod banners {
             version_text("30261102_0").as_deref(),
             Some("ver.30261102_0")
         );
-        assert_eq!(version_text("unknown"), None);
+        assert_eq!(version_text(""), None);
     }
 }
