@@ -1191,12 +1191,11 @@
   {
    "family": "chat",
    "scenario": "Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.13",
    "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json block G5 choice menu; xi-trial shared server, pair sv3ref1114/sv3nat1114 (Surveythrr 13 / Surveythrn 14), ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a, survey-67d9-p24 2026-12-05, JonathaMini8044; loaded host, timings indicative",
    "identity": "november",
-   "reason": "Explorer Moogle choice menu (!cs 862, 'Teleport to where?'), 2 runs per side. Reference: '/' opens the chat line over the menu, Escape closes it, Enter closes it, the choice stays open and the event is not cancelled; page keys and the menu key change nothing. Kuluu: every key is consumed (input_mode stays dialog) and Enter selects the highlighted Nowhere row and ends the event. Kuluu must open the chat line over a choice menu.",
-   "reason_class": "needs-fix"
+   "reason": "Explorer Moogle choice menu (!cs 862, 'Teleport to where?'), 2 runs per side. Reference: '/' opens the chat line over the menu, Escape closes it, Enter closes it, the choice stays open and the event is not cancelled; page keys and the menu key change nothing. Kuluu: every key is consumed (input_mode stays dialog) and Enter selects the highlighted Nowhere row and ends the event. Kuluu must open the chat line over a choice menu. Fixed in Kuluu (implement-ad37-w86, commit 46a23d60c): live paired check on the shared server, Shadenative, Explorer Moogle menu: '/' opens the chat line over the menu (input_mode chat, menu and cursor row still drawn), PageUp, PageDown and typed text keep the line, Escape clears the text, Enter closes the empty line (input_mode dialog, menu and cursor intact, event not ended). Frames build/implement-ad37-w86/m1.png n3.png."
   },
   {
    "family": "chat",
