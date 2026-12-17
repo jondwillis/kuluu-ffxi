@@ -805,12 +805,7 @@ fn update_zone_material_lighting(
             let Some(record) = weather.sample_for_area(area, minutes) else {
                 continue;
             };
-            let land = crate::sun_moon::landscape_lighting(
-                &record,
-                zone.sun_dir,
-                zone.moon_dir,
-                sky.moon_altitude > 0.0,
-            );
+            let land = crate::sun_moon::landscape_lighting(&record, zone.sun_dir, zone.moon_dir);
             let mut uniform = global.0.clone();
             uniform.ambient = land.ambient.extend(1.0);
             uniform.dir0_dir = (-land.sun_dir).normalize_or_zero().extend(0.0);

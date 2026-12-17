@@ -112,6 +112,14 @@ pub fn sun_direction(hour: f32) -> Vec3 {
     tilted_sun_direction(hour, 0.0)
 }
 
+/// The direction toward the moon, in Bevy axes.
+///
+/// The reference moon stays in the x/y plane opposite the untilted sun, whatever the phase.
+/// The disc follows the same path.
+pub(crate) fn moon_direction(hour: f32) -> Vec3 {
+    -sun_direction(hour)
+}
+
 /// The direction toward the sun with the sun's circle rotated `tilt_deg` about the world X axis.
 /// In FFXI axes the vector is (sin theta, cos theta cos phi, cos theta sin phi).
 fn tilted_sun_direction(hour: f32, tilt_deg: f32) -> Vec3 {
@@ -480,13 +488,14 @@ pub(crate) struct LandscapeLighting {
 // is replaced by one static diffuse and the moon bytes are a signed direction rather than
 // a color (research/xim EnvironmentSection.kt getLightingParams).
 //
-// The outdoor sun is not gated on the horizon. Zone keyframes keep a sun diffuse for hours
-// after sunset, and the reference keeps lighting faces turned toward the set sun with it.
+// Outdoors, neither body is gated on the horizon and neither slot blends. The reference
+// sets both terrain lights every frame from the sampled record and the raw sun and moon
+// directions, so a set body still lights the faces turned toward it
+// (docs/terrain-light-gating-implement-ad37-w79-20261217.json).
 pub(crate) fn landscape_lighting(
     rec: &ffxi_dat::weather::WeatherRecord,
     sun_dir: Vec3,
     moon_dir: Vec3,
-    moon_up: bool,
 ) -> LandscapeLighting {
     let ambient = Vec3::new(
         rec.ambient_landscape[0],
@@ -523,7 +532,7 @@ pub(crate) fn landscape_lighting(
         sun_k: s_k,
         moon_dir,
         moon_color: m_hue,
-        moon_k: if moon_up { m_k } else { 0.0 },
+        moon_k: m_k,
         ambient,
     }
 }
@@ -1020,10 +1029,7 @@ pub fn sun_moon_system(
         *sun_light_written = Some((sun_rgb_lin, sun_lux, sun_to_dir, indoors));
     }
 
-    let moon_angle = (sky.hour / 24.0) * 2.0 * PI - PI / 2.0 + PI;
-    // The reference moon stays in the x/y plane opposite the sun, whatever the phase; the
-    // disc follows the same path.
-    let moon_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.0);
+    let moon_dir = moon_direction(sky.hour);
 
     let moon_altitude = moon_dir.y.asin();
     sky.moon_altitude = moon_altitude;
@@ -1074,8 +1080,7 @@ pub fn sun_moon_system(
         render_cfg.zone_weather.file_id,
     );
     let scene_light = *render_cfg.scene_light;
-    let moon_up = sky.moon_altitude > 0.0;
-    let zone_land = dat.map(|rec| landscape_lighting(&rec, sun_dir, moon_dir, moon_up));
+    let zone_land = dat.map(|rec| landscape_lighting(&rec, sun_dir, moon_dir));
     let land = zone_land;
     let zone_sun_k = zone_land.map_or(0.0, |z| z.sun_k);
 
@@ -1669,8 +1674,8 @@ mod tests {
             [0.12, 0.08, 0.05, 1.0],
         );
 
-        let zone_lit = landscape_lighting(&zone, sun_dir, moon_dir, true);
-        let area_lit = landscape_lighting(&area, sun_dir, moon_dir, true);
+        let zone_lit = landscape_lighting(&zone, sun_dir, moon_dir);
+        let area_lit = landscape_lighting(&area, sun_dir, moon_dir);
 
         assert!((zone_lit.sun_k - 0.9).abs() < 1e-6);
         assert!((area_lit.sun_k - 0.3).abs() < 1e-6);
@@ -1695,23 +1700,60 @@ mod tests {
         indoor.indoors = true;
         indoor.indoor_light_dir_landscape = [0.0, 1.0, 0.0];
 
-        let lit = landscape_lighting(&indoor, sun_dir, moon_dir, true);
+        let lit = landscape_lighting(&indoor, sun_dir, moon_dir);
         assert_eq!(lit.moon_color, Vec3::ZERO);
         assert_eq!(lit.moon_k, 0.0);
         assert_eq!(lit.sun_dir, ffxi_dir_to_bevy([0.0, 1.0, 0.0]));
         assert!((lit.sun_k - 0.45).abs() < 1e-6);
     }
 
-    /// A set sun keeps its keyframe diffuse, so faces turned toward it stay lit at dusk.
-    /// A moon below the horizon still contributes nothing.
+    /// A set sun or a set moon keeps its keyframe diffuse, so faces turned toward it stay lit.
     #[test]
-    fn landscape_lighting_keeps_the_set_sun_and_gates_the_moon() {
+    fn landscape_lighting_keeps_both_set_bodies_lit() {
         let rec = terrain_rec([0.9, 0.9, 0.9, 1.0], [0.3, 0.3, 0.5, 1.0], [0.2; 4]);
         let set_sun = Vec3::new(1.0, -0.2, 0.0).normalize();
-        let lit = landscape_lighting(&rec, set_sun, -set_sun, false);
+        let lit = landscape_lighting(&rec, set_sun, -set_sun);
         assert!((lit.sun_k - 0.9).abs() < 1e-6);
         assert_eq!(lit.sun_dir, set_sun);
-        assert_eq!(lit.moon_k, 0.0);
+        assert!((lit.moon_k - 0.5).abs() < 1e-6);
+        assert_eq!(lit.moon_dir, -set_sun);
+    }
+
+    // The terrain term the zone shader adds for one face: ambient plus each light's
+    // clamped N.L times its colour.
+    fn terrain_irradiance(lit: &LandscapeLighting, n: Vec3) -> Vec3 {
+        lit.ambient
+            + n.dot(lit.sun_dir).max(0.0) * lit.sun_color * lit.sun_k
+            + n.dot(lit.moon_dir).max(0.0) * lit.moon_color * lit.moon_k
+    }
+
+    /// The sun and moon cross the horizon together at 06:00 and 18:00. With one record on
+    /// both sides, no face may change brightness across the crossing.
+    #[test]
+    fn terrain_light_has_no_step_where_sun_and_moon_cross_the_horizon() {
+        let rec = terrain_rec([1.29, 1.17, 0.76, 1.0], [0.78, 0.77, 0.60, 1.0], [0.43; 4]);
+        let faces = [
+            Vec3::X,
+            Vec3::NEG_X,
+            Vec3::new(1.0, 1.0, 0.3).normalize(),
+            Vec3::new(-1.0, 0.5, -0.2).normalize(),
+        ];
+        for crossing in [6.0_f32, 18.0] {
+            let before = landscape_lighting(
+                &rec,
+                sun_direction(crossing - 0.01),
+                moon_direction(crossing - 0.01),
+            );
+            let after = landscape_lighting(
+                &rec,
+                sun_direction(crossing + 0.01),
+                moon_direction(crossing + 0.01),
+            );
+            for n in faces {
+                let step = terrain_irradiance(&before, n).distance(terrain_irradiance(&after, n));
+                assert!(step < 0.01, "{crossing}:00 face {n}: step {step}");
+            }
+        }
     }
 
     #[test]

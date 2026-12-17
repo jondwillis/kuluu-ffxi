@@ -2058,12 +2058,11 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
-   "status": "different",
-   "bead": "kuluu-next-fk50.15.7",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.8",
+   "evidence": "docs/terrain-light-gating-implement-ad37-w79-20261217.json | local slot 0 (synthetic provider, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 ccaa7dffd1533e73 branch implement-ad37-w79, minimal-ui baseline profile, Surveysixn; reference half survey-131d-w327 z61 frames (pin 4cb22de1, game 30261102_0)",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Kuluu cliff luminance steps at 06:00 and 18:00; the reference cliff changes smoothly at both.",
-   "reason_class": "needs-fix"
+   "reason": "implement-ad37-w79 2026-12-17: Kuluu terrain no longer steps. Dawn 1 s series 05:54-06:07 falls smoothly 49.4 to 48.0; dusk series 17:54-18:07 moves +2.8 percent at 18:00 (39.2 to 40.3), inside the 0.9 tolerance. The reference changes smoothly at both."
   },
   {
    "family": "world-render",
