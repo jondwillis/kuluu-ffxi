@@ -1,0 +1,21 @@
+{
+ "worker": "implement-ad37-w81",
+ "date": "2026-12-17",
+ "bead": "kuluu-next-f6s0.32.1.4",
+ "label": "synthetic lobby provider (not LSB behaviour) on the shared trial relay; fixtures are copies of the two-worlds fixture with login.expansions set per run; Kuluu baseline menu profile, 1280x720, commit 7a3f59bb6; no live reference launched, stored reference frames used",
+ "reference_frames": {
+  "0x0FF7": "artifacts/survey-2xn8-w44 s3-ref-1 (k=2 Treasures of Aht Urhgan dim)",
+  "0x0FFD": "artifacts/survey-2xn8-w44 s5-ref-1 (k=0, 4, 5, 6 dim; version text ver.30261102_0 at the lower right)",
+  "0x07FF": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json S4 (k=10 dim)",
+  "0x0FDF": "docs/lobby-masks-paired-observations-survey-131d-w49-20261205.json S6 (k=4 dim)"
+ },
+ "kuluu": {
+  "0x0FF7": "Eleven banners in order; only Treasures of Aht Urhgan dim.",
+  "0x0FFD": "Rise of the Zilart, A Crystalline Prophecy, A Moogle Kupo d'Etat, A Shantotto Ascension dim; the other seven lit.",
+  "0x07FF": "Only Seekers of Adoulin dim.",
+  "0x0FDF": "Only A Crystalline Prophecy dim.",
+  "all": "Banners are Kuluu-drawn text panels in a right-hand column; version text 'ver.30261102_0' sits under the banners (reference: lower right above the help bar)."
+ },
+ "frames": "build/implement-ad37-w81/shots/t0ff7_kuluu.png, t0ffd_kuluu.png, t07ff_kuluu.png, t0fdf_kuluu.png (not in Git)",
+ "residual": "Banner art is plain text panels, not the reference banner images (remaster-presentation). The six wardrobe icons and Secured icon stay with kuluu-next-f6s0.32.18."
+}
