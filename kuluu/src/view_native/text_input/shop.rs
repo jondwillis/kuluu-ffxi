@@ -1189,6 +1189,59 @@ mod plugin_tests {
         assert!(app.world().resource::<ShopScreenState>().dismissed);
     }
 
+    /// Walking out of the vendor's reach closes the window with no chat line.
+    #[test]
+    fn walking_out_of_reach_closes_the_shop_silently() {
+        let (mut app, mut rx) = app(true);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.shop.as_mut().unwrap().vendor_id = 7;
+            scene.snapshot.entities.push(kuluu_snapshot::Entity {
+                id: 7,
+                act_index: 54,
+                kind: kuluu_snapshot::EntityKind::Npc,
+                name: None,
+                pos: kuluu_snapshot::Vec3::default(),
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                animation: 0,
+                animationsub: 0,
+                mount: None,
+                status: 0,
+                char_flags: Default::default(),
+                monstrosity: false,
+                name_vis: None,
+            });
+        }
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = VENDOR_RANGE_YALMS + 1.0;
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+        let scene = app.world().resource::<SceneState>();
+        assert!(scene.snapshot.chat.is_empty());
+        assert!(scene.local_toasts.is_empty());
+    }
+
     #[test]
     fn logout_releases_the_mode_and_the_dismissal_latch() {
         let (mut app, _rx) = app(true);
