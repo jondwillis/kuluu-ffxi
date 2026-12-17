@@ -681,13 +681,29 @@ impl Plugin for SocialStatusPlugin {
 /// requests and lines are observed (docs/slash-command-november-followup-observations.json
 /// `player_search`, docs/search-filter-region-observations-20261201.json);
 /// other filters are not, so a line with them names the gap.
-pub(crate) const SEARCH_COMMANDS: &[Command] = &[Command {
-    names: &["search"],
-    set: CommandSet::Retail,
-    usage: "[all | job] [level[-level]]",
-    summary: "search for players in this area, with a job or levels, or with all in every area",
-    handler: parse_search,
-}];
+pub(crate) const SEARCH_COMMANDS: &[Command] = &[
+    Command {
+        names: &["search"],
+        set: CommandSet::Retail,
+        usage: "[all | job] [level[-level]]",
+        summary: "search for players in this area, with a job or levels, or with all in every area",
+        handler: parse_search,
+    },
+    Command {
+        names: &["mutelist"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Mute List",
+        handler: empty_list_search,
+    },
+    Command {
+        names: &["recruitlist"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Recruit List",
+        handler: empty_list_search,
+    },
+];
 
 /// The observed words: nothing, `all`, a job, a level or range, or a job
 /// then a level or range. A job is a three-letter code for ids 1 to 22.
@@ -747,8 +763,43 @@ fn parse_search(c: &SlashCtx) -> SlashOutcome {
         filter,
         zone: None,
         name: None,
+        empty_list: false,
     })
 }
+
+/// `/mutelist` and `/recruitlist` open Search Results with the World count
+/// line. Every observed fixture answers zero people, so the window opens
+/// empty and no query leaves (docs/slash-command-november-retrial-observations.json).
+fn empty_list_search(c: &SlashCtx) -> SlashOutcome {
+    use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
+    if !c.rest.trim().is_empty() {
+        return unsupported(c);
+    }
+    SlashOutcome::PlayerSearch(PlayerSearchSubmit {
+        scope: kuluu_snapshot::PlayerSearchScope::World,
+        origin: SearchOrigin::Command,
+        filter: SearchFilter::default(),
+        zone: None,
+        name: None,
+        empty_list: true,
+    })
+}
+
+/// `/friendlist`, registered by `FriendListMenuPlugin`. The Blacklist
+/// window and every list change are not yet implemented.
+pub(crate) const FRIEND_LIST_COMMANDS: &[Command] = &[Command {
+    names: &["friendlist"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open the Friend List",
+    handler: |c| {
+        if c.rest.trim().is_empty() {
+            SlashOutcome::OpenFriendList
+        } else {
+            unsupported(c)
+        }
+    },
+}];
 
 /// Owns the player search words: registers [`SEARCH_COMMANDS`] with the
 /// shared dispatcher, which writes one `PlayerSearchSubmit` for each. The
@@ -1524,6 +1575,9 @@ pub enum SlashOutcome {
     /// A storage container command; the storage window's owner answers it.
     OpenStorage(StorageCommandIssued),
 
+    /// `/friendlist`: the Friend List window, opened from the world.
+    OpenFriendList,
+
     /// A player search command; the player search owner sends it.
     PlayerSearch(crate::view_native::text_input::PlayerSearchSubmit),
 
@@ -1748,6 +1802,9 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .unwrap();
     registry.register("Item actions", item::COMMANDS).unwrap();
     registry.register("Search", SEARCH_COMMANDS).unwrap();
+    registry
+        .register("Friend List", FRIEND_LIST_COMMANDS)
+        .unwrap();
     registry
         .register("Status & Menus", STATUS_MENU_COMMANDS)
         .unwrap();
@@ -2682,6 +2739,9 @@ pub(crate) mod tests {
             (&["lastsynth"], 0x0213),
             (&["servmes", "smes"], 0x0214),
             (&["targetpc"], 0x0215),
+            (&["friendlist", "flist"], 0x0216),
+            (&["mutelist", "mlist"], 0x0217),
+            (&["recruitlist", "rlist"], 0x0218),
             // The numbers of the rows below only keep the groups apart.
             (&["ninjutsu", "nin"], 0x0201),
             (&["song", "so"], 0x0202),
@@ -3812,6 +3872,7 @@ pub(crate) mod tests {
                 filter: SearchFilter::default(),
                 zone: None,
                 name: None,
+                empty_list: false,
             };
             assert!(
                 matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
@@ -3841,6 +3902,42 @@ pub(crate) mod tests {
             parse_with_registry("/sea", &without),
             SlashOutcome::PlayerSearch(_)
         ));
+    }
+
+    /// `/mutelist` and `/recruitlist` open an empty World result; the Friend
+    /// List opens from the world; a word with an argument stays unsupported.
+    #[test]
+    fn social_list_commands_open_their_views() {
+        use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
+        let mut app = App::new();
+        app.add_plugins(SearchCommandsPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for line in ["/mutelist", "/mlist", "/recruitlist", "/rlist"] {
+            let want = PlayerSearchSubmit {
+                scope: kuluu_snapshot::PlayerSearchScope::World,
+                origin: SearchOrigin::Command,
+                filter: SearchFilter::default(),
+                zone: None,
+                name: None,
+                empty_list: true,
+            };
+            let out = parse_with_registry(line, registry);
+            assert!(
+                matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),
+                "{line}: {out:?}"
+            );
+        }
+        assert!(!matches!(
+            parse_with_registry("/mutelist add Someone", registry),
+            SlashOutcome::PlayerSearch(_)
+        ));
+        let all = all_plugin_commands();
+        for line in ["/friendlist", "/flist"] {
+            assert!(matches!(
+                parse_with_registry(line, &all),
+                SlashOutcome::OpenFriendList
+            ));
+        }
     }
 
     #[test]
@@ -3894,6 +3991,7 @@ pub(crate) mod tests {
                 filter: SearchFilter { job, levels },
                 zone: None,
                 name: None,
+                empty_list: false,
             };
             assert!(
                 matches!(&out, SlashOutcome::PlayerSearch(submit) if *submit == want),

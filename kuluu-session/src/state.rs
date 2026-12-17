@@ -4605,6 +4605,15 @@ pub enum AgentCommand {
     /// Ask the search server for the players in `scope`. The session reads
     /// the current zone when the request leaves. `revision` is the caller's
     /// id for this query and comes back with its answer.
+    /// A list view that sends no query, such as the Mute List and Recruit
+    /// List: the session answers at once with an empty result for `scope`.
+    /// The reference sends a filtered query whose answer is empty in every
+    /// observed fixture; its filter bytes are not recorded.
+    PlayerSearchEmptyList {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+
     PlayerSearch {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,

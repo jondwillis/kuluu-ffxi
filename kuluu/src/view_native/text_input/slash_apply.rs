@@ -372,6 +372,7 @@ fn apply_core_outcome(
         }
         SlashOutcome::OpenProviderDirect { .. }
         | SlashOutcome::OpenMap
+        | SlashOutcome::OpenFriendList
         | SlashOutcome::OpenKeyItems => {}
         SlashOutcome::OpenSubTarget { .. } | SlashOutcome::HoldForSubTarget { .. } => {
             // The caller's mode override opens the sub-target cursor; there is

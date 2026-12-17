@@ -514,6 +514,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
+            | AgentCommand::PlayerSearchEmptyList { .. }
             | AgentCommand::SetUnityChat { .. }
             | AgentCommand::LinkRequestCancel { .. } => self.social_command(cmd).await,
             AgentCommand::CancelBuff { .. }

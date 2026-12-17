@@ -222,6 +222,17 @@ impl Keepalive<'_> {
                     request,
                 );
             }
+            AgentCommand::PlayerSearchEmptyList { revision, scope } => {
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchRequested { revision, scope });
+                let _ = self.event_tx.send(AgentEvent::PlayerSearchResults {
+                    revision,
+                    scope,
+                    total: 0,
+                    players: Vec::new(),
+                });
+            }
             AgentCommand::PlayerSearch {
                 revision,
                 scope,

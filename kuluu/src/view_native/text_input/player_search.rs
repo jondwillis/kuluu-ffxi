@@ -38,6 +38,9 @@ pub struct PlayerSearchSubmit {
     pub zone: Option<u16>,
     /// A player name condition of a World search: the Link menu's Search row.
     pub name: Option<String>,
+    /// A list view with no query of its own: the Mute List and Recruit
+    /// List. The window opens at once with an empty World result.
+    pub empty_list: bool,
 }
 
 /// The job and level conditions of one Current Area search.
@@ -155,6 +158,7 @@ fn player_search_input_system(
                         filter: SearchFilter::default(),
                         zone,
                         name: None,
+                        empty_list: false,
                     });
                 }
                 KeyOutcome::CloseToWorld => {
@@ -331,13 +335,20 @@ fn submit_player_search(
             _ => submit.zone.into_iter().collect(),
         };
         let revision = queries.last_revision + 1;
-        let command = AgentCommand::PlayerSearch {
-            revision,
-            scope: submit.scope,
-            job: submit.filter.job,
-            levels: submit.filter.levels,
-            zones,
-            name: submit.name.clone(),
+        let command = if submit.empty_list {
+            AgentCommand::PlayerSearchEmptyList {
+                revision,
+                scope: submit.scope,
+            }
+        } else {
+            AgentCommand::PlayerSearch {
+                revision,
+                scope: submit.scope,
+                job: submit.filter.job,
+                levels: submit.filter.levels,
+                zones,
+                name: submit.name.clone(),
+            }
         };
         if !cmd_tx
             .as_ref()

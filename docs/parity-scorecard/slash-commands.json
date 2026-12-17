@@ -402,11 +402,10 @@
   {
    "family": "slash-commands",
    "scenario": "/friendlist with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the in-game Friend List window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
@@ -422,11 +421,10 @@
   {
    "family": "slash-commands",
    "scenario": "/mutelist with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
@@ -620,11 +618,10 @@
   {
    "family": "slash-commands",
    "scenario": "/recruitlist with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
@@ -1727,11 +1724,10 @@
   {
    "family": "slash-commands",
    "scenario": "/flist with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens the in-game Friend List without a new chat line. Kuluu opens no window and reports /friendlist as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
@@ -1892,11 +1888,10 @@
   {
    "family": "slash-commands",
    "scenario": "/mlist with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
@@ -1953,11 +1948,10 @@
   {
    "family": "slash-commands",
    "scenario": "/rlist with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; Kuluu build 30261102_0 live check by implement-ad37-w53 on Surveynat: Friend List window, and Search Results with 'Search result: 0 people found in all known areas.'; no reference launched",
+   "reason": "Kuluu opens the same window and prints the same line as the recorded reference; the mute and recruit views open empty with no query sent.",
    "identity": "november"
   },
   {
