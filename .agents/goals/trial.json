@@ -5,7 +5,10 @@
   "end": "2026-12-15",
   "baseline": {
     "window": "2026-12-05..2026-12-09",
-    "hosts": ["macbook", "mini"],
+    "hosts": [
+      "macbook",
+      "mini"
+    ],
     "fixed_rows_per_day": 45.2,
     "regressed_rows_per_day": 2.2,
     "tokens_per_fixed_row": 5223227,
@@ -26,51 +29,187 @@
     }
   },
   "changes": [
-    {"date": "2026-12-12", "change": "Builds run at nice 10 on every core; quiet holds for timing captures; keep-warm Cargo profiles"},
-    {"date": "2026-12-12", "change": "Sessions and workers record friction with scripts/friction.py; flow_report flags it; flow-review files it as workflow Beads"},
-    {"date": "2026-12-12", "change": "A stopped worker's clients are reaped by a SubagentStop hook (Claude Code) and by the scripts/goal lease loop (all harnesses)"},
-    {"date": "2026-12-12", "change": "Workers dispatch as the kuluu-worker agent type, which carries the standing worker rules; briefs carry only per-dispatch facts"},
-    {"date": "2026-12-12", "change": "flow_report measures worker outcomes per capability bucket and times one bd read per update"},
-    {"date": "2026-12-12", "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"},
-    {"date": "2026-12-12", "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"},
-    {"date": "2026-12-12", "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"},
-    {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"},
-    {"date": "2026-12-12", "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"},
-    {"date": "2026-12-12", "change": "Shared artifact index locks by exclusive create, not flock (SMB leaked a lock and failed 138 archives with EIO); archive replaces unindexed leftovers and drops dead worker sockets"},
-    {"date": "2026-12-12", "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"},
-    {"date": "2026-12-12", "change": "Worktrees resolve shared defaults (certificate, game, credentials, reference build, Beads port) from the main checkout; scripts/goal checks and links them at start"},
-    {"date": "2026-12-12", "change": "kache limit 64 GiB (was 20 GiB, below the 41.6 GiB working set); the daemon restarts on its new limit when idle; cargo.py logs cache hit rate and flags cold builds"},
-    {"date": "2026-12-12", "change": "Trial timing writes to the main checkout from any worktree; pair_drive times single-verb calls; flow_report prints 'unmeasured' instead of a share with no denominator"},
-    {"date": "2026-12-12", "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"},
-    {"date": "2026-12-13", "change": "The hourly worktree prune archives ignored files to build/worktree-archive and removes the worktree; no user approval step"},
-    {"date": "2026-12-12", "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"},
-    {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"},
-    {"date": "2026-12-13", "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"},
-    {"date": "2026-12-13", "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"},
-    {"date": "2026-12-13", "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"},
-    {"date": "2026-12-13", "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"},
-    {"date": "2026-12-13", "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"},
-    {"date": "2026-12-14", "change": "the batch test covers only the crates the batch changed (changed_crates.py), with one workspace test at wrap-up; the worker shell hook links .beads in agent worktrees; workers get rules for the Claude Code isolation check, test with --lib, and end clients with stop_client.py; a Bead stops after two dispatches without a verified fix; merged worktrees are pruned after 2 h, not 6 h"},
-    {"date": "2026-12-14", "change": "stop_client.py takes the PID from the client's port and refuses a PID that does not own the port (workers had stopped other workers' clients with a ps search); the worker start step uses git merge --ff-only, not reset --hard; the worker isolation rules name heredocs, cd prefixes and compound Git lines"},
-    {"date": "2026-12-14", "change": "the batch test runs only the unit tests (--lib) of the changed crates; integration tests run at wrap-up and on hub CI"},
-    {"date": "2026-12-14", "change": "local server guard counts one VM core per map server (was half); the reaper also removes stacks whose staging root is gone; stack starts and stops are logged to build/flow/server-times.jsonl"},
-    {"date": "2026-12-14", "change": "Claude Code workers spawn without isolation and make their own worktree with scripts/worker_worktree.py; hooks deny isolation: worktree and a worker Git change or edit in the main checkout"},
-    {"date": "2026-12-14", "change": "a Cargo build renews the leases of its actor every 5 minutes while it is queued or running"},
-    {"date": "2026-12-14", "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"},
-    {"date": "2026-12-14", "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"},
-    {"date": "2026-12-14", "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"},
-    {"date": "2026-12-14", "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"},
-    {"date": "2026-12-14", "change": "no full test --workspace pass during a run: a batch that changes a wide crate or a manifest tests --workspace --lib; the full pass runs at wrap-up and on hub CI, which is green again"},
-    {"date": "2026-12-15", "change": "workers run Clippy --all-targets on each changed crate before a commit (test-only lints had failed the batch gate five times in a day); artifact_store.py publish refuses a directory that holds a login file; cargo.py makes a relative FFXI_DAT_PATH absolute; run-reference.py takes --fps-divisor 3, 4 or 6 for static checks (default unchanged)"},
-    {"date": "2026-12-15", "change": "the worktree prune no longer treats a coordinator's live lease as a hold on its workers' worktrees (the name was matched as a substring, so nothing was pruned while a session ran; 35 worktrees and 36 GiB were freed on the MacBook)"},
-    {"date": "2026-12-15", "change": "shared-first servers: only time, weather, restart, overlay, inject, wider db edits and empty-zone trials take a local stack; zone work takes a zone:<id> lease on the shared server and goes local when it is held, never waits; local acquire needs --why; a stack with no logged-in client for 20 min is released by the goal loop and by the next acquire; flow_report --summary gains a servers line (stack-hours, idle hours, causes, share of actors on shared or local); friction kind contamination. Before: 89% of client-launching workers took a local stack, mean 1.7 stacks on the MacBook"},
-    {"date": "2026-12-15", "change": "both launchers default to 15 FPS (run-client.py cap 15, run-reference.py divisor 4); --timing selects the baseline 30 FPS and --fps-cap 60 or --fps-divisor 1 goes above it; burst_capture, capture_keydrive --burst, cast_capture and motion_trace refuse a client launched below the rate they need. Measured: Kuluu 38% of a core at 15 FPS against 89% at 30, reference 14-21% against 41%. local acquire takes --zones (3 zones idle at 3% of a core against 83% for all 300)"},
-    {"date": "2026-12-15", "change": "local acquire takes --lazy (opt-in): zones load at first entry, idle 1% of a core and 0.2 GiB against 83% and 2.7 GiB; ships and transports do not run in that mode. The shared trial server is unchanged"},
-    {"date": "2026-12-15", "change": "local stacks are lazy by default; --full, --why weather and --why transport (new cause) start every zone; the start record carries zones (lazy, full, subset) and the servers line counts them; friction kind lazy-server marks a trial that a lazy stack could not run; the CPU guard budgets 0.1 cores for a lazy map server. The shared trial server stays full; flip it when lazy holds show no lazy-server notes"},
-    {"date": "2026-12-15", "change": "host_capacity.py client budget set from a measurement at 15 and 30 FPS: Kuluu 0.8 cores and 2300 MB, reference 0.3 cores and 300 MB (before: 1.3 and 600, 0.25 and 300). A pair counts as 1.1 cores, so more pairs fit by CPU; memory now limits the count on a 16 GB host"},
-    {"date": "2026-12-16", "change": "hub_push scan publishes a binary font under kuluu-render/assets/fonts/ when SOURCES.md lists its SHA-256 (user decision for kuluu-next-f6s0.18.45); every other binary is still refused"}
+    {
+      "date": "2026-12-12",
+      "change": "Builds run at nice 10 on every core; quiet holds for timing captures; keep-warm Cargo profiles"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Sessions and workers record friction with scripts/friction.py; flow_report flags it; flow-review files it as workflow Beads"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "A stopped worker's clients are reaped by a SubagentStop hook (Claude Code) and by the scripts/goal lease loop (all harnesses)"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Workers dispatch as the kuluu-worker agent type, which carries the standing worker rules; briefs carry only per-dispatch facts"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "flow_report measures worker outcomes per capability bucket and times one bd read per update"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Shared artifact index locks by exclusive create, not flock (SMB leaked a lock and failed 138 archives with EIO); archive replaces unindexed leftovers and drops dead worker sockets"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Worktrees resolve shared defaults (certificate, game, credentials, reference build, Beads port) from the main checkout; scripts/goal checks and links them at start"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "kache limit 64 GiB (was 20 GiB, below the 41.6 GiB working set); the daemon restarts on its new limit when idle; cargo.py logs cache hit rate and flags cold builds"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Trial timing writes to the main checkout from any worktree; pair_drive times single-verb calls; flow_report prints 'unmeasured' instead of a share with no denominator"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "The hourly worktree prune archives ignored files to build/worktree-archive and removes the worktree; no user approval step"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"
+    },
+    {
+      "date": "2026-12-12",
+      "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"
+    },
+    {
+      "date": "2026-12-13",
+      "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "the batch test covers only the crates the batch changed (changed_crates.py), with one workspace test at wrap-up; the worker shell hook links .beads in agent worktrees; workers get rules for the Claude Code isolation check, test with --lib, and end clients with stop_client.py; a Bead stops after two dispatches without a verified fix; merged worktrees are pruned after 2 h, not 6 h"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "stop_client.py takes the PID from the client's port and refuses a PID that does not own the port (workers had stopped other workers' clients with a ps search); the worker start step uses git merge --ff-only, not reset --hard; the worker isolation rules name heredocs, cd prefixes and compound Git lines"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "the batch test runs only the unit tests (--lib) of the changed crates; integration tests run at wrap-up and on hub CI"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "local server guard counts one VM core per map server (was half); the reaper also removes stacks whose staging root is gone; stack starts and stops are logged to build/flow/server-times.jsonl"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "Claude Code workers spawn without isolation and make their own worktree with scripts/worker_worktree.py; hooks deny isolation: worktree and a worker Git change or edit in the main checkout"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "a Cargo build renews the leases of its actor every 5 minutes while it is queued or running"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"
+    },
+    {
+      "date": "2026-12-14",
+      "change": "no full test --workspace pass during a run: a batch that changes a wide crate or a manifest tests --workspace --lib; the full pass runs at wrap-up and on hub CI, which is green again"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "workers run Clippy --all-targets on each changed crate before a commit (test-only lints had failed the batch gate five times in a day); artifact_store.py publish refuses a directory that holds a login file; cargo.py makes a relative FFXI_DAT_PATH absolute; run-reference.py takes --fps-divisor 3, 4 or 6 for static checks (default unchanged)"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "the worktree prune no longer treats a coordinator's live lease as a hold on its workers' worktrees (the name was matched as a substring, so nothing was pruned while a session ran; 35 worktrees and 36 GiB were freed on the MacBook)"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "shared-first servers: only time, weather, restart, overlay, inject, wider db edits and empty-zone trials take a local stack; zone work takes a zone:<id> lease on the shared server and goes local when it is held, never waits; local acquire needs --why; a stack with no logged-in client for 20 min is released by the goal loop and by the next acquire; flow_report --summary gains a servers line (stack-hours, idle hours, causes, share of actors on shared or local); friction kind contamination. Before: 89% of client-launching workers took a local stack, mean 1.7 stacks on the MacBook"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "both launchers default to 15 FPS (run-client.py cap 15, run-reference.py divisor 4); --timing selects the baseline 30 FPS and --fps-cap 60 or --fps-divisor 1 goes above it; burst_capture, capture_keydrive --burst, cast_capture and motion_trace refuse a client launched below the rate they need. Measured: Kuluu 38% of a core at 15 FPS against 89% at 30, reference 14-21% against 41%. local acquire takes --zones (3 zones idle at 3% of a core against 83% for all 300)"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "local acquire takes --lazy (opt-in): zones load at first entry, idle 1% of a core and 0.2 GiB against 83% and 2.7 GiB; ships and transports do not run in that mode. The shared trial server is unchanged"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "local stacks are lazy by default; --full, --why weather and --why transport (new cause) start every zone; the start record carries zones (lazy, full, subset) and the servers line counts them; friction kind lazy-server marks a trial that a lazy stack could not run; the CPU guard budgets 0.1 cores for a lazy map server. The shared trial server stays full; flip it when lazy holds show no lazy-server notes"
+    },
+    {
+      "date": "2026-12-15",
+      "change": "host_capacity.py client budget set from a measurement at 15 and 30 FPS: Kuluu 0.8 cores and 2300 MB, reference 0.3 cores and 300 MB (before: 1.3 and 600, 0.25 and 300). A pair counts as 1.1 cores, so more pairs fit by CPU; memory now limits the count on a 16 GB host"
+    },
+    {
+      "date": "2026-12-16",
+      "change": "hub_push scan publishes a binary font under kuluu-render/assets/fonts/ when SOURCES.md lists its SHA-256 (user decision for kuluu-next-f6s0.18.45); every other binary is still refused"
+    },
+    {
+      "date": "2026-12-17",
+      "change": "kuluu-worker hand-back also stops headless partner clients and confirms none of its clients remain in host_capacity.running_clients(); six leftover clients had held this host at 0 paired slots for hours"
+    }
   ],
-  "verdict": {"decision": "keep", "date": "2026-12-15"},
+  "verdict": {
+    "decision": "keep",
+    "date": "2026-12-15"
+  },
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
   "verdict_format": "{\"decision\": \"keep\" or \"revert\", \"date\": \"YYYY-MM-DD\", \"rules\": optional replacement for rules; copy on_revert.rules to revert}"
 }

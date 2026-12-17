@@ -81,6 +81,8 @@ Hand-back:
 - Clean up: end each client with `python3 scripts/stop_client.py --key-drive <port>` (reference: `--reference-port <port>`).
   The port finds your PID. Never take a PID from `ps` or `pgrep`: that search returns other workers' clients. Never use `pkill -f`.
   It asks the client to exit, waits 20 s, then ends that PID. Do not wait on `/shutdown` yourself.
+  This includes headless partner clients. Record each client's port or PID at launch.
+  Then confirm that no client of your binary path remains in `host_capacity.running_clients()`. Leftover clients hold host capacity for every session.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
 - Before a fix, confirm in one Kuluu launch that the row still differs. If it matches, score it and hand back.
