@@ -1,0 +1,169 @@
+//! Title expansion banners and version text: eleven Kuluu-drawn panels in
+//! the reference order, each lit or dim from the account expansion mask.
+
+use bevy::prelude::*;
+use kuluu_render::hud::style::{space, text_size, theme};
+
+use super::super::text::label;
+use crate::view_native::launcher_ui::client_era_check::ClientEraStatus;
+use crate::view_native::launcher_ui::OpenedLobby;
+
+/// One title banner: its text and the expansion mask bit it represents.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Banner {
+    pub name: &'static str,
+    pub bit: u32,
+}
+
+/// The eleven banners in the reference order. Banner k stands for
+/// expansion bit k+1.
+pub(super) const BANNERS: [Banner; 11] = [
+    Banner {
+        name: "Rise of the Zilart",
+        bit: 1 << 1,
+    },
+    Banner {
+        name: "Chains of Promathia",
+        bit: 1 << 2,
+    },
+    Banner {
+        name: "Treasures of Aht Urhgan",
+        bit: 1 << 3,
+    },
+    Banner {
+        name: "Wings of the Goddess",
+        bit: 1 << 4,
+    },
+    Banner {
+        name: "A Crystalline Prophecy",
+        bit: 1 << 5,
+    },
+    Banner {
+        name: "A Moogle Kupo d'Etat",
+        bit: 1 << 6,
+    },
+    Banner {
+        name: "A Shantotto Ascension",
+        bit: 1 << 7,
+    },
+    Banner {
+        name: "Vision of Abyssea",
+        bit: 1 << 8,
+    },
+    Banner {
+        name: "Scars of Abyssea",
+        bit: 1 << 9,
+    },
+    Banner {
+        name: "Heroes of Abyssea",
+        bit: 1 << 10,
+    },
+    Banner {
+        name: "Seekers of Adoulin",
+        bit: 1 << 11,
+    },
+];
+
+/// The Rise of the Zilart bit, which the banners k=4..6 also need.
+const ZILART_BIT: u32 = 1 << 1;
+
+/// Whether banner `k` is lit: the registered mask `registered` and the
+/// installed mask `installed` both have its bit. Banners k=4..6 also need
+/// the Rise of the Zilart bit in both. A banner that is not lit is drawn dim.
+pub(super) fn banner_lit(k: usize, registered: u32, installed: u32) -> bool {
+    let needs = if (4..=6).contains(&k) {
+        BANNERS[k].bit | ZILART_BIT
+    } else {
+        BANNERS[k].bit
+    };
+    registered & needs == needs && installed & needs == needs
+}
+
+/// The version line from an install patch stamp; `None` when unknown.
+pub(super) fn version_text(stamp: &str) -> Option<String> {
+    (stamp != "unknown" && !stamp.is_empty()).then(|| format!("ver.{stamp}"))
+}
+
+/// A banner panel.
+#[derive(Component)]
+pub(super) struct TitleBanner;
+
+const DIM_TEXT_ALPHA: f32 = 0.45;
+const DIM_EDGE_ALPHA: f32 = 0.25;
+
+/// Spawns the banner column at the right edge of the title screen.
+pub(super) fn spawn_banners(
+    root: &mut ChildSpawnerCommands,
+    opened: &OpenedLobby,
+    era: &ClientEraStatus,
+) {
+    let registered = opened
+        .0
+        .lock()
+        .ok()
+        .and_then(|slot| slot.handle.as_ref().map(|h| h.key().excode_server))
+        .unwrap_or(0);
+    let installed = u32::from(kuluu_session::lobby_client::client_excode_client());
+    root.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            right: space::MARGIN.val(),
+            top: space::MARGIN.val(),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            row_gap: space::GUTTER.times(2.0).val(),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ))
+    .with_children(|column| {
+        for (k, banner) in BANNERS.iter().enumerate() {
+            let lit = banner_lit(k, registered, installed);
+            column
+                .spawn((
+                    TitleBanner,
+                    Node {
+                        width: space::PANEL_WIDTH.times(1.5).val(),
+                        justify_content: JustifyContent::Center,
+                        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.times(2.0).val()),
+                        border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
+                        border_radius: BorderRadius::all(space::MARGIN.val()),
+                        ..default()
+                    },
+                    BackgroundColor(if lit {
+                        theme::FRAME_BG
+                    } else {
+                        theme::FRAME_BG.with_alpha(0.35)
+                    }),
+                    BorderColor::all(if lit {
+                        theme::FRAME_EDGE
+                    } else {
+                        theme::FRAME_EDGE.with_alpha(DIM_EDGE_ALPHA)
+                    }),
+                    Pickable::IGNORE,
+                ))
+                .with_children(|panel| {
+                    panel.spawn((
+                        label(banner.name),
+                        TextColor(if lit {
+                            theme::TEXT
+                        } else {
+                            theme::MUTED.with_alpha(DIM_TEXT_ALPHA)
+                        }),
+                        Pickable::IGNORE,
+                    ));
+                });
+        }
+        if let Some(text) = version_text(era.install_stamp()) {
+            column.spawn((
+                label(text),
+                TextFont {
+                    font_size: text_size::SMALL.into(),
+                    ..default()
+                },
+                TextColor(theme::MUTED),
+                Pickable::IGNORE,
+            ));
+        }
+    });
+}

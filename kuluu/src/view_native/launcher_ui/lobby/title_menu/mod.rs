@@ -1,3 +1,4 @@
+mod banners;
 mod input;
 mod model;
 mod plugin;
