@@ -93,6 +93,14 @@ class StopClient(unittest.TestCase):
             self.assertEqual(stop_client.main(["--key-drive", "9538"], listener=lambda port: None), 0)
         self.assertIn("no listener", output.getvalue())
 
+    def test_a_kept_copy_of_the_binary_is_a_kuluu_client(self):
+        import host_capacity
+        launch = "--server 127.0.0.1 --auth-port 1 --data-port 2 --view-port 3 --search-port 4 play"
+        for exe in ("build/w/kuluu", "/x/build/w/kuluu-3fa9c1d", "/x/build/w/kuluu-bin", "target/debug/kuluu"):
+            self.assertTrue(host_capacity.KULUU_ARGS.search(f"{exe} {launch}"), exe)
+        for args in ("/x/build/w/kuluu-3fa9c1d.log", "vim kuluu-bin", "/x/notkuluu play", "/x/kuluu_tool play"):
+            self.assertFalse(host_capacity.KULUU_ARGS.search(args), args)
+
 
 if __name__ == "__main__":
     unittest.main()

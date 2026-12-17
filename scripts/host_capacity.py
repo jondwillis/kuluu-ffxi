@@ -89,7 +89,8 @@ LONG_WINDOW_S = 60.0
 MIN_LONG_S = 20.0
 HISTORY_S = 180.0
 CPU_HISTORY = "cpu-ticks.history"  # not *.json: registered_clients reads those as launch records
-KULUU_ARGS = re.compile(r"(^|/)kuluu(\s|$).*\splay(\s|$)")
+# A kept copy may carry a suffix (kuluu-bin, kuluu-<sha>); the runners always launch it with the `play` subcommand.
+KULUU_ARGS = re.compile(r"(^|/)kuluu(-[\w.]+)?(\s|$).*\splay(\s|$)")
 REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
 REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
