@@ -586,7 +586,16 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
         StateQuery::EventState => event_state::response(None, None),
-        StateQuery::ChatLog { since, limit } => chat_log::response(None, None, since, limit),
+        StateQuery::ChatLog { since, limit } => chat_log::response(
+            None,
+            None,
+            chat_log::Toasts {
+                lines: &[],
+                pushed: 0,
+            },
+            since,
+            limit,
+        ),
         StateQuery::Config => config::response(None),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);

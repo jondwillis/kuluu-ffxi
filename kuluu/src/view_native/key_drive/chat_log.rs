@@ -33,9 +33,47 @@ fn log_mode(line: &ChatLine) -> Option<u16> {
     }
 }
 
+/// The renderer-local toasts the chat panel interleaves with the session lines.
+#[derive(Clone, Copy)]
+pub(super) struct Toasts<'a> {
+    pub lines: &'a [ChatLine],
+    pub pushed: u64,
+}
+
+/// Session lines and toasts in panel order, each with its seq and hidden flag.
+///
+/// The order is the one `rendered_chat` draws. A toast takes the next seq after the line before it.
+/// Dropped toasts keep their seq numbers retired, so a seq never names two lines.
+fn merged<'a>(
+    snapshot: &'a SceneSnapshot,
+    hidden: Option<&std::collections::BTreeSet<u64>>,
+    toasts: Toasts<'a>,
+) -> Vec<(u64, &'a ChatLine, bool)> {
+    let base = snapshot.chat_base_seq + toasts.pushed.saturating_sub(toasts.lines.len() as u64);
+    let session = &snapshot.chat;
+    let (mut i, mut j) = (0usize, 0usize);
+    let mut out = Vec::with_capacity(session.len() + toasts.lines.len());
+    while i < session.len() || j < toasts.lines.len() {
+        let take_session = j >= toasts.lines.len()
+            || (i < session.len()
+                && snapshot.chat_base_seq + (i as u64) < toasts.lines[j].local_seq);
+        let seq = base + out.len() as u64;
+        if take_session {
+            let hide = hidden.is_some_and(|set| set.contains(&(snapshot.chat_base_seq + i as u64)));
+            out.push((seq, &session[i], hide));
+            i += 1;
+        } else {
+            out.push((seq, &toasts.lines[j], false));
+            j += 1;
+        }
+    }
+    out
+}
+
 pub(super) fn response(
     snapshot: Option<&SceneSnapshot>,
     hidden: Option<&std::collections::BTreeSet<u64>>,
+    toasts: Toasts<'_>,
     since: u64,
     limit: usize,
 ) -> serde_json::Value {
@@ -44,23 +82,19 @@ pub(super) fn response(
             "query": "chat_log", "status": "scene_unavailable", "last": null, "lines": [],
         });
     };
-    let base = snapshot.chat_base_seq;
-    let numbered: Vec<(u64, &ChatLine)> = snapshot
-        .chat
-        .iter()
-        .enumerate()
-        .map(|(i, line)| (base + i as u64, line))
-        .filter(|(seq, _)| *seq >= since)
+    let all = merged(snapshot, hidden, toasts);
+    let last = all.last().map(|(seq, _, _)| *seq);
+    let numbered: Vec<_> = all
+        .into_iter()
+        .filter(|(seq, _, _)| *seq >= since)
         .collect();
     let skip = numbered.len().saturating_sub(limit.min(MAX_LIMIT));
     let lines: Vec<_> = numbered[skip..]
         .iter()
-        .map(|(seq, line)| {
-            let hidden = hidden.is_some_and(|set| set.contains(seq));
+        .map(|(seq, line, hidden)| {
             serde_json::json!({"seq": seq, "mode": log_mode(line), "text": line.text, "hidden": hidden})
         })
         .collect();
-    let last = (!snapshot.chat.is_empty()).then(|| base + snapshot.chat.len() as u64 - 1);
     serde_json::json!({"query": "chat_log", "status": "ok", "last": last, "lines": lines})
 }
 
@@ -68,6 +102,11 @@ pub(super) fn response(
 mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
+
+    const NO_TOASTS: Toasts<'static> = Toasts {
+        lines: &[],
+        pushed: 0,
+    };
 
     fn line(channel: ChatChannel, text: &str) -> ChatLine {
         ChatLine {
@@ -119,14 +158,14 @@ mod tests {
 
     #[test]
     fn missing_scene_is_reported() {
-        let reading = response(None, None, 0, 50);
+        let reading = response(None, None, NO_TOASTS, 0, 50);
         assert_eq!(reading["status"], "scene_unavailable");
         assert!(reading["lines"].as_array().unwrap().is_empty());
     }
 
     #[test]
     fn lines_carry_seq_and_retail_mode() {
-        let reading = response(Some(&snapshot()), None, 0, 50);
+        let reading = response(Some(&snapshot()), None, NO_TOASTS, 0, 50);
         assert_eq!(reading["status"], "ok");
         assert_eq!(reading["last"], 14);
         let lines = reading["lines"].as_array().unwrap();
@@ -144,7 +183,7 @@ mod tests {
     #[test]
     fn hidden_lines_are_flagged() {
         let hidden = std::collections::BTreeSet::from([11]);
-        let reading = response(Some(&snapshot()), Some(&hidden), 0, 50);
+        let reading = response(Some(&snapshot()), Some(&hidden), NO_TOASTS, 0, 50);
         let flags: Vec<bool> = reading["lines"]
             .as_array()
             .unwrap()
@@ -157,9 +196,47 @@ mod tests {
     #[test]
     fn since_and_limit_select_the_newest_lines() {
         let snapshot = snapshot();
-        assert_eq!(seqs(&response(Some(&snapshot), None, 12, 50)), [12, 13, 14]);
-        assert_eq!(seqs(&response(Some(&snapshot), None, 0, 2)), [13, 14]);
-        let empty = response(Some(&SceneSnapshot::default()), None, 0, 50);
+        assert_eq!(
+            seqs(&response(Some(&snapshot), None, NO_TOASTS, 12, 50)),
+            [12, 13, 14]
+        );
+        assert_eq!(
+            seqs(&response(Some(&snapshot), None, NO_TOASTS, 0, 2)),
+            [13, 14]
+        );
+        let empty = response(Some(&SceneSnapshot::default()), None, NO_TOASTS, 0, 50);
         assert!(empty["last"].is_null());
+    }
+
+    #[test]
+    fn local_toasts_and_own_say_join_the_log_in_panel_order() {
+        let snapshot = snapshot();
+        let mut toast = line(
+            ChatChannel::GameMessage {
+                log_mode: Some(123),
+            },
+            "You cannot cast lots.",
+        );
+        toast.local_seq = 12;
+        let mut say = line(ChatChannel::Say, "Me : hi");
+        say.local_seq = 15;
+        let lines = [toast, say];
+        let toasts = Toasts {
+            lines: &lines,
+            pushed: 2,
+        };
+        let reading = response(Some(&snapshot), None, toasts, 0, 50);
+        assert_eq!(reading["last"], 16);
+        let out = reading["lines"].as_array().unwrap();
+        assert_eq!(out.len(), 7);
+        assert_eq!(out[2]["text"], "You cannot cast lots.");
+        assert_eq!(out[2]["mode"], 123);
+        assert_eq!(out[2]["seq"], 12);
+        assert_eq!(out[6]["text"], "Me : hi");
+        assert_eq!(out[6]["mode"], 9);
+        assert_eq!(
+            seqs(&response(Some(&snapshot), None, toasts, 15, 50)),
+            [15, 16]
+        );
     }
 }
