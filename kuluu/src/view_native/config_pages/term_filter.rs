@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use bevy::prelude::*;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
 use kuluu_render::snapshot::{system_chat_line, SceneState};
+use kuluu_render::term_filter::{TermFilterMode, TermFilterRules};
 
 use super::ConfigStoreRes;
 
@@ -18,12 +19,22 @@ const MISSING_LIST_LINES: [&str; 2] = [
     " Create \\ffxiuser in prohibited.txt to activate the Term Filter.",
 ];
 
+const MISSING_ALLOWED_LINES: [&str; 2] = [
+    "Unable to find allowed.txt.",
+    " Create \\ffxiuser in allowed.txt to activate the Term Filter.",
+];
+
+/// The two list files. `allowed.txt` sits beside `prohibited.txt`.
 #[derive(Resource, Debug, Clone)]
 struct TermFilterList {
     path: Option<PathBuf>,
-    /// The activation gate retains bytes only; the file format and matching policy
-    /// remain separate from this missing-file behavior.
-    contents: Option<Vec<u8>>,
+    contents: Option<(Vec<u8>, Vec<u8>)>,
+}
+
+/// Which list file a load failed on.
+struct MissingList {
+    allowed: bool,
+    error: io::Error,
 }
 
 impl TermFilterList {
@@ -34,24 +45,34 @@ impl TermFilterList {
         }
     }
 
-    fn load(&mut self) -> io::Result<()> {
+    fn load(&mut self) -> Result<(), MissingList> {
+        self.contents = None;
         let Some(path) = self.path.as_ref() else {
-            self.contents = None;
-            return Err(io::Error::new(
-                io::ErrorKind::NotFound,
-                "Kuluu Term Filter path is unavailable",
-            ));
+            return Err(MissingList {
+                allowed: false,
+                error: io::Error::new(
+                    io::ErrorKind::NotFound,
+                    "Kuluu Term Filter path is unavailable",
+                ),
+            });
         };
+        let prohibited = std::fs::read(path).map_err(|error| MissingList {
+            allowed: false,
+            error,
+        })?;
+        let allowed =
+            std::fs::read(path.with_file_name("allowed.txt")).map_err(|error| MissingList {
+                allowed: true,
+                error,
+            })?;
+        self.contents = Some((prohibited, allowed));
+        Ok(())
+    }
 
-        match std::fs::read(path) {
-            Ok(contents) => {
-                self.contents = Some(contents);
-                Ok(())
-            }
-            Err(error) => {
-                self.contents = None;
-                Err(error)
-            }
+    fn rules(&self, mode: TermFilterMode) -> TermFilterRules {
+        match &self.contents {
+            Some((prohibited, allowed)) => TermFilterRules::new(mode, prohibited, allowed),
+            None => TermFilterRules::default(),
         }
     }
 }
@@ -78,58 +99,89 @@ impl TermFilterPlugin {
 impl Plugin for TermFilterPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(TermFilterList::from_path(self.path.clone()))
+            .init_resource::<TermFilterRules>()
             .add_systems(
                 Update,
-                apply_term_filter_edits
-                    .after(super::sync_config_store)
-                    .before(super::publish_config_values),
+                (
+                    apply_term_filter_edits
+                        .after(super::sync_config_store)
+                        .before(super::publish_config_values),
+                    reload_on_session_end,
+                ),
             );
+    }
+}
+
+fn mode_of(value: u16) -> TermFilterMode {
+    match value {
+        ENABLED => TermFilterMode::On,
+        DISPLAY_NAME_ONLY => TermFilterMode::DisplayNameOnly,
+        _ => TermFilterMode::Off,
     }
 }
 
 fn apply_term_filter_edits(
     mut edits: MessageReader<ConfigFieldEdited>,
     mut list: ResMut<TermFilterList>,
+    mut rules: ResMut<TermFilterRules>,
     mut store: ResMut<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
     mut scene: ResMut<SceneState>,
 ) {
     for edit in edits.read().filter(|edit| edit.key == TERM_FILTER) {
-        if edit.value == ENABLED {
-            match list.load() {
-                Ok(()) => {
-                    store.values.insert(TERM_FILTER, ENABLED);
-                    values.set(TERM_FILTER, ENABLED);
-                }
-                Err(error) => {
-                    store.values.insert(TERM_FILTER, DISABLED);
-                    values.set(TERM_FILTER, DISABLED);
-                    if error.kind() == io::ErrorKind::NotFound {
-                        for line in MISSING_LIST_LINES {
-                            scene.push_local_toast(system_chat_line(line.to_owned()));
-                        }
+        let mut value = if edit.value == ENABLED || edit.value == DISPLAY_NAME_ONLY {
+            edit.value
+        } else {
+            DISABLED
+        };
+        if value == DISABLED {
+            list.contents = None;
+        } else if let Err(missing) = list.load() {
+            if value == ENABLED {
+                value = DISABLED;
+                if missing.error.kind() != io::ErrorKind::NotFound {
+                    tracing::warn!(
+                        path = ?list.path,
+                        error = %missing.error,
+                        "Term Filter: could not read a list"
+                    );
+                } else {
+                    let lines = if missing.allowed {
+                        MISSING_ALLOWED_LINES
                     } else {
-                        tracing::warn!(
-                            path = ?list.path,
-                            error = %error,
-                            "Term Filter: could not read prohibited.txt"
-                        );
+                        MISSING_LIST_LINES
+                    };
+                    for line in lines {
+                        scene.push_local_toast(system_chat_line(line.to_owned()));
                     }
                 }
             }
-        } else {
-            if edit.value == DISABLED {
-                list.contents = None;
-            }
-            let value = if edit.value == DISPLAY_NAME_ONLY {
-                DISPLAY_NAME_ONLY
-            } else {
-                DISABLED
-            };
-            store.values.insert(TERM_FILTER, value);
-            values.set(TERM_FILTER, value);
         }
+        *rules = list.rules(mode_of(value));
+        store.values.insert(TERM_FILTER, value);
+        values.set(TERM_FILTER, value);
     }
+}
+
+/// Reads the lists again when the session ends, so the next session sees
+/// edits made to the files in between.
+fn reload_on_session_end(
+    scene: Res<SceneState>,
+    mut was_in_world: Local<bool>,
+    values: Res<ConfigFieldValues>,
+    mut list: ResMut<TermFilterList>,
+    mut rules: ResMut<TermFilterRules>,
+) {
+    let in_world = scene.snapshot.self_char_id.is_some();
+    if *was_in_world && !in_world {
+        let mode = mode_of(values.get(TERM_FILTER));
+        if mode != TermFilterMode::Off && list.load().is_err() {
+            *rules = TermFilterRules::default();
+            return;
+        }
+        *rules = list.rules(mode);
+    }
+    *was_in_world = in_world;
 }
 
 #[cfg(test)]
@@ -184,26 +236,85 @@ mod tests {
             .all(|line| format!("{:?}", line.channel) == "System"));
     }
 
+    fn write_lists(path: &std::path::Path, allowed: Option<&[u8]>) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, b"sample terms\n").unwrap();
+        if let Some(allowed) = allowed {
+            std::fs::write(path.with_file_name("allowed.txt"), allowed).unwrap();
+        }
+    }
+
+    fn shout(text: &str) -> kuluu_snapshot::ChatLine {
+        kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::Shout,
+            text: text.into(),
+            ..Default::default()
+        }
+    }
+
     #[test]
-    fn enabling_with_a_list_stores_on_and_keeps_the_contents_opaque() {
+    fn enabling_with_both_lists_stores_on_and_filters() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("ffxiuser").join("prohibited.txt");
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, b"sample terms\n").unwrap();
-        let mut app = test_app(path.clone());
+        write_lists(&path, Some(b"sample terms ok\n"));
+        let mut app = test_app(path);
 
         choose(&mut app, ENABLED);
 
         let store = app.world().resource::<ConfigStoreRes>();
         assert_eq!(store.values.get(&TERM_FILTER), Some(&ENABLED));
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        let rules = app.world().resource::<TermFilterRules>();
+        assert_eq!(rules.mode, TermFilterMode::On);
         assert_eq!(
-            app.world().resource::<ConfigFieldValues>().get(TERM_FILTER),
-            ENABLED
+            rules.verdict(&shout("a sample terms b")),
+            kuluu_render::term_filter::TermVerdict::Drop
+        );
+        assert_eq!(
+            rules.verdict(&shout("a sample terms ok b")),
+            kuluu_render::term_filter::TermVerdict::Keep
+        );
+    }
+
+    #[test]
+    fn enabling_without_allowed_txt_stays_off_and_prints_its_own_line() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("ffxiuser").join("prohibited.txt");
+        write_lists(&path, None);
+        let mut app = test_app(path);
+
+        choose(&mut app, ENABLED);
+
+        let store = app.world().resource::<ConfigStoreRes>();
+        assert_eq!(store.values.get(&TERM_FILTER), Some(&DISABLED));
+        let scene = app.world().resource::<SceneState>();
+        assert_eq!(scene.local_toasts.len(), 2);
+        assert_eq!(scene.local_toasts[0].text, MISSING_ALLOWED_LINES[0]);
+        assert_eq!(scene.local_toasts[1].text, MISSING_ALLOWED_LINES[1]);
+        assert_eq!(
+            app.world().resource::<TermFilterRules>().mode,
+            TermFilterMode::Off
+        );
+    }
+
+    #[test]
+    fn display_name_only_loads_the_lists_silently_and_off_clears_them() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("ffxiuser").join("prohibited.txt");
+        write_lists(&path, Some(b"x\n"));
+        let mut app = test_app(path);
+
+        choose(&mut app, DISPLAY_NAME_ONLY);
+        assert_eq!(
+            app.world().resource::<TermFilterRules>().mode,
+            TermFilterMode::DisplayNameOnly
         );
         assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+
+        choose(&mut app, DISABLED);
         assert_eq!(
-            app.world().resource::<TermFilterList>().contents.as_deref(),
-            Some(&b"sample terms\n"[..])
+            app.world().resource::<TermFilterRules>().mode,
+            TermFilterMode::Off
         );
     }
 

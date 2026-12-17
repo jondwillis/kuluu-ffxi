@@ -194,6 +194,11 @@ pub struct SceneState {
     /// indices.
     pub chat_admitted: u64,
 
+    /// Absolute history indices of session lines the Term Filter replaced
+    /// with the deleted-message text. A new snapshot carries the original
+    /// text again, so the replacement is applied after each one.
+    pub chat_term_replaced: std::collections::BTreeSet<u64>,
+
     /// When the player answered a dialog frame manually (Enter, or a click on a
     /// choice row). The auto-enter clock (view_native text_input
     /// auto_enter_cs_system) holds its fire while this timestamp is inside its
@@ -304,18 +309,48 @@ impl SceneState {
         policy: &crate::chat_filter::ChatFilterPolicy,
         damage_display: crate::damage_display::DamageDisplayMode,
     ) {
+        self.admit_server_chat_with_terms(
+            policy,
+            damage_display,
+            &crate::term_filter::TermFilterRules::default(),
+        );
+    }
+
+    /// [`Self::admit_server_chat`] with the Term Filter rules applied too.
+    pub fn admit_server_chat_with_terms(
+        &mut self,
+        policy: &crate::chat_filter::ChatFilterPolicy,
+        damage_display: crate::damage_display::DamageDisplayMode,
+        terms: &crate::term_filter::TermFilterRules,
+    ) {
         let base = self.snapshot.chat_base_seq;
         let total = base + self.snapshot.chat.len() as u64;
         if total < self.chat_admitted {
             // The history restarted; its indices name other lines now.
             self.chat_hidden.clear();
+            self.chat_term_replaced.clear();
             self.chat_admitted = base;
         }
         self.chat_hidden = self.chat_hidden.split_off(&base);
+        self.chat_term_replaced = self.chat_term_replaced.split_off(&base);
+        for &seq in self.chat_term_replaced.range(base..total) {
+            replace_with_deleted(&mut self.snapshot.chat[(seq - base) as usize]);
+        }
         for seq in self.chat_admitted.max(base)..total {
-            let line = &self.snapshot.chat[(seq - base) as usize];
+            let line = &mut self.snapshot.chat[(seq - base) as usize];
             if policy.hides(line) || damage_display.hides_line(line) {
                 self.chat_hidden.insert(seq);
+                continue;
+            }
+            match terms.verdict(line) {
+                crate::term_filter::TermVerdict::Keep => {}
+                crate::term_filter::TermVerdict::Drop => {
+                    self.chat_hidden.insert(seq);
+                }
+                crate::term_filter::TermVerdict::Replace => {
+                    replace_with_deleted(line);
+                    self.chat_term_replaced.insert(seq);
+                }
             }
         }
         self.chat_admitted = total;
@@ -521,6 +556,11 @@ pub fn chat_line_visible(channel: ChatChannel, dev_hud: bool) -> bool {
     dev_hud || channel != ChatChannel::Debug
 }
 
+fn replace_with_deleted(line: &mut ChatLine) {
+    line.text = crate::term_filter::DELETED_TEXT.to_owned();
+    line.spans.clear();
+}
+
 pub fn drain_toast_events(mut state: ResMut<SceneState>, mut events: MessageReader<ToastEvent>) {
     for ev in events.read() {
         state.push_local_toast(ev.line.clone());
@@ -538,7 +578,10 @@ pub fn ingest_system<
     mut table: ResMut<EntityTable>,
     policy: Option<Res<crate::chat_filter::ChatFilterPolicy>>,
     damage_display: Option<Res<crate::damage_display::DamageDisplayMode>>,
+    terms: Option<Res<crate::term_filter::TermFilterRules>>,
 ) {
+    let no_terms = crate::term_filter::TermFilterRules::default();
+    let terms = terms.as_deref().unwrap_or(&no_terms);
     let policy = policy.as_deref().copied().unwrap_or_default();
     let damage_display = damage_display.as_deref().copied().unwrap_or_default();
     // Clearing through the tracked ResMut would tick SceneState every frame,
@@ -548,7 +591,7 @@ pub fn ingest_system<
     if let Some(snap) = source.poll_snapshot() {
         state.snapshot = *snap;
         state.observe_server_chat();
-        state.admit_server_chat(&policy, damage_display);
+        state.admit_server_chat_with_terms(&policy, damage_display, terms);
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -558,7 +601,7 @@ pub fn ingest_system<
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
         state.observe_server_chat();
-        state.admit_server_chat(&policy, damage_display);
+        state.admit_server_chat_with_terms(&policy, damage_display, terms);
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -786,6 +829,40 @@ mod tests {
             .iter()
             .map(|line| line.text.as_str())
             .collect()
+    }
+
+    #[test]
+    fn term_filter_drops_or_replaces_and_a_new_snapshot_keeps_the_replacement() {
+        use crate::term_filter::{TermFilterMode, TermFilterRules};
+        let line = |channel, text: &str| ChatLine {
+            channel,
+            text: text.into(),
+            ..Default::default()
+        };
+        let lines = vec![
+            line(ChatChannel::Shout, "a badterm b"),
+            line(ChatChannel::Say, "a badterm b"),
+        ];
+        let admit = |mode| {
+            let mut state = SceneState::default();
+            state.snapshot.chat = lines.clone();
+            let rules = TermFilterRules::new(mode, b"badterm\n", b"");
+            state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
+            (state, rules)
+        };
+        let (state, _) = admit(TermFilterMode::On);
+        assert_eq!(texts(&state), ["a badterm b"]);
+        let (mut state, rules) = admit(TermFilterMode::DisplayNameOnly);
+        assert_eq!(
+            texts(&state),
+            [crate::term_filter::DELETED_TEXT, "a badterm b"]
+        );
+        state.snapshot.chat = lines;
+        state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
+        assert_eq!(
+            texts(&state),
+            [crate::term_filter::DELETED_TEXT, "a badterm b"]
+        );
     }
 
     #[test]
