@@ -896,3 +896,62 @@ fn alliance_windows_stand_at_the_right_middle() {
         assert_eq!(node.min_height, want);
     }
 }
+
+#[test]
+fn the_alliance_leader_row_draws_a_white_mark_left_of_the_yellow_one() {
+    let mut app = App::new();
+    app.init_resource::<SceneState>()
+        .init_resource::<Target>()
+        .init_resource::<PartyFrameSettings>()
+        .init_resource::<NameColorTable>()
+        .add_systems(Startup, spawn_party_frames)
+        .add_systems(Update, update_party_frame_system);
+    let mut leader = test_member("Leader");
+    leader.party_no = 0;
+    leader.zone_no = 0;
+    leader.is_party_leader = true;
+    leader.is_alliance_leader = true;
+    let mut member = test_member("Member");
+    member.id = leader.id + 1;
+    member.party_no = 0;
+    member.zone_no = 0;
+    {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(leader.id);
+        scene.snapshot.party = vec![leader.clone(), member.clone()];
+    }
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    let mut q = world.query::<(
+        Entity,
+        &ChildOf,
+        &BackgroundColor,
+        Option<&AllianceLeaderMark>,
+        Option<&PartyLeaderMark>,
+    )>();
+    let marks: Vec<_> = q
+        .iter(world)
+        .filter(|(_, _, _, a, p)| a.is_some() || p.is_some())
+        .map(|(e, parent, color, a, _)| (e, parent.parent(), color.0, a.is_some()))
+        .collect();
+    assert_eq!(marks.len(), 2, "one white and one yellow mark");
+    assert_eq!(
+        marks[0].1, marks[1].1,
+        "both marks share the leader row slot"
+    );
+    let slot = marks[0].1;
+    let order: Vec<Entity> = world.get::<Children>(slot).unwrap().iter().collect();
+    let white = marks.iter().find(|m| m.3).unwrap();
+    let yellow = marks.iter().find(|m| !m.3).unwrap();
+    assert_eq!(white.2, ALLIANCE_LEADER_DOT);
+    assert_eq!(yellow.2, LEADER_DOT);
+    assert_eq!(order, vec![white.0, yellow.0], "white sits left of yellow");
+
+    leader.is_alliance_leader = false;
+    app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader, member];
+    app.update();
+    let world = app.world_mut();
+    assert_eq!(world.query::<&AllianceLeaderMark>().iter(world).count(), 0);
+    assert_eq!(world.query::<&PartyLeaderMark>().iter(world).count(), 1);
+}

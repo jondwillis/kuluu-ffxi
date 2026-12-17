@@ -75,6 +75,9 @@ const TP_FULL: Color = Color::srgb_u8(57, 138, 211);
 const TP_BELOW_FULL: Color = Color::srgb_u8(140, 140, 150);
 /// The yellow of the reference leader mark.
 const LEADER_DOT: Color = Color::srgb(0.90, 0.90, 0.38);
+/// The white of the reference alliance leader mark, measured at about
+/// (240,238,234) in artifacts/survey-e1c4-zz18/b2c.png.
+const ALLIANCE_LEADER_DOT: Color = Color::srgb_u8(240, 238, 234);
 
 /// Party window options the player sets with `/partyinfo`.
 #[derive(Resource, Clone, Default)]
@@ -748,6 +751,11 @@ fn member_name_color(colors: &NameColorTable, out_of_zone: bool) -> Color {
 #[derive(Component)]
 pub struct PartyLeaderMark;
 
+/// The white disc on the alliance leader's row, drawn left of the yellow
+/// party leader disc (docs/alliance-kick-leader-paired-observations-20261202.json).
+#[derive(Component)]
+pub struct AllianceLeaderMark;
+
 /// Text roles in the reference row, for layout checks and captures.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefRowText {
@@ -932,7 +940,7 @@ fn spawn_row_ref(
             );
             return;
         }
-        // The HP line: the leader mark in the start slot, the gauge at the end.
+        // The HP line: the leader marks in the start slot, the gauge at the end.
         row.spawn(Node {
             width: Val::Percent(100.0),
             flex_direction: FlexDirection::Row,
@@ -941,10 +949,18 @@ fn spawn_row_ref(
             ..default()
         })
         .with_children(|line| {
-            let mut mark = line.spawn(Node::default());
-            if m.is_party_leader {
-                mark.insert((PartyLeaderMark, dot_node(LEADER_DOT)));
-            }
+            line.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                ..default()
+            })
+            .with_children(|marks| {
+                if m.is_alliance_leader {
+                    marks.spawn((AllianceLeaderMark, dot_node(ALLIANCE_LEADER_DOT)));
+                }
+                if m.is_party_leader {
+                    marks.spawn((PartyLeaderMark, dot_node(LEADER_DOT)));
+                }
+            });
             Gauge::new(GaugeKind::Hp, 1.0, m.hp_pct as f32)
                 .margin(UiRect::right(pt(REF_HP_GAUGE_RIGHT_PX)))
                 .spawn(line);
