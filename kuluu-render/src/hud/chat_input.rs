@@ -148,19 +148,58 @@ pub fn spawn_chat_input(mut commands: Commands) {
         .with_children(spawn_input_text);
 }
 
-/// The detail a composer channel's tab shows, if the channel has a tab.
-fn tab_detail(
-    channel: crate::input_mode::ChatComposeChannel,
-    details: Option<&ChatModeDetails>,
-) -> Option<&ChatModeDetail> {
-    use crate::input_mode::ChatComposeChannel as Channel;
+/// What the composer's label tab shows: the channel word and, for a shell or
+/// Unity, its name or the note ("No Linkshell", "No Unity").
+struct TabContent<'a> {
+    label: &'static str,
+    detail: Option<&'a ChatModeDetail>,
+}
+
+/// The detail a chat mode's tab shows, if the mode has one.
+fn mode_detail(mode: WorldChatMode, details: Option<&ChatModeDetails>) -> Option<&ChatModeDetail> {
     if !matches!(
-        channel,
-        Channel::Linkshell1 | Channel::Linkshell2 | Channel::Unity
+        mode,
+        WorldChatMode::Linkshell1 | WorldChatMode::Linkshell2 | WorldChatMode::Unity
     ) {
         return None;
     }
-    details?.get(WorldChatMode::for_channel(channel))
+    details?.get(mode)
+}
+
+/// The chat mode and tab word of a drafted command prefix such as `/linkshell2 `.
+/// The reference reads the prefix as the line is typed, so a typed prefix and a
+/// chord-opened one share this path. `/assiste` has a tab word but no mode row.
+fn prefix_mode(text: &str) -> Option<(&'static str, Option<WorldChatMode>)> {
+    let (word, _) = text.strip_prefix('/')?.split_once(' ')?;
+    Some(match word.to_ascii_lowercase().as_str() {
+        "say" | "s" => ("Say", Some(WorldChatMode::Say)),
+        "party" | "p" => ("Party", Some(WorldChatMode::Party)),
+        "tell" | "t" => ("Tell", Some(WorldChatMode::Tell)),
+        "shout" | "sh" => ("Shout", Some(WorldChatMode::Shout)),
+        "linkshell" | "l" => ("Linkshell", Some(WorldChatMode::Linkshell1)),
+        "linkshell2" | "l2" => ("Linkshell 2", Some(WorldChatMode::Linkshell2)),
+        "unity" | "u" => ("Unity", Some(WorldChatMode::Unity)),
+        "assiste" => ("Assist E", None),
+        _ => return None,
+    })
+}
+
+fn tab_content<'a>(
+    buffer: &crate::input_mode::ChatBuffer,
+    details: Option<&'a ChatModeDetails>,
+) -> Option<TabContent<'a>> {
+    if let Some((label, mode)) = prefix_mode(&buffer.text) {
+        return Some(TabContent {
+            label,
+            detail: mode.and_then(|mode| mode_detail(mode, details)),
+        });
+    }
+    let channel = buffer.channel?;
+    let detail = mode_detail(WorldChatMode::for_channel(channel), details)?;
+    Some(TabContent {
+        label: tab_channel_label(channel),
+        detail: Some(detail),
+    })
 }
 
 pub fn update_chat_input(
@@ -183,10 +222,8 @@ pub fn update_chat_input(
             node.display = Display::Flex;
 
             let (before, after) = buffer.text.split_at(buffer.cursor());
-            let tab = buffer
-                .channel
-                .and_then(|channel| Some((channel, tab_detail(channel, details.as_deref())?)));
-            let want = match (buffer.channel, tab) {
+            let tab = tab_content(buffer, details.as_deref());
+            let want = match (buffer.channel, &tab) {
                 (_, Some(_)) => format!("{before}_{after}"),
                 (Some(channel), None) => format!("{}> {before}_{after}", channel.label()),
                 (None, None) => format!("> {before}_{after}"),
@@ -205,11 +242,7 @@ pub fn update_chat_input(
     }
 }
 
-fn show_tab(
-    tab_q: &mut TabNodes,
-    parts: &mut TabParts,
-    tab: Option<(crate::input_mode::ChatComposeChannel, &ChatModeDetail)>,
-) {
+fn show_tab(tab_q: &mut TabNodes, parts: &mut TabParts, tab: Option<TabContent>) {
     let display = if tab.is_some() {
         Display::Flex
     } else {
@@ -220,17 +253,27 @@ fn show_tab(
             node.display = display;
         }
     }
-    let Some((channel, detail)) = tab else {
+    let Some(tab) = tab else {
         return;
     };
     for (part, mut node, text, color, fill) in parts.iter_mut() {
         match part {
             TabPart::Channel | TabPart::Name => {
-                let (want, tint) = if *part == TabPart::Channel {
-                    (tab_channel_label(channel), TAB_TEXT)
-                } else {
-                    (detail.text.as_str(), detail.tint.colour())
+                let (want, tint) = match (*part, tab.detail) {
+                    (TabPart::Channel, _) => (tab.label, TAB_TEXT),
+                    (_, Some(detail)) => (detail.text.as_str(), detail.tint.colour()),
+                    (_, None) => ("", TAB_TEXT),
                 };
+                if *part == TabPart::Name {
+                    let shown = if tab.detail.is_some() {
+                        Display::Flex
+                    } else {
+                        Display::None
+                    };
+                    if node.display != shown {
+                        node.display = shown;
+                    }
+                }
                 if let Some(mut text) = text {
                     if text.0 != want {
                         text.0 = want.into();
@@ -243,7 +286,8 @@ fn show_tab(
                 }
             }
             TabPart::Pearl => {
-                let shown = if detail.pearl.is_some() {
+                let pearl = tab.detail.and_then(|detail| detail.pearl);
+                let shown = if pearl.is_some() {
                     Display::Flex
                 } else {
                     Display::None
@@ -251,7 +295,7 @@ fn show_tab(
                 if node.display != shown {
                     node.display = shown;
                 }
-                if let (Some(pearl), Some(mut fill)) = (detail.pearl, fill) {
+                if let (Some(pearl), Some(mut fill)) = (pearl, fill) {
                     let want = super::menu_list::note_icon_fill(pearl);
                     if *fill != want {
                         *fill = want;
@@ -366,6 +410,49 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(tab.display, Display::None);
+    }
+
+    /// A typed or chord-opened command prefix draws the reference tab and note.
+    #[test]
+    fn a_drafted_prefix_shows_the_mode_tab_and_note() {
+        use crate::hud::world_commands::chat_detail_tint::NAME;
+        let details = ChatModeDetails(vec![(
+            WorldChatMode::Linkshell1,
+            ChatModeDetail {
+                text: "No Linkshell".into(),
+                tint: NAME,
+                pearl: None,
+            },
+        )]);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/linkshell ")))
+            .insert_resource(details)
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let read = |app: &mut App| {
+            let world = app.world_mut();
+            let mut parts = world.query::<(&TabPart, &Node, Option<&Text>)>();
+            let found: Vec<_> = parts
+                .iter(world)
+                .map(|(part, node, text)| (*part, node.display, text.map(|text| text.0.clone())))
+                .collect();
+            found
+        };
+        let parts = read(&mut app);
+        assert!(parts.contains(&(TabPart::Channel, Display::Flex, Some("Linkshell".into()))));
+        assert!(parts.contains(&(TabPart::Name, Display::Flex, Some("No Linkshell".into()))));
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            *buffer = ChatBuffer::with_prefix("/assiste ");
+        }
+        app.update();
+        let parts = read(&mut app);
+        assert!(parts.contains(&(TabPart::Channel, Display::Flex, Some("Assist E".into()))));
+        assert!(parts
+            .iter()
+            .any(|(part, display, _)| *part == TabPart::Name && *display == Display::None));
+        assert_eq!(prefix_mode("/unknown "), None);
+        assert_eq!(prefix_mode("/tell"), None);
     }
 
     #[test]

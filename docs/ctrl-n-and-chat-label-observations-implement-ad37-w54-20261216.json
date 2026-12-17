@@ -1,0 +1,21 @@
+{
+  "bead": "kuluu-next-6vlq",
+  "date": "2026-12-16",
+  "ctrl_n_reference": {
+    "method": "run-reference.py baseline, Shadecheck on a leased account, Ctrl+N through pair_drive key ctrl+n, frames captured before and after each press",
+    "world_state": "Network box (100%, S/R counters) is drawn at the top right from login. Ctrl+N twice from the world changed nothing: the box and no Help bar stayed in the same state.",
+    "menu_open_state": "With the main menu open (Commands list, Help bar 'Status / View status.' and Network title), Ctrl+N closed the menu in one press. The Help bar and Network frames faded with it; the S/R box stayed. A second Ctrl+N changed nothing.",
+    "conclusion": "Ctrl+N does not toggle a strip. It acts as Cancel while a window is open (existing chord_nav owner) and does nothing in the world. The earlier row text was wrong."
+  },
+  "ctrl_n_kuluu": "World Ctrl+N: no change, Network S/R box stays. Main menu open then Ctrl+N: the menu closes (menu_stack status no_menu).",
+  "chat_mode_label": {
+    "reference_frames": "artifacts/survey-f643-menu/keys/ref-ctrl-{l,p,q,s,t,u,x}.png",
+    "reference": "A grey tab above the input line carries the mode word (Say, Party, Tell, Linkshell, Linkshell 2, Unity, Assist E). A shell or Unity mode adds its note beside the tab (No Linkshell, No Unity in red, or the Unity name). The input line holds the typed prefix only, with no 'Say>' prompt.",
+    "kuluu": "chat_input.rs reads the drafted /prefix of the line, so chord-opened and typed prefixes draw the tab and note through one path. Frames: Ctrl+U Unity with the account's Unity name, Ctrl+X Linkshell 2 with No Linkshell, Ctrl+R Tell."
+  },
+  "ctrl_y": {
+    "pose_west_ronfaure_heading_194": "Kuluu selected Colmaie and drew the Target box, as the reference did.",
+    "pose_minus126_minus62_273_heading_0": "Reference selected Goblin Footprint. Kuluu selected nothing (Footprint is 22 yalms to the side; Laillera and Colmaie are behind the heading). The nearest-target rule requires the actor to project inside the camera view; the reference selection of a far side actor suggests a wider draw test."
+  },
+  "ctrl_r_send": "Surveythr pair replaced by jwnat and jwref accounts. Shadecheck sent a Tell to Shadenative; Ctrl+R on Shadenative filled '/tell Shadecheck ', a typed body 'reply body ok' was sent with Enter, and Shadecheck received it as a Tell (mode 12)."
+}

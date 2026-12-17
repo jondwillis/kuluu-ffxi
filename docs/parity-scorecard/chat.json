@@ -284,12 +284,12 @@
   {
    "family": "chat",
    "scenario": "Ctrl+R Tell draft sends to the last sender",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case tell_ctrl_r; frames artifacts/survey-8409-e/cases/tell-k2r, ctrlr-r-send2, artifacts/survey-8409-e/k1/ctrlr-k-open.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/ctrl-n-and-chat-label-observations-implement-ad37-w54-20261216.json",
    "identity": "november",
-   "reason": "Reference Ctrl+R pre-fills '/tell Surveynat '; Enter echoes '>>Surveynat : reply r' and Kuluu receives the tell. Kuluu Ctrl+R opens nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Ctrl+R filled the last sender, a body was typed and sent, and the second account received the Tell.",
+   "reason_class": null
   },
   {
    "family": "chat",

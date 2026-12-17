@@ -3,11 +3,11 @@
   {
    "family": "keyboard",
    "scenario": "Ctrl+Y selects an eligible nearby NPC and shows the Target box",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/survey-f643-menu/config/r-positioned-ctrl-y and k-extra-ctrl-y/tab-control captures",
+   "evidence": "docs/ctrl-n-and-chat-label-observations-implement-ad37-w54-20261216.json",
    "reason_class": "needs-fix",
-   "reason": "At the same gate and heading, the reference selected Colmaie and displayed the Target box. Kuluu stayed untargeted, although ordinary Tab could select Colmaie.",
+   "reason": "West Ronfaure heading 194: both select Colmaie with the Target box. At the second pose the reference selected Goblin Footprint 22 yalms to the side; Kuluu selects nothing because its view test is narrower.",
    "identity": "november"
   },
   {
@@ -31,11 +31,11 @@
   {
    "family": "keyboard",
    "scenario": "Ctrl+N toggles the visible Help/Network strip",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/typed-input-reference-smoke-observations.json; docs/typed-input-kuluu-observations.json; artifacts/parity-survey-61fc/u1/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Reference Ctrl+N shows and hides the Help bar and Network S/R box; Kuluu shows no change. The strip is drawn in the game's own chrome and the recomp host has no code for it, so it is original behaviour (Bead kuluu-next-6vlq).",
+   "evidence": "docs/ctrl-n-and-chat-label-observations-implement-ad37-w54-20261216.json",
+   "reason_class": null,
+   "reason": "Live reference: Ctrl+N does nothing in the world and closes an open menu. Kuluu does the same. The reference has no strip toggle.",
    "identity": "november"
   }
  ]
