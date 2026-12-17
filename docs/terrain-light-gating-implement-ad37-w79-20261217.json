@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "actor": "implement-ad37-w79",
+  "date": "2026-12-17",
+  "bead": "kuluu-next-fk50.15.8",
+  "subject": "Terrain sun and moon lights across the 06:00 and 18:00 swap",
+  "reference_rule": {
+    "source": "static reading of the pinned FFXiMain recomp (pin 4cb22de1, image base 0x10000000), read as evidence only",
+    "builder": "0x1018a140 sets two directional terrain lights each frame. Light 0: terrain sun colour (record bytes 0x2C..0x2E / 255) times the record offset 68 multiplier, direction env+0xA4. Light 1: terrain moon colour (record bytes 0x30..0x32 / 255) times the same multiplier, direction env+0xC4.",
+    "celestial_update": "0x10188CF0, outdoor branch: env+0xC4 is the moon travel direction and env+0xA4 its opposite (the sun), written every update with no blend and no horizon test.",
+    "decode": "0x10189760, outdoor branch: the terrain moon colour is decoded with no altitude gate. Indoors the moon bytes are a direction instead.",
+    "blend": "Only the active model light (env+0x14C direction, env+0x16C colour, mode 0x60) blends. The terrain lights do not.",
+    "rule": "Outdoors both terrain lights are always on, with the sampled record colours and the raw sun and moon directions. A body below the horizon still lights the faces turned toward it (fixed-function N.L clamps at 0)."
+  },
+  "kuluu_cause": "landscape_lighting zeroed the terrain moon slot when the moon altitude was at or below 0 (sun_moon.rs and the per-area uniforms in ffxi_zone_material.rs), so the moon term cut out at 06:00 and returned at 18:00. A zone sky effect that holds the moon below the horizon also zeroed it before 06:00.",
+  "trial": {
+    "label": "synthetic provider (not LSB-produced behaviour)",
+    "setup": "local slot 0 (--why time --zones 61), Surveysixn placed in zone 61 by SQL, Kuluu target/debug/kuluu sha256 ccaa7dffd1533e73 (branch implement-ad37-w79), minimal-ui baseline profile, --menu-profile baseline --timing, FFXI_WINDOW_SIZE=1280x720, !setweather 1, !addtime then !pos 682 -24 363 61, capture at the Kuluu hour read back from sun_screen.hour",
+    "camera": "look-rot 0 dawn, 128 dusk. Pitch 0.238 puts the Kuluu horizon about 40 px lower than the stored reference frames, so sky enters the terrain crop. Pitch 0.21 matches the reference framing (ridge and foreground rows within about 10 px).",
+    "metric": "Rec709 luma, crop x 0.1-0.45 y 0.30-0.60, against survey-131d-w327 reference frames z61-*-0_ref.png",
+    "pitch_0.21": {
+      "04:56": [47.8, 46.4], "05:41": [49.8, 47.1], "06:29": [42.4, 41.3], "06:53": [40.9, 40.1],
+      "16:51": [26.7, 30.5], "17:33": [28.9, 33.8], "18:15": [39.3, 37.7], "18:57": [33.9, 32.4],
+      "pairs": "[reference, Kuluu]"
+    },
+    "pitch_0.238": {
+      "04:56": [47.8, 49.0], "05:41": [49.8, 51.5], "06:29": [42.4, 47.4], "06:53": [40.9, 46.5],
+      "16:51": [26.7, 37.7], "17:33": [28.9, 37.8], "18:15": [39.3, 38.5], "18:57": [33.9, 31.6]
+    },
+    "series_dawn_1fps_05:54_to_06:07": "49.4 falling smoothly to 48.0, no dip at 06:00",
+    "series_dusk_1fps_17:54_to_18:07": "38.9 to 39.2, then 40.3 at 18:00 (+2.8 percent), then 40.3 falling to 39.6",
+    "clock_jump": "every capture followed !addtime and a re-zone; 06:29 and 06:53 stay lit (41.3, 40.1)",
+    "before_fix": "w77 Kuluu 42.8, 30.0, 19.2, 19.6 dawn and 23.7, 19.8, 25.9, 22.2 dusk on the same crop"
+  },
+  "residual": "At 16:51 and 17:33 Kuluu terrain is 14 to 17 percent brighter than the reference (similarity 0.88 and 0.85). The moon is below the eastern horizon then. The reference light 1 diffuse and direction at those times are not yet read live; the fog-light drawlog build gives them. The small 18:00 dusk step comes from the 18:30 key taking the 18 hour bucket in ffxi_dat::weather::sample_weather (unverified research/xim rule)."
+}
