@@ -32,6 +32,7 @@ use super::menu_navigation::{
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
+use super::vanabout_detail::VanaboutDetailView;
 use super::{chrome, item_screen::CoversCompassClock};
 use crate::{InputMode, MenuKind};
 
@@ -283,10 +284,15 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<VanaboutListView>,
     pages: Option<Res<QuestsListPages>>,
+    detail: Option<Res<VanaboutDetailView>>,
     surfaces: Query<(Entity, &Surface)>,
     mut first: Local<usize>,
 ) {
     let open = open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref());
+    // The detail takes the list's place on the Vana'Bout page.
+    let open = open.filter(|(page, ..)| {
+        *page != VANABOUT_PAGE || detail.as_deref().is_none_or(|view| view.0.is_none())
+    });
     let Some((page, cursor, projection)) = open else {
         *first = 0;
         for (entity, _) in &surfaces {
@@ -917,6 +923,31 @@ mod tests {
         let drawn = texts(&mut app);
         assert!(drawn.contains(&"Tutorial".to_owned()));
         assert!(drawn.iter().all(|text| !text.contains('/')), "{drawn:?}");
+    }
+
+    #[test]
+    fn an_open_detail_replaces_the_vanabout_list() {
+        use super::super::vanabout_detail::{DetailQuestion, VanaboutDetail};
+        let mut app = app_with_cursor_at_top();
+        app.init_resource::<VanaboutDetailView>();
+        app.update();
+        assert!(!texts(&mut app).is_empty());
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(VanaboutDetail {
+            title: "Domain Invasion (VBD)".into(),
+            description: String::new(),
+            count: 1,
+            required: 80,
+            rewards: String::new(),
+            repeatable: false,
+            prompt: false,
+            question: DetailQuestion::Remove,
+            hold: 0.0,
+        });
+        app.update();
+        assert!(texts(&mut app).is_empty());
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = None;
+        app.update();
+        assert!(!texts(&mut app).is_empty());
     }
 
     #[test]

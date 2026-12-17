@@ -258,12 +258,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: development objective slot 42 in Current after s2c 0x111 (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.12",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | Kuluu re-trial implement-ad37-w71 2026-12-17, build kuluu-e8e8b0485, local slot 1 with s2c injects, frames build/implement-ad37-w71/f q1-q14 (untracked), reference half stored: root Current 1/30 and the Current list shows 'Unlocking Alter Ego Points' with a 0/1 bar, as the reference.",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json roe-development-slot42 (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | Kuluu re-trial implement-ad37-w71 2026-12-17, build kuluu-e8e8b0485, local slot 1 with s2c injects, frames build/implement-ad37-w71/f q1-q14 (untracked), reference half stored: root Current 1/30 and the Current list shows 'Unlocking Alter Ego Points' with a 0/1 bar, as the reference. | Kuluu re-trial implement-ad37-w73 2026-12-17, local server slot 0 (--why inject, fixture roe-activelog-0x111-development-slot42), build 47a440d00, frame build/implement-ad37-w73/q_cur2.png/pair_kuluu.png (untracked), reference half artifacts/survey-f8a8/w103/ref d02_roe_current_slot42",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The RoE Current list header reads 'Current 0/30' where the reference reads 'Current 1/30' (ref d02_roe_current_slot42). Fix on kuluu-next-f6s0.21.12."
+   "reason": "Kuluu Current list reads 'Current 1/30' with Unlocking Alter Ego Points 0/1, as the reference."
   },
   {
    "family": "quests-roe",

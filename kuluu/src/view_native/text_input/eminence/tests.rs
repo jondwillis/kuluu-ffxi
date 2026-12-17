@@ -312,8 +312,8 @@ fn the_current_list_counts_and_orders_slots_63_42_then_0_to_29() {
     let lists = app.world().resource::<QuestsListPages>();
     let current = lists.get(CURRENT_PAGE).unwrap();
     assert_eq!(
-        current.heading, "Current 1/30",
-        "slots 63 and 42 are not counted"
+        current.heading, "Current 2/30",
+        "every listed slot counts, as the Quests root does"
     );
     let rows: Vec<_> = current
         .rows
