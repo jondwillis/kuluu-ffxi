@@ -1,0 +1,28 @@
+{
+  "bead": "kuluu-next-f6s0.19.18",
+  "actor": "implement-ad37-w76",
+  "date": "2026-12-17",
+  "identity": "november",
+  "source": "Reference routine trace of the dagger_sub case in docs/dual-wield-offhand-paired-observations-20261217-w74.json (reference_routine_trace.py, caster 8 = Shadecheck, 30 s). Frames are the trace's frame counter.",
+  "rounds": [
+    "1 +ati2 +atk0 | 24 -ati2 +bti3 | 42 -bti3 | 44 -atk0",
+    "124 +ati0 +atk0 | 152 -ati0 +bti2 | 178 -bti2 | 181 -atk0",
+    "258 +ati3 +atk0 | 282 -ati3 +bti3 | 300 -bti3 | 302 -atk0",
+    "389 +ati2 +atk0 | 421 -ati2 +bti2 | 447 -bti2 +bti1 | 473 -bti1 | 475 -atk0",
+    "509 +ati2 +atk0 | 541 -ati2 +bti2 | 567 -bti2 | 569 -atk0",
+    "646 +ati0 +atk0 | 674 -ati0 +bti3 | 692 -bti3 | 694 -atk0",
+    "778 +ati3 +atk0 | 802 +bti2 | 803 -ati3 | 828 -bti2 | 830 -atk0"
+  ],
+  "contract": [
+    "Each round of the dual-wield attacker plays one swing routine for each result of its 0x028, in result order: the first is ati? (right), a LeftAttack result is bti? (left).",
+    "Each later swing starts on the frame the swing before it ends (one round shows one frame of overlap).",
+    "atk0 starts once per round with the first swing, and ends 2 or 3 frames after the last swing ends.",
+    "A round can hold more than two swings: the round at frame 389 plays ati2, bti2, bti1."
+  ],
+  "kuluu_check": {
+    "build": "implement-ad37-w76 debug build (this branch), local server slot 0, game 30261102_0, 2026-12-17",
+    "dagger_sub": "Shadenative WAR99/NIN49, Bronze Dagger main and sub, Forest Funguar held. 39 s: 8 rounds; every round plays ar* then al* (al20 x5, al10 x5), some rounds add a second right swing (ar00) as in the reference.",
+    "empty_sub": "Same character with the sub removed, 30 s: at00/at10/at20 only, no al* clip; double-attack rounds play a second at* swing, as the reference empty case does.",
+    "remaining_difference": "Swing tempo. Kuluu plays each dual-wield swing for its routine length at 60 routine frames per second (ar20 to al20 1.86 s). The reference starts the left swing 0.92-1.12 s after the right (motion trace mr_dag2), so its dual-wield swings run about 1.6x faster. Single-weapon swings match in tempo (reference at20 to btl0 1.74 s, Kuluu 1.68 s). Cause not found."
+  }
+}

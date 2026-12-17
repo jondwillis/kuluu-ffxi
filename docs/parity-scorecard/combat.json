@@ -2240,12 +2240,12 @@
   {
    "family": "combat",
    "bead": "kuluu-next-f6s0.19.18",
-   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json; local server slot 0, build kuluu-d2e00680b, reference pin 4cb22de1 game 30261102_0, implement-ad37-w74 2026-12-17",
+   "evidence": "docs/dual-wield-offhand-paired-observations-20261217-w74.json (stored reference half, pin 4cb22de1 game 30261102_0); docs/dual-wield-follow-up-swing-timing-20261217-w76.json kuluu_check; Kuluu implement-ad37-w76 debug build, local server slot 0, 2026-12-17",
    "identity": "november",
    "scenario": "Dual wield: swing routine and engaged idle with a dagger in the Sub slot (WAR99/NIN49)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference plays a right swing (ati?, clips ar*) then a left swing (bti?, clips al*) each round: 16 bti routines in 30 s. Kuluu plays only the right set, 7 swings in 28 s and no al* clip, on both characters, although both clients show sub model 164. Engaged idle is btl0 on both. Kuluu does not render the left-hand swing."
+   "reason": "Kuluu now plays ar* then al* each round like the reference (39 s: 8 rounds, 10 al* clips; reference 16 bti in 30 s). Engaged idle btl0 on both. Remaining: tempo. Reference starts the left swing 0.9-1.1 s after the right; Kuluu after 1.86 s, its full routine at 60 fps. Single-weapon tempo matches."
   },
   {
    "family": "combat",

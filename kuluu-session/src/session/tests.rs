@@ -7360,6 +7360,57 @@ fn battle2_knockbacks_collect_landed_levels_per_target() {
     );
 }
 
+/// A dual-wield round: one basic-attack 0x028 with a right swing, then a left swing that missed.
+fn two_swing_round(category: u64) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFEu64, 32);
+    w.write(1, 6);
+    w.write(1, 4);
+    w.write(category, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    w.write(0xBEEFu64, 32);
+    w.write(2, 4);
+    for (resolution, animation, info, value, proc) in
+        [(0u64, 0u64, 0u64, 40u64, true), (1, 1, 0, 0, false)]
+    {
+        w.write(resolution, 3);
+        w.write(0, 2);
+        w.write(animation, 12);
+        w.write(info, 5);
+        w.write(0, 2);
+        w.write(0, 3);
+        w.write(value, 17);
+        w.write(1, 10);
+        w.write(0, 31);
+        w.write(u64::from(proc), 1);
+        if proc {
+            w.write(1, 6);
+            w.write(0, 4);
+            w.write(12, 17);
+            w.write(163, 10);
+        }
+        w.write(0, 1);
+    }
+    w.into_bytes()
+}
+
+#[test]
+fn battle2_follow_up_swings_carry_the_results_after_the_first() {
+    let (actor_id, target_id, swings) =
+        super::decode_battle2_follow_up_swings(&two_swing_round(1)).expect("one follow-up swing");
+    assert_eq!((actor_id, target_id), (0xCAFE, 0xBEEF));
+    assert_eq!(
+        swings,
+        vec![kuluu_snapshot::FollowUpSwing {
+            result: (1, 1),
+            outcome: (0, 0, 0),
+            value: 0,
+        }]
+    );
+    assert!(super::decode_battle2_follow_up_swings(&two_swing_round(3)).is_none());
+}
+
 #[test]
 fn battle2_knockbacks_are_none_without_a_level() {
     let mut w = BattleBitWriter::new(8);

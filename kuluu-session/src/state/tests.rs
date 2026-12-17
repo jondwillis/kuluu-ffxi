@@ -3307,6 +3307,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SkillLevelUp { .. } => (),
         AgentEvent::EngageRefused { .. } => (),
         AgentEvent::Knockbacks { .. } => (),
+        AgentEvent::FollowUpSwings { .. } => (),
         AgentEvent::AdditionalEffect(_) => (),
         AgentEvent::CombatPopups { .. } => (),
         AgentEvent::FishingCast { .. } => (),

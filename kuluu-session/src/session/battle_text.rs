@@ -651,6 +651,57 @@ pub(super) fn decode_battle2_knockbacks(
     (!hits.is_empty()).then_some((actor_id, hits))
 }
 
+/// The results after the first on the primary target of a basic-attack 0x028, in packet order. LSB
+/// sends one 0x028 for each attack round, and each swing of the round is one result
+/// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack). `None` for
+/// another category, or when the round has one result.
+pub(super) fn decode_battle2_follow_up_swings(
+    data: &[u8],
+) -> Option<(u32, u32, Vec<kuluu_snapshot::FollowUpSwing>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)?;
+    let _res_sum = br.read(4)?;
+    let cmd_no = br.read(4)? as u8;
+    let _cmd_arg = br.read(32)?;
+    let _info = br.read(32)?;
+    if trg_sum == 0 || cmd_no != ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+        return None;
+    }
+    let target_id = br.read(32)? as u32;
+    let result_sum = br.read(4)? as usize;
+    let mut swings = Vec::new();
+    for index in 0..result_sum.min(8) {
+        let resolution = br.read(3)? as u8;
+        let _kind = br.read(2)?;
+        let animation = br.read(12)? as u16;
+        let info = br.read(5)? as u8;
+        let hit_distortion = br.read(2)? as u8;
+        let knockback = br.read(3)? as u8;
+        let value = br.read(17)? as u32;
+        let _message = br.read(10)?;
+        let _modifier = br.read(31)?;
+        if br.read(1)? != 0 {
+            for bits in [6, 4, 17, 10] {
+                br.read(bits)?;
+            }
+        }
+        if br.read(1)? != 0 {
+            for bits in [6, 4, 14, 10] {
+                br.read(bits)?;
+            }
+        }
+        if index > 0 {
+            swings.push(kuluu_snapshot::FollowUpSwing {
+                result: (resolution, animation),
+                outcome: (info, hit_distortion, knockback),
+                value,
+            });
+        }
+    }
+    (!swings.is_empty()).then_some((actor_id, target_id, swings))
+}
+
 /// The add-effect kind of the first target's first result of a 0x028 (the same bit layout
 /// `decode_battle2_action` reads), the only result the client's additional-effect stage reads.
 /// `None` when that result carries no add-effect block or its kind is zero, so the caller sends

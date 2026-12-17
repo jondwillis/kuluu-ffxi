@@ -602,6 +602,15 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             action_kind,
             results,
         }),
+        AgentEvent::FollowUpSwings {
+            actor_id,
+            target_id,
+            swings,
+        } => Some(wire::ViewerEvent::FollowUpSwings {
+            actor_id,
+            target_id,
+            swings,
+        }),
         AgentEvent::AdditionalEffect(effect) => Some(wire::ViewerEvent::AdditionalEffect {
             actor_id: effect.actor_id,
             target_id: effect.target_id,

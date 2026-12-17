@@ -17538,3 +17538,7 @@ mod entity_hp_death_tests {
         assert!(!entity_hp_reads_dead(Some(0), true));
     }
 }
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/dual_wield_tests.rs"]
+mod dual_wield_tests;
