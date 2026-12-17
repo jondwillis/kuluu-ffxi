@@ -542,12 +542,12 @@
   {
    "family": "items",
    "scenario": "Full inventory: Cast Lot is refused with the inventory-full line and no lot is sent",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.5",
-   "evidence": "docs/multi-client-followup-paired-observations-20261128.json case treasure-full-bag-lot-refusal; frames artifacts/survey-8409-p/cases/tp/r-lotfull.png, artifacts/survey-8409-p/k1/tp-k-lotfull.png (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/multi-client-followup-paired-observations-20261128.json case treasure-full-bag-lot-refusal; reference frame artifacts/survey-8409-p/cases/tp/r-lotfull.png (ref 4cb22de baseline, 2026-11-28); Kuluu frames artifacts/implement-ad37-lotfull/k-lotmenu.png, k-lotfull.png (target/debug/kuluu from 892719817 with 9c8f4b341, Mac mini, shared xi-trial, 2026-12-17)",
    "identity": "november",
-   "reason": "Both print 'You cannot cast lots. Your inventory is full.', send no lot and keep the pool window. Reference draws it in the mode-123 error colour (pink-red); Kuluu draws it system yellow.",
-   "reason_class": "needs-fix"
+   "reason": "Both print 'You cannot cast lots. Your inventory is full.' in the pink mode-123 refusal colour (reference about 255,111-129,159-169; Kuluu 255,127,177), send no lot and keep the item in the pool window.",
+   "reason_class": null
   },
   {
    "family": "items",

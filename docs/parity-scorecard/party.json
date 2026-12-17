@@ -426,7 +426,7 @@
    "scenario": "Party: '/acmd leader' hands the alliance leader mark to another party leader",
    "status": "missing",
    "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.26.3",
+   "bead": "kuluu-next-f6s0.26.6",
    "identity": "november",
    "evidence": "docs/alliance-three-client-paired-observations-20261201.json case ref-acmd-leader; accounts_parties partyflag 12 to 14 on the new leader; frames artifacts/survey-e1c4/wb/ref2/ld.png kick.png (reference pin 4cb22de baseline; Kuluu source has no acmd handler; 2026-12-01 survey-e1c4-wb)",
    "reason": "Reference: /acmd leader moved the alliance leader to another party leader, and the allied list drew a second white mark on that leader row. Kuluu has no /acmd command. /acmd kick was not run: the new leader was a headless client."
@@ -500,7 +500,7 @@
    "family": "party",
    "scenario": "Party: '/acmd leader' received moves the alliance leader mark to the new leader's row (white mark beside yellow)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.26.3",
+   "bead": "kuluu-next-f6s0.26.6",
    "evidence": "docs/alliance-kick-leader-paired-observations-20261202.json (commit 5d3ee526, xi-trial, pin 4cb22de, game 30261102_0, Kuluu idx-pool-2 sha 43e9e315)",
    "identity": "november",
    "reason_class": "needs-fix",
