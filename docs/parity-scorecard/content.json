@@ -28,11 +28,10 @@
   {
    "family": "content",
    "scenario": "Battlefield: time-limit box in the HUD",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/b25.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows only the status icons, no countdown box.",
+   "evidence": "Paired 2026-12-17 implement-3e9d-w3: Kuluu worktree branch implement-3e9d-w3 (fix 0fb6033e5), baseline menu profile, local --full server, Charming Trio via orb trade; Kuluu artifacts/implement-3e9d-w3/yxn4.117/c1_kuluu.png, c2_kuluu.png, c3_kuluu.png, x2_kuluu.png vs reference artifacts/implement-3e9d-w1/ucg3.4/r_c1_ref.png, r_c2_ref.png, r_x3_ref.png. Box 14:55 at ~5 s after entry vs reference 14:56; countdown 13:43 to 11:33 over 129 s wall clock (130 s shown), within 1 s; Level Restriction then Battlefield icon right of the box as the reference; box and icons cleared on leaving (GM leaveBattlefield, real Run away not driven).",
+   "reason": "Countdown box and status icons draw and clear as the reference.",
    "identity": "november"
   },
   {
@@ -63,12 +62,11 @@
   {
    "family": "content",
    "scenario": "Battlefield time-limit box after entry",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg6-1.png",
+   "evidence": "Paired 2026-12-17 implement-3e9d-w3: Kuluu worktree branch implement-3e9d-w3 (fix 0fb6033e5), baseline menu profile, local --full server, Charming Trio via orb trade; Kuluu artifacts/implement-3e9d-w3/yxn4.117/c1_kuluu.png, c2_kuluu.png, c3_kuluu.png, x2_kuluu.png vs reference artifacts/implement-3e9d-w1/ucg3.4/r_c1_ref.png, r_c2_ref.png, r_x3_ref.png. Box 14:55 at ~5 s after entry vs reference 14:56; countdown 13:43 to 11:33 over 129 s wall clock (130 s shown), within 1 s; Level Restriction then Battlefield icon right of the box as the reference; box and icons cleared on leaving (GM leaveBattlefield, real Run away not driven).",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the 15:00 countdown box at the upper left after entry; Kuluu draws none (known)."
+   "reason": "Countdown box and status icons draw and clear as the reference."
   },
   {
    "family": "content",
