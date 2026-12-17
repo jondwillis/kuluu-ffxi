@@ -14,8 +14,8 @@
   "0x0FFD": "Rise of the Zilart, A Crystalline Prophecy, A Moogle Kupo d'Etat, A Shantotto Ascension dim; the other seven lit.",
   "0x07FF": "Only Seekers of Adoulin dim.",
   "0x0FDF": "Only A Crystalline Prophecy dim.",
-  "all": "Banners are Kuluu-drawn text panels in a right-hand column; version text 'ver.30261102_0' sits under the banners (reference: lower right above the help bar)."
+  "all": "Banners are Kuluu-drawn text panels in a right-hand column; version text 'ver.30261102_0' sits at the lower right above the help bar, as the reference (re-checked at commit b9007655c, mask 0x0FFD, frame build/implement-ad37-w81/shots/t0ffd_kuluu.png)."
  },
  "frames": "build/implement-ad37-w81/shots/t0ff7_kuluu.png, t0ffd_kuluu.png, t07ff_kuluu.png, t0fdf_kuluu.png (not in Git)",
- "residual": "Banner art is plain text panels, not the reference banner images (remaster-presentation). The six wardrobe icons and Secured icon stay with kuluu-next-f6s0.32.18."
+ "residual": "Dim banners are hard to read over bright scenes. Banner art is plain text panels, not the reference banner images (remaster-presentation). The six wardrobe icons and Secured icon stay with kuluu-next-f6s0.32.18."
 }
