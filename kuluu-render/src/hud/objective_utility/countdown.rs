@@ -5,7 +5,6 @@ use super::model;
 use crate::hud::chrome;
 use crate::hud::style::{self, text_size, theme, Length};
 use crate::snapshot::SceneState;
-use crate::vana_time::VanaClock;
 
 /// Box size measured on the injected reference frames at UI scale 1.0.
 const BOX_WIDTH: Length = Length::points(128.0);
@@ -18,10 +17,13 @@ pub(super) struct CountdownBox;
 #[derive(Component)]
 pub(super) struct CountdownText;
 
-/// The server clock in Unix milliseconds. The 0x075 Timestamp has the same
-/// base as the zone-in time, so the remaining time follows the server.
-pub(super) fn now_unix_ms(clock: &VanaClock) -> u64 {
-    (clock.live_earth_unix_now() * 1000.0) as u64
+/// The local wall clock in Unix milliseconds. The session converts the 0x075
+/// end time to this clock on receipt (`ObjectiveCountdown::ends_unix_ms`), so
+/// the box must not read the server clock, which can lead or lag it.
+pub(super) fn now_unix_ms() -> u64 {
+    web_time::SystemTime::now()
+        .duration_since(web_time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
 }
 
 /// Opens the box at the top of the column while the countdown runs, closes it
@@ -29,7 +31,6 @@ pub(super) fn now_unix_ms(clock: &VanaClock) -> u64 {
 pub(super) fn update_countdown(
     mut commands: Commands,
     state: Option<Res<SceneState>>,
-    clock: Option<Res<VanaClock>>,
     columns: Query<Entity, With<ObjectiveColumn>>,
     boxes: Query<Entity, With<CountdownBox>>,
     mut texts: Query<(&mut Text, &mut TextColor), With<CountdownText>>,
@@ -41,7 +42,7 @@ pub(super) fn update_countdown(
         }
         return;
     };
-    let now = now_unix_ms(&clock.map(|clock| *clock).unwrap_or_default());
+    let now = now_unix_ms();
     let text = model::countdown_text(countdown.remaining_secs(now));
     let color = model::countdown_color(&countdown, now);
     if boxes.is_empty() {
