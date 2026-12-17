@@ -2161,9 +2161,8 @@ const ACTOR_ALIAS_BASE: u32 = 0x7FFF_FFC0;
 /// The entity index the load gate waits on for a block actor, or `None` for an
 /// alias that has no zone entity. The reference resolves 0x7FFFFFF0 to the
 /// local player and the other ids in the range through party-style lookups
-/// (docs/event-participant-load-gate-static-research-20261207.json). Reading
-/// them as entity indices 0x3F1 to 0x3F5 holds the Burning Circle entry event
-/// 32000 forever, because no such entity exists (kuluu-next-yxn4.117).
+/// (docs/event-participant-load-gate-static-research-20261207.json). No zone
+/// entity has indices 0x3F1 to 0x3F5, so waiting on them would never finish.
 fn participant_entity_index(actor: u32) -> Option<u16> {
     (actor < ACTOR_ALIAS_BASE).then_some((actor & ACTOR_INDEX_MASK) as u16)
 }
