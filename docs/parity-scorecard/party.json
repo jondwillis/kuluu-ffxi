@@ -75,22 +75,21 @@
   {
    "family": "party",
    "scenario": "Alliance party list window: untitled six-row window, same rows as the party window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al11n.png",
+   "evidence": "artifacts/w84-alliance-pair/ref-alliance-window.png, artifacts/w84-alliance-pair/kuluu-alliance-window.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "kuluu-next-ucg3.24 (commit adbd6cc4d) draws windows B/C untitled at the right edge mid-height, six-row box, reference rows without the New label, green bars, red tint or MP gauge; unit tests only. Needs a live alliance pair to score."
+   "reason": "Paired live trial (w84, zone 100): reference and Kuluu both draw one untitled box at the right edge above the own party window, with name, HP, MP rows and no extra empty box."
   },
   {
    "family": "party",
    "scenario": "Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-al15n.png",
+   "evidence": "artifacts/w84-alliance-pair/ref-alliance-row-dim-help.png, artifacts/w84-alliance-pair/ref-target-set-alliance-bright.png, artifacts/w84-alliance-pair/ref-alliance-submenu-form.png, artifacts/w84-alliance-pair/ref-alliance-submenu-dissolve.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu greys the row."
+   "reason": "Live reference: Alliance is dim with two members and no target, bright with a target set (help 'Form an alliance with another party.'). Enter opens an 'Alliance' submenu of Form ('Form an alliance with another party.') and Dissolve ('Dissolve current alliance with other party.'); Form sends the invite and returns to the Party menu. Kuluu enables the row with a target and sends the invite directly; no submenu, and no target-dependent dim."
   },
   {
    "family": "party",
@@ -291,12 +290,11 @@
   {
    "family": "party",
    "scenario": "Party Leader submenu rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/pl2-crop.png, artifacts/parity-survey-61fc/g2/pairs/pl7-crop.png",
+   "evidence": "artifacts/w84-alliance-pair/ref-leader-menu-notarget.png, artifacts/w84-alliance-pair/ref-alliance-row-dim-help.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same twelve rows and order; Kuluu dims Alliance, the reference enables it."
+   "reason": "Live reference with two members lists the same twelve rows in the same order as Kuluu; the Alliance row state is tracked in its own row."
   },
   {
    "family": "party",
