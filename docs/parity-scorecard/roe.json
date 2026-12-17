@@ -3,21 +3,20 @@
   {
    "family": "roe",
    "scenario": "Quests window Records of Eminence branch (Current n/30, Objective List, Vana'Bout, Sparks, Deeds, Unity Accolades, Number Completed)",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.21.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.9",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro1.png, artifacts/parity-survey-61fc/w4/pairs/ro2.png, artifacts/parity-survey-61fc/w4/pairs/ro3.png; docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 792 (Kuluu Quests prints 'This command is not available yet.'; Missions opens nothing) (survey-4ce9-w38, lock mixed2 B1, pin 4cb22de, game 30261102_0, baseline) | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
    "reason_class": "needs-fix",
-   "reason": "Kuluu Commands page 2 shows Quests dimmed.",
+   "reason": "Kuluu Quests root lists Current, Completed, Current, Objective List, Vana'Bout with no 'Records of Eminence' heading, no Current count and no Plaudits/Sparks/Deeds/Unity Accolades/Number Completed block. The Current, Objective List and detail branches match.",
    "identity": "november"
   },
   {
    "family": "roe",
    "scenario": "Undertake an objective from Objective List ('You have undertaken First Step Forward.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro12.png, artifacts/parity-survey-61fc/w4/pairs/ro13.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed; Kuluu has no Objective List.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ro12.png, artifacts/parity-survey-61fc/w4/pairs/ro13.png | Kuluu re-trial implement-ad37-w69 2026-12-17, build kuluu-d2e00680b, shared server Shadenative, frames build/implement-ad37-w69/f (untracked), reference half stored",
+   "reason": "Enter on an Objective List row opens detail and the prompt; Yes prints mode 121 'You have undertaken Call Forth an Alter Ego.'.",
    "identity": "november"
   },
   {
