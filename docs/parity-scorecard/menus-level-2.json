@@ -710,8 +710,9 @@
    "bead": "kuluu-next-zdd.29.72",
    "identity": "november",
    "evidence": "Paired trial 2026-12-14 (w-z29), reference 4cb22de, game 30261102_0, baseline profile; WHM99 Surveythrr/Surveythrn, 25+ learned white-magic rows; frames build/w-z29/f (d9-d16, e0-e3, m0-m13), not committed. Reference after Auto Yes: list starts with Cure and none of IDs 356-359 appears in the scrolled list; Kuluu: Paralyga, Slowga, Hastega, Silencega first, then Cure. Earlier reference trial implement-95f2 (five-row fixture) saw only Cure remain while the DB kept all five rows.",
-   "reason_class": "undecided",
-   "reason": "The reference drops rank-0 rows from the visible list after Auto (source flow: slot 0 excluded in compaction). Hiding learned, castable spells may be a reference defect (live_verified=false manifest). Decision needed: reference-defect intent (keep Kuluu showing them, place last or first) or port the drop."
+   "reason_class": "intentional",
+   "intent": "reference-defect",
+   "reason": "The reference drops rank-0 rows from the visible list after Auto (source flow: slot 0 excluded in compaction). User ruling 2026-12-16: intentionally different; Kuluu keeps learned rank-0 spells visible and does not port the drop. Kuluu keeps them in its tie order (first, ahead of Cure). These spells are monster-only on retail, so the case needs a server that grants them."
   },
   {
    "family": "menus-level-2",
