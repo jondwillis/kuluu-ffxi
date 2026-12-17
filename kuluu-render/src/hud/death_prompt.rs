@@ -85,7 +85,8 @@ impl DeathPromptSelection {
 
 /// The top bar's title and help while KO; `menu_help_bar` shows it ahead of
 /// the macro bar. A Raise offer names its choice there; the bar stays up but
-/// blank while the home-point or Tractor box is open.
+/// blank while the Tractor box is open and is removed while the home-point
+/// confirm is open (kuluu-next-ewrr.1).
 #[derive(Resource, Debug, Default, PartialEq)]
 pub struct DeathPromptHelp(pub Option<(String, String)>);
 
@@ -261,19 +262,22 @@ fn update_death_prompt_system(
             node.min_height = height;
         }
     }
-    let want_help = dead.then(|| match (boxed, offer) {
-        (true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => (
-            RAISE_TITLE.to_string(),
-            if accept {
-                RAISE_ACCEPT_HELP
-            } else {
-                RAISE_DECLINE_HELP
-            }
-            .to_string(),
-        ),
-        (true, _) => (String::new(), String::new()),
-        (false, _) => (KO_TITLE.to_string(), KO_HELP.to_string()),
-    });
+    let want_help = dead
+        .then(|| match (boxed, offer) {
+            (true, None) => None,
+            (true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => Some((
+                RAISE_TITLE.to_string(),
+                if accept {
+                    RAISE_ACCEPT_HELP
+                } else {
+                    RAISE_DECLINE_HELP
+                }
+                .to_string(),
+            )),
+            (true, _) => Some((String::new(), String::new())),
+            (false, _) => Some((KO_TITLE.to_string(), KO_HELP.to_string())),
+        })
+        .flatten();
     if help.0 != want_help {
         help.0 = want_help;
     }
