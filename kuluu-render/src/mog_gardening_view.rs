@@ -16,7 +16,7 @@ use crate::camera::OperatorCamera;
 use crate::mog_house::PlacedFurniture;
 use crate::snapshot::SceneState;
 
-/// Height of the eye and of the look point above the floor. The reference
+/// Height of the eye and of the look point above the pot. The reference
 /// looked level at the pot.
 const LOOK_HEIGHT: f32 = 0.4;
 
@@ -66,7 +66,7 @@ fn track_gardening_view(
 
 /// The pose that looks at a pot drawn at `pot`, a Bevy floor position.
 pub fn gardening_camera_pose(pot: Vec3) -> Transform {
-    let target = Vec3::new(pot.x, LOOK_HEIGHT, pot.z);
+    let target = Vec3::new(pot.x, pot.y + LOOK_HEIGHT, pot.z);
     Transform::from_translation(target + EYE_OFFSET).looking_at(target, Vec3::Y)
 }
 

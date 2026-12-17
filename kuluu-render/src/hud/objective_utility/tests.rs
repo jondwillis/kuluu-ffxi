@@ -44,7 +44,7 @@ fn texts(app: &mut App) -> Vec<String> {
 
 fn countdown(secs: u64) -> Option<ObjectiveCountdown> {
     Some(ObjectiveCountdown {
-        ends_unix_ms: now_unix_ms(&crate::vana_time::VanaClock::default()) + secs * 1000 - 1,
+        ends_unix_ms: now_unix_ms() + secs * 1000 - 1,
         warn_secs: 60,
     })
 }

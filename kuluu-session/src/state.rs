@@ -2209,8 +2209,6 @@ impl SessionState {
         }
     }
 
-    /// The one append path for chat, so `chat_dropped` cannot drift from the
-    /// evictions that make it true.
     /// A Say, Tell, Shout or Yell from a listed player leaves no log line.
     fn blacklisted_speaker(&self, line: &ChatLine) -> bool {
         matches!(
@@ -2222,6 +2220,8 @@ impl SessionState {
             .any(|entry| entry.name.eq_ignore_ascii_case(&line.sender))
     }
 
+    /// The one append path for chat, so `chat_dropped` cannot drift from the
+    /// evictions that make it true.
     pub fn push_chat(&mut self, line: ChatLine) {
         self.chat.push(line);
         if self.chat.len() > CHAT_HISTORY_CAP {
@@ -4652,13 +4652,6 @@ pub enum AgentCommand {
         request: u64,
     },
 
-    /// Ask the search server for the players in `scope`. The session reads
-    /// the current zone when the request leaves. `revision` is the caller's
-    /// id for this query and comes back with its answer.
-    /// A list view that sends no query, such as the Mute List and Recruit
-    /// List: the session answers at once with an empty result for `scope`.
-    /// The reference sends a filtered query whose answer is empty in every
-    /// observed fixture; its filter bytes are not recorded.
     /// Add `name` to the Blacklist, or delete the entry. `account_id` is 0 on
     /// add and the listed id on delete.
     BlacklistEdit {
@@ -4667,11 +4660,18 @@ pub enum AgentCommand {
         account_id: u32,
     },
 
+    /// A list view that sends no query, such as the Mute List and Recruit
+    /// List: the session answers at once with an empty result for `scope`.
+    /// The reference sends a filtered query whose answer is empty in every
+    /// observed fixture; its filter bytes are not recorded.
     PlayerSearchEmptyList {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
     },
 
+    /// Ask the search server for the players in `scope`. The session reads
+    /// the current zone when the request leaves. `revision` is the caller's
+    /// id for this query and comes back with its answer.
     PlayerSearch {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,

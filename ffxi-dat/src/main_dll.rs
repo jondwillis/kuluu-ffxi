@@ -532,9 +532,6 @@ impl MainDll {
     }
 }
 
-/// The `.data` section's raw file span, clipped to the file, from the PE
-/// section table; `None` when the image has no parseable section table or
-/// no `.data` section.
 /// Scoreboard side names: the first side, the second side, and the name
 /// the second side takes when the packet sets its override.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -577,6 +574,9 @@ fn objective_side_labels(bytes: &[u8], window: &Range<usize>) -> Option<Objectiv
     })
 }
 
+/// The `.data` section's raw file span, clipped to the file, from the PE
+/// section table; `None` when the image has no parseable section table or
+/// no `.data` section.
 fn data_section_span(bytes: &[u8]) -> Option<Range<usize>> {
     let data = pol1::find_section(bytes, &DATA_SECTION_NAME)?;
     let ptr = data.pointer_to_raw_data as usize;

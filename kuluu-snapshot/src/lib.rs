@@ -1404,7 +1404,7 @@ pub struct ReconnectInfo {
 /// The player's own pet as 0x068 PetSync reports it to the owner.
 /// The server keeps sending it while the pet is outside entity update range,
 /// so it stays when the pet entity leaves the scene.
-/// vendor/server/src/map/packets/pet_sync.cpp
+/// Decoded by `ffxi_proto::decode::PetSync`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PetState {
     pub act_index: u16,
@@ -1462,7 +1462,7 @@ pub struct SceneSnapshot {
 
     /// Targid of the player's own up pet, from 0x068 PetSync (sent to the
     /// owner only); `None` while the pet is down.
-    /// vendor/server/src/map/packets/pet_sync.cpp
+    /// Decoded by `ffxi_proto::decode::PetSync`.
     #[serde(default)]
     pub self_pet_targid: Option<u16>,
 

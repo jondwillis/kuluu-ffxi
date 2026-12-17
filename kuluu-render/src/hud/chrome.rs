@@ -3,14 +3,12 @@
 //! The reference draws HUD panels without side borders: a fading light rule
 //! along the top (which stops at a centered title), a light violet rule along
 //! the bottom, and a translucent navy fill that darkens downward under 2 px
-//! scanlines (docs/hud-reference-baseline.md). The box chrome (1 px frame on
-//! every side, flat fill) stays available as the explicit "Panel chrome"
-//! UI setting.
+//! scanlines (docs/hud-reference-baseline.md).
 //!
 //! Panels opt in with [`PanelChrome`]; [`apply_panel_chrome`] is the only
 //! system that writes their fill, frame, and chrome layers. Systems that
 //! recolor a frame for state (chat focus, engaged target) take their resting
-//! edge from [`panel_edge`], so they never restore a box frame under the
+//! edge from [`PANEL_EDGE`], so they never restore a box frame under the
 //! reference chrome.
 
 use crate::hud::style::pt;
