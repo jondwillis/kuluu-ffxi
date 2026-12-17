@@ -223,8 +223,12 @@ pub enum PartyIntent {
     ChangeLeader,
     /// Pick a member on the party list and remove them from the party.
     RemoveMember,
-    /// Ask the targeted party leader to form an alliance.
+    /// Open the Alliance rows. The row is lit only with a target.
     Alliance,
+    /// Ask the targeted party leader to form an alliance.
+    AllianceForm,
+    /// Dissolve the alliance. The request it sends was not observed.
+    AllianceDissolve,
     /// Ask for the party id and open the Member List window.
     MemberList,
 }
@@ -445,6 +449,28 @@ pub const DISTRIBUTION_ROWS: &[PartyRow] = &[
         )
     },
 ];
+
+/// The Alliance rows, opened from the leader's Alliance row.
+pub const ALLIANCE_ROWS: &[PartyRow] = &[
+    PartyRow {
+        intent: PartyIntent::AllianceForm,
+        ..row("Form", "Form an alliance with another party.")
+    },
+    PartyRow {
+        intent: PartyIntent::AllianceDissolve,
+        ..row("Dissolve", "Dissolve current alliance with other party.")
+    },
+];
+
+/// The help bar title of the Alliance rows. The list frame keeps "Party".
+pub const ALLIANCE_TITLE: &str = "Alliance";
+
+pub static ALLIANCE_LABELS: [&str; ALLIANCE_ROWS.len()] = labels(ALLIANCE_ROWS);
+
+/// The reference dims a leader's Alliance row until a target is set.
+pub fn row_needs_target(row: &PartyRow, has_target: bool) -> bool {
+    row.intent == PartyIntent::Alliance && !has_target
+}
 
 /// The help bar title of the method list. The list frame keeps "Party".
 pub const DISTRIBUTION_TITLE: &str = "Distribution";
@@ -756,5 +782,16 @@ mod tests {
             .map(|row| row.label)
             .collect();
         assert!(dim.is_empty(), "{dim:?}");
+    }
+
+    #[test]
+    fn the_alliance_row_is_dim_only_without_a_target() {
+        let alliance = PartyRole::Leader.row(10).unwrap();
+        assert_eq!(alliance.label, "Alliance");
+        assert!(row_needs_target(alliance, false));
+        assert!(!row_needs_target(alliance, true));
+        let other = PartyRole::Leader.row(9).unwrap();
+        assert!(!row_needs_target(other, false));
+        assert_eq!(ALLIANCE_LABELS, ["Form", "Dissolve"]);
     }
 }

@@ -94,6 +94,13 @@ fn apply_party_request(
         // cannot invite that person at this time.'; the server decides, so
         // the request is sent for any named target (kuluu-next-f6s0.26.3).
         PartyIntent::Alliance => {
+            if target.as_ref().is_some_and(|t| t.id.is_some()) {
+                stack.push(MenuKind::PartyAlliance);
+            }
+        }
+        // The request that Dissolve sends was not observed, so none is sent.
+        PartyIntent::AllianceDissolve => {}
+        PartyIntent::AllianceForm => {
             let name = target
                 .as_ref()
                 .and_then(|target| target.id)
@@ -289,34 +296,58 @@ mod tests {
         assert_eq!(top(&leader.app), MenuKind::Root);
     }
 
-    #[test]
-    fn the_alliance_row_invites_the_targeted_character() {
-        let mut trial = trial(true, PartyIntent::Unobserved);
-        {
-            let world = trial.app.world_mut();
-            let mut scene = world.resource_mut::<kuluu_render::SceneState>();
-            scene
-                .snapshot
-                .entities
-                .push(crate::view_native::text_input::text_tokens::tests::named_entity(9, "Other"));
-            world.insert_resource(kuluu_render::Target { id: Some(9) });
-            let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
-                panic!("menu closed");
-            };
-            stack.party_request = Some(PartyIntent::Alliance);
+    fn set_target_and_request(trial: &mut Trial, intent: PartyIntent, submenu: bool) {
+        let world = trial.app.world_mut();
+        world
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .entities
+            .push(crate::view_native::text_input::text_tokens::tests::named_entity(9, "Other"));
+        world.insert_resource(kuluu_render::Target { id: Some(9) });
+        let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu closed");
+        };
+        if submenu {
+            stack.push(MenuKind::PartyAlliance);
         }
+        stack.party_request = Some(intent);
+    }
+
+    #[test]
+    fn the_alliance_row_opens_the_alliance_rows_with_a_target() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        set_target_and_request(&mut trial, PartyIntent::Alliance, false);
+        trial.app.update();
+        assert_eq!(top(&trial.app), MenuKind::PartyAlliance);
+        assert!(trial.rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn form_invites_the_targeted_character_and_returns_to_the_party_rows() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        set_target_and_request(&mut trial, PartyIntent::AllianceForm, true);
         trial.app.update();
         assert!(matches!(
             trial.rx.try_recv(),
             Ok(AgentCommand::AllianceInvite { name }) if name == "Other"
         ));
-        assert_eq!(top(&trial.app), MenuKind::Root);
+        assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
     }
 
     #[test]
-    fn the_alliance_row_without_a_target_sends_nothing() {
+    fn dissolve_sends_nothing_and_stays_open() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
+        trial.app.update();
+        assert!(trial.rx.try_recv().is_err());
+        assert_eq!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    #[test]
+    fn the_alliance_row_without_a_target_opens_nothing() {
         let mut trial = trial(true, PartyIntent::Alliance);
         assert!(trial.rx.try_recv().is_err());
+        assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
     }
 
     #[test]

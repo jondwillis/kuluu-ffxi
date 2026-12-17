@@ -84,12 +84,11 @@
   {
    "family": "party",
    "scenario": "Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.26.3",
-   "evidence": "artifacts/w84-alliance-pair/ref-alliance-row-dim-help.png, artifacts/w84-alliance-pair/ref-target-set-alliance-bright.png, artifacts/w84-alliance-pair/ref-alliance-submenu-form.png, artifacts/w84-alliance-pair/ref-alliance-submenu-dissolve.png",
+   "evidence": "artifacts/w84-alliance-pair/ref-alliance-submenu-form.png, artifacts/w84-alliance-pair/kuluu-alliance-submenu-form.png, artifacts/w84-alliance-pair/ref-alliance-submenu-dissolve.png, artifacts/w84-alliance-pair/kuluu-alliance-submenu-dissolve.png, artifacts/w84-alliance-pair/kuluu-alliance-row-target.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Live reference: Alliance is dim with two members and no target, bright with a target set (help 'Form an alliance with another party.'). Enter opens an 'Alliance' submenu of Form ('Form an alliance with another party.') and Dissolve ('Dissolve current alliance with other party.'); Form sends the invite and returns to the Party menu. Kuluu enables the row with a target and sends the invite directly; no submenu, and no target-dependent dim."
+   "reason": "Paired: reference and Kuluu dim the leader Alliance row without a target and light it with one (Enter does nothing when dim). Enter opens the 'Alliance' submenu: Form ('Form an alliance with another party.') and Dissolve ('Dissolve current alliance with other party.'); Form sends the invite and returns to the Party rows. Dissolve sends nothing; its request is unobserved."
   },
   {
    "family": "party",

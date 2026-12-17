@@ -1,7 +1,7 @@
 use super::*;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
-use kuluu_render::hud::party_menu::PartyIntent;
+use kuluu_render::hud::party_menu::{row_needs_target, PartyIntent, ALLIANCE_ROWS};
 
 /// Owns the keys and row clicks of the Party submenu: confirm records the
 /// row's intent for `PartyMenuActionsPlugin`, and the member picker and the
@@ -30,7 +30,10 @@ impl Plugin for PartyMenuInputPlugin {
 }
 
 fn owns_party_menu(kind: MenuKind) -> bool {
-    matches!(kind, MenuKind::Party(_) | MenuKind::PartyDistribution)
+    matches!(
+        kind,
+        MenuKind::Party(_) | MenuKind::PartyDistribution | MenuKind::PartyAlliance
+    )
 }
 
 fn party_menu_input_system(
@@ -41,7 +44,9 @@ fn party_menu_input_system(
     mut mode: ResMut<InputMode>,
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
+    target: Option<Res<kuluu_render::Target>>,
 ) {
+    let has_target = target.is_some_and(|t| t.id.is_some());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -55,7 +60,14 @@ fn party_menu_input_system(
         return;
     };
     for key in keys {
-        if party_menu_key(&key, &bindings, stack, &dynamic, &mut scene_state) {
+        if party_menu_key(
+            &key,
+            &bindings,
+            stack,
+            &dynamic,
+            &mut scene_state,
+            has_target,
+        ) {
             claims.claim(&key);
         }
     }
@@ -67,7 +79,7 @@ fn party_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_party_row(stack, &dynamic);
+        confirm_party_row(stack, &dynamic, has_target);
     }
 }
 
@@ -79,6 +91,7 @@ fn party_menu_key(
     stack: &mut MenuStack,
     dynamic: &DynamicMenu,
     scene_state: &mut SceneState,
+    has_target: bool,
 ) -> bool {
     // The party-list member picker owns every key while it is open.
     if let Some(pick) = stack.party_pick.as_mut() {
@@ -110,7 +123,7 @@ fn party_menu_key(
     if stack.current().is_some_and(|l| owns_party_menu(l.kind))
         && bindings.matches_logical(Action::NavConfirm, key)
     {
-        confirm_party_row(stack, dynamic);
+        confirm_party_row(stack, dynamic, has_target);
         return true;
     }
     false
@@ -119,7 +132,7 @@ fn party_menu_key(
 /// A dim row does nothing, as the reference's Alliance row did. A row
 /// without an implemented result sends nothing; its stub line stays out of
 /// the chat log.
-fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu) {
+fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: bool) {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
     };
@@ -128,6 +141,7 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu) {
             let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
             match role.rows().iter().find(|row| row.label == label) {
                 Some(row) if !row.enabled => {}
+                Some(row) if row_needs_target(row, has_target) => {}
                 Some(row) if row.intent != PartyIntent::Unobserved => {
                     stack.party_request = Some(row.intent);
                 }
@@ -138,6 +152,11 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu) {
         }
         MenuKind::PartyDistribution => {
             stack.party_request = Some(PartyIntent::DistributionMethod);
+        }
+        MenuKind::PartyAlliance => {
+            if let Some(row) = ALLIANCE_ROWS.get(cursor) {
+                stack.party_request = Some(row.intent);
+            }
         }
         _ => {}
     }
@@ -172,7 +191,43 @@ mod tests {
 
     fn press(key: Key, stack: &mut MenuStack, scene: &mut SceneState) -> bool {
         let bindings = kuluu_render::keybinds::presets::compact1();
-        party_menu_key(&key, &bindings, stack, &DynamicMenu::default(), scene)
+        party_menu_key(&key, &bindings, stack, &DynamicMenu::default(), scene, true)
+    }
+
+    /// The leader's Alliance row is dim without a target; with one it asks
+    /// for the Alliance rows, whose Form and Dissolve rows record their intent.
+    #[test]
+    fn the_alliance_row_needs_a_target_and_its_rows_dispatch() {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        let key = |stack: &mut MenuStack, scene: &mut SceneState, target: bool| {
+            party_menu_key(
+                &Key::Enter,
+                &bindings,
+                stack,
+                &DynamicMenu::default(),
+                scene,
+                target,
+            )
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.current_mut().unwrap().cursor = 10;
+        key(&mut stack, &mut scene, false);
+        assert_eq!(stack.party_request, None);
+        key(&mut stack, &mut scene, true);
+        assert_eq!(stack.party_request, Some(PartyIntent::Alliance));
+
+        for (row, intent) in [
+            (0, PartyIntent::AllianceForm),
+            (1, PartyIntent::AllianceDissolve),
+        ] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::PartyAlliance);
+            stack.current_mut().unwrap().cursor = row;
+            key(&mut stack, &mut scene, true);
+            assert_eq!(stack.party_request, Some(intent));
+        }
     }
 
     /// A member's Disband row asks the party owner to leave; Remove Member

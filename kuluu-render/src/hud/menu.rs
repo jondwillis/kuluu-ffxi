@@ -811,6 +811,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::FriendView(_) => &[],
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
+        MenuKind::PartyAlliance => &super::party_menu::ALLIANCE_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
         // One blank per row: the currency panel draws the install's labels.
@@ -867,7 +868,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::FriendList => "Friend List",
         MenuKind::FriendView(_) => "Friend List",
         // The list frame reads "Party" for every role; the help bar has the role title.
-        MenuKind::Party(_) | MenuKind::PartyDistribution => "Party",
+        MenuKind::Party(_) | MenuKind::PartyDistribution | MenuKind::PartyAlliance => "Party",
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",
@@ -999,6 +1000,7 @@ fn is_root_column(kind: MenuKind) -> bool {
             | MenuKind::Status
             | MenuKind::Party(_)
             | MenuKind::PartyDistribution
+            | MenuKind::PartyAlliance
             | MenuKind::Search
             | MenuKind::ConfigCategories
             | MenuKind::ConfigSubmenu(_)
@@ -1952,6 +1954,7 @@ pub(super) fn update_main_menu(
     #[cfg(not(target_arch = "wasm32"))] audio_mute: Res<crate::audio::AudioMuteState>,
 
     scene: Res<crate::snapshot::SceneState>,
+    target: Option<Res<crate::scene::Target>>,
     dynamic: Res<DynamicMenu>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     equip_sets: Option<Res<super::equip_set::EquipmentSets>>,
@@ -2095,7 +2098,13 @@ pub(super) fn update_main_menu(
                 || provided.is_some_and(|row| !row.enabled)
                 || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
                 || matches!(view.kind, MenuKind::Party(role)
-                    if role.row(list_idx).is_some_and(|row| !row.enabled))
+                if role.row(list_idx).is_some_and(|row| {
+                    !row.enabled
+                        || super::party_menu::row_needs_target(
+                            row,
+                            target.as_ref().is_some_and(|t| t.id.is_some()),
+                        )
+                }))
                 || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
                 || (view.kind == MenuKind::Status
                     && super::status_panel::STATUS_ENTRIES
