@@ -686,7 +686,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
    "reachability": "Client-local: the reference VFS mapping for a test prohibited.txt exists (kuluu-next-vxne.39, closed); Kuluu needs the dictionary loader (kuluu-next-vxne.42) before a paired run shows replaced names.",
-   "state": "scored: paired in docs/term-filter-paired-observations-20261203.json (survey-19ec-tf2): On drops listed shout lines and Display Name Only replaces them in the reference, Kuluu shows them unchanged; both different, needs-fix, kuluu-next-vxne.42 (survey-5ef9-w21 2026-12-03). | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu loader kuluu-next-vxne.42.",
+   "state": "scored 2026-12-16 (implement-ad37-w58, kuluu-next-vxne.42, build 78af17784): all cases hold in Kuluu against the stored reference: On drops flagged shout/yell/assist, (i) and (n) entries honoured, allowed.txt overrides, say stays visible, missing allowed.txt prints its lines; Display Name Only replaces shout/yell/assistJ/assistE. Both scorecard_rows matched, plus the yell, assist and allowed.txt rows.",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "client-local",

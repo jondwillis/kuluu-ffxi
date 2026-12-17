@@ -1677,32 +1677,29 @@
   {
    "family": "config",
    "scenario": "Term Filter On with prohibited.txt and allowed.txt present drops shout and assist lines containing listed terms, honours (i) and (n) entries, lets allowed.txt entries through and leaves say unfiltered",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity | Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluuspamprobe ok'. On: (i) fold and (n) text-only shouts dropped, allowed-entry shout and plain shout shown, flagged say shown; missing allowed.txt prints both reference lines and stays Off. Display Name Only: flagged yell, assistJ and assistE print the deleted-message text in their own colours (modes 11, 220, 222), allowed and plain lines unchanged. Matches docs/term-filter-paired-observations-20261203.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "The reference dropped four of seven lines (plain, (i) folded both cases, (n) text-only) and showed the allowed, say and plain lines. Kuluu showed all seven: it reads prohibited.txt bytes and has no matcher. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Matched: Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluu"
   },
   {
    "family": "config",
    "scenario": "Term Filter Display Name Only replaces filtered shout lines with 'Name :  ***This message has been deleted.***'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity Kuluu check 2026-12-17 implement-ad37-w58: worktree build of target/debug/kuluu, local server slot 0 (Bastok Mines), lists kuluuspamprobe / kuluuspamprobe ok, fixtures chat-shout-*, chat-tell-*, rendered yell and assist variants, screenshots build/implement-ad37-w58/shots/{on,off}_*_kuluu.png; stored reference observation docs/chat-spam-filter-survey-8d0c-w39-20261208.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "The reference replaced the filtered lines; Kuluu showed them unchanged and loads no list for this choice. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu replaced the flagged shout; tell unchanged. Reference per the stored observation."
   },
   {
    "family": "config",
    "scenario": "Term Filter On needs allowed.txt as well as prohibited.txt; a missing allowed.txt prints 'Unable to find allowed.txt.' and its \\ffxiuser line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity",
+   "evidence": "docs/term-filter-paired-observations-20261203.json; artifacts/survey-19ec-tf2; reference patched build 5c2bf16 baseline profile with --ffxiuser-dir, Kuluu target/debug/kuluu minimal-ui profile; november identity | Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluuspamprobe ok'. On: (i) fold and (n) text-only shouts dropped, allowed-entry shout and plain shout shown, flagged say shown; missing allowed.txt prints both reference lines and stays Off. Display Name Only: flagged yell, assistJ and assistE print the deleted-message text in their own colours (modes 11, 220, 222), allowed and plain lines unchanged. Matches docs/term-filter-paired-observations-20261203.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "The reference printed the allowed.txt line with prohibited.txt present; Kuluu checks only prohibited.txt. Corrects the earlier static note that allowed.txt was optional. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Matched: Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluu"
   },
   {
    "family": "config",
@@ -3103,22 +3100,20 @@
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected shout that holds a listed term prints 'Name :  ***This message has been deleted.***'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07 Kuluu check 2026-12-17 implement-ad37-w58: worktree build of target/debug/kuluu, local server slot 0 (Bastok Mines), lists kuluuspamprobe / kuluuspamprobe ok, fixtures chat-shout-*, chat-tell-*, rendered yell and assist variants, screenshots build/implement-ad37-w58/shots/{on,off}_*_kuluu.png; stored reference observation docs/chat-spam-filter-survey-8d0c-w39-20261208.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference replaced the flagged shout (mode 10); Kuluu showed it unchanged. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu printed 'Spamsender :  ***This message has been deleted.***' (mode 10) and the control shout unchanged. Reference per the stored observation."
   },
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter On, an injected shout that holds a listed term is dropped",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07 Kuluu check 2026-12-17 implement-ad37-w58: worktree build of target/debug/kuluu, local server slot 0 (Bastok Mines), lists kuluuspamprobe / kuluuspamprobe ok, fixtures chat-shout-*, chat-tell-*, rendered yell and assist variants, screenshots build/implement-ad37-w58/shots/{on,off}_*_kuluu.png; stored reference observation docs/chat-spam-filter-survey-8d0c-w39-20261208.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference printed no line for the flagged shout; Kuluu showed it. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu dropped the flagged shout and showed the control shout. Reference per the stored observation."
   },
   {
    "family": "config",
@@ -3141,42 +3136,38 @@
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter On, an injected yell that holds a listed term is dropped",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07 Kuluu check 2026-12-17 implement-ad37-w58: worktree build of target/debug/kuluu, local server slot 0 (Bastok Mines), lists kuluuspamprobe / kuluuspamprobe ok, fixtures chat-shout-*, chat-tell-*, rendered yell and assist variants, screenshots build/implement-ad37-w58/shots/{on,off}_*_kuluu.png; stored reference observation docs/chat-spam-filter-survey-8d0c-w39-20261208.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference printed no line for the flagged yell (kind 0x1A); Kuluu showed it (mode 3). Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu dropped the flagged yell and showed the control yell. Reference per the stored observation."
   },
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected yell that holds a listed term prints 'Name :  ***This message has been deleted.***'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07 | Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluuspamprobe ok'. On: (i) fold and (n) text-only shouts dropped, allowed-entry shout and plain shout shown, flagged say shown; missing allowed.txt prints both reference lines and stays Off. Display Name Only: flagged yell, assistJ and assistE print the deleted-message text in their own colours (modes 11, 220, 222), allowed and plain lines unchanged. Matches docs/term-filter-paired-observations-20261203.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference replaced the flagged yell (mode 11); Kuluu showed it unchanged. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Matched: Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluu"
   },
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter On, an injected assist J or assist E line that holds a listed term is dropped",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07 Kuluu check 2026-12-17 implement-ad37-w58: worktree build of target/debug/kuluu, local server slot 0 (Bastok Mines), lists kuluuspamprobe / kuluuspamprobe ok, fixtures chat-shout-*, chat-tell-*, rendered yell and assist variants, screenshots build/implement-ad37-w58/shots/{on,off}_*_kuluu.png; stored reference observation docs/chat-spam-filter-survey-8d0c-w39-20261208.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference printed no line for either flagged assist line (kinds 0x22, 0x23); Kuluu showed both. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu dropped both flagged assist lines. Reference per the stored observation."
   },
   {
    "family": "config",
    "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected assist J or assist E line that holds a listed term is replaced by the deleted-message text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.42",
-   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07 | Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluuspamprobe ok'. On: (i) fold and (n) text-only shouts dropped, allowed-entry shout and plain shout shown, flagged say shown; missing allowed.txt prints both reference lines and stays Off. Display Name Only: flagged yell, assistJ and assistE print the deleted-message text in their own colours (modes 11, 220, 222), allowed and plain lines unchanged. Matches docs/term-filter-paired-observations-20261203.json and docs/chat-spam-filter-survey-131d-w349-20261208.json.",
    "identity": "november",
-   "reason": "Reference replaced both flagged assist lines (modes 220 and 222); Kuluu showed them unchanged. Owner kuluu-next-vxne.42.",
-   "reason_class": "needs-fix"
+   "reason": "Matched: Kuluu-only re-trial 2026-12-16 (implement-ad37-w58, build 78af17784, local server, identity november): lists prohibited.txt 'kuluuspamprobe','(i)kuluufold','(n)kuluutextonly' and allowed.txt 'kuluu"
   },
   {
    "family": "config",

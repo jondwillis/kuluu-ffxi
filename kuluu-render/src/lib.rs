@@ -92,6 +92,7 @@ pub mod original_numeric_art;
 pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
+pub mod term_filter;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weapon_effect;
 pub use graphics::settings as graphics_settings;
