@@ -253,24 +253,30 @@ fn without_the_plugin_the_quests_root_keeps_its_rows_and_opens_nothing() {
         [
             "Current",
             "Completed",
+            "Records of Eminence",
             "Current",
             "Objective List",
-            "Vana'Bout"
+            "Vana'Bout",
+            "Plaudits",
+            "Sparks",
+            "Deeds",
+            "Unity Accolades",
+            "Number Completed"
         ]
     );
-    assert_eq!(root_action(&app, 2), MenuRowAction::ReadOnly);
     assert_eq!(root_action(&app, 3), MenuRowAction::ReadOnly);
+    assert_eq!(root_action(&app, 4), MenuRowAction::ReadOnly);
     assert!(projection(&app, CURRENT_PAGE).is_none());
 }
 
 #[test]
 fn the_root_rows_open_current_and_the_objective_list_once_ready() {
     let mut app = base_app(true);
-    assert_eq!(root_action(&app, 2), MenuRowAction::OpenPage(CURRENT_PAGE));
+    assert_eq!(root_action(&app, 3), MenuRowAction::OpenPage(CURRENT_PAGE));
     let surface = projection(&app, CURRENT_PAGE).unwrap().presentation.surface;
     assert_eq!(surface, MenuSurface::FeatureOwned);
     assert_eq!(
-        root_action(&app, 3),
+        root_action(&app, 4),
         MenuRowAction::OpenPage(category_page(ROE_ROOT_KEY))
     );
     app.world_mut()
@@ -279,8 +285,8 @@ fn the_root_rows_open_current_and_the_objective_list_once_ready() {
         .roe
         .ready = false;
     app.update();
-    assert_eq!(root_action(&app, 2), MenuRowAction::OpenPage(CURRENT_PAGE));
-    assert_eq!(root_action(&app, 3), MenuRowAction::ReadOnly);
+    assert_eq!(root_action(&app, 3), MenuRowAction::OpenPage(CURRENT_PAGE));
+    assert_eq!(root_action(&app, 4), MenuRowAction::ReadOnly);
     assert!(projection(&app, category_page(ROE_ROOT_KEY)).is_none());
 }
 
