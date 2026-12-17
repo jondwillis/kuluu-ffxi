@@ -692,14 +692,12 @@ pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
 }
 
 fn mode_blocks_walking(mode: &InputMode) -> bool {
-    matches!(
-        mode,
-        InputMode::Dialog(_) | InputMode::DeliveryBox | InputMode::Shop
-    )
+    matches!(mode, InputMode::Dialog(_) | InputMode::DeliveryBox)
 }
 
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
-    mode_blocks_walking(mode) || matches!(mode, InputMode::Check | InputMode::Bazaar)
+    mode_blocks_walking(mode)
+        || matches!(mode, InputMode::Check | InputMode::Bazaar | InputMode::Shop)
 }
 
 /// The sender of the newest incoming Tell, whom the reply chord addresses.
@@ -7263,11 +7261,10 @@ mod tests {
 
     #[test]
     fn check_and_bazaar_leave_manual_movement_keys_live() {
-        for mode in [InputMode::Check, InputMode::Bazaar] {
-            assert!(!mode_blocks_walking(&mode));
-            assert!(!mode_swallows_keys(&mode));
+        for mode in [InputMode::Check, InputMode::Bazaar, InputMode::Shop] {
+            assert!(!mode_blocks_walking(&mode), "{mode:?}");
+            assert!(!mode_swallows_keys(&mode), "{mode:?}");
         }
-        assert!(mode_blocks_walking(&InputMode::Shop));
     }
 
     #[test]
