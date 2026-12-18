@@ -289,3 +289,29 @@ fn a_task_resetting_its_own_actor_resumes_at_offset_six_of_its_block() {
     assert_eq!(vm.take_cues(), [EventCue::HudHide { hide: true }]);
     assert!(slots(&vm).is_empty());
 }
+
+#[test]
+fn nested_requests_share_root_capacity_selection_and_lifetime() {
+    let mut vm = ending_tasks();
+    let lifetime = Arc::downgrade(&scheduler(&vm));
+    for tag in 1..=15 {
+        assert!(vm.push_request(FIRST, 16, tag));
+    }
+    vm.with_child_vm(FIRST, 0, |child| {
+        assert!(child.push_request(FIRST, 8, 16));
+        assert_eq!(
+            child.enqueue_request(FIRST, 8, 1, None).err(),
+            Some(RequestRejection::Duplicate)
+        );
+        assert_eq!(
+            child.enqueue_request(FIRST, 8, 17, None).err(),
+            Some(RequestRejection::Full)
+        );
+    });
+    assert_eq!(run_order(&mut vm, 1), [16]);
+    assert!(vm.push_request(FIRST, 8, 17));
+    assert_eq!(slots(&vm)[0], (0, 17));
+    assert_eq!(run_order(&mut vm, 2), [17, 1]);
+    drop(vm);
+    assert!(lifetime.upgrade().is_none());
+}
