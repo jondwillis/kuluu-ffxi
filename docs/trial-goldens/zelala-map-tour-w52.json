@@ -1,0 +1,32 @@
+{
+ "name": "zelala-map-tour-w52",
+ "specs": [
+  "zone.id=zone_id",
+  {
+   "name": "Good day, milord",
+   "path": "chat",
+   "contains": "Good day, milord"
+  },
+  {
+   "name": "marks on your map",
+   "path": "chat",
+   "contains": "marks on your map"
+  },
+  {
+   "name": "May your marches",
+   "path": "chat",
+   "contains": "May your marches"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "After last city map narration. Checks dialogue only. Inspect paired frames for map placement and labels.",
+ "recorded_at": 1797568766,
+ "ref": {
+  "zone.id": 238,
+  "Good day, milord": true,
+  "marks on your map": true,
+  "May your marches": true
+ },
+ "ref_missing": []
+}

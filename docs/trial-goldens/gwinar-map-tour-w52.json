@@ -1,0 +1,32 @@
+{
+ "name": "gwinar-map-tour-w52",
+ "specs": [
+  "zone.id=zone_id",
+  {
+   "name": "Bastok Metalworks",
+   "path": "chat",
+   "contains": "Bastok Metalworks"
+  },
+  {
+   "name": "immigration ministers",
+   "path": "chat",
+   "contains": "immigration ministers"
+  },
+  {
+   "name": "local minstrel",
+   "path": "chat",
+   "contains": "local minstrel"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "After last city map narration. Checks dialogue only. Inspect paired frames for map placement and labels.",
+ "recorded_at": 1797568507,
+ "ref": {
+  "zone.id": 236,
+  "Bastok Metalworks": true,
+  "immigration ministers": true,
+  "local minstrel": true
+ },
+ "ref_missing": []
+}
