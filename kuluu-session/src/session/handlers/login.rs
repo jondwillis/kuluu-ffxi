@@ -59,9 +59,9 @@ pub(super) fn handle(
                 mog.house_open = false;
                 let head = login.pos_head;
 
-                // The retail shop table lives in GC_ZONE
-                // (research/XIClient GC_ZONE::gcShop), so a zone change takes
-                // the vendor and their stock with it.
+                // Discard the previous zone's vendor and stock together.
+                // Unverified lead (research/XIClient GC_ZONE::gcShop):
+                // does retail tie shop lifetime to the zone?
                 shop.close(event_tx);
                 shop.last_talk_target = 0;
 

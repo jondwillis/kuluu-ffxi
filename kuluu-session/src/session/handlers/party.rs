@@ -53,10 +53,9 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 let mut entry = crate::state::WidescanEntry::from(e);
-                // Retail resolves npc/mob wide-scan names client-side from the
-                // ActIndex; sName only overrides (research/XiPackets
-                // world/server/0x00F4). Servers send sName empty, so name the
-                // entry from the zone's NPC-name DAT.
+                // An empty sName leaves the zone and ActIndex as lookup keys.
+                // Unverified lead (research/XiPackets world/server/0x00F4):
+                // does retail use a nonempty sName as a wide-scan override?
                 if entry.name.is_empty() && entry.kind != ffxi_proto::map::tracking::kind::CHAR {
                     if let Some(name) = npc_name_resolver
                         .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index))
