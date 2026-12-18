@@ -286,6 +286,14 @@ class Reservations(unittest.TestCase):
             capacity.admit("kuluu", wait=0, environment={"BEADS_ACTOR": "w2"}, stream=io.StringIO())
         self.assertEqual(refused.exception.code, capacity.EX_TEMPFAIL)
 
+    def test_adopt_moves_the_admission_record_to_the_child_client(self):
+        capacity.admit("kuluu", wait=0, environment={"BEADS_ACTOR": "w1"}, stream=io.StringIO())
+        self.assertTrue((self.directory / f"{os.getpid()}.json").exists())
+        capacity.adopt(4242, "kuluu", environment={"BEADS_ACTOR": "w1"})
+        self.assertFalse((self.directory / f"{os.getpid()}.json").exists())
+        entry = json.loads((self.directory / "4242.json").read_text())
+        self.assertEqual((entry["pid"], entry["kind"], entry["actor"]), (4242, "kuluu", "w1"))
+
     def test_reservation_survives_client_exit_until_release_or_ttl(self):
         self.host["idle"] = 4.0
         self.reserve("w1")
