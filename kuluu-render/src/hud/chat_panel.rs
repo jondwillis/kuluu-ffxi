@@ -1291,7 +1291,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
 
         ChatChannel::AssistE => format!("{sender}(E) : {text}"),
 
-        ChatChannel::Yell => format!("[{sender}] : {text}"),
+        // The sender carries its area: "Name[SSandOria]: text".
+        ChatChannel::Yell => format!("{sender}: {text}"),
 
         ChatChannel::Unity => format!("{{{sender}}} {text}"),
 
@@ -3591,10 +3592,10 @@ mod tests {
     }
 
     #[test]
-    fn yell_uses_square_brackets() {
+    fn yell_names_the_sender_area_without_a_space() {
         assert_eq!(
-            format_chat_line(ChatChannel::Yell, "Daisy", "hi"),
-            "[Daisy] : hi"
+            format_chat_line(ChatChannel::Yell, "Daisy[SSandOria]", "hi"),
+            "Daisy[SSandOria]: hi"
         );
     }
 

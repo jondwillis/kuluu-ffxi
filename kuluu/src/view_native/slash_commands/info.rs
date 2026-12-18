@@ -90,10 +90,31 @@ fn play_time_text(total: u64) -> String {
     )
 }
 
-/// Only the query is answered here. The setter belongs to kuluu-next-1yjl.58.
+/// The channel a `/chatmode` argument names. Tell, yell and assist modes are
+/// unobserved.
+fn chat_mode_argument(word: &str) -> Option<kuluu_render::input_mode::ChatComposeChannel> {
+    use kuluu_render::input_mode::ChatComposeChannel as Channel;
+    let word = word.trim_start_matches('/').to_ascii_lowercase();
+    Some(match word.as_str() {
+        "say" | "s" => Channel::Say,
+        "party" | "p" => Channel::Party,
+        "shout" | "sh" => Channel::Shout,
+        "linkshell" | "l" => Channel::Linkshell1,
+        "linkshell2" | "l2" => Channel::Linkshell2,
+        "unity" | "u" => Channel::Unity,
+        _ => return None,
+    })
+}
+
+/// Bare, the command prints the current mode. With a mode word it sets the
+/// channel plain lines go to (artifacts/survey-c8a2/wi/ref/r5.png).
 fn chat_mode(c: &SlashCtx) -> SlashOutcome {
-    if !c.rest.trim().is_empty() {
-        return unsupported(c);
+    let rest = c.rest.trim();
+    if !rest.is_empty() {
+        return match chat_mode_argument(rest) {
+            Some(channel) => SlashOutcome::SetChatMode(channel),
+            None => unsupported(c),
+        };
     }
     match c.facts.chat_mode_prefix {
         Some(prefix) => mode_line(CHAT_MODE_MODE, format!("(chatmode : {prefix})")),

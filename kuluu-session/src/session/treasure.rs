@@ -25,6 +25,7 @@ pub(super) struct SysMesResolver {
     items: Option<Option<ffxi_dat::item_dat::ItemTable>>,
     titles: Option<Option<TitleText>>,
     ballista: Option<Option<super::ballista::BallistaText>>,
+    area_short_names: Option<Vec<String>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
 }
@@ -69,6 +70,7 @@ impl SysMesResolver {
             items: None,
             titles: None,
             ballista: None,
+            area_short_names: None,
             held: Vec::new(),
         }
     }
@@ -84,6 +86,20 @@ impl SysMesResolver {
             .get_or_insert_with(|| root.and_then(|r| TitleText::open(r)))
             .as_ref()?
             .line(name, title)
+    }
+
+    /// The short area name of `zone_id`, such as "SSandOria". A yell names
+    /// the area it came from. `None` without the install's table.
+    pub(super) fn area_short_name(&mut self, zone_id: u16) -> Option<&str> {
+        let root = self.root.as_ref();
+        self.area_short_names
+            .get_or_insert_with(|| {
+                root.map(|r| ffxi_dat::zone_short_names::read_area_short_names(r))
+                    .unwrap_or_default()
+            })
+            .get(usize::from(zone_id))
+            .map(String::as_str)
+            .filter(|name| !name.is_empty())
     }
 
     /// The Ballista Scout strings, opened once; a miss is remembered.

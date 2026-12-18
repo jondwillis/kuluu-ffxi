@@ -28,9 +28,9 @@
   {
    "family": "slash-commands",
    "scenario": "/chatmode with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.58",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; Paired trial 2026-12-18 implement-68fb-w1: bare /chatmode prints '(chatmode : /say )' then '(chatmode : /shout )' on both clients (mode 157).",
    "reason_class": "needs-fix",
    "reason": "The reference reports the active Say mode as '(chatmode : /say )'. Kuluu prints '/chatmode: not supported yet'.",
    "identity": "november"
@@ -2059,9 +2059,9 @@
   {
    "family": "slash-commands",
    "scenario": "/yell hello, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.19",
-   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json; Paired trial 2026-12-18 implement-68fb-w1 (Kuluu d03d20b46): /yell echoes 'Name[SSandOria]: text' on both clients, one c2s kind 26 send.",
    "reason_class": "needs-fix",
    "reason": "The October reference shows the local area-qualified line 'Surveyref[NSandOria]: hello'. Kuluu reports /yell as unsupported. The November South Gustaberg run reproduced the local echo and added an area refusal, so it does not establish delivery.",
    "identity": "november"

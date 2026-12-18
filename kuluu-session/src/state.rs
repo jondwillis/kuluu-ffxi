@@ -2214,10 +2214,13 @@ impl SessionState {
         matches!(
             line.channel,
             ChatChannel::Say | ChatChannel::Tell | ChatChannel::Shout | ChatChannel::Yell
-        ) && self
-            .blacklist
-            .iter()
-            .any(|entry| entry.name.eq_ignore_ascii_case(&line.sender))
+        ) && {
+            // A yell's sender carries its area: "Name[SSandOria]".
+            let speaker = line.sender.split('[').next().unwrap_or_default();
+            self.blacklist
+                .iter()
+                .any(|entry| entry.name.eq_ignore_ascii_case(speaker))
+        }
     }
 
     /// The one append path for chat, so `chat_dropped` cannot drift from the
