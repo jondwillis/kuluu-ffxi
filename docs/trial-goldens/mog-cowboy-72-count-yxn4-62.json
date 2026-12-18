@@ -1,0 +1,18 @@
+{
+ "name": "mog-cowboy-72-count-yxn4-62",
+ "specs": [
+  {
+   "name": "brands",
+   "path": "chat",
+   "contains": "12 bovine brands"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "West Ronfaure step 9 p0=12. Check the count line in chat.",
+ "recorded_at": 1797611962,
+ "ref": {
+  "brands": true
+ },
+ "ref_missing": []
+}

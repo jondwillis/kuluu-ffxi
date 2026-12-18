@@ -1,0 +1,24 @@
+{
+ "name": "mog-cowboy-76-herd-yxn4-62",
+ "specs": [
+  {
+   "name": "cow",
+   "path": "chat",
+   "contains": "Cow [Herd1]"
+  },
+  {
+   "name": "bull",
+   "path": "chat",
+   "contains": "Bull [Herd1]."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "West Ronfaure synthetic step 10. Talk with p6=1 p7=2 and wait for the herd list.",
+ "recorded_at": 1797611962,
+ "ref": {
+  "cow": true,
+  "bull": true
+ },
+ "ref_missing": []
+}

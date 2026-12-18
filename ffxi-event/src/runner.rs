@@ -1754,6 +1754,44 @@ mod tests {
         ffxi_dat::archive::open_test_install()
     }
 
+    #[test]
+    fn installed_herd_slot_names() {
+        let Some(root) = install() else { return };
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(100))
+            .unwrap();
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).unwrap()).unwrap();
+        let sloc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(100))
+            .unwrap();
+        let strings = StringDat::parse(&std::fs::read(sloc.path_under(&root)).unwrap()).unwrap();
+        let (block, _) = crate::EventVm::driving_block(&edat, 17187573, 76).unwrap();
+        let mut runner = DialogRunner::start(block, 76, 757, vec![0, 0, 0, 0, 0, 0, 1, 2]).unwrap();
+        runner.set_current_zone(100);
+        let mut step = runner.advance(None, &strings);
+        let mut names = Vec::new();
+        for _ in 0..12 {
+            step = match step {
+                DialogStep::Frame(f) => {
+                    if !f.choices.is_empty() {
+                        break;
+                    }
+                    if f.text.contains("{ChocoboName:0}") {
+                        names.push(
+                            f.text
+                                .replace("{ChocoboName:0}", &f.string_slots[0])
+                                .replace("{ChocoboName:1}", &f.string_slots[1]),
+                        );
+                    }
+                    runner.advance(None, &strings)
+                }
+                DialogStep::Waiting => runner.tick(0.5, &strings),
+                _ => break,
+            };
+        }
+        assert_eq!(names, ["Cow [Herd1]", "Bull [Herd1]."]);
+    }
+
     /// The zone's dialog entry at `index`, when the install's DAT has one
     /// whose text contains `marker`. Older installs number or lack it.
     fn installed_menu(root: &DatRoot, zone: u16, index: usize, marker: &str) -> Option<StringDat> {
