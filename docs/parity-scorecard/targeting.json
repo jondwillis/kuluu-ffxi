@@ -324,7 +324,7 @@
    "family": "targeting",
    "scenario": "/targetpc <name> selects the named PC",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.10",
+   "bead": "kuluu-next-1yjl.10.1",
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
    "identity": "november",
    "reason": "Reference /targetpc Surveynat selects Surveynat. Kuluu selects nothing.",
