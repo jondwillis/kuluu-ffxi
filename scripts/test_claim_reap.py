@@ -152,10 +152,11 @@ class WorktreesTest(unittest.TestCase):
         elif command[:2] == ["git", "log"]:
             out = "2026-11-20T10:00:00+00:00\tFix kuluu-next-abc.1 thing"
         elif command[:2] == ["git", "status"]:
-            out = " M f" if cwd == self.paths["dirty"] else ""
-            out += "!! __pycache__/\n!! target/\n"
+            self.assertEqual(command, claim_reap.STATUS_COMMAND)
+            out = " M f\0" if cwd == self.paths["dirty"] else ""
+            out += "!! __pycache__/\0!! target/\0"
             if cwd == self.paths["evid"]:
-                out += "!! artifacts/zdd.74-c7a1/\n"
+                out += "!! artifacts/zdd.74-c7a1/\0"
         return SimpleNamespace(returncode=0, stdout=out, stderr="")
 
     def report(self, owners=frozenset(), **over):
@@ -327,9 +328,19 @@ class WorktreesTest(unittest.TestCase):
         self.assertGreater(claim_reap.last_activity(str(repo)), old)
 
     def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
-        status = " D target/.metadata_never_index\n!! .beads.gate.lock\n!! .beads/.local_version\n!! target/\n"
+        status = " D target/.metadata_never_index\0!! .beads.gate.lock\0!! .beads/.local_version\0!! target/\0"
         self.assertEqual(claim_reap.worktree_state(status), (False, []))
-        self.assertEqual(claim_reap.worktree_state(" M kuluu/src/main.rs\n")[0], True)
+        self.assertEqual(claim_reap.worktree_state(" M kuluu/src/main.rs\0")[0], True)
+
+    def test_ignored_paths_keep_spaces_and_quotes_and_noise_matches_whole_components(self):
+        status = ('!! artifacts/run "a" b/\0!! build/w1/target/\0!! artifacts/target-frames/\0'
+                  '!! scripts/__pycache__/\0!! target/debug/\0')
+        self.assertEqual(claim_reap.worktree_state(status),
+                         (False, ['artifacts/run "a" b/', "build/w1/target/", "artifacts/target-frames/"]))
+
+    def test_a_rename_entry_consumes_its_source_path(self):
+        dirty, kept = claim_reap.worktree_state("R  new name.rs\0old name.rs\0!! artifacts/x/\0")
+        self.assertEqual((dirty, kept), (True, ["artifacts/x/"]))
 
     def test_next_check_cut_at_word_boundary_with_marker(self):
         text = "Next check: " + "word " * 100
