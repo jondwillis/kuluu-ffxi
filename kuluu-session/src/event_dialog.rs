@@ -8532,3 +8532,33 @@ mod text_input_prompt_tests {
         assert_eq!(text_input_prompt(5), "Enter name:");
     }
 }
+
+#[cfg(test)]
+mod mog_cowboy_prompt_tests {
+    use super::*;
+
+    /// Event 72 of the Mog Cowboy prints the count line, which holds on the
+    /// advance arrow; the prize query opens only after the player advances.
+    #[test]
+    #[ignore = "needs the game install (FFXI_DAT_PATH)"]
+    fn event_72_count_line_holds_until_input_then_opens_the_query() {
+        const NPC: u32 = 17187573;
+        let root = ffxi_dat::archive::open_test_install().expect("game install");
+        let dat = load_event_dat(Some(&root), 100).expect("event data");
+        let strings = load_strings(Some(&root), 100).expect("dialog strings");
+        let (block, _) = dat.block_for_event(NPC, 72).expect("event block");
+        let params = vec![12, 0, 0, 0, 0, 0, 0, 0];
+        let mut runner = DialogRunner::start(block, 72, 84, params).expect("event entry");
+        runner.set_current_zone(100);
+        let DialogStep::Frame(count) = runner.advance(None, &strings) else {
+            panic!("the count line is the first frame");
+        };
+        assert_eq!(count.prompt, ffxi_dat::dmsg::DialogPrompt::Manual);
+        assert!(count.choices.is_empty());
+        assert_eq!(runner.tick(0.5, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(query) = runner.advance(None, &strings) else {
+            panic!("the query follows the advance");
+        };
+        assert_eq!(query.text, "Trade in for a prize?");
+    }
+}
