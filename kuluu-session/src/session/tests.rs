@@ -9936,6 +9936,19 @@ fn spell_display_name_prefers_the_install_name_with_its_punctuation() {
     assert_eq!(super::spell_display_name(None, 0xFFFF), "spell #65535");
 }
 
+#[test]
+fn ability_display_name_prefers_the_install_name_with_its_apostrophe() {
+    let install: std::collections::HashMap<u16, String> =
+        [(114u16, "Corsair's Roll".to_string())].into();
+    assert_eq!(
+        super::ability_display_name(Some(&install), 114),
+        "Corsair's Roll"
+    );
+    let built_in = ffxi_vocab::ability_names::lookup(16).expect("Mighty Strikes present");
+    assert_eq!(super::ability_display_name(Some(&install), 16), built_in);
+    assert_eq!(super::ability_display_name(None, 16), built_in);
+}
+
 /// Spell finish category of a 0x028 action packet (cast completes).
 const SPELL_FINISH_CATEGORY: u8 = 4;
 

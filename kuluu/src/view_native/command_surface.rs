@@ -255,6 +255,16 @@ impl PetCommandVocabulary {
             .map(|ordinal| ordinal - ABILITY_ORDINAL_BASE)
     }
 
+    /// The job ability id with this install name, in any letter case, held or
+    /// not: the server decides whether the player may use it.
+    pub fn job_ability_id(&self, name: &str) -> Option<u16> {
+        self.entries
+            .iter()
+            .filter(|e| (ABILITY_ORDINAL_BASE..PET_ORDINAL_BASE).contains(&e.ordinal))
+            .find(|e| e.name.eq_ignore_ascii_case(name))
+            .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
     /// The job ability the player holds under this name, in any letter case.
     pub fn job_ability(&self, name: &str, job_known: &[u16]) -> Option<(u16, &str)> {
         job_known

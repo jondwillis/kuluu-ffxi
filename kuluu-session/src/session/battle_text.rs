@@ -951,7 +951,7 @@ pub(super) fn mes_basic_resource_name(
             .mob_skill_name(id)
             .or_else(|| ffxi_vocab::tp_move_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
-        sysmes::MesBasicResource::JobAbility => ability_name(id),
+        sysmes::MesBasicResource::JobAbility => tables.ability_log_name(id as u16),
         // The install's noun keeps the table's own case ("stun", "Protect").
         // The built-in names are capitalized menu forms and stay a fallback.
         sysmes::MesBasicResource::StatusEffect => tables
@@ -982,6 +982,9 @@ pub(crate) struct MesBasicTables {
     /// built-in table drops ("Utsusemi: Ichi"). `None` when the install's
     /// spell catalog could not be read.
     spell_names: Option<std::collections::HashMap<u16, String>>,
+    /// The install's job ability names by ability id, which keep the
+    /// apostrophe the built-in table drops ("Corsair's Roll").
+    ability_names: Option<std::collections::HashMap<u16, String>>,
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
@@ -1012,6 +1015,31 @@ pub(super) fn install_spell_names(
     )
 }
 
+/// Job ability ordinals in the install's command name table: ability id plus
+/// this base, below [`INSTALL_ABILITY_RANGE_END`].
+const INSTALL_ABILITY_ORDINAL_BASE: u16 = 512;
+const INSTALL_ABILITY_RANGE_END: u16 = 1024;
+
+/// The install's job ability names by ability id, read from the command name
+/// table.
+pub(super) fn install_ability_names(
+    root: &ffxi_dat::DatRoot,
+) -> Option<std::collections::HashMap<u16, String>> {
+    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    let text = OriginalCommandTextTable::open(root)
+        .map_err(|e| tracing::warn!(error = %e, "no install ability names; battle lines use the built-in names"))
+        .ok()?;
+    Some(
+        (INSTALL_ABILITY_ORDINAL_BASE..INSTALL_ABILITY_RANGE_END)
+            .filter_map(|ordinal| {
+                let name = text.entry(CommandOrdinal(ordinal))?.name;
+                (!name.is_empty())
+                    .then(|| (ordinal - INSTALL_ABILITY_ORDINAL_BASE, name.to_owned()))
+            })
+            .collect(),
+    )
+}
+
 pub(super) fn spell_display_name(
     install: Option<&std::collections::HashMap<u16, String>>,
     spell_id: u16,
@@ -1029,6 +1057,7 @@ impl MesBasicTables {
             items: Some(ffxi_dat::item_dat::ItemTable::open_from_root(root)),
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
+            ability_names: install_ability_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
@@ -1043,6 +1072,7 @@ impl MesBasicTables {
             items: None,
             trust_speech: None,
             spell_names: None,
+            ability_names: None,
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
@@ -1080,6 +1110,11 @@ impl MesBasicTables {
     /// A spell's name as the install prints it, else the built-in name.
     pub(super) fn spell_log_name(&self, spell_id: u16) -> String {
         spell_display_name(self.spell_names.as_ref(), spell_id)
+    }
+
+    /// A job ability's name as the install prints it, else the built-in name.
+    pub(super) fn ability_log_name(&self, ability_id: u16) -> String {
+        ability_display_name(self.ability_names.as_ref(), ability_id)
     }
 
     pub(super) fn item_log_name(&self, item_id: u16) -> String {
@@ -1546,6 +1581,15 @@ pub(super) fn skill_name(message_num: u16, data1: u32, action_id: u32) -> String
     ffxi_vocab::tp_move_names::lookup(action_id as u16)
         .map(str::to_string)
         .unwrap_or_else(|| format!("skill #{action_id}"))
+}
+
+pub(super) fn ability_display_name(
+    install: Option<&std::collections::HashMap<u16, String>>,
+    ability_id: u16,
+) -> String {
+    install
+        .and_then(|names| names.get(&ability_id).cloned())
+        .unwrap_or_else(|| ability_name(u32::from(ability_id)))
 }
 
 pub(super) fn ability_name(action_id: u32) -> String {

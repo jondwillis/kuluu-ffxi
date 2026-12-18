@@ -2423,7 +2423,8 @@ fn parse_cast_of_kind(ctx: &SlashCtx, kind: MagicType) -> SlashOutcome {
 
 /// A spell typed by number or by name. The install's names come first: they
 /// keep the punctuation the player types ("Utsusemi: Ichi"), which the
-/// built-in names drop.
+/// built-in names drop. With an install, the built-in forms ("Utsusemi Ichi")
+/// no longer resolve, as in the reference.
 fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
     word.parse::<u32>()
         .ok()
@@ -2433,7 +2434,14 @@ fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
                 .and_then(|v| v.by_name(word))
                 .map(|e| u32::from(e.id))
         })
-        .or_else(|| action_id(word, ffxi_vocab::spell_names::id_for))
+        .or_else(|| {
+            // An install that names its spells accepts only those names.
+            ctx.surface
+                .spells()
+                .is_none()
+                .then(|| action_id(word, ffxi_vocab::spell_names::id_for))
+                .flatten()
+        })
 }
 
 /// Every form the reference could not use printed the command error: no
@@ -3606,6 +3614,57 @@ pub(crate) mod tests {
         );
         let refused = run("/song \"Utsusemi Ichi\" <me>");
         assert!(is_command_error(&refused, "/song \"Utsusemi Ichi\" <me>"));
+    }
+
+    /// With the install's names loaded, the typed forms are the install's own
+    /// ("Utsusemi: Ichi", "Corsair's Roll") and the built-in symbol forms stop
+    /// resolving, as in the reference.
+    #[test]
+    fn typed_names_follow_the_install_tables() {
+        use crate::view_native::command_surface::PetCommandEntry;
+        let surface =
+            test_surface()
+                .with_spells(test_spells())
+                .with_pet_commands(PetCommandVocabulary::new(vec![PetCommandEntry {
+                    ordinal: 512 + 114,
+                    kind: 1,
+                    name: "Corsair's Roll".into(),
+                }]));
+        let entities = vec![ent(9, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let run = |line: &str| {
+            parse_slash(
+                line,
+                &surface,
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(9),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            )
+        };
+        for line in ["/ma \"Utsusemi: Ichi\" <me>", "/ma \"utsusemi: ichi\" <me>"] {
+            assert!(
+                matches!(
+                    run(line),
+                    SlashOutcome::Command(AgentCommand::Action {
+                        kind: ActionKind::CastMagic { spell_id: 338, .. },
+                        ..
+                    })
+                ),
+                "{line}"
+            );
+        }
+        let old = "/ma \"Utsusemi Ichi\" <me>";
+        assert!(is_command_error(&run(old), old));
+        for line in ["/ja \"Corsair's Roll\" <me>", "/ja \"corsair's roll\" <me>"] {
+            assert_eq!(ability_action(run(line)).0, 114, "{line}");
+        }
+        let old = "/ja \"Corsairs Roll\" <me>";
+        assert!(is_command_error(&run(old), old));
     }
 
     /// The reference refused a learned spell of the other kind under
