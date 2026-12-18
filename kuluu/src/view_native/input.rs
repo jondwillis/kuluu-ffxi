@@ -1572,9 +1572,9 @@ pub fn dispatch_movement_system(
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
-        // A floorless hold lasts through the event. When control returns, the placement is
-        // grounded again, so a seat with no floor in reach keeps the server height instead of
-        // integrating gravity from the seed.
+        // A placement hold lasts through the event. When control returns, the placement is
+        // grounded again, so a floorless seat or a column with no surface keeps its server
+        // height instead of integrating gravity from the seed.
         locals.ground_seed = !snapshot_driven;
         locals.floorless_hold &= snapshot_driven;
         locals.grounding_failure = None;
@@ -4783,6 +4783,153 @@ mod tests {
             .resource::<DispatchLocals>()
             .grounding_failure
             .is_none());
+    }
+
+    /// Opens an event text-entry frame (the casket's "Enter number:" bar) as the
+    /// dialog systems would, so the walker reads a running event.
+    fn open_text_entry(drive: &mut MoveDrive) {
+        let scene = &mut drive.app.world_mut().resource_mut::<SceneState>().snapshot;
+        scene.dialog = Some(kuluu_snapshot::DialogState {
+            prompt: Some("Enter number:".into()),
+            text_entry: true,
+            ..Default::default()
+        });
+        drive
+            .app
+            .insert_resource(InputMode::Dialog(kuluu_render::DialogCursor::default()));
+    }
+
+    /// The submitted number ends the event: the frame closes and input returns to the world.
+    fn submit_text_entry(drive: &mut MoveDrive) {
+        let scene = &mut drive.app.world_mut().resource_mut::<SceneState>().snapshot;
+        scene.dialog = None;
+        drive.app.insert_resource(InputMode::World);
+    }
+
+    /// kuluu-next-yxn4.105: the casket number was submitted over a column with no surface
+    /// (`GroundingFailed` at zone-in). The event cleared the hold, so the body fell from the
+    /// first free tick, the free eye kept its height and the pitch went to near top-down.
+    /// Keys held at the bar must not move the body, and the hold must outlast the event.
+    #[test]
+    fn a_text_entry_event_keeps_an_empty_column_hold_after_submit() {
+        use kuluu_render::dat_mzb::{MzbCollisionBlock, MzbCollisionGeometry};
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        let mut empty = MzbCollisionBlock::default();
+        empty.source_file_id = file_id;
+        drive
+            .app
+            .insert_resource(MzbCollisionGeometry::from_block(empty));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z = -14.0;
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, -14.0), 0));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        let pitch = drive.app.world().resource::<ChaseCamera>().pitch;
+
+        open_text_entry(&mut drive);
+        drive.press(KeyCode::KeyW);
+        drive.press(KeyCode::KeyD);
+        for (_, xy) in drive.run(RETAIL_MOVE_TICKS_PER_SEC as usize) {
+            assert_eq!(
+                xy,
+                Vec2::ZERO,
+                "keys at the input bar must not move the body"
+            );
+        }
+        drive.release(KeyCode::KeyW);
+        drive.release(KeyCode::KeyD);
+
+        submit_text_entry(&mut drive);
+        let moves = drive.moves_over((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize);
+        assert!(
+            moves.is_empty(),
+            "the held body must send no Move: {moves:?}"
+        );
+        let pos = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos;
+        assert_eq!((pos.x, pos.y, pos.z), (0.0, 0.0, -14.0));
+        assert_eq!(
+            drive.app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::new(0.0, 0.0, -14.0)
+        );
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .grounding_failure
+            .is_some());
+        assert_eq!(drive.app.world().resource::<ChaseCamera>().pitch, pitch);
+    }
+
+    /// The floorless hold also outlasts a text-entry event, and a key held after it still
+    /// moves nothing.
+    #[test]
+    fn a_text_entry_event_keeps_a_floorless_hold_after_submit() {
+        let mut drive = MoveDrive::new();
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        drive
+            .app
+            .insert_resource(zone_slab_collision(-FLOORLESS_SLAB_BELOW_SEED, file_id));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::ZERO, 0));
+        drive.tick();
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .placement_holds_travel());
+
+        open_text_entry(&mut drive);
+        drive.run(RETAIL_MOVE_TICKS_PER_SEC as usize);
+        submit_text_entry(&mut drive);
+        drive.press(KeyCode::KeyW);
+        let travel = drive
+            .moves_over((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize)
+            .into_iter()
+            .find(|command| {
+                matches!(command, AgentCommand::Move { x, y, z, .. } if (*x, *y, *z) != (0.0, 0.0, 0.0))
+            });
+        assert!(
+            travel.is_none(),
+            "the held body must not travel: {travel:?}"
+        );
+        assert_eq!(
+            drive.app.world().resource::<LocalPlayerPrediction>().pos,
+            Vec3::ZERO
+        );
+        assert!(drive
+            .app
+            .world()
+            .resource::<DispatchLocals>()
+            .placement_holds_travel());
     }
 
     /// A [`LoadMzbInFlight`] holding one outstanding zone-geometry load, as the

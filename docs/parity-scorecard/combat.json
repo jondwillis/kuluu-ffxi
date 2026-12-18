@@ -973,9 +973,9 @@
    "scenario": "Brown casket: after a wrong number the camera and target stay as they were",
    "status": "different",
    "bead": "kuluu-next-yxn4.105",
-   "evidence": "docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/casket-number-input-paired-observations-20261206.json",
+   "evidence": "docs/casket-number-input-paired-observations-20261206.json; Kuluu re-check 2026-12-18 implement-8129-w6: commit 094a798ad plus the two hold tests in kuluu/src/view_native/input.rs, binary target/debug/kuluu sha256 3390516537481130be7bb8256b6de37ca1301b1c7b8b66002e46d70aa2810c01, minimal-ui 15 FPS, baseline menus, xi-trial, sv3nat1114 Surveythrn (char 14), zone 101 wire (-170,-80,-14) over the empty column, staged Treasure_Casket 17191481; frames build/implement-8129-w6/cap/bar1_kuluu.png, wrong1_kuluu.png, reopen2_kuluu.png, wrong2_kuluu.png.",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps camera and target after a wrong number. Kuluu camera pitch jumps to 1.32 rad (top-down) and the target is lost; reproduced again 2026-12-06 on current main.",
+   "reason": "Camera fixed: pitch stayed 0.3587 rad and the body held its wire position through two wrong 30s (previously 1.32 rad top-down). Target still differs: Kuluu drops the target on talk (b81287d22), so after the event one Enter reselects the casket and a second Enter reopens it; the reference keeps the target and Enter reopens the casket. The talk target release conflicts with the recorded reference note and needs separate evidence.",
    "identity": "november"
   },
   {
