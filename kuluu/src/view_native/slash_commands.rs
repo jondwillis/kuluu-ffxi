@@ -212,6 +212,9 @@ pub struct GearFacts<'a> {
     /// Zero while the job is not known; then the server judges the item.
     pub main_job: u8,
     pub main_level: u8,
+    /// Job trait ids from the abilities packet, or `None` before it arrives.
+    /// Without them the server judges a sub-weapon.
+    pub traits: Option<&'a [u16]>,
     /// The names a typed item may match: the list name, such as "Willow
     /// Fish. Rod", and the log name, such as "willow fishing rod". The
     /// reference equipped the rod from its log name (survey ref-sh5).
@@ -2514,7 +2517,9 @@ const EQUIP_SLOT_WORDS: &[(&str, u8)] = &[
 /// Entries of the install's notice and error tables that `/equip` prints.
 const NOTICE_EQUIPMENT_CHANGED: u16 = 67;
 const NOTICE_EQUIPMENT_REMOVED: u16 = 68;
-const ERROR_EQUIPMENT_UNCHANGED: u16 = 142;
+const ERROR_EQUIPMENT_UNCHANGED: u16 = error_message::EQUIPMENT_UNCHANGED;
+/// The Dual Wield job trait id: ability text entry 1536 + 18 of the install.
+const TRAIT_DUAL_WIELD: u16 = 18;
 
 fn parse_agent(rest: &str) -> SlashOutcome {
     let trimmed = rest.trim().to_ascii_lowercase();
@@ -3245,8 +3250,8 @@ pub(crate) mod tests {
         parse_equipping_as(line, 3, 99)
     }
 
-    fn parse_equipping_as(line: &str, main_job: u8, main_level: u8) -> SlashOutcome {
-        let held = |index: u8, item_no: u16| kuluu_snapshot::InventoryItem {
+    fn held(index: u8, item_no: u16) -> kuluu_snapshot::InventoryItem {
+        kuluu_snapshot::InventoryItem {
             container: 0,
             index,
             item_no,
@@ -3258,7 +3263,10 @@ pub(crate) mod tests {
             use_delay_end_vana_ts: None,
             ready: None,
             bazaar_price: 0,
-        };
+        }
+    }
+
+    fn parse_equipping_as(line: &str, main_job: u8, main_level: u8) -> SlashOutcome {
         let inventory = [
             held(3, 12631),
             held(4, 12754),
@@ -3282,6 +3290,18 @@ pub(crate) mod tests {
             };
             names.iter().map(|name| (*name).to_owned()).collect()
         };
+        let gear = GearFacts {
+            inventory: &inventory,
+            equipped: &equipped,
+            main_job,
+            main_level,
+            traits: None,
+            item_names: &item_names,
+        };
+        parse_equipping_with(line, gear)
+    }
+
+    fn parse_equipping_with(line: &str, gear: GearFacts) -> SlashOutcome {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
         parse_slash_with(
             line,
@@ -3297,16 +3317,63 @@ pub(crate) mod tests {
             None,
             None,
             SlashFacts {
-                gear: Some(GearFacts {
-                    inventory: &inventory,
-                    equipped: &equipped,
-                    main_job,
-                    main_level,
-                    item_names: &item_names,
-                }),
+                gear: Some(gear),
                 ..Default::default()
             },
         )
+    }
+
+    /// Two Bronze Knives held, the first worn in Main, as in m01-m04 of
+    /// docs/solo-combat-paired-observations-20261128.json.
+    fn parse_with_two_knives(line: &str, main_job: u8, traits: Option<&[u16]>) -> SlashOutcome {
+        let inventory = [held(3, 16465), held(4, 16465)];
+        let mut equipped = [None; 16];
+        equipped[0] = Some(kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 3,
+        });
+        parse_equipping_with(
+            line,
+            GearFacts {
+                inventory: &inventory,
+                equipped: &equipped,
+                main_job,
+                main_level: 99,
+                traits,
+                item_names: &|_| vec!["Bronze Knife".to_owned()],
+            },
+        )
+    }
+
+    #[test]
+    fn equip_sub_takes_the_copy_not_worn_in_main() {
+        // NIN 99 has Dual Wield.
+        for traits in [Some(&[18u16][..]), None] {
+            match parse_with_two_knives("/equip sub \"Bronze Knife\"", 13, traits) {
+                SlashOutcome::CommandWithFeedback {
+                    command:
+                        AgentCommand::Equip {
+                            container: 0,
+                            container_index: 4,
+                            equip_slot: 1,
+                        },
+                    ..
+                } => {}
+                other => panic!("{traits:?}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn equip_sub_weapon_without_dual_wield_prints_both_refusal_lines() {
+        // WAR 99 has no Dual Wield trait.
+        match parse_with_two_knives("/equip sub \"Bronze Knife\"", 1, Some(&[])) {
+            SlashOutcome::Feedback(CommandFeedback::GameMessages {
+                resource: MessageResource::Errors,
+                indices,
+            }) => assert_eq!(indices, [139, 142]),
+            other => panic!("{other:?}"),
+        }
     }
 
     #[test]
@@ -6664,6 +6731,7 @@ pub(crate) mod tests {
                         equipped: &[],
                         main_job: 1,
                         main_level: 99,
+                        traits: None,
                         item_names: &|_| vec!["Pickaxe".to_owned()],
                     }),
                     ..Default::default()

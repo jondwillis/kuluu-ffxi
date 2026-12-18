@@ -518,7 +518,8 @@ pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
 /// count of words other than two, is a command error. An item that is not
 /// held, that is in the slot already, or that belongs to another slot prints
 /// nothing. An item that no slot takes, or that the job cannot wear, prints
-/// the refusal. Nothing but an accepted change sends a packet.
+/// the refusal. A weapon in Sub without the Dual Wield trait prints the
+/// sub-weapon refusal. Nothing but an accepted change sends a packet.
 ///
 /// A slot word alone removes what is worn there and prints "Equipment
 /// removed." (survey g2, artifacts/parity-survey-61fc). A slot that holds
@@ -562,12 +563,26 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
             ),
         };
     };
-    let Some(item) = gear.inventory.iter().find(|item| {
+    let worn_anywhere = |item: &kuluu_snapshot::InventoryItem| {
+        gear.equipped
+            .iter()
+            .flatten()
+            .any(|worn| worn.container == item.container && worn.container_index == item.index)
+    };
+    let mut named = gear.inventory.iter().filter(|item| {
         item.item_no != 0
             && (gear.item_names)(item.item_no)
                 .iter()
                 .any(|held| held.eq_ignore_ascii_case(name))
-    }) else {
+    });
+    // With two of one weapon held and one worn in Main, the reference put
+    // the other in Sub (docs/solo-combat-paired-observations-20261128.json,
+    // m01-m04). Which copy it takes when every copy is worn was not observed.
+    let Some(item) = named
+        .clone()
+        .find(|item| !worn_anywhere(item))
+        .or_else(|| named.next())
+    else {
         return SILENT;
     };
     let refused = SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -599,6 +614,25 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         && (!ffxi_vocab::equip_info::fits_job(&info, gear.main_job) || info.level > gear.main_level)
     {
         return refused;
+    }
+    // Without the Dual Wield trait the reference refused a Bronze Knife in
+    // Sub with two error lines from its own table (m04 of the observations
+    // above). Kuluu treats any item the Main slot also takes as a weapon;
+    // shields and grips, which only Sub takes, were not observed here.
+    // Whether the reference also sent the change was not recorded.
+    let weapon_in_sub = equip_slot == 1 && ffxi_vocab::equip_info::fits_slot(&info, 0);
+    if weapon_in_sub
+        && gear
+            .traits
+            .is_some_and(|traits| !traits.contains(&TRAIT_DUAL_WIELD))
+    {
+        return SlashOutcome::Feedback(CommandFeedback::GameMessages {
+            resource: MessageResource::Errors,
+            indices: vec![
+                error_message::SUB_WEAPON_NEEDS_DUAL_WIELD,
+                ERROR_EQUIPMENT_UNCHANGED,
+            ],
+        });
     }
     SlashOutcome::CommandWithFeedback {
         command: AgentCommand::Equip {

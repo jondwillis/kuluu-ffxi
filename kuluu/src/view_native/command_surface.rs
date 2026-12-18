@@ -493,6 +493,12 @@ pub mod error_message {
     pub const NOT_AT_THIS_TIME: u16 = 67;
     /// "You can only use that command during battle."
     pub const ONLY_DURING_BATTLE: u16 = 82;
+    /// "You need the Dual Wield ability to equip that as a sub-weapon." The
+    /// reference printed it for `/equip sub` with a weapon on WAR 99
+    /// (docs/solo-combat-paired-observations-20261128.json, m04).
+    pub const SUB_WEAPON_NEEDS_DUAL_WIELD: u16 = 139;
+    /// "You were unable to change your equipped items."
+    pub const EQUIPMENT_UNCHANGED: u16 = 142;
     /// "You cannot perform that action while sitting."
     pub const WHILE_SITTING: u16 = 160;
     /// "That cannot be used right now."
@@ -556,6 +562,12 @@ pub enum CommandFeedback {
         target_name: Option<String>,
         /// Fills the entry's number slot.
         number: Option<u32>,
+    },
+    /// Entries of one install table, printed in order, such as the two-line
+    /// sub-weapon refusal of `/equip`.
+    GameMessages {
+        resource: MessageResource,
+        indices: Vec<u16>,
     },
     /// An install table entry the reference printed in a chat mode its text
     /// does not carry, such as the no-map line (mode 121).

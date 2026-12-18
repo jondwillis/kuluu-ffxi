@@ -1373,6 +1373,7 @@ fn apply_chat_action_in(
                             equipped: &scene_state.snapshot.equipped_refs,
                             main_job,
                             main_level,
+                            traits: scene_state.snapshot.job_traits_known.as_deref(),
                             item_names: &item_names,
                         }),
                         sub_target_pick: slash_writers

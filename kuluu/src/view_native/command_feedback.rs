@@ -278,6 +278,12 @@ pub fn chat_lines(
             }
             line.map(table_lines).unwrap_or_default()
         }
+        CommandFeedback::GameMessages { resource, indices } => indices
+            .into_iter()
+            .flat_map(|index| {
+                chat_lines(CommandFeedback::game_message(resource, index), tables, root)
+            })
+            .collect(),
         CommandFeedback::GameMessageInMode {
             log_mode,
             resource,
@@ -448,6 +454,38 @@ mod tests {
                 (Some(157), "Spelling of name is incorrect."),
                 (Some(157), ">> /pcmd kick"),
                 (Some(157), "...A command error occurred."),
+            ]
+        );
+    }
+
+    #[test]
+    fn game_messages_print_each_entry_in_order() {
+        let Some(root) = ffxi_dat::archive::open_test_install()
+            .filter(|root| ffxi_dat::menu_text::MENU_TEXT_CLIENTS.contains(&root.profile().name()))
+        else {
+            eprintln!("skipping: the test install is not a qualified build");
+            return;
+        };
+        let lines = chat_lines(
+            CommandFeedback::GameMessages {
+                resource: MessageResource::Errors,
+                indices: vec![
+                    error_message::SUB_WEAPON_NEEDS_DUAL_WIELD,
+                    error_message::EQUIPMENT_UNCHANGED,
+                ],
+            },
+            &mut FeedbackTables::default(),
+            Some(&root),
+        );
+        // The reference printed both lines in mode 123 (m04).
+        assert_eq!(
+            texts(&lines),
+            [
+                (
+                    Some(123),
+                    "You need the Dual Wield ability to equip that as a sub-weapon."
+                ),
+                (Some(123), "You were unable to change your equipped items."),
             ]
         );
     }
