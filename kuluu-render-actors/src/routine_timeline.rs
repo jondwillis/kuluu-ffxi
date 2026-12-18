@@ -1634,12 +1634,22 @@ impl RoutineCompiler<'_, '_> {
     // branches that must hold for it to run: `outer` from the callers, then the routine's own.
     // A child started by a call has already run `birth_ticks` of its own time in the call frame.
     fn inline(&mut self, name: &[u8; 4], base_frame: u32, birth_ticks: u32, outer: &[Guard]) {
+        if let Some(routine) = self.lookup.get(name) {
+            self.inline_routine(name, routine, base_frame, birth_ticks, outer);
+        }
+    }
+
+    fn inline_routine(
+        &mut self,
+        name: &[u8; 4],
+        routine: &Scheduler,
+        base_frame: u32,
+        birth_ticks: u32,
+        outer: &[Guard],
+    ) {
         if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
             return;
         }
-        let Some(routine) = self.lookup.get(name) else {
-            return;
-        };
         self.path.push(*name);
         let stages = selected_stages(routine).map(|t| TimedStage {
             frame: base_frame + t.frame.saturating_sub(birth_ticks),
@@ -1658,15 +1668,15 @@ impl RoutineCompiler<'_, '_> {
                 timed.stage.kind == StageKind::BlockingSubRoutine
                     && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
             }) {
-                // An unresolved link takes the no-child path: nothing runs and nothing holds. A
-                // resolved child's own links reach past the caster, so it runs through `lookup`.
-                if caster.get(&timed.stage.id).is_some() {
-                    self.inline(&timed.stage.id, timed.frame, 0, &guards);
-                    hold += routine_tasks::RoutineTasks::blocking_hold_frames(
-                        self.lookup,
-                        timed.stage.id,
-                    )
-                    .unwrap_or(0);
+                // An unresolved link takes the no-child path: nothing runs and nothing holds. The
+                // child body and its hold come from the caster tier, so a file routine of the same
+                // name does not replace it. The child's own links reach past the caster, so they
+                // inline through `lookup`.
+                if let Some(child) = caster.get(&timed.stage.id) {
+                    self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
+                    hold +=
+                        routine_tasks::RoutineTasks::blocking_hold_frames(caster, timed.stage.id)
+                            .unwrap_or(0);
                 }
                 continue;
             }
