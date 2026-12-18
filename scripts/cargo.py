@@ -80,7 +80,9 @@ def main():
             mark = events_mark(environment) if measured else 0
             try:
                 if guarded:
-                    with source_session(sys.argv[1:], ROOT):
+                    with source_session(sys.argv[1:], ROOT) as guard:
+                        if isinstance(guard, dict):
+                            extras["guard"] = guard
                         return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
                 return subprocess.call(["cargo", *sys.argv[1:]], cwd=ROOT, env=environment)
             finally:

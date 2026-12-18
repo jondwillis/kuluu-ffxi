@@ -260,6 +260,36 @@ def layout(arguments, workspace, source):
         return None
 
 
+def area(posix):
+    """The top-level directory of a global input, or `<root>` for a file in the workspace root."""
+    head, _, rest = posix.partition("/")
+    return head if rest else "<root>"
+
+
+def invalidation_cause(previous, snapshot, scope):
+    """Say why the receipt no longer matches, for the build record. It changes no decision.
+
+    `package` names changed package roots only. `global` names the top-level areas whose unowned files changed.
+    `layout` covers a changed package set, schema, or Cargo configuration, and metadata that did not resolve.
+    """
+    if not previous:
+        return {"cause": "no-receipt"}
+    if previous.get("digest") == snapshot.digest:
+        return {"cause": "none"}
+    recorded = previous.get("scope")
+    if (scope is None or snapshot.configured or previous.get("schema") != SCHEMA or not isinstance(recorded, dict)
+            or not isinstance(recorded.get("owners"), dict) or set(recorded["owners"]) != set(snapshot.owners)):
+        return {"cause": "layout"}
+    changed = sorted(root for root, digest in snapshot.owners.items() if recorded["owners"][root] != digest)
+    if recorded.get("global") == snapshot.shared:
+        return {"cause": "package", "packages": changed} if changed else {"cause": "layout"}
+    before = previous.get("parts")
+    if not isinstance(before, dict):
+        return {"cause": "global", "packages": changed}
+    areas = sorted(name for name in set(before) | set(snapshot.parts) if before.get(name) != snapshot.parts.get(name))
+    return {"cause": "global", "areas": areas, "packages": changed}
+
+
 class Snapshot:
     """Byte identity of a source root, optionally partitioned by package ownership."""
 
@@ -280,6 +310,7 @@ class Snapshot:
         aggregate = hashlib.sha256(identity)
         partitioned = scope is not None
         self.texts, self.links, self.owners, self.shared, self.configured = {}, {}, {}, None, False
+        parts = {}
         if partitioned:
             shared = hashlib.sha256(b"schema\0%d\0" % SCHEMA + identity + b"\0" + scope.identity.encode())
             owners = {root: hashlib.sha256() for root in scope.roots}
@@ -320,7 +351,10 @@ class Snapshot:
             aggregate.update(record)
             if partitioned:
                 (shared if owner is None else owners[owner]).update(record)
+                if owner is None:
+                    parts.setdefault(area(posix), hashlib.sha256()).update(record)
         self.digest = aggregate.hexdigest()
+        self.parts = {name: hasher.hexdigest() for name, hasher in parts.items()}
         if partitioned:
             self.shared = shared.hexdigest()
             self.owners = {root: hasher.hexdigest() for root, hasher in owners.items()}
@@ -454,21 +488,26 @@ def source_session(arguments, workspace):
         # Cargo may create its first lockfile while compiling a new workspace.
         omitted = {"Cargo.lock"} if new_lock else set()
         before = Snapshot(source, omitted, roots, scope, scan=True)
+        causes = []
         for root in roots:
             receipt = root / ".kuluu-provenance.json"
             if receipt.is_symlink():
                 raise ProvenanceError(f"Refusing symlinked receipt: {receipt}")
             previous = json.loads(receipt.read_text()) if receipt.exists() else {}
+            causes.append(invalidation_cause(previous, before, scope))
             if previous.get("digest") != before.digest:
                 invalidate(root, stale_packages(previous, before, scope, packages))
-        yield
+        # With separate target and build directories, report the one that invalidated.
+        report = next((cause for cause in causes if cause["cause"] != "none"), {"cause": "none"})
+        yield report
         if source_digest(source, omitted, roots) != before.digest:
             for root in roots:
                 (root / ".kuluu-provenance.json").unlink(missing_ok=True)
             raise ProvenanceError("Sources changed during Cargo; repeat verification with stable sources")
         final = Snapshot(source, excluded=roots, scope=scope)
         names = sorted(set(packages) | (scope.everything() if scope is not None else set()))
-        content = {"schema": SCHEMA, "digest": final.digest, "packages": names, "scope": final.record()}
+        content = {"schema": SCHEMA, "digest": final.digest, "packages": names, "scope": final.record(),
+                   "parts": final.parts}
         for root in roots:
             receipt = root / ".kuluu-provenance.json"
             with tempfile.NamedTemporaryFile(mode="w", dir=root, prefix=".kuluu-provenance-", delete=False) as pending:

@@ -253,6 +253,7 @@ def record_times(directory, options, environment, waited, ran, *, load_wait=0.0,
     `available_mb` and `swap_mb` are the host's readings when the compilation ended.
     `extras` adds fields. The compiler cache adds `cache_hits`, `cache_misses`, `cache_hit_rate` (null with no
     cacheable crate), `cache_miss_compile_s`, and `fresh_target` (the target directory was empty at the start).
+    The source guard adds `guard`: why it invalidated fingerprints (`cargo_provenance.invalidation_cause`).
     """
     entry = {
         "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),
