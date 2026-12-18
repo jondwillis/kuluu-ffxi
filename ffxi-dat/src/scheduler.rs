@@ -219,6 +219,8 @@ const MODEL_TRANSFORM_SUBCHUNK_OFFSET: usize = 20;
 // The duration drives retail's flinch transition times (animationDuration/2 each side,
 // EffectRoutineInterpolatedEffects.kt FlinchAnimationInstance). Verified against the shipped
 // DATs: Rarab's `damg` carries 10.0 here and its stage is exactly nine dwords.
+const FLINCH_LOOP_OFFSET: usize = 16;
+const DEFEND_LOOP_OFFSET: usize = 12;
 const FLINCH_ANIMATION_DURATION_OFFSET: usize = 24;
 const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
 
@@ -568,6 +570,25 @@ pub struct DefendPose {
     pub animation_duration: f32,
 }
 
+fn motion_timing(kind: StageKind, len: usize, read: impl Fn(usize) -> u16) -> (u16, u16, u16) {
+    match kind {
+        StageKind::Motion if len >= MOTION_PAYLOAD_LEN => (
+            read(MOTION_MAX_LOOP_OFFSET),
+            read(MOTION_TRANSITION_IN_OFFSET),
+            read(MOTION_TRANSITION_OUT_OFFSET),
+        ),
+        StageKind::DefendPoseOnCaster | StageKind::DefendPoseOnTarget
+            if len >= DEFEND_POSE_PAYLOAD_LEN =>
+        {
+            (read(DEFEND_LOOP_OFFSET), 0, 0)
+        }
+        StageKind::FlinchOnCaster | StageKind::FlinchOnTarget if len >= FLINCH_PAYLOAD_LEN => {
+            (read(FLINCH_LOOP_OFFSET), 0, 0)
+        }
+        _ => (0, 0, 0),
+    }
+}
+
 /// Decodes a defend-pose stage record, header included. `None` for any other kind or a short record.
 fn defend_pose_payload(kind: StageKind, record: &[u8]) -> Option<DefendPose> {
     if !matches!(
@@ -681,9 +702,10 @@ pub struct SchedulerStage {
 
     pub id: [u8; 4],
 
-    // research/xim EffectRoutineParser.kt parseSection2 (opcode 0x05). Half-frame units (divide
-    // by 2 for real frames). Zero when the stage is shorter than the motion payload.
+    /// Motion and reaction stages carry loop counts at different offsets.
+    /// See docs/melee-reaction-motion-20261217.json.
     pub max_loops: u16,
+    /// Motion stage transitions use half-frame units.
     pub transition_in: u16,
     pub transition_out: u16,
 
@@ -1566,15 +1588,7 @@ impl Scheduler {
                     _ => NO_STAGE_ID,
                 };
                 let (max_loops, transition_in, transition_out) =
-                    if kind == StageKind::Motion && stage_bytes >= MOTION_PAYLOAD_LEN {
-                        (
-                            read_u16(MOTION_MAX_LOOP_OFFSET),
-                            read_u16(MOTION_TRANSITION_IN_OFFSET),
-                            read_u16(MOTION_TRANSITION_OUT_OFFSET),
-                        )
-                    } else {
-                        (0, 0, 0)
-                    };
+                    motion_timing(kind, stage_bytes, read_u16);
                 // research/xim EffectRoutineInstance.kt runEffects: `storedFrames -=
                 // head.delay` happens as each effect is popped and run, so a stage's
                 // delay gates the stages AFTER it — never itself. Fire frame is the
@@ -1919,6 +1933,7 @@ mod tests {
         {
             let st = s.stages[i].stage;
             assert_eq!(st.kind, want_kind, "opcode of stage {i}");
+            assert_eq!(st.max_loops, 2);
             assert_eq!(st.flinch_duration, Some(10.0), "animationDuration at +24");
             assert_eq!(&st.id, &[0; 4]);
         }
@@ -1960,6 +1975,7 @@ mod tests {
         for (i, (_, _, kind, motion)) in cases.into_iter().enumerate() {
             let st = s.stages[i].stage;
             assert_eq!(st.kind, kind, "opcode of stage {i}");
+            assert_eq!(st.max_loops, 4);
             assert_eq!(
                 st.defend_pose,
                 Some(DefendPose {
