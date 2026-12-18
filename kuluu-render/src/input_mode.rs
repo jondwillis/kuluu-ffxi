@@ -129,6 +129,10 @@ pub struct SubTargetState {
     pub flags: u16,
     pub candidate_filter: Option<u16>,
 
+    /// A typed `/ma ... <st>` line opened this pick. The reference moved that
+    /// cursor with bound Target Cursor keys and Tab, never with the arrows.
+    pub typed_spell: bool,
+
     /// Entity currently under the sub-target cursor. None when no valid
     /// candidate exists in range (cursor parks on self only if SELF is valid).
     pub candidate: Option<u32>,
@@ -221,6 +225,7 @@ impl SubTargetState {
             item_origin: None,
             flags,
             candidate_filter: None,
+            typed_spell: false,
             candidate: None,
             return_to: Box::new(return_to),
             pending_switch: None,

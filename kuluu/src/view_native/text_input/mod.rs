@@ -417,6 +417,7 @@ pub(crate) fn text_input_system(
 
     mut world_key_claims: ResMut<WorldKeyClaims>,
     mut last_talk: Option<ResMut<kuluu_render::LastTalkTarget>>,
+    key_assignments: Option<Res<KeybindsStateRes>>,
 ) {
     // Taken first so claims never outlive their frame.
     let claimed = std::mem::take(&mut world_key_claims.0);
@@ -654,6 +655,17 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let item_use = state.item_origin.is_some();
+                if state.typed_spell {
+                    let reverse = key_assignments.as_deref().and_then(|k| {
+                        k.persisted
+                            .assignments
+                            .target_cursor_reverse(&ev.logical_key)
+                    });
+                    if let Some(reverse) = reverse {
+                        step_typed_spell_cursor(state, &scene_state, reverse);
+                        continue;
+                    }
+                }
                 if let Some(next) = handle_sub_target_key(
                     &ev.logical_key,
                     &bindings,
@@ -1866,6 +1878,58 @@ pub(super) fn gather_filtered_sub_targets(
     entities
 }
 
+/// The reference's `/ma ... <st>` cursor opens on the caster and cycles
+/// players and monsters but never NPCs, whatever the spell's NPC bit says.
+fn typed_spell_flags(
+    flags: ffxi_vocab::valid_target::TargetFlags,
+    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+) -> ffxi_vocab::valid_target::TargetFlags {
+    use ffxi_vocab::valid_target::TargetFlags;
+    let keep_npc = narrow.is_some_and(|n| n.contains(TargetFlags::NPC));
+    let npc = if keep_npc { 0 } else { TargetFlags::NPC };
+    TargetFlags((flags.0 | TargetFlags::SELF) & !npc)
+}
+
+fn open_typed_spell_sub_target(
+    action: kuluu_render::input_mode::SubTargetAction,
+    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+    scene: &mut SceneState,
+) -> Option<InputMode> {
+    use kuluu_render::sub_target;
+    let flags = typed_spell_flags(sub_target::action_flags(action), narrow);
+    let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
+    let candidate = ents
+        .iter()
+        .find(|e| e.is_self && sub_target::entity_valid(flags, e))
+        .map(|e| e.id)
+        .or_else(|| sub_target::initial_candidate(flags, None, &ents));
+    let Some(candidate) = candidate else {
+        push_system_chat_line(scene, "Unable to see any qualified targets.".into());
+        return None;
+    };
+    let mut st = kuluu_render::input_mode::SubTargetState::open(action, flags.0, InputMode::World);
+    st.candidate = Some(candidate);
+    st.candidate_filter = narrow.map(|n| n.0);
+    st.typed_spell = true;
+    Some(InputMode::SubTarget(st))
+}
+
+/// One bound Target Cursor key press on a typed spell cursor. An empty pool
+/// leaves the cursor where it is.
+fn step_typed_spell_cursor(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    scene: &SceneState,
+    reverse: bool,
+) {
+    let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
+    let ents = gather_filtered_sub_targets(scene, state.candidate_filter);
+    if let Some(next) =
+        kuluu_render::sub_target::cycle_candidate(flags, state.candidate, &ents, reverse)
+    {
+        state.candidate = Some(next);
+    }
+}
+
 fn open_slash_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
@@ -1874,6 +1938,9 @@ fn open_slash_sub_target(
     owner: Option<&mut EngagedActionMenuOwner>,
     can_fish: bool,
 ) -> Option<InputMode> {
+    if matches!(action, kuluu_render::input_mode::SubTargetAction::Spell(_)) {
+        return open_typed_spell_sub_target(action, narrow, scene);
+    }
     let mut pick =
         open_sub_target_narrowed(action, narrow, current_target, scene, InputMode::World)?;
     if let (kuluu_render::input_mode::SubTargetAction::TypedAttack, InputMode::SubTarget(state)) =
@@ -1954,15 +2021,23 @@ fn handle_sub_target_key(
         }
     }
 
+    // A typed spell cursor ignores the arrows; its Target Cursor keys are
+    // handled before this function.
+    let arrows = !state.typed_spell;
     let forward = bindings.matches_logical(Action::CycleTarget, key)
-        || bindings.matches_logical(Action::NavDown, key)
-        || bindings.matches_logical(Action::NavRight, key);
-    let reverse = bindings.matches_logical(Action::NavUp, key)
-        || bindings.matches_logical(Action::NavLeft, key);
+        || (arrows
+            && (bindings.matches_logical(Action::NavDown, key)
+                || bindings.matches_logical(Action::NavRight, key)));
+    let reverse = arrows
+        && (bindings.matches_logical(Action::NavUp, key)
+            || bindings.matches_logical(Action::NavLeft, key));
     if forward || reverse {
         state.pending_switch = None;
         state.pending_since = None;
-        state.candidate = sub_target::cycle_candidate(flags, state.candidate, &ents, reverse);
+        // An empty pool keeps the cursor where it is.
+        if let Some(next) = sub_target::cycle_candidate(flags, state.candidate, &ents, reverse) {
+            state.candidate = Some(next);
+        }
         return None;
     }
 
@@ -4471,6 +4546,50 @@ mod sub_target_pick_tests {
         ];
         s.snapshot.party = vec![party_member(PARTY_ID)];
         s
+    }
+
+    #[test]
+    fn a_typed_cure_cursor_opens_on_the_caster_and_skips_npcs() {
+        let mut scene = battle_scene();
+        scene
+            .snapshot
+            .entities
+            .push(ent(0x0100_0100, EntityKind::Npc, 2.0));
+        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
+        let Some(InputMode::SubTarget(mut st)) = open_slash_sub_target(
+            SubTargetAction::Spell(cure),
+            None,
+            None,
+            &mut scene,
+            None,
+            false,
+        ) else {
+            panic!("Cure <st> must open the cursor");
+        };
+        assert_eq!(st.candidate, Some(SELF_ID));
+        assert!(st.typed_spell);
+        for _ in 0..8 {
+            step_typed_spell_cursor(&mut st, &scene, false);
+            assert!(st.candidate.is_some());
+            assert_ne!(st.candidate, Some(0x0100_0100), "NPCs never join the cycle");
+        }
+    }
+
+    #[test]
+    fn a_typed_dia_cursor_still_opens_on_the_caster() {
+        let mut scene = battle_scene();
+        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
+        let Some(InputMode::SubTarget(st)) = open_slash_sub_target(
+            SubTargetAction::Spell(dia),
+            None,
+            None,
+            &mut scene,
+            None,
+            false,
+        ) else {
+            panic!("Dia <st> must open the cursor");
+        };
+        assert_eq!(st.candidate, Some(SELF_ID));
     }
 
     #[test]

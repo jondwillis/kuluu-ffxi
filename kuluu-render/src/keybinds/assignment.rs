@@ -279,6 +279,28 @@ impl KeyAssignments {
         self.table(list).get(row.id).copied().unwrap_or(row.default)
     }
 
+    /// Which way a key bound to a Target Cursor row moves a sub-target
+    /// cursor: `Some(false)` for Down and Right, `Some(true)` for Up and Left.
+    /// The reference moved its `<st>` cursor with these bound keys and not with
+    /// the arrows (docs/input-bindings-paired-observations-survey-131d-w277-20261206.json).
+    pub fn target_cursor_reverse(&self, key: &bevy::input::keyboard::Key) -> Option<bool> {
+        let code = super::nav_keycode_for(key)?;
+        [
+            ("target_cursor_down", false),
+            ("target_cursor_right", false),
+            ("target_cursor_up", true),
+            ("target_cursor_left", true),
+        ]
+        .into_iter()
+        .find(|(id, _)| {
+            AssignList::Movement
+                .all_rows()
+                .iter()
+                .any(|row| row.id == *id && self.key(AssignList::Movement, row) == Some(code))
+        })
+        .map(|(_, reverse)| reverse)
+    }
+
     /// The text a row's key column shows: the key in brackets, or blank
     /// brackets when the row holds no key.
     pub fn key_text(&self, list: AssignList, row: &AssignRow) -> String {
@@ -329,6 +351,34 @@ mod tests {
         list.rows(preset)
             .map(|row| table.key_text(list, row))
             .collect()
+    }
+
+    #[test]
+    fn bound_target_cursor_keys_step_the_sub_target_cursor() {
+        use bevy::input::keyboard::Key;
+        let mut table = KeyAssignments::default();
+        let m = Key::Character("m".into());
+        let b = Key::Character("b".into());
+        assert_eq!(table.target_cursor_reverse(&m), None);
+        let row = |id: &str| {
+            AssignList::Movement
+                .all_rows()
+                .iter()
+                .find(|row| row.id == id)
+                .unwrap()
+        };
+        assert!(table.press(
+            AssignList::Movement,
+            row("target_cursor_right"),
+            KeyCode::KeyM
+        ));
+        assert!(table.press(
+            AssignList::Movement,
+            row("target_cursor_left"),
+            KeyCode::KeyB
+        ));
+        assert_eq!(table.target_cursor_reverse(&m), Some(false));
+        assert_eq!(table.target_cursor_reverse(&b), Some(true));
     }
 
     #[test]
