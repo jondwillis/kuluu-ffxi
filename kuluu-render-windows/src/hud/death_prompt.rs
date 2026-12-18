@@ -89,7 +89,28 @@ impl DeathPromptSelection {
 /// blank while the Tractor box is open and is removed while the home-point
 /// confirm is open (kuluu-next-ewrr.1).
 #[derive(Resource, Debug, Default, PartialEq)]
-pub struct DeathPromptHelp(pub Option<(String, String)>);
+pub enum DeathPromptHelp {
+    /// The player is up, so other help providers own the bar.
+    #[default]
+    Inactive,
+    Shown(String, String),
+    /// The prompt owns the bar and shows no bar at all.
+    Removed,
+}
+
+impl DeathPromptHelp {
+    /// The bar's title and help: this prompt's while KO, else `fallback`'s.
+    pub fn bar_or_else(
+        &self,
+        fallback: impl FnOnce() -> Option<(String, String)>,
+    ) -> Option<(String, String)> {
+        match self {
+            Self::Inactive => fallback(),
+            Self::Shown(title, help) => Some((title.clone(), help.clone())),
+            Self::Removed => None,
+        }
+    }
+}
 
 const KO_TITLE: &str = "K.O.";
 const KO_HELP: &str = "Wait for someone to revive you within the time limit, or give up and return to your current home point.";
@@ -263,24 +284,23 @@ fn update_death_prompt_system(
             node.min_height = height;
         }
     }
-    let want_help = dead
-        .then(|| match (boxed, offer) {
-            (true, None) => None,
-            (true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => Some((
-                RAISE_TITLE.to_string(),
-                if accept {
-                    RAISE_ACCEPT_HELP
-                } else {
-                    RAISE_DECLINE_HELP
-                }
-                .to_string(),
-            )),
-            (true, _) => Some((String::new(), String::new())),
-            (false, _) => Some((KO_TITLE.to_string(), KO_HELP.to_string())),
-        })
-        .flatten();
-    if help.0 != want_help {
-        help.0 = want_help;
+    let want_help = match (dead, boxed, offer) {
+        (false, _, _) => DeathPromptHelp::Inactive,
+        (true, true, None) => DeathPromptHelp::Removed,
+        (true, true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => DeathPromptHelp::Shown(
+            RAISE_TITLE.to_string(),
+            if accept {
+                RAISE_ACCEPT_HELP
+            } else {
+                RAISE_DECLINE_HELP
+            }
+            .to_string(),
+        ),
+        (true, true, _) => DeathPromptHelp::Shown(String::new(), String::new()),
+        (true, false, _) => DeathPromptHelp::Shown(KO_TITLE.to_string(), KO_HELP.to_string()),
+    };
+    if *help != want_help {
+        *help = want_help;
     }
     let now = time.elapsed_secs_f64();
     let server = dead.then_some(snap.death_homepoint_secs).flatten();
@@ -318,7 +338,7 @@ pub fn drain_death_prompt_selection(
     mut help: ResMut<DeathPromptHelp>,
 ) {
     *selection = DeathPromptSelection::default();
-    help.0 = None;
+    *help = DeathPromptHelp::Inactive;
 }
 
 #[cfg(test)]
@@ -369,8 +389,8 @@ mod tests {
         assert!(home.focused);
         assert_eq!(home.rows[0].label, HOME_POINT_ITEM);
         assert_eq!(
-            world.resource::<DeathPromptHelp>().0.as_ref().unwrap().0,
-            "K.O."
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Shown(KO_TITLE.to_string(), KO_HELP.to_string())
         );
         assert_eq!(
             world
@@ -397,6 +417,10 @@ mod tests {
         assert_eq!(list.cursor, Some(1));
         assert!(*layout == AnswerLayout::Horizontal);
         assert_eq!(list.question.as_deref(), Some(HOME_POINT_CONFIRM));
+        assert_eq!(
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Removed
+        );
 
         world.resource_mut::<SceneState>().snapshot.death_menu_offer = Some(DeathMenuOffer::Raise);
         world.run_system_once(update_death_prompt_system).unwrap();
@@ -408,8 +432,8 @@ mod tests {
         assert!(*layout == AnswerLayout::Stacked);
         assert_eq!(list.question.as_deref(), Some(RAISE_QUESTION));
         assert_eq!(
-            world.resource::<DeathPromptHelp>().0.as_ref().unwrap().1,
-            RAISE_ACCEPT_HELP
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Shown(RAISE_TITLE.to_string(), RAISE_ACCEPT_HELP.to_string())
         );
 
         world.resource_mut::<SceneState>().snapshot.death_menu_offer =
@@ -423,12 +447,26 @@ mod tests {
         assert!(*layout == AnswerLayout::Horizontal);
         world.resource_mut::<SceneState>().snapshot.party[0].hp_pct = 100;
         world.run_system_once(update_death_prompt_system).unwrap();
-        assert_eq!(world.resource::<DeathPromptHelp>().0, None);
+        assert_eq!(
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Inactive
+        );
         assert!(world
             .query_filtered::<&MenuList, With<DeathPromptConfirmPanel>>()
             .single(&world)
             .unwrap()
             .rows
             .is_empty());
+    }
+
+    #[test]
+    fn the_prompt_keeps_other_help_off_the_bar_while_it_owns_it() {
+        let other = || Some(("Objective".to_string(), "Defeat ten.".to_string()));
+        assert_eq!(DeathPromptHelp::Inactive.bar_or_else(other), other());
+        assert_eq!(DeathPromptHelp::Removed.bar_or_else(other), None);
+        assert_eq!(
+            DeathPromptHelp::Shown(String::new(), String::new()).bar_or_else(other),
+            Some((String::new(), String::new()))
+        );
     }
 }

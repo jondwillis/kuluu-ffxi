@@ -1125,17 +1125,24 @@ pub fn update_menu_help_bar(
         // owns the bar while the player is down (kuluu-next-ehv). An s2c 0x075
         // objective line shows when neither does (reference case 09-help).
         InputMode::World => (
-            sources
-                .death
-                .as_ref()
-                .and_then(|help| help.0.clone())
-                .or_else(|| sources.macro_bar.as_ref().and_then(|help| help.0.clone()))
-                .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
-                .map(|(title, hint)| BarContent {
-                    title,
-                    counter: None,
-                    hint,
-                }),
+            {
+                let other = || {
+                    sources
+                        .macro_bar
+                        .as_ref()
+                        .and_then(|help| help.0.clone())
+                        .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
+                };
+                match sources.death.as_deref() {
+                    Some(death) => death.bar_or_else(other),
+                    None => other(),
+                }
+            }
+            .map(|(title, hint)| BarContent {
+                title,
+                counter: None,
+                hint,
+            }),
             false,
         ),
         // reference-v30-mh 13-enter: the bar names the focused Mog House row.
