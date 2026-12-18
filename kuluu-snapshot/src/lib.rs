@@ -1075,8 +1075,10 @@ pub struct ChatLine {
     pub relation: Option<ActorRelation>,
 
     /// The 0x028 action and result this line reports, so the viewer can hold
-    /// it until the caster's routine reaches that result. `None` on every
-    /// other line, including "starts casting".
+    /// it until the caster's routine reaches that result. A "defeats" line and
+    /// the EXP, limit point and gil lines after it carry the result that
+    /// killed. `None` on every other line, including "starts casting" and
+    /// "was defeated by".
     #[serde(default)]
     pub result: Option<BattleResultTag>,
 

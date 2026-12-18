@@ -216,6 +216,52 @@ const MSG_ROE_LINES: [u16; 14] = [
 const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
 const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
 
+/// Messages that report a kill's reward after its "defeats" line.
+const KILL_REWARD_MESSAGES: [u16; 3] = [MSG_EXP_GAINED, MSG_LIMIT_POINTS, MSG_OBTAINS_GIL];
+/// Targets [`DefeatTags`] remembers before it forgets them all. A target that dies is
+/// forgotten at once, so only targets hit and never killed fill it.
+const REMEMBERED_TARGETS: usize = 512;
+
+/// Tags the lines that report a kill with the 0x028 result that killed, so the viewer
+/// prints them after the killing hit (docs/combat-war1-hare-paired-lines-f3aa-w13-20261214.json:
+/// hit, "defeats", then EXP). "was defeated by" stays untagged: the reference prints it before
+/// the killing hit (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json).
+#[derive(Debug, Default)]
+pub(crate) struct DefeatTags {
+    /// The last tagged 0x028 result on each target.
+    last_result: std::collections::HashMap<u32, crate::state::BattleResultTag>,
+    /// The killing result of the latest "defeats" message. Its reward lines take it.
+    kill: Option<crate::state::BattleResultTag>,
+}
+
+impl DefeatTags {
+    /// Remembers the results of one 0x028's lines by target.
+    pub(crate) fn note_action(&mut self, lines: &[ChatLine]) {
+        if self.last_result.len() >= REMEMBERED_TARGETS {
+            self.last_result.clear();
+        }
+        for tag in lines.iter().filter_map(|line| line.result) {
+            self.last_result.insert(tag.target_id, tag);
+        }
+    }
+
+    /// Tags the lines of one battle message about `target`: a "defeats" line takes the last
+    /// result on `target`, and a reward line takes the latest kill's.
+    pub(crate) fn tag_message(&mut self, lines: &mut [ChatLine], message_num: u16, target: u32) {
+        let tag = if message_num == MSG_DEFEATS {
+            self.kill = self.last_result.remove(&target);
+            self.kill
+        } else if KILL_REWARD_MESSAGES.contains(&message_num) {
+            self.kill
+        } else {
+            None
+        };
+        for line in lines.iter_mut().filter(|line| line.result.is_none()) {
+            line.result = tag;
+        }
+    }
+}
+
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
 /// earlier action packet of the killer, or on the defeated character, so its
 /// log line precedes the killing hit's line. The message's actor is the
@@ -650,6 +696,57 @@ mod tests {
     const ME: u32 = 7;
     const MOB: u32 = 0x0100_4001;
     const ALLY: u32 = 9;
+
+    #[test]
+    fn a_kill_and_its_rewards_take_the_killing_result() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: ME,
+            target_id: MOB,
+            action: 3,
+            action_kind: 1,
+            index: 1,
+        };
+        let tagged = |tag| ChatLine {
+            result: tag,
+            ..Default::default()
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[tagged(Some(hit))]);
+        let mut defeat = [tagged(None)];
+        tags.tag_message(&mut defeat, MSG_DEFEATS, MOB);
+        assert_eq!(defeat[0].result, Some(hit));
+        for reward in KILL_REWARD_MESSAGES {
+            let mut lines = [tagged(None)];
+            tags.tag_message(&mut lines, reward, ME);
+            assert_eq!(lines[0].result, Some(hit), "message {reward}");
+        }
+        let mut other = [tagged(None)];
+        tags.tag_message(&mut other, MSG_STATUS_WEARS_OFF, ME);
+        assert_eq!(other[0].result, None);
+    }
+
+    #[test]
+    fn a_player_defeat_and_an_unhit_kill_stay_untagged() {
+        let hit = crate::state::BattleResultTag {
+            actor_id: MOB,
+            target_id: ME,
+            action: 4,
+            action_kind: 11,
+            index: 0,
+        };
+        let mut tags = DefeatTags::default();
+        tags.note_action(&[ChatLine {
+            result: Some(hit),
+            ..Default::default()
+        }]);
+        let mut lines = [ChatLine::default()];
+        tags.tag_message(&mut lines, MSG_PLAYER_DEFEATED_BY, ME);
+        assert_eq!(lines[0].result, None);
+        tags.tag_message(&mut lines, MSG_DEFEATS, ALLY);
+        assert_eq!(lines[0].result, None, "no result hit the ally");
+        tags.tag_message(&mut lines, MSG_EXP_GAINED, ME);
+        assert_eq!(lines[0].result, None, "the latest kill has no result");
+    }
 
     #[test]
     fn session_printed_lines_take_their_reference_modes() {

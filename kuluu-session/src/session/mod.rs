@@ -23,7 +23,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
-pub(crate) use battle_log_mode::PartyRoster;
+pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
 #[cfg(test)]
