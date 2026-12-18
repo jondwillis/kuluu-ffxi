@@ -97,6 +97,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 
 - Follow the source-comment policy when writing or reviewing comments and rustdoc.
 - Review your own changed comments using model judgment before committing or declaring source changes complete.
+- When you add an item next to an existing one, put it above the next item's doc comment, never between a doc comment and the item it documents.
 - Automatic hooks schedule this review. They do not classify prose or establish ownership from dirty files.
 - Local commits for completed, scoped work are permitted.
 - End each commit for a Bead with a `Bead: <id>` trailer line, for example `Bead: kuluu-next-zqlo.3.11`. Use one line for each Bead.
