@@ -240,11 +240,47 @@ def maintain(roots, *, workspace=ROOT, apply=False, cap=DEFAULT_CAP,
     return result
 
 
+SWEEP_INTERVAL = 600
+SWEEP_DROP = 4 * GIB
+
+
+def sweep_stamp():
+    return ROOT / "build" / "storage-sweep.json"
+
+
+def sweep_due(min_free, clock=time.time):
+    """Whether this checkout needs a sweep now. The hourly background sweep covers the skipped ones.
+
+    A sweep within `SWEEP_INTERVAL` is repeated only when it can help: free space is under `min_free`, and the
+    last sweep removed something or free space has since fallen by `SWEEP_DROP`.
+    """
+    try:
+        last = json.loads(sweep_stamp().read_text())
+        if clock() - float(last["at"]) >= SWEEP_INTERVAL:
+            return True
+        free = shutil.disk_usage(ROOT).free
+        return free < min_free and (last["removed"] > 0 or free < last["free"] - SWEEP_DROP)
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+
+
+def record_sweep(result, clock=time.time):
+    try:
+        sweep_stamp().parent.mkdir(parents=True, exist_ok=True)
+        sweep_stamp().write_text(json.dumps(
+            {"at": clock(), "removed": result["removed_bytes"], "free": result["free_after"]}))
+    except OSError:
+        pass  # without a stamp the next command sweeps again
+
+
 def automatic(arguments=()):
     """Opportunistic maintenance must preserve the wrapped Cargo exit status."""
     try:
-        from build_storage import run
+        from build_storage import configuration, run
+        if not sweep_due(gib_bytes(configuration()["min_free_gib"])):
+            return
         result = run(apply=True, arguments=arguments)
+        record_sweep(result)
         if result["removed_bytes"]:
             print(f"storage hygiene: reclaimed {result['removed_bytes'] / GIB:.1f} GiB of cache", file=sys.stderr)
         if result.get("budget_coverage_unproven"):
