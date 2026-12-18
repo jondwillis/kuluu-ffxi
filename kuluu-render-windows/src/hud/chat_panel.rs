@@ -626,7 +626,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(36) => OWN_DEFEAT_COLOR,
         // The player's own "was defeated by" line: pink glyph samples
         // (255,132,187) in the paired trial of kuluu-next-f6s0.19.7.
-        Some(38) => DEFEATED_BY_COLOR,
+        Some(kuluu_snapshot::OWN_DEATH_LOG_MODE) => DEFEATED_BY_COLOR,
         // Another player's "was defeated by" line: white glyph samples
         // (255,255,255) in the paired trial of kuluu-next-f6s0.19.8.
         Some(44) => Color::WHITE,
@@ -2537,7 +2537,10 @@ mod tests {
         );
         assert_eq!(game_message_color(Some(31)), Some(ACTION_TEXT_COLOR));
         assert_eq!(game_message_color(Some(36)), Some(OWN_DEFEAT_COLOR));
-        assert_eq!(game_message_color(Some(38)), Some(DEFEATED_BY_COLOR));
+        assert_eq!(
+            game_message_color(Some(kuluu_snapshot::OWN_DEATH_LOG_MODE)),
+            Some(DEFEATED_BY_COLOR)
+        );
         for mode in [121, 129, 140] {
             assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
         }

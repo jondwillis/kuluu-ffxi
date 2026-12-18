@@ -535,7 +535,7 @@ pub(super) fn battle_log_mode(
     // The player's own death line, pink (mode 38) in the paired trial of
     // kuluu-next-f6s0.19.7.
     if message_num == MSG_PLAYER_DEFEATED_BY && (caster == self_id || on_self) {
-        return Some(38);
+        return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
     }
     // Another player's death line (mode 44), observed in the paired trial of
     // kuluu-next-f6s0.19.8.
@@ -547,7 +547,7 @@ pub(super) fn battle_log_mode(
     // kuluu-next-ewrr.1.
     if message_num == MSG_FALLS_TO_GROUND {
         if caster == self_id || on_self {
-            return Some(38);
+            return Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
         }
         if !matches!(
             kinds.caster,
@@ -823,10 +823,12 @@ mod tests {
         assert_eq!(mode(MSG_SKILL_RISES, ME, ME), Some(129));
         assert_eq!(mode(MSG_SKILL_REACHES_LEVEL, ME, ME), Some(129));
         assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), Some(38));
-        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), Some(38));
+        // Guard: the chat log colours this mode by the same constant.
+        let own_death = Some(kuluu_snapshot::OWN_DEATH_LOG_MODE);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ME), own_death);
+        assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, ME, MOB), own_death);
         assert_eq!(mode(MSG_PLAYER_DEFEATED_BY, MOB, ALLY), Some(44));
-        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), Some(38));
+        assert_eq!(mode(MSG_FALLS_TO_GROUND, ME, ME), own_death);
         assert_eq!(mode(MSG_FALLS_TO_GROUND, ALLY, ALLY), Some(44));
     }
 
@@ -1335,9 +1337,15 @@ mod tests {
         assert!(party.contains(ALLY));
         assert!(!party.contains(FRIEND));
         assert!(party.is_ally(FRIEND));
-        assert!(party.contains(UNPLACED), "an unknown party number counts as party");
+        assert!(
+            party.contains(UNPLACED),
+            "an unknown party number counts as party"
+        );
         party.replace([(ALLY, 2), (FRIEND, 0)], ME);
-        assert!(party.contains(FRIEND), "no own entry leaves no party to compare");
+        assert!(
+            party.contains(FRIEND),
+            "no own entry leaves no party to compare"
+        );
     }
 
     #[test]
