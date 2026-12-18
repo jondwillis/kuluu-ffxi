@@ -2423,8 +2423,10 @@ fn bazaar_other_buyer_sale_prints_the_reference_line_and_mode() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
     };
-    let mut s = SessionState::default();
-    s.item_wording = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let mut s = SessionState {
+        item_wording: crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root))),
+        ..SessionState::default()
+    };
     s.apply_event(&AgentEvent::BazaarOpened {
         seller_id: 0xCAFE,
         seller_index: 0x123,
