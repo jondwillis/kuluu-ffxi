@@ -929,6 +929,71 @@ mod tests {
         app
     }
 
+    /// An in-app logout despawns the session entities; the next login spawns
+    /// the editor roots again and opening the editor shows its windows.
+    #[test]
+    fn editor_spawns_and_shows_after_logout_and_relogin() {
+        use crate::view_native::AppPhase;
+        use kuluu_render::hud::macro_editor::MacroEditorPlugin;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .add_plugins(MacroEditorPlugin::new(OnEnter(AppPhase::InGame)))
+            .add_systems(OnExit(AppPhase::InGame), despawn_ingame_for_test);
+        let enter = |app: &mut App, phase: AppPhase| {
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(phase);
+            app.update();
+        };
+        let roots = |app: &mut App| -> (usize, usize) {
+            let world = app.world_mut();
+            let mut nodes = world.query_filtered::<&Node, With<kuluu_render::InGameEntity>>();
+            let nodes: Vec<_> = nodes.iter(world).collect();
+            (
+                nodes.len(),
+                nodes.iter().filter(|n| n.display == Display::Flex).count(),
+            )
+        };
+        enter(&mut app, AppPhase::InGame);
+        assert_eq!(roots(&mut app), (4, 0), "all four roots spawn hidden");
+        enter(&mut app, AppPhase::Launcher);
+        assert_eq!(roots(&mut app), (0, 0), "logout despawns the roots");
+        enter(&mut app, AppPhase::InGame);
+        assert_eq!(roots(&mut app), (4, 0), "relogin spawns them again");
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(roots(&mut app), (4, 2), "the grid and its Options draw");
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot: 0,
+            });
+        }
+        app.update();
+        assert_eq!(
+            roots(&mut app),
+            (4, 2),
+            "the edit window and its Options draw"
+        );
+    }
+
+    fn despawn_ingame_for_test(
+        mut commands: Commands,
+        entities: Query<Entity, With<kuluu_render::InGameEntity>>,
+    ) {
+        for entity in &entities {
+            commands.entity(entity).try_despawn();
+        }
+    }
+
     fn has_system(app: &mut App, name: &str) -> bool {
         app.world_mut().schedule_scope(Update, |world, schedule| {
             schedule.initialize(world).unwrap();

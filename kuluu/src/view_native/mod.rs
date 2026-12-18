@@ -605,7 +605,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         crate::macro_store::MacroStorePlugin,
         crate::equip_set_store::EquipmentSetStorePlugin,
         kuluu_render::hud::macro_bar::MacroBarPlugin,
-        kuluu_render::hud::macro_editor::MacroEditorPlugin,
+        kuluu_render::hud::macro_editor::MacroEditorPlugin::new(OnEnter(AppPhase::InGame)),
     ));
     app.configure_sets(
         Update,

@@ -211,7 +211,20 @@ const CELL_H: f32 = 36.0;
 
 /// Presents the editor grid over [`MacroLibrary`] and keeps the library's
 /// active set and the slot memory in step with the editor level.
-pub struct MacroEditorPlugin;
+pub struct MacroEditorPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MacroEditorPlugin {
+    /// `schedule` spawns the grid and edit window. Pass the in-game entry
+    /// schedule so a new session recreates the roots after the host's
+    /// teardown despawns them.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
 
 impl Plugin for MacroEditorPlugin {
     fn build(&self, app: &mut App) {
@@ -221,7 +234,7 @@ impl Plugin for MacroEditorPlugin {
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
-            .add_systems(Startup, (spawn_macro_grid, spawn_edit_window))
+            .add_systems(self.spawn_schedule, (spawn_macro_grid, spawn_edit_window))
             .add_systems(
                 Update,
                 (
@@ -845,10 +858,15 @@ mod tests {
         );
     }
 
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
     fn app() -> App {
         let mut app = App::new();
         app.insert_resource(InputMode::World);
-        app.add_plugins(MacroEditorPlugin);
+        app.init_schedule(EnterGame);
+        app.add_plugins(MacroEditorPlugin::new(EnterGame));
+        app.world_mut().run_schedule(EnterGame);
         app
     }
 
