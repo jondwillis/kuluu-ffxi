@@ -134,6 +134,9 @@ pub enum SceneAction {
     /// Opcode 0x8C asks for a recipe with c2s 0x058; s2c 0x031 answers it
     /// through [`EventVm::apply_recipe_reply`].
     RecipeRequest(super::RecipeRequest),
+    /// Opcodes 0x87/0x88 ask for a World Pass with c2s 0x01B; s2c 0x059
+    /// answers through [`EventVm::apply_world_pass_reply`].
+    WorldPassRequest(super::WorldPassRequest),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;

@@ -590,6 +590,16 @@ pub fn build_subpacket_recipe(sync: u16, request: &ffxi_event::RecipeRequest) ->
     buf
 }
 
+/// c2s 0x01B GP_CLI_COMMAND_FRIENDPASS (vendor/server/src/map/enums/
+/// packet_c2s.h): 28 bytes. Event opcodes 0x87/0x88 write only the u16 mode at
+/// +0x04; the server answers with s2c 0x059.
+pub fn build_subpacket_world_pass(sync: u16, request: &ffxi_event::WorldPassRequest) -> Vec<u8> {
+    let mut buf = build_subpacket_header(ffxi_proto::map::c2s::FRIENDPASS, 7, sync).to_vec();
+    buf.resize(28, 0);
+    buf[4..6].copy_from_slice(&request.mode.to_le_bytes());
+    buf
+}
+
 pub fn build_subpacket_reqlogout(sync: u16, mode: u16, kind: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
@@ -2209,6 +2219,21 @@ mod tests {
         ] {
             assert_eq!(word(ofs), value, "+{ofs:#x}");
         }
+    }
+
+    #[test]
+    fn world_pass_request_places_the_mode_at_wire_offset_four() {
+        let buf = build_subpacket_world_pass(9, &ffxi_event::WorldPassRequest { mode: 3 });
+        assert_eq!(buf.len(), 28);
+        assert_eq!(buf[0], 0x1B);
+        assert_eq!(buf[1] >> 1, 7, "seven 4-byte words");
+        let word = |ofs: usize| u16::from_le_bytes([buf[ofs], buf[ofs + 1]]);
+        assert_eq!(word(2), 9, "sync");
+        assert_eq!(word(4), 3, "+0x04 mode");
+        assert!(
+            buf[6..].iter().all(|&b| b == 0),
+            "the handler writes no other bytes"
+        );
     }
 
     #[test]

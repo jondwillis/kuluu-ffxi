@@ -69,7 +69,7 @@ pub use codec::{
     build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
     build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
     build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
-    log_action_sent,
+    build_subpacket_world_pass, log_action_sent,
 };
 
 struct NpcNameResolver {

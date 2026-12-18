@@ -5,6 +5,8 @@ use map_load::ActorPass;
 
 mod recipe;
 pub use recipe::{RecipeReply, RecipeRequest};
+mod world_pass;
+pub use world_pass::{WorldPassReply, WorldPassRequest};
 
 pub mod scene;
 
@@ -1134,6 +1136,9 @@ struct EventSignals {
     /// Set by a sending 0x8C case and cleared by the s2c 0x031 reply. The
     /// reference keeps it across events; Kuluu starts each event clear.
     recipe_pending: bool,
+    /// Set by a sending 0x87/0x88 case and cleared by the s2c 0x059 reply or
+    /// event start. Kuluu clears it at event start with the other signals.
+    world_pass_pending: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1164,6 +1169,7 @@ impl Default for EventSignals {
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
             recipe_pending: false,
+            world_pass_pending: false,
         }
     }
 }
@@ -1594,6 +1600,9 @@ impl EventVm {
             return Park::TimedWait;
         }
         if let Some(park) = self.recipe_park() {
+            return park;
+        }
+        if let Some(park) = self.world_pass_park() {
             return park;
         }
         if self.update_yielded {
@@ -3042,9 +3051,8 @@ impl EventVm {
                     _ => self.exec_pointer += 2,
                 },
                 OP_RECIPE => return self.step_recipe(),
-                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RANKING => {
-                    return StepResult::Unimplemented(op);
-                }
+                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 => return self.step_world_pass(op),
+                OP_RANKING => return StepResult::Unimplemented(op),
                 OP_JUMP => {
                     let target = self.eventgetcode(1) as usize;
                     if !self.push_call(target, self.exec_pointer + 3) {
@@ -9226,25 +9234,24 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_query_workflows_do_not_send_or_fabricate_results() {
-        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RANKING] {
-            for case in 0..=10 {
-                let mut data = vec![op, case];
-                for _ in 0..9 {
-                    data.extend_from_slice(&((WORK_ZONE_BASE + 2) as u16).to_le_bytes());
-                }
-                data.push(OP_END);
-                let mut event = EventVm::start(&block(data, vec![]), 7, 5, vec![17; 8]).unwrap();
-                assert_eq!(
-                    event.step(),
-                    StepResult::Unimplemented(op),
-                    "{op:#x} case {case}"
-                );
-                assert_eq!(event.exec_pointer(), 0);
-                assert_eq!(event.pending_tag(), None);
-                assert!(event.take_cues().is_empty());
-                assert_eq!(event.work_zone(2), 17);
+    fn unsupported_ranking_query_does_not_send_or_fabricate_results() {
+        let op = OP_RANKING;
+        for case in 0..=10 {
+            let mut data = vec![op, case];
+            for _ in 0..9 {
+                data.extend_from_slice(&((WORK_ZONE_BASE + 2) as u16).to_le_bytes());
             }
+            data.push(OP_END);
+            let mut event = EventVm::start(&block(data, vec![]), 7, 5, vec![17; 8]).unwrap();
+            assert_eq!(
+                event.step(),
+                StepResult::Unimplemented(op),
+                "{op:#x} case {case}"
+            );
+            assert_eq!(event.exec_pointer(), 0);
+            assert_eq!(event.pending_tag(), None);
+            assert!(event.take_cues().is_empty());
+            assert_eq!(event.work_zone(2), 17);
         }
     }
 

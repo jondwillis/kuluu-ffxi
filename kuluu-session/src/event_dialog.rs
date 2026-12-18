@@ -944,6 +944,15 @@ impl DialogSession {
         }
     }
 
+    /// s2c 0x059's World Pass reply into the VM's Work_Zone and event string
+    /// slot 0; releases the 0x87/0x88 poll on the next step. No-op when no VM
+    /// event runs.
+    pub fn apply_world_pass_reply(&mut self, reply: &ffxi_event::WorldPassReply) {
+        if let Some(runner) = self.runner.as_mut() {
+            runner.apply_world_pass_reply(reply);
+        }
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table, where
     /// 0xB4 case 1 reads them; lands before the next step even while a tag is
     /// held (research/XiPackets/world/server/0x005D). No-op when no VM event
@@ -7589,6 +7598,114 @@ pub(crate) mod tests {
             Some("Fodderchief Flayer, a hero's story! The deeds of , in all their glory")
         );
         assert_eq!(dialog.choices, ["None.", "New Adventurer."]);
+    }
+
+    /// Zone 232 event 710, Ambleon's Gold World Pass dealer, on the November
+    /// install: the session sends c2s 0x01B and waits for the s2c 0x059 reply
+    /// before it quotes 1000 gil, then accepts Yes and prints the issued pass.
+    /// Self-skips on another install.
+    #[test]
+    fn installed_ambleon_world_pass_quotes_and_issues_a_pass() {
+        use ffxi_event::vm::scene::SceneAction;
+        use ffxi_event::{WorldPassReply, WorldPassRequest};
+
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event numbers observed on retail-2026-11 only");
+            return;
+        }
+        let trigger = || EventTrigger {
+            mode: 0,
+            event_zone: 232,
+            text_zone: 232,
+            unique_no: 17_727_573,
+            act_index: 0,
+            event_id: 710,
+            params: vec![],
+            npc_name: None,
+        };
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        let Begin::Frame(intro) = session.begin_ready(trigger()).unwrap() else {
+            panic!("the event should open on the Gold World Pass introduction");
+        };
+        let intro_text = intro.prompt.clone().unwrap_or_default();
+        assert!(intro_text.contains("Gold World Pass"), "{intro_text:?}");
+        session.take_scene_actions();
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(menu) = session.tick(0.0) else {
+            panic!("the introduction should lead to the service menu");
+        };
+        assert!(
+            menu.choices
+                .iter()
+                .any(|choice| choice.contains("Purchase a Gold World Pass")),
+            "{:?}",
+            menu.choices
+        );
+        assert!(matches!(session.advance(Some(2)), Advance::Waiting));
+        assert_eq!(
+            session.take_scene_actions(),
+            [SceneAction::WorldPassRequest(WorldPassRequest { mode: 2 })]
+        );
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        session.apply_world_pass_reply(&WorldPassReply {
+            left_num: 0,
+            left_hours: 0,
+            pass_pop: 1000,
+            code: [0; 16],
+            reply_type: 3,
+            unknown21: 1,
+        });
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Frame(quote) = session.tick(0.0) else {
+            panic!("the price quote should follow the reply");
+        };
+        let quote_text = quote.prompt.clone().unwrap_or_default();
+        assert!(quote_text.contains("1000 gil"), "{quote_text:?}");
+        assert!(quote_text.contains("Gold World Pass"), "{quote_text:?}");
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(confirm) = session.tick(0.0) else {
+            panic!("the quote should lead to the purchase menu");
+        };
+        let confirm_text = confirm.prompt.clone().unwrap_or_default();
+        assert!(
+            confirm_text.contains("Purchase a Gold World Pass"),
+            "{confirm_text:?}"
+        );
+        assert_eq!(confirm.choices, ["Yes.", "No."]);
+        assert!(matches!(session.advance(Some(0)), Advance::Waiting));
+        assert_eq!(
+            session.take_scene_actions(),
+            [SceneAction::WorldPassRequest(WorldPassRequest { mode: 3 })]
+        );
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let mut code = [0u8; 16];
+        code[..10].copy_from_slice(b"4082293717");
+        session.apply_world_pass_reply(&WorldPassReply {
+            left_num: 1,
+            left_hours: 167,
+            pass_pop: 1000,
+            code,
+            reply_type: 6,
+            unknown21: 1,
+        });
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Frame(issued) = session.tick(0.0) else {
+            panic!("the issued pass lines should follow the reply");
+        };
+        let issued_text = issued.prompt.clone().unwrap_or_default();
+        assert!(issued_text.contains("4082293717"), "{issued_text:?}");
+        assert!(
+            issued_text.contains("Number of uses left: 1"),
+            "{issued_text:?}"
+        );
+        assert!(issued_text.contains("167 hours"), "{issued_text:?}");
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
     }
 
     /// The installed zone 230 text of the title changer, entries 8984 and
