@@ -136,13 +136,10 @@ pub(super) fn apply_slash_outcome(
                     text: "No linkshell items equipped.".into(),
                 })
             } else if let Some(index) = source.and_then(|source| source.linkshell_index(slot)) {
-                SlashOutcome::Command(match linkshell_message_text(&line) {
-                    Some(text) => AgentCommand::LinkshellSetMessage { index, text },
-                    None => AgentCommand::LinkshellMessage {
-                        index,
-                        second: slot == 1,
-                    },
-                })
+                match linkshell_message_command(index, slot == 1, &line) {
+                    Some(command) => SlashOutcome::Command(command),
+                    None => return SlashApplyReceipt::default(),
+                }
             } else {
                 return SlashApplyReceipt::default();
             }
@@ -810,6 +807,19 @@ fn mirror_heal_stance(cmd: &AgentCommand, rest: &mut kuluu_render::combat_stance
     rest.kind = next;
 }
 
+/// The request for one message command. The c2s 0x0E2 set form is observed
+/// only for No.1, so `/linkshell2mes set` sends nothing.
+fn linkshell_message_command(index: u8, second: bool, line: &str) -> Option<AgentCommand> {
+    match linkshell_message_text(line) {
+        Some(_) if second => {
+            tracing::warn!("no No.2 linkshell set-message request; nothing sent");
+            None
+        }
+        Some(text) => Some(AgentCommand::LinkshellSetMessage { index, text }),
+        None => Some(AgentCommand::LinkshellMessage { index, second }),
+    }
+}
+
 /// The text after `set` in a `/linkshellmes set <text>` line. None means the bare form.
 fn linkshell_message_text(line: &str) -> Option<String> {
     let mut words = line.trim().splitn(3, char::is_whitespace);
@@ -833,6 +843,29 @@ mod reqlogout_ack_tests {
         );
         assert_eq!(linkshell_message_text("/lsmes SET x").as_deref(), Some("x"));
         assert_eq!(linkshell_message_text("/lsmes other"), None);
+    }
+
+    #[test]
+    fn linkshell2mes_asks_for_no2_and_sends_no_set_form() {
+        assert!(matches!(
+            linkshell_message_command(12, true, "/linkshell2mes"),
+            Some(AgentCommand::LinkshellMessage {
+                index: 12,
+                second: true
+            })
+        ));
+        assert!(matches!(
+            linkshell_message_command(9, false, "/lsmes"),
+            Some(AgentCommand::LinkshellMessage {
+                index: 9,
+                second: false
+            })
+        ));
+        assert!(linkshell_message_command(12, true, "/linkshell2mes set hi").is_none());
+        assert!(matches!(
+            linkshell_message_command(9, false, "/lsmes set hi"),
+            Some(AgentCommand::LinkshellSetMessage { index: 9, .. })
+        ));
     }
 
     /// Starts write one logout-flow intent with their flavor; cancels and
