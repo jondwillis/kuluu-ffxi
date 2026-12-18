@@ -664,14 +664,16 @@ fn update_event_query_window(
                 .map(String::as_str)
                 .unwrap_or_default();
             let label = crate::ui_font::drawable_text(raw).into_owned();
-            let item_run = event_item_help::row_item(dialog, choice).and_then(|item| {
-                event_item_help::item_name_run(
-                    &label,
-                    item,
-                    dat_root.as_deref(),
-                    item_cache.as_deref_mut(),
-                )
-            });
+            let item_run = event_item_help::row_item(dialog, choice)
+                .or_else(|| event_item_help::row_tag_item(dialog, choice))
+                .and_then(|item| {
+                    event_item_help::item_name_run(
+                        &label,
+                        item,
+                        dat_root.as_deref(),
+                        item_cache.as_deref_mut(),
+                    )
+                });
             let (run, color) = match item_run {
                 Some(run) => (Some(run), event_item_help::item_name_color()),
                 None => coloured_run(dialog, choice, &label)
@@ -1075,6 +1077,48 @@ mod tests {
             Some(Display::Flex)
         );
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    /// A Magian trial row names its item through a label tag: the name draws
+    /// green in log form, and no item card opens. An item-aware query row
+    /// still opens its card.
+    #[test]
+    fn a_tagged_row_colours_its_item_name_without_an_item_card() {
+        use crate::hud::event_item_help::{item_name_color, EventItemHelp};
+        let name = ffxi_vocab::item_names::lookup(1).expect("built-in name");
+        let label = format!("Required item: {}.", name.to_ascii_lowercase());
+        let trial = DialogState {
+            choices: vec![label.clone(), "View details.".into()],
+            choice_item_tags: vec![Some(1), None],
+            ..selection("~Trial 3~", &[])
+        };
+        let mut app = app(true);
+        show(&mut app, Some(trial), 0);
+        let world = app.world_mut();
+        let spans: Vec<(String, Color)> = world
+            .query::<(&EventQueryRowSpan, &TextSpan, &TextColor)>()
+            .iter(world)
+            .filter(|(span, _, _)| matches!(span, EventQueryRowSpan::ItemName(0)))
+            .map(|(_, text, color)| (text.0.clone(), color.0))
+            .collect();
+        assert_eq!(
+            spans,
+            [(name.to_ascii_lowercase(), item_name_color())],
+            "the row's item name draws green in log form"
+        );
+        assert_eq!(
+            display::<EventItemHelp>(&mut app),
+            Some(Display::None),
+            "a label tag opens no item card"
+        );
+
+        let item_query = DialogState {
+            choices: vec![label, "View details.".into()],
+            item_rows: vec![Some(1), None],
+            ..selection("Retrieve an item?", &[])
+        };
+        show(&mut app, Some(item_query), 0);
+        assert_eq!(display::<EventItemHelp>(&mut app), Some(Display::Flex));
     }
 
     /// The reference draws the exit door's four destinations in one window with

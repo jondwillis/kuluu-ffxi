@@ -1476,6 +1476,11 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// For each choice row whose label carries an item tag, the item it names;
+    /// `None` for a row without one. The query window draws that item's name
+    /// in the item colour. Empty when no row has an item tag.
+    #[serde(default)]
+    pub choice_item_tags: Vec<Option<u16>>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.

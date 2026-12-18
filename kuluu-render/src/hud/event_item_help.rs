@@ -98,6 +98,12 @@ pub fn row_item(dialog: &DialogState, choice: usize) -> Option<u16> {
     dialog.item_rows.get(choice).copied().flatten()
 }
 
+/// The item a choice row names through an item tag in its label, if any. Its
+/// name draws in the item colour, without the item card.
+pub fn row_tag_item(dialog: &DialogState, choice: usize) -> Option<u16> {
+    dialog.choice_item_tags.get(choice).copied().flatten()
+}
+
 /// The byte range of the item's name in a row label. The row prints the
 /// name as the item tag gives it, so the search tries the log name, the list
 /// name and the built-in name, with ASCII case folded.
