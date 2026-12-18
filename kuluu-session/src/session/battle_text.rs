@@ -970,11 +970,10 @@ pub(super) fn mes_basic_resource_name(
     }
 }
 
-/// Lazily opens the basic-message table, once, and remembers a miss so an
-/// install without one costs a single attempt rather than one per battle line.
-/// The install's battle-message table plus the item table its inline item
-/// tags name from. Item names come from the item DAT because retail prints the
-/// chat-log form ("hatchling shield"), not the scraped display name.
+/// Battle messages and the item names used by inline tags. Cache failed
+/// opens to avoid retrying on each battle line.
+/// Unverified lead: confirm whether the reference chat log uses the item
+/// DAT form ("hatchling shield") instead of the scraped display name.
 pub(crate) struct MesBasicTables {
     dat: MesBasicDat,
     items: Option<ffxi_dat::item_dat::ItemTable>,
@@ -1427,11 +1426,10 @@ pub(super) fn render_check_mob(message_num: u16, data1: u32, data2: u32, tar_nam
     line
 }
 
-// Wording of last resort, for a session with no readable install: the client's
-// own basic-message table (ffxi_dat::sysmes::MesBasicDat, ROM/27/72.DAT) is
-// what composes these lines when one is reachable, and it is the only source
-// that is right for both eras - the horizonxi-2023 and retail-2026-09 tables
-// hold 1024 index-stable entries that differ in wording at eleven of them.
+// Prefer the installed wording in ROM/27/72.DAT. These templates cover
+// messages that MesBasicDat cannot supply.
+// Unverified lead: the horizonxi-2023 and retail-2026-09 tables reportedly
+// differ at eleven of 1024 entries. Confirm index stability before sharing templates.
 //
 // The scraped fallback under this one, ffxi_vocab::msg_basic, reads the
 // trailing comment on each msg_basic.h enumerator, which fails the client two
@@ -1483,7 +1481,7 @@ pub(super) const FALLBACK_TEMPLATES: &[(u16, &str)] = &[
     // (solo) both push gil into GP_SERV_COMMAND_BATTLE_MESSAGE, and
     // vendor/server/scripts/globals/regimes.lua xi.regime.checkRegime names it FOV_OBTAINS_GIL —
     // so the scraped "<target> obtains <amount>." is rendered with the gil
-    // unit (retail wording tracked in kuluu-us91).
+    // unit. The exact reference wording remains unverified (kuluu-us91).
     (565, "<target> obtains <amount> gil."),
 ];
 
@@ -1603,9 +1601,10 @@ pub(super) fn is_pc(
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
-/// Summoned pets whose names retail prints without an article. A jug pet keeps
-/// its "the" (reference: "The HareFamiliar readies ..."), and the spawn data
-/// carries nothing that tells the two apart, so the names decide.
+/// Kuluu omits the article for these summoned pets. Spawn data does not
+/// distinguish them from jug pets, so the formatter checks names.
+/// Unverified lead: "The HareFamiliar readies ..." suggests jug pets keep
+/// the article. The reference client's full set of exceptions remains unknown.
 pub(super) const ARTICLELESS_PET_NAMES: &[&str] = &[
     "Wyvern",
     "Carbuncle",
@@ -1636,10 +1635,9 @@ pub(super) fn battle_name_is_articleless(
     })
 }
 
-/// Compose the chat line for a 0x05A MOTIONMES from the client-side emote
-/// DialogTable, third-person for everyone (self wording is a retail unknown,
-/// bead kuluu-d4u). Falls back to a name-only line when the DAT is absent or
-/// lacks the entry.
+/// Compose a third-person chat line for 0x05A MOTIONMES from the emote DialogTable.
+/// The reference client's wording for self remains unverified (kuluu-d4u).
+/// Fall back to a name alone if the DAT or entry is absent.
 pub(super) fn emote_chat_line(
     m: &decode::MotionMes,
     self_char_id: u32,
