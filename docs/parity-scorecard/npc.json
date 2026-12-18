@@ -1701,12 +1701,10 @@
   {
    "family": "npc",
    "scenario": "Ambleon's 70th-day item list shows the swimsuit pair names for the character's race",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.67",
-   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario day-70-menu",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'a ..' for both race-specific swimsuit rows (items 14450, 15408); reference shows Hume gilet and pair of Hume trunks. Other rows match in order."
+   "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario day-70-menu; Kuluu 38cac505c live 2026-12-18 local slot, Hume M invitee: rows A Hume gilet. / A pair of Hume trunks. after A wooden katana., same order as ref w2-w4",
+   "identity": "november"
   },
   {
    "family": "npc",
