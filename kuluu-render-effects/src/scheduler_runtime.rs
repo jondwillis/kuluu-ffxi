@@ -1176,7 +1176,7 @@ fn cutscene_attach_frame(
 /// instant. The rendered Transform still lags it: the walker walks to it and
 /// the heading slerps at SELF_VISUAL_YAW_RATE.
 #[cfg(not(target_arch = "wasm32"))]
-fn self_attach_transform(
+pub(crate) fn self_attach_transform(
     placement: Option<&crate::cutscene_self_placement::CutsceneSelfPlacement>,
     self_pos: &kuluu_snapshot::Position,
 ) -> Transform {
