@@ -116,7 +116,14 @@ pub(super) fn apply_slash_outcome(
                     };
                 }
             };
-            echo_sent_chat(scene_state, &mut slash_writers.feedback, kind, text.clone());
+            let area = super::own_area_short_name(scene_state, slash_writers);
+            echo_sent_chat(
+                scene_state,
+                &mut slash_writers.feedback,
+                area,
+                kind,
+                text.clone(),
+            );
             SlashOutcome::Command(AgentCommand::Chat { kind, text })
         }
         // An empty slot answers with a mode 123 line. A held item sends the
@@ -305,6 +312,11 @@ fn apply_core_outcome(
         }
         SlashOutcome::SetTarget(id) => {
             target.id = id;
+        }
+        SlashOutcome::SetChatMode(channel) => {
+            if let Some(mode) = slash_writers.default_chat_mode.as_deref_mut() {
+                mode.0 = channel;
+            }
         }
         SlashOutcome::FocusTarget { change, feedback } => {
             if let (Some(change), Some(focus)) = (change, slash_writers.focus_target.as_deref_mut())

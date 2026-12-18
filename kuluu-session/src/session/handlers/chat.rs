@@ -104,7 +104,14 @@ pub(super) fn handle(
                     ..Default::default()
                 };
                 let _ = event_tx.send(AgentEvent::EventDialog { dialog });
-            } else if let Some(line) = decode_chat_std(sub.data, autotranslate_names) {
+            } else if let Some(mut line) = decode_chat_std(sub.data, autotranslate_names) {
+                if line.channel == ChatChannel::Yell {
+                    // The reference names the sender's area after the name.
+                    let zone = u16::from_le_bytes([sub.data[2], sub.data[3]]);
+                    if let Some(area) = sysmes.area_short_name(zone) {
+                        line.sender = format!("{}[{area}]", line.sender);
+                    }
+                }
                 if sub
                     .data
                     .first()

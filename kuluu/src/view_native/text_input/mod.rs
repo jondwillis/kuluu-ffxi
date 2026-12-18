@@ -170,8 +170,9 @@ pub struct SlashWriters<'w, 's> {
     pub(crate) item_submission: Option<Res<'w, super::slash_commands::ItemSubmissionBoundary>>,
     pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
     pub chat_availability: Option<Res<'w, chat_availability::SelfChatAvailability>>,
-    pub default_chat_mode: Option<Res<'w, kuluu_render::input_mode::DefaultChatMode>>,
+    pub default_chat_mode: Option<ResMut<'w, kuluu_render::input_mode::DefaultChatMode>>,
     synthesis_screen: Option<Res<'w, kuluu_render::hud::synthesis::SynthesisScreen>>,
+    zone_short_names: Option<Res<'w, kuluu_render::hud::party_frame::ZoneShortNames>>,
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
@@ -1101,9 +1102,11 @@ fn send_plain_chat(
         );
         return;
     }
+    let area = own_area_short_name(scene_state, slash_writers);
     echo_sent_chat(
         scene_state,
         &mut slash_writers.feedback,
+        area,
         kind,
         text.to_string(),
     );
@@ -1402,9 +1405,11 @@ fn apply_chat_action_in(
 
                 match &outcome {
                     SlashOutcome::Command(AgentCommand::Chat { kind, text }) => {
+                        let area = own_area_short_name(scene_state, slash_writers);
                         echo_sent_chat(
                             scene_state,
                             &mut slash_writers.feedback,
+                            area,
                             *kind,
                             text.clone(),
                         );
@@ -1530,9 +1535,17 @@ pub(super) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
 /// Adds the player's own sent line to the chat log. The reference follows a
 /// party line sent outside a party with the no-members message
 /// (docs/command-sweep-20261111-b.json).
+/// The short name of the area the player stands in, as a yell prints it.
+fn own_area_short_name(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<String> {
+    let zone = scene_state.snapshot.zone_id?;
+    let names = slash_writers.zone_short_names.as_deref()?;
+    names.get(zone).map(str::to_owned)
+}
+
 fn echo_sent_chat(
     scene_state: &mut SceneState,
     feedback: &mut MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
+    area: Option<String>,
     kind: u8,
     text: String,
 ) {
@@ -1562,11 +1575,16 @@ fn echo_sent_chat(
         k if k == ffxi_proto::map::chat_kind::EMOTION => ChatChannel::Emote,
         _ => ChatChannel::Other,
     };
-    let sender = scene_state
+    let mut sender = scene_state
         .snapshot
         .char_name
         .clone()
         .unwrap_or_else(|| "you".into());
+    if channel == ChatChannel::Yell {
+        if let Some(area) = area {
+            sender = format!("{sender}[{area}]");
+        }
+    }
     scene_state.push_local_toast(ChatLine {
         spans: Vec::new(),
         channel,

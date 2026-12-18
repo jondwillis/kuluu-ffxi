@@ -20,6 +20,13 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
         handler: |c| chat_or_error(c, 0),
     },
     Command {
+        names: &["yell", "y"],
+        set: CommandSet::Retail,
+        usage: "<text>",
+        summary: "yell chat (city areas)",
+        handler: |c| chat_or_error(c, ffxi_proto::map::chat_kind::YELL),
+    },
+    Command {
         names: &["party"],
         set: CommandSet::Retail,
         usage: "<text>",

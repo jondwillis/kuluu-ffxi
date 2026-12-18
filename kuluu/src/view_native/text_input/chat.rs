@@ -614,6 +614,50 @@ mod plugin_tests {
             .collect()
     }
 
+    /// `/chatmode shout` sets the default; the next plain line is a shout
+    /// (kuluu-next-1yjl.58).
+    #[test]
+    fn chatmode_shout_sends_the_next_plain_line_as_a_shout() {
+        use kuluu_render::input_mode::{ChatComposeChannel, DefaultChatMode};
+        let (mut app, mut rx) = app(true);
+        submit_line(&mut app, "/chatmode shout");
+        assert_eq!(
+            app.world().resource::<DefaultChatMode>().0,
+            ChatComposeChannel::Shout
+        );
+        assert!(sent(&mut rx).is_empty());
+        submit_line(&mut app, "shoutline");
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(commands.as_slice(), [AgentCommand::Chat { kind: 1, text }] if text == "shoutline"),
+            "{commands:?}"
+        );
+        submit_line(&mut app, "/chatmode say");
+        assert_eq!(
+            app.world().resource::<DefaultChatMode>().0,
+            ChatComposeChannel::Say
+        );
+    }
+
+    /// `/yell hello` sends chat kind 26 once and echoes a yell line locally
+    /// (kuluu-next-1yjl.19).
+    #[test]
+    fn yell_sends_kind_26_once_and_echoes_a_yell_line() {
+        let (mut app, mut rx) = app(true);
+        submit_line(&mut app, "/yell hello");
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(commands.as_slice(), [AgentCommand::Chat { kind: 26, text }] if text == "hello"),
+            "{commands:?}"
+        );
+        let scene = app.world().resource::<SceneState>();
+        let echoed = scene
+            .local_toasts
+            .iter()
+            .any(|line| line.channel == kuluu_snapshot::ChatChannel::Yell && line.text == "hello");
+        assert!(echoed);
+    }
+
     #[test]
     fn rest_from_a_sit_is_refused_and_the_character_stays_seated() {
         use kuluu_render::combat_stance::{RestKind, RestStance};

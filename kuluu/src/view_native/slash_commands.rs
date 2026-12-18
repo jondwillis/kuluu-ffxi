@@ -1721,6 +1721,9 @@ pub enum SlashOutcome {
 
     SetTargetFps(Option<u32>),
 
+    /// `/chatmode <mode>`: the channel plain chat lines go to.
+    SetChatMode(kuluu_render::input_mode::ChatComposeChannel),
+
     SetCaptureMode(Option<bool>),
 
     DebugHeights,
