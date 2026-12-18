@@ -9,7 +9,9 @@ use bevy::prelude::*;
 
 use bevy::text::LineHeight;
 
-use crate::hud::icon_cell::{add_icon_cells, sync_line_runs, LineRun, RunChild, RunStyle};
+use crate::hud::icon_cell::{
+    add_icon_cells, fit_icon_cells, sync_line_runs, LineRun, RunChild, RunStyle,
+};
 use crate::hud::style::theme;
 use kuluu_render_ui::ui_font::{tint_runs, TextRun};
 
@@ -47,7 +49,9 @@ impl Plugin for TintedTextPlugin {
         add_icon_cells(app);
         app.add_systems(
             PostUpdate,
-            sync_tinted_text.before(bevy::ui::UiSystems::Content),
+            sync_tinted_text
+                .before(bevy::ui::UiSystems::Content)
+                .before(fit_icon_cells),
         );
     }
 }
