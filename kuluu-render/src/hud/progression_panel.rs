@@ -211,10 +211,16 @@ fn update_list(
                 return None;
             };
             let (rows, key) = if view.levels_above > 0 {
-                (view.rows.clone(), None)
+                (
+                    view.rows.iter().map(|row| (row.clone(), true)).collect(),
+                    None,
+                )
             } else {
                 let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
-                let rows = projection.rows.iter().map(|row| row.label.clone());
+                let rows = projection
+                    .rows
+                    .iter()
+                    .map(|row| (row.label.clone(), row.enabled));
                 (rows.collect(), Some(projection.key))
             };
             Some((page, level.cursor, rows, key))
@@ -304,10 +310,14 @@ fn update_list(
             .with_children(|root| {
                 root.spawn((list_node, list_background, list_border))
                     .with_children(|list| {
-                        for (index, row) in rows.iter().enumerate().take(end).skip(key.start) {
+                        for (index, (row, enabled)) in
+                            rows.iter().enumerate().take(end).skip(key.start)
+                        {
                             let value = view.values.get(index);
                             let color = if index == key.cursor {
                                 CURSOR_ROW
+                            } else if !enabled {
+                                DIM_ROW
                             } else {
                                 theme::TEXT
                             };
