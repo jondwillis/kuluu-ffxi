@@ -1361,6 +1361,17 @@ fn reference_sub_size(op: u8, sub: u8) -> Option<u8> {
     }
 }
 
+/// Chocobo race data reads (docs/chocobo-races-research-20261202.md finding
+/// 9): the race and result reads are 8 bytes, the chocobo and section reads
+/// 10. Any other sub stalls the reference script, so it has no width.
+fn chocobo_race_data_width(sub: u8) -> Option<u8> {
+    match sub {
+        0x00 | 0x60 => Some(8),
+        0x20 | 0x40 => Some(10),
+        _ => None,
+    }
+}
+
 /// Width of a *variable*-width opcode, selected by its sub byte
 /// (`EventData[ExecPointer + 1]`).
 ///
@@ -1665,14 +1676,7 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // is an indexed call: 6 is the width of its operands and of the return
         // address it pushes, but the VM must dispatch it. Any sub above 0x10
         // leaves `ExecPointer` unchanged in the reference.
-        // Chocobo race data reads (docs/chocobo-races-research-20261202.md
-        // finding 9): the race and result reads are 8 bytes, the chocobo and
-        // section reads 10. Any other sub stalls the reference script.
-        OP_CHOCOBO_RACE_DATA => match sub {
-            0x00 | 0x60 => Some(8),
-            0x20 | 0x40 => Some(10),
-            _ => None,
-        },
+        OP_CHOCOBO_RACE_DATA => chocobo_race_data_width(sub),
         OP_STRINGOPS => match sub {
             0x00 | 0x01 | 0x03 | 0x04 | 0x05 | 0x06 | 0x0C => Some(8),
             0x02 | 0x07 => Some(6),
