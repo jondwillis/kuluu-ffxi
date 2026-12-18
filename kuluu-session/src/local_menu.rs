@@ -136,8 +136,7 @@ pub const DELIVERY_PROMPT: &str = kuluu_snapshot::DELIVERY_CHOOSER_PROMPT;
 pub const RECEIVE_ROW: &str = "Receive";
 pub const SEND_ROW: &str = "Send";
 
-// Retail Receive panel action buttons, observed order (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md
-// "Take / Drop / Return"); Return is disabled for auction-house senders.
+// Unverified private-server lead. Does the reference order actions as Take, Drop, Return?
 pub const TAKE_ROW: &str = "Take";
 pub const DROP_ROW: &str = "Drop";
 pub const RETURN_ROW: &str = "Return";
@@ -145,31 +144,27 @@ pub const SEND_ITEM_ROW: &str = "Send";
 pub const TAKE_BACK_ROW: &str = "Take back";
 pub const CANCEL_DELIVERY_ROW: &str = "Cancel delivery";
 
-/// Retail panel headers ("Delivery Box" receive / "Deliveries" send),
-/// .agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md.
+/// Unverified private-server lead. Does the reference use this wording for incoming mail?
 pub const RECEIVE_PANEL_PROMPT: &str = "Select an item from the delivery box.";
-/// Retail Send-panel header (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md "Send flow").
+/// Unverified private-server lead. Does the reference use this wording for outgoing mail?
 pub const SEND_PANEL_PROMPT: &str =
     "Deliveries | After specifying recipient, place items in empty slots to send them to recipient's delivery box.";
-/// Send-panel recipient field, mirroring retail's text box above the grid.
+/// Unverified lead. Does the reference place the recipient field above the grid?
 pub const RECIPIENT_ROW_PREFIX: &str = "Recipient: ";
 /// Prompt for the recipient name-entry frame.
 pub const RECIPIENT_PROMPT: &str = "Enter a recipient name.";
 pub const RECIPIENT_UNSET: &str = "(not specified)";
-/// An empty outbox grid cell (rows appear once the recipient is locked, like
-/// retail's cursor order: recipient OK first, then the slot grid activates).
+/// Unverified lead. Does the reference activate empty slots only after recipient confirmation?
 pub const EMPTY_SLOT_SUFFIX: &str = "(empty)";
-/// Retail delivery panels lay the 8 slots out as a 2-row x 4-column grid.
+/// Unverified lead. Does the reference arrange eight slots in two rows of four?
 pub const DELIVERY_GRID_COLS: u8 = 4;
-/// Retail's item list header once an empty slot is entered
-/// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md "Send flow" — `Items | Select an item.`).
+/// Unverified private-server lead. Does the reference use this prompt for empty slots?
 pub const PICK_ITEM_PROMPT: &str = "Items | Select an item.";
 pub const QUANTITY_PROMPT: &str = "Select a quantity.";
 pub const BACK_ROW: &str = "Back";
 
-/// LSB marks auction-house mail by a sender starting with "AH"; the retail
-/// client disables Return for it (vendor/server/src/map/packets/s2c/
-/// 0x04b_pbx_result.cpp GP_SERV_COMMAND_PBX_RESULT::GP_SERV_COMMAND_PBX_RESULT).
+/// LSB server contract (GP_SERV_COMMAND_PBX_RESULT). Auction-house senders start with "AH".
+/// Unverified lead. Does the reference hide Return or show it disabled?
 const AH_SENDER_PREFIX: &str = "AH";
 
 /// The line the reference prints each time the Change Jobs chooser opens in a
