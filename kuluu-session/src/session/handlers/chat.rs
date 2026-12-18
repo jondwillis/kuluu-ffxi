@@ -91,8 +91,8 @@ pub(super) fn handle(
         }
         s2c::CHAT => {
             if let Some((title, options)) = decode_custom_menu(sub.data, autotranslate_names) {
-                // Retail renders a GMPROMPT/_CUSTOM_MENU as an interactive prompt,
-                // not a chat line (the packet's speaker is the player entity).
+                // Unverified lead: does retail show GMPROMPT/_CUSTOM_MENU
+                // as a prompt when the chat packet names the player as speaker?
                 let dialog = crate::state::DialogState {
                     // A customMenu carries no speaker entity, so blank the header
                     // (otherwise npc_id 0 renders as `#00000000`).

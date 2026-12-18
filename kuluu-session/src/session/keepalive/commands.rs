@@ -43,9 +43,9 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::Move { x, y, z, heading } => {
-                // Translation (not a turn-in-place) interrupts a spell in
-                // flight — retail cancels the cast when the caster moves.
-                // Instant JA/WS/ranged locks are unaffected.
+                // Kuluu interrupts spells on displacement and ignores turns in place.
+                // Instant job ability, weapon skill and ranged locks survive movement.
+                // Unverified lead: check which movements interrupt a cast in the pinned client.
                 let moved = (x - self.ctx.self_pos.pos.x).abs() > f32::EPSILON
                     || (y - self.ctx.self_pos.pos.y).abs() > f32::EPSILON
                     || (z - self.ctx.self_pos.pos.z).abs() > f32::EPSILON;
@@ -258,8 +258,8 @@ impl Keepalive<'_> {
                 if matches!(kind, crate::state::ActionKind::Talk) {
                     self.ctx.shop_session.last_talk_target = target_id;
                 }
-                // The MH exit door is client-synthesized (LSB spawns no door
-                // NPC) — never let an action on it reach the wire.
+                // Server contract: LSB spawns no Mog House exit NPC.
+                // Keep actions on Kuluu’s synthetic door off the wire.
                 if target_id == crate::local_menu::MH_DOOR_ENTITY_ID {
                     if matches!(kind, crate::state::ActionKind::Talk)
                         && self.dialog_session.active_end().is_none()
@@ -280,7 +280,7 @@ impl Keepalive<'_> {
                 if matches!(kind, crate::state::ActionKind::Talk) {
                     self.dialog_session.request_interaction();
                 }
-                // Retail client cast time comes from the spell DAT, not LSB.
+                // Unverified lead: check whether the pinned client uses the spell DAT for cast timing.
                 let dat_cast_ms = match &kind {
                     crate::state::ActionKind::CastMagic { spell_id, .. } => self
                         .spell_table
@@ -290,15 +290,16 @@ impl Keepalive<'_> {
                         .filter(|ms| *ms > 0),
                     _ => None,
                 };
-                // Reject a fresh action while the previous one is still
-                // locked in (retail refuses the cast/ability rather than
-                // queueing it). Non-locking actions (Attack/Talk/…) pass.
+                // Only actions that take a lock can conflict with the previous action.
                 if kind.action_lock_ms(dat_cast_ms).is_some() {
                     if let Some(c) = &self.cast_in_flight {
                         if std::time::Instant::now() < c.lock_until {
-                            // The reference drops a spell request silently until the
-                            // spell record's cast time has passed, then refuses it while
-                            // the gauge runs; an ability is refused with its own line.
+                            // Reference observations during casting:
+                            // Cure IV followed by Cure III gave no line at 1.8 s and a refusal at 2.4 s.
+                            // See docs/interaction-residuals-survey-67d9-p17-20261205.json G2.
+                            // Divine Seal gave an immediate refusal.
+                            // See docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json T4.
+                            // The exact cutoff for silent refusals remains unverified.
                             let casting = c.bar.is_some();
                             let text = match &kind {
                                 crate::state::ActionKind::CastMagic { .. }
@@ -390,9 +391,8 @@ impl Keepalive<'_> {
                         crate::state::ActionKind::RaiseMenu { .. }
                             | crate::state::ActionKind::TractorMenu { .. }
                     ) {
-                        // LSB consumes the offer in c2s 0x01A without
-                        // sending a matching 0x0F9 reset; the retail
-                        // client closes the submenu immediately.
+                        // Server contract: LSB consumes the offer in c2s 0x01A without a 0x0F9 reset.
+                        // Unverified lead: check whether the pinned client closes the submenu immediately.
                         let _ = self
                             .event_tx
                             .send(AgentEvent::DeathMenuUpdated { offer: None });
@@ -431,9 +431,9 @@ impl Keepalive<'_> {
                 target_id,
                 target_index,
             } => {
-                // Mirror of the LSB validator (0x05d_motion.cpp
-                // validate + bell note range): a send the server would
-                // drop silently is refused client-side with a reason.
+                // Server contract: LSB silently drops motions that fail validation
+                // (0x05d_motion.cpp validate and bell note range).
+                // Reject them locally so the caller gets a reason.
                 let in_event = in_event(&self.dialog_session, &self.ctx.pending_event_end);
                 if let Some(reason) = emote_send_block_reason(emote_id, mode, param, in_event) {
                     let _ = self.event_tx.send(AgentEvent::Error {
@@ -580,11 +580,9 @@ impl Keepalive<'_> {
                         message: format!("widescan end send: {e}"),
                     });
                 }
-                // The server acknowledges c2s 0x0F6 with silence, not a
-                // 0x0F5 Lose, so the tracked state must clear locally
-                // like retail's client does — otherwise the compass
-                // pointer and map marker freeze on the last streamed
-                // position forever.
+                // Server contract: c2s 0x0F6 gets no 0x0F5 Lose reply.
+                // Clear tracking locally so the compass and map markers do not freeze at the last position.
+                // Unverified lead: check when the pinned client clears those markers.
                 let _ = self.event_tx.send(AgentEvent::WidescanTrackStopped);
             }
             AgentCommand::FishingRequest { mode, para, para2 } => {
@@ -779,9 +777,8 @@ impl Keepalive<'_> {
                 self.send_mog_house_exit(kind).await;
             }
             AgentCommand::ChangeJob { main_job, sub_job } => {
-                // Never update job state optimistically: LSB validation
-                // failures are silent drops; state refreshes via the
-                // follow-up 0x01B/0x061/0x0DF burst.
+                // Server contract: LSB silently drops invalid job changes.
+                // Wait for the 0x01B/0x061/0x0DF burst before updating job state.
                 send_myroom_job(
                     self.map,
                     main_job,

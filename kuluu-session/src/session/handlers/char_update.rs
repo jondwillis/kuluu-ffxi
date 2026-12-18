@@ -82,12 +82,10 @@ pub(super) fn handle(
                     );
                 }
 
-                // Retail resolves static NPC names from the zone's NPC-name
-                // DAT by id and IGNORES the wire name field for them -- on the
-                // wire that field carries the door FourCC for doors ("_6i3")
-                // and the internal script name for helpers ("blank"). DAT
-                // first; wire only as fallback for ids the DAT does not cover.
-                // ffxi-dat/src/npc_names.rs
+                // Wire names can contain door codes ("_6i3") or helper script
+                // names ("blank"). Prefer the zone NPC-name DAT for display.
+                // Unverified lead: does retail ignore the wire name even
+                // when the DAT lacks the static NPC's ID?
                 let name = if op == s2c::CHAR_NPC {
                     npc_name_resolver
                         .lookup(head.unique_no)
