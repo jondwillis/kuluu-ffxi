@@ -1,10 +1,18 @@
-//! Send-time text tokens: `<t>`, `<me>` and `<pos>` in the text of a sent line.
+//! Send-time text tokens: `<t>`, `<me>`, `<pos>` and the other value tokens in
+//! the text of a sent line.
 //!
 //! The reference replaces these tokens when a line is sent, in typed lines and
 //! macro lines alike: `/echo T=<t> ME=<me> POS=<pos>` printed
 //! `T=Surveysixn ME=Surveysixr POS=(M-5)`, and a macro `/party Current
 //! position: <pos>!` sent `Current position: (M-5)!`. Tokens it left alone,
 //! such as `<st>` in an `/echo`, stay literal here too.
+//!
+//! The vitals, job and pet tokens print as the reference printed them in the
+//! paired `/echo` trial of 2026-12-01 (kuluu-next-1yjl.57): `<hp>` `352/1414`,
+//! `<hpp>` `24%`, `<mp>` `63/254`, `<mpp>` `24%`, `<tp>` `0`, `<job>`
+//! `DNC99/BLM49`, `<mjob>` `DNC99`, `<sjob>` `BLM49`, `<pet>` `Carbuncle`,
+//! `<pethpp>` and `<petmpp>` `100%`. `<pettp>` printed `0` with no pet out,
+//! while the other pet tokens stayed literal.
 //!
 //! Both input routes submit through `apply_chat_action`, so expansion has one
 //! call site there. It rewrites the text of the parsed outcome (chat, tell,
@@ -267,6 +275,40 @@ pub struct TokenValues {
     pub focus_name: Option<String>,
     /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
     pub party_names: Vec<Option<String>>,
+    /// The player's HP, MP and TP, or `None` before the vitals and the
+    /// maximums of 0x061 arrive.
+    pub vitals: Option<VitalTexts>,
+    /// Main job and level as `DNC99` (`<mjob>`).
+    pub main_job: Option<String>,
+    /// Support job and level as `BLM49` (`<sjob>`), or `None` without one. The
+    /// reference was not observed without a support job, so `<sjob>` and
+    /// `<job>` then stay literal.
+    pub sub_job: Option<String>,
+    /// `<job>`: the main and support jobs as `DNC99/BLM49`.
+    pub job: Option<String>,
+    /// The own pet, or `None` with no pet out.
+    pub pet: Option<PetTexts>,
+}
+
+/// Vitals token texts as the reference printed them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct VitalTexts {
+    /// Current and maximum HP as `352/1414`.
+    pub hp: String,
+    /// The server's HP percentage as `24%`.
+    pub hpp: String,
+    pub mp: String,
+    pub mpp: String,
+    pub tp: String,
+}
+
+/// Pet token texts.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PetTexts {
+    pub name: Option<String>,
+    pub hpp: String,
+    pub mpp: String,
+    pub tp: String,
 }
 
 impl TokenValues {
@@ -302,12 +344,52 @@ impl TokenValues {
             // Solo, `<p0>` is the player.
             party_names.push(self_name.clone());
         }
+        let self_row = snapshot
+            .self_char_id
+            .filter(|_| snapshot.self_vitals_ready)
+            .and_then(|id| snapshot.party.iter().find(|m| m.id == id));
+        let vitals = self_row.zip(snapshot.stats).map(|(row, stats)| VitalTexts {
+            hp: format!("{}/{}", row.hp, stats.hp_max),
+            hpp: format!("{}%", row.hp_pct),
+            mp: format!("{}/{}", row.mp, stats.mp_max),
+            mpp: format!("{}%", row.mp_pct),
+            tp: row.tp.to_string(),
+        });
+        // 0x061 carries both jobs and levels together; the party row is the
+        // fallback, as for the status window.
+        let jobs = snapshot
+            .received_clistatus_jobs
+            .map(|j| (j.main_job, j.main_level, j.sub_job, j.sub_level))
+            .or_else(|| self_row.map(|m| (m.main_job, m.main_job_lv, m.sub_job, m.sub_job_lv)))
+            .filter(|(main, level, ..)| *main != 0 && *level != 0);
+        let job_text = |job: u8, level: u8| {
+            ffxi_vocab::job_names::abbrev(u16::from(job)).map(|code| format!("{code}{level}"))
+        };
+        let main_job = jobs.and_then(|(job, level, ..)| job_text(job, level));
+        let sub_job = jobs
+            .filter(|(.., sub, level)| *sub != 0 && *level != 0)
+            .and_then(|(.., sub, level)| job_text(sub, level));
+        let job = main_job
+            .as_ref()
+            .zip(sub_job.as_ref())
+            .map(|(main, sub)| format!("{main}/{sub}"));
+        let pet = snapshot.own_pet.as_ref().map(|pet| PetTexts {
+            name: pet.name.clone().filter(|n| !n.is_empty()),
+            hpp: format!("{}%", pet.hp_pct),
+            mpp: format!("{}%", pet.mp_pct),
+            tp: pet.tp.to_string(),
+        });
         Self {
             target_name,
             self_name,
             grid_cell,
             focus_name: None,
             party_names,
+            vitals,
+            main_job,
+            sub_job,
+            job,
+            pet,
         }
     }
 
@@ -323,6 +405,21 @@ impl TokenValues {
             "me" => Some(self.self_name.as_deref()),
             "pos" => Some(self.grid_cell.as_deref()),
             "focust" => Some(self.focus_name.as_deref()),
+            "hp" | "hpp" | "mp" | "mpp" | "tp" => Some(self.vitals.as_ref().map(|v| match token {
+                "hp" => v.hp.as_str(),
+                "hpp" => v.hpp.as_str(),
+                "mp" => v.mp.as_str(),
+                "mpp" => v.mpp.as_str(),
+                _ => v.tp.as_str(),
+            })),
+            "job" => Some(self.job.as_deref()),
+            "mjob" => Some(self.main_job.as_deref()),
+            "sjob" => Some(self.sub_job.as_deref()),
+            "pet" => Some(self.pet.as_ref().and_then(|p| p.name.as_deref())),
+            "pethpp" => Some(self.pet.as_ref().map(|p| p.hpp.as_str())),
+            "petmpp" => Some(self.pet.as_ref().map(|p| p.mpp.as_str())),
+            // With no pet out the reference printed 0.
+            "pettp" => Some(Some(self.pet.as_ref().map_or("0", |p| p.tp.as_str()))),
             _ => {
                 let slot = token
                     .strip_prefix('p')?
@@ -551,6 +648,93 @@ pub(crate) mod tests {
         let none = TokenValues::from_scene(&snapshot, None, None);
         assert_eq!(none.target_name, None);
         assert_eq!(none.grid_cell, None);
+    }
+
+    /// The reference's DNC99/BLM49 fixture of the 2026-12-01 `/echo` trial.
+    fn dancer_scene() -> SceneSnapshot {
+        let me = kuluu_snapshot::PartyMember {
+            hp: 352,
+            mp: 63,
+            tp: 0,
+            hp_pct: 24,
+            mp_pct: 24,
+            main_job: 19,
+            main_job_lv: 99,
+            sub_job: 4,
+            sub_job_lv: 49,
+            ..crate::view_native::slash_commands::tests::party_member(7, 7, 0)
+        };
+        SceneSnapshot {
+            self_char_id: Some(7),
+            self_vitals_ready: true,
+            party: vec![me],
+            stats: Some(kuluu_snapshot::CharStats {
+                hp_max: 1414,
+                mp_max: 254,
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn vitals_and_job_tokens_print_the_reference_forms() {
+        let values = TokenValues::from_scene(&dancer_scene(), None, None);
+        let (text, missing) = expand(
+            "HP=<hp> HPP=<hpp> MP=<mp> MPP=<mpp> TP=<tp> JOB=<job> <mjob> <sjob> <pettp> <pet>",
+            &values,
+        );
+        assert_eq!(
+            text,
+            "HP=352/1414 HPP=24% MP=63/254 MPP=24% TP=0 JOB=DNC99/BLM49 DNC99 BLM49 0 <pet>"
+        );
+        assert_eq!(missing, vec!["<pet>".to_string()]);
+    }
+
+    #[test]
+    fn vitals_wait_for_readiness_and_maximums() {
+        let mut scene = dancer_scene();
+        scene.stats = None;
+        let values = TokenValues::from_scene(&scene, None, None);
+        assert_eq!(expand("<hp> <tp>", &values).0, "<hp> <tp>");
+
+        let mut scene = dancer_scene();
+        scene.self_vitals_ready = false;
+        let values = TokenValues::from_scene(&scene, None, None);
+        assert_eq!(expand("<hpp>", &values).0, "<hpp>");
+    }
+
+    #[test]
+    fn jobs_prefer_the_status_packet_and_need_a_support_job_for_job() {
+        let mut scene = dancer_scene();
+        scene.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 1,
+            main_level: 75,
+            sub_job: 0,
+            sub_level: 0,
+        });
+        let values = TokenValues::from_scene(&scene, None, None);
+        assert_eq!(
+            expand("<mjob> <sjob> <job>", &values).0,
+            "WAR75 <sjob> <job>"
+        );
+    }
+
+    #[test]
+    fn pet_tokens_read_the_own_pet() {
+        let mut scene = dancer_scene();
+        scene.own_pet = Some(kuluu_snapshot::PetState {
+            name: Some("Carbuncle".into()),
+            hp_pct: 100,
+            mp_pct: 100,
+            tp: 0,
+            ..Default::default()
+        });
+        let values = TokenValues::from_scene(&scene, None, None);
+        assert_eq!(
+            expand("<pet> <pethpp> <petmpp> <pettp>", &values).0,
+            "Carbuncle 100% 100% 0"
+        );
     }
 
     fn candidate(id: u32, dist: f32, is_self: bool) -> kuluu_render::sub_target::SubTargetEntity {
