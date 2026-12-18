@@ -224,14 +224,14 @@ impl Host {
         );
     }
     /// Run the session's next event tick when it still owes the readiness update.
-    /// The tick carries no elapsed time, so fixture clocks count from the selected pass.
+    /// The tick carries the production event period, as `drive_event_tick` does.
     async fn ready_with(&mut self, ctx: &mut super::super::MapConnectionContext) {
         if !self.dialog.readiness_pending() {
             return;
         }
         let step = prepare(
             &mut self.dialog,
-            Drive::Tick(0.0),
+            Drive::Tick(super::super::EVENT_TICK_PERIOD.as_secs_f32()),
             ZONE,
             &ctx.pending_event_end,
             &mut self.sequence,
