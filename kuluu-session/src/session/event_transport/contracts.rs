@@ -902,11 +902,11 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
 
 async fn submap_reply_cancellation_diagnostic_contract() {
     const OP_SUBMAP: u8 = 0xA6;
-    const OP_UNSUPPORTED_FRIENDPASS: u8 = 0x87;
+    const OP_UNSUPPORTED_RANKING: u8 = 0xB3;
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(
-                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_FRIENDPASS, 0, OP_EXECEND],
+                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_RANKING, 0, OP_EXECEND],
                 vec![],
             )],
         },

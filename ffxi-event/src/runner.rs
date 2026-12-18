@@ -487,6 +487,12 @@ impl DialogRunner {
         self.vm.apply_recipe_reply(reply);
     }
 
+    /// s2c 0x059's World Pass reply into Work_Zone and event string slot 0;
+    /// releases the 0x87/0x88 poll on the next step.
+    pub fn apply_world_pass_reply(&mut self, reply: &crate::vm::WorldPassReply) {
+        self.vm.apply_world_pass_reply(reply);
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table; lands
     /// before the next step even while a tag is held, like
     /// [`Self::apply_pending_num`].

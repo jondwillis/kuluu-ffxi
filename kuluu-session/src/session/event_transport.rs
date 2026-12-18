@@ -511,6 +511,9 @@ fn encode_scene_actions(
             SceneAction::TextReply(text) => Some(super::codec::build_subpacket_passwards(
                 *sequence, identity.0, identity.1, &text,
             )),
+            SceneAction::WorldPassRequest(request) => {
+                Some(super::build_subpacket_world_pass(*sequence, &request))
+            }
             SceneAction::PlayerSnap(next) => {
                 dialog.set_snap_shown(true);
                 let drawn = session_position(next, *position);
