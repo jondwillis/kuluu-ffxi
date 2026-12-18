@@ -839,10 +839,11 @@ async fn run_map_session(
         // c2s 0x076 GROUP_LIST_REQ goes before 0x061 so the roster lands ahead of
         // self's GROUP_ATTR. The server drops it while the character is in an
         // event; the keepalive loop sends it once the event clears.
-        // The reference sends no 0x076 on a zone hop; the server pushes the party
-        // roster itself, so only the first zone-in asks for it.
+        // The reference sends no 0x076 on a zone hop, so only the first zone-in
+        // asks for the roster. Unverified lead: which packet brings the roster
+        // after a hop is not recorded.
         if iteration > 1 {
-            tracing::info!("zone hop; the server pushes the roster, no 0x076 GROUP_LIST_REQ");
+            tracing::info!("zone hop; no 0x076 GROUP_LIST_REQ");
         } else if ctx.pending_event_end.is_empty() && !ctx.mog.zone_in_event_queued() {
             payload.extend(build_subpacket_group_list_req(sub_seq));
             sub_seq = sub_seq.wrapping_add(1);
@@ -1799,7 +1800,7 @@ struct KeepaliveStart {
     /// No zone-in datagram arrived before the bootstrap would have sent GAMEOK,
     /// 0x076 and 0x061; send them after the first fresh datagram.
     zone_in_requests_deferred: bool,
-    /// A zone hop: the reference sends no 0x076 and the server pushes the roster.
+    /// A zone hop: the reference sends no 0x076 GROUP_LIST_REQ.
     zone_hop: bool,
     event_end: EventEndPolicy,
     /// Published once the self position seed lands, when the bootstrap ended
