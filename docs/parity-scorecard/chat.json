@@ -313,22 +313,18 @@
   {
    "family": "chat",
    "scenario": "Typed /echo health and TP placeholders",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.55",
-   "evidence": "artifacts/healthtokens94/{ref,kuluu}/echo.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-1yjl.15.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference expands <hp>, <hpp>, <mp>, <mpp> and <tp>; Kuluu prints them literally. The characters had different vitals and jobs; numeric equality, rounding and other contexts remain open."
+   "evidence": "artifacts/check-1yjl55/echo_kuluu.png (Kuluu build/implement-68fb/kuluu-8a8834c6c sha256 66a390e3be069a79, commit 2a31d23ed, Surveynat RDM99/BLM49, Mac mini 2026-12-18): 'HP=1414/1414 HPP=100% MP=951/951 MPP=100% TP=0 JOB=RDM99/BLM49 RDM99 BLM49 0'. Reference forms: docs/solo-command-paired-observations-20261201.json case c03-placeholders (352/1414, 24%, DNC99/BLM49); artifacts/healthtokens94.",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Typed /echo job placeholder",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.56",
-   "evidence": "artifacts/healthtokens94/{ref,kuluu}/echo.png; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-1yjl.15.",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference expands <job> to main and support job levels; Kuluu prints it literally. The characters had different vitals and jobs; numeric equality, rounding and other contexts remain open."
+   "evidence": "artifacts/check-1yjl55/echo_kuluu.png (Kuluu build/implement-68fb/kuluu-8a8834c6c sha256 66a390e3be069a79, commit 2a31d23ed, Surveynat RDM99/BLM49, Mac mini 2026-12-18): 'HP=1414/1414 HPP=100% MP=951/951 MPP=100% TP=0 JOB=RDM99/BLM49 RDM99 BLM49 0'. Reference forms: docs/solo-command-paired-observations-20261201.json case c03-placeholders (352/1414, 24%, DNC99/BLM49); artifacts/healthtokens94.",
+   "identity": "november"
   },
   {
    "family": "chat",
