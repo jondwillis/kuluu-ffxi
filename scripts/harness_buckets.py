@@ -10,12 +10,17 @@ same tables.
 Built-in profiles:
   native  leave every slot on the harness default (the default profile)
   nexus   main on Nexus Auto; every Claude Code tier alias pinned to Nexus Auto
+  hybrid  main and `deep` workers on native Claude Opus; the other tier aliases on Nexus Auto
+
+A Claude Code main alias (haiku, sonnet, opus, fable, optionally with [1m]) whose
+slot a route pins resolves to its native model id, so the main stays on Claude.
 
 User profiles live in ~/.config/kuluu/harness-profiles.json (or $KULUU_PROFILE_FILE):
   {"profiles": {"name": {"main": "auto[1m]", "routes": {"frontier": "native"}}}}
 
 Usage:
   harness_buckets.py render --harness claude --profile nexus [--route BUCKET=TARGET ...]
+      [--main MODEL]
       [--format json|env|model|prompt|settings]
 """
 
@@ -67,6 +72,14 @@ ONE_MILLION_CONTEXT = {
     "glm-5p2",
 }
 
+# Native model id behind each Claude Code alias, for a main model whose alias slot is pinned.
+CLAUDE_NATIVE_IDS = {
+    "haiku": "claude-haiku-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5",
+    "fable": "claude-fable-5-2",
+}
+
 DEFAULT_PROFILE_FILE = "~/.config/kuluu/harness-profiles.json"
 
 
@@ -77,6 +90,7 @@ def _native_routes():
 BUILTIN_PROFILES = {
     "native": {"main": None, "routes": _native_routes()},
     "nexus": {"main": "auto[1m]", "routes": {bucket: "auto" for bucket in BUCKETS}},
+    "hybrid": {"main": "opus", "routes": {**{bucket: "auto" for bucket in BUCKETS}, "deep": "native"}},
 }
 
 
@@ -140,8 +154,8 @@ def load_profiles(path=None):
     return profiles
 
 
-def resolve(profile="native", overrides=(), path=None):
-    """Return a validated profile with per-run route overrides applied."""
+def resolve(profile="native", overrides=(), path=None, main=None):
+    """Return a validated profile with per-run route and main overrides applied."""
     profiles = load_profiles(path)
     if profile not in profiles:
         known = ", ".join(sorted(profiles))
@@ -153,6 +167,8 @@ def resolve(profile="native", overrides=(), path=None):
         if not sep or bucket not in BUCKETS:
             raise ProfileError(f"route `{item}` must be BUCKET=TARGET with a known bucket")
         resolved["routes"][bucket] = target
+    if main is not None:
+        resolved["main"] = main
     main = resolved.get("main")
     if main is not None:
         resolved["main"] = _validate_target("main", main, allow_native=False)
@@ -163,11 +179,23 @@ def resolve(profile="native", overrides=(), path=None):
     return resolved
 
 
-def render(harness, profile="native", overrides=(), path=None):
+def _claude_main(main, env):
+    """Keep a main alias on native Claude when a route pins that alias's slot."""
+    if main is None:
+        return None
+    tagged = main.lower().endswith("[1m]")
+    base = main[:-4] if tagged else main
+    alias = base.lower()
+    if alias in CLAUDE_NATIVE_IDS and CLAUDE_SLOT_ENV[alias] in env:
+        return CLAUDE_NATIVE_IDS[alias] + ("[1m]" if tagged else "")
+    return main
+
+
+def render(harness, profile="native", overrides=(), path=None, main=None):
     """Render a resolved profile into the launch facts for one harness."""
     if harness not in HARNESS_MODELS:
         raise ProfileError(f"unknown harness `{harness}`")
-    resolved = resolve(profile, overrides, path)
+    resolved = resolve(profile, overrides, path, main)
     env = {}
     models = HARNESS_MODELS[harness]
     if harness == "claude":
@@ -182,7 +210,7 @@ def render(harness, profile="native", overrides=(), path=None):
     return {
         "harness": harness,
         "profile": profile,
-        "model": resolved["main"] if harness == "claude" else None,
+        "model": _claude_main(resolved["main"], env) if harness == "claude" else None,
         "env": env,
         "routes": resolved["routes"],
         "prompt": prompt,
@@ -203,7 +231,7 @@ def profile_prompt(profile, resolved, harness):
 
 def _print_render(args):
     try:
-        rendered = render(args.harness, args.profile, args.route or ())
+        rendered = render(args.harness, args.profile, args.route or (), main=args.main)
     except ProfileError as error:
         print(f"harness_buckets: {error}", file=sys.stderr)
         return 2
@@ -229,6 +257,7 @@ def main(argv=None):
     render_cmd.add_argument("--harness", required=True, choices=sorted(HARNESS_MODELS))
     render_cmd.add_argument("--profile", default="native")
     render_cmd.add_argument("--route", action="append", metavar="BUCKET=TARGET")
+    render_cmd.add_argument("--main", metavar="MODEL", help="override the profile's main model")
     render_cmd.add_argument("--format", choices=("json", "env", "model", "prompt", "settings"), default="json")
     args = parser.parse_args(argv)
     if args.command == "render":

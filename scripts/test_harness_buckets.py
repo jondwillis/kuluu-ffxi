@@ -42,6 +42,22 @@ class Profiles(unittest.TestCase):
         self.assertEqual(rendered["env"]["ANTHROPIC_DEFAULT_OPUS_MODEL"], "glm-latest[1m]")
         self.assertEqual(rendered["env"]["ANTHROPIC_DEFAULT_HAIKU_MODEL"], "glm-flash-latest[1m]")
 
+    def test_hybrid_keeps_the_main_on_native_claude(self):
+        rendered = harness_buckets.render("claude", "hybrid", path="/nonexistent")
+        self.assertEqual(rendered["model"], "opus")
+        self.assertEqual(rendered["routes"]["deep"], "native")
+        self.assertNotIn("ANTHROPIC_DEFAULT_OPUS_MODEL", rendered["env"])
+        self.assertEqual(set(rendered["env"].values()), {"auto[1m]"})
+        self.assertEqual(len(rendered["env"]), 3)
+        pinned = harness_buckets.render("claude", "hybrid", ["deep=auto"], path="/nonexistent")
+        self.assertEqual(pinned["model"], "claude-opus-5-5")
+        tagged = harness_buckets.render("claude", "hybrid", main="sonnet[1m]", path="/nonexistent")
+        self.assertEqual(tagged["model"], "claude-sonnet-5-5[1m]")
+        unpinned = harness_buckets.render("claude", "hybrid", ["standard=native"], main="sonnet", path="/nonexistent")
+        self.assertEqual(unpinned["model"], "sonnet")
+        explicit = harness_buckets.render("claude", "nexus", main="glm-latest", path="/nonexistent")
+        self.assertEqual(explicit["model"], "glm-latest")
+
     def test_native_pins_nothing(self):
         rendered = harness_buckets.render("claude", "native", path="/nonexistent")
         self.assertIsNone(rendered["model"])

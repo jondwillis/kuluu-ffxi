@@ -225,7 +225,9 @@ Bucket mapping and enforcement:
 Provider profiles:
 
 - `scripts/harness_buckets.py` resolves a bucket route for a provider profile. `native` (the default) pins nothing, so Claude Code aliases resolve through the user's settings. `nexus` sets the main model to Nexus Auto and pins every Claude Code tier alias to `auto`.
+  `hybrid` keeps the main model and `deep` workers on native Claude Opus. It pins the other tier aliases to `auto`.
 - `scripts/goal -p NAME` or `--profile NAME` selects a profile for one run. Repeat `-r BUCKET=TARGET` or `--route BUCKET=TARGET` to override one tier; the target is `native`, `auto`, or a model id.
+  `-m MODEL` or `--main MODEL` overrides the main model. A main alias whose slot is pinned resolves to its native Claude model id.
   Claude Code gets the pins as process environment variables and `--model`. Codex and pi get a routing line in the appended instructions.
   The profile is exported as `KULUU_GOAL_PROFILE` and recorded in the session lease note.
 - User profiles live in `~/.config/kuluu/harness-profiles.json` (or `$KULUU_PROFILE_FILE`): `{"profiles": {"name": {"main": "auto[1m]", "routes": {"frontier": "native"}}}}`.
