@@ -728,6 +728,7 @@ const QUERY_ROW_SLOTS: u32 = 32;
 /// 0x9D cases that read or write a work operand through a table in the event
 /// data. The bounded forms carry a bound operand and are two bytes longer.
 const INDEXED_GET: u8 = 0x00;
+const INLINE_STRING_READ: u8 = 0x01;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
@@ -3138,8 +3139,19 @@ impl EventVm {
                         return StepResult::Waiting;
                     }
                 }
-                // The indexed work reads and writes. The other 0x9D cases are
-                // stepped over by width below.
+                OP_STRINGOPS if self.byte_at(1) == INLINE_STRING_READ => {
+                    let base = usize::from(self.eventgetcode(2));
+                    let row = self.getworkofs(6, 0);
+                    if let Ok(row) = usize::try_from(row) {
+                        let start = base.saturating_add(row.saturating_mul(STRING_TABLE_ENTRY_LEN));
+                        if let Some(bytes) =
+                            self.event_data.get(start..).and_then(|b| b.first_chunk())
+                        {
+                            self.setworkstr(4, *bytes);
+                        }
+                    }
+                    self.exec_pointer += 8;
+                }
                 OP_STRINGOPS
                     if matches!(
                         self.byte_at(1),
@@ -4668,17 +4680,30 @@ impl EventVm {
         }
     }
 
-    /// `XiEvent::getworkstrofs`: the 16 bytes at integer slot `n` of WorkLocal,
-    /// where `n` is the bytecode operand at `index`. String slot `n` covers
-    /// integer slots `n..n + 4` in little-endian order
-    /// (docs/venture-roll-research-20261202.md, Operand conventions). A
-    /// References-flagged or out-of-range operand reads as an empty string.
-    /// Bytes past the 80-slot table also read as zero; the reference's value
-    /// there is not observed.
+    /// West Ronfaure event 76 uses overlapping extension words for the two
+    /// parts of a herd name. Keep the trailing flag outside the string.
+    fn extension_string_start(val: u32) -> Option<usize> {
+        let offset = val.checked_sub(PARAM_EXT_BASE)? as usize;
+        (offset < PARAM_EXT_LEN).then_some(PARAM_EXT_STORE + offset)
+    }
+
+    /// A work string spans four little-endian words in local or extended
+    /// parameter storage. See docs/venture-roll-research-20261202.md for local operands.
+    /// Unknown operands and bytes beyond either bank read as zero.
     fn getworkstr(&self, index: usize) -> [u8; 16] {
         let val = self.eventgetcode(index) as u32;
         let mut text = [0u8; 16];
-        if val & REFERENCE_FLAG == 0 && (val as usize) < WORK_LOCAL_LEN {
+        if let Some(start) = Self::extension_string_start(val) {
+            let store = self.work_zone.lock().unwrap();
+            for (chunk, word) in text
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&store[start..PARAM_EXT_WRITTEN])
+            {
+                *chunk = word.to_le_bytes();
+            }
+        } else if val & REFERENCE_FLAG == 0 && (val as usize) < WORK_LOCAL_LEN {
             let state = self.actor_state.lock().unwrap();
             for (chunk, word) in text
                 .as_chunks_mut::<4>()
@@ -4692,12 +4717,21 @@ impl EventVm {
         text
     }
 
-    /// `XiEvent::setworkstrofs`: write `src` over integer slots `n..n + 4` of
-    /// WorkLocal, the layout [`getworkstr`](Self::getworkstr) reads. References
-    /// are read-only, and a slot at [`WORK_STR_WRITE_LEN`] or above stores
-    /// nothing.
+    /// Write the words that [`Self::getworkstr`] reads. Only the first
+    /// [`WORK_STR_WRITE_LEN`] local slots can start a write.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
+        if let Some(start) = Self::extension_string_start(val) {
+            let mut store = self.work_zone.lock().unwrap();
+            for (word, chunk) in store[start..PARAM_EXT_WRITTEN]
+                .iter_mut()
+                .zip(src.as_chunks::<4>().0)
+            {
+                *word = u32::from_le_bytes(*chunk);
+            }
+            store[PARAM_EXT_WRITTEN] = 1;
+            return;
+        }
         if val & REFERENCE_FLAG != 0 || val as usize >= WORK_STR_WRITE_LEN {
             return;
         }
@@ -8841,6 +8875,37 @@ mod tests {
         e.submit_text_input(Some(" -305x"));
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(3), -305);
+    }
+
+    #[test]
+    fn inline_herd_names_use_overlapping_extension_words() {
+        let mut data = Vec::new();
+        for (word, row) in [(3, 1), (6, 2)] {
+            data.extend_from_slice(&[
+                OP_STRINGOPS,
+                INLINE_STRING_READ,
+                29,
+                0,
+                word,
+                0x17,
+                row,
+                0x80,
+            ]);
+        }
+        for (word, slot) in [(3, 0), (6, 1)] {
+            data.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, word, 0x17, slot, 0x80]);
+        }
+        data.push(OP_END);
+        for name in ["Bull", "Cow", "[Herd1]"] {
+            let mut bytes = [0; 16];
+            bytes[..name.len()].copy_from_slice(name.as_bytes());
+            data.extend_from_slice(&bytes);
+        }
+        let mut e = vm(data, vec![0, 1, 2]);
+        assert_eq!(e.step(), StepResult::Done);
+        let slots = e.event_strings();
+        assert_eq!(&slots[0][..4], b"Cow\0");
+        assert_eq!(&slots[1][..8], b"[Herd1]\0");
     }
 
     #[test]
