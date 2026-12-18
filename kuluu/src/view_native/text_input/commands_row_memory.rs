@@ -5,12 +5,13 @@
 //! differ from the bare list's.
 
 use super::*;
-use kuluu_render::hud::menu::root_entries;
+use kuluu_render::hud::menu::root_page_bounds;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
 use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 
-/// The Commands row of the last player-driven close. A new session opens on
-/// the first row.
+/// The page-relative Commands row of the last player-driven close. A new
+/// session opens on the first row. The reference reopens on page one at this
+/// row even when the close happened on page two (kuluu-next-vxne.56).
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CommandsRowMemory {
     pub row: usize,
@@ -114,8 +115,10 @@ fn remember_commands_row(
         // Only a close from the bare list stores its row. A child window open
         // at the close, or a new zone, means the player did not close it.
         if let Some((row, was_zone)) = watch.root_alone.take() {
-            if watch.open && was_zone == zone && memory.row != row {
-                memory.row = row;
+            let (start, _) = root_page_bounds(row);
+            let page_row = row - start;
+            if watch.open && was_zone == zone && memory.row != page_row {
+                memory.row = page_row;
             }
         }
         watch.open = false;
@@ -125,8 +128,8 @@ fn remember_commands_row(
         && stack.levels.len() == 1
         && stack.levels[0].kind == MenuKind::Root;
     if bare && !watch.open {
-        let last = root_entries().len().saturating_sub(1);
-        stack.levels[0].cursor = memory.row.min(last);
+        let (start, end) = root_page_bounds(0);
+        stack.levels[0].cursor = start + memory.row.min(end - start - 1);
     }
     watch.open = true;
     watch.root_alone = bare.then(|| (stack.levels[0].cursor, zone));
@@ -321,6 +324,25 @@ mod tests {
             .zone_generation += 1;
         close(&mut app);
         assert_eq!(open(&mut app), 0);
+    }
+
+    /// Reference (kuluu-next-vxne.56, goldens commands-cursor-after-zone-*):
+    /// a close on page two reopens on page one at the same page-relative row,
+    /// including after a zone change.
+    #[test]
+    fn a_page_two_close_reopens_on_page_one_at_the_same_row() {
+        let mut app = app();
+        assert_eq!(open(&mut app), 0, "first open");
+        set_cursor(&mut app, 15);
+        close(&mut app);
+        assert_eq!(open(&mut app), 3, "page two row three reopens as Items");
+        set_cursor(&mut app, 12);
+        close(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        assert_eq!(open(&mut app), 0, "page two row zero reopens as Status");
     }
 
     fn engaged_context() -> kuluu_render::hud::commands_context::CommandsContext {
