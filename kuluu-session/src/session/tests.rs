@@ -1681,6 +1681,28 @@ fn event_end_writes_update_pending_mode_byte() {
     );
 }
 
+/// Pins the c2s 0x060 GP_CLI_COMMAND_PASSWARDS layout
+/// (vendor/server/src/map/enums/packet_c2s.h; docs/census/packet-handlers.json):
+/// UniqueNo u32, ActIndex u16, padding u16, String[16].
+#[test]
+fn event_string_reply_writes_passwards_layout() {
+    let mut text = [0u8; 16];
+    text[..10].copy_from_slice(b"Surveytwon");
+    let buf = build_subpacket_passwards(0x1234, 0xDEADBEEF, 0x4242, &text);
+    assert_eq!(buf.len(), 28, "header(4) + body(24)");
+    let id_and_size = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(
+        id_and_size & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::PASSWARDS
+    );
+    assert_eq!(id_and_size >> 9, 7, "size_words = 28/4");
+    assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x1234, "sync");
+    assert_eq!(&buf[4..8], &0xDEADBEEFu32.to_le_bytes(), "UniqueNo");
+    assert_eq!(&buf[8..10], &0x4242u16.to_le_bytes(), "ActIndex");
+    assert_eq!(&buf[10..12], &[0, 0], "padding");
+    assert_eq!(&buf[12..28], &text, "String[16]");
+}
+
 /// Pins the c2s 0x05C GP_CLI_COMMAND_EVENTENDXZY layout against
 /// vendor/server/src/map/packets/c2s/0x05c_eventendxzy.h: x/y/z f32, UniqueNo
 /// u32, EndPara u32, EventNum u16, EventPara u16, ActIndex u16, Mode u8,

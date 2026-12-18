@@ -1,6 +1,7 @@
-//! The event number input bar: one line in the lower-left HUD slot above the
+//! The event text-input bar: one line in the lower-left HUD slot above the
 //! chat log, opened by an event script's text-input request. The reference
-//! shows 'Enter number:' with a text cursor (menu `passinpu`).
+//! shows the window type's label ('Enter number:', 'Password:') with a text
+//! cursor (menu `passinpu`).
 //!
 //! [`BaselineEventInputBarPlugin`] owns the bar and is the only plugin that
 //! draws event text-entry frames in the baseline profile. Typing, Enter and
@@ -248,5 +249,20 @@ mod tests {
         };
         show(&mut app, Some(frame), None);
         assert_eq!(texts(&mut app).0, Display::None);
+    }
+
+    #[test]
+    fn a_string_request_shows_its_prompt_and_the_typed_line() {
+        let mut app = app();
+        let frame = DialogState {
+            prompt: Some("Password:".into()),
+            text_max_len: Some(16),
+            ..entry_frame()
+        };
+        show(&mut app, Some(frame), Some("Surveytwon"));
+        assert_eq!(
+            texts(&mut app),
+            (Display::Flex, "Password:".into(), "Surveytwon_".into())
+        );
     }
 }

@@ -2502,6 +2502,27 @@ fn handle_dialog_key(
             return None;
         }
         if bindings.matches_logical(Action::ChatExit, key) {
+            let event_frame = scene_state
+                .snapshot
+                .dialog
+                .as_ref()
+                .is_some_and(|d| d.event_text_entry());
+            if event_frame {
+                // Event text input follows the event's cancel enable: Esc is a
+                // no-op while 0x42 disarms it, otherwise it cancels the input
+                // and the script continues with an empty reply.
+                if scene_state
+                    .snapshot
+                    .dialog
+                    .as_ref()
+                    .is_some_and(|d| !d.cancel_armed)
+                {
+                    return None;
+                }
+                cursor.entry = None;
+                let _ = cmd_tx.try_send(AgentCommand::EndEventBack);
+                return None;
+            }
             // Esc: retail closes the name-entry box back to the Send panel;
             // an empty answer clears any staged recipient and re-renders it.
             cursor.entry = None;
@@ -2510,15 +2531,23 @@ fn handle_dialog_key(
             });
             return None;
         }
+        let max_len = scene_state
+            .snapshot
+            .dialog
+            .as_ref()
+            .and_then(|d| d.text_max_len)
+            .map(usize::from);
+        let full = max_len.is_some_and(|limit| entry.chars().count() >= limit);
         if bindings.matches_logical(Action::ChatBackspace, key) {
             entry.pop();
             return None;
         }
         match key {
-            Key::Space => entry.push(' '),
-            Key::Character(s) => {
+            Key::Space if !full => entry.push(' '),
+            Key::Character(s) if !full => {
                 for c in s.chars() {
-                    if !c.is_control() {
+                    if !c.is_control() && max_len.is_none_or(|limit| entry.chars().count() < limit)
+                    {
                         entry.push(c);
                     }
                 }

@@ -476,6 +476,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         prompt: d.prompt.clone(),
         choices: d.choices.clone(),
         text_entry: d.text_entry,
+        text_max_len: d.text_max_len,
         grid: d.grid.as_ref().map(grid_to_wire),
         custom_menu: d.custom_menu,
         cancel_armed: d.cancel_armed,

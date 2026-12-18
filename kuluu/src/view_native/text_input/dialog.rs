@@ -868,6 +868,62 @@ mod plugin_tests {
         assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("aa")));
     }
 
+    /// An event text-entry frame's Escape follows the event cancel enable:
+    /// armed cancels the input through the event path, disarmed keeps the
+    /// typed line and sends nothing.
+    #[test]
+    fn event_text_entry_escape_follows_the_cancel_enable() {
+        for (armed, expected) in [(true, vec![AgentCommand::EndEventBack]), (false, vec![])] {
+            let (mut app, mut rx) = app(true);
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: 17,
+                prompt: Some("Password:".into()),
+                text_entry: true,
+                text_max_len: Some(16),
+                cancel_armed: armed,
+                ..Default::default()
+            });
+            app.update();
+            press(&mut app, Key::Character("a".into()));
+            press(&mut app, Key::Escape);
+            assert_eq!(sent(&mut rx), expected, "armed {armed}");
+            let typed = match mode(&app) {
+                InputMode::Dialog(cursor) => cursor.entry,
+                other => panic!("unexpected mode {other:?}"),
+            };
+            if armed {
+                assert_eq!(typed, None);
+            } else {
+                assert_eq!(typed.as_deref(), Some("a"));
+            }
+        }
+    }
+
+    /// The 0x71 window limit caps the typed line.
+    #[test]
+    fn event_text_entry_stops_at_the_window_length_limit() {
+        let (mut app, _rx) = app(true);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: 17,
+            prompt: Some("Password:".into()),
+            text_entry: true,
+            text_max_len: Some(4),
+            ..Default::default()
+        });
+        app.update();
+        for c in ["a", "b", "c", "d", "e", "f"] {
+            press(&mut app, Key::Character(c.into()));
+        }
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("abcd"))
+        );
+        press(&mut app, Key::Backspace);
+        press(&mut app, Key::Character("z".into()));
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("abcz"))
+        );
+    }
+
     #[test]
     fn a_click_answers_the_clicked_choice_once() {
         let (mut app, mut rx) = app(true);

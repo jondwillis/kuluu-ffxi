@@ -71,19 +71,30 @@ pub struct EventChoice {
     pub item_rows: Vec<(u8, u16)>,
 }
 
-/// An open event text-input window (0x71 cases 0x10 and 0x12). The host
-/// shows an input bar and answers with [`EventVm::submit_text_input`]. The
-/// poll that follows (cases 0x11 and 0x13) holds until then, and writes the
-/// reply's leading integer, as C `atoi` reads it, to its work operand
-/// (docs/chocobet-research-20261202.md, numeric text input).
+/// Which reply a 0x71 text-input window collects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EventTextInputKind {
+    /// 0x71 cases 0x10 and 0x12: the poll (0x11/0x13) writes the reply's
+    /// leading integer, as C `atoi` reads it, to a work slot.
+    Number,
+    /// 0x71 cases 0x00, 0x30 and 0x32: the reply is text. Case 0x01 sends it
+    /// as c2s 0x060 PASSWARDS; case 0x31 copies it to a work string.
+    Text,
+}
+
+/// An open event text-input window (0x71). The host shows an input bar and
+/// answers with [`EventVm::submit_text_input`]. The reference keeps one window
+/// and one 16-byte reply buffer for the whole client.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventTextInput {
-    /// The window type: work operand +2 plus one, with -1 stored as 0. In
-    /// the reference, types 1 to 5 select fixed prompt strings; the session
-    /// maps them to labels.
-    pub kind: i32,
-    /// The most characters the player may type: 8 for case 0x10, work
-    /// operand +4 for case 0x12.
+    /// What the reply feeds.
+    pub kind: EventTextInputKind,
+    /// The window type selects the prompt label. Cases 0x10 and 0x12 pass the
+    /// work operand +2 plus one; case 0x00 passes -1, stored as 0; cases 0x30
+    /// and 0x32 pass the work operand +2 plus three.
+    pub window: i32,
+    /// The most characters the player may type: 8 for case 0x10, the work
+    /// operand +4 for cases 0x12 and 0x32, and 16 for cases 0x00 and 0x30.
     pub max_len: i32,
 }
 
@@ -737,8 +748,8 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
-/// 0x71 cases that open the text-input window: 0x10 with a fixed limit, 0x12
-/// with a limit operand. Cases 0x11 and 0x13 poll it.
+/// 0x71 cases that open the numeric text-input window: 0x10 with a fixed
+/// limit, 0x12 with a limit operand. Cases 0x11 and 0x13 poll it.
 const TEXT_INPUT_OPEN: u8 = 0x10;
 const TEXT_INPUT_OPEN_LIMITED: u8 = 0x12;
 const TEXT_INPUT_POLL: u8 = 0x11;
@@ -749,6 +760,19 @@ const TEXT_INPUT_LIMIT_OFS: usize = 4;
 const TEXT_INPUT_FIXED_LIMIT: i32 = 8;
 /// The reply buffer the window callback fills: 16 bytes.
 const TEXT_INPUT_LEN: usize = 16;
+/// 0x71 cases of the string window: 0x00 opens type 0 with limit 16, 0x01
+/// sends the reply as c2s 0x060 PASSWARDS, 0x02 waits for s2c 0x052 case 3,
+/// and 0x03 stores the vulgar-name check result.
+const TEXT_STRING_OPEN: u8 = 0x00;
+const TEXT_STRING_SEND: u8 = 0x01;
+const TEXT_STRING_WAIT: u8 = 0x02;
+const TEXT_STRING_NAME_CHECK: u8 = 0x03;
+/// 0x71 cases of the typed string window: 0x30 opens a type from the work
+/// operand + 3 with limit 16, 0x32 adds a limit operand, and 0x31 copies the
+/// reply to a work string.
+const TEXT_STRING_OPEN_TYPED: u8 = 0x30;
+const TEXT_STRING_READ: u8 = 0x31;
+const TEXT_STRING_OPEN_TYPED_LIMITED: u8 = 0x32;
 /// 0x9D case 2 `<code offset u16> <t>` registers string table t; case 4
 /// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
 const STRING_TABLE_REGISTER: u8 = 0x02;
@@ -1109,6 +1133,12 @@ struct EventSignals {
     text_input: Option<EventTextInput>,
     /// The last reply, NUL-padded; a cancelled window leaves it zeroed.
     text_reply: [u8; TEXT_INPUT_LEN],
+    /// The open window still waits for the player. Cases 0x01 and 0x31 hold
+    /// on this flag; the answer clears it.
+    text_input_pending: bool,
+    /// A 0x71 string window waits for the server. Case 0x02 holds on this
+    /// flag; s2c 0x052 case 3 (CancelInput) clears it.
+    text_server_wait: bool,
     /// The four event string slots. s2c 0x033 and 0x05D fill all four,
     /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
     /// text code prints slot n. The reference keeps two tables here, but every
@@ -1156,6 +1186,8 @@ impl Default for EventSignals {
             server_cancel: ServerCancel::default(),
             text_input: None,
             text_reply: [0; TEXT_INPUT_LEN],
+            text_input_pending: false,
+            text_server_wait: false,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             music_track: None,
@@ -1495,23 +1527,16 @@ impl EventVm {
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_INVALID;
     }
 
-    /// Record the player's menu selection (0-based, or [`u32::MAX`] to cancel)
-    /// into `Work_Zone[0]` — the slot QUERYWAIT writes and subsequent `if`
-    /// opcodes branch on — so the next [`step`](Self::step) advances past
-    /// QUERYWAIT. When a child request holds the open menu frame, the selection
-    /// lands in that child's Work_Zone instead (see
-    /// [`Self::dismiss_message`]).
-    /// The answer closes presentation even when task preemption delays QUERYWAIT.
-    /// The open text-input window, if a 0x71 case 0x10 or 0x12 opened one
-    /// and the host has not answered it yet.
+    /// The open text-input window, if a 0x71 case opened one and the host has
+    /// not answered it yet.
     pub fn text_input(&self) -> Option<EventTextInput> {
         self.event_signals.lock().unwrap().text_input
     }
 
     /// Answer the open text-input window. `Some` stores the first 16 bytes
-    /// of the typed text; `None` is the cancel path, which stores nothing,
-    /// so the poll reads 0. Either way the window closes and the next step
-    /// lets the poll advance.
+    /// of the typed text; `None` is the cancel path, which zeroes the buffer
+    /// as the window callback does. Either way the window closes, the player
+    /// answer flag clears, and the next step lets the poll advance.
     pub fn submit_text_input(&mut self, text: Option<&str>) {
         let mut signals = self.event_signals.lock().unwrap();
         signals.text_reply = [0; TEXT_INPUT_LEN];
@@ -1521,8 +1546,23 @@ impl EventVm {
             signals.text_reply[..len].copy_from_slice(&bytes[..len]);
         }
         signals.text_input = None;
+        signals.text_input_pending = false;
     }
 
+    /// s2c 0x052 case 3 (CancelInput) clears the string window's server wait
+    /// that 0x71 case 0x02 polls.
+    pub fn acknowledge_text_server_wait(&mut self) {
+        self.event_signals.lock().unwrap().text_server_wait = false;
+        self.for_each_child_vm(&mut |vm| vm.acknowledge_text_server_wait());
+    }
+
+    /// Record the player's menu selection (0-based, or [`u32::MAX`] to cancel)
+    /// into `Work_Zone[0]` — the slot QUERYWAIT writes and subsequent `if`
+    /// opcodes branch on — so the next [`step`](Self::step) advances past
+    /// QUERYWAIT. When a child request holds the open menu frame, the selection
+    /// lands in that child's Work_Zone instead (see
+    /// [`Self::dismiss_message`]).
+    /// The answer closes presentation even when task preemption delays QUERYWAIT.
     pub fn select_choice(&mut self, index: Option<u32>) {
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.select_choice(index));
@@ -4144,8 +4184,15 @@ impl EventVm {
                     // The player-input polls have no width this VM may take —
                     // see [`crate::opcode_meta::is_input_wait`] — except the
                     // text-input polls, which the host answers.
-                    let text_poll =
-                        op == OP_MENU && matches!(sub, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT);
+                    let text_poll = op == OP_MENU
+                        && matches!(
+                            sub,
+                            TEXT_INPUT_POLL
+                                | TEXT_INPUT_POLL_ALT
+                                | TEXT_STRING_SEND
+                                | TEXT_STRING_WAIT
+                                | TEXT_STRING_READ
+                        );
                     if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
                     }
@@ -4192,15 +4239,112 @@ impl EventVm {
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        // 0x71 numeric open: type is the work operand + 1.
                         (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
-                            let kind = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
+                            let window = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
                             let max_len = if sub == TEXT_INPUT_OPEN {
                                 TEXT_INPUT_FIXED_LIMIT
                             } else {
                                 self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
                             };
-                            self.event_signals.lock().unwrap().text_input =
-                                Some(EventTextInput { kind, max_len });
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.text_input = Some(EventTextInput {
+                                    kind: EventTextInputKind::Number,
+                                    window,
+                                    max_len,
+                                });
+                                signals.text_input_pending = true;
+                                signals.text_server_wait = true;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // 0x71 string open: case 0x00 passes type -1 (stored as
+                        // 0) and limit 16; cases 0x30/0x32 pass work +3 and
+                        // limit 16 or the +4 operand.
+                        (
+                            OP_MENU,
+                            TEXT_STRING_OPEN
+                            | TEXT_STRING_OPEN_TYPED
+                            | TEXT_STRING_OPEN_TYPED_LIMITED,
+                        ) => {
+                            let max_len = if sub == TEXT_STRING_OPEN_TYPED_LIMITED {
+                                self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
+                            } else {
+                                TEXT_INPUT_LEN as i32
+                            };
+                            let window = if sub == TEXT_STRING_OPEN {
+                                0
+                            } else {
+                                self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(3)
+                            };
+                            {
+                                let mut signals = self.event_signals.lock().unwrap();
+                                signals.text_input = Some(EventTextInput {
+                                    kind: EventTextInputKind::Text,
+                                    window,
+                                    max_len,
+                                });
+                                signals.text_input_pending = true;
+                                signals.text_server_wait = true;
+                            }
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x01 sends the typed reply as c2s 0x060 once the
+                        // player answers, then yields.
+                        (OP_MENU, TEXT_STRING_SEND) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input_pending {
+                                drop(signals);
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let reply = signals.text_reply;
+                            drop(signals);
+                            self.scene_actions
+                                .push(scene::SceneAction::TextReply(reply));
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x02 holds until s2c 0x052 case 3 clears the
+                        // server wait, then advances and yields.
+                        (OP_MENU, TEXT_STRING_WAIT) => {
+                            let waiting = self.event_signals.lock().unwrap().text_server_wait;
+                            if !waiting {
+                                self.exec_pointer += width as usize;
+                            }
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x03 checks the reply against the client's
+                        // vulgar-name dictionaries and stores 1 when flagged.
+                        // This VM loads no dictionary, so the name reads valid.
+                        (OP_MENU, TEXT_STRING_NAME_CHECK) => {
+                            self.setworkofs(TEXT_INPUT_WORK_OFS, 0, 0);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
+                        }
+                        // Case 0x31 holds for the answer, then copies the reply
+                        // into the work string the +2 operand selects.
+                        (OP_MENU, TEXT_STRING_READ) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input_pending {
+                                drop(signals);
+                                self.update_yielded = true;
+                                return StepResult::Waiting;
+                            }
+                            let reply = signals.text_reply;
+                            drop(signals);
+                            self.setworkstr(TEXT_INPUT_WORK_OFS, reply);
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
                         }
                         // Without an open window the poll reads the buffer at
                         // once, as the reference does.
@@ -8792,7 +8936,8 @@ mod tests {
         assert_eq!(
             e.text_input(),
             Some(EventTextInput {
-                kind: 1,
+                kind: EventTextInputKind::Number,
+                window: 1,
                 max_len: 4
             })
         );
@@ -8822,7 +8967,8 @@ mod tests {
         assert_eq!(
             e.text_input(),
             Some(EventTextInput {
-                kind: 0,
+                kind: EventTextInputKind::Number,
+                window: 0,
                 max_len: TEXT_INPUT_FIXED_LIMIT
             })
         );
@@ -8841,6 +8987,84 @@ mod tests {
         e.submit_text_input(Some(" -305x"));
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(3), -305);
+    }
+
+    /// `71 00` opens a 16-byte string window (type 0); `71 01` sends the reply
+    /// as a TextReply scene action; `71 02` holds for s2c 0x052 case 3.
+    #[test]
+    fn string_text_input_sends_the_reply_and_waits_for_the_server() {
+        let data = vec![
+            OP_MENU,
+            TEXT_STRING_OPEN,
+            OP_MENU,
+            TEXT_STRING_SEND,
+            OP_MENU,
+            TEXT_STRING_WAIT,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: EventTextInputKind::Text,
+                window: 0,
+                max_len: 16
+            })
+        );
+        assert_eq!(e.exec_pointer(), 2);
+        // The send holds while the player has not answered.
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 2);
+        assert!(e.take_scene_actions().is_empty());
+
+        e.submit_text_input(Some("Surveytwon"));
+        assert_eq!(e.text_input(), None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        let mut reply = [0u8; 16];
+        reply[..10].copy_from_slice(b"Surveytwon");
+        assert_eq!(
+            e.take_scene_actions(),
+            [scene::SceneAction::TextReply(reply)]
+        );
+        // The server wait holds until 0x052 case 3 clears it.
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(e.park(), Park::Yield);
+        e.acknowledge_text_server_wait();
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    /// `71 30` opens a typed string window with the work operand + 3; `71 31`
+    /// copies the reply into the work string its +2 operand selects.
+    #[test]
+    fn typed_string_input_writes_the_reply_to_a_work_string() {
+        let mut data = vec![OP_MENU, TEXT_STRING_OPEN_TYPED];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[OP_MENU, TEXT_STRING_READ, 0x00, 0x00]);
+        data.push(OP_END);
+        let mut e = vm(data, vec![0]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: EventTextInputKind::Text,
+                window: 3,
+                max_len: 16
+            })
+        );
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.submit_text_input(Some("Kurou-Morou"));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 8);
+        let mut reply = [0u8; 16];
+        reply[..11].copy_from_slice(b"Kurou-Morou");
+        assert_eq!(work_str(&e, 0), reply);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     #[test]

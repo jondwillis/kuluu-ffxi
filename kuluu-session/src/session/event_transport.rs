@@ -429,6 +429,9 @@ pub(super) fn receive(
             Some(control) if control.case == ffxi_event::SERVER_CANCEL_CASE => {
                 dialog.receive_server_cancel(control.key);
             }
+            Some(control) if u32::from(control.case) == map::eventucoff_mode::CANCEL_INPUT => {
+                dialog.acknowledge_text_server_wait();
+            }
             Some(control) if u32::from(control.case) == map::eventucoff_mode::RELEASE => {
                 dialog.release_cancel();
             }
@@ -505,6 +508,9 @@ fn encode_scene_actions(
             SceneAction::RecipeRequest(request) => {
                 Some(super::build_subpacket_recipe(*sequence, &request))
             }
+            SceneAction::TextReply(text) => Some(super::codec::build_subpacket_passwards(
+                *sequence, identity.0, identity.1, &text,
+            )),
             SceneAction::PlayerSnap(next) => {
                 dialog.set_snap_shown(true);
                 let drawn = session_position(next, *position);
@@ -825,3 +831,5 @@ mod tests {
 
 #[cfg(test)]
 pub(crate) mod contracts;
+#[cfg(test)]
+mod string_input;

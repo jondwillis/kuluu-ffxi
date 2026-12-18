@@ -907,6 +907,15 @@ mod tests {
                 },
             ),
             (
+                "event string entry",
+                DialogState {
+                    text_entry: true,
+                    text_max_len: Some(16),
+                    npc_id: 0x0100_0636,
+                    ..message("Password:")
+                },
+            ),
+            (
                 "item marker",
                 DialogState {
                     contains_item: true,
