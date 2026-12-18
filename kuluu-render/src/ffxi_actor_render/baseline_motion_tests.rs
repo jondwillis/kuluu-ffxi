@@ -357,3 +357,35 @@ fn an_idle_selection_admits_a_hit_reaction_through_the_provider() {
         .expect("the reaction is queued on the body role");
     assert_eq!(reaction.requested_loops, 1);
 }
+
+#[test]
+fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
+    for (rear, guard, id, slot, loops, duration) in [
+        (false, false, "dfi6", 5, 2, 24.0),
+        (true, false, "dbi0", 5, 2, 24.0),
+        (false, true, "gdi6", 6, 4, 16.0),
+    ] {
+        let mut actor = baseline_actor(&["idl0", "dfi6", "dbi0", "gdi6"], &[]);
+        step(&mut actor, 1);
+        let idle = body(&actor)[0].id;
+        assert!(actor.request_reaction(rear, guard, loops, duration));
+        let overlay = actor
+            .prepared_motions()
+            .unwrap()
+            .nodes(role(slot))
+            .next()
+            .unwrap();
+        assert_eq!(overlay.clip.as_str(), id);
+        assert_eq!(overlay.requested_loops, i32::from(loops));
+        assert_eq!(overlay.outgoing_duration, duration);
+        // Each synthetic clip spans four keys, or eight half frames per loop.
+        let retirement = 1 + 8 * u64::from(loops) + duration as u64;
+        for tick in 2..retirement {
+            step(&mut actor, tick);
+        }
+        assert_eq!(actor.prepared_motions().unwrap().nodes(role(slot)).len(), 1);
+        step(&mut actor, retirement);
+        assert_eq!(body(&actor)[0].id, idle);
+        assert_eq!(actor.prepared_motions().unwrap().nodes(role(slot)).len(), 0);
+    }
+}

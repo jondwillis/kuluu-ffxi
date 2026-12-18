@@ -3441,6 +3441,9 @@ pub fn dispatch_motion_stages(
 // callers keep the flinch's lock tests and pass their own animationDuration, so this system plays both.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_flinch_stages(
+    state: Option<Res<crate::snapshot::SceneState>>,
+    prediction: Option<Res<crate::combat_stance::EntityPrediction>>,
+    positions: Query<&Transform>,
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
     mut q_render: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
@@ -3480,6 +3483,42 @@ pub fn dispatch_flinch_stages(
             if !actor.is_pose_idle() {
                 tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-not-idle", host.index());
                 continue;
+            }
+            if actor.prepared_motions().is_some() {
+                let source = if host == ev.actor {
+                    ev.target.or_else(|| q_target.get(host).ok()?.0)
+                } else {
+                    Some(ev.actor)
+                };
+                let rear = source.is_some_and(|source| {
+                    let (Ok(from), Ok(to), Ok(world), Some(state)) = (
+                        positions.get(source),
+                        positions.get(host),
+                        q_kind.get(host),
+                        state.as_deref(),
+                    ) else {
+                        return false;
+                    };
+                    live_actor_heading(state, prediction.as_deref(), world.id).is_some_and(
+                        |angle| {
+                            crate::combat_stance::forward_from_rad(angle)
+                                .dot(from.translation - to.translation)
+                                <= 0.0
+                        },
+                    )
+                });
+                let reaction = match stage.defend_pose {
+                    Some(pose) if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard => {
+                        Some((true, pose.animation_duration))
+                    }
+                    None => stage.flinch_duration.map(|duration| (false, duration)),
+                    _ => None,
+                };
+                if reaction.is_some_and(|(guard, duration)| {
+                    actor.request_reaction(rear, guard, stage.max_loops, duration)
+                }) {
+                    continue;
+                }
             }
             let (clip, anim_dur) = match stage.defend_pose {
                 Some(pose) => (actor.defend_clip(pose.motion, pc), pose.animation_duration),

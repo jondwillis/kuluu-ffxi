@@ -190,6 +190,58 @@ pub(super) fn request_baseline_motion(
 }
 
 impl FfxiRenderActor {
+    /// Reaction nodes retire on their own roles while the body selection continues.
+    /// See docs/melee-reaction-motion-20261217.json.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn request_reaction(
+        &mut self,
+        rear: bool,
+        guard: bool,
+        loops: u16,
+        duration: f32,
+    ) -> bool {
+        let Some(prepared) = self.prepared_motion.as_mut() else {
+            return false;
+        };
+        let family = if guard {
+            "gdi?"
+        } else if rear {
+            "dbi?"
+        } else {
+            "dfi?"
+        };
+        let mut request = NamedMotionRequest::new(DatId::from_str(family));
+        request.role = if guard { 6 } else { 5 };
+        request.loops = i32::from(loops.max(1));
+        // The prepared queue advances in half frames, the same units as the stage duration.
+        let blend = duration.max(0.0);
+        request.incoming_duration = blend;
+        request.outgoing_duration = blend;
+        let state = &mut self.baseline_motion;
+        ResourceSet::refresh(&mut state.own, &self.animations);
+        ResourceSet::refresh(&mut state.battle, &self.battle_clips);
+        let directories = [&state.battle, &state.own].map(|set| MotionDirectory {
+            resources: set.as_ref().map_or(&[][..], |set| &set.resources[..]),
+        });
+        let sources = NamedMotionSources {
+            primary: None,
+            locals: &[],
+            fallback: Some(MotionSource {
+                ready: true,
+                directories: &directories,
+            }),
+            explicit: None,
+        };
+        !route_named_motion(
+            &mut prepared.queue,
+            &request,
+            &sources,
+            NamedMotionPolicy::default(),
+        )
+        .registered
+        .is_empty()
+    }
+
     /// Whether the baseline provider holds an idle selection, the provider's counterpart of the
     /// native flinch admission in [`Self::is_pose_idle`].
     pub(super) fn baseline_pose_idle(&self) -> bool {
