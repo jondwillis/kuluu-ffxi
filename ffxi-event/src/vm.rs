@@ -4792,8 +4792,8 @@ impl EventVm {
 
     /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
     /// slot operand is at `slot_ofs`. Both reference handlers rewrite
-    /// underscores in the name to spaces (identified binary, FFXiMain.dll
-    /// 0x100B9490 and 0x100B9600; docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
+    /// underscores in the name to spaces (identified binary,
+    /// docs/event-map-page-marker-static-research-implement-ad37-w19-20261216.json).
     fn map_marker_cue(&self, slot_ofs: usize) -> EventCue {
         let mut name = [0u8; 16];
         for (index, byte) in name.iter_mut().enumerate() {
