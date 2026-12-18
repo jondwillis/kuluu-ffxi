@@ -802,29 +802,70 @@ impl SessionState {
             AgentEvent::BazaarSoldToOther {
                 buyer,
                 index,
-                quantity: _,
+                quantity,
             } => {
-                // Reference system message 93 (paired w350, golden
-                // bazaar-other-buyer-0x109-w350): the article and lowercase
-                // log name come from the item DAT, and the line prints no
-                // quantity. An empty seller slot prints 'X bought .'.
+                // Reference system message 93 (paired w350/w352 and the w1
+                // re-trial): one unit prints the article and singular log
+                // name, several print the count and plural log name, and an
+                // empty seller slot prints 'X bought .'. The sale empties the
+                // row at zero; when no rows remain the reference closes the
+                // list with the closed-midway line BEFORE the sale line.
                 let item_no = self
                     .bazaar
                     .as_ref()
                     .and_then(|v| v.items.iter().find(|it| it.index == *index))
                     .map(|it| it.item_no);
-                let name = item_no.and_then(|id| {
-                    self.item_wording
-                        .item_log_name(id)
-                        .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string))
-                });
-                let text = match (item_no, name) {
-                    (Some(id), Some(name)) => {
-                        let article = self.item_wording.item_log_article(id).unwrap_or("a");
-                        format!("{buyer} bought {article} {name}.")
+                let text = match item_no {
+                    Some(id) if *quantity <= 1 => {
+                        let name = self
+                            .item_wording
+                            .item_log_name(id)
+                            .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string));
+                        match name {
+                            Some(name) => {
+                                let article = self.item_wording.item_log_article(id).unwrap_or("a");
+                                format!("{buyer} bought {article} {name}.")
+                            }
+                            None => format!("{buyer} bought ."),
+                        }
                     }
-                    _ => format!("{buyer} bought ."),
+                    Some(id) => {
+                        let name = self
+                            .item_wording
+                            .item_log_plural_name(id)
+                            .or_else(|| self.item_wording.item_log_name(id))
+                            .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string));
+                        match name {
+                            Some(name) => format!("{buyer} bought {quantity} {name}."),
+                            None => format!("{buyer} bought ."),
+                        }
+                    }
+                    None => format!("{buyer} bought ."),
                 };
+                if let Some(view) = self.bazaar.as_mut() {
+                    let had_rows = !view.items.is_empty();
+                    if let Some(row) = view.items.iter_mut().find(|it| it.index == *index) {
+                        row.quantity = row.quantity.saturating_sub(*quantity);
+                    }
+                    view.items.retain(|it| it.quantity != 0);
+                    if had_rows && view.items.is_empty() {
+                        let seller = view.seller_name.clone();
+                        self.push_chat(ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::GameMessage {
+                                log_mode: Some(121),
+                            },
+                            sender: "<bazaar>".into(),
+                            text: format!(
+                                "{seller}'s bazaar was closed midway through your transaction."
+                            ),
+                            server_ts: 0,
+                            relation: None,
+                            result: None,
+                        });
+                        self.bazaar = None;
+                    }
+                }
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
                     channel: ChatChannel::GameMessage {

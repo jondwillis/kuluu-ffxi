@@ -2465,6 +2465,57 @@ fn bazaar_other_buyer_sale_prints_the_reference_line_and_mode() {
 }
 
 #[test]
+fn bazaar_last_unit_sale_closes_with_the_close_line_before_the_sale_line() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut s = SessionState {
+        item_wording: crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root))),
+        ..SessionState::default()
+    };
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarItemReceived {
+        index: 25,
+        item_no: 4096,
+        quantity: 12,
+        price: 50,
+        tax_rate: 500,
+    });
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Bazaarr".into(),
+        index: 25,
+        quantity: 12,
+    });
+    assert!(s.bazaar.is_none(), "the emptied list closes");
+    let tail: Vec<_> = s.chat.iter().rev().take(2).rev().collect();
+    assert_eq!(
+        tail[0].text,
+        "Bazaark's bazaar was closed midway through your transaction."
+    );
+    assert_eq!(
+        tail[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+    assert_eq!(tail[1].text, "Bazaarr bought 12 fire crystals.");
+    assert_eq!(
+        tail[1].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(138)
+        }
+    );
+    // The server's own close afterwards prints no second line.
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::BazaarClosed { server: true });
+    assert_eq!(s.chat.len(), before);
+}
+
+#[test]
 fn bazaar_server_close_prints_closed_midway_and_own_exit_prints_nothing() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {

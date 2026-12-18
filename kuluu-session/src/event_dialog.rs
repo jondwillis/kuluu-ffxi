@@ -3384,6 +3384,11 @@ impl ItemWording {
             .name(zone_id)
     }
 
+    /// The install's plural log name for an item ("fire crystals").
+    pub fn item_log_plural_name(&self, item_id: u16) -> Option<String> {
+        self.plural_name(item_id)
+    }
+
     /// The install's indefinite article for an item's singular log name.
     pub fn item_log_article(&self, item_id: u16) -> Option<&'static str> {
         Some(self.table()?.log_article(item_id)?.word())

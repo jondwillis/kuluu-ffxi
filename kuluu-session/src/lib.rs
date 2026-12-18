@@ -100,7 +100,13 @@ fn spawn_session_inner(
 ) {
     let (cmd_tx, cmd_rx) = mpsc::channel(64);
     let event_tx = event_bus::EventSender::new(1024);
-    let (state_tx, state_rx) = watch::channel(state::SessionState::default());
+    // The event folder's state formats client-composed lines with the
+    // install's item wording, so it needs the DAT root just like the reactor's.
+    let folder_state = state::SessionState {
+        item_wording: event_dialog::ItemWording::new(cfg.dat_root.clone()),
+        ..state::SessionState::default()
+    };
+    let (state_tx, state_rx) = watch::channel(folder_state);
     let (changes_tx, entity_changes_rx) = mpsc::unbounded_channel();
     let (event_rx_for_folder, receipt_tx, receipt_rx) = if with_receipts {
         let (input, tx, rx) = action_receipts::subscribe(&event_tx, 1024);
