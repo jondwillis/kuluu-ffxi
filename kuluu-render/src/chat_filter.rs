@@ -1,15 +1,16 @@
-//! The Config > Chat Filters admission of battle lines into the chat log.
+//! The Config > Chat Filters gate of battle results, shared by chat admission and popups.
 //!
-//! The reference drops a battle line before it prints when the row for the
-//! line's category is ON (docs/chat-filter-option-words.md). Lines already in
-//! the log stay. [`ChatFilterPolicy`] is that contract: the host publishes
-//! the filter words the server holds, and [`SceneState`](crate::snapshot::SceneState)
-//! asks it once for each session line as the line arrives. With no policy
-//! resource, or no words, every line is admitted.
+//! The reference drops a battle result before it prints when the row for the
+//! result's category is ON (docs/chat-filter-option-words.md). Lines already in
+//! the log stay. [`ChatFilterPolicy`] holds the filter words the server reports
+//! through 0x0B4 and the host publishes; [`BattleMessageFilter`] derives the
+//! actor-relation class from the scene snapshot, maps `(class, message id)` to a
+//! row mask through the tables in [`crate::battle_tables`], and tests the
+//! words. A hit hides both the popup and the log line.
 //!
-//! The category comes from the log mode the session derives from the actor
-//! relation (`kuluu-session` `battle_log_mode`). Observed hides, stored in
-//! docs/chat-filter-retry-paired-observations-20261201.json case
+//! Lines without decoded result metadata fall back to the log mode the session
+//! derives from the actor relation (`kuluu-session` `battle_log_mode`). Observed
+//! hides, stored in docs/chat-filter-retry-paired-observations-20261201.json case
 //! A_battle_categories, docs/chat-filters-damage-matrix-paired-observations-20261202.json
 //! B-party-rows and docs/weapon-skill-damage-battle-filters-paired-observations-20261202.json
 //! B-party-evade-row22, and the survey-485f-w36 trial on kuluu-next-fljh:
@@ -58,7 +59,11 @@
 //! docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json.
 
 use bevy::prelude::*;
-use kuluu_snapshot::{ActorRelation, ChatChannel, ChatLine};
+use kuluu_snapshot::{
+    ActorRelation, BattleResultMeta, ChatChannel, ChatLine, EntityKind, SceneSnapshot,
+};
+
+use crate::battle_tables::{CLASS_FILTER_MASKS, ROLE_TABLE};
 
 /// The filter words as the server holds them: `[chatfilters_1, chatfilters_2]`.
 /// Absent while no character is in the world.
@@ -68,22 +73,282 @@ pub struct ChatFilterPolicy {
 }
 
 impl ChatFilterPolicy {
-    /// True when `line` is a battle line whose row is ON.
+    /// The words that govern new lines: the server words in the snapshot, else
+    /// the host's publication.
+    pub fn effective_words(&self, snapshot: &SceneSnapshot) -> Option<[u32; 2]> {
+        snapshot.chat_filter_words.or(self.words)
+    }
+
+    /// The shared battle-result filter for `snapshot`.
+    pub fn filter(&self, snapshot: &SceneSnapshot) -> BattleMessageFilter {
+        BattleMessageFilter::from_snapshot(self.effective_words(snapshot), snapshot)
+    }
+
+    /// True when `line` is a battle line whose row is ON, using the exact
+    /// reference tables when the line carries decoded result metadata and the
+    /// observed mode table otherwise.
+    pub fn hides_with_filter(&self, line: &ChatLine, filter: &BattleMessageFilter) -> bool {
+        match line.battle {
+            Some(meta) => filter.hides(&meta),
+            None => hides_line_with_words(line, filter.words()),
+        }
+    }
+
+    /// True when `line` is a battle line whose row is ON by its log mode.
     pub fn hides(&self, line: &ChatLine) -> bool {
-        let (
-            Some([low, high]),
-            ChatChannel::GameMessage {
-                log_mode: Some(mode),
-            },
-        ) = (self.words, line.channel)
-        else {
+        hides_line_with_words(line, self.words)
+    }
+}
+
+/// The observed log-mode row table, for lines without decoded result metadata.
+fn hides_line_with_words(line: &ChatLine, words: Option<[u32; 2]>) -> bool {
+    let (
+        Some([low, high]),
+        ChatChannel::GameMessage {
+            log_mode: Some(mode),
+        },
+    ) = (words, line.channel)
+    else {
+        return false;
+    };
+    match battle_row_bit(mode, line.relation) {
+        Some(RowBit::Low(bit)) => low & (1 << bit) != 0,
+        Some(RowBit::High(bit)) => high & (1 << bit) != 0,
+        None => false,
+    }
+}
+
+/// The eleven actor-relation classes of the reference result gate. The index
+/// selects the class's filter mask array in [`CLASS_FILTER_MASKS`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BattleRelationClass {
+    /// The source is the local player or their pet (class 0).
+    SourceYouOrPet,
+    /// The target is the local player or their pet (class 1).
+    TargetYouOrPet,
+    /// A party member acts (class 2).
+    PartySource,
+    /// A party member is acted on (class 3).
+    PartyTarget,
+    /// An alliance member acts (class 4).
+    AllianceSource,
+    /// An alliance member is acted on (class 5).
+    AllianceTarget,
+    /// A monster claimed by the player's party acts (class 6).
+    ClaimedMonsterSource,
+    /// A monster claimed by the player's party is acted on (class 7).
+    ClaimedMonsterTarget,
+    /// A player character outside the party acts (class 8).
+    OtherPcSource,
+    /// A player character outside the party is acted on (class 9).
+    OtherPcTarget,
+    /// Neither side fits another class, such as an NPC or unclaimed monster (class 10).
+    Fallback,
+}
+
+impl BattleRelationClass {
+    /// The class's index in the reference pointer table.
+    pub const fn index(self) -> usize {
+        match self {
+            Self::SourceYouOrPet => 0,
+            Self::TargetYouOrPet => 1,
+            Self::PartySource => 2,
+            Self::PartyTarget => 3,
+            Self::AllianceSource => 4,
+            Self::AllianceTarget => 5,
+            Self::ClaimedMonsterSource => 6,
+            Self::ClaimedMonsterTarget => 7,
+            Self::OtherPcSource => 8,
+            Self::OtherPcTarget => 9,
+            Self::Fallback => 10,
+        }
+    }
+}
+
+/// One actor's facts the relation classifier reads.
+#[derive(Debug, Clone, Copy)]
+struct ActorFacts {
+    id: u32,
+    act_index: u16,
+    kind: EntityKind,
+    claim_id: u32,
+}
+
+/// The shared battle-result gate: derives the actor-relation class from the
+/// scene snapshot and tests the result's message row against the 0x0B4
+/// chat-filter words. A hit hides both the popup and the log line.
+#[derive(Debug, Clone, Default)]
+pub struct BattleMessageFilter {
+    words: Option<[u32; 2]>,
+    self_id: Option<u32>,
+    self_act_index: Option<u16>,
+    own_party_no: Option<u8>,
+    party: Vec<(u32, u8)>,
+    actors: Vec<ActorFacts>,
+    pet_masters: Vec<(u16, u16)>,
+    self_pet_targid: Option<u16>,
+}
+
+impl BattleMessageFilter {
+    /// Builds the filter for one snapshot and word pair.
+    pub fn from_snapshot(words: Option<[u32; 2]>, snapshot: &SceneSnapshot) -> Self {
+        let self_id = snapshot.self_char_id.filter(|&id| id != 0);
+        let self_act_index = snapshot
+            .entities
+            .iter()
+            .find(|e| Some(e.id) == self_id)
+            .map(|e| e.act_index);
+        let own_party_no = snapshot
+            .party
+            .iter()
+            .find(|m| Some(m.id) == self_id)
+            .map(|m| m.party_no)
+            .filter(|&no| no != ffxi_proto::decode::NO_PARTY);
+        Self {
+            words,
+            self_id,
+            self_act_index,
+            own_party_no,
+            party: snapshot.party.iter().map(|m| (m.id, m.party_no)).collect(),
+            actors: snapshot
+                .entities
+                .iter()
+                .map(|e| ActorFacts {
+                    id: e.id,
+                    act_index: e.act_index,
+                    kind: e.kind,
+                    claim_id: e.claim_id,
+                })
+                .collect(),
+            pet_masters: snapshot
+                .entity_masters
+                .iter()
+                .map(|m| (m.act_index, m.master_act_index))
+                .collect(),
+            self_pet_targid: snapshot.self_pet_targid,
+        }
+    }
+
+    /// The filter words the filter tests.
+    pub fn words(&self) -> Option<[u32; 2]> {
+        self.words
+    }
+
+    fn actor(&self, id: u32) -> Option<&ActorFacts> {
+        self.actors.iter().find(|a| a.id == id)
+    }
+
+    fn is_own_pet(&self, id: u32) -> bool {
+        let Some(actor) = self.actor(id) else {
             return false;
         };
-        match battle_row_bit(mode, line.relation) {
-            Some(RowBit::Low(bit)) => low & (1 << bit) != 0,
-            Some(RowBit::High(bit)) => high & (1 << bit) != 0,
-            None => false,
+        if actor.kind != EntityKind::Pet {
+            return false;
         }
+        if self.self_pet_targid == Some(actor.act_index) {
+            return true;
+        }
+        self.self_act_index.is_some_and(|self_act| {
+            self.pet_masters
+                .iter()
+                .any(|&(pet, master)| pet == actor.act_index && master == self_act)
+        })
+    }
+
+    fn party_no_of(&self, id: u32) -> Option<u8> {
+        if id == 0 {
+            return None;
+        }
+        self.party
+            .iter()
+            .find(|(member, _)| *member == id)
+            .map(|(_, no)| *no)
+            .filter(|&no| no != ffxi_proto::decode::NO_PARTY)
+    }
+
+    fn is_party(&self, id: u32) -> bool {
+        let Some(no) = self.party_no_of(id) else {
+            return false;
+        };
+        self.own_party_no.is_none_or(|own| no == own)
+    }
+
+    fn is_ally(&self, id: u32) -> bool {
+        self.party_no_of(id).is_some() && !self.is_party(id)
+    }
+
+    fn is_claimed_monster(&self, id: u32) -> bool {
+        let Some(actor) = self.actor(id) else {
+            return false;
+        };
+        actor.kind == EntityKind::Mob
+            && actor.claim_id != 0
+            && (Some(actor.claim_id) == self.self_id || self.is_party(actor.claim_id))
+    }
+
+    fn is_other_pc(&self, id: u32) -> bool {
+        Some(id) != self.self_id
+            && self
+                .actor(id)
+                .is_some_and(|actor| actor.kind == EntityKind::Pc)
+    }
+
+    /// The reference relation class of a result from `source_id` to `target_id`.
+    pub fn relation_class(&self, source_id: u32, target_id: u32) -> BattleRelationClass {
+        if Some(target_id) == self.self_id || self.is_own_pet(target_id) {
+            return BattleRelationClass::TargetYouOrPet;
+        }
+        if Some(source_id) == self.self_id || self.is_own_pet(source_id) {
+            return BattleRelationClass::SourceYouOrPet;
+        }
+        if self.is_party(source_id) {
+            return BattleRelationClass::PartySource;
+        }
+        if self.is_party(target_id) {
+            return BattleRelationClass::PartyTarget;
+        }
+        if self.is_ally(source_id) {
+            return BattleRelationClass::AllianceSource;
+        }
+        if self.is_ally(target_id) {
+            return BattleRelationClass::AllianceTarget;
+        }
+        if self.is_claimed_monster(source_id) {
+            return BattleRelationClass::ClaimedMonsterSource;
+        }
+        if self.is_claimed_monster(target_id) {
+            return BattleRelationClass::ClaimedMonsterTarget;
+        }
+        if self.is_other_pc(source_id) {
+            return BattleRelationClass::OtherPcSource;
+        }
+        if self.is_other_pc(target_id) {
+            return BattleRelationClass::OtherPcTarget;
+        }
+        BattleRelationClass::Fallback
+    }
+
+    /// The reference row mask of `(class, message_id)`. Bits 30..31 select
+    /// word B (0) or C (1); bits 0..29 are the mask within that word.
+    pub fn mask_for(class: BattleRelationClass, message_id: u16) -> Option<u32> {
+        let role = *ROLE_TABLE.get(message_id as usize)?;
+        CLASS_FILTER_MASKS[class.index()]
+            .get(role as usize)
+            .copied()
+    }
+
+    /// True when the 0x0B4 words hide this result from both outputs.
+    pub fn hides(&self, meta: &BattleResultMeta) -> bool {
+        let Some(words) = self.words else {
+            return false;
+        };
+        let class = self.relation_class(meta.source_id, meta.target_id);
+        let Some(mask) = Self::mask_for(class, meta.message_id) else {
+            return false;
+        };
+        let word = (mask >> 30) as usize;
+        let bit = mask & 0x3fff_ffff;
+        word < 2 && bit != 0 && words[word] & bit != 0
     }
 }
 
@@ -341,5 +606,245 @@ mod tests {
         for mode in party_modes {
             assert!(!words(allies_on, 0).hides(&line(Some(mode))), "{mode}");
         }
+    }
+
+    fn entity(id: u32, act_index: u16, kind: EntityKind, claim_id: u32) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index,
+            kind,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    fn member(id: u32, act_index: u16, party_no: u8) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            id,
+            act_index,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no,
+            in_mog_house: false,
+        }
+    }
+
+    fn result(source_id: u32, target_id: u32, message_id: u16) -> BattleResultMeta {
+        BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Action,
+            message_id,
+            source_id,
+            target_id,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        }
+    }
+
+    const ME: u32 = 7;
+    const PARTY: u32 = 8;
+    const ALLY: u32 = 9;
+    const OTHER_PC: u32 = 10;
+    const PET: u32 = 30;
+    const CLAIMED_MOB: u32 = 0x0100_4001;
+    const UNCLAIMED_MOB: u32 = 0x0100_4002;
+    const NPC: u32 = 0x0100_4003;
+
+    fn scene() -> SceneSnapshot {
+        SceneSnapshot {
+            self_char_id: Some(ME),
+            entities: vec![
+                entity(ME, 1, EntityKind::Pc, 0),
+                entity(PARTY, 2, EntityKind::Pc, 0),
+                entity(ALLY, 3, EntityKind::Pc, 0),
+                entity(OTHER_PC, 4, EntityKind::Pc, 0),
+                entity(PET, 30, EntityKind::Pet, 0),
+                entity(CLAIMED_MOB, 20, EntityKind::Mob, ME),
+                entity(UNCLAIMED_MOB, 21, EntityKind::Mob, 0),
+                entity(NPC, 22, EntityKind::Npc, 0),
+            ],
+            party: vec![member(ME, 1, 1), member(PARTY, 2, 1), member(ALLY, 3, 2)],
+            entity_masters: vec![kuluu_snapshot::EntityMaster {
+                act_index: 30,
+                master_act_index: 1,
+            }],
+            self_pet_targid: Some(30),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn relation_classes_follow_the_reference_order() {
+        let snapshot = scene();
+        let filter = BattleMessageFilter::from_snapshot(None, &snapshot);
+        let class = |source, target| filter.relation_class(source, target);
+        use BattleRelationClass::*;
+        assert_eq!(class(UNCLAIMED_MOB, ME), TargetYouOrPet);
+        assert_eq!(class(UNCLAIMED_MOB, PET), TargetYouOrPet);
+        assert_eq!(class(ME, ME), TargetYouOrPet, "target is tested first");
+        assert_eq!(class(ME, UNCLAIMED_MOB), SourceYouOrPet);
+        assert_eq!(class(PET, UNCLAIMED_MOB), SourceYouOrPet);
+        assert_eq!(class(PARTY, UNCLAIMED_MOB), PartySource);
+        assert_eq!(class(UNCLAIMED_MOB, PARTY), PartyTarget);
+        assert_eq!(class(PARTY, PARTY), PartySource, "source wins in a pair");
+        assert_eq!(class(ALLY, UNCLAIMED_MOB), AllianceSource);
+        assert_eq!(class(UNCLAIMED_MOB, ALLY), AllianceTarget);
+        assert_eq!(class(CLAIMED_MOB, OTHER_PC), ClaimedMonsterSource);
+        assert_eq!(class(OTHER_PC, CLAIMED_MOB), ClaimedMonsterTarget);
+        assert_eq!(class(OTHER_PC, UNCLAIMED_MOB), OtherPcSource);
+        assert_eq!(class(UNCLAIMED_MOB, OTHER_PC), OtherPcTarget);
+        assert_eq!(class(UNCLAIMED_MOB, NPC), Fallback);
+        assert_eq!(class(ME, PARTY), SourceYouOrPet, "you win over party");
+    }
+
+    #[test]
+    fn the_role_table_maps_each_class_to_its_reference_row_bit() {
+        use BattleRelationClass::*;
+        // Hit (message 1, role 9) and miss (message 15, role 10).
+        let hit = [
+            (SourceYouOrPet, 1 << 6),
+            (TargetYouOrPet, 1 << 9),
+            (PartySource, 1 << 14),
+            (PartyTarget, 1 << 17),
+            (AllianceSource, 1 << 19),
+            (AllianceTarget, 1 << 22),
+            (ClaimedMonsterSource, 0x4000_0010),
+            (ClaimedMonsterTarget, 0x4000_0080),
+            (OtherPcSource, 1 << 28),
+            (OtherPcTarget, 0x4000_0002),
+            (Fallback, 1 << 11),
+        ];
+        for (class, mask) in hit {
+            assert_eq!(
+                BattleMessageFilter::mask_for(class, 1),
+                Some(mask),
+                "{class:?}"
+            );
+        }
+        let miss = [
+            (SourceYouOrPet, 1 << 7),
+            (TargetYouOrPet, 1 << 8),
+            (PartySource, 1 << 15),
+            (PartyTarget, 1 << 16),
+            (AllianceSource, 1 << 20),
+            (AllianceTarget, 1 << 21),
+            (ClaimedMonsterSource, 0x4000_0020),
+            (ClaimedMonsterTarget, 0x4000_0040),
+            (OtherPcSource, 1 << 29),
+            (OtherPcTarget, 0x4000_0001),
+            (Fallback, 1 << 12),
+        ];
+        for (class, mask) in miss {
+            assert_eq!(
+                BattleMessageFilter::mask_for(class, 15),
+                Some(mask),
+                "{class:?}"
+            );
+        }
+        assert_eq!(BattleMessageFilter::mask_for(Fallback, 1024), None);
+    }
+
+    #[test]
+    fn the_words_hide_both_outputs_of_a_matching_result() {
+        let snapshot = scene();
+        let filter = |words| BattleMessageFilter::from_snapshot(Some(words), &snapshot);
+        // Own attacks (B6) hide the player's own hit, not an incoming hit.
+        let own = filter([1 << 6, 0]);
+        assert!(own.hides(&result(ME, UNCLAIMED_MOB, 1)));
+        assert!(!own.hides(&result(UNCLAIMED_MOB, ME, 1)));
+        // Damage you take (B9) hides the hit on the player.
+        let taken = filter([1 << 9, 0]);
+        assert!(taken.hides(&result(UNCLAIMED_MOB, ME, 1)));
+        assert!(!taken.hides(&result(ME, UNCLAIMED_MOB, 1)));
+        // Attacks by foes (C4) hide a party-claimed monster's hit on an outsider.
+        let foes = filter([0, 1 << 4]);
+        assert!(foes.hides(&result(CLAIMED_MOB, OTHER_PC, 1)));
+        assert!(!foes.hides(&result(UNCLAIMED_MOB, OTHER_PC, 1)));
+        // Damage taken by others (C1) hides an unclaimed monster's hit on an outsider.
+        let others = filter([0, 1 << 1]);
+        assert!(others.hides(&result(UNCLAIMED_MOB, OTHER_PC, 1)));
+        assert!(!others.hides(&result(CLAIMED_MOB, OTHER_PC, 1)));
+        // No words hides nothing.
+        assert!(
+            !BattleMessageFilter::from_snapshot(None, &snapshot).hides(&result(
+                ME,
+                UNCLAIMED_MOB,
+                1
+            ))
+        );
+    }
+
+    #[test]
+    fn a_line_with_result_metadata_uses_the_exact_table() {
+        let snapshot = scene();
+        let policy = ChatFilterPolicy {
+            words: Some([1 << 6, 0]),
+        };
+        let filter = BattleMessageFilter::from_snapshot(policy.words, &snapshot);
+        let mut line = line(Some(20));
+        line.battle = Some(result(ME, UNCLAIMED_MOB, 1));
+        assert!(policy.hides_with_filter(&line, &filter));
+        line.battle = Some(result(UNCLAIMED_MOB, ME, 1));
+        assert!(!policy.hides_with_filter(&line, &filter));
+    }
+
+    #[test]
+    fn the_snapshot_words_win_over_a_stale_policy_publication() {
+        let mut snapshot = scene();
+        snapshot.chat_filter_words = Some([1 << 6, 0]);
+        let policy = ChatFilterPolicy {
+            words: Some([0, 0]),
+        };
+        assert_eq!(policy.effective_words(&snapshot), Some([1 << 6, 0]));
+        let filter = policy.filter(&snapshot);
+        assert!(filter.hides(&result(ME, UNCLAIMED_MOB, 1)));
+        snapshot.chat_filter_words = None;
+        assert_eq!(policy.effective_words(&snapshot), Some([0, 0]));
+    }
+
+    #[test]
+    fn clearing_the_snapshot_pet_facts_clears_the_pet_relation() {
+        let mut snapshot = scene();
+        let before = BattleMessageFilter::from_snapshot(None, &snapshot);
+        assert_eq!(
+            before.relation_class(UNCLAIMED_MOB, PET),
+            BattleRelationClass::TargetYouOrPet
+        );
+        snapshot.self_pet_targid = None;
+        snapshot.entity_masters.clear();
+        let after = BattleMessageFilter::from_snapshot(None, &snapshot);
+        assert_eq!(
+            after.relation_class(UNCLAIMED_MOB, PET),
+            BattleRelationClass::Fallback
+        );
     }
 }

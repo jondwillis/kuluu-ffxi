@@ -734,6 +734,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -1034,6 +1035,7 @@ impl<'a> Keepalive<'a> {
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             } else if watchdog_fires {
@@ -1069,6 +1071,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }

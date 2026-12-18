@@ -1193,6 +1193,7 @@ pub fn handle_input_system(
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             });
         }
     }
@@ -6769,6 +6770,7 @@ mod tests {
             stamp: String::new(),
             relation: None,
             result: None,
+            battle: None,
         }
     }
 

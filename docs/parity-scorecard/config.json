@@ -157,12 +157,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: On-screen damage display Log/Both/Screen choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/survey-485f-w9-config-paired-observations-20261201.json case damage-display-modes ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json",
+   "evidence": "docs/survey-485f-w9-config-paired-observations-20261201.json case damage-display-modes ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered. Party member hits now paired by the Log, Screen and Both rows from docs/config-damage-display-w104-20261203.json; weapon skills and spells are covered by the vxne.26 rows. | 2026-12-06 survey-67d9-p113: Re-paired on a local slot with the other PC as non-party observer target: Log and Screen still differ, Both matches."
+   "reason_class": null,
+   "reason": "Fresh paired fight, same fixture (West Ronfaure, GM-staged Forest Hare, autoattack, baseline menu). Reference Log: damage lines in the chat log, no floating numbers. Reference Screen: floating numbers and Miss popups, damage-hit lines gone from the log while miss lines, readies lines and system lines stay. Reference Both: lines and popups. Kuluu ignores the setting: Log still shows floating numbers (50, 80, Miss) and Screen still prints 'hits the Forest Hare for N points of damage' lines. Own, monster-to-self relations only; party and non-party not covered. Party member hits now paired by the Log, Screen and Both rows from docs/config-damage-display-w104-20261203.json; weapon skills and spells are covered by the vxne.26 rows. | 2026-12-06 survey-67d9-p113: Re-paired on a local slot with the other PC as non-party observer target: Log and Screen still differ, Both matches. | 2026-12-18 implement-8129-w8: Screen now consumed: own and monster-to-self hit, miss, critical and damage lines hidden with popups drawn; Log and Both rows already matched (vxne.38). Own and monster-to-self relations."
   },
   {
    "family": "config",
@@ -2049,11 +2049,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Screen hides own Cure cast-result and recovery lines in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0); docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps only 'starts casting Cure' in Screen; Kuluu still prints 'casts Cure.' and 'recovers 33 HP.'. No remaster rationale. | 2026-12-05 survey-131d-w61: Re-trial: reference keeps 'starts casting Cure' lines (own and other PC) and hides 'casts Cure.' and 'recovers 33 HP.'; Kuluu lists all. Still needs-fix.",
+   "evidence": "docs/config-damage-display-paired-observations-20261203-w48.json (survey-4ce9-w48, 55bf2cd1; reference pin 4cb22de baseline, game 30261102_0); docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary) | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)",
+   "reason_class": null,
+   "reason": "Reference keeps only 'starts casting Cure' in Screen; Kuluu still prints 'casts Cure.' and 'recovers 33 HP.'. No remaster rationale. | 2026-12-05 survey-131d-w61: Re-trial: reference keeps 'starts casting Cure' lines (own and other PC) and hides 'casts Cure.' and 'recovers 33 HP.'; Kuluu lists all. Still needs-fix. | 2026-12-18 implement-8129-w8: Kuluu Screen self Cure: 'starts casting Cure' (mode 52) kept; 'casts Cure.' and 'recovers 31 HP.' (mode 31) hidden. Matches the stored reference.",
    "identity": "november"
   },
   {
@@ -2770,11 +2770,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: You->monster OFF with Damage Display Screen keeps own and monster hit and miss lines out of the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Screen and You->monster OFF: no new hit, miss, critical or damage-taken line in 30 s. Kuluu prints own hits, critical hits and monster hit and miss lines. Same missing Damage Display consumer as the default-Effects Screen rows.",
-   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14)"
+   "reason_class": null,
+   "reason": "Reference with Screen and You->monster OFF: no new hit, miss, critical or damage-taken line in 30 s. Kuluu prints own hits, critical hits and monster hit and miss lines. Same missing Damage Display consumer as the default-Effects Screen rows. | 2026-12-18 implement-8129-w8: Kuluu Screen, Effects defaults (You->monster OFF): own hits, misses, criticals, 'takes N points', hare hits and misses, Whirl Claws damage hidden; popups 45/47/44 over the hare; readies and skill-up lines kept. Matches the stored reference.",
+   "evidence": "docs/damage-display-survey-131d-w101-20261205.json (survey-131d-w101, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 13 and 14) | Kuluu check 2026-12-18 implement-8129-w8 (kuluu-next-vxne.9.1): worktree build target/debug/kuluu sha256 f1c9c186 (DamageDisplayPolicyPlugin), minimal-ui 30 FPS (--timing), baseline menu, --config-set damage_display=2 (readback 2), Shadenative (jwnat1102), shared xi-trial West Ronfaure, Forest Hare 17187090 setUnkillable/NO_MOVE/updateEnmity; key-drive chat_log hidden flags and frames build/implement-8129-w8/frames/screen_melee (sheet screen_melee_sheet.jpg)"
   },
   {
    "family": "config",

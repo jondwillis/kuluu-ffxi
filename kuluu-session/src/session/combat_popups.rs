@@ -10,7 +10,9 @@
 //! Other result messages (parry, other job-ability forms, additional-effect damage) were not
 //! observed showing text and stay silent.
 
-use kuluu_snapshot::{CombatPopupResult, CombatPopupText};
+use kuluu_snapshot::{
+    BattlePacketKind, BattleResultMeta, BattleResultSlot, CombatPopupResult, CombatPopupText,
+};
 
 use super::BattleBitReader;
 
@@ -86,6 +88,13 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                     target_id,
                     text,
                     skillchain: false,
+                    battle: BattleResultMeta {
+                        packet: BattlePacketKind::Action,
+                        message_id: message,
+                        source_id: actor_id,
+                        target_id,
+                        slot: BattleResultSlot::Main,
+                    },
                 });
             }
             if br.read(1)? != 0 {
@@ -98,6 +107,13 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                         target_id,
                         text: CombatPopupText::Damage(proc_value),
                         skillchain: true,
+                        battle: BattleResultMeta {
+                            packet: BattlePacketKind::Action,
+                            message_id: proc_message,
+                            source_id: actor_id,
+                            target_id,
+                            slot: BattleResultSlot::AdditionalEffect,
+                        },
                     });
                 }
             }
@@ -187,6 +203,16 @@ mod tests {
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].target_id, PC as u32);
         assert_eq!(results[0].text, CombatPopupText::Recovery(54));
+        assert_eq!(
+            results[0].battle,
+            BattleResultMeta {
+                packet: BattlePacketKind::Action,
+                message_id: 7,
+                source_id: PC as u32,
+                target_id: PC as u32,
+                slot: BattleResultSlot::Main,
+            }
+        );
     }
 
     #[test]
@@ -211,6 +237,16 @@ mod tests {
         assert!(results
             .iter()
             .all(|r| r.target_id == HARE as u32 && !r.skillchain));
+        let metas: Vec<_> = results
+            .iter()
+            .map(|r| {
+                assert_eq!(r.battle.packet, BattlePacketKind::Action);
+                assert_eq!(r.battle.source_id, PC as u32);
+                assert_eq!(r.battle.slot, BattleResultSlot::Main);
+                r.battle.message_id
+            })
+            .collect();
+        assert_eq!(metas, vec![1, 15, 67]);
     }
 
     #[test]
@@ -228,11 +264,25 @@ mod tests {
                     target_id: HARE as u32,
                     text: CombatPopupText::Damage(591),
                     skillchain: false,
+                    battle: BattleResultMeta {
+                        packet: BattlePacketKind::Action,
+                        message_id: 185,
+                        source_id: PC as u32,
+                        target_id: HARE as u32,
+                        slot: BattleResultSlot::Main,
+                    },
                 },
                 CombatPopupResult {
                     target_id: HARE as u32,
                     text: CombatPopupText::Damage(383),
                     skillchain: true,
+                    battle: BattleResultMeta {
+                        packet: BattlePacketKind::Action,
+                        message_id: 300,
+                        source_id: PC as u32,
+                        target_id: HARE as u32,
+                        slot: BattleResultSlot::AdditionalEffect,
+                    },
                 },
             ]
         );

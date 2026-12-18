@@ -1433,6 +1433,7 @@ async fn begin_server_event(
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             },
         });
         return;
@@ -1548,6 +1549,7 @@ async fn begin_server_event(
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -2050,6 +2052,7 @@ fn zone_message_chat_line(
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         };
     };
 
@@ -2102,6 +2105,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -2763,6 +2767,7 @@ fn emit_event_speech_to_chat(
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     });
 }
@@ -2900,6 +2905,7 @@ fn decode_chat_std(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -3270,6 +3276,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     });
     *was = now_in_mog;

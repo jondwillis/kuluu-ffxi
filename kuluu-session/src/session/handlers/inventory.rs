@@ -98,6 +98,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
@@ -143,6 +144,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 if n.quantity == 0 {
@@ -174,6 +176,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 mog.hold(l.category, l.index, l.item_no);
@@ -218,6 +221,7 @@ pub(super) fn handle(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 mog.hold(a.category, a.index, a.item_no);

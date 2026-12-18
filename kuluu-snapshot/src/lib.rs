@@ -235,7 +235,9 @@ pub use self_chat::*;
 // v141: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
 // v142: ViewerEvent::FollowUpSwings - the swings of a basic attack's 0x028 after the first.
 // v143: DialogState.choice_item_tags - the item each tagged choice row names for its item colour.
-pub const PROTOCOL_VERSION: u32 = 143;
+// v144: ChatLine.battle and CombatPopupResult.battle - the decoded result metadata
+//       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
+pub const PROTOCOL_VERSION: u32 = 144;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1053,6 +1055,11 @@ pub struct ChatLine {
     /// other line, including "starts casting".
     #[serde(default)]
     pub result: Option<BattleResultTag>,
+
+    /// The battle result packet, message and actors this line decodes from.
+    /// `None` on every non-battle line.
+    #[serde(default)]
+    pub battle: Option<BattleResultMeta>,
 }
 
 /// One Blacklist entry.
@@ -1169,6 +1176,48 @@ pub struct BattleResultTag {
 
     /// The result's position among all results of the packet, in packet order.
     pub index: u8,
+}
+
+/// The server packet a battle result decoded from.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BattlePacketKind {
+    /// s2c 0x028 action results.
+    #[default]
+    Action,
+    /// s2c 0x029 battle message.
+    Message,
+    /// s2c 0x02D battle message 2.
+    Message2,
+}
+
+impl BattlePacketKind {
+    /// The server opcode this packet kind names.
+    pub const fn opcode(self) -> u16 {
+        match self {
+            Self::Action => 0x028,
+            Self::Message => 0x029,
+            Self::Message2 => 0x02D,
+        }
+    }
+}
+
+/// Which block of a result carries its message.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BattleResultSlot {
+    #[default]
+    Main,
+    AdditionalEffect,
+    Reaction,
+}
+
+/// The decoded result fields the Damage Display and Chat Filters gates read.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BattleResultMeta {
+    pub packet: BattlePacketKind,
+    pub message_id: u16,
+    pub source_id: u32,
+    pub target_id: u32,
+    pub slot: BattleResultSlot,
 }
 
 /// The actor of a third-party hit or miss line, as the player sees it. The
@@ -3946,6 +3995,9 @@ pub struct CombatPopupResult {
     pub target_id: u32,
     pub text: CombatPopupText,
     pub skillchain: bool,
+    /// The 0x028 result this popup shows.
+    #[serde(default)]
+    pub battle: BattleResultMeta,
 }
 
 /// One result of a basic attack's 0x028 after the first. The fields hold the same bits as
@@ -4847,6 +4899,7 @@ mod tests {
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
@@ -5243,7 +5296,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 142;
+        const VERSION: u32 = 144;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

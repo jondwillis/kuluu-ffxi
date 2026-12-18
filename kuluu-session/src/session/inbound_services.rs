@@ -93,6 +93,7 @@ pub(super) async fn pbx_result(
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             }

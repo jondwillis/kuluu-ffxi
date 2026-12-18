@@ -1345,6 +1345,7 @@ pub fn auction_chat_echo_system(
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     };
     for i in start..total {
         let ev = &events.recent[(i - first_global) as usize];

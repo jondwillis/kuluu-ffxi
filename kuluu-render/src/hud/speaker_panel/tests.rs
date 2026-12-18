@@ -14,6 +14,7 @@ fn say(text: &str) -> ChatLine {
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     }
 }
 

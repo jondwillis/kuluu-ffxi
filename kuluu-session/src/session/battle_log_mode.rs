@@ -693,6 +693,7 @@ mod tests {
             spans: Vec::new(),
             relation: None,
             result: None,
+            battle: None,
         };
         let mut lines = [line(ChatChannel::Battle), line(ChatChannel::System)];
         classify(
