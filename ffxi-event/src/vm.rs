@@ -7397,16 +7397,11 @@ mod tests {
     /// advances while storing the answer; skipping by the case width instead
     /// runs the script on as if the player had answered, with the destination
     /// work slot holding 0 (research/XiEvents/OpCodes/0x0071.md, 0x00CC.md,
-    /// 0x00B4.md).
+    /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
+    /// the `text_input` tests cover them.
     #[test]
     fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        for (op, sub) in [
-            (OP_MENU, 0x01u8),
-            (OP_MENU, 0x02),
-            (OP_MENU, 0x31),
-            (OP_MENU, 0x41),
-            (OP_ITEMINFO, 0x11),
-        ] {
+        for (op, sub) in [(OP_MENU, 0x41u8), (OP_ITEMINFO, 0x11)] {
             let width = crate::opcode_meta::sub_size(op, sub)
                 .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
                 as usize;
