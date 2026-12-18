@@ -1600,6 +1600,9 @@ pub enum SlashOutcome {
 
     SetTarget(Option<u32>),
 
+    /// `/lockon`: toggle the camera lock on the selected target, as the H key does.
+    ToggleLockOn,
+
     /// `/focustarget`: change the focus, if it changes, and print the line.
     FocusTarget {
         change: Option<crate::view_native::focus_target::FocusChange>,

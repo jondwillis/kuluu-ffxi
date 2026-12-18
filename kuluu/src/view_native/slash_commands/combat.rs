@@ -81,6 +81,13 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         },
     },
     Command {
+        names: &["lockon"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "lock the camera on the selected target; again to release",
+        handler: |_| SlashOutcome::ToggleLockOn,
+    },
+    Command {
         names: &["focustarget"],
         set: CommandSet::Retail,
         usage: "[name]",

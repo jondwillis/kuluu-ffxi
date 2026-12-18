@@ -1104,6 +1104,44 @@ pub(crate) mod tests {
             assert!(checks(&mut rx).is_empty());
         }
 
+        fn lock_target(app: &App) -> Option<u32> {
+            app.world().resource::<kuluu_render::LockOn>().target_id
+        }
+
+        #[test]
+        fn lockon_toggles_the_lock_on_the_selected_target() {
+            let (mut app, mut rx) = app(false);
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), Some(20));
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
+            assert_eq!(app.world().resource::<Target>().id, Some(20));
+            assert!(
+                std::iter::from_fn(|| rx.try_recv().ok()).next().is_none(),
+                "/lockon sends no server command"
+            );
+        }
+
+        #[test]
+        fn lockon_with_no_target_changes_nothing() {
+            let (mut app, mut rx) = app(false);
+            app.world_mut().resource_mut::<Target>().id = None;
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
+            assert!(std::iter::from_fn(|| rx.try_recv().ok()).next().is_none());
+        }
+
+        #[test]
+        fn lockon_releases_a_lock_held_without_a_target() {
+            let (mut app, _rx) = app(false);
+            app.world_mut()
+                .resource_mut::<kuluu_render::LockOn>()
+                .target_id = Some(20);
+            app.world_mut().resource_mut::<Target>().id = None;
+            submit(&mut app, "/lockon");
+            assert_eq!(lock_target(&app), None);
+        }
+
         #[test]
         fn check_with_a_target_token_checks_that_entity() {
             let (mut app, mut rx) = app(true);

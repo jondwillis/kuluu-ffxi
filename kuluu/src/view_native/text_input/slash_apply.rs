@@ -313,6 +313,10 @@ fn apply_core_outcome(
         SlashOutcome::SetTarget(id) => {
             target.id = id;
         }
+        // No target stays silent and leaves the lock alone; unlike the H key it never rests.
+        SlashOutcome::ToggleLockOn => {
+            slash_writers.lock_on.toggle(target.id);
+        }
         SlashOutcome::SetChatMode(channel) => {
             if let Some(mode) = slash_writers.default_chat_mode.as_deref_mut() {
                 mode.0 = channel;
