@@ -114,6 +114,29 @@ class Transcripts(unittest.TestCase):
         self.assertEqual(flow_report.rates('glm-flash-latest[1m]')['in'], 0.075)
         self.assertEqual(flow_report.dollars(1_000_000), 2.0)
 
+    def test_ultrafast_uses_standard_rates_on_a_pro_plan_and_requested_router_wins(self):
+        tokens = {'in': 1000, 'cw': 1000, 'cr': 1000, 'out': 1000}
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / 'catalog-cache.json'
+            catalog.write_text(json.dumps({'snapshot': {'planTier': 'PRO', 'planState': 'ACTIVE'}}))
+            with mock.patch.dict(os.environ, {'KULUU_NEXUS_CATALOG': str(catalog)}):
+                flow_report._nexus_plan.cache_clear()
+                flow_report.rates.cache_clear()
+                self.assertAlmostEqual(flow_report.weighted(tokens, 'deepseek-v4p1-flash-1214-ultrafast')[0], 470.25)
+            flow_report._nexus_plan.cache_clear()
+            flow_report.rates.cache_clear()
+        with mock.patch.dict(os.environ, {'KULUU_NEXUS_CATALOG': '/nonexistent/catalog-cache.json'}):
+            flow_report._nexus_plan.cache_clear()
+            flow_report.rates.cache_clear()
+            self.assertAlmostEqual(flow_report.weighted(tokens, 'deepseek-v4p1-flash-1214-ultrafast')[0], 1175.625)
+        flow_report._nexus_plan.cache_clear()
+        flow_report.rates.cache_clear()
+        self.assertEqual(flow_report.billed_model({'requestedModel': 'auto[1m]'}, {'model': 'deepseek-v4p1-flash-1214-ultrafast'}),
+                         'deepseek-v4p1-flash-1214-ultrafast')
+        self.assertEqual(flow_report.billed_model({'requestedModel': 'deepseek-v4p1-flash-1214-ultrafast'},
+                                                 {'model': 'deepseek-v4p1-flash-1214'}),
+                         'deepseek-v4p1-flash-1214-ultrafast')
+
     def test_a_claude_message_is_priced_by_its_model_and_usage_details(self):
         sink = self.sink()
         extra = {'cache_creation': {'ephemeral_1h_input_tokens': 100, 'ephemeral_5m_input_tokens': 0}, 'speed': 'fast'}

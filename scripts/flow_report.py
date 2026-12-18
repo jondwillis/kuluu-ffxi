@@ -105,7 +105,7 @@ KINDS = ('in', 'cw', 'cr', 'out')
 # The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
 LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
 # Version of the stored cost model. A state file with another version is read again from the transcripts.
-SCHEMA = 4
+SCHEMA = 5
 # The longest pause between two messages of one worker that still counts as time at work.
 WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
@@ -260,6 +260,35 @@ def local_hour(stamp):
 
 
 @functools.lru_cache(maxsize=None)
+def _nexus_plan():
+    """Return (tier, state) from the Nexus catalog cache, or ('', '') when it is absent or unreadable."""
+    path = os.environ.get('KULUU_NEXUS_CATALOG') or os.path.expanduser('~/.nexus/catalog-cache.json')
+    try:
+        snapshot = json.loads(Path(path).read_text()).get('snapshot') or {}
+    except (OSError, ValueError):
+        return '', ''
+    return str(snapshot.get('planTier') or ''), str(snapshot.get('planState') or '')
+
+
+def ultrafast_at_standard():
+    """Whether Nexus bills Ultra-fast calls at the standard model's rates: an active Pro plan, unless disabled."""
+    if os.environ.get('NEXUS_ULTRAFAST_STANDARD_PRICING') == '0':
+        return False
+    tier, state = _nexus_plan()
+    return tier == 'PRO' and state not in ('ENDED', 'PENDING_PAYMENT')
+
+
+def billed_model(line, message):
+    """Return the model id to price: a requested serving-mode router wins over the served base model."""
+    requested = str(line.get('requestedModel') or '').lower().strip()
+    requested = requested[:-4] if requested.endswith('[1m]') else requested
+    served = message.get('model')
+    if requested.endswith(('-fast', '-ultrafast')) and requested != served:
+        return requested
+    return served
+
+
+@functools.lru_cache(maxsize=None)
 def rates(model):
     """Return a model's price per token kind in weighted tokens, or None when the model has no list price."""
     name = (model or '').lower().strip()
@@ -270,6 +299,8 @@ def rates(model):
             name = name[len(prefix):]
     if 'claude-' in name:
         name = name[name.find('claude-'):]
+    if name.endswith('-ultrafast') and ultrafast_at_standard():
+        name = name[:-len('-ultrafast')]
     key = name if name in PRICES else next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
     if key is None:
         return None
@@ -444,7 +475,7 @@ def parse_claude(lines, session, subagent, entry, sink):
             tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
                       'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
                       'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
-            entry['last_cost'] = sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
+            entry['last_cost'] = sink.tokens(session, stamp, tokens, billed_model(line, message), line.get('effort'), subagent,
                                              usage.get('speed') == 'fast')
             if subagent:
                 sink.worker_turn(session, stamp, entry, tokens)
