@@ -899,6 +899,10 @@ const JUMP_STACK_LEN: usize = 8;
 // References-table index marker; low bits index it (XiEvents Event VM Functions.md).
 const REFERENCE_FLAG: u32 = 0x8000;
 const REFERENCE_INDEX_MASK: u32 = 0x7FFF;
+/// `getworkofs` operand for the local player's race code (1..8), read by event
+/// 710 to choose race-specific Gold World Pass item ids
+/// (research/XiEvents/Event VM Functions.md; docs/gold-world-pass-rewards-paired-observations-20261202.json).
+const PLAYER_RACE_OPERAND: u32 = 0x7F87;
 /// QUERYWAIT stores this in `Work_Zone[0]` when the player cancels the menu.
 const CHOICE_CANCELLED: u32 = 254;
 /// QUERYWAIT2 (0x7F) stores 255 for the same cancel and runs on
@@ -1086,6 +1090,9 @@ pub struct EventVm {
     /// The client game clock 0x83 reads. `None` in a host that never syncs
     /// it, where 0x83 advances without writing.
     game_clock: Option<ClientGameClock>,
+    /// The local player's race code for [`PLAYER_RACE_OPERAND`]. `None` before
+    /// the session knows the character's look, where the operand reads 0.
+    player_race: Option<u8>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
@@ -1464,6 +1471,7 @@ impl EventVm {
             parked_on_move_hold: false,
             weather_forecast: None,
             game_clock: None,
+            player_race: None,
             event_data_entry_67: None,
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
@@ -1829,6 +1837,14 @@ impl EventVm {
     pub fn set_game_clock(&mut self, clock: ClientGameClock) {
         self.game_clock = Some(clock);
         let mut land = |child: &mut EventVm| child.set_game_clock(clock);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the local player's race code (1 Hume M .. 8 Galka) for
+    /// [`PLAYER_RACE_OPERAND`]. Child VMs read the same race.
+    pub fn set_player_race(&mut self, race: u8) {
+        self.player_race = Some(race);
+        let mut land = |child: &mut EventVm| child.set_player_race(race);
         self.for_each_child_vm(&mut land);
     }
 
@@ -4772,6 +4788,9 @@ impl EventVm {
     fn operand_value(&self, val: u32, references: &[u32]) -> i32 {
         if let Some(value) = self.scene_operand(val) {
             return value;
+        }
+        if val == PLAYER_RACE_OPERAND {
+            return self.player_race.map_or(0, i32::from);
         }
         if val & REFERENCE_FLAG != 0 {
             return references

@@ -563,6 +563,9 @@ impl DialogSession {
                     runner.set_zone_rects(rects);
                 }
                 runner.set_current_zone(event_zone as i32);
+                if let Some(race) = self.player.race {
+                    runner.set_player_race(race);
+                }
                 if let Some(clock) = self.game_clock {
                     runner.set_game_clock(clock);
                 }
@@ -1213,10 +1216,14 @@ impl DialogSession {
         self.player_position = Some(position);
     }
 
-    /// Remember the race byte of the player's own appearance (s2c 0x051), which
-    /// selects the `{PlayerGender}[male/female]` branch.
+    /// Remember the race byte of the player's own appearance (s2c 0x051). It
+    /// selects the `{PlayerGender}[male/female]` branch and feeds the event VM's
+    /// player-race operand, which chooses race-specific item ids.
     pub fn set_player_race(&mut self, race: u8) {
         self.player.race = Some(race);
+        if let Some(runner) = &mut self.runner {
+            runner.set_player_race(race);
+        }
     }
 
     /// The logged-in character the dialog markers name.
@@ -3358,7 +3365,8 @@ impl ItemWording {
 
     fn log_name(&self, item_id: u16) -> Option<String> {
         let name = self.table()?.lookup(item_id)?.log_name;
-        (!name.is_empty()).then_some(name)
+        // Unused item 0 carries a lone "." in the DAT; it is not a name.
+        name.chars().any(char::is_alphanumeric).then_some(name)
     }
 
     /// The install's plural log name for an item ("pickaxes"), else its
@@ -6949,6 +6957,39 @@ pub(crate) mod tests {
             substitute_entity_names(text, &[0, 4509], &ItemWording::default()),
             "It's  Flask of Distilled Water."
         );
+    }
+
+    /// Gold World Pass item list I rows for a Hume male (items 14450 and
+    /// 15408) use the install's log wording, not an article with no name.
+    #[test]
+    fn gold_world_pass_swimsuit_rows_use_the_hume_item_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let row = "{Capitalize}{ItemArticle:0} {Item:0}.";
+        assert_eq!(
+            substitute_entity_names(row.to_string(), &[14450], &items),
+            "A Hume gilet."
+        );
+        assert_eq!(
+            substitute_entity_names(row.to_string(), &[15408], &items),
+            "A pair of Hume trunks."
+        );
+    }
+
+    /// Item 0 is unused and its DAT log name is a lone period. It must not
+    /// print an article in front of that placeholder.
+    #[test]
+    fn article_slot_prints_nothing_for_a_placeholder_item_name() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let text = "{ItemArticle:0} {Item:0}.".to_string();
+        assert_eq!(substitute_entity_names(text, &[0], &items), " {Item:0}.");
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference
