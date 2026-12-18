@@ -839,6 +839,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         (
             input::reset_interaction_flags_on_zone_change,
             input::follow_break_autorun_system,
+            input::automove_latch_system,
         )
             .run_if(in_state(AppPhase::InGame)),
     );

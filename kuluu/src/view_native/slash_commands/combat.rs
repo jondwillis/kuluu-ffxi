@@ -88,6 +88,20 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         handler: focus_target_command,
     },
     Command {
+        names: &["targetpc"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "select the next player",
+        handler: target_player_word,
+    },
+    Command {
+        names: &["targetopp"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "select the next opposing player",
+        handler: target_player_word,
+    },
+    Command {
         names: &["targetnpc"],
         set: CommandSet::Retail,
         usage: "",
@@ -283,6 +297,22 @@ pub(super) fn parse_raw(
 /// player and anyone outside the party (kuluu-next-f6s0.57). A bare command
 /// with focus enabled clears it; a bare command with nothing to focus is a
 /// command error.
+/// `/targetpc` and `/targetopp`. The reference printed nothing and kept the
+/// selection with no other player in view (docs/slash-command-november-retrial-observations.json).
+/// With a candidate, or with an argument, no order is observed, so the command
+/// stays a logged no-op that leaves the selection alone.
+fn target_player_word(c: &SlashCtx) -> SlashOutcome {
+    let candidate = c
+        .entities
+        .iter()
+        .any(|e| e.kind == kuluu_snapshot::EntityKind::Pc && Some(e.id) != c.self_char_id);
+    if c.rest.trim().is_empty() && !candidate {
+        SILENT
+    } else {
+        unsupported(c)
+    }
+}
+
 pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
     use crate::view_native::focus_target::{
         disabled_feedback, enabled_feedback, refused_feedback, FocusChange,

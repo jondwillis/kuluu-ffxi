@@ -328,6 +328,70 @@ pub fn reset_interaction_flags_on_zone_change(
     }
 }
 
+/// `/automove` was submitted. [`automove_latch_system`] answers it.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct AutoMoveRequested;
+
+/// The auto-run latch after `/automove`. The reference ignores it at rest, keeps
+/// a running latch (it does not toggle off), and latches while the player moves
+/// (docs/slash-command-november-followup-observations.json).
+pub fn autorun_after_automove(phantom_forward: bool, moved_recently: bool) -> bool {
+    phantom_forward || moved_recently
+}
+
+/// Chat holds the player still while the line is typed, so the question is
+/// whether the player was moving when the chat opened.
+#[derive(Default)]
+pub struct AutoMoveWatch {
+    last_pos: Option<(f32, f32)>,
+    last_move_secs: Option<f32>,
+    was_chat: bool,
+    moving_at_chat_open: bool,
+    last_chat_secs: Option<f32>,
+}
+
+/// Latches auto-run for each `/automove` when the player is moving.
+pub fn automove_latch_system(
+    mut requests: MessageReader<AutoMoveRequested>,
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    time: Res<Time>,
+    mut autorun: ResMut<AutoRun>,
+    mut watch: Local<AutoMoveWatch>,
+) {
+    let now = time.elapsed_secs();
+    let pos = (state.snapshot.self_pos.pos.x, state.snapshot.self_pos.pos.y);
+    if watch.last_pos.is_some_and(|p| p != pos) {
+        watch.last_move_secs = Some(now);
+    }
+    watch.last_pos = Some(pos);
+    let recent = |watch: &AutoMoveWatch, window: f32| {
+        watch.last_move_secs.is_some_and(|t| now - t <= window)
+    };
+    let in_chat = matches!(*mode, InputMode::Chat(_));
+    if in_chat {
+        if !watch.was_chat {
+            watch.moving_at_chat_open = recent(&watch, AUTOMOVE_CHAT_OPEN_WINDOW_SECS);
+        }
+        watch.last_chat_secs = Some(now);
+    }
+    watch.was_chat = in_chat;
+    if requests.read().count() == 0 {
+        return;
+    }
+    let from_chat = watch.moving_at_chat_open
+        && watch
+            .last_chat_secs
+            .is_some_and(|t| now - t <= AUTOMOVE_CHAT_CLOSE_WINDOW_SECS);
+    let moved = from_chat || recent(&watch, FOLLOW_BREAK_MOVING_WINDOW_SECS);
+    autorun.phantom_forward = autorun_after_automove(autorun.phantom_forward, moved);
+}
+
+/// How recently the player moved when chat opened to count as moving.
+const AUTOMOVE_CHAT_OPEN_WINDOW_SECS: f32 = 0.3;
+/// How long after chat closes its submitted line still counts as sent from chat.
+const AUTOMOVE_CHAT_CLOSE_WINDOW_SECS: f32 = 0.5;
+
 /// How recently the player moved for a follow break to leave it running.
 const FOLLOW_BREAK_MOVING_WINDOW_SECS: f32 = 0.6;
 
@@ -7203,6 +7267,14 @@ mod tests {
         // free branch never reports travel without it.
         assert_eq!(pose_intent(true, false, 0, 0), (0.0, 0.0));
         assert_eq!(pose_intent(false, false, 1, -1), (0.0, 0.0));
+    }
+
+    #[test]
+    fn automove_latches_only_while_moving_and_never_toggles_off() {
+        assert!(!autorun_after_automove(false, false));
+        assert!(autorun_after_automove(false, true));
+        assert!(autorun_after_automove(true, false));
+        assert!(autorun_after_automove(true, true));
     }
 
     #[test]

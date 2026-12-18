@@ -1621,6 +1621,9 @@ pub enum SlashOutcome {
 
     ToggleNavmesh(Option<bool>),
 
+    /// `/automove`: latch auto-run when the player is moving.
+    AutoMove,
+
     SetSitStance(SitToggle),
 
     ApplyKeybinds(KeybindUpdate),
@@ -7202,6 +7205,55 @@ pub(crate) mod tests {
             }
             other => panic!("expected the moved-command hint, got {other:?}"),
         }
+    }
+
+    /// Observed with no other player in view: `/targetpc` and `/targetopp` print
+    /// nothing and keep the selection. An argument or a candidate has no
+    /// observed order, so it stays a logged no-op that never selects.
+    #[test]
+    fn targetpc_and_targetopp_are_silent_without_candidates_and_never_select() {
+        for line in ["/targetpc", "/targetopp"] {
+            let out = parse_slash_t(line, &empty_entities(), origin(), Some(9), None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+            let one = vec![ent(5, "Other", EntityKind::Pc, 1.0, 1.0)];
+            let out = parse_slash_t(line, &one, origin(), Some(9), None);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+                ),
+                "{line} with a candidate: {out:?}"
+            );
+            let out = parse_slash_t(
+                &format!("{line} zzz"),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+            );
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+                ),
+                "{line} zzz: {out:?}"
+            );
+        }
+    }
+
+    /// `/automove` parses to the latch request; an argument is unobserved.
+    #[test]
+    fn automove_parses_to_the_latch_request() {
+        let out = parse_slash_t("/automove", &empty_entities(), origin(), None, None);
+        assert!(matches!(out, SlashOutcome::AutoMove), "{out:?}");
+        let out = parse_slash_t("/automove x", &empty_entities(), origin(), None, None);
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
+            ),
+            "{out:?}"
+        );
     }
 
     /// A retail command with no handler says so when it is given something
