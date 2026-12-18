@@ -1152,13 +1152,16 @@ pub(super) fn party_invitation_text(data: &[u8], inviter: &str) -> String {
     }
 }
 
-/// The reference logs the invitation in mode 135
-/// (docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json).
+/// Chat-log mode of a party or alliance invitation: the reference logs it in
+/// mode 135 (docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json).
+pub(super) const PARTY_INVITATION_LOG_MODE: u8 = 135;
+
+/// The invitation line, in [`PARTY_INVITATION_LOG_MODE`].
 pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
     ChatLine {
         spans: Vec::new(),
         channel: ChatChannel::GameMessage {
-            log_mode: Some(135),
+            log_mode: Some(PARTY_INVITATION_LOG_MODE),
         },
         sender: "<server>".into(),
         text: party_invitation_text(data, inviter),
