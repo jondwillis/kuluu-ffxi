@@ -6,6 +6,19 @@ use super::*;
 
 pub(crate) const MOVEMENT_COMMANDS: &[Command] = &[
         Command {
+            names: &["automove"],
+            set: CommandSet::Retail,
+            usage: "",
+            summary: "keep running in the current direction",
+            handler: |c| {
+                if c.rest.trim().is_empty() {
+                    SlashOutcome::AutoMove
+                } else {
+                    unsupported(c)
+                }
+            },
+        },
+        Command {
             names: &["follow"],
             set: CommandSet::Retail,
             usage: "[name]",
@@ -118,12 +131,14 @@ impl Plugin for MovementOutcomePlugin {
     }
 
     fn build(&self, app: &mut App) {
-        app.add_message::<MovementOutcome>().add_systems(
-            Update,
-            crate::view_native::text_input::apply_movement_outcomes
-                .in_set(SlashSystems::Apply)
-                .run_if(on_message::<MovementOutcome>),
-        );
+        app.add_message::<MovementOutcome>()
+            .add_message::<crate::view_native::input::AutoMoveRequested>()
+            .add_systems(
+                Update,
+                crate::view_native::text_input::apply_movement_outcomes
+                    .in_set(SlashSystems::Apply)
+                    .run_if(on_message::<MovementOutcome>),
+            );
     }
 }
 

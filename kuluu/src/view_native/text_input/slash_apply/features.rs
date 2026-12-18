@@ -12,7 +12,7 @@ pub(super) fn route_feature_outcome(
     outcomes: &mut FeatureOutcomes,
 ) -> Option<SlashOutcome> {
     match outcome {
-        SlashOutcome::NavInfo => {
+        SlashOutcome::NavInfo | SlashOutcome::AutoMove => {
             outcomes.movement.write(MovementOutcome(outcome));
         }
         #[cfg(debug_assertions)]
@@ -32,11 +32,18 @@ pub(crate) fn apply_movement_outcomes(
     mut messages: ResMut<Messages<MovementOutcome>>,
     navmesh: NavmeshOverlay,
     mut scene_state: ResMut<SceneState>,
+    mut automove: MessageWriter<crate::view_native::input::AutoMoveRequested>,
 ) {
     for MovementOutcome(outcome) in messages.drain() {
-        if let SlashOutcome::NavInfo = outcome {
-            let self_pos = scene_state.snapshot.self_pos.pos;
-            super::report_nav_info(&navmesh.state, self_pos, &mut scene_state);
+        match outcome {
+            SlashOutcome::NavInfo => {
+                let self_pos = scene_state.snapshot.self_pos.pos;
+                super::report_nav_info(&navmesh.state, self_pos, &mut scene_state);
+            }
+            SlashOutcome::AutoMove => {
+                automove.write(crate::view_native::input::AutoMoveRequested);
+            }
+            _ => {}
         }
     }
 }
