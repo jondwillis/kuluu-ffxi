@@ -10,7 +10,9 @@ Connections (flags, or the environment variable in brackets):
   --key-drive PORT     Kuluu key-drive TCP port [FFXI_KEY_DRIVE]
 
 Verbs (--side ref|kuluu|both, default both):
-  key KEY...           tap keys; --hold S holds each one
+  key KEY...           tap keys; --hold S holds each one. The walk key is numpad8, not W.
+                       To walk to a point, use scripts/waypoint_walk.py (pass a negative waypoint as --wp=-2,140).
+                       Zone-line rectangles: ffxi-zone zone_lines_for(zone), generated as zonelines_table.rs.
   chat LINE            send a chat or GM line by the route that works on that side
   slash LINE           close menus, send LINE, print only the chat lines it caused per side (--timeout, --settle)
   face X Y Z TX TZ     put each leased character at X Y Z (setPos coordinates) turned toward TX TZ (!exec player:setPos

@@ -331,8 +331,6 @@
    "scenario": "/chatmode <mode> sets the default channel for plain lines",
    "status": "matched",
    "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi); Paired trial 2026-12-18 implement-68fb-w1 (Kuluu d03d20b46): '/chatmode shout' sets the window label to Shout and the open line tab to 'Shout>' on both clients (cap1/shout-open_*.png, shout-chatline_kuluu.png); a plain line then goes as a shout (mode 10, echo 'Surveynat : shoutline'). Unit test chatmode_shout_sends_the_next_plain_line_as_a_shout.",
-   "reason": "Reference changes the chat window label and input tab (Shout, Party, Linkshell with the shell name) and routes plain lines to that channel. Kuluu answers '/chatmode: not supported yet' and stays on Say.",
-   "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-1yjl.58"
   },
