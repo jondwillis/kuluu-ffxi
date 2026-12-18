@@ -201,22 +201,20 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle: greeting with the event name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png; 2026-12-18 MacBookPro Kuluu baseline in zone 232, !cs 824 1 1 0 0 0 0 0 92, artifacts/bonanza-6f84-w11/verified_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference names '21st Vana'versary Nomad Mog Bonanza'; Kuluu prints 'for the  here, kupo.' with the name parameter dropped."
+   "reason": "The greeting names the 21st Vana'versary Nomad Mog Bonanza."
   },
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle: winning numbers list (Rank 1 \"001\", Rank 2 (last 2 digits) \"01\", Rank 3 (last 1 digits) \"0\")",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png; 2026-12-18 MacBookPro Kuluu baseline in zone 232, !cs 824 1 1 0 0 0 0 0 92, artifacts/bonanza-6f84-w11/verified_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the raw token 'Rank 1 \"{Num}' and wraps '01\"' onto a second line; the reference prints the zero-padded number 'Rank 1 \"001\"'."
+   "reason": "Ranks 1 to 3 show 001, 01 and 0 on separate rows, including the leading zeros."
   },
   {
    "family": "content",
@@ -871,11 +869,10 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle event 467 greeting prints the race name 'CS Event Race' (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.53",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b2.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'You can purchase your CS Event Race tickets here, kupo.' Kuluu: 'You can purchase your  tickets here, kupo.' (empty name).",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b2.png; Kuluu baseline MacBookPro 2026-12-18, identical event parameters via !cs 467 0 1 0 0 0 0 0 0 in zone 236 on xi-trial, artifacts/bonanza-6f84-w11/race_kuluu.png",
+   "reason": "Both greetings print “You can purchase your CS Event Race tickets here, kupo.”",
    "identity": "november"
   },
   {

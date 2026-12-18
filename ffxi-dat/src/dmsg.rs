@@ -181,6 +181,7 @@ pub(crate) const INLINE_KIND_QUEST_NAME: u8 = 0x81;
 /// ([`crate::menu_text::NAMING_WORD_FILE_ID`]). Message 10699 of zone 230 lists
 /// its 30 rows this way.
 pub(crate) const INLINE_KIND_NAMING_WORD: u8 = 0x86;
+pub(crate) const INLINE_KIND_EVENT_NAME: u8 = 0x87;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
@@ -228,6 +229,7 @@ pub const MARKER_QUEST_NAME: &str = "QuestName";
 /// `{NamingWord:N}`: the chocobo naming word whose table index is in
 /// parameter `N`.
 pub const MARKER_NAMING_WORD: &str = "NamingWord";
+pub const MARKER_EVENT_NAME: &str = "EventName";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -338,7 +340,8 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 26] = [
+const NUM_PARAM_MARKERS: [&str; 27] = [
+    MARKER_EVENT_NAME,
     MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
@@ -1052,7 +1055,10 @@ pub(crate) struct InlineTag {
 
 pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     let mut len = *bytes.get(at + 1)? as usize;
-    if bytes.get(at + 2) == Some(&INLINE_KIND_NAMING_WORD) {
+    if matches!(
+        bytes.get(at + 2).copied(),
+        Some(INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME)
+    ) {
         len += INLINE_TAG_HEADER_LEN;
     }
     if len < INLINE_TAG_MIN_LEN || at + len > bytes.len() {
@@ -1078,6 +1084,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_TITLE => Some(MARKER_TITLE),
         INLINE_KIND_NAMING_WORD => Some(MARKER_NAMING_WORD),
+        INLINE_KIND_EVENT_NAME => Some(MARKER_EVENT_NAME),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
@@ -1094,21 +1101,23 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
     // Row 2 of the naming list is `82 82 80 80`: the operand byte equals the
     // reference marker, so the window scan above reads a second reference
     // there. The operand is one `82 n0 n1 n2` group.
-    let naming_param = match (bytes[at + 2], data) {
-        (INLINE_KIND_NAMING_WORD, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => Some(
-            u8::try_from(
-                u32::from(n0 & !INLINE_TAG_PARAM_BASE)
-                    | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
+    let word_param = match (bytes[at + 2], data) {
+        (INLINE_KIND_NAMING_WORD | INLINE_KIND_EVENT_NAME, &[INLINE_TAG_PARAM_REF, n0, n1, _]) => {
+            Some(
+                u8::try_from(
+                    u32::from(n0 & !INLINE_TAG_PARAM_BASE)
+                        | u32::from(n1 & !INLINE_TAG_PARAM_BASE) << 7,
+                )
+                .unwrap_or(u8::MAX),
             )
-            .unwrap_or(u8::MAX),
-        ),
+        }
         _ => None,
     };
     Some(InlineTag {
         marker,
         kind: bytes[at + 2],
-        param: naming_param.or(last).or(first).unwrap_or(0),
-        count_param: if naming_param.is_some() {
+        param: word_param.or(last).or(first).unwrap_or(0),
+        count_param: if word_param.is_some() {
             None
         } else {
             last.and(first)

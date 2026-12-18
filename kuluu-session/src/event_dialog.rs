@@ -1667,6 +1667,7 @@ impl DialogSession {
             return None;
         }
         let text = substitute_weather_names(dat.text(index)?, nums, &self.item_wording);
+        let text = substitute_event_names(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
     }
@@ -2815,6 +2816,7 @@ fn frame_to_dialog(
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
+        let text = substitute_event_names(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
@@ -3111,6 +3113,7 @@ pub struct ItemWording {
     weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
     key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    event_names: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
@@ -3141,6 +3144,7 @@ impl ItemWording {
             weather: std::sync::OnceLock::new(),
             key_items: std::sync::OnceLock::new(),
             titles: std::sync::OnceLock::new(),
+            event_names: std::sync::OnceLock::new(),
             naming_words: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
@@ -3523,6 +3527,20 @@ pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording
 pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
         wording.title_name(u16::try_from(*params.get(index)?).ok()?)
+    })
+}
+
+fn substitute_event_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_EVENT_NAME, &|index| {
+        let id = params.get(index).and_then(|&n| u16::try_from(n).ok());
+        let name = id.and_then(|id| {
+            let root = wording.root.as_deref()?;
+            wording
+                .event_names
+                .get_or_init(|| ffxi_dat::MenuTextTable::open_from_root(root, 55688))
+                .get(id)
+        });
+        Some(name.unwrap_or_default().to_owned())
     })
 }
 
@@ -7683,6 +7701,39 @@ pub(crate) mod tests {
             substitute_mission_names(line, &[0, 1], &wording),
             "Lost in Translocation. Plus. ."
         );
+    }
+
+    #[test]
+    fn bonanza_greeting_and_winning_digits_use_the_installed_entries() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            return;
+        }
+        let loc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(232))
+            .unwrap();
+        let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+        let dat = ffxi_dat::dmsg::StringDat::parse(&bytes).unwrap();
+        let greeting = dat.text(8105).unwrap();
+        assert!(greeting.contains("{EventName:2} here"), "{greeting:?}");
+        assert_eq!(dat.param_slots(8105), Some(4));
+        let wording = ItemWording::new(Some(Arc::new(root)));
+        assert!(substitute_event_names(greeting, &[0, 0, 92], &wording)
+            .contains("21st Vana'versary Nomad Mog Bonanza here"));
+        let (_, rows) = dat.menu(8108).unwrap();
+        let mut params = [0; 17];
+        params[1] = 2;
+        params[2] = 1;
+        params[9] = 1;
+        params[13] = 1;
+        for (row, digits) in rows[..3].iter().zip(["“001”", "“01”", "“0”"]) {
+            assert!(
+                substitute_nums(row.clone(), &params).contains(digits),
+                "{row}"
+            );
+        }
     }
 
     /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the
