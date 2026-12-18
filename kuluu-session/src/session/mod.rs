@@ -1664,6 +1664,9 @@ fn datagram_header_id(next_sub_sync: u16) -> u16 {
 struct CastInFlight {
     lock_until: std::time::Instant,
     bar: Option<CastBar>,
+    /// The server sent MagicFinish while the gauge still ran. A move after
+    /// it ends the bar as complete, not as an interruption.
+    server_finished: bool,
 }
 
 /// Armed at send but not started: the bar waits for the server's own
@@ -1730,7 +1733,9 @@ fn apply_self_battle2_to_cast(
                 ffxi_vocab::magic::CATEGORY_MAGIC_FINISH => {
                     // The reference gauge outlasts the server's cast: keep the
                     // gate and bar until the keepalive tick ends them.
-                    if !(started && now < c.lock_until) {
+                    if started && now < c.lock_until {
+                        c.server_finished = true;
+                    } else {
                         end(false);
                         clear = true;
                     }
@@ -1742,6 +1747,23 @@ fn apply_self_battle2_to_cast(
     if clear {
         *cast_in_flight = None;
     }
+}
+
+/// Ends a spell's bar when the player moves. A cast the server already
+/// finished ends as complete; any other started cast ends as interrupted.
+fn end_cast_on_move(cast_in_flight: &mut Option<CastInFlight>, event_tx: &EventSender) {
+    let Some(c) = cast_in_flight.as_ref() else {
+        return;
+    };
+    let Some(bar) = &c.bar else {
+        return;
+    };
+    if bar.started_at.is_some() {
+        let _ = event_tx.send(AgentEvent::SelfCastEnded {
+            interrupted: !c.server_finished,
+        });
+    }
+    *cast_in_flight = None;
 }
 
 /// Releases an armed, not yet started cast when the server refuses it.

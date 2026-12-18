@@ -2097,6 +2097,7 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
             record_ms: total_ms,
             started_at: None,
         }),
+        server_finished: false,
     })
 }
 
@@ -2277,6 +2278,40 @@ fn self_cast_bar_ends_on_magic_finish() {
     assert!(cast.is_none());
 }
 
+/// A move after the server's MagicFinish ends the running gauge as complete;
+/// a move before it ends the gauge as an interruption.
+#[test]
+fn a_move_after_magic_finish_ends_the_bar_as_complete() {
+    const CAWH: u32 = 0x68776163;
+
+    for finished in [false, true] {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let mut cast = armed_cast(1000);
+        apply_self_battle2_to_cast(
+            0xCAFE,
+            &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CAWH),
+            &mut cast,
+            &tx,
+        );
+        let _started = rx.try_recv().expect("start");
+        if finished {
+            apply_self_battle2_to_cast(
+                0xCAFE,
+                &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH, 0),
+                &mut cast,
+                &tx,
+            );
+            assert!(rx.try_recv().is_err() && cast.is_some());
+        }
+        end_cast_on_move(&mut cast, &tx);
+        match rx.try_recv().expect("the move ends the bar") {
+            AgentEvent::SelfCastEnded { interrupted } => assert_eq!(interrupted, !finished),
+            other => panic!("expected SelfCastEnded, got {other:?}"),
+        }
+        assert!(cast.is_none());
+    }
+}
+
 #[test]
 fn self_cast_bar_ignores_unknown_start_routines() {
     for argument in [
@@ -2396,6 +2431,7 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
         let mut cast = armed.then_some(CastInFlight {
             lock_until: lock,
             bar: None,
+            server_finished: false,
         });
         for (category, argument) in [
             (8, u32::from_le_bytes(*b"cabk")),
