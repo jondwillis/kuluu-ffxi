@@ -648,6 +648,19 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
         time.sleep(poll)
 
 
+def adopt(pid, kind, environment=os.environ):
+    """Move this launcher's admission record to `pid`, the client it started as a child.
+
+    `admit` records the launcher's own pid, which is right only when the launcher execs the client.
+    Without this step a child client has no record, and `lease.py reap` cannot tie it to its actor.
+    """
+    directory = registry_directory()
+    with locked(directory):
+        (directory / f"{os.getpid()}.json").unlink(missing_ok=True)
+        record = {"pid": pid, "kind": kind, "at": time.time(), "actor": environment.get("BEADS_ACTOR", "")}
+        (directory / f"{pid}.json").write_text(json.dumps(record))
+
+
 def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ, niced=True):
     """Wait until a compilation may start (see `build_refusal`). Return (state, admitted).
 

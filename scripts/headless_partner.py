@@ -131,7 +131,7 @@ def stop(socket_path):
 
 def launch(args):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from host_capacity import admit
+    from host_capacity import admit, adopt
     command = build_command(args.executable.resolve(), args.server_ports.split(','), args.socket, args.character)
     env = build_env(os.environ, args.credentials, args.game or default_game(), args.certificate)
     if Path(args.socket).exists():
@@ -140,6 +140,7 @@ def launch(args):
     log = open(args.log or f'{args.socket}.log', 'ab')
     process = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True, cwd=ROOT)
     pid_file(args.socket).write_text(str(process.pid))
+    adopt(process.pid, 'kuluu')
     deadline = time.monotonic() + args.wait
     while time.monotonic() < deadline:
         if process.poll() is not None:
