@@ -154,14 +154,38 @@ impl MogLayoutCursor {
         })
     }
 
+    /// The facing the placement keeps: Rearrange's stored rotation, else 0.
+    pub fn rotation(&self) -> i8 {
+        self.edit
+            .and_then(|edit| edit.from)
+            .map_or(0, |cell| cell.rotation)
+    }
+
     /// The cell Enter places at, or `None` while the cursor is blocked.
     pub fn target(&self) -> Option<LayoutCell> {
         let footprint = self.footprint?;
         (!blocked(footprint, &self.others)).then_some(LayoutCell {
             column: footprint.column,
             row: footprint.row,
-            rotation: 0,
+            rotation: self.rotation(),
         })
+    }
+}
+
+/// The footprint of `record` with its south-west cell at `column` and `row`,
+/// after `rotation` quarter turns.
+fn footprint_at(
+    record: ffxi_dat::furnishing::FurnishingRecord,
+    column: i8,
+    row: i8,
+    rotation: i8,
+) -> Footprint {
+    let (width, depth) = record.rotated_footprint(rotation);
+    Footprint {
+        column,
+        row,
+        width: width as i8,
+        depth: depth as i8,
     }
 }
 
@@ -223,23 +247,24 @@ fn sync_layout_cursor(
     let Some(record) = table.record(edit.item) else {
         return;
     };
-    let (width, depth) = (record.width as i8, record.depth as i8);
+    let rotation = edit.from.map_or(0, |cell| cell.rotation);
+    let size = footprint_at(record, 0, 0, rotation);
     let (column, row) = edit
         .from
         .map(|cell| (cell.column, cell.row))
-        .unwrap_or_else(|| start_cell(width, depth));
+        .unwrap_or_else(|| start_cell(size.width, size.depth));
     let others = shown_placements(snapshot)
         .filter(|placed| (placed.container, placed.slot) != (edit.container, edit.slot))
         .filter_map(|placed| {
             let record = table
                 .record(placed.item)
                 .filter(|record| !record.is_wall())?;
-            Some(Footprint {
-                column: placed.column,
-                row: placed.row,
-                width: record.width as i8,
-                depth: record.depth as i8,
-            })
+            Some(footprint_at(
+                record,
+                placed.column,
+                placed.row,
+                placed.rotation,
+            ))
         })
         .collect();
     *cursor = MogLayoutCursor {
@@ -247,8 +272,7 @@ fn sync_layout_cursor(
         footprint: Some(Footprint {
             column,
             row,
-            width,
-            depth,
+            ..size
         }),
         others,
         floor: current_floor(snapshot),
@@ -563,7 +587,7 @@ fn show_layout_preview(
                 column: footprint.column,
                 level: 0,
                 row: footprint.row,
-                rotation: 0,
+                rotation: cursor.rotation(),
             });
     let mut shown = false;
     for (entity, preview, _, _) in &previews {
@@ -702,6 +726,43 @@ mod tests {
                 rotation: 0
             })
         );
+    }
+
+    #[test]
+    fn an_odd_rotation_swaps_the_footprint_edges() {
+        let bed = ffxi_dat::furnishing::FurnishingRecord {
+            flags: 0,
+            item: 0,
+            width: 4,
+            depth: 6,
+            height: 0,
+        };
+        assert_eq!(footprint_at(bed, 8, 9, 0), BED);
+        let turned = footprint_at(bed, 8, 9, 1);
+        assert_eq!((turned.width, turned.depth), (6, 4));
+        let twice = footprint_at(bed, 8, 9, 2);
+        assert_eq!((twice.width, twice.depth), (4, 6));
+    }
+
+    #[test]
+    fn rearrange_keeps_the_stored_rotation() {
+        let from = LayoutCell {
+            column: 0,
+            row: 9,
+            rotation: 3,
+        };
+        let cursor = MogLayoutCursor {
+            edit: Some(LayoutEdit {
+                container: 0,
+                slot: 1,
+                item: 2,
+                from: Some(from),
+            }),
+            footprint: Some(step(BED, -8, 0)),
+            ..Default::default()
+        };
+        assert_eq!(cursor.rotation(), 3);
+        assert_eq!(cursor.target(), Some(from));
     }
 
     #[test]
