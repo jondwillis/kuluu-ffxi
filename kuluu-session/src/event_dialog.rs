@@ -2828,7 +2828,7 @@ fn frame_to_dialog(
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
-    let item_rows = tagged_item_rows(item_rows, &choices, &params);
+    let choice_item_tags = tagged_item_rows(&choices, &params);
     let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
         .into_iter()
         .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
@@ -2882,18 +2882,16 @@ fn frame_to_dialog(
             })
             .collect(),
         item_rows,
+        choice_item_tags,
         choice_colors,
     }
 }
 
-/// The item each row names. A row the frame left open takes the first item
-/// tag in its label, with the id read from the frame parameters. The query
-/// window colours that item's name in the row.
-fn tagged_item_rows(
-    mut rows: Vec<Option<u16>>,
-    choices: &[String],
-    params: &[i32],
-) -> Vec<Option<u16>> {
+/// The item each choice row names through an item tag. A row's first item tag
+/// gives its item id, read from the frame parameters. The query window draws
+/// that item's name in the item colour; the tag does not make the row an
+/// item-aware query, so no item card opens for it.
+fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
     let tag_item = |choice: &str| {
         [MARKER_ITEM, MARKER_ITEM_LOG]
             .into_iter()
@@ -2911,19 +2909,7 @@ fn tagged_item_rows(
             .min_by_key(|&(at, _)| at)
             .map(|(_, id)| id)
     };
-    for (index, choice) in choices.iter().enumerate() {
-        if rows.get(index).copied().flatten().is_some() {
-            continue;
-        }
-        let Some(id) = tag_item(choice) else {
-            continue;
-        };
-        if rows.len() <= index {
-            rows.resize(index + 1, None);
-        }
-        rows[index] = Some(id);
-    }
-    rows
+    choices.iter().map(|choice| tag_item(choice)).collect()
 }
 
 /// The logged-in character that dialog text names and addresses.
@@ -7287,10 +7273,50 @@ pub(crate) mod tests {
             format!("Reward item: {log}."),
             format!("Empty item: {{{MARKER_ITEM}:2}}."),
         ];
-        let rows = tagged_item_rows(vec![None, None], &choices, &[19333, 19334, 0]);
-        assert_eq!(rows, vec![Some(19334), None, Some(19333)]);
-        let kept = tagged_item_rows(vec![Some(7)], &choices, &[19333, 19334, 0]);
-        assert_eq!(kept[0], Some(7), "a frame row is not replaced");
+        let rows = tagged_item_rows(&choices, &[19333, 19334, 0]);
+        assert_eq!(rows, vec![Some(19334), None, Some(19333), None]);
+    }
+
+    /// A tagged row's item stays out of `item_rows`, which opens the item
+    /// card only for an item-aware query.
+    #[test]
+    fn item_tag_rows_leave_item_rows_empty() {
+        let active = ActiveEvent {
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 9,
+            agent_event_id: (0x0102u32 << 16) | 9,
+            npc_name: Some("Magian Moogle".to_string()),
+        };
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: Some(4),
+            text: "~Trial 3~".to_string(),
+            choices: vec![
+                format!("Required item: {{{MARKER_ITEM}:1}}."),
+                "View details.".to_string(),
+                format!("Reward item: {{{MARKER_ITEM}:0}}."),
+            ],
+            params: vec![19333, 19334],
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: vec![0, 1, 2],
+            map_rows: Vec::new(),
+            item_rows: Vec::new(),
+            query_serial: 1,
+            string_slots: Default::default(),
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            true,
+        );
+        assert!(dialog.item_rows.is_empty(), "no item-aware query");
+        assert_eq!(
+            dialog.choice_item_tags,
+            vec![Some(19334), None, Some(19333)]
+        );
     }
 
     /// The live frame shape of the naming word list: the header holds only

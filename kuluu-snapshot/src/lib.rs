@@ -234,7 +234,8 @@ pub use self_chat::*;
 // v140: ActorRelation::Npc - the NPC relation class of a battle line.
 // v141: SceneSnapshot.objective - the s2c 0x075 countdown, progress rows, help ids and fence.
 // v142: ViewerEvent::FollowUpSwings - the swings of a basic attack's 0x028 after the first.
-pub const PROTOCOL_VERSION: u32 = 142;
+// v143: DialogState.choice_item_tags - the item each tagged choice row names for its item colour.
+pub const PROTOCOL_VERSION: u32 = 143;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3458,6 +3459,11 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// For each choice row whose label carries an item tag, the item it names;
+    /// `None` for a row without one. The query window draws that item's name
+    /// in the item colour. Empty when no row has an item tag.
+    #[serde(default)]
+    pub choice_item_tags: Vec<Option<u16>>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.
