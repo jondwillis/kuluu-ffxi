@@ -1379,9 +1379,6 @@ fn delivery_menu() -> Menu {
     }
 }
 
-/// Row label for an occupied slot: retail's grid cell (item, count,
-/// counterpart) plus the observed send-state suffixes "(preparing)"/"(sent)"
-/// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
 /// One sendable LOC_INVENTORY stack offered by the item picker.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PickableItem {
@@ -1390,9 +1387,8 @@ pub struct PickableItem {
     pub quantity: u32,
 }
 
-/// The recipient text-entry frame. No choice rows: the session treats an
-/// empty `choices` frame with this prompt as free-text input (retail pops a
-/// name-entry box over the Send panel).
+/// Empty choices with this prompt select free-text input in the session.
+/// Unverified lead. Does the reference overlay name entry on the Send panel?
 fn recipient_entry_frame() -> DialogState {
     DialogState {
         event_id: MOG_MENU_ID,
@@ -1452,6 +1448,8 @@ fn quantity_menu(slot: u8, inventory_slot: u8, item_no: u16, quantity: u32) -> M
     }
 }
 
+/// Unverified lead from a private server. Does the reference show the item,
+/// count and counterpart with "(preparing)" or "(sent)" on outgoing mail?
 fn delivery_slot_label(box_no: DeliveryBoxNo, item: &DeliveryItem) -> String {
     let name = item_name(item.item_no);
     let who = item.counterpart.as_deref().unwrap_or("?");
@@ -1468,9 +1466,8 @@ fn delivery_slot_label(box_no: DeliveryBoxNo, item: &DeliveryItem) -> String {
     }
 }
 
-/// Per-slot actions: inbox Take / Drop / Return (retail button order; Return
-/// omitted for auction-house mail), outbox Send / Take back for staged items
-/// or Cancel delivery for dispatched ones.
+/// Inbox actions omit Return for auction-house mail. Outbox actions depend on dispatch state.
+/// Unverified lead. Does the reference order inbox actions as Take, Drop, Return?
 fn delivery_slot_menu(box_no: DeliveryBoxNo, slot: u8, item: &DeliveryItem) -> Menu {
     let mut rows: Vec<(String, Action)> = Vec::new();
     match box_no {
@@ -2236,9 +2233,9 @@ mod tests {
             _ => panic!("Home row must be a terminal exit"),
         }
 
-        // Non-city MHs (exit_bit 0) echo bit 0 on the Home exit — retail derives
-        // the bit from the zone (research/XiPackets/world/client/0x005E) and 0 is
-        // MYROOMEXITBIT::Default in the LSB validator.
+        // The LSB server contract assigns zero to MYROOMEXITBIT::Default.
+        // Unverified lead from XiPackets. Does the reference derive the
+        // Home exit bit from the zone?
         let f = s.open_mh_destinations(&room(0, 0), None);
         match pick(&mut s, &f, HOME_ROW) {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (0, 0)),
