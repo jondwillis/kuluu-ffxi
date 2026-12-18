@@ -25,6 +25,9 @@ pub enum Candidates {
     F8,
     /// Every actor, PCs included: Enter with no target.
     Everyone,
+    /// Other players only: `/targetpc`. With two players in view the reference
+    /// picked the nearer one ahead and ignored a candidate behind the player.
+    Players,
 }
 
 /// The player's position and heading byte.
@@ -51,7 +54,11 @@ where
     entities
         .iter()
         .filter(|e| Some(e.id) != viewer.self_id && e.is_cycle_candidate())
-        .filter(|e| candidates == Candidates::Everyone || e.kind != EntityKind::Pc)
+        .filter(|e| match candidates {
+            Candidates::Everyone => true,
+            Candidates::Players => e.kind == EntityKind::Pc,
+            Candidates::NonPlayers | Candidates::F8 => e.kind != EntityKind::Pc,
+        })
         .filter(|e| candidates != Candidates::F8 || !e.is_gathering_point())
         .filter_map(|e| {
             let feet = ffxi_to_bevy(e.pos);
@@ -315,5 +322,31 @@ mod tests {
             nearest_target(&[far], viewer, Candidates::NonPlayers, everywhere),
             None
         );
+    }
+
+    /// Two players in view (kuluu-next-1yjl.10.1): the nearer one ahead wins,
+    /// a nearer one behind the player is skipped, and NPCs never count.
+    #[test]
+    fn players_pick_the_nearest_player_ahead_and_skip_one_behind() {
+        let pc = |id: u32, x: f32| {
+            let mut e = npc(id, x, 0.0, 0.0);
+            e.kind = EntityKind::Pc;
+            e
+        };
+        let viewer = Viewer {
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            self_id: Some(1),
+        };
+        let near_npc = npc(7, 1.0, 0.0, 0.0);
+        let pick =
+            |actors: &[Entity]| nearest_target(actors, viewer, Candidates::Players, everywhere);
+        assert_eq!(pick(&[near_npc.clone(), pc(5, 18.0), pc(6, 4.0)]), Some(6));
+        assert_eq!(pick(&[pc(5, 18.0), pc(6, -4.0)]), Some(5));
+        assert_eq!(pick(&[near_npc, pc(6, -4.0)]), None);
     }
 }
