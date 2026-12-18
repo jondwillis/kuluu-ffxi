@@ -1,0 +1,18 @@
+{
+ "name": "gwinar-green-markers-w52",
+ "specs": [
+  "zone.id=zone_id",
+  "menu_stack.open",
+  "menu_stack.top.title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Port Bastok after Gwinar. /map, Enter, Right. Check green marker roster visually.",
+ "recorded_at": 1797568822,
+ "ref": {
+  "zone.id": 236,
+  "menu_stack.open": true,
+  "menu_stack.top.title": "mapv3"
+ },
+ "ref_missing": []
+}

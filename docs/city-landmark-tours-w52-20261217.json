@@ -1,0 +1,31 @@
+{
+  "bead": "kuluu-next-f6s0.18.52",
+  "host": "MacBookPro",
+  "server": "xi-trial",
+  "game": "30261102_0",
+  "kuluu": "Shadenative, baseline menu, minimal-ui, target/debug/kuluu SHA-256 1c233add7fc6feecc0840016f3381fb9ee62c46600d25afdc3ab056eb64ec346. Main at trial 1ef85cbfa. Existing binary, source commit unconfirmed.",
+  "reference": "Shadecheck, baseline, build/reference-november, launch baseline-54kb2e9s",
+  "frames": "build/implement-6f84-w52, paired _ref.png and _kuluu.png. Both 15 FPS. Compare content only.",
+  "bastok": {
+    "route": "!addkeyitem MAP_OF_THE_BASTOK_AREA then !pos 38.349 8.499 -229.827 236. Talk to Gwinar, choose Mark me up!, advance each line.",
+    "pages": ["Port Bastok bt4-bt9", "Bastok Markets bt12-bt13", "Bastok Mines bt16-bt17", "Metalworks b20"],
+    "result": "Both show these pages in order. The list fills during narration. Both return to the world at b24. Long names differ as tracked by rvly.41.",
+    "golden": "gwinar-map-tour-w52 at b20, immigration ministers line"
+  },
+  "windurst": {
+    "route": "!addkeyitem MAP_OF_THE_WINDURST_AREA then !pos 169.855 -0.295 -1 238. Talk to Zelala, choose Mark me up!, advance each line.",
+    "pages": ["Windurst Waters wt4-wt6", "Windurst Walls wt8-wt13", "Windurst Woods wt15-wt17", "Port Windurst wt19-wt21"],
+    "result": "Both show the four pages in order. Heavens Tower names accumulate in Walls. Both return to the world at wt23.",
+    "golden": "zelala-map-tour-w52 after farewell. Compare message text because the Kuluu chat query omits the speaker prefix."
+  },
+  "reopen": {
+    "route": "/map then Enter on Markers. Press Right once in Port Bastok.",
+    "waters": "m0 and m1 show Pursuivant only in Kuluu. Both red lists have ten empty slots.",
+    "port": "m2 shows ItemDepository, Weather Report and Pursuivant only in Kuluu. Both red lists have ten empty slots.",
+    "right": "m3 shows seven green names in the reference list. Kuluu switches to green empty slots. Both maps show the three nearby names.",
+    "golden": "gwinar-green-markers-w52 exits 6. The top title is mapv3 versus Map. Neither query reports slot contents, so compare m3 visually."
+  },
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "cleanup": "Both clients exited. Character positions and key items matched the snapshots after restoration. Restored the reference marker file set.",
+  "scope": "The Rumoie checks cover relog and manual edits separately. This run tested other cities without relog."
+}
