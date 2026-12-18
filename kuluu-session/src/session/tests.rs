@@ -11724,6 +11724,26 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
 }
 
 #[test]
+fn articleless_pets_are_the_wyvern_and_the_scraped_avatars_less_the_exclusions() {
+    const ARTICLELESS_AVATARS_PINNED_COUNT: usize = 13;
+    let avatars: Vec<&str> = ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES
+        .iter()
+        .map(|&(_, name)| name)
+        .filter(|name| pet_name_is_articleless(name))
+        .collect();
+    assert_eq!(
+        avatars.len(),
+        ARTICLELESS_AVATARS_PINNED_COUNT,
+        "{avatars:?}"
+    );
+    assert!(pet_name_is_articleless(WYVERN_PET_NAME));
+    for name in ARTICLED_AVATAR_NAMES {
+        assert!(ffxi_vocab::spell_names::is_avatar_summon(name), "{name}");
+        assert!(!pet_name_is_articleless(name), "{name}");
+    }
+}
+
+#[test]
 fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
     let mut kinds = std::collections::HashMap::new();
     for id in [1, 2, 3] {

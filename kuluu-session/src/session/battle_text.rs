@@ -1790,26 +1790,23 @@ pub(super) fn is_pc(
         .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
 }
 
-/// Kuluu omits the article for these summoned pets. Spawn data does not
-/// distinguish them from jug pets, so the formatter checks names.
+/// The wyvern is a pet that no summoning spell names, so the spell scrape cannot supply it.
+pub(super) const WYVERN_PET_NAME: &str = "Wyvern";
+
+/// Avatar summons from the spell scrape that keep the article. Kuluu had no article exception
+/// for them, and no battle line of them has been compared with the reference.
+pub(super) const ARTICLED_AVATAR_NAMES: &[&str] = &["Atomos"];
+
+/// Kuluu omits the article for the wyvern and for the avatar summons that
+/// `ffxi_vocab::spell_names::SUMMONING_AVATAR_NAMES` scrapes from vendor/server/sql/spell_list.sql.
+/// Spawn data does not distinguish them from jug pets, so the formatter checks names.
 /// Unverified lead: "The HareFamiliar readies ..." suggests jug pets keep
 /// the article. The reference client's full set of exceptions remains unknown.
-pub(super) const ARTICLELESS_PET_NAMES: &[&str] = &[
-    "Wyvern",
-    "Carbuncle",
-    "Ifrit",
-    "Shiva",
-    "Garuda",
-    "Titan",
-    "Ramuh",
-    "Leviathan",
-    "Fenrir",
-    "Diabolos",
-    "Siren",
-    "Cait Sith",
-    "Alexander",
-    "Odin",
-];
+pub(super) fn pet_name_is_articleless(name: &str) -> bool {
+    name == WYVERN_PET_NAME
+        || (ffxi_vocab::spell_names::is_avatar_summon(name)
+            && !ARTICLED_AVATAR_NAMES.contains(&name))
+}
 
 pub(super) fn battle_name_is_articleless(
     id: u32,
@@ -1819,8 +1816,7 @@ pub(super) fn battle_name_is_articleless(
     kind_cache.get(&id).is_some_and(|cached| {
         cached.kind == crate::state::EntityKind::Pc
             || cached.trust
-            || (cached.kind == crate::state::EntityKind::Pet
-                && ARTICLELESS_PET_NAMES.contains(&name))
+            || (cached.kind == crate::state::EntityKind::Pet && pet_name_is_articleless(name))
     })
 }
 

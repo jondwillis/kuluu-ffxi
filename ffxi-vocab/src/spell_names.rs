@@ -1,10 +1,18 @@
 include!(concat!(env!("OUT_DIR"), "/spell_names_table.rs"));
+include!(concat!(env!("OUT_DIR"), "/summoning_avatar_names_table.rs"));
 
 pub fn lookup(id: u16) -> Option<&'static str> {
     SPELL_NAMES
         .binary_search_by_key(&id, |&(k, _)| k)
         .ok()
         .map(|i| SPELL_NAMES[i].1)
+}
+
+/// Whether `name` is the name of an avatar summoning spell.
+pub fn is_avatar_summon(name: &str) -> bool {
+    SUMMONING_AVATAR_NAMES
+        .iter()
+        .any(|&(_, avatar)| avatar == name)
 }
 
 pub fn id_for(name: &str) -> Option<u16> {
@@ -23,6 +31,16 @@ mod tests {
         assert_eq!(lookup(1), Some("Cure"));
 
         assert_eq!(lookup(144), Some("Fire"));
+    }
+
+    #[test]
+    fn avatar_summons_are_spells_with_the_same_name() {
+        assert!(!SUMMONING_AVATAR_NAMES.is_empty());
+        for &(id, name) in SUMMONING_AVATAR_NAMES {
+            assert_eq!(lookup(id), Some(name));
+            assert!(is_avatar_summon(name));
+        }
+        assert!(!is_avatar_summon(lookup(1).unwrap()));
     }
 
     #[test]
