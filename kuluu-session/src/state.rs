@@ -760,7 +760,7 @@ pub struct SessionState {
     pub unity_info: kuluu_snapshot::UnityInfoValues,
     #[serde(default)]
     pub progression: kuluu_snapshot::ProgressionValues,
-    /// The map marker registration masks; cleared on disconnect.
+    /// The map marker registration masks; cleared on zone change and disconnect.
     #[serde(default)]
     pub map_marker_masks: Option<kuluu_snapshot::MapMarkerMasks>,
     #[serde(default)]

@@ -173,6 +173,8 @@ impl SessionState {
                 self.conquest_world = None;
                 self.conquest_points = None;
                 self.clear_roe();
+                // The reference asks for the masks again on each map change.
+                self.map_marker_masks = None;
                 self.cs_mount_armed = false;
                 self.event_status_released = false;
                 self.clear_zone_scoped_interactions();

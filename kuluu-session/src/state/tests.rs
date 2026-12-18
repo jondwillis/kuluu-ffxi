@@ -7603,3 +7603,24 @@ fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character()
         [String::new(), String::new(), String::new()]
     );
 }
+
+/// A zone change drops the map marker masks, so the next preview asks again.
+#[test]
+fn zone_change_clears_the_map_marker_masks() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::MapMarkerMasksReceived {
+        words: [1; ffxi_proto::map_marker_masks::MASK_WORDS],
+    }));
+    assert!(s.map_marker_masks.is_some());
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.map_marker_masks, None);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).map_marker_masks,
+        None
+    );
+}
