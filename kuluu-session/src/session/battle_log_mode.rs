@@ -55,9 +55,13 @@ pub(crate) struct PartyRoster {
 }
 
 impl PartyRoster {
-    /// Replaces the roster with the members of a new party table.
-    pub(crate) fn replace(&mut self, ids: impl IntoIterator<Item = u32>) {
-        self.members = ids.into_iter().map(|id| (id, None)).collect();
+    /// Replaces the roster with the `(unique_no, party_no)` pairs of a new
+    /// party table. The entry for `self_id` sets the player's own party.
+    pub(crate) fn replace(&mut self, members: impl IntoIterator<Item = (u32, u8)>, self_id: u32) {
+        self.clear();
+        for (id, party_no) in members {
+            self.set_party(id, party_no, id == self_id);
+        }
     }
 
     /// Adds a member whose party number is not known.
@@ -871,7 +875,7 @@ mod tests {
     #[test]
     fn a_party_members_lines_take_the_observer_modes() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_HIT, ALLY, MOB), Some(25));
@@ -889,7 +893,7 @@ mod tests {
     #[test]
     fn a_monster_area_skill_takes_the_hit_mode_of_each_target() {
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ME), Some(28));
@@ -970,7 +974,7 @@ mod tests {
     fn starts_casting_and_ability_use_lines_take_modes_52_and_65() {
         const STRANGER: u32 = 21;
         let mut party = PartyRoster::default();
-        party.replace([ME, ALLY]);
+        party.replace([(ME, 0), (ALLY, 0)], ME);
         let mode =
             |message, caster, kind| battle_log_mode(message, caster, MOB, ME, &party, Some(kind));
         assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(52));
@@ -1192,6 +1196,29 @@ mod tests {
             caster: Some(caster),
             target: Some(target),
         }
+    }
+
+    /// A 0x0C8 party table carries each member's party number, so an
+    /// alliance member of another party is an ally and not a party member.
+    #[test]
+    fn a_party_table_tells_alliance_members_from_party_members() {
+        const UNPLACED: u32 = 23;
+        let mut party = PartyRoster::default();
+        party.replace(
+            [
+                (ME, 1),
+                (ALLY, 1),
+                (FRIEND, 0),
+                (UNPLACED, ffxi_proto::decode::NO_PARTY),
+            ],
+            ME,
+        );
+        assert!(party.contains(ALLY));
+        assert!(!party.contains(FRIEND));
+        assert!(party.is_ally(FRIEND));
+        assert!(party.contains(UNPLACED), "an unknown party number counts as party");
+        party.replace([(ALLY, 2), (FRIEND, 0)], ME);
+        assert!(party.contains(FRIEND), "no own entry leaves no party to compare");
     }
 
     #[test]
