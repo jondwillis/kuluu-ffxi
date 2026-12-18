@@ -2419,6 +2419,82 @@ fn bazaar_rows_merge_by_slot_and_sold_out_rows_leave() {
 }
 
 #[test]
+fn bazaar_other_buyer_sale_prints_the_reference_line_and_mode() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut s = SessionState::default();
+    s.item_wording = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarItemReceived {
+        index: 9,
+        item_no: 4096,
+        quantity: 2,
+        price: 100,
+        tax_rate: 500,
+    });
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Wavebuyer".into(),
+        index: 9,
+        quantity: 1,
+    });
+    let line = s.chat.last().expect("sale line");
+    assert_eq!(line.text, "Wavebuyer bought a fire crystal.");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(138)
+        }
+    );
+
+    s.apply_event(&AgentEvent::BazaarSoldToOther {
+        buyer: "Wavebuyer".into(),
+        index: 4,
+        quantity: 1,
+    });
+    assert_eq!(
+        s.chat.last().expect("empty-slot line").text,
+        "Wavebuyer bought ."
+    );
+}
+
+#[test]
+fn bazaar_server_close_prints_closed_midway_and_own_exit_prints_nothing() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    let before = s.chat.len();
+    s.apply_event(&AgentEvent::BazaarClosed { server: false });
+    assert_eq!(s.chat.len(), before, "our own exit prints no line");
+
+    s.apply_event(&AgentEvent::BazaarOpened {
+        seller_id: 0xCAFE,
+        seller_index: 0x123,
+        seller_name: "Bazaark".into(),
+    });
+    s.apply_event(&AgentEvent::BazaarClosed { server: true });
+    let line = s.chat.last().expect("closed-midway line");
+    assert_eq!(
+        line.text,
+        "Bazaark's bazaar was closed midway through your transaction."
+    );
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+    assert!(s.bazaar.is_none());
+}
+
+#[test]
 fn bazaar_view_drops_on_close_and_on_zone_change() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::BazaarOpened {
@@ -2426,7 +2502,7 @@ fn bazaar_view_drops_on_close_and_on_zone_change() {
         seller_index: 0x123,
         seller_name: "Aliya".into(),
     });
-    assert!(s.apply_event(&AgentEvent::BazaarClosed));
+    assert!(s.apply_event(&AgentEvent::BazaarClosed { server: false }));
     assert!(s.bazaar.is_none());
 
     s.apply_event(&AgentEvent::BazaarOpened {

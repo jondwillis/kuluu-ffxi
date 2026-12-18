@@ -3130,6 +3130,22 @@ pub struct ItemWording {
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
 }
 
+impl std::fmt::Debug for ItemWording {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ItemWording")
+            .field("root", &self.root.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Clone for ItemWording {
+    /// A clone re-reads the install tables on first use instead of copying
+    /// the `OnceLock` caches, whose table types are not all `Clone`.
+    fn clone(&self) -> Self {
+        Self::new(self.root.clone())
+    }
+}
+
 impl ItemWording {
     pub fn new(root: Option<Arc<DatRoot>>) -> Self {
         Self {
@@ -3368,7 +3384,8 @@ impl ItemWording {
             .name(zone_id)
     }
 
-    fn article(&self, item_id: u16) -> Option<&'static str> {
+    /// The install's indefinite article for an item's singular log name.
+    pub fn item_log_article(&self, item_id: u16) -> Option<&'static str> {
         Some(self.table()?.log_article(item_id)?.word())
     }
 }
@@ -3451,7 +3468,7 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             .parse::<usize>()
             .ok()
             .and_then(|i| u16::try_from(*params.get(i)?).ok())
-            .and_then(|id| Some((items.article(id)?, items.log_name(id)?)));
+            .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
             // A capitalise flag before the slot applies to the article

@@ -756,7 +756,28 @@ impl SessionState {
                 }
                 view.items != before
             }
-            AgentEvent::BazaarClosed => {
+            AgentEvent::BazaarClosed { server } => {
+                // Reference (paired survey-8409-e case B and survey-131d-w352):
+                // a server close while the buyer browses prints the
+                // closed-midway line in mode 121. Our own exit prints nothing.
+                if *server {
+                    if let Some(view) = self.bazaar.as_ref() {
+                        let seller = view.seller_name.clone();
+                        self.push_chat(ChatLine {
+                            spans: Vec::new(),
+                            channel: ChatChannel::GameMessage {
+                                log_mode: Some(121),
+                            },
+                            sender: "<bazaar>".into(),
+                            text: format!(
+                                "{seller}'s bazaar was closed midway through your transaction."
+                            ),
+                            server_ts: 0,
+                            relation: None,
+                            result: None,
+                        });
+                    }
+                }
                 let changed = self.bazaar.is_some();
                 self.bazaar = None;
                 changed
@@ -781,19 +802,36 @@ impl SessionState {
             AgentEvent::BazaarSoldToOther {
                 buyer,
                 index,
-                quantity,
+                quantity: _,
             } => {
-                let item = self
+                // Reference system message 93 (paired w350, golden
+                // bazaar-other-buyer-0x109-w350): the article and lowercase
+                // log name come from the item DAT, and the line prints no
+                // quantity. An empty seller slot prints 'X bought .'.
+                let item_no = self
                     .bazaar
                     .as_ref()
                     .and_then(|v| v.items.iter().find(|it| it.index == *index))
-                    .and_then(|it| ffxi_vocab::item_names::lookup(it.item_no))
-                    .unwrap_or("an item");
+                    .map(|it| it.item_no);
+                let name = item_no.and_then(|id| {
+                    self.item_wording
+                        .item_log_name(id)
+                        .or_else(|| ffxi_vocab::item_names::lookup(id).map(str::to_string))
+                });
+                let text = match (item_no, name) {
+                    (Some(id), Some(name)) => {
+                        let article = self.item_wording.item_log_article(id).unwrap_or("a");
+                        format!("{buyer} bought {article} {name}.")
+                    }
+                    _ => format!("{buyer} bought ."),
+                };
                 self.push_chat(ChatLine {
                     spans: Vec::new(),
-                    channel: ChatChannel::System,
+                    channel: ChatChannel::GameMessage {
+                        log_mode: Some(138),
+                    },
                     sender: "<bazaar>".into(),
-                    text: format!("{buyer} purchased {quantity}x {item}."),
+                    text,
                     server_ts: 0,
                     relation: None,
                     result: None,
