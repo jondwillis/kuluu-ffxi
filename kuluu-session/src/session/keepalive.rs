@@ -200,12 +200,11 @@ impl<'a> Keepalive<'a> {
 
         let reconnect_via_zoneline: Option<u32> = None;
         let terminal_disconnect = false;
-        // The kind of the last 0x0E7 REQLOGOUT the client sent: retail's /shutdown
-        // must return to the login/server-select screen while /logout returns to the
-        // character list, so the terminal 0x00B LOGOUT reason carries which one was
-        // requested (issue #156). A server-initiated logout (no client request) keeps
-        // the logout flavor.
-        // vendor/server/src/map/packets/c2s/0x0e7_reqlogout.cpp
+        // The terminal 0x00B disconnect reason uses the last 0x0E7 request
+        // to distinguish /shutdown from /logout. Default to logout when
+        // the server disconnects us without a request.
+        // Unverified lead (#156). Does the reference return to server
+        // selection on /shutdown and character selection on /logout?
         let last_reqlogout_shutdown = false;
 
         let pending_maprect: Option<(std::time::Instant, u32)> = None;
@@ -794,7 +793,7 @@ impl<'a> Keepalive<'a> {
 
         if let Some((sent_at, line_id)) = self.pending_maprect {
             if sent_at.elapsed() > std::time::Duration::from_secs(3) {
-                // Diagnostic only: retail prints no chat line here.
+                // Unverified lead. Does the reference omit chat on a map crossing timeout?
                 tracing::warn!(
                     line_id,
                     elapsed_ms = sent_at.elapsed().as_millis() as u64,
@@ -1223,10 +1222,10 @@ impl<'a> Keepalive<'a> {
                         tracing::info!("keepalive send recovered");
                     }
                 }
-                // A failed keepalive send (link down) must NOT tear the session
-                // down: retail holds the connection and decays the network-health
-                // % while no packets flow, disconnecting only at the silence
-                // timeout below. Hold and let last_recv age drive the decay.
+                // A send failure can be transient. Leave disconnect timing
+                // to the silence timeout measured from last_recv.
+                // Unverified lead. Does reference network health decay
+                // throughout the same interval after a send failure?
                 Err(e) => {
                     if !self.keepalive_send_failing {
                         self.keepalive_send_failing = true;
