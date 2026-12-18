@@ -408,6 +408,9 @@ enum PendingActionDispatch {
         /// Whether each Motion stage fits one loop of its clip into the stage duration
         /// ([`ActiveScheduler::fitting_motion_loops`]). True for emotes.
         fit_motion: bool,
+        /// The key the end report names when it is not `routine`
+        /// ([`ActiveScheduler::cutscene_motion_key`]).
+        motion_key: Option<[u8; 4]>,
     },
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
     /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
@@ -473,6 +476,7 @@ impl ActionDatCache {
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
                 fit_motion: false,
+                motion_key: None,
             },
         );
     }
@@ -653,6 +657,7 @@ fn apply_routine_dispatch(
     actor_entity: Entity,
     target_entity: Option<Entity>,
     cutscene_actor: Option<kuluu_snapshot::CutsceneActor>,
+    motion_key: [u8; 4],
     q_scheds: &mut Query<&mut ActiveSchedulers>,
     pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
     commands: &mut Commands,
@@ -663,6 +668,7 @@ fn apply_routine_dispatch(
         return false;
     };
     active.cutscene_motion_actor = cutscene_actor;
+    active.cutscene_motion_key = Some(motion_key);
     queue_routine_on_actor(
         parsed,
         active,
@@ -1336,6 +1342,7 @@ pub fn poll_action_dat_tasks(
                 duration,
                 cutscene_actor,
                 fit_motion,
+                motion_key,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
@@ -1344,7 +1351,7 @@ pub fn poll_action_dat_tasks(
                     if let Some(actor) = cutscene_actor {
                         motion_done.write(CutsceneMotionDone {
                             actor,
-                            key: routine,
+                            key: motion_key.unwrap_or(routine),
                         });
                     } else if tracing {
                         info!(
@@ -1370,7 +1377,7 @@ pub fn poll_action_dat_tasks(
                     if let Some(actor) = cutscene_actor {
                         motion_done.write(CutsceneMotionDone {
                             actor,
-                            key: routine,
+                            key: motion_key.unwrap_or(routine),
                         });
                     } else {
                         play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
@@ -1399,6 +1406,7 @@ pub fn poll_action_dat_tasks(
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
+                active.cutscene_motion_key = motion_key;
                 if fit_motion {
                     active = active.fitting_motion_loops();
                 }
@@ -2904,6 +2912,7 @@ pub fn dispatch_cutscene_motion(
                         duration,
                         cutscene_actor: Some(actor),
                         fit_motion: false,
+                        motion_key: None,
                     },
                 );
             }
@@ -2987,6 +2996,7 @@ pub fn dispatch_cutscene_motion(
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: Some(actor),
                                 fit_motion: false,
+                                motion_key: None,
                             },
                         );
                     }
@@ -3052,6 +3062,7 @@ pub fn dispatch_cutscene_motion(
                         duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                         cutscene_actor: Some(actor),
                         fit_motion: false,
+                        motion_key: None,
                     },
                 );
             }
@@ -4527,8 +4538,35 @@ pub fn dispatch_spell_effect_stages(
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
                 fit_motion: false,
+                motion_key: None,
             },
         );
+    }
+}
+
+/// The routines of one emote. `routine` is the one that plays, with the performer's main-hand
+/// weapon. `motion_key` is the weapon-free routine that names the end report: kuluu-session arms
+/// an event emote's 0x99 hold under it (`ffxi_vocab::emote_anim::emote_routine`).
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct EmoteRoutines {
+    file_offset: u32,
+    routine: [u8; 4],
+    motion_key: [u8; 4],
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl EmoteRoutines {
+    fn resolve(emote_id: u16, param: u16, main_weapon: Option<u8>) -> Option<Self> {
+        let (file_offset, routine) =
+            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)?;
+        let motion_key =
+            ffxi_vocab::emote_anim::emote_routine(emote_id, param).map_or(routine, |(_, key)| key);
+        Some(Self {
+            file_offset,
+            routine,
+            motion_key,
+        })
     }
 }
 
@@ -4578,8 +4616,11 @@ pub fn dispatch_entity_emoted(
         let actor_entity = tracked.by_id.get(&actor_id).copied();
         let main_weapon = actor_entity
             .and_then(|entity| main_weapon_motion_index(entity, &q_look, &q_children, &q_actors));
-        let Some((file_offset, routine)) =
-            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, main_weapon)
+        let Some(EmoteRoutines {
+            file_offset,
+            routine,
+            motion_key,
+        }) = EmoteRoutines::resolve(emote_id, param, main_weapon)
         else {
             continue;
         };
@@ -4589,7 +4630,7 @@ pub fn dispatch_entity_emoted(
             if let Some(actor) = event_actor {
                 motion_done.write(CutsceneMotionDone {
                     actor,
-                    key: routine,
+                    key: motion_key,
                 });
             }
         };
@@ -4614,6 +4655,7 @@ pub fn dispatch_entity_emoted(
                             actor_entity,
                             tracked.by_id.get(&target_id).copied(),
                             event_actor,
+                            motion_key,
                             &mut q_scheds,
                             &mut pending_inserts,
                             &mut commands,
@@ -4632,6 +4674,7 @@ pub fn dispatch_entity_emoted(
                                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                                 cutscene_actor: event_actor,
                                 fit_motion: true,
+                                motion_key: Some(motion_key),
                             },
                         );
                         continue;
@@ -4682,6 +4725,7 @@ pub fn dispatch_level_up(
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
                 fit_motion: false,
+                motion_key: None,
             },
         );
     }
@@ -5776,6 +5820,7 @@ mod tests {
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
                 cutscene_actor: None,
                 fit_motion: false,
+                motion_key: None,
             },
         ));
         app.update();
@@ -6649,6 +6694,56 @@ mod tests {
         assert!(
             app.world().resource::<CapturedMotionDone>().0.is_empty(),
             "the report fires exactly once"
+        );
+    }
+
+    /// An event emote plays its weapon routine, but kuluu-session arms the 0x99 hold under the
+    /// weapon-free routine, so the finish report names that key and not the routine's own name.
+    #[test]
+    fn a_routine_with_a_motion_key_reports_done_under_that_key() {
+        use ffxi_vocab::emote_anim::{emote_routine, hurray_routine, HURRAY};
+        let weapon = (0..=u8::MAX)
+            .find(|&w| hurray_routine(Some(w)) != hurray_routine(None))
+            .expect("a weapon changes the /hurray routine");
+        let emote = EmoteRoutines::resolve(HURRAY, 0, Some(weapon)).expect("hurray resolves");
+        assert_eq!(
+            emote.routine,
+            hurray_routine(Some(weapon)),
+            "the weapon routine plays"
+        );
+        assert_eq!(
+            Some(emote.motion_key),
+            emote_routine(HURRAY, 0).map(|(_, key)| key),
+            "the report key is the one the session arms"
+        );
+
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedMotionDone>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, capture_motion_done).chain(),
+            );
+        let actor = kuluu_snapshot::CutsceneActor::LocalPlayer;
+        let mut sched = ActiveScheduler::from_scheduler(&make_scheduler(
+            emote.routine,
+            vec![stage(0, StageKind::SoundOnCaster, 0x53, *b"snd1")],
+        ));
+        sched.cutscene_motion_actor = Some(actor);
+        sched.cutscene_motion_key = Some(emote.motion_key);
+        app.world_mut().spawn(ActiveSchedulers::one(sched));
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(0.1));
+        app.update();
+        assert_eq!(
+            app.world().resource::<CapturedMotionDone>().0,
+            vec![CutsceneMotionDone {
+                actor,
+                key: emote.motion_key
+            }]
         );
     }
 

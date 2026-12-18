@@ -326,6 +326,11 @@ pub struct ActiveScheduler {
     /// routines no WAIT* hold waits on, so they do not report.
     pub cutscene_motion_actor: Option<kuluu_snapshot::CutsceneActor>,
 
+    /// The key the finish report names when it is not `name`. An event emote plays its
+    /// weapon routine but reports under the weapon-free routine
+    /// (`ffxi_vocab::emote_anim::emote_routine`), the key kuluu-session arms its hold with.
+    pub cutscene_motion_key: Option<[u8; 4]>,
+
     /// Set once the finish report went out: the routine lingers past its last
     /// stage for the post-finish TTL, so the report fires exactly once.
     pub done_reported: bool,
@@ -430,6 +435,7 @@ impl ActiveScheduler {
             name: s.name,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -537,6 +543,7 @@ impl ActiveScheduler {
             name: first,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -607,6 +614,7 @@ impl ActiveScheduler {
             name: *name,
             target: None,
             cutscene_motion_actor: None,
+            cutscene_motion_key: None,
             done_reported: false,
             branches,
             tasks: None,
@@ -1340,7 +1348,7 @@ pub fn tick_active_schedulers(
                 if let Some(actor) = sched.cutscene_motion_actor {
                     motion_done.write(CutsceneMotionDone {
                         actor,
-                        key: scheduler_name,
+                        key: sched.cutscene_motion_key.unwrap_or(scheduler_name),
                     });
                     sched.done_reported = true;
                 }
