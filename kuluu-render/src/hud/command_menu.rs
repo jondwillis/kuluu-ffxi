@@ -74,19 +74,20 @@ impl PluginGroup for CommandMenuPlugins {
     }
 }
 
-/// Reopening the Commands menu restores the last root row on page one
-/// (kuluu-next-dif, artifacts/dif-root-20261030 frames 09-13), and reopening
-/// Search restores its row (kuluu-next-cfv, cfv-search-20261030 28-29). Hosts order
-/// [`CommandMenuMemorySet`] after the menu opens and before menu keys run.
+/// Reopening Search restores its row (kuluu-next-cfv, cfv-search-20261030
+/// 28-29), and Config its category row. The Commands root row belongs to the
+/// host's `CommandsRowMemoryPlugin` (player-close semantics, page-one
+/// restore); a second owner here restored the flat row over its page-one
+/// restore (kuluu-next-vxne.56). Hosts order [`CommandMenuMemorySet`] after
+/// the menu opens and before menu keys run.
 pub struct CommandMenuMemoryPlugin;
 
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct CommandMenuMemorySet;
 
-/// Page-relative row of the root cursor when the root level was last on top.
+/// Rows remembered for submenus of the Commands menu.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RootMenuMemory {
-    pub row: usize,
     /// Last Search row while Search was on top.
     pub search_row: usize,
     /// Last Config category row while Config was on top. The reference
@@ -98,41 +99,9 @@ impl Plugin for CommandMenuMemoryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RootMenuMemory>().add_systems(
             Update,
-            (remember_root_row, remember_search_row, remember_config_row)
-                .in_set(CommandMenuMemorySet),
+            (remember_search_row, remember_config_row).in_set(CommandMenuMemorySet),
         );
     }
-}
-
-fn remember_root_row(
-    mut mode: ResMut<InputMode>,
-    dynamic: Res<DynamicMenu>,
-    mut memory: ResMut<RootMenuMemory>,
-    mut was_open: Local<bool>,
-) {
-    let opened = !*was_open;
-    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
-        *was_open = false;
-        return;
-    };
-    *was_open = true;
-    if stack.levels.len() != 1 || stack.levels[0].kind != MenuKind::Root {
-        return;
-    }
-    let cursor = stack.levels[0].cursor;
-    if opened && cursor == 0 {
-        let (start, end) = dynamic.root.page_bounds(0);
-        let restored = start + memory.row.min(end - start - 1);
-        if restored != cursor {
-            mode.set_changed();
-            if let InputMode::Menu(stack) = &mut *mode {
-                stack.levels[0].cursor = restored;
-            }
-        }
-        return;
-    }
-    let (start, _) = dynamic.root.page_bounds(cursor);
-    memory.row = cursor - start;
 }
 
 fn remember_search_row(
@@ -514,37 +483,6 @@ mod tests {
     fn close(app: &mut App) {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
-    }
-
-    #[test]
-    fn reopening_restores_the_row_on_page_one() {
-        let mut app = memory_app();
-        open(&mut app);
-        assert_eq!(root_cursor(&app), Some(0), "first open starts on Status");
-        set_root_cursor(&mut app, 2);
-        close(&mut app);
-        open(&mut app);
-        assert_eq!(root_cursor(&app), Some(2), "Magic restored");
-        // Closed on page two at Bazaar (row 4) -> page one Synthesis (row 4).
-        set_root_cursor(&mut app, 16);
-        close(&mut app);
-        open(&mut app);
-        assert_eq!(root_cursor(&app), Some(4));
-    }
-
-    #[test]
-    fn submenu_levels_do_not_overwrite_the_root_row() {
-        let mut app = memory_app();
-        open(&mut app);
-        set_root_cursor(&mut app, 3);
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels[0].cursor = 0;
-            stack.push(MenuKind::Items);
-        }
-        app.update();
-        close(&mut app);
-        open(&mut app);
-        assert_eq!(root_cursor(&app), Some(3));
     }
 
     #[test]

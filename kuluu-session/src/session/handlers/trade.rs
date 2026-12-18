@@ -184,7 +184,7 @@ pub(super) fn handle(
         },
         s2c::BAZAAR_CLOSE => match decode::BazaarClose::decode(sub.data) {
             Ok(_) => {
-                let _ = event_tx.send(AgentEvent::BazaarClosed);
+                let _ = event_tx.send(AgentEvent::BazaarClosed { server: true });
             }
             Err(e) => warn_decode_err(sub.opcode, &e),
         },

@@ -243,11 +243,11 @@
   {
    "family": "bazaar",
    "scenario": "Seller log line 'X leaves your bazaar.' when a browsing buyer leaves",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-tbel.21",
    "reason_class": "needs-fix",
-   "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08)",
-   "reason": "Over 6 browse-and-leave cycles per seller, the reference seller log printed 'Trialuk leaves your bazaar.' (mode 121) after each begins-to-browse line. The Kuluu seller log printed the begins-to-browse line each time and never the leaves line.",
+   "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08) Re-trial 2026-12-18 implement-ac78-w1, commit ff71ae850: packet tap build/implement-ac78-w1/tap-0x108-leave.json confirms s2c 0x108 State=1 (Exit) carries the leave; Kuluu seller chat tail shows the leaves line in mode 121; golden docs/trial-goldens/bazaar-buyer-leaves-seller-log-w1.json, Kuluu-only --require-match exit 0.",
+   "reason": "Fixed in ff71ae850: s2c 0x108 State 1 prints the leaves line in mode 121. Paired golden check exit 0 on 2026-12-18.",
    "identity": "november"
   }
  ]

@@ -333,6 +333,7 @@ impl Reactor {
     }
 
     pub fn set_dat_root(&mut self, root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) {
+        self.state.item_wording = crate::event_dialog::ItemWording::new(root.clone());
         self.dat_root = root;
     }
 

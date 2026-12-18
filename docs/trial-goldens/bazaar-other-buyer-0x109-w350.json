@@ -1,16 +1,24 @@
 {
  "name": "bazaar-other-buyer-0x109-w350",
  "specs": [
-  "chat[-1].text",
-  "chat[-1].mode"
+  {
+   "name": "sale line",
+   "path": "chat",
+   "contains": "avebuyer bought a fire crystal."
+  },
+  {
+   "name": "sale mode",
+   "ref": "chat[-1].mode",
+   "kuluu": "chat[text=Wavebuyer bought a fire crystal.].mode"
+  }
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
- "recorded_at": 1796713902,
+ "note": "Re-recorded by implement-ac78-w1 2026-12-18 (local slot 0 --from trial, seller Bazaark charid 67 ware slot 25, ref buyer Surveyfour viewing, injected s2c 0x109 ItemIndex 25 = bazaar-sell-0x109-slot25). Ref raw readback keeps the colour-prefix artifact and trailing '1' ('蓋avebuyer bought a fire crystal.1'), so the text spec is a contains projection that skips the artifact char; mode pinned on ref chat[-1] and on the Kuluu side by exact-text selector (Kuluu appends synthetic skybox/Vana-day lines to chat_log).",
+ "recorded_at": 1797624158,
  "ref": {
-  "chat[-1].text": "蓋avebuyer bought a fire crystal.1",
-  "chat[-1].mode": 138
+  "sale line": true,
+  "sale mode": 138
  },
  "ref_missing": []
 }

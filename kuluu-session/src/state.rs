@@ -808,6 +808,12 @@ pub struct SessionState {
     #[serde(skip)]
     pub chat_receipts: crate::chat_sources::ChatReceiptState,
 
+    /// The install's item wording for lines the client composes itself, such
+    /// as the bazaar other-buyer sale notice. `None` without an install; the
+    /// line then falls back to the built-in display name.
+    #[serde(skip)]
+    pub item_wording: crate::event_dialog::ItemWording,
+
     /// Complete subtype-five per-job words; None remains unknown.
     #[serde(default)]
     pub received_miscdata_job_operands: Option<[u16; 24]>,
@@ -2621,7 +2627,7 @@ impl SessionState {
             | AgentEvent::ShopSellAppraisal { .. } => self.apply_inventory_event(event),
             AgentEvent::BazaarOpened { .. }
             | AgentEvent::BazaarItemReceived { .. }
-            | AgentEvent::BazaarClosed
+            | AgentEvent::BazaarClosed { .. }
             | AgentEvent::BazaarBuyResult { .. }
             | AgentEvent::BazaarSoldToOther { .. }
             | AgentEvent::CheckEquipReceived { .. }
@@ -3660,8 +3666,11 @@ pub enum AgentEvent {
         seller_name: String,
     },
 
-    /// s2c 0x107, or our own exit: the browsed bazaar is gone.
-    BazaarClosed,
+    /// s2c 0x107, or our own exit: the browsed bazaar is gone. `server` marks
+    /// the s2c form; only that one prints the closed-midway line.
+    BazaarClosed {
+        server: bool,
+    },
 
     /// s2c 0x106: result of our purchase attempt.
     BazaarBuyResult {

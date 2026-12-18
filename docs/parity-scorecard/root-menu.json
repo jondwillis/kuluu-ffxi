@@ -211,12 +211,12 @@
   {
    "family": "root-menu",
    "scenario": "Commands cursor memory across close, reopen and page change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-56cb",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json Re-trial 2026-12-18 implement-ac78, Kuluu commit 555663303, Shadenative baseline: page 2 row 2 (Key Items) -> Escape x3 -> numpad minus reopens page 1 row 2 (Magic), as the reference.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Closing the menu on page 2 and reopening shows page 1 on the reference and page 2 on Kuluu."
+   "reason": "Fixed in 555663303: one page-relative root-row memory with a page-one restore. Kuluu-only check 2026-12-18 matches the recorded reference behavior."
   },
   {
    "family": "root-menu",
@@ -271,11 +271,11 @@
   {
    "family": "root-menu",
    "scenario": "Commands menu cursor page and row after a zone change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.56",
-   "evidence": "Paired GM !zone 234 to 109 on local server slot 1, survey-131d-w414 2026-12-08: page 2 row 3 and page 2 row 0 before close; menu_stack compare and goldens docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json and commands-cursor-after-zone-page2-row0-w414.json; frame build/survey-131d-w414/cap/z1_ref.png. Reference pin 4cb22de, game 30261102_0, baseline; Kuluu binary sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131.",
+   "evidence": "Paired GM !zone 234 to 109 on local server slot 1, survey-131d-w414 2026-12-08: page 2 row 3 and page 2 row 0 before close; menu_stack compare and goldens docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json and commands-cursor-after-zone-page2-row0-w414.json; frame build/survey-131d-w414/cap/z1_ref.png. Reference pin 4cb22de, game 30261102_0, baseline; Kuluu binary sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131. Re-trial 2026-12-18 implement-ac78, Kuluu-only golden checks on Shadenative (account jwnat1102), baseline profile, commit 555663303: pair_drive golden commands-cursor-after-zone-page2-row3-w414 --require-match exit 0 (reopens Items) and commands-cursor-after-zone-page2-row0-w414 --require-match exit 0 (reopens Status), GM !zone 109<->234 on xi-trial.",
    "reason_class": "needs-fix",
-   "reason": "The reference reopens Commands on page 1 with the same row index (Items after row 3, Status after row 0). Kuluu reopens on the last page and row (View House, Missions). Zone-line crossing on foot is not paired.",
+   "reason": "Fixed in 555663303: CommandsRowMemory stores the page-relative row and restores it on page one; the duplicate flat-row restore was removed. Both Kuluu-only golden checks exit 0 on 2026-12-18.",
    "identity": "november"
   },
   {
