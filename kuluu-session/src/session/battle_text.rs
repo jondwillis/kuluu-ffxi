@@ -460,6 +460,60 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
     })
 }
 
+/// Targets and results per target that the 0x028 walks read, at most.
+const BATTLE2_MAX_TARGETS: usize = 15;
+const BATTLE2_MAX_RESULTS: usize = 8;
+// Field widths of one result block, its optional proc block and its optional
+// react block, in write order
+// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
+const BATTLE2_RESULT_BITS: [u32; 8] = [3, 2, 12, 5, 5, 17, 10, 31];
+const BATTLE2_PROC_BITS: [u32; 4] = [6, 4, 17, 10];
+const BATTLE2_REACT_BITS: [u32; 4] = [6, 4, 14, 10];
+
+fn skip_battle2_result(br: &mut BattleBitReader<'_>) -> Option<()> {
+    for bits in BATTLE2_RESULT_BITS {
+        br.read(bits)?;
+    }
+    for optional in [BATTLE2_PROC_BITS, BATTLE2_REACT_BITS] {
+        if br.read(1)? != 0 {
+            for bits in optional {
+                br.read(bits)?;
+            }
+        }
+    }
+    Some(())
+}
+
+/// The actor id and every target id of a 0x028 body. A truncated body gives
+/// the targets read before the cut.
+pub(super) fn battle2_actor_and_targets(data: &[u8]) -> Option<(u32, Vec<u32>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)? as usize;
+    let mut targets = Vec::new();
+    // res_sum(4), cmd_no(4), cmd_arg(32), info(32).
+    for bits in [4, 4, 32, 32] {
+        if br.read(bits).is_none() {
+            return Some((actor_id, targets));
+        }
+    }
+    for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
+        let Some(target_id) = br.read(32) else {
+            break;
+        };
+        targets.push(target_id as u32);
+        let Some(result_sum) = br.read(4) else {
+            break;
+        };
+        for _ in 0..(result_sum as usize).min(BATTLE2_MAX_RESULTS) {
+            if skip_battle2_result(&mut br).is_none() {
+                return Some((actor_id, targets));
+            }
+        }
+    }
+    Some((actor_id, targets))
+}
+
 pub(super) fn decode_battle2_action(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
@@ -492,7 +546,7 @@ pub(super) fn decode_battle2_action(
     let action = (!is_start_category(cmd_no)).then(next_battle_action);
     let mut result_index: u8 = 0;
 
-    for _t in 0..trg_sum.min(15) {
+    for _t in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let Some(target_id) = br.read(32) else {
             return out;
         };
@@ -500,7 +554,7 @@ pub(super) fn decode_battle2_action(
         let tar_name = name_for_id(target_id as u32, name_cache);
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
 
-        for _r in 0..result_sum.min(8) {
+        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
             let _kind = br.read(2);
             let _sub_kind = br.read(12);

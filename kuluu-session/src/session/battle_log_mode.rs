@@ -115,7 +115,7 @@ const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 /// "<caster> defeats <target>."
 const MSG_DEFEATS: u16 = 6;
 /// "<player> was defeated by the <monster>."
-const MSG_PLAYER_DEFEATED_BY: u16 = 97;
+pub(super) const MSG_PLAYER_DEFEATED_BY: u16 = 97;
 /// "<player> falls to the ground." A GM `!hp 0` prints it for the fallen player.
 const MSG_FALLS_TO_GROUND: u16 = 20;
 /// "<target> recovers N HP."
@@ -211,8 +211,15 @@ const MSG_ROE_LINES: [u16; 14] = [
     690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 706, 707, 709, 710,
 ];
 
+// UniqueNoCas and UniqueNoTar of 0x029 and 0x02D
+// (vendor/server/src/map/packets/s2c/0x029_battle_message.h GP_SERV_COMMAND_BATTLE_MESSAGE).
+const BATTLE_MESSAGE_CASTER_OFFSET: usize = 0;
+const BATTLE_MESSAGE_TARGET_OFFSET: usize = 4;
+
 /// Moves each "was defeated by" message of one datagram ahead of the nearest
-/// action packet before it, so its log line precedes the killing hit's line.
+/// earlier action packet of the killer, or on the defeated character, so its
+/// log line precedes the killing hit's line. The message's actor is the
+/// killer and its target is the defeated character, as `subject_is_tar` reads it.
 ///
 /// Paired trial 2026-12-14 (docs/combat-defeat-line-order-paired-f3aa-w16-20261214.json):
 /// the reference logs "<player> was defeated by the <monster>." before the
@@ -229,11 +236,26 @@ pub(super) fn defeat_messages_first<'a>(
                 .get(20..22)
                 .is_some_and(|m| u16::from_le_bytes([m[0], m[1]]) == MSG_PLAYER_DEFEATED_BY)
     };
+    let message_id = |data: &[u8], at: usize| {
+        data.get(at..at + 4)
+            .map(|id| u32::from_le_bytes([id[0], id[1], id[2], id[3]]))
+    };
     for index in 0..subs.len() {
         if !is_defeat(&subs[index]) {
             continue;
         }
-        if let Some(action) = subs[..index].iter().rposition(|s| s.opcode == s2c::BATTLE2) {
+        let killer = message_id(subs[index].data, BATTLE_MESSAGE_CASTER_OFFSET);
+        let defeated = message_id(subs[index].data, BATTLE_MESSAGE_TARGET_OFFSET);
+        let killing_action = |sub: &ffxi_proto::framing::SubPacket<'_>| {
+            sub.opcode == s2c::BATTLE2
+                && super::battle_text::battle2_actor_and_targets(sub.data).is_some_and(
+                    |(actor, targets)| {
+                        Some(actor) == killer
+                            || defeated.is_some_and(|defeated| targets.contains(&defeated))
+                    },
+                )
+        };
+        if let Some(action) = subs[..index].iter().rposition(killing_action) {
             let defeat = subs.remove(index);
             subs.insert(action, defeat);
         }

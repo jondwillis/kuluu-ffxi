@@ -2168,6 +2168,67 @@ fn pet_command_stay_encodes_as_the_reference_request() {
     );
 }
 
+/// A 0x028 body from `actor` to `targets`, each target with no result.
+fn battle2_body(actor_id: u32, targets: &[u32]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(actor_id), 32);
+    w.write(targets.len() as u64, 6);
+    w.write(0, 4);
+    w.write(0, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    for target in targets {
+        w.write(u64::from(*target), 32);
+        w.write(0, 4);
+    }
+    w.into_bytes()
+}
+
+/// The defeat line moves ahead of the killer's action or an action on the
+/// defeated character, not ahead of an unrelated action after it.
+#[test]
+fn a_defeat_message_skips_an_unrelated_later_action() {
+    use ffxi_proto::framing::SubPacket;
+    use ffxi_proto::map::s2c;
+    const DEFEATED: u32 = 7;
+    const KILLER: u32 = 0x0100_4001;
+    const HEALER: u32 = 0x0100_4003;
+    const BYSTANDER: u32 = 9;
+    const BYSTANDER_TARGET: u32 = 0x0100_4002;
+    let mut defeat = vec![0u8; 24];
+    defeat[0..4].copy_from_slice(&KILLER.to_le_bytes());
+    defeat[4..8].copy_from_slice(&DEFEATED.to_le_bytes());
+    defeat[20..22].copy_from_slice(&battle_log_mode::MSG_PLAYER_DEFEATED_BY.to_le_bytes());
+    let killing = battle2_body(KILLER, &[DEFEATED]);
+    let on_defeated = battle2_body(HEALER, &[BYSTANDER_TARGET, DEFEATED]);
+    let unrelated = battle2_body(BYSTANDER, &[BYSTANDER_TARGET]);
+    fn sub(opcode: u16, data: &[u8]) -> SubPacket<'_> {
+        SubPacket {
+            opcode,
+            sequence: 0,
+            data,
+        }
+    }
+    let datas = |subs: Vec<SubPacket<'_>>| subs.iter().map(|s| s.data.to_vec()).collect::<Vec<_>>();
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &killing),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(datas(ordered), [defeat.clone(), killing.clone(), unrelated.clone()]);
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &on_defeated),
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(datas(ordered), [defeat.clone(), on_defeated, unrelated.clone()]);
+    let ordered = battle_log_mode::defeat_messages_first(vec![
+        sub(s2c::BATTLE2, &unrelated),
+        sub(s2c::BATTLE_MESSAGE, &defeat),
+    ]);
+    assert_eq!(datas(ordered), [unrelated, defeat]);
+}
+
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
     battle2_actor(0xCAFE, action_kind, cmd_arg)
 }
