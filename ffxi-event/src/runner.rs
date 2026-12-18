@@ -373,6 +373,12 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Install the local player's race code for the VM's player-data operand;
+    /// see [`EventVm::set_player_race`].
+    pub fn set_player_race(&mut self, race: u8) {
+        self.vm.set_player_race(race);
+    }
+
     /// Install the Casting Time pane readout; see
     /// [`EventVm::set_casting_time_readout`].
     pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
