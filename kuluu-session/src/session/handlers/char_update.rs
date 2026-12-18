@@ -6,6 +6,10 @@ use ffxi_proto::map::s2c;
 /// Opcodes this module owns.
 pub(super) const OPCODES: &[u16] = &[s2c::CHAR_PC, s2c::CHAR_NPC];
 
+/// sendflags_t bit that says the update carries a position and heading
+/// (vendor/server/src/map/packets/entity_update.cpp sendflags_t).
+const UPDATE_POS: u8 = 0x01;
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -209,7 +213,6 @@ pub(super) fn handle(
                     }
                 }
 
-                const UPDATE_POS: u8 = 0x01;
                 let pos_present = send_flag & UPDATE_POS != 0;
                 // sendflags_t.Model (bit 4) — the Model block that carries
                 // MonstrosityFlags. Distinct from General/UPDATE_HP, which does not
@@ -377,17 +380,16 @@ fn cache_entity_kind(
             kind,
             trust: trust.unwrap_or(false),
             act_index: head.act_index,
-            heading: head.dir,
+            heading: positioned_heading(head, None),
             spawn_bits: head.send_flag,
             cutscene_only: spawned_cutscene_only(op, data),
         });
 }
 
 /// The heading a position update carries, or `kept` when it has no position.
-fn positioned_heading(head: &decode::PosHead, kept: u8) -> u8 {
-    const UPDATE_POS: u8 = 0x01;
+fn positioned_heading(head: &decode::PosHead, kept: Option<u8>) -> Option<u8> {
     if head.send_flag & UPDATE_POS != 0 {
-        head.dir
+        Some(head.dir)
     } else {
         kept
     }
@@ -420,5 +422,45 @@ fn seed_self_position(
         pos: seed_pos,
         heading: head.dir,
         ..current
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn update(send_flag: u8, dir: u8) -> decode::PosHead {
+        decode::PosHead {
+            unique_no: 20,
+            act_index: 0x400,
+            send_flag,
+            dir,
+            x: 0.0,
+            z: 0.0,
+            y: 0.0,
+            flags0: 0,
+            speed: 0,
+            speed_base: 0,
+            hpp: 0,
+            server_status: 0,
+            flags1: 0,
+            flags2: 0,
+            flags3: 0,
+            bt_target_id: 0,
+        }
+    }
+
+    /// A first update with no position caches no heading. Only a positioned
+    /// update sets it, and a later unpositioned update keeps it.
+    #[test]
+    fn cached_heading_comes_only_from_a_positioned_update() {
+        let mut kinds = std::collections::HashMap::new();
+        let mut apply = |head: decode::PosHead| {
+            cache_entity_kind(&mut kinds, s2c::CHAR_PC, &[], &head, EntityKind::Pc, None);
+            kinds[&head.unique_no].heading
+        };
+        assert_eq!(apply(update(UPDATE_HP, 96)), None);
+        assert_eq!(apply(update(UPDATE_POS, 192)), Some(192));
+        assert_eq!(apply(update(UPDATE_HP, 32)), Some(192));
     }
 }

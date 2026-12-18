@@ -1697,8 +1697,9 @@ pub(super) struct CachedEntityKind {
     /// Whether the entity spawned with status `CUTSCENE_ONLY` and has carried
     /// no other status since. The reference builds no model for such an NPC.
     pub(super) cutscene_only: bool,
-    /// Heading byte of the last update that carried a position.
-    pub(super) heading: u8,
+    /// Heading byte of the last update that carried a position, or `None`
+    /// before the first such update.
+    pub(super) heading: Option<u8>,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -1709,7 +1710,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             act_index: 0,
             spawn_bits: 0,
             cutscene_only: false,
-            heading: 0,
+            heading: None,
         }
     }
 }
@@ -1828,7 +1829,7 @@ pub(super) fn emote_caster_heading(
     if caster == self_char_id {
         Some(self_heading)
     } else {
-        kind_cache.get(&caster).map(|c| c.heading)
+        kind_cache.get(&caster).and_then(|c| c.heading)
     }
 }
 

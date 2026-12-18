@@ -11845,10 +11845,12 @@ fn remote_caster_point_heading_is_the_last_cached_heading() {
     kinds.insert(
         20,
         CachedEntityKind {
-            heading: 192,
+            heading: Some(192),
             ..CachedEntityKind::from(EntityKind::Pc)
         },
     );
+    kinds.insert(21, CachedEntityKind::from(EntityKind::Pc));
+    assert_eq!(emote_caster_heading(21, 7, 64, &kinds), None);
     assert_eq!(emote_caster_heading(20, 7, 64, &kinds), Some(192));
     assert_eq!(emote_caster_heading(7, 7, 64, &kinds), Some(64));
     assert_eq!(emote_caster_heading(99, 7, 64, &kinds), None);
