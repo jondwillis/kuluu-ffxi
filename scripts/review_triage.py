@@ -4,13 +4,16 @@
 The triage costs no model tokens. It reads git only.
 
   python3 scripts/review_triage.py [--base SHA] [--head REF] [--ledger PATH] [--day-cap USD] [--week-cap USD]
+                                   [--runs-left N]
 
 A unit is the commits of one worker merge, or the commits that name one Bead, or one other commit.
 The depth of a unit is `none`, `quick` or `deep`, by the rules in REVIEW.md.
 The ledger is read from the `review-ledger` branch (scripts/review_ledger.py) unless --ledger names a file.
 Without --base, the review starts after the newest `head` in the ledger.
 A unit that has a `quick` or `deep` row in the ledger is already reviewed, and the output leaves it out.
-Units that do not fit the remaining budget are `deferred`; deep units go first.
+A day is a Pacific calendar day. A run gets an equal share of what is left of the day: the day
+budget left, divided by the runs left in the day (this run and the later RUN_SLOTS).
+Units that do not fit the run's share are `deferred`; deep units go first.
 Write a new `head` row only when no unit is deferred, so that deferred units stay in the next range.
 The output is one JSON object on standard output.
 """
@@ -21,11 +24,16 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from zoneinfo import ZoneInfo
 
 import review_ledger
 
 # Estimated model cost of one review in US dollars. Replace them with measured values from the ledger.
 COST = {"none": 0.0, "quick": 0.45, "deep": 3.50}
+# The budget day is a calendar day in this zone, where the reviews are scheduled.
+BUDGET_ZONE = ZoneInfo("America/Los_Angeles")
+# The start times (hour, minute) in BUDGET_ZONE of the scheduled review runs.
+RUN_SLOTS = ((9, 43), (14, 43), (20, 43))
 # A unit with more changed Rust lines than this gets a deep review.
 DEEP_RUST_LINES = 800
 # A Rust change smaller than this, outside the high-risk paths, gets no model review.
@@ -159,13 +167,19 @@ def spent(text, now):
         cost = float(entry.get("cost_usd", 0))
         if now - when < datetime.timedelta(days=7):
             week += cost
-        if when.date() == now.date():
+        if when.astimezone(BUDGET_ZONE).date() == now.astimezone(BUDGET_ZONE).date():
             day += cost
     return day, week
 
 
-def budget(found, day_left, week_left):
-    room = min(day_left, week_left)
+def runs_left(now):
+    """This run and the scheduled runs later in the same budget day."""
+    local = now.astimezone(BUDGET_ZONE)
+    return 1 + sum(1 for hour, minute in RUN_SLOTS if (hour, minute) > (local.hour, local.minute))
+
+
+def budget(found, day_left, week_left, runs=1):
+    room = min(day_left / max(runs, 1), week_left)
     order = sorted(found, key=lambda u: (u["depth"] != "deep", -u["rust_lines"]))
     for unit in order:
         cost = COST[unit["depth"]]
@@ -184,6 +198,7 @@ def main():
     parser.add_argument("--ledger", type=Path, help="a ledger file; default: the review-ledger branch")
     parser.add_argument("--day-cap", type=float, default=75.0)
     parser.add_argument("--week-cap", type=float, default=500.0)
+    parser.add_argument("--runs-left", type=int, help="runs left today, this one included; default: from RUN_SLOTS")
     args = parser.parse_args()
     now = datetime.datetime.now(datetime.timezone.utc)
     if args.ledger:
@@ -198,10 +213,12 @@ def main():
     for unit in found:
         del unit["names"]
     day, week = spent(text, now)
-    left = budget(found, args.day_cap - day, args.week_cap - week)
+    runs = args.runs_left or runs_left(now)
+    left = budget(found, args.day_cap - day, args.week_cap - week, runs)
     head = git("rev-parse", args.head).strip()
     json.dump({"base": base, "head": head, "spent_today_usd": round(day, 2),
-               "spent_week_usd": round(week, 2), "budget_left_after_usd": round(left, 2),
+               "spent_week_usd": round(week, 2), "runs_left_today": runs,
+               "budget_left_after_usd": round(left, 2),
                "already_reviewed": len(every) - len(found), "units": found}, sys.stdout, indent=1)
     print()
 

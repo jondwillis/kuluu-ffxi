@@ -93,6 +93,23 @@ class BudgetTests(unittest.TestCase):
         now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
         self.assertEqual(triage.spent('{"time":"2026-12-12T19:00:00","cost_usd":3}\n', now), (3.0, 3.0))
 
+    def test_the_budget_day_is_the_pacific_day(self):
+        # 03:00 UTC on Dec 13 is 19:00 on Dec 12 in Pacific time.
+        now = datetime.datetime(2026, 12, 13, 3, tzinfo=datetime.timezone.utc)
+        text = '{"time":"2026-12-12T18:00:00+00:00","cost_usd":4}\n{"time":"2026-12-12T07:00:00+00:00","cost_usd":9}\n'
+        self.assertEqual(triage.spent(text, now), (4.0, 13.0))
+
+    def test_each_run_gets_a_share_of_the_day_left(self):
+        pacific = triage.BUDGET_ZONE
+        morning = datetime.datetime(2026, 12, 17, 9, 43, tzinfo=pacific)
+        afternoon = datetime.datetime(2026, 12, 17, 14, 43, tzinfo=pacific)
+        evening = datetime.datetime(2026, 12, 17, 20, 43, tzinfo=pacific)
+        self.assertEqual([triage.runs_left(t) for t in (morning, afternoon, evening)], [3, 2, 1])
+        found = [{"depth": "deep", "rust_lines": 900} for _ in range(10)]
+        left = triage.budget(found, 75, 500, 3)
+        self.assertEqual(sum(u["depth"] == "deep" for u in found), 7)
+        self.assertAlmostEqual(left, 25 - 7 * triage.COST["deep"])
+
 
 if __name__ == "__main__":
     unittest.main()

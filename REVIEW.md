@@ -53,6 +53,7 @@ Treat these paths as high risk. Read the code around the diff, not only the diff
 
 - The ledger is `ledger.jsonl` on the `review-ledger` branch. That branch holds only the ledger.
 - `python3 scripts/review_triage.py` reads the ledger, starts after its newest `head`, and applies the budget. It leaves out units that already have a `quick` or `deep` row.
+- The day budget is a Pacific calendar day. Each scheduled run gets an equal share of what is left of the day, so that every run reviews some units.
 - `python3 scripts/review_ledger.py append` adds rows from standard input and pushes them. It never force-pushes.
 - Add one row for each reviewed unit. Each row has `time` and `cost_usd`. A unit row has no `head`.
 - Add one row with the new `head` only when the triage deferred no unit. Otherwise the deferred units fall out of the next range.
