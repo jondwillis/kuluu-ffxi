@@ -303,15 +303,18 @@ def busy_directories():
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 
-def last_activity(path, clock=time.time):
-    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable."""
+def last_activity(path, clock=time.time, reflog=True):
+    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable.
+
+    A repository-wide reflog expiry rewrites every `logs/HEAD`. Pass `reflog=False` to measure days of idle time.
+    """
     try:
         git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=path, capture_output=True,
                                  text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return clock()  # an unknown age keeps the worktree
     times = []
-    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", f"{git_dir}/logs/HEAD"):
+    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", *([f"{git_dir}/logs/HEAD"] if reflog else [])):
         try:
             times.append(os.stat(item).st_mtime)
         except OSError:
@@ -344,6 +347,7 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
                       clock=time.time, archive=archive_ignored):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
     retire_after = getattr(args, "retire_unmerged_after", 0)
+    long_activity = (lambda path: last_activity(path, reflog=False)) if activity is last_activity else activity
     if args.prune_merged or retire_after:
         owners = lease_owner_names() if owners is None else owners
         for row in rows:
@@ -352,6 +356,7 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
             min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
             row["idle"] = clock() - activity(row["path"])
             row["recent"] = min_age > 0 and row["idle"] < min_age
+            row["long_idle"] = clock() - long_activity(row["path"]) if retire_after else 0
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
@@ -401,7 +406,7 @@ def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
     A detached HEAD has no branch to hold its commits, so that worktree stays.
     """
     stale = [r for r in stranded if r["branch"] != "detached" and r["clean"] and not r["locked"] and not r["busy"]
-             and not r.get("leased") and r["idle"] >= retire_after]
+             and not r.get("leased") and r["long_idle"] >= retire_after]
     out(f"Clean, unlocked, unused, and idle {retire_after / 86400:.1f} days with unmerged work: {len(stale)}")
     failed = 0
     for row in stale:
@@ -424,7 +429,7 @@ def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
             failed += 1
             out(f"    failed: {(done.stderr or '').strip()[-200:]}")
             continue
-        note = (f"Worktree {row['path']} was retired by claim_reap.py after {row['idle'] / 86400:.0f} days idle. "
+        note = (f"Worktree {row['path']} was retired by claim_reap.py after {row['long_idle'] / 86400:.0f} days idle. "
                 f"Branch {row['branch']} keeps {row['ahead']} commits. Check it out again to continue.")
         for bead in beads:
             try:
