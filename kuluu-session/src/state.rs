@@ -1427,6 +1427,10 @@ pub struct DialogState {
     /// answers with `AgentCommand::TextInput` instead of a menu choice.
     #[serde(default)]
     pub text_entry: bool,
+    /// Most characters an event text-entry frame accepts, from the 0x71
+    /// window limit clamped to 16. `None` for the Mog House recipient prompt.
+    #[serde(default)]
+    pub text_max_len: Option<u16>,
     /// Grid presentation metadata for a choice frame (delivery-box 2x4 slot
     /// grid). Cells are row-major; each active cell maps back to an index in
     /// `choices`, so answering works identically to a plain list frame.

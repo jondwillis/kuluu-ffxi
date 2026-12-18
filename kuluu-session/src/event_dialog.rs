@@ -177,10 +177,12 @@ const ACTOR_INDEX_MASK: u32 = 0x03FF;
 /// The prompt of an event text-input bar, chosen by window type. The pinned
 /// reference shows a different label for each of types 1 to 5 (the Chocobet
 /// counter passes type 1; the casket, exchange and furnace events pass 2).
-/// Other types show 'Enter number:' here; the reference draws no table label
-/// for them.
-fn text_input_prompt(kind: i32) -> &'static str {
-    match kind {
+/// Type 0 draws no d_msg label; its bar uses the menu resource's own
+/// 'Password:' label (Chululu event 199, 0x71 case 0x00). Other types show
+/// 'Enter number:' here.
+fn text_input_prompt(window: i32) -> &'static str {
+    match window {
+        0 => "Password:",
         1 | 3 => "Enter quill amount:",
         4 => "Enter password:",
         5 => "Enter name:",
@@ -662,7 +664,7 @@ impl DialogSession {
                 }
             }
             DialogStep::TextInput(input) => {
-                let dialog = text_input_dialog(&active, runner.cancel_armed(), input.kind);
+                let dialog = text_input_dialog(&active, runner.cancel_armed(), input);
                 self.text_input_open = true;
                 self.runner = Some(runner);
                 self.active = Some(active);
@@ -745,15 +747,14 @@ impl DialogSession {
         self.drive(|runner, strings| runner.answer(choice, strings))
     }
 
-    /// Answer the open text-input window. An empty line is the cancel
-    /// answer, which the script reads as 0, the same as an unparsable line.
+    /// Answer the open text-input window. An empty line is a reply: the
+    /// server receives an empty string, and the numeric poll reads 0.
     fn submit_text(&mut self, text: &str) -> Advance {
         if !self.text_input_open {
             return Advance::Waiting;
         }
         self.text_input_open = false;
-        let reply = (!text.is_empty()).then_some(text);
-        self.drive(|runner, strings| runner.submit_text(reply, strings))
+        self.drive(|runner, strings| runner.submit_text(Some(text), strings))
     }
 
     /// The active event's `(actor, act_index, event_id)` while its script
@@ -767,6 +768,7 @@ impl DialogSession {
     /// [`ffxi_event::EVENT_CANCELLED_END_PARA`].
     fn cancel(&mut self) -> Advance {
         self.scene_actions.clear();
+        self.text_input_open = false;
         self.drive(|runner, strings| runner.cancel(strings))
     }
 
@@ -1136,7 +1138,7 @@ impl DialogSession {
                 Advance::Frame(Box::new(text_input_dialog(
                     active,
                     runner.cancel_armed(),
-                    input.kind,
+                    input,
                 )))
             }
             DialogStep::Stopped(op) => {
@@ -1374,6 +1376,14 @@ impl DialogSession {
     pub fn acknowledge_event(&mut self) {
         if let Some(runner) = &mut self.runner {
             runner.acknowledge_event();
+        }
+    }
+
+    /// s2c 0x052 case 3 (CancelInput) clears the string text-input server wait
+    /// that 0x71 case 0x02 polls.
+    pub fn acknowledge_text_server_wait(&mut self) {
+        if let Some(runner) = &mut self.runner {
+            runner.acknowledge_text_server_wait();
         }
     }
 
@@ -2773,15 +2783,20 @@ fn resolve_fishing(
 
 /// The frame for an open text-input window: no choice rows, and the viewer
 /// answers with `AgentCommand::TextInput`.
-fn text_input_dialog(active: &ActiveEvent, cancel_armed: bool, kind: i32) -> DialogState {
+fn text_input_dialog(
+    active: &ActiveEvent,
+    cancel_armed: bool,
+    input: ffxi_event::EventTextInput,
+) -> DialogState {
     DialogState {
         event_id: active.agent_event_id,
         npc_id: active.unique_no,
         npc_name: active.npc_name.clone(),
         act_index: active.act_index,
         event_para: active.event_id,
-        prompt: Some(text_input_prompt(kind).to_string()),
+        prompt: Some(text_input_prompt(input.window).to_string()),
         text_entry: true,
+        text_max_len: Some(input.max_len.clamp(0, 16) as u16),
         cancel_armed,
         ..DialogState::default()
     }
@@ -2866,6 +2881,7 @@ fn frame_to_dialog(
         prompt: Some(substitute(text)),
         choices,
         text_entry: false,
+        text_max_len: None,
         grid: None,
         custom_menu: false,
         cancel_armed,
@@ -8509,6 +8525,7 @@ mod text_input_prompt_tests {
 
     #[test]
     fn prompt_follows_window_type() {
+        assert_eq!(text_input_prompt(0), "Password:");
         assert_eq!(text_input_prompt(1), "Enter quill amount:");
         assert_eq!(text_input_prompt(2), "Enter number:");
         assert_eq!(text_input_prompt(4), "Enter password:");

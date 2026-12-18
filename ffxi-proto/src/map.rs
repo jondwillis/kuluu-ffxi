@@ -70,6 +70,12 @@ pub mod c2s {
     // (0x05c_eventendxzy.cpp GP_CLI_COMMAND_EVENTENDXZY::validate).
     pub const EVENT_END_XZY: u16 = 0x05C;
 
+    // GP_CLI_COMMAND_PASSWARDS (vendor/server/src/map/enums/packet_c2s.h, 0x060):
+    // UniqueNo u32, ActIndex u16, padding u16, String[16]
+    // (docs/census/packet-handlers.json, "Event text entry reply"). The event
+    // VM sends it from 0x71 case 0x01 for a typed event reply.
+    pub const PASSWARDS: u16 = 0x060;
+
     /// The `Mode` field of the c2s event-end packets.
     /// GP_CLI_COMMAND_EVENTEND_MODE, vendor/server/src/map/packets/c2s/0x05b_eventend.h.
     pub mod event_end_mode {
@@ -556,6 +562,9 @@ pub mod eventucoff_mode {
     /// Case 0: the plain release. It re-enables event cancellation.
     pub const RELEASE: u32 = 0;
     pub const CANCEL_EVENT: u32 = 2;
+    /// Case 3: clear the client's open numeric or string input wait. The
+    /// 0x060 PASSWARDS reply sends it after OnEventUpdate.
+    pub const CANCEL_INPUT: u32 = 3;
     pub const FISHING: u32 = 4;
 }
 

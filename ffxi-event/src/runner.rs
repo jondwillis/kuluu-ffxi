@@ -85,7 +85,7 @@ pub enum DialogStep {
     /// The script opened a text-input window and holds until the player
     /// answers. Pass the typed text to [`DialogRunner::submit_text`];
     /// [`DialogRunner::cancel`] answers with no text, which the script reads
-    /// as 0.
+    /// as 0 or as an empty string.
     TextInput(EventTextInput),
 }
 
@@ -262,6 +262,12 @@ impl DialogRunner {
 
     pub fn acknowledge_event(&mut self) {
         self.vm.acknowledge_event();
+    }
+
+    /// s2c 0x052 case 3 clears the string text-input server wait; see
+    /// [`EventVm::acknowledge_text_server_wait`].
+    pub fn acknowledge_text_server_wait(&mut self) {
+        self.vm.acknowledge_text_server_wait();
     }
 
     /// Apply the player's response to the previous frame and run to the next one.
@@ -593,6 +599,10 @@ impl DialogRunner {
     /// cancel selection, a message invalidates the open dialog; either way the
     /// VM ends the event with [`EVENT_CANCELLED_END_PARA`].
     pub fn cancel(&mut self, strings: &StringDat) -> DialogStep {
+        if self.pending == Pending::TextInput {
+            self.vm.submit_text_input(None);
+            return self.run(strings);
+        }
         if self.vm.controls_player_position() && self.vm.is_waiting() {
             self.vm.cancel_message();
             return self.run(strings);
@@ -1129,7 +1139,8 @@ mod tests {
             0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, 0x21,
         ];
         let request = crate::EventTextInput {
-            kind: 1,
+            kind: crate::EventTextInputKind::Number,
+            window: 1,
             max_len: 3,
         };
         let block = one_event_block(data, vec![0, 3]);

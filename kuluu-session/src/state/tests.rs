@@ -4096,13 +4096,18 @@ fn a_zone_change_clears_the_event_text_entry_frame() {
         dialog: DialogState {
             event_id: 1005,
             npc_id: 0x0100_0636,
-            prompt: Some("Enter number:".into()),
+            prompt: Some("Password:".into()),
             text_entry: true,
+            text_max_len: Some(16),
             ..Default::default()
         },
     });
     let open = crate::wire_translate::state_to_snapshot(&s);
-    assert!(open.dialog.as_ref().is_some_and(|d| d.event_text_entry()));
+    assert!(open.dialog.as_ref().is_some_and(|d| {
+        d.event_text_entry()
+            && d.prompt.as_deref() == Some("Password:")
+            && d.text_max_len == Some(16)
+    }));
     assert!(s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(101),
         to: 102,

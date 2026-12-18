@@ -727,6 +727,7 @@ mod tests {
             prompt: None,
             choices: vec![],
             text_entry: false,
+            text_max_len: None,
             grid: None,
             custom_menu: false,
             cancel_armed: true,

@@ -134,6 +134,9 @@ pub enum SceneAction {
     /// Opcode 0x8C asks for a recipe with c2s 0x058; s2c 0x031 answers it
     /// through [`EventVm::apply_recipe_reply`].
     RecipeRequest(super::RecipeRequest),
+    /// 0x71 case 0x01 sends the typed event reply as c2s 0x060 PASSWARDS. The
+    /// bytes are the 16-byte NUL-padded text window buffer.
+    TextReply([u8; 16]),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;

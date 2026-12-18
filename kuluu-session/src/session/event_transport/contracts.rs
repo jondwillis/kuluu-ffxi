@@ -10,11 +10,11 @@ const PLAYER: u32 = 17_455_719;
 /// The retail NPC these fixtures key off; other session tests name the same
 /// actor, so the id is importable rather than re-typed.
 pub(crate) const NPC: u32 = 17_793_078;
-const INDEX: u16 = 54;
+pub(super) const INDEX: u16 = 54;
 const EVENT: u16 = 221;
 const TEXT_ZONE: u16 = 230;
-const TICK: f32 = 0.2;
-const FARE: i32 = 100;
+pub(super) const TICK: f32 = 0.2;
+pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;
 const INITIAL: Position = Position {
     pos: Vec3 {
@@ -42,7 +42,7 @@ const OP_IF: u8 = 0x02;
 const OP_SET: u8 = 0x03;
 const OP_MESSAGE: u8 = 0x1D;
 const OP_MESSAGE_WAIT: u8 = 0x23;
-const OP_EXECEND: u8 = 0x21;
+pub(super) const OP_EXECEND: u8 = 0x21;
 const OP_TASK_END: u8 = 0;
 const OP_REQUEST_WAIT: u8 = 0x29;
 const OP_POSITION: u8 = 0x47;
@@ -63,7 +63,7 @@ fn message(program: &mut Vec<u8>, index: u16) {
     program.push(OP_MESSAGE_WAIT);
 }
 
-fn block(program: Vec<u8>, references: Vec<u32>) -> EventBlock {
+pub(super) fn block(program: Vec<u8>, references: Vec<u32>) -> EventBlock {
     EventBlock {
         actor: NPC,
         event_ids: vec![EVENT],
@@ -157,18 +157,18 @@ fn trigger(gil: i32) -> crate::event_dialog::EventTrigger {
     .unwrap()
 }
 
-struct Host {
-    dialog: DialogSession,
+pub(super) struct Host {
+    pub(super) dialog: DialogSession,
     pending: Vec<(u32, u16, u16)>,
     sequence: u16,
     position: Position,
     events: EventSender,
-    receiver: tokio::sync::broadcast::Receiver<AgentEvent>,
+    pub(super) receiver: tokio::sync::broadcast::Receiver<AgentEvent>,
     map: MapClient,
 }
 impl Host {
     /// Offline fixture socket with no server behind its ephemeral UDP bind.
-    async fn new(dat: EventDat, gil: i32) -> Self {
+    pub(super) async fn new(dat: EventDat, gil: i32) -> Self {
         // Every declared directory actor is a controlled current-identity fixture.
         let actors: Vec<(u32, u16)> = dat
             .blocks
@@ -267,7 +267,7 @@ impl Host {
         self.position = ctx.self_pos;
         self.pending = ctx.pending_event_end;
     }
-    fn step(&mut self, drive: Drive) -> PreparedStep {
+    pub(super) fn step(&mut self, drive: Drive) -> PreparedStep {
         prepare(
             &mut self.dialog,
             drive,
@@ -279,7 +279,7 @@ impl Host {
         )
         .unwrap()
     }
-    fn packet(&mut self, opcode: u16, data: &[u8]) {
+    pub(super) fn packet(&mut self, opcode: u16, data: &[u8]) {
         receive(
             &mut self.dialog,
             &mut Default::default(),
@@ -345,7 +345,7 @@ impl Host {
         );
     }
 }
-fn packets(step: &PreparedStep) -> Vec<framing::SubPacket<'_>> {
+pub(super) fn packets(step: &PreparedStep) -> Vec<framing::SubPacket<'_>> {
     framing::walk_sub_packets(&step.payload)
         .collect::<Result<Vec<_>, _>>()
         .unwrap()
@@ -1520,6 +1520,7 @@ async fn text_input_contract() {
 async fn event_state_contract() {
     numeric_contract().await;
     text_input_contract().await;
+    super::string_input::string_input_contract().await;
     nested_player_position_contract().await;
     timed_prompt_nested_movement_contract().await;
     acknowledgement_contract().await;

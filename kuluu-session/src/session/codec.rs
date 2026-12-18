@@ -1688,6 +1688,31 @@ pub(crate) fn build_subpacket_event_end(
     buf
 }
 
+// GP_CLI_COMMAND_PASSWARDS (vendor/server/src/map/enums/packet_c2s.h, 0x060;
+// docs/census/packet-handlers.json): UniqueNo u32, ActIndex u16, padding u16,
+// String[16]. The reference builds the same 28-byte packet from 0x71 case
+// 0x01 with the event's unique id and act index and the window's 16-byte text
+// buffer.
+pub(crate) fn build_subpacket_passwards(
+    sync: u16,
+    unique_no: u32,
+    act_index: u16,
+    text: &[u8; 16],
+) -> Vec<u8> {
+    const PACKET_BYTES: usize = 28;
+    const PACKET_WORDS: u16 = (PACKET_BYTES / 4) as u16;
+    let mut buf = vec![0u8; PACKET_BYTES];
+    buf[..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::PASSWARDS,
+        PACKET_WORDS,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
+    buf[8..10].copy_from_slice(&act_index.to_le_bytes());
+    buf[12..28].copy_from_slice(text);
+    buf
+}
+
 // vendor/server/src/map/packets/c2s/0x05c_eventendxzy.h GP_CLI_COMMAND_EVENTENDXZY.
 pub(crate) fn build_subpacket_event_position(
     sync: u16,
