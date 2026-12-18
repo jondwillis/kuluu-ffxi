@@ -1714,6 +1714,9 @@ pub enum SlashOutcome {
 
     SetVanaClock(Option<bool>),
 
+    /// The reference `/clock`: print the Vana'diel and Earth time lines.
+    ClockQuery,
+
     /// `Some(scale)` sets the 3D render scale (0.25-2.0); `None` reports it.
     SetRenderScale(Option<f32>),
 
@@ -7354,10 +7357,6 @@ pub(crate) mod tests {
     /// Remove a name when its command prints only what the reference prints.
     const NATIVE_TEXT_EXEMPTIONS: &[(&str, &str)] = &[
         ("?", "kuluu-next-1yjl.2"),
-        (
-            "clock",
-            "kuluu-next-1yjl.2: /clock toggles a widget instead of printing the time",
-        ),
         ("logout", "kuluu-next-vtci: logout prompt and status lines"),
         ("shutdown", "kuluu-next-vtci"),
     ];

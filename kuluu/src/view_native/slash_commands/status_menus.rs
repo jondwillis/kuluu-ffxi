@@ -148,6 +148,14 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
     Command {
         names: &["clock"],
         set: CommandSet::Retail,
+        usage: "",
+        summary: "print the Vana'diel and Earth date and time",
+        // The reference prints the same lines whatever follows the word.
+        handler: |_| SlashOutcome::ClockQuery,
+    },
+    Command {
+        names: &["clockwidget"],
+        set: CommandSet::Core,
         usage: "[show|hide|toggle]",
         summary: "toggle the Vana'diel clock widget (same state as the Current Time menu entry)",
         handler: |c| parse_clock(c.rest),
@@ -264,7 +272,9 @@ pub(super) fn parse_clock(rest: &str) -> SlashOutcome {
         "on" | "show" => Some(true),
         "off" | "hide" => Some(false),
         other => {
-            return extension_text(format!("/clock: bad arg `{other}` (use show|hide|toggle)"));
+            return extension_text(format!(
+                "/clockwidget: bad arg `{other}` (use show|hide|toggle)"
+            ));
         }
     };
     SlashOutcome::SetVanaClock(setting)
