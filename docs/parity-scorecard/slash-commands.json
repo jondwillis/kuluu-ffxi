@@ -124,11 +124,10 @@
   {
    "family": "slash-commands",
    "scenario": "/targetpc with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.10",
    "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "In the solo outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "reason": "Kuluu cdb2610b8 trial 2026-12-18 (Shadenative, no other player in view): silent, selection unchanged. Matches the recorded reference. Active-candidate order is unobserved (kuluu-next-1yjl.10.1).",
    "identity": "november"
   },
   {
@@ -151,11 +150,10 @@
   {
    "family": "slash-commands",
    "scenario": "/targetopp with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.10",
    "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "In this untargeted outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "reason": "Kuluu cdb2610b8 trial 2026-12-18 (Shadenative, no other player in view): silent, selection unchanged. Matches the recorded reference. Active-candidate order is unobserved (kuluu-next-1yjl.10.1).",
    "identity": "november"
   },
   {
@@ -565,11 +563,10 @@
   {
    "family": "slash-commands",
    "scenario": "/automove with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.10",
    "evidence": "docs/slash-command-november-followup-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference stayed stationary and silent from rest. When started while walking, movement continued after W was released and an opposing S tap stopped it. Kuluu reported the command as unsupported.",
+   "reason": "Kuluu cdb2610b8 trial 2026-12-18 (Shadenative): /automove silent and stationary from rest; sent while numpad8 was held it kept running (6 u/s) after release; an S tap stopped it. Matches the recorded reference.",
    "identity": "november"
   },
   {
