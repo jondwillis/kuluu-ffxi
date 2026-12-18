@@ -101,12 +101,11 @@
   {
    "family": "combat",
    "scenario": "Lock-on by the /lockon command",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rpig",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/c-lock-near.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference /lockon locks the selected NPC; Kuluu prints '/lockon: not supported yet' (only H locks)."
+   "reason": "Kuluu /lockon on a selected player (Shadecheck) locked and released the camera lock, matching H and the recorded reference toggle; no server command sent. 2026-12-18 implement-68fb-w3, commit 9cf241474; selected-target reference locator kept."
   },
   {
    "family": "combat",

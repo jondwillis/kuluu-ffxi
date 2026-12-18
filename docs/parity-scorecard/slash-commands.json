@@ -580,11 +580,10 @@
   {
    "family": "slash-commands",
    "scenario": "/lockon with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-rpig",
    "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Without a target the reference stays silent. Kuluu reports that the command is unsupported.",
+   "reason": "Kuluu /lockon with no target stayed silent and left the lock unchanged, as the recorded reference does. 2026-12-18 implement-68fb-w3, commit 9cf241474.",
    "identity": "november"
   },
   {
