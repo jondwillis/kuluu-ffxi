@@ -50,7 +50,17 @@ pub fn swing_duration_secs(authored_frames: u32, speed: f32) -> f32 {
 #[derive(Resource, Default, Debug)]
 pub struct FollowUpSwings {
     rounds: HashMap<u32, Round>,
+    /// Swing ends armed before the actor's `FollowUpSwings` arrived. The session sends that
+    /// event after the round's `ActionStarted`, and one frame's drain can hold only the first.
+    unclaimed_ends: HashMap<u32, UnclaimedEnd>,
     released: HashSet<u64>,
+}
+
+#[derive(Debug)]
+struct UnclaimedEnd {
+    ends_at: f32,
+    /// When the release pass first saw this end. It waits [`ARM_TIMEOUT_SECS`] from then.
+    seen_at: Option<f32>,
 }
 
 #[derive(Debug)]
@@ -74,10 +84,20 @@ impl FollowUpSwings {
         self.is_follow_up(event_index) || self.rounds.contains_key(&actor_id)
     }
 
-    /// Records when the swing that the melee dispatch armed for `actor_id` ends.
+    /// Records when the swing that the melee dispatch armed for `actor_id` ends. With no round
+    /// for the actor yet, the end waits for the actor's `FollowUpSwings`.
     pub fn swing_armed(&mut self, actor_id: u32, ends_at: f32) {
-        if let Some(round) = self.rounds.get_mut(&actor_id) {
-            round.previous_ends_at = Some(ends_at);
+        match self.rounds.get_mut(&actor_id) {
+            Some(round) => round.previous_ends_at = Some(ends_at),
+            None => {
+                self.unclaimed_ends.insert(
+                    actor_id,
+                    UnclaimedEnd {
+                        ends_at,
+                        seen_at: None,
+                    },
+                );
+            }
         }
     }
 }
@@ -102,24 +122,30 @@ pub fn release_follow_up_swings(
                 ..
             } if !follow_ups.is_follow_up(event_index) => {
                 follow_ups.rounds.remove(actor_id);
+                follow_ups.unclaimed_ends.remove(actor_id);
             }
             ViewerEvent::FollowUpSwings {
                 actor_id,
                 target_id,
                 swings,
             } => {
+                let previous_ends_at = follow_ups
+                    .unclaimed_ends
+                    .remove(actor_id)
+                    .map(|end| end.ends_at);
                 follow_ups.rounds.insert(
                     *actor_id,
                     Round {
                         target_id: *target_id,
                         swings: swings.iter().copied().collect(),
-                        previous_ends_at: None,
+                        previous_ends_at,
                         waiting_since: now,
                     },
                 );
             }
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
                 follow_ups.rounds.clear();
+                follow_ups.unclaimed_ends.clear();
             }
             _ => {}
         }
@@ -128,6 +154,10 @@ pub fn release_follow_up_swings(
         .pushed_total
         .saturating_sub(kuluu_render_core::snapshot::EVENT_LOG_CAP as u64);
     follow_ups.released.retain(|index| *index >= first_kept);
+    follow_ups.unclaimed_ends.retain(|_, end| {
+        let seen_at = *end.seen_at.get_or_insert(now);
+        now - seen_at < ARM_TIMEOUT_SECS
+    });
 
     let mut due = Vec::new();
     follow_ups
@@ -338,6 +368,67 @@ mod tests {
         let follow_ups = app.world().resource::<FollowUpSwings>();
         assert!(follow_ups.is_follow_up(last));
         assert!(follow_ups.in_multi_swing_round(ATTACKER, last));
+    }
+
+    /// The bridge can drain the round's `ActionStarted` in one frame and its `FollowUpSwings`
+    /// in the next. The end the melee dispatch armed in between still starts the next swing.
+    #[test]
+    fn a_swing_armed_before_its_follow_ups_arrive_still_releases_them() {
+        let mut app = app();
+        push(&mut app, round_start());
+        advance(&mut app, 0.0);
+        app.world_mut()
+            .resource_mut::<FollowUpSwings>()
+            .swing_armed(ATTACKER, 0.5);
+        push(
+            &mut app,
+            ViewerEvent::FollowUpSwings {
+                actor_id: ATTACKER,
+                target_id: MOB,
+                swings: vec![swing(1, 25)],
+            },
+        );
+        advance(&mut app, 0.0);
+        let after_follow_ups = pushed(&app);
+        advance(&mut app, 0.4);
+        assert_eq!(
+            pushed(&app),
+            after_follow_ups,
+            "the first swing is still playing"
+        );
+        advance(&mut app, 0.2);
+        let (index, event) = last_event(&app);
+        assert!(app.world().resource::<FollowUpSwings>().is_follow_up(index));
+        assert!(matches!(
+            event,
+            ViewerEvent::ActionStarted {
+                first_value: Some(25),
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn an_unclaimed_swing_end_expires() {
+        let mut app = app();
+        push(&mut app, round_start());
+        advance(&mut app, 0.0);
+        app.world_mut()
+            .resource_mut::<FollowUpSwings>()
+            .swing_armed(ATTACKER, 0.5);
+        advance(&mut app, 0.0);
+        advance(&mut app, ARM_TIMEOUT_SECS + 0.1);
+        push(
+            &mut app,
+            ViewerEvent::FollowUpSwings {
+                actor_id: ATTACKER,
+                target_id: MOB,
+                swings: vec![swing(1, 25)],
+            },
+        );
+        let before = pushed(&app);
+        advance(&mut app, 0.1);
+        assert_eq!(pushed(&app), before, "the late round waits for its own arm");
     }
 
     #[test]
