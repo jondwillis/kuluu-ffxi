@@ -1,10 +1,11 @@
 use bevy::prelude::*;
 
-/// Committed Config values for the qualified screen-edge camera mode.
+/// Committed Config values for screen-edge camera panning.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ScreenEdgePanning {
     pub enabled: bool,
-    pub qualified_mode: bool,
+    /// True only when the effective Keyboard Size is Compact 2, the reference suppressor.
+    pub suppressed: bool,
 }
 
 pub(super) fn admits_mode(mode: &crate::input_mode::InputMode) -> bool {
@@ -19,10 +20,11 @@ pub(super) fn admits_mode(mode: &crate::input_mode::InputMode) -> bool {
 }
 
 impl ScreenEdgePanning {
-    /// Normal camera directions at the logical client rectangle's one-unit margins.
+    /// Camera directions at the logical client rectangle's one-unit margins.
+    /// Corners publish both axes; inversion never changes the direction.
     pub(super) fn axis(self, cursor: Vec2, viewport: Vec2) -> Vec2 {
         if !self.enabled
-            || !self.qualified_mode
+            || self.suppressed
             || !cursor.is_finite()
             || !viewport.is_finite()
             || viewport.min_element() <= 2.0
@@ -38,16 +40,10 @@ impl ScreenEdgePanning {
                 0.0
             }
         };
-        let axis = Vec2::new(
+        Vec2::new(
             -direction(cursor.x, viewport.x),
             direction(cursor.y, viewport.y),
-        );
-        // Diagonal corners have no qualified camera observation yet.
-        if axis.x != 0.0 && axis.y != 0.0 {
-            Vec2::ZERO
-        } else {
-            axis
-        }
+        )
     }
 }
 
@@ -59,7 +55,7 @@ mod tests {
     fn client_rectangle_margins_publish_each_direction_and_clear_inside() {
         let setting = ScreenEdgePanning {
             enabled: true,
-            qualified_mode: true,
+            suppressed: false,
         };
         let size = Vec2::new(1280.0, 720.0);
         for (cursor, expected) in [
@@ -81,28 +77,50 @@ mod tests {
     }
 
     #[test]
-    fn disabled_unknown_and_nonfinite_inputs_have_no_edge_motion() {
+    fn corners_publish_both_axes() {
+        let setting = ScreenEdgePanning {
+            enabled: true,
+            suppressed: false,
+        };
+        let size = Vec2::new(1280.0, 720.0);
+        for (cursor, expected) in [
+            (Vec2::new(0.0, 0.0), Vec2::new(1.0, -1.0)),
+            (Vec2::new(1279.0, 0.0), Vec2::new(-1.0, -1.0)),
+            (Vec2::new(0.0, 719.0), Vec2::new(1.0, 1.0)),
+            (Vec2::new(1279.0, 719.0), Vec2::new(-1.0, 1.0)),
+        ] {
+            assert_eq!(setting.axis(cursor, size), expected);
+        }
+    }
+
+    #[test]
+    fn disabled_compact_2_suppressed_and_nonfinite_inputs_have_no_edge_motion() {
         for setting in [
             ScreenEdgePanning::default(),
             ScreenEdgePanning {
                 enabled: true,
-                qualified_mode: false,
+                suppressed: true,
             },
         ] {
-            assert_eq!(
-                setting.axis(Vec2::ZERO, Vec2::new(1280.0, 720.0)),
-                Vec2::ZERO
-            );
+            for cursor in [
+                Vec2::ZERO,
+                Vec2::new(1279.0, 360.0),
+                Vec2::new(640.0, 0.0),
+                Vec2::new(640.0, 719.0),
+                Vec2::new(1279.0, 0.0),
+            ] {
+                assert_eq!(setting.axis(cursor, Vec2::new(1280.0, 720.0)), Vec2::ZERO);
+            }
         }
         let setting = ScreenEdgePanning {
             enabled: true,
-            qualified_mode: true,
+            suppressed: false,
         };
         for (cursor, size) in [
             (Vec2::splat(f32::NAN), Vec2::new(1280.0, 720.0)),
             (Vec2::ZERO, Vec2::splat(f32::INFINITY)),
             (Vec2::ZERO, Vec2::ONE),
-            (Vec2::ZERO, Vec2::new(1280.0, 720.0)),
+            (Vec2::new(640.0, 360.0), Vec2::new(1280.0, 720.0)),
         ] {
             assert_eq!(setting.axis(cursor, size), Vec2::ZERO);
         }
@@ -128,7 +146,7 @@ mod tests {
             })
             .insert_resource(ScreenEdgePanning {
                 enabled: true,
-                qualified_mode: true,
+                suppressed: false,
             })
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
                 std::time::Duration::from_secs_f64(1.0 / 30.0),
@@ -194,6 +212,86 @@ mod tests {
     }
 
     #[test]
+    fn corners_drive_yaw_and_eye_height_together() {
+        use super::super::{camera_height_pitch_rate_rad_per_sec, CAMERA_ORBIT_RATE_RAD_PER_SEC};
+        use crate::camera::ChaseCamera;
+        let (mut app, _) = camera_app();
+        let dt = 1.0 / 30.0;
+        let expected_pitch = |app: &App, axis: f32| {
+            let camera = app.world().resource::<ChaseCamera>();
+            camera_height_pitch_rate_rad_per_sec(axis, camera.pitch, Some(camera.orbit_radius()))
+                * dt
+        };
+        let top_left_expected = expected_pitch(&app, -1.0);
+        let top_left = point(&mut app, Vec2::new(0.0, 0.0));
+        assert!((top_left.x - CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert!((top_left.y - top_left_expected).abs() < 0.0001);
+        assert!(top_left.y < 0.0);
+        let top_right_expected = expected_pitch(&app, -1.0);
+        let top_right = point(&mut app, Vec2::new(1279.0, 0.0));
+        assert!((top_right.x + CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert!((top_right.y - top_right_expected).abs() < 0.0001);
+        let bottom_right_expected = expected_pitch(&app, 1.0);
+        let bottom_right = point(&mut app, Vec2::new(1279.0, 719.0));
+        assert!((bottom_right.x + CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert!((bottom_right.y - bottom_right_expected).abs() < 0.0001);
+        assert!(bottom_right.y > 0.0);
+        let bottom_left_expected = expected_pitch(&app, 1.0);
+        let bottom_left = point(&mut app, Vec2::new(0.0, 719.0));
+        assert!((bottom_left.x - CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert!((bottom_left.y - bottom_left_expected).abs() < 0.0001);
+        assert!(bottom_left.y > 0.0);
+    }
+
+    #[test]
+    fn inverted_third_person_axes_keep_edge_direction() {
+        use crate::camera::{AxisSense, CameraAxes};
+        for (x, y) in [
+            (AxisSense::Inverted, AxisSense::Normal),
+            (AxisSense::Normal, AxisSense::Inverted),
+            (AxisSense::Inverted, AxisSense::Inverted),
+        ] {
+            let (mut normal_app, _) = camera_app();
+            let (mut inverted_app, _) = camera_app();
+            *inverted_app.world_mut().resource_mut::<CameraAxes>() = CameraAxes {
+                third_person_x: x,
+                third_person_y: y,
+                ..default()
+            };
+            for cursor in [
+                Vec2::new(1279.0, 360.0),
+                Vec2::new(0.0, 360.0),
+                Vec2::new(640.0, 0.0),
+                Vec2::new(640.0, 719.0),
+                Vec2::new(1279.0, 0.0),
+            ] {
+                let normal = point(&mut normal_app, cursor);
+                let inverted = point(&mut inverted_app, cursor);
+                assert_eq!(inverted, normal, "{cursor:?} under {x:?}/{y:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn first_person_edges_turn_only_at_the_left_and_right_margins() {
+        use super::super::CAMERA_ORBIT_RATE_RAD_PER_SEC;
+        use crate::camera::{CameraMode, ChaseCamera};
+        let (mut app, _) = camera_app();
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        let dt = 1.0 / 30.0;
+        let right = point(&mut app, Vec2::new(1279.0, 360.0));
+        assert!((right.x + CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert_eq!(right.y, 0.0);
+        let left = point(&mut app, Vec2::new(0.0, 360.0));
+        assert!((left.x - CAMERA_ORBIT_RATE_RAD_PER_SEC * dt).abs() < 0.0001);
+        assert_eq!(left.y, 0.0);
+        let pitch = app.world().resource::<ChaseCamera>().pitch;
+        assert_eq!(point(&mut app, Vec2::new(640.0, 0.0)), Vec2::ZERO);
+        assert_eq!(point(&mut app, Vec2::new(640.0, 719.0)), Vec2::ZERO);
+        assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
+    }
+
+    #[test]
     fn unqualified_modal_focus_identity_mode_and_provider_loss_leave_no_accumulated_motion() {
         use crate::camera::{CameraMode, ChaseCamera};
         use crate::input_mode::{InputMode, MenuKind, MenuStack};
@@ -229,7 +327,9 @@ mod tests {
             .snapshot
             .self_char_id = Some(18);
         *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
-        assert_eq!(point(&mut app, cursor), Vec2::ZERO);
+        let first_person = point(&mut app, cursor);
+        assert!(first_person.x < 0.0);
+        assert_eq!(first_person.y, 0.0);
         *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
         app.world_mut().remove_resource::<ScreenEdgePanning>();
         assert_eq!(point(&mut app, cursor), Vec2::ZERO);
@@ -259,6 +359,13 @@ mod tests {
             assert_eq!(point(&mut app, Vec2::new(1279.0, 360.0)), Vec2::ZERO);
         }
         app.world_mut().resource_mut::<ScreenEdgePanning>().enabled = true;
+        app.world_mut()
+            .resource_mut::<ScreenEdgePanning>()
+            .suppressed = true;
+        assert_eq!(point(&mut app, Vec2::new(1279.0, 360.0)), Vec2::ZERO);
+        app.world_mut()
+            .resource_mut::<ScreenEdgePanning>()
+            .suppressed = false;
         assert_eq!(point(&mut app, Vec2::new(640.0, 360.0)), Vec2::ZERO);
         app.world_mut().remove_resource::<ScreenEdgePanning>();
         assert_eq!(point(&mut app, Vec2::new(1279.0, 360.0)), Vec2::ZERO);
