@@ -27,12 +27,15 @@ pub fn npc_list_file_id(zone_id: u16) -> u32 {
     }
 }
 
+/// Added to an overlay `ZoneSubNo` to address its NPC name list.
+pub const OVERLAY_NPC_LIST_FILE_ID_BASE: u32 = 66_911;
+
 /// File id of the overlay NPC name list an instance zone-in selects with `ZoneSubNo`.
 /// `None` outside the overlay range.
 pub fn overlay_npc_list_file_id(sub_no: u16) -> Option<u32> {
     (crate::zone_dat::OVERLAY_SUB_NO_MIN..=crate::zone_dat::OVERLAY_SUB_NO_MAX)
         .contains(&sub_no)
-        .then(|| 66_911 + u32::from(sub_no))
+        .then(|| OVERLAY_NPC_LIST_FILE_ID_BASE + u32::from(sub_no))
 }
 
 pub const RECORD_SIZE: usize = 0x20;

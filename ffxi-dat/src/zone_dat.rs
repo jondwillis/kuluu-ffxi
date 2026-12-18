@@ -122,13 +122,22 @@ pub fn string_dat_file_id(zone_id: u16) -> u32 {
 pub const OVERLAY_SUB_NO_MIN: u16 = 1000;
 pub const OVERLAY_SUB_NO_MAX: u16 = 1299;
 
+/// An overlay `ZoneSubNo` selects event area number `ZoneSubNo + OVERLAY_AREA_OFFSET`.
+/// Static research: docs/retail-only-candidates-research-zz79-20261202.md,
+/// "Shared finding: the 0x00A text-table selector".
+pub const OVERLAY_AREA_OFFSET: u32 = 1000;
+
+/// Dialog table file id of the first overlay area (`ZoneSubNo` [`OVERLAY_SUB_NO_MIN`]), from the
+/// dialog loader table in the same research record.
+pub const OVERLAY_STRING_DAT_FILE_ID_BASE: u32 = 68_511;
+
 /// File id of the overlay dialog table an instance zone-in selects with `ZoneSubNo`.
 /// `None` outside the overlay range. Static research: kuluu-next-f6s0.27.2.35 and
 /// docs/retail-only-candidates-research-zz79-20261202.md.
 pub fn overlay_string_dat_file_id(sub_no: u16) -> Option<u32> {
     (OVERLAY_SUB_NO_MIN..=OVERLAY_SUB_NO_MAX)
         .contains(&sub_no)
-        .then(|| 68_511 + u32::from(sub_no - OVERLAY_SUB_NO_MIN))
+        .then(|| OVERLAY_STRING_DAT_FILE_ID_BASE + u32::from(sub_no - OVERLAY_SUB_NO_MIN))
 }
 
 #[cfg(test)]
@@ -303,7 +312,10 @@ mod overlay_tests {
     fn overlay_ids_cover_only_the_selector_range() {
         assert_eq!(overlay_string_dat_file_id(999), None);
         assert_eq!(overlay_string_dat_file_id(1300), None);
-        assert_eq!(overlay_string_dat_file_id(1000), Some(68_511));
+        assert_eq!(
+            overlay_string_dat_file_id(OVERLAY_SUB_NO_MIN),
+            Some(OVERLAY_STRING_DAT_FILE_ID_BASE)
+        );
         assert_eq!(overlay_string_dat_file_id(1025), Some(68_536));
     }
 }
