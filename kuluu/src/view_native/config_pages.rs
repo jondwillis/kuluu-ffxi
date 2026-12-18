@@ -471,9 +471,10 @@ fn apply_camera_axes(
 
 const MOUSE_CONTROL: ConfigKey = ConfigKey::new("mouse_control");
 const CAMERA_VIEW: ConfigKey = ConfigKey::new("camera_view");
+const KEYBOARD_SIZE_COMPACT_2: u16 = 2;
 
 /// Publishes committed mouse, camera-view and screen-edge choices to their existing input owners.
-/// Screen-edge input admits the observed Standard, Type 1 and Normal-view combination.
+/// Screen-edge input is suppressed only by the effective Keyboard Size Compact 2.
 pub(super) fn apply_mouse_cam_modes(
     values: Res<ConfigFieldValues>,
     control: Option<ResMut<MouseControl>>,
@@ -490,13 +491,19 @@ pub(super) fn apply_mouse_cam_modes(
         1 => CameraView::ChaseCam,
         _ => CameraView::Normal,
     };
+    // Custom derives from Compact 2 bindings, so it suppresses unless the
+    // Config Keyboard Size field says otherwise.
+    let effective_keyboard_size = if values.is_set(ConfigKey::KEYBOARD_SIZE) {
+        values.get(ConfigKey::KEYBOARD_SIZE)
+    } else {
+        keybinds
+            .as_deref()
+            .map(|state| keyboard_size::value_for(state.persisted.preset))
+            .unwrap_or(KEYBOARD_SIZE_COMPACT_2)
+    };
     let want_edge = kuluu_render::mouse::ScreenEdgePanning {
         enabled: values.get(ConfigKey::new("screen_edge_panning")) == 1,
-        qualified_mode: want_control == MouseControl::Type1
-            && want_view == CameraView::Normal
-            && keybinds.is_some_and(|state| {
-                state.persisted.preset == kuluu_render::keybinds::Preset::Standard
-            }),
+        suppressed: effective_keyboard_size == KEYBOARD_SIZE_COMPACT_2,
     };
     match edge {
         Some(mut edge) => {
@@ -743,6 +750,7 @@ mod tests;
 #[cfg(test)]
 mod screen_edge_bridge_tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
     use kuluu_render::mouse::ScreenEdgePanning;
 
     #[test]
@@ -778,7 +786,7 @@ mod screen_edge_bridge_tests {
     }
 
     #[test]
-    fn committed_setting_and_qualified_modes_drive_edge_policy_without_changing_other_owners() {
+    fn committed_setting_and_keyboard_size_drive_edge_policy_without_changing_other_owners() {
         let mut app = App::new();
         app.init_resource::<ConfigFieldValues>()
             .add_systems(Update, apply_mouse_cam_modes);
@@ -821,34 +829,244 @@ mod screen_edge_bridge_tests {
             *app.world().resource::<ScreenEdgePanning>(),
             ScreenEdgePanning {
                 enabled: true,
-                qualified_mode: true
+                suppressed: false
             }
         );
-        app.world_mut()
-            .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
-            .persisted
-            .preset = kuluu_render::Preset::Compact2;
-        app.update();
-        assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
-        assert_eq!(*app.world().resource::<MouseControl>(), MouseControl::Type1);
-        assert_eq!(*app.world().resource::<CameraView>(), CameraView::Normal);
+        for (preset, suppressed) in [
+            (kuluu_render::Preset::Compact1, false),
+            (kuluu_render::Preset::Compact2, true),
+            (kuluu_render::Preset::Custom, true),
+        ] {
+            app.world_mut()
+                .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
+                .persisted
+                .preset = preset;
+            app.update();
+            assert_eq!(
+                app.world().resource::<ScreenEdgePanning>().suppressed,
+                suppressed,
+                "{preset:?}"
+            );
+        }
+        // Type 2 and Chase Cam do not suppress edge panning.
         app.world_mut()
             .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
             .persisted
             .preset = kuluu_render::Preset::Standard;
-        for key in [MOUSE_CONTROL, CAMERA_VIEW] {
-            app.world_mut()
-                .resource_mut::<ConfigFieldValues>()
-                .set(key, 1);
+        for (control, view) in [(1, 0), (0, 1), (1, 1)] {
+            {
+                let mut values = app.world_mut().resource_mut::<ConfigFieldValues>();
+                values.set(MOUSE_CONTROL, control);
+                values.set(CAMERA_VIEW, view);
+            }
             app.update();
-            assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
-            app.world_mut()
-                .resource_mut::<ConfigFieldValues>()
-                .set(key, 0);
+            assert!(!app.world().resource::<ScreenEdgePanning>().suppressed);
+            assert_eq!(
+                *app.world().resource::<MouseControl>(),
+                if control == 1 {
+                    MouseControl::Type2
+                } else {
+                    MouseControl::Type1
+                }
+            );
+            assert_eq!(
+                *app.world().resource::<CameraView>(),
+                if view == 1 {
+                    CameraView::ChaseCam
+                } else {
+                    CameraView::Normal
+                }
+            );
         }
+        {
+            let mut values = app.world_mut().resource_mut::<ConfigFieldValues>();
+            values.set(MOUSE_CONTROL, 0);
+            values.set(CAMERA_VIEW, 0);
+        }
+        app.update();
+        assert_eq!(*app.world().resource::<MouseControl>(), MouseControl::Type1);
+        assert_eq!(*app.world().resource::<CameraView>(), CameraView::Normal);
+        // Custom suppresses unless the Config Keyboard Size field says otherwise.
+        app.world_mut()
+            .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
+            .persisted
+            .preset = kuluu_render::Preset::Custom;
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::KEYBOARD_SIZE, 0);
+        app.update();
+        assert!(!app.world().resource::<ScreenEdgePanning>().suppressed);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::KEYBOARD_SIZE, 2);
+        app.update();
+        assert!(app.world().resource::<ScreenEdgePanning>().suppressed);
+        // Without a keybind store the Config Keyboard Size field decides.
         app.world_mut()
             .remove_resource::<crate::keybinds_store::KeybindsStateRes>();
         app.update();
-        assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
+        assert!(app.world().resource::<ScreenEdgePanning>().suppressed);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::KEYBOARD_SIZE, 1);
+        app.update();
+        assert!(!app.world().resource::<ScreenEdgePanning>().suppressed);
+    }
+
+    fn edge_integration_app(preset: kuluu_render::Preset) -> App {
+        use bevy::window::{CursorOptions, PrimaryWindow};
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+            .insert_state(AppPhase::InGame)
+            .add_plugins((
+                kuluu_render::mouse::MousePlugin,
+                kuluu_render::first_person_aim::FirstPersonAimPlugin,
+                ConfigPagesPlugin,
+            ))
+            .insert_resource(ConfigStoreRes::new(None))
+            .init_resource::<ConfigFieldValues>()
+            .init_resource::<SceneState>()
+            .init_resource::<kuluu_render::input_mode::InputMode>()
+            .insert_resource(kuluu_render::camera::CameraAxes::default())
+            .insert_resource(ScreenEdgePanning::default());
+        let store = crate::keybinds_store::KeybindsStore::new(std::path::PathBuf::from(
+            "unused-edge-integration-test",
+        ));
+        app.insert_resource(crate::keybinds_store::KeybindsStateRes {
+            store,
+            persisted: crate::keybinds_store::PersistedKeybinds::from_preset(preset),
+        });
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::new("screen_edge_panning"), 1);
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            state.snapshot.self_char_id = Some(18);
+        }
+        app.world_mut().spawn((
+            Window {
+                focused: true,
+                resolution: bevy::window::WindowResolution::new(1280, 720),
+                ..default()
+            },
+            PrimaryWindow,
+            CursorOptions::default(),
+        ));
+        app
+    }
+
+    fn edge_policy_step(app: &mut App) {
+        app.world_mut()
+            .run_system_once(apply_mouse_cam_modes)
+            .expect("edge policy applies");
+    }
+
+    fn camera_step(app: &mut App, cursor: Vec2) -> (f32, f32) {
+        use kuluu_render::camera::ChaseCamera;
+        app.world_mut()
+            .resource_mut::<kuluu_render::mouse::MousePointer>()
+            .cursor_pos = Some(cursor);
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f64(1.0 / 30.0));
+        app.world_mut()
+            .run_system_once(kuluu_render::mouse::mouse_camera_system)
+            .expect("mouse camera runs");
+        let chase = app.world().resource::<ChaseCamera>();
+        (chase.yaw, chase.pitch)
+    }
+
+    #[test]
+    fn inverted_axes_and_every_mouse_or_view_mode_pan_and_drag_keeps_its_signs() {
+        use kuluu_render::camera::{AxisSense, CameraAxes, ChaseCamera};
+        use kuluu_render::mouse::MousePointer;
+        let right = Vec2::new(1279.0, 360.0);
+        let top = Vec2::new(640.0, 0.0);
+        let deltas = |axes: CameraAxes| {
+            let mut app = edge_integration_app(kuluu_render::Preset::Standard);
+            edge_policy_step(&mut app);
+            assert_eq!(
+                *app.world().resource::<ScreenEdgePanning>(),
+                ScreenEdgePanning {
+                    enabled: true,
+                    suppressed: false
+                }
+            );
+            *app.world_mut().resource_mut::<CameraAxes>() = axes;
+            let mut run = |cursor: Vec2| {
+                let before = {
+                    let chase = app.world().resource::<ChaseCamera>();
+                    (chase.yaw, chase.pitch)
+                };
+                let after = camera_step(&mut app, cursor);
+                (after.0 - before.0, after.1 - before.1)
+            };
+            (run(right), run(top))
+        };
+        let normal = deltas(CameraAxes {
+            third_person_x: AxisSense::Normal,
+            third_person_y: AxisSense::Normal,
+            ..default()
+        });
+        assert!(normal.0 .0 < 0.0, "right edge turns chase yaw down");
+        assert!(normal.1 .1 < 0.0, "top edge lowers the eye");
+        for axes in [
+            CameraAxes {
+                third_person_x: AxisSense::Inverted,
+                ..default()
+            },
+            CameraAxes {
+                third_person_y: AxisSense::Inverted,
+                ..default()
+            },
+            CameraAxes::default(),
+        ] {
+            let inverted = deltas(axes);
+            assert_eq!(inverted, normal, "{axes:?}");
+        }
+        for (control, view) in [(1, 0), (0, 1), (1, 1)] {
+            let mut app = edge_integration_app(kuluu_render::Preset::Standard);
+            {
+                let mut values = app.world_mut().resource_mut::<ConfigFieldValues>();
+                values.set(MOUSE_CONTROL, control);
+                values.set(CAMERA_VIEW, view);
+            }
+            edge_policy_step(&mut app);
+            assert!(!app.world().resource::<ScreenEdgePanning>().suppressed);
+            let before = app.world().resource::<ChaseCamera>().yaw;
+            let after = camera_step(&mut app, right).0;
+            assert!(after < before, "control {control}, view {view} pans");
+        }
+        // Drag keeps the third-person axis signs under inversion.
+        let drag = |axes: CameraAxes| {
+            let mut app = edge_integration_app(kuluu_render::Preset::Standard);
+            *app.world_mut().resource_mut::<CameraAxes>() = axes;
+            let mut pointer = MousePointer {
+                right: true,
+                right_dragged: true,
+                cursor_pos: Some(Vec2::new(500.0, 300.0)),
+                ..default()
+            };
+            pointer.right_track.press_pos = Some(Vec2::new(400.0, 300.0));
+            *app.world_mut().resource_mut::<MousePointer>() = pointer;
+            let before = app.world().resource::<ChaseCamera>().yaw;
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f64(1.0 / 30.0));
+            app.world_mut()
+                .run_system_once(kuluu_render::mouse::mouse_camera_system)
+                .expect("mouse camera runs");
+            app.world().resource::<ChaseCamera>().yaw - before
+        };
+        let normal = drag(CameraAxes {
+            third_person_x: AxisSense::Normal,
+            third_person_y: AxisSense::Normal,
+            ..default()
+        });
+        let inverted = drag(CameraAxes::default());
+        assert!(normal > 0.0);
+        assert!(inverted < 0.0);
+        assert!((normal + inverted).abs() < 1e-5);
     }
 }

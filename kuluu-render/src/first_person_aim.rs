@@ -14,10 +14,14 @@ const LOOK_STOP_DISTANCE: f32 = 0.01;
 
 /// Normalized glance inputs. Positive X looks left; positive Y looks up.
 /// Each producer replaces its channel, including zero when its gesture ends.
+/// `edge` is the screen-edge panning axis: its X turns the view at the chase
+/// camera orbit rate, and its Y is ignored because first-person top and bottom
+/// edges do nothing.
 #[derive(Resource, Default)]
 pub struct FirstPersonAimInput {
     pub keyboard_pad: Vec2,
     pub pointer: Vec2,
+    pub edge: Vec2,
 }
 
 /// The target provider supplies a world-space aim point independently of smoothing.
@@ -135,10 +139,28 @@ fn update_aim(
     state.pending += time.delta_secs().min(0.25);
     while state.pending + f32::EPSILON >= STEP {
         state.pending -= STEP;
-        let direction =
+        let direction = if input.edge.x != 0.0 {
+            // Edge panning turns continuously at the chase orbit rate, and the
+            // aim point follows so the view does not snap back while held.
+            let turn = Quat::from_rotation_y(
+                input.edge.x * crate::mouse::CAMERA_ORBIT_RATE_RAD_PER_SEC * STEP,
+            );
+            let current = state.model.point.unwrap_or_else(|| {
+                let look = Vec3::new(
+                    -chase.yaw.sin() * chase.pitch.cos(),
+                    chase.pitch.sin(),
+                    -chase.yaw.cos() * chase.pitch.cos(),
+                );
+                eye + look * 5.0_f32.hypot(0.25)
+            });
+            let next = eye + turn * (current - eye);
+            state.model.point = Some(next);
+            (next - eye).normalize_or_zero()
+        } else {
             state
                 .model
-                .step(eye, forward, input.keyboard_pad + input.pointer, target.0);
+                .step(eye, forward, input.keyboard_pad + input.pointer, target.0)
+        };
         if direction != Vec3::ZERO {
             chase.yaw = (-direction.x).atan2(-direction.z);
             chase.pitch = direction.y.clamp(-1.0, 1.0).asin();
@@ -356,6 +378,38 @@ mod tests {
                 Vec2::ZERO
             );
         }
+    }
+
+    #[test]
+    fn edge_input_turns_at_the_orbit_rate_and_leaves_pitch_alone() {
+        let mut app = test_app();
+        let pitch = app.world().resource::<ChaseCamera>().pitch;
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
+        for _ in 0..30 {
+            app.world_mut().resource_mut::<FirstPersonAimInput>().edge = Vec2::X;
+            tick(&mut app);
+        }
+        let expected = yaw + crate::mouse::CAMERA_ORBIT_RATE_RAD_PER_SEC;
+        let chase = app.world().resource::<ChaseCamera>();
+        assert!(
+            (chase.yaw - expected).abs() < 0.002,
+            "{} vs {expected}",
+            chase.yaw
+        );
+        assert!((chase.pitch - pitch).abs() < 1e-4);
+        let yaw = chase.yaw;
+        for _ in 0..30 {
+            app.world_mut().resource_mut::<FirstPersonAimInput>().edge = Vec2::NEG_X;
+            tick(&mut app);
+        }
+        let chase = app.world().resource::<ChaseCamera>();
+        let expected = yaw - crate::mouse::CAMERA_ORBIT_RATE_RAD_PER_SEC;
+        assert!(
+            (chase.yaw - expected).abs() < 0.002,
+            "{} vs {expected}",
+            chase.yaw
+        );
+        assert!((chase.pitch - pitch).abs() < 1e-4);
     }
 
     #[test]

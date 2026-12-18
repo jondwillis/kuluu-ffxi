@@ -606,6 +606,7 @@ pub fn mouse_camera_system(
     let mode = *camera_mode;
     if let Some(input) = first_person_input.as_deref_mut() {
         input.pointer = Vec2::ZERO;
+        input.edge = Vec2::ZERO;
     }
     // A held button does not start a drag. Drag aiming begins after engagement (mode byte 4 or 5)
     // and measures from the press anchor. Which chain wins when a
@@ -626,6 +627,8 @@ pub fn mouse_camera_system(
     let world_input = matches!(*input_mode, InputMode::World);
     if screen_edge::admits_mode(&input_mode) {
         let axes = axes.as_deref().copied().unwrap_or_default();
+        // (anchor, cursor, axis, edge): drag keeps its axis signs; edge panning never
+        // multiplies by them because the reference cancels the integrator inversion.
         let aim = pointer
             .cursor_pos
             .zip(windows.single().ok())
@@ -635,37 +638,50 @@ pub fn mouse_camera_system(
                         anchor,
                         cursor,
                         mouse_drag_aim_axis(cursor, anchor, window.size(), saturation),
+                        false,
                     ))
                 } else if window.focused
-                    && mode == CameraMode::Chase
                     && state.snapshot.stage == kuluu_snapshot::Stage::InZone
                     && state.snapshot.self_char_id.is_some()
-                    && axes.third_person_x == crate::camera::AxisSense::Normal
-                    && axes.third_person_y == crate::camera::AxisSense::Normal
                     && !pointer.left
                     && !pointer.right
                     && !pointer.middle
                 {
                     edge_panning.as_deref().and_then(|setting| {
                         let axis = setting.axis(cursor, window.size());
-                        (axis != Vec2::ZERO).then_some((cursor, cursor, axis))
+                        // First person pans only on the left and right edges.
+                        let axis = if mode == CameraMode::FirstPerson {
+                            Vec2::new(axis.x, 0.0)
+                        } else {
+                            axis
+                        };
+                        (axis != Vec2::ZERO).then_some((cursor, cursor, axis, true))
                     })
                 } else {
                     None
                 }
             });
-        if let Some((anchor, cursor, input_axis)) = aim {
-            let axis = input_axis
-                * match mode {
-                    CameraMode::Chase => {
-                        Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign())
+        if let Some((anchor, cursor, input_axis, edge)) = aim {
+            let axis = if edge {
+                input_axis
+            } else {
+                input_axis
+                    * match mode {
+                        CameraMode::Chase => {
+                            Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign())
+                        }
+                        CameraMode::FirstPerson => {
+                            Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign())
+                        }
                     }
-                    CameraMode::FirstPerson => {
-                        Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign())
-                    }
-                };
+            };
             if mode == CameraMode::FirstPerson && first_person_input.is_some() {
-                first_person_input.as_deref_mut().unwrap().pointer = Vec2::new(-axis.x, axis.y);
+                let input = first_person_input.as_deref_mut().unwrap();
+                if edge {
+                    input.edge = axis;
+                } else {
+                    input.pointer = Vec2::new(-axis.x, axis.y);
+                }
             } else {
                 let rig = match mode {
                     CameraMode::Chase => Some(chase.orbit_radius()),
@@ -679,16 +695,20 @@ pub fn mouse_camera_system(
                     tracing::trace!(target: "input_trace", ?anchor, ?cursor, ?axis, yaw_delta = chase.yaw - yaw_before, delta_secs = time.delta_secs(), "Pointer camera aim");
                 }
 
-                let (lo, hi) = match mode {
-                    CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
-                    CameraMode::FirstPerson => {
-                        (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX)
-                    }
-                };
-                chase.pitch = (chase.pitch
-                    + camera_height_pitch_rate_rad_per_sec(axis.y, chase.pitch, rig)
-                        * time.delta_secs())
-                .clamp(lo, hi);
+                // First-person edges leave pitch alone; the reference top and bottom edges
+                // produce no axis there.
+                if !(edge && mode == CameraMode::FirstPerson) {
+                    let (lo, hi) = match mode {
+                        CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
+                        CameraMode::FirstPerson => {
+                            (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX)
+                        }
+                    };
+                    chase.pitch = (chase.pitch
+                        + camera_height_pitch_rate_rad_per_sec(axis.y, chase.pitch, rig)
+                            * time.delta_secs())
+                    .clamp(lo, hi);
+                }
             }
         }
     }

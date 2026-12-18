@@ -1628,11 +1628,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Inverted third-person axes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-gate-cause (survey-cl3). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases inverted-right, inverted-top, compact1-right (X Inverted); docs/screen-edge-coordinate-qualification-20261127.json observed_behavior full_on_* (both axes Inverted). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON): build/implement-8129-w1/t1_std_inverted.txt, t1_corners.txt, t2_normal_tp.txt, t3_compact1_right.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "The reference pans with any third-person axis inversion, in the same yaw and eye-height direction as Normal axes (the producer cancels the integrator inversion). Kuluu gives no pan unless both third-person axes are Normal, and would apply the axis signs to the edge axis if admitted.",
+   "reason": "Kuluu with third-person X, Y or both Inverted pans at the right edge at 1.675 rad/s and changes pitch at the top edge exactly as with Normal axes; Compact 1 with X Inverted also pans. Corners drive yaw and pitch together. The yaw rate matches the reference 0.05585 rad per 2-tick frame; the top/bottom pitch magnitude is the separate differing pitch row.",
    "identity": "november"
   },
   {
@@ -1647,21 +1647,21 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning with Compact 1 keyboard size, Type 2 mouse or Chase Cam view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right (stored; pin 4cb22de, game 30261102_0, baseline profile; each pans yaw -0.05585 per 2-tick frame). Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-modes-ep3 (survey-ep3, xi-trial, account jwnat1102 Shadenative, target/idx-survey-w35/debug/kuluu sha256 a1077ced, repo fd990ba1, minimal-ui 30 FPS; artifacts/survey-ep3 c1.json, t2.json, ch.json). Static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases compact1-right, chase-isolated-right, type2-right, chase-right (stored; pin 4cb22de, game 30261102_0, baseline profile; each pans yaw -0.05585 per 2-tick frame). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON, applied configs verified by key-drive config query): build/implement-8129-w1/t3_compact1_right.txt, t5_type2.txt, t6_chasecam.txt (scratch); Compact 2 suppression confirmed in t4_compact2.txt.",
    "reason_class": "needs-fix",
-   "reason": "The reference pans at the right edge in Compact 1, Type 2 and Chase Cam (Keyboard Size Compact 2 is the only suppressor). Observed: Kuluu left yaw unchanged (0.0 rad change) and pitch within 0.002 rad at the right and left edges over 1.5 s in all three modes, so none pans. Kuluu admits the edge only for Standard, Type 1, Normal view. Fix in kuluu-next-vxne.21.1.",
+   "reason": "Kuluu pans at the right edge with Keyboard Size Compact 1 (1.74 rad/s), Mouse Control Type 2 (1.77 rad/s) and Camera View Chase Cam (1.79 rad/s), yaw decreasing in the reference direction at the 1.675 rad/s reference rate. Keyboard Size Compact 2 is the only suppressor.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning at diagonal corners",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21.1",
-   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu: docs/client-local-paired-observations-20261202.json case edge-pan-corners-modes-ep2 (survey-ep2, xi-local, Standard, Type 1, Normal view and axes). Reference: pin 4cb22de, game 30261102_0, baseline profile; static gate 0x10126050/0x1025f680 in the November recomp (survey-ep1 comment on kuluu-next-vxne.33).",
+   "evidence": "Reference: docs/screen-edge-additional-modes-20261127.json cases normal-top-left, normal-top-right, normal-bottom-left, normal-bottom-right. Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, real pointer_window with inset-top 32, Edge ON): build/implement-8129-w1/t1_std_inverted.txt, t1_corners.txt, t3_compact1.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "At each corner the reference changes yaw and eye height together at the single-edge rates. Observed: Kuluu left yaw and pitch unchanged at all four corners over 1.5 s while the same run panned at the right and top edges.",
+   "reason": "All four corners drive yaw and pitch together: left corners increase yaw and right corners decrease it at 1.675 rad/s (reference 0.05585 rad per 2-tick frame), while top corners lower pitch and bottom corners raise it simultaneously. The pitch magnitude follows Kuluu's existing single-edge top/bottom law, tracked by the separate differing pitch row.",
    "identity": "november"
   },
   {
@@ -3319,11 +3319,11 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning left and right edges in first person",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.59",
-   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
+   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer_window). Kuluu check 2026-12-18 (implement-8129-w1, worktree build, run-client minimal-ui 30 FPS, Surveyfoun, Keyboard Size Full, Edge ON, Type 1, Normal view, Normal axes, real pointer_window edge events with inset-top 32): build/implement-8129-w1/t2_fp2.txt, t2_fp_tb.txt (scratch).",
    "reason_class": "needs-fix",
-   "reason": "Reference first person turns the view about 1.7 rad/s at the left and right window edges. Kuluu first person does not move the view at any edge (view_euler_yxz, chase_yaw and heading constant over 2.4 s) while its third person pans in the same run. mouse.rs admits edge panning only in Chase mode.",
+   "reason": "In first person the left edge turns the view left and the right edge turns it right at 1.675 rad/s (reference about 1.7 rad/s), pitch stays -0.05, top and bottom edges leave yaw and pitch unchanged, and release recentres on facing. Measured with real pointer_window edge events at the content edges.",
    "identity": "november"
   },
   {
