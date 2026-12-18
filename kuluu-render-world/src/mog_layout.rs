@@ -26,6 +26,7 @@ use kuluu_snapshot::{FurnishingPlacement, LayoutCell, LayoutEdit, SceneSnapshot}
 
 use crate::mog_house::{
     furniture_transform, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
+    UnlitFurnitureModel,
 };
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
@@ -637,6 +638,7 @@ fn show_layout_preview(
         pose,
         want,
         LoadingFurnitureModel::start(root, file_id),
+        UnlitFurnitureModel,
     ));
 }
 

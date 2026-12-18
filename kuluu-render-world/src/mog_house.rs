@@ -79,6 +79,24 @@ pub(crate) struct LoadingFurnitureModel {
 /// without them, as on a floor with no lighting.
 const UNLIT_WAIT_FRAMES: u16 = 150;
 
+/// Requests a [`LoadingFurnitureModel`] without the floor's lights. The
+/// Layout preview's tint was matched against the reference on an unlit model.
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub(crate) struct UnlitFurnitureModel;
+
+/// The lighting a read model is requested with, or `None` while it still
+/// waits for the floor's lights.
+fn request_lighting(
+    unlit: bool,
+    ground: Option<kuluu_render_gfx::dat_mzb::GroundLighting>,
+    waited_frames: u16,
+) -> Option<kuluu_render_gfx::dat_mzb::GroundLighting> {
+    if unlit || waited_frames >= UNLIT_WAIT_FRAMES {
+        return Some(ground.filter(|_| !unlit).unwrap_or_default());
+    }
+    ground
+}
+
 impl LoadingFurnitureModel {
     pub(crate) fn start(root: Arc<ffxi_dat::DatRoot>, file_id: u32) -> Self {
         Self {
@@ -208,11 +226,16 @@ fn sync_placed_furniture(
 /// kuluu-next-f6s0.24.3.3).
 fn request_furniture_models(
     mut commands: Commands,
-    mut loading: Query<(Entity, &Transform, &mut LoadingFurnitureModel)>,
+    mut loading: Query<(
+        Entity,
+        &Transform,
+        &mut LoadingFurnitureModel,
+        Has<UnlitFurnitureModel>,
+    )>,
     collision: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     mut models: MessageWriter<LoadMmbRequest>,
 ) {
-    for (entity, transform, mut pending) in &mut loading {
+    for (entity, transform, mut pending, unlit) in &mut loading {
         if pending.chunks.is_none() {
             pending.chunks = future::block_on(future::poll_once(&mut pending.task));
         }
@@ -221,12 +244,12 @@ fn request_furniture_models(
         }
         let ground = collision
             .as_ref()
+            .filter(|_| !unlit)
             .and_then(|collision| collision.lighting_at(transform.translation));
-        if ground.is_none() && pending.unlit_frames < UNLIT_WAIT_FRAMES {
+        let Some(ground) = request_lighting(unlit, ground, pending.unlit_frames) else {
             pending.unlit_frames += 1;
             continue;
-        }
-        let ground = ground.unwrap_or_default();
+        };
         for chunk_idx in pending.chunks.take().unwrap_or_default() {
             models.write(LoadMmbRequest {
                 light_bindings: ground.lights,
@@ -252,6 +275,25 @@ fn request_furniture_models(
 mod tests {
     use super::*;
     use kuluu_snapshot::MyRoom;
+
+    #[test]
+    fn an_unlit_model_skips_the_floor_lights() {
+        let lit = kuluu_render_gfx::dat_mzb::GroundLighting {
+            area: 3,
+            ..Default::default()
+        };
+        assert_eq!(request_lighting(false, Some(lit), 0), Some(lit));
+        assert_eq!(request_lighting(false, None, 0), None);
+        assert_eq!(
+            request_lighting(false, None, UNLIT_WAIT_FRAMES),
+            Some(Default::default())
+        );
+        assert_eq!(
+            request_lighting(true, Some(lit), 0),
+            Some(Default::default())
+        );
+        assert_eq!(request_lighting(true, None, 0), Some(Default::default()));
+    }
 
     fn bed() -> FurnishingPlacement {
         FurnishingPlacement {
