@@ -112,11 +112,11 @@
   {
    "family": "jobs",
    "scenario": "Typed /ja and /item with game-data names (Corsair's Roll, Corsair Die) and roll names in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu rejects /ja \"Corsair's Roll\" and /item \"Corsair Die\" and prints 'Corsairs Roll' (LSB names).",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll2.png, artifacts/parity-survey-61fc/w4/pairs/roll6.png, artifacts/parity-survey-61fc/w4/pairs/c1.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, game 30261102_0, baseline menu profile, shared server, Shadenative COR99): /item \"Corsair Die\" <me> uses the die; /ja \"Corsair's Roll\" <me> prints 'Shadenative uses Corsair's Roll.' and 'receives the effect of Corsair's Roll.'; /ja \"Corsairs Roll\" prints '...A command error occurred.' Compared with the recorded reference text (w4 notes, roll2/roll6/c1). Evidence is key-drive chat_log lines.",
    "identity": "november"
   },
   {
@@ -185,11 +185,11 @@
   {
    "family": "jobs",
    "scenario": "Geomancy: spell name form in refusal and cast lines ('Indi-Fury')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Indi-fury'.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/g1.png, artifacts/parity-survey-61fc/w4/pairs/g2.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, GEO99, spell 779 added): /ma \"Indi-Fury\" <me> prints 'Shadenative starts casting Indi-Fury on Shadenative.' Matches recorded reference spelling (g1/g2). Evidence is chat_log lines.",
    "identity": "november"
   },
   {
@@ -228,11 +228,11 @@
   {
    "family": "jobs",
    "scenario": "Ninjutsu: typed '/ma \"Utsusemi: Ichi\"' and the spell name in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.25",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu rejects the colon form and prints 'Utsusemi Ichi'.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/n1.png, artifacts/parity-survey-61fc/w4/pairs/n3.png; build/implement-68fb-w5 trial 2026-12-18",
+   "reason_class": null,
+   "reason": "Kuluu-only re-trial 2026-12-18 (implement-68fb-w5, commit bb229e223, NIN99, spell 338 added): /ma \"Utsusemi: Ichi\" <me> is accepted and prints 'lacks the ninja tools to cast Utsusemi: Ichi.' (no tools staged); the old form \"Utsusemi Ichi\" prints '...A command error occurred.' Matches recorded reference (n1/n3). Evidence is chat_log lines.",
    "identity": "november"
   },
   {
