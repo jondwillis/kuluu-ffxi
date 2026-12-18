@@ -96,8 +96,7 @@ fn enhanced_selected(
     owners: Option<&EnhancedGraphicsOwners>,
     settings: Option<&GraphicsSettings>,
 ) -> bool {
-    EnhancedGraphicsOwners::of(owners).owns(EnhancedLever::ActorArrival)
-        && settings.is_some_and(|s| s.enhanced_actor_arrival)
+    EnhancedGraphicsOwners::selects_enhanced_arrival(owners, settings)
 }
 
 /// The composite vertex alpha for a fade `elapsed` seconds after publication. `None` after

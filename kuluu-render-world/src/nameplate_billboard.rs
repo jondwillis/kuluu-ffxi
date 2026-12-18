@@ -397,6 +397,9 @@ pub struct RasterInputs<'w> {
     /// A plate stays undrawn while its model is withheld at zone arrival: the
     /// reference shows a name only once its model appears.
     pub zone_arrival: Option<Res<'w, kuluu_render_core::zone_arrival::ZoneArrivalState>>,
+    /// Selects the arrival owner. Only the baseline owner withholds models at zone arrival.
+    pub enhanced_owners:
+        Option<Res<'w, kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
 }
 
 /// Whether another actor's overhead name is withheld.
@@ -694,6 +697,11 @@ pub fn update_nameplate_billboards_system(
         .event_nameplates
         .as_deref()
         .is_some_and(|plates| plates.event_loaded);
+    let enhanced_arrival =
+        kuluu_render_core::graphics_settings::EnhancedGraphicsOwners::selects_enhanced_arrival(
+            raster.enhanced_owners.as_deref(),
+            Some(&*settings),
+        );
     let event_name_hidden: std::collections::HashSet<u32> = if event_loaded {
         state
             .snapshot
@@ -719,13 +727,14 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
-        let arrival_withheld = raster.zone_arrival.as_deref().is_some_and(|arrival| {
-            if is_self {
-                arrival.withholds_self()
-            } else {
-                arrival.withholds_others()
-            }
-        });
+        let arrival_withheld = !enhanced_arrival
+            && raster.zone_arrival.as_deref().is_some_and(|arrival| {
+                if is_self {
+                    arrival.withholds_self()
+                } else {
+                    arrival.withholds_others()
+                }
+            });
         if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
         {
             hide_self += 1;
@@ -2819,6 +2828,34 @@ mod tests {
         assert_eq!(visibility(&app), Some(Visibility::Hidden), "model withheld");
         publish(&mut app, ZoneArrivalPhase::Ready);
         assert_eq!(visibility(&app), Some(Visibility::Visible));
+    }
+
+    /// Only the baseline arrival owner withholds other models through Streaming, so only it
+    /// withholds their plates.
+    #[test]
+    fn other_plates_wait_for_streaming_only_under_the_baseline_arrival() {
+        use kuluu_render_core::graphics_settings::{EnhancedGraphicsOwners, EnhancedLever};
+        use kuluu_render_core::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+        let streaming_visibility = |enhanced: bool| {
+            let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+            app.init_resource::<ZoneArrivalState>();
+            if enhanced {
+                app.insert_resource(
+                    EnhancedGraphicsOwners::default().with(EnhancedLever::ActorArrival),
+                );
+                app.world_mut()
+                    .resource_mut::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+                    .enhanced_actor_arrival = true;
+            }
+            app.world_mut()
+                .resource_mut::<ZoneArrivalState>()
+                .publish(ZoneArrivalPhase::Streaming);
+            advance_one_frame(&mut app);
+            advance_one_frame(&mut app);
+            app.world().get::<Visibility>(plate).copied()
+        };
+        assert_eq!(streaming_visibility(false), Some(Visibility::Hidden));
+        assert_eq!(streaming_visibility(true), Some(Visibility::Visible));
     }
 
     fn base_color_texture_of(app: &App, plate: Entity) -> Option<Handle<Image>> {

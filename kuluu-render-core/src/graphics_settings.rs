@@ -2353,6 +2353,16 @@ impl EnhancedGraphicsOwners {
         self.levers & lever.bit() != 0
     }
 
+    /// True when the enhanced actor arrival plugin is registered and the setting selects
+    /// it. Otherwise the baseline owner takes arrivals and withholds them at zone arrival.
+    pub fn selects_enhanced_arrival(
+        owners: Option<&Self>,
+        settings: Option<&GraphicsSettings>,
+    ) -> bool {
+        Self::of(owners).owns(EnhancedLever::ActorArrival)
+            && settings.is_some_and(|s| s.enhanced_actor_arrival)
+    }
+
     /// False for a row whose enhancement plugin is absent. Other rows are always owned.
     pub fn owns_field(&self, field: GraphicsField) -> bool {
         EnhancedLever::of_field(field).is_none_or(|lever| self.owns(lever))
