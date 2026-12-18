@@ -499,7 +499,7 @@ fn message_rows_list_the_observed_log_modes_once() {
             .collect()
     };
     let system: Vec<_> = RowGroup::System.rows().iter().map(mode).collect();
-    assert_eq!(system, [vec![90, 122], vec![16], vec![129, 133]]);
+    assert_eq!(system, [vec![90, 122], vec![16], vec![129, 133, 140]]);
     let own: Vec<_> = RowGroup::ForSelf.rows().iter().map(mode).collect();
     assert_eq!(own, [vec![31], vec![28], vec![], vec![], vec![], vec![29]]);
     let mut all: Vec<u8> = [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]

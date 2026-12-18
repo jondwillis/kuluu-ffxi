@@ -368,6 +368,13 @@ fn a_message_row_routes_and_recolours_its_own_log_modes() {
     assert!(log.route(LogWindow::One).shows(game(123)), "no row: others");
     assert!(log.route(LogWindow::One).shows(ChatChannel::Battle));
     assert!(log.route(LogWindow::Two).shows(game(16)));
+    // Basic system messages OFF in Window 1 hides the /clock lines (mode
+    // 140); echo and errors (mode 123) stay.
+    values.set(ConfigKey::new("log_window1_system_basic"), 0);
+    let log = chat_log_settings(&values);
+    assert!(!log.route(LogWindow::One).shows(game(140)));
+    assert!(log.route(LogWindow::One).shows(game(123)));
+    assert!(log.route(LogWindow::One).shows(ChatChannel::Echo));
 
     let mut app = list_app(ConfigListId::FontColors(RowGroup::System), None);
     let before = app.world().resource::<ChatPalette>().color(game(129));

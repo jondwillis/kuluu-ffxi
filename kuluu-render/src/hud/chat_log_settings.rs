@@ -155,7 +155,7 @@ impl LogWindowSettings {
 
 /// The game-message log modes that have a row in the For Self, For Others
 /// or System list.
-pub const ROUTED_LOG_MODES: [u8; 10] = [16, 20, 21, 28, 29, 31, 90, 122, 129, 133];
+pub const ROUTED_LOG_MODES: [u8; 11] = [16, 20, 21, 28, 29, 31, 90, 122, 129, 133, 140];
 
 /// The chat channels that have a row in the Log > Chat list. Other channels
 /// follow [`ROUTED_LOG_MODES`] or [`LogRoute::others`].
