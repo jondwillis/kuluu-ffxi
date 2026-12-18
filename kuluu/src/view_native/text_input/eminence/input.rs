@@ -59,6 +59,29 @@ pub struct Target {
 #[derive(Resource, Default, Debug)]
 pub struct OpenDetail {
     pub target: Option<Target>,
+    /// The s2c 0x111 arrival count when the last request was sent. The
+    /// branch takes no input until the next arrival or until the Quests
+    /// window closes (docs/roe-data-sources-20261215.md, select rules).
+    pub locked_at: Option<u32>,
+}
+
+impl OpenDetail {
+    /// Releases the request lock once a newer 0x111 arrived or the window closed.
+    fn release_lock(&mut self, arrivals: u32, window_open: bool) {
+        if self.locked_at.is_some_and(|sent| sent != arrivals) || !window_open {
+            self.locked_at = None;
+        }
+    }
+}
+
+fn quests_window_open(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.levels.iter().any(|level| matches!(
+        level.kind,
+        MenuKind::Provided {
+            route: MenuRoute::Quests,
+            ..
+        }
+    )))
 }
 
 fn open_prompt(stack: &mut MenuStack, target: &mut Target, question: DetailQuestion) {
@@ -80,11 +103,18 @@ pub(super) fn apply_actions(
     mut open: ResMut<OpenDetail>,
     mut requests: MessageWriter<EminenceRequest>,
 ) {
+    let arrivals = scene
+        .as_deref()
+        .map_or(0, |scene| scene.snapshot.roe_active_log_arrivals);
+    open.release_lock(arrivals, quests_window_open(&mode));
     for action in actions.read() {
         let selection = action.selection;
         let page = selection.projection.page;
         if selection.projection.route != MenuRoute::Quests || providers.resolve(selection).is_err()
         {
+            continue;
+        }
+        if open.locked_at.is_some() {
             continue;
         }
         let InputMode::Menu(stack) = &mut *mode else {
@@ -103,6 +133,7 @@ pub(super) fn apply_actions(
             let offer = Offer::of(
                 ObjectiveStatus::of(&scene.snapshot, objective),
                 objective.required,
+                page,
             );
             match open.target.as_mut() {
                 Some(target) if target.id == id && target.list_page == page => {
@@ -136,17 +167,22 @@ pub(super) fn apply_actions(
         let Some(question) = target.prompt else {
             continue;
         };
-        match MenuRowId(action.action.0) {
-            YES => {
-                if let Some(request) = request(question, target.id) {
+        let sent = match MenuRowId(action.action.0) {
+            YES => match request(question, target.id) {
+                Some(request) => {
                     requests.write(request);
+                    true
                 }
-            }
-            NO => {}
+                None => false,
+            },
+            NO => false,
             _ => continue,
-        }
+        };
         target.prompt = None;
         stack.pop();
+        if sent {
+            open.locked_at = Some(arrivals);
+        }
     }
 }
 

@@ -605,3 +605,62 @@ fn slot_63_and_42_objectives_and_a_full_log_open_no_prompt() {
     assert_eq!(top(&app).2, 5, "a full log asks nothing");
     assert!(requests(&mut app).is_empty());
 }
+
+#[test]
+fn the_objective_list_offers_no_remove_or_claim_for_a_current_objective() {
+    let mut app = base_app(true);
+    let basics = category_page(BASICS);
+    for count in [0, 1] {
+        set_log(&mut app, &[(0, FIRST_STEP, count)]);
+        open(
+            &mut app,
+            &[category_page(ROE_ROOT_KEY), category_page(TUTORIAL), basics],
+        );
+        for _ in 0..2 {
+            select(&mut app, basics, FIRST_STEP_ROW);
+            assert_eq!(top(&app).2, 5, "count {count}: no prompt opens");
+        }
+        app.update();
+        assert_eq!(
+            overlay_question(&app).map(|(prompt, _)| prompt),
+            Some(false),
+            "count {count}: the detail opens alone"
+        );
+        assert!(requests(&mut app).is_empty());
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+    }
+}
+
+fn bump_arrivals(app: &mut App) {
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .roe_active_log_arrivals += 1;
+    app.update();
+}
+
+#[test]
+fn a_sent_request_locks_input_until_the_next_log_or_the_window_closes() {
+    let mut app = base_app(true);
+    let basics = category_page(BASICS);
+    let pages = [category_page(ROE_ROOT_KEY), category_page(TUTORIAL), basics];
+    open(&mut app, &pages);
+    select(&mut app, basics, FIRST_STEP_ROW);
+    select(&mut app, DETAIL_PAGE, YES);
+    assert_eq!(requests(&mut app), [EminenceRequest::Set(FIRST_STEP)]);
+    select(&mut app, basics, FIRST_STEP_ROW);
+    assert_eq!(top(&app).2, 5, "the lock holds the prompt shut");
+
+    bump_arrivals(&mut app);
+    select(&mut app, basics, FIRST_STEP_ROW);
+    assert_eq!(top(&app).0, prompt_kind(), "a new 0x111 releases the lock");
+    select(&mut app, DETAIL_PAGE, YES);
+    assert_eq!(requests(&mut app), [EminenceRequest::Set(FIRST_STEP)]);
+
+    *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+    app.update();
+    open(&mut app, &pages);
+    select(&mut app, basics, FIRST_STEP_ROW);
+    assert_eq!(top(&app).0, prompt_kind(), "closing the window releases it");
+}

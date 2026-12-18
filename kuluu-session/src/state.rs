@@ -751,6 +751,9 @@ pub struct SessionState {
     /// The Records of Eminence log from the last s2c 0x111 of this session.
     #[serde(default)]
     pub roe_active_log: Option<kuluu_snapshot::RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, repeats included.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Records of Eminence currencies, completed set and readiness;
     /// cleared on zone change and disconnect.
     #[serde(default)]

@@ -254,7 +254,8 @@ pub use self_chat::*;
 // v159: ShopState.list_reset - the s2c 0x040 counter that pops the shop window to its picker.
 // v160: ChatSpanKind::Objective - a Records of Eminence objective name in a battle line.
 // v161: SceneSnapshot.geo_indi_auras - the Indi aura each character shows (s2c 0x037 and 0x00D).
-pub const PROTOCOL_VERSION: u32 = 161;
+// v162: SceneSnapshot.roe_active_log_arrivals - the count of s2c 0x111 arrivals.
+pub const PROTOCOL_VERSION: u32 = 162;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1994,6 +1995,10 @@ pub struct SceneSnapshot {
     /// difference.
     #[serde(default)]
     pub roe_active_log: Option<RoeActiveLog>,
+    /// Counts the s2c 0x111 arrivals of this session, so the Quests window
+    /// sees a refresh that left the log unchanged. Zero before the first one.
+    #[serde(default)]
+    pub roe_active_log_arrivals: u32,
     /// The Unity Information values received this session.
     #[serde(default)]
     pub unity_info: UnityInfoValues,
@@ -5180,6 +5185,7 @@ mod tests {
             synthesis_result: None,
             zones_visited: Vec::new(),
             roe_active_log: None,
+            roe_active_log_arrivals: 0,
             unity_info: UnityInfoValues::default(),
             containers: Vec::new(),
             furnishings: Vec::new(),
@@ -5492,7 +5498,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 161;
+        const VERSION: u32 = 162;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -6002,6 +6008,7 @@ mod tests {
             "synthesis_result",
             "zones_visited",
             "roe_active_log",
+            "roe_active_log_arrivals",
             "roe",
             "unity_info",
             "map_marker_masks",
@@ -6160,7 +6167,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -7228,7 +7228,14 @@ fn roe_active_log_replaces_the_log_and_clears_on_disconnect() {
     let log = kuluu_snapshot::RoeActiveLog { slots };
     let event = AgentEvent::RoeActiveLogReceived { log: log.clone() };
     assert!(state.apply_event(&event));
-    assert!(!state.apply_event(&event), "repeat is unchanged");
+    assert!(
+        state.apply_event(&event),
+        "a repeat still counts as an arrival"
+    );
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).roe_active_log_arrivals,
+        2
+    );
     assert_eq!(
         crate::wire_translate::state_to_snapshot(&state).roe_active_log,
         Some(log)

@@ -123,10 +123,10 @@ impl SessionState {
                 changed
             }
             AgentEvent::RoeActiveLogReceived { log } => {
-                let changed = self.roe_active_log.as_ref() != Some(log);
                 self.roe_active_log = Some(log.clone());
+                self.roe_active_log_arrivals = self.roe_active_log_arrivals.wrapping_add(1);
                 self.refresh_roe_ready();
-                changed
+                true
             }
             AgentEvent::RoeCurrenciesReceived { currencies } => {
                 let changed = self.roe.currencies != Some(*currencies);
