@@ -10,20 +10,23 @@
 //!
 //! The reference showed the same two lines and the same dialog, and its
 //! process exited before OK was pressed (case auto-disconnect in
-//! docs/config-client-local-paired-observations-20261128.json). Which inputs
-//! reset the reference timer is not observed (kuluu-next-vxne.9.5). Kuluu
-//! resets on any keyboard, pointer or pad input.
+//! docs/config-client-local-paired-observations-20261128.json).
+//!
+//! Activity is a keyboard press or release (not a repeat), a left, right or
+//! middle mouse button press, or a gamepad button or axis event. Cursor
+//! motion, mouse wheel and received packets do not reset the timer. The rule
+//! comes from static research and Unicorn emulation of polcore 1.18.00n
+//! (kuluu-next-vxne.9.5); the pinned reference port stubs the slot.
 //!
 //! The line and dialog texts come from the install's string tables when the
 //! install is a measured build, with the observed wording as the fallback.
 
 use bevy::input::gamepad::GamepadEvent;
 use bevy::input::keyboard::KeyboardInput;
-use bevy::input::mouse::{MouseButtonInput, MouseWheel};
+use bevy::input::mouse::{MouseButton, MouseButtonInput};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, Button};
-use bevy::window::CursorMoved;
 use ffxi_dat::xistring::{
     format_text, refusal_text, synthesis_result, XiStringTable, FORMAT_TEXT_CLIENTS,
     REFUSAL_TEXT_FILE_ID,
@@ -54,7 +57,7 @@ const ENDING_FALLBACK: &str = "There was no input within set time, so the progra
 /// Width of the ending dialog, near the centred dialog panel's 420 px at 1600 px wide.
 const DIALOG_WIDTH_VW: f32 = 26.0;
 
-/// Accepted keyboard, pointer or pad input. Writers send it in
+/// Accepted keyboard, mouse button or gamepad input. Writers send it in
 /// [`IdleDisconnectSet::Accept`].
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct IdleActivity;
@@ -117,22 +120,26 @@ impl IdleDisconnect {
 #[derive(Component)]
 struct EndingDialog;
 
+/// Accepts keyboard press or release, a left/right/middle mouse button press,
+/// or a gamepad button or axis event. Cursor motion and the wheel do not count.
 fn accept_input(
     mut keys: MessageReader<KeyboardInput>,
     mut buttons: MessageReader<MouseButtonInput>,
-    mut wheel: MessageReader<MouseWheel>,
-    mut cursor: MessageReader<CursorMoved>,
     mut pads: MessageReader<GamepadEvent>,
     mut out: MessageWriter<IdleActivity>,
 ) {
-    let any = keys.read().any(|k| k.state == ButtonState::Pressed)
-        | buttons.read().count().gt(&0)
-        | wheel.read().count().gt(&0)
-        | cursor.read().count().gt(&0)
-        | pads
-            .read()
-            .any(|e| matches!(e, GamepadEvent::Button(_) | GamepadEvent::Axis(_)));
-    if any {
+    let key = keys.read().any(|k| !k.repeat);
+    let button = buttons.read().any(|b| {
+        b.state == ButtonState::Pressed
+            && matches!(
+                b.button,
+                MouseButton::Left | MouseButton::Right | MouseButton::Middle
+            )
+    });
+    let pad = pads
+        .read()
+        .any(|e| matches!(e, GamepadEvent::Button(_) | GamepadEvent::Axis(_)));
+    if key || button || pad {
         out.write(IdleActivity);
     }
 }
@@ -337,6 +344,8 @@ impl Plugin for IdleDisconnectPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::input::mouse::MouseWheel;
+    use bevy::window::CursorMoved;
     use std::time::Duration;
 
     fn app(value: u16) -> App {
@@ -472,6 +481,121 @@ mod tests {
             1,
             "the warning follows the new start"
         );
+    }
+
+    fn key_event(app: &mut App, state: ButtonState, repeat: bool) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: bevy::input::keyboard::KeyCode::KeyA,
+            logical_key: bevy::input::keyboard::Key::Character("a".into()),
+            state,
+            text: None,
+            repeat,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
+    fn mouse_button(app: &mut App, button: MouseButton, state: ButtonState) {
+        app.world_mut().write_message(MouseButtonInput {
+            button,
+            state,
+            window: Entity::PLACEHOLDER,
+        });
+    }
+
+    fn cursor_moved(app: &mut App) {
+        app.world_mut().write_message(CursorMoved {
+            window: Entity::PLACEHOLDER,
+            position: Vec2::new(10.0, 20.0),
+            delta: None,
+        });
+    }
+
+    fn mouse_wheel(app: &mut App) {
+        app.world_mut().write_message(MouseWheel {
+            unit: bevy::input::mouse::MouseScrollUnit::Line,
+            x: 0.0,
+            y: 1.0,
+            window: Entity::PLACEHOLDER,
+            phase: bevy::input::touch::TouchPhase::Moved,
+        });
+    }
+
+    #[test]
+    fn cursor_motion_and_wheel_do_not_reset_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        cursor_moved(&mut app);
+        mouse_wheel(&mut app);
+        step(&mut app, 1);
+        step(&mut app, 10);
+        assert_eq!(
+            lines(&mut app).len(),
+            1,
+            "the warning stays on the original deadline"
+        );
+    }
+
+    #[test]
+    fn key_release_resets_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        key_event(&mut app, ButtonState::Released, false);
+        step(&mut app, 1);
+        step(&mut app, 100);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 440);
+        assert_eq!(lines(&mut app).len(), 1, "warning 540 s after the release");
+    }
+
+    #[test]
+    fn key_repeat_does_not_reset_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        key_event(&mut app, ButtonState::Pressed, true);
+        step(&mut app, 1);
+        step(&mut app, 10);
+        assert_eq!(lines(&mut app).len(), 1);
+    }
+
+    #[test]
+    fn middle_click_resets_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        mouse_button(&mut app, MouseButton::Middle, ButtonState::Pressed);
+        step(&mut app, 1);
+        step(&mut app, 100);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 440);
+        assert_eq!(lines(&mut app).len(), 1, "warning 540 s after the click");
+    }
+
+    #[test]
+    fn mouse_button_release_does_not_reset_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        mouse_button(&mut app, MouseButton::Left, ButtonState::Released);
+        step(&mut app, 1);
+        step(&mut app, 10);
+        assert_eq!(lines(&mut app).len(), 1);
+    }
+
+    #[test]
+    fn gamepad_button_resets_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 530);
+        app.world_mut().write_message(GamepadEvent::Button(
+            bevy::input::gamepad::GamepadButtonChangedEvent::new(
+                Entity::PLACEHOLDER,
+                bevy::input::gamepad::GamepadButton::South,
+                ButtonState::Pressed,
+                1.0,
+            ),
+        ));
+        step(&mut app, 1);
+        step(&mut app, 100);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 440);
+        assert_eq!(lines(&mut app).len(), 1);
     }
 
     fn push(app: &mut App, event: kuluu_snapshot::ViewerEvent) {
