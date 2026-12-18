@@ -998,10 +998,31 @@ fn self_main_job(snapshot: &kuluu_snapshot::SceneSnapshot) -> (u8, u8) {
 
 /// The non-player F8 would pick now, which `/targetnpc` selects.
 fn nearest_non_player(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<u32> {
+    nearest_of(
+        crate::view_native::nearest_target::Candidates::NonPlayers,
+        scene_state,
+        slash_writers,
+    )
+}
+
+/// The other player the same rule picks now, which `/targetpc` selects.
+fn nearest_player(scene_state: &SceneState, slash_writers: &SlashWriters) -> Option<u32> {
+    nearest_of(
+        crate::view_native::nearest_target::Candidates::Players,
+        scene_state,
+        slash_writers,
+    )
+}
+
+fn nearest_of(
+    candidates: crate::view_native::nearest_target::Candidates,
+    scene_state: &SceneState,
+    slash_writers: &SlashWriters,
+) -> Option<u32> {
     let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
     crate::view_native::nearest_target::nearest_in_view(
         &scene_state.snapshot,
-        crate::view_native::nearest_target::Candidates::NonPlayers,
+        candidates,
         camera,
         camera_transform,
     )
@@ -1408,6 +1429,7 @@ fn apply_chat_action_in(
                         fishing: self_is_fishing(&scene_state.snapshot),
                         focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
+                        nearest_player: nearest_player(scene_state, slash_writers),
                         ..info_facts(scene_state, slash_writers)
                     },
                 );
