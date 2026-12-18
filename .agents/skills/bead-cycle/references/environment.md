@@ -193,7 +193,8 @@ A reservation holds client slots for one worker actor, so its later launches do 
   - `claims` returns an `in_progress` Bead to open when its worker actor (`*-w<digits>`) has no live lease, client, or process.
     It also needs no Bead update within `--grace` (default 2 h). It never touches a human, a session actor, or an unassigned claim.
   - Liveness covers this host only. On a multi-host hub, dry-run on each host or raise `--grace` before `--apply`.
-  - `worktrees --prune-merged` keeps any worktree with ignored files, such as `artifacts/*`. A human removes those.
+  - `worktrees --prune-merged` moves ignored files, such as `artifacts/*`, to `build/worktree-archive/<branch>` in the main checkout.
+    Then it removes the worktree. Build and tool noise, such as `target/` and `__pycache__`, is not moved.
   - The note records the old assignee, the reason, and the last `Next check:` text. Read it before you redispatch.
   - Pass `--bd-dir <main checkout>` from a linked worktree that cannot reach the Beads database.
   - `worktrees` lists trees with commits that main lacks, with an owner hint, last commit date, and clean state. It removes nothing without `--prune-merged`.
