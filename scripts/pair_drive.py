@@ -253,7 +253,14 @@ PREDICATE = re.compile(r"^\s*(?P<neg>!)?(?P<path>[A-Za-z_](?:[\w.]|\[[^\]]*\])*)
 def lookup(state, path):
     """Follow a dotted path with [i] indexes; MISSING when any step is absent."""
     cur = state
-    for part in path.split("."):
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(path):  # a "." inside [] belongs to a selector value, not the path
+        depth += (ch == "[") - (ch == "]")
+        if ch == "." and depth == 0:
+            parts.append(path[start:i])
+            start = i + 1
+    parts.append(path[start:])
+    for part in parts:
         m = re.match(r"^([^\[]*)((?:\[[^\]]*\])*)$", part)
         if not m:
             return MISSING

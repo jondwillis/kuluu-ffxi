@@ -1,0 +1,35 @@
+{
+ "name": "bazaar-last-unit-closed-midway-w1",
+ "specs": [
+  {
+   "name": "closed-midway line",
+   "path": "chat",
+   "contains": "bazaar was closed midway through your transaction."
+  },
+  {
+   "name": "sale line",
+   "path": "chat",
+   "contains": "azaarr bought"
+  },
+  {
+   "name": "closed-midway mode",
+   "path": "chat[text=Bazaark's bazaar was closed midway through your transaction.].mode"
+  },
+  {
+   "name": "sale mode",
+   "ref": "chat[-1].mode",
+   "kuluu": "chat[text=Bazaarr bought a Fire Crystal.].mode"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "implement-ac78-w1 2026-12-18 local slot 0 --from trial: seller Bazaark charid 67 (ware slot 25, 12 fire crystals at 50), viewers ref Surveyfour + Kuluu Surveyfoun, purchaser Kuluu Bazaarr bought all 12 (real 0x109/0x107). Ref viewer: chat[-2] mode 121 closed-midway then chat[-1] mode 138 'Bazaarr bought 12 fire crystals.' (raw readback '械azaarr bought 12 fire crystals.1' keeps the colour artifact). Kuluu viewer prints both lines with modes but sale-first and 'Bazaarr bought a Fire Crystal.' (no quantity, cased name); order and wording are remaining differences on kuluu-next-tbel.20. Kuluu modes pinned by exact-text selectors because Kuluu chat_log appends synthetic skybox/Vana-day lines.",
+ "recorded_at": 1797624496,
+ "ref": {
+  "closed-midway line": true,
+  "sale line": true,
+  "closed-midway mode": 121,
+  "sale mode": 138
+ },
+ "ref_missing": []
+}
