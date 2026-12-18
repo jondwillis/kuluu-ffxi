@@ -14,6 +14,9 @@ pub(super) const INDEX: u16 = 54;
 const EVENT: u16 = 221;
 const TEXT_ZONE: u16 = 230;
 pub(super) const TICK: f32 = 0.2;
+/// Whole wait units that the readiness tick of [`Host::ready_with`] charges:
+/// one `EVENT_TICK_PERIOD` of 34 ms is 2.04 sixtieths, which counts as 2.
+const READINESS_WAIT_UNITS: u32 = 2;
 pub(super) const FARE: i32 = 100;
 const SCRIPT_FARE: i32 = 200;
 const INITIAL: Position = Position {
@@ -1046,7 +1049,7 @@ async fn progressing_child_wait_does_not_timeout_contract() {
 async fn owner_child_server_acknowledgement_contract() {
     const OP_WAIT: u8 = 0x1C;
     const OP_SEND_TAG: u8 = 0x43;
-    const WAIT_FRAMES: u32 = 1;
+    const WAIT_FRAMES: u32 = 1 + READINESS_WAIT_UNITS;
     let mut program = vec![OP_WAIT];
     operand(&mut program, REFERENCE);
     program.extend([OP_SEND_TAG, 0, OP_SEND_TAG, 1]);
@@ -2465,7 +2468,7 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
             0x80,
             OP_MESSAGE_WAIT,
         ],
-        vec![2, 99, 1],
+        vec![2 + READINESS_WAIT_UNITS, 99, 1],
     );
     actor.event_ids = vec![0, EVENT];
     actor.event_offsets = vec![0, 3];
@@ -2537,7 +2540,7 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     publication_message(&mut program, 1);
     program.extend([OP_MESSAGE_WAIT, OP_EXECEND]);
     let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0, 1, 1])],
+        blocks: vec![block(program, vec![0, 1, 1 + READINESS_WAIT_UNITS])],
     });
     host.begin(FARE).await;
     let release = host.step(Drive::Tick(1.0));
