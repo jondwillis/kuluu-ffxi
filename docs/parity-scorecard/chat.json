@@ -265,9 +265,9 @@
   {
    "family": "chat",
    "scenario": "/yell in a yell area echoes 'Name[Zone]: text'; a non-yell area adds the refusal line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.19",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case yell; frames artifacts/survey-8409-e/cases/yell-wr-ref, yell-wr-k, yell-bm-ref, yell-bm-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case yell; frames artifacts/survey-8409-e/cases/yell-wr-ref, yell-wr-k, yell-bm-ref, yell-bm-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28); Paired trial 2026-12-18 implement-68fb-w1 (Kuluu d03d20b46, ref pin 4cb22de baseline): Southern San d'Oria both clients show 'Surveynat[SSandOria]: text' in the same red; refused-area control prints the echo then 'You cannot use that command in this area.' Frames build/implement-68fb-w1/cap1/yell2_*.png, refused_kuluu.png.",
    "identity": "november",
    "reason": "Reference in Bastok Markets echoes 'Surveyref[BastokMark]: hello from ref' and the other client receives it. In West Ronfaure it echoes 'Surveyref[WRonfaure]: hello' then 'You cannot use that command in this area.' Kuluu prints '/yell: not supported yet' in both zones. Kuluu draws a received yell as '[Surveyref] : hello from ref'; the reference receiver format is unobserved.",
    "reason_class": "needs-fix"
@@ -333,8 +333,8 @@
   {
    "family": "chat",
    "scenario": "/chatmode <mode> sets the default channel for plain lines",
-   "status": "different",
-   "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "status": "matched",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi); Paired trial 2026-12-18 implement-68fb-w1 (Kuluu d03d20b46): '/chatmode shout' sets the window label to Shout and the open line tab to 'Shout>' on both clients (cap1/shout-open_*.png, shout-chatline_kuluu.png); a plain line then goes as a shout (mode 10, echo 'Surveynat : shoutline'). Unit test chatmode_shout_sends_the_next_plain_line_as_a_shout.",
    "reason": "Reference changes the chat window label and input tab (Shout, Party, Linkshell with the shell name) and routes plain lines to that channel. Kuluu answers '/chatmode: not supported yet' and stays on Say.",
    "reason_class": "needs-fix",
    "identity": "november",
@@ -648,9 +648,9 @@
   {
    "family": "chat",
    "scenario": "Received yell line format on the other client: 'Name[Zone]: text'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.19",
-   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B1 B2",
+   "evidence": "docs/emote-yell-chat-filters-paired-observations-20261202.json B1 B2; Paired trial 2026-12-18 implement-68fb-w1 (Kuluu d03d20b46): received yell prints 'Surveynat[SSandOria]: again from nat' on both clients (cap1/yell2_*.png).",
    "reason_class": "needs-fix",
    "reason": "Reference observer prints 'Lobbyrtwo[PortJeuno]: text'; Kuluu observer prints '[Lobbyrtwo] : text'.",
    "identity": "november"
