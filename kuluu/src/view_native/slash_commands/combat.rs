@@ -507,12 +507,22 @@ pub(super) fn parse_ranged_attack(ctx: &SlashCtx) -> SlashOutcome {
     })
 }
 
+/// A job ability typed by number or by name. An install that names its
+/// abilities accepts only those names ("Corsair's Roll"), as the reference
+/// does; the built-in names serve a run with no readable install.
+fn job_ability_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
+    match ctx.surface.pet_commands() {
+        Some(vocabulary) => word
+            .parse::<u32>()
+            .ok()
+            .or_else(|| vocabulary.job_ability_id(word).map(u32::from)),
+        None => action_id(word, ffxi_vocab::ability_names::id_for),
+    }
+}
+
 pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    let Some(ability_id) = args
-        .first()
-        .and_then(|name| action_id(name, ffxi_vocab::ability_names::id_for))
-    else {
+    let Some(ability_id) = args.first().and_then(|name| job_ability_id(ctx, name)) else {
         return command_error(ctx);
     };
     let ((target_id, target_index), _) = match resolve_command_target(&args[1..], ctx) {

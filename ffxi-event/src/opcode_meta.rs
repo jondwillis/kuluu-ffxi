@@ -1361,6 +1361,17 @@ fn reference_sub_size(op: u8, sub: u8) -> Option<u8> {
     }
 }
 
+/// Chocobo race data reads (docs/chocobo-races-research-20261202.md finding
+/// 9): the race and result reads are 8 bytes, the chocobo and section reads
+/// 10. Any other sub stalls the reference script, so it has no width.
+fn chocobo_race_data_width(sub: u8) -> Option<u8> {
+    match sub {
+        0x00 | 0x60 => Some(8),
+        0x20 | 0x40 => Some(10),
+        _ => None,
+    }
+}
+
 /// Width of a *variable*-width opcode, selected by its sub byte
 /// (`EventData[ExecPointer + 1]`).
 ///
@@ -1665,6 +1676,7 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // is an indexed call: 6 is the width of its operands and of the return
         // address it pushes, but the VM must dispatch it. Any sub above 0x10
         // leaves `ExecPointer` unchanged in the reference.
+        OP_CHOCOBO_RACE_DATA => chocobo_race_data_width(sub),
         OP_STRINGOPS => match sub {
             0x00 | 0x01 | 0x03 | 0x04 | 0x05 | 0x06 | 0x0C => Some(8),
             0x02 | 0x07 => Some(6),
@@ -1723,6 +1735,8 @@ pub(crate) const OP_REQRESET: u8 = 0x7A;
 pub(crate) const OP_NAMESET: u8 = 0xB5;
 pub(crate) const OP_SUBSCHED: u8 = 0x5F;
 pub(crate) const OP_STRINGOPS: u8 = 0x9D;
+/// Reads one value of the chocobo race data into a work variable.
+const OP_CHOCOBO_RACE_DATA: u8 = 0xBF;
 const OP_SUB60: u8 = 0x60;
 const OP_MAGIC_TWIN: u8 = 0xC4;
 const OP_AE: u8 = 0xAE;
@@ -1943,6 +1957,12 @@ mod tests {
         assert_eq!(sub_size(0x9D, 0x0E), Some(10));
         assert_eq!(sub_size(0x9D, 0x10), Some(10));
         assert_eq!(sub_size(0x9D, 0x11), None);
+        // 0xBF: race and result reads 8, chocobo and section reads 10.
+        assert_eq!(sub_size(0xBF, 0x00), Some(8));
+        assert_eq!(sub_size(0xBF, 0x20), Some(10));
+        assert_eq!(sub_size(0xBF, 0x40), Some(10));
+        assert_eq!(sub_size(0xBF, 0x60), Some(8));
+        assert_eq!(sub_size(0xBF, 0x01), None);
         // 0x00AC.md
         assert_eq!(sub_size(0xAC, 0), Some(4));
         assert_eq!(sub_size(0xAC, 2), Some(6));
@@ -1983,7 +2003,7 @@ mod tests {
     fn sub_widths_never_exceed_the_tables_widest_case() {
         for op in [
             0x46u8, 0x79, 0x5C, 0xC2, 0x7E, 0xB6, 0x47, 0x75, 0xCC, 0x59, 0x1F, 0xB4, 0x71, 0xAB,
-            0x7A, 0xB5, 0x5F, 0x9D, 0xAC,
+            0x7A, 0xB5, 0x5F, 0x9D, 0xAC, 0xBF,
         ] {
             let fixed = OPCODE_META[op as usize].size;
             for sub in 0..=u8::MAX {

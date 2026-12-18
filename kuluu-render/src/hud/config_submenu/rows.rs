@@ -417,7 +417,9 @@ log_rows!(
             "Basic system messages",
             "Basic system messages",
             "Player's craft skill rises 0.1 points!",
-            &[game(129), game(133)],
+            // The reference Log switch also hid the /clock lines (mode
+            // 140); whether this colour applies to them is unobserved.
+            &[game(129), game(133), game(140)],
             [50, 50, 24]
         ),
     ]
