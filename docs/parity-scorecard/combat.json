@@ -1438,22 +1438,20 @@
   {
    "family": "combat",
    "scenario": "Dual wield: second weapon in the Sub slot with /equip sub",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.44",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json m01-m04 (stored reference half, artifacts/survey-8409-d/ref); Kuluu check build/implement-68fb/kuluu-a37dc769c (commit a37dc769c), shared xi-trial, Surveynat, Mac mini, artifacts/check-1yjl44/m04-dw-war-kuluu_kuluu.png, implement-68fb 2026-12-18",
    "identity": "november",
-   "reason": "NIN reference equips the second Bronze Knife in Sub with two 'Equipment changed.' lines; Kuluu /equip sub does nothing. Related: offhand model range rule kuluu-next-f6s0.19.1 (A-C2: November build has the range rule; Kuluu retail-2026-11 profile disables it).",
-   "reason_class": "needs-fix"
+   "reason": "NIN99: /equip main then /equip sub \"Bronze Knife\" with two held; Kuluu fills Main (inventory slot 30) and Sub with the unworn copy (slot 31), one 'Equipment changed.' (mode 121) each, as the reference."
   },
   {
    "family": "combat",
    "scenario": "Dual wield: refusal lines without the trait",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.44",
-   "evidence": "docs/solo-combat-paired-observations-20261128.json",
+   "evidence": "docs/solo-combat-paired-observations-20261128.json m01-m04 (stored reference half, artifacts/survey-8409-d/ref); Kuluu check build/implement-68fb/kuluu-a37dc769c (commit a37dc769c), shared xi-trial, Surveynat, Mac mini, artifacts/check-1yjl44/m04-dw-war-kuluu_kuluu.png, implement-68fb 2026-12-18",
    "identity": "november",
-   "reason": "WAR reference prints 'You need the Dual Wield ability to equip that as a sub-weapon.' and 'You were unable to change your equipped items.'; Kuluu prints nothing.",
-   "reason_class": "needs-fix"
+   "reason": "WAR99: /equip sub \"Bronze Knife\" prints 'You need the Dual Wield ability to equip that as a sub-weapon.' and 'You were unable to change your equipped items.' in mode 123 (pink), the reference's two lines in order."
   },
   {
    "family": "combat",
