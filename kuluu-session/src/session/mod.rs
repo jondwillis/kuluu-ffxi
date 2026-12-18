@@ -3722,6 +3722,22 @@ impl EventActorLoad {
             .count()
     }
 
+    /// Whether the walk still has an absent participant to request in
+    /// `zone`. Those requests take the place of the periodic datagram. The
+    /// start pass, an unknown own index and the zone-in arrival hold send no
+    /// request, so the periodic datagram continues through them.
+    fn requests_replace_periodic_datagram(
+        &self,
+        zone: u16,
+        own: Option<u16>,
+        present: impl Fn(u16) -> bool,
+    ) -> bool {
+        let Some(own) = own else {
+            return false;
+        };
+        self.zone_in.unwrap_or(self.trigger.event_zone) == zone && !self.all_present(own, present)
+    }
+
     fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {
         self.participants
             .iter()

@@ -9980,6 +9980,26 @@ fn event_load_does_not_request_present_participants() {
     assert_eq!(requests, [0x400, 142, 143, 144, 145]);
 }
 
+/// Only the request walk takes the place of the periodic datagram. The start
+/// pass, an unknown own index and a load for another zone let it go out.
+#[test]
+fn only_the_request_walk_holds_the_periodic_datagram() {
+    let start = std::time::Instant::now();
+    let zone = load_trigger().event_zone;
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(141)], start);
+    let only_own = |index: u16| index == 0x400;
+    let everyone = |_: u16| true;
+    assert!(load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, None, only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    load.schedule_start_pass(start, 0);
+    assert_eq!(load.step(start, 0x400, everyone), EventLoadStep::Waiting);
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), everyone));
+    load.zone_in = Some(zone + 1);
+    assert!(load.requests_replace_periodic_datagram(zone + 1, Some(0x400), only_own));
+    assert!(!load.requests_replace_periodic_datagram(zone, Some(0x400), only_own));
+}
+
 /// An event with every participant present needs no request.
 #[test]
 fn event_load_with_everyone_present_needs_no_request() {

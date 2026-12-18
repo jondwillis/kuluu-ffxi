@@ -1001,9 +1001,21 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Whether a participant load is in its request walk this tick. Its
+    /// requests take the place of the periodic datagram.
+    fn event_load_requesting(&self) -> bool {
+        self.event_actor_load.as_ref().is_some_and(|load| {
+            load.requests_replace_periodic_datagram(
+                self.ctx.current_zone_id,
+                self.ctx.self_act_index,
+                |index| entity_present(&self.ctx.kind_cache, index),
+            )
+        })
+    }
+
     /// Adds the player actor request that follows an event end to a
-    /// periodic datagram. A participant load replaces those datagrams, so
-    /// the request waits for the load to end.
+    /// periodic datagram. A participant request walk replaces those
+    /// datagrams, so the request waits for the walk to end.
     fn tick_trailing_own_request(&mut self, payload: &mut Vec<u8>) {
         let now = std::time::Instant::now();
         let zone = self.ctx.current_zone_id;
@@ -1012,7 +1024,7 @@ impl<'a> Keepalive<'a> {
         let Some(own) = self.ctx.self_act_index else {
             return;
         };
-        if self.event_actor_load.is_none()
+        if !self.event_load_requesting()
             && self.send_cadence.due(now)
             && self.trailing_own_request.take_due(zone, now)
         {
@@ -1195,10 +1207,10 @@ impl<'a> Keepalive<'a> {
         // LOGIN seed lands would write the client's own position back to
         // the server mid-login, and the server persists that to the DB —
         // clobbering whatever the operator set before the load.
-        // A participant load sends one request per period, and those
+        // A participant request walk sends one request per period, and those
         // requests take the place of the periodic datagram.
         let keepalive_due =
-            self.event_actor_load.is_none() && self.send_cadence.due(std::time::Instant::now());
+            !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
         let include_pos = self.enterzone_seen
             && self.ctx.self_pos_seeded
             && (self.last_move_emission.is_none() || should_emit_pos(pos_delta, keepalive_due));
