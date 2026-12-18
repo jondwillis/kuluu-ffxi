@@ -21,7 +21,8 @@ class GoalHygieneTest(unittest.TestCase):
         self.assertIn("synthetic_provider.py local lock idle-reap", body)
         self.assertIn("claim_reap.py worktrees --prune-merged", body)
         self.assertIn("stamp_due.py", body)
-        self.assertNotIn("--include-equivalent", body)
+        self.assertIn("--include-equivalent", body)
+        self.assertIn("--retire-unmerged-after 7d", body)
         self.assertNotIn("--force", body)
 
 

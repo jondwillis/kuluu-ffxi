@@ -250,6 +250,62 @@ class WorktreesTest(unittest.TestCase):
         self.assertEqual(self.removed(), [self.paths["merged"]])
         self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).min_age, 2 * 3600)
 
+    def retire(self, idle_days, prune=True, owners=(), **over):
+        """Run the unmerged retirement. Every worktree has been idle for `idle_days`."""
+        now = 10_000_000.0
+        lines, self.noted = [], []
+        opts = Namespace(prune_merged=prune, include_equivalent=False, verbose=False, min_age=0,
+                         retire_unmerged_after=7 * 86400, **over)
+        claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy={self.paths["busy"]}, out=lines.append,
+                                     owners=set(owners), activity=lambda path: now - idle_days * 86400,
+                                     clock=lambda: now, archive=lambda row, root: self.archived.append(row))
+        self.retired = [path for path in self.removed() if path != self.paths["merged"]]
+        return "\n".join(lines)
+
+    def test_an_old_clean_unmerged_worktree_is_retired_and_its_branch_kept(self):
+        self.archived = []
+        text = self.retire(8)
+        self.assertEqual(self.retired, [self.paths["stranded"]])
+        self.assertIn("retiring", text)
+        self.assertIn("[b-stranded], 2 commits, Bead kuluu-next-abc.1", text)
+        self.assertFalse([c for c in self.calls if c[:2] == ["git", "branch"] or "-D" in c])
+        notes = [c for c in self.calls if c[:2] == ["bd", "update"]]
+        self.assertEqual([c[2] for c in notes], ["kuluu-next-abc.1"])
+        self.assertIn("--append-notes", notes[0])
+        self.assertNotIn("--notes", notes[0])
+
+    def test_a_recent_unmerged_worktree_is_kept(self):
+        self.archived = []
+        self.retire(6)
+        self.assertEqual(self.retired, [])
+
+    def test_leased_unmerged_worktrees_are_kept(self):
+        self.archived = []
+        self.retire(30, owners=["b-stranded"])
+        self.assertEqual(self.retired, [])
+
+    def test_listing_reports_and_removes_nothing(self):
+        self.archived = []
+        text = self.retire(30, prune=False)
+        self.assertIn("would retire", text)
+        self.assertEqual(self.retired, [])
+
+    def test_retirement_is_off_by_default_and_a_failed_note_does_not_stop_it(self):
+        self.assertEqual(claim_reap.build_parser().parse_args(["worktrees"]).retire_unmerged_after, 0)
+        self.assertEqual(claim_reap.build_parser().parse_args(
+            ["worktrees", "--retire-unmerged-after", "7d"]).retire_unmerged_after, 7 * 86400)
+        self.archived = []
+        base = self.runner
+
+        def failing(command, cwd=None):
+            if command[:2] == ["bd", "update"]:
+                raise FileNotFoundError("bd")
+            return base(command, cwd=cwd)
+
+        self.runner = failing
+        self.retire(8)
+        self.assertEqual(self.retired, [self.paths["stranded"]])
+
     def test_last_activity_reads_the_newest_mtime_of_the_tree_and_its_git_files(self):
         import subprocess
         repo = Path(self.tmp.name) / "repo"

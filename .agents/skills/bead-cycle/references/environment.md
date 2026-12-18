@@ -179,6 +179,7 @@ A reservation holds client slots for one worker actor, so its later launches do 
   `python3 scripts/claim_reap.py claims --owner-prefix <coordinator>-w`.
 - `scripts/goal` prunes merged worktrees each hour. Do not ask the user for it.
   The prune moves a worktree's ignored files, such as scratch frames and logs, to `build/worktree-archive/<branch>` first.
+  It also removes worktrees whose commits main holds as equal patches, and clean unmerged ones idle for 7 days. Their branches stay.
   It keeps dirty, locked, busy, leased, and recently used worktrees. `python3 scripts/claim_reap.py worktrees` reports them.
   - `claims` returns an `in_progress` Bead to open when its worker actor (`*-w<digits>`) has no live lease, client, or process.
     It also needs no Bead update within `--grace` (default 2 h). It never touches a human, a session actor, or an unassigned claim.
