@@ -24,6 +24,17 @@ pub const EQUIP_SET_OPTIONS: &[&str] = &[
     "Style Lock",
 ];
 
+/// Rows of [`EQUIP_SET_OPTIONS`], in the order the reference lists them.
+pub mod equip_set_option {
+    pub const EDIT: usize = 0;
+    pub const CHANGE_NAME: usize = 1;
+    pub const COPY: usize = 2;
+    pub const PASTE: usize = 3;
+    pub const DELETE: usize = 4;
+    pub const USE_CURRENT: usize = 5;
+    pub const EQUIP: usize = 6;
+}
+
 pub const PAGE_ROWS: usize = 20;
 pub const BOOK_PAGES: u8 = 2;
 pub const SET_PAGES: u8 = 10;
@@ -185,9 +196,9 @@ pub fn macro_help(
         MenuKind::EquipSetConfirm { set, ask } => {
             use super::equip_set::EquipSetAsk;
             let row = match ask {
-                EquipSetAsk::Paste => 3,
-                EquipSetAsk::Delete => 4,
-                EquipSetAsk::UseCurrent => 5,
+                EquipSetAsk::Paste => equip_set_option::PASTE,
+                EquipSetAsk::Delete => equip_set_option::DELETE,
+                EquipSetAsk::UseCurrent => equip_set_option::USE_CURRENT,
             };
             macro_help(MenuKind::EquipSetOptions { set }, row, library)
         }
@@ -277,6 +288,23 @@ fn remember_macro_lists(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn equip_set_option_rows_name_their_labels() {
+        use equip_set_option::*;
+        let rows = [
+            (EDIT, "Edit"),
+            (CHANGE_NAME, "Change Name"),
+            (COPY, "Copy"),
+            (PASTE, "Paste"),
+            (DELETE, "Delete"),
+            (USE_CURRENT, "Use Current"),
+            (EQUIP, "Equip"),
+        ];
+        for (row, label) in rows {
+            assert_eq!(EQUIP_SET_OPTIONS[row], label);
+        }
+    }
 
     #[test]
     fn pages_hold_twenty_numbered_rows() {

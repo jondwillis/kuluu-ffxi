@@ -1558,8 +1558,8 @@ fn equip_set_command(c: &SlashCtx) -> SlashOutcome {
     let mut words = c.rest.split_whitespace();
     let set = words
         .next()
-        .and_then(|w| w.parse::<u16>().ok())
-        .filter(|n| (1..=200).contains(n));
+        .and_then(|w| w.parse::<usize>().ok())
+        .filter(|n| (1..=kuluu_render::hud::equip_set::SET_COUNT).contains(n));
     let echo = match words.next() {
         None => Some(false),
         Some(w) if w.eq_ignore_ascii_case("echo") => Some(true),

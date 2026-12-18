@@ -554,6 +554,9 @@ pub const ERROR_MESSAGE_CHAT_MODE: u8 = 123;
 /// [`MessageResource::Notices`] line in
 /// (docs/option-command-observations.json).
 pub const NOTICE_MESSAGE_CHAT_MODE: u8 = 121;
+/// The chat mode of the line an equipment set's Equip prints
+/// (docs/parity-scorecard/equipment.json, the Equip. Set > Equip row).
+pub const EQUIP_SET_NOTICE_CHAT_MODE: u8 = 202;
 /// The second line of a command error. No decoded install table holds it.
 pub const COMMAND_ERROR_TEXT: &str = "...A command error occurred.";
 /// Precedes the typed line in the first line of a command error.
