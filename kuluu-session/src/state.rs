@@ -2979,8 +2979,11 @@ pub enum AgentEvent {
     /// describes our own pet: `Some` is the up variant carrying the pet's
     /// targid, name and vitals, `None` the despawn shape. The server redirects
     /// PET-flagged actions at this pet (vendor/server/src/map/ai/helpers/targetfind.cpp
-    /// CTargetFind::getValidTarget TARGET_PET).
+    /// CTargetFind::getValidTarget TARGET_PET). `targid` repeats
+    /// `pet.act_index` for consumers of the older event form.
     OwnPetSynced {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        targid: Option<u16>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pet: Option<kuluu_snapshot::PetState>,
     },

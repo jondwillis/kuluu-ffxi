@@ -4433,6 +4433,7 @@ fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
 /// A 0x068 up form for the own pet at `act_index`.
 fn own_pet_sync(act_index: u16) -> AgentEvent {
     AgentEvent::OwnPetSynced {
+        targid: Some(act_index),
         pet: Some(kuluu_snapshot::PetState {
             act_index,
             name: Some("Wyvern".into()),
@@ -4457,7 +4458,7 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
     assert!(s.apply_event(&own_pet_sync(0x0711)));
     assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
     let mut hurt = own_pet_sync(0x0711);
-    if let AgentEvent::OwnPetSynced { pet: Some(p) } = &mut hurt {
+    if let AgentEvent::OwnPetSynced { pet: Some(p), .. } = &mut hurt {
         p.name = None;
         p.hp_pct = 40;
     }
@@ -4472,7 +4473,10 @@ fn own_pet_state_outlives_the_pet_entity_until_the_despawn_form() {
         "a nameless sync keeps the name"
     );
 
-    assert!(s.apply_event(&AgentEvent::OwnPetSynced { pet: None }));
+    assert!(s.apply_event(&AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    }));
     assert_eq!(s.own_pet, None);
     assert_eq!(s.self_pet_targid, None);
 
@@ -4505,6 +4509,30 @@ fn pet_index_returns_with_the_next_owner_sync() {
     assert!(s.self_pet_targid.is_none());
     assert!(s.apply_event(&own_pet_sync(23)));
     assert_eq!(s.self_pet_targid, Some(23));
+}
+
+/// `targid` stays in the event JSON beside `pet`, and the older form that
+/// carries only `targid` still names the own pet.
+#[test]
+fn own_pet_synced_json_keeps_targid_beside_pet() {
+    let json = serde_json::to_value(own_pet_sync(0x0711)).unwrap();
+    assert_eq!(json["targid"], 0x0711);
+    assert_eq!(json["pet"]["act_index"], 0x0711);
+
+    let despawn = serde_json::to_value(AgentEvent::OwnPetSynced {
+        targid: None,
+        pet: None,
+    })
+    .unwrap();
+    assert!(despawn.get("targid").is_none());
+
+    let older: AgentEvent =
+        serde_json::from_value(serde_json::json!({"type": "own_pet_synced", "targid": 0x0711}))
+            .unwrap();
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&older));
+    assert_eq!(s.self_pet_targid, Some(0x0711));
+    assert_eq!(s.own_pet, None);
 }
 
 /// An open delivery box, its parcels, and the recipient belong to one map
