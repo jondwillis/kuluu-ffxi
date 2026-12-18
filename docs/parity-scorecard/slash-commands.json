@@ -436,11 +436,11 @@
   {
    "family": "slash-commands",
    "scenario": "/clock with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.2",
    "evidence": "docs/slash-command-november-retrial-observations.json, paired outdoor /clock; earlier October comparison in docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference /clock prints the Vana'diel date, moon phase and Earth time lines and changes no HUD; Kuluu toggles its clock widget and prints '/clock: hidden'.",
+   "reason_class": null,
+   "reason": "Fresh Kuluu launch 2026-12-18 (implement-68fb-w4, commit 3fd9895dd, baseline menu): /clock prints two mode-140 records, 'Vana'diel: Y/M/D, Weekday, H:MM' with the indented moon line, then 'Earth: YYYY, Mon. D H:MM:SS', and changes no HUD; matches the recorded reference lines (docs/slash-command-november-retrial-observations.json r18). Widget toggle moved to //clockwidget. /help prints the server text 'You cannot call for help at this time.'; /bank opens View House on Mog Safe.",
    "identity": "november"
   },
   {
