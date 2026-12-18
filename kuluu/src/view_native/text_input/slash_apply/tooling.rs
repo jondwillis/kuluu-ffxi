@@ -22,6 +22,7 @@ pub(super) fn is_tooling_outcome(outcome: &SlashOutcome) -> bool {
             | SlashOutcome::SetNetStatus(_)
             | SlashOutcome::SetNoClip(_)
             | SlashOutcome::SetVanaClock(_)
+            | SlashOutcome::ClockQuery
             | SlashOutcome::SetRenderScale(_)
             | SlashOutcome::SetZoneLines(_)
             | SlashOutcome::SetLights(_)
@@ -304,8 +305,22 @@ fn apply_devpanel_outcome(
             slash_writers.vana_clock_visible.0 = next;
             push_system_chat_line(
                 scene_state,
-                format!("/clock: {}", if next { "shown" } else { "hidden" }),
+                format!("/clockwidget: {}", if next { "shown" } else { "hidden" }),
             );
+        }
+        SlashOutcome::ClockQuery => {
+            let earth = slash_writers.vana_clock.earth_unix_secs_now();
+            let local = chrono::Local::now();
+            for line in clock_query_lines(earth, &local) {
+                slash_writers.feedback.write(
+                    crate::view_native::command_feedback::CommandFeedbackEmitted(
+                        CommandFeedback::ModeLine {
+                            log_mode: CLOCK_LOG_MODE,
+                            text: line,
+                        },
+                    ),
+                );
+            }
         }
         SlashOutcome::SetRenderScale(setting) => {
             let g = &mut *slash_writers.graphics;
@@ -702,4 +717,65 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
         state.retail_zone,
         state.retail_failed_zones.contains(&z),
     )
+}
+
+/// Chat mode of the reference `/clock` lines.
+const CLOCK_LOG_MODE: u8 = 140;
+
+/// The two records the reference `/clock` prints: the Vana'diel line with its
+/// indented moon line, then the Earth line in host local time.
+fn clock_query_lines<Tz: chrono::TimeZone>(
+    earth_unix_secs: u64,
+    local: &chrono::DateTime<Tz>,
+) -> [String; 2]
+where
+    Tz::Offset: std::fmt::Display,
+{
+    use kuluu_render::vana_time::{format_vana_time, VanaDate};
+    let date = VanaDate::from_earth_unix(earth_unix_secs);
+    let (phase, percent) = kuluu_render::sun_moon::moon_phase_label(earth_unix_secs);
+    [
+        format!(
+            "Vana'diel: {}/{}/{}, {}, {}\n              {} ({}%)",
+            date.year,
+            date.month,
+            date.day,
+            date.weekday.name(),
+            format_vana_time(earth_unix_secs),
+            phase,
+            percent
+        ),
+        format!("Earth: {}", local.format("%Y, %b. %-d %-H:%M:%S")),
+    ]
+}
+
+#[cfg(test)]
+mod clock_query_tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    /// The recorded reference answer is Vana'diel 1517/4/10 Windsday 6:20,
+    /// waxing gibbous 83% (docs/slash-command-november-retrial-observations.json).
+    #[test]
+    fn clock_query_prints_the_reference_lines() {
+        use kuluu_render::vana_time::{
+            EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY, VANA_BASE_YEAR, VANA_DAYS_PER_YEAR,
+        };
+        let days = (1517 - VANA_BASE_YEAR) * VANA_DAYS_PER_YEAR + 3 * 30 + 9;
+        let at = EARTH_EPOCH_UNIX + days * EARTH_SECS_PER_VANA_DAY + (6 * 3600 + 20 * 60) / 25;
+        let local = chrono::Utc
+            .with_ymd_and_hms(2026, 11, 20, 15, 53, 37)
+            .unwrap();
+        let lines = clock_query_lines(at, &local);
+        assert_eq!(
+            lines[0],
+            "Vana'diel: 1517/4/10, Windsday, 6:20\n              Waxing Gibbous (83%)"
+        );
+        assert_eq!(lines[1], "Earth: 2026, Nov. 20 15:53:37");
+        let single = chrono::Utc.with_ymd_and_hms(2026, 11, 2, 4, 5, 6).unwrap();
+        assert_eq!(
+            clock_query_lines(at, &single)[1],
+            "Earth: 2026, Nov. 2 4:05:06"
+        );
+    }
 }

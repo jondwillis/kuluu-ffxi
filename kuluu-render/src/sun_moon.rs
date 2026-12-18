@@ -730,6 +730,17 @@ const MOON_PHASE_NAMES: [&str; 8] = [
     "Waxing Gibbous",
 ];
 
+/// The moon phase name and illumination percent at an Earth Unix time, as the
+/// reference `/clock` line prints them.
+pub fn moon_phase_label(earth_unix_secs: u64) -> (&'static str, u32) {
+    let sky = vana_sky_from_unix(earth_unix_secs as f64);
+    let bucket = ((sky.moon_phase * 8.0).floor() as i32).rem_euclid(8) as usize;
+    (
+        MOON_PHASE_NAMES[bucket],
+        (sky.moon_illumination * 100.0).round() as u32,
+    )
+}
+
 fn sun_transition_toast(sun_up: bool) -> crate::snapshot::ToastEvent {
     crate::snapshot::ToastEvent::debug(if sun_up { "☀ Sunrise" } else { "☀ Sunset" }.to_string())
 }
