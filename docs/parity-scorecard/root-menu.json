@@ -281,11 +281,10 @@
   {
    "family": "root-menu",
    "scenario": "Commands menu cursor page and row after crossing a zone line on foot",
-   "status": "different",
-   "bead": "kuluu-next-vxne.56",
-   "evidence": "Paired walk West Ronfaure (100) to East Ronfaure (101) across the zone line on local server slot 0, survey-131d-w422 2026-12-08: Commands on page 2 row 3 (View House) before closing; after arrival the reference reopens on page 1 row 3 (Items), Kuluu on View House (flat row 15). Golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json. Reference pin 4cb22de, game 30261102_0, baseline.",
-   "reason_class": "needs-fix",
-   "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index; Kuluu keeps the page and row. Same fix as kuluu-next-vxne.56.",
+   "status": "matched",
+   "bead": null,
+   "evidence": "Golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json; Kuluu check 2026-12-18 implement-8129 (target/debug/kuluu sha256 dfff0c64 at main 82fe74845+d075d45c2, Surveyfoun char 16, baseline, xi-trial): !pos -20 -53.6 140 100, Commands page 2 row 3 (View House) then closed, walked east with numpad8 across the zone line to East Ronfaure (101), reopened Commands on page 1 row 3 (Items); golden --require-match exit 0. Reference pin 4cb22de, game 30261102_0.",
+   "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index. Kuluu now reopens page 1 row 3 (Items) after the walk.",
    "identity": "november"
   },
   {

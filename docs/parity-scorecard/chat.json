@@ -303,12 +303,11 @@
   {
    "family": "chat",
    "scenario": "/chatmode party selects Party mode and query reports it",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.58",
+   "status": "matched",
+   "bead": null,
    "identity": "november",
    "evidence": "artifacts/survey-u78b/cases/party-query/chat.json; artifacts/survey-u78b/cases/party-query/r.png; artifacts/survey-u78b/cases/k-set/k.png; artifacts/survey-u78b/effective-settings.json; kuluu-next-1yjl.6",
-   "reason_class": "needs-fix",
-   "reason": "Paired November two-character fixture: reference /chatmode party selects Party, and a subsequent query reports /party; Kuluu reports /chatmode unsupported. The setter emits no reference line within the observed two seconds. Plain-line party delivery remains unobserved. Reference /chatmode /party leaves Say selected in this fixture."
+   "reason": "Kuluu check 2026-12-18 implement-8129 (target/debug/kuluu sha256 dfff0c64 at main 82fe74845+ d075d45c2, Surveyfoun char 16, zone 100, baseline, xi-trial): '/chatmode party' emitted no line, then '/chatmode' answered mode 157 '(chatmode : /party )', matching the stored reference case artifacts/survey-u78b/cases/party-query/chat.json. Fixture difference: the reference case ran in a two-character party; the Kuluu check ran solo. Plain-line party delivery remains unobserved."
   },
   {
    "family": "chat",
