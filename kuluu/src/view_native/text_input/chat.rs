@@ -674,7 +674,8 @@ mod plugin_tests {
     }
 
     /// A defeated player's `/heal`, `/ma` and say text print the unconscious
-    /// refusal and send nothing (kuluu-next-ewrr.1).
+    /// refusal and send nothing. Other chat modes still send, because the
+    /// paired trial covered only say.
     #[test]
     fn a_defeated_player_is_refused_heal_magic_and_say() {
         use crate::test_support::SELF_ID;
@@ -714,6 +715,31 @@ mod plugin_tests {
             );
         }
         assert!(sent(&mut rx).is_empty());
+
+        submit_line(&mut app, "/shout hello");
+        let mut shout_buffer = ChatBuffer::with_prefix("hello");
+        shout_buffer.channel = Some(kuluu_render::input_mode::ChatComposeChannel::Shout);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(shout_buffer);
+        write(&mut app, Key::Enter);
+        app.update();
+        let shout = ffxi_proto::map::chat_kind::SHOUT;
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(
+                commands.as_slice(),
+                [
+                    AgentCommand::Chat { kind: a, text: first },
+                    AgentCommand::Chat { kind: b, text: second },
+                ] if *a == shout && *b == shout && first == "hello" && second == "hello"
+            ),
+            "{commands:?}"
+        );
+        assert!(
+            !emitted_feedback(&mut app).contains(&CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::WHILE_UNCONSCIOUS
+            ))
+        );
     }
 
     #[test]

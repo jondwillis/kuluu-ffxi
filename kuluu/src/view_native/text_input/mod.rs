@@ -1114,7 +1114,10 @@ fn refuse_while_unconscious(outcome: &mut SlashOutcome, scene_state: &SceneState
             outcome,
             SlashOutcome::Command(
                 AgentCommand::Heal { .. }
-                    | AgentCommand::Chat { .. }
+                    | AgentCommand::Chat {
+                        kind: ffxi_proto::map::chat_kind::SAY,
+                        ..
+                    }
                     | AgentCommand::Action {
                         kind: kuluu_session::state::ActionKind::CastMagic { .. },
                         ..
@@ -1126,8 +1129,9 @@ fn refuse_while_unconscious(outcome: &mut SlashOutcome, scene_state: &SceneState
     }
 }
 
-/// Sends plain chat text. While defeated the reference refuses it with the
-/// unconscious line and sends nothing (kuluu-next-ewrr.1).
+/// Sends plain chat text. While defeated the reference refuses say text with
+/// the unconscious line and sends nothing. The paired trial covered only
+/// say, so the other chat modes still send.
 fn send_plain_chat(
     kind: u8,
     text: &str,
@@ -1135,7 +1139,9 @@ fn send_plain_chat(
     scene_state: &mut SceneState,
     slash_writers: &mut SlashWriters,
 ) {
-    if kuluu_render::hud::death_prompt::is_dead(scene_state) {
+    if kind == ffxi_proto::map::chat_kind::SAY
+        && kuluu_render::hud::death_prompt::is_dead(scene_state)
+    {
         slash_writers.feedback.write(
             crate::view_native::command_feedback::CommandFeedbackEmitted(unconscious_refusal()),
         );
