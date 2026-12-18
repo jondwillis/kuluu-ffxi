@@ -4402,6 +4402,36 @@ fn explicit_pet_master_clear_retires_own_fallback_without_a_master_map_entry() {
     assert!(!s.apply_event(&clear));
 }
 
+/// An explicit master-zero for the own pet's index ends the 0x068 pet state,
+/// also after the pet entity left range.
+#[test]
+fn explicit_pet_master_clear_ends_the_own_pet_state() {
+    let mut s = SessionState::default();
+    let mut pet = make_test_entity(42, Some("Wyvern"), EntityKind::Pet);
+    pet.act_index = 0x0111;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: pet,
+        pos_present: true,
+    });
+    s.apply_event(&own_pet_sync(0x0111));
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 42 }));
+    assert!(s.own_pet.is_some());
+
+    assert!(!s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0112,
+        master_act_index: None,
+    }));
+    assert!(s.own_pet.is_some());
+
+    assert!(s.apply_event(&AgentEvent::EntityMasterSet {
+        act_index: 0x0111,
+        master_act_index: None,
+    }));
+    assert_eq!(s.own_pet, None);
+    assert_eq!(s.self_pet_targid, None);
+    assert_eq!(crate::wire_translate::state_to_snapshot(&s).own_pet, None);
+}
+
 #[test]
 fn another_pet_retirement_preserves_own_pet_and_unrelated_masters() {
     let mut s = SessionState::default();

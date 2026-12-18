@@ -688,7 +688,18 @@ impl SessionState {
                 master_act_index,
             } => match master_act_index {
                 Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => self.clear_entity_master(*act_index),
+                None => {
+                    // Range exit keeps the 0x068 pet state; an explicit
+                    // master-zero for the own pet ends it.
+                    let own_pet_released = self
+                        .own_pet
+                        .as_ref()
+                        .is_some_and(|pet| pet.act_index == *act_index);
+                    if own_pet_released {
+                        self.own_pet = None;
+                    }
+                    self.clear_entity_master(*act_index) || own_pet_released
+                }
             },
             AgentEvent::OwnPetSynced { targid, pet } => {
                 let mut pet = pet.clone();
