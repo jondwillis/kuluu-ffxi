@@ -184,7 +184,7 @@
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: docs/menu-family-november-reobserve-survey-131d-w439-20261208.json; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t05, t14, t15: Edit opens the 16-slot grid titled with the set name and the slot item list under 'Storage Options' (Remove piece., Keep same piece., items); a pick shows the item icon.",
    "identity": "november"
   },
@@ -422,7 +422,7 @@
    "scenario": "Equip. Set > Use Current: overwrite confirm with default No, then stored",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-20261111 2026-11-14 ref-sh57; pairs/es-f; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "Use Current asks to overwrite with No focused; No keeps the set, Yes stores the worn gear (t13).",
    "identity": "november"
   },
@@ -431,7 +431,7 @@
    "scenario": "Equip. Set > Options keeps the set list visible",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-20261111 2026-11-14 ref-sh57; pairs/es-e; docs/unverified-retrial-20261112.json; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t08, t09, t31: Options hang beside the set list, which stays visible.",
    "identity": "november"
   },
@@ -440,7 +440,7 @@
    "scenario": "Equip. Set > Edit after Use Current: icons for stored items, X for removed slots",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-20261111 2026-11-14 ref-sh57; ref-sh57/es-i.png; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t13, t35: after Use Current with nothing worn the grid shows red X on every slot; stored items show their icons.",
    "identity": "november"
   },
@@ -449,7 +449,7 @@
    "scenario": "/equipset 1 with a stored set: no error line",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-20261111 2026-11-14 ref-sh57; pairs/es-k; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t16-t17: '/equipset 1' with a stored set prints no line; '/equipset 1 echo' prints 'Set #1 equipped.'.",
    "identity": "november"
   },
@@ -458,7 +458,7 @@
    "scenario": "Equip. Set > Copy and Paste with overwrite confirm",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/parity-survey-20261111 2026-11-14 ref-sh59; ref-sh59/eo-g, eo-i; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t31-t35: Paste is dim before Copy; Paste asks to overwrite with No focused; No keeps the set; Yes copies the set name and pieces.",
    "identity": "november"
   },
@@ -467,7 +467,7 @@
    "scenario": "Equip. Set > Delete confirm 'Truly delete this set?'",
    "status": "matched",
    "bead": "kuluu-next-kdo9",
-   "evidence": "Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
+   "evidence": "Reference: artifacts/survey-f643-menu/keys/*-delete-{focus,request}.png, matching state files and effective-settings.json; Kuluu: Kuluu trial implement-ad37-w49 2026-12-16, branch implement-ad37-w49, baseline menu profile, shared xi-trial, Shadenative (charid 8), Southern San d'Oria; frames build/implement-ad37-w49/trial/",
    "reason": "t24-t25: Delete asks 'Truly delete this set?' with No focused; No keeps the set.",
    "identity": "november"
   },

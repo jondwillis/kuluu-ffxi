@@ -97,10 +97,10 @@
   {
    "family": "trade",
    "scenario": "NPC trade: menus closed after OK",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "docs/gathering-event-emote-observations-20261215.json, paired trial on local slot 3 (implement-6f5f-w77, 2026-12-15)",
-   "reason": "After OK at the Logging Point both return to the world with no menu open.",
+   "reason": "Needs a new paired trial. docs/gathering-event-emote-observations-20261215.json records the gathering motion and result line only. It records no menu state after OK on either client. Kuluu result: After OK at the Logging Point both return to the world with no menu open.",
    "identity": "november"
   },
   {
