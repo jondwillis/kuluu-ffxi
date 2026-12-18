@@ -395,9 +395,9 @@ fn team_color_row(allegiance: u8) -> Option<usize> {
 /// The `NameColorSet` branches that return before retail reaches the
 /// claimed-monster block: doors/lifts/models and the dead
 /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::NameColorSet), then the
-/// GM rows, whose `state >= 3` lookup (:1663-1668) returns ahead of the claim
-/// branch at :1678. A team allegiance (2..6) still wins over the GM row, as the
-/// paired reference trials show.
+/// GM rows, whose `state >= 3` lookup returns ahead of the claim branch. A
+/// team allegiance (2..6) still wins over the GM row, as the paired reference
+/// trials show.
 fn pre_claim_color(entity: &Entity) -> Option<NameColorChoice> {
     use NameColorChoice::Row;
     if entity.is_door()
