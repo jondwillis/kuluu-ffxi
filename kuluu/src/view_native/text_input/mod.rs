@@ -655,16 +655,8 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let item_use = state.item_origin.is_some();
-                if state.typed_spell {
-                    let reverse = key_assignments.as_deref().and_then(|k| {
-                        k.persisted
-                            .assignments
-                            .target_cursor_reverse(&ev.logical_key)
-                    });
-                    if let Some(reverse) = reverse {
-                        step_typed_spell_cursor(state, &scene_state, reverse);
-                        continue;
-                    }
+                if typed_cursor_key(state, &scene_state, &key_assignments, &ev.logical_key) {
+                    continue;
                 }
                 if let Some(next) = handle_sub_target_key(
                     &ev.logical_key,
@@ -1934,6 +1926,27 @@ fn open_typed_spell_sub_target(
     st.candidate_filter = narrow.map(|n| n.0);
     st.typed_spell = true;
     Some(InputMode::SubTarget(st))
+}
+
+/// Steps a typed spell cursor when `key` is a bound Target Cursor key.
+/// Returns whether the key was consumed.
+fn typed_cursor_key(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    scene: &SceneState,
+    key_assignments: &Option<Res<KeybindsStateRes>>,
+    key: &Key,
+) -> bool {
+    if !state.typed_spell {
+        return false;
+    }
+    let reverse = key_assignments
+        .as_deref()
+        .and_then(|k| k.persisted.assignments.target_cursor_reverse(key));
+    let Some(reverse) = reverse else {
+        return false;
+    };
+    step_typed_spell_cursor(state, scene, reverse);
+    true
 }
 
 /// One bound Target Cursor key press on a typed spell cursor. An empty pool
