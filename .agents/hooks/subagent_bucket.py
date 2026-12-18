@@ -2,9 +2,9 @@
 """Hold Claude Code subagent spawns to the bead-cycle difficulty buckets.
 
 Claude Code runs this from a PreToolUse hook on the Agent tool. The bead-cycle
-skill, section "Worker capability", defines the buckets. Its deployment file,
-`references/environment.md` section "Harnesses", lists Claude Code's model and
-effort for each one. Keep BUCKETS below in step with that line.
+skill, section "Worker capability", defines the buckets and their effort rules.
+`scripts/harness_buckets.py` holds the bucket table and Claude Code's model
+selector for each one; `references/environment.md` section "Harnesses" points at it.
 
 A spawn of `general-purpose` or of a project agent must start its description
 with a bucket tag and pass the bucket's `model` and one of its `effort` levels.
@@ -19,13 +19,15 @@ import re
 import sys
 from pathlib import Path
 
-# Claude Code's mapping. Other harnesses map the buckets themselves.
-# Each bucket: model, default effort, other efforts the skill allows as stated exceptions.
+ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+import harness_buckets  # noqa: E402
+
 BUCKETS = {
-    "light": ("haiku", "low", ()),
-    "standard": ("sonnet", "medium", ("low", "high")),
-    "deep": ("opus", "high", ("low", "medium")),
-    "frontier": ("fable", "high", ()),
+    name: (harness_buckets.HARNESS_MODELS["claude"][name],
+           rule["default_effort"], tuple(rule["other_efforts"]))
+    for name, rule in harness_buckets.BUCKETS.items()
 }
 MAPPING = ", ".join(f"[{name}] {model} {effort}" for name, (model, effort, _) in BUCKETS.items())
 BUCKET_TAG = re.compile(r"^\s*\[(" + "|".join(BUCKETS) + r")\]", re.IGNORECASE)
@@ -34,8 +36,7 @@ BUCKET_TAG = re.compile(r"^\s*\[(" + "|".join(BUCKETS) + r")\]", re.IGNORECASE)
 def is_checked(agent_type: str) -> bool:
     if agent_type == "general-purpose":
         return True
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
-    return (root / ".claude" / "agents" / f"{agent_type}.md").is_file()
+    return (ROOT / ".claude" / "agents" / f"{agent_type}.md").is_file()
 
 
 def problem(tool_input: dict) -> str | None:

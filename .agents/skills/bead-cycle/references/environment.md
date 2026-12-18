@@ -202,7 +202,7 @@ A reservation holds client slots for one worker actor, so its later launches do 
 
 Bucket mapping and enforcement:
 
-- Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
+- Claude Code: tag the Agent description and pass `model` and `effort`. `scripts/harness_buckets.py` holds the bucket table, Claude Code's model alias for each bucket, and the effort rules.
   The hook also accepts `standard` at low or high and `deep` at low or medium; SKILL.md, Worker capability, says when.
   PreToolUse hooks enforce these rules, and a SubagentStop hook reaps stopped workers:
   - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree, and a `kuluu-worker` spawn with `isolation: worktree`.
@@ -220,3 +220,11 @@ Bucket mapping and enforcement:
 - pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
   A pi worker reads the body of `.claude/agents/kuluu-worker.md` once, as its standing rules.
   Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` (or `host_capacity.py watch` at 0 slots) yourself, and check worker commands for an actor.
+
+Provider profiles:
+
+- `scripts/harness_buckets.py` resolves a bucket route for a provider profile. `native` (the default) pins nothing, so Claude Code aliases resolve through the user's settings. `nexus` sets the main model to Nexus Auto and pins every Claude Code tier alias to `auto`.
+- `scripts/goal -p NAME` or `--profile NAME` selects a profile for one run. Repeat `-r BUCKET=TARGET` or `--route BUCKET=TARGET` to override one tier; the target is `native`, `auto`, or a model id.
+  Claude Code gets the pins as process environment variables and `--model`. Codex and pi get a routing line in the appended instructions.
+  The profile is exported as `KULUU_GOAL_PROFILE` and recorded in the session lease note.
+- User profiles live in `~/.config/kuluu/harness-profiles.json` (or `$KULUU_PROFILE_FILE`): `{"profiles": {"name": {"main": "auto[1m]", "routes": {"frontier": "native"}}}}`.

@@ -70,7 +70,8 @@
     {"date": "2026-12-15", "change": "host_capacity.py client budget set from a measurement at 15 and 30 FPS: Kuluu 0.8 cores and 2300 MB, reference 0.3 cores and 300 MB (before: 1.3 and 600, 0.25 and 300). A pair counts as 1.1 cores, so more pairs fit by CPU; memory now limits the count on a 16 GB host"},
     {"date": "2026-12-16", "change": "hub_push scan publishes a binary font under kuluu-render/assets/fonts/ when SOURCES.md lists its SHA-256 (user decision for kuluu-next-f6s0.18.45); every other binary is still refused"},
     {"date": "2026-12-17", "change": "kuluu-worker hand-back also stops headless partner clients and confirms none of its clients remain in host_capacity.running_clients(); six leftover headless clients, not reaped by the SubagentStop hook, held the mini at 0 paired slots for hours"},
-    {"date": "2026-12-17", "change": "Kuluu stops using the Sidecar volume (user decision, kuluu-next-n4hs): artifact_store keeps only the shared kuluu tier, offload_artifacts.py is deleted, and Sidecar data and links move to .store/relocated; Sidecar-only frames had blocked mini work 12 times"}
+    {"date": "2026-12-17", "change": "Kuluu stops using the Sidecar volume (user decision, kuluu-next-n4hs): artifact_store keeps only the shared kuluu tier, offload_artifacts.py is deleted, and Sidecar data and links move to .store/relocated; Sidecar-only frames had blocked mini work 12 times"},
+    {"date": "2026-12-18", "change": "scripts/harness_buckets.py resolves bucket model selectors and provider profiles; scripts/goal takes --profile and --route (nexus pins every Claude Code tier alias to Nexus Auto, native is the default); the subagent_bucket hook imports the same table and flow_report prices Fireworks models"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

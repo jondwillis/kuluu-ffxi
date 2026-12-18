@@ -110,6 +110,8 @@ class Transcripts(unittest.TestCase):
         self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5', fast=True), (2 * 7300, True))
         self.assertEqual(flow_report.weighted(tokens, 'gpt-6.2-sol'), (7300, False))
         self.assertEqual(flow_report.rates('claude-fable-5')['cr'], 0.5)
+        self.assertEqual(flow_report.rates('accounts/fireworks/models/glm-5p3')['out'], 2.2)
+        self.assertEqual(flow_report.rates('glm-flash-latest[1m]')['in'], 0.075)
         self.assertEqual(flow_report.dollars(1_000_000), 2.0)
 
     def test_a_claude_message_is_priced_by_its_model_and_usage_details(self):

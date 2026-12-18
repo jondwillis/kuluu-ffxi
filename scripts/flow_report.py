@@ -60,15 +60,44 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import scorecard_store  # noqa: E402
 
 # Anthropic list prices of 2026-11-03 in USD per million tokens: (input, output, cache read).
-# The longest prefix that matches a model id wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
+# An exact model id wins; otherwise the longest prefix that matches wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
 # Fast mode doubles every rate. Haiku 5.5 costs more above a 100K prompt; this table holds its base rate.
-PRICES = {
+ANTHROPIC_PRICES = {
     'claude-fable-5-2': (8, 40, 0.20), 'claude-mythos-5-2': (8, 40, 0.20),
     'claude-fable-5-1': (10, 50, 0.25), 'claude-fable-5': (10, 50, 1.0),
     'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
     'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
     'claude-haiku-5-5': (0.1, 0.5, 0.01), 'claude-haiku-4': (1, 5, 0.1),
 }
+# Fireworks serverless list prices of 2026-12-18 in USD per million tokens: (input, output, cached input).
+# Router aliases carry the price of the model they serve. A dynamic `auto` response names the served model.
+FIREWORKS_PRICES = {
+    'deepseek-flash-latest': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash-1017': (0.3, 1.2, 0.006),
+    'deepseek-v4p1-flash-1017-ultrafast': (1.2, 4.8, 0.024),
+    'deepseek-v4p1-flash-1214': (0.15, 0.6, 0.003),
+    'deepseek-v4p1-flash-1214-ultrafast': (0.375, 1.5, 0.0075),
+    'ember-1': (3, 15, 0.3),
+    'glm-fast-latest': (2.1, 6.6, 0.39),
+    'glm-flash-latest': (0.15, 0.5, 0.03),
+    'glm-latest': (1.4, 4.4, 0.26),
+    'glm-5p3': (1.4, 4.4, 0.26),
+    'glm-5p3-fast': (2.1, 6.6, 0.39),
+    'glm-5p3-flash': (0.15, 0.5, 0.03),
+    'kimi-fast-latest': (4.5, 22.5, 0.45),
+    'kimi-k3': (3, 15, 0.3),
+    'kimi-k3-fast': (4.5, 22.5, 0.45),
+    'kimi-k3p1-pro': (2, 10, 0.2),
+    'kimi-k3p1-pro-ultrafast': (5, 25, 0.5),
+    'kimi-latest': (2, 10, 0.2),
+    'minimax-latest': (0.3, 1.2, 0.06),
+    'minimax-m3': (0.3, 1.2, 0.06),
+    'minimax-m3p1-flash': (0.15, 0.6, 0.015),
+    'minimax-m4': (0.8, 3.1, 0.05),
+    'muse-spark-open': (1.25, 4.25, 0.15),
+}
+PRICES = {**ANTHROPIC_PRICES, **FIREWORKS_PRICES}
 PRICE_PREFIXES = sorted(PRICES, key=len, reverse=True)
 UNIT_USD = 2.0  # USD per million weighted tokens: the Sonnet 5.5 input price
 UNPRICED_AS = 'claude-sonnet-5-5'
@@ -76,7 +105,7 @@ KINDS = ('in', 'cw', 'cr', 'out')
 # The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
 LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
 # Version of the stored cost model. A state file with another version is read again from the transcripts.
-SCHEMA = 3
+SCHEMA = 4
 # The longest pause between two messages of one worker that still counts as time at work.
 WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
@@ -233,12 +262,18 @@ def local_hour(stamp):
 @functools.lru_cache(maxsize=None)
 def rates(model):
     """Return a model's price per token kind in weighted tokens, or None when the model has no list price."""
-    name = (model or '').lower()
-    name = name[max(name.find('claude-'), 0):]
-    prefix = next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
-    if prefix is None:
+    name = (model or '').lower().strip()
+    if name.endswith('[1m]'):
+        name = name[:-4]
+    for prefix in ('accounts/fireworks/models/', 'accounts/fireworks/routers/'):
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+    if 'claude-' in name:
+        name = name[name.find('claude-'):]
+    key = name if name in PRICES else next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
+    if key is None:
         return None
-    price_in, price_out, price_read = PRICES[prefix]
+    price_in, price_out, price_read = PRICES[key]
     return {'in': price_in / UNIT_USD, 'cw': 1.25 * price_in / UNIT_USD, 'cw1h': 2 * price_in / UNIT_USD,
             'cr': price_read / UNIT_USD, 'out': price_out / UNIT_USD}
 
