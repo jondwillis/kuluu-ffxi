@@ -61,13 +61,20 @@ impl ProgressionPanelView {
 #[derive(Component)]
 struct Surface(ProgressionPanelView);
 
+/// The systems that draw [`ProgressionPanelView`]. Its writer runs before
+/// this set.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ProgressionPanelSystems;
+
 pub struct ProgressionPresentationPlugin;
 
 impl Plugin for ProgressionPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ProgressionPanelView>().add_systems(
             Update,
-            (update_surface, update_list).before(chrome::apply_panel_chrome),
+            (update_surface, update_list)
+                .in_set(ProgressionPanelSystems)
+                .before(chrome::apply_panel_chrome),
         );
     }
 }
