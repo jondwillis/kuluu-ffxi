@@ -37,8 +37,9 @@ use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent};
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::chat_filter::ChatFilterPolicy;
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
-use crate::damage_display::DamageDisplayMode;
+use crate::damage_display::{DamageDisplayPolicy, DamageDisplayPolicyPlugin};
 use crate::hud::style::Length;
 use crate::nameplate_billboard::{
     legibility_scale_for_view_depth, scale_for_view_depth, NameplateLettering,
@@ -151,7 +152,7 @@ impl PluginGroup for CombatPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(crate::scheduler_runtime::additional_effect::SkillchainEffectPlugin)
-            .add(crate::damage_display::DamageDisplayPlugin)
+            .add(DamageDisplayPolicyPlugin)
             .add(CombatPopupPlugin)
             .add(BattleLogReleasePlugin)
     }
@@ -463,7 +464,8 @@ fn release_combat_popups(
     time: Res<Time>,
     state: Res<SceneState>,
     face: Res<CombatPopupFont>,
-    mode: Option<Res<DamageDisplayMode>>,
+    policy: Option<Res<DamageDisplayPolicy>>,
+    chat_filters: Option<Res<ChatFilterPolicy>>,
     mut images: ResMut<Assets<Image>>,
     mut stages: MessageReader<SchedulerStageEvent>,
     q_id: Query<&WorldEntity>,
@@ -484,31 +486,45 @@ fn release_combat_popups(
     }
     pending.expire(now, &mut due);
     let self_id = state.snapshot.self_char_id;
-    let mode = mode.as_deref().copied().unwrap_or_default();
+    // Omitting the policy plugin leaves Both and no Chat Filters gate.
+    let (policy, filter) = match policy.as_deref().copied() {
+        Some(policy) => {
+            let filter = chat_filters
+                .as_deref()
+                .copied()
+                .unwrap_or_default()
+                .filter(&state.snapshot);
+            (policy, Some(filter))
+        }
+        None => (DamageDisplayPolicy::default(), None),
+    };
     for result in due {
+        if !policy.allows_popup(&result.battle)
+            || filter
+                .as_ref()
+                .is_some_and(|filter| filter.hides(&result.battle))
+        {
+            continue;
+        }
         let target_kind = q_id
             .iter()
             .find(|w| w.id == result.target_id)
             .map(|w| w.kind);
-        if shows_on_screen(result, target_kind, self_id, mode) {
+        if shows_on_screen(result, target_kind, self_id) {
             spawn_popup(&mut commands, &mut images, &face, result, self_id);
         }
     }
 }
 
-/// Whether a released result draws. Damage Display Log draws nothing, and a switch away from it
-/// shows only later results. Otherwise damage on a player character other than the local player
-/// shows nothing, in or out of the party; a miss on that player still shows "Miss!", and a
-/// recovery shows on any target.
+/// Whether a released result draws on its target. Damage Display and Chat
+/// Filters are judged before this. Damage on a player character other than the
+/// local player shows nothing, in or out of the party; a miss on that player
+/// still shows "Miss!", and a recovery shows on any target.
 fn shows_on_screen(
     result: CombatPopupResult,
     target_kind: Option<EntityKind>,
     self_id: Option<u32>,
-    mode: DamageDisplayMode,
 ) -> bool {
-    if !mode.shows_popups() {
-        return false;
-    }
     match result.text {
         CombatPopupText::Miss | CombatPopupText::Recovery(_) => true,
         CombatPopupText::Damage(_) => {

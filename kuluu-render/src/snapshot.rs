@@ -226,6 +226,7 @@ pub fn system_chat_line(text: String) -> ChatLine {
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -280,6 +281,7 @@ pub fn debug_chat_line(text: String) -> ChatLine {
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -303,11 +305,11 @@ impl SceneState {
     }
 
     /// Judges the session lines that arrived since the last call against the
-    /// Chat Filters policy and the Damage Display mode, and remembers the ones they drop.
+    /// Chat Filters policy and the Damage Display policy, and remembers the ones they drop.
     pub fn admit_server_chat(
         &mut self,
         policy: &crate::chat_filter::ChatFilterPolicy,
-        damage_display: crate::damage_display::DamageDisplayMode,
+        damage_display: crate::damage_display::DamageDisplayPolicy,
     ) {
         self.admit_server_chat_with_terms(
             policy,
@@ -320,7 +322,7 @@ impl SceneState {
     pub fn admit_server_chat_with_terms(
         &mut self,
         policy: &crate::chat_filter::ChatFilterPolicy,
-        damage_display: crate::damage_display::DamageDisplayMode,
+        damage_display: crate::damage_display::DamageDisplayPolicy,
         terms: &crate::term_filter::TermFilterRules,
     ) {
         let base = self.snapshot.chat_base_seq;
@@ -336,19 +338,28 @@ impl SceneState {
         for &seq in self.chat_term_replaced.range(base..total) {
             replace_with_deleted(&mut self.snapshot.chat[(seq - base) as usize]);
         }
+        let filter =
+            crate::chat_filter::BattleMessageFilter::from_snapshot(policy.words, &self.snapshot);
         for seq in self.chat_admitted.max(base)..total {
-            let line = &mut self.snapshot.chat[(seq - base) as usize];
-            if policy.hides(line) || damage_display.hides_line(line) {
+            let index = (seq - base) as usize;
+            let hidden = match self.snapshot.chat[index].battle {
+                Some(meta) => filter.hides(&meta) || !damage_display.allows_line(&meta),
+                None => {
+                    policy.hides_with_filter(&self.snapshot.chat[index], &filter)
+                        || damage_display.hides_legacy_line(&self.snapshot.chat[index])
+                }
+            };
+            if hidden {
                 self.chat_hidden.insert(seq);
                 continue;
             }
-            match terms.verdict(line) {
+            match terms.verdict(&self.snapshot.chat[index]) {
                 crate::term_filter::TermVerdict::Keep => {}
                 crate::term_filter::TermVerdict::Drop => {
                     self.chat_hidden.insert(seq);
                 }
                 crate::term_filter::TermVerdict::Replace => {
-                    replace_with_deleted(line);
+                    replace_with_deleted(&mut self.snapshot.chat[index]);
                     self.chat_term_replaced.insert(seq);
                 }
             }
@@ -577,13 +588,15 @@ pub fn ingest_system<
     mut events: ResMut<EventLog>,
     mut table: ResMut<EntityTable>,
     policy: Option<Res<crate::chat_filter::ChatFilterPolicy>>,
-    damage_display: Option<Res<crate::damage_display::DamageDisplayMode>>,
+    damage_display: Option<Res<crate::damage_display::DamageDisplayPolicy>>,
     terms: Option<Res<crate::term_filter::TermFilterRules>>,
 ) {
     let no_terms = crate::term_filter::TermFilterRules::default();
     let terms = terms.as_deref().unwrap_or(&no_terms);
-    let policy = policy.as_deref().copied().unwrap_or_default();
-    let damage_display = damage_display.as_deref().copied().unwrap_or_default();
+    let host_policy = policy.as_deref().copied().unwrap_or_default();
+    // Omitting the Damage Display policy plugin leaves results at Both and
+    // without Chat Filters gating.
+    let damage_display = damage_display.as_deref().copied();
     // Clearing through the tracked ResMut would tick SceneState every frame,
     // poisoning is_changed()/resource_changed gating for every consumer.
     state.bypass_change_detection().dirty = false;
@@ -591,7 +604,18 @@ pub fn ingest_system<
     if let Some(snap) = source.poll_snapshot() {
         state.snapshot = *snap;
         state.observe_server_chat();
-        state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        if let Some(damage_display) = damage_display {
+            let policy = crate::chat_filter::ChatFilterPolicy {
+                words: state.snapshot.chat_filter_words.or(host_policy.words),
+            };
+            state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        } else {
+            state.admit_server_chat_with_terms(
+                &crate::chat_filter::ChatFilterPolicy::default(),
+                crate::damage_display::DamageDisplayPolicy::default(),
+                terms,
+            );
+        }
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
@@ -601,7 +625,18 @@ pub fn ingest_system<
     for delta in source.drain_deltas() {
         apply_delta(&mut state.snapshot, &delta);
         state.observe_server_chat();
-        state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        if let Some(damage_display) = damage_display {
+            let policy = crate::chat_filter::ChatFilterPolicy {
+                words: state.snapshot.chat_filter_words.or(host_policy.words),
+            };
+            state.admit_server_chat_with_terms(&policy, damage_display, terms);
+        } else {
+            state.admit_server_chat_with_terms(
+                &crate::chat_filter::ChatFilterPolicy::default(),
+                crate::damage_display::DamageDisplayPolicy::default(),
+                terms,
+            );
+        }
         state.dirty = true;
         table.apply_delta(&delta);
     }
@@ -867,15 +902,18 @@ mod tests {
 
     #[test]
     fn screen_drops_battle_lines_on_arrival_and_log_keeps_them() {
-        use crate::damage_display::DamageDisplayMode;
+        use crate::damage_display::{DamageDisplayMode, DamageDisplayPolicy};
         let off = crate::chat_filter::ChatFilterPolicy::default();
         let mut state = SceneState::default();
         state.snapshot.chat = vec![battle_line(20, "hit"), battle_line(52, "starts casting")];
-        state.admit_server_chat(&off, DamageDisplayMode::Log);
+        state.admit_server_chat(&off, DamageDisplayPolicy::from_mode(DamageDisplayMode::Log));
         assert_eq!(texts(&state), ["hit", "starts casting"]);
         state.snapshot.chat.push(battle_line(31, "recovers"));
         state.snapshot.chat.push(battle_line(52, "starts casting"));
-        state.admit_server_chat(&off, DamageDisplayMode::Screen);
+        state.admit_server_chat(
+            &off,
+            DamageDisplayPolicy::from_mode(DamageDisplayMode::Screen),
+        );
         assert_eq!(texts(&state), ["hit", "starts casting", "starts casting"]);
     }
 
@@ -924,6 +962,106 @@ mod tests {
         state.snapshot.chat = vec![battle_line(20, "own hit")];
         state.admit_server_chat(&Default::default(), Default::default());
         assert_eq!(texts(&state), ["own hit"]);
+    }
+
+    fn meta_line(
+        log_mode: u8,
+        text: &str,
+        packet: kuluu_snapshot::BattlePacketKind,
+        message_id: u16,
+        source_id: u32,
+        target_id: u32,
+    ) -> ChatLine {
+        ChatLine {
+            battle: Some(kuluu_snapshot::BattleResultMeta {
+                packet,
+                message_id,
+                source_id,
+                target_id,
+                slot: kuluu_snapshot::BattleResultSlot::Main,
+            }),
+            ..battle_line(log_mode, text)
+        }
+    }
+
+    #[test]
+    fn result_lines_use_the_eligibility_table_for_screen_and_chat_filters() {
+        use crate::damage_display::{DamageDisplayMode, DamageDisplayPolicy};
+        use kuluu_snapshot::BattlePacketKind;
+        let own_hit = meta_line(20, "own hit", BattlePacketKind::Action, 1, 7, 0x0106);
+        let readies = meta_line(110, "readies", BattlePacketKind::Action, 43, 7, 0x0106);
+        let miss = meta_line(29, "miss", BattlePacketKind::Message, 15, 0x0106, 7);
+        let start = meta_line(52, "starts", BattlePacketKind::Message2, 327, 7, 0x0106);
+        let lines = vec![own_hit.clone(), readies.clone(), miss, start.clone()];
+
+        let off = crate::chat_filter::ChatFilterPolicy::default();
+        let mut screen = SceneState::default();
+        screen.snapshot.chat = lines.clone();
+        screen.admit_server_chat(
+            &off,
+            DamageDisplayPolicy::from_mode(DamageDisplayMode::Screen),
+        );
+        assert_eq!(texts(&screen), ["readies", "starts"]);
+
+        let mut log = SceneState::default();
+        log.snapshot.chat = lines.clone();
+        log.admit_server_chat(&off, DamageDisplayPolicy::from_mode(DamageDisplayMode::Log));
+        assert_eq!(texts(&log), ["own hit", "readies", "miss", "starts"]);
+
+        let own_rows = crate::chat_filter::ChatFilterPolicy {
+            words: Some([1 << 6, 0]),
+        };
+        let incoming = meta_line(28, "incoming", BattlePacketKind::Action, 1, 0x0106, 7);
+        let mut filtered = SceneState::default();
+        filtered.snapshot.self_char_id = Some(7);
+        filtered.snapshot.chat = vec![own_hit, incoming];
+        filtered.admit_server_chat(&own_rows, DamageDisplayPolicy::default());
+        assert_eq!(texts(&filtered), ["incoming"]);
+    }
+
+    #[test]
+    fn omitting_the_policy_plugin_falls_back_to_both_without_chat_filtering() {
+        #[derive(Resource, Default)]
+        struct TestSource {
+            next_snapshot: Option<Box<SceneSnapshot>>,
+        }
+        impl SceneSource for TestSource {
+            fn poll_snapshot(&mut self) -> Option<Box<SceneSnapshot>> {
+                self.next_snapshot.take()
+            }
+            fn drain_deltas(&mut self) -> Vec<SceneDelta> {
+                vec![]
+            }
+            fn drain_events(&mut self) -> Vec<ViewerEvent> {
+                vec![]
+            }
+        }
+        let mut app = App::new();
+        app.init_resource::<TestSource>();
+        app.init_resource::<SceneState>();
+        app.init_resource::<EventLog>();
+        app.init_resource::<EntityTable>();
+        app.insert_resource(crate::chat_filter::ChatFilterPolicy {
+            words: Some([1 << 6, 0]),
+        });
+        app.add_systems(Update, ingest_system::<TestSource>);
+
+        let mut snapshot = SceneSnapshot {
+            self_char_id: Some(7),
+            chat_filter_words: Some([1 << 6, 0]),
+            ..Default::default()
+        };
+        snapshot.chat.push(meta_line(
+            20,
+            "own hit",
+            kuluu_snapshot::BattlePacketKind::Action,
+            1,
+            7,
+            0x0106,
+        ));
+        app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(snapshot));
+        app.update();
+        assert_eq!(texts(app.world().resource::<SceneState>()), ["own hit"]);
     }
 
     fn ent(id: u32, x: f32) -> Entity {
@@ -1179,6 +1317,7 @@ mod tests {
             stamp: String::new(),
             relation: None,
             result: None,
+            battle: None,
         }
     }
 
@@ -1258,6 +1397,7 @@ mod tests {
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             });
         }
         assert_eq!(state.local_toasts.len(), LOCAL_TOAST_CAP);
@@ -1279,6 +1419,7 @@ mod tests {
             stamp: String::new(),
             relation: None,
             result: None,
+            battle: None,
         };
         let delta = SceneDelta {
             chat_appended: vec![line; CHAT_HISTORY_CAP + 5],
@@ -1324,6 +1465,7 @@ mod tests {
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             });
 
         let mut s = SceneSnapshot::default();
@@ -1338,6 +1480,7 @@ mod tests {
                 stamp: String::new(),
                 relation: None,
                 result: None,
+                battle: None,
             });
         }
         app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(s));

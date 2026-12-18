@@ -490,6 +490,7 @@ mod tests {
                 server_ts: 1000 + i,
                 relation: None,
                 result: None,
+                battle: None,
             })
             .collect();
 
@@ -806,6 +807,7 @@ mod tests {
                     server_ts: 1,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
             let (upserts, removals) = s.take_pending_entities();

@@ -2995,6 +2995,16 @@ fn battle_message_0x029_substitutes_user_target_amount() {
     assert!(line.text.contains("Sylvie"));
     assert!(line.text.contains("Mandy"));
     assert!(line.text.contains("12"));
+    assert_eq!(
+        line.battle,
+        Some(kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Message,
+            message_id: 1,
+            source_id: 0x1111_1111,
+            target_id: 0x2222_2222,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        })
+    );
 }
 
 #[test]
@@ -3016,6 +3026,16 @@ fn battle_message_0x02d_uses_reordered_data_offsets() {
         line.text.contains("999"),
         "expected amount=999 from offsets [12..16], got: {}",
         line.text
+    );
+    assert_eq!(
+        line.battle,
+        Some(kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Message2,
+            message_id: 1,
+            source_id: 1,
+            target_id: 2,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        })
     );
 }
 
@@ -4331,6 +4351,88 @@ fn battle2_finish_lines_carry_their_action_and_result_index() {
     );
     assert!(!start.is_empty());
     assert!(start.iter().all(|l| l.result.is_none()), "{start:?}");
+
+    // Every action result carries its packet, message, actors and slot.
+    let meta = |line: &ChatLine| line.battle.expect("battle meta");
+    assert_eq!(
+        meta(&lines[0]),
+        kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Action,
+            message_id: 2,
+            source_id: 0xCAFE,
+            target_id: 0xBEEF,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        }
+    );
+    assert_eq!(meta(&lines[1]).target_id, 0xBEEE);
+    assert_eq!(
+        meta(&start[0]),
+        kuluu_snapshot::BattleResultMeta {
+            packet: kuluu_snapshot::BattlePacketKind::Action,
+            message_id: 327,
+            source_id: 0xCAFE,
+            target_id: 0xBEEF,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        }
+    );
+}
+
+#[test]
+fn battle2_additional_effect_and_reaction_lines_carry_their_slots() {
+    use std::collections::HashMap;
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFE, 32);
+    w.write(1, 6);
+    w.write(0, 4);
+    w.write(4, 4);
+    w.write(0, 32);
+    w.write(0, 32);
+    w.write(0xBEEF, 32);
+    w.write(1, 4);
+    w.write(0, 3);
+    w.write(0, 2);
+    w.write(0, 12);
+    w.write(0, 5);
+    w.write(0, 5);
+    w.write(42, 17);
+    w.write(1, 10);
+    w.write(0, 31);
+    // Additional-effect block: message 185.
+    w.write(1, 1);
+    w.write(0, 6);
+    w.write(0, 4);
+    w.write(9, 17);
+    w.write(185, 10);
+    // Reaction block: message 67.
+    w.write(1, 1);
+    w.write(0, 6);
+    w.write(0, 4);
+    w.write(5, 14);
+    w.write(67, 10);
+
+    let data = w.into_bytes();
+    let mut cache = HashMap::new();
+    cache.insert(0xCAFEu32, "Daisy".to_string());
+    cache.insert(0xBEEFu32, "Mandragora".to_string());
+    let lines = decode_battle2_action(&data, &cache, &HashMap::new());
+    assert_eq!(lines.len(), 3, "{lines:?}");
+    let slots: Vec<_> = lines
+        .iter()
+        .map(|l| {
+            let meta = l.battle.expect("battle meta");
+            assert_eq!(meta.packet, kuluu_snapshot::BattlePacketKind::Action);
+            assert_eq!((meta.source_id, meta.target_id), (0xCAFE, 0xBEEF));
+            (meta.message_id, meta.slot)
+        })
+        .collect();
+    assert_eq!(
+        slots,
+        vec![
+            (1, kuluu_snapshot::BattleResultSlot::Main),
+            (185, kuluu_snapshot::BattleResultSlot::AdditionalEffect),
+            (67, kuluu_snapshot::BattleResultSlot::Reaction),
+        ]
+    );
 }
 
 #[test]

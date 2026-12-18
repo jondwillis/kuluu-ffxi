@@ -15,6 +15,7 @@ pub mod actor_pose;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
+pub mod battle_tables;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod byte_space_particles;
 pub mod byte_space_ui;

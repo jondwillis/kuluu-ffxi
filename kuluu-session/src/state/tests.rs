@@ -2635,6 +2635,7 @@ fn apply_event_caps_chat_history() {
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             },
         });
     }
@@ -2655,6 +2656,7 @@ fn a_blacklisted_speaker_leaves_no_chat_line_until_deleted() {
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         },
     };
     let answer = |outcome| AgentEvent::BlacklistAnswered {

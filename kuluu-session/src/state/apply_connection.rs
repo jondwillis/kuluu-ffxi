@@ -243,6 +243,7 @@ impl SessionState {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }

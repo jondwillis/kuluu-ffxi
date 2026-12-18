@@ -102,6 +102,20 @@ pub(super) fn decode_battle_message(
         let cas_id = u32::from_le_bytes(data[0..4].try_into().unwrap());
         let tar_id = u32::from_le_bytes(data[4..8].try_into().unwrap());
         let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
+        let meta = kuluu_snapshot::BattleResultMeta {
+            packet: if is_029 {
+                kuluu_snapshot::BattlePacketKind::Message
+            } else {
+                kuluu_snapshot::BattlePacketKind::Message2
+            },
+            message_id: message_num,
+            source_id: cas_id,
+            target_id: tar_id,
+            slot: kuluu_snapshot::BattleResultSlot::Main,
+        };
+        for line in &mut lines {
+            line.battle = Some(meta);
+        }
         tracing::debug!(
             target: "kuluu_session::battle_message",
             message_num,
@@ -211,6 +225,7 @@ pub(super) fn decode_battle_message_lines(
             server_ts: 0,
             relation: None,
             result: None,
+            battle: None,
         }];
     }
 
@@ -263,6 +278,7 @@ pub(super) fn decode_battle_message_lines(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -518,10 +534,18 @@ pub(super) fn decode_battle2_action(
             numbers[MES_PARAM_ADDITIONAL_EFFECT_VALUE] = proc_value as i64;
             numbers[MES_PARAM_SPIKES_VALUE] = react_value as i64;
 
-            for (num, amount) in [
-                (message_num, value),
-                (proc_message, proc_value),
-                (react_message, react_value),
+            for (slot, num, amount) in [
+                (kuluu_snapshot::BattleResultSlot::Main, message_num, value),
+                (
+                    kuluu_snapshot::BattleResultSlot::AdditionalEffect,
+                    proc_message,
+                    proc_value,
+                ),
+                (
+                    kuluu_snapshot::BattleResultSlot::Reaction,
+                    react_message,
+                    react_value,
+                ),
             ] {
                 if num == 0 {
                     continue;
@@ -563,6 +587,16 @@ pub(super) fn decode_battle2_action(
                     },
                 );
                 battle_log_mode::join_own_damage_entry(&mut lines, num);
+                let meta = crate::state::BattleResultMeta {
+                    packet: kuluu_snapshot::BattlePacketKind::Action,
+                    message_id: num,
+                    source_id: actor_id,
+                    target_id: target_id as u32,
+                    slot,
+                };
+                for line in &mut lines {
+                    line.battle = Some(meta);
+                }
                 if let Some(action) = action {
                     let tag = crate::state::BattleResultTag {
                         actor_id,
@@ -813,6 +847,7 @@ pub(super) fn build_battle2_line(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -860,6 +895,7 @@ pub(super) fn trust_party_lines(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }]
 }
 
@@ -929,6 +965,7 @@ pub(super) fn compose_mes_basic(
                 server_ts: 0,
                 relation: None,
                 result: None,
+                battle: None,
             })
             .collect(),
     )
@@ -1168,6 +1205,7 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
@@ -1304,6 +1342,7 @@ pub(super) fn decode_std_message_examine(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -1341,6 +1380,7 @@ pub(super) fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     })
 }
 
@@ -1691,6 +1731,7 @@ pub(super) fn emote_chat_line(
         server_ts: 0,
         relation: None,
         result: None,
+        battle: None,
     }
 }
 
