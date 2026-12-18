@@ -210,7 +210,7 @@ fn update_list(
             else {
                 return None;
             };
-            let (rows, key) = if view.levels_above > 0 {
+            let (rows, key): (Vec<(String, bool)>, _) = if view.levels_above > 0 {
                 (
                     view.rows.iter().map(|row| (row.clone(), true)).collect(),
                     None,
