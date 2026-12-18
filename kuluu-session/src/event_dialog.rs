@@ -563,6 +563,9 @@ impl DialogSession {
                     runner.set_zone_rects(rects);
                 }
                 runner.set_current_zone(event_zone as i32);
+                if let Some(race) = self.player.race {
+                    runner.set_player_race(race);
+                }
                 if let Some(clock) = self.game_clock {
                     runner.set_game_clock(clock);
                 }
@@ -818,6 +821,10 @@ impl DialogSession {
         let park = runner.park();
         let ep = runner.exec_pointer();
         let progress = runner.progress_stamp();
+        let send_tag = matches!(
+            runner.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { .. })
+        );
         let now = std::time::Instant::now();
         match self.liveness.as_mut() {
             Some((p, e, w, _)) if *p == park && *e == ep && *w == progress => {}
@@ -860,7 +867,11 @@ impl DialogSession {
                 }
             }
             ffxi_event::Park::ServerAck => {
-                if since.elapsed() <= TAG_ACK_GRACE {
+                // The reference holds a 0x43 tag until the server answers:
+                // event 823 waited through eight replies delayed by 8 s
+                // (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
+                // part2_slow_ack), so a slow server never cancels it here.
+                if send_tag || since.elapsed() <= TAG_ACK_GRACE {
                     return advance;
                 }
                 Some(StallReason::ServerDidNotAnswer)
@@ -943,6 +954,15 @@ impl DialogSession {
     pub fn apply_recipe_reply(&mut self, reply: &ffxi_event::RecipeReply) {
         if let Some(runner) = self.runner.as_mut() {
             runner.apply_recipe_reply(reply);
+        }
+    }
+
+    /// s2c 0x059's World Pass reply into the VM's Work_Zone and event string
+    /// slot 0; releases the 0x87/0x88 poll on the next step. No-op when no VM
+    /// event runs.
+    pub fn apply_world_pass_reply(&mut self, reply: &ffxi_event::WorldPassReply) {
+        if let Some(runner) = self.runner.as_mut() {
+            runner.apply_world_pass_reply(reply);
         }
     }
 
@@ -1213,10 +1233,14 @@ impl DialogSession {
         self.player_position = Some(position);
     }
 
-    /// Remember the race byte of the player's own appearance (s2c 0x051), which
-    /// selects the `{PlayerGender}[male/female]` branch.
+    /// Remember the race byte of the player's own appearance (s2c 0x051). It
+    /// selects the `{PlayerGender}[male/female]` branch and feeds the event VM's
+    /// player-race operand, which chooses race-specific item ids.
     pub fn set_player_race(&mut self, race: u8) {
         self.player.race = Some(race);
+        if let Some(runner) = &mut self.runner {
+            runner.set_player_race(race);
+        }
     }
 
     /// The logged-in character the dialog markers name.
@@ -3358,7 +3382,8 @@ impl ItemWording {
 
     fn log_name(&self, item_id: u16) -> Option<String> {
         let name = self.table()?.lookup(item_id)?.log_name;
-        (!name.is_empty()).then_some(name)
+        // Unused item 0 carries a lone "." in the DAT; it is not a name.
+        name.chars().any(char::is_alphanumeric).then_some(name)
     }
 
     /// The install's plural log name for an item ("pickaxes"), else its
@@ -3876,9 +3901,9 @@ const STALL_GRACE_DEAD: std::time::Duration = std::time::Duration::from_secs(2);
 /// A Park::Hold held past the longest pending-hold deadline plus this grace:
 /// the release did not move the script.
 const HOLD_FINISH_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
-/// A Park::ServerAck whose s2c ack never arrived: LSB pushes EVENTUCOFF right
-/// after both 0x05B/0x05C handlers, so a missing ack is a dropped or refused
-/// packet (vendor/server/src/map/packets/c2s/0x05b_eventend.cpp).
+/// A Park::ServerAck on a request tag other than 0x43 SENDTAG whose s2c answer
+/// never arrived. The server may leave a request unanswered: LSB answers
+/// 0x0EB REQSUBMAPNUM only for an npc-locked character. A 0x43 tag has no bound.
 const TAG_ACK_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
 /// A Park::TimedWait whose units did not move across this grace: the session
 /// stopped ticking it, a session bug made visible as a stall.
@@ -6640,68 +6665,93 @@ pub(crate) mod tests {
         assert!(ended, "the walk must finish");
     }
 
-    #[test]
-    fn unanswered_tag_stalls_and_cancels_with_the_error_line() {
-        use crate::test_support::NPC;
+    fn tag_session(program: Vec<u8>) -> DialogSession {
+        use crate::test_support::{NPC, ZONE};
         const EVENT: u16 = 9003;
-        use crate::test_support::ZONE;
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![EVENT],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: program,
+        };
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: ZONE,
+            text_zone: ZONE,
+            unique_no: NPC,
+            act_index: 0,
+            event_id: EVENT,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(
+            matches!(session.begin(trigger).unwrap(), Begin::Waiting),
+            "the request parks on its s2c answer"
+        );
+        // First tick: records the parked tuple, still within the grace.
+        assert!(matches!(session.tick(0.5), Advance::Waiting));
+        session
+    }
+
+    #[test]
+    fn unanswered_request_stalls_and_cancels_with_the_error_line() {
         const OP_SUBMAP: u8 = 0xA6;
-        for program in [vec![0x43, 0x00, 0x43, 0x01, 0x21], vec![OP_SUBMAP, 0, 0x21]] {
-            let block = ffxi_dat::event_dat::EventBlock {
-                actor: NPC,
-                event_ids: vec![EVENT],
-                event_offsets: vec![0],
-                references: vec![],
-                event_data: program,
-            };
-            let mut session = DialogSession::new(None, "Test".into());
-            session.loaded_event_zone = Some(ZONE);
-            session.loaded_string_zone = Some(ZONE);
-            session.event_dat = Some(Arc::new(EventDat {
-                blocks: vec![block],
-            }));
-            session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
-            let trigger = EventTrigger {
-                mode: 0,
-                event_zone: ZONE,
-                text_zone: ZONE,
-                unique_no: NPC,
-                act_index: 0,
-                event_id: EVENT,
-                params: vec![],
-                npc_name: None,
-            };
-            assert!(
-                matches!(session.begin(trigger).unwrap(), Begin::Waiting),
-                "the send-tag parks on its s2c ack"
-            );
-            // First tick: records the parked tuple, still within the grace.
+        let mut session = tag_session(vec![OP_SUBMAP, 0, 0x21]);
+        session.age_liveness_for_test(TAG_ACK_GRACE + std::time::Duration::from_secs(1));
+        // The next tick: the event cancels itself.
+        let Advance::Ended {
+            end_para, error, ..
+        } = session.tick(0.5)
+        else {
+            panic!("the stalled event must end");
+        };
+        assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+        let Some(line) = error else {
+            panic!("the stall must carry the cancel line");
+        };
+        assert!(line.contains("server did not answer"), "{line}");
+        assert!(line.ends_with("; cancelled."), "{line}");
+        assert!(session.take_scene_actions().is_empty());
+        assert!(session.active_end().is_some());
+        accept_completion_for_test(&mut session);
+        assert!(session.active_end().is_none());
+    }
+
+    /// The reference waited through eight event 823 replies delayed by 8 s
+    /// (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
+    /// part2_slow_ack): a 0x43 tag holds past any wall-clock grace and the
+    /// late ack ends the event normally.
+    #[test]
+    fn send_tag_waits_through_a_late_ack() {
+        let mut session = tag_session(vec![0x43, 0x00, 0x43, 0x01, 0x21]);
+        for _ in 0..4 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
             assert!(matches!(session.tick(0.5), Advance::Waiting));
-            // Age the observation past TAG_ACK_GRACE.
-            let liveness = session
-                .liveness
-                .as_mut()
-                .expect("the parked tick recorded the tuple");
-            liveness.3 =
-                std::time::Instant::now() - (TAG_ACK_GRACE + std::time::Duration::from_secs(1));
-            // The next tick: the event cancels itself.
-            let Advance::Ended {
-                end_para, error, ..
-            } = session.tick(0.5)
-            else {
-                panic!("the stalled event must end");
-            };
-            assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
-            let Some(line) = error else {
-                panic!("the stall must carry the cancel line");
-            };
-            assert!(line.contains("server did not answer"), "{line}");
-            assert!(line.ends_with("; cancelled."), "{line}");
-            assert!(session.take_scene_actions().is_empty());
-            assert!(session.active_end().is_some());
-            accept_completion_for_test(&mut session);
-            assert!(session.active_end().is_none());
+            assert!(session.has_pending_tag());
         }
+        let mut advance = session.ack_server();
+        for _ in 0..8 {
+            if matches!(advance, Advance::Ended { .. }) {
+                break;
+            }
+            advance = session.tick(0.5);
+        }
+        let Advance::Ended {
+            end_para, error, ..
+        } = advance
+        else {
+            panic!("the acked tag must let the event end");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
     }
 
     /// A displayed menu frame is never stale: a minute of ticks parked on it
@@ -6949,6 +6999,39 @@ pub(crate) mod tests {
             substitute_entity_names(text, &[0, 4509], &ItemWording::default()),
             "It's  Flask of Distilled Water."
         );
+    }
+
+    /// Gold World Pass item list I rows for a Hume male (items 14450 and
+    /// 15408) use the install's log wording, not an article with no name.
+    #[test]
+    fn gold_world_pass_swimsuit_rows_use_the_hume_item_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let row = "{Capitalize}{ItemArticle:0} {Item:0}.";
+        assert_eq!(
+            substitute_entity_names(row.to_string(), &[14450], &items),
+            "A Hume gilet."
+        );
+        assert_eq!(
+            substitute_entity_names(row.to_string(), &[15408], &items),
+            "A pair of Hume trunks."
+        );
+    }
+
+    /// Item 0 is unused and its DAT log name is a lone period. It must not
+    /// print an article in front of that placeholder.
+    #[test]
+    fn article_slot_prints_nothing_for_a_placeholder_item_name() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let text = "{ItemArticle:0} {Item:0}.".to_string();
+        assert_eq!(substitute_entity_names(text, &[0], &items), " {Item:0}.");
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference
@@ -7607,6 +7690,114 @@ pub(crate) mod tests {
         assert_eq!(dialog.choices, ["None.", "New Adventurer."]);
     }
 
+    /// Zone 232 event 710, Ambleon's Gold World Pass dealer, on the November
+    /// install: the session sends c2s 0x01B and waits for the s2c 0x059 reply
+    /// before it quotes 1000 gil, then accepts Yes and prints the issued pass.
+    /// Self-skips on another install.
+    #[test]
+    fn installed_ambleon_world_pass_quotes_and_issues_a_pass() {
+        use ffxi_event::vm::scene::SceneAction;
+        use ffxi_event::{WorldPassReply, WorldPassRequest};
+
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event numbers observed on retail-2026-11 only");
+            return;
+        }
+        let trigger = || EventTrigger {
+            mode: 0,
+            event_zone: 232,
+            text_zone: 232,
+            unique_no: 17_727_573,
+            act_index: 0,
+            event_id: 710,
+            params: vec![],
+            npc_name: None,
+        };
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        let Begin::Frame(intro) = session.begin_ready(trigger()).unwrap() else {
+            panic!("the event should open on the Gold World Pass introduction");
+        };
+        let intro_text = intro.prompt.clone().unwrap_or_default();
+        assert!(intro_text.contains("Gold World Pass"), "{intro_text:?}");
+        session.take_scene_actions();
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(menu) = session.tick(0.0) else {
+            panic!("the introduction should lead to the service menu");
+        };
+        assert!(
+            menu.choices
+                .iter()
+                .any(|choice| choice.contains("Purchase a Gold World Pass")),
+            "{:?}",
+            menu.choices
+        );
+        assert!(matches!(session.advance(Some(2)), Advance::Waiting));
+        assert_eq!(
+            session.take_scene_actions(),
+            [SceneAction::WorldPassRequest(WorldPassRequest { mode: 2 })]
+        );
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        session.apply_world_pass_reply(&WorldPassReply {
+            left_num: 0,
+            left_hours: 0,
+            pass_pop: 1000,
+            code: [0; 16],
+            reply_type: 3,
+            unknown21: 1,
+        });
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Frame(quote) = session.tick(0.0) else {
+            panic!("the price quote should follow the reply");
+        };
+        let quote_text = quote.prompt.clone().unwrap_or_default();
+        assert!(quote_text.contains("1000 gil"), "{quote_text:?}");
+        assert!(quote_text.contains("Gold World Pass"), "{quote_text:?}");
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(confirm) = session.tick(0.0) else {
+            panic!("the quote should lead to the purchase menu");
+        };
+        let confirm_text = confirm.prompt.clone().unwrap_or_default();
+        assert!(
+            confirm_text.contains("Purchase a Gold World Pass"),
+            "{confirm_text:?}"
+        );
+        assert_eq!(confirm.choices, ["Yes.", "No."]);
+        assert!(matches!(session.advance(Some(0)), Advance::Waiting));
+        assert_eq!(
+            session.take_scene_actions(),
+            [SceneAction::WorldPassRequest(WorldPassRequest { mode: 3 })]
+        );
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let mut code = [0u8; 16];
+        code[..10].copy_from_slice(b"4082293717");
+        session.apply_world_pass_reply(&WorldPassReply {
+            left_num: 1,
+            left_hours: 167,
+            pass_pop: 1000,
+            code,
+            reply_type: 6,
+            unknown21: 1,
+        });
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        let Advance::Frame(issued) = session.tick(0.0) else {
+            panic!("the issued pass lines should follow the reply");
+        };
+        let issued_text = issued.prompt.clone().unwrap_or_default();
+        assert!(issued_text.contains("4082293717"), "{issued_text:?}");
+        assert!(
+            issued_text.contains("Number of uses left: 1"),
+            "{issued_text:?}"
+        );
+        assert!(issued_text.contains("167 hours"), "{issued_text:?}");
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
     /// The installed zone 230 text of the title changer, entries 8984 and
     /// 8991 of the November build, prints the reference's song and menu row.
     /// Self-skips on another install.
@@ -7750,6 +7941,72 @@ pub(crate) mod tests {
                 "{row}"
             );
         }
+    }
+
+    /// Zone 246 event 451 (Shami's Coffer, zero parameters) plays its motion,
+    /// then sends a 0x43 tag. The survey server answered it 10.6 s after the
+    /// event opened; the reference holds a 0x43 tag through such a delay
+    /// (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
+    /// part2_slow_ack). Zone 291 event 9100 (Ethereal Ingress) polls the same
+    /// tag form at offset 6000, where Kuluu cancelled it.
+    #[test]
+    fn installed_shami_coffer_waits_for_a_late_tag_ack() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let ingress = load_event_dat(Some(&root), 291).expect("zone 291 events");
+        let (block, _) = ingress
+            .block_for_event(0x0112_3344, 9100)
+            .expect("Ethereal Ingress block");
+        assert_eq!(block.event_data[5998..6002], [0x43, 0x00, 0x43, 0x01]);
+
+        let mut session = DialogSession::new(Some(root), "Test".into());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 246,
+            text_zone: 246,
+            unique_no: 0x010F_609E,
+            act_index: 0x9E,
+            event_id: 451,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        for _ in 0..64 {
+            if session.has_pending_tag() {
+                break;
+            }
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        assert_eq!(
+            session.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { end_para: 0 })
+        );
+        for _ in 0..3 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        let mut advance = session.ack_server();
+        for _ in 0..64 {
+            if matches!(advance, Advance::Ended { .. }) {
+                break;
+            }
+            advance = session.tick(0.5);
+        }
+        let Advance::Ended {
+            end_para, error, ..
+        } = advance
+        else {
+            panic!("the acked tag must let event 451 end");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
     }
 
     /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the

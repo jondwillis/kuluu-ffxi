@@ -137,6 +137,9 @@ pub enum SceneAction {
     /// 0x71 case 0x01 sends the typed event reply as c2s 0x060 PASSWARDS. The
     /// bytes are the 16-byte NUL-padded text window buffer.
     TextReply([u8; 16]),
+    /// Opcodes 0x87/0x88 ask for a World Pass with c2s 0x01B; s2c 0x059
+    /// answers through [`EventVm::apply_world_pass_reply`].
+    WorldPassRequest(super::WorldPassRequest),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;
@@ -328,6 +331,7 @@ impl EventVm {
         vm.entity_positions = self.entity_positions.clone();
         vm.weather_forecast = self.weather_forecast.clone();
         vm.game_clock = self.game_clock;
+        vm.player_race = self.player_race;
         vm.casting_time = self.casting_time.clone();
         vm.event_data_entry_67 = self.event_data_entry_67;
         vm.zone_rects = self.zone_rects.clone();

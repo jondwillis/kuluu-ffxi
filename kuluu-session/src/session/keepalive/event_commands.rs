@@ -437,6 +437,7 @@ impl Keepalive<'_> {
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
                 let _ = self
@@ -499,6 +500,7 @@ impl Keepalive<'_> {
                             server_ts: 0,
                             relation: None,
                             result: None,
+                            battle: None,
                         },
                     });
                 }
@@ -638,6 +640,7 @@ impl Keepalive<'_> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }

@@ -5,6 +5,8 @@ use map_load::ActorPass;
 
 mod recipe;
 pub use recipe::{RecipeReply, RecipeRequest};
+mod world_pass;
+pub use world_pass::{WorldPassReply, WorldPassRequest};
 
 pub mod scene;
 
@@ -899,6 +901,10 @@ const JUMP_STACK_LEN: usize = 8;
 // References-table index marker; low bits index it (XiEvents Event VM Functions.md).
 const REFERENCE_FLAG: u32 = 0x8000;
 const REFERENCE_INDEX_MASK: u32 = 0x7FFF;
+/// `getworkofs` operand for the local player's race code (1..8), read by event
+/// 710 to choose race-specific Gold World Pass item ids
+/// (research/XiEvents/Event VM Functions.md; docs/gold-world-pass-rewards-paired-observations-20261202.json).
+const PLAYER_RACE_OPERAND: u32 = 0x7F87;
 /// QUERYWAIT stores this in `Work_Zone[0]` when the player cancels the menu.
 const CHOICE_CANCELLED: u32 = 254;
 /// QUERYWAIT2 (0x7F) stores 255 for the same cancel and runs on
@@ -1086,6 +1092,9 @@ pub struct EventVm {
     /// The client game clock 0x83 reads. `None` in a host that never syncs
     /// it, where 0x83 advances without writing.
     game_clock: Option<ClientGameClock>,
+    /// The local player's race code for [`PLAYER_RACE_OPERAND`]. `None` before
+    /// the session knows the character's look, where the operand reads 0.
+    player_race: Option<u8>,
     /// Event-data provider entry 67, read by 0xDA. `None` means the provider or entry is absent.
     event_data_entry_67: Option<u32>,
     /// The shared Casting Time pane that [`OP_WINDOW`] case 9 reads. `None` in
@@ -1164,6 +1173,9 @@ struct EventSignals {
     /// Set by a sending 0x8C case and cleared by the s2c 0x031 reply. The
     /// reference keeps it across events; Kuluu starts each event clear.
     recipe_pending: bool,
+    /// Set by a sending 0x87/0x88 case and cleared by the s2c 0x059 reply or
+    /// event start. Kuluu clears it at event start with the other signals.
+    world_pass_pending: bool,
 }
 
 /// A 0x9D case 2 table: the registering block's event data from the
@@ -1196,6 +1208,7 @@ impl Default for EventSignals {
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
             recipe_pending: false,
+            world_pass_pending: false,
         }
     }
 }
@@ -1464,6 +1477,7 @@ impl EventVm {
             parked_on_move_hold: false,
             weather_forecast: None,
             game_clock: None,
+            player_race: None,
             event_data_entry_67: None,
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
@@ -1634,6 +1648,9 @@ impl EventVm {
             return Park::TimedWait;
         }
         if let Some(park) = self.recipe_park() {
+            return park;
+        }
+        if let Some(park) = self.world_pass_park() {
             return park;
         }
         if self.update_yielded {
@@ -1829,6 +1846,14 @@ impl EventVm {
     pub fn set_game_clock(&mut self, clock: ClientGameClock) {
         self.game_clock = Some(clock);
         let mut land = |child: &mut EventVm| child.set_game_clock(clock);
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the local player's race code (1 Hume M .. 8 Galka) for
+    /// [`PLAYER_RACE_OPERAND`]. Child VMs read the same race.
+    pub fn set_player_race(&mut self, race: u8) {
+        self.player_race = Some(race);
+        let mut land = |child: &mut EventVm| child.set_player_race(race);
         self.for_each_child_vm(&mut land);
     }
 
@@ -3082,9 +3107,8 @@ impl EventVm {
                     _ => self.exec_pointer += 2,
                 },
                 OP_RECIPE => return self.step_recipe(),
-                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 | OP_RANKING => {
-                    return StepResult::Unimplemented(op);
-                }
+                OP_FRIENDPASS_87 | OP_FRIENDPASS_88 => return self.step_world_pass(op),
+                OP_RANKING => return StepResult::Unimplemented(op),
                 OP_JUMP => {
                     let target = self.eventgetcode(1) as usize;
                     if !self.push_call(target, self.exec_pointer + 3) {
@@ -4772,6 +4796,9 @@ impl EventVm {
     fn operand_value(&self, val: u32, references: &[u32]) -> i32 {
         if let Some(value) = self.scene_operand(val) {
             return value;
+        }
+        if val == PLAYER_RACE_OPERAND {
+            return self.player_race.map_or(0, i32::from);
         }
         if val & REFERENCE_FLAG != 0 {
             return references
@@ -7370,16 +7397,11 @@ mod tests {
     /// advances while storing the answer; skipping by the case width instead
     /// runs the script on as if the player had answered, with the destination
     /// work slot holding 0 (research/XiEvents/OpCodes/0x0071.md, 0x00CC.md,
-    /// 0x00B4.md).
+    /// 0x00B4.md). The string cases 0x01, 0x02 and 0x31 have typed steps;
+    /// the `text_input` tests cover them.
     #[test]
     fn input_wait_polls_stop_rather_than_advancing_unanswered() {
-        for (op, sub) in [
-            (OP_MENU, 0x01u8),
-            (OP_MENU, 0x02),
-            (OP_MENU, 0x31),
-            (OP_MENU, 0x41),
-            (OP_ITEMINFO, 0x11),
-        ] {
+        for (op, sub) in [(OP_MENU, 0x41u8), (OP_ITEMINFO, 0x11)] {
             let width = crate::opcode_meta::sub_size(op, sub)
                 .unwrap_or_else(|| panic!("op 0x{op:02X} sub 0x{sub:02X} has a documented width"))
                 as usize;
@@ -9450,25 +9472,24 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_query_workflows_do_not_send_or_fabricate_results() {
-        for op in [OP_FRIENDPASS_87, OP_FRIENDPASS_88, OP_RANKING] {
-            for case in 0..=10 {
-                let mut data = vec![op, case];
-                for _ in 0..9 {
-                    data.extend_from_slice(&((WORK_ZONE_BASE + 2) as u16).to_le_bytes());
-                }
-                data.push(OP_END);
-                let mut event = EventVm::start(&block(data, vec![]), 7, 5, vec![17; 8]).unwrap();
-                assert_eq!(
-                    event.step(),
-                    StepResult::Unimplemented(op),
-                    "{op:#x} case {case}"
-                );
-                assert_eq!(event.exec_pointer(), 0);
-                assert_eq!(event.pending_tag(), None);
-                assert!(event.take_cues().is_empty());
-                assert_eq!(event.work_zone(2), 17);
+    fn unsupported_ranking_query_does_not_send_or_fabricate_results() {
+        let op = OP_RANKING;
+        for case in 0..=10 {
+            let mut data = vec![op, case];
+            for _ in 0..9 {
+                data.extend_from_slice(&((WORK_ZONE_BASE + 2) as u16).to_le_bytes());
             }
+            data.push(OP_END);
+            let mut event = EventVm::start(&block(data, vec![]), 7, 5, vec![17; 8]).unwrap();
+            assert_eq!(
+                event.step(),
+                StepResult::Unimplemented(op),
+                "{op:#x} case {case}"
+            );
+            assert_eq!(event.exec_pointer(), 0);
+            assert_eq!(event.pending_tag(), None);
+            assert!(event.take_cues().is_empty());
+            assert_eq!(event.work_zone(2), 17);
         }
     }
 

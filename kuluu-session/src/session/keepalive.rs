@@ -734,6 +734,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -1034,6 +1035,7 @@ impl<'a> Keepalive<'a> {
                         server_ts: 0,
                         relation: None,
                         result: None,
+                        battle: None,
                     },
                 });
             } else if watchdog_fires {
@@ -1069,6 +1071,7 @@ impl<'a> Keepalive<'a> {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 },
             });
         }
@@ -1574,6 +1577,25 @@ impl<'a> Keepalive<'a> {
                         body: r.body,
                         mode: r.mode,
                         next: r.next,
+                    }),
+                Err(e) => warn_decode_err(sub.opcode, e),
+            }
+            return true;
+        }
+
+        // s2c FRIENDPASS answers the c2s FRIENDPASS an event's 0x87/0x88
+        // sent; the reply lands in Work_Zone and releases the poll.
+        if sub.opcode == ffxi_proto::map::s2c::FRIENDPASS {
+            match decode::FriendPass::decode(sub.data) {
+                Ok(r) => self
+                    .dialog_session
+                    .apply_world_pass_reply(&ffxi_event::WorldPassReply {
+                        left_num: r.left_num,
+                        left_hours: r.left_hours,
+                        pass_pop: r.pass_pop,
+                        code: r.code,
+                        reply_type: r.reply_type,
+                        unknown21: r.unknown21,
                     }),
                 Err(e) => warn_decode_err(sub.opcode, e),
             }

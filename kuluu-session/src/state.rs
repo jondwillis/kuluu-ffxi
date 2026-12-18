@@ -147,6 +147,7 @@ pub use kuluu_snapshot::speed::{
 };
 
 pub use kuluu_snapshot::ActorRelation;
+pub use kuluu_snapshot::BattleResultMeta;
 pub use kuluu_snapshot::BattleResultTag;
 
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
@@ -284,6 +285,10 @@ pub struct ChatLine {
     /// The 0x028 action and result a battle-log line reports.
     #[serde(default)]
     pub result: Option<BattleResultTag>,
+
+    /// The battle result packet, message and actors this line decodes from.
+    #[serde(default)]
+    pub battle: Option<BattleResultMeta>,
 }
 
 /// Whether the local player has acted on a pool item

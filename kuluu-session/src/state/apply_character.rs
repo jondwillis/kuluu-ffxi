@@ -775,6 +775,7 @@ impl SessionState {
                             server_ts: 0,
                             relation: None,
                             result: None,
+                            battle: None,
                         });
                     }
                 }
@@ -796,6 +797,7 @@ impl SessionState {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }
@@ -862,6 +864,7 @@ impl SessionState {
                             server_ts: 0,
                             relation: None,
                             result: None,
+                            battle: None,
                         });
                         self.bazaar = None;
                     }
@@ -876,6 +879,7 @@ impl SessionState {
                     server_ts: 0,
                     relation: None,
                     result: None,
+                    battle: None,
                 });
                 true
             }

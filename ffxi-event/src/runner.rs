@@ -379,6 +379,12 @@ impl DialogRunner {
         self.vm.set_game_clock(clock);
     }
 
+    /// Install the local player's race code for the VM's player-data operand;
+    /// see [`EventVm::set_player_race`].
+    pub fn set_player_race(&mut self, race: u8) {
+        self.vm.set_player_race(race);
+    }
+
     /// Install the Casting Time pane readout; see
     /// [`EventVm::set_casting_time_readout`].
     pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {
@@ -479,6 +485,12 @@ impl DialogRunner {
     /// step.
     pub fn apply_recipe_reply(&mut self, reply: &crate::vm::RecipeReply) {
         self.vm.apply_recipe_reply(reply);
+    }
+
+    /// s2c 0x059's World Pass reply into Work_Zone and event string slot 0;
+    /// releases the 0x87/0x88 poll on the next step.
+    pub fn apply_world_pass_reply(&mut self, reply: &crate::vm::WorldPassReply) {
+        self.vm.apply_world_pass_reply(reply);
     }
 
     /// s2c PENDINGSTR's four strings into the VM's event string table; lands

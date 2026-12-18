@@ -1622,6 +1622,7 @@ fn echo_sent_chat(
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     });
 }
 
@@ -1639,6 +1640,7 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         stamp: String::new(),
         relation: None,
         result: None,
+        battle: None,
     });
 }
 

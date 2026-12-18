@@ -242,6 +242,12 @@ pub mod c2s {
     // The number collides with s2c ASSIST; different directions, intentional.
     pub const RECIPE: u16 = 0x058;
 
+    // GP_CLI_COMMAND_FRIENDPASS, vendor/server/src/map/enums/packet_c2s.h.
+    // Event opcodes 0x87/0x88 send it; the server answers with s2c FRIENDPASS
+    // (0x059). The number collides with s2c JOB_INFO; different directions,
+    // intentional.
+    pub const FRIENDPASS: u16 = 0x01B;
+
     // GP_CLI_COMMAND_SUBMAPCHANGE, vendor/server/src/map/packets/c2s/
     // 0x0f2_submapchange.h. Sent whenever the client crosses into a different
     // sub-area within the current zone (State/SubMapNumber below); the server
@@ -870,6 +876,12 @@ pub mod s2c {
     // GP_SERV_COMMAND_RECIPE, vendor/server/src/map/packets/s2c/0x031_recipe.h:
     // the answer to c2s RECIPE, which event opcode 0x8C reads from Work_Zone.
     pub const RECIPE: u16 = 0x031;
+
+    // GP_SERV_COMMAND_FRIENDPASS, vendor/server/src/map/packets/s2c/
+    // 0x059_friendpass.h: the answer to c2s FRIENDPASS, which event opcodes
+    // 0x87/0x88 read from Work_Zone. The number collides with c2s EFFECTEND;
+    // different directions, intentional.
+    pub const FRIENDPASS: u16 = 0x059;
 
     // GP_SERV_PENDINGSTR (repurposed), research/XiPackets/world/server/0x005D:
     // int32 num[9] the client ignores plus four 16-byte strings copied into

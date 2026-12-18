@@ -483,6 +483,24 @@ class ScopedOwnership(unittest.TestCase):
         self.assertEqual(layout.affected({"donor"}, readers), {"donor", "peer"})
         self.assertEqual(layout.everything(), {"base", "mid", "app", "donor", "peer", "lonely"})
 
+    def test_invalidation_cause_names_packages_and_global_areas(self):
+        layout = scoped_layout(["base", "lonely"])
+        snapshot = SimpleSnapshot(shared="g2", owners={"base": "b2", "lonely": "l1"})
+        snapshot.digest, snapshot.parts = "d2", {"docs": "x2", "scripts": "s1", "<root>": "r1"}
+        receipt = {"schema": provenance.SCHEMA, "digest": "d1", "parts": {"docs": "x1", "scripts": "s1", "old": "o"},
+                   "scope": {"global": "g1", "owners": {"base": "b1", "lonely": "l1"}}}
+        cause = provenance.invalidation_cause
+        self.assertEqual(cause({}, snapshot, layout), {"cause": "no-receipt"})
+        self.assertEqual(cause({**receipt, "digest": "d2"}, snapshot, layout), {"cause": "none"})
+        self.assertEqual(cause(receipt, snapshot, layout),
+                         {"cause": "global", "areas": ["<root>", "docs", "old"], "packages": ["base"]})
+        without_parts = {key: value for key, value in receipt.items() if key != "parts"}
+        self.assertEqual(cause(without_parts, snapshot, layout), {"cause": "global", "packages": ["base"]})
+        snapshot.shared = "g1"
+        self.assertEqual(cause(receipt, snapshot, layout), {"cause": "package", "packages": ["base"]})
+        self.assertEqual(cause(receipt, snapshot, None), {"cause": "layout"})
+        self.assertEqual(cause({**receipt, "schema": 1}, snapshot, layout), {"cause": "layout"})
+
     def test_missing_old_or_global_receipts_invalidate_everything(self):
         layout = scoped_layout(["base", "lonely"])
         snapshot = SimpleSnapshot(shared="g", owners={"base": "b2", "lonely": "l1"})

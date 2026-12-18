@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -222,19 +223,44 @@ class CargoWrapper(unittest.TestCase):
             roots = hygiene.cargo_roots(["test", "--target-dir", "target/idx-test", "--", "--target-dir", "/outside"])
         self.assertEqual(roots, [hygiene.ROOT / "target/idx-test"])
 
+    def test_recent_sweep_is_repeated_only_when_it_can_help(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            stamp = Path(temporary) / "storage-sweep.json"
+            usage = lambda free: patch.object(hygiene.shutil, "disk_usage", return_value=SimpleNamespace(free=free))
+            gib = hygiene.GIB
+            with patch.object(hygiene, "sweep_stamp", return_value=stamp):
+                self.assertTrue(hygiene.sweep_due(60 * gib, clock=lambda: 1000))
+                hygiene.record_sweep({"removed_bytes": 0, "free_after": 50 * gib}, clock=lambda: 1000)
+                with usage(100 * gib):
+                    self.assertFalse(hygiene.sweep_due(60 * gib, clock=lambda: 1100))
+                    self.assertTrue(hygiene.sweep_due(60 * gib, clock=lambda: 1000 + hygiene.SWEEP_INTERVAL))
+                with usage(49 * gib):
+                    self.assertFalse(hygiene.sweep_due(60 * gib, clock=lambda: 1100))
+                with usage(45 * gib):
+                    self.assertTrue(hygiene.sweep_due(60 * gib, clock=lambda: 1100))
+                hygiene.record_sweep({"removed_bytes": gib, "free_after": 50 * gib}, clock=lambda: 1000)
+                with usage(50 * gib):
+                    self.assertTrue(hygiene.sweep_due(60 * gib, clock=lambda: 1100))
+
     def test_shared_policy_receives_cargo_arguments(self):
         result = {"removed_bytes": 0, "free_after": 100 * hygiene.GIB, "limits_unmet": False}
         import build_storage
-        with patch.object(build_storage, "run", return_value=result) as run:
+        with patch.object(build_storage, "run", return_value=result) as run, \
+                patch.object(hygiene, "sweep_due", return_value=True), patch.object(hygiene, "record_sweep") as record:
             hygiene.automatic(["check"])
         run.assert_called_once_with(apply=True, arguments=["check"])
+        record.assert_called_once_with(result)
+        with patch.object(build_storage, "run") as run, patch.object(hygiene, "sweep_due", return_value=False):
+            hygiene.automatic(["check"])
+        run.assert_not_called()
 
     def test_protected_skip_diagnostic_does_not_claim_observed_excess(self):
         import build_storage
         result = {"removed_bytes": 0, "free_after": 100 * hygiene.GIB,
                   "limits_unmet": True, "budget_coverage_unproven": True}
         output = io.StringIO()
-        with patch.object(build_storage, "run", return_value=result), contextlib.redirect_stderr(output):
+        with patch.object(build_storage, "run", return_value=result), contextlib.redirect_stderr(output), \
+                patch.object(hygiene, "sweep_due", return_value=True), patch.object(hygiene, "record_sweep"):
             hygiene.automatic(["check"])
         self.assertIn("budget coverage unproven", output.getvalue())
         self.assertNotIn("limits unmet", output.getvalue())

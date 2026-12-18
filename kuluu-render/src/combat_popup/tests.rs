@@ -1,15 +1,28 @@
 use super::*;
+use crate::damage_display::DamageDisplayMode;
+use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, BattleResultSlot};
 use std::time::Duration;
 
 const PLAYER: u32 = 0x0000_0007;
 const HARE: u32 = 0x0106_403D;
 const OTHER: u32 = 0x0000_0008;
 
+fn meta(source_id: u32, target_id: u32, message_id: u16) -> BattleResultMeta {
+    BattleResultMeta {
+        packet: BattlePacketKind::Action,
+        message_id,
+        source_id,
+        target_id,
+        slot: BattleResultSlot::Main,
+    }
+}
+
 fn damage(target_id: u32, value: u32) -> CombatPopupResult {
     CombatPopupResult {
         target_id,
         text: CombatPopupText::Damage(value),
         skillchain: false,
+        battle: meta(PLAYER, target_id, 1),
     }
 }
 
@@ -18,6 +31,7 @@ fn miss(target_id: u32) -> CombatPopupResult {
         target_id,
         text: CombatPopupText::Miss,
         skillchain: false,
+        battle: meta(PLAYER, target_id, 15),
     }
 }
 
@@ -167,15 +181,11 @@ fn damage_on_another_player_shows_nothing_but_a_miss_still_shows() {
     let pc = Some(kuluu_snapshot::EntityKind::Pc);
     let mob = Some(kuluu_snapshot::EntityKind::Mob);
     let me = Some(PLAYER);
-    let both = DamageDisplayMode::Both;
-    assert!(!shows_on_screen(damage(OTHER, 1), pc, me, both));
-    assert!(shows_on_screen(miss(OTHER), pc, me, both));
-    assert!(shows_on_screen(damage(PLAYER, 1), pc, me, both));
-    assert!(shows_on_screen(damage(HARE, 43), mob, me, both));
-    assert!(
-        shows_on_screen(damage(HARE, 43), None, me, both),
-        "kind unknown"
-    );
+    assert!(!shows_on_screen(damage(OTHER, 1), pc, me));
+    assert!(shows_on_screen(miss(OTHER), pc, me));
+    assert!(shows_on_screen(damage(PLAYER, 1), pc, me));
+    assert!(shows_on_screen(damage(HARE, 43), mob, me));
+    assert!(shows_on_screen(damage(HARE, 43), None, me), "kind unknown");
 }
 
 fn recovery(target_id: u32, value: u32) -> CombatPopupResult {
@@ -183,30 +193,30 @@ fn recovery(target_id: u32, value: u32) -> CombatPopupResult {
         target_id,
         text: CombatPopupText::Recovery(value),
         skillchain: false,
+        battle: meta(PLAYER, target_id, 7),
     }
 }
 
 #[test]
 fn log_draws_no_popup_of_any_kind_and_both_and_screen_draw_them() {
-    let pc = Some(kuluu_snapshot::EntityKind::Pc);
-    let me = Some(PLAYER);
     let results = [damage(PLAYER, 5), miss(PLAYER), recovery(PLAYER, 54)];
     for result in results {
-        assert!(!shows_on_screen(result, pc, me, DamageDisplayMode::Log));
-        assert!(shows_on_screen(result, pc, me, DamageDisplayMode::Both));
-        assert!(shows_on_screen(result, pc, me, DamageDisplayMode::Screen));
+        assert!(
+            !DamageDisplayPolicy::from_mode(DamageDisplayMode::Log).allows_popup(&result.battle)
+        );
+        assert!(
+            DamageDisplayPolicy::from_mode(DamageDisplayMode::Both).allows_popup(&result.battle)
+        );
+        assert!(
+            DamageDisplayPolicy::from_mode(DamageDisplayMode::Screen).allows_popup(&result.battle)
+        );
     }
 }
 
 #[test]
 fn a_recovery_shows_on_another_player_character_and_is_blue_white() {
     let pc = Some(kuluu_snapshot::EntityKind::Pc);
-    assert!(shows_on_screen(
-        recovery(OTHER, 33),
-        pc,
-        Some(PLAYER),
-        DamageDisplayMode::Both
-    ));
+    assert!(shows_on_screen(recovery(OTHER, 33), pc, Some(PLAYER)));
     let style = PopupStyle::of(CombatPopupText::Recovery(33), OTHER, Some(PLAYER));
     assert_eq!(style, PopupStyle::Recovery);
     let (top, bottom) = style.fill();
@@ -215,6 +225,18 @@ fn a_recovery_shows_on_another_player_character_and_is_blue_white() {
 }
 
 fn popup_app(with_popups: bool) -> App {
+    popup_app_with(|group| {
+        if with_popups {
+            group
+        } else {
+            group.disable::<CombatPopupPlugin>()
+        }
+    })
+}
+
+fn popup_app_with(
+    configure: impl FnOnce(bevy::app::PluginGroupBuilder) -> bevy::app::PluginGroupBuilder,
+) -> App {
     bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
     let mut app = App::new();
     app.set_error_handler(bevy::ecs::error::ignore);
@@ -224,13 +246,7 @@ fn popup_app(with_popups: bool) -> App {
         .init_resource::<EventLog>()
         .init_resource::<crate::scene::TrackedEntities>()
         .add_plugins(crate::scheduler_runtime::SchedulerRuntimePlugin);
-    let group = CombatPresentationPlugins.build();
-    let group = if with_popups {
-        group
-    } else {
-        group.disable::<CombatPopupPlugin>()
-    };
-    app.add_plugins(group);
+    app.add_plugins(configure(CombatPresentationPlugins.build()));
     app.world_mut()
         .resource_mut::<SceneState>()
         .snapshot
@@ -292,7 +308,8 @@ fn a_popup_spawns_over_its_target_and_is_gone_after_its_lifetime() {
 #[test]
 fn log_mode_spawns_no_popup_and_removing_the_plugin_leaves_the_log_alone() {
     let mut app = popup_app(true);
-    *app.world_mut().resource_mut::<DamageDisplayMode>() = DamageDisplayMode::Log;
+    *app.world_mut().resource_mut::<DamageDisplayPolicy>() =
+        DamageDisplayPolicy::from_mode(DamageDisplayMode::Log);
     advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
     assert!(popups(&mut app).is_empty(), "Log draws no popups");
     assert!(
@@ -302,6 +319,48 @@ fn log_mode_spawns_no_popup_and_removing_the_plugin_leaves_the_log_alone() {
     let mut without = popup_app(false);
     advance(&mut without, CALLBACK_FALLBACK_SECS + 0.05);
     assert!(popups(&mut without).is_empty());
+}
+
+#[test]
+fn chat_filters_hide_a_popup_and_omitting_the_policy_plugin_keeps_both_unfiltered() {
+    // Own hit row (B6) ON hides the player's own damage popup.
+    let mut filtered = popup_app(true);
+    filtered.insert_resource(ChatFilterPolicy {
+        words: Some([1 << 6, 0]),
+    });
+    advance(&mut filtered, CALLBACK_FALLBACK_SECS + 0.05);
+    assert!(popups(&mut filtered).is_empty());
+
+    // With the policy plugin omitted, the result falls back to Both and no
+    // Chat Filters gate applies.
+    let mut without_policy = popup_app_with(|group| group.disable::<DamageDisplayPolicyPlugin>());
+    without_policy.insert_resource(ChatFilterPolicy {
+        words: Some([1 << 6, 0]),
+    });
+    advance(&mut without_policy, CALLBACK_FALLBACK_SECS + 0.05);
+    assert_eq!(popups(&mut without_policy).len(), 1);
+}
+
+#[test]
+fn a_disconnect_clears_live_and_pending_popups() {
+    let mut app = popup_app(true);
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::CombatPopups {
+            actor_id: PLAYER,
+            action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+            results: vec![damage(HARE, 41)],
+        });
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::Disconnected {
+            reason: "test".into(),
+        });
+    app.update();
+    app.update();
+    assert!(popups(&mut app).is_empty());
+    assert!(app.world().resource::<PendingCombatPopups>().is_empty());
 }
 
 #[test]

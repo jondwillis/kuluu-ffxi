@@ -89,6 +89,45 @@ impl Recipe {
     }
 }
 
+/// One s2c 0x059 `GP_SERV_COMMAND_FRIENDPASS` reply
+/// (vendor/server/src/map/packets/s2c/0x059_friendpass.h). The event VM's
+/// 0x87/0x88 handlers read the values from Work_Zone 0x1002..0x1006 and event
+/// string slot 0 after this reply.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FriendPass {
+    /// Wire +0x04: uses left.
+    pub left_num: u32,
+    /// Wire +0x08: hours left.
+    pub left_hours: u32,
+    /// Wire +0x0C: the pass price.
+    pub pass_pop: u32,
+    /// Wire +0x10..+0x1F: the pass code.
+    pub code: [u8; 16],
+    /// Wire +0x20: the reply type.
+    pub reply_type: i8,
+    /// Wire +0x21.
+    pub unknown21: i8,
+}
+
+impl FriendPass {
+    /// Body size after the 4-byte sub-header.
+    pub(crate) const SIZE: usize = 32;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        Ok(Self {
+            left_num: u32::from_le_bytes(body[0..4].try_into().unwrap()),
+            left_hours: u32::from_le_bytes(body[4..8].try_into().unwrap()),
+            pass_pop: u32::from_le_bytes(body[8..12].try_into().unwrap()),
+            code: body[12..28].try_into().unwrap(),
+            reply_type: body[28] as i8,
+            unknown21: body[29] as i8,
+        })
+    }
+}
+
 // vendor/server/src/map/packets/s2c/0x10e_reqsubmapnum.h GP_SERV_COMMAND_REQSUBMAPNUM::PacketData.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReqSubMapNum {
@@ -204,6 +243,30 @@ mod tests {
         assert!(matches!(
             Recipe::decode(&body[..Recipe::SIZE - 1]),
             Err(DecodeError::Truncated(Recipe::SIZE, _))
+        ));
+    }
+
+    #[test]
+    fn friendpass_reply_reads_each_field_at_its_wire_offset() {
+        let mut body = [0u8; FriendPass::SIZE];
+        body[0..4].copy_from_slice(&1u32.to_le_bytes());
+        body[4..8].copy_from_slice(&167u32.to_le_bytes());
+        body[8..12].copy_from_slice(&1000u32.to_le_bytes());
+        body[12..22].copy_from_slice(b"4082293717");
+        body[28] = 6;
+        body[29] = 1;
+        let reply = FriendPass::decode(&body).unwrap();
+        assert_eq!(reply.left_num, 1, "+0x04");
+        assert_eq!(reply.left_hours, 167, "+0x08");
+        assert_eq!(reply.pass_pop, 1000, "+0x0C");
+        assert_eq!(&reply.code[..10], b"4082293717", "+0x10");
+        assert_eq!(reply.reply_type, 6, "+0x20");
+        assert_eq!(reply.unknown21, 1, "+0x21");
+        body[28] = 0xFF;
+        assert_eq!(FriendPass::decode(&body).unwrap().reply_type, -1);
+        assert!(matches!(
+            FriendPass::decode(&body[..FriendPass::SIZE - 1]),
+            Err(DecodeError::Truncated(FriendPass::SIZE, _))
         ));
     }
 
