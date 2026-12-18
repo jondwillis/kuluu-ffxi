@@ -419,7 +419,6 @@
    "status": "matched",
    "bead": "kuluu-next-vxne.64",
    "evidence": "Own 'was defeated by' line seen pink (mode 38) live 2026-12-16 implement-ad37-w50 (GM !messagebasic 97, build/implement-ad37-w50/lines_kuluu.png); another player's line drawn white (mode 44) in a two-Kuluu-client trial, Bead kuluu-next-f6s0.19.8 (implement-d933-w22 build/implement-d933-w22/f/e3_kuluu.png), matching the reference frame e3_ref.png.",
-   "reason_class": "needs-fix",
    "reason": "Own line pink, another player's white, as the reference. A GM !hp 0 prints 'falls to the ground.' (message 20) in default yellow on both sides in Kuluu; the reference colour for that line was not observed.",
    "identity": "november"
   },
