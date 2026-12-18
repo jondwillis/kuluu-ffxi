@@ -1449,6 +1449,29 @@ const EVENT_OVERLAP_WARNING: &str = "Another event was called while current even
 /// Retail chat mode of the overlap warning; it draws white like event dialogue.
 const EVENT_OVERLAP_LOG_MODE: u8 = 191;
 
+fn is_participant_cue(cue: &crate::event_dialog::ResolvedCue) -> bool {
+    matches!(
+        cue,
+        crate::event_dialog::ResolvedCue::Scene(crate::state::CutsceneCue::EventParticipant { .. })
+    )
+}
+
+/// Pushes a begin's participant cues once a cutscene session is open. Every
+/// begin carries them, so they open no session; a begin that ends without
+/// one drops them.
+fn push_participant_cues(
+    cutscene: &mut crate::event_dialog::CutsceneScope,
+    participants: &mut Vec<crate::event_dialog::ResolvedCue>,
+    event_tx: &EventSender,
+) {
+    if !cutscene.is_open() {
+        return;
+    }
+    for cue in participants.drain(..) {
+        cutscene.push(cue, event_tx);
+    }
+}
+
 /// Route a server-initiated event into the event VM: display it when the VM
 /// can drive it (EVENT_END goes out when the script ends), auto-release it
 /// otherwise so the char never sticks server-side InEvent (which rejects
@@ -1537,7 +1560,10 @@ async fn begin_server_event(
         });
         return;
     }
-    let cues = dialog_session.take_cues();
+    let (mut participants, cues): (Vec<_>, Vec<_>) = dialog_session
+        .take_cues()
+        .into_iter()
+        .partition(is_participant_cue);
     let dialogs = dialog_session.take_published_dialogs();
     let published_start = !dialogs.is_empty();
     if published_start {
@@ -1556,9 +1582,10 @@ async fn begin_server_event(
             crate::event_dialog::agent_event_id(unique_no, event_id),
             event_tx,
         );
-        for cue in cues {
-            cutscene.push(cue, event_tx);
-        }
+    }
+    push_participant_cues(cutscene, &mut participants, event_tx);
+    for cue in cues {
+        cutscene.push(cue, event_tx);
     }
     publish_event_dialogs(
         dialogs,
@@ -1571,6 +1598,7 @@ async fn begin_server_event(
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart {
                     event_id: dialog.event_id,
@@ -1588,6 +1616,7 @@ async fn begin_server_event(
         crate::event_dialog::Begin::Waiting => {
             let id = crate::event_dialog::agent_event_id(unique_no, event_id);
             cutscene.start(id, event_tx);
+            push_participant_cues(cutscene, &mut participants, event_tx);
             if !published_start {
                 let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
             }

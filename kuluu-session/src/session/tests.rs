@@ -2168,6 +2168,40 @@ fn pet_command_stay_encodes_as_the_reference_request() {
     );
 }
 
+/// Participant cues open no cutscene session. They wait for one, and a begin
+/// that never opens one drops them.
+#[test]
+fn participant_cues_wait_for_an_open_cutscene_session() {
+    use crate::event_dialog::ResolvedCue;
+    use crate::state::CutsceneCue;
+    const ACTOR: u32 = 0x0100_4001;
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let participant = ResolvedCue::Scene(CutsceneCue::EventParticipant { server_id: ACTOR });
+    assert!(is_participant_cue(&participant));
+    assert!(!is_participant_cue(&ResolvedCue::Scene(CutsceneCue::HudHide {
+        hide: true
+    })));
+    let mut cutscene = crate::event_dialog::CutsceneScope::default();
+    let mut participants = vec![participant];
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert_eq!(participants.len(), 1);
+    assert!(!cutscene.is_open());
+    assert!(rx.try_recv().is_err(), "a closed scope sends nothing");
+    cutscene.start(ACTOR, &tx);
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneStarted { .. })
+    ));
+    push_participant_cues(&mut cutscene, &mut participants, &tx);
+    assert!(participants.is_empty());
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::CutsceneCue {
+            cue: CutsceneCue::EventParticipant { server_id: ACTOR }
+        })
+    ));
+}
+
 /// A 0x028 body from `actor` to `targets`, each target with no result.
 fn battle2_body(actor_id: u32, targets: &[u32]) -> Vec<u8> {
     let mut w = BattleBitWriter::new(8);
