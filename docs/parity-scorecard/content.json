@@ -307,12 +307,11 @@
   {
    "family": "content",
    "scenario": "Magian trial menu",
-   "status": "different",
-   "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png",
+   "status": "matched",
+   "bead": null,
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgx2.png, artifacts/parity-survey-61fc/w8/pairs/mgn2.png, artifacts/parity-survey-61fc/w8/pairs/mgx5.png; Kuluu check 2026-12-18 implement-8129-w5 (commit 4b390c1cf on 4f49591bd, target/debug/kuluu sha256 28f31e9dbe6b4f8f, Surveynat char 10, baseline, xi-trial): !pos -12.75 2.5 116.8 243, !givemagianitem Surveynat 2, npc_trade Renegade to Magian Moogle 17772778, Enter on Trial 3; frames build/implement-8129-w5/fixed-trial3.png and fixed-trial3-down.png (pre-fix prefix-trial3.png showed the item card). Reference pin 4cb22de, game 30261102_0, baseline.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "After trading a Renegade: both 'Kupo-ho! Is that a renegade I see?' and 'Choose a trial to undertake.', but Kuluu adds a 'Trial 0.' row (kuluu-next-yxn4.3) and shows the Trial 3 details in a centred panel with all rows and menu-form names instead of the lower-left scrolling query window with green log-form names."
+   "reason": "After trading a Renegade the trade menu shows only Trial 3. and Cancel. with the pointer, and Trial 3 opens the lower-left three-row scrolling query window titled ~Trial 3~: Required item: renegade. (focused), View details., Reward item: renegade., both item names green in log form, a scroll bar, and no item card, matching the stored reference frame."
   },
   {
    "family": "content",
