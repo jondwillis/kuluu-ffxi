@@ -41,10 +41,10 @@
    "scenario": "Unity: accolade reward list presentation and advance before purchase confirmation",
    "status": "different",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/um5.png um6-crop.png um7.png um8-crop.png um9.png; frames build/implement-08ef-w8/un1-un15.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Both clients list the same rewards in the same order. Kuluu uses a centered panel, title-case names without item emphasis, and skips the advance before confirmation. Retrial 2026-12-18 implement-08ef-w4: not re-run, needs the Unity leader and accolade staging through !exec; preview card owner kuluu-next-yxn4.26."
+   "reason": "Re-trial 2026-12-19 implement-08ef-w8 (main e15e09714, build sha256 299558ac4ece, local slot 0, Unity leader staged by !exec, event 3529): the reward list now matches um6-crop.png (lower-left window, green names, 'N acc.' rows, scroll bar, 'Return to previous selection.' and 'Next page.' rows). Two differences remain: Kuluu opens the 'Buy a scroll of Instant Warp?' confirm without waiting for the advance after the warning line (owner kuluu-next-yxn4.42), and the item preview card is missing (owner kuluu-next-yxn4.26)."
   },
   {
    "family": "social",

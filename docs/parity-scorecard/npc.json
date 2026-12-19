@@ -704,12 +704,11 @@
   {
    "family": "npc",
    "scenario": "Poudoruchant storage list: lower-left query window and green item name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.10",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case poudoruchant; artifacts/survey-8409-j/cases/poud2-list",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case poudoruchant; artifacts/survey-8409-j/cases/poud2-list; frames build/implement-08ef-w8/po7.png (stored Kadomatsu, Furnishings 1, Remove an item). Stored reference frames artifacts/survey-8409-j/cases were not on this host; scored against the recorded observation text",
    "identity": "november",
-   "reason": "Reference uses the lower-left query window with a green item name; Kuluu uses a centered titled panel and white text.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu shows 'Remove which item from storage?' in the lower-left 2-row query window with pointer and a green 'Kadomatsu.' row, and 'I've changed my mind.' on top, matching the recorded reference description. Kuluu re-trial 2026-12-19 implement-08ef-w8: main e15e09714, build/implement-08ef-w8/kuluu sha256 299558ac4ece, Mac mini local synthetic slot 0, baseline, character Surveythrn, zone 230 (Mac mini host JonathaMini8044)."
   },
   {
    "family": "npc",
