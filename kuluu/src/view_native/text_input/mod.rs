@@ -1979,16 +1979,16 @@ type TypedCursorInputs<'a, 'w> = (
     &'a Option<Res<'w, ButtonInput<KeyCode>>>,
 );
 
-/// Steps a typed spell cursor for one key. Up/Down (bound or arrow) walk the
-/// party list, Left/Right walk all nearby entities, Tab walks the Tab ring
-/// without the caster. Returns whether the key was consumed.
+/// Steps a typed spell cursor for one key. Bound Target Cursor Up/Down keys
+/// walk the party list, bound Left/Right keys walk all nearby entities, and
+/// Tab walks the Tab ring without the caster. Returns whether the key was
+/// consumed.
 fn typed_cursor_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
     scene: &SceneState,
     (key_assignments, bindings, held): TypedCursorInputs,
     ev: &KeyboardInput,
 ) -> bool {
-    use kuluu_render::keybinds::TargetCursorKey as K;
     let key = &ev.logical_key;
     if !state.typed_spell {
         return false;
@@ -1996,17 +1996,7 @@ fn typed_cursor_key(
     let bound = key_assignments
         .as_deref()
         .and_then(|k| k.persisted.assignments.target_cursor_key(key));
-    let which = bound.or_else(|| {
-        [
-            (Action::NavUp, K::Up),
-            (Action::NavDown, K::Down),
-            (Action::NavLeft, K::Left),
-            (Action::NavRight, K::Right),
-        ]
-        .into_iter()
-        .find(|(a, _)| bindings.matches_logical(*a, key))
-        .map(|(_, k)| k)
-    });
+    let which = bound;
     let tab = bindings.matches_logical(Action::CycleTarget, key);
     if which.is_none() && !tab {
         return false;
@@ -2142,12 +2132,16 @@ fn handle_sub_target_key(
         }
     }
 
-    // A typed spell cursor takes these keys in typed_cursor_key first.
+    // A typed spell cursor ignores the arrows (they turn the camera in the
+    // reference under Compact 2); typed_cursor_key took its other keys.
+    let arrows = !state.typed_spell;
     let forward = bindings.matches_logical(Action::CycleTarget, key)
-        || bindings.matches_logical(Action::NavDown, key)
-        || bindings.matches_logical(Action::NavRight, key);
-    let reverse = bindings.matches_logical(Action::NavUp, key)
-        || bindings.matches_logical(Action::NavLeft, key);
+        || (arrows
+            && (bindings.matches_logical(Action::NavDown, key)
+                || bindings.matches_logical(Action::NavRight, key)));
+    let reverse = arrows
+        && (bindings.matches_logical(Action::NavUp, key)
+            || bindings.matches_logical(Action::NavLeft, key));
     if forward || reverse {
         state.pending_switch = None;
         state.pending_since = None;
