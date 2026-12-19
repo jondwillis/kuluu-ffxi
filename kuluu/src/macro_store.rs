@@ -349,9 +349,28 @@ pub fn switch_macro_set(
     read_into_library(dir, root, library, scene_state, book, set, false);
 }
 
-/// Load the character's macros on login or character switch. The active set
-/// comes from `mcr.sys`, and a 0..24 byte active set file prints the reset
-/// notice (survey-485f-w31 R2).
+/// Load one character's library at login. The active set comes from
+/// `mcr.sys`, or Book01 Set1 when that file is absent. The active set is
+/// read again with login rules: a missing `mcr.dat` fills the default set
+/// and a 0..24 byte active set file prints the reset notice (reference
+/// observations, docs/macro-corruption-text-paired-observations-20261201.json).
+fn load_at_login(
+    dir: &Path,
+    root: Option<&DatRoot>,
+    char_id: u32,
+    scene_state: &mut SceneState,
+) -> MacroLibrary {
+    let mut loaded = load_library(dir, char_id);
+    if let Some(index) = read_active_index(dir) {
+        loaded.book = (index / u16::from(SETS_PER_BOOK)) as u8;
+        loaded.set = (index % u16::from(SETS_PER_BOOK)) as u8;
+    }
+    let (book, set) = (loaded.book, loaded.set);
+    read_into_library(dir, root, &mut loaded, scene_state, book, set, true);
+    loaded
+}
+
+/// Load the character's macros on login or character switch.
 pub fn sync_macro_library(
     mut scene_state: ResMut<SceneState>,
     dat_root: Res<ItemDatRoot>,
@@ -371,22 +390,7 @@ pub fn sync_macro_library(
         return;
     };
     let dir = user_dir(root.root(), id);
-    let mut loaded = load_library(&dir, id);
-    if let Some(index) = read_active_index(&dir) {
-        loaded.book = (index / u16::from(SETS_PER_BOOK)) as u8;
-        loaded.set = (index % u16::from(SETS_PER_BOOK)) as u8;
-        let (book, set) = (loaded.book, loaded.set);
-        read_into_library(
-            &dir,
-            Some(root),
-            &mut loaded,
-            &mut scene_state,
-            book,
-            set,
-            true,
-        );
-    }
-    *library = loaded;
+    *library = load_at_login(&dir, Some(root), id, &mut scene_state);
 }
 
 fn save_book_names(dir: &Path, names: &[String]) -> std::io::Result<()> {
@@ -605,6 +609,47 @@ mod tests {
         assert!(scene.local_toasts.is_empty());
         assert!(!library.sets.contains_key(&1));
         assert!(!library.sets.contains_key(&2));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A character with only the book name files (no mcr.sys, no mcr.dat)
+    /// logs in with the default set in Book01 Set1 and no new files written.
+    #[test]
+    fn login_without_mcr_files_fills_the_default_set() {
+        let dir = temp_dir("no-mcr");
+        std::fs::write(dir.join("mcr.ttl"), encode_book_names(&[])).unwrap();
+        let mut scene = SceneState::default();
+        let library = load_at_login(&dir, None, 6, &mut scene);
+        assert_eq!(library.char_id, Some(6));
+        assert_eq!((library.book, library.set), (0, 0));
+        assert_eq!(library.sets.get(&0), Some(&MacroLibrary::default_set()));
+        assert_eq_active(&library, 0, "Find", "/party <t> sighted!");
+        assert!(scene.local_toasts.is_empty());
+        assert!(!dir.join("mcr.sys").exists());
+        assert!(!dir.join("mcr.dat").exists());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    fn assert_eq_active(library: &MacroLibrary, slot: usize, name: &str, line: &str) {
+        let macro_ = library.active_macro(slot).expect("default slot");
+        assert_eq!(macro_.name, name);
+        assert_eq!(macro_.lines[0], line);
+    }
+
+    /// mcr.sys selects the active set; a missing file for another set stays
+    /// empty and does not receive the Book01 Set1 defaults.
+    #[test]
+    fn login_with_mcr_sys_loads_its_set_and_leaves_other_sets_empty() {
+        let dir = temp_dir("sys-set");
+        let mut sys = vec![0u8; HEADER_LEN + 4];
+        sys[0] = 1;
+        sys[HEADER_LEN] = 2;
+        std::fs::write(dir.join("mcr.sys"), &sys).unwrap();
+        let mut scene = SceneState::default();
+        let library = load_at_login(&dir, None, 6, &mut scene);
+        assert_eq!((library.book, library.set), (0, 2));
+        assert!(!library.sets.contains_key(&2));
+        assert!(!library.sets.contains_key(&0));
         std::fs::remove_dir_all(&dir).ok();
     }
 
