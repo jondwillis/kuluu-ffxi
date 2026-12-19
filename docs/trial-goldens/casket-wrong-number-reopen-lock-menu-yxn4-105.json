@@ -1,0 +1,22 @@
+{
+ "name": "casket-wrong-number-reopen-lock-menu-yxn4-105",
+ "specs": [
+  "target.id",
+  "selected_entity.id",
+  "menu_stack.open",
+  "menu_stack.top.label",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Recorded from the stored paired observation (docs/casket-number-input-paired-observations-20261206.json, reference half): after a wrong number the target is kept, one Enter reopens the casket and the lock menu opens (Give up. / Enter a combination. / Examine the lock.). Kuluu logs 'The chest is locked.' as a chat line, so chat is not in this golden.",
+ "recorded_at": 1797664974,
+ "ref": {
+  "target.id": 17191481,
+  "selected_entity.id": 17191481,
+  "menu_stack.open": true,
+  "menu_stack.top.label": "Give up.",
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}

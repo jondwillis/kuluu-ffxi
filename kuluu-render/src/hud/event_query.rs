@@ -1185,6 +1185,47 @@ mod tests {
         assert_eq!(display::<EventItemHelp>(&mut app), Some(Display::Flex));
     }
 
+    /// A blue Treasure Casket list (event 1001) draws its green item names in
+    /// the lower-left choice box. The box works without the item card.
+    #[test]
+    fn casket_choice_rows_colour_item_names_without_an_item_card() {
+        use crate::hud::event_item_card::EventItemCard;
+        use crate::hud::event_item_help::item_name_color;
+        let casket = DialogState {
+            event_id: 1001,
+            choices: vec![
+                "None of them.".into(),
+                "A flask of eye drops.".into(),
+                "A bottle of apple juice.".into(),
+            ],
+            choice_item_tags: vec![None, Some(4150), Some(4423)],
+            ..message("Which temporary item will you obtain?")
+        };
+        let mut app = app(true);
+        show(&mut app, Some(casket), 0);
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
+        assert_eq!(display::<EventItemCard>(&mut app), None);
+        let world = app.world_mut();
+        let mut spans: Vec<(usize, String, Color)> = world
+            .query::<(&EventQueryRowSpan, &TextSpan, &TextColor)>()
+            .iter(world)
+            .filter_map(|(span, text, color)| match span {
+                EventQueryRowSpan::ItemName(slot) if !text.0.is_empty() => {
+                    Some((*slot, text.0.clone(), color.0))
+                }
+                _ => None,
+            })
+            .collect();
+        spans.sort_by_key(|span| span.0);
+        assert_eq!(
+            spans,
+            [
+                (1, "flask of eye drops".to_string(), item_name_color()),
+                (2, "bottle of apple juice".to_string(), item_name_color()),
+            ]
+        );
+    }
+
     /// The confirm header names the item through a prompt tag: the item name
     /// draws in the item colour inside the title, and the rest stays white.
     #[test]

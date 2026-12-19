@@ -934,21 +934,19 @@
   {
    "family": "combat",
    "scenario": "Treasure casket item list and take confirm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.8",
-   "evidence": "artifacts/parity-survey-61fc/w5/notes.md; pairs/k2.png, k13-crop.png, k15-crop.png, k16.png; nat1/k26.png, k31.png, k32.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference untitled lower-left box, capitalised green item names, item description on confirm, casket hidden; Kuluu centred titled panel, lower-case plain names, no description, casket shown.",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue (temporary-item) casket run with the same loot on both clients (TEMP1 4150, TEMP2 4423): untitled lower-left choice box with 'Which temporary item will you obtain?' / 'None of them.' / 'A flask of eye drops.' / 'A bottle of apple juice.', capitalised article and green item names; confirming an item shows the lower-left card with the icon, 'Flask of eye drops' and 'This potion remedies blindness.' and logs 'Obtain this item?'; then 'Obtain this temporary item?' Yes./No. with the cursor on No. Goldens casket-blue-choice-menu-yxn4-8 (6/6) and casket-blue-take-confirm-yxn4-8 (5/5) match. Kuluu draws the box at the bottom of the screen with the chat log hidden where the reference keeps the log below the box (accepted presentation difference). The casket model is drawn during the event in both clients: the earlier 'casket hidden' note was not reproduced on the live reference. An unlocked casket event drops the target on the reference; Kuluu now does the same (re-checked on the rebuilt binary after the fix).",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Treasure casket take result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.55",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice).",
+   "evidence": "docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json; docs/trial-goldens/casket-blue-choice-menu-yxn4-8.json; docs/trial-goldens/casket-blue-take-confirm-yxn4-8.json; Kuluu re-check 2026-12-19 implement-2660-w23: branch implement-2660-w23, baseline menu profile, binary target/debug/kuluu sha256 e55deb68d161d72d732ce5e0c10c663cdf0484de1ddac811f7b9e0c23e0200d9, xi-trial Surveythrn char 14 / reference Surveythrr char 13, zone 101, Treasure Casket 17191481 staged blue model 965 TEMP1 4150 TEMP2 4423 on both sides; reference frames build/implement-2660-w23/blue/c1_ref.png c2_ref.png c3_ref.png c4_ref.png c15_ref.png, Kuluu frames k1b_kuluu.png k2_kuluu.png k3_kuluu.png k4_kuluu.png k5_kuluu.png k6_kuluu.png (git-ignored)",
+   "reason": "Paired blue casket take with the same item: reference log mode 121 'Surveythrr obtains the temporary item: flask of eye drops!' and Kuluu 'Surveythrn obtains the temporary item: flask of eye drops!' have the same lower-case name form and the same colours (item name green, rest white).",
    "identity": "november"
   },
   {
@@ -971,11 +969,10 @@
   {
    "family": "combat",
    "scenario": "Brown casket: after a wrong number the camera and target stay as they were",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.105",
-   "evidence": "docs/casket-number-input-paired-observations-20261206.json; Kuluu re-check 2026-12-18 implement-8129-w6: commit 094a798ad plus the two hold tests in kuluu/src/view_native/input.rs, binary target/debug/kuluu sha256 3390516537481130be7bb8256b6de37ca1301b1c7b8b66002e46d70aa2810c01, minimal-ui 15 FPS, baseline menus, xi-trial, sv3nat1114 Surveythrn (char 14), zone 101 wire (-170,-80,-14) over the empty column, staged Treasure_Casket 17191481; frames build/implement-8129-w6/cap/bar1_kuluu.png, wrong1_kuluu.png, reopen2_kuluu.png, wrong2_kuluu.png.",
-   "reason_class": "needs-fix",
-   "reason": "Camera fixed: pitch stayed 0.3587 rad and the body held its wire position through two wrong 30s (previously 1.32 rad top-down). Target still differs: Kuluu drops the target on talk (b81287d22), so after the event one Enter reselects the casket and a second Enter reopens it; the reference keeps the target and Enter reopens the casket. The talk target release conflicts with the recorded reference note and needs separate evidence.",
+   "evidence": "docs/casket-number-input-paired-observations-20261206.json (reference half); docs/trial-goldens/casket-wrong-number-target-kept-yxn4-105.json; docs/trial-goldens/casket-wrong-number-reopen-lock-menu-yxn4-105.json; Kuluu re-check 2026-12-18 implement-2660-w23: commit 4641e23b4, binary target/debug/kuluu sha256 0f3513cb2da0d9e63fb1007ab1e9c9edcdc4defb32d91936eb2001a15ad4ea4b, 15 FPS baseline menus, xi-trial sv3nat1114 Surveythrn (char 14), zone 101, staged Treasure_Casket 17191481; frames build/implement-2660-w23/cap5/ (wrong w1/w2/w3, reopen m1/f1b, lock5/lock4/lock3/lock2).",
+   "reason": "Paired against the stored reference half. Camera unchanged: pitch held 0.7138 to 0.7175 rad and yaw stayed -1.7422 through three wrong 30s (previously pitch jumped to about 1.34 rad top-down). Target kept: target.id and selected_entity.id stay 17191481 after the hunch line (mode 142); one Enter reopens the casket and the lock menu shows 4, then 3, then 2 chances remaining. The Target box hides during the event and returns after it. Root cause of the target drop: the event id carries the actor in its high bits, so the casket event range check must mask the low 16 bits.",
    "identity": "november"
   },
   {

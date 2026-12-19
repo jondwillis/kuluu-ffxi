@@ -172,16 +172,9 @@ pub struct Target {
 pub struct LastTalkTarget(pub Option<u32>);
 
 impl LastTalkTarget {
-    /// Releases the target for a talk to `npc` and remembers it.
-    pub fn release_for_talk(
-        &mut self,
-        npc: u32,
-        target: &mut Target,
-        lock_on: &mut crate::lock_on::LockOn,
-    ) {
+    /// Remembers the NPC of a sent talk. Its event start releases the target.
+    pub fn remember_for_talk(&mut self, npc: u32) {
         self.0 = Some(npc);
-        target.id = None;
-        lock_on.target_id = None;
     }
 
     /// Takes the remembered NPC while it is still in the scene and targetable.
@@ -267,6 +260,27 @@ pub fn clear_modal_target_system(
     }
 }
 
+/// First Treasure Casket event id. The server casket script numbers its events
+/// from 1000 in steps of three per casket: the unlocked item chest, the
+/// temporary-item chest and the locked chest. The last casket event is 1050.
+pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
+/// Last Treasure Casket event id.
+pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
+
+/// Whether `event_id` is a locked Treasure Casket event, which keeps the
+/// target. The event id carries the acting entity in its high bits and the
+/// script event id in its low 16 bits. After a wrong combination the reference
+/// keeps the target and Enter reopens the casket
+/// (docs/casket-number-input-paired-observations-20261206.json). An unlocked
+/// casket event drops the target: the blue temporary-item event ends with no
+/// target after either choice
+/// (docs/blue-casket-item-choice-paired-observations-implement-2660-w23-20261219.json).
+fn is_locked_treasure_casket_event(event_id: u32) -> bool {
+    let script_event_id = event_id & 0xFFFF;
+    (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&script_event_id)
+        && (script_event_id - TREASURE_CASKET_EVENT_FIRST) % 3 == 2
+}
+
 /// Drops the target when an event starts, and again when the event of the
 /// targeted NPC ends.
 ///
@@ -275,8 +289,7 @@ pub fn clear_modal_target_system(
 /// within 0.6 s of the Enter that started the Mog House first-talk event
 /// (docs/event-mog-house-first-talk-observations.json). It also draws no Target
 /// box in Home Point menus and reports no target after that event ends
-/// (docs/event-homepoint-live-observations.json). Whether it keeps the target
-/// state hidden or drops it at the start is not observable; both look the same.
+/// (docs/event-homepoint-live-observations.json).
 ///
 /// The release at the end covers a target taken during the event: only the NPC
 /// that spoke in the event is released then.
@@ -285,6 +298,8 @@ pub fn clear_event_target_system(
     state: Res<SceneState>,
     mut cursor: Local<u64>,
     mut speaker: Local<Option<u32>>,
+    mut keep_target: Local<bool>,
+    mut last_talk: ResMut<LastTalkTarget>,
     mut target: ResMut<Target>,
     mut lock_on: ResMut<crate::lock_on::LockOn>,
 ) {
@@ -295,9 +310,20 @@ pub fn clear_event_target_system(
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
         match events.recent[(g - first_global) as usize] {
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id }
+                if is_locked_treasure_casket_event(event_id) =>
+            {
+                *keep_target = true;
+                last_talk.0 = None;
+            }
             kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => {
+                *keep_target = false;
                 target.id = None;
                 lock_on.target_id = None;
+            }
+            kuluu_snapshot::ViewerEvent::CutsceneEnded if *keep_target => {
+                *keep_target = false;
+                speaker.take();
             }
             kuluu_snapshot::ViewerEvent::CutsceneEnded
                 if speaker.take().is_some_and(|npc| target.id == Some(npc)) =>
@@ -1689,10 +1715,7 @@ mod tests {
     #[test]
     fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
         let mut last = LastTalkTarget::default();
-        let mut target = Target { id: Some(8) };
-        let mut lock_on = crate::lock_on::LockOn { target_id: Some(8) };
-        last.release_for_talk(8, &mut target, &mut lock_on);
-        assert_eq!((target.id, lock_on.target_id), (None, None));
+        last.remember_for_talk(8);
         assert_eq!(last, LastTalkTarget(Some(8)));
 
         let entities = [pc_entity(8, false)];
@@ -2201,6 +2224,68 @@ mod tests {
         push_event(
             &mut app,
             kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 30023 },
+        );
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            None
+        );
+    }
+
+    /// The casket target stays through its event, so Enter reopens it.
+    #[test]
+    fn a_treasure_casket_event_keeps_the_target_and_the_lock() {
+        const CASKET: u32 = 17_191_481;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = Some(CASKET);
+        app.world_mut()
+            .resource_mut::<LastTalkTarget>()
+            .remember_for_talk(CASKET);
+
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted {
+                event_id: (CASKET << 16) | 1002,
+            },
+        );
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            Some(CASKET)
+        );
+        assert_eq!(
+            *app.world().resource::<LastTalkTarget>(),
+            LastTalkTarget(None)
+        );
+
+        show_dialog_from(&mut app, CASKET);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
+    }
+
+    /// An unlocked casket event drops the target, as the reference does after
+    /// the blue temporary-item choice.
+    #[test]
+    fn an_unlocked_treasure_casket_event_drops_the_target() {
+        const CASKET: u32 = 17_191_481;
+        let mut app = event_target_app();
+        app.world_mut().resource_mut::<Target>().id = Some(CASKET);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = Some(CASKET);
+
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted {
+                event_id: (CASKET << 16) | 1001,
+            },
         );
         app.update();
         assert_eq!(app.world().resource::<Target>().id, None);
