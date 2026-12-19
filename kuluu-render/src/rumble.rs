@@ -215,7 +215,16 @@ mod tests {
 
     #[test]
     fn falloff_is_full_inside_near_and_zero_beyond_far() {
-        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
+        let src = RumbleSource::new(
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![],
+            },
+            2.0,
+            10.0,
+            0.001,
+            60.0,
+        );
         assert_eq!(src.falloff(0.0), 1.0);
         assert_eq!(src.falloff(2.0), 1.0);
         assert!((src.falloff(6.0) - 0.5).abs() < f32::EPSILON);
@@ -225,7 +234,16 @@ mod tests {
 
     #[test]
     fn falloff_degenerates_to_full_when_far_does_not_exceed_near() {
-        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 5.0, 2.0, 0.001, 60.0);
+        let src = RumbleSource::new(
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![],
+            },
+            5.0,
+            2.0,
+            0.001,
+            60.0,
+        );
         assert_eq!(src.falloff(100.0), 1.0);
     }
 
@@ -233,6 +251,7 @@ mod tests {
     fn intensity_is_envelope_times_falloff() {
         let src = RumbleSource::new(
             KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
                 points: vec![(0.0, 1.0), (1.0, 0.0)],
             },
             2.0,
@@ -247,7 +266,16 @@ mod tests {
 
     #[test]
     fn strength_truncates_scales_and_has_no_upper_clamp() {
-        let mut src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
+        let mut src = RumbleSource::new(
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![],
+            },
+            2.0,
+            10.0,
+            0.001,
+            60.0,
+        );
         assert_eq!(src.strength(0.003, 1.0), 0.0);
         assert_eq!(src.strength(0.004, 1.0), 1.0);
         assert_eq!(src.strength(-1.0, 1.0), 0.0);
@@ -258,9 +286,27 @@ mod tests {
 
     #[test]
     fn shake_request_multiplies_by_the_factor_and_skips_a_zero_factor() {
-        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
+        let src = RumbleSource::new(
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![],
+            },
+            2.0,
+            10.0,
+            0.001,
+            60.0,
+        );
         assert!((src.shake_request(255.0).unwrap() - 0.255).abs() < 1e-6);
-        let none = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.0, 60.0);
+        let none = RumbleSource::new(
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![],
+            },
+            2.0,
+            10.0,
+            0.0,
+            60.0,
+        );
         assert_eq!(none.shake_request(255.0), None);
     }
 
@@ -278,7 +324,16 @@ mod tests {
             .world_mut()
             .spawn((
                 Transform::default(),
-                RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 600.0),
+                RumbleSource::new(
+                    KeyFrameTrack {
+                        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                        points: vec![],
+                    },
+                    2.0,
+                    10.0,
+                    0.001,
+                    600.0,
+                ),
             ))
             .id();
         for _ in 0..3 {
@@ -319,8 +374,17 @@ mod tests {
         let source = |rule: RumbleScale, caster: Option<Entity>| {
             (
                 Transform::default(),
-                RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 15.0, 0.0004, 200.0)
-                    .with_scale_rule(rule, caster),
+                RumbleSource::new(
+                    KeyFrameTrack {
+                        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                        points: vec![],
+                    },
+                    2.0,
+                    15.0,
+                    0.0004,
+                    200.0,
+                )
+                .with_scale_rule(rule, caster),
             )
         };
         let quake_on_mob = app.world_mut().spawn(source(quake, Some(player))).id();
@@ -357,6 +421,7 @@ mod tests {
             .insert_resource(EffectFilter::default().screen_shaking_suppressed(true))
             .add_systems(Update, update_rumble_system);
         let track = KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 1.0), (1.0, 1.0)],
         };
         app.world_mut()

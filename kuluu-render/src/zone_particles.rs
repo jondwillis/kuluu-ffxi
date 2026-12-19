@@ -588,8 +588,8 @@ mod tests {
         assert_eq!(defs.len(), 5, "no fid1");
         let dis1 = defs.iter().find(|d| d.name == *b"dis1").expect("dis1");
         assert_eq!(
-            dis1.def.generator_view.max_life_frames, 32788.0,
-            "s16 -32748 read unsigned"
+            dis1.def.generator_view.max_life_frames, -32748.0,
+            "s16 -32748 read signed"
         );
     }
 }
