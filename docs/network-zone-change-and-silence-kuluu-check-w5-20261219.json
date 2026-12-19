@@ -1,0 +1,35 @@
+{
+ "identity": {
+  "date": "2026-12-19",
+  "worker": "implement-e595-w5",
+  "host": "MacBookPro.lan",
+  "beads": ["kuluu-next-ucg3.19.1", "kuluu-next-ucg3.19.2"],
+  "server": "local slot 0 (synthetic provider, not LSB-produced behaviour), ephemeral copy released at the end",
+  "kuluu": "build/implement-e595/bin/kuluu-93604b932, main 93604b932, sha256 540289417789ac598c1e429671f33a147f12de5c65521c43dc5bfb1e8c9da009, --menu-profile baseline, minimal-ui 15 FPS, Standard keyboard, 2560x1440",
+  "character": "Surveythrn (private slot login xssv3nat1114), zone 100 West Ronfaure, then zone 101 East Ronfaure",
+  "routing": "zone_settings zoneip 127.0.0.1 zoneport 54310 on the slot; scripts/fault_proxy.py udp:54310 to 127.0.0.1:57430, seed 1, manual ctl; lobby ports 57431,57430,57001,57002 direct",
+  "capture": "scripts/capture_keydrive.py 1 FPS for silence and 2 FPS for zone change; t_mono is request time, content renders between t_mono and t_file_mono; proxy log wall and mono align to frame t_mono",
+  "evidence_dir": "build/implement-e595-w5/ (git-ignored): cap/silence/ (55 PNG frames, timestamps.json), cap/zonechange/ (123 PNG frames, timestamps.json), fp/fp-kul.jsonl",
+  "reference_half": "stored: docs/survey-aabd-w2-paired-observations-20261201.json for 18 s silence; docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json R1 for the zone change; docs/network-indicator-research-20261202.md section 1.2 for the rule. No reference launched."
+ },
+ "scenarios": [
+  {
+   "scenario": "Network percentage response to 18-second downstream silence",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19.2",
+   "trial": "Settled 100% (S 193 R 126). Proxy blackhole s2c 18 s at mono 610048.489. First fresh s2c datagram after the blackhole in proxy stats at about +18.5 s.",
+   "kuluu_frames": "t_mono relative to blackhole start: 100% at -4.0 through +12.0 s; 94% at +13.0, +14.0, +15.0, +16.0 s; 88% at +17.0, +18.0, +19.0 s; 100% at +20.0 s through +50.0 s with no further dip.",
+   "reference_half": "100% through +9.5 s, 94% at +10.6 s, 88% at +13.8 s, 82% at +16.9 s, 76% at +19.1 s, 88% at +22.3 s, 100% at +25.5 s (row reason, November trial).",
+   "reason": "Both clients now follow the recorded rule (3 s tick, -6 while fresh-packet age is 10 s or more, +12 otherwise). Kuluu's first drop at about +12.5 s sits inside the documented 10 to 14 s tick phase. The reference's two-step deeper trough (76 vs 88) follows its sparse send backoff delaying the first fresh packet past its +19.1 s tick; Kuluu sends more often and recovers on its first post-silence tick. The previous immediate 17% at +1.9 s and 0% through +18.8 s is gone, and the baseline is steady at 100%."
+  },
+  {
+   "scenario": "Network indicator: percentage reset on a zone change after impairment (reference after a 40 s downstream blackhole, Kuluu under 40% downstream loss; local lock slot, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19.1",
+   "trial": "GM !pos -20 -53.6 140 100 to West Ronfaure, settled 100%. Proxy blackhole s2c 40 s at mono 610149.678. GM !pos -16.5 -54 140 101 to East Ronfaure at +40.26 s, just after the blackhole end.",
+   "kuluu_frames": "t_mono relative to blackhole start: 100% through +9.9 s; 94% at +10.4 s; 88% at +13.9 s; 82% at +16.4 s; 76% at +19.9 s; 70% at +22.9 s; 64% at +25.9 s; 58% at +29.4 s; 52% at +31.9 s; 46% at +35.4 s; 40% at +38.9 to +40.4 s (R 0, S decaying 161 to 46). Old connection reads 52% (S 71 R 31) at +40.9 and +41.9 s. Black transition frames +42.4 to +43.9 s. First visible new-zone frame at +44.9 s reads 100% with S 0 R 0, then 100% at every frame through +58.4 s (S 221 R 1765 at +47.9 s).",
+   "reference_half": "40 s s2c blackhole, walked West to East Ronfaure zone line: 40% at the last pre-zone frame, 94% on the first new-zone Network frame (loading box), 100% one second later (survey-67d9-p15 R1).",
+   "reason": "Kuluu resets to 100% per map connection as the reference does; the first visible new-zone frame is 100% with zeroed S/R counters. The startup spec accepts 94 or 100. Kuluu crossed by GM zone change because the lazy local slot does not check walked zone lines and the earlier walk stalled at the gate arch. Both runs now use the same 40 s downstream blackhole."
+  }
+ ]
+}
