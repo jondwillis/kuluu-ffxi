@@ -360,13 +360,16 @@ impl GroupCheckId {
 }
 
 /// s2c 0x0CC: the message of a linkshell. The server sends it after c2s 0x0E1
-/// and 0x0E2, and the reference prints it for `/lsmes` (reference capture,
-/// pin 4cb22de, game 30261102_0). Body layout from that capture: flags u32 at
-/// 0, the message text at 4 (128 bytes), the post time as a Unix time at 132,
-/// the poster's name at 136 (16 bytes), a u32 at 152, and the shell name at
-/// 156 (16 bytes) in the packing of an item's name field.
+/// and 0x0E2, and the reference prints it at zone-in and for `/lsmes`
+/// (reference capture, pin 4cb22de, game 30261102_0). Body layout from that
+/// capture: flags u32 at 0 (byte 1 bits 6-7 hold the slot), the message text
+/// at 4 (128 bytes), the post time as a Unix time at 132, the poster's name
+/// at 136 (16 bytes), a u32 at 152, and the shell name at 156 (16 bytes) in
+/// the packing of an item's name field.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct LinkshellMessage {
+    /// Equipped slot, 1 or 2, from body byte 1 bits 6-7 plus one.
+    pub slot: u8,
     pub message: String,
     pub posted_unix: u32,
     pub poster: String,
@@ -387,6 +390,7 @@ impl LinkshellMessage {
             String::from_utf8_lossy(&field[..end]).into_owned()
         };
         Ok(Self {
+            slot: ((body[1] >> 6) & 3) + 1,
             message: text(4..132),
             posted_unix: u32::from_le_bytes(body[132..136].try_into().unwrap()),
             poster: text(136..152),
@@ -408,11 +412,25 @@ mod linkshell_message_tests {
         body[136..145].copy_from_slice(b"Surveyref");
         body[156..163].copy_from_slice(&[0xb5, 0x54, 0x96, 0x15, 0x93, 0x13, 0xfc]);
         let decoded = LinkshellMessage::decode(&body).unwrap();
+        assert_eq!(decoded.slot, 1);
         assert_eq!(decoded.message, "fourth line");
         assert_eq!(decoded.posted_unix, 1_797_346_311);
         assert_eq!(decoded.poster, "Surveyref");
         assert_eq!(decoded.shell.as_deref(), Some("Surveyls"));
         assert!(LinkshellMessage::decode(&body[..100]).is_err());
+    }
+
+    #[test]
+    fn linkshell_message_reads_the_slot_from_body_byte_one() {
+        let mut body = vec![0u8; LinkshellMessage::BODY_LEN];
+        body[1] = 0x40;
+        assert_eq!(LinkshellMessage::decode(&body).unwrap().slot, 2);
+        body[1] = 0x80;
+        assert_eq!(LinkshellMessage::decode(&body).unwrap().slot, 3);
+        body[1] = 0xc0;
+        assert_eq!(LinkshellMessage::decode(&body).unwrap().slot, 4);
+        body[1] = 0x3f;
+        assert_eq!(LinkshellMessage::decode(&body).unwrap().slot, 1);
     }
 }
 

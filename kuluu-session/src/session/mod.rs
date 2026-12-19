@@ -745,6 +745,7 @@ async fn run_map_session(
         config_flags,
         self_race,
         pending_event_end,
+        pending_linkshell_requests: Vec::new(),
         cutscene,
         self_act_index,
         name_cache,
@@ -858,6 +859,14 @@ async fn run_map_session(
         // a second status set that carries the final Unity chat preference.
         payload.extend(build_subpacket_unity_chat_setting(sub_seq, true));
         sub_seq = sub_seq.wrapping_add(1);
+        // A shell reported equipped in the zone-in burst (s2c 0x0E0) is asked
+        // for its message as the reference does.
+        for (index, second) in std::mem::take(&mut ctx.pending_linkshell_requests) {
+            payload.extend(build_subpacket_linkshell_slot_request(
+                sub_seq, index, second,
+            ));
+            sub_seq = sub_seq.wrapping_add(1);
+        }
         map.send_encrypted(&payload, datagram_header_id(sub_seq), ctx.server_last_seq)
             .await?;
         tracing::info!(
@@ -1235,12 +1244,23 @@ fn handle_sub_packet(
         event_tx,
         self_char_id,
         blue_magic_receipts,
+        pending_linkshell_requests,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
+    // The reference asks for the message of every shell the server reports
+    // equipped (s2c 0x0E0 with a nonzero item index), at zone-in and on equip.
+    if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {
+        if let Ok(slot) = ffxi_proto::self_chat::LinkshellSlot::decode(sub.data) {
+            let request = (slot.index, slot.slot == 2);
+            if slot.index != 0 && !pending_linkshell_requests.contains(&request) {
+                pending_linkshell_requests.push(request);
+            }
+        }
+    }
     if sub.opcode == ffxi_proto::automaton::OPCODE {
         // Only the main-job record is an own automaton set; a sub-job PUP record is not.
         if let Ok(Some(record)) = ffxi_proto::automaton::AutomatonRecord::decode(sub.data) {

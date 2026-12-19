@@ -20,6 +20,11 @@ pub(super) struct MapConnectionContext {
     pub(super) config_flags: u32,
     pub(super) self_race: Option<u8>,
     pub(super) pending_event_end: Vec<(u32, u16, u16)>,
+    /// Shells reported equipped by s2c 0x0E0 whose message the client has not
+    /// requested yet, as (inventory index, equipped as No.2). The drain appends
+    /// their c2s 0x0E1 to the GAMEOK datagram; the keepalive loop sends them
+    /// after the datagram that reported them.
+    pub(super) pending_linkshell_requests: Vec<(u8, bool)>,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -65,6 +70,7 @@ impl MapConnectionContext {
             config_flags: 0,
             self_race: None,
             pending_event_end: Vec::new(),
+            pending_linkshell_requests: Vec::new(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),

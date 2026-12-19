@@ -1289,11 +1289,33 @@ impl<'a> Keepalive<'a> {
                 );
             }
             self.ctx.sysmes_resolver.release_held(&self.event_tx);
+            self.flush_linkshell_message_requests().await;
         } else if let Ok(Err(e)) = res {
             // The whole datagram is dropped; no partial bundle reaches semantic state.
             tracing::warn!(error = %e, "discarding malformed map datagram");
         }
         Ok(Flow::Next)
+    }
+
+    /// Sends c2s 0x0E1 for each shell the server reported equipped (s2c 0x0E0),
+    /// as the reference does at zone-in and when a shell is equipped.
+    async fn flush_linkshell_message_requests(&mut self) {
+        let pending = std::mem::take(&mut self.ctx.pending_linkshell_requests);
+        for (index, second) in pending {
+            let payload = build_subpacket_linkshell_slot_request(self.sub_seq, index, second);
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if let Err(error) = self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                tracing::warn!(%error, "linkshell message request send failed");
+            }
+        }
     }
 
     /// Handles a server LOGOUT: a zone change schedules the reconnect, any
