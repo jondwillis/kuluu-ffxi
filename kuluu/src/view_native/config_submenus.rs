@@ -28,6 +28,7 @@ use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };
+use kuluu_render::hud::config_submenu::RowGroupExt;
 use kuluu_render::hud::config_submenu::{
     all_rows, level_color, open_list, ConfigListCursors, ConfigSubmenuPresenterPlugin, ListOutcome,
     LogWindow, RowGroup, LOG_WINDOW_KEYS,

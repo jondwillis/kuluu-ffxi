@@ -13,6 +13,7 @@ use super::list::{
 };
 use super::presenter::ConfigPageText;
 use super::ConfigFieldValuesExt;
+use super::ConfigPageIdExt;
 use super::{open_page, ConfigFieldValues, ConfigPageHelp, ConfigPageId, ConfigPagePresenterSet};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};

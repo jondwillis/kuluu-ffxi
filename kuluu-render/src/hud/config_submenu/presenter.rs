@@ -16,6 +16,7 @@ use super::{
     open_list, ColorListCursor, ConfigListCursors, ConfigListId, EditorFocus, LogRow, RowGroup,
     COLOR_LEVELS, COLOR_LIST_ROWS,
 };
+use super::{ConfigSubmenuIdExt, RowGroupExt};
 use crate::hud::chrome::menu_frame;
 use crate::hud::config_page::ConfigFieldValuesExt;
 use crate::hud::config_page::{ConfigFieldValues, ConfigPagePresenterSet, ConfigPageText};

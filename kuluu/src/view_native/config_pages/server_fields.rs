@@ -11,7 +11,9 @@
 
 use bevy::prelude::*;
 use kuluu_render::chat_filter::ChatFilterPolicy;
-use kuluu_render::hud::config_page::{open_page, ConfigFieldEdited, ConfigKey, ConfigPageId};
+use kuluu_render::hud::config_page::{
+    open_page, ConfigFieldEdited, ConfigKey, ConfigPageId, ConfigPageIdExt,
+};
 use kuluu_render::input_mode::InputMode;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
 

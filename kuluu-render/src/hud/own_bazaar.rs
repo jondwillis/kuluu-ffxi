@@ -23,6 +23,8 @@ use crate::hud::bazaar_view::group_digits;
 use crate::snapshot::SceneState;
 use crate::{InputMode, MenuKind};
 
+pub use crate::search_nav::{CommentDraft, COMMENT_LINES, COMMENT_LINE_LETTERS};
+
 /// The help bar title on every Bazaar page.
 pub const HELP_TITLE: &str = "Set Bazaar";
 /// The title of the side menu that holds Set Prices and Edit Comment.
@@ -37,8 +39,6 @@ pub const COMMENT_EDIT_HELP: &str = "Edit the message in your comment box. \
 /// The highest unit price the server accepts
 /// (vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.cpp validate).
 pub const PRICE_MAX: u32 = 99_999_999;
-pub const COMMENT_LINES: usize = 3;
-pub const COMMENT_LINE_LETTERS: usize = 40;
 
 /// A page of the Bazaar route.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,43 +154,6 @@ impl PriceEntry {
             price: StackCount::price(row.price, PRICE_MAX),
             answer: None,
         }
-    }
-}
-
-/// The comment box: three lines of up to forty letters and a caret line.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct CommentDraft {
-    pub lines: [String; COMMENT_LINES],
-    pub caret_line: usize,
-}
-
-impl CommentDraft {
-    /// Adds a printable ASCII letter at the end of the caret line.
-    pub fn type_letter(&mut self, letter: char) {
-        let line = &mut self.lines[self.caret_line];
-        if (' '..='~').contains(&letter) && line.len() < COMMENT_LINE_LETTERS {
-            line.push(letter);
-        }
-    }
-
-    /// Erases the last letter of the caret line. An empty line keeps the
-    /// caret; Backspace does not join lines.
-    pub fn erase(&mut self) {
-        self.lines[self.caret_line].pop();
-    }
-
-    /// Moves the caret to the start of the next line. The last line keeps it.
-    pub fn next_line(&mut self) {
-        self.caret_line = (self.caret_line + 1).min(COMMENT_LINES - 1);
-    }
-
-    /// The text the server stores: every line padded with spaces to forty
-    /// letters. The reference stored 'Survey goods' as 120 characters.
-    pub fn message(&self) -> String {
-        self.lines
-            .iter()
-            .map(|line| format!("{line:<COMMENT_LINE_LETTERS$}"))
-            .collect()
     }
 }
 

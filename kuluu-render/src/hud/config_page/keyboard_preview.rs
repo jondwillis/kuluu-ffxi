@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 
+use super::ConfigPageIdExt;
 use super::{open_field_page, ConfigKey, ConfigPageCursors, ConfigPageId};
 use crate::hud::chrome::menu_frame;
 use crate::hud::style::{self, text_size, theme, Length};
