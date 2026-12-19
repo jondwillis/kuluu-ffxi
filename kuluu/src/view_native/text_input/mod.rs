@@ -2045,7 +2045,12 @@ fn step_typed_spell_cursor(
         ),
         None => {
             ents.retain(|e| !e.is_self);
-            kuluu_render::sub_target::cycle_candidate(flags, state.candidate, &ents, shift)
+            kuluu_render::sub_target::cycle_candidate_players_first(
+                flags,
+                state.candidate,
+                &ents,
+                shift,
+            )
         }
     };
     if next.is_some() {

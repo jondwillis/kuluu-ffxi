@@ -117,6 +117,17 @@ pub fn initial_candidate(
         .map(|e| e.id)
 }
 
+/// Sort key of a bearing in a ring. The typed `<st>` ring runs from the left of the
+/// screen to the right (signed angle, left negative) and wraps at the screen edge,
+/// as the reference did in its L1 and L5 observations under `docs/`.
+fn ring_key(bearing: f32, screen_order: bool) -> f32 {
+    if screen_order && bearing > std::f32::consts::PI {
+        bearing - std::f32::consts::TAU
+    } else {
+        bearing
+    }
+}
+
 /// Next/previous candidate (Tab / Shift-Tab, arrow keys). The order sweeps the
 /// camera's view clockwise from straight ahead, so the first Tab picks the
 /// candidate nearest the screen centre line on the right and the cycle then
@@ -129,6 +140,29 @@ pub fn cycle_candidate(
     entities: &[SubTargetEntity],
     reverse: bool,
 ) -> Option<u32> {
+    cycle_ring(flags, from, entities, reverse, false)
+}
+
+/// The typed `<st>` Tab ring: players come before the other actors, each group in
+/// left-to-right screen order. The reference ring, with a party member beside the caster, went
+/// other player, then the mobs left to right, then the player again
+/// (docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json, L5).
+pub fn cycle_candidate_players_first(
+    flags: TargetFlags,
+    from: Option<u32>,
+    entities: &[SubTargetEntity],
+    reverse: bool,
+) -> Option<u32> {
+    cycle_ring(flags, from, entities, reverse, true)
+}
+
+fn cycle_ring(
+    flags: TargetFlags,
+    from: Option<u32>,
+    entities: &[SubTargetEntity],
+    reverse: bool,
+    players_first: bool,
+) -> Option<u32> {
     let mut valid: Vec<&SubTargetEntity> =
         entities.iter().filter(|e| entity_valid(flags, e)).collect();
     if valid.iter().any(|e| bearing_is_ahead(e.bearing)) {
@@ -138,8 +172,9 @@ pub fn cycle_candidate(
         return None;
     }
     valid.sort_by(|a, b| {
-        a.bearing
-            .total_cmp(&b.bearing)
+        (players_first && !a.is_pc)
+            .cmp(&(players_first && !b.is_pc))
+            .then(ring_key(a.bearing, players_first).total_cmp(&ring_key(b.bearing, players_first)))
             .then(a.dist_sq.total_cmp(&b.dist_sq))
             .then(a.id.cmp(&b.id))
     });
@@ -408,5 +443,44 @@ mod tests {
         let flags = TargetFlags(TargetFlags::ENEMY);
         assert_eq!(initial_candidate(flags, None, &ents), Some(3));
         assert_eq!(initial_candidate(flags, None, &ents[..1]), None);
+    }
+
+    #[test]
+    fn the_players_first_ring_puts_players_before_mobs() {
+        let flags = TargetFlags(TargetFlags::ENEMY | TargetFlags::PLAYER);
+        let player = SubTargetEntity {
+            is_pc: true,
+            is_enemy: false,
+            bearing: 0.1,
+            ..mob(2, 1.0)
+        };
+        let ents = [
+            SubTargetEntity {
+                bearing: 0.0,
+                ..mob(3, 9.0)
+            },
+            player,
+            SubTargetEntity {
+                bearing: 0.2,
+                ..mob(4, 9.0)
+            },
+        ];
+        let walk = |from| cycle_candidate_players_first(flags, from, &ents, false);
+        assert_eq!(walk(None), Some(2));
+        assert_eq!(walk(Some(2)), Some(3));
+        assert_eq!(walk(Some(3)), Some(4));
+        assert_eq!(walk(Some(4)), Some(2));
+    }
+
+    #[test]
+    fn the_players_first_ring_runs_left_to_right() {
+        let flags = TargetFlags(TargetFlags::NPC);
+        // Worm 15 degrees left, Hare dead ahead, Fodder 15 degrees right.
+        let ents = [at(10, 11.0, 345.0), at(11, 5.0, 0.0), at(12, 13.0, 15.0)];
+        let walk = |from| cycle_candidate_players_first(flags, from, &ents, false);
+        assert_eq!(walk(None), Some(10));
+        assert_eq!(walk(Some(10)), Some(11));
+        assert_eq!(walk(Some(11)), Some(12));
+        assert_eq!(walk(Some(12)), Some(10));
     }
 }
