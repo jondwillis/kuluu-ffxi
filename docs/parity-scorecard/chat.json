@@ -402,11 +402,10 @@
   {
    "family": "chat",
    "scenario": "Area line: Feretory arrival after a GM zone change",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.61",
-   "evidence": "docs/retrial-chat-config-landed-paired-observations-20261202.json; Kuluu main a2b0824c binary sha256 a1077ced (idx-survey-w35), minimal-ui 30 FPS baseline menus; stored reference text from the row's earlier evidence; char Surveyfivn, xi-trial, 2026-12-02; frames under artifacts/survey-485f/w67/kuluu/",
-   "reason": "Reference '=== Area: Feretory ==='; Kuluu a2b0824c still prints '=== Area: Mog House 1F ===' after Rolanberry Fields then GM !pos into zone 285.",
+   "evidence": "docs/area-line-paired-observations-implement-2660-w34-20261219.json; Kuluu implement-2660-w34 commits 614fece5b, 49b53b1b3 binary sha256 0804515960f8; stored reference text from docs/retrial-chat-config-landed-paired-observations-20261202.json; char Surveynat, xi-trial, 2026-12-19; frames build/implement-2660-w34/frames2/285/",
+   "reason": "Kuluu prints '=== Area: Feretory ===' after Rolanberry Fields then GM !pos into zone 285. The late self 0x00A LOGIN defers the entry lines until it carries zone 285, equal to the stored reference text.",
    "identity": "november"
   },
   {

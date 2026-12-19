@@ -191,6 +191,8 @@ impl SessionState {
                     || mode_receipts_cleared
                     || recasts_cleared
                     || effects_cleared
+                    || self.myroom.is_some()
+                    || self.mog_zone_flag
                     || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
@@ -224,6 +226,8 @@ impl SessionState {
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
                 self.storage_access = None;
+                self.myroom = None;
+                self.mog_zone_flag = false;
                 self.mh_2f_unlocked = None;
                 self.mh_guest = None;
                 self.party_invite = None;

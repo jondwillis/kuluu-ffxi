@@ -185,8 +185,9 @@ struct SelfMogState {
     myroom: Option<crate::state::MyRoomInfo>,
     mog_zone_flag: bool,
     /// Decoded `LoginState == MYROOM` from the last 0x00A. Kept separate from
-    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel model still
-    /// spawns at the forced origin and must skip the zoneline seed repair.
+    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel or the
+    /// `MYROOM_FERETORY` alias still spawns at the forced origin and must skip
+    /// the zoneline seed repair, but the area line names the zone, not a floor.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
     /// The 0x067 self-sync guest byte: true in another character's house.
@@ -755,6 +756,7 @@ async fn run_map_session(
         name_miss_dedup,
         current_zone_id,
         current_zone_sub_no: None,
+        deferred_zone_lines: None,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -886,7 +888,7 @@ async fn run_map_session(
     // spawn the player. A seed that lands later completes the same
     // announcement from the keepalive loop.
     let pending_in_zone = if ctx.self_pos_seeded {
-        announcement.publish(
+        ctx.deferred_zone_lines = announcement.publish(
             event_tx,
             &ctx.mog,
             ctx.current_zone_id,
@@ -935,15 +937,66 @@ struct InZoneAnnouncement {
 
 impl InZoneAnnouncement {
     /// `link` comes from [`accepted_link_diagnostics`]; this adds the
-    /// certificate digest.
-    fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16, link: Diagnostics) {
+    /// certificate digest. Returns the entry lines when the zone id is not
+    /// known yet: the 0x00A LOGIN can land after GAMEOK (see the zone-in
+    /// drain note above), and its handler emits them through
+    /// [`DeferredZoneLines::publish`].
+    fn publish(
+        self,
+        event_tx: &EventSender,
+        mog: &SelfMogState,
+        zone: u16,
+        link: Diagnostics,
+    ) -> Option<DeferredZoneLines> {
         emit_stage(event_tx, Stage::InZone);
-        let mog_entry = mog.in_myroom.then(|| {
-            let second_floor = mog
-                .myroom
-                .as_ref()
-                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-            if second_floor {
+        let lines = DeferredZoneLines {
+            area_names: self.area_names,
+            welcome: self.welcome,
+        };
+        let deferred = if zone == 0 {
+            Some(lines)
+        } else {
+            lines.publish(event_tx, mog, zone);
+            None
+        };
+        let _ = event_tx.send(AgentEvent::Diagnostics {
+            diagnostics: Diagnostics {
+                cert_sha256: self.cert_sha256,
+                ..link
+            },
+        });
+        deferred
+    }
+}
+
+/// The zone-entry chat lines that wait for the 0x00A LOGIN zone id.
+struct DeferredZoneLines {
+    area_names: crate::area_line::AreaNames,
+    welcome: Option<crate::state::ChatLine>,
+}
+
+/// Emits the entry lines held when InZone was claimed before the 0x00A LOGIN
+/// zone id arrived; a zero zone keeps them waiting.
+fn publish_deferred(
+    pending: &mut Option<DeferredZoneLines>,
+    event_tx: &EventSender,
+    mog: &SelfMogState,
+    zone: u16,
+) {
+    if zone != 0 {
+        if let Some(lines) = pending.take() {
+            lines.publish(event_tx, mog, zone);
+        }
+    }
+}
+
+impl DeferredZoneLines {
+    fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16) {
+        // `myroom` is the decoded MH interior model, so it is `None` for a
+        // MYROOM login that is not a Mog House (the Feretory alias and the
+        // MYROOM_NONE sentinel); those entries name their zone instead.
+        let mog_entry = mog.myroom.as_ref().map(|room| {
+            if room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F {
                 crate::area_line::MogHouseFloor::Second
             } else {
                 crate::area_line::MogHouseFloor::First
@@ -955,12 +1008,6 @@ impl InZoneAnnouncement {
         if let Some(line) = self.welcome {
             let _ = event_tx.send(AgentEvent::ChatLine { line });
         }
-        let _ = event_tx.send(AgentEvent::Diagnostics {
-            diagnostics: Diagnostics {
-                cert_sha256: self.cert_sha256,
-                ..link
-            },
-        });
     }
 }
 

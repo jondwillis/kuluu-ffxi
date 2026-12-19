@@ -207,6 +207,32 @@ fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
 }
 
 #[test]
+fn disconnect_clears_the_mog_house_floor_state() {
+    let mut s = SessionState {
+        char_id: Some(0xCAFE),
+        ..Default::default()
+    };
+    let room = MyRoomInfo {
+        model: 257,
+        sub_map: 0,
+        exit_bit: 1,
+    };
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: None,
+        to: 230,
+        myroom: Some(room),
+        mog_zone_flag: true,
+    });
+    assert!(s.self_in_mog_house());
+    assert!(s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(s.myroom, None);
+    assert!(!s.mog_zone_flag);
+    assert!(!s.self_in_mog_house());
+}
+
+#[test]
 fn zone_change_sets_and_clears_myroom() {
     let mut s = SessionState {
         char_id: Some(0xCAFE),

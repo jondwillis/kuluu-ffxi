@@ -36,6 +36,9 @@ pub(super) struct MapConnectionContext {
     pub(super) current_zone_id: u16,
     /// `ZoneSubNo` of the last 0x00A zone-in.
     pub(super) current_zone_sub_no: Option<u16>,
+    /// The zone-entry chat lines held when InZone was claimed before the
+    /// 0x00A LOGIN zone id arrived; the login handler emits them.
+    pub(super) deferred_zone_lines: Option<DeferredZoneLines>,
     pub(super) self_pos: Position,
     pub(super) self_pos_seeded: bool,
     pub(super) npc_name_resolver: NpcNameResolver,
@@ -80,6 +83,7 @@ impl MapConnectionContext {
             name_miss_dedup: Default::default(),
             current_zone_id: 0,
             current_zone_sub_no: None,
+            deferred_zone_lines: None,
             self_pos: Position::default(),
             self_pos_seeded: false,
             npc_name_resolver: NpcNameResolver::new(None),

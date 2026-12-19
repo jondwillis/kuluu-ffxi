@@ -1,0 +1,103 @@
+{
+ "title": "Area line from the install table, Feretory and Mog House floor gating (implement-2660-w34)",
+ "beads": [
+  "kuluu-next-yxn4.44",
+  "kuluu-next-yxn4.61"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-2660-w34",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "kuluu_branch": "implement-2660-w34",
+  "kuluu_commits": [
+   "614fece5b",
+   "49b53b1b3"
+  ],
+  "kuluu_base": "e6ce1450f",
+  "kuluu_binary": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w34/target/debug/kuluu",
+  "kuluu_sha256": "0804515960f8e22785c49cbb9c6de0cb5b95851420362ba3c67a699eee2a3c18",
+  "launch": "scripts/run-client.py --credentials survey-nat-login.json --character Surveynat --menu-profile baseline --chat-keep-visible --chat-char-id 10",
+  "game_install": "30261102_0",
+  "area_table": "file id 55465 derived at run time by base_file_id_for_sub_path(ROM/165/84.DAT); log: 'area-name table resolved from the install index file_id=55465 path=/Users/jon/src/kuluu/build/game-installs/30261102_0/ROM/165/84.DAT'; census path docs/feature-census-zone-names.json",
+  "server": "shared xi-trial relay",
+  "character": "Surveynat charid 10, account svnat1111, gmlevel 5",
+  "staging": "Started in own Mog House 1F (chars pos_zone 230, pos_rot 192, pos 0 -0.010 0, moghouse 10, mhflag 39). Dumped build/implement-2660-w34/fixture/before.sql and restored the same row after the trial (verified pos_zone 230, pos_rot 192, moghouse 10, mhflag 39, no char_monstrosity row).",
+  "reference": "stored evidence only (pin 4cb22de1, game 30261102_0, baseline profile); no live reference launch in this pass",
+  "reference_docs": [
+   "docs/retrial-chat-config-landed-paired-observations-20261202.json",
+   "docs/trial-instance-content-paired-observations-20261201.json"
+  ]
+ },
+ "goldens": {
+  "checked": "none: no golden in docs/trial-goldens/ covers these area-line rows, and pair_drive.py golden records only with the reference attached",
+  "recorded": "none for the same reason; fresh Kuluu frames and chat state are recorded below against the stored reference text"
+ },
+ "rows": [
+  {
+   "bead": "kuluu-next-yxn4.44",
+   "scenario": "Area line names a zone above id 255 (Escha - Ru'Aun)",
+   "steps": "login inside Mog House 1F (=== Area: Mog House 1F ===), then !zone 289",
+   "reference_stored": "=== Area: Escha - Ru'Aun ===",
+   "kuluu": "=== Area: Escha - Ru'Aun ===",
+   "result": "matched",
+   "frames": [
+    "build/implement-2660-w34/frames2/289/f000001.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.44",
+   "scenario": "Area line for Reisenjima (zone 291) from the install table",
+   "steps": "!zone 291 from Escha",
+   "reference_stored": "install table row 291 'Reisenjima' (census docs/feature-census-zone-names.json); no separate paired row",
+   "kuluu": "=== Area: Reisenjima ===",
+   "result": "matched",
+   "frames": [
+    "build/implement-2660-w34/frames2/291/f000001.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.61",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "steps": "!pos -468 -1.8 784 132 from Reisenjima",
+   "reference_stored": "=== Area: Abyssea - La Theine ===",
+   "kuluu": "=== Area: Abyssea - La Theine ===",
+   "result": "matched",
+   "frames": [
+    "build/implement-2660-w34/frames2/132/f000001.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.61",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "steps": "!zone 110 (Rolanberry Fields, === Area: Rolanberry Fields ===), then !pos -352 -3.1 -470 285",
+   "reference_stored": "=== Area: Feretory ===",
+   "kuluu": "=== Area: Feretory ===",
+   "result": "matched",
+   "note": "The self 0x00A LOGIN for Feretory lands after GAMEOK; the entry lines are now deferred until it carries zone 285. No 'unknown' fallback and no Mog House floor line. The dev-HUD debug line 'Entered a Mog House: ...' is on the Debug channel and is not drawn in the log box.",
+   "frames": [
+    "build/implement-2660-w34/frames2/285/f000001.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.61",
+   "scenario": "Mog House floor line prints only while the session is inside a Mog House",
+   "steps": "login inside Mog House 1F, then !zone 289, 291, 132, 110 and !pos 285",
+   "reference_stored": "=== Area: Mog House 1F === at login inside the Mog House; town/field zone names after leaving",
+   "kuluu": "=== Area: Mog House 1F === at login; no floor line on any later zone-in (frame log lists Escha - Ru'Aun, Reisenjima, Abyssea - La Theine, Rolanberry Fields, Feretory)",
+   "result": "matched",
+   "frames": [
+    "build/implement-2660-w34/frames2/mh/f000001.png",
+    "build/implement-2660-w34/frames2/285/f000001.png"
+   ]
+  }
+ ],
+ "unit_checks": [
+  "cargo.py test -p kuluu-session --lib zone_in (13 passed, including a_late_zone_in_login_prints_the_entry_lines_with_its_zone and zone_in_announces_the_mog_house_floor_or_the_town)",
+  "cargo.py test -p kuluu-session --lib area_line (4 passed)",
+  "cargo.py test -p kuluu-session --lib mog_house (9 passed, including disconnect_clears_the_mog_house_floor_state)",
+  "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0 cargo.py test -p ffxi-dat --lib zone_short_names (7 passed)",
+  "cargo.py clippy -p ffxi-dat --all-targets -- -D warnings -A clippy::disallowed_methods (clean)",
+  "cargo.py clippy -p kuluu-session --all-targets -- -D warnings -A clippy::disallowed_methods (clean)",
+  "python3 scripts/check-source-shape.py (passed)"
+ ]
+}

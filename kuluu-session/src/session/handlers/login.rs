@@ -23,6 +23,7 @@ pub(super) fn handle(
         kind_cache,
         current_zone_id,
         current_zone_sub_no,
+        deferred_zone_lines,
         self_pos,
         self_pos_seeded,
         npc_name_resolver,
@@ -65,6 +66,10 @@ pub(super) fn handle(
                 shop.close(event_tx);
                 shop.last_talk_target = 0;
 
+                // `myroom` is the decoded interior model, so the Feretory
+                // MYROOM alias and the MYROOM_NONE sentinel leave it `None`
+                // and the area line names the zone; `in_myroom` keeps the
+                // forced-origin spawn rule for those logins.
                 mog.in_myroom = login.myroom.is_some_and(|m| {
                     m.login_state == decode::ServerLoginMyroom::LOGIN_STATE_MYROOM
                 });
@@ -111,6 +116,7 @@ pub(super) fn handle(
                     myroom: mog.myroom,
                     mog_zone_flag: mog.mog_zone_flag,
                 });
+                publish_deferred(deferred_zone_lines, event_tx, mog, login.zone_no);
 
                 if login.unique_no == self_char_id {
                     chat_receipts.login(self_char_id, login.zone_no, event_tx);
