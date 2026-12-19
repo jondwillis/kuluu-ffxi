@@ -4547,10 +4547,9 @@
    "bead": "kuluu-next-fk50.131",
    "identity": "november",
    "scenario": "Selbina sky and sea brightness at twelve Vana hours 18.5 to 17.5 (weather 0, pitch 0.45 raw, look-rot 0): Kuluu 0.69 to 0.84 sky and 0.73 to 0.88 sea of the reference",
-   "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Centre sky Kuluu over reference 0.69 to 0.84, sea 0.73 to 0.88, horizon band 0.83 to 0.98, at every hour sampled. Hue order unchanged. The reference frame is a window grab and the Kuluu frame a render-target readback, so the capture path is part of the uncertainty. Exposure Bead fk50.131 starts with a capture calibration."
+   "status": "matched",
+   "evidence": "docs/selbina-exposure-capture-calibration-implement-08ef-w7-20261218.json | local slot 0 (synthetic provider, not LSB-produced behaviour), reference pin 4cb22de1 game 30261102_0 control capture, Kuluu worktree implement-08ef-w7 build key-drive capture, implement-08ef-w7 2026-12-18",
+   "reason": "Fresh paired check at 22, 03 and 13 (weather 0, east view, pitch 0.31; Kuluu pitch clamps below 0.45): sky 0.96 to 1.02 and sea 0.97 to 1.00 of the reference. A capture calibration on the Mac mini shows window grab and internal capture agree within 2.5 percent per channel for both clients. The w327 factor came from that run: its Kuluu frame is 0.80 to 0.87 of the w90 Kuluu frame at the same hour while the reference agrees."
   },
   {
    "family": "world-render",

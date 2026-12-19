@@ -9,10 +9,13 @@ fn decode(g: vec3<f32>) -> vec3<f32> {
     return select(pow((g + 0.055) / 1.055, vec3<f32>(2.4)), g / 12.92, g <= vec3<f32>(0.04045));
 }
 
-// The gamma-encoded dome colour behind a view ray, by skybox.wesl's own ring lookup.
+// The gamma-encoded dome colour behind a view ray. The dome (skybox.wesl) and the additive
+// sky layers share this lookup.
 fn sky_backdrop(sky: SkyBackdrop, ray: vec3<f32>) -> vec3<f32> {
     var rings = sky;
-    // skybox.wesl's polar-angle fraction, with retail's truncated pi/2.
+    // Ring elevations are polar-angle fractions, not sines: the dome is a lathe with each ring
+    // at angle = elevation * pi/2. A view ray's y is sin(angle), so the lookup inverts it, with
+    // retail's truncated pi/2. Rays below the horizon clamp to the first ring.
     let altitude = asin(clamp(ray.y, 0.0, 1.0)) / 1.57075;
     var lo = 0u;
     for (var i = 1u; i < 8u; i = i + 1u) {
