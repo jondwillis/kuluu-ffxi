@@ -2812,6 +2812,7 @@ fn event_speech_item_spans(
     {
         let names = [
             (items.item_log_name(id), ChatSpanKind::Item),
+            (items.item_log_plural_name(id), ChatSpanKind::Item),
             (
                 ffxi_vocab::item_names::lookup(id).map(str::to_string),
                 ChatSpanKind::Item,
@@ -2826,7 +2827,15 @@ fn event_speech_item_spans(
                     .iter()
                     .any(|&(start, len, _)| at < start + len && start < at + lower.len())
             })?;
-            Some((at, lower.len(), kind))
+            // A plural suffix belongs to the same word ("voucher" + "s").
+            let mut end = at + lower.len();
+            while let Some(ch) = text[end..].chars().next() {
+                if !ch.is_alphabetic() {
+                    break;
+                }
+                end += ch.len_utf8();
+            }
+            Some((at, end - at, kind))
         });
         found.extend(hit);
     }

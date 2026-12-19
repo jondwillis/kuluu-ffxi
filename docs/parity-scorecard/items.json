@@ -493,12 +493,12 @@
   {
    "family": "items",
    "scenario": "Porter Moogle: line-start item article is capitalized",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.46",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter; 2026-12-19 implement-2660-w1 fresh Kuluu frames build/implement-2660-w1/porter_buy_kuluu.png and porter_deposit_kuluu.png (shared xi-trial, Shadenative zone 231, baseline)",
    "identity": "november",
-   "reason": "Reference: 'A moogle storage slip 01 will cost you 1000 gil.' and 'An Ares' mask, yes?'. Kuluu starts both with lower case.",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-19 implement-2660-w1: fresh Kuluu build (worktree implement-2660-w1 commit 485154479, baseline, shared xi-trial, Shadenative zone 231) prints 'A moogle storage slip 01 will cost you 1000 gil.' on the Buy prompt and \"An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!\" on the deposit trade, matching the recorded reference in docs/solo-items-commands-paired-observations-20261128.json case l-tuv-porter. Reference not launched; the recorded observation covers the row.",
+   "reason_class": ""
   },
   {
    "family": "items",

@@ -10420,6 +10420,52 @@ fn event_speech_colours_every_item_it_names() {
     assert_eq!(joined, text);
 }
 
+/// A plural item name keeps one span over the whole word: the trailing "s"
+/// belongs to the name, while trailing punctuation stays plain.
+#[test]
+fn event_speech_item_span_covers_the_whole_plural_word() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let green = |text: &str| -> Vec<String> {
+        event_speech_item_spans(text, &[9277], &items)
+            .into_iter()
+            .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+            .map(|s| s.text)
+            .collect()
+    };
+    let plural = "you do not have enough silver A.M.A.N. vouchers to make the exchange";
+    assert_eq!(green(plural), ["silver A.M.A.N. vouchers"]);
+    let singular = "you do not have enough silver A.M.A.N. voucher.";
+    assert_eq!(green(singular), ["silver A.M.A.N. voucher"]);
+}
+
+/// A plural-only item name in event speech is coloured: the Erudite Moogle
+/// confirm line names a counted item through its plural log name.
+#[test]
+fn event_speech_colours_a_plural_item_name() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let text = "Purchase 12 pinches of pungent powder for 10 points?";
+    let mut nums = vec![0i32; 35];
+    nums[32] = 5724;
+    nums[34] = 12;
+    let spans = event_speech_item_spans(text, &nums, &items);
+    let green: Vec<&str> = spans
+        .iter()
+        .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+        .map(|s| s.text.as_str())
+        .collect();
+    assert_eq!(green, ["pinches of pungent powder"]);
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
+}
+
 /// Azette's license line: the key item is the one coloured span, and the
 /// zero parameters around it colour nothing.
 #[test]
