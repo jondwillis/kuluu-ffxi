@@ -270,7 +270,7 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     );
     cursors.press(list, &values, PageKey::Confirm);
     let editor = cursors.colors.editor.expect("Enter opens the editor");
-    assert_eq!(editor.working, [32, 16, 16]);
+    assert_eq!(editor.working, [40, 16, 12]);
     assert_eq!(editor.focus, EditorFocus::Channel(0));
     assert_eq!(cursors.help(list), HelpEntry(489));
     // Down cycles R, G, B, R.
@@ -297,11 +297,11 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
         .colors
         .editor
         .expect("Escape releases the grab only");
-    assert_eq!(editor.working, [32, 13, 16]);
+    assert_eq!(editor.working, [40, 13, 12]);
     let rows = RowGroup::Chat.rows();
     assert_eq!(
         cursors.colors.sample_rgb(rows, &values),
-        [32, 13, 16],
+        [40, 13, 12],
         "the sample previews"
     );
     // Right to OK, Right to Cancel, Enter: nothing changes.
@@ -315,7 +315,7 @@ fn the_rgb_editor_applies_on_ok_and_restores_on_cancel() {
     assert_eq!(cursors.colors.editor, None);
     assert_eq!(
         cursors.colors.sample_rgb(rows, &values),
-        [32, 16, 16],
+        [40, 16, 12],
         "Cancel restores"
     );
     // The next editor opens where the cursor was: on Cancel. Left to OK,
