@@ -996,7 +996,9 @@ impl SessionState {
                     || self.event_scene_zone.is_some()
                     || self.event_scene_sub_area.is_some()
                     || self.event_wind.is_some()
-                    || self.event_weather.is_some();
+                    || self.event_weather.is_some()
+                    || self.fish_ranking.is_some();
+                self.fish_ranking = None;
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
@@ -1013,6 +1015,11 @@ impl SessionState {
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);
                 self.dialog = Some(dialog.clone());
+                changed
+            }
+            AgentEvent::FishRankingView { view } => {
+                let changed = self.fish_ranking != *view;
+                self.fish_ranking = view.clone();
                 changed
             }
             AgentEvent::EventCancelPolicyChanged {
@@ -1049,8 +1056,9 @@ impl SessionState {
                 // (a vendor runs `showText` + `sendMenu`, not `startEvent` —
                 // vendor/server/scripts/globals/shop.lua), and the server even
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
-                let changed = self.dialog.is_some();
+                let changed = self.dialog.is_some() | self.fish_ranking.is_some();
                 self.dialog = None;
+                self.fish_ranking = None;
                 changed
             }
             _ => unreachable!("apply_base_event routes no other event here"),

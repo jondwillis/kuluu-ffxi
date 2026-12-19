@@ -45,6 +45,7 @@ pub mod event_item_help;
 pub mod event_query;
 pub mod event_subtitle;
 mod exchange_panes;
+pub mod fish_ranking;
 mod gil_panel;
 pub mod help_desk;
 pub mod help_desk_list;

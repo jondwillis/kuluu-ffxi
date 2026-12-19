@@ -140,6 +140,11 @@ pub enum SceneAction {
     /// Opcodes 0x87/0x88 ask for a World Pass with c2s 0x01B; s2c 0x059
     /// answers through [`EventVm::apply_world_pass_reply`].
     WorldPassRequest(super::WorldPassRequest),
+    /// Opcode 0xB3 asks for a Fish Ranking list with c2s 0x04B; s2c 0x04D
+    /// fragments answer through [`EventVm::apply_ranking_reply`].
+    RankingRequest(super::RankingRequest),
+    /// The Fish Ranking list window opens with its rows, or closes with `None`.
+    RankingView(Option<super::RankingView>),
 }
 
 const OWNER_REQUEST_PRIORITY: u8 = 16;

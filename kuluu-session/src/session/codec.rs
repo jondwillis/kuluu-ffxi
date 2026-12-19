@@ -960,6 +960,39 @@ pub fn build_subpacket_server_message_request(sync: u16, timestamp: i32, offset:
     buf
 }
 
+/// GP_CLI_COMMAND_FRAGMENTS (c2s 0x04B) Fish Ranking request: 24 bytes with
+/// the command at +4, result 0 at +5, selector at +6, argument at +7, then the
+/// echoed timestamp, size total, offset and chunk size. Event opcode 0xB3
+/// sends it; the server answers with s2c 0x04D kind 2 fragments.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FishRankingPacket {
+    pub command: u8,
+    pub selector: u8,
+    pub argument: u8,
+    pub timestamp: i32,
+    pub size_total: i32,
+    pub offset: i32,
+    pub data_size: i32,
+}
+
+pub fn build_subpacket_fish_ranking_request(sync: u16, packet: FishRankingPacket) -> Vec<u8> {
+    let mut buf = vec![0u8; 24];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::FRAGMENTS,
+        6,
+        sync,
+    ));
+    buf[4] = packet.command;
+    buf[5] = 0;
+    buf[6] = packet.selector;
+    buf[7] = packet.argument;
+    buf[8..12].copy_from_slice(&packet.timestamp.to_le_bytes());
+    buf[12..16].copy_from_slice(&packet.size_total.to_le_bytes());
+    buf[16..20].copy_from_slice(&packet.offset.to_le_bytes());
+    buf[20..24].copy_from_slice(&packet.data_size.to_le_bytes());
+    buf
+}
+
 pub fn build_subpacket_trophy_pass(sync: u16, slot: u8) -> Vec<u8> {
     build_subpacket_trophy(ffxi_proto::map::c2s::TROPHY_ABSENCE, sync, slot)
 }
@@ -1982,6 +2015,35 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// c2s 0x04B Fish Ranking request: 24 bytes, 6-word fragment header,
+    /// command, zero result, selector, argument and four little-endian words.
+    #[test]
+    fn fish_ranking_request_matches_the_observed_bytes() {
+        let packet = super::build_subpacket_fish_ranking_request(
+            0x011c,
+            super::FishRankingPacket {
+                command: 1,
+                selector: 2,
+                argument: 4,
+                timestamp: 0x0102_0304,
+                size_total: 72,
+                offset: 36,
+                data_size: 180,
+            },
+        );
+        let mut want = vec![0u8; 24];
+        want[..4].copy_from_slice(&[0x4b, 0x0c, 0x1c, 0x01]);
+        want[4] = 1;
+        want[5] = 0;
+        want[6] = 2;
+        want[7] = 4;
+        want[8..12].copy_from_slice(&0x0102_0304i32.to_le_bytes());
+        want[12..16].copy_from_slice(&72i32.to_le_bytes());
+        want[16..20].copy_from_slice(&36i32.to_le_bytes());
+        want[20..24].copy_from_slice(&180i32.to_le_bytes());
+        assert_eq!(packet, want);
+    }
 
     /// The Gardening requests of the reference run with the pot in Mog Safe
     /// slot 1 and Herb Seeds in slot 2

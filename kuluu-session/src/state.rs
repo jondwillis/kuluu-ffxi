@@ -636,6 +636,9 @@ pub struct SessionState {
     pub dialog: Option<DialogState>,
 
     #[serde(default)]
+    pub fish_ranking: Option<kuluu_snapshot::FishRankingView>,
+
+    #[serde(default)]
     pub shop: Option<ShopState>,
 
     #[serde(default)]
@@ -2393,6 +2396,7 @@ impl SessionState {
     fn clear_zone_scoped_interactions(&mut self) -> bool {
         let trade = &self.player_trade;
         let changed = self.dialog.is_some()
+            || self.fish_ranking.is_some()
             || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
@@ -2408,6 +2412,7 @@ impl SessionState {
             | changed;
         self.event_actor_flags.clear();
         self.dialog = None;
+        self.fish_ranking = None;
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
         self.shop = None;
@@ -2703,6 +2708,7 @@ impl SessionState {
             | AgentEvent::EventActorScale { .. }
             | AgentEvent::CutsceneEnded
             | AgentEvent::EventDialog { .. }
+            | AgentEvent::FishRankingView { .. }
             | AgentEvent::EventCancelPolicyChanged { .. }
             | AgentEvent::DialogDismissed
             | AgentEvent::EventStatusReleased
@@ -2992,6 +2998,11 @@ pub enum AgentEvent {
 
     EventDialog {
         dialog: DialogState,
+    },
+
+    /// The Fish Ranking list window opened with its rows, or closed with `None`.
+    FishRankingView {
+        view: Option<kuluu_snapshot::FishRankingView>,
     },
 
     /// The running event's displayed frame is down again without the session

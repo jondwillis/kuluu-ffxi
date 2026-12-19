@@ -496,6 +496,12 @@ impl DialogRunner {
         self.vm.apply_world_pass_reply(reply);
     }
 
+    /// s2c 0x04D's Fish Ranking reply into the descriptor and row buffer;
+    /// releases the 0xB3 poll on the next step.
+    pub fn apply_ranking_reply(&mut self, reply: &crate::vm::RankingReply) {
+        self.vm.apply_ranking_reply(reply);
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table; lands
     /// before the next step even while a tag is held, like
     /// [`Self::apply_pending_num`].
