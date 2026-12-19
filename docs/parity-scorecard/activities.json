@@ -56,10 +56,9 @@
   {
    "family": "activities",
    "scenario": "Chocobo Racing: Michaela event 405 engraving text with zero item parameters (synthetic provider)",
-   "status": "different",
-   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-09-405b.png vs nat-04-end405.png",
-   "reason": "Text and default 'No, thank you' match, but the reference leaves the item-name slots empty where Kuluu prints '.'.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/event-item-help-live-check-implement-2660-w10-20261218.json; Kuluu implement-2660-w10 at main 70847b149 (target/debug/kuluu sha256 eee63eea8201), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/synthetic-provider-wf/ref-09-405b.png",
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479, fixture michaela-talk-404-405, second Talk: 'all of your  details are inscribed onto your .' with empty item slots, warning lines, and 'Continue with the engraving?' with the cursor on No, thank you., as ref-09-405b.",
    "identity": "november",
    "bead": "kuluu-next-yxn4.56"
   },
