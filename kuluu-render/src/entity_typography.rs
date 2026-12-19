@@ -1,3 +1,6 @@
+use std::sync::Arc;
+
+use ab_glyph::FontArc;
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource, TextLayoutInfo};
 
@@ -22,6 +25,17 @@ pub enum EntityNameFace {
 #[derive(Resource, Default)]
 pub struct EntityNameFont(pub Handle<Font>);
 
+#[derive(Resource)]
+pub struct BillboardFont(pub Arc<FontArc>);
+
+impl FromWorld for BillboardFont {
+    fn from_world(_: &mut World) -> Self {
+        let font = FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO)
+            .expect("bundled DejaVuSansMono.ttf must parse as a valid TTF for ab_glyph");
+        Self(Arc::new(font))
+    }
+}
+
 #[derive(Default)]
 pub struct EntityTypographyPlugin {
     pub face: EntityNameFace,
@@ -35,24 +49,22 @@ impl Plugin for EntityTypographyPlugin {
         };
         let billboard = ab_glyph::FontArc::try_from_slice(bytes)
             .expect("bundled entity-name font must parse for billboard rasterization");
-        app.insert_resource(crate::nameplate_billboard::BillboardFont(
-            std::sync::Arc::new(billboard),
-        ))
-        .init_resource::<EntityNameFont>()
-        .add_systems(
-            Startup,
-            move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<EntityNameFont>| {
-                face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
-            },
-        )
-        .add_systems(
-            Update,
-            apply_entity_font.after(crate::ui_font::apply_ui_font),
-        )
-        .add_systems(
-            PostUpdate,
-            indent_continuation_lines.after(bevy::ui::widget::text_system),
-        );
+        app.insert_resource(BillboardFont(std::sync::Arc::new(billboard)))
+            .init_resource::<EntityNameFont>()
+            .add_systems(
+                Startup,
+                move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<EntityNameFont>| {
+                    face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
+                },
+            )
+            .add_systems(
+                Update,
+                apply_entity_font.after(crate::ui_font::apply_ui_font),
+            )
+            .add_systems(
+                PostUpdate,
+                indent_continuation_lines.after(bevy::ui::widget::text_system),
+            );
     }
 }
 
@@ -196,21 +208,18 @@ mod tests {
             for fallback_first in [false, true] {
                 let mut app = App::new();
                 if fallback_first {
-                    app.init_resource::<crate::nameplate_billboard::BillboardFont>();
+                    app.init_resource::<BillboardFont>();
                 }
                 if let Some(face) = face {
                     app.add_plugins(EntityTypographyPlugin { face });
                 }
-                app.init_resource::<crate::nameplate_billboard::BillboardFont>();
+                app.init_resource::<BillboardFont>();
                 let expected = FontArc::try_from_slice(match face {
                     Some(EntityNameFace::Oblique) => OBLIQUE_FONT,
                     _ => crate::ui_font::DEJAVU_SANS_MONO,
                 })
                 .unwrap();
-                let actual = &app
-                    .world()
-                    .resource::<crate::nameplate_billboard::BillboardFont>()
-                    .0;
+                let actual = &app.world().resource::<BillboardFont>().0;
                 let bounds = |font: &FontArc| {
                     font.outline_glyph(font.glyph_id('W').with_scale(80.0))
                         .unwrap()

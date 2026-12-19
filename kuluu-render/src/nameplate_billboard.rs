@@ -12,6 +12,7 @@ use kuluu_snapshot::EntityKind;
 
 use crate::camera::{nameplate_anchor, CameraMode, OperatorCamera};
 use crate::components::{InGameEntity, Nameplate, WorldEntity};
+pub use crate::entity_typography::BillboardFont;
 use crate::scene::{NameplateLocator, Target};
 // Retail advances the targeted-nameplate pulse once per rendered frame.
 use crate::nameplate_icons::REFERENCE_LETTER;
@@ -137,17 +138,6 @@ const ON_SCREEN_MARGIN_YALMS: f32 = 5.0;
 /// this throttle, so a plate that turns on-screen is rechecked that same
 /// frame.
 const OFFSCREEN_RASTER_CHECK_INTERVAL_FRAMES: u32 = RETAIL_FPS as u32 / 2;
-
-#[derive(Resource)]
-pub struct BillboardFont(pub Arc<FontArc>);
-
-impl FromWorld for BillboardFont {
-    fn from_world(_: &mut World) -> Self {
-        let font = FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO)
-            .expect("bundled DejaVuSansMono.ttf must parse as a valid TTF for ab_glyph");
-        Self(Arc::new(font))
-    }
-}
 
 /// The owned baseline face, independent of enhanced and comparison typography.
 /// Insert an explicit face before the baseline provider to replace its default.

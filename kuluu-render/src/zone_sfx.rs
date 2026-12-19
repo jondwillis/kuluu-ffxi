@@ -22,7 +22,7 @@ use crate::scheduler_runtime::ActionAssets;
 use crate::scheduler_runtime::RETAIL_FPS;
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::weather_particles::WEAT_DIR;
-use crate::zone_clouds::find_weat_type;
+use ffxi_dat::weather::find_weat_type;
 
 /// A DAT-placed sound emitter.
 ///

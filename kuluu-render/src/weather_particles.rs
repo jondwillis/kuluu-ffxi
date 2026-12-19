@@ -19,7 +19,8 @@ use crate::scene::mzb_to_bevy;
 use crate::scheduler_runtime::{parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
-use crate::zone_clouds::{find_weat_type, CLOUD_CANOPY_GENERATOR_NAMES};
+use crate::zone_clouds::CLOUD_CANOPY_GENERATOR_NAMES;
+use ffxi_dat::weather::find_weat_type;
 
 // The directory holding a zone's per-weather environment subtrees.
 pub const WEAT_DIR: WeatherTypeId = *b"weat";
