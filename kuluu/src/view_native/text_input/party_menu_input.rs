@@ -139,7 +139,7 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
     match kind {
         MenuKind::Party(role) => {
             let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-            match role.rows().iter().find(|row| row.label == label) {
+            match role.row(cursor) {
                 Some(row) if !row.enabled => {}
                 Some(row) if row_needs_target(row, has_target) => {}
                 Some(row) if row.intent != PartyIntent::Unobserved => {
@@ -321,5 +321,30 @@ mod tests {
             stack.current().unwrap().kind,
             MenuKind::Party(PartyRole::Member)
         );
+    }
+
+    /// With both flags raised both solo rows read "Play Solo"; Enter still
+    /// records the intent of the row under the cursor.
+    #[test]
+    fn solo_rows_dispatch_by_index_when_both_read_play_solo() {
+        let mut scene = SceneState::default();
+        let mut dynamic = DynamicMenu::default();
+        dynamic.set_party_flags(true, true);
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        for (row, intent) in [(0, PartyIntent::SeekParty), (4, PartyIntent::AutoGroup)] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Party(PartyRole::Solo));
+            stack.current_mut().unwrap().cursor = row;
+            assert!(party_menu_key(
+                &Key::Enter,
+                &bindings,
+                &mut stack,
+                &dynamic,
+                &mut scene,
+                false,
+            ));
+            assert_eq!(stack.party_request, Some(intent), "row {row}");
+        }
+        assert!(scene.local_toasts.is_empty(), "no chat line");
     }
 }

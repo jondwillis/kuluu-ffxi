@@ -309,11 +309,10 @@
   {
    "family": "npc",
    "scenario": "Treasure coffer without a key: locked line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.9",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the locked line with the Garlaige coffer key name; Kuluu Enter on the targeted coffer prints nothing.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png (stored reference half, pin 4cb22de1, game 30261102_0, baseline); fresh Kuluu 2026-12-18 implement-2660-w21 build sha256 b2b60cf91705f36198145f3863c541ad5f67127abbe9dfb532c6269a3e8ee821 (main e779c8d2b), baseline profile, game 30261102_0, Surveynat charid 10 on xi-trial at respawned coffer 17596814 (-20.193 5.144 85.064); build/implement-2660-w21/cf_locked.png and build/implement-2660-w21/client.log (c2s 0x01A at 04:38:33Z, s2c 0x02A at 04:38:35Z)",
+   "reason": "Both print 'This chest is locked. It can be opened with a Garlaige coffer key.' with the key name in item colour and the article in text colour. Kuluu sends c2s 0x01A Talk to 17596814 index 398 and prints the s2c 0x02A zone dialog line. The stored reference half covers the scenario; the coffer had respawned to a new spot since w5, so the background differs.",
    "identity": "november"
   },
   {
@@ -2405,11 +2404,10 @@
   {
    "family": "npc",
    "scenario": "Event text: highlighted keyword runs ('new', 'original') draw in the reference highlight colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.84",
-   "evidence": "docs/9mxi-lock-bundle-paired-observations-w44-20261202.json case keturah-keyword-colour; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 3892f7ad (repo 299f90a2) minimal-ui, Minimum graphics, 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); chars Surveyfivr (reference) and Surveyfivn (Kuluu), survey-f8a8-w44, 2026-12-02; frames under artifacts/survey-f8a8-w44/ ref/kt1f-r; kuluu/kt1f-k",
-   "reason_class": "needs-fix",
-   "reason": "In Keturah's line 'the all new, completely original Chocobo Hot and Cold Game' the reference draws 'new' and 'original' in magenta. Kuluu draws the whole line in the base colour. Same missing text-colour run handling as the item-name highlight in yxn4.84.",
+   "evidence": "docs/event-keyword-colour-mog-garden-live-check-implement-2660-w17-20261218.json; Kuluu implement-2660-w17 at commit 51aef7176 merged with main 75c5586c4 as 20e35d1a9 (target/debug/kuluu sha256 566de5291044, snapshot protocol 149), baseline menu profile, local slot 0 MacBookPro; recorded reference pin 4cb22de1 baseline, game 30261102_0; reference frame /Volumes/Kuluu/src/kuluu/artifacts/survey-f8a8-w44/ref/kt1f-r.png",
+   "reason": "Baseline Kuluu check 2026-12-18 after the speech colour-run fix: the Keturah line draws 'new' and 'original' in magenta and the rest in the base colour, as kt1f-r.",
    "identity": "november"
   },
   {
@@ -2475,9 +2473,9 @@
    "scenario": "Moozo-Koozo title announce 0x027: message 8990 speaker prefix and 8994 title token (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-mdpy",
-   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario title announce 0x027 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6)",
+   "evidence": "docs/lock-bundle-mixed-paired-observations-20261203.json scenario title announce 0x027 (survey-4ce9-w1, lock server xi-survey, pin 4cb22de, game 30261102_0, baseline profile, Kuluu target/debug/kuluu sha256 0570b6e6); docs/chat-mode-142-live-check-implement-2660-w18-20261218.json",
    "identity": "november",
-   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !inject synthetic/title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin: the chat frame renders 'Moozo-Koozo : This starving artist, your gil feeds / Now tell me of your mighty deeds!♪' and 'Moozo-Koozo : Bean Cuisine Salter, a hero of our time! / The name of Bardprobe throughout the world will chime♪' (title token resolved); the hidden variant renders the same text with no prefix. Kuluu logs the visible lines on Say (mode 9) rather than reference mode 142; colour and layout match."
+   "reason": "Kuluu cc81edcef+4b1e0a5f8 check implement-2660-w2 2026-12-18, local slot 0 (xi-local), baseline profile, char Surveythrn: zone 230, !inject synthetic/title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin: the chat frame renders 'Moozo-Koozo : This starving artist, your gil feeds / Now tell me of your mighty deeds!♪' and 'Moozo-Koozo : Bean Cuisine Salter, a hero of our time! / The name of Bardprobe throughout the world will chime♪' (title token resolved); the hidden variant renders the same text with no prefix. Kuluu logs the visible lines on Say (mode 9) rather than reference mode 142; colour and layout match. Re-check implement-2660-w18 2026-12-18 (branch implement-2660-w18 e8ed5dba4, local slot 0, baseline profile, char Surveythrn): !inject title-announce-0x027-8990.bin, -8994.bin and -8994-hidden.bin log mode 142 with the speaker prefix in the text ('Moozo-Koozo : ...'); the hidden variant keeps mode 142 with no prefix; the rendered line, colour and layout are unchanged."
   },
   {
    "family": "npc",

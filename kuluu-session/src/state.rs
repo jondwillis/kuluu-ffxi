@@ -256,6 +256,9 @@ pub enum ChatSpanKind {
     Text,
     Item,
     KeyItem,
+    /// A keyword run an event string set with `{SetColor:5}`, drawn in the
+    /// reference highlight colour.
+    Highlight,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -960,6 +963,11 @@ pub struct SessionState {
     #[serde(default)]
     pub chat_filter_words: Option<[u32; 2]>,
 
+    /// The character's config word from the last s2c 0x0B4 or login
+    /// ConfData. The solo Party rows and the own seek marker read it.
+    #[serde(default)]
+    pub config_word: Option<u32>,
+
     /// s2c 0x0CA answer to the same /check: the target's bazaar message. The
     /// packet carries no target id, only `sName`, so it is kept beside
     /// `check_result` rather than merged into it.
@@ -1519,6 +1527,11 @@ pub struct DialogState {
     /// row has a coloured run; otherwise one entry per choice.
     #[serde(default)]
     pub choice_colors: Vec<Vec<kuluu_snapshot::ChoiceColorRun>>,
+    /// The prompt runs drawn in a text colour other than the default, as
+    /// `{SetColor:n}` set them in the event string. Empty when the prompt
+    /// carries no coloured run.
+    #[serde(default)]
+    pub prompt_colors: Vec<kuluu_snapshot::ChoiceColorRun>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
@@ -2584,7 +2597,8 @@ impl SessionState {
             | AgentEvent::BlacklistAnswered { .. }
             | AgentEvent::DeathMenuUpdated { .. }
             | AgentEvent::ObjectiveUtilityReceived { .. }
-            | AgentEvent::ChatFilterWordsReceived { .. } => self.apply_client_event(event),
+            | AgentEvent::ChatFilterWordsReceived { .. }
+            | AgentEvent::ConfigWordReceived { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::EntityPetSet { .. }
@@ -3665,6 +3679,11 @@ pub enum AgentEvent {
 
     ChatFilterWordsReceived {
         words: [u32; 2],
+    },
+
+    /// The character's config word from login ConfData or s2c 0x0B4.
+    ConfigWordReceived {
+        word: u32,
     },
 
     /// s2c 0x0C9 EQUIP_INSPECT GENERAL (OptionFlag 0x01): the checked PC's jobs
@@ -4822,10 +4841,14 @@ impl AgentCommand {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConfigFlag {
+    /// Raised while the player seeks a party (the solo Seek Party row).
+    Seek,
     Away,
     Anonymous,
     /// Raised while `/autotarget` is off.
     NoAutoTarget,
+    /// Raised while the player accepts automatic party formation (Autogroup).
+    AutoParty,
     Mentor,
     /// Raised while `/displayhead` hides the headgear.
     HideHeadgear,
@@ -4834,9 +4857,11 @@ pub enum ConfigFlag {
 impl ConfigFlag {
     pub fn bits(self) -> u32 {
         match self {
+            ConfigFlag::Seek => 0x0000_0001,
             ConfigFlag::Away => 0x0000_0002,
             ConfigFlag::Anonymous => 0x0000_0004,
             ConfigFlag::NoAutoTarget => 0x0000_4000,
+            ConfigFlag::AutoParty => 0x0000_8000,
             ConfigFlag::Mentor => 0x0200_0000,
             ConfigFlag::HideHeadgear => 0x0800_0000,
         }

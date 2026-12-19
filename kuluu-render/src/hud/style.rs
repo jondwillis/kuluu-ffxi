@@ -530,6 +530,10 @@ pub mod theme {
         blue: 203.0 / 255.0,
         alpha: 1.0,
     });
+    /// Highlight magenta of `{SetColor:5}` runs: the reference draws the
+    /// Ancestry Moogle "Selected" marker and Keturah's "new" and "original"
+    /// keywords at about RGB 255,79,255.
+    pub const TEXT_HIGHLIGHT: Color = Color::srgb_u8(255, 79, 255);
     pub const COIN_HIGHLIGHT: Color = Color::Srgba(css::KHAKI);
     pub const COIN_FACE: Color = Color::Srgba(css::GOLD);
     pub const COIN_EDGE: Color = Color::Srgba(css::DARK_GOLDENROD);

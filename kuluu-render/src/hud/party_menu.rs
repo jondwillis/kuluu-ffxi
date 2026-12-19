@@ -13,20 +13,53 @@ use kuluu_snapshot::SceneSnapshot;
 
 use crate::input_mode::{InputMode, MenuKind};
 
+/// The config word bits the solo Party rows read: seek party (raised by
+/// Seek Party) and autogroup (raised by Autogroup).
+const SEEK_FLAG: u32 = 0x0000_0001;
+const AUTO_PARTY_FLAG: u32 = 0x0000_8000;
+
 /// Keeps an open Party submenu consistent with the party table.
 pub struct PartyMenuPlugin;
 
 impl Plugin for PartyMenuPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<PartyMenuMemory>().add_systems(
-            Update,
-            (
-                close_party_menu_on_role_change,
-                remember_party_row
-                    .in_set(crate::hud::command_menu::CommandMenuMemorySet)
-                    .after(close_party_menu_on_role_change),
-            ),
-        );
+        app.init_resource::<PartyMenuMemory>()
+            .init_resource::<super::menu::DynamicMenu>()
+            .add_systems(
+                Update,
+                (
+                    project_party_config_flags
+                        .in_set(crate::hud::command_menu::CommandMenuContextSet)
+                        .before(super::menu::update_main_menu)
+                        .before(super::menu::refresh_dynamic_menu_rows)
+                        .before(super::menu_help_bar::MenuHelpContentSet)
+                        .before(crate::hud::command_menu::CommandMenuMemorySet),
+                    close_party_menu_on_role_change,
+                    remember_party_row
+                        .in_set(crate::hud::command_menu::CommandMenuMemorySet)
+                        .after(close_party_menu_on_role_change),
+                ),
+            );
+    }
+}
+
+/// Copies the seek and autogroup bits of the server's config word into the
+/// menu model. The rows read them to choose between "Seek Party" and
+/// "Play Solo" and between "Autogroup" and "Play Solo".
+fn project_party_config_flags(
+    scene: Option<Res<crate::SceneState>>,
+    mut dynamic: ResMut<super::menu::DynamicMenu>,
+) {
+    let word = scene
+        .and_then(|scene| scene.snapshot.config_word)
+        .unwrap_or(0);
+    let seek = word & SEEK_FLAG != 0;
+    let auto_party = word & AUTO_PARTY_FLAG != 0;
+    if dynamic.party_seek != seek {
+        dynamic.party_seek = seek;
+    }
+    if dynamic.party_auto_party != auto_party {
+        dynamic.party_auto_party = auto_party;
     }
 }
 
@@ -203,6 +236,25 @@ impl PartyRole {
     pub fn row(self, index: usize) -> Option<&'static PartyRow> {
         self.rows().get(index)
     }
+
+    /// The label a row draws with the server's seek and autogroup bits. On a
+    /// solo player the Seek Party row reads "Play Solo" while seek is raised,
+    /// and the Autogroup row reads "Play Solo" while autogroup is raised.
+    pub fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str {
+        match self {
+            Self::Solo => solo_label(index, seek, auto_party),
+            _ => self.labels().get(index).copied().unwrap_or(""),
+        }
+    }
+}
+
+/// The label of a solo Party row under the server's config word.
+pub fn solo_label(index: usize, seek: bool, auto_party: bool) -> &'static str {
+    match index {
+        SOLO_SEEK_ROW if seek => PLAY_SOLO_LABEL,
+        SOLO_AUTOGROUP_ROW if auto_party => PLAY_SOLO_LABEL,
+        _ => SOLO_ROWS.get(index).map_or("", |row| row.label),
+    }
 }
 
 /// What Enter does on a Party row.
@@ -231,6 +283,10 @@ pub enum PartyIntent {
     AllianceDissolve,
     /// Ask for the party id and open the Member List window.
     MemberList,
+    /// Raise or lower the seek-party flag (solo Seek Party row).
+    SeekParty,
+    /// Raise or lower the autogroup flag (solo Autogroup row).
+    AutoGroup,
 }
 
 /// What the member picked on the party list receives.
@@ -339,15 +395,27 @@ const REMOVE_MEMBER_HELP: &str = "Remove member from party.";
 const REARRANGE: PartyRow = row("Rearrange", "Rearrange the party list.");
 const FOCUS: PartyRow = row("Focus", "Focus-target a party member.");
 
+/// The solo Seek Party row.
+const SOLO_SEEK_ROW: usize = 0;
+/// The solo Autogroup row.
+const SOLO_AUTOGROUP_ROW: usize = 4;
+const PLAY_SOLO_LABEL: &str = "Play Solo";
+
 const SOLO_ROWS: &[PartyRow] = &[
-    row("Seek Party", "Toggle party flag."),
+    PartyRow {
+        intent: PartyIntent::SeekParty,
+        ..row("Seek Party", "Toggle party flag.")
+    },
     FIND_MEMBER,
     REQUEST,
     VIEW_REQUEST,
-    row(
-        "Autogroup",
-        "Make yourself available for automatic party formation.",
-    ),
+    PartyRow {
+        intent: PartyIntent::AutoGroup,
+        ..row(
+            "Autogroup",
+            "Make yourself available for automatic party formation.",
+        )
+    },
     row("Languages", "Set party language."),
     row(
         "Alarm Type",
@@ -793,5 +861,61 @@ mod tests {
         let other = PartyRole::Leader.row(9).unwrap();
         assert!(!row_needs_target(other, false));
         assert_eq!(ALLIANCE_LABELS, ["Form", "Dissolve"]);
+    }
+
+    #[test]
+    fn solo_seek_and_autogroup_labels_follow_the_config_word() {
+        let role = PartyRole::Solo;
+        assert_eq!(role.label(0, false, false), "Seek Party");
+        assert_eq!(role.label(4, false, false), "Autogroup");
+        assert_eq!(role.label(0, true, false), "Play Solo");
+        assert_eq!(role.label(4, true, false), "Autogroup");
+        assert_eq!(role.label(0, false, true), "Seek Party");
+        assert_eq!(role.label(4, false, true), "Play Solo");
+        assert_eq!(role.label(0, true, true), "Play Solo");
+        assert_eq!(role.label(4, true, true), "Play Solo");
+        assert_eq!(role.label(1, true, true), "Find Member");
+        assert_eq!(role.label(6, true, true), "Alarm Type");
+        assert_eq!(role.row(0).unwrap().intent, PartyIntent::SeekParty);
+        assert_eq!(role.row(4).unwrap().intent, PartyIntent::AutoGroup);
+    }
+
+    #[test]
+    fn the_menu_reads_dynamic_party_labels() {
+        use crate::hud::menu::{entries_for, entry_label, DynamicMenu};
+        let kind = MenuKind::Party(PartyRole::Solo);
+        let mut dynamic = DynamicMenu::default();
+        assert_eq!(entry_label(kind, 0, &dynamic), "Seek Party");
+        assert_eq!(entry_label(kind, 4, &dynamic), "Autogroup");
+        dynamic.party_seek = true;
+        dynamic.party_auto_party = true;
+        assert_eq!(entry_label(kind, 0, &dynamic), "Play Solo");
+        assert_eq!(entry_label(kind, 4, &dynamic), "Play Solo");
+        assert_eq!(entry_label(kind, 1, &dynamic), "Find Member");
+        let labels = entries_for(kind, false, &dynamic);
+        assert_eq!(labels[0], "Play Solo");
+        assert_eq!(labels[4], "Play Solo");
+    }
+
+    #[test]
+    fn the_config_word_projects_the_party_flags() {
+        let mut app = App::new();
+        app.add_plugins(PartyMenuPlugin);
+        let mut scene = crate::SceneState::default();
+        scene.snapshot.config_word = Some(0x0800_0001);
+        app.insert_resource(scene);
+        app.update();
+        let dynamic = app.world().resource::<super::super::menu::DynamicMenu>();
+        assert!(dynamic.party_seek);
+        assert!(!dynamic.party_auto_party);
+
+        app.world_mut()
+            .resource_mut::<crate::SceneState>()
+            .snapshot
+            .config_word = Some(0x0000_8000);
+        app.update();
+        let dynamic = app.world().resource::<super::super::menu::DynamicMenu>();
+        assert!(!dynamic.party_seek);
+        assert!(dynamic.party_auto_party);
     }
 }

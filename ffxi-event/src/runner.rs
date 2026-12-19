@@ -793,7 +793,7 @@ fn slot_text(slot: &[u8; 16]) -> String {
 }
 
 fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String {
-    clean_display(
+    clean_display_marked(
         &strings.text(message_id as usize).unwrap_or_default(),
         params,
     )
@@ -888,9 +888,10 @@ pub struct ColorRun {
     pub code: u8,
 }
 
-/// [`clean_display`] for a menu option, keeping each `{SetColor:n}` as a
-/// private-use colour mark. [`split_color_runs`] turns the marks into runs.
-/// The marks survive the name and number substitutions that follow.
+/// [`clean_display`] for speech and menu option text, keeping each
+/// `{SetColor:n}` as a private-use colour mark. [`split_color_runs`] turns
+/// the marks into runs. The marks survive the name and number substitutions
+/// that follow.
 fn clean_display_marked(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
     let marked = mark_set_color(&stripped);
@@ -1610,6 +1611,26 @@ mod tests {
         );
         assert_eq!(clean_display(option, &params), text);
         assert_eq!(split_color_runs("plain"), ("plain".to_string(), Vec::new()));
+    }
+
+    #[test]
+    fn message_text_keeps_its_colour_runs() {
+        // Keturah's Chocobo Hot and Cold line in zone 234: `\x1e\x05` is
+        // {SetColor:5}, `\x1e\x01` is {SetColor:1}.
+        let strings = strings_with(&[
+            b"the all \x1e\x05new\x1e\x01, completely \x1e\x05original\x1e\x01 game\x00",
+        ]);
+        let (text, runs) = split_color_runs(&message_text(&strings, 0, &[]));
+        assert_eq!(text, "the all new, completely original game");
+        let run = |word: &str| {
+            let start = text.find(word).unwrap();
+            ColorRun {
+                start,
+                end: start + word.len(),
+                code: 5,
+            }
+        };
+        assert_eq!(runs, [run("new"), run("original")]);
     }
 
     #[test]

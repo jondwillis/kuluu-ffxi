@@ -1112,15 +1112,18 @@ fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
     }
 }
 
-fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
-    let word = match opcode {
+fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
+    match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
         ffxi_proto::map::s2c::CONFIG_FLAGS => body
             .get(0..4)
             .map(|w| u32::from_le_bytes(w.try_into().unwrap())),
         _ => None,
-    };
-    if let Some(word) = word {
+    }
+}
+
+fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
+    if let Some(word) = config_word_of(opcode, body) {
         *config_flags = word;
     }
 }
@@ -1283,6 +1286,9 @@ fn handle_sub_packet(
     };
     if let Some(words) = config.and_then(decode::player_chat_filter_words) {
         let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived { words });
+    }
+    if let Some(word) = config_word_of(sub.opcode, sub.data) {
+        let _ = event_tx.send(AgentEvent::ConfigWordReceived { word });
     }
     if !handlers::dispatch(sub, ctx, autotranslate_names, chat_receipts) {
         tracing::trace!(
@@ -1902,10 +1908,10 @@ struct ZoneMessage {
     /// dialog string embeds this name itself.
     actor: Option<String>,
     nums: Vec<i32>,
+    /// The packet Type's chat-log mode from the shared TALKNUM table. Retail
+    /// uses it when the dialog entry carries no log mode of its own.
+    chat_mode: u8,
 }
-
-/// The log mode of a zone message packet whose dialog entry carries none.
-const ZONE_MESSAGE_DEFAULT_LOG_MODE: u8 = 142;
 
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the
 /// keepalive receive path and the zone-in flood replay so both honor the
@@ -1934,6 +1940,7 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: t.speaker_name(),
             nums: t.num.to_vec(),
+            chat_mode: t.chat_mode(),
         }),
         // 0x036 has no name field. A fishing line has the hide-name flag, and
         // its text names the angler.
@@ -1944,6 +1951,7 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: None,
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
@@ -1962,12 +1970,14 @@ fn emit_zone_message_chat(
             actor: t.actor_name(),
             // Retail addresses both parameter banks through one index space.
             nums: t.num1.iter().chain(t.num2.iter()).copied().collect(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
             speaker: (!t.hide_name()).then(|| t.actor_name()).flatten(),
             actor: t.actor_name(),
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         _ => return,
     };
@@ -2000,13 +2010,12 @@ fn emit_zone_message_chat(
                         let line =
                             dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
                         if let Some((_, log_mode)) = &line {
-                            // An 0x02A line whose entry names no mode logs as mode 142
-                            // in the reference (Moogle lease lines, shop greeting,
-                            // Signet receipt; artifacts/parity-survey-61fc g5, g8).
-                            let default_mode = (opcode == ffxi_proto::map::s2c::TALKNUMWORK)
-                                .then_some(ZONE_MESSAGE_DEFAULT_LOG_MODE);
+                            // A TALKNUM-family entry without a mode of its own takes
+                            // the packet Type's mode from the shared table: Type 0 is
+                            // 142 (Moogle lease lines, shop greeting, Signet receipt;
+                            // artifacts/parity-survey-61fc g5, g8).
                             zone_channel = ChatChannel::GameMessage {
-                                log_mode: log_mode.or(default_mode),
+                                log_mode: log_mode.or(Some(msg.chat_mode)),
                             };
                         }
                         (
@@ -2056,21 +2065,18 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at
 /// `message_index` with the packet's params substituted ({Num:N}, {KeyItem:N},
-/// {Item:N}). Degrades to a placeholder on the debug channel when no entry
-/// resolves. The player log hides that channel; the developer HUD shows it.
+/// {Item:N}). A named speaker prefixes the text with `Name : ` inside the
+/// packet's mode, as reference mode 142 lines print it. Degrades to a
+/// placeholder on the debug channel when no entry resolves. The player log
+/// hides that channel; the developer HUD shows it.
 fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
-    speakerless_channel: ChatChannel,
+    channel: ChatChannel,
     player: &crate::event_dialog::DialogPlayer,
     items: &crate::event_dialog::ItemWording,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
-    let channel = if speaker.is_some() {
-        ChatChannel::Say
-    } else {
-        speakerless_channel
-    };
     let Some(raw) = zone_text else {
         return ChatLine {
             spans: Vec::new(),
@@ -2108,7 +2114,7 @@ fn zone_message_chat_line(
         &msg.nums,
         items,
     );
-    let spans: Vec<crate::state::ChatSpan> =
+    let mut spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2120,11 +2126,23 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
-
-    ChatLine {
-        sender: speaker.unwrap_or_default(),
-        ..ChatLine::spanned(channel, spans)
+    if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
+        let prefix = format!("{name} : ");
+        match spans.first_mut() {
+            Some(first) if first.kind == crate::state::ChatSpanKind::Text => {
+                first.text.insert_str(0, &prefix);
+            }
+            _ => spans.insert(
+                0,
+                crate::state::ChatSpan {
+                    text: prefix,
+                    kind: crate::state::ChatSpanKind::Text,
+                },
+            ),
+        }
     }
+
+    ChatLine::spanned(channel, spans)
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
@@ -2204,6 +2222,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2265,6 +2284,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2315,6 +2335,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2794,11 +2815,7 @@ fn emit_event_speech_to_chat(
     let Some(text) = dialog.prompt.as_ref() else {
         return;
     };
-    let spans = if dialog.contains_item {
-        event_speech_item_spans(text, &dialog.nums, items)
-    } else {
-        Vec::new()
-    };
+    let spans = event_speech_spans(text, &dialog.nums, items, &dialog.prompt_colors);
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
@@ -2813,17 +2830,62 @@ fn emit_event_speech_to_chat(
     });
 }
 
+/// Split event speech around every coloured run it carries: an item or key
+/// item it names, and each keyword the event string marked with
+/// `{SetColor:5}`. The frame's text is already substituted, so each item
+/// name is found again by its wording: the install's log name, else the
+/// built-in display name. Item names keep their colour over a highlight.
+fn event_speech_spans(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+    colors: &[kuluu_snapshot::ChoiceColorRun],
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::ChatSpanKind;
+    let mut found = event_speech_item_ranges(text, nums, items);
+    for run in colors {
+        let kind = match run.code {
+            5 => ChatSpanKind::Highlight,
+            _ => continue,
+        };
+        let (start, end) = (run.start as usize, run.end as usize);
+        if start >= end
+            || end > text.len()
+            || !text.is_char_boundary(start)
+            || !text.is_char_boundary(end)
+        {
+            continue;
+        }
+        if found
+            .iter()
+            .any(|&(item_start, item_end, _)| start < item_end && item_start < end)
+        {
+            continue;
+        }
+        found.push((start, end, kind));
+    }
+    speech_spans(text, found)
+}
+
 /// Split event speech around every item or key item it names, so the log
 /// colours each name as the reference does
-/// (docs/event-mines-opening-live-observations.json). The frame's text is
-/// already substituted, so each name is found again by its wording: the
-/// install's log name, else the built-in display name.
+/// (docs/event-mines-opening-live-observations.json).
+#[cfg(test)]
 fn event_speech_item_spans(
     text: &str,
     nums: &[i32],
     items: &crate::event_dialog::ItemWording,
 ) -> Vec<crate::state::ChatSpan> {
-    use crate::state::{ChatSpan, ChatSpanKind};
+    speech_spans(text, event_speech_item_ranges(text, nums, items))
+}
+
+/// Byte ranges of the item and key-item names in event speech.
+fn event_speech_item_ranges(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+) -> Vec<(usize, usize, crate::state::ChatSpanKind)> {
+    use crate::state::ChatSpanKind;
     let folded = text.to_ascii_lowercase();
     let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
     // Id 0 names no item. Without this filter, a zero parameter matched the
@@ -2848,7 +2910,7 @@ fn event_speech_item_spans(
             let at = folded.match_indices(&lower).map(|(at, _)| at).find(|&at| {
                 !found
                     .iter()
-                    .any(|&(start, len, _)| at < start + len && start < at + lower.len())
+                    .any(|&(start, end, _)| at < end && start < at + lower.len())
             })?;
             // A plural suffix belongs to the same word ("voucher" + "s").
             let mut end = at + lower.len();
@@ -2858,17 +2920,26 @@ fn event_speech_item_spans(
                 }
                 end += ch.len_utf8();
             }
-            Some((at, end - at, kind))
+            Some((at, end, kind))
         });
         found.extend(hit);
     }
+    found
+}
+
+/// Turn sorted, non-overlapping byte ranges into spans that cover `text`.
+fn speech_spans(
+    text: &str,
+    mut found: Vec<(usize, usize, crate::state::ChatSpanKind)>,
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
     if found.is_empty() {
         return Vec::new();
     }
     found.sort_by_key(|&(at, _, _)| at);
     let mut spans = Vec::new();
     let mut cursor = 0;
-    for (at, len, kind) in found {
+    for (at, end, kind) in found {
         if at > cursor {
             spans.push(ChatSpan {
                 text: text[cursor..at].to_string(),
@@ -2876,10 +2947,10 @@ fn event_speech_item_spans(
             });
         }
         spans.push(ChatSpan {
-            text: text[at..at + len].to_string(),
+            text: text[at..end].to_string(),
             kind,
         });
-        cursor = at + len;
+        cursor = end;
     }
     if cursor < text.len() {
         spans.push(ChatSpan {

@@ -198,6 +198,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         emote_chairs: s.emote_chairs,
 
         chat_filter_words: s.chat_filter_words,
+        config_word: s.config_word,
         check: s.check_result.as_ref().map(check_to_wire),
 
         check_message: s.check_message.as_ref().map(|m| wire::CheckMessage {
@@ -1060,6 +1061,13 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
         .visibility_list
         .as_ref()
         .is_some_and(|ids| ids.contains(&e.id));
+    // The server reports the own seek state only in the config word, not in
+    // a self entity update. Autogroup does not change the own nameplate.
+    if s.char_id == Some(e.id) {
+        if let Some(word) = s.config_word {
+            wire.char_flags.lfg = word & crate::state::ConfigFlag::Seek.bits() != 0;
+        }
+    }
     wire
 }
 
@@ -1192,6 +1200,7 @@ fn span_kind_to_wire(k: crate::state::ChatSpanKind) -> wire::ChatSpanKind {
         K::Text => wire::ChatSpanKind::Text,
         K::Item => wire::ChatSpanKind::Item,
         K::KeyItem => wire::ChatSpanKind::KeyItem,
+        K::Highlight => wire::ChatSpanKind::Highlight,
     }
 }
 
@@ -2737,5 +2746,62 @@ mod tests {
             );
             assert_eq!(snapshot.main_job, 1);
         }
+    }
+
+    #[test]
+    fn the_config_word_sets_the_own_seek_marker_only() {
+        const SELF: u32 = 0x1111;
+        const PEER: u32 = 0x2222;
+        let entity = |id: u32, act_index: u16| Entity {
+            id,
+            act_index,
+            kind: EntityKind::Pc,
+            name: Some("Tester".into()),
+            pos: Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            npc_state: None,
+            char_flags: None,
+            status: 0,
+            mount_id: None,
+            monstrosity: None,
+            job_master_display: None,
+        };
+        let mut s = SessionState::default();
+        s.apply_event(&AgentEvent::Connected {
+            account_id: 1,
+            char_id: SELF,
+            character: "Tester".into(),
+            zone_id: 100,
+        });
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: entity(SELF, 1),
+            pos_present: true,
+        });
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: entity(PEER, 2),
+            pos_present: true,
+        });
+        s.apply_event(&AgentEvent::ConfigWordReceived { word: 0x0800_8001 });
+        let snap = state_to_snapshot(&s);
+        let own = snap.entities.iter().find(|e| e.id == SELF).unwrap();
+        let peer = snap.entities.iter().find(|e| e.id == PEER).unwrap();
+        assert!(own.char_flags.lfg);
+        assert!(!own.char_flags.auto_party);
+        assert!(!peer.char_flags.lfg);
+
+        s.apply_event(&AgentEvent::ConfigWordReceived { word: 0x0000_8000 });
+        let snap = state_to_snapshot(&s);
+        let own = snap.entities.iter().find(|e| e.id == SELF).unwrap();
+        assert!(!own.char_flags.lfg, "autogroup alone does not show seek");
+        assert!(!own.char_flags.auto_party);
     }
 }

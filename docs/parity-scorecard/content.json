@@ -2095,12 +2095,11 @@
   {
    "family": "content",
    "scenario": "Geas Fete: 'A monster appears!' line speaker prefix and channel (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.18.4",
-   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json)",
+   "evidence": "docs/lock-bundle-9mxi-legH-paired-observations-20261204.json member Geas Fete Yes path; identities in that file ; docs/geas-fete-loss-survey-131d-w83-20261205.json member 'A monster appears!' line order (survey-131d-w83, build/survey-131d-w83/ev-mode.jsonl and ref_chat_mode.json); docs/chat-mode-142-live-check-implement-2660-w18-20261218.json",
    "identity": "november",
-   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both. Fifth sample (survey-131d-w83, two players at the ???): reference chat_log mode 142 in order '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade. Kuluu: tooth, time limit, then say-channel '???' 'A monster appears!' twice (0.8 s apart). Channel and the first line's position still differ.",
-   "reason_class": "needs-fix"
+   "reason": "Reference logs '??? : A monster appears!' as mode 142. Kuluu prints 'A monster appears!' on the say channel with no speaker, between mode 142 lines. Two samples agree (w56 and w11). Third sample (survey-131d-w43): Kuluu sender field is '???' on the say channel; reference is mode 142 with the prefix and prints one monster line before the tooth line. Fourth sample (survey-67d9-p51): Kuluu channel say with sender ???, reference mode 142; the speaker prefix now shows in both. Fifth sample (survey-131d-w83, two players at the ???): reference chat_log mode 142 in order '??? : A monster appears!', tooth line, time limit, '??? : A monster appears!', time up, fade. Kuluu: tooth, time limit, then say-channel '???' 'A monster appears!' twice (0.8 s apart). Channel and the first line's position still differ. Fixed implement-2660-w18 2026-12-18 (branch implement-2660-w18 e8ed5dba4, local slot 0, baseline profile, char Surveythrn, overlay geas-fete-qm-affi-register-9200-9708, zone 288 Yes path): Kuluu chat_log logs mode 142 '??? : A monster appears!' in event order after the time limit line; rendered white with the '??? : ' prefix, matching the recorded reference mode 142 line."
   },
   {
    "family": "content",

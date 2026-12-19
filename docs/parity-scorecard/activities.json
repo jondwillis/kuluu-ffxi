@@ -427,33 +427,30 @@
   },
   {
    "family": "activities",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.56",
-   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "evidence": "docs/event-keyword-colour-mog-garden-live-check-implement-2660-w17-20261218.json; Kuluu implement-2660-w17 at commit 51aef7176 merged with main 75c5586c4 as 20e35d1a9 (target/debug/kuluu sha256 566de5291044, snapshot protocol 149), baseline menu profile, local slot 0 MacBookPro; recorded reference observation docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json (pin 4cb22de1 baseline, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Mog Garden furrow refusal Trade presets (p0 0, synT 2 plant and synT 4 fertilize)",
-   "reason": "The reference leaves the item-name slot empty: 'Plant   in your garden?', 'Plant the ?', 'You have planted  .' and 'Fertilize the furrow with the ?', 'Use the ?', 'You have fertilized the furrow with  .'. Kuluu prints 'Plant a . in your garden?', 'Plant the .?', 'You have planted a ..', 'Fertilize the furrow with the .?', 'Use the .?', 'You have fertilized the furrow with a ..'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479: synT 2 reads 'Plant   in your garden?', 'Plant the ?' Yes./No., 'You have planted  .'; synT 4 reads 'Fertilize the furrow with the ?', 'Use the ?' Yes./No., 'You have fertilized the furrow with  .'. All match the recorded reference with the item placeholder empty."
   },
   {
    "family": "activities",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.56",
-   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "evidence": "docs/event-keyword-colour-mog-garden-live-check-implement-2660-w17-20261218.json; Kuluu implement-2660-w17 at commit 51aef7176 merged with main 75c5586c4 as 20e35d1a9 (target/debug/kuluu sha256 566de5291044, snapshot protocol 149), baseline menu profile, local slot 0 MacBookPro; recorded reference observation docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json (pin 4cb22de1 baseline, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Mog Garden arboreal grove refusal Trade (p0 0, synT 2)",
-   "reason": "Reference 'You cannot use that  on the grove.'; Kuluu 'You cannot use that . on the grove.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479: 'You cannot use that  on the grove.', as the recorded reference."
   },
   {
    "family": "activities",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.56",
-   "evidence": "docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json; artifacts/survey-a0a0-w43/ (git-ignored)",
+   "evidence": "docs/event-keyword-colour-mog-garden-live-check-implement-2660-w17-20261218.json; Kuluu implement-2660-w17 at commit 51aef7176 merged with main 75c5586c4 as 20e35d1a9 (target/debug/kuluu sha256 566de5291044, snapshot protocol 149), baseline menu profile, local slot 0 MacBookPro; recorded reference observation docs/lock-bundle-43ya-legF-paired-observations-survey-a0a0-w43-20261204.json (pin 4cb22de1 baseline, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
    "scenario": "Mog Garden mineral vein refusal Trade (p0 0, synT 2)",
-   "reason": "Reference 'You cannot pour   on a mineral vein.'; Kuluu 'You cannot pour a . on a mineral vein.'. (synthetic provider (not LSB-produced behaviour), private local lock copy (xi-local slot 2, MacBookPro), survey-a0a0-w43)"
+   "reason": "Baseline Kuluu check 2026-12-18 after fix 485154479: 'You cannot pour   on a mineral vein.', as the recorded reference."
   },
   {
    "family": "activities",

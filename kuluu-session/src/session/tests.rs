@@ -1007,6 +1007,41 @@ fn event_speech_colours_the_item_it_names() {
     .is_empty());
 }
 
+/// Keturah's keyword runs: each `{SetColor:5}` run becomes a Highlight span,
+/// and the spans still cover the plain text (kuluu-next-yxn4.84).
+#[test]
+fn event_speech_colours_keyword_runs() {
+    let text = "That's right, I'm talking about the all new, completely original \u{201c}Chocobo Hot and Cold Game\u{201d}!";
+    let run = |word: &str| {
+        let start = text.find(word).unwrap();
+        kuluu_snapshot::ChoiceColorRun {
+            start: start as u32,
+            end: (start + word.len()) as u32,
+            code: 5,
+        }
+    };
+    let spans = event_speech_spans(
+        text,
+        &[],
+        &crate::event_dialog::ItemWording::default(),
+        &[run("new"), run("original")],
+    );
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [
+            ("new", crate::state::ChatSpanKind::Highlight),
+            ("original", crate::state::ChatSpanKind::Highlight),
+        ]
+    );
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
+}
+
 /// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
 #[test]
 fn actor_request_carries_the_index_after_the_header() {
@@ -1858,6 +1893,7 @@ fn tnw(mes_num: u16, num: [i32; 4], name: &str) -> ZoneMessage {
         speaker: (!hidden && !name.is_empty()).then(|| name.to_string()),
         actor: (!name.is_empty()).then(|| name.to_string()),
         nums: num.to_vec(),
+        chat_mode: 0x8E,
     }
 }
 
@@ -1964,7 +2000,9 @@ fn a_speakerless_zone_line_keeps_the_channel_of_its_dialog_entry() {
         &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
-    assert_eq!(spoken.channel, ChatChannel::Say);
+    assert_eq!(spoken.channel, zone);
+    assert_eq!(spoken.sender, "");
+    assert_eq!(spoken.text, "Trion : Count 7.");
 }
 
 #[test]
@@ -1976,9 +2014,9 @@ fn talknumwork_shows_speaker_name_when_not_hidden() {
         &crate::event_dialog::DialogPlayer::named("Zeid"),
         &crate::event_dialog::ItemWording::default(),
     );
-    assert_eq!(line.sender, "Trion");
-    assert_eq!(line.channel, ChatChannel::Say);
-    assert_eq!(line.text, "Trion counts 7.");
+    assert_eq!(line.sender, "");
+    assert_eq!(line.channel, ChatChannel::System);
+    assert_eq!(line.text, "Trion : Trion counts 7.");
 }
 
 #[test]
@@ -2468,6 +2506,7 @@ fn talknumwork2_zone_text_resolves_the_title_and_string_slot() {
         speaker: Some("Moozo-Koozo".to_string()),
         actor: Some("Bardprobe".to_string()),
         nums: vec![0, 0, 0, 0, 0, 0, 0, 0],
+        chat_mode: 0x8E,
     };
     let line = zone_message_chat_line(
         &msg,
@@ -2475,15 +2514,86 @@ fn talknumwork2_zone_text_resolves_the_title_and_string_slot() {
             "{Title:0}, a hero of our time! The name of {ChocoboName:0} throughout the world will chime"
                 .to_string(),
         ),
-        ChatChannel::GameMessage { log_mode: None },
+        ChatChannel::GameMessage {
+            log_mode: Some(msg.chat_mode),
+        },
         &crate::event_dialog::DialogPlayer::named("Zeid"),
         &wording,
     );
-    assert_eq!(line.sender, "Moozo-Koozo");
-    assert_eq!(line.channel, ChatChannel::Say);
+    assert_eq!(line.sender, "");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(142)
+        }
+    );
     assert_eq!(
         line.text,
-        "N/A, a hero of our time! The name of Bardprobe throughout the world will chime"
+        "Moozo-Koozo : N/A, a hero of our time! The name of Bardprobe throughout the world will chime"
+    );
+}
+
+/// A speaker-bearing zone message logs in its packet mode (142 for Type 0)
+/// with the speaker prefix inside the text, as reference 0x027 message 8990
+/// and the Geas Fete showText line 7711 print it.
+#[test]
+fn speaker_zone_messages_log_mode_142_with_the_prefix_in_the_text() {
+    let cases = [
+        ("Moozo-Koozo", "This starving artist, your gil feeds"),
+        ("???", "A monster appears!"),
+    ];
+    for (name, text) in cases {
+        let msg = ZoneMessage {
+            message_index: 0,
+            speaker: Some(name.to_string()),
+            actor: None,
+            nums: Vec::new(),
+            chat_mode: 0x8E,
+        };
+        let line = zone_message_chat_line(
+            &msg,
+            Some(text.to_string()),
+            ChatChannel::GameMessage {
+                log_mode: Some(msg.chat_mode),
+            },
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        );
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(142)
+            },
+            "{name}"
+        );
+        assert_eq!(line.sender, "");
+        assert_eq!(line.text, format!("{name} : {text}"));
+        assert_eq!(line.spans[0].text, format!("{name} : {text}"));
+        assert_eq!(line.spans[0].kind, crate::state::ChatSpanKind::Text);
+    }
+
+    let hidden = ZoneMessage {
+        message_index: 0,
+        speaker: None,
+        actor: None,
+        nums: Vec::new(),
+        chat_mode: 0x8E,
+    };
+    let line = zone_message_chat_line(
+        &hidden,
+        Some("A monster appears!".to_string()),
+        ChatChannel::GameMessage {
+            log_mode: Some(hidden.chat_mode),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "A monster appears!");
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(142)
+        }
     );
 }
 
@@ -2563,6 +2673,7 @@ fn talknumwork2_substitutes_the_caught_item() {
         speaker: None,
         actor: Some("Kuluu".to_string()),
         nums: vec![4304, 1, 0, 0],
+        chat_mode: 0x8E,
     };
     let line = zone_message_chat_line(
         &msg,
@@ -2654,6 +2765,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
             speaker: None,
             actor: None,
             nums: vec![4451, 3, 3, 3],
+            chat_mode: 0x8E,
         },
         Some(text),
         ChatChannel::System,

@@ -295,9 +295,19 @@ pub struct DynamicMenu {
     /// The install's name for the last Status row
     /// ([`super::status_text::StatusTextPlugin`] sets it).
     pub(crate) status_alter_ego_row: super::status_text::AlterEgoRow,
+    /// The server's seek-party bit; the solo Seek Party row reads it.
+    pub(crate) party_seek: bool,
+    /// The server's autogroup bit; the solo Autogroup row reads it.
+    pub(crate) party_auto_party: bool,
 }
 
 impl DynamicMenu {
+    /// Sets the seek and autogroup bits the solo Party rows read.
+    pub fn set_party_flags(&mut self, seek: bool, auto_party: bool) {
+        self.party_seek = seek;
+        self.party_auto_party = auto_party;
+    }
+
     pub fn provider_projection(&self, kind: MenuKind) -> Option<&MenuProjection> {
         let MenuKind::Provided { route, page } = kind else {
             return None;
@@ -652,6 +662,11 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
     } else {
         idx
     };
+    if let MenuKind::Party(role) = kind {
+        return role.row(idx).map_or("<unknown>", |_| {
+            role.label(idx, dynamic.party_seek, dynamic.party_auto_party)
+        });
+    }
     if is_dynamic(kind) {
         if dynamic.rows.is_empty() {
             return empty_dynamic_hint(kind);
@@ -743,6 +758,11 @@ pub fn entries_for(
     if kind == MenuKind::Status {
         return (0..super::status_panel::STATUS_ENTRIES.len())
             .filter_map(|idx| status_label(idx, dynamic))
+            .collect();
+    }
+    if let MenuKind::Party(role) = kind {
+        return (0..role.rows().len())
+            .map(|idx| role.label(idx, dynamic.party_seek, dynamic.party_auto_party))
             .collect();
     }
     match settings_rows(kind, dlss_supported) {
