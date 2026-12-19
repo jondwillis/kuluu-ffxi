@@ -10636,15 +10636,15 @@ fn wait_longer_and_started_casts_keep_the_gate() {
 /// town. The Mog House line does not depend on login versus zone change.
 #[test]
 fn zone_in_announces_the_mog_house_floor_or_the_town() {
-    fn area_lines(mog: SelfMogState) -> Vec<String> {
+    fn area_lines(mog: SelfMogState, zone: u16, names: crate::area_line::AreaNames) -> Vec<String> {
         let sender = EventSender::new(16);
         let mut rx = sender.subscribe();
         InZoneAnnouncement {
-            area_names: crate::area_line::AreaNames::default(),
+            area_names: names,
             welcome: None,
             cert_sha256: None,
         }
-        .publish(&sender, &mog, 235, Diagnostics::default());
+        .publish(&sender, &mog, zone, Diagnostics::default());
         let mut lines = Vec::new();
         while let Ok(ev) = rx.try_recv() {
             if let AgentEvent::ChatLine { line } = ev {
@@ -10652,6 +10652,14 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
             }
         }
         lines
+    }
+    fn names(entries: &[(usize, &str)]) -> crate::area_line::AreaNames {
+        let len = entries.iter().map(|(zone, _)| zone + 1).max().unwrap_or(0);
+        let mut names = vec![String::new(); len];
+        for &(zone, name) in entries {
+            names[zone] = name.to_string();
+        }
+        crate::area_line::AreaNames::from_names(names)
     }
     let house = |sub_map| SelfMogState {
         in_myroom: true,
@@ -10662,14 +10670,44 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
         }),
         ..SelfMogState::default()
     };
-    assert_eq!(area_lines(house(1)), ["=== Area: Mog House 1F ==="]);
     assert_eq!(
-        area_lines(house(decode::ServerLoginMyroom::SUB_MAP_2F)),
+        area_lines(house(1), 235, names(&[(235, "Bastok Markets")])),
+        ["=== Area: Mog House 1F ==="]
+    );
+    assert_eq!(
+        area_lines(
+            house(decode::ServerLoginMyroom::SUB_MAP_2F),
+            235,
+            names(&[(235, "Bastok Markets")])
+        ),
         ["=== Area: Mog House 2F ==="]
     );
     assert_eq!(
-        area_lines(SelfMogState::default()),
+        area_lines(
+            SelfMogState::default(),
+            235,
+            crate::area_line::AreaNames::default()
+        ),
         ["=== Area: Bastok Markets ==="]
+    );
+    // A MYROOM login that is not a Mog House (the Feretory alias and the
+    // MYROOM_NONE sentinel both leave `myroom` None) names its zone.
+    let alias = SelfMogState {
+        in_myroom: true,
+        myroom: None,
+        ..SelfMogState::default()
+    };
+    assert_eq!(
+        area_lines(alias, 285, names(&[(285, "Feretory")])),
+        ["=== Area: Feretory ==="]
+    );
+    assert_eq!(
+        area_lines(
+            SelfMogState::default(),
+            132,
+            names(&[(132, "Abyssea - La Theine")])
+        ),
+        ["=== Area: Abyssea - La Theine ==="]
     );
 }
 

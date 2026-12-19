@@ -185,8 +185,9 @@ struct SelfMogState {
     myroom: Option<crate::state::MyRoomInfo>,
     mog_zone_flag: bool,
     /// Decoded `LoginState == MYROOM` from the last 0x00A. Kept separate from
-    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel model still
-    /// spawns at the forced origin and must skip the zoneline seed repair.
+    /// `myroom`: a MYROOM login with the `MYROOM_NONE` sentinel or the
+    /// `MYROOM_FERETORY` alias still spawns at the forced origin and must skip
+    /// the zoneline seed repair, but the area line names the zone, not a floor.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
     /// The 0x067 self-sync guest byte: true in another character's house.
@@ -938,12 +939,11 @@ impl InZoneAnnouncement {
     /// certificate digest.
     fn publish(self, event_tx: &EventSender, mog: &SelfMogState, zone: u16, link: Diagnostics) {
         emit_stage(event_tx, Stage::InZone);
-        let mog_entry = mog.in_myroom.then(|| {
-            let second_floor = mog
-                .myroom
-                .as_ref()
-                .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-            if second_floor {
+        // `myroom` is the decoded MH interior model, so it is `None` for a
+        // MYROOM login that is not a Mog House (the Feretory alias and the
+        // MYROOM_NONE sentinel); those entries name their zone instead.
+        let mog_entry = mog.myroom.as_ref().map(|room| {
+            if room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F {
                 crate::area_line::MogHouseFloor::Second
             } else {
                 crate::area_line::MogHouseFloor::First

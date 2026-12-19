@@ -65,6 +65,10 @@ pub(super) fn handle(
                 shop.close(event_tx);
                 shop.last_talk_target = 0;
 
+                // `myroom` is the decoded interior model, so the Feretory
+                // MYROOM alias and the MYROOM_NONE sentinel leave it `None`
+                // and the area line names the zone; `in_myroom` keeps the
+                // forced-origin spawn rule for those logins.
                 mog.in_myroom = login.myroom.is_some_and(|m| {
                     m.login_state == decode::ServerLoginMyroom::LOGIN_STATE_MYROOM
                 });

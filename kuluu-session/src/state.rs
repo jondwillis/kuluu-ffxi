@@ -870,6 +870,8 @@ pub struct SessionState {
     #[serde(default)]
     pub self_casting: Option<SelfCasting>,
 
+    /// Mog House interior from the last 0x00A. Set on zone change and cleared
+    /// on the next zone change or disconnect; drives `self_in_mog_house`.
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
 
