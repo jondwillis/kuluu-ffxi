@@ -5,6 +5,8 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod actor_attachment_release;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_draw_budget;
@@ -12,6 +14,9 @@ pub mod actor_draw_budget;
 pub mod actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_pose;
+pub mod afterimage;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod area_effect_indicator;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
@@ -20,6 +25,8 @@ pub mod battle_tables;
 pub mod byte_space_particles;
 pub mod byte_space_ui;
 pub mod camera;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod camera_shake;
 pub mod catalogue_art;
 pub mod catalogue_panel_gate;
 pub mod catalogue_text;
@@ -55,13 +62,16 @@ pub mod dat_root;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_vos2;
 pub mod debug_chat;
+pub mod debug_panels;
 pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
 pub mod distortion_ring;
 pub mod effect_filter;
 pub mod element_sort;
+pub mod elevators;
 pub mod entity_table;
+pub mod entity_typography;
 pub mod env_flags;
 pub mod equip_slot;
 #[cfg(not(target_arch = "wasm32"))]
@@ -79,39 +89,12 @@ pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
 pub mod fishing_spot;
+pub mod footmark;
 pub mod frame_clock;
 pub mod game_pointer;
 pub mod gpu_assets;
 pub mod graphics;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod list_cursor;
-pub mod local_mount_view_visibility;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod model_slot_visibility;
-pub mod mount_departure;
-pub mod movement_lock;
-pub mod npc_arrival_timing;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod npc_presentation_adapter;
-pub mod npc_presentation_motion;
-pub mod original_numeric_art;
-pub mod spell_catalog;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod teleport_body;
-pub mod term_filter;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod weapon_effect;
-pub use graphics::settings as graphics_settings;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod actor_attachment_release;
-pub mod afterimage;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod area_effect_indicator;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod camera_shake;
-pub mod elevators;
-pub mod entity_typography;
-pub mod footmark;
+pub mod graphics_settings;
 pub mod hud;
 pub mod hud_hide;
 pub mod input_mode;
@@ -122,6 +105,9 @@ pub mod lcg;
 pub mod lens_flare;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod light_clustering;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod list_cursor;
+pub mod local_mount_view_visibility;
 pub mod lock_on;
 pub mod logout_flow;
 /// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.
@@ -133,13 +119,17 @@ pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod model_slot_visibility;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_layout;
 pub mod mog_layout_view;
 pub mod moon_material;
 pub mod motion_facing;
+pub mod mount_departure;
 pub mod mouse;
+pub mod movement_lock;
 pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_color;
@@ -148,6 +138,11 @@ pub mod nameplate_icons;
 pub mod nameplate_marker;
 pub mod nameplate_overlay;
 pub mod near_camera_fade;
+pub mod npc_arrival_timing;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod npc_presentation_adapter;
+pub mod npc_presentation_motion;
+pub mod original_numeric_art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod particle_sim;
 pub mod perf_probe;
@@ -178,6 +173,7 @@ pub mod skybox;
 pub mod snapshot;
 pub mod source;
 pub mod source_receipts;
+pub mod spell_catalog;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod sub_area_activation;
 pub mod sub_target;
@@ -186,6 +182,9 @@ pub mod target_cursor;
 pub mod target_ring;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_strobe;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod teleport_body;
+pub mod term_filter;
 pub mod ui_element_atlas;
 pub mod ui_font;
 pub mod ui_layout;
@@ -194,6 +193,8 @@ pub mod vana_time;
 pub mod view_camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod water_ripple;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod weapon_effect;
 pub mod weather;
 pub mod weather_fx;
 #[cfg(not(target_arch = "wasm32"))]
@@ -731,9 +732,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             ))
             .init_resource::<ZoneLineState>()
             .init_resource::<GraphicsSettings>()
-            .init_resource::<graphics_settings::FullscreenOverride>()
-            .init_resource::<graphics_settings::MsaaCaps>()
-            .add_systems(PreStartup, graphics_settings::init_msaa_caps_system)
+            .init_resource::<graphics::settings::FullscreenOverride>()
+            .init_resource::<graphics::settings::MsaaCaps>()
+            .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)
             .init_resource::<atmosphere::ZoneAtmosphereProvider>()
             .init_resource::<atmosphere::LastAtmosphereZone>()
             .init_resource::<sun_moon::VanaSky>()
@@ -947,27 +948,27 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_systems(
             Update,
             (
-                graphics_settings::apply_shadow_map_size_system,
-                graphics_settings::apply_cascade_config_system,
-                graphics_settings::apply_projection_system,
-                graphics_settings::apply_vsync_system,
-                graphics_settings::apply_fullscreen_system,
-                graphics_settings::apply_anti_aliasing_system,
-                graphics_settings::apply_tonemapping_system,
+                graphics::settings::apply_shadow_map_size_system,
+                graphics::settings::apply_cascade_config_system,
+                graphics::settings::apply_projection_system,
+                graphics::settings::apply_vsync_system,
+                graphics::settings::apply_fullscreen_system,
+                graphics::settings::apply_anti_aliasing_system,
+                graphics::settings::apply_tonemapping_system,
             )
                 .chain()
                 .run_if(resource_changed::<GraphicsSettings>),
         );
 
-        app.add_systems(Update, graphics_settings::apply_ui_scale_system);
+        app.add_systems(Update, graphics::settings::apply_ui_scale_system);
 
         // Runs every frame (not gated on settings changes) so the DepthPrepass
         // self-heals across the AA camera despawn/respawn.
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            graphics_settings::apply_camera_prepass_system
-                .after(graphics_settings::apply_anti_aliasing_system),
+            graphics::settings::apply_camera_prepass_system
+                .after(graphics::settings::apply_anti_aliasing_system),
         );
     }
 }

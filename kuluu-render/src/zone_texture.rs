@@ -22,24 +22,7 @@ pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
         .any(|p| p[3] < CUTOUT_ALPHA_RAW)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TextureQuality {
-    /// Generate a mip chain. XIM uploads only mip 0 (bilinear, no mips); mips
-    /// trade a little sharpness for less distance shimmer. Off => a single level,
-    /// pixel-faithful to XIM.
-    pub mipmaps: bool,
-    /// `1` disables anisotropic filtering. Anisotropy only helps with mips.
-    pub anisotropy: u16,
-}
-
-impl Default for TextureQuality {
-    fn default() -> Self {
-        Self {
-            mipmaps: false,
-            anisotropy: 1,
-        }
-    }
-}
+pub use crate::graphics_settings::TextureQuality;
 
 /// Build a render-ready [`Image`] from a decoded FFXI texture: remap alpha →
 /// optional sRGB-correct mip chain → bilinear (+ optional anisotropic) sampler.

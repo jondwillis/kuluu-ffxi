@@ -257,7 +257,7 @@ fn lcg_next(state: &mut u64) -> f32 {
 /// sees clear-sky values.
 pub fn update_weather_modifier_system(
     current: Res<CurrentWeather>,
-    panels: Res<crate::hud::HudPanels>,
+    panels: Res<crate::debug_panels::HudPanels>,
     mut active: ResMut<ActiveWeatherModifier>,
     ambient: Res<GlobalAmbientLight>,
     mut lightning: ResMut<LightningState>,
@@ -348,7 +348,7 @@ fn distance_fog_eq(a: &DistanceFog, b: &DistanceFog) -> bool {
 /// re-written by apply_zone_weather after this system.
 pub fn apply_weather_to_ambient_and_fog_system(
     active: Res<ActiveWeatherModifier>,
-    panels: Res<crate::hud::HudPanels>,
+    panels: Res<crate::debug_panels::HudPanels>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut q_cam: Query<Option<&mut DistanceFog>, With<OperatorCamera>>,
     mut commands: Commands,

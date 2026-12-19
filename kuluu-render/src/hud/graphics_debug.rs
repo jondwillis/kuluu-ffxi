@@ -6,7 +6,7 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::nameplate_final_pass::{NameplateFrameSnap, NAMEPLATE_PASS_DEBUG};
+use crate::debug_panels::{NameplateFrameSnap, NAMEPLATE_PASS_DEBUG};
 
 /// Actual swapchain/surface size as the RENDER world sees it, bridged to the
 /// main world through atomics (debug-only plumbing). If the user's stale
@@ -26,15 +26,7 @@ pub fn record_surface_size(
     }
 }
 
-#[derive(Resource, Default)]
-pub struct GraphicsDebugState {
-    /// Window physical size + scale factor.
-    pub win: (u32, u32, f32),
-    /// Render-scale off-screen image size ((0, 0) when the path is inactive).
-    pub img: (u32, u32),
-    /// The measured panel's laid-out rect: center (physical px) + size.
-    pub panel: (f32, f32, f32, f32),
-}
+pub use crate::debug_panels::GraphicsDebugState;
 
 #[derive(Component)]
 pub struct GraphicsDebugHud;
