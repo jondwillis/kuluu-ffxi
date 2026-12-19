@@ -188,11 +188,18 @@ def peer_names():
 
 
 def peer_dirs():
-    """Return the peer flow folders: each configured one that is not this host's, then each ssh copy in peers/."""
+    """Return the peer flow folders: each readable configured one that is not this host's, then the ssh copies.
+
+    sync_peers copies a configured folder only while this host cannot read it. When every configured folder
+    is readable, an older copy repeats its records, so the copies count only while one folder is unreadable.
+    """
     own = flow_dir().resolve()
-    found = [Path(name) for name in peer_names() if Path(name).resolve() != own]
+    names = [Path(name) for name in peer_names() if Path(name).resolve() != own]
+    found = [path for path in names if path.is_dir()]
     copies = flow_dir() / 'peers'
-    return found + (sorted(path for path in copies.iterdir() if path.is_dir()) if copies.is_dir() else [])
+    if (names and len(found) == len(names)) or not copies.is_dir():
+        return found
+    return found + sorted(path for path in copies.iterdir() if path.is_dir())
 
 
 def sync_peers():

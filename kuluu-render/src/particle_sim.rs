@@ -2616,12 +2616,12 @@ pub fn spawn_particle_generators(
 }
 
 /// The emit window a routine Particle stage gives a generator that is not on an item clock.
-/// A template whose elements have no life limit keeps its own source window instead of the
-/// stage duration (docs/routine-auto-run-generator-observations-20261129.json rule 1). With
-/// the shipped source window of 0, its one element stands until a dampen or stop stage, or
-/// the owner's removal, ends it.
+/// A continuous template or one whose elements have no life limit keeps its own source
+/// window instead of the stage duration (docs/routine-auto-run-generator-observations-20261129.json
+/// rule 1). With the shipped source window of 0, a life-0 element stands until a dampen or
+/// stop stage ends it, and a continuous generator keeps emitting on its period while running.
 fn routine_emit_window(def: &ParticleGeneratorDef, duration: u16) -> f32 {
-    if def.max_life_frames == 0.0 {
+    if def.continuous || def.max_life_frames == 0.0 {
         f32::from(def.source_clock.window.max(0))
     } else {
         f32::from(duration)
@@ -4032,7 +4032,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             };
             emit(g, life);
         }
-    } else if !g.auto_run && g.emit_window_frames <= 0.0 {
+    } else if emit_window_end(g) <= 0.0 {
         // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
         if frames > 0.0 && !g.stopped && !g.emit_culled && g.age_frames <= frames {
             for _ in 0..emission_count(g) {
@@ -4259,7 +4259,24 @@ fn actor_auto_run_burnt_out(g: &LiveGenerator) -> bool {
 // that first burst on the generator's first tick whatever that frame's length (a 30 fps tick
 // advances two frames and would otherwise skip past a dur=0/1 window before ever emitting).
 fn emit_done(g: &LiveGenerator) -> bool {
-    !g.auto_run && g.age_frames > g.emit_window_frames && g.elements_emitted > 0
+    g.age_frames > emit_window_end(g) && g.elements_emitted > 0
+}
+
+// docs/routine-auto-run-generator-observations-20261129.json rule 1: a continuous template
+// keeps its source window instead of the stage duration, and a generator with window 0 has
+// no window end; it emits while its running bit is set. Pso'Xja b164 brmn is such a
+// generator (continuous, source window 0); the reference keeps its instance running with no
+// live element (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
+fn emit_window_end(g: &LiveGenerator) -> f32 {
+    if g.auto_run
+        || (g.def.continuous
+            && matches!(g.emission, EmissionClock::Legacy)
+            && g.emit_window_frames <= 0.0)
+    {
+        f32::INFINITY
+    } else {
+        g.emit_window_frames
+    }
 }
 
 fn continuous_active(g: &LiveGenerator) -> bool {
@@ -4753,6 +4770,11 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
 // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator resets an expiring element's
 // life and keeps it (its rotation, position and UV state carry on); any other generator's
 // expired particles are swept.
+// The caller re-checks the remaining life after the handler (FFXiMain.dll 30261102_0
+// 0x10044b45), so a negative total life, which case 5 copies into the remaining life
+// (0x1004e799), stays expired and dies on its first update. Pso'Xja b164 brmn is such a
+// generator (total life -32268, bound 50) and the reference holds 0 elements
+// (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
 // research/xim Particle.kt update — children live on the parent particle and die with it, so a
 // reaped particle takes its child generators with it; sec4 0x01 (research/xim
 // ParticleExpirationHandlers.kt EmitChildHandler) queues one burst at the death position.
@@ -4761,14 +4783,6 @@ fn reap_expired(g: &mut LiveGenerator) {
 }
 
 fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
-    if g.def.relife_on_expiry {
-        for p in g.particles.iter_mut().take(limit) {
-            if p.age_frames >= p.life_frames {
-                p.age_frames = p.age_frames.rem_euclid(p.life_frames);
-            }
-        }
-        return;
-    }
     let ordinary = matches!(g.emission, EmissionClock::Ordinary(_));
     let expired = |p: &Particle| {
         if ordinary {
@@ -4777,6 +4791,13 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
             p.age_frames >= p.life_frames
         }
     };
+    if g.def.relife_on_expiry {
+        for p in g.particles.iter_mut().take(limit) {
+            if expired(p) && p.life_frames > 0.0 {
+                p.age_frames = p.age_frames.rem_euclid(p.life_frames);
+            }
+        }
+    }
     let mut dead_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
     for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
@@ -4988,9 +5009,7 @@ pub fn sync_particle_meshes(
         let window_over = if let Some(parent) = g.immediate_parent {
             !parents.contains(&parent)
         } else {
-            g.stopped
-                || (!g.auto_run && g.age_frames > g.emit_window_frames.max(1.0))
-                || actor_auto_run_burnt_out(g)
+            g.stopped || g.age_frames > emit_window_end(g).max(1.0) || actor_auto_run_burnt_out(g)
         };
         let done = window_over && g.particles.is_empty();
         if done {
@@ -15359,6 +15378,76 @@ mod tests {
             "the negative-life element is removed on its first update"
         );
         assert_eq!(sim.generators.len(), 2, "the sec4 expiry child spawned");
+    }
+
+    // dwfc.5.38: ElemDie case 5 copies the negative total life into the remaining life, so the
+    // caller's re-check still ends the element on its first update. Pso'Xja b164 brmn is such
+    // a relife generator (total -32268, bound 50) and the reference holds no element.
+    #[test]
+    fn negative_life_relife_element_dies_on_its_first_update() {
+        let mut sim = ParticleSimulator::default();
+        let mut d = def(-32268.0, 198.0, 0);
+        d.life_variance_frames = 50;
+        d.continuous = true;
+        d.relife_on_expiry = true;
+        let mut parent = live(d, f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(true));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 1);
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        assert!(sim.generators[0].particles[0].life_frames < 0.0);
+        tick_world(&mut world, ONE_FRAME_SECS); // first update: relife does not save it
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "the negative-life relife element dies on its first update"
+        );
+        assert_eq!(sim.generators.len(), 2, "the sec4 expiry child spawned");
+    }
+
+    // dwfc.5.38: a continuous routine template keeps its source window instead of the stage
+    // duration (docs/routine-auto-run-generator-observations-20261129.json rule 1). Pso'Xja
+    // b164 brmn has source window 0, so it has no window end: the reference keeps its
+    // instance running while its negative-life elements die on their first update.
+    #[test]
+    fn continuous_routine_generator_with_zero_source_window_keeps_running() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut d = def(-32268.0, 198.0, 0);
+        d.life_variance_frames = 50;
+        d.emission_variance = 50.0;
+        d.continuous = true;
+        d.relife_on_expiry = true;
+        assert_eq!(routine_emit_window(&d, 0), 0.0);
+        let mut g = live(d, routine_emit_window(&d, 0));
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"b164",
+            routine: *b"brmn",
+        });
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        let mut seen_live = 0;
+        for _ in 0..600 {
+            advance(&mut sim.generators[0], 2.0);
+            assert!(sim.generators[0].particles.len() <= 1);
+            seen_live += sim.generators[0].particles.len();
+            assert!(
+                !emit_done(&sim.generators[0]),
+                "the generator has no window end"
+            );
+        }
+        let emitted = sim.generators[0].elements_emitted as usize;
+        assert!(emitted >= 4, "it emits on its period");
+        assert!(
+            seen_live <= emitted,
+            "each element dies on its first update"
+        );
+        assert!(continuous_active(&sim.generators[0]));
     }
 
     #[test]
