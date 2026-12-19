@@ -19,12 +19,11 @@
   {
    "family": "items",
    "scenario": "Equipment sidebar: Corsair and White Mage job levels and item level",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xfej",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Lv99 Corsair, Lv49 White Mage and ILv ---/ Su 0. Kuluu shows Lv 0 None and ILv —.",
-   "identity": "november"
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png (reference); docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png)",
+   "identity": "november",
+   "reason": "Equipment sidebar shows 'Lv99 Corsair' blue, 'Lv49 White Mage' white and 'ILv ---/ Su 0', matching the reference."
   },
   {
    "family": "items",

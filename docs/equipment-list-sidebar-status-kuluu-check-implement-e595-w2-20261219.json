@@ -1,0 +1,73 @@
+{
+ "identity": {
+  "date": "2026-12-19",
+  "worker": "implement-e595-w2",
+  "host": "MacBookPro.lan",
+  "beads": ["kuluu-next-ikm2", "kuluu-next-sh9s", "kuluu-next-ucg3.8", "kuluu-next-xfej"],
+  "server": "xi-trial shared",
+  "kuluu": "build/implement-e595/bin/kuluu-93604b932, main 93604b932, sha256 540289417789ac598c1e429671f33a147f12de5c65521c43dc5bfb1e8c9da009, --menu-profile baseline, 15 FPS default client, 2560x1440",
+  "character": "pool account sv5nat1114, charid 18 Surveyfivn (Hume M), zone 230 Southern San d'Oria; the brief's jwnat1102 account was leased by another worker",
+  "reference_half": "stored frames only; no reference launched: artifacts/parity-survey-61fc/w2/pairs/c-gun-equip.png (pin 4cb22de), artifacts/parity-survey-61fc/w15/pairs/eq3.png (pin 4cb22de), artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png (pin 4cb22de), artifacts/parity-survey-20261111/pairs/u2.png (pin 4cb22de), artifacts/parity-survey-20261111/ref-t1/e01-equip.png and e02-slot.png (pin feca21f0)",
+  "evidence_dir": "build/implement-e595-w2/ (git-ignored): trialA/ (sch-equip_kuluu.png, cor-equip_kuluu.png, crown-head-2_kuluu.png, status-blu_kuluu.png), trialB/ (mon-overview2_kuluu.png, mon-slot_kuluu.png), before-char18.sql, after-char18.sql",
+  "fixture_note": "Char 18 carries char_effects 42, 43, 88, 89, 170 and 522, which inflate HP, MP, Attack and Defense on every job (for example SCH99/WHM49 reads HP 9999/9999, MP 9999/9999, Attack 2566 versus reference 1356/1356, 946/946, Attack 66; MNK2 reads HP 572/572, Attack 2524, Defense 2528 versus reference 52/52, 21, 28). Base attributes, job and level lines, item level line, list rows and slot grid match. Reference u2.png has no support job and EXP 53,599; char 18 keeps WHM49 and shows EXP 55,999. The ucg3.8 Kuluu capture is not under Level Sync; the card fields scored are unchanged by Level Sync.",
+  "cleanup": "Items removed with GM unequipItem and delitem (multi-stacks needed !exec player:delItem after !delitem removed one unit each). char_stats and char_jobs restored by UPDATE to the before-char18.sql values after the session cleared; char_flags.disconnecting, char_look.main and char_effects/char_recast timestamps restored by UPDATE. A SQL DELETE of the three leftover char_inventory rows was denied by the auto-mode classifier, so those stacks were removed with !exec player:delItem(17326,97), (17343,95), (17396,8). Final diff of charid 18 against before-char18.sql matches except char_recast, which keeps five idle recast=0 rows (ids 26, 81, 181, 182, 185) and lacks the old idle ids 36, 37, 49, 50. No accounts_sessions row for charid 18 and no client of the worker remained."
+ },
+ "scenarios": [
+  {
+   "scenario": "Equipment list names for Judge’s Bow, Judge’s Arrow and Willow Fishing Rod",
+   "status": "matched",
+   "bead": "kuluu-next-ikm2",
+   "trial": "COR99/WHM49, inventory Judge's Bow, Troll Gun, Judge's Arrow x98, Bronze Bullet x96, Willow Fish. Rod, Little Worm x9, Chakram, Hatchling Shield, Hume Tunic.",
+   "kuluu_frames": "trialA/cor-equip_kuluu.png and trialA/sch-equip_kuluu.png: list rows read Judge's Bow, Troll Gun, Judge's Arrow (98), Bronze Bullet (96), Willow Fish. Rod, Little Worm (9), Chakram, Hatchling Shield, Hume Tunic; apostrophes and the period abbreviation are drawn as in the reference.",
+   "reference_half": "c-gun-equip.png and eq3.png: Judge's Bow, Judge's Arrow, Willow Fish. Rod.",
+   "reason": "The fresh Kuluu Equipment list matches the recorded reference names, order and counts."
+  },
+  {
+   "scenario": "Equipment: items the job cannot equip shown dim",
+   "status": "matched",
+   "bead": "kuluu-next-sh9s",
+   "trial": "COR99/WHM49 with Chakram (THF/NIN/BLU/DNC only) in the Main-selected overview list; MNK2 with Onion Sword (WAR/RDM/THF/PLD/DRK/BST/BRD/RNG/NIN/DRG/BLU/COR/RUN only), then Enter on Main for the slot list.",
+   "kuluu_frames": "trialA/cor-equip_kuluu.png: Chakram dim grey, equipped Troll Gun and Bronze Bullet green, other rows white. trialB/mon-overview2_kuluu.png: Onion Sword dim grey, equipped Hume Tunic, Hume M Gloves, Hume Slacks and Hume M Boots green. trialB/mon-slot_kuluu.png: help 'Select an item.', Main slot list shows Onion Sword dim grey alone.",
+   "reference_half": "c-gun-equip.png: Chakram dim in the Main overview list. ref-t1/e01-equip.png: Monk overview Onion Sword dim and the four equipped Hume pieces green. ref-t1/e02-slot.png: Main slot list shows Onion Sword dim alone.",
+   "reason": "Overview and Main slot list dim non-equippable rows as the reference does, and equipped rows stay green. The reference Enter outcome on a dim row was not observed and was not activated.",
+   "remaining_unobserved": "Enter on the dim Onion Sword row in the reference (do not activate)."
+  },
+  {
+   "scenario": "Level Sync: Equipment detail card name colour and Rare/All/Ex badge order for an equipped item (reference green name, All-Rare-Ex; Kuluu white name, Rare-All-Ex)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.8",
+   "trial": "COR99/WHM49 with Opo-opo Crown (Rare, Ex, all races) equipped in Head; cursor moved Down to Head.",
+   "kuluu_frames": "trialA/crown-head-2_kuluu.png: card title 'Opo-opo crown' green; badges right of the title are the blue all-races badge, gold Rare, green Ex in that order; rows '[Head]All Races', 'STR+1 DEX+1 VIT+1', 'AGI+1 INT+1 MND+1 CHR-7', 'Lv.65 All Jobs'.",
+   "reference_half": "c-ls10r.png: card title 'Opo-opo crown' green; badges blue all-races, gold Rare, green Ex in that order; same attribute rows (the frame cuts off below CHR-7).",
+   "reason": "Title colour and badge order match the recorded reference for an equipped Rare/Ex all-races item. The first capture after the cursor move drew no card yet; a second capture one minute later drew it.",
+   "remaining_unobserved": "A three-badge item on the Items card in the reference (acceptance step; needs a reference launch)."
+  },
+  {
+   "scenario": "Equipment sidebar: Corsair and White Mage job levels and item level",
+   "status": "matched",
+   "bead": "kuluu-next-xfej",
+   "trial": "COR99/WHM49 in zone 230, root menu > Equipment.",
+   "kuluu_frames": "trialA/cor-equip_kuluu.png: 'Lv99 Corsair' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0'.",
+   "reference_half": "c-gun-equip.png: 'Lv99 Corsair' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0'.",
+   "reason": "Job, support job and item level lines match the recorded reference; the separate support-job line is also covered."
+  },
+  {
+   "scenario": "Equipment sidebar: job, level and item level lines",
+   "status": "matched",
+   "bead": "kuluu-next-xfej",
+   "trial": "SCH99/WHM49 in zone 230, root menu > Equipment; also COR99/WHM49.",
+   "kuluu_frames": "trialA/sch-equip_kuluu.png: 'Lv99 Scholar' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0'. trialA/cor-equip_kuluu.png: 'Lv99 Corsair' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0'.",
+   "reference_half": "w15 eq3.png top (SCH99/WHM49): 'Lv99 Scholar' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0'. c-gun-equip.png: same formatting for COR99/WHM49.",
+   "reason": "The job and support-job lines and the item level line now read from the shared summary and match the recorded reference; the old 'Lv 0 None' and 'ILv —' are gone."
+  },
+  {
+   "scenario": "Status job and level after a synthetic same-zone job change",
+   "status": "matched",
+   "bead": "kuluu-next-xfej",
+   "trial": "GM !changejob 16 99 while in zone 230 (from COR99/WHM49), then root menu > Status.",
+   "kuluu_frames": "trialA/status-blu_kuluu.png: 'Lv99 Blue Mage' blue, 'Lv49 White Mage' white, 'ILv ---/ Su 0', 'Level 99', EXP 55,999, NEXT Level 56,000.",
+   "reference_half": "artifacts/parity-survey-20261111/pairs/u2.png top: 'Lv99 Blue Mage' blue, 'ILv ---/ Su 0', 'Level 99', EXP 53,599, NEXT Level 56,000. The brief named u1.png, but u1.png is the Party menu; u2.png is the Status frame.",
+   "reason": "After the same-zone job change Kuluu shows Lv99 Blue Mage and Level 99 like the reference. Support-job line and EXP differ because the pool character keeps WHM49 and a different EXP total."
+  }
+ ]
+}

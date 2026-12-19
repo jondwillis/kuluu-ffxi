@@ -117,12 +117,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Equipment: items the job cannot equip shown dim",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-sh9s",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Reference draws Chakram dim in the Main item list; Kuluu draws every row white. Kuluu reads Judges Bow and Willow Fishing Rod where reference reads Judge's Bow and Willow Fish. Rod.",
-   "identity": "november"
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json (reference); artifacts/parity-survey-20261111/ref-t1/e01-equip.png, e02-slot.png; docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png, trialB/mon-overview2_kuluu.png, mon-slot_kuluu.png)",
+   "identity": "november",
+   "reason": "Kuluu dims Chakram in the COR Main overview list and Onion Sword in the MNK overview and Main slot list, with equipped rows green, matching the stored reference frames. Reference Enter on a dim row was not observed and not activated."
   },
   {
    "family": "menus-level-2",
@@ -281,12 +280,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Equipment sidebar: job, level and item level lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xfej",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv —'.",
-   "identity": "november"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json (reference); artifacts/parity-survey-61fc/w15/pairs/eq3.png, w2/pairs/c-gun-equip.png; docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/sch-equip_kuluu.png, cor-equip_kuluu.png)",
+   "identity": "november",
+   "reason": "Equipment sidebar shows the job, support-job and item level lines ('Lv99 Scholar', 'Lv49 White Mage', 'ILv ---/ Su 0'; same for COR99/WHM49) matching the stored reference frames."
   },
   {
    "family": "menus-level-2",
