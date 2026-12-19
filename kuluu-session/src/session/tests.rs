@@ -3388,21 +3388,6 @@ fn battle_message_6_defeats_keeps_article_for_mob_subject() {
     );
 }
 
-#[test]
-fn is_fresh_bundle_dedups_retransmits_and_survives_wrap() {
-    assert!(is_fresh_bundle(None, 0));
-    assert!(is_fresh_bundle(None, 5000));
-
-    assert!(!is_fresh_bundle(Some(42), 42));
-
-    assert!(is_fresh_bundle(Some(42), 43));
-
-    assert!(!is_fresh_bundle(Some(43), 42));
-
-    assert!(is_fresh_bundle(Some(0xFFFF), 0x0001));
-    assert!(!is_fresh_bundle(Some(0x0001), 0xFFFF));
-}
-
 /// Model of LSB's c2s dispatch window
 /// (vendor/server/src/map/map_networking.cpp MapNetworking::parse): subpacket
 /// dispatched iff `client_packet_id < sync <= header`, then

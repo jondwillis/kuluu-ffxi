@@ -112,6 +112,11 @@ fn remember_commands_row(
 ) {
     let zone = scene.snapshot.zone_generation;
     let InputMode::Menu(stack) = &mut *mode else {
+        // A target step holds the menu underneath. Its confirm returns to the
+        // Commands row it left (docs/abilities-menu-level99-observations.json).
+        if matches!(&*mode, InputMode::SubTarget(_)) {
+            return;
+        }
         // Only a close from the bare list stores its row. A child window open
         // at the close, or a new zone, means the player did not close it.
         if let Some((row, was_zone)) = watch.root_alone.take() {
@@ -311,6 +316,30 @@ mod tests {
             .zone_generation += 1;
         close(&mut app);
         assert_eq!(open(&mut app), 7, "the forced close stored nothing");
+    }
+
+    /// An ability's target step holds the menu open underneath. The confirm
+    /// returns to the Commands row it left.
+    #[test]
+    fn a_target_step_and_confirm_keep_the_commands_row() {
+        let mut app = app();
+        open(&mut app);
+        set_cursor(&mut app, 5);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::SubTarget(kuluu_render::input_mode::SubTargetState::open(
+                kuluu_render::input_mode::SubTargetAction::Ability(245),
+                0,
+                InputMode::World,
+            ));
+        app.update();
+        let mut returned = MenuStack::root();
+        returned.levels[0].cursor = 5;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(returned);
+        app.update();
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => assert_eq!(stack.current().unwrap().cursor, 5),
+            _ => unreachable!(),
+        }
     }
 
     #[test]

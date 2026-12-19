@@ -115,6 +115,18 @@ class BuildSlots(unittest.TestCase):
         thread.join(5)
         self.assertGreater(stream.getvalue().count("build slots:"), 1)
 
+    def test_first_queue_line_forecasts_the_wait_from_recent_queued_builds(self):
+        self.directory.mkdir(parents=True, exist_ok=True)
+        log = self.directory / slots.TIMES
+        entries = [{"slot_wait_s": 0.0}, {"slot_wait_s": 100.0}, {"slot_wait_s": 300.0}, {"slot_wait_s": 900.0},
+                   {"slot_wait_s": 50.0, "lane": "light"}]
+        log.write_text("".join(json.dumps(entry) + "\n" for entry in entries), encoding="utf-8")
+        text = slots.queue_forecast(self.directory, slots.BUILD_LANE)
+        self.assertIn("median 300 s and at most 900 s", text)
+        self.assertIn("median 50 s", slots.queue_forecast(self.directory, slots.LIGHT_LANE))
+        log.unlink()
+        self.assertEqual(slots.queue_forecast(self.directory, slots.BUILD_LANE), "")
+
     def test_slot_is_released_when_its_process_is_killed(self):
         code = ("import sys, time, pathlib; sys.path.insert(0, sys.argv[1]); import build_slots\n"
                 "with build_slots.build_slot(pathlib.Path(sys.argv[2]), 1):\n"

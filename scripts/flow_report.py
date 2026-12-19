@@ -133,6 +133,9 @@ OPEN = ('different', 'missing')
 # A worker's Agent description starts with its capability bucket. Index order is the escalation order.
 BUCKETS = ('light', 'standard', 'deep', 'frontier')
 BUCKET_TAG = re.compile(r'^\s*\[(light|standard|deep|frontier)\]', re.IGNORECASE)
+# A worker that must not compile: `no-build` follows the bucket tag. Its counts also fill the `no-build` cell.
+NO_BUILD = re.compile(r'^\s*\[\w+\]\s*no-build\b', re.IGNORECASE)
+NO_BUILD_CELL = 'no-build'
 BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'escalated')
 # A Bead id in a worker description: the full id, or a short form that holds a dot suffix or a digit (fk50.61, f6s0).
 BEAD_ID = re.compile(r'\b(?:kuluu-next-)?([a-z0-9]{4}(?:\.\d+)*)\b')
@@ -400,14 +403,17 @@ class Sink:
             self.worker(session, stamp, 'big')
 
     def bucket(self, stamp, entry, key, amount=1):
-        cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(entry.get('bucket') or 'untagged', {})
-        cell[key] = cell.get(key, 0) + amount
+        names = (entry.get('bucket') or 'untagged', *((NO_BUILD_CELL,) if entry.get('nobuild') else ()))
+        for name in names:
+            cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(name, {})
+            cell[key] = cell.get(key, 0) + amount
 
     def register(self, session, stamp, entry):
         """Remember a worker's bucket, Bead ids, and start, so a later worker on the same Bead can mark it escalated."""
         entry.setdefault('agent', f'{session}/{len(self.agents)}')
         self.agents[entry['agent']] = {
             'session': session, 'bucket': entry.get('bucket') or 'untagged', 'ids': entry.get('ids') or [],
+            'nobuild': bool(entry.get('nobuild')),
             'at': datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp(), 'day': local_day(stamp)}
 
     def outcome(self, stamp, entry, kind):
@@ -570,6 +576,7 @@ def worker_meta(path, entry):
     entry['effort'] = str(meta.get('effort') or '')
     tag = BUCKET_TAG.match(description)
     entry['bucket'] = tag.group(1).lower() if tag else 'untagged'
+    entry['nobuild'] = bool(NO_BUILD.match(description))
     entry['ids'] = sorted({found for found in BEAD_ID.findall(description.lower())
                            if '.' in found or any(char.isdigit() for char in found)})
 
@@ -772,6 +779,39 @@ def build_days(directory=None):
     return {day: {key: round(value) for key, value in cell.items()} for day, cell in days.items()}
 
 
+def no_build_compilations(state, today, directory=None, actors=None):
+    """Return {actor: [compilations, seconds queued and run]} for today's `no-build` workers, from the build log.
+
+    Every compilation passes through cargo.py, whatever started it: a hub sync gate, a check script, or the worker.
+    `actors` maps an agent id to its actor record; the worker_actor hook writes it to worker-actors.json.
+    """
+    if actors is None:
+        actors = read_json(flow_dir() / 'worker-actors.json', {})
+    if directory is None:
+        try:
+            import build_storage
+            directory = build_storage.build_lease_directory(MAIN)
+        except Exception:  # the build log is optional
+            return {}
+    names = set()
+    for agent, worker in (state.get('agents') or {}).items():
+        if worker.get('nobuild') and worker.get('day') == today:
+            record = actors.get(agent) or actors.get(agent.removeprefix('agent-')) or {}
+            if record.get('actor'):
+                names.add(record['actor'])
+    found = {}
+    for raw in read_lines(Path(directory) / 'build-times.jsonl') if names else []:
+        try:
+            row = json.loads(raw)
+            if row.get('actor') in names and local_day(float(row['at'])) == today:
+                cell = found.setdefault(row['actor'], [0, 0.0])
+                cell[0] += 1
+                cell[1] += float(row.get('waited_s') or 0) + float(row.get('ran_s') or 0)
+        except (ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
 # Workers named for one Bead in a day before the Bead is flagged. bead-cycle allows two without a verified fix.
 REPEAT_DISPATCHES = 3
 
@@ -802,6 +842,12 @@ def worker_flags(state, now, timing):
         flags.append(flag('repeat-dispatch', f'{len(repeated)} Beads had {REPEAT_DISPATCHES} or more workers today: {detail}; '
                           'stop after two dispatches without a verified fix (bead-cycle, Subagents)',
                           dispatches[repeated[0]], REPEAT_DISPATCHES - 1))
+    compiled = no_build_compilations(state, today)
+    if compiled:
+        detail = ', '.join(f'{actor} ({count}, {seconds / 60:.0f} min)' for actor, (count, seconds) in sorted(compiled.items()))
+        flags.append(flag('no-build-compiled', f'{len(compiled)} no-build workers compiled today: {detail}; '
+                          'they count against the build slots (bead-cycle references/environment.md, Pacing and limits)',
+                          len(compiled), 0))
     builds = timing.get(today) or {}
     waited, ran = builds.get('build_wait_s', 0), builds.get('build_s', 0)
     share = waited / (waited + ran) if waited + ran else 0

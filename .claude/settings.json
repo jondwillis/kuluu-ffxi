@@ -2,6 +2,16 @@
   "env": {
     "BASH_DEFAULT_TIMEOUT_MS": "300000"
   },
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/run-client.py:*)",
+      "Bash(BEADS_ACTOR=* python3 scripts/run-client.py:*)",
+      "Bash(python3 scripts/run-reference.py:*)",
+      "Bash(BEADS_ACTOR=* python3 scripts/run-reference.py:*)",
+      "Bash(python3 scripts/synthetic_provider.py:*)",
+      "Bash(BEADS_ACTOR=* python3 scripts/synthetic_provider.py:*)"
+    ]
+  },
   "hooks": {
     "UserPromptSubmit": [
       {

@@ -1,0 +1,46 @@
+{
+ "bead": [
+  "kuluu-next-ziwc"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-2660-w54",
+ "host": "MacBookPro.lan",
+ "label": "shared trial server xi-trial, baseline profile, outdoors in West Ronfaure (zone 100)",
+ "base": "55e028d75",
+ "build": {
+  "commit": "97b7c5007",
+  "binary_sha256": "3af11d927453ae399f35551e4c9df33f15de9ff8754321d21e53fb3e0215b888",
+  "note": "Includes the item action row change from 3add2b3bb. The Commands row memory change 979817164 does not touch the item menu."
+ },
+ "launch": "scripts/run-client.py --character Shadenative --credentials <jw-nat-login.json> --certificate artifacts/network/login.cert --game build/game-installs/30261102_0 --menu-profile baseline, FFXI_KEY_DRIVE=52577 FFXI_AGENT_LISTEN=/tmp/kuluu-w54.sock",
+ "fixture": "Shadenative charid 8 in West Ronfaure zone 100 outdoors, inventory with Hume M Boots in slot 0. Shadenative was staged to WHM99 with GM !changejob 3 99 during the same launch (char_stats restored to mjob 1, mlvl 75, sjob 3, slvl 37).",
+ "reference": {
+  "identity": {
+   "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, 1280x720"
+  },
+  "recorded": "docs/parity-scorecard/items.json row Outdoor Items action menu: container transfer shortcuts cites artifacts/parity-survey-61fc/g5/notes.md (reference pin 4cb22de, game 30261102_0): selecting an item outdoors opens Use and Drop only, without container transfer shortcuts. No reference launch was needed for this row; fresh Kuluu frames were compared with that recorded observation.",
+  "equipment_row": "menus-level-2 / Items: action rows for an equipment piece is already matched with evidence docs/menu-family-november-reobserve-survey-131d-w439-20261208.json."
+ },
+ "frames": "build/implement-2660-w54/frames/ (git-ignored): itemslist_kuluu.png (Items list on Hume M Boots) and itemmenu_drop_kuluu.png (Item action menu). State files build/implement-2660-w54/items.json and itemmenu2.json.",
+ "checks": [
+  {
+   "run": "Commands > Items > Enter on Hume M Boots outdoors",
+   "kuluu": "Items list has 19 rows with cursor on Hume M Boots (row 0) and help 'Select an item.' (itemslist_kuluu.png). Enter opens a styled Item pane titled 'Item' at the top right with rows Use and Drop only, length 2; cursor starts on Use, Down puts it on Drop (itemmenu2.json menu_stack top title Item, row 1, label Drop, length 2). No Put in Mog Satchel, Case or Wardrobe rows appear. The pane is styled like the reference (title bar, framed rows, highlighted cursor row).",
+   "reference": "Recorded g5 observation: Use and Drop only. The Item pane and rows agree.",
+   "result": "matches"
+  },
+  {
+   "run": "Drop confirmation",
+   "kuluu": "Not activated. The Bead asks to compare the Item menu rows without activating Drop; Drop confirmation and dispatch are owned by InventoryMenuPlugin.",
+   "reference": "Not observed (recorded observation covers the rows only).",
+   "result": "outside this check"
+  }
+ ],
+ "rows_scored": [
+  "items / Outdoor Items action menu: container transfer shortcuts",
+  "menus-level-2 / Items: action rows for an equipment piece (already matched; no change)"
+ ],
+ "cleanup": "Kuluu ended with scripts/stop_client.py --key-drive; char_stats restored. Leases account:jwnat1102, account:jwref1102, reference-port:54371 and zone:100 released; host reservation released."
+}

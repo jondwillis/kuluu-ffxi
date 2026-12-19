@@ -151,6 +151,13 @@ const MSG_SKILL_MISS: u16 = 188;
 const MSG_STATUS_EFFECT: [u16; 4] = [127, 231, 242, 277];
 /// "<user> uses <ability> on <target>.", observed for Provoke.
 const MSG_USES_ABILITY_ON: u16 = 119;
+/// Plain "<player> uses <ability>." lines: UsesJobAbility (100),
+/// UsesJobAbility2 (101) and the generic ability line (116). The player's own
+/// Afflatus Solace, Convert and pet command lines are mode 101, white
+/// (docs/abilities-menu-level99-observations.json,
+/// docs/combat-world-nov-retrial-survey-131d-w429-20261208.json,
+/// docs/action-shorthand-observations.json).
+const MSG_USES_ABILITY: [u16; 3] = [100, 101, 116];
 /// "<caster> uses <skill>. No effect on <target>."
 const MSG_NO_EFFECT: u16 = 189;
 /// "<target>'s <skill> skill rises 0.N points."
@@ -219,6 +226,8 @@ const THIRD_PARTY_MISS_MODE: u8 = 41;
 const STARTS_CASTING_MODE: u8 = 52;
 /// An ability-use line of the player or a character outside the party.
 const ABILITY_USE_MODE: u8 = 65;
+/// The player's own plain ability-use line.
+const OWN_ABILITY_USE_MODE: u8 = 101;
 /// The player's own starts-casting line on a monster.
 const OWN_CAST_ON_MONSTER_MODE: u8 = 50;
 /// The player's own weapon-skill readies line.
@@ -360,6 +369,7 @@ pub(super) fn battle_log_mode(
             }
             MSG_READIES => return Some(OWN_READIES_MODE),
             MSG_UNABLE_TO_SEE | MSG_CANNOT_SEE => return Some(OUT_OF_SIGHT_MODE),
+            n if MSG_USES_ABILITY.contains(&n) => return Some(OWN_ABILITY_USE_MODE),
             _ => {}
         }
     }
@@ -876,6 +886,36 @@ mod tests {
             battle_log_mode(MSG_STARTS_CASTING, STRANGER, MOB, ME, &party, None),
             None
         );
+    }
+
+    /// The player's own plain "uses <ability>." lines take mode 101, white.
+    /// Other actors' plain uses lines were not observed and stay unclassified.
+    #[test]
+    fn own_plain_ability_use_lines_take_mode_101() {
+        let party = PartyRoster::default();
+        for message in [100, 101, 116] {
+            assert_eq!(
+                battle_log_mode(message, ME, ME, ME, &party, None),
+                Some(101),
+                "message {message}"
+            );
+            let mut lines = [ChatLine {
+                channel: ChatChannel::Battle,
+                ..Default::default()
+            }];
+            classify(&mut lines, message, ME, ME, ME, &party, None);
+            assert_eq!(
+                lines[0].channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(101)
+                }
+            );
+            assert_eq!(
+                battle_log_mode(message, 21, ME, ME, &party, Some(EntityKind::Pc)),
+                None,
+                "another character's message {message}"
+            );
+        }
     }
 
     #[test]

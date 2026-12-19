@@ -171,7 +171,7 @@ def main():
     parser.add_argument('--game', type=Path, default=None, help='Local game install (default: the reference baseline game in reference/baseline.json).')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
-    parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
+    parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'baseline'), help='Command menu composition; enhanced adds native Graphics/Debug access. Set KULUU_MENU_PROFILE=enhanced for play.')
     parser.add_argument('--motion-producer', choices=['native', 'baseline'], default=os.environ.get('KULUU_MOTION_PRODUCER', 'native'), help='Actor motion producer: native clip chooser, or the baseline seven-role queue (default: KULUU_MOTION_PRODUCER or native).')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 15 FPS (30 with --timing); saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
@@ -259,7 +259,7 @@ def main():
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
-    print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; use --menu-profile baseline for paired trials'), flush=True)
+    print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; not for paired trials'), flush=True)
     print(f'[run-client] motion producer: {args.motion_producer}', flush=True)
     default_sockets(env)
     record_pacing(env, launch_fps)

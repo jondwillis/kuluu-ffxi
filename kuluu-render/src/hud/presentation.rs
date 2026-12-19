@@ -131,7 +131,7 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 17] = [
+    const SPAWNS: [&str; 18] = [
         "spawn_item_screen",
         "spawn_check_view",
         "spawn_bazaar_view",
@@ -149,6 +149,7 @@ mod tests {
         "spawn_status_ribbon",
         "fill_chat_stack",
         "spawn_map_screen",
+        "spawn_network_status",
     ];
 
     /// Disabling one member removes its panel and keeps every other one.
@@ -184,6 +185,7 @@ mod tests {
         without::<status_ribbon::StatusRibbonPlugin>("spawn_status_ribbon");
         without::<chat_panel::ChatPanelPlugin>("fill_chat_stack");
         without::<crate::hud::map_screen::MapScreenPresentationPlugin>("spawn_map_screen");
+        without::<network_status::NetworkStatusPlugin>("spawn_network_status");
     }
 
     /// Omitting the Map window keeps the map state systems that input and

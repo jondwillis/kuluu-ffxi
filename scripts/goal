@@ -204,7 +204,8 @@ tidy_host() {
   python3 scripts/stamp_due.py "$stamp" 60 || return 0
   nice -n 10 python3 scripts/claim_reap.py worktrees --prune-merged --include-equivalent --retire-unmerged-after 7d >"$root/build/flow/worktree-prune.log" 2>&1 || true
 }
-( refresh_flow; tidy_host; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; reap_workers; tidy_host; refresh_flow; done ) &
+# The loop ends only with this shell. A `sleep` that cannot start (process table full) must not end it.
+( set +e; refresh_flow; tidy_host; while kill -0 $$ 2>/dev/null; do sleep 900 || { sleep 60; continue; }; hold_session 2>/dev/null; reap_workers; tidy_host; refresh_flow; done ) &
 renewer=$!
 trap 'kill $renewer 2>/dev/null; python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
 echo "BEADS_ACTOR=$BEADS_ACTOR harness=$harness mode=$mode" >&2

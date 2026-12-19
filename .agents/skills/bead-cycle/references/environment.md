@@ -164,6 +164,14 @@ A reservation holds client slots for one worker actor, so its later launches do 
   Every worker builds, so more workers only queue for the slots. On 2026-12-12 the mini queued 4 paired workers and ran no trial.
   One session then fills its host. A second session on the host adds a coordinator, not compute.
   The user can set another limit. `flow_report.py --summary` prints the mean workers at once.
+- One more worker per host can run above that limit when its work needs no compilation (trial from 2026-12-19).
+  Put `no-build` after the bucket tag in its description: `[standard] no-build: repair handoff fields on <id>`.
+  Give it research, a reference observation, a census gap, Bead repair, or a stored-evidence check. Give it no Rust change.
+  Tell it in the brief to run no `cargo.py` build, check, test, or Clippy command, and no script that compiles.
+  `ci_gate.py`, `hub_push.py`, `check-contracts.py`, `check-blocking-policy.py`, and `check-installs.py` compile.
+  If it finds that the work needs a build, it records that on the Bead and hands back.
+  `flow_report.py --summary` prints a `no-build` cell (workers, cost, landed, closed) beside the bucket cells.
+  The flag `no-build-compiled` names each such worker that the build log shows compiling. Then count it against the limit.
 - After an API usage-limit outage, a crash, or any worker death, reap before you redispatch:
   `python3 scripts/lease.py reap --owner-prefix <coordinator>-w --dry-run`, then run it without `--dry-run`.
   It needs `--owner` or `--owner-prefix`, so it never reaps a live coordinator.
