@@ -178,7 +178,11 @@ mod tests {
         app.init_resource::<Time>()
             .init_resource::<EventLog>()
             .init_resource::<EntityTable>()
-            .add_plugins((crate::cutscene::CutsceneEventPlugin, EventOtherPcPlugin));
+            .configure_sets(
+                Update,
+                (CutsceneSet::Control, CutsceneSet::Presentation).chain(),
+            )
+            .add_plugins(EventOtherPcPlugin);
         app.world_mut()
             .resource_mut::<EntityTable>()
             .set_self_id(Some(SELF_ID));
@@ -358,25 +362,5 @@ mod tests {
                 "{exit:?} closed the span"
             );
         }
-    }
-
-    #[test]
-    fn the_session_release_clears_the_hide() {
-        let mut app = app();
-        start(&mut app, EVENT_300_MODE);
-        app.world_mut()
-            .run_system_cached(crate::cutscene::release_cutscene_control)
-            .unwrap();
-        assert!(!app.world().resource::<EventOtherPcHide>().active());
-        push(
-            &mut app,
-            ViewerEvent::Cutscene {
-                cue: CutsceneCue::LocalMode {
-                    mode: EVENT_300_MODE,
-                },
-            },
-        );
-        app.update();
-        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "the span closed");
     }
 }

@@ -55,6 +55,7 @@ pub mod cutscene;
 pub mod cutscene_actor_state;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_camera;
+pub mod cutscene_control;
 pub mod cutscene_mode;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_self_placement;
