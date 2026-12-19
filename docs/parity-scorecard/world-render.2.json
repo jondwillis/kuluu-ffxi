@@ -4584,10 +4584,9 @@
    "bead": "kuluu-next-fk50.131",
    "identity": "november",
    "scenario": "La Theine whole frame brightness at 11:00 with sunshine and with clouds at matched camera: Kuluu 0.93 and 0.88 of the reference",
-   "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Frame crop Kuluu over reference 0.928 (weather 1) and 0.877 (weather 2). The clouds value is below the 0.9 tolerance. The older overcast sky row stays with kuluu-next-y6mp."
+   "status": "matched",
+   "evidence": "docs/la-theine-moon-zhayolm-paired-implement-08ef-w12-20261219.json | local slot 0 synthetic provider, pin 4cb22de1, equal focal 374, implement-08ef-w12 2026-12-19",
+   "reason": "Frame crop Kuluu over reference 1.05 to 1.06 (weather 1, 11:42-12:43) and 1.01 (weather 2, 12:03) at equal focal and pitch: inside the 0.9 tolerance. The earlier 0.93 and 0.88 came from the w327 Kuluu capture path."
   },
   {
    "family": "world-render",
@@ -4604,9 +4603,9 @@
    "identity": "november",
    "scenario": "La Theine sky brightness by Vana hour at 12, 18, 00 and 06 (weather 1): Kuluu 0.90, 0.93, 0.89 and 0.87 of the reference",
    "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json | survey-131d-w325 2026-12-07, synthetic provider (not LSB-produced behaviour), reference baseline pin 4cb22de1, Kuluu saved profile",
+   "evidence": "docs/la-theine-moon-zhayolm-paired-implement-08ef-w12-20261219.json | local slot 0 synthetic provider, pin 4cb22de1, equal focal 374, implement-08ef-w12 2026-12-19",
    "reason_class": "needs-fix",
-   "reason": "Sky crop RGB ratios 0.86 to 0.93 at every hour. The offset is the same at each hour and weather, so it is a global exposure difference, not an hour defect. Decided needs-fix, Bead fk50.131. Evidence docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json."
+   "reason": "Not a global exposure offset: Kuluu over reference whole frame is 1.05 (12:00), 1.02 (18:03), 1.01 (00:30), 1.20 (05:43). The sky corner differs by hour: 1.0 at 12:00, 1.2-1.3 at 18:03 (Kuluu redder-brighter), 0.7-0.8 at 00:30, 1.64-1.73 at 05:43 (reference grey 50, Kuluu 85). Weather 2 at 12:03 is 0.83. Pattern points to the weather-record sky colour sampling at dawn, dusk and night, as at Mount Zhayolm (kuluu-next-fk50.109). Stays needs-fix."
   },
   {
    "family": "world-render",
@@ -9620,21 +9619,19 @@
   },
   {
    "scenario": "Night sky: moon screen position at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=1 to 11)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ray3",
-   "reason_class": "needs-fix",
-   "evidence": "docs/moon-phase-odd-steps-paired-observations-20261208.json; same pins",
-   "reason": "Reference disc centre is 32-40 px higher (about 3 degrees) than Kuluu at every step with equal readback pitch. It scales with the reference vertical focal 768.7 versus 657 (ratio 1.17), so the FOV row owns the fix; re-trial after kuluu-next-ray3 / fk50.90 land. 2026-12-19 implement-08ef-w10: Kuluu now keeps the third-person focal per character in its own view-zoom store and restores it at login and zone entry (kuluu-next-ray3, commit on branch implement-08ef-w10). Needs a paired trial at the restored focal (re-trial pass).",
+   "evidence": "docs/la-theine-moon-zhayolm-paired-implement-08ef-w12-20261219.json | local slot 0, Selbina west pitch 0.31, equal focal 374, Vana 02:56 Waxing Gibbous 79%, implement-08ef-w12 2026-12-19",
+   "reason": "Moon disc vertical centre differs 0.5 px at equal focal 374 (was 32-40 px). Horizontal 7.5 px is the reference camera yaw residual. Cause was the focal difference, fixed by kuluu-next-ray3.",
    "family": "world-render",
    "identity": "november"
   },
   {
    "scenario": "Night sky: apparent moon disc diameter at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=8 to 11)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ray3",
-   "reason_class": "needs-fix",
-   "evidence": "docs/moon-phase-odd-steps-paired-observations-20261208.json; same pins",
-   "reason": "Reference disc is 62-72 px across and Kuluu 54-60 px at 1280x720 (Kuluu/reference 0.84-0.88), outside the 10 percent band. Same projection cause as the position row (focal 1.17x). 2026-12-19 implement-08ef-w10: Kuluu now keeps the third-person focal per character in its own view-zoom store and restores it at login and zone entry (kuluu-next-ray3, commit on branch implement-08ef-w10). Needs a paired trial at the restored focal (re-trial pass).",
+   "evidence": "docs/la-theine-moon-zhayolm-paired-implement-08ef-w12-20261219.json | local slot 0, Selbina west pitch 0.31, equal focal 374, Vana 02:56 Waxing Gibbous 79%, implement-08ef-w12 2026-12-19",
+   "reason": "Disc 64 x 59 px in the reference and 63 x 60 px in Kuluu at equal focal 374 (width ratio 0.984, height 1.017). Was 0.84-0.88 at unequal focal.",
    "family": "world-render",
    "identity": "november"
   },
