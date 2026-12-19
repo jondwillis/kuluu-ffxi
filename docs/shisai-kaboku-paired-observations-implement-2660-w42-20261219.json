@@ -1,0 +1,128 @@
+{
+ "title": "Shisai Kaboku item use: paired re-trial of the stick, glow orbs and golden burst (implement-2660-w42)",
+ "beads": [
+  "kuluu-next-dwfc.5.9",
+  "kuluu-next-dwfc.5.40"
+ ],
+ "date": "2026-12-19",
+ "actor": "implement-2660-w42",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "kuluu_branch": "implement-2660-w42",
+  "kuluu_base": "a3953e2b4",
+  "kuluu_binary": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w42/target/debug/kuluu",
+  "kuluu_sha256": "008177883ddeb61e507b2db3ebc1cf80a0dd7e2daf654d2dc9c8a6a087b32b4c",
+  "kuluu_launch": "scripts/run-client.py --timing --menu-profile baseline --graphics-profile minimal-ui --executable <worktree>/target/debug/kuluu --game build/game-installs/30261102_0 --credentials jw-nat-login.json --character Shadenative; FFXI_KEY_DRIVE=55443 FFXI_AGENT_LISTEN=/tmp/kuluu-w42.sock KULUU_UNFOCUSED_CONTINUOUS=1",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference-november), --timing --reference-profile baseline, control port 54343",
+  "game_install": "30261102_0",
+  "server": "shared xi-trial",
+  "characters": "charid 7 Shadecheck (account jwref1102, reference client), charid 8 Shadenative (account jwnat1102, Kuluu client); both set to Mithra by UPDATE char_look SET race=7 and restored to race 1",
+  "staging": "!zone 100, !pos 147 -49.7 116 100, !additem 5881 5 on both. Four item uses each. Before dump .claude/worktrees/implement-2660-w42/build/implement-2660-w42/before.sql. Restored pos_zone/pos_prevzone/pos_prevzonelineid/pos_x/pos_y/pos_z, race and the added char_inventory rows by UPDATE after the trial; verified against before.sql."
+ },
+ "item": {
+  "name": "Shisai Kaboku",
+  "item_id": 5881,
+  "animation": 110,
+  "effect_dat": "ROM/263/97.DAT",
+  "dat_file_id": 56595,
+  "dat_bytes": 47392
+ },
+ "captures": {
+  "cap4": {
+   "reference": "scripts/capture_windows.py --out build/implement-2660-w42/cap4/ref ref=18524 --seconds 22 --scale 0.5: 646 frames, 29.3 fps, max gap 133 ms, frame 640x376 (0.5 scale), t_mono start 583409.08",
+   "kuluu": "scripts/capture_keydrive.py --port 55443 --out build/implement-2660-w42/cap4/kul --burst --fps 30 --seconds 21 after raising the Kuluu window: 630 frames, 25.7 fps, max gap 200 ms, frame 2560x1440 (retina 2x of 1280x720); burst verdict FAIL on its 29.5 fps floor and 50 ms gap ceiling",
+   "trigger": "pair_drive.py slash '/item \"Shisai Kaboku\" <me>' on both clients (reference control chat_send, Kuluu key-drive type) at t_mono 583409.4 before the Kuluu burst started at t_mono 583416.1; the Kuluu cast motion is already under way at burst frame 0 and the effect onset in both windows is about t_mono 583419.2-583420.5",
+   "frames": "build/implement-2660-w42/cap4/ref/ref/fNNNNNN.jpg, build/implement-2660-w42/cap4/kul/fNNNNNN.png, build/implement-2660-w42/cap4/stick_cmp.jpg, zoom_kul.jpg, zoom_kul2.jpg, zoom_ref.jpg (all git-ignored)"
+  },
+  "cap2": "Reference-only ScreenCaptureKit capture of the second use (646 frames, 29.3 fps); Kuluu frames from the same run were blank dark grey, so the Kuluu side used capture_keydrive.py --burst in cap4."
+ },
+ "observations": {
+  "sequence": [
+   "Reference (Shadecheck, cap4): cast motion frames 300-330; black stick and blue-white glow appear at frame 335; blue-white orb peaks at frame 380; golden burst and sparks frames 400-455; fading golden sparks 460-485; stick and glow gone by frame 500.",
+   "Kuluu (Shadenative, cap4): cast motion under way at burst frame 0, back view by frame 75; sparkles frame 80-85; stick and blue-white glow frame 90-140; blue-white peak frame 140; golden glow and sparks frames 150-190; small yellow sparks frames 200-255; glint frame 270; gone by frame 290.",
+   "Both windows show the same order: stick object with glow orbs, blue-white then golden, then fading sparks."
+  ],
+  "remaining_difference": [
+   "Stick: reference draws a solid black rod in the right hand (cap4 ref frames 350-470). Kuluu draws the same rod in medium grey-blue (cap4 kul frames 90-270), clearly lighter than the reference and faint against the grass.",
+   "Glow: the blue-white phase in Kuluu reads as a cluster of thin radiating streaks (frame 140); the reference shows a larger bright orb with a solid blue-white core (frame 380). The golden phase in Kuluu reads as yellow-green thin sparks (frames 155-190); the reference golden burst has a brighter yellow core (frames 410-445).",
+   "Resolution note: reference frames are 640x376 (0.5 scale) and Kuluu frames are 2560x1440, so apparent stick thickness is not comparable from this run; a same-scale reference capture is needed before claiming a thickness difference. The colour difference does not depend on scale."
+  ],
+  "random_blocks": "Each client picks its own branch per use (cst0..cst3) for each character. cap4 reference ran cst1 (Shadecheck) and cst3 (Shadenative); Kuluu ran cst2 (skm3) and cst0 (skm1). All four branches link the one skm1 static mesh (ROM/263/97.DAT 0x6980: 40 triangles, mat_count 0, no texture name, vertex colours dark RGB 0x02..0x2f with alpha 0x80, length 20 along -Y, diameter 0.476), so the stick difference is branch-independent."
+ },
+ "census": {
+  "method": "Reference: scripts/reference_particle_census.py --port 54343 --routines. Kuluu: key-drive query {\"query\":\"particle_census\"}. Polled alternately for 14 s from use 4; raw timeline build/implement-2660-w42/census4.jsonl (git-ignored). Earlier Kuluu runs: census1.jsonl, census2.jsonl.",
+  "routines_seen_reference": [
+   "main",
+   "shit",
+   "cst1",
+   "cst3",
+   "snk1",
+   "snk5",
+   "snk2",
+   "snk4",
+   "end1",
+   "end2"
+  ],
+  "generators_seen_kuluu": [
+   "skm1",
+   "skm3",
+   "fls1",
+   "snk1",
+   "sk11",
+   "grh1",
+   "ghi1",
+   "fls3",
+   "grh3",
+   "ghi3",
+   "snk3",
+   "fls9",
+   "grh9",
+   "tbu9",
+   "snk9",
+   "sk19",
+   "skh1",
+   "nul1",
+   "snk4",
+   "sk14",
+   "ghi4",
+   "grh4",
+   "fls4",
+   "fls2",
+   "grh2",
+   "ghi2",
+   "snk2",
+   "nul2",
+   "skh3",
+   "pp01",
+   "fls0"
+  ],
+  "generators_seen_reference": [
+   "skm2",
+   "skm4",
+   "fls1",
+   "snk1",
+   "sk11",
+   "grh1",
+   "ghi1",
+   "fls9",
+   "grh9",
+   "tbu9",
+   "snk9",
+   "sk19",
+   "fls4",
+   "grh4",
+   "sk14",
+   "snk4",
+   "fls2",
+   "grh2",
+   "snk2",
+   "skh1",
+   "nul1",
+   "skh2",
+   "nul2",
+   "nul3"
+  ],
+  "result": "No generator or stage is missed. Every routine the reference ran in cap4 has the matching Kuluu generator at the same stage of the sequence. Kuluu also ran end3 (skh3, lin1, gh00, pp01, sk10, snk0, ghi0, fls0; census2 t=7.2 s) when its random block picked cst2, and end1/end2 when it picked cst0. The remaining difference is visual rendering, not scheduling."
+ },
+ "conclusion": "Row stays different (needs-fix). The scheduler random-block fix a2941076b removed the missing-stick and missing-burst failure recorded in survey-f8a8-w51: Kuluu now runs the same generators and shows the stick, the blue-white glow and the golden sparks in the same order. The remaining difference is the rendering of the skm1 static mesh (pale grey-blue rod vs black) and the snk1/snk2/snk4/snk5 glow sprites (smaller, more streak-like, yellow-green sparks vs bright orb with a core)."
+}
