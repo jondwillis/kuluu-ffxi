@@ -20,6 +20,7 @@ pub const CATEGORY_ABILITY_START: u8 = 10;
 pub const CATEGORY_MOB_SKILL_FINISH: u8 = 11;
 pub const CATEGORY_RANGED_START: u8 = 12;
 pub const CATEGORY_PET_SKILL_FINISH: u8 = 13;
+pub const CATEGORY_DANCE_FINISH: u8 = 14;
 
 // vendor/server/src/map/enums/action/info.h - the per-result `info` bits. Defeated means the
 // action killed the target (retail flips StatusServer on the same frame as the HP packet;

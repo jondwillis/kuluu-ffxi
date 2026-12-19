@@ -23,6 +23,14 @@ const SCAN_STRIDE: usize = 4;
 const DATA_SECTION_NAME: [u8; SECTION_NAME_LEN] = pol1::section_name(b".data");
 
 pub const WEAPON_SKILL_HINT: u32 = 0xCB81_CB81;
+// The per-race weapon-skill table for result animations 0x100 and above. Races 0 and 1
+// share base 61451 (0xF00B), so the table opens with that word twice. Elvaan male (race 3)
+// plus animation 271 is file 61562, the file the pinned reference loads for that category 3
+// finish (docs/motion-loop-live-check-implement-e595-w4-20261219.json).
+pub const HIGH_WEAPON_SKILL_HINT: u32 = 0x0BF0_0BF0;
+// The per-race table for 0x028 category 14 finishes. Elvaan male (race 3) plus
+// animation 20 is file 58829 (ROM/192/98.DAT), the file the pinned reference loads for that
+// finish.
 pub const DANCE_SKILL_HINT: u32 = 0xB9E2_B9E2;
 // research/xim MainDll.kt emoteAnimationOffsetHint.
 pub const EMOTE_HINT: u32 = 0x4827_4827;
@@ -240,6 +248,7 @@ pub struct ZoneMapRecord {
 pub struct MainDll {
     bytes: Vec<u8>,
     weapon_skill_base: usize,
+    high_weapon_skill_base: Option<usize>,
     dance_skill_base: usize,
     emote_base: Option<usize>,
     zone_map_base: Option<usize>,
@@ -267,6 +276,7 @@ impl MainDll {
             find_offset(&bytes, &window, WEAPON_SKILL_HINT).ok_or(DatError::DllMarkerNotFound {
                 hint: WEAPON_SKILL_HINT,
             })?;
+        let high_weapon_skill_base = find_offset(&bytes, &window, HIGH_WEAPON_SKILL_HINT);
         let dance_skill_base =
             find_offset(&bytes, &window, DANCE_SKILL_HINT).ok_or(DatError::DllMarkerNotFound {
                 hint: DANCE_SKILL_HINT,
@@ -286,6 +296,7 @@ impl MainDll {
         Ok(Self {
             bytes,
             weapon_skill_base,
+            high_weapon_skill_base,
             dance_skill_base,
             emote_base,
             zone_map_base,
@@ -419,6 +430,12 @@ impl MainDll {
 
     pub fn base_weapon_skill_index(&self, race_index: u8) -> Option<u16> {
         self.read16(self.weapon_skill_base + race_index as usize * 2)
+    }
+
+    /// First weapon-skill file of a race for result animations 0x100 and above. The file is
+    /// this base plus the animation minus 0x100.
+    pub fn base_high_weapon_skill_index(&self, race_index: u8) -> Option<u16> {
+        self.read16(self.high_weapon_skill_base? + race_index as usize * 2)
     }
 
     pub fn base_dance_skill_index(&self, race_index: u8) -> Option<u16> {
@@ -724,6 +741,34 @@ mod tests {
         );
     }
 
+    // The reference loads file 58829 for an Elvaan male category 14 finish with animation 20,
+    // and file 61562 for its category 3 finish with animation 271.
+    #[test]
+    fn installed_client_keys_the_elvaan_male_finish_tables() {
+        const ELVAAN_M: u8 = 3;
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let Ok(dll) = MainDll::load(root.root()) else {
+            eprintln!("skipping: no FFXiMain.dll");
+            return;
+        };
+        assert_eq!(
+            dll.base_dance_skill_index(ELVAAN_M).map(|b| b + 20),
+            Some(58829)
+        );
+        assert_eq!(
+            dll.base_high_weapon_skill_index(ELVAAN_M)
+                .map(|b| b + (271 - 0x100)),
+            Some(61562)
+        );
+        assert_eq!(
+            dll.base_weapon_skill_index(ELVAAN_M).map(|b| b + 255),
+            Some(35018)
+        );
+    }
+
     #[test]
     fn objective_side_labels_read_back_from_the_score_format() {
         let mut bytes =
@@ -849,6 +894,7 @@ mod tests {
     fn missing_emote_marker_yields_none() {
         let dll = blank(vec![0u8; 4]);
         assert_eq!(dll.base_emote_index(1), None);
+        assert_eq!(dll.base_high_weapon_skill_index(1), None);
         assert_eq!(dll.base_race_config_index(1), None);
         assert_eq!(dll.base_action_animation_index(1), None);
         assert_eq!(dll.base_battle_animation_index(1), None);
@@ -894,6 +940,7 @@ mod tests {
         MainDll {
             bytes,
             weapon_skill_base: 0,
+            high_weapon_skill_base: None,
             dance_skill_base: 0,
             emote_base: None,
             zone_map_base: None,
