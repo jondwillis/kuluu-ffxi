@@ -1,0 +1,20 @@
+{
+ "name": "barthunder-self-cast-end-stages-implement-2660-w37",
+ "specs": [
+  "particles.rej_.tb00.live",
+  "particles.rej_.tm00.live",
+  "particles.rej_.tm01.live",
+  "particles.rej_.ln00.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Barthunder self-cast (RDM 99, spell 64) census: rej_ tb00 (bubble, 10 elements), tm00, tm01 and ln00 carry live elements together from 7.14 s to 10.38 s of the effect (the end-stage discs). Kuluu-only re-check: cast Barthunder (spell 64) on Kuluu and run the golden while all four are live.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.rej_.tb00.live": true,
+  "particles.rej_.tm00.live": true,
+  "particles.rej_.tm01.live": true,
+  "particles.rej_.ln00.live": true
+ },
+ "ref_missing": []
+}

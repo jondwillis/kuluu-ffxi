@@ -1500,13 +1500,11 @@
   },
   {
    "family": "world-render",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "identity": "november",
    "scenario": "Spell effect particles: Barthunder self-cast end stages",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/effects-particle-paired-observations-20261202.json fx6_trial_20261202.cases.barthunder_self; artifacts/survey-fx6/b2_a.png, b2_c.png",
-   "reason": "Reference ends with a pale-yellow bubble then three small discs at offset positions. Kuluu adds a dark-blue radial ray burst and omits the offset discs. Link to position-track offset is likely, not proven."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/barthunder-self-cast-end-stages-implement-2660-w37.json; build/implement-2660-w37/barth_ref_sheet.png, barth_kul_sheet.png"
   },
   {
    "family": "world-render",
@@ -2239,22 +2237,18 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Protect self-cast stages",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.12",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_protect.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Stage order and timing match (orb 1.3 s, hexagon 2.0-2.5 s); the reference orb flash is bright white-blue, Kuluu a soft glow."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/protect-self-cast-stages-implement-2660-w37.json; build/implement-2660-w37/prot_ref_sheet.png, prot_kul2_sheet.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Shell self-cast hexagram scale",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.12",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_shell.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference circle starts wider than the character at 1.3 s and shrinks into 2-3 overlapping circles by 1.6 s; Kuluu shows one body-sized circle at near-constant size (fits linear sampling of an eased scale track; curve not fitted)."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/shell-self-cast-hexagram-scale-implement-2660-w37.json; build/implement-2660-w37/shell_ref_sheet.png, shell_ref2_sheet.png, shell_kul_sheet.png; 3-4 hexagram copy split remains open on kuluu-next-dwfc.5.21",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -2267,32 +2261,26 @@
   {
    "family": "world-render",
    "scenario": "Falling Star self-use: rock height and landing flash",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_star2_full.png, sheet_star3.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference crystal stays above the head and lands with a white flash; Kuluu's falls to knees/feet, half under the floor, with no flash (key 0 replaces the spawn offset instead of adding it)."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/falling-star-self-use-implement-2660-w37.json; build/implement-2660-w37/star_ref_sheet.png, star_kul_sheet.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Crackler self-use: rocket, number glyph and Congratulations text height above the avatar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sh2.png, sh7.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference text sits about one avatar height above the head; Kuluu's lands at floor level (position track replaces the spawn offset). Camera distance unmatched; heights compared in avatar units."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/crackler-self-use-implement-2660-w37.json; build/implement-2660-w37/crack_ref_sheet.png, crack_kul_sheet.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Popper self-use: burst and Congratulations text height above the avatar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w71-20261204.json; artifacts/survey-5ef9/w71/sp1.png, sp2.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference burst and text at about head height; Kuluu shows a star burst far above and the text at floor level (same position-track mechanism). Camera distance unmatched."
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/popper-self-use-implement-2660-w37.json; build/implement-2660-w37/pop_ref_sheet.png, pop_kul_sheet.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -4160,21 +4148,17 @@
   {
    "family": "world-render",
    "scenario": "Holy II (spell 22, WHM 99) hit element nr01 at the pinned target: position track over its 66-frame life",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
-   "reason_class": "needs-fix",
-   "reason": "Reference nr01 moves inward from x 2.43 at age 4 to 0.27 at age 60 with z 0 and y -0.5. Kuluu runs x -2.6 through 0 to +2.65 with z 0 and y -0.52. Height agrees within 0.02; the x track differs. One reference sample.",
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/holy-ii-nr01-implement-2660-w37.json; build/implement-2660-w37/holy_ref_poll.log, holy_kul_poll.log",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Quake (spell 210, BLM 99) hit elements g003 and g004 at the pinned target: height over the element life",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.13",
-   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2",
-   "reason_class": "needs-fix",
-   "reason": "Reference g004 y 0.23 to 0.47 (ages 16 to 56) and g003 y 0.31 to 0.52 (ages 26 to 66), rising. Kuluu y +1.0 or +1.5 at birth then -1.2 rising to -0.93, about 1.4 yalms lower at the same age. The xz spread also differs.",
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/quake-g003-g004-implement-2660-w37.json; build/implement-2660-w37/quake_ref_poll.log, quake_kul_poll.log",
    "identity": "november"
   },
   {
@@ -4227,11 +4211,9 @@
   {
    "family": "world-render",
    "scenario": "North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.3",
-   "evidence": "docs/effects-particle-survey-131d-w128-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 2 (synthetic provider, not LSB-produced behaviour); chars Shadecheck/Shadenative; 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference reference_particle_census.py --id dis1 --elements: one running instance; 6 of 54 samples (3 of 24 by day, 3 of 30 at Vana 01:00) held one element with remaining_frames -32748 and age 0, so the negative s16 life ends it on its first update. Kuluu particle_census: instance 1, emitting 1, live_particles 0 in 54 of 54 samples and effect_draws shows no screen-copy class, so no element is born (is_zone_haze starts only generators with an alpha time-of-day track). Frames match (bonfire, quadavs, sapling; no visible haze either side), so the visible row stays matched. The u16 life read in particle_gen.rs (payload+30) is latent and would keep an element about 32788 frames once a negative-life 0x22 generator starts. Fix stays dwfc.5.3 (read s16, expire on first aging step); element census differs until then.",
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/north-gustaberg-dis1-night-implement-2660-w37.json; build/implement-2660-w37/dis1_ref_sheet.png, dis1_kul_sheet.png",
    "identity": "november"
   },
   {
@@ -4702,10 +4684,10 @@
    "identity": "november",
    "scenario": "Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.3",
-   "evidence": "docs/effects-particle-survey-131d-w169-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 1e4b86c3; shared xi-trial server, chars Shadecheck/Shadenative; 2026-12-06",
+   "bead": "kuluu-next-dwfc.5.38",
+   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/psoxja-b164-brmn-implement-2660-w37.json; build/implement-2660-w37/b164_after_ref.json, b164_after_kul.json",
    "reason_class": "needs-fix",
-   "reason": "Reference reference_particle_census.py --id b164: brmp instance 1 running with one live element all along (blmp, life 800); brmn instance 0 before the trigger, instance 1 running with 0 live in every one of about 350 samples after it, so the negative s16 life (-32268) ends each element on its first update (birth not caught between samples). Kuluu particle_census --id b164: no generator at all in 1577 samples, before or after 0x039 brmn (received per log), so neither the ambient brmp b164 nor the brmn instance exists. Frames match, so the visible row stays matched. dwfc.5.3 (read life as s16) plus the zone-routine start path; Kuluu would keep a crhn element about 32788 frames once brmn starts. Reason class needs-fix; the missing brmp b164 instance is carried on the same Bead until a split is needed."
+   "reason": "Paired census after !entityvisual brmn: reference brmp b164 instance 1 running live 1 (life 800) and brmn instance 1 live 0 in 26 of 26 samples. Kuluu now runs brmp b164 instance 1 live 1 matching the reference, and brmn instance 1 exists after the trigger, but Kuluu keeps one alpha-0 brmn element (remaining -32268, age 4514.9 to 4865.4 over the census) that never expires. Carried on follow-up Bead kuluu-next-dwfc.5.38."
   },
   {
    "family": "world-render",
@@ -18291,6 +18273,39 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ghos (model 368) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }

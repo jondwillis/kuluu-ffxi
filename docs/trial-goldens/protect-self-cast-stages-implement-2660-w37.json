@@ -1,0 +1,18 @@
+{
+ "name": "protect-self-cast-stages-implement-2660-w37",
+ "specs": [
+  "particles.prot.bar0.live",
+  "particles.prot.spe0.live",
+  "particles.prot.pik3.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Protect self-cast (WHM/RDM 99) census in docs/effects-particle-retrial-implement-2660-w37-20261219.json: prot bar0, spe0 and pik3 carry live elements together from 0.24 s to 1.23 s of the effect. Kuluu-only re-check: cast Protect (spell 43) on Kuluu and run the golden while all three are live.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.prot.bar0.live": true,
+  "particles.prot.spe0.live": true,
+  "particles.prot.pik3.live": true
+ },
+ "ref_missing": []
+}

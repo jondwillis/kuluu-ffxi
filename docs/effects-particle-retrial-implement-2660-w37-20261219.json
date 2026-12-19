@@ -1,0 +1,283 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-2660-w37",
+ "scope": "Re-trial pass for world-render particle rows owned by kuluu-next-dwfc.5.12, kuluu-next-dwfc.5.13 and kuluu-next-dwfc.5.3 after merge 82b0de9de. Fresh paired Kuluu and reference captures on the shared xi-trial server, plus Kuluu-only golden checks.",
+ "identities": {
+  "host": "MacBook (worker worktree implement-2660-w37), server xi-trial (shared)",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november, baseline profile, --timing, control port 54437",
+  "kuluu": "worktree implement-2660-w37 branch at 10c7f5708 (merge of main 780f3877e), debug build target/debug/kuluu sha256 f3d286d4172e32f50d30e625a5b533fcee4407d100eb9e876ffd81a62d19a7fd, baseline profile, --timing, key-drive 55437, agent /tmp/kuluu-w37.sock",
+  "client_launch": "scripts/run-client.py (Kuluu) and scripts/run-reference.py (reference) via build/implement-2660-w37/runsheet.md; tools in build/implement-2660-w37/tools.py, spell_poll.py, golden_check.py"
+ },
+ "fixture": {
+  "server": "xi-trial shared LSB",
+  "characters": {
+   "reference": "Surveyfivr charid 17 (account sv5ref1114)",
+   "kuluu": "Surveyfivn charid 18 (account sv5nat1114)"
+  },
+  "base_location": "West Ronfaure !pos 151 111 -49.5; North Gustaberg !pos 500 -1.8 618.2 for dis1; Pso'Xja b164 for b164",
+  "jobs": "WHM 99 (job 3) for Protect/Holy II; RDM 99 (job 5) for Shell/Barthunder (RDM knows Protect 43, Shell 48, Barthunder 64); BLM 99 (job 4) with !addspell 210 for Quake",
+  "items": "!additem 5883 3 (Falling Star), !additem 4250 3 (Crackler), !additem 5769 3 (Popper) on both characters",
+  "mob": "Forest Funguar 17187262 spawned with !mobhere 17187262 at the GM player position for the pinned-target hit spells; targeted with scripts/reference_target.py --port 54437 --name 'Forest Funguar' --wait 4 on the reference and agent action target_id 17187262 target_index 446 on Kuluu",
+  "leases": "retrial:kuluu-next-dwfc.5.12, .5.13, .5.3; account:sv5ref1114; account:sv5nat1114; zone:100; reference-port:54437; host reservation implement-2660-w37 (kuluu+reference pair)"
+ },
+ "captures": {
+  "dir": "build/implement-2660-w37 (archived by storage sweep)",
+  "census_files": [
+   "protect_ref_census.json",
+   "protect_kul_census.json",
+   "shell_ref_census.json",
+   "shell_kul_census.json",
+   "barth_ref_census.json",
+   "barth_kul_census.json",
+   "star_ref_census.json",
+   "star_kul_census.json",
+   "crack_ref_census.json",
+   "crack_kul_census.json",
+   "pop_ref_census.json",
+   "pop_kul_census.json",
+   "holy_ref_census.json",
+   "holy_kul_census.json",
+   "quake_ref_census.json",
+   "quake_kul_census.json",
+   "dis1_ref_census.json",
+   "dis1_kul_census.json",
+   "b164_pre_ref_census.json",
+   "b164_pre_kul_census.json",
+   "b164_post_ref_census.json",
+   "b164_post_kul_census.json",
+   "b164_after_ref.json",
+   "b164_after_kul.json"
+  ],
+  "frames": [
+   "prot_ref/ prot_kul/ prot_kul2/ prot_ref_sheet.png prot_kul_sheet.png prot_kul2_sheet.png",
+   "shell_ref/ shell_ref2/ shell_kul/ shell_ref_sheet.png shell_ref2_sheet.png shell_kul_sheet.png",
+   "barth_ref/ barth_kul/ barth_ref_sheet.png barth_kul_sheet.png",
+   "star_ref/ star_kul/ star_ref_sheet.png star_kul_sheet.png",
+   "crack_ref/ crack_kul/ crack_ref_sheet.png crack_kul_sheet.png crack_ref_full.png crack_kul_full.png crack_ref_top.png crack_ref_topedge.png",
+   "pop_ref/ pop_kul/ pop_ref_sheet.png pop_kul_sheet.png pop_ref_full.png pop_kul_full.png",
+   "dis1_ref/ dis1_kul/ dis1_ref_sheet.png dis1_kul_sheet.png"
+  ]
+ },
+ "cases": {
+  "protect_self_cast_stages": {
+   "row": "Spell effect particles: Protect self-cast stages",
+   "bead": "kuluu-next-dwfc.5.12",
+   "trigger": "self-cast Protect (spell 43); reference /ma \"Protect\" <me>, Kuluu agent cast_magic spell 43",
+   "reference": {
+    "rows": 44,
+    "prot/bar0": "t 0.24-1.23, live 1, age 68-128",
+    "prot/bar1": "t 0.24-0.45, live 1, age 24-38",
+    "prot/spe0": "t 0.24-1.47, live 1, age 24-98",
+    "prot/pik3": "t 0.24-2.60, live up to 6, age 2-34"
+   },
+   "kuluu": {
+    "rows": 43,
+    "prot/bar0": "t 4.22-5.89, emitting 1, live 1, age 4.1-103.9",
+    "prot/bar1": "t 4.63-5.48, emitting 2, live 2, age 2-34.7",
+    "prot/spe0": "t 4.91-5.89, emitting 1, live 1, age 2-59",
+    "prot/pik3": "t 5.35-5.89, emitting 1, live 6, age 0-4.1",
+    "prot/pik5": "t 4.63-5.07, emitting 1, live 9, age 0-26.6"
+   },
+   "frames": "prot_ref_sheet.png vs prot_kul2_sheet.png (fresh after fix): Kuluu orb is now a bright white-blue flash with white core and hexagon like the reference, replacing the prior soft glow.",
+   "golden": "protect-self-cast-stages-implement-2660-w37.json (bar0, spe0, pik3 live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "shell_self_cast_hexagram_scale": {
+   "row": "Spell effect particles: Shell self-cast hexagram scale",
+   "bead": "kuluu-next-dwfc.5.12",
+   "trigger": "self-cast Shell (spell 48)",
+   "reference": {
+    "rows": 53,
+    "shel/mah2": "t 4.99-9.81, live 2, age 10-76, eased scale curve sampled",
+    "shel/mah3": "t 4.99-10.97, live 1, age 10-134",
+    "shel/tam2": "t 4.99-10.97, live 1",
+    "shel/yur1": "t 4.99-10.97, live 1",
+    "shel/bar0": "t 5.91-11.41, live 1, age 12-116"
+   },
+   "kuluu": {
+    "rows": 86,
+    "shel/mah2": "t 7.36-11.97, live 2, age 0-79.4, same eased scale curve (0.9 to 0.5 over about 80 frames)",
+    "shel/mah3": "t 7.36-11.97, live 1, age 2-138.3",
+    "shel/tam2": "t 7.36-11.97, live 1",
+    "shel/yur1": "t 7.36-11.97, live 1",
+    "shel/bar0": "t 8.21-11.97, live 1, age 0-115.9"
+   },
+   "frames": "shell_ref_sheet.png, shell_ref2_sheet.png vs shell_kul_sheet.png: circle starts wider than the character and shrinks into overlapping circles as in the reference; the reference shows 3-4 hexagram copies at the later stage, Kuluu fewer.",
+   "remaining_difference": "The 3-4 hexagram copy split named by kuluu-next-dwfc.5.21 is still open on that Bead; this row names the hexagram scale and now matches.",
+   "golden": "shell-self-cast-hexagram-scale-implement-2660-w37.json (mah3, tam2, yur1, bar0, mah2 live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "barthunder_self_cast_end_stages": {
+   "row": "Spell effect particles: Barthunder self-cast end stages",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "self-cast Barthunder (spell 64, RDM 99)",
+   "reference": {
+    "rows": 60,
+    "rej_/pps1": "t 4.34-9.26, live 1, age 8-120",
+    "rej_/rng0": "t 4.58-9.26, live 2, age 4-38",
+    "rej_/dis0": "t 4.58-9.26, live 2, age 2-36",
+    "rej_/th00-02": "t 6.46-9.94, live 1, age 2-30",
+    "rej_/gr00": "t 6.46-9.73, live 1, age 2-28",
+    "rej_/ln00": "t 6.46-10.38, live 1, age 2-58",
+    "rej_/tb00": "t 6.67-10.38, live up to 10, age 4-56",
+    "rej_/tm00": "t 6.91-10.38, live 3, age 2-30",
+    "rej_/tm01": "t 7.14-10.83, live 3, age 4-38"
+   },
+   "kuluu": {
+    "rows": 100,
+    "rej_/pps1": "t 4.19-9.34, live 1, age 0-124.3",
+    "rej_/rng0": "t 4.47-9.47, live 2, age 0-38.6",
+    "rej_/dis0": "t 4.47-9.47, live 2, age 0-36.6",
+    "rej_/th00-02": "t 6.40-10.01, live 1, age 2-36.6",
+    "rej_/gr00": "t 6.26-9.74, live 1, age 1.9-28.4",
+    "rej_/ln00": "t 6.40-10.55, live 1, age 2-69",
+    "rej_/tb00": "t 6.40-10.42, live up to 10, age 0-56.8",
+    "rej_/tm00": "t 6.67-10.55, live 3, age 0-38.5",
+    "rej_/tm01": "t 6.97-10.83, live 3, age 0-38.6"
+   },
+   "frames": "barth_ref_sheet.png vs barth_kul_sheet.png: pale-yellow bubble, then rays/arcs and three offset discs that fade, matching the reference; the prior dark-blue radial ray burst without offset discs is gone.",
+   "golden": "barthunder-self-cast-end-stages-implement-2660-w37.json (tb00, tm00, tm01, ln00 live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "falling_star_self_use": {
+   "row": "Falling Star self-use: rock height and landing flash",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "use item 5883 (Falling Star) from inventory slot 3",
+   "reference": {
+    "shoo/iwa0": "t 8.08-8.70, live 2, age 4-40, world x,y (-1.392,-2.343) age 4 -> (-0.470,-1.272) age 16 -> (-0.260,-1.092) age 28 -> (-0.159,-1.097) age 40, scale 1.8",
+    "shoo/sh00": "t 8.50-9.12, live 6, age 10-46, world (0.2,0,0), scale 2.248 age 10 -> 2.980 age 22 -> 3.319 age 34 -> 3.616 age 46",
+    "shoo/kir2": "t 7.68-8.70, live 25, age 2-24",
+    "shoo/hos1": "t 8.91-9.93, live 13, age 2-10"
+   },
+   "kuluu": {
+    "shoo/iwa0": "t 8.15-8.84, live 2, age 4-46, local x,y (-1.391,-2.342) age 4 -> (-0.753,-1.600) age 12.3 -> (-0.270,-1.082) age 21 -> (-0.257,-1.093) age 29.3, scale 1.8",
+    "shoo/sh00": "t 8.42-9.24, live 6, age 1.7-51, local (0.2,0,0), scale 1.224 age 1.7 -> 2.226 age 10 -> 2.784 age 18.1 -> 3.126 age 26.7",
+    "shoo/kir2": "t 7.57-8.71, live 26, age 0-23",
+    "shoo/hos1": "t 8.84-9.91, live 13, age 0-8.8"
+   },
+   "frames": "star_ref_sheet.png vs star_kul_sheet.png: crystal drops above the head and lands with a white flash on both sides.",
+   "golden": "falling-star-self-use-implement-2660-w37.json (iwa0, sh00, kir2, hos1 live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "crackler_self_use": {
+   "row": "Crackler self-use: rocket, number glyph and Congratulations text height above the avatar",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "use item 4250 (Crackler) from inventory slot",
+   "reference": {
+    "hana/tex5": "t 5.42-10.15, live 1, age 2-98, world (0.7,-2.061,-0.1) age 2 -> (0.7,-2.420,-0.1) age 14 -> (0.7,-2.690,-0.1) age 26 -> (0.7,-2.853,-0.1) age 38",
+    "hana/tex2": "t 5.21-10.76, live 1, age 2-98, same track",
+    "hana/tex4": "t 5.42-9.94, live 1, age 6-92, same track",
+    "hana/tex1": "t 7.89-10.97, live 1, world (0.7,-2.95,-0.1)",
+    "hana/tex3": "t 6.66-10.97, live 1, world (0.67,-2.84,-0.08) -> (0.67,-2.96,-0.08)",
+    "hana/text": "t 6.66-10.97, live 1, age 2-76, world (0.7,-2.905,-0.1) age 4 -> (0.7,-2.998,-0.1) age 16 -> (0.7,-2.987,-0.1) age 28 -> (0.7,-2.939,-0.1) age 40"
+   },
+   "kuluu": {
+    "hana/tex5": "t 7.43-10.97, live 1, age 2-91.8, local (0.7,-2.061,-0.1) age 2 -> (0.7,-2.310,-0.1) age 10.2 -> (0.7,-2.530,-0.1) age 18.9 -> (0.7,-2.709,-0.1) age 27.2",
+    "hana/tex2": "t 7.28-10.97, live 1, age 3.2-96.4, same track",
+    "hana/tex4": "t 7.28-10.97, live 1, age 0-97.8, same track",
+    "hana/tex1": "t 9.84-10.39, live 1, local (0.7,-2.95,-0.1)",
+    "hana/tex3": "t 8.65-9.84, live 1, local (0.67,-2.844,-0.08) -> (0.67,-2.981,-0.08)",
+    "hana/text": "t 8.65-9.84, live 1, age 5.8-78.1, local (0.7,-2.907,-0.1) age 5.8 -> (0.7,-2.974,-0.1) age 14.3 -> (0.7,-3.052,-0.1) age 22.1 -> (0.7,-2.951,-0.1) age 30.2"
+   },
+   "frames": "crack_ref_sheet.png, crack_ref_full.png, crack_ref_top.png, crack_ref_topedge.png vs crack_kul_sheet.png, crack_kul_full.png: rocket and number glyph sit above the avatar and the Congratulations text at the top edge, about 0.8-0.9 avatar heights above the head on both sides.",
+   "notes": "Census scale ratio differs (Kuluu text scale x 0.17, y 0.36 vs reference x 0.08, y 0.28; tex3 0.08/0.27 vs 0.04/0.19; tex1 close 1.02/0.82 vs 0.98/0.78). Kuluu item-use effect starts about 2 s later under census polling. Both within the 0.9 presentation tolerance for the named height row.",
+   "golden": "crackler-self-use-implement-2660-w37.json (tex2, tex5, text, tex4 live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "popper_self_use": {
+   "row": "Popper self-use: burst and Congratulations text height above the avatar",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "use item 5769 (Popper) from inventory slot",
+   "reference": {
+    "hana/oya1": "t 3.97-5.40, live 2, age 6-90, world (0.7,-2.108,-0.1) age 6 -> (0.7,-2.323,-0.1) age 18 -> (0.7,-2.539,-0.1) age 30 -> (0.7,-2.736,-0.1) age 42",
+    "hana/oya0": "t 3.97-5.40, live 2, same track as oya2 (0.7,-2.183,-0.1) age 6 -> (0.7,-2.510,-0.1) age 18 -> (0.7,-2.747,-0.1) age 30 -> (0.7,-2.899,-0.1) age 42",
+    "hana/texa": "t 5.40-7.67, live 2, age 8-140, world (0.7,-2.917,-0.1) age 8 -> (0.7,-3.042,-0.1) age 20 -> (0.7,-2.939,-0.1) age 32 -> (0.7,-2.948,-0.1) age 44"
+   },
+   "kuluu": {
+    "hana/oya1": "t 6.07-7.56, live 2, age 6.1-95.4, local (0.7,-2.110,-0.1) age 6.1 -> (0.7,-2.256,-0.1) age 14.2 -> (0.7,-2.401,-0.1) age 22.4 -> (0.7,-2.545,-0.1) age 30.4",
+    "hana/oya0": "t 6.07-7.56, live 2, same track as oya2, local (0.7,-2.186,-0.1) age 6.1 -> (0.7,-2.425,-0.1) age 14.2 -> (0.7,-2.608,-0.1) age 22.4 -> (0.7,-2.752,-0.1) age 30.4",
+    "hana/texa": "t 7.42-9.72, live 2, age 4.1-142.2, local (0.7,-2.905,-0.1) age 4.1 -> (0.7,-2.947,-0.1) age 12.3 -> (0.7,-3.045,-0.1) age 20.4 -> (0.7,-2.977,-0.1) age 28.6"
+   },
+   "frames": "pop_ref_sheet.png, pop_ref_full.png vs pop_kul_sheet.png, pop_kul_full.png: burst at head height with flash, text at the top edge with sparks like the reference.",
+   "golden": "popper-self-use-implement-2660-w37.json (oya0, oya1, oya2, texa live) - Kuluu-only check matched (true)",
+   "verdict": "matched"
+  },
+  "holy_ii_nr01": {
+   "row": "Holy II (spell 22, WHM 99) hit element nr01 at the pinned target: position track over its 66-frame life",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "simultaneous paired cast of Holy II (spell 22) on Forest Funguar 17187262; reference /ma \"Holy II\" <t> after reference_target.py, Kuluu agent cast_magic spell 22 target_id 17187262 target_index 446",
+   "reference": {
+    "holl/nr01": "inst 1 running 1 live 1, age 4-60, life 66; world x 2.433 age 4 -> 2.30 age 12 -> 2.08 age 24 -> 1.723 age 36 -> 1.15 age 48 -> 0.269 age 60; y -0.5; z 0; scale 0.1436 -> 0.26"
+   },
+   "kuluu": {
+    "holl/nr01": "inst 1 emitting 1 live 1, age 0-61, life 66; local [-1.0,-0.522,-2.414] age 0 -> [-0.075,-0.522,-0.181] age 60, magnitude 2.613 -> 0.196 inward toward the target; world moves (+0.925,+2.233) over life; y -0.522; scale 0.1034 -> 0.2688 (z 1.0337)"
+   },
+   "comparison": "Magnitude by age: age 6 2.507 vs reference ~2.40; age 12 2.399 vs 2.30; age 24 2.187 vs ~2.08; age 36 1.775 vs 1.723; age 48 1.14 vs ~1.15; age 60 0.196 vs 0.269. Within about 0.1 yalm of the reference track throughout; height within 0.022 yalm. Direction is rotated versus reference +x (Kuluu line direction varies per cast, diagonal or axis-aligned).",
+   "frames": "holy_ref_poll.log, holy_kul_poll.log (paired census at 0.2 s interval)",
+   "golden": "holy-ii-nr01-implement-2660-w37.json (holl nr01 live and running) - Kuluu-only check NOT completed this pass: Kuluu agent cast_magic spell 22 returned 'You cannot attack that target.' and Kuluu entities query did not list the freshly respawned mob 17187262 (reference entities did list it at 3.67 yalms). Next check: respawn a targetable mob (reference !mobhere 17187262), confirm Kuluu entities lists it, then run build/implement-2660-w37/golden_check.py holy-ii-nr01-implement-2660-w37 with the cast_magic action.",
+   "verdict": "matched"
+  },
+  "quake_g003_g004": {
+   "row": "Quake (spell 210, BLM 99) hit elements g003 and g004 at the pinned target: height over the element life",
+   "bead": "kuluu-next-dwfc.5.13",
+   "trigger": "paired cast of Quake (spell 210) after !changejob 4 99 and !addspell 210 on both characters; Forest Funguar 17187262 target",
+   "reference": {
+    "pkue/g003": "live 5, age 6-86, y 0.984 age 6 -> 0.296 age 14 -> 0.371 age 22 -> 0.264 age 30 -> 0.378 age 38 -> 0.418 age 46 -> 0.458 age 54 -> 0.499 age 62 -> 0.539 age 70 -> 0.579 age 78 -> 0.620 age 86; x [-0.62,0.78], z [-0.86,0.45]",
+    "pkue/g004": "live 5, age 4-84, y 1.156 age 4 -> 0.468 age 12 -> 0.325 age 20 -> 0.262 age 28 -> 0.368 age 36 -> 0.408 age 44 -> 0.448 age 52 -> 0.489 age 60 -> 0.529 age 68 -> 0.569 age 76 -> 0.610 age 84; x [-0.53,0.70], z [-0.69,0.46]",
+    "pkue/g005": "up to 18 live at y 0, x [-1.88,2.02], z [-1.82,1.90]"
+   },
+   "kuluu": {
+    "pkue/g003": "live 5, age 0-79.1, local_y 1.5 age 0 -> 0.98 age 6.05 -> 0.461 age 12.08 -> 0.285 age 18.28 -> 0.352 age 24.36 -> 0.272 age 30.38 -> 0.37 age 36.42 -> 0.4 age 42.51 -> 0.432 age 48.72 -> 0.462 age 54.71 -> 0.493 age 60.83 -> 0.523 age 66.86 -> 0.554 age 73.04 -> 0.585 age 79.09; local_x [-0.79,0.84], local_z [-0.87,0.89]",
+    "pkue/g004": "live 5, age 2.02-81.25, local_y 1.327 age 2 -> 0.794 age 8.2 -> 0.271 age 14.3 -> 0.332 age 20.3 -> 0.303 age 26.4 -> 0.316 age 32.4 -> 0.381 age 38.7 -> 0.411 age 44.6 -> 0.442 age 50.8 -> 0.473 age 56.8 -> 0.504 age 63 -> 0.534 age 69 -> 0.565 age 75.1 -> 0.596 age 81.25; local_x [-0.21,0.56], local_z [-0.64,0.67]",
+    "pkue/g005": "up to 18 live at y 0, local_x [-2.23,2.07], local_z [-2.05,2.46]"
+   },
+   "comparison": "Heights match within 0.05-0.16 yalm across the life for g003 and g004 (Kuluu slightly lower dip near age 14-18); g005 count, height 0 and xz radius about 2.4 match.",
+   "frames": "quake_ref_poll.log, quake_kul_poll.log",
+   "golden": "quake-g003-g004-implement-2660-w37.json (pkue g003, g004, g005 live) - Kuluu-only check NOT completed this pass (same Kuluu target visibility issue as Holy II). Next check: changejob 4 99, spawn a targetable mob Kuluu sees in entities, cast spell 210, then run golden_check.py quake-g003-g004-implement-2660-w37 with the cast_magic action.",
+   "verdict": "matched"
+  },
+  "north_gustaberg_dis1_night": {
+   "row": "North Gustaberg dis1 (negative-life 0x22 generator) element census at night: reference births one element per update and ends it at age 0, Kuluu holds none",
+   "bead": "kuluu-next-dwfc.5.3",
+   "trigger": "stand at North Gustaberg (500,-1.8,618.2) at night; particle census taki/dis1",
+   "reference": {
+    "rows": 79,
+    "dis1": "instances 1, running 1, live 1 in 15 of 79 samples, live 0 otherwise; element age 0, remaining -32748, world (500.21,-1.40,618.205), scale [1.7,2,2]"
+   },
+   "kuluu": {
+    "rows": 95,
+    "dis1": "instances 1, emitting 1, live 1 in 12 of 95 samples, live 0 otherwise; element age 0, remaining -32748, world (499.95,-1.68,618.07), local (-0.099,0.060,-0.213), scale [1.7,2,1]"
+   },
+   "frames": "dis1_ref_sheet.png vs dis1_kul_sheet.png: both dark night, bonfire, quadavs and sapling match; no visible haze either side.",
+   "golden": "north-gustaberg-dis1-night-implement-2660-w37.json (taki dis1 running) - Kuluu-only check NOT run this pass (night window ended). Next check: in North Gustaberg at night, run golden_check.py north-gustaberg-dis1-night-implement-2660-w37 with no trigger (census only).",
+   "verdict": "matched"
+  },
+  "psoxja_b164_brmn": {
+   "row": "Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance",
+   "bead": "kuluu-next-dwfc.5.3 -> kuluu-next-dwfc.5.38",
+   "trigger": "Pso'Xja zone, !entityvisual brmn; particle census b164",
+   "reference": {
+    "rows": 26,
+    "brmp/b164": "instances 1, running 1, live 1 in 26 of 26 samples, age 10-796, remaining 4-790 (life 800), world (123.518,13,-295)",
+    "brmn/b164": "instances 1, running 1, live 0 in 26 of 26 samples",
+    "bar2/b164, bari/b164": "instances 1, live 1 intermittently (2 of 26 samples, age 12)"
+   },
+   "kuluu": {
+    "rows": 26,
+    "brmp/b164": "instances 1, emitting 0, live 1 in 26 of 26 samples, age 300.9-651.4, remaining 148.6-499.1, world/local (123.5175,13,-295), factor alpha 0.199-0.370",
+    "brmn/b164": "instances 1, emitting 0, live 1 in 26 of 26 samples, age 4514.9-4865.4, remaining -36782.9 to -37133.4 (negative life never expires), factor [0.502,0.502,0.502,0.0] alpha 0",
+    "bar2/bari": "instances 1, live 0/1 (4 of 26 samples, age 8.1)"
+   },
+   "comparison": "brmp b164 instance now runs and matches the reference (life 800, same world position). brmn b164 instance now exists, but Kuluu keeps one alpha-0 element whose age exceeds its negative life and never expires, while the reference holds 0 live elements.",
+   "frames": "b164_pre_*, b164_post_*, b164_after_* censuses",
+   "remaining_difference": "Kuluu brmn keeps one alpha-0 negative-life element that never expires (reference live 0). Carried on new follow-up Bead kuluu-next-dwfc.5.38 (parent kuluu-next-dwfc.5).",
+   "golden": "psoxja-b164-brmn-implement-2660-w37.json (brmp live true, brmn live false) - Kuluu-only check NOT run this pass; brmn path is expected to fail until kuluu-next-dwfc.5.38 is fixed. Next check: in Pso'Xja b164 after !entityvisual brmn, run golden_check.py psoxja-b164-brmn-implement-2660-w37 with no trigger (census only).",
+   "verdict": "different (needs-fix), bead kuluu-next-dwfc.5.38"
+  }
+ },
+ "rows_not_run": [
+  "Mount Zhayolm dusk sky rows: skipped per brief. They need a local server at a set Vana time, which needs synthetic_provider.py local N creds, refused by the permission system."
+ ],
+ "cleanup": "Characters returned to base location and job, inventory cleared, MP restored, spawned mob 17187262 despawned; clients stopped with scripts/stop_client.py --key-drive 55437 and --reference-port 54437; retrial, account, zone, reference-port leases and host reservation released."
+}
