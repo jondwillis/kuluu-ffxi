@@ -763,6 +763,7 @@ pub struct HostControlRequests<'w, 's> {
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
+    view_fov: Option<Res<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     models: model_draws::Scene<'w, 's>,

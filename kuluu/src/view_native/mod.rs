@@ -600,6 +600,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         crate::option_store::OptionStorePlugin,
         crate::style_lock_store::StyleLockStorePlugin,
+        crate::view_zoom_store::ViewZoomStorePlugin,
     ));
     app.add_plugins((
         crate::macro_store::MacroStorePlugin,

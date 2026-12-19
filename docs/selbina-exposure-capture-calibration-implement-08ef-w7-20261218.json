@@ -1,0 +1,39 @@
+{
+  "beads": ["kuluu-next-fk50.131", "kuluu-next-fk50.109"],
+  "date": "2026-12-18",
+  "host": "Mac mini (JonathaMini8044.lan)",
+  "server": "local slot 0, synthetic provider, lazy zones 248 and 230 (not LSB-produced behaviour)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, window 1280x720, control port capture",
+  "kuluu": "worktree implement-08ef-w7 target/debug/kuluu at e15e09714 (before) and e15e09714 plus the gamma dome blend (after), FFXI_WINDOW_SIZE=1280x720, key-drive screenshot",
+  "capture_calibration": {
+    "method": "Same frame grabbed by ScreenCaptureKit (capture_windows.py, top 28 px title bar cropped) and by the client's internal capture (pair_drive.py capture). Mean per-channel ratio SCK/internal over an 8x6 grid.",
+    "reference_sck_over_internal": {"r": 0.991, "g": 0.983, "b": 0.978},
+    "kuluu_sck_over_internal": {"r": 0.989, "g": 0.977, "b": 0.975},
+    "result": "Both paths agree within 2.5 percent per channel, and the two clients differ by less than 0.6 percent. The internal-against-internal pair adds no differential factor on this host."
+  },
+  "cross_host": {
+    "method": "Selbina 12:00 frames of earlier runs, sky box x 0.40-0.62 y 0.03-0.15, mean luma.",
+    "reference": {"survey-131d-w327 (MacBookPro, window grab)": 149.9, "survey-f8a8-w90 (Mac mini, SCK)": 142.2},
+    "kuluu": {"survey-131d-w327 (MacBookPro, readback 2560x1440)": 124.7, "survey-f8a8-w90 (Mac mini, SCK)": 142.6},
+    "result": "The reference agrees across hosts. The w327 Kuluu frame is 0.80 to 0.87 of the w90 Kuluu frame, so the 0.69 to 0.88 factor of w327 comes from that run's Kuluu capture or state, not from a global Kuluu gain."
+  },
+  "paired_check": {
+    "scenario": "Selbina !pos 46 1.04 -47.5 248, weather 0 set in zone then re-entered, east view (look-rot 0), reference pitch 0.313 raw achieved, Kuluu chase pitch -0.314 readback (clamp; 0.45 not reachable)",
+    "boxes": {"sky": "x 0.40-0.62 y 0.03-0.15", "mid": "x 0.66-0.88 y 0.35-0.50", "hor": "x 0.66-0.88 y 0.55-0.70", "low": "x 0.66-0.88 y 0.70-0.74", "frame": "y 0-0.70", "sea": "zone-in view, x 0.05-0.35 y 0.45-0.70 and x 0.62-0.95 y 0.35-0.65"},
+    "kuluu_over_reference_luma": {
+      "before": {
+        "22:12": {"sky": 0.964, "mid": 1.016, "hor": 1.076, "low": 1.078, "frame": 1.051},
+        "03:12": {"sky": 1.004, "mid": 1.037, "hor": 1.068, "low": 1.055, "frame": 1.043},
+        "13:13": {"sky": 1.007, "mid": 1.027, "hor": 1.098, "low": 1.059, "frame": 1.045, "sea": [0.976, 1.000]},
+        "17:12 zone-in": {"sea": [0.992, 0.992], "sky_corner": 0.986}
+      },
+      "after": {
+        "22:21": {"sky": 0.988, "mid": 1.017, "hor": 1.074, "low": 1.082, "frame": 1.052, "sea": [0.990, 0.987]},
+        "03:22": {"sky": 1.023, "mid": 1.028, "hor": 1.061, "low": 1.028, "frame": 1.038, "sea": [0.999, 1.003]},
+        "13:22": {"sky": 1.000, "mid": 1.020, "hor": 1.093, "low": 1.053, "frame": 1.040, "sea": [0.974, 0.999]}
+      }
+    },
+    "result": "Sky 0.96 to 1.02 and sea 0.97 to 1.00 of the reference at 22, 03 and 13. No global Kuluu gain. The band just above the sea line stays 1.03 to 1.09 brighter; at 13:00 Kuluu red there (165) exceeds the horizon ring's stored red (154), so a near-horizon additive layer, not the dome, carries the rest."
+  },
+  "frames": "build/implement-08ef-w7/hours/ (git-ignored): h22, h03, h13 (before), a22, a03, a13 (after), each with _ref, _kuluu and a z (zone-in) pair"
+}
