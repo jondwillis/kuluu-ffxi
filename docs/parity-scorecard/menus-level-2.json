@@ -810,6 +810,16 @@
    "identity": "november",
    "evidence": "Paired trial 2026-12-15 (implement-e684-w40), reference 4cb22de, game 30261102_0, baseline profile, local slot 0 WAR1; Kuluu debug build sha256 82852c04f3c3bec7; docs/ws-option-box-observation-implement-e684-w40-20261215.md (reference w06-cats; Kuluu w06-cats before the fix, v02-cats and v04-cats after)",
    "reason": "The reference kept Weapon Skl. across a re-zone. The earlier Kuluu build reset to Job Traits; the fixed build keeps Weapon Skl."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Abilities > Job Abilities order with a support job's abilities (WAR99/WHM37: Divine Seal placement)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.90",
+   "evidence": "implement-2b65-w1 2026-12-19 paired, pin 4cb22de1, game 30261102_0, baseline, jw pair; frames .claude/worktrees/implement-2b65-w1/build/implement-2b65-w1/c/ (git-ignored); notes on kuluu-next-f6s0.90.",
+   "reason": "Reference WAR99/WHM37 lists the ten WAR abilities, then Divine Seal last; Kuluu sorts by ability id (reconcile_id_order) and puts Divine Seal between Provoke and Retaliation. The reference ordering key is not yet identified.",
+   "reason_class": "needs-fix",
+   "identity": "november"
   }
  ]
 }

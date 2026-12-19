@@ -777,12 +777,11 @@
   {
    "family": "npc",
    "scenario": "Festive Moogle: ochre Pell cipher list presentation",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.28.5",
-   "evidence": "docs/festive-moogle-ochre-pell-paired-observations-20261128.json",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.92",
+   "evidence": "artifacts/f6s0.92-kuluu-2b65/{d2,e}_kuluu.png vs stored reference artifacts/retrial-2okx-c5c6/pell/{d,e}_ref.png; implement-2b65 2026-12-19 Kuluu target/debug/kuluu HEAD 93604b932 baseline profile, JonathaMini8044, shared xi-trial, char 14 at Port San d'Oria 70.641 -16 -118.589 trading ochre mog pell (9158)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference presents a lower-left scrolling three-row query with green cipher names; Kuluu uses a centered long white list. The shared event-query owner is notified without expanding its closure scope."
+   "reason": "Same lower-left three-row scrolling 'What item?' query above a 2-line log: None., then Cipher of Zeid's / Lion's alter ego. (1) with the names in green and '(1)' white (35c1f68c5, 4b390c1cf)."
   },
   {
    "family": "npc",
@@ -1145,12 +1144,11 @@
   {
    "family": "npc",
    "scenario": "Festive Moogle ochre Pell: selected Zeid cipher detail",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.92",
-   "evidence": "artifacts/retrial-2okx-c5c6/pell/{d,e,f}_{ref,kuluu}.png; Port San d'Oria trade of ochre mog pell",
+   "evidence": "artifacts/f6s0.92-kuluu-2b65/{d2,e}_kuluu.png vs stored reference artifacts/retrial-2okx-c5c6/pell/{d,e}_ref.png; implement-2b65 2026-12-19 Kuluu target/debug/kuluu HEAD 93604b932 baseline profile, JonathaMini8044, shared xi-trial, char 14 at Port San d'Oria 70.641 -16 -118.589 trading ochre mog pell (9158)",
    "identity": "november",
-   "reason": "After the Zeid selection the reference shows the cipher item card with rows green; Kuluu shows no card and white rows and keeps a tall log. Paired 2026-12-12 on HEAD 5437507fc, baseline profile, local lock slot 0, synthetic provider (not LSB-produced behaviour).",
-   "reason_class": "needs-fix"
+   "reason": "Same Zeid item card (icon, name, Rare/Ex badges, description) in the lower-left above a 3-line log after the selection, with the 'You sure ... 1 cipher of Zeid's alter ego, kupo?' line and the item run in green. Card from event opcode 0x93 (a911e4636)."
   },
   {
    "family": "npc",

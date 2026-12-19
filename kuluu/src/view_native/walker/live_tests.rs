@@ -511,6 +511,7 @@ fn door_wall(wall_x: f32) -> ObstacleSet {
     ObstacleSet {
         doors: vec![DoorObstacle { tris, min, max }],
         mobs: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -528,6 +529,7 @@ fn drawbridge(x0: f32, x1: f32, deck_y: f32) -> ObstacleSet {
     ObstacleSet {
         doors: vec![DoorObstacle { tris, min, max }],
         mobs: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -539,6 +541,7 @@ fn mob_circle(id: u32, cx: f32, cz: f32, radius: f32) -> ObstacleSet {
             center: Vec2::new(cx, cz),
             radius,
         }],
+        ..Default::default()
     }
 }
 

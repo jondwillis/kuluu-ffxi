@@ -421,6 +421,27 @@ fn pose_clip(world: &bevy::prelude::World, child: Entity) -> Option<String> {
         .map(|c| c.as_str().to_string())
 }
 
+/// The Motion clip stems (`at0`, `at1`, ...) of every authored variant of a limb's standing swing.
+/// A melee round draws one variant per swing (kuluu-next-f6s0.19.15), so a swing may play any of them.
+fn swing_variant_stems(loaded: &LoadedActor, limb: &[u8; 3]) -> Vec<String> {
+    let mut stems: Vec<String> = loaded
+        .all_routines()
+        .iter()
+        .filter(|(id, _)| id.as_str().as_bytes().get(..3) == Some(&limb[..]))
+        .flat_map(|(_, routine)| routine.stages.iter())
+        .filter(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+        .map(|t| {
+            String::from_utf8_lossy(&t.stage.id)
+                .trim_end()
+                .trim_end_matches('?')
+                .to_string()
+        })
+        .collect();
+    stems.sort();
+    stems.dedup();
+    stems
+}
+
 fn routines(world: &bevy::prelude::World, parent: Entity) -> Vec<[u8; 4]> {
     world
         .entity(parent)
@@ -598,11 +619,21 @@ fn s5_swing_impact_runs_authored_reaction_and_flinches_the_pc() {
             "a non-critical hit runs no crtl spark"
         );
     };
+    let swing_stems = swing_variant_stems(&rarab, b"ati");
+    assert!(
+        !swing_stems.is_empty(),
+        "Rarab authors a standing ati? swing"
+    );
     let (swing_at, _) = watch(&mut app, 5, |i, w| {
         no_spark(w);
-        i >= 1 && active_clip(w, atk_child).is_some_and(|c| c.starts_with("at0"))
+        i >= 1
+            && active_clip(w, atk_child)
+                .is_some_and(|c| swing_stems.iter().any(|stem| c.starts_with(stem.as_str())))
     });
-    assert!(swing_at.is_some(), "attacker plays the at0? swing clip");
+    assert!(
+        swing_at.is_some(),
+        "attacker plays the Motion clip of one of its ati? swings {swing_stems:?}"
+    );
 
     let (impact_at, _) = watch(&mut app, 45, |_i, w| {
         no_spark(w);
@@ -1128,11 +1159,10 @@ fn s10_left_attack_without_bti0_falls_back_to_ati0() {
     );
 }
 
-/// S10b: a model that DOES ship bti0 (ROM/352/115.DAT) swings LeftAttack and plays bti0's own
-/// Motion clip instead of the ati0 fallback. DAT ground truth for this model: bti0's single
-/// Motion stage is `at2?` @ frame 0 - a shared swing clip, NOT a dedicated "bt" clip (the DAT
-/// also ships an unused btl0 animation). at2? vs ati0's at0? is what proves the overlay picked
-/// bti0 rather than falling back.
+/// S10b: a model that DOES ship bti0 (ROM/352/115.DAT) swings LeftAttack and plays the Motion
+/// clip of one of its own bti? variants instead of the ati? fallback. The round draws one bti?
+/// variant, so any bti? clip passes. The bti? clips are shared swing clips (bti0 plays `at2?`),
+/// not dedicated "bt" clips; they differ from every ati? clip, which proves the limb.
 #[test]
 fn s10b_left_attack_with_bti0_plays_the_limb_clip() {
     let Some(loaded) = load_model(LIMB_MODEL_FILE) else {
@@ -1157,13 +1187,21 @@ fn s10b_left_attack_with_bti0_plays_the_limb_clip() {
 
     push_battle2(&mut app, LIMB_W, 1, Some(RARAB_W), Some((0, 1, 0, 0, 0)));
 
+    let limb_stems = swing_variant_stems(&loaded, b"bti");
+    let fallback_stems = swing_variant_stems(&loaded, b"ati");
+    assert!(
+        limb_stems.iter().all(|stem| !fallback_stems.contains(stem)),
+        "the bti? and ati? clips differ, so the clip proves which limb played"
+    );
     let (swing_at, _) = watch(&mut app, 5, |i, w| {
-        i >= 1 && active_clip(w, atk_child).is_some_and(|c| c.starts_with("at2"))
+        i >= 1
+            && active_clip(w, atk_child)
+                .is_some_and(|c| limb_stems.iter().any(|stem| c.starts_with(stem.as_str())))
     });
     assert!(
         swing_at.is_some(),
-        "a model that ships bti0 plays its own limb clip (at2?) for LeftAttack, not ati0's \
-         at0? fallback"
+        "a model that ships bti0 plays one of its own bti? clips {limb_stems:?} for LeftAttack, \
+         not the ati? fallback {fallback_stems:?}"
     );
 }
 
