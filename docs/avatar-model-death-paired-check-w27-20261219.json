@@ -1,0 +1,55 @@
+{
+ "title": "Avatar-model mob death: spell-effect death clips, light column and body removal (synmob paired and Kuluu-only checks)",
+ "date": "2026-12-19",
+ "actor": "implement-08ef-w27",
+ "beads": ["kuluu-next-fk50.128", "kuluu-next-w7r7.45", "kuluu-next-w7r7.24"],
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 0 (synthetic provider synmob, lazy stack, --why inject; not LSB-produced behaviour)",
+  "kuluu": "target/debug/kuluu built from main 5a51dd7f9 (worktree implement-08ef-w27), sha256 ada042b6a7c1, run-client.py --menu-profile baseline --timing (15 FPS)",
+  "reference": "xi-on-anything pin 4cb22de1, run-reference.py --reference-profile baseline --timing, game 30261102_0",
+  "game": "30261102_0"
+ },
+ "method": "Each mob: !synmob (Leech copy with the model, seeded per zone) or !spawnmob, NO_MOVE, NO_DESPAWN, setPos in front of the player, then setUnkillable(false) and setHP(0). capture_windows.py at 10 fps for 16 s and motion_trace.py on the mob id on each client. Death time is the first gh or pp clip start in each trace. Body removal is read from frames aligned to that time. Shiva, ramuh and diabolos are Kuluu-only against the stored p132 reference halves; car 16, ef 18 and titan 794 are paired runs.",
+ "cause": "No Kuluu change was needed. Each model's dead routine runs one spell-effect stage (0x19). Its effect DAT main routine (file 0xAF0 + index) carries the gh/pp motions, the light-column particles and an actor colour fade to alpha 0. Two commits after the 2026-12-06 surveys made Kuluu run it: 0ad7f7a37 (deferred routine dispatch uses its own DAT assets, 2026-12-07) and f39a2dbce (routine actor colour task, 2026-12-11). The surveys ran older binaries.",
+ "results": {
+  "car 16 (synmob zone 270, paired)": {
+   "result": "matched",
+   "reference_trace": "gh00 1.54 s, then gh10 0.65 s",
+   "kuluu_trace": "gh00 1.54 s, then gh10 0.66 s",
+   "body": "Light column and body fade in both; body gone about 3 s after gh00 start in both (time-aligned sheet).",
+   "nameplate": "Both keep the grey Synmob plate at the corpse spot to the end of the 16 s capture.",
+   "idle_colour": "Mean body colour (blue-dominant pixels): reference 80,148,180 / 85,155,187 / 77,143,172; Kuluu 74,135,159 / 84,148,182 / 76,137,162. Same hue (about 198 degrees) and saturation; Kuluu about 6 percent darker on average. Both draw the bright translucent light-blue body with a white belly."
+  },
+  "ef 18 (synmob zone 104, paired)": {
+   "result": "matched",
+   "reference_trace": "gh00 1.23 s, then pp00 1.88 s",
+   "kuluu_trace": "gh00 0.86 s, then pp00 1.77 s (Kuluu gh00 began 0.64 s later on the shared clock; pp00 starts 0.27 s apart). A Kuluu-only run the same day gave gh00 1.14 s, pp00 1.73 s.",
+   "body": "Cream light pillar in both; body gone within 0.5 s of each other on the shared clock."
+  },
+  "titan 794 (synmob zone 108, paired)": {
+   "result": "matched",
+   "reference_trace": "gh00 1.47 s, then pp00 1.44 s",
+   "kuluu_trace": "gh00 1.50 s, then pp00 1.60 s",
+   "body": "Crouched collapse (pp00) with a yellow pillar in both; body gone 2.8 s after gh00 start in both.",
+   "fixture_note": "The Bhumi 16961904 fixture in Abyssea - Tahrongi (45) was tried after this run. In two runs the mob stayed at x 125.3, z -262.3, out of view of both clients, and died there (no clip trace, no frames). The zone then showed 'Exiting in 3 minutes', so the run stopped. Model 794 is Bhumi's model, and the death sequence comes from the model's dead routine."
+  },
+  "shiva 22 (synmob zone 105, Kuluu-only against build/survey-67d9-p132/shiva/death)": {
+   "result": "matched",
+   "kuluu_trace": "gh10 1.33 s, then gh00 1.66 s",
+   "body": "Light column; body gone 2.7 to 3.15 s after death start. Stored reference: body gone about 3.0 to 3.3 s after death start, light column at 4.2 to 4.6 s of its capture. The Synmob plate stays in both."
+  },
+  "ramuh 23 (synmob zone 106, Kuluu-only against build/survey-67d9-p132/ramuh/death)": {
+   "result": "matched",
+   "kuluu_trace": "gh00 1.63 s, then gh10",
+   "body": "Light column; body gone about 2.85 s after death start. Stored reference: about 2.5 to 3 s. The grey plate stays in both."
+  },
+  "diabolos 25 (synmob zone 107, Kuluu-only against build/survey-67d9-p132/diabolos/death)": {
+   "result": "matched",
+   "kuluu_trace": "gh00 1.66 s, then gh10",
+   "body": "Purple light columns; legs and wings gone 2.7 to 3.1 s after death start. Stored reference: about 2.7 s."
+  }
+ },
+ "regression_test": "kuluu-render/tests/rabbit_tester.rs carbuncle_dead_routine_plays_spell_effect_clips_gh00_then_gh10 (real DATs; skips without an install)",
+ "frames": "build/implement-08ef-w27/{car16,carP,ef18,efP,shiva22,ramuh23,diab25,titan794,titanP}/ (git-ignored)"
+}
