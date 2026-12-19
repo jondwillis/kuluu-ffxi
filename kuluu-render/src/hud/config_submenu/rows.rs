@@ -55,7 +55,7 @@ pub struct LogRow {
     /// mode the reference showed for them.
     pub channels: &'static [ChatChannel],
     /// The initial R, G and B levels, each 0 to [`COLOR_LEVELS`]. Chat rows
-    /// that have a channel take the chat log's channel colour. The other
+    /// take the reference defaults read after Font Colors Default. The other
     /// rows are estimates from the reference editor's bar lengths.
     pub initial: [u16; 3],
     /// Whether the row shows in log Window 1 and Window 2.
@@ -98,11 +98,6 @@ const fn game(log_mode: u8) -> ChatChannel {
     ChatChannel::GameMessage {
         log_mode: Some(log_mode),
     }
-}
-
-/// The level whose drawn brightness is nearest an 8-bit channel value.
-const fn level_of(channel: u8) -> u16 {
-    (channel as u16 * 32 + 127) / 255
 }
 
 /// Builds one group's rows and fields from one table, so each row's keys
@@ -153,15 +148,18 @@ pub(super) fn list_fields() -> impl Iterator<Item = &'static ConfigField> {
         .flatten()
 }
 
-// Samples observed: Say, Yell, Message and NPC. The others follow the
-// observed prefixes (">>" for Tell, "(Player)" for Party, "<Player>" for
-// Linkshell, "Sample(J):" for Assist) with unconfirmed wording.
+// Levels are the reference defaults read in each Chat editor after Font
+// Colors Default, recorded in
+// docs/font-color-defaults-live-survey-w49-20261219.json (levels 0 to 63).
+// Samples observed: Say, Yell, Message and NPC. The others follow the observed prefixes (">>" for Tell, "(Player)" for
+// Party, "<Player>" for Linkshell, "Sample(J):" for Assist) with unconfirmed
+// wording.
 log_rows!(
     CHAT_ROWS,
     CHAT_FIELDS,
     0,
     1,
-    level_of,
+    level,
     [
         (
             "say",
@@ -169,7 +167,7 @@ log_rows!(
             "Immediate vicinity (\"Say\")",
             "Player: Color of \"say\" text",
             &[ChatChannel::Say],
-            [255, 255, 255]
+            [32, 32, 32]
         ),
         (
             "tell",
@@ -177,7 +175,7 @@ log_rows!(
             "Tell target only (\"Tell\")",
             ">>Player : Color of \"tell\" text",
             &[ChatChannel::Tell],
-            [255, 168, 255]
+            [40, 16, 40]
         ),
         (
             "party",
@@ -185,7 +183,7 @@ log_rows!(
             "All party members (\"Party\")",
             "(Player) Color of \"party\" text",
             &[ChatChannel::Party],
-            [95, 255, 255]
+            [8, 48, 40]
         ),
         (
             "linkshell",
@@ -193,7 +191,7 @@ log_rows!(
             "Linkshell group (\"Linkshell\")",
             "<Player> Color of \"linkshell\" text",
             &[ChatChannel::Linkshell],
-            [197, 255, 255]
+            [20, 63, 24]
         ),
         (
             "linkshell2",
@@ -201,7 +199,7 @@ log_rows!(
             "Linkshell group 2 (\"Linkshell 2\")",
             "<Player> Color of \"linkshell 2\" text",
             &[],
-            [25, 255, 73]
+            [0, 51, 0]
         ),
         (
             "assist_j",
@@ -209,7 +207,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
             &[],
-            [31, 170, 255]
+            [0, 20, 63]
         ),
         (
             "assist_e",
@@ -217,7 +215,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
             &[],
-            [31, 222, 255]
+            [0, 28, 63]
         ),
         (
             "unity",
@@ -225,7 +223,7 @@ log_rows!(
             "Unity group (\"Unity\")",
             "{Player} Color of \"unity\" text",
             &[ChatChannel::Unity],
-            [255, 255, 136]
+            [63, 43, 15]
         ),
         (
             "emotes",
@@ -233,7 +231,7 @@ log_rows!(
             "Emotes",
             "Player: Color of emote text",
             &[ChatChannel::Emote],
-            [209, 176, 255]
+            [24, 20, 40]
         ),
         (
             "messages",
@@ -241,7 +239,7 @@ log_rows!(
             "Messages (\"Message\")",
             "Message: Color of Friend List messages",
             &[],
-            [255, 255, 255]
+            [40, 52, 52]
         ),
         (
             "npc",
@@ -249,7 +247,7 @@ log_rows!(
             "NPC conversations",
             "Townswoman : Color of NPC text",
             &[],
-            [255, 255, 255]
+            [32, 32, 32]
         ),
         (
             "shout",
@@ -257,7 +255,7 @@ log_rows!(
             "Wide area (\"Shout\")",
             "Player: Color of \"shout\" text",
             &[ChatChannel::Shout],
-            [255, 170, 151]
+            [40, 20, 16]
         ),
         (
             "yell",
@@ -265,7 +263,7 @@ log_rows!(
             "Extremely wide area (\"Yell\")",
             "Player: Color of \"yell\" text",
             &[ChatChannel::Yell],
-            [255, 128, 128]
+            [40, 16, 12]
         ),
     ]
 );

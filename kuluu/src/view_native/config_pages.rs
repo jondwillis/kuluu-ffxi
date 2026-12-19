@@ -18,6 +18,7 @@
 //! | Misc. Character Information, Misc. 3 Style Lock | Session requests ([`server_fields`]); Style Lock reads `StyleLockState` |
 //! | Every other field | [`ConfigStore`], per character |
 //! | Effects relation rows | [`ConfigStore`], per character, published as [`EffectFilter`] |
+//! | Gameplay Gamma R, G, B | [`ConfigStore`], per character, published as [`SceneGamma`] |
 //! | Chat Filters rows and the other Effects rows | [`ConfigStore`], per character |
 //!
 //! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]; Mouse Control
@@ -50,6 +51,7 @@ use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, Mac
 use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::mouse::MouseControl;
+use kuluu_render::scene_gamma::SceneGamma;
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
 
@@ -116,6 +118,7 @@ impl Plugin for ConfigPagesPlugin {
                     server_fields::dispatch_style_lock,
                     key_assignment::publish_key_tables,
                     publish_config_values,
+                    apply_scene_gamma,
                     apply_camera_axes,
                     apply_mouse_cam_modes,
                     clipping_plane::apply_clipping_plane,
@@ -468,6 +471,34 @@ fn apply_camera_axes(
         Some(mut axes) => {
             if *axes != want {
                 *axes = want;
+            }
+        }
+        None => commands.insert_resource(want),
+    }
+}
+
+const GAMMA_KEYS: [ConfigKey; 3] = [
+    ConfigKey::GAMMA_RED,
+    ConfigKey::GAMMA_GREEN,
+    ConfigKey::GAMMA_BLUE,
+];
+
+/// Writes the stored Gamma R, G and B rows into [`SceneGamma`], which the
+/// scene render pass reads.
+fn apply_scene_gamma(
+    values: Res<ConfigFieldValues>,
+    gamma: Option<ResMut<SceneGamma>>,
+    mut commands: Commands,
+) {
+    let want = SceneGamma {
+        red: values.get(GAMMA_KEYS[0]),
+        green: values.get(GAMMA_KEYS[1]),
+        blue: values.get(GAMMA_KEYS[2]),
+    };
+    match gamma {
+        Some(mut gamma) => {
+            if *gamma != want {
+                *gamma = want;
             }
         }
         None => commands.insert_resource(want),

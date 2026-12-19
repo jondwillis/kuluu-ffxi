@@ -1,0 +1,41 @@
+{
+ "actor": "implement-2660-w49",
+ "date": "2026-12-19",
+ "bead": "kuluu-next-vxne.10",
+ "host": "MacBookPro.lan",
+ "label": "shared xi-trial; leased pair svref1111 (Surveyref, charid 9, reference, control port 54371) and svnat1111 (Surveynat, charid 10, Kuluu); Metalworks (zone 237), static pose",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, root build/reference-november"
+ },
+ "method": {
+  "navigation": "Config > Gameplay page (conf2win) cursor rows: 4 Gamma R, 5 Gamma G, 6 Gamma B. Enter grabs the slider, Left and Right step it by one level (0 to 100), Escape releases it.",
+  "slider_readback": "The filled bar end pixel in the 1280x720 reference frame tracks the level: x 103 at 0, 122 at 10, 151 at 25, 199 at 50, 247 at 75, 295 at 100. Every captured frame was checked; only the channel under test left 50.",
+  "scene_crop": "x 40 to 85 percent, y 55 to 90 percent of the frame, which excludes the Gameplay window and the category list.",
+  "drift_cancelling": "Scene lighting brightened through the session. Per pixel, the own channel ratio is divided by the other channel ratios at the same pixel, which cancels a common multiplicative lighting change. The level 50 base frames were captured before, during and after each channel run; the base for each frame is interpolated per pixel between the surrounding base captures by frame time.",
+  "earlier_long_bracket_frames": "build/implement-2660-w49/gamma/{r,g,b}{000,010,025,050,075,100}_ref.png were captured against a level 50 frame about 14 s away and drift-biased low by up to 4 percent at minimum. They are superseded by the tight frames below.",
+  "tight_frames": "build/implement-2660-w49/gamma/{tr,tg,tb}_{b1,25,10,00,50m,75,100,b2}_ref.png (not committed). Each run holds the slider grabbed while stepping 50 to 25 to 10 to 0 to 50 to 75 to 100 and back to 50."
+ },
+ "display_space_gain_relative_to_level_50": {
+  "levels": [0, 10, 25, 50, 75, 100],
+  "R": [0.9259, 0.9458, 0.9636, 1.0, 1.0266, 1.0487],
+  "G": [0.9158, 0.9408, 0.9663, 1.0, 1.0289, 1.0584],
+  "B": [0.9110, 0.9337, 0.9630, 1.0, 1.0388, 1.0604],
+  "mean": [0.9176, 0.9401, 0.9643, 1.0, 1.0314, 1.0558]
+ },
+ "model": {
+  "kind": "display-space multiply per channel, clamped to 0..1, applied to the 3D scene only",
+  "formula": "x = (level - 50) / 50; gain = 1.0 + 0.068 * x - 0.0123 * x * x",
+  "fit_residual_max": 0.0024,
+  "brightness_invariance": "Within each frame the own-channel ratio is flat to 0.3 percent across base channel values 40 to 128, so the gain does not depend on scene brightness. Display-space multiply and linear-light multiply differ only at clipping.",
+  "channel_difference": "The three channels agree within 1.5 percent, which is the drift noise; all use the same curve."
+ },
+ "live_while_grabbed": {
+  "grabbed_vs_released": "At Gamma G level 0 the scene green gain was 0.9325 to 0.9336 while grabbed and 0.9358 to 0.9373 just after Escape (base interpolated between level 50 frames before and after; build/implement-2660-w49/gamma/g000_grabbed2_ref.png, g000_released2_ref.png). The setting applies live while the slider is grabbed and stays after release. Gamma R level 0 gave 0.9332 to 0.9346 in the same test (r000_g_ref.png, r000_rel_ref.png).",
+  "restore": "Returning the slider to 50 returned the scene gain to 1.0 (0.9966 to 0.9969 for G)."
+ },
+ "scene_only": {
+  "opaque_ui_unchanged": "Opaque interface pixels are identical across the level frames: the category list button (1170,80) reads (113,123,174) and the slider bar body (250,222) reads (115,113,157) at levels 0, 50 and 100.",
+  "translucent_and_scene_changed": "Scene pixels behind translucent interface parts change with the gain: the floor at (600,150) reads (54,49,43) at R 50, (44,48,43) at R 0 and (58,47,42) at R 100."
+ },
+ "scratch": "build/implement-2660-w49/gamma/ (not committed)."
+}

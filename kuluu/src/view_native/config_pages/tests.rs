@@ -50,6 +50,7 @@ fn app_on(page: ConfigPageId) -> App {
                 server_fields::dispatch_style_lock,
                 key_assignment::publish_key_tables,
                 publish_config_values,
+                apply_scene_gamma,
                 apply_camera_axes,
                 apply_mouse_cam_modes,
                 apply_item_auto_sort,
@@ -1143,4 +1144,107 @@ fn the_enter_that_opens_a_list_page_does_not_toggle_its_first_row() {
     press(&mut app, &[Key::Enter]);
     app.update();
     assert_eq!(value(&app, ConfigKey::new("chat_filter_say")), 1, "ON");
+}
+
+#[test]
+fn the_gamma_rows_drive_the_scene_gamma() {
+    let mut app = app();
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma::default(),
+        "a fresh character has a neutral gamma"
+    );
+    // Down three times to Gamma R, grab, five steps down.
+    press(
+        &mut app,
+        &[
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::Enter,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::ArrowLeft,
+            Key::Escape,
+        ],
+    );
+    app.update();
+    let gamma = *app.world().resource::<SceneGamma>();
+    assert_eq!(
+        gamma,
+        SceneGamma {
+            red: 45,
+            green: 50,
+            blue: 50
+        }
+    );
+    assert_eq!(
+        gamma.gains()[0],
+        kuluu_render::scene_gamma::channel_gain(45)
+    );
+    assert_eq!(gamma.gains()[1], 1.0);
+    // Down to Gamma G, grab, ten steps up.
+    let mut keys = vec![Key::ArrowDown, Key::Enter];
+    keys.extend(std::iter::repeat_n(Key::ArrowRight, 10));
+    keys.push(Key::Escape);
+    press(&mut app, &keys);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 45,
+            green: 60,
+            blue: 50
+        }
+    );
+}
+
+#[test]
+fn the_gamma_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let store = ConfigStore::new(&path);
+    store
+        .save_for(
+            17,
+            &[(ConfigKey::GAMMA_RED, 0), (ConfigKey::GAMMA_BLUE, 100)].into(),
+        )
+        .unwrap();
+    let mut app = app();
+    app.insert_resource(ConfigStoreRes::new(Some(store)));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 0,
+            green: 50,
+            blue: 100
+        }
+    );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(18);
+    app.update();
+    assert_eq!(*app.world().resource::<SceneGamma>(), SceneGamma::default());
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(
+        *app.world().resource::<SceneGamma>(),
+        SceneGamma {
+            red: 0,
+            green: 50,
+            blue: 100
+        }
+    );
 }

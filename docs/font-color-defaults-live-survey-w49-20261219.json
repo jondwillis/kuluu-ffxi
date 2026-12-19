@@ -1,0 +1,36 @@
+{
+ "actor": "implement-2660-w49",
+ "date": "2026-12-19",
+ "bead": "kuluu-next-4q4j",
+ "host": "MacBookPro.lan",
+ "label": "shared xi-trial; leased pair svref1111 (Surveyref, charid 9, reference, control port 54371) and svnat1111 (Surveynat, charid 10, Kuluu); Metalworks (zone 237)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, root build/reference-november (XI_REFERENCE_ROOT set for readback adapters)",
+  "method": "The reference profile was not reset before this survey. Opened Config > Font Colors, pressed Default, then Yes, then read each Chat row with the pair_state.ref_color_editor readback (textcol3 handler bytes +0x3C..+0x3E, each byte 4 x level)."
+ },
+ "reference_defaults_after_default_yes": {
+  "Say": [32, 32, 32],
+  "Tell": [40, 16, 40],
+  "Party": [8, 48, 40],
+  "Linkshell": [20, 63, 24],
+  "Linkshell 2": [0, 51, 0],
+  "Assist J": [0, 20, 63],
+  "Assist E": [0, 28, 63],
+  "Unity": [63, 43, 15],
+  "Emotes": [24, 20, 40],
+  "Message": [40, 52, 52],
+  "NPC": [32, 32, 32],
+  "Shout": [40, 20, 16],
+  "Yell": [40, 16, 12]
+ },
+ "notes": {
+  "rows_0_to_10": "Match survey-67d9-p73 and survey-131d-w88 (Say through NPC).",
+  "rows_11_to_12": "Shout and Yell were read at the scrolled bottom of the list (textcol1 row index caps at 10 while scrolled): the list showed Yell on the last screen row and Shout above it.",
+  "shout_yell_source": "The reference profile was reset by Default Yes in this session, so Shout 40,20,16 and Yell 40,16,12 are defaults.",
+  "drawn_line_colour": "The reference draws a channel line in 8 x level per channel, clamped to 255, in sRGB. For example default Tell 40,16,40 draws (255,128,255) and old Kuluu Tell 30,13,30 drew (240,104,240). The Font Colors editor header rgb() applies the same scale.",
+  "old_channel_constants": "The Kuluu channel colour constants before this change (Tell 255,168,255; Party 95,255,255; Linkshell 197,255,255; Linkshell 2 25,255,73; Assist J 31,170,255; Assist E 31,222,255; Unity 255,255,136; Emote 209,176,255; Shout 255,170,151; Yell 255,128,128) came from a reference profile that had edited Font Colors values (survey-131d-w88 and docs/chat-colour-retrial-20261205.json). With default levels the reference line colours are Say 255,255,255; Tell 255,128,255; Party 64,255,255; Linkshell 160,255,192; Linkshell 2 0,255,0; Assist J 0,160,255; Assist E 0,224,255; Unity 255,255,120; Emotes 192,160,255; Message and NPC 255,255,255; Shout 255,160,128; Yell 255,128,96.",
+  "kuluu_before_fix": "survey-131d-w88 read Kuluu after Default: Say 32,32,32; Tell 32,21,32; Party 12,32,32; Linkshell 25,32,32; Linkshell 2 3,32,9; Assist J 4,21,32; Assist E 4,28,32; Unity 32,32,17; Emotes 26,22,32; Message 32,32,32; NPC 32,32,32. That is level_of() of the old 8-bit channel guesses, so 9 of 11 rows differed.",
+  "implementation": "kuluu-render CHAT_ROWS now stores the reference levels directly (level macro). chat_panel channel_color uses 8 x level clamped to 255 for each channel. The mapped_rows_start_near_the_chat_log_colours test pins rgb(row.initial) equal to channel_color.",
+  "scratch": "build/implement-2660-w49/fc_after_default.png, fc_prompt.png, fc_row10b.png, fc_row11.png, fc_row11b.png, fc_row12.png, fc_list_bottom.png (not committed)."
+ }
+}
