@@ -641,7 +641,7 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06; docs/st-cursor-start-and-tab-order-paired-observations-implement-08ef-w11-20261219.json (reference half, local slot 0, pin 4cb22de game 30261102_0) with fresh Kuluu run at the f6s0.37.1 commit, 2026-12-19, implement-08ef-w11",
    "identity": "november",
    "reason": "Both start on the caster and Enter casts on the cursor (matched). The L5 reference ring (caster, other member, Worm, Hare, Fodder, other member) now matches Kuluu exactly with the other member coincident with the caster. Remainder: the older survey-131d-w286 reference put the other player first only at distance 0, so the ring slot of a non-coincident player is unmeasured; the Kuluu rule (players first, then left to right) is fitted to one layout. Next: measure Cure <st> with the other player 8 yalms away.",
-   "bead": "kuluu-next-f6s0.37.1",
+   "bead": "kuluu-next-f6s0.37.12",
    "reason_class": "needs-fix",
    "question": "Where a non-coincident other player sits in the reference Cure <st> Tab ring."
   },
