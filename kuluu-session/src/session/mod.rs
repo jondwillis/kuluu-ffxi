@@ -1112,15 +1112,18 @@ fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
     }
 }
 
-fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
-    let word = match opcode {
+fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
+    match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
         ffxi_proto::map::s2c::CONFIG_FLAGS => body
             .get(0..4)
             .map(|w| u32::from_le_bytes(w.try_into().unwrap())),
         _ => None,
-    };
-    if let Some(word) = word {
+    }
+}
+
+fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
+    if let Some(word) = config_word_of(opcode, body) {
         *config_flags = word;
     }
 }
@@ -1283,6 +1286,9 @@ fn handle_sub_packet(
     };
     if let Some(words) = config.and_then(decode::player_chat_filter_words) {
         let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived { words });
+    }
+    if let Some(word) = config_word_of(sub.opcode, sub.data) {
+        let _ = event_tx.send(AgentEvent::ConfigWordReceived { word });
     }
     if !handlers::dispatch(sub, ctx, autotranslate_names, chat_receipts) {
         tracing::trace!(
