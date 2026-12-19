@@ -417,6 +417,7 @@ impl ShortcutSpec {
     pub fn for_current_exe() -> Result<Self> {
         let exe = std::env::current_exe().context("locating this binary")?;
         let exe = exe.canonicalize().unwrap_or(exe);
+        let exe = appimage_file(std::env::var_os("APPIMAGE").as_deref()).unwrap_or(exe);
         let start_dir = exe
             .parent()
             .ok_or_else(|| anyhow!("binary {} has no parent directory", exe.display()))?
@@ -427,6 +428,35 @@ impl ShortcutSpec {
     pub fn app_id(&self) -> u32 {
         shortcut_app_id(&quoted(&self.exe), SHORTCUT_NAME)
     }
+}
+
+/// The AppImage file that holds the running binary. Inside an AppImage the
+/// executable sits in a temporary mount, so the shortcut must name the file
+/// the AppImage runtime exports in `APPIMAGE`.
+fn appimage_file(appimage_env: Option<&std::ffi::OsStr>) -> Option<PathBuf> {
+    let path = PathBuf::from(appimage_env.filter(|value| !value.is_empty())?);
+    path.is_file().then_some(path)
+}
+
+/// The Steam Input layout that ships with this build, looked up beside the
+/// executable: the tarball keeps it under `share/kuluu/`, the AppImage under
+/// `usr/share/kuluu/` next to `usr/bin/kuluu`.
+pub fn shipped_layout(exe: &Path) -> Option<PathBuf> {
+    let dir = exe.parent()?;
+    [
+        dir.join(DECK_LAYOUT_FILE),
+        dir.join("share/kuluu").join(DECK_LAYOUT_FILE),
+        dir.join("../share/kuluu").join(DECK_LAYOUT_FILE),
+    ]
+    .into_iter()
+    .find(|candidate| candidate.is_file())
+}
+
+/// `--layout` wins; otherwise the layout shipped beside the running binary.
+pub fn resolve_layout(explicit: Option<&Path>, exe: &Path) -> Option<PathBuf> {
+    explicit
+        .map(Path::to_path_buf)
+        .or_else(|| shipped_layout(exe))
 }
 
 fn is_kuluu_entry(entry: &vdf::Value) -> bool {
@@ -630,7 +660,8 @@ pub mod cli {
             /// its files; no name or layout control, no restart needed.
             #[arg(long)]
             live: bool,
-            /// A Steam Input layout file to install for the shortcut.
+            /// A Steam Input layout file to install for the shortcut. Defaults to
+            /// the layout shipped beside this binary.
             #[arg(long)]
             layout: Option<PathBuf>,
             /// Write even if Steam looks like it is running.
@@ -873,7 +904,9 @@ pub mod cli {
             spec.exe.display(),
             spec.app_id()
         );
-        if let Some(layout) = layout {
+        let running_exe = std::env::current_exe().unwrap_or_else(|_| spec.exe.clone());
+        if let Some(layout) = resolve_layout(layout, &running_exe) {
+            let layout = layout.as_path();
             let dest = paths.layout_file();
             fs::create_dir_all(dest.parent().expect("layout path has a parent"))?;
             fs::copy(layout, &dest)
@@ -881,8 +914,8 @@ pub mod cli {
             println!("  layout  {}", dest.display());
         } else {
             println!(
-                "  layout  none installed; pick the Gamepad template under the shortcut's \
-                 controller settings the first time you launch"
+                "  layout  none shipped beside this binary; pass --layout <file> or pick the \
+                 Gamepad template under the shortcut's controller settings"
             );
         }
         println!(
@@ -1229,6 +1262,51 @@ mod tests {
 
         fs::remove_dir_all(root.join("userdata/52079950")).unwrap();
         assert_eq!(resolve_account(root, None).unwrap(), 22_202);
+    }
+
+    #[test]
+    fn shipped_layout_is_found_beside_the_tarball_or_appimage_binary() {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path();
+        let tarball_exe = base.join("tar/kuluu");
+        let appimage_exe = base.join("app/usr/bin/kuluu");
+        for exe in [&tarball_exe, &appimage_exe] {
+            fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        }
+        assert_eq!(shipped_layout(&tarball_exe), None);
+        fs::create_dir_all(base.join("tar/share/kuluu")).unwrap();
+        fs::write(base.join("tar/share/kuluu").join(DECK_LAYOUT_FILE), "x").unwrap();
+        fs::create_dir_all(base.join("app/usr/share/kuluu")).unwrap();
+        fs::write(base.join("app/usr/share/kuluu").join(DECK_LAYOUT_FILE), "x").unwrap();
+        assert_eq!(
+            shipped_layout(&tarball_exe),
+            Some(base.join("tar/share/kuluu").join(DECK_LAYOUT_FILE))
+        );
+        assert!(shipped_layout(&appimage_exe).is_some());
+    }
+
+    #[test]
+    fn explicit_layout_overrides_the_shipped_one() {
+        let root = tempfile::tempdir().unwrap();
+        let exe = root.path().join("kuluu");
+        fs::write(root.path().join(DECK_LAYOUT_FILE), "x").unwrap();
+        let custom = PathBuf::from("/custom.vdf");
+        assert_eq!(resolve_layout(Some(&custom), &exe), Some(custom));
+        assert_eq!(
+            resolve_layout(None, &exe),
+            Some(root.path().join(DECK_LAYOUT_FILE))
+        );
+    }
+
+    #[test]
+    fn appimage_env_names_the_shortcut_target_only_when_the_file_exists() {
+        let root = tempfile::tempdir().unwrap();
+        let image = root.path().join("Kuluu.AppImage");
+        assert_eq!(appimage_file(Some(image.as_os_str())), None);
+        fs::write(&image, "x").unwrap();
+        assert_eq!(appimage_file(Some(image.as_os_str())), Some(image));
+        assert_eq!(appimage_file(Some(std::ffi::OsStr::new(""))), None);
+        assert_eq!(appimage_file(None), None);
     }
 
     #[test]
