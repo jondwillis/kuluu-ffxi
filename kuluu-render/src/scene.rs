@@ -260,10 +260,20 @@ pub fn clear_modal_target_system(
     }
 }
 
-/// Treasure Casket event. The reference keeps the target through it: after a
-/// wrong combination the target stays and Enter reopens the casket
+/// First Treasure Casket event id. The server casket script numbers its events
+/// from 1000 in steps of three per casket: the unlocked item chest, the
+/// temporary-item chest and the locked chest. The last casket event is 1050.
+pub const TREASURE_CASKET_EVENT_FIRST: u32 = 1000;
+/// Last Treasure Casket event id.
+pub const TREASURE_CASKET_EVENT_LAST: u32 = 1050;
+
+/// Whether `event_id` is a Treasure Casket event. The reference keeps the
+/// target through a casket event: after a wrong combination the target stays
+/// and Enter reopens the casket
 /// (docs/casket-number-input-paired-observations-20261206.json).
-pub const TREASURE_CASKET_EVENT_ID: u32 = 1005;
+fn is_treasure_casket_event(event_id: u32) -> bool {
+    (TREASURE_CASKET_EVENT_FIRST..=TREASURE_CASKET_EVENT_LAST).contains(&event_id)
+}
 
 /// Drops the target when an event starts, and again when the event of the
 /// targeted NPC ends.
@@ -295,7 +305,7 @@ pub fn clear_event_target_system(
     for g in (*cursor).max(first_global)..total {
         match events.recent[(g - first_global) as usize] {
             kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id }
-                if event_id == TREASURE_CASKET_EVENT_ID =>
+                if is_treasure_casket_event(event_id) =>
             {
                 *keep_target = true;
                 last_talk.0 = None;
@@ -2232,9 +2242,7 @@ mod tests {
 
         push_event(
             &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted {
-                event_id: TREASURE_CASKET_EVENT_ID,
-            },
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 1002 },
         );
         app.update();
         assert_eq!(app.world().resource::<Target>().id, Some(CASKET));
