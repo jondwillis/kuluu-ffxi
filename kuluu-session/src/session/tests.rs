@@ -2374,6 +2374,83 @@ fn a_talknumwork_line_without_a_name_is_attributed_to_its_entity() {
     assert_eq!(sender_of(hidden, b""), "");
 }
 
+/// A 0x027 line with Flags bit 0 names its speaker from the UniqueNo entity,
+/// and String1 stays the string slot; the hide-name flag hides the speaker.
+#[test]
+fn a_talknumwork2_line_with_lookup_flag_takes_its_speaker_from_the_entity() {
+    const NPC: u32 = 0x010E_63EA;
+    let names = std::collections::HashMap::from([(NPC, "Moozo-Koozo".to_string())]);
+    let line_of = |mes_num: u16, flags: u8, name: &[u8]| {
+        let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
+        let mut body = vec![0u8; decode::TalkNumWork2::SIZE];
+        body[0..4].copy_from_slice(&NPC.to_le_bytes());
+        body[6..8].copy_from_slice(&mes_num.to_le_bytes());
+        body[10] = flags;
+        body[28..28 + name.len()].copy_from_slice(name);
+        emit_zone_message_chat(
+            ffxi_proto::map::s2c::TALKNUMWORK2,
+            &body,
+            &mut ds,
+            230,
+            &names,
+            &tx,
+        );
+        let AgentEvent::ChatLine { line } = rx.try_recv().expect("the line must emit") else {
+            panic!("expected ChatLine");
+        };
+        line
+    };
+    let visible = line_of(8994, decode::TalkNumWork2::FLAG_LOOKUP_NAME, b"Bardprobe");
+    assert_eq!(visible.sender, "Moozo-Koozo");
+    let hidden = line_of(
+        8994 | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG,
+        0,
+        b"Bardprobe",
+    );
+    assert_eq!(hidden.sender, "");
+    // Without the lookup flag String1 names the speaker.
+    let named = line_of(8994, 0, b"Bardprobe");
+    assert_eq!(named.sender, "Bardprobe");
+}
+
+/// The zone-message path resolves `{Title:N}` and keeps the packet string as
+/// the `{ChocoboName:0}` slot, as reference 0x027 message 8994 prints.
+#[test]
+fn talknumwork2_zone_text_resolves_the_title_and_string_slot() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    if root.profile().name() != "retail-2026-11" {
+        eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+        return;
+    }
+    let wording = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let msg = ZoneMessage {
+        message_index: 8994,
+        speaker: Some("Moozo-Koozo".to_string()),
+        actor: Some("Bardprobe".to_string()),
+        nums: vec![0, 0, 0, 0, 0, 0, 0, 0],
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        Some(
+            "{Title:0}, a hero of our time! The name of {ChocoboName:0} throughout the world will chime"
+                .to_string(),
+        ),
+        ChatChannel::GameMessage { log_mode: None },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &wording,
+    );
+    assert_eq!(line.sender, "Moozo-Koozo");
+    assert_eq!(line.channel, ChatChannel::Say);
+    assert_eq!(
+        line.text,
+        "N/A, a hero of our time! The name of Bardprobe throughout the world will chime"
+    );
+}
+
 /// A zone message buffered during the zone-in flood must replay as a chat
 /// line once the keepalive loop's DialogSession exists — degrading to the
 /// placeholder without a DAT, never dropping silently.
@@ -10213,6 +10290,69 @@ fn gain_lines_use_the_install_status_noun() {
         let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
         let expected = format!("Surveynat gains the effect of {noun}.");
         assert_eq!(texts, [expected.as_str()], "status {status}");
+    }
+}
+
+/// Outside the Merit Points and Job Points menus the reference has no
+/// category table, so basic messages 380, 381 and 720 fail and print no line.
+/// Self-skips without game files.
+#[test]
+fn menu_category_basic_messages_print_no_line_outside_their_menus() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    for (message, data1, data2) in [(380u16, 64u32, 1u32), (381, 64, 0), (720, 32, 1)] {
+        assert!(
+            tables.has_entry(message as usize),
+            "message {message} must exist in the table"
+        );
+        let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+        numbers[MES_PARAM_ACTION_ID] = data1 as i64;
+        numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
+        let lines = super::build_battle2_line(
+            Some(&tables),
+            message,
+            BattleNames {
+                cas: "Daisy",
+                tar: "Daisy",
+                cas_articleless: true,
+                tar_articleless: true,
+            },
+            data1,
+            data2,
+            0,
+            numbers,
+        );
+        assert!(
+            lines.is_empty(),
+            "message {message} must print no line outside its menu: {lines:?}"
+        );
+
+        let mut packet = vec![0u8; 24];
+        packet[0..4].copy_from_slice(&1u32.to_le_bytes());
+        packet[4..8].copy_from_slice(&1u32.to_le_bytes());
+        packet[8..12].copy_from_slice(&data1.to_le_bytes());
+        packet[12..16].copy_from_slice(&data2.to_le_bytes());
+        packet[20..22].copy_from_slice(&message.to_le_bytes());
+        let names = std::collections::HashMap::from([(1u32, "Daisy".to_string())]);
+        let decoded = super::decode_battle_message(
+            &packet,
+            &names,
+            &std::collections::HashMap::new(),
+            true,
+            Some(&tables),
+            1,
+            &super::PartyRoster::default(),
+        );
+        assert!(
+            decoded.is_empty(),
+            "message {message} must print no line on 0x029 either: {decoded:?}"
+        );
     }
 }
 

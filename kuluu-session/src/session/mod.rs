@@ -1927,7 +1927,18 @@ fn emit_zone_message_chat(
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
-            speaker: (!t.hide_name()).then(|| t.actor_name()).flatten(),
+            // Flags bit 0 names the speaker from the UniqueNo entity; String1
+            // is then the string slot (the player named in 8994), not the
+            // speaker.
+            speaker: (!t.hide_name())
+                .then(|| {
+                    if t.flags & decode::TalkNumWork2::FLAG_LOOKUP_NAME != 0 {
+                        names.get(&t.unique_no).cloned()
+                    } else {
+                        t.actor_name()
+                    }
+                })
+                .flatten(),
             actor: t.actor_name(),
             // Retail addresses both parameter banks through one index space.
             nums: t.num1.iter().chain(t.num2.iter()).copied().collect(),
@@ -2059,19 +2070,23 @@ fn zone_message_chat_line(
     // Item names stay their own span so the HUD can colour them apart, the way
     // retail does for every line that substitutes one — the fished-up catch
     // included (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
-    let substituted = crate::event_dialog::substitute_nums(
-        crate::event_dialog::substitute_text_params(
-            crate::event_dialog::substitute_names(
-                crate::event_dialog::substitute_line_string(
-                    ffxi_event::clean_display(&raw, &msg.nums),
-                    msg.actor.as_deref(),
+    let substituted = crate::event_dialog::substitute_title_names(
+        crate::event_dialog::substitute_nums(
+            crate::event_dialog::substitute_text_params(
+                crate::event_dialog::substitute_names(
+                    crate::event_dialog::substitute_line_string(
+                        ffxi_event::clean_display(&raw, &msg.nums),
+                        msg.actor.as_deref(),
+                    ),
+                    player,
+                    speaker.as_deref(),
                 ),
-                player,
-                speaker.as_deref(),
+                msg.actor.as_deref(),
             ),
-            msg.actor.as_deref(),
+            &msg.nums,
         ),
         &msg.nums,
+        items,
     );
     let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)

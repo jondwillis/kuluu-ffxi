@@ -92,6 +92,14 @@ const AUTO_PLURAL_WORD: u8 = 0x86;
 const AUTO_PLURAL_SUFFIX: u8 = 0x92;
 /// A gil amount from numeric parameter `n`, rendered with its unit.
 const AUTO_GIL: u8 = 0xb4;
+/// Merit category name from the Merit Points menu table (basic messages 380,
+/// 381). The reference loads the table only inside that menu; without it the
+/// line fails.
+const AUTO_MERIT_CATEGORY: u8 = 0xb0;
+/// Job point category name from the Job Points menu table (basic message 720).
+/// The reference loads the table only inside that menu; without it the line
+/// fails.
+const AUTO_JOB_POINT_CATEGORY: u8 = 0xb1;
 /// Job-ability name from message parameter `n`.
 const AUTO_JOB_ABILITY: u8 = 0x8f;
 /// `[singular/plural]` chosen by the grammatical number of the entity the
@@ -401,6 +409,11 @@ impl MesBasicDat {
             .raw(index)
             .map(|entry| compose(entry, &SysMesParams::default()).item_slots)
             .unwrap_or_default()
+    }
+
+    /// Whether the table has a raw entry at `index`, rendered or not.
+    pub fn has_entry(&self, index: usize) -> bool {
+        self.dat.raw(index).is_some()
     }
 
     /// `None` when the entry is absent, empty, or carries a control code this
@@ -746,6 +759,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                 AUTO_JOB_ABILITY => c.push_resource(MesBasicResource::JobAbility, param, params),
                 AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity,
                 AUTO_RESULT_CLAUSE => {}
+                // Menu-only category tables: without their menu the reference
+                // expander fails the whole line (basic messages 380, 381, 720).
+                AUTO_MERIT_CATEGORY | AUTO_JOB_POINT_CATEGORY => c.fully_rendered = false,
                 // dmsg.rs: the caster-emphasis pair and the gender alternatives carry no
                 // parameter of their own.
                 dmsg::AUTO_EMOTE_CASTER_OPEN | dmsg::AUTO_EMOTE_CASTER_CLOSE => {
@@ -1411,8 +1427,10 @@ mod tests {
     fn an_unknown_code_clears_fully_rendered() {
         let known = b"plain text";
         assert!(compose(known, &SysMesParams::default()).fully_rendered);
-        let unknown = b"Your \x7f\xb0\x00 rose.";
-        assert!(!compose(unknown, &SysMesParams::default()).fully_rendered);
+        let merit = b"Your \x7f\xb0\x00 rose.";
+        assert!(!compose(merit, &SysMesParams::default()).fully_rendered);
+        let job_point = b"Your \x7f\xb1\x00 rose.";
+        assert!(!compose(job_point, &SysMesParams::default()).fully_rendered);
         let unresolved = b"\x7f\x8f\x00";
         assert!(!compose(unresolved, &SysMesParams::default()).fully_rendered);
     }
