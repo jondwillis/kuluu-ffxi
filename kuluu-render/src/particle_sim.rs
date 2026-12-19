@@ -2461,7 +2461,7 @@ pub fn spawn_particle_generators(
                     .get(ev.actor)
                     .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
         });
-        let duration = ev.stage.stage.duration_frames;
+        let duration = ev.stage.stage.duration_u16();
         let ordinary = OrdinaryEmission::for_item_stage(&def, gen_id, def_dir, duration, item_tier);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
@@ -12513,6 +12513,8 @@ mod tests {
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
             },
         }
     }

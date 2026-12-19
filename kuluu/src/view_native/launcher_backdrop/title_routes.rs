@@ -199,7 +199,7 @@ impl TitlePlayback {
                                 .saturating_mul(2),
                         ) / 255.0,
                         start: timed.frame,
-                        duration: stage.duration_frames,
+                        duration: stage.duration_u16(),
                     };
                 }
                 0x0f => {
@@ -210,16 +210,16 @@ impl TitlePlayback {
                             from: fade.alpha(timed.frame as f32),
                             to: target,
                             start: timed.frame,
-                            duration: stage.duration_frames,
+                            duration: stage.duration_u16(),
                         };
                     }
                 }
-                0x10 if frame < (timed.frame + u32::from(stage.duration_frames)) as f32 => {
-                    dissolve = Some((timed.frame, stage.duration_frames));
+                0x10 if frame < (timed.frame + u32::from(stage.duration_u16())) as f32 => {
+                    dissolve = Some((timed.frame, stage.duration_u16()));
                 }
                 0x7c => {
                     lighting = None;
-                    weather_duration = stage.duration_frames;
+                    weather_duration = stage.duration_u16();
                     if let Some(group) = stage.random_group {
                         let mut options = scene.stages.iter().filter(|t| {
                             t.stage.random_group == Some(group) && t.stage.raw_type == 0x7c

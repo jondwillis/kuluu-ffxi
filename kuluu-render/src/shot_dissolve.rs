@@ -124,7 +124,7 @@ fn start_shot_dissolves(
             );
             continue;
         }
-        dissolve.start(event.stage.stage.duration_frames);
+        dissolve.start(event.stage.stage.duration_u16());
     }
 }
 
@@ -528,7 +528,7 @@ mod tests {
             kind: StageKind::ShotDissolve,
             raw_type: ffxi_dat::scheduler::SHOT_DISSOLVE_OPCODE,
             delay_frames: 0,
-            duration_frames,
+            duration_frames: duration_frames as i16,
             id: [0; 4],
             max_loops: 0,
             transition_in: 0,
@@ -551,6 +551,8 @@ mod tests {
             spell_effect: None,
             sound_range: None,
             control_flow: None,
+            motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            random_gate_bit: None,
         };
         SchedulerStageEvent {
             identity: Default::default(),

@@ -104,8 +104,7 @@ impl FadeProgram {
                 let color = timed.stage.screen_color?;
                 Some(FadeStep {
                     start_secs: timed.frame as f32 * speed_ratio / ROUTINE_FPS,
-                    duration_secs: f32::from(timed.stage.duration_frames) * speed_ratio
-                        / ROUTINE_FPS,
+                    duration_secs: timed.stage.duration_u32() as f32 * speed_ratio / ROUTINE_FPS,
                     dest: dest(color),
                 })
             })
@@ -1100,8 +1099,8 @@ mod tests {
                     stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                     kind: StageKind::ScreenColorDrive,
                     raw_type: 0x0F,
-                    delay_frames: FADE_FRAMES,
-                    duration_frames: FADE_FRAMES,
+                    delay_frames: FADE_FRAMES as i16,
+                    duration_frames: FADE_FRAMES as i16,
                     id: [0; 4],
                     max_loops: 0,
                     transition_in: 0,
@@ -1126,6 +1125,8 @@ mod tests {
                     hand: None,
                     turn_toward_step_degrees: None,
                     local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                    motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                    random_gate_bit: None,
                 },
             }],
         }
@@ -1858,10 +1859,10 @@ mod tests {
     fn screen_add_routine(name: FourCc, rgba: [u8; 4], frames: u16) -> Scheduler {
         let mut routine = screen_color_routine(name, rgba);
         let timed = &mut routine.stages[0];
-        timed.stage.delay_frames = frames;
+        timed.stage.delay_frames = frames as i16;
         timed.stage.kind = StageKind::ScreenColorAdd;
         timed.stage.raw_type = ffxi_dat::scheduler::SCREEN_COLOR_ADD_OPCODE;
-        timed.stage.duration_frames = frames;
+        timed.stage.duration_frames = frames as i16;
         routine
     }
 

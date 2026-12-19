@@ -232,7 +232,7 @@ fn mount_schedule(routine: &ffxi_dat::scheduler::Scheduler) -> (Option<Travel>, 
         .find(|t| t.stage.raw_type == TRAVEL_OPCODE)
         .map(|t| Travel {
             start: t.frame as f32,
-            end: (t.frame + u32::from(t.stage.duration_frames)) as f32,
+            end: (t.frame + t.stage.duration_u32()) as f32,
             yalms_per_second: f32::from_le_bytes(t.stage.id),
         })
         .filter(|t| t.yalms_per_second.is_finite());
@@ -241,7 +241,7 @@ fn mount_schedule(routine: &ffxi_dat::scheduler::Scheduler) -> (Option<Travel>, 
         .stages
         .iter()
         .find(|t| t.stage.kind == StageKind::ActorFadeOnCaster)
-        .map(|t| t.frame as f32 + f32::from(t.stage.duration_frames) * 0.5);
+        .map(|t| t.frame as f32 + t.stage.duration_u32() as f32 * 0.5);
     (travel, hide_at)
 }
 

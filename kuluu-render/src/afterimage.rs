@@ -188,7 +188,7 @@ fn start_afterimage_drives(
             continue;
         };
         // The record's duration word is signed.
-        state.start(target, stage.duration_frames as i16);
+        state.start(target, stage.duration_frames);
     }
 }
 

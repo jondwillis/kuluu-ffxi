@@ -25,7 +25,7 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
             raw_type: 0x29,
             stage_words: 4,
             delay_frames: 0,
-            duration_frames: frames,
+            duration_frames: frames as i16,
             id: [0; 4],
             max_loops: 0,
             transition_in: 0,
@@ -50,6 +50,8 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
             control_flow: None,
             random_group: None,
             local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+            motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            random_gate_bit: None,
         },
     }
 }
