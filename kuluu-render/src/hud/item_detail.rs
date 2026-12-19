@@ -77,12 +77,7 @@ pub(crate) fn static_badge_fields(
 /// The name an item list shows, such as "Eye Drops": the item DAT's short
 /// name, then the log-name table when the DAT is not available.
 pub(crate) fn list_name(table: Option<&ffxi_dat::item_dat::ItemTable>, item_no: u16) -> String {
-    table
-        .and_then(|t| t.lookup(item_no))
-        .map(|item| item.name)
-        .filter(|name| !name.is_empty())
-        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_string))
-        .unwrap_or_else(|| format!("Item #{item_no}"))
+    crate::hud::item_meta::ItemDisplayName::list(table, item_no)
 }
 
 /// How many of the item one slot holds, from the item DAT, then the bundled

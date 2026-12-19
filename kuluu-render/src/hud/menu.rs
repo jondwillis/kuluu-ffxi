@@ -1148,16 +1148,28 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
         });
 }
 
+/// Whether the character's current main job and level can equip `info`.
+/// Missing job or level data leaves the item allowed.
+pub fn equipment_job_fits(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    info: &ffxi_vocab::equip_info::EquipInfo,
+) -> bool {
+    let (main_job, main_lv) = crate::snapshot::self_jobs(snap)
+        .map(|jobs| (jobs.main, jobs.main_level))
+        .unwrap_or((0, 0));
+    (main_job == 0 || ffxi_vocab::equip_info::fits_job(info, main_job))
+        && (main_lv == 0 || info.level <= main_lv)
+}
+
 /// Build the shared Equipment membership, exact-instance actions, and display order.
+/// With a slot, the rows keep every item that fits the slot, including items the
+/// job cannot equip; callers read `equipment_job_fits` to dim those rows.
 pub fn equipment_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
     equip_slot: Option<u8>,
     order: Option<&super::equipment_screen::EquipmentItemOrder>,
 ) -> Vec<DynamicMenuRow> {
-    let (main_job, main_lv) = crate::snapshot::self_jobs(snap)
-        .map(|jobs| (jobs.main, jobs.main_level))
-        .unwrap_or((0, 0));
     let mut rows: Vec<DynamicMenuRow> = snap
         .container(container)
         .map(|bag| bag.items.as_slice())
@@ -1166,10 +1178,7 @@ pub fn equipment_item_rows(
         .filter_map(|slot| {
             let info = ffxi_vocab::equip_info::lookup(slot.item_no)?;
             if let Some(equip_slot) = equip_slot {
-                if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot)
-                    || (main_job != 0 && !ffxi_vocab::equip_info::fits_job(&info, main_job))
-                    || (main_lv != 0 && info.level > main_lv)
-                {
+                if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot) {
                     return None;
                 }
             }

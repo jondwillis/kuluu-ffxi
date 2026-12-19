@@ -1,6 +1,49 @@
+use ffxi_dat::item_dat::ItemTable;
 use web_time::{SystemTime, UNIX_EPOCH};
 
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
+
+/// One semantic item display-name provider. The item DAT holds two names: the
+/// list name ("Sardine Ball") and the chat-log name ("Ball of sardine paste").
+/// Lists read the first and detail titles capitalize the second. Without the
+/// DAT both fall back to the bundled packet-table name.
+pub struct ItemDisplayName;
+
+impl ItemDisplayName {
+    /// The name an item list shows, such as "Sardine Ball".
+    pub fn list(table: Option<&ItemTable>, item_no: u16) -> String {
+        table
+            .and_then(|t| t.lookup(item_no))
+            .map(|item| item.name)
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| Self::fallback(item_no))
+    }
+
+    /// The name a detail card titles the item with, such as "Ball of sardine
+    /// paste": the DAT log name with a capital first letter.
+    pub fn detail(table: Option<&ItemTable>, item_no: u16) -> String {
+        table
+            .and_then(|t| t.lookup(item_no))
+            .map(|item| detail_title(&item.log_name))
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| Self::fallback(item_no))
+    }
+
+    fn fallback(item_no: u16) -> String {
+        ffxi_vocab::item_names::lookup(item_no)
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("Item #{item_no}"))
+    }
+}
+
+/// A log name with a capital first letter: "onion sword" reads "Onion sword".
+pub fn detail_title(log_name: &str) -> String {
+    let mut chars = log_name.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct ItemStatic {
@@ -402,5 +445,35 @@ mod tests {
         );
         let unequipped = compose_item_detail(4096, Some((0, 1)), &snap, dat);
         assert_eq!(unequipped.equip_delay, Some((30, 30)));
+    }
+
+    #[test]
+    fn display_names_fall_back_to_the_packet_table_without_the_dat() {
+        assert_eq!(ItemDisplayName::list(None, 16996), "Ball of Sardine Paste");
+        assert_eq!(
+            ItemDisplayName::detail(None, 16996),
+            "Ball of Sardine Paste"
+        );
+        assert_eq!(ItemDisplayName::list(None, 0), "Item #0");
+        assert_eq!(ItemDisplayName::detail(None, 0), "Item #0");
+    }
+
+    #[test]
+    fn installed_item_dat_separates_list_names_from_detail_log_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let table = ItemTable::open_from_root(&root);
+        let cases = [
+            (16996, "Sardine Ball", "Ball of sardine paste"),
+            (17391, "Willow Fish. Rod", "Willow fishing rod"),
+            (17174, "Judge's Bow", "Judge's bow"),
+            (17326, "Judge's Arrow", "Judge's arrow"),
+            (13870, "Opo-opo Crown", "Opo-opo crown"),
+        ];
+        for (item_no, list, detail) in cases {
+            assert_eq!(ItemDisplayName::list(Some(&table), item_no), list);
+            assert_eq!(ItemDisplayName::detail(Some(&table), item_no), detail);
+        }
     }
 }

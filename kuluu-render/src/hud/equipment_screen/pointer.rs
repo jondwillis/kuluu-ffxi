@@ -168,6 +168,7 @@ fn equipment_pointer_input(
             .is_some_and(|level| level.kind.is_equipment_items()),
         stack.equipment_container,
         order.as_deref(),
+        None,
     )
     .len();
     let mut seen = HashSet::<(PointerId, Hit)>::default();
