@@ -4555,10 +4555,9 @@
    "bead": "kuluu-next-fk50.140",
    "identity": "november",
    "scenario": "Moon disc brightness at Selbina 03:47 on Iceday and Lightningday (Full Moon 95 percent): Kuluu channels 0.66 to 0.78 of the reference",
-   "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Iceday reference 163,251,255 against Kuluu 108,175,200. Lightningday reference 220,163,255 against Kuluu 144,108,201. The reference disc clips at 251 to 255, so the true gap is larger. The 2026-12-04 trial at Waning Gibbous found 0.88 to 1.08 with another capture route."
+   "status": "matched",
+   "evidence": "docs/selbina-moon-fullmoon-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
+   "reason": "2026-12-19 paired trial at Full Moon 98 percent, Selbina dock facing west, 30 captures 03:18-03:59 Vana: disc mean RGB Kuluu/reference 0.99, 1.00, 1.10 (reference 147,113,176; Kuluu 146,112,193). The 0.66 gap of the 2026-12-07 trial does not reproduce. The reference disc varies with passing cloud; Kuluu stays steady."
   },
   {
    "family": "world-render",
@@ -4611,10 +4610,9 @@
    "bead": "kuluu-next-dwfc.5.12",
    "identity": "november",
    "scenario": "Mount Zhayolm dusk sky fall 16:51 to 18:57 Vana (weather 1, look-rot 128): reference falls to 0.48, Kuluu to 0.28 of the 16:51 level",
-   "status": "different",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
-   "reason_class": "needs-fix",
-   "reason": "Levels reference 63.5, 46.9, 36.5, 30.4 and Kuluu 68.2, 34.0, 30.4, 19.4. Kuluu falls faster early. Four samples only."
+   "status": "matched",
+   "evidence": "docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
+   "reason": "2026-12-19 paired re-trial: middle band falls to 0.482 of its 16:51 level in the reference and 0.461 in Kuluu (ratio 0.96); whole-sky fall 0.55 against 0.55. Top band 0.356 against 0.419."
   },
   {
    "family": "world-render",

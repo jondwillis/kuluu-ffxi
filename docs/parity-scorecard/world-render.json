@@ -2054,12 +2054,11 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm dusk sky curve shape (16:43-18:43)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.12",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/zhayolm-dusk-curve-retrial-paired-implement-08ef-w18-20261219.json | local slot 0 synthetic provider, pin 4cb22de1 game 30261102_0, Kuluu 86289de31 baseline profile, implement-08ef-w18 2026-12-19",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference sky darkens along a curve that starts slow and steepens toward 18:00; Kuluu falls linearly from a higher start and meets the reference only after 18:05 (eased sun2 track sampled linearly).",
-   "reason_class": "needs-fix"
+   "reason": "2026-12-19 paired re-trial at 16:43-18:57: both skies ease (flat to 17:15, steepest to 18:15, equal after 18:15). Band luma ratio Kuluu/reference 0.93-1.10 in the middle and lower bands and 0.98-1.22 in the top band; whole-sky 0.97-1.12. Hue and glow stay under kuluu-next-fk50.109."
   },
   {
    "family": "world-render",
