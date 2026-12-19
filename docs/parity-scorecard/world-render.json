@@ -1661,12 +1661,12 @@
   {
    "family": "world-render",
    "scenario": "Shisai Kaboku item use: black stick, glow orbs and golden burst",
-   "status": "different",
-   "bead": "kuluu-next-dwfc.5.9",
-   "evidence": "Paired 2026-12-02 (survey-f8a8-w51), xi-trial pair sv-ref1111/svnat1111 (chars 9 Surveyref reference, 10 Surveynat Kuluu, both set to Mithra by DB edit and restored), West Ronfaure (100) at !pos 147 -49.7 116, reference pin 4cb22de baseline (port 54540), Kuluu target/debug/kuluu saved profile, game 30261102_0, captured at 30 fps by pid, both submitted at about the same time; docs/effects-planAB-paired-observations-w51-20261202.json cases.shisai; artifacts/survey-f8a8-w51/t_*/pair.jpg (git-ignored).",
-   "reason": "Reference: black stick object, glow orbs, then a golden burst. Kuluu: only faint blue sparkles.",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.40",
+   "evidence": "Paired 2026-12-19 (implement-2660-w43), shared xi-trial, char 7 Shadecheck reference (patched drawlog build, control port 54300) and char 16 Surveyfoun Kuluu (target/debug/kuluu, key-drive port 55460), both Mithra, West Ronfaure (100) at !pos 147 -49.7 116, item 5881, game 30261102_0, reference pin 4cb22de. Reference GPU draw state in build/implement-2660-w43/sk/skm_c05.log (skm1 stick: 40 tris, blend 5/6 SRCALPHA/INVSRCALPHA, stage0 MODULATE2X(DIFFUSE,TFACTOR) colour and alpha, TFACTOR ff808080, raw D3m vertex colours 0x02..0x43 alpha 0x80, tss1 DISABLE, fog 3/0, lighting 0; sprite sheets 64x64 2 tris, blend 5/2 SRCALPHA/ONE, atest ALWAYS, stage0 MODULATE2X(DIFFUSE,TEXTURE) both lanes, stage1 MODULATE4X(CURRENT,TFACTOR) both lanes, dif0 80808080, TFACTOR = element colour, fog off). Scale-1.0 paired capture build/implement-2660-w43/cap1 (862 reference and 857 Kuluu frames, 1280x752; sheets and zoom_a/b/c.jpg, git-ignored). Paired live census build/implement-2660-w43/census_live.txt and census_pair.jsonl: both clients run the same senk routines and generator families (cst0/cst1, skm1/skm2, snk1/snk4, ghi1/ghi4, grh1/grh2/grh4/grh9, fls1/fls4/fls9, sk11/sk14/sk19, skh1/skh3, nul1/pp01, tbu9). Golden docs/trial-goldens/shisai-kaboku-item-use-implement-2660-w43.json.",
+   "reason": "skm1 is an untextured D3m mesh drawn with raw vertex colours and TFACTOR 0x808080; the reference blends the stored-byte MODULATE2X result (0x04..0x43), so Kuluu now linearises the textureless D3m stage output before fog and draws the black rod. Sprite sheets match the reference tables (frame, box size, stage chain, element colour as TFACTOR); blue-white glow with bright core and golden burst with bright core and sparks appear on both sides. Remaining frame differences are random branch choice and random element colour per cast.",
    "identity": "november",
-   "reason_class": "needs-fix"
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -18272,16 +18272,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same green raptor-like drake with an orange crest in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
    "reason_class": null
   }
  ]

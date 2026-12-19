@@ -7829,6 +7829,15 @@ mod tests {
             ]
         }
 
+        // The shader's srgb_to_linear: stored bytes are sRGB, the view target is linear.
+        fn srgb_to_linear(c: f32) -> f32 {
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        }
+
         // The textureless D3m table at blend byte 0x44: one stage, MODULATE2X on both lanes.
         fn retail_untextured_alpha_2x(d: Vec4, f: Vec4) -> [f32; 4] {
             let d = d.min(Vec4::ONE);
@@ -7967,6 +7976,41 @@ mod tests {
             assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::MmbUntextured));
             def.blend_byte = 0x03;
             assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+        }
+
+        // The Shisai Kaboku stick skm1 draws raw/255 vertex colours up to 0x43 with TFACTOR
+        // 0x808080 at blend byte 0x44. The reference blends the stored stage result, so the
+        // shader must linearise that result before the linear target.
+        #[test]
+        fn d3m_untextured_stick_linearises_the_stored_stage_result() {
+            let vertex = 0x43 as f32 / u8::MAX as f32;
+            let factor = 0x80 as f32 / u8::MAX as f32;
+            let staged = retail_untextured_alpha_2x(
+                Vec4::new(vertex, vertex, vertex, 1.0),
+                Vec4::new(factor, factor, factor, 1.0),
+            );
+            assert!((staged[0] - 0.264).abs() < 0.002, "{staged:?}");
+            let linear = srgb_to_linear(staged[0]);
+            assert!((linear - 0.056).abs() < 0.004, "{linear}");
+            assert!(
+                linear < staged[0] / 2.0,
+                "stored-byte result is not linear light"
+            );
+        }
+
+        // Both textureless D3m tables take the stored-byte linearise branch in the shader.
+        #[test]
+        fn d3m_untextured_tables_linearise_in_the_shader() {
+            let compact = include_str!("ffxi_particle.wesl")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            assert!(compact.contains(
+                "let untextured_d3m = data.params.w == PATH_D3M_UNTEXTURED || data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X;"
+            ));
+            assert!(compact.contains(
+                "if (data.params.w == PATH_MMB_UNTEXTURED || untextured_d3m || stored_stage) { core = vec4<f32>(srgb_to_linear(core.rgb), core.a); }"
+            ));
         }
 
         // At blend byte 0x49 a textured D3m keeps the default table's alpha (8 x Da x Ta x Fa)
