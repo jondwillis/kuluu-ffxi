@@ -14,6 +14,7 @@
 
 use super::{choice, field, option, slider};
 use crate::hud::chat_log_settings::{DEFAULT_RESIZE_LEVEL, RESIZE_LEVELS, WIDTH_LEVELS};
+use crate::hud::config_page::ConfigFieldValuesExt;
 use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPage,
     ConfigSection, LabelPlacement, PillSize,

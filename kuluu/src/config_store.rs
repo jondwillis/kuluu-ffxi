@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
 use kuluu_render::hud::config_page::ConfigKey;
+use kuluu_render::hud::config_page::ConfigKeyExt;
 use serde::{Deserialize, Serialize};
 
 pub const CONFIG_FILE_VERSION: u32 = 1;

@@ -18,14 +18,16 @@
 
 use bevy::prelude::*;
 
+use crate::config_values::{ConfigFieldValues, ConfigKey};
 use crate::ffxi_actor_render::FfxiRenderActor;
-use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
 use crate::scheduler_runtime::{
     enqueue_routine, ActionTarget, ActiveScheduler, ActiveSchedulers, RoutineLookup,
 };
 pub use crate::weapon_routines::{hand_routines, HandRoutines, WeaponEffects, WeaponHand};
 
 pub const WEAPON_EFFECT: ConfigKey = ConfigKey::new("weapon_effect");
+/// The Misc. 3 page opens on ON.
+pub const WEAPON_EFFECT_INITIAL: u16 = 1;
 
 /// The weapon-effect routine `name` from `routines`, resolved against the hand's own assets.
 pub fn hand_routine(routines: &HandRoutines, name: &[u8; 4]) -> Option<ActiveScheduler> {
@@ -109,7 +111,7 @@ impl Plugin for WeaponEffectPlugin {
 }
 
 fn weapon_effect_on(values: Option<&ConfigFieldValues>) -> bool {
-    values.is_none_or(|v| v.get(WEAPON_EFFECT) != 0)
+    values.is_none_or(|v| v.get_or(WEAPON_EFFECT, WEAPON_EFFECT_INITIAL) != 0)
 }
 
 fn run_weapon_effects(

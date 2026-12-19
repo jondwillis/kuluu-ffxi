@@ -38,6 +38,7 @@
   "command_text": "windows",
   "components": "core",
   "composition_tests": "top",
+  "config_values": "core",
   "coords": "core",
   "corpse_fade": "actors",
   "cursor": "world",

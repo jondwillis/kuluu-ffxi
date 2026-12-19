@@ -45,6 +45,7 @@ use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors, ConfigPageId,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
+use kuluu_render::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI_WINDOW};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};

@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 
 pub(super) const CLIPPING_PLANE: ConfigKey = ConfigKey::new("clipping_plane");
 

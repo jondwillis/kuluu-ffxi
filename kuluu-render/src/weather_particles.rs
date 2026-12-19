@@ -278,13 +278,14 @@ fn sync_weather_particles(
     scene_state: Res<SceneState>,
     transition: Res<WeatherTransition>,
     panels: Res<crate::debug_panels::HudPanels>,
-    values: Option<Res<crate::hud::config_page::ConfigFieldValues>>,
+    values: Option<Res<crate::config_values::ConfigFieldValues>>,
     mut store: ResMut<WeatherParticles>,
     mut spawner: GeneratorSpawner,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
 ) {
     // Config > Misc. Weather Effects OFF stops the emitters; the weather state is untouched.
-    let effects_off = values.is_some_and(|v| v.get(WEATHER_EFFECTS) == 0);
+    let effects_off =
+        values.is_some_and(|v| v.get_or(WEATHER_EFFECTS, WEATHER_EFFECTS_INITIAL) == 0);
     if panels.weather_off || effects_off {
         store.despawn_all(&mut spawner.commands);
         store.clear();
@@ -455,8 +456,10 @@ fn track_weather_particles(
     sim.set_camera_relative_origins(cam.translation(), cam.rotation());
 }
 
-pub const WEATHER_EFFECTS: crate::hud::config_page::ConfigKey =
-    crate::hud::config_page::ConfigKey::new("weather_effects");
+pub const WEATHER_EFFECTS: crate::config_values::ConfigKey =
+    crate::config_values::ConfigKey::new("weather_effects");
+/// The Misc. page opens on ON.
+pub const WEATHER_EFFECTS_INITIAL: u16 = 1;
 
 pub struct WeatherParticlesPlugin;
 

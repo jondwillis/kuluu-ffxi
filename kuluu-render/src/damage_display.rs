@@ -25,9 +25,11 @@ use bevy::prelude::*;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, ChatChannel, ChatLine};
 
 use crate::battle_tables::ELIGIBILITY_CLASSES;
-use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
+use crate::config_values::{ConfigFieldValues, ConfigKey};
 
 pub const DAMAGE_DISPLAY: ConfigKey = ConfigKey::new("damage_display");
+/// The Misc. page opens on Both.
+pub const DAMAGE_DISPLAY_INITIAL: u16 = 1;
 
 /// Log modes the legacy Screen fallback drops for lines without result metadata: the
 /// player's, a party member's and an outsider's hits and misses (20, 21, 25, 26, 28, 29,
@@ -111,7 +113,9 @@ impl DamageDisplayPolicy {
     }
 
     pub fn from_values(values: &ConfigFieldValues) -> Self {
-        Self::from_mode(DamageDisplayMode::from_value(values.get(DAMAGE_DISPLAY)))
+        Self::from_mode(DamageDisplayMode::from_value(
+            values.get_or(DAMAGE_DISPLAY, DAMAGE_DISPLAY_INITIAL),
+        ))
     }
 
     /// Whether a result may draw a floating popup: only a 0x028 result with an

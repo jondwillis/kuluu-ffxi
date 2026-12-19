@@ -33,7 +33,7 @@
 use bevy::prelude::*;
 use ffxi_dat::mzb::TerrainType;
 
-use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
+use crate::config_values::{ConfigFieldValues, ConfigKey};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
 #[cfg(not(target_arch = "wasm32"))]
@@ -41,6 +41,8 @@ use crate::scheduler_runtime::GlobalEffectDir;
 
 /// The Config > Misc. 2 Footstep Effects field.
 pub const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
+/// The Misc. 2 page opens on ON.
+pub const FOOTSTEP_EFFECTS_INITIAL: u16 = 1;
 
 /// The footprint generator in the global effect file's `fbib` directory.
 pub const SNOW_GENERATOR: [u8; 4] = *b"fmrk";
@@ -105,7 +107,7 @@ pub struct FootLanded {
 
 /// Whether Footstep Effects is ON. An unset field shows its initial value, ON.
 pub fn footstep_effects_on(values: Option<&ConfigFieldValues>) -> bool {
-    values.is_none_or(|v| v.get(FOOTSTEP_EFFECTS) != 0)
+    values.is_none_or(|v| v.get_or(FOOTSTEP_EFFECTS, FOOTSTEP_EFFECTS_INITIAL) != 0)
 }
 
 /// Whether a landing on `terrain` leaves a puff.

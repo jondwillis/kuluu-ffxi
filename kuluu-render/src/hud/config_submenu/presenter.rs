@@ -17,6 +17,7 @@ use super::{
     COLOR_LEVELS, COLOR_LIST_ROWS,
 };
 use crate::hud::chrome::menu_frame;
+use crate::hud::config_page::ConfigFieldValuesExt;
 use crate::hud::config_page::{ConfigFieldValues, ConfigPagePresenterSet, ConfigPageText};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};

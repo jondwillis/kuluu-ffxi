@@ -1,5 +1,6 @@
 use bevy::input::keyboard::{Key, KeyboardInput};
 use kuluu_render::hud::config_page::ConfigKey;
+use kuluu_render::hud::config_page::ConfigKeyExt;
 use kuluu_render::hud::config_submenu::{
     ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
 };

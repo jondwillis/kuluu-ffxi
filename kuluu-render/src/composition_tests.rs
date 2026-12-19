@@ -181,6 +181,39 @@ fn the_reference_viewer_keeps_lights_and_the_baseline_fade_without_enhancements(
     assert!(reference.enabled::<crate::ViewerCorePlugin<EmptySource>>());
 }
 
+/// Consumers below the HUD read their config key with their own initial constant. Each constant
+/// must equal the initial value that the Config page tables give the key.
+#[test]
+fn consumer_config_initials_match_the_page_tables() {
+    use crate::hud::config_page::ConfigKeyExt;
+    let consumers = [
+        (
+            crate::footmark::FOOTSTEP_EFFECTS,
+            crate::footmark::FOOTSTEP_EFFECTS_INITIAL,
+        ),
+        (
+            crate::weapon_effect::WEAPON_EFFECT,
+            crate::weapon_effect::WEAPON_EFFECT_INITIAL,
+        ),
+        (
+            crate::weather_particles::WEATHER_EFFECTS,
+            crate::weather_particles::WEATHER_EFFECTS_INITIAL,
+        ),
+        (
+            crate::damage_display::DAMAGE_DISPLAY,
+            crate::damage_display::DAMAGE_DISPLAY_INITIAL,
+        ),
+        (
+            crate::pose_update_gate::ANIMATION_FRAME_RATE,
+            crate::pose_update_gate::ANIMATION_FRAME_RATE_INITIAL,
+        ),
+    ];
+    for (key, initial) in consumers {
+        assert!(key.field().is_some(), "{} has a page field", key.name());
+        assert_eq!(initial, key.initial(), "{} initial", key.name());
+    }
+}
+
 #[test]
 fn viewer_composition_exposes_optional_flicker_without_disabling_lighting() {
     let plugins = crate::ViewerPlugins::<EmptySource>::default().build();

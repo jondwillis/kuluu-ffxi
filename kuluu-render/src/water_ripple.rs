@@ -168,7 +168,7 @@ fn load_zone_ripple_assets(
 /// Starts and stops each actor's ring from the terrain under its root.
 fn update_water_ripples(
     scene: Res<crate::snapshot::SceneState>,
-    values: Option<Res<crate::hud::config_page::ConfigFieldValues>>,
+    values: Option<Res<crate::config_values::ConfigFieldValues>>,
     zone: Res<ZoneRippleAssets>,
     geometry: Option<Res<MzbCollisionGeometry>>,
     global: Option<Res<GlobalEffectDir>>,

@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use kuluu_render::actor_draw_budget::CharacterModelsLimit;
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 
 pub(super) const CHARACTER_MODELS: ConfigKey = ConfigKey::new("character_models");
