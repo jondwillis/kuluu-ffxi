@@ -16,12 +16,6 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 3
 
-# kuluu-render is one large crate, so each edit recompiles all of it for a test.
-# Unoptimized test builds cut that rebuild from 2-4 min to under 1 min (measured 2026-12-19).
-# Client builds use the dev profile and keep opt-level 1.
-[profile.test.package.kuluu-render]
-opt-level = 0
-
 [workspace.package]
 version = "0.8.0"
 edition = "2021"
