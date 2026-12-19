@@ -1,0 +1,20 @@
+{
+ "name": "zurim-tier1200-help-pane-yxn4-110",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Domain Invasion Zurim event 9512, 5000 Domain Points, tier 1200 list. Reference values from artifacts/build-survey-131d-w533/cap/t2_ref.png: help pane above the list shows icon, Pile of wyrm ash and 'A coarse grey powder left behind by a wyrm touched by eschan energies.'; prompt 'What'll it be? (5000 Domain Points)', rows Pile of wyrm ash. (green) / Back., cursor Pile of wyrm ash. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: cap/y2-list1200 matched the frame. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "Pile of wyrm ash."
+ },
+ "ref_missing": []
+}

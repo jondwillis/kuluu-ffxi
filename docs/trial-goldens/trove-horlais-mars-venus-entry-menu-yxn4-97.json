@@ -1,0 +1,20 @@
+{
+ "name": "trove-horlais-mars-venus-entry-menu-yxn4-97",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "A.M.A.N. Trove Horlais Peak entry menu for a Mars orb and a Venus orb trade. Reference values from docs/lock-bundle-4y3c-paired-observations-w8-20261204.json: rows None. and A.M.A.N. Trove (Mars). or A.M.A.N. Trove (Venus). only, cursor None.; no '.' filler row. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0: Mars trade cap/t3-cmd rows None. / A.M.A.N. Trove (Mars).; Venus trade cap/t4-venus rows None. / A.M.A.N. Trove (Venus)., agent event_dialog choices ['None.', 'A.M.A.N. Trove (Mars).'] and ['None.', 'A.M.A.N. Trove (Venus).']. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "None."
+ },
+ "ref_missing": []
+}

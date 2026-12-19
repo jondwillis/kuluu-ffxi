@@ -1,0 +1,20 @@
+{
+ "name": "zurim-confirm-header-yxn4-108",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Domain Invasion Zurim event 9512, 500 Domain Points, 10-point tier confirm. Reference values from artifacts/build-survey-131d-w474/cap/g1_confirm_ref.png: prompt 'Trade for the eschalixir +2? (500 Domain Points)' with the item name green, help pane above, rows Yes. (Spend 10 pt.) / No., cursor No. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: cap/r3-confirm matched the frame (green item name and help pane). See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 1,
+  "menu_stack.top.label": "No."
+ },
+ "ref_missing": []
+}
