@@ -1,0 +1,129 @@
+{
+ "bead": [
+  "kuluu-next-yxn4.108",
+  "kuluu-next-yxn4.110",
+  "kuluu-next-yxn4.97",
+  "kuluu-next-yxn4.88"
+ ],
+ "date": "2026-12-18",
+ "actor": "implement-2660-w6",
+ "host": "MacBookPro.lan",
+ "label": "local slot 0 synthetic provider; Zurim is the real Norg Zurim.lua (not LSB-produced behaviour for Domain Invasion); Archanne is fixture archanne-memory-recall-10007 (synthetic provider, not LSB-produced behaviour); Trove/Burning Circle are fixture aman-trove-horlais-139",
+ "build": {
+  "path": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w3/target/debug/kuluu",
+  "branch": "implement-2660-w3",
+  "commit": "386027cba",
+  "base": "fc9299264",
+  "fix_commit": "ba40773cf",
+  "snapshot_protocol": 145,
+  "launch": "scripts/run-client.py --executable <path> --menu-profile baseline --credentials build/implement-2660-w6/creds-ref.json (Shadecheck, charid 7)"
+ },
+ "server": {
+  "kind": "local overlay server, slot 0, --full --why overlay --ttl 60m",
+  "ports": [
+   57431,
+   57430,
+   57001,
+   57002
+  ],
+  "fixtures": [
+   "aman-trove-horlais-139 (registry 375)",
+   "archanne-memory-recall-10007 (registry 332)"
+  ],
+  "staging": "local 0 sql bcnm_records/mob_skills/item_basic staging for aman-trove-horlais-139, then docker restart xi-local-0-map-1; place Shadecheck aman-trove-horlais-139; Ru'Lude Gardens Archanne at [-54.104, 11.999, -34.144, 162] from LSB npcs.yaml; Beyond Infinity staged with !exec player:addQuest(3,137) and !addkeyitem 2053",
+  "characters": "Shadecheck charid 7 (Zurim 5000-point run, Trove/Burning Circle and Archanne); Shadenative charid 8 (Zurim 490-point run, key-drive 60687)"
+ },
+ "reference": {
+  "pin": "4cb22de1 baseline, game 30261102_0",
+  "note": "No reference launch. Fresh Kuluu frames compared with stored reference frames and recorded observations.",
+  "frames": {
+   "zurim_w474": "/Users/jon/src/kuluu/artifacts/build-survey-131d-w474/cap/g1_confirm_ref.png, k1_tier600_ref.png, k2_refuse_ref.png, l1_refuse_ref.png",
+   "zurim_w533": "/Users/jon/src/kuluu/artifacts/build-survey-131d-w533/cap/t2_ref.png, p2_ref.png, g1_ref.png",
+   "trove_w33": "/Users/jon/src/kuluu/artifacts/survey-a0a0-w33/r_B12_menu.png, r_B13_menu.png",
+   "beyond_infinity_w17": "/Users/jon/src/kuluu/artifacts/survey-5ef9-w17/ref/m5.png",
+   "archanne_zz73": "/Volumes/Kuluu/src/kuluu/artifacts/zz73/ref-A-p2-sub0.png, ref-A-p3-menu0.png, ref-A-p3-row17.png"
+  }
+ },
+ "kuluu_frames": "build/implement-2660-w6/cap/ (git-ignored): r1-query, r2-tier500, r3-confirm, r4-yes, r5-bought; p1-query, p2-tier490, s1-600, s2-list600, s3-refuse; x2-tier5000, y1-tier1200, y2-list1200, y3-confirm, y4-confirm-yes, y5-after-yes; t3-cmd (Horlais Mars), t4-venus (Horlais Venus), t5-waughroon, t6-balga, t7-bi; a2-p2-menu, a3-p2-sub0, a4-p2-row17, a5-p2-row22, b1-p3-menu0, b2-p3-row17, b3-p3-bottom, b4-p3-row4",
+ "checks": [
+  {
+   "bead": "kuluu-next-yxn4.108",
+   "result": "matched",
+   "frames": {
+    "g1_confirm_ref": "r3-confirm",
+    "k1_tier600_ref": "s1-600",
+    "k2_refuse_ref": "s2-list600",
+    "l1_refuse_ref": "s3-refuse"
+   },
+   "observation": "500-point run: tier menu at 490 opens with 10/40/80; Down x6 shows 200/400/600 with cursor 600 (s1-600 matches k1_tier600_ref). Confirm 'Trade for the eschalixir +2? (500 Domain Points)' draws the item name green with the help pane above and rows Yes. (Spend 10 pt.) / No., cursor No (r3-confirm matches g1_confirm_ref). Tier 600 list shows Hretha earring / Ran earring / Foresti earring with the help pane icon, name, [Ear]All Races, DEF:20, Guarding skill +10, Lv.99 All Jobs and Rare/Ex badges (s2-list600 matches k2_refuse_ref). Enter on Hretha earring prints 'Zurim : Ya don't got enough Domain Points.' and leaves the list and 490 points unchanged (s3-refuse matches l1_refuse_ref).",
+   "rows_scored": [
+    "Domain Invasion: Zurim confirm header colours the item name green",
+    "Domain Invasion: Zurim item help pane shows equipment stat lines"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.110",
+   "result": "tier 1200 help pane matched; inventory-full refusal differs on a fresh check",
+   "frames": {
+    "t2_ref": "y2-list1200",
+    "p2_ref": "y4-confirm-yes",
+    "g1_ref": "y5-after-yes"
+   },
+   "observation": "5000-point run: Down x9 shows 800/1000/1200 with cursor 1200 (y1-tier1200). Tier 1200 list shows the help pane icon, Pile of wyrm ash and its description above 'What'll it be? (5000 Domain Points)' with rows Pile of wyrm ash. (green) / Back. (y2-list1200 matches t2_ref). Confirm 'Trade for the pile of wyrm ash? (5000 Domain Points)' draws the name green with the help pane above, rows Yes. (Spend 1200 pt.) / No., cursor Yes and chat 'Zurim : You wanna trade for a pile of wyrm ash?' (y4-confirm-yes matches p2_ref).",
+   "defect": "Enter on Yes (cursor Yes) dismisses the event window with no chat line, no 'Obtained' or refusal line, no Domain Points change (charid 7 domain_points stays 5000) and no server update; talking to Zurim again starts nothing (server currentEvent stays open). The same happened in the 500-point run (r4-yes, r5-bought: no purchase, balance stays 490). A second Enter does nothing. This blocks the inventory-full refusal check (g1_ref expects 'You cannot obtain the pile of wyrm ash.', 'Come back after sorting your inventory.' and the list redrawn at 3800 Domain Points). w3 fix ba40773cf changes display fields only (prompt_item_tag, help name colour, badges, runner tests), so it does not explain the missing choice send. The base contains recent event choice/menu commits 04d752835 and 46a23d60c (Dec 17) and 4b390c1cf, 3befe58cb (Dec 18); needs a bisect.",
+   "rows_scored": [
+    "Domain Invasion: Zurim tier 1200 item help pane (different -> matched)",
+    "Domain Invasion: Zurim tier 1200 list rows (matched, re-confirmed)",
+    "Domain Invasion: Zurim inventory-full refusal (matched -> different)",
+    "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta (matched -> different, side observation from the 500-point run)"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.97",
+   "result": "matched",
+   "frames": {
+    "r_B12_menu": "t5-waughroon",
+    "r_B13_menu": "t6-balga",
+    "survey-5ef9-w17 ref/m5": "t7-bi"
+   },
+   "observation": "Horlais Peak Mars and Venus orb trades open event 32000 'Which battlefield will you enter?' with rows None. / A.M.A.N. Trove (Mars). and None. / A.M.A.N. Trove (Venus). only, cursor None. (t3-cmd, t4-venus; agent event_dialog choices ['None.', 'A.M.A.N. Trove (Mars).'] and ['None.', 'A.M.A.N. Trove (Venus).']). Waughroon Shrine Mars trade (zone 144, BC 17367784) shows the same two rows (t5-waughroon matches r_B12_menu.png). Balga's Dais Mars trade (zone 146, BC 17375822) shows the same two rows (t6-balga matches r_B13_menu.png). Burning Circle talk in Waughroon with quest 3/137 and key item 2053 shows None. / Beyond Infinity. only, no '.' row (t7-bi matches survey-5ef9-w17 ref/m5.png).",
+   "rows_scored": [
+    "Burning Circle entry menu rows (Beyond Infinity)",
+    "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb)",
+    "A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade)",
+    "A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade)"
+   ]
+  },
+  {
+   "bead": "kuluu-next-yxn4.88",
+   "result": "matched",
+   "frames": {
+    "ref-A-p2-sub0": "a3-p2-sub0",
+    "ref-A-p3-menu0": "b1-p3-menu0",
+    "ref-A-p3-row17": "b2-p3-row17"
+   },
+   "observation": "Ru'Lude Gardens Archanne (17772665, index 121) at !pos -54.104 11.999 -33.0. Talk alternates default event 10007 (prints the literal '{Num:6}' price, separate row yxn4.87) and the overlay. synS 2: category menu then Other Quests opens submenu 12941 with 21 rows; agent event_dialog choices end Nothing. .. Trust (Maat).; a3-p2-sub0 matches ref-A-p2-sub0.png; 17 Down presses put the cursor on No Rest for the Weary(pt.2). (a4-p2-row17); further Down clamps on Trust (Maat). at the bottom (a5-p2-row22). synS 3: event goes straight to submenu 12941; top rows Nothing. / Dynamis - The Shrouded Land(pt.1). / Dynamis - The Shrouded Land(pt.2). (b1-p3-menu0 matches ref-A-p3-menu0.png); 17 Down presses put the cursor on Glimmer of Hope. with rows No Rest for the Weary(pt.1/2) (b2-p3-row17 matches ref-A-p3-row17.png); the bottom is Glimmer of Hope. / Trust (Cherukiki). / Trust (Maat). with cursor Trust (Maat). (b3-p3-bottom); row 4 is Bravura. and the next row is hidden, with no Fellow Points row (b4-p3-row4), so the list has 20 rows. Keys were sent at 0.7 s cadence.",
+   "rows_scored": [
+    "Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)"
+   ]
+  }
+ ],
+ "goldens": [
+  "docs/trial-goldens/zurim-confirm-header-yxn4-108.json",
+  "docs/trial-goldens/zurim-tier600-help-pane-yxn4-108.json",
+  "docs/trial-goldens/zurim-tier600-refusal-yxn4-108.json",
+  "docs/trial-goldens/zurim-tier1200-help-pane-yxn4-110.json",
+  "docs/trial-goldens/zurim-tier1200-confirm-yxn4-110.json",
+  "docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json",
+  "docs/trial-goldens/bc-entry-menu-beyond-infinity-yxn4-97.json",
+  "docs/trial-goldens/trove-horlais-mars-venus-entry-menu-yxn4-97.json",
+  "docs/trial-goldens/trove-waughroon-mars-entry-menu-yxn4-97.json",
+  "docs/trial-goldens/trove-balga-mars-entry-menu-yxn4-97.json",
+  "docs/trial-goldens/archanne-preset2-submenu-yxn4-88.json",
+  "docs/trial-goldens/archanne-preset2-end-yxn4-88.json",
+  "docs/trial-goldens/archanne-preset3-submenu-yxn4-88.json",
+  "docs/trial-goldens/archanne-preset3-row17-yxn4-88.json",
+  "docs/trial-goldens/archanne-preset3-end-yxn4-88.json"
+ ],
+ "cleanup": "Clients ended with scripts/stop_client.py; local slot 0 lock released (database reset); leases and host reservation released."
+}

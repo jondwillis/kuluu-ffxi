@@ -2022,11 +2022,10 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Burning Circle entry menu rows (Horlais Mars and Venus orb) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w8-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars/Venus) only. Kuluu lists the same two rows plus a '.'-only row (choices array None, Trove, '.', '.'). Same defect as the Waughroon Burning Circle row.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-horlais-mars-venus-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0: Horlais Peak Mars and Venus orb trades open event 32000 with exactly None. / A.M.A.N. Trove (Mars). and None. / A.M.A.N. Trove (Venus)., cursor None.; no '.' row (agent choices ['None.', 'A.M.A.N. Trove (Mars).'] and ['None.', 'A.M.A.N. Trove (Venus).']). Matches the recorded reference rows. See docs/trial-goldens/trove-horlais-mars-venus-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
@@ -2266,21 +2265,19 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Waughroon Shrine Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu lists None, A.M.A.N. Trove (Mars)., and a third '.'-only row. Same defect as the Horlais row. Screenshots r_B12_menu.png and k_B12_menu.png.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-waughroon-mars-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, zone 144 BC 17367784: Mars orb trade shows exactly None. / A.M.A.N. Trove (Mars)., cursor None., matching r_B12_menu.png. See docs/trial-goldens/trove-waughroon-mars-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: Balga's Dais Burning Circle entry menu rows (Mars orb trade) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w33-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists None and A.M.A.N. Trove (Mars). only. Kuluu adds a third '.'-only row. Screenshots r_B13_menu.png and k_B13_menu.png.",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/trove-balga-mars-entry-menu-yxn4-97.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, zone 146 BC 17375822: Mars orb trade shows exactly None. / A.M.A.N. Trove (Mars)., cursor None., matching r_B13_menu.png; agent choices ['None.', 'A.M.A.N. Trove (Mars).']. See docs/trial-goldens/trove-balga-mars-entry-menu-yxn4-97.json.",
    "identity": "november"
   },
   {
@@ -3028,11 +3025,12 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta",
-   "status": "matched",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Eschalixir +2 page with green rows and 2-line help; after Yes both clients show 490 points, item 9086 and an 'Obtained' line.",
+   "status": "different",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264)",
+   "reason": "Side observation from the 500-point run on implement-2660-w3 build 386027cba (2026-12-18): the 10-point list and help pane match, but Enter on Yes in the eschalixir +2 confirm ('Yes. (Spend 10 pt.)') dismisses the event window with no 'Obtained: Eschalixir +2.' line, no item and no Domain Points delta (490 stays); a second Enter does nothing. The earlier matched purchase result is contradicted. Same missing confirm-choice send as the inventory-full refusal row; see docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.16.1"
+   "bead": "kuluu-next-f6s0.27.16.1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
@@ -3046,50 +3044,48 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim confirm header colours the item name green",
-   "status": "different",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Reference draws the item name green in 'Trade for the eschalixir +2?'; Kuluu draws it white.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-confirm-header-yxn4-108.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264): confirm 'Trade for the eschalixir +2? (500 Domain Points)' draws the item name green and keeps the rest white, matching stored reference g1_confirm_ref.png. See docs/trial-goldens/zurim-confirm-header-yxn4-108.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.108",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.108"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim item help pane shows equipment stat lines",
-   "status": "different",
-   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
-   "reason": "Reference Hretha earring pane has five lines (Guarding skill +10, Lv.99 All Jobs); Kuluu shows three.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-tier600-help-pane-yxn4-108.json; docs/trial-goldens/zurim-tier600-refusal-yxn4-108.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba: tier 600 list Hretha earring pane shows icon, name, [Ear]All Races, DEF:20, Guarding skill +10, Lv.99 All Jobs and Rare/Ex badges, matching k2_refuse_ref.png; Enter on Hretha prints 'Zurim : Ya don't got enough Domain Points.' and keeps the list and 490 points, matching l1_refuse_ref.png. See docs/trial-goldens/zurim-tier600-help-pane-yxn4-108.json and zurim-tier600-refusal-yxn4-108.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.108",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.108"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim inventory-full refusal",
-   "status": "matched",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "Full inventory: 'You cannot obtain the pile of wyrm ash.' and 'Come back after sorting your inventory.'; list redraws with 3800 points in both clients.",
+   "status": "different",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json",
+   "reason": "Fresh baseline check 2026-12-18 on implement-2660-w3 build 386027cba (base fc9299264): with 5000 Domain Points, Enter on Yes in the tier 1200 confirm dismisses the event window with no 'You cannot obtain the pile of wyrm ash.' or 'Come back after sorting your inventory.' line, no Domain Points delta (5000 stays) and no server update; the list is not redrawn at 3800. Reference g1_ref.png shows both lines and the redrawn list. The earlier 2026-12-09 matched check is contradicted. Golden docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json differs on both chat lines and the menu.",
    "identity": "november",
-   "bead": "kuluu-next-bjbk"
+   "bead": "kuluu-next-bjbk",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim tier 1200 list rows",
    "status": "matched",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash and Back in both clients.",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09; docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264)",
+   "reason": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash and Back in both clients. Re-confirmed 2026-12-18 on w3 build 386027cba (cap/y2-list1200 matches t2_ref.png).",
    "identity": "november",
    "bead": "kuluu-next-bjbk"
   },
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim tier 1200 item help pane",
-   "status": "different",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "Reference shows icon, name and description above the list and confirm; Kuluu shows no help pane.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-tier1200-help-pane-yxn4-110.json; docs/trial-goldens/zurim-tier1200-confirm-yxn4-110.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba: tier 1200 list shows the icon, Pile of wyrm ash and its description above the list (matches t2_ref.png), and the confirm 'Trade for the pile of wyrm ash? (5000 Domain Points)' draws the name green with the help pane above, rows Yes. (Spend 1200 pt.) / No., cursor Yes and the trade chat line (matches p2_ref.png). See docs/trial-goldens/zurim-tier1200-help-pane-yxn4-110.json and zurim-tier1200-confirm-yxn4-110.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.110",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.110"
   },
   {
    "family": "content",

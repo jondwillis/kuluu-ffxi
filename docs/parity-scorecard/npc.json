@@ -2217,12 +2217,11 @@
   {
    "family": "npc",
    "scenario": "Archanne Other Quests submenu 12941 lists all 20-21 rows to Trust (Maat) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.88",
-   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 2 and 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames artifacts/zz73/)",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json proposed row 'Archanne preset 2 and 3' (survey-e1c4-zz73, a07b4ff6; lock server xi-survey; pin 4cb22de1 baseline, game 30261102_0, Kuluu idx-pool-1 sha256 98bd1ece; frames /Volumes/Kuluu/src/kuluu/artifacts/zz73/); docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/archanne-preset2-submenu-yxn4-88.json; docs/trial-goldens/archanne-preset3-submenu-yxn4-88.json; docs/trial-goldens/archanne-preset3-row17-yxn4-88.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists 21 rows (masks 0) or 20 (mask 32), ending Trust (Maat). Kuluu's cursor stops near row 16, hiding the last rows."
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture archanne-memory-recall-10007 on local slot 0, Ru'Lude Gardens Archanne 17772665, keys at 0.7 s cadence: synS 2 lists 21 rows ending Trust (Maat). (agent choices; top rows match ref-A-p2-sub0.png; bottom cursor Trust (Maat).); synS 3 lists 20 rows with Fellow Points hidden, top rows match ref-A-p3-menu0.png, Down x17 puts cursor on Glimmer of Hope. matching ref-A-p3-row17.png, bottom is Trust (Maat)., and row 4 Bravura. is followed by no Fellow Points row. See docs/trial-goldens/archanne-preset2-submenu-yxn4-88.json, archanne-preset3-submenu-yxn4-88.json and archanne-preset3-row17-yxn4-88.json."
   },
   {
    "family": "npc",
@@ -2533,12 +2532,11 @@
   {
    "family": "npc",
    "scenario": "Burning Circle entry menu rows (Beyond Infinity)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.97",
-   "evidence": "docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json; artifacts/survey-5ef9-w17/ (git-ignored)",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/bc-entry-menu-beyond-infinity-yxn4-97.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu adds a third '.' row after None and Beyond Infinity (survey-5ef9-w17)."
+   "reason": "Baseline Kuluu check 2026-12-18 on w3 build 386027cba, fixture aman-trove-horlais-139 on local slot 0, Waughroon Shrine BC 17367784 with quest 3/137 and key item 2053: menu 'Which battlefield will you enter?' has exactly None. and Beyond Infinity., no '.' row, matching stored reference artifacts/survey-5ef9-w17/ref/m5.png. See docs/trial-goldens/bc-entry-menu-beyond-infinity-yxn4-97.json."
   },
   {
    "family": "npc",

@@ -1,0 +1,22 @@
+{
+ "name": "zurim-tier1200-confirm-yxn4-110",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Domain Invasion Zurim event 9512, 5000 Domain Points, tier 1200 confirm with cursor on Yes. Reference values from artifacts/build-survey-131d-w533/cap/p2_ref.png: help pane above, prompt 'Trade for the pile of wyrm ash? (5000 Domain Points)' with the item name green, rows Yes. (Spend 1200 pt.) / No., cursor Yes, chat 'Zurim : You wanna trade for a pile of wyrm ash?'. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: cap/y4-confirm-yes matched the frame. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 2,
+  "menu_stack.top.row": 1,
+  "menu_stack.top.label": "Yes.",
+  "chat[-1].text": "Zurim : You wanna trade for a pile of wyrm ash?"
+ },
+ "ref_missing": []
+}

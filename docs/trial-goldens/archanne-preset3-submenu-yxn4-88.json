@@ -1,0 +1,20 @@
+{
+ "name": "archanne-preset3-submenu-yxn4-88",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Archanne event 10007 (fixture archanne-memory-recall-10007, registry 332), preset synS 3, Other Quests submenu 12941 with mask 32 (row 5 Fellow Points hidden). Reference values from /Volumes/Kuluu/src/kuluu/artifacts/zz73/ref-A-p3-menu0.png and docs/fellow-marker-lock-paired-observations-zz73-20261202.json: prompt 'Which memory will you have recalled?', 20 rows, cursor Nothing. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba, local slot 0: cap/b1-p3-menu0 shows Nothing. / Dynamis - The Shrouded Land(pt.1). / Dynamis - The Shrouded Land(pt.2).; cap/b4-p3-row4 shows Bravura. followed by no Fellow Points row (next row hidden). See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 20,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "Nothing."
+ },
+ "ref_missing": []
+}

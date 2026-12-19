@@ -1,0 +1,20 @@
+{
+ "name": "archanne-preset3-row17-yxn4-88",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.length",
+  "menu_stack.top.row",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Archanne event 10007, preset synS 3, Other Quests submenu 12941 after 17 Down presses. Reference values from /Volumes/Kuluu/src/kuluu/artifacts/zz73/ref-A-p3-row17.png: rows No Rest for the Weary(pt.1). / No Rest for the Weary(pt.2). / Glimmer of Hope., cursor Glimmer of Hope. Reference-only record. Live Kuluu check implement-2660-w6 2026-12-18 on w3 build 386027cba: cap/b2-p3-row17 shows the same three rows and cursor on Glimmer of Hope. See docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+ "recorded_at": 1797647547,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.length": 20,
+  "menu_stack.top.row": 17,
+  "menu_stack.top.label": "Glimmer of Hope."
+ },
+ "ref_missing": []
+}
