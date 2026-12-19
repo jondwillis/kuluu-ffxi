@@ -3022,12 +3022,11 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta",
-   "status": "different",
-   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264)",
-   "reason": "Side observation from the 500-point run on implement-2660-w3 build 386027cba (2026-12-18): the 10-point list and help pane match, but Enter on Yes in the eschalixir +2 confirm ('Yes. (Spend 10 pt.)') dismisses the event window with no 'Obtained: Eschalixir +2.' line, no item and no Domain Points delta (490 stays); a second Enter does nothing. The earlier matched purchase result is contradicted. Same missing confirm-choice send as the inventory-full refusal row; see docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264) | docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w13 8e3cd3b9b (shared trial server, Surveythrn charid 14, 500 Domain Points, free inventory): the 10-point list shows the help pane and 'What'll it be? (500 Domain Points)' rows Eschalixir +2. / Frayed sack of fecundity. / Frayed sack of plenty. (matches f1_items_ref.png); confirm Yes on eschalixir +2 prints 'Obtained: Eschalixir +2.', redraws the list at 490 Domain Points, changes Domain Points 500 to 490 and adds item 9086 to slot 26 (matches h1_bought_ref.png). See docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.120",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.120"
   },
   {
    "family": "content",
@@ -3059,12 +3058,11 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim inventory-full refusal",
-   "status": "different",
-   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json",
-   "reason": "Fresh baseline check 2026-12-18 on implement-2660-w3 build 386027cba (base fc9299264): with 5000 Domain Points, Enter on Yes in the tier 1200 confirm dismisses the event window with no 'You cannot obtain the pile of wyrm ash.' or 'Come back after sorting your inventory.' line, no Domain Points delta (5000 stays) and no server update; the list is not redrawn at 3800. Reference g1_ref.png shows both lines and the redrawn list. The earlier 2026-12-09 matched check is contradicted. Golden docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json differs on both chat lines and the menu.",
+   "status": "matched",
+   "evidence": "docs/event-menu-fixes-live-check-implement-2660-w6-20261218.json; frames build/implement-2660-w6/cap (git-ignored); local slot 0; reference 4cb22de1 baseline; Kuluu implement-2660-w3 build 386027cba (fix ba40773cf, base fc9299264); docs/trial-goldens/zurim-inventory-full-refusal-yxn4-110.json | docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json",
+   "reason": "Baseline Kuluu check 2026-12-18 on implement-2660-w13 8e3cd3b9b (shared trial server, Surveythrn charid 14, 5000 Domain Points, all 40 inventory slots occupied): Enter on Yes in the tier 1200 confirm sends the choice. Chat prints 'You cannot obtain the pile of wyrm ash.' (item name green) and 'Come back after sorting your inventory.'; the list redraws with 'What'll it be? (3800 Domain Points)' rows Pile of wyrm ash. / Back. and the help pane, matching stored reference f2_ref.png. Golden zurim-inventory-full-refusal-yxn4-110 matches both chat lines; its menu_stack paths differ because Kuluu does not expose event dialogs in menu_stack. See docs/zurim-confirm-choice-live-check-implement-2660-w13-20261218.json.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.120",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.120"
   },
   {
    "family": "content",
