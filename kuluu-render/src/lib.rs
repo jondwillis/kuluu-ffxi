@@ -83,8 +83,8 @@ pub mod frame_clock;
 pub mod game_pointer;
 pub mod gpu_assets;
 pub mod graphics;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod list_cursor;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod local_mount_view_visibility;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod model_slot_visibility;
