@@ -10,8 +10,8 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 use kuluu_snapshot::{LogoutCountdown, SceneSnapshot, Stage};
 
-use crate::combat_stance::{RestKind, RestStance};
 use crate::hud::style::{self, theme};
+use crate::rest_stance::{RestKind, RestStance};
 use crate::snapshot::SceneState;
 
 fn blocker_diagnostic(snap: &SceneSnapshot) -> String {

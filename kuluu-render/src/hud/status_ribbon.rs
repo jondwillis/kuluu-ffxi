@@ -1074,7 +1074,7 @@ pub mod timers {
 #[cfg(feature = "enhanced-buff-tooltips")]
 pub mod tooltip {
     use super::*;
-    use crate::mouse::MousePointer;
+    use crate::pointer_state::MousePointer;
 
     #[derive(Component)]
     pub struct BuffTooltip;
@@ -1152,7 +1152,7 @@ pub mod tooltip {
             .find(|(entity, _, hovered)| {
                 hovered.0
                     || pointers.as_ref().is_some_and(|pointers| {
-                        crate::cursor::primary_pointer_is_held(*entity, pointers, &parents)
+                        crate::pointer_state::primary_pointer_is_held(*entity, pointers, &parents)
                     })
             })
             .and_then(|(_, chip, _)| icons.get(chip.slot).copied());

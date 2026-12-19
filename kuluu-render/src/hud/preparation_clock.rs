@@ -14,7 +14,7 @@ use super::preparation_gauge::{
     PreparationEvent, PreparationGaugeInput, PreparationGaugeSet, PreparationScope,
 };
 use super::preparation_lifecycle::PreparationLifecycleSet;
-use crate::actor_motion::{ActorMotionSystems, SharedMotionClock};
+use crate::motion_clock::{ActorMotionSystems, SharedMotionClock};
 
 /// Forwards motion clock publications to the gauge.
 pub struct PreparationClockPlugin;

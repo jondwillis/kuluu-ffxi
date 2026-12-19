@@ -34,7 +34,7 @@ use uuid::Uuid;
 
 use crate::components::InGameEntity;
 use crate::graphics::settings::GraphicsSettings;
-use crate::picking::PickBridgePointer;
+use crate::pointer_state::PickBridgePointer;
 use crate::view_camera::OperatorCamera;
 
 // Fixed so the bridge pointer's id is stable across runs (and matches the value

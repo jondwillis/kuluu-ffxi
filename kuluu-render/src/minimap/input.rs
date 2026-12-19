@@ -5,7 +5,8 @@ use bevy::prelude::*;
 use bevy::ui::RelativeCursorPosition;
 
 use crate::keybinds::{Action, Bindings};
-use crate::mouse::MousePointer;
+pub use crate::pointer_state::MinimapDrag;
+use crate::pointer_state::MousePointer;
 
 use super::{
     zone_half_span, MinimapMode, MinimapRoot, MinimapState, MinimapView, MinimapZoom,
@@ -75,17 +76,6 @@ pub fn handle_minimap_zoom_input(
     }
 }
 
-#[derive(Resource, Debug, Default, Clone, Copy)]
-pub struct MinimapDrag {
-    generation: Option<u64>,
-}
-
-impl MinimapDrag {
-    pub fn active(&self) -> bool {
-        self.generation.is_some()
-    }
-}
-
 pub fn handle_minimap_drag_input(
     mut pointer: ResMut<MousePointer>,
     buttons: Res<ButtonInput<MouseButton>>,
@@ -97,10 +87,10 @@ pub fn handle_minimap_drag_input(
 ) {
     let generation = scene.snapshot.zone_generation;
     if buttons.just_pressed(MouseButton::Left) && pointer.left && hover_gate.hovered {
-        drag.generation = Some(generation);
+        drag.begin(generation);
     }
-    if !pointer.left || !hover_gate.available || drag.generation != Some(generation) {
-        drag.generation = None;
+    if !pointer.left || !hover_gate.available || drag.generation() != Some(generation) {
+        drag.end();
         return;
     }
 

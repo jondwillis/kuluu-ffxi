@@ -15,16 +15,7 @@ use crate::scene::{BakedActor, Target};
 
 pub use crate::scene::HitboxAssets;
 
-#[derive(Resource, Debug, Default, Clone, Copy)]
-pub struct HoveredEntity {
-    pub id: Option<u32>,
-}
-
-/// The synthetic picking pointer that `graphics::render_scale` drives over the
-/// off-screen 3D target while render scale is active. `None` at native scale
-/// (and always on wasm). Hover/target systems treat its hits like the mouse's.
-#[derive(Resource, Debug, Default, Clone, Copy)]
-pub struct PickBridgePointer(pub Option<PointerId>);
+pub use crate::pointer_state::{HoveredEntity, PickBridgePointer};
 
 pub struct PickingPlugin;
 

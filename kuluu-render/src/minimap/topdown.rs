@@ -4,14 +4,13 @@ use bevy::camera::{ClearColorConfig, RenderTarget};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
-pub const MINIMAP_BAKE_LAYER: usize = 3;
-
 use crate::components::InGameEntity;
 use crate::dat_mzb::{LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN};
 use crate::ffxi_zone_material::ZoneGlobalLighting;
 use crate::snapshot::SceneState;
 
 use super::{MinimapAabb, MinimapState, MINIMAP_TEX_SIZE};
+pub use crate::map_state::MINIMAP_BAKE_LAYER;
 
 #[derive(Resource, Debug, Clone, Copy)]
 pub struct TopdownCullPolicy {
