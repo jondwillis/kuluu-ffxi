@@ -22,8 +22,8 @@ use crate::defeat_latch::DeadFromAction;
 use crate::entity_table::EntityTable;
 use crate::ffxi_actor_render::FfxiRenderRoot;
 use crate::frame_clock::ROUTINE_FPS;
+use crate::routine_timeline::SchedulerStageEvent;
 use crate::scene::mount_actor_rider;
-use crate::scheduler_runtime::SchedulerStageEvent;
 
 /// The channel value that leaves an actor's colour unchanged.
 const NEUTRAL_CHANNEL: f32 = 128.0;

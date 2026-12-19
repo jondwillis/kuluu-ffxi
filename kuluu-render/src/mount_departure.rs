@@ -22,9 +22,9 @@ use crate::components::WorldEntity;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderActor;
 use crate::frame_clock::ROUTINE_FPS;
-use crate::scene::{mount_actor_id, TrackedEntities};
 #[cfg(not(target_arch = "wasm32"))]
-use crate::scheduler_runtime::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
+use crate::routine_timeline::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
+use crate::scene::{mount_actor_id, TrackedEntities};
 use crate::snapshot::SceneState;
 
 /// The scheduler both actors carry for a dismount.

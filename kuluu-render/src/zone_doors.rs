@@ -253,7 +253,7 @@ impl DoorDir {
 
     /// The routine named `name`, found nearest-first from the directory root.
     fn active(&self, name: &[u8; 4]) -> Option<ActiveScheduler> {
-        self.assets.routine_tree.active(&[self.root], name)
+        ActiveScheduler::from_tree(&self.assets.routine_tree, &[self.root], name)
     }
 
     /// The routine to run for `animation`. On arrival a missing arrival routine falls back to
@@ -2040,7 +2040,7 @@ mod tests {
         let from = tree
             .dir_of(&PROP_ROUTINES.open, start.stage.local_dir)
             .expect("evst's directory is in the tree");
-        let lton = tree.active(from, &LAMP_LOOP).expect("lton resolves");
+        let lton = ActiveScheduler::from_tree(tree, from, &LAMP_LOOP).expect("lton resolves");
         let generators: Vec<_> = lton
             .stages
             .iter()
@@ -2376,7 +2376,7 @@ mod tests {
         let from = tree
             .dir_of(&open, start.stage.local_dir)
             .expect("evst is in the tree");
-        let lton = tree.active(from, &start.stage.id).expect("lton resolves");
+        let lton = ActiveScheduler::from_tree(tree, from, &start.stage.id).expect("lton resolves");
         let mut drawn: Vec<_> = lton
             .stages
             .iter()

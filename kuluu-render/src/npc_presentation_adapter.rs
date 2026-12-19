@@ -54,7 +54,7 @@ impl Plugin for NpcPresentationAdapterPlugin {
                     .chain()
                     .after(predict_entities_system)
                     .after(ground_remote_movers_system)
-                    .after(crate::scheduler_runtime::release_cutscene_actors)
+                    .after(crate::cutscene_actor_state::release_cutscene_actors)
                     .before(track_entity_motion_system)
                     .before(tick_live_ffxi_actors)
                     .before(crate::ActorPresentationSet::Camera)

@@ -1,17 +1,7 @@
-//! Runs a routine of a [`RoutineTree`]. The tree itself lives in `crate::action_assets`.
+//! The routine tree of an effect DAT. The tree lives in `crate::action_assets`, and
+//! `crate::routine_timeline::ActiveScheduler::from_tree` runs one of its routines.
 
 pub use crate::action_assets::routine_tree::RoutineTree;
-
-use super::{ActiveScheduler, RoutineLookup};
-
-impl RoutineTree {
-    /// The routine named `name`, resolved from `from` and flattened to run. Its sub-routine
-    /// calls resolve the same way from the routine's own directory.
-    pub fn active(&self, from: &[[u8; 4]], name: &[u8; 4]) -> Option<ActiveScheduler> {
-        let scope = self.scope(from, name)?;
-        ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&scope), name)
-    }
-}
 
 #[cfg(test)]
 mod tests {

@@ -4,6 +4,13 @@ use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::action_assets::ActionAssets;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::components::{CutsceneHidden, WorldEntity};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::routine_timeline::{ActionTarget, ActiveSchedulers};
+
 /// Tracks actors changed by the event VM. At event end, the session snapshot
 /// supplies each actor's retained event pose or its server pose.
 #[derive(Resource, Debug, Default)]
@@ -126,5 +133,165 @@ impl CutsceneActorState {
         self.faded.clear();
         self.event_flags.clear();
         self.spatial_walk.clear();
+    }
+}
+
+/// CutsceneEnded (and the zone/disconnect belt-and-braces, mirroring drain_cutscene_events):
+/// release every entity this cutscene moved back to its last server-authored position.
+///
+/// The event end does not cut an event routine that is still running: the Waypoint's `stp0`
+/// starts when the menu result is chosen, before the end, and plays on after it
+/// (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). A cue's place in the
+/// event log does not separate the two cases, because `stp0`'s cue precedes the end there too.
+/// So CutsceneEnded removes only the event routines that have run their last stage, and drops
+/// the held pose only of an actor that no running event routine owns. A zone change or a
+/// disconnect removes every event routine and pose.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn release_cutscene_actors(
+    events: Res<crate::snapshot::EventLog>,
+    scene_state: Res<crate::snapshot::SceneState>,
+    tracked: Res<crate::scene::TrackedEntities>,
+    mut state: ResMut<CutsceneActorState>,
+    mut cursor: Local<u64>,
+    mut q_xform: Query<&mut Transform, With<WorldEntity>>,
+    mut table: ResMut<crate::entity_table::EntityTable>,
+    q_hidden: Query<Entity, With<CutsceneHidden>>,
+    q_faded: Query<
+        Entity,
+        Or<(
+            With<crate::ffxi_actor_render::CutsceneTranspar>,
+            With<crate::ffxi_actor_render::CutsceneOpacity>,
+        )>,
+    >,
+    mut q_scheds: Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
+    q_children: Query<&Children>,
+    mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    mut commands: Commands,
+) {
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let mut ended = false;
+    let mut reset = false;
+    for g in (*cursor).max(first_global)..total {
+        match &events.recent[(g - first_global) as usize] {
+            kuluu_snapshot::ViewerEvent::CutsceneEnded => ended = true,
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => reset = true,
+            _ => {}
+        }
+    }
+    *cursor = total;
+    if !ended && !reset {
+        return;
+    }
+    table.clear_cutscene_shown();
+    // A cutscene cast's Motion stage owns the caster's pose (the gate guard's
+    // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md, unverified). When
+    // the event ends with its routine finished, the held action goes and the
+    // pose pass falls back to idle on its next run. This runs even when no
+    // entity was touched (the cast does not move the guard), so it precedes the
+    // touched-only position reset below.
+    for (entity, mut scheds) in q_scheds.iter_mut() {
+        if !scheds
+            .routines
+            .iter()
+            .any(|r| r.cutscene_motion_actor.is_some())
+        {
+            continue;
+        }
+        if reset {
+            commands
+                .entity(entity)
+                .remove::<(ActiveSchedulers, ActionAssets, ActionTarget)>();
+        } else {
+            // The component stays even when this empties it: a routine an event cue queued this
+            // frame may still land in it, and `tick_active_schedulers` removes an empty one.
+            scheds
+                .routines
+                .retain(|r| r.cutscene_motion_actor.is_none() || !r.finished());
+        }
+        let event_routine_runs = !reset
+            && scheds
+                .routines
+                .iter()
+                .any(|r| r.cutscene_motion_actor.is_some());
+        if event_routine_runs {
+            continue;
+        }
+        if let Ok(children) = q_children.get(entity) {
+            for &child in children {
+                if let Ok(mut actor) = q_actors.get_mut(child) {
+                    actor.clear_cutscene_action();
+                }
+            }
+        }
+    }
+    release_orphaned_event_holds(reset, &tracked, &q_scheds, &q_children, &mut q_actors);
+    if state.is_empty() {
+        return;
+    }
+    for wire in &scene_state.snapshot.entities {
+        if !state.is_touched(wire.id) {
+            continue;
+        }
+        let Some(&entity) = tracked.by_id.get(&wire.id) else {
+            continue;
+        };
+        if let Ok(mut t) = q_xform.get_mut(entity) {
+            t.translation = crate::coords::ffxi_to_bevy(wire.pos);
+            t.rotation = crate::coords::heading_to_quat(wire.heading);
+        }
+    }
+    // Release every cutscene-hidden model so it reappears on its last server-authored
+    // visibility (scene.rs apply_invis_flag_system owns Visibility from the next frame
+    // once the marker is gone).
+    for e in q_hidden.iter() {
+        commands.entity(e).remove::<CutsceneHidden>();
+    }
+    // Drop every 0x6C fade and the opacity it set, so the actors draw opaque
+    // again, as the session drops the event look and scale overrides. The
+    // reference opacity after an event ends is not observed yet.
+    for e in q_faded.iter() {
+        commands.entity(e).remove::<(
+            crate::ffxi_actor_render::CutsceneTranspar,
+            crate::ffxi_actor_render::CutsceneOpacity,
+        )>();
+    }
+    state.clear();
+}
+
+/// At the event end, release every loop-count-0 event motion that no running event routine owns.
+///
+/// Such a Motion stage completes at once and its hold outlives the routine
+/// (`FfxiRenderActor::begin_event_motion`). The routine is then pruned after
+/// `POST_FINISH_TTL_SECS`, so the routine pass in [`release_cutscene_actors`] cannot see it.
+/// Zone 230 Daggao event 60 plays `tlk0` (`tlk?`, loop count 0, 173 frames) at its start and
+/// ends on a message wait. The reference stands idle 2 s after that end; Kuluu held the loop.
+/// Where retail releases the hold inside those 2 s is not observed.
+/// The release blends to idle through the same handover as a motion that ran out.
+#[cfg(not(target_arch = "wasm32"))]
+fn release_orphaned_event_holds(
+    reset: bool,
+    tracked: &crate::scene::TrackedEntities,
+    q_scheds: &Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
+    q_children: &Query<&Children>,
+    q_actors: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+) {
+    for &entity in tracked.by_id.values() {
+        let owned = !reset
+            && q_scheds.get(entity).is_ok_and(|(_, scheds)| {
+                scheds
+                    .routines
+                    .iter()
+                    .any(|r| r.cutscene_motion_actor.is_some())
+            });
+        if owned {
+            continue;
+        }
+        for &child in q_children.get(entity).into_iter().flatten() {
+            if let Ok(mut actor) = q_actors.get_mut(child) {
+                actor.release_unlimited_motion();
+            }
+        }
     }
 }

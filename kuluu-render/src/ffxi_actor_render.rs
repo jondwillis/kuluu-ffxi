@@ -2415,7 +2415,7 @@ impl FfxiRenderActor {
 
     /// Plays the current action `speed` times faster: its clips at that multiple of their rate,
     /// over that fraction of its remaining time. The Motion stage of a routine running at
-    /// [`crate::scheduler_runtime::ActiveScheduler::at_speed`] and the body of a swing in a
+    /// [`crate::routine_timeline::ActiveScheduler::at_speed`] and the body of a swing in a
     /// multi-swing round ([`dispatch_action_overlay`]) take their speed this way.
     pub fn speed_up_action(&mut self, speed: f32) {
         if speed == 1.0 || speed <= 0.0 {
@@ -6753,7 +6753,7 @@ pub struct FrameScratch {
     /// the special-pose loop so same-batch queues merge instead of overwriting. The system sits
     /// at Bevy's 16-parameter limit, so this rides in FrameScratch rather than as a Local.
     pending_routine_inserts:
-        std::collections::HashMap<Entity, Vec<crate::scheduler_runtime::ActiveScheduler>>,
+        std::collections::HashMap<Entity, Vec<crate::routine_timeline::ActiveScheduler>>,
     /// Special-pose and load routines triggered before their actor's model loaded, in trigger
     /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
@@ -6885,7 +6885,7 @@ pub fn tick_live_ffxi_actors(
     // routine firing below and the AnimationLock set built before the parallel pass both read
     // through this one query. Sixteen parameters (Bevy's fn-item arity limit); new state goes
     // into FrameScratch, not here.
-    mut q_scheds: Query<&mut crate::scheduler_runtime::ActiveSchedulers>,
+    mut q_scheds: Query<&mut crate::routine_timeline::ActiveSchedulers>,
 ) {
     use ffxi_actor::actor_state::RestKind;
     let time = &context.time;
@@ -7155,9 +7155,9 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
-        let lookup = crate::scheduler_runtime::RoutineLookup::new().with_actor(actor.routines());
+        let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
         let Some(active) =
-            crate::scheduler_runtime::ActiveScheduler::effects_only(&lookup, &routine)
+            crate::routine_timeline::ActiveScheduler::effects_only(&lookup, &routine)
         else {
             continue;
         };
@@ -7169,7 +7169,7 @@ pub fn tick_live_ffxi_actors(
         // retail; each carries the StopRoutine that stops the other, so the overlap resolves
         // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
         // alone.
-        crate::scheduler_runtime::enqueue_routine(
+        crate::routine_timeline::enqueue_routine(
             &mut commands,
             wire_e,
             active.with_target(Some(wire_e)),
@@ -7177,9 +7177,9 @@ pub fn tick_live_ffxi_actors(
         commands
             .entity(wire_e)
             .try_insert_if_new(actor.action_assets().clone())
-            .try_insert_if_new(crate::scheduler_runtime::ActionTarget(None));
+            .try_insert_if_new(crate::routine_timeline::ActionTarget(None));
     }
-    crate::scheduler_runtime::flush_active_scheduler_inserts(
+    crate::routine_timeline::flush_active_scheduler_inserts(
         &mut frame_scratch.pending_routine_inserts,
         &mut q_scheds,
         &mut commands,
@@ -13517,7 +13517,7 @@ mod pose_resolution_tests {
             // takes the world separately (zone_point_lights.rs uses the same two-step shape).
             let mut q = app
                 .world_mut()
-                .query::<&crate::scheduler_runtime::ActiveSchedulers>();
+                .query::<&crate::routine_timeline::ActiveSchedulers>();
             q.iter(app.world())
                 .all(|s| !s.routine_names().any(|n| n == *b"dead"))
         };
