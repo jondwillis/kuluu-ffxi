@@ -384,12 +384,10 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Commence step objective block (Synergy rank, Objective, Difficulty) with the result item preview box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.26",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows an item preview box (icon, name, Furnishing, description, STG) beside the objective; Kuluu shows only the log lines."
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png (reference); Kuluu aac33213c (HEAD implement-2660-w28, binary sha256 b8788affdbfe88c9), baseline profile, Surveythrn, Mac mini local synthetic slot 0 with XI_MAIN_ENABLE_SYNERGY=1 (settings overlay synergy-enable-settings), 2026-12-19: build/implement-2660-w28/synergy-4521_kuluu.png (furnace 17739943, event 4521 after trading recipe items 9079/9080/9081) shows the objective block 'Synergy rank: Amateur / Objective: 1 galley kitchen / Difficulty: (fire)5 (earth)5' flush left and the Galley kitchen detail card (icon, Rare/Ex, Furnishing:, description, right-aligned '<STG:17>').",
+   "identity": "november"
   },
   {
    "family": "content",
