@@ -24,6 +24,7 @@ import argparse, hashlib, json, os, signal, socket, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import client_pacing  # noqa: E402
+import world_state_guard  # noqa: E402
 CAPTURE = os.path.join(HERE, "capture_windows.py")
 KEYDRIVE = os.path.join(HERE, "capture_keydrive.py")
 KEYDRIVE_LABEL = "keydrive"
@@ -112,6 +113,15 @@ def split_target(spec):
 
 
 def run(args):
+    if args.allow_shared_world_state:
+        world_state_guard.allow_shared_world_state()
+    try:
+        if args.ref:
+            world_state_guard.check(args.line, args.ref_port)
+        if args.kuluu:
+            world_state_guard.check(args.kuluu_line or args.line, args.kuluu_keydrive)
+    except world_state_guard.WorldStateRefused as err:
+        sys.exit(str(err))
     ref_label, _ = split_target(args.ref) if args.ref else (None, None)
     kul_label, _ = split_target(args.kuluu) if args.kuluu else (None, None)
     targets = [t for t in (args.ref, args.kuluu) if t]
@@ -194,6 +204,7 @@ def write_report(out, sends, labels, window):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
+    ap.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", help="send world-state GM lines to a client on shared xi-trial")
     ap.add_argument("--ref", help="label=spec window target of the reference, e.g. ref=pid:123")
     ap.add_argument("--ref-port", type=int, help="reference control port you own")
     ap.add_argument("--kuluu", help="label=spec window target of Kuluu, e.g. kul=pid:456")

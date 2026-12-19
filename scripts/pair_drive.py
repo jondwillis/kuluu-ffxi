@@ -122,6 +122,7 @@ import pair_state  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
 import trial_timing  # noqa: E402
+import world_state_guard  # noqa: E402
 import wait_for  # noqa: E402
 
 EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_STALE = 0, 1, 2, wait_for.EXIT_TIMEOUT, wait_for.EXIT_DEAD, 5
@@ -555,6 +556,8 @@ class Reference:
         self.port, self.timeout = int(port), timeout
 
     def call(self, cmd, args=None):
+        if cmd in ("chat_send", "chat_input"):
+            guard_line((args or {}).get("line") or (args or {}).get("text"), self.port)
         try:
             with socket.create_connection(("127.0.0.1", self.port), timeout=self.timeout) as s:
                 s.sendall((json.dumps({"id": 1, "cmd": cmd, "args": args or {}}) + "\n").encode())
@@ -587,6 +590,7 @@ class Reference:
         """Send `line`. `send` is the control chat_send; `input` sets the chat line then presses Enter;
         `type` pushes key events, which the closed chat line needs for commands chat_send ignores."""
         check_line(line)
+        guard_line(line, self.port)
         if route == "auto":
             route = "type" if line.split(" ")[0].lower() in KEY_ONLY_COMMANDS else "send"
         if route == "send":
@@ -653,6 +657,8 @@ class Kuluu:
         The socket serves one peer at a time, so the connection closes before this returns."""
         if not self.agent:
             raise DriveError("no Kuluu agent socket (--agent or FFXI_AGENT_LISTEN)")
+        if msg.get("cmd") == "chat":
+            guard_line(msg.get("text"), self.key_port)
         s = socket.socket(socket.AF_UNIX)
         s.settimeout(self.timeout)
         try:
@@ -751,6 +757,7 @@ class Kuluu:
         """Send `line`. GM and plain lines go through the agent `chat` action: typed `!` text acts as hotkeys.
         A `/` line is typed through key-drive, which opens the chat line itself."""
         check_line(line)
+        guard_line(line, self.key_port)
         if route == "auto":
             route = "type" if line.startswith("/") and self.key_port else "agent"
         if route == "agent":
@@ -866,6 +873,14 @@ def check_line(line, limit=MAX_LINE_BYTES):
     size = len(line.encode())
     if size > limit:
         raise DriveError(f"chat line is {size} bytes; the GM server rejects 129 and takes 115. Split the line")
+
+
+def guard_line(line, port):
+    """Refuse a world-state GM line for a client on shared xi-trial; see world_state_guard."""
+    try:
+        world_state_guard.check(line, port)
+    except world_state_guard.WorldStateRefused as err:
+        raise DriveError(str(err))
 
 
 # --- the pair ----------------------------------------------------------------------------------
@@ -1601,6 +1616,8 @@ def build_parser():
     common.add_argument("--ref-port", type=int, default=argparse.SUPPRESS)
     common.add_argument("--agent", default=argparse.SUPPRESS)
     common.add_argument("--key-drive", type=int, default=argparse.SUPPRESS)
+    common.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", default=argparse.SUPPRESS,
+                        help="send !addtime, !setweather and SetTimeOffset lines to a client on shared xi-trial")
     common.add_argument("--side", choices=("ref", "kuluu", "both"), default=argparse.SUPPRESS)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, parents=[common])
     sub = p.add_subparsers(dest="verb", required=True)
@@ -1686,6 +1703,8 @@ def main(argv=None):
         args = build_parser().parse_args(argv)
     except SystemExit as exc:
         return EXIT_USAGE if exc.code else 0
+    if getattr(args, "allow_shared_world_state", False):
+        world_state_guard.allow_shared_world_state()
     for name, default in (("ref_port", None), ("agent", None), ("key_drive", None), ("side", "both")):
         setattr(args, name, getattr(args, name, default))
     if args.verb == "norm":
