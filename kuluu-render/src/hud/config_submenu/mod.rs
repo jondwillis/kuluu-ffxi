@@ -42,6 +42,7 @@ use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigField, ConfigFieldEdited, ConfigFieldValues, ConfigKey,
     ConfigPageId, HelpEntry, LabelPlacement, PageKey, PillSize, SliderSpec,
 };
+use crate::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 use crate::input_mode::{InputMode, MenuKind};
 
 /// A submenu that replaces the Config category list.

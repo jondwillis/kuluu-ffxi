@@ -43,6 +43,8 @@ pub use list::{
 pub use list_presenter::ListPagePresenterPlugin;
 pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
 
+pub use crate::config_values::{ConfigFieldValues, ConfigKey};
+
 /// A Config page that opens from a category row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ConfigPageId {
@@ -116,50 +118,39 @@ impl ConfigPageId {
     }
 }
 
-/// A setting that a Config field edits, by its name in a settings file.
-/// The host binds each key to its owner.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct ConfigKey(&'static str);
-
-impl ConfigKey {
-    pub const AUTO_TARGET: Self = Self("auto_target");
-    pub const EFFECTS_VOLUME: Self = Self("effects_volume");
-    pub const MUSIC_VOLUME: Self = Self("music_volume");
-    pub const GAMMA_RED: Self = Self("gamma_red");
-    pub const GAMMA_GREEN: Self = Self("gamma_green");
-    pub const GAMMA_BLUE: Self = Self("gamma_blue");
-    pub const INVENTORY_SORT: Self = Self("inventory_sort");
-    pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
-    pub const KEYBOARD_SIZE: Self = Self("keyboard_size");
-    pub const AUTO_DISCONNECT: Self = Self("auto_disconnect");
-
-    /// A key for page data. Each name must belong to one field.
-    pub const fn new(name: &'static str) -> Self {
-        Self(name)
-    }
-
-    /// The key's name in a settings file.
-    pub const fn name(self) -> &'static str {
-        self.0
-    }
-
+/// The page-table side of [`ConfigKey`]: the field, initial value and
+/// admitted values that the Config pages define for each key.
+pub trait ConfigKeyExt: Sized {
     /// Every key, in page and cursor order.
-    pub fn all() -> impl Iterator<Item = Self> {
-        all_fields().map(|field| field.key).chain(list::keys())
-    }
+    fn all() -> impl Iterator<Item = Self>;
 
-    pub fn from_name(name: &str) -> Option<Self> {
-        Self::all().find(|key| key.0 == name)
-    }
+    fn from_name(name: &str) -> Option<Self>;
 
     /// The field that edits this key.
-    pub fn field(self) -> Option<&'static ConfigField> {
-        all_fields().find(|field| field.key == self)
-    }
+    fn field(self) -> Option<&'static ConfigField>;
 
     /// The value before any edit: the state the reference trial characters
     /// showed on their first visit.
-    pub fn initial(self) -> u16 {
+    fn initial(self) -> u16;
+
+    /// Clamps a stored value to the values the field can hold.
+    fn admit(self, value: u16) -> Option<u16>;
+}
+
+impl ConfigKeyExt for ConfigKey {
+    fn all() -> impl Iterator<Item = Self> {
+        all_fields().map(|field| field.key).chain(list::keys())
+    }
+
+    fn from_name(name: &str) -> Option<Self> {
+        Self::all().find(|key| key.name() == name)
+    }
+
+    fn field(self) -> Option<&'static ConfigField> {
+        all_fields().find(|field| field.key == self)
+    }
+
+    fn initial(self) -> u16 {
         match (self.field(), list::row_for(self)) {
             (Some(field), _) => field.control.initial(),
             (None, Some((_, row))) => row.initial,
@@ -167,8 +158,7 @@ impl ConfigKey {
         }
     }
 
-    /// Clamps a stored value to the values the field can hold.
-    pub fn admit(self, value: u16) -> Option<u16> {
+    fn admit(self, value: u16) -> Option<u16> {
         let Some(field) = self.field() else {
             let (_, row) = list::row_for(self)?;
             return row.states.admits(value).then_some(value);
@@ -342,24 +332,15 @@ pub enum LabelTint {
     Blue,
 }
 
-/// The current value of every key, as the owners report it. The host writes
-/// it before the presenter runs; a key it does not report shows its initial
-/// value.
-#[derive(Resource, Debug, Clone, Default, PartialEq)]
-pub struct ConfigFieldValues(BTreeMap<ConfigKey, u16>);
+/// [`ConfigFieldValues`] read through the page tables.
+pub trait ConfigFieldValuesExt {
+    /// The stored value of `key`, or its page-table initial value.
+    fn get(&self, key: ConfigKey) -> u16;
+}
 
-impl ConfigFieldValues {
-    pub fn get(&self, key: ConfigKey) -> u16 {
-        self.0.get(&key).copied().unwrap_or_else(|| key.initial())
-    }
-
-    /// Whether `key` was ever written, as opposed to showing its initial value.
-    pub fn is_set(&self, key: ConfigKey) -> bool {
-        self.0.contains_key(&key)
-    }
-
-    pub fn set(&mut self, key: ConfigKey, value: u16) {
-        self.0.insert(key, value);
+impl ConfigFieldValuesExt for ConfigFieldValues {
+    fn get(&self, key: ConfigKey) -> u16 {
+        self.get_or(key, key.initial())
     }
 }
 

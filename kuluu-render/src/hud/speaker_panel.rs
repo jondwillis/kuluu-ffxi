@@ -27,6 +27,7 @@ use super::chat_panel::{
     line_runs, sync_row_spans, ActiveChatTab, ChatPalette, ChatPanel, ChatPanelDecay, ChatRowSpan,
     ChatSpanItem, ZoneEntry,
 };
+use super::config_page::ConfigFieldValuesExt;
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD, STATE_MASK};
 use super::style::{self, theme};
 use crate::graphics_settings::GraphicsSettings;

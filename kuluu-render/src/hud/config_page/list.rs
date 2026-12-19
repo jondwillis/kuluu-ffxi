@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 use bevy::prelude::*;
 
 use super::list_pages::CHAT_FILTERS;
+use super::ConfigFieldValuesExt;
 use super::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, HelpEntry, PageKey, PageOutcome,
 };
@@ -283,6 +284,7 @@ impl ListPageCursors {
 #[cfg(test)]
 mod tests {
     use super::super::list_pages::{CHAT_FILTERS, EFFECTS};
+    use super::super::ConfigKeyExt;
     use super::*;
 
     fn labels(list: &ListPage) -> Vec<&'static str> {

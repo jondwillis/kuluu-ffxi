@@ -4,6 +4,7 @@
 //! name. A key no owner has reported reads its initial value, as the page shows it.
 
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 
 pub(super) fn response(values: Option<&ConfigFieldValues>) -> serde_json::Value {
     let Some(values) = values else {

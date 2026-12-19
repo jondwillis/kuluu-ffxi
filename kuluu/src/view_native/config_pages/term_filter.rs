@@ -2,6 +2,7 @@ use std::io;
 use std::path::PathBuf;
 
 use bevy::prelude::*;
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigFieldValues, ConfigKey};
 use kuluu_render::snapshot::{system_chat_line, SceneState};
 use kuluu_render::term_filter::{TermFilterMode, TermFilterRules};

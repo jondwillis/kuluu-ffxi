@@ -18,6 +18,7 @@ use bevy::prelude::*;
 use kuluu_render::actor_draw_budget::BudgetCulled;
 use kuluu_render::dat_mzb::ClippingPlane;
 use kuluu_render::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor};
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::pose_update_gate::PoseUpdateGate;
 use kuluu_render::{OperatorCamera, WorldEntity};
@@ -174,6 +175,7 @@ mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
+    use kuluu_render::hud::config_page::ConfigKeyExt;
     use kuluu_snapshot::EntityKind;
 
     #[test]

@@ -32,6 +32,7 @@ use ffxi_dat::xistring::{
     REFUSAL_TEXT_FILE_ID,
 };
 use kuluu_render::hud::chrome::PanelChrome;
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::layout::{HudPlace, HudRegion};
 use kuluu_render::hud::style::{self, theme};

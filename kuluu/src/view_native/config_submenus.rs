@@ -24,6 +24,7 @@ use bevy::prelude::*;
 use kuluu_render::graphics_settings::ChatLayout;
 use kuluu_render::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindowSettings};
 use kuluu_render::hud::chat_panel::{apply_chat_layout, ChatPalette};
+use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };

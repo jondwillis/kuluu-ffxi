@@ -10,6 +10,7 @@
 use bevy::prelude::*;
 use ffxi_dat::MenuTextTable;
 
+use super::ConfigFieldValuesExt;
 use super::{
     open_field_page, open_page, ChoiceOption, ConfigControl, ConfigField, ConfigFieldValues,
     ConfigPageCursors, ConfigPageHelp, ConfigPageId, LabelPlacement, LabelTint, PillSize,

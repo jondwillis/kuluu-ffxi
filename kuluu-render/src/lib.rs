@@ -45,6 +45,7 @@ pub mod commands_context;
 pub mod components;
 #[cfg(test)]
 mod composition_tests;
+pub mod config_values;
 pub mod coords;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;

@@ -5,11 +5,13 @@
 
 use bevy::prelude::*;
 
+use crate::config_values::{ConfigFieldValues, ConfigKey};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderActor;
-use crate::hud::config_page::{ConfigFieldValues, ConfigKey};
 
 pub const ANIMATION_FRAME_RATE: ConfigKey = ConfigKey::new("animation_frame_rate");
+/// The Misc. 2 page opens the slider on Max.
+pub const ANIMATION_FRAME_RATE_INITIAL: u16 = 3;
 
 /// The slider has four positions, 0 (Min) to 3 (Max).
 pub const MAX_LEVEL: u16 = 3;
@@ -102,7 +104,9 @@ pub(crate) fn apply_animation_frame_rate(
     values: Option<Res<ConfigFieldValues>>,
     mut gate: ResMut<PoseUpdateGate>,
 ) {
-    let level = values.map_or(MAX_LEVEL, |values| values.get(ANIMATION_FRAME_RATE));
+    let level = values.map_or(MAX_LEVEL, |values| {
+        values.get_or(ANIMATION_FRAME_RATE, ANIMATION_FRAME_RATE_INITIAL)
+    });
     let want = PoseUpdateGate::from_level(level);
     if gate.throttle != want.throttle {
         gate.throttle = want.throttle;
