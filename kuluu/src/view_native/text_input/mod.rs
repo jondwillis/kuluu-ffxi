@@ -180,6 +180,8 @@ pub struct SlashWriters<'w, 's> {
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
     pub storage_commands:
         MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
+    pub delivery_commands:
+        MessageWriter<'w, crate::view_native::slash_commands::DeliveryBoxCommandIssued>,
     /// Absent without a player search owner; the search commands then do nothing.
     pub player_searches: Option<ResMut<'w, Messages<PlayerSearchSubmit>>>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
@@ -4250,6 +4252,7 @@ mod cs_input_lock_tests {
             crate::view_native::slash_commands::DiagnosticsOutcomePlugin,
             crate::view_native::slash_commands::MovementOutcomePlugin,
             crate::view_native::slash_commands::StatusMenuOutcomePlugin,
+            crate::view_native::slash_commands::DeliveryBoxCommandsPlugin,
         ));
         app.add_message::<crate::view_native::slash_commands::StorageCommandIssued>();
         app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());

@@ -20,7 +20,7 @@ pub static CHAT_FILTERS: ListPage = ListPage {
             .states(ListStates::Tri)
             .low_filter_bit(0),
         ListRow::new(ConfigKey::new("chat_filter_tell"), "Tell", 2)
-            .states(ListStates::OffHold)
+            .states(ListStates::TellChime)
             .sound(),
         ListRow::new(ConfigKey::new("chat_filter_party"), "Party", 2).states(ListStates::OffHold),
         ListRow::new(ConfigKey::new("chat_filter_linkshell"), "Linkshell", 2)
@@ -288,17 +288,20 @@ pub static CHAT_FILTERS: ListPage = ListPage {
             ConfigKey::new("chat_filter_system_lv_1_check_notices"),
             "System Lv. 1 (\"Check\" notices)",
             0,
-        ),
+        )
+        .system_level(1),
         ListRow::new(
             ConfigKey::new("chat_filter_system_lv_2_bazaar_notices"),
             "System Lv. 2 (Bazaar notices)",
             0,
-        ),
+        )
+        .system_level(2),
         ListRow::new(
             ConfigKey::new("chat_filter_system_lv_3_countdowns"),
             "System Lv. 3 (Countdowns)",
             0,
-        ),
+        )
+        .system_level(3),
     ],
 };
 

@@ -894,6 +894,14 @@ pub struct StorageCommandIssued {
     pub line: String,
 }
 
+/// A typed `/mailbox` or `/deliverybox`. The Delivery Box owner decides
+/// whether the box opens or the command is refused.
+#[derive(bevy::prelude::Message, Debug, Clone, PartialEq, Eq)]
+pub struct DeliveryBoxCommandIssued {
+    /// The typed line, which a command error repeats.
+    pub line: String,
+}
+
 macro_rules! storage_commands {
     ($(($name:literal, $container:ident, $summary:literal)),* $(,)?) => {
         &[$(Command {
@@ -945,6 +953,77 @@ impl Plugin for StorageCommandsPlugin {
             .resource_mut::<SlashCommandRegistry>()
             .register("Storage", STORAGE_COMMANDS)
             .unwrap_or_else(|e| panic!("StorageCommandsPlugin: {e}"));
+    }
+}
+
+macro_rules! conflict_commands {
+    ($(($name:literal, $summary:literal)),* $(,)?) => {
+        &[$(Command {
+            names: &[$name],
+            set: CommandSet::Retail,
+            usage: "",
+            summary: $summary,
+            // Kuluu has no Conflict state, so every form is outside Conflict.
+            // The in-Conflict actions stay with kuluu-next-1yjl.14.
+            handler: |_| SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::ONLY_IN_CONFLICT,
+            )),
+        }),*]
+    };
+}
+
+/// The Ballista commands. Outside Conflict the reference refuses each with
+/// one local line and sends nothing
+/// (docs/slash-command-november-retrial-observations.json).
+pub(crate) const CONFLICT_COMMANDS: &[Command] = conflict_commands![
+    ("quarry", "Conflict: mark a quarry"),
+    ("scout", "Conflict: scout"),
+    ("sprint", "Conflict: sprint"),
+];
+
+/// Owns the Conflict-only words: registers [`CONFLICT_COMMANDS`] with the
+/// shared dispatcher. The plugin holds no state; with it omitted the words
+/// are unclaimed.
+pub struct ConflictCommandsPlugin;
+
+impl Plugin for ConflictCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Conflict", CONFLICT_COMMANDS)
+            .unwrap_or_else(|e| panic!("ConflictCommandsPlugin: {e}"));
+    }
+}
+
+/// The words that open the Delivery Box. The reference gave both the same
+/// command id and ignored any argument (docs/storage-command-observations.json).
+pub(crate) const DELIVERY_BOX_COMMANDS: &[Command] = &[Command {
+    names: &["mailbox", "deliverybox"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open your Delivery Box",
+    handler: |c| {
+        SlashOutcome::OpenDeliveryBox(DeliveryBoxCommandIssued {
+            line: c.line.to_owned(),
+        })
+    },
+}];
+
+/// Owns the Delivery Box words: registers [`DELIVERY_BOX_COMMANDS`] with the
+/// shared dispatcher, which writes one [`DeliveryBoxCommandIssued`] for each.
+/// Omitting the plugin leaves only these words unclaimed.
+pub struct DeliveryBoxCommandsPlugin;
+
+impl Plugin for DeliveryBoxCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<DeliveryBoxCommandIssued>();
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Delivery Box", DELIVERY_BOX_COMMANDS)
+            .unwrap_or_else(|e| panic!("DeliveryBoxCommandsPlugin: {e}"));
     }
 }
 
@@ -1647,6 +1726,9 @@ pub enum SlashOutcome {
 
     /// A storage container command; the storage window's owner answers it.
     OpenStorage(StorageCommandIssued),
+
+    /// `/mailbox` or `/deliverybox`; the Delivery Box owner answers it.
+    OpenDeliveryBox(DeliveryBoxCommandIssued),
 
     /// `/friendlist`: the Friend List window, opened from the world.
     OpenFriendList,
@@ -4276,6 +4358,27 @@ pub(crate) mod tests {
             parse_with_registry("/sack", with),
             SlashOutcome::OpenStorage(_)
         ));
+    }
+
+    /// Outside Conflict each Ballista word prints the one refusal line.
+    #[test]
+    fn conflict_words_refuse_outside_conflict() {
+        let mut app = App::new();
+        app.add_plugins(ConflictCommandsPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for line in ["/quarry", "/scout", "/sprint", "/sprint now"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::ONLY_IN_CONFLICT,
+                        ..
+                    })
+                ),
+                "{line}"
+            );
+        }
     }
 
     /// A second owner for the same party words is rejected.

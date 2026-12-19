@@ -20,6 +20,8 @@ use crate::view_native::style_lock::{StyleLockState, StyleLockWait};
 
 pub(super) const CHARACTER_INFORMATION: ConfigKey = ConfigKey::new("character_information");
 pub(super) const STYLE_LOCK: ConfigKey = ConfigKey::new("style_lock");
+use kuluu_render::chat_filter::{SYSTEM_LEVEL_MASK, SYSTEM_LEVEL_SHIFT};
+
 fn filter_rows() -> &'static [kuluu_render::hud::config_page::ListRow] {
     ConfigPageId::ChatFilters
         .list()
@@ -32,6 +34,7 @@ fn filter_words(
     edits: &std::collections::BTreeMap<ConfigKey, u16>,
     mut words: [u32; 2],
 ) -> [u32; 2] {
+    let mut system = 0u8;
     for row in filter_rows() {
         let value = edits
             .get(&row.key)
@@ -45,7 +48,11 @@ fn filter_words(
                 *word &= !mask;
             }
         }
+        if row.system_level != 0 {
+            system = system.max(if value == 1 { row.system_level } else { 0 });
+        }
     }
+    words[0] = words[0] & !SYSTEM_LEVEL_MASK | u32::from(system) << SYSTEM_LEVEL_SHIFT;
     words
 }
 
@@ -54,6 +61,10 @@ pub(super) fn restore_chat_filters(
     values: &mut std::collections::BTreeMap<ConfigKey, u16>,
     words: [u32; 2],
 ) {
+    let system = kuluu_render::chat_filter::system_level(words);
+    for row in filter_rows().iter().filter(|r| r.system_level != 0) {
+        values.insert(row.key, u16::from(system >= row.system_level));
+    }
     for row in filter_rows().iter().filter(|r| r.filter_mask != [0, 0]) {
         let enabled = words
             .iter()
@@ -97,7 +108,7 @@ pub(super) fn dispatch_chat_filters(
         if character.is_some()
             && filter_rows()
                 .iter()
-                .any(|row| row.key == edit.key && row.filter_mask != [0, 0])
+                .any(|row| row.key == edit.key && row.in_filter_words())
         {
             pending.values.insert(edit.key, edit.value);
         }

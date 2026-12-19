@@ -524,6 +524,11 @@ pub mod error_message {
     /// prints it in an area outside the conquest regions
     /// (docs/conquest-november-observations.md).
     pub const NOT_SUBJECT_TO_CONQUEST: u16 = 123;
+    /// "You can only perform that action when participating in Conflict."
+    /// The reference printed it locally for `/sprint`, `/scout` and
+    /// `/quarry` outside Conflict, with no request sent
+    /// (docs/slash-command-november-retrial-observations.json).
+    pub const ONLY_IN_CONFLICT: u16 = 167;
 }
 
 /// Entries of [`MessageResource::Notices`] that name the cause of a command

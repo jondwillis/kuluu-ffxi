@@ -25,7 +25,90 @@ impl Plugin for DeliveryUiPlugin {
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_message::<crate::view_native::slash_commands::DeliveryBoxCommandIssued>()
+            .add_message::<crate::view_native::command_feedback::CommandFeedbackEmitted>()
+            .add_systems(
+                Update,
+                open_from_command
+                    .after(super::text_input_system)
+                    .before(crate::view_native::command_feedback::CommandFeedbackSet)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
             .add_systems(OnExit(AppPhase::InGame), close_delivery_screen);
+    }
+}
+
+/// What a typed `/mailbox` or `/deliverybox` does.
+#[derive(Debug, PartialEq)]
+enum MailboxAnswer {
+    /// Open the Delivery Box's receive window.
+    Open,
+    /// Print these lines in order.
+    Refuse(Vec<crate::view_native::command_surface::CommandFeedback>),
+}
+
+/// The reference opened the receive window in the player's own Mog House,
+/// printed the other-house line and then the command error in another
+/// character's, and printed the command error elsewhere
+/// (docs/storage-command-observations.json, section mog_house).
+fn mailbox_answer(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    world_input: bool,
+    line: &str,
+) -> MailboxAnswer {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    if !world_input {
+        return MailboxAnswer::Refuse(vec![CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        )]);
+    }
+    let error = CommandFeedback::CommandError {
+        echo: line.to_owned(),
+    };
+    if snapshot.self_in_another_mog_house() {
+        return MailboxAnswer::Refuse(vec![
+            CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::ANOTHER_MOG_HOUSE,
+            ),
+            error,
+        ]);
+    }
+    if snapshot.self_in_mog_house() {
+        MailboxAnswer::Open
+    } else {
+        MailboxAnswer::Refuse(vec![error])
+    }
+}
+
+/// Answers a typed Delivery Box command by asking the server to open the
+/// receive box; the server-owned box then drives the delivery screen.
+fn open_from_command(
+    mut issued: MessageReader<crate::view_native::slash_commands::DeliveryBoxCommandIssued>,
+    scene: Res<SceneState>,
+    mode: Res<InputMode>,
+    cmd_tx: Res<CommandTx>,
+    mut feedback: MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
+) {
+    for request in issued.read() {
+        match mailbox_answer(
+            &scene.snapshot,
+            matches!(*mode, InputMode::World),
+            &request.line,
+        ) {
+            MailboxAnswer::Open => {
+                let _ = cmd_tx.0.try_send(AgentCommand::DeliveryBox {
+                    op: kuluu_session::state::DeliveryBoxOp::PostOpen,
+                });
+            }
+            MailboxAnswer::Refuse(lines) => {
+                for line in lines {
+                    feedback
+                        .write(crate::view_native::command_feedback::CommandFeedbackEmitted(line));
+                }
+            }
+        }
     }
 }
 
@@ -1104,5 +1187,44 @@ mod plugin_tests {
             *app.world().resource::<InputMode>(),
             InputMode::DeliveryBox
         ));
+    }
+}
+
+#[cfg(test)]
+mod mailbox_tests {
+    use super::*;
+    use crate::view_native::command_surface::CommandFeedback;
+
+    fn snapshot(myroom: bool, guest: Option<bool>) -> kuluu_snapshot::SceneSnapshot {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        if myroom {
+            snap.myroom = Some(kuluu_snapshot::MyRoom {
+                model: 0,
+                sub_map: 0,
+            });
+        }
+        snap.mh_guest = guest;
+        snap
+    }
+
+    #[test]
+    fn own_house_opens_other_house_and_outdoors_refuse() {
+        assert_eq!(
+            mailbox_answer(&snapshot(true, Some(false)), true, "/mailbox"),
+            MailboxAnswer::Open
+        );
+        let MailboxAnswer::Refuse(guest) =
+            mailbox_answer(&snapshot(true, Some(true)), true, "/mailbox")
+        else {
+            panic!("a guest house refuses");
+        };
+        assert_eq!(guest.len(), 2);
+        assert!(matches!(guest[1], CommandFeedback::CommandError { .. }));
+        let MailboxAnswer::Refuse(outdoors) =
+            mailbox_answer(&snapshot(false, None), true, "/mailbox")
+        else {
+            panic!("outdoors refuses");
+        };
+        assert_eq!(outdoors.len(), 1);
     }
 }
