@@ -181,20 +181,26 @@ pub(super) fn update_event_item_card(
     };
 
     let snap = &state.snapshot;
-    let (name, rows, flags, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+    let (name, rows, badge_input, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut())
+    {
         (Some(root), Some(cache)) => {
             let (name, card, _) = item_ui::focus_card(Some(item), None, snap, root, cache);
             let page = card.page(0, CARD_ROWS, Vec::new());
             let rows = page.rows_with_arrow();
-            let flags = item_ui::focus_flags(Some(item), root, cache);
-            (name, rows, flags, cache.ensure(item, root, &mut art.images))
+            let badge_input = item_ui::badge_input(Some(item), root, cache);
+            (
+                name,
+                rows,
+                badge_input,
+                cache.ensure(item, root, &mut art.images),
+            )
         }
         _ => (
             ffxi_vocab::item_names::lookup(item)
                 .map(str::to_string)
                 .unwrap_or_else(|| format!("Item #{item}")),
             Vec::new(),
-            0,
+            Default::default(),
             None,
         ),
     };
@@ -215,8 +221,8 @@ pub(super) fn update_event_item_card(
         set_icon(&mut image, icon.clone());
     }
     for mut row in &mut parts.badges {
-        if row.flags != flags {
-            row.flags = flags;
+        if row.input != badge_input {
+            row.input = badge_input;
         }
     }
 }

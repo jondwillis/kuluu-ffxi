@@ -1,5 +1,5 @@
 use super::{InventoryUpdate, SessionState};
-use kuluu_snapshot::{ItemAugments, ItemEscutcheon};
+use kuluu_snapshot::{ItemAugmentHeader, ItemAugments, ItemEscutcheon};
 
 impl SessionState {
     pub(super) fn apply_equipment_detail_update(
@@ -7,21 +7,23 @@ impl SessionState {
         container: u8,
         update: &InventoryUpdate,
     ) {
-        let (slot, preserve_item, augments, escutcheon) = match update {
+        let (slot, preserve_item, augments, header, escutcheon) = match update {
             InventoryUpdate::SlotChanged { slot } => (
                 slot.index,
                 (slot.quantity > 0).then_some(slot.item_no),
                 None,
                 None,
+                None,
             ),
             InventoryUpdate::QuantityChanged {
                 index, quantity: 0, ..
-            } => (*index, None, None, None),
+            } => (*index, None, None, None, None),
             InventoryUpdate::EquipmentDetailChanged {
                 index,
                 item_no,
                 words,
                 escutcheon,
+                augment_header,
             } => (
                 *index,
                 None,
@@ -30,6 +32,13 @@ impl SessionState {
                     slot: *index,
                     item: *item_no,
                     words,
+                }),
+                augment_header.map(|[kind, sub_kind]| ItemAugmentHeader {
+                    container,
+                    slot: *index,
+                    item: *item_no,
+                    kind,
+                    sub_kind,
                 }),
                 escutcheon.map(|progress| ItemEscutcheon {
                     container,
@@ -46,6 +55,13 @@ impl SessionState {
             key,
             preserve_item,
             augments,
+            |entry| ((entry.container, entry.slot), entry.item),
+        );
+        update_slot(
+            &mut self.item_augment_headers,
+            key,
+            preserve_item,
+            header,
             |entry| ((entry.container, entry.slot), entry.item),
         );
         update_slot(

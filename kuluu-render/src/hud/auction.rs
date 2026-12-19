@@ -1695,6 +1695,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 /// The contents of an item card. Both cards carry the same roles, so one
 /// update fills whichever is shown.
 fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    p.spawn((AhDetailBadges, DetailBadges::node()));
     p.spawn(Node {
         flex_direction: FlexDirection::Row,
         align_items: AlignItems::Center,
@@ -1713,7 +1714,6 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             ImageNode::new(placeholder),
         ));
         spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
-        h.spawn((AhDetailBadges, DetailBadges::inline()));
     });
     for i in 0..style::DETAIL_ROWS_COMPACT {
         style::spawn_text(
@@ -1758,6 +1758,8 @@ struct FrameModel {
     hist: Option<HistModel>,
     /// The item the card describes; `None` draws an empty card.
     detail: Option<u16>,
+    /// The inventory instance the card describes, when the item has one.
+    detail_slot: Option<(u8, u8)>,
     /// Where the card stands; `None` hides it. A screen that names a
     /// `detail` and no place gets the card below the list.
     card: Option<CardPlace>,
@@ -1849,6 +1851,7 @@ fn frame_model(
         list: ListModel::default(),
         hist: None,
         detail: None,
+        detail_slot: None,
         card: None,
         price: None,
         confirm: None,
@@ -2010,9 +2013,14 @@ fn sell_list_model(
     // placement questions take the lower left, so the card moves below the
     // list there.
     let picked = inv.rows.get(sel).map(|r| r.item_no);
+    let picked_slot = inv
+        .rows
+        .get(sel)
+        .map(|r| (ffxi_proto::map::container::LOC_INVENTORY, r.inv_slot));
     match &state.screen {
         AhScreen::SellList { .. } => {
             model.detail = picked;
+            model.detail_slot = picked_slot;
             model.card = Some(CardPlace::AboveChat);
         }
         AhScreen::SellConfirm { cursor, .. } => {
@@ -2025,6 +2033,7 @@ fn sell_list_model(
         }
         AhScreen::FeeConfirm { sell, cursor, .. } => {
             model.detail = picked;
+            model.detail_slot = picked_slot;
             if let Some(q) = snap.auction.fee_quote.as_ref() {
                 let stack_qty = q.stack.then_some(sell.quantity).filter(|&n| n > 0);
                 model.confirm = Some(ConfirmModel {
@@ -2041,6 +2050,7 @@ fn sell_list_model(
             cursor,
         } => {
             model.detail = picked;
+            model.detail_slot = picked_slot;
             model.confirm = Some(ConfirmModel {
                 text: place_confirm_text(&item_wording(state, sell.item_no, *stack, true), *price),
                 cursor: *cursor,
@@ -2487,12 +2497,21 @@ fn update_auction_screen(
     };
     let snap = &state.snapshot;
 
-    let (detail_name, detail_rows) =
-        item_ui::focus_detail(model.detail, None, snap, &dat_root, &mut icon_cache);
-    let flags = item_ui::focus_flags(model.detail, &dat_root, &mut icon_cache);
+    let (detail_name, detail_rows) = item_ui::focus_detail(
+        model.detail,
+        model.detail_slot,
+        snap,
+        &dat_root,
+        &mut icon_cache,
+    );
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(model.detail, &dat_root, &mut icon_cache),
+        model.detail_slot,
+        snap,
+    );
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 

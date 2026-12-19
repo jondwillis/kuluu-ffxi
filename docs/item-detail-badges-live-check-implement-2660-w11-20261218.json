@@ -1,0 +1,96 @@
+{
+ "bead": "kuluu-next-zdd.116",
+ "actor": "implement-2660-w11",
+ "date": "2026-12-18",
+ "kind": "Kuluu-only baseline live check against stored reference frames and recorded observations",
+ "commit": "07ac1e243e118a1aee73f8dcca0edf1400427752",
+ "binary": {
+  "path": "target/debug/kuluu",
+  "sha256": "44bf9caf24829a91e5508a82b47103eee62c6217ffbace7db64d5853bc57ba8b"
+ },
+ "profile": {
+  "menu": "baseline",
+  "graphics": "minimal-ui",
+  "fps_cap": 15
+ },
+ "server": "shared xi-trial server",
+ "fixture": {
+  "character": "Shadenative (char 8, account jwnat1102, WAR 21)",
+  "saved": "build/implement-2660-w11/fixture-before.sql (git-ignored)",
+  "inventory": [
+   "slot 1 Bronze Cap 12448 extra 02 03 (Aug, Ex)",
+   "slot 2 Bronze Cap 12448 extra 02 01 (server sends 02 03 on login; see gaps)",
+   "slot 3 Chaosbringer 16607 extra 02 03 (50-id exclusion; Rare, Ex, no Aug)",
+   "slot 4 Condemners 20505 extra 02 03 (Alt, Aug, Ex)",
+   "slot 5 Aspir Knife 16509 extra 02 03 (equipped; Aug, Ex, Alt suppressed)",
+   "slot 6 Reg. MMM Ball 17008 extra 02 03 (Aug, Ex, Alt suppressed)",
+   "slots 7-12 plain Agni's Staff 18924, \"A\" Egg 138, Jeunoan Tree 1488, San d'Orian Tree 86, Seal of Genbu 1404, Bronze Sword 16535",
+   "slot 13 plain Bronze Cap 12448",
+   "slot 14 plain Aspir Knife 16509"
+  ]
+ },
+ "cases": {
+  "A": "Bronze Cap 12448 extra 02 03: Kuluu draws Aug, Ex at the card right edge in Items, Shop, Auction and Delivery.",
+  "E": "Bronze Cap 12448 extra 02 01: LSB normalises sub-kind 0x01 to 0x03 on login; traced 0x020 packet Attr is 02 03. Not observable live through LSB as-is; unit test augment_badges_follow_the_kind_and_sub_kind_rule covers 0x01 giving Aug only with a reserved Ex slot.",
+  "G": "Chaosbringer 16607 extra 02 03 (in 50-id list, type 4): Kuluu draws Rare, Ex from item flags and no Aug.",
+  "H": "Condemners 20505 extra 02 03 (Alt flag 0x0010): Kuluu draws Alt one badge width left, then Aug, Ex."
+ },
+ "surfaces": {
+  "items": "build/implement-2660-w11/caps/kul-items-01-aspir-aug.png and kul-items-02..12_kuluu.png (git-ignored); sheet items_sheet.png",
+  "shop": "build/implement-2660-w11/caps/shop-sell-01..14_kuluu.png (git-ignored); sheets shop-sheet.png, shop-sheet2.png; Benaige Sell list",
+  "auction": "build/implement-2660-w11/caps/auction-sell-01..14_kuluu.png (git-ignored); sheet auction-sheet.png; Auction Counter 17719411 Sell list",
+  "equipment": "build/implement-2660-w11/caps/equip-01_kuluu.png, equip-sel-01..03_kuluu.png, equip-head-01..03_kuluu.png (git-ignored); sheets equip-head-sheet.png",
+  "delivery": "build/implement-2660-w11/caps/mh-send-02..14_kuluu.png (git-ignored); sheets mh-sheet1.png, mh-sheet2.png; Mog House Delivery Send list, recipient Surveynat"
+ },
+ "comparisons": [
+  {
+   "row": "Items menu detail card: Alt, Rare, Ex badge order on a Rare, Ex, Alt item (Jeunoan tree)",
+   "kuluu": "kul-items-08_kuluu.png: Alt (blue) one badge width left of Rare (yellow) and Ex (green) at the card right edge.",
+   "reference": "docs/client-local-paired-observations-w58-20261202.json: reference order Alt, Rare, Ex, Alt one badge width left; placement also shown by artifacts/survey-5ef9-w16/ref-12-shop-tree.png and artifacts/survey-5ef9-w27/ref-04-cond.png.",
+   "result": "matched"
+  },
+  {
+   "row": "Items menu detail card: badges on an augmented Ex item (Regular Maze Monger ball)",
+   "kuluu": "kul-items-06_kuluu.png: Aug (pink), Ex (green) at the card right edge, no Alt.",
+   "reference": "docs/client-local-paired-observations-w58-20261202.json: reference draws Aug and Ex and no Alt.",
+   "result": "matched"
+  },
+  {
+   "row": "Shop detail card badge order on Rare plus Alt items (Seal of Genbu, Jeunoan tree)",
+   "kuluu": "shop-sell-08_kuluu.png (Jeunoan tree: Alt left of Rare, Ex) and shop-sell-11_kuluu.png (Seal of Genbu: Alt left of Rare) at the card right edge.",
+   "reference": "artifacts/survey-5ef9-w16/ref-12-shop-tree.png, ref-15-shop-genbu.png.",
+   "result": "matched"
+  },
+  {
+   "row": "Auction detail card badge order on a Rare plus Alt item (Seal of Genbu)",
+   "kuluu": "auction-sell-11_kuluu.png: Alt one badge width left of Rare at the card right edge.",
+   "reference": "artifacts/survey-5ef9-w16/ref-24-auc-genbu.png.",
+   "result": "matched"
+  },
+  {
+   "row": "Delivery detail card badge order on Rare, Alt items (Seal of Genbu, Jeunoan tree)",
+   "kuluu": "mh-send-08_kuluu.png (Jeunoan tree: Alt left of Rare, Ex) and mh-send-11_kuluu.png (Seal of Genbu: Alt left of Rare) at the card right edge.",
+   "reference": "artifacts/survey-5ef9-w16/ref-52-jtree.png, ref-55-genbu.png.",
+   "result": "matched"
+  },
+  {
+   "row": "Equipment, Check, Shop and Delivery detail cards: Aug badge on augmented Aspir Knife, Bronze Cap and Condemners",
+   "kuluu": "equip-01_kuluu.png (Aspir Knife Aug, Ex), equip-sel-02_kuluu.png (Aspir Knife Aug, Ex), equip-head-01/02/03_kuluu.png (Bronze Cap Aug, Ex; plain Bronze Cap none); shop-sell-01/02/05/06/04_kuluu.png (Bronze Cap, Aspir Knife, Reg. MMM Ball Aug, Ex; Condemners Alt, Aug, Ex); mh-send-02/05/06/04_kuluu.png (same cards in Delivery); auction-sell-01/05/06/04_kuluu.png (same cards in Auction).",
+   "reference": "artifacts/survey-5ef9-w27/ref-02-equip.png, ref-17cap1.png, ref-17cap2.png, ref-37a.png, ref-04-cond.png, ref-21chk.png.",
+   "result": "partly verified live; Check surface not captured (needs two logged-in characters) and Equipment Condemners not reachable in the WAR selector; row left for re-trial pass"
+  },
+  {
+   "row": "Auction sell list detail card: Aug badge on augmented Aspir Knife",
+   "kuluu": "auction-sell-05_kuluu.png: Aug, Ex at the card right edge, no Alt.",
+   "reference": "artifacts/survey-5ef9-w46/ref-k1.png (Aug, Ex at the card right edge).",
+   "result": "matched"
+  }
+ ],
+ "gaps": [
+  "survey-f8a8-w58 reference frames are not in the shared artifact index (artifact_store.py fetch survey-f8a8-w58 reports not in shared index) and artifacts/survey-5ef9-w58 holds unrelated cloud frames. Items rows compared with the recorded w58 observation plus w16/w27 reference frames for the same layout.",
+  "LSB normalises augment sub-kind byte 0x01 to 0x03 on login (traced inbound 0x020 packet Attr 02 03 for slot 2). Case E as a true 0x01 is not observable live through LSB; the pure badge function unit test covers it.",
+  "Check window needs a second logged-in character; single-client launch could not capture it. CheckResult.equipped_augment_headers feeds the same badge_input path.",
+  "Equipment Condemners is greyed in the non-selector list on WAR and not reachable in the head/body selector; Condemners badge verified live in Shop, Auction and Delivery.",
+  "Auction sell list augmented non-Ex Bronze Cap greying belongs to kuluu-next-i0cp and stays different on kuluu-next-zdd.116."
+ ]
+}

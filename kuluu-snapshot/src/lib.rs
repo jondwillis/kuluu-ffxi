@@ -240,7 +240,8 @@ pub use self_chat::*;
 // v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
 // v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
 // v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
-pub const PROTOCOL_VERSION: u32 = 147;
+// v148: SceneSnapshot.item_augment_headers - the augment kind and sub-kind of container items.
+pub const PROTOCOL_VERSION: u32 = 148;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1639,6 +1640,11 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub item_augments: Vec<ItemAugments>,
 
+    /// The augment kind and sub-kind (extdata bytes 0 and 1) of container
+    /// items whose extdata byte 0 is 2 or 3, in container and slot order.
+    #[serde(default)]
+    pub item_augment_headers: Vec<ItemAugmentHeader>,
+
     #[serde(default)]
     pub item_escutcheons: Vec<ItemEscutcheon>,
 
@@ -2268,6 +2274,9 @@ pub struct CheckLinkshellIcon {
 pub struct CheckResult {
     pub target_id: u32,
     pub equipped: [Option<u16>; 16],
+    /// Extdata bytes 0 and 1 (augment kind and sub-kind) of each equipped slot.
+    #[serde(default = "default_equipped_augment_headers")]
+    pub equipped_augment_headers: [[u8; 2]; 16],
     pub main_job: u8,
     pub sub_job: u8,
     pub main_job_lv: u8,
@@ -3039,6 +3048,17 @@ pub struct EscutcheonProgress {
     pub objective: u8,
 }
 
+/// The augment kind and sub-kind (extdata bytes 0 and 1) of one item
+/// instance, for the badge row.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemAugmentHeader {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub kind: u8,
+    pub sub_kind: u8,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ItemEscutcheon {
     pub container: u8,
@@ -3060,6 +3080,10 @@ fn default_equipped() -> [Option<u16>; 16] {
 
 fn default_equipped_refs() -> [Option<EquippedRef>; 16] {
     [None; 16]
+}
+
+fn default_equipped_augment_headers() -> [[u8; 2]; 16] {
+    [[0; 2]; 16]
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -5011,6 +5035,7 @@ mod tests {
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
+            item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
             stats: None,
             bazaar: None,
@@ -5315,7 +5340,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 147;
+        const VERSION: u32 = 148;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5815,6 +5840,7 @@ mod tests {
             "conquest_points",
             "furnishings",
             "item_augments",
+            "item_augment_headers",
             "item_escutcheons",
             "synthesis_result",
             "zones_visited",
@@ -5976,7 +6002,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

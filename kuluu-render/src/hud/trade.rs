@@ -815,6 +815,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     });
             };
             exchange_panes::spawn_under_with(root, quantity_box, |d| {
+                d.spawn((TradeDetailBadges, DetailBadges::node()));
                 d.spawn((
                     TradeDetailCard,
                     Node {
@@ -860,7 +861,6 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                                 style::text_font(13.0),
                                 TextColor(theme::TITLE),
                             ));
-                            head.spawn((TradeDetailBadges, DetailBadges::inline()));
                         });
                         t.spawn((
                             TradeText(TradeRole::DetailBody),
@@ -1319,6 +1319,17 @@ fn detail_item(trade: &TradeState, rows: &[TradeItemRow]) -> Option<u16> {
     }
 }
 
+fn detail_slot(trade: &TradeState, rows: &[TradeItemRow]) -> Option<(u8, u8)> {
+    let slot = match trade.picker {
+        Some(i) => rows.get(i).map(|r| r.inv_slot),
+        None => match trade.focus {
+            TradeFocus::Slot(i) => trade.slots[i].map(|s| s.inv_slot),
+            _ => None,
+        },
+    };
+    slot.map(|inv_slot| (ffxi_proto::map::container::LOC_INVENTORY, inv_slot))
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn update_trade_window(
     state: Res<SceneState>,
@@ -1459,8 +1470,11 @@ pub(crate) fn update_trade_window(
         )
     };
     let shown = detail_item(&trade, &rows);
+    let shown_slot = detail_slot(&trade, &rows);
     let (detail_name, detail_rows) = match shown {
-        Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
+        Some(_) => {
+            crate::hud::item_ui::focus_detail(shown, shown_slot, snap, &dat_root, &mut icon_cache)
+        }
         None => (String::new(), Vec::new()),
     };
     // Worn items cannot be placed, so only a list row can be one.
@@ -1473,10 +1487,14 @@ pub(crate) fn update_trade_window(
                 .find(|it| it.index == row.inv_slot)
         })
         .is_some_and(|it| crate::hud::item_ui::is_equipped(it, snap));
-    let flags = crate::hud::item_ui::focus_flags(shown, &dat_root, &mut icon_cache);
+    let badge_input = crate::hud::item_ui::with_slot(
+        crate::hud::item_ui::badge_input(shown, &dat_root, &mut icon_cache),
+        shown_slot,
+        snap,
+    );
     for mut badges in &mut badges_q {
-        if badges.flags != flags {
-            badges.flags = flags;
+        if badges.input != badge_input {
+            badges.input = badge_input;
         }
     }
 
