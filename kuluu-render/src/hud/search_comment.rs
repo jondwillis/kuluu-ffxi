@@ -10,6 +10,7 @@
 //! draws it.
 
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 use ffxi_dat::MenuTextTable;
 use ffxi_proto::map::search_comment::{Genre, Subtype};
 
@@ -48,10 +49,12 @@ const EDITOR_WIDTH_PANELS: f32 = 3.25;
 /// The editor text's left inset, clear of the dot.
 const EDITOR_TEXT_LEFT: Length = space::GUTTER.times(9.5);
 /// The editor dot's left inset and top inset.
-const EDITOR_DOT_LEFT: Length = space::GUTTER.times(3.0);
-const EDITOR_DOT_TOP: Length = space::GUTTER.times(4.0);
+const EDITOR_DOT_LEFT: Length = space::GUTTER.times(4.0);
+const EDITOR_DOT_TOP: Length = space::GUTTER.times(3.0);
 /// The editor dot's diameter.
-const EDITOR_DOT_SIZE: Length = Length::points(8.0);
+const EDITOR_DOT_SIZE: Length = Length::points(6.0);
+/// One editor line's pitch, matching the reference three-line box.
+const EDITOR_LINE_PITCH: f32 = 15.0;
 /// The list title row's height.
 const TITLE_ROW_HEIGHT: Length = Length::points(14.0);
 /// Rows the shared list frame reserves for both lists.
@@ -426,8 +429,8 @@ fn spawn_editor(mut commands: Commands) {
     node.padding = UiRect::new(
         EDITOR_TEXT_LEFT.val(),
         space::GUTTER.times(3.0).val(),
-        space::GUTTER.times(3.0).val(),
-        space::GUTTER.times(3.0).val(),
+        space::GUTTER.times(1.5).val(),
+        space::GUTTER.times(1.5).val(),
     );
     node.margin = UiRect::bottom(space::GUTTER.val());
     node.min_width = space::PANEL_WIDTH.times(EDITOR_WIDTH_PANELS).val();
@@ -462,8 +465,9 @@ fn spawn_editor(mut commands: Commands) {
                     style::text_outline(),
                     TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
+                    LineHeight::Px(EDITOR_LINE_PITCH),
                     Node {
-                        min_height: style::Length::points(16.0).val(),
+                        min_height: style::Length::points(EDITOR_LINE_PITCH).val(),
                         ..default()
                     },
                 ));
