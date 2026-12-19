@@ -95,6 +95,9 @@ pub mod space {
 
     pub const MARGIN: Length = Length::points(16.0);
     pub const GUTTER: Length = Length::points(2.0);
+    /// Adjacent detail-badge circles overlap by this much: the reference
+    /// draws them one point wider than their pitch.
+    pub const BADGE_OVERLAP: Length = Length::points(1.0);
     /// Shared bottom edge of the chat stack and the right column. The
     /// reference draws chat input inside the chat frame, so both end 17
     /// points above the viewport bottom (bottom rule at row 702 of 720).

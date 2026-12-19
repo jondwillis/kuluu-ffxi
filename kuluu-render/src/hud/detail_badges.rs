@@ -59,12 +59,13 @@ impl Badge {
     }
 }
 
-/// Badges left to right. Alt before Ex is observed; Rare's place beside
-/// Alt is not (no observed item carries both).
+/// Badges left to right: Alt, Rare, Ex. The reference draws Alt one badge
+/// width left of the Rare/Ex row (docs/item-badge-research-20261202.md), so
+/// it reads first when an item carries all three flags.
 pub fn badges(flags: u16) -> Vec<Badge> {
     [
-        (flag::RARE, Badge::Rare),
         (FLAG_ALT, Badge::Alt),
+        (flag::RARE, Badge::Rare),
         (flag::EX, Badge::Ex),
     ]
     .into_iter()
@@ -77,7 +78,8 @@ pub fn badges(flags: u16) -> Vec<Badge> {
 pub fn item_badges(flags: u16, temporary: bool, augmented: bool) -> Vec<Badge> {
     let mut out = badges(if augmented { flags | flag::EX } else { flags });
     if augmented {
-        out.insert(0, Badge::Aug);
+        let at = usize::from(out.first() == Some(&Badge::Alt));
+        out.insert(at, Badge::Aug);
     }
     if temporary {
         out.push(Badge::Tmp);
@@ -104,7 +106,8 @@ impl DetailBadges {
             return 0.0;
         }
         let width = computed.size().x * computed.inverse_scale_factor();
-        RIGHT_PX + width.max(count as f32 * BADGE_PX) + 2.0
+        let row = count as f32 * BADGE_PX - (count - 1) as f32 * style::space::BADGE_OVERLAP.pt();
+        RIGHT_PX + width.max(row) + 2.0
     }
 
     pub fn node() -> impl Bundle {
@@ -171,13 +174,17 @@ fn draw_detail_badges(
         }
         state.drawn = Some(key);
         commands.entity(row).despawn_children();
-        for badge in item_badges(state.flags, state.temporary, state.augmented) {
+        for (index, badge) in item_badges(state.flags, state.temporary, state.augmented)
+            .into_iter()
+            .enumerate()
+        {
+            let margin = overlap_margin(index);
             let owned =
                 selection == HudCursorArt::Owned && matches!(badge, Badge::Rare | Badge::Ex);
             if owned || (badge == Badge::Aug && selection == HudCursorArt::Owned) {
                 commands
                     .entity(row)
-                    .with_children(|r| spawn_owned_badge(r, badge));
+                    .with_children(|r| spawn_owned_badge(r, badge, margin));
                 continue;
             }
             let art = match (atlas.as_mut(), dat_root.as_ref()) {
@@ -190,6 +197,7 @@ fn draw_detail_badges(
             let cell = Node {
                 width: pt(BADGE_PX),
                 height: pt(BADGE_PX),
+                margin,
                 ..default()
             };
             commands.entity(row).with_children(|r| match art {
@@ -202,6 +210,10 @@ fn draw_detail_badges(
                         Text::new(badge.label()),
                         crate::hud::style::text_font(10.0),
                         TextColor(crate::hud::style::theme::TEXT),
+                        Node {
+                            margin,
+                            ..default()
+                        },
                     ));
                 }
             });
@@ -209,7 +221,16 @@ fn draw_detail_badges(
     }
 }
 
-fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge) {
+/// Each badge after the first pulls left into the circle before it.
+fn overlap_margin(index: usize) -> UiRect {
+    if index == 0 {
+        UiRect::default()
+    } else {
+        UiRect::left(style::space::BADGE_OVERLAP.times(-1.0).val())
+    }
+}
+
+fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge, margin: UiRect) {
     let size = style::Length::points(BADGE_PX);
     let color = match badge {
         Badge::Rare => Color::Srgba(css::LIGHT_YELLOW),
@@ -226,6 +247,7 @@ fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge) {
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border_radius: BorderRadius::MAX,
+                margin,
                 ..default()
             },
             BackgroundColor(color),
@@ -252,6 +274,17 @@ mod tests {
         assert_eq!(badges(0x7850), [Badge::Alt, Badge::Ex]);
         assert_eq!(badges(0x9004), [Badge::Rare]);
         assert!(badges(0x1804).is_empty());
+    }
+
+    #[test]
+    fn all_three_flags_read_alt_rare_ex() {
+        // Jeunoan Tree 138 carries flags 0xf050: Rare, Ex and Alt.
+        assert_eq!(badges(0xF050), [Badge::Alt, Badge::Rare, Badge::Ex]);
+        assert_eq!(badges(0xB054), [Badge::Alt, Badge::Rare]);
+        assert_eq!(
+            item_badges(0xF050, false, true),
+            [Badge::Alt, Badge::Aug, Badge::Rare, Badge::Ex]
+        );
     }
 
     #[test]

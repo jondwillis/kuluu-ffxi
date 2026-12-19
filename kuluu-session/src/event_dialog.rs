@@ -2870,6 +2870,7 @@ fn frame_to_dialog(
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
     let choice_item_tags = tagged_item_rows(&choices, &params);
+    let prompt_item_tag = tagged_item(&text, &params);
     let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
         .into_iter()
         .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
@@ -2925,6 +2926,7 @@ fn frame_to_dialog(
             .collect(),
         item_rows,
         choice_item_tags,
+        prompt_item_tag,
         choice_colors,
     }
 }
@@ -2934,24 +2936,29 @@ fn frame_to_dialog(
 /// that item's name in the item colour; the tag does not make the row an
 /// item-aware query, so no item card opens for it.
 fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
-    let tag_item = |choice: &str| {
-        [MARKER_ITEM, MARKER_ITEM_LOG]
-            .into_iter()
-            .filter_map(|marker| {
-                let open = format!("{{{marker}:");
-                let at = choice.find(&open)?;
-                let digits: String = choice[at + open.len()..]
-                    .chars()
-                    .take_while(char::is_ascii_digit)
-                    .collect();
-                let index = digits.parse::<usize>().ok()?;
-                let id = u16::try_from(*params.get(index)?).ok()?;
-                (id != 0).then_some((at, id))
-            })
-            .min_by_key(|&(at, _)| at)
-            .map(|(_, id)| id)
-    };
-    choices.iter().map(|choice| tag_item(choice)).collect()
+    choices
+        .iter()
+        .map(|choice| tagged_item(choice, params))
+        .collect()
+}
+
+/// The item a string names through its first item tag, read from `params`.
+fn tagged_item(text: &str, params: &[i32]) -> Option<u16> {
+    [MARKER_ITEM, MARKER_ITEM_LOG]
+        .into_iter()
+        .filter_map(|marker| {
+            let open = format!("{{{marker}:");
+            let at = text.find(&open)?;
+            let digits: String = text[at + open.len()..]
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            let index = digits.parse::<usize>().ok()?;
+            let id = u16::try_from(*params.get(index)?).ok()?;
+            (id != 0).then_some((at, id))
+        })
+        .min_by_key(|&(at, _)| at)
+        .map(|(_, id)| id)
 }
 
 /// The logged-in character that dialog text names and addresses.

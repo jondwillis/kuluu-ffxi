@@ -168,7 +168,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                     Text::new(String::new()),
                     style::text_font(NAME_PX),
                     LineHeight::Px(LINE_PX),
-                    TextColor(theme::TITLE),
+                    TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
                 ));
                 text.spawn((
@@ -349,6 +349,52 @@ mod tests {
 
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         assert_eq!(card_display(&mut app), Display::None, "the event ended");
+    }
+
+    #[test]
+    fn the_help_name_draws_in_the_white_text_colour() {
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let name = app
+            .world_mut()
+            .query_filtered::<&TextColor, With<EventItemHelpName>>()
+            .single(app.world())
+            .expect("one help name");
+        assert_eq!(name.0, theme::TEXT, "the reference name is white");
+        assert_ne!(name.0, item_name_color(), "not the chat item colour");
+    }
+
+    /// The Hretha earring card lists every equipment stat row the reference
+    /// shows, including the description's second line and the level line.
+    #[test]
+    fn an_equipment_item_card_lists_its_stat_lines() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = ItemDatRoot(Some(std::sync::Arc::new(root)));
+        let mut cache = ItemIconCache::default();
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        let (name, card, _) = item_ui::focus_card(Some(26092), None, &snap, &root, &mut cache);
+        assert_eq!(name, "Hretha earring");
+        let page = card.page(0, CARD_ROWS, Vec::new());
+        assert_eq!(
+            page.rows_with_arrow(),
+            [
+                "[Ear]All Races",
+                "DEF:20",
+                "Guarding skill +10",
+                "Lv.99 All Jobs"
+            ]
+        );
     }
 
     #[test]
