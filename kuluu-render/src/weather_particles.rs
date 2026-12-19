@@ -30,7 +30,7 @@ pub const WEAT_DIR: WeatherTypeId = *b"weat";
 const LENS_FLARE_SUBDIR_PREFIX: &[u8] = b"lf";
 const OTHER_MODULE_SUBDIRS: [WeatherTypeId; 3] = [*b"lens", *b"star", *b"moon"];
 
-fn owned_elsewhere(subdir: WeatherTypeId) -> bool {
+pub(crate) fn owned_elsewhere(subdir: WeatherTypeId) -> bool {
     subdir.starts_with(LENS_FLARE_SUBDIR_PREFIX) || OTHER_MODULE_SUBDIRS.contains(&subdir)
 }
 

@@ -2039,9 +2039,9 @@
    "scenario": "Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g4-zhayolm; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/zhayolm-la-theine-sky-sheets-paired-implement-08ef-w13-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference focal 386, Kuluu focal 380, implement-08ef-w13 2026-12-19",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Sky box Kuluu/reference 1.1-1.3 at 04:47-06:48 and 1.37 falling to 1.0 at 16:43-18:05.",
+   "reason": "After the set1 sky sheets were drawn: dawn 1.10-1.11 (was 1.25), 05:43-06:30 1.07-1.08, 17:41 1.08 with blue 1.27 (was 1.45), 17:59 luma 1.04 but neutral grey against red-brown (red 0.86, blue 1.26), night 00:50 1.13. Kuluu stays about 4 levels bright at night and dawn and lacks the dusk red.",
    "reason_class": "needs-fix"
   },
   {

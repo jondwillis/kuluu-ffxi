@@ -4602,10 +4602,10 @@
    "bead": "kuluu-next-fk50.131",
    "identity": "november",
    "scenario": "La Theine sky brightness by Vana hour at 12, 18, 00 and 06 (weather 1): Kuluu 0.90, 0.93, 0.89 and 0.87 of the reference",
-   "status": "different",
-   "evidence": "docs/la-theine-moon-zhayolm-paired-implement-08ef-w12-20261219.json | local slot 0 synthetic provider, pin 4cb22de1, equal focal 374, implement-08ef-w12 2026-12-19",
-   "reason_class": "needs-fix",
-   "reason": "Not a global exposure offset: Kuluu over reference whole frame is 1.05 (12:00), 1.02 (18:03), 1.01 (00:30), 1.20 (05:43). The sky corner differs by hour: 1.0 at 12:00, 1.2-1.3 at 18:03 (Kuluu redder-brighter), 0.7-0.8 at 00:30, 1.64-1.73 at 05:43 (reference grey 50, Kuluu 85). Weather 2 at 12:03 is 0.83. Pattern points to the weather-record sky colour sampling at dawn, dusk and night, as at Mount Zhayolm (kuluu-next-fk50.109). Stays needs-fix."
+   "status": "matched",
+   "evidence": "docs/zhayolm-la-theine-sky-sheets-paired-implement-08ef-w13-20261219.json | local slot 1 synthetic provider, pin 4cb22de1 game 30261102_0, reference focal 386, Kuluu focal 380, implement-08ef-w13 2026-12-19",
+   "reason_class": null,
+   "reason": "Open-sky box (look-rot 128, pitch 0.31): Kuluu 1.01 at 18:25, 1.06 at 00:30, 1.06 at 05:19 and 1.02 at 05:44 of the reference luma, hue within 3 levels. The earlier 1.2-1.7 came from a corner box over rock and cloud edge. 12:00 stays at the w12 1.01-1.05."
   },
   {
    "family": "world-render",
