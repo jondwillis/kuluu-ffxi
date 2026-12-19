@@ -970,18 +970,11 @@ impl SessionState {
                     true
                 }
             }
-            AgentEvent::LinkshellMessageRequested => {
-                self.linkshell_message_wanted = true;
-                false
-            }
             AgentEvent::LinkshellMessage { message } => {
-                if !std::mem::take(&mut self.linkshell_message_wanted) {
-                    return false;
-                }
                 for text in linkshell_message_lines(message) {
                     self.push_chat(ChatLine {
                         channel: ChatChannel::GameMessage {
-                            log_mode: Some(LINKSHELL_MESSAGE_LOG_MODE),
+                            log_mode: Some(linkshell_message_log_mode(message.slot)),
                         },
                         text,
                         ..ChatLine::default()
@@ -1234,11 +1227,22 @@ fn apply_objective_utility(
     });
 }
 
-/// Chat-log mode of the `/lsmes` lines (reference capture, pin 4cb22de).
+/// Chat-log mode of the slot 1 linkshell message lines (reference capture, pin 4cb22de).
 const LINKSHELL_MESSAGE_LOG_MODE: u8 = 205;
+/// Chat-log mode of the slot 2 linkshell message lines (reference capture, g1 trial).
+const LINKSHELL_MESSAGE_LOG_MODE_2: u8 = 217;
 
-/// The two `/lsmes` lines for the shell equipped as No.1: the header and the
-/// indented message with its post time in local time. Slot No.2 is unobserved.
+/// The chat-log mode that carries a linkshell message from equipped slot `slot`.
+fn linkshell_message_log_mode(slot: u8) -> u8 {
+    if slot == 2 {
+        LINKSHELL_MESSAGE_LOG_MODE_2
+    } else {
+        LINKSHELL_MESSAGE_LOG_MODE
+    }
+}
+
+/// The two linkshell message lines: the header with the equipped slot, shell
+/// name and poster, then the message with its post time in local time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
     use chrono::{Datelike, TimeZone, Timelike};
     let when = chrono::Local
@@ -1259,7 +1263,8 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
     });
     [
         format!(
-            "[1]< {}: {} >",
+            "[{}]< {}: {} >",
+            message.slot,
             message.shell.as_deref().unwrap_or_default(),
             message.poster
         ),

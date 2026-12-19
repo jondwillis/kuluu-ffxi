@@ -1443,10 +1443,9 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
                 }
             }
         }
-        AgentCommand::LinkshellEquip { index, second } => vec![
-            build_subpacket_linkshell_equip(sync, *index, *second, true),
-            build_subpacket_linkshell_slot_request(sync.wrapping_add(1), *index, *second),
-        ],
+        AgentCommand::LinkshellEquip { index, second } => {
+            vec![build_subpacket_linkshell_equip(sync, *index, *second, true)]
+        }
         AgentCommand::LinkshellUnequip { index, second } => {
             vec![build_subpacket_linkshell_equip(
                 sync, *index, *second, false,
@@ -1455,8 +1454,10 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellCreatePearl { second } => {
             vec![build_subpacket_linkshell_create_pearl(sync, *second)]
         }
-        AgentCommand::LinkshellMessage { index } => {
-            vec![build_subpacket_linkshell_slot_request(sync, *index, false)]
+        AgentCommand::LinkshellMessage { index, second } => {
+            vec![build_subpacket_linkshell_slot_request(
+                sync, *index, *second,
+            )]
         }
         AgentCommand::LinkshellSetMessage { index, text } => {
             vec![build_subpacket_linkshell_set_message(sync, *index, text)]
@@ -2290,10 +2291,24 @@ mod tests {
     #[test]
     fn linkshell_message_requests_match_the_reference_capture() {
         use crate::state::AgentCommand;
-        let ask = linkshell_requests(&AgentCommand::LinkshellMessage { index: 9 }, 0x02ee);
+        let ask = linkshell_requests(
+            &AgentCommand::LinkshellMessage {
+                index: 9,
+                second: false,
+            },
+            0x02ee,
+        );
         assert_eq!(ask.len(), 1);
         assert_eq!(ask[0].len(), 144);
         assert_eq!(&ask[0][..8], &[0xe1, 0x48, 0xee, 0x02, 0, 0, 0, 9]);
+        let ask_second = linkshell_requests(
+            &AgentCommand::LinkshellMessage {
+                index: 12,
+                second: true,
+            },
+            0x0206,
+        );
+        assert_eq!(&ask_second[0][..8], hex("e14806020040000c"));
         let set = linkshell_requests(
             &AgentCommand::LinkshellSetMessage {
                 index: 9,
@@ -2340,6 +2355,8 @@ mod tests {
             build_subpacket_linkshell_create_pearl(1, false)[4..],
             [0, 1, 0, 0]
         );
+        // The equip command sends only 0x0C4. The reference requests the
+        // message with c2s 0x0E1 in answer to the server's s2c 0x0E0.
         let equip = linkshell_requests(
             &crate::state::AgentCommand::LinkshellEquip {
                 index: 12,
@@ -2347,8 +2364,8 @@ mod tests {
             },
             0x0205,
         );
-        assert_eq!(equip.len(), 2);
-        assert_eq!(&equip[1][..8], hex("e14806020040000c"));
+        assert_eq!(equip.len(), 1);
+        assert_eq!(&equip[0][..8], hex("c40e050200f00c00"));
         let unnamed = crate::state::AgentCommand::LinkshellName {
             index: 12,
             name: "a b".into(),

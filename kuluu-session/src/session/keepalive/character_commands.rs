@@ -205,13 +205,6 @@ impl Keepalive<'_> {
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }) => {
-                if matches!(
-                    command,
-                    AgentCommand::LinkshellMessage { .. }
-                        | AgentCommand::LinkshellSetMessage { .. }
-                ) {
-                    let _ = self.event_tx.send(AgentEvent::LinkshellMessageRequested);
-                }
                 for payload in linkshell_requests(&command, self.sub_seq) {
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(error) = self

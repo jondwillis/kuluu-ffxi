@@ -39,12 +39,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell message shown at zone-in ('[1]< Surveyls: Surveyref >' plus dated text)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.60",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/p00.png; Kuluu check 2026-12-19 implement-2660-w14, build/implement-2660-w14/shots/login-a_kuluu.png, zone-a_kuluu.png, l2slot-a_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does not decode the linkshell message packet and prints nothing. Re-trial 2026-12-05 (implement-ec11-w54, tp10, Kuluu main 8fa46a3a-era build exe 7a33c352 after 66dae04d, ref 4cb22de1 game 30261102_0, Bastok Markets, full-screen log Window 1): reference printed '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' after the Bastok Mines area line at login; Kuluu printed neither. Still missing."
+   "reason": "Kuluu check 2026-12-19 (implement-2660-w14, baseline, Surveysixr/Surveysixn, Surveyls equipped No.1): both clients print '[1]< Surveyls: Surveyref >' and 'Survey message (2026, Nov. 12 23:46:28)' (mode 205) at zone-in and after a zone hop, in the measured linkshell 1 colour. With Surveyl2 equipped No.2, slot 2 prints '[2]< Surveyl: Surveysixr >' and 'Survey two (2026, Nov. 12 23:48:20)' (mode 217), as in the g1 reference."
   },
   {
    "family": "communication",
@@ -133,11 +132,10 @@
   {
    "family": "communication",
    "scenario": "Linkshell chat line with an equipped shell (/l)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.60",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls01.png, c-ls05r.png and c-ls06n.png; docs/linkshell-observations.md",
-   "reason_class": "needs-fix",
-   "reason": "Equipped slot-one chat was delivered in both directions. The reference included [1] before the sender and Kuluu omitted it.",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls01.png, c-ls05r.png, c-ls06n.png; docs/linkshell-observations.md; Kuluu check 2026-12-19 implement-2660-w14, build/implement-2660-w14/shots/l-a_kuluu.png, l-b_kuluu.png, l2-a_kuluu.png, l2-b_kuluu.png",
+   "reason": "Kuluu check 2026-12-19 (implement-2660-w14, baseline, Surveysixr/Surveysixn, Surveyls equipped No.1): own echo and received line on both clients show '[1]<Surveysixr> hello from sixr' and '[1]<Surveysixn> third ls line' in the measured linkshell 1 colour (197,255,255), matching the reference format and colour. '/lsmes' reprints the two message lines.",
    "identity": "november"
   },
   {

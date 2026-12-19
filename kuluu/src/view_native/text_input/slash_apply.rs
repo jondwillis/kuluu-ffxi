@@ -138,7 +138,10 @@ pub(super) fn apply_slash_outcome(
             } else if let Some(index) = source.and_then(|source| source.linkshell_index(slot)) {
                 SlashOutcome::Command(match linkshell_message_text(&line) {
                     Some(text) => AgentCommand::LinkshellSetMessage { index, text },
-                    None => AgentCommand::LinkshellMessage { index },
+                    None => AgentCommand::LinkshellMessage {
+                        index,
+                        second: slot == 1,
+                    },
                 })
             } else {
                 return SlashApplyReceipt::default();

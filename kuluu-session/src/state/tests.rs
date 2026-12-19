@@ -3407,7 +3407,6 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
-        AgentEvent::LinkshellMessageRequested => (),
         AgentEvent::LinkshellMessage { .. } => (),
         AgentEvent::PartyGroupId { .. } => (),
         AgentEvent::PartyMemberListResults { .. } => (),
@@ -7185,4 +7184,58 @@ fn objective_utility_clears_on_zone_change() {
         mog_zone_flag: false,
     }));
     assert_eq!(state.objective, kuluu_snapshot::ObjectiveView::default());
+}
+
+/// The s2c 0x0CC message prints as the two reference lines: the header with
+/// its slot, shell name and poster, then the message with the local post time.
+/// Slot 1 uses log mode 205 and slot 2 uses log mode 217.
+#[test]
+fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
+    use chrono::TimeZone;
+    let posted_unix = chrono::Local
+        .with_ymd_and_hms(2026, 11, 12, 23, 46, 28)
+        .single()
+        .unwrap()
+        .timestamp() as u32;
+    let first = ffxi_proto::decode::LinkshellMessage {
+        slot: 1,
+        message: "Survey message".into(),
+        posted_unix,
+        poster: "Surveyref".into(),
+        shell: Some("Surveyls".into()),
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::LinkshellMessage {
+        message: first.clone()
+    }));
+    assert_eq!(s.chat.len(), 2);
+    assert_eq!(s.chat[0].text, "[1]< Surveyls: Surveyref >");
+    assert_eq!(s.chat[1].text, "Survey message (2026, Nov. 12 23:46:28)");
+    for line in &s.chat {
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(205)
+            }
+        );
+    }
+
+    let second = ffxi_proto::decode::LinkshellMessage {
+        slot: 2,
+        message: "Second message".into(),
+        poster: "Surveysixr".into(),
+        shell: Some("Surveyl2".into()),
+        ..first
+    };
+    assert!(s.apply_event(&AgentEvent::LinkshellMessage { message: second }));
+    assert_eq!(s.chat[2].text, "[2]< Surveyl2: Surveysixr >");
+    assert_eq!(s.chat[3].text, "Second message (2026, Nov. 12 23:46:28)");
+    for line in &s.chat[2..] {
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(217)
+            }
+        );
+    }
 }
