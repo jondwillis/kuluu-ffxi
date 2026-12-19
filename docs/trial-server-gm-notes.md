@@ -35,6 +35,7 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
   Offset seconds = `((target_vana_s - now_vana_s) mod 86400) / 25`. Restore with `!addtime 0`.
 - Run `!addtime` only on the lock server: take the `server:lock` lease with the synthetic provider's `lock acquire`. Never run it on shared `xi-trial`.
   `lock release` also resets the database to baseline.
+- `pair_drive.py`, `slash_line.py`, `burst_capture.py` and `cast_capture.py` now refuse these lines (and `!setweather`, `!weather`, `SetTimeOffset`, `setWeather`) when the client is on shared `xi-trial` or its server is unknown. Use `lock acquire --why time` or `--why weather`; `--allow-shared-world-state` overrides.
 - `!setweather` and `!pos` work at `gmlevel` 1.
 
 ## Staging characters
