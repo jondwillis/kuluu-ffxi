@@ -1902,10 +1902,10 @@ struct ZoneMessage {
     /// dialog string embeds this name itself.
     actor: Option<String>,
     nums: Vec<i32>,
+    /// The packet Type's chat-log mode from the shared TALKNUM table. Retail
+    /// uses it when the dialog entry carries no log mode of its own.
+    chat_mode: u8,
 }
-
-/// The log mode of a zone message packet whose dialog entry carries none.
-const ZONE_MESSAGE_DEFAULT_LOG_MODE: u8 = 142;
 
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the
 /// keepalive receive path and the zone-in flood replay so both honor the
@@ -1934,6 +1934,7 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: t.speaker_name(),
             nums: t.num.to_vec(),
+            chat_mode: t.chat_mode(),
         }),
         // 0x036 has no name field. A fishing line has the hide-name flag, and
         // its text names the angler.
@@ -1944,6 +1945,7 @@ fn emit_zone_message_chat(
                 .flatten(),
             actor: None,
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMWORK2 => decode::TalkNumWork2::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
@@ -1962,12 +1964,14 @@ fn emit_zone_message_chat(
             actor: t.actor_name(),
             // Retail addresses both parameter banks through one index space.
             nums: t.num1.iter().chain(t.num2.iter()).copied().collect(),
+            chat_mode: t.chat_mode(),
         }),
         s2c::TALKNUMNAME => decode::TalkNumName::decode(body).map(|t| ZoneMessage {
             message_index: t.message_index(),
             speaker: (!t.hide_name()).then(|| t.actor_name()).flatten(),
             actor: t.actor_name(),
             nums: Vec::new(),
+            chat_mode: t.chat_mode(),
         }),
         _ => return,
     };
@@ -2000,13 +2004,12 @@ fn emit_zone_message_chat(
                         let line =
                             dialog_session.zone_chat_text(zone_id, msg.message_index, &msg.nums);
                         if let Some((_, log_mode)) = &line {
-                            // An 0x02A line whose entry names no mode logs as mode 142
-                            // in the reference (Moogle lease lines, shop greeting,
-                            // Signet receipt; artifacts/parity-survey-61fc g5, g8).
-                            let default_mode = (opcode == ffxi_proto::map::s2c::TALKNUMWORK)
-                                .then_some(ZONE_MESSAGE_DEFAULT_LOG_MODE);
+                            // A TALKNUM-family entry without a mode of its own takes
+                            // the packet Type's mode from the shared table: Type 0 is
+                            // 142 (Moogle lease lines, shop greeting, Signet receipt;
+                            // artifacts/parity-survey-61fc g5, g8).
                             zone_channel = ChatChannel::GameMessage {
-                                log_mode: log_mode.or(default_mode),
+                                log_mode: log_mode.or(Some(msg.chat_mode)),
                             };
                         }
                         (
@@ -2056,21 +2059,18 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at
 /// `message_index` with the packet's params substituted ({Num:N}, {KeyItem:N},
-/// {Item:N}). Degrades to a placeholder on the debug channel when no entry
-/// resolves. The player log hides that channel; the developer HUD shows it.
+/// {Item:N}). A named speaker prefixes the text with `Name : ` inside the
+/// packet's mode, as reference mode 142 lines print it. Degrades to a
+/// placeholder on the debug channel when no entry resolves. The player log
+/// hides that channel; the developer HUD shows it.
 fn zone_message_chat_line(
     msg: &ZoneMessage,
     zone_text: Option<String>,
-    speakerless_channel: ChatChannel,
+    channel: ChatChannel,
     player: &crate::event_dialog::DialogPlayer,
     items: &crate::event_dialog::ItemWording,
 ) -> ChatLine {
     let speaker = msg.speaker.clone();
-    let channel = if speaker.is_some() {
-        ChatChannel::Say
-    } else {
-        speakerless_channel
-    };
     let Some(raw) = zone_text else {
         return ChatLine {
             spans: Vec::new(),
@@ -2108,7 +2108,7 @@ fn zone_message_chat_line(
         &msg.nums,
         items,
     );
-    let spans: Vec<crate::state::ChatSpan> =
+    let mut spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, &msg.nums, items)
             .into_iter()
             .map(|s| crate::state::ChatSpan {
@@ -2120,11 +2120,23 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
-
-    ChatLine {
-        sender: speaker.unwrap_or_default(),
-        ..ChatLine::spanned(channel, spans)
+    if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
+        let prefix = format!("{name} : ");
+        match spans.first_mut() {
+            Some(first) if first.kind == crate::state::ChatSpanKind::Text => {
+                first.text.insert_str(0, &prefix);
+            }
+            _ => spans.insert(
+                0,
+                crate::state::ChatSpan {
+                    text: prefix,
+                    kind: crate::state::ChatSpanKind::Text,
+                },
+            ),
+        }
     }
+
+    ChatLine::spanned(channel, spans)
 }
 
 fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
