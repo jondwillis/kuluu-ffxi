@@ -259,6 +259,18 @@ class PredicateTest(unittest.TestCase):
             pd.wait_until(lambda: {}, "menu", 0)
 
 
+class XiMcpDirTest(unittest.TestCase):
+    def test_pinned_layout_then_upstream_debug_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.assertIsNone(pd.xi_mcp_dir(root))
+            (root / "tools/debug").mkdir(parents=True)
+            (root / "tools/debug/xi_mcp.py").write_text("")
+            self.assertEqual(pd.xi_mcp_dir(root), root / "tools/debug")
+            (root / "tools/xi_mcp.py").write_text("")
+            self.assertEqual(pd.xi_mcp_dir(root), root / "tools")
+
+
 class PngTest(unittest.TestCase):
     def test_solid_frame_stats(self):
         info = pd.png_stats(make_png(pixel=lambda x, y: (255, 255, 255, 255)))

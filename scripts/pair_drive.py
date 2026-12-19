@@ -500,6 +500,18 @@ def png_stats(data, col_step=8, row_step=4):
             "spread": high - low if count else 0.0}
 
 
+# Where a reference root keeps xi_mcp.py: the pinned layout, then the upstream layout from v0.4.28.
+XI_MCP_DIRS = ("tools", "tools/debug")
+
+
+def xi_mcp_dir(root):
+    """The folder of `root` that holds xi_mcp.py, or None."""
+    for name in XI_MCP_DIRS:
+        if (Path(root) / name / "xi_mcp.py").is_file():
+            return Path(root) / name
+    return None
+
+
 def find_xi_mcp():
     """Import the reference host's frame converter; it needs only the standard library."""
     roots = [os.environ.get("XI_REFERENCE_ROOT"), ROOT / "reference/xi-on-anything"]
@@ -507,12 +519,13 @@ def find_xi_mcp():
     if ".claude" in parts and "worktrees" in parts:
         roots.append(Path(*parts[:parts.index(".claude")]) / "reference/xi-on-anything")
     for root in roots:
-        tools = Path(root) / "tools" if root else None
-        if tools and (tools / "xi_mcp.py").is_file():
+        tools = xi_mcp_dir(root) if root else None
+        if tools:
             sys.path.insert(0, str(tools))
             import xi_mcp
             return xi_mcp
-    raise DriveError("reference tools/xi_mcp.py not found; set XI_REFERENCE_ROOT to the reference checkout")
+    raise DriveError("reference xi_mcp.py not found under tools/ or tools/debug/; "
+                     "set XI_REFERENCE_ROOT to the reference checkout")
 
 
 def reference_capture_path():

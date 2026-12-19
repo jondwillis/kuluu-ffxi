@@ -23,6 +23,9 @@ An update therefore re-applies our fork patches onto a new branch. It does not r
    - `meta/builds.json` is now `recomp/meta/builds.json`.
    - `tools/xi_mcp.py` is now `tools/debug/xi_mcp.py`.
    - Upstream has its own `pad`, `warp`, and `time` control commands. Check for name clashes with fork commands.
+   Select the candidate with `scripts/run-reference.py --reference-root <candidate root>`. A launch without it stays on the pin.
+   The launcher reads either metadata path, and `scripts/pair_drive.py` finds either `xi_mcp.py`.
+   The candidate host lacks the `--pol-status` patch, so `run-reference.py --pol-status` refuses a candidate root.
 5. **Record a candidate identity.** Add the new identity to `docs/parity-scorecard/_meta.json` with status `candidate`.
    Rows keep their identity. A candidate never moves a row.
 6. **Verify guest addresses.** Each `PINS` table holds guest addresses for one pin.
@@ -40,6 +43,9 @@ An update therefore re-applies our fork patches onto a new branch. It does not r
    - the menu pin in `scripts/pair_state.py`
 7. **Parity settings profile.** Upstream defaults change rendering.
    Launch the candidate with Overall Quality Classic, `fix_ps2=0`, and `aa=0`.
+   `run-reference.py` applies this `candidate-classic` profile to a baseline launch of a root in the upstream layout.
+   It also turns off every native mod in `mods.cfg`. The upstream `fx.txt` parser skips keys with digits,
+   so `fix_ps2` goes through `FFXI_FX_FIX_PS2`.
 8. **Calibration sweep.** Replay the stored goldens on the candidate and classify the drift (`kuluu-next-kva4.3`).
 9. **User decision.** The user decides whether the candidate replaces the baseline.
 10. **Advance the pin.** Only after the decision, change all of these in one change:

@@ -135,6 +135,7 @@ Release account ownership after normal logout or shutdown. A forced exit can lea
 
 The project MCP server is `xi_reference`, configured in `.codex/config.toml`.
 Its stdio executable is `reference/xi-on-anything/tools/xi_mcp.py`; Python's standard library is sufficient.
+A candidate root in the upstream layout keeps it at `tools/debug/xi_mcp.py` ([pin update](../../../docs/reference-pin-update.md)).
 Restart the MCP connection after configuration changes. Verify the tools are available before claiming connection success.
 
 Launch with `python3 scripts/run-reference.py --accept-agreement` from the repository root.
