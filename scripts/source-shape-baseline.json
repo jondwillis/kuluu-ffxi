@@ -279,14 +279,8 @@
   },
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",
-   "crates": {
-    "kuluu-render": 14
-   },
-   "files": {
-    "kuluu-render/src/minimap/input.rs": 3,
-    "kuluu-render/src/minimap/retail.rs": 6,
-    "kuluu-render/src/minimap/topdown.rs": 5
-   }
+   "crates": {},
+   "files": {}
   }
  }
 }
