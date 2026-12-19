@@ -238,7 +238,8 @@ pub use self_chat::*;
 // v144: ChatLine.battle and CombatPopupResult.battle - the decoded result metadata
 //       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
 // v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
-pub const PROTOCOL_VERSION: u32 = 145;
+// v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
+pub const PROTOCOL_VERSION: u32 = 146;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3524,6 +3525,11 @@ pub struct DialogState {
     /// in the item colour. Empty when no row has an item tag.
     #[serde(default)]
     pub choice_item_tags: Vec<Option<u16>>,
+    /// The item a prompt's text names through an item tag, if any. The query
+    /// window draws that item's name in the item colour. `None` when the
+    /// prompt carries no item tag.
+    #[serde(default)]
+    pub prompt_item_tag: Option<u16>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.
@@ -5304,7 +5310,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 145;
+        const VERSION: u32 = 146;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

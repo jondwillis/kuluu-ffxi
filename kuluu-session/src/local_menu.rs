@@ -1144,6 +1144,7 @@ fn frame(menu: &Menu) -> DialogState {
         map_rows: Vec::new(),
         item_rows: menu.view.item_rows.clone(),
         choice_item_tags: Vec::new(),
+        prompt_item_tag: None,
         choice_colors: menu.view.colors.clone(),
         query_serial: 0,
     }
@@ -1413,6 +1414,7 @@ fn recipient_entry_frame() -> DialogState {
         map_rows: Vec::new(),
         item_rows: Vec::new(),
         choice_item_tags: Vec::new(),
+        prompt_item_tag: None,
         choice_colors: Vec::new(),
         query_serial: 0,
     }

@@ -1367,6 +1367,47 @@ mod tests {
         assert!(frame.map_rows.is_empty());
     }
 
+    /// A Burning Circle entry menu with "." filler rows past the real rows
+    /// shows only the rows its hide mask leaves clear (survey-5ef9-w17).
+    #[test]
+    fn a_battlefield_menu_with_dot_fillers_shows_only_the_unmasked_rows() {
+        let strings = strings_with(&[
+            b"Which battlefield?\x0bNone.\x07Beyond Infinity.\x07.\x07.\x07.\x07.\x00",
+        ]);
+        let (prompt, options) = choice_text(&strings, 0, &[]);
+        assert_eq!(prompt, "Which battlefield?");
+        assert_eq!(options.len(), 6);
+        assert_eq!(
+            shown_rows(options, !((1u32 << 0) | (1 << 1))),
+            vec![
+                (0, "None.".to_string()),
+                (1, "Beyond Infinity.".to_string())
+            ]
+        );
+    }
+
+    /// Menu 12941 has 21 rows and a full 32-bit hide mask: a zero mask shows
+    /// every row, bit 5 hides row 5 and bit 20 hides row 20 (survey-e1c4).
+    #[test]
+    fn a_twenty_one_row_menu_filters_a_full_u32_hide_mask() {
+        let rows: Vec<String> = (0..21).map(|i| format!("Row {i}.")).collect();
+        let menu = format!("Which list?\x0b{}\x00", rows.join("\x07"));
+        let strings = strings_with(&[menu.as_bytes()]);
+        let (_, options) = choice_text(&strings, 0, &[]);
+        assert_eq!(options.len(), 21);
+        let shown = shown_rows(options.clone(), 0);
+        assert_eq!(shown.len(), 21);
+        assert_eq!(shown[20], (20, "Row 20.".to_string()));
+        let hidden5 = shown_rows(options.clone(), 1 << 5);
+        assert_eq!(hidden5.len(), 20);
+        assert!(hidden5.iter().all(|(id, _)| *id != 5));
+        assert_eq!(hidden5[5], (6, "Row 6.".to_string()));
+        let hidden20 = shown_rows(options, 1 << 20);
+        assert_eq!(hidden20.len(), 20);
+        assert!(hidden20.iter().all(|(id, _)| *id != 20));
+        assert_eq!(hidden20[19], (19, "Row 19.".to_string()));
+    }
+
     /// Entry zero runs before the selected event on the same actor context.
     /// The hide mask the selected query reads from actor-local work 0 is
     /// stored there by entry zero, so the masked rows stay hidden.

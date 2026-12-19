@@ -1495,6 +1495,11 @@ pub struct DialogState {
     /// in the item colour. Empty when no row has an item tag.
     #[serde(default)]
     pub choice_item_tags: Vec<Option<u16>>,
+    /// The item a prompt's text names through an item tag, if any. The query
+    /// window draws that item's name in the item colour. `None` when the
+    /// prompt carries no item tag.
+    #[serde(default)]
+    pub prompt_item_tag: Option<u16>,
     /// For each choice row, the runs drawn in a text colour other than the
     /// default, as `{SetColor:n}` set them in the event string. Empty when no
     /// row has a coloured run; otherwise one entry per choice.

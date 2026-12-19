@@ -849,6 +849,13 @@ impl DialogSession {
                 }
             }
             ffxi_event::Park::Hold => {
+                // A participant that holds a 0x43 SendTag parks the root at
+                // its end while the tag is in flight. The reference waits for
+                // the server answer: zone 246 event 324 holds the root until
+                // the ack releases the storyline line.
+                if send_tag {
+                    return advance;
+                }
                 // The deadline sweep releases a hold that outlives its routine
                 // and the script continues - that is progress, and it changes
                 // the tuple. A tuple held past the longest pending-hold
@@ -1669,7 +1676,7 @@ impl DialogSession {
             Some(if dat.has_unmodelled_code(index) {
                 UNMODELLED_SHAPE
             } else {
-                slots
+                zone_param_shape(slots, nums.len())
             })
         };
         let skew = self.skew.entry(zone).or_default();
@@ -2603,6 +2610,23 @@ fn supplied_param_slots(nums: &[i32]) -> u32 {
 /// instead of moving to a neighbour that happens to read the filled slots.
 const UNMODELLED_SHAPE: u32 = u32::MAX;
 
+/// An entry whose markers read slots the packet cannot carry has no
+/// comparable shape: those slots read zero (zone 80 entry 12964 reads slot 8
+/// while 0x02A carries four nums), so it holds every packet instead of moving
+/// to a neighbour that happens to read the filled slots.
+fn zone_param_shape(slots: u32, packet_slots: usize) -> u32 {
+    let packet_mask = if packet_slots >= 32 {
+        u32::MAX
+    } else {
+        (1u32 << packet_slots) - 1
+    };
+    if slots & !packet_mask != 0 {
+        UNMODELLED_SHAPE
+    } else {
+        slots
+    }
+}
+
 fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
     usize::try_from(i64::from(mes_num) + i64::from(delta)).ok()
 }
@@ -2870,6 +2894,7 @@ fn frame_to_dialog(
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
     let choice_item_tags = tagged_item_rows(&choices, &params);
+    let prompt_item_tag = tagged_item(&text, &params);
     let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
         .into_iter()
         .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
@@ -2925,6 +2950,7 @@ fn frame_to_dialog(
             .collect(),
         item_rows,
         choice_item_tags,
+        prompt_item_tag,
         choice_colors,
     }
 }
@@ -2934,24 +2960,29 @@ fn frame_to_dialog(
 /// that item's name in the item colour; the tag does not make the row an
 /// item-aware query, so no item card opens for it.
 fn tagged_item_rows(choices: &[String], params: &[i32]) -> Vec<Option<u16>> {
-    let tag_item = |choice: &str| {
-        [MARKER_ITEM, MARKER_ITEM_LOG]
-            .into_iter()
-            .filter_map(|marker| {
-                let open = format!("{{{marker}:");
-                let at = choice.find(&open)?;
-                let digits: String = choice[at + open.len()..]
-                    .chars()
-                    .take_while(char::is_ascii_digit)
-                    .collect();
-                let index = digits.parse::<usize>().ok()?;
-                let id = u16::try_from(*params.get(index)?).ok()?;
-                (id != 0).then_some((at, id))
-            })
-            .min_by_key(|&(at, _)| at)
-            .map(|(_, id)| id)
-    };
-    choices.iter().map(|choice| tag_item(choice)).collect()
+    choices
+        .iter()
+        .map(|choice| tagged_item(choice, params))
+        .collect()
+}
+
+/// The item a string names through its first item tag, read from `params`.
+fn tagged_item(text: &str, params: &[i32]) -> Option<u16> {
+    [MARKER_ITEM, MARKER_ITEM_LOG]
+        .into_iter()
+        .filter_map(|marker| {
+            let open = format!("{{{marker}:");
+            let at = text.find(&open)?;
+            let digits: String = text[at + open.len()..]
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            let index = digits.parse::<usize>().ok()?;
+            let id = u16::try_from(*params.get(index)?).ok()?;
+            (id != 0).then_some((at, id))
+        })
+        .min_by_key(|&(at, _)| at)
+        .map(|(_, id)| id)
 }
 
 /// The logged-in character that dialog text names and addresses.
@@ -3034,15 +3065,14 @@ fn substitute_event_strings(text: String, slots: &[String; 4]) -> String {
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
-/// text: `{Num:N}` → `params[N]` (the event's numeric parameters). A marker
-/// whose index is out of range is left as-is so the missing parameter stays
-/// visible in fixtures instead of silently printing a wrong value.
-/// `{PaddedNum:N}` prints the value with at least two digits, and prints
-/// `00` for an index the message does not carry, as the reference does.
+/// text: `{Num:N}` → `params[N]` (the event's numeric parameters). An index
+/// the message does not carry reads 0, as the reference does (Archanne event
+/// 10007). `{PaddedNum:N}` prints the value with at least two digits, and
+/// prints `00` for an index the message does not carry.
 pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_dates(text, params, local_utc_offset_secs());
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
-        params.get(index).map(|v| v.to_string())
+        Some(params.get(index).copied().unwrap_or(0).to_string())
     });
     let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
         Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
@@ -3342,8 +3372,11 @@ impl ItemWording {
     }
 
     /// A key item's name as the install writes it in a line ("job breaker"),
-    /// else the scraped display name.
+    /// else the scraped display name. Id 0 names no key item.
     pub fn key_item_name(&self, key_item_id: u16) -> Option<String> {
+        if key_item_id == 0 {
+            return None;
+        }
         self.key_item_table()
             .get(key_item_id)
             .map(|row| row.name.clone())
@@ -3529,7 +3562,9 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// log name, as the reference does ("a good Orcish armor plate"), else the
 /// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
 /// prints the install's article and in-text name ("a chocobo license").
-/// Unresolvable markers are left as-is, like [`substitute_nums`].
+/// A key-item id with no name (including id 0) prints nothing, as the
+/// reference does (High Wind event 164). Other unresolvable markers are left
+/// as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
@@ -3539,14 +3574,20 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         items.plural_name(u16::try_from(*params.get(i)?).ok()?)
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
-        let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
-        Some(format!("{article} {name}"))
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        Some(
+            items
+                .articled_key_item(id)
+                .map(|(article, name)| format!("{article} {name}"))
+                .unwrap_or_default(),
+        )
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
         items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
-        items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        Some(items.key_item_name(id).unwrap_or_default())
     });
     substitute_param_marker(text, MARKER_ITEM, &|index| {
         items.slot_name(u16::try_from(*params.get(index)?).ok()?)
@@ -3564,10 +3605,14 @@ pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording
 
 /// Resolve `{Title:N}`: `params[N]` is a title id and the text is its name in
 /// the install's title table. The title changer in zone 230 lists earned
-/// titles this way. An unresolved marker is left as it is.
+/// titles this way. The event VM sets bit 31 of a random-row parameter
+/// (Moozo-Koozo event 674 step 3, `0x80000000`), and the reference reads only
+/// the low 16 bits: id 0 prints the table's "N/A". An unresolved marker is
+/// left as it is.
 pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
-        wording.title_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = (*params.get(index)? as u32 & 0xffff) as u16;
+        wording.title_name(id)
     })
 }
 
@@ -3727,20 +3772,21 @@ pub fn spanned_entity_names(
             let index: usize = after_open[..end].parse().ok()?;
             let id = u16::try_from(*params.get(index)?).ok()?;
             // The reference colours only the name; the article stays text.
-            let (article, name) = match kind {
-                _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => {
-                    let (article, name) = items.articled_key_item(id)?;
-                    (Some(article), name)
-                }
+            let name = match kind {
+                _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => items
+                    .articled_key_item(id)
+                    .map(|(article, name)| (Some(article), name)),
                 _ if open.contains(MARKER_KEY_ITEM_PLURAL) => {
-                    (None, items.key_item_plural_name(id)?)
+                    items.key_item_plural_name(id).map(|name| (None, name))
                 }
-                SpanKind::KeyItem => (None, items.key_item_name(id)?),
-                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
-                _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
-                _ => (None, items.slot_name(id)?),
+                SpanKind::KeyItem => items.key_item_name(id).map(|name| (None, name)),
+                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => {
+                    items.plural_name(id).map(|name| (None, name))
+                }
+                _ if open.contains(MARKER_ITEM_LOG) => items.log_name(id).map(|name| (None, name)),
+                _ => items.slot_name(id).map(|name| (None, name)),
             };
-            Some((article, name, end + 1))
+            Some((name, end + 1))
         });
 
         let before = &rest[..at];
@@ -3750,7 +3796,7 @@ pub fn spanned_entity_names(
         };
         push_text(&mut spans, before);
         match resolved {
-            Some((article, name, consumed)) => {
+            Some((Some((article, name)), consumed)) => {
                 let name = match (article, capitalize) {
                     (None, true) => capitalize_first(&name),
                     _ => name,
@@ -3766,10 +3812,15 @@ pub fn spanned_entity_names(
                 spans.push(Span { text: name, kind });
                 rest = &after_open[consumed..];
             }
+            // A key-item id with no name prints nothing, like the plain
+            // substitution (High Wind event 164).
+            Some((None, consumed)) if kind == SpanKind::KeyItem => {
+                rest = &after_open[consumed..];
+            }
             // Unresolvable marker: left verbatim, exactly like the plain
             // substitution, so a missing name stays visible instead of
             // silently vanishing.
-            None => {
+            _ => {
                 push_text(&mut spans, open);
                 rest = after_open;
             }
@@ -4357,6 +4408,28 @@ mod zone_text_skew_tests {
         // Control: a line with a modelled shape still resolves as before.
         assert_eq!(resolve(7593), Some((7593, 0)));
         assert_eq!(resolve(7591), Some((7592, 1)));
+    }
+
+    /// Zone 80 entry 12964 reads slot 8 while 0x02A carries four nums. The
+    /// wire entry must stand even when slot 0 is filled and a neighbour reads
+    /// slot 0 (entry 12970 did capture the line before this guard).
+    #[test]
+    fn an_entry_reading_past_the_packet_slots_keeps_the_wire_index() {
+        let shape = |index: usize| match index {
+            12964 => Some(zone_param_shape(1 << 8, 4)),
+            12970 => Some(ITEM),
+            _ => None,
+        };
+        assert_eq!(zone_param_shape(1 << 8, 4), UNMODELLED_SHAPE);
+        assert_eq!(
+            resolve_shaped_index(
+                &shape,
+                &ZoneTextSkew::default(),
+                12964,
+                supplied_param_slots(&[789012345, 0, 0, 0]),
+            ),
+            Some((12964, 0))
+        );
     }
 
     #[test]
@@ -6976,9 +7049,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn leaves_num_marker_when_param_missing() {
-        let text = "Pay {Num:5} gil.".to_string();
-        assert_eq!(substitute_nums(text, &[500]), "Pay {Num:5} gil.");
+    fn num_marker_with_absent_slot_reads_zero() {
+        let text = || "For a mere {Num:6} gil.".to_string();
+        assert_eq!(substitute_nums(text(), &[500]), "For a mere 0 gil.");
+        assert_eq!(
+            substitute_nums(text(), &[0, 0, 0, 0, 0, 0, 10]),
+            "For a mere 10 gil."
+        );
+        assert_eq!(substitute_nums(text(), &[0; 8]), "For a mere 0 gil.");
     }
 
     #[test]
@@ -7564,6 +7642,31 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn key_item_id_zero_and_unknown_expand_to_empty() {
+        let wording = ItemWording::default();
+        let text = "I need to see your {KeyItem:7}. You will need {KeyItemArticled:7} to get in.";
+        let params = [0, 0, 0, 0, 0, 0, 0, 0];
+        let expected = "I need to see your . You will need  to get in.";
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &wording),
+            expected
+        );
+        let spans = spanned_entity_names(text, &params, &wording);
+        assert_eq!(
+            spans,
+            [ffxi_dat::sysmes::Span {
+                text: expected.to_string(),
+                kind: ffxi_dat::sysmes::SpanKind::Text,
+            }]
+        );
+        let unknown = [0, 0, 0, 0, 0, 0, 0, 65535];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &unknown, &wording),
+            expected
+        );
+    }
+
+    #[test]
     fn articled_key_item_prints_the_install_article_and_name() {
         let wording = chocobo_license_wording();
         let text = "you must possess {KeyItemArticled:7} and have";
@@ -8009,6 +8112,379 @@ pub(crate) mod tests {
         assert!(error.is_none(), "{error:?}");
     }
 
+    /// Zone 246 event 324 is the Port Jeuno Abyssea zone-in (real LSB script
+    /// behaviour). The zone-master block resolves to its wildcard END entry.
+    /// The participant block 0x010F6090 runs the storyline and sends two 0x43
+    /// tags before the line and the "Start Abyssea?" offer. The reference
+    /// waits for the server answer. A late answer must not trip the root's
+    /// Park::Hold watchdog (docs/synthetic-provider-paired-observations-
+    /// 20261201b.json, event 324 row).
+    #[test]
+    fn installed_port_jeuno_event_324_offers_abyssea_after_a_late_tag_ack() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 246,
+            text_zone: 246,
+            unique_no: 0x17,
+            act_index: 0,
+            event_id: 324,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        for _ in 0..64 {
+            if session.has_pending_tag() {
+                break;
+            }
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        assert_eq!(
+            session.pending_tag(),
+            Some(ffxi_event::PendingTag::SendTag { end_para: 0 })
+        );
+        for _ in 0..3 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+        }
+        let mut advance = session.ack_server();
+        for _ in 0..64 {
+            if matches!(advance, Advance::Frame(_)) {
+                break;
+            }
+            assert!(
+                matches!(advance, Advance::Waiting),
+                "the acked tag must release the storyline line"
+            );
+            advance = session.tick(0.5);
+        }
+        let Advance::Frame(line) = advance else {
+            panic!("the storyline line should follow the ack");
+        };
+        let line_text = line.prompt.clone().unwrap_or_default();
+        assert!(
+            line_text.contains("You are now able to enjoy a new storyline, Abyssea."),
+            "{line_text:?}"
+        );
+        assert!(line.choices.is_empty(), "{:?}", line.choices);
+        assert!(matches!(session.advance(None), Advance::Waiting));
+        let Advance::Frame(offer) = session.tick(0.5) else {
+            panic!("the offer should follow the storyline line");
+        };
+        let offer_text = offer.prompt.clone().unwrap_or_default();
+        assert!(offer_text.contains("Start Abyssea?"), "{offer_text:?}");
+        assert_eq!(offer.choices, ["Yes (View cutscene).", "Maybe later."]);
+        let mut advance = session.advance(Some(1));
+        let mut ended = None;
+        for _ in 0..64 {
+            match advance {
+                Advance::Frame(frame) => {
+                    let text = frame.prompt.clone().unwrap_or_default();
+                    eprintln!("frame: {text:?} {:?}", frame.choices);
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        let Some((end_para, error)) = ended else {
+            panic!("Maybe later should end event 324");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+    }
+
+    /// Hazhalm Testing Grounds director 17097390 event 19 (real LSB script
+    /// behaviour; docs/einherjar-lock-paired-observations-zz71-20261202.json).
+    /// The director places actor 17097391 and requests its walk routine.
+    /// The bounded walk lets the script reach the "What do you know?" menu
+    /// and end on the Rishfee choice. A walk from an unplaced origin once
+    /// streamed transforms without bound.
+    #[test]
+    fn installed_einherjar_event_19_walks_bounded_and_reaches_the_question_menu() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        for (actor, table_position) in [
+            (17097390_u32, 686_u16),
+            (17097391, 687),
+            (17097392, 688),
+            (17097393, 689),
+            (17097394, 690),
+        ] {
+            session.note_actor_table_position(actor, table_position);
+            session.note_entity_position(actor, Default::default());
+        }
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 78,
+            text_zone: 78,
+            unique_no: 17097391,
+            act_index: 687,
+            event_id: 19,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(session.begin(trigger).is_ok());
+        let mut prompts = Vec::new();
+        let mut menu = Vec::new();
+        let mut transforms = Vec::new();
+        let mut ended = None;
+        let mut advance = session.tick(0.5);
+        for _ in 0..400 {
+            transforms.extend(session.take_cues().into_iter().filter_map(|cue| match cue {
+                ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform {
+                    actor:
+                        crate::state::CutsceneActor::Entity {
+                            server_id: 17097391,
+                        },
+                    x,
+                    y,
+                    z,
+                    ..
+                }) => Some((x, y, z)),
+                _ => None,
+            }));
+            match advance {
+                Advance::Frame(frame) => {
+                    let prompt = frame.prompt.clone().unwrap_or_default();
+                    if prompt == "What do you know?" {
+                        menu = frame.choices.clone();
+                    }
+                    prompts.push(prompt);
+                    let choice = if frame.choices.iter().any(|c| c.contains("Rishfee")) {
+                        Some(1)
+                    } else {
+                        None
+                    };
+                    advance = session.advance(choice);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        transforms.extend(session.take_cues().into_iter().filter_map(|cue| match cue {
+            ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform {
+                actor:
+                    crate::state::CutsceneActor::Entity {
+                        server_id: 17097391,
+                    },
+                x,
+                y,
+                z,
+                ..
+            }) => Some((x, y, z)),
+            _ => None,
+        }));
+        let Some((end_para, error)) = ended else {
+            panic!("event 19 must end within the bounded walk; prompts {prompts:?}");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+        assert_eq!(menu, ["Nothing really.", "Talk about Rishfee."]);
+        assert!(prompts.iter().any(|p| p == "Hraaah!"), "{prompts:?}");
+        assert_eq!(
+            prompts.last().map(String::as_str),
+            Some("Let's catch the fiend and find out."),
+            "{prompts:?}"
+        );
+        let Some(&(first_x, _, _)) = transforms.first() else {
+            panic!("the walk must report its reached position");
+        };
+        assert!(
+            (492_858..=497_791).contains(&first_x),
+            "the walk starts from the placed position, not the origin: {transforms:?}"
+        );
+        let goal = (492_858, -226_075, -20_169);
+        let arrival = transforms
+            .iter()
+            .position(|&p| p == goal)
+            .unwrap_or_else(|| panic!("the first walk reaches its goal: {transforms:?}"));
+        assert!(arrival < 16, "the walk ends bounded: {transforms:?}");
+        assert!(
+            transforms[..=arrival]
+                .iter()
+                .all(|&(x, _, _)| (492_858..=497_791).contains(&x)),
+            "the first walk stays between the placed position and its goal: {transforms:?}"
+        );
+        assert!(
+            transforms.len() < 64
+                && transforms
+                    .iter()
+                    .all(|&(x, _, _)| (490_000..510_000).contains(&x)),
+            "the event's walks stay bounded: {transforms:?}"
+        );
+    }
+
+    /// Northern San d'Oria cs 70 (zone 231 event 70, real LSB script
+    /// behaviour; docs/cutscene-music-paired-observations-20261201.json case
+    /// kuluu_cutscene_stuck_move_hold). The zone-master script requests actor
+    /// 17723443's walk routines. Each walk starts from the actor's real
+    /// position and ends bounded; the event ends with five lines. A session
+    /// once armed a 179.82 s MOVE hold from entity positions for this walk.
+    #[test]
+    fn installed_northern_san_doria_cs70_walks_end_bounded() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: event offsets observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
+        session.set_player_position(Default::default());
+        for (actor, table_position) in [
+            (0x7FFF_FFF0_u32, 0_u16),
+            (17723442, (17723442 & 0x3FF) as u16),
+            (17723443, (17723443 & 0x3FF) as u16),
+        ] {
+            session.note_actor_table_position(actor, table_position);
+            session.note_entity_position(actor, Default::default());
+        }
+        let trigger = EventTrigger {
+            mode: 0,
+            event_zone: 231,
+            text_zone: 231,
+            unique_no: 0x0100_0001,
+            act_index: 1,
+            event_id: 70,
+            params: vec![],
+            npc_name: None,
+        };
+        match session.begin(trigger) {
+            Ok(Begin::Undriveable { stopped_op, reason }) => {
+                panic!("cs 70 must drive: {stopped_op:?} {reason:?}")
+            }
+            Ok(_) => {}
+            Err(_) => panic!("cs 70 must begin"),
+        }
+        let mut prompts = Vec::new();
+        let mut moves = Vec::new();
+        let mut transforms = Vec::new();
+        let mut max_hold = std::time::Duration::ZERO;
+        let mut ended = None;
+        let mut advance = session.tick(0.5);
+        for _ in 0..400 {
+            for (_, _, _, deadline) in session.pending_motion_holds.values() {
+                max_hold = max_hold.max(*deadline);
+            }
+            for cue in session.take_cues() {
+                let ResolvedCue::Scene(cue) = cue else {
+                    continue;
+                };
+                match cue {
+                    crate::state::CutsceneCue::Scheduler { actor, tag, .. } => {
+                        session.motion_done(actor, tag);
+                    }
+                    crate::state::CutsceneCue::ExtScheduler { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ZoneScheduler { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ActorMotion { actor, key, .. } => {
+                        session.motion_done(actor, key);
+                    }
+                    crate::state::CutsceneCue::ActorMove {
+                        actor:
+                            crate::state::CutsceneActor::Entity {
+                                server_id: 17723443,
+                            },
+                        x,
+                        y,
+                        z,
+                        ..
+                    } => moves.push((x, y, z)),
+                    crate::state::CutsceneCue::ActorTransform {
+                        actor:
+                            crate::state::CutsceneActor::Entity {
+                                server_id: 17723443,
+                            },
+                        x,
+                        y,
+                        z,
+                        ..
+                    } => transforms.push((x, y, z)),
+                    _ => {}
+                }
+            }
+            match advance {
+                Advance::Frame(frame) => {
+                    prompts.push(frame.prompt.clone().unwrap_or_default());
+                    advance = session.advance(None);
+                }
+                Advance::Ended {
+                    end_para, error, ..
+                } => {
+                    ended = Some((end_para, error));
+                    break;
+                }
+                Advance::Waiting => advance = session.tick(0.5),
+            }
+        }
+        let Some((end_para, error)) = ended else {
+            panic!("cs 70 must end bounded; prompts {prompts:?}");
+        };
+        assert_eq!(end_para, 0);
+        assert!(error.is_none(), "{error:?}");
+        assert_eq!(prompts.len(), 5, "{prompts:?}");
+        assert!(
+            prompts[0].starts_with("So this is the Altepa polishing stone"),
+            "{prompts:?}"
+        );
+        assert_eq!(prompts[4], "I'm most grateful to you!");
+        assert_eq!(
+            moves,
+            [(-171_151, 3_999, 159_235), (-177_963, 3_999, 161_135)]
+        );
+        assert!(transforms.len() < 32, "{transforms:?}");
+        assert!(
+            transforms.contains(&moves[0]),
+            "the first walk reaches its goal {:?}: {transforms:?}",
+            moves[0]
+        );
+        assert!(
+            transforms.iter().all(|&(x, y, z)| x >= moves[1].0
+                && x <= moves[0].0
+                && y == 3_999
+                && z >= moves[0].2
+                && z <= moves[1].2),
+            "the walks stay between their starts and goals: {transforms:?}"
+        );
+        assert!(
+            max_hold <= PENDING_MOTION_HOLD_MAX,
+            "no motion hold exceeds the fallback bound: {max_hold:?}"
+        );
+        assert!(session.pending_motion_holds.is_empty());
+    }
+
     /// Gaol amplifier line 7259 in instance 12900 (zone 129, ZoneSubNo 1025): the
     /// overlay table answers it, not the zone's own table.
     #[test]
@@ -8114,6 +8590,30 @@ pub(crate) mod tests {
         assert_eq!(gender(None), None);
     }
 
+    /// Explorer Moogle event 10111 carries `7F 85` then `[Mister/Miss]`; the
+    /// reference prints the first option for a male Hume and the second for a
+    /// female one.
+    #[test]
+    fn gender_choice_code_takes_the_branch_for_the_player_race() {
+        let line = || "{PlayerGender}[Mister/Miss]...Surveysevr!".to_string();
+        let male = DialogPlayer {
+            name: "Surveysevr".to_string(),
+            race: Some(1),
+        };
+        let female = DialogPlayer {
+            name: "Surveysevr".to_string(),
+            race: Some(2),
+        };
+        assert_eq!(
+            substitute_names(line(), &male, None),
+            "Mister...Surveysevr!"
+        );
+        assert_eq!(
+            substitute_names(line(), &female, None),
+            "Miss...Surveysevr!"
+        );
+    }
+
     #[test]
     fn dialog_text_takes_the_branch_for_the_player_race() {
         let mut session = DialogSession::new(None, "Zeid".into());
@@ -8190,6 +8690,31 @@ pub(crate) mod tests {
                 "{Title:0}."
             );
         }
+    }
+
+    #[test]
+    fn title_marker_reads_the_low_sixteen_bits_and_prints_na_for_slot_zero() {
+        let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(vec![
+            "N/A".to_string(),
+            "Fodderchief Flayer".to_string(),
+        ]));
+        assert_eq!(
+            substitute_title_names(
+                "{Title:0}, a hero's story!".to_string(),
+                &[i32::MIN],
+                &wording
+            ),
+            "N/A, a hero's story!",
+            "bit 31 of the parameter leaves title id 0"
+        );
+        assert_eq!(
+            substitute_title_names("{Title:0}, a hero's story!".to_string(), &[0], &wording),
+            "N/A, a hero's story!"
+        );
+        assert_eq!(
+            substitute_title_names("{Title:0}!".to_string(), &[0x8000_0001u32 as i32], &wording),
+            "Fodderchief Flayer!"
+        );
     }
 
     #[test]
