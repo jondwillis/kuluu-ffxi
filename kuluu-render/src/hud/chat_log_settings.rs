@@ -154,11 +154,15 @@ impl LogWindowSettings {
 }
 
 /// The game-message log modes that have a row in the For Self, For Others
-/// or System list.
-pub const ROUTED_LOG_MODES: [u8; 11] = [16, 20, 21, 28, 29, 31, 90, 122, 129, 133, 140];
+/// or System list, sorted. The rows are in
+/// [`config_submenu::rows`](super::config_submenu::rows).
+pub const ROUTED_LOG_MODES: [u8; 36] = [
+    16, 20, 21, 24, 25, 28, 29, 31, 32, 33, 40, 41, 43, 51, 52, 56, 59, 63, 64, 69, 90, 100, 101,
+    102, 105, 107, 110, 111, 112, 121, 122, 127, 129, 133, 140, 177,
+];
 
 /// The chat channels that have a row in the Log > Chat list. Other channels
-/// follow [`ROUTED_LOG_MODES`] or [`LogRoute::others`].
+/// follow [`ROUTED_LOG_MODES`] or stay in Window 1 when no row lists them.
 pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 8] = [
     ChatChannel::Say,
     ChatChannel::Tell,
@@ -176,10 +180,10 @@ pub struct LogRoute {
     /// One bit for each [`ROUTED_CHAT_CHANNELS`] entry, in order.
     chat: u16,
     /// One bit for each [`ROUTED_LOG_MODES`] entry, in order.
-    modes: u16,
-    /// Lines of every channel with no row of its own. Battle lines and most
-    /// system lines have no message class in Kuluu yet, so they show when
-    /// any For Self, For Others or System row is ON for the window.
+    modes: u64,
+    /// Lines of every channel with no row of its own. The reference kept
+    /// these in Window 1 under every Log row setting, including command
+    /// errors and server notices (docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json).
     pub others: bool,
 }
 
@@ -190,7 +194,7 @@ impl LogRoute {
         match window {
             LogWindow::One => Self {
                 chat: 0,
-                modes: (1 << ROUTED_LOG_MODES.len()) - 1,
+                modes: (1_u64 << ROUTED_LOG_MODES.len()) - 1,
                 others: true,
             },
             LogWindow::Two => Self {

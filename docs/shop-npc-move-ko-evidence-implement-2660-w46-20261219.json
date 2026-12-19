@@ -1,0 +1,64 @@
+{
+ "bead": [
+  "kuluu-next-f6s0.72.14",
+  "kuluu-next-f6s0.72.15"
+ ],
+ "actor": "implement-2660-w46",
+ "date": "2026-12-19",
+ "host": "MacBookPro.lan",
+ "worktree": "/Users/jon/src/kuluu/.claude/worktrees/implement-2660-w46",
+ "branch": "implement-2660-w46",
+ "base_commit": "ccd5059a6914904bf50bf99be76e676dc4397ecb",
+ "fix_commit": "e69a8b9b8 (merged 02ebb746a, contained in the build)",
+ "identities": {
+  "kuluu_binary": "target/debug/kuluu",
+  "kuluu_binary_sha256": "d3bc29cea29cb28551c865ef994d090c9a3fb660d400221b86038a31bef034d9",
+  "game_install": "30261102_0",
+  "game_install_path": "/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "reference": "4cb22de1 baseline (stored frames and survey observations; no live reference launched)",
+  "server": "xi-trial shared server",
+  "account_lease": "account:sv5nat1114",
+  "zone_lease": "zone:231",
+  "character": "Surveyfivn",
+  "character_id": 18,
+  "zone": 231,
+  "jobs": "RDM99/RDM49",
+  "launch": "scripts/run-client.py --menu-profile baseline, 15 fps, credentials file survey5-nat-login.json",
+  "client_pid": 84974,
+  "key_drive_port": 53727,
+  "agent_socket": "/var/folders/9x/lqc5hqgn2tn053q8k0q04w080000gn/T/kuluu-84974.sock"
+ },
+ "reference_half": {
+  "file": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json",
+  "block": "72.8 part3 and part5",
+  "part3": "Arlenne setPos +14 on x with the shop open: reference entity read shows x -174.277; menu stays shopmain (window still drawn). Window not closed by an NPC move. Walking the player out of range closes the shop; threshold between 5.11 and 6.13 yalms.",
+  "part5": "!exec player:setHP(0): menu goes to dead, the Buy/Sell window is gone, K.O. help bar and 'Back to Home Point' window show. The old Kuluu run kept Buy/Sell behind the Revival prompt and returned to shop input after revive."
+ },
+ "part14_npc_moves_out_of_range": {
+  "setup": "!pos -188.277 1.738 203.855 231; shop opened with agent action talk target_id 17723446 target_index 54 kind talk. input_mode shop; 11 shop items and chat 'Arlenne : Welcome to the Royal Armory!'.",
+  "npc_move_command": "!exec GetNPCByID(17723446):setPos(-174.277,1.738,203.855,255)",
+  "npc_move_result": "Entity read pos x -174.277 (y horizontal 203.855, z vertical 1.738). input_mode stayed shop; Buy/Sell window still drawn in shop_npc_moved.png.",
+  "walk_result": "One short numpad2 tap moved the player about 0.32 yalms and the shop stayed open. pair_drive.py --side kuluu --key-drive 53727 key numpad8 --hold 1.5 moved the player to x -180.88 (7.4 yalms from the shop-open anchor at -188.277). input_mode became world and the Buy/Sell window closed (shop_walk_closed2.png).",
+  "restore": "!exec GetNPCByID(17723446):setPos(-188.277,1.738,203.855,255); entity read back at x -188.277, y 203.855, z 1.738. Rotation argument was 255; position matches the recorded fixture.",
+  "verdict": "matched: NPC move leaves the window open; walking the player out of range closes it with no line."
+ },
+ "part15_ko_with_shop_open": {
+  "setup": "Shop reopened on Arlenne: input_mode shop.",
+  "ko_command": "!exec player:setHP(0)",
+  "ko_result": "After 3 s input_mode world and player status 3. shop_ko.png shows the K.O. help bar and Back to Home Point window, with no Buy/Sell window.",
+  "revive_result": "!raise opened the Revival prompt 'Allow yourself to be revived?' (Yes/No, help 'Accept revival.') with input_mode world (shop_after_revive.png). Enter on Yes revived the player; 5 s later input_mode world, status 0, and no Buy/Sell window (shop_revived.png).",
+  "character_note": "Surveyfivn is level 99 RDM rather than the level 1 fixture character; the K.O. and revive flow completed normally.",
+  "restore": "!exec player:setHP(player:getMaxHP()), !exec player:setMP(player:getMaxMP()), !exec player:delStatusEffect(xi.effect.WEAKNESS), then !pos 46.5 -35 2 230. shop_restored.png shows HP 9999/9999, no weakness icon, zone 230 and input_mode world.",
+  "verdict": "matched: no Buy/Sell window at K.O. and none after revive; input_mode world, not shop."
+ },
+ "frames": [
+  "build/implement-2660-w46/shop_open.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_npc_moved.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_walk_closed.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_walk_closed2.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_ko.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_after_revive.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_revived.png/pair_kuluu.png",
+  "build/implement-2660-w46/shop_restored.png/pair_kuluu.png"
+ ]
+}

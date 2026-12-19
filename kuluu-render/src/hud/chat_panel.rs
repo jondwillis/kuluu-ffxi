@@ -864,6 +864,19 @@ fn visible_row_lines<'a>(
         .collect()
 }
 
+/// Returns whether the active panel is expanded and whether `kind` is held.
+/// Log Window mode (F) holds every displayed window, not only the active
+/// panel.
+fn log_window_focus(mode: &InputMode, kind: ChatKind, active: ChatKind) -> (bool, bool) {
+    let chat = mode
+        .passive_cursor()
+        .filter(|s| s.focus == PassiveCursorFocus::Chat);
+    let expanded = chat
+        .filter(|_| kind == active)
+        .is_some_and(|s| s.chat_expanded);
+    (expanded, chat.is_some() && kind != ChatKind::Debug)
+}
+
 pub fn update_chat_panel(
     mut commands: Commands,
     time: Res<Time>,
@@ -964,12 +977,8 @@ pub fn update_chat_panel(
             ChatKind::Debug => debug_scroll.rows,
         };
 
-        let focus = mode
-            .passive_cursor()
-            .filter(|s| panel.kind == active.0 && s.focus == PassiveCursorFocus::Chat);
-        let chat_focused = focus.is_some();
-        let chat_expanded = focus.is_some_and(|s| s.chat_expanded);
-        let focused = scroll_offset != 0 || chat_focused;
+        let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, active.0);
+        let focused = scroll_offset != 0 || log_window_held;
         let want_border = crate::hud::chrome::PANEL_EDGE; // no focus outline
         if border.left != want_border {
             *border = BorderColor::all(want_border);
@@ -2469,6 +2478,10 @@ mod tests {
     use kuluu_snapshot::ChatSpan;
 
     fn configure_chat_layout_fixture(app: &mut App) {
+        configure_chat_layout_fixture_panels(app, &[ChatKind::Social]);
+    }
+
+    fn configure_chat_layout_fixture_panels(app: &mut App, kinds: &'static [ChatKind]) {
         use std::time::Duration;
         crate::hud::icon_cell::add_icon_cells(app);
         app.init_resource::<SceneState>()
@@ -2487,19 +2500,24 @@ mod tests {
             ))
             .add_systems(
                 Startup,
-                (crate::ui_font::load_ui_font, |mut commands: Commands| {
-                    commands
-                        .spawn(Node {
-                            width: pt(320.0),
-                            height: pt(800.0),
-                            flex_direction: FlexDirection::Column,
-                            justify_content: JustifyContent::FlexEnd,
-                            ..default()
-                        })
-                        .with_children(|parent| {
-                            spawn_panel(parent, ChatKind::Social, Display::Flex)
-                        });
-                }),
+                (
+                    crate::ui_font::load_ui_font,
+                    move |mut commands: Commands| {
+                        commands
+                            .spawn(Node {
+                                width: pt(320.0),
+                                height: pt(800.0),
+                                flex_direction: FlexDirection::Column,
+                                justify_content: JustifyContent::FlexEnd,
+                                ..default()
+                            })
+                            .with_children(|parent| {
+                                for &kind in kinds {
+                                    spawn_panel(parent, kind, Display::Flex);
+                                }
+                            });
+                    },
+                ),
             )
             .add_systems(Update, update_chat_panel)
             .add_systems(
@@ -2534,6 +2552,13 @@ mod tests {
 
     /// The layout fixture with `setup` run before the app finishes building.
     fn chat_layout_app_with(setup: impl FnOnce(&mut App)) -> App {
+        chat_layout_app_with_panels(&[ChatKind::Social], setup)
+    }
+
+    fn chat_layout_app_with_panels(
+        kinds: &'static [ChatKind],
+        setup: impl FnOnce(&mut App),
+    ) -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
         let mut app = App::new();
         app.add_plugins((
@@ -2547,7 +2572,7 @@ mod tests {
             bevy::text::TextPlugin,
             bevy::ui::UiPlugin,
         ));
-        configure_chat_layout_fixture(&mut app);
+        configure_chat_layout_fixture_panels(&mut app, kinds);
         let physical = UVec2::new(1280, 720);
         app.world_mut().spawn((
             Camera2d,
@@ -4212,6 +4237,97 @@ mod tests {
         assert!((value.x - cell.max.x).abs() < 0.6, "{value} {cell:?}");
         let plain_value = glyph_cell_left(plain, 2);
         assert!((value.y - plain_value.y).abs() < 0.01, "the baseline moved");
+    }
+
+    /// Window 1 keeps its routed Say/Shout history while Log Window mode (F)
+    /// holds both displayed windows, at 2 s and 27 s after the last line.
+    /// After F releases, the reactive shrink stops at the Minimum lines floor.
+    #[test]
+    fn log_window_mode_holds_every_displayed_window_with_its_routed_history() {
+        use crate::graphics_settings::ChatLayout;
+        use crate::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindow};
+        let mut app = chat_layout_app_with_panels(&[ChatKind::Battle, ChatKind::Social], |app| {
+            app.init_resource::<ChatLogSettings>();
+        });
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .chat_layout = ChatLayout::Vertical;
+        let say = ChatChannel::Say;
+        let shout = ChatChannel::Shout;
+        let emote = ChatChannel::Emote;
+        let window1 = LogRoute::new(|c| c == say || c == shout, true);
+        let window2 = LogRoute::new(|c| c == emote, false);
+        app.world_mut().resource_mut::<ChatLogSettings>().routes = [window1, window2];
+        let line = |channel, text: &str| ChatLine {
+            channel,
+            text: text.into(),
+            ..default()
+        };
+        {
+            let chat = &mut app.world_mut().resource_mut::<SceneState>().snapshot.chat;
+            for i in 0..8 {
+                chat.push(line(say, &format!("say {i}")));
+            }
+            for i in 0..2 {
+                chat.push(line(shout, &format!("shout {i}")));
+            }
+            chat.push(line(emote, "emotes"));
+            chat.push(line(ChatChannel::Tell, "tell"));
+        }
+        let decays = |app: &mut App| {
+            let world = app.world_mut();
+            let mut query = world.query::<(&ChatPanel, &ChatPanelDecay)>();
+            let mut battle = None;
+            let mut social = None;
+            for (panel, decay) in query.iter(world) {
+                match panel.kind {
+                    ChatKind::Battle => battle = Some(*decay),
+                    ChatKind::Social => social = Some(*decay),
+                    ChatKind::Debug => {}
+                }
+            }
+            (battle.unwrap(), social.unwrap())
+        };
+        // F (Log Window mode) is active by default in this fixture, with the
+        // Social panel selected; both windows must stay held.
+        for _ in 0..120 {
+            app.update();
+        }
+        let (battle, social) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 10,
+            "Window 1 keeps its ten routed rows at 2 s"
+        );
+        assert_eq!(battle.drawn_lines, 10.0);
+        assert_eq!(social.shown_rows, 10, "Window 2 keeps its rows at 2 s");
+        for _ in 0..1500 {
+            app.update();
+        }
+        let (battle, social) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 10,
+            "Window 1 still holds ten rows at 27 s"
+        );
+        assert_eq!(battle.drawn_lines, 10.0);
+        assert_eq!(
+            social.shown_rows, 10,
+            "Window 2 still holds its rows at 27 s"
+        );
+        // Releasing F lets the shrink run; Window 1 stops at Minimum lines.
+        app.world_mut().resource_mut::<ChatLogSettings>().windows[LogWindow::One.index()]
+            .min_lines = 4;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        // The settings edit redraws the window, then six rows drop about
+        // every 5.1 s at the default Resize Time.
+        for _ in 0..2100 {
+            app.update();
+        }
+        let (battle, _) = decays(&mut app);
+        assert_eq!(
+            battle.shown_rows, 4,
+            "reactive shrink honours the Minimum lines floor"
+        );
+        assert_eq!(battle.drawn_lines, 4.0);
     }
 
     #[test]

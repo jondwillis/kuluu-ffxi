@@ -700,12 +700,11 @@
   {
    "family": "vendor",
    "scenario": "Interaction pair: NPC shop window open when the server moves the NPC out of range (window stays open on the reference)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.14",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part3. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part3 (stored reference); docs/shop-npc-move-ko-evidence-implement-2660-w46-20261219.json part14 (Kuluu-only live check). MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0 stored frames, Kuluu sha256 d3bc29ce baseline profile with e69a8b9b8, 2026-12-19.",
    "identity": "november",
-   "reason": "Arlenne setPos +14 yalms with the shop open. Reference keeps the shop open (the reference closes it only when the player moves out of range, threshold between 5.11 and 6.13 yalms). Kuluu closes it within 3 s.",
-   "reason_class": "needs-fix"
+   "reason": "Arlenne setPos +14 yalms on x with the shop open: Kuluu entity read x -174.277 and input_mode stayed shop with the Buy/Sell window drawn. Walking the player to x -180.88 (7.4 yalms from the shop-open anchor) closed the shop to input_mode world. NPC position restored to -188.277, 1.738, 203.855."
   },
   {
    "family": "vendor",
@@ -719,12 +718,11 @@
   {
    "family": "vendor",
    "scenario": "Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.15",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5 (stored reference); docs/shop-npc-move-ko-evidence-implement-2660-w46-20261219.json part15 (Kuluu-only live check). MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0 stored frames, Kuluu sha256 d3bc29ce baseline profile with e69a8b9b8, 2026-12-19.",
    "identity": "november",
-   "reason": "Reference closes the Buy/Sell window at K.O. Kuluu draws it behind the K.O. window and the Revival prompt and returns to shop input after the revive.",
-   "reason_class": "needs-fix"
+   "reason": "Shop open, !exec player:setHP(0): input_mode world, status 3, K.O. help bar and Back to Home Point window shown, no Buy/Sell window. !raise opened the Revival prompt with input_mode world; Enter on Yes revived the player and no Buy/Sell window returned (input_mode world after 5 s)."
   }
  ]
 }
