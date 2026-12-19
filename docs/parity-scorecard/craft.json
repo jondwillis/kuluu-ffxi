@@ -1063,12 +1063,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: camera stays still while reeling, Standard keyboard preset",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.21",
-   "evidence": "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w236/kuluu-bin sha256 895d5bdb, Standard keyboard preset, local slot 0, Hume M, West Ronfaure bank, survey-131d-w236 2026-12-06",
-   "reason": "One natural cast per client. Reference camera eye identical in 147 samples over 70 s through cast, fight (arrow plan c150, Enter) and result; the eye probe moved 2 yalms after a Left arrow, so it reads the live camera. Kuluu chase_yaw moved from -3.996 to -3.828 rad (0.17 rad) and chase_pitch up to 0.137 rad during the fight while the bot tapped Left and Right arrows, and ended 0.02 rad off its start. The Standard preset orbits the camera with the same arrows that steer the fight. n=1 per client. needs-fix, owner kuluu-next-f6s0.29.21.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-2660-w50-20261219.json; reference pin 4cb22de baseline, game 30261102_0, Keyboard Size Full (option 0x42 = 0), runs e2a_numpad and e2a_numpad2; Kuluu build/implement-2660-w50/kuluu-post2 sha256 806c666f, Standard preset, run e2_post2_numpad_c; shared trial server, Hume M, West Ronfaure bank, MacBookPro, implement-2660-w50 2026-12-19",
+   "reason": "Reference Full layout reels on Numpad4/6 (7 of 8 arrows correct) with the camera eye identical in 288 and 178 samples; the arrows score nothing and orbit the camera. Kuluu Standard now reels on Numpad4/6: holding them in the fight left chase_yaw and chase_pitch within 3e-6 rad over 147 samples, and the arrows still orbit the camera (0.056 rad), as in the reference. Pre-fix Kuluu arrows reeled and orbited the camera 0.084 rad.",
+   "identity": "november"
   },
   {
    "family": "craft",

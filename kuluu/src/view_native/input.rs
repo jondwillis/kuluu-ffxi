@@ -1657,9 +1657,23 @@ pub fn dispatch_movement_system(
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
     let camera_keys = !in_picker && lock_on.target_id.is_none();
+    // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
+    // the character. The reference Full layout reels on Numpad4/6 with a still eye
+    // (docs/fishing-paired-observations-implement-2660-w50-20261219.json). Other keys keep working.
+    let reel_only: &[Action] = if state
+        .snapshot
+        .self_fishing
+        .is_some_and(|fishing| fishing.phase == 1)
+    {
+        &[Action::FishingReelLeft, Action::FishingReelRight]
+    } else {
+        &[]
+    };
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
-    let pitch_up = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchUp, keys);
-    let pitch_down = camera_keys && bindings.pressed_with_ctrl_alt(Action::CameraPitchDown, keys);
+    let pitch_up = camera_keys
+        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
+    let pitch_down = camera_keys
+        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchDown, keys, reel_only);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     // The right stick shares the camera keys' axis choices: stick right acts as the right key and
     // stick up as the up key, so each Mouse/Cam. axis reverses both together.
@@ -1672,8 +1686,8 @@ pub fn dispatch_movement_system(
     };
     let pad_cam_signed = pad_cam * signs;
     if first_person_aim {
-        let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
-        let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let left = camera_keys && bindings.pressed_except(Action::CameraYawLeft, keys, reel_only);
+        let right = camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
             (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam_signed.x,
             (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y,
@@ -1699,8 +1713,10 @@ pub fn dispatch_movement_system(
             camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
                 * time.delta_secs();
         // The eye orbits toward +yaw, which turns the view left: a normal left key turns it right.
-        let yaw_left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
-        let yaw_right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let yaw_left =
+            camera_keys && bindings.pressed_except(Action::CameraYawLeft, keys, reel_only);
+        let yaw_right =
+            camera_keys && bindings.pressed_except(Action::CameraYawRight, keys, reel_only);
         let key_yaw = (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * signs.x;
         let yaw_d = (key_yaw + pad_cam_signed.x) * yaw_step;
         if yaw_d != 0.0 {
@@ -1835,8 +1851,9 @@ pub fn dispatch_movement_system(
                 pad_move.y,
             );
             let steer = pick_mag(
-                (i32::from(bindings.pressed(Action::TurnRight, keys))
-                    - i32::from(bindings.pressed(Action::TurnLeft, keys))) as f32,
+                (i32::from(bindings.pressed_except(Action::TurnRight, keys, reel_only))
+                    - i32::from(bindings.pressed_except(Action::TurnLeft, keys, reel_only)))
+                    as f32,
                 pad_move.x,
             );
             let pos = state.snapshot.self_pos;
@@ -1908,17 +1925,17 @@ pub fn dispatch_movement_system(
         autorun.strafe_held_since = None;
     }
 
-    let turn_left = bindings.pressed(Action::TurnLeft, keys);
-    let turn_right = bindings.pressed(Action::TurnRight, keys);
+    let turn_left = bindings.pressed_except(Action::TurnLeft, keys, reel_only);
+    let turn_right = bindings.pressed_except(Action::TurnRight, keys, reel_only);
     let pad_steer_x = pad_move.x;
 
     let mut resolved = resolve_move_inputs(
-        bindings.pressed(Action::MoveForward, keys),
-        bindings.pressed(Action::MoveBackward, keys),
+        bindings.pressed_except(Action::MoveForward, keys, reel_only),
+        bindings.pressed_except(Action::MoveBackward, keys, reel_only),
         turn_left,
         turn_right,
-        bindings.pressed(Action::StrafeLeft, keys),
-        bindings.pressed(Action::StrafeRight, keys),
+        bindings.pressed_except(Action::StrafeLeft, keys, reel_only),
+        bindings.pressed_except(Action::StrafeRight, keys, reel_only),
         rotate_left,
         rotate_right,
         autorun.phantom_forward,
@@ -6171,6 +6188,103 @@ mod tests {
             let before = aim(&drive);
             hold(&mut drive, key);
             assert_ne!(aim(&drive), before, "{key:?} turns a free camera");
+        }
+    }
+
+    /// Under every preset, a reel-bound key turns neither the camera nor the character during
+    /// the fight, and a camera key outside the reel binds still turns the camera
+    /// (docs/fishing-paired-observations-implement-2660-w50-20261219.json).
+    #[test]
+    fn reel_keys_leave_the_camera_alone_during_a_fish_fight() {
+        use kuluu_render::keybinds::Preset;
+
+        let fighting = kuluu_snapshot::SelfFishing {
+            phase: 1,
+            fish_max: 0,
+            fish_hp: 0,
+            arrow: None,
+            size: None,
+        };
+        let aim = |drive: &MoveDrive| {
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+        let hold = |drive: &mut MoveDrive, key: KeyCode| {
+            drive.press(key);
+            let first = drive.tick().0;
+            let second = drive.tick().0;
+            drive.release(key);
+            let third = drive.tick().0;
+            (first, second, third)
+        };
+
+        for preset in [Preset::Compact1, Preset::Compact2, Preset::Standard] {
+            let bindings = preset.bindings();
+            let mut drive = MoveDrive::new();
+            drive.app.world_mut().insert_resource(bindings.clone());
+
+            let reel_left = bindings.get(Action::FishingReelLeft).expect("reel left");
+            let reel_right = bindings.get(Action::FishingReelRight).expect("reel right");
+            if bindings.matches_keycode(Action::CameraYawLeft, reel_left.key)
+                || bindings.matches_keycode(Action::CameraYawRight, reel_left.key)
+            {
+                let free = aim(&drive);
+                hold(&mut drive, reel_left.key);
+                assert_ne!(
+                    aim(&drive),
+                    free,
+                    "{preset:?} {reel_left:?} turns the free camera"
+                );
+            }
+
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_fishing = Some(fighting);
+            let before = aim(&drive);
+            let before_heading = drive
+                .app
+                .world()
+                .resource::<SceneState>()
+                .snapshot
+                .self_pos
+                .heading;
+            for key in [reel_left.key, reel_right.key] {
+                let headings = hold(&mut drive, key);
+                assert_eq!(
+                    aim(&drive),
+                    before,
+                    "{preset:?} reel key {key:?} moved the camera during the fight"
+                );
+                assert_eq!(
+                    headings,
+                    (before_heading, before_heading, before_heading),
+                    "{preset:?} reel key {key:?} turned the character during the fight"
+                );
+            }
+
+            let camera_key = [
+                Action::CameraYawLeft,
+                Action::CameraYawRight,
+                Action::CameraPitchUp,
+                Action::CameraPitchDown,
+            ]
+            .into_iter()
+            .find_map(|action| {
+                let key = bindings.get(action)?.key;
+                (!bindings.matches_keycode(Action::FishingReelLeft, key)
+                    && !bindings.matches_keycode(Action::FishingReelRight, key))
+                .then_some(key)
+            })
+            .expect("a camera key outside the reel binds");
+            hold(&mut drive, camera_key);
+            assert_ne!(
+                aim(&drive),
+                before,
+                "{preset:?} camera key {camera_key:?} stayed still during the fight"
+            );
         }
     }
 

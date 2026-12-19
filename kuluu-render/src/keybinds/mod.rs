@@ -286,8 +286,18 @@ impl Bindings {
     }
 
     pub fn pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
+        self.pressed_except(action, keys, &[])
+    }
+
+    /// `pressed`, ignoring a key the bindings give to any of `blocked`.
+    pub fn pressed_except(
+        &self,
+        action: Action,
+        keys: &ButtonInput<KeyCode>,
+        blocked: &[Action],
+    ) -> bool {
         self.action_binds(action)
-            .any(|b| keys.pressed(b.key) && b.mods.matches(keys))
+            .any(|b| self.allows(b, blocked) && bind_held(b, keys))
     }
 
     /// `pressed` for a bind with no Ctrl or Alt of its own, accepting either held.
@@ -295,14 +305,28 @@ impl Bindings {
     /// The reference raises and lowers the camera horizon from Ctrl+Up, Ctrl+Down and
     /// Alt+Up as it does from the bare arrows (paired survey 131d-w293, fixed-keys-camera).
     pub fn pressed_with_ctrl_alt(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
+        self.pressed_with_ctrl_alt_except(action, keys, &[])
+    }
+
+    /// [`Self::pressed_with_ctrl_alt`], ignoring a key the bindings give to any of `blocked`.
+    pub fn pressed_with_ctrl_alt_except(
+        &self,
+        action: Action,
+        keys: &ButtonInput<KeyCode>,
+        blocked: &[Action],
+    ) -> bool {
         match self.map.get(&action) {
             Some(b) if !b.mods.ctrl && !b.mods.alt => {
-                let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
-                let super_ = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
-                keys.pressed(b.key) && b.mods.shift == shift && b.mods.super_ == super_
+                self.allows(b, blocked) && bind_held_with_ctrl_alt(b, keys)
             }
-            _ => self.pressed(action, keys),
+            _ => self.pressed_except(action, keys, blocked),
         }
+    }
+
+    fn allows(&self, bind: &KeyBind, blocked: &[Action]) -> bool {
+        !blocked
+            .iter()
+            .any(|action| self.matches_keycode(*action, bind.key))
     }
 
     pub fn just_pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
@@ -372,6 +396,19 @@ impl Bindings {
             _ => self.key_label(action),
         }
     }
+}
+
+fn bind_held(b: &KeyBind, keys: &ButtonInput<KeyCode>) -> bool {
+    keys.pressed(b.key) && b.mods.matches(keys)
+}
+
+fn bind_held_with_ctrl_alt(b: &KeyBind, keys: &ButtonInput<KeyCode>) -> bool {
+    if b.mods.ctrl || b.mods.alt {
+        return bind_held(b, keys);
+    }
+    let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
+    let super_ = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
+    keys.pressed(b.key) && b.mods.shift == shift && b.mods.super_ == super_
 }
 
 /// Inverse of [`nav_keycode_for`] over the same fixed table: the `Key` a
