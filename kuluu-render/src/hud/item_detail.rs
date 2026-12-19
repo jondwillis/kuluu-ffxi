@@ -61,7 +61,7 @@ pub(crate) fn lookup_static(
         item_type: s.item_type,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
         recast_base: (s.recast_base != 0).then_some(s.recast_base),
-        equip_delay: s.preparation_scalar.map(u32::from),
+        equip_delay: s.use_delay.map(u32::from),
         furnishing: s.furnishing,
     })
 }
