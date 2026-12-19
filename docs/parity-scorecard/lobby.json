@@ -1130,6 +1130,28 @@
    "identity": "november",
    "reason": "Reference draws the ghost in front of the legs; Kuluu draws it behind.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in panel gamepad navigation on Steam Deck Game Mode (host-only; no reference counterpart)",
+   "status": "different",
+   "bead": "kuluu-next-kva4.11",
+   "evidence": "User report 2026-12-09 (Steam Deck, Game Mode): username and password fields cannot take gamepad focus; d-pad walks saved-account chips and can land on the X delete button. Recorded on kuluu-next-kva4 notes.",
+   "identity": "kuluu-only",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "reason": "Host-only launcher feature with no game-client counterpart. Kuluu acceptance is a Deck check: pad-only login from Game Mode (kuluu-next-kva4.11)."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in text entry through the Steam on-screen keyboard on Steam Deck Game Mode (host-only; no reference counterpart)",
+   "status": "different",
+   "bead": "kuluu-next-kva4.12",
+   "evidence": "launcher_ui/steam_keyboard.rs requests steam://open/keyboard; unverified on a Deck (2026-12-09 session). Recorded on kuluu-next-kva4.12.",
+   "identity": "kuluu-only",
+   "reason_class": "intentional",
+   "intent": "port-addition",
+   "reason": "Host-only launcher feature. Kuluu acceptance is a Deck check that OSK text reaches the field (kuluu-next-kva4.12)."
   }
  ]
 }
