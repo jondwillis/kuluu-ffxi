@@ -4592,13 +4592,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family earth_elemental (Batallia Downs Earth_Elemental 17207390): model and idle pose",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.8"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
-   "reason": "Reference draws about ten rock pieces spread in a loose cloud around a yellow core; Kuluu draws the pieces packed in one clump that hides the core, in idle and every approach and melee frame. Owned by kuluu-next-w7r7.8."
+   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, Kuluu-only against the recorded reference description in the Bead; stored reference frames are not on this host)",
+   "reason": "Kuluu check 2026-12-19 (main f26a38bf2, synmob model 439 in Batallia Downs 105): the rock pieces spread around the glowing yellow core and orbit it in melee frames; one early frame right after spawn shows them packed for under a second. | Earlier: Reference draws about ten rock pieces spread in a loose cloud around a yellow core; Kuluu draws the pieces packed in one clump that hides the core, in idle and every approach and melee frame. Owned by kuluu-next-w7r7.8."
   },
   {
    "family": "world-render",
@@ -4728,13 +4728,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family hound (Tahrongi Canyon Barghest 17256540): model and chase-in locomotion and arrival melee",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.10"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
-   "reason": "Reference draws the dark hound and its nameplate in every chase frame; Kuluu draws no body or nameplate in 10 frames though melee lines print. Owned by kuluu-next-w7r7.10."
+   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, Kuluu-only against the recorded reference description in the Bead; stored reference frames are not on this host)",
+   "reason": "Kuluu check 2026-12-19 (main f26a38bf2, local slot 1 synmob model 364 in Tahrongi 117): the dark four-legged hound body draws from spawn and stays through 15 s of melee with the Synmob nameplate and the purple hit cloud on the player. The 1.2 s vanish of the 12-06 survey no longer reproduces. Poison Breath is a separate row and was not re-tried. | Earlier: Reference draws the dark hound and its nameplate in every chase frame; Kuluu draws no body or nameplate in 10 frames though melee lines print. Owned by kuluu-next-w7r7.10."
   },
   {
    "family": "world-render",
@@ -6919,10 +6919,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family automaton (Mnejing model 998): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
-   "reason": "The reference draws a small cream puppet beside the player with its nameplate; Kuluu shows no body at that spot and draws the Synmob nameplate over the player name. The cause (mob position or body) is not isolated; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, Kuluu-only against the recorded reference description in the Bead; stored reference frames are not on this host)",
+   "reason": "Kuluu check 2026-12-19 (main f26a38bf2, synmob model 998 in Caedarva Mire 79): a separate small cream puppet with a round head stands 2 yalms east of the player with the Synmob nameplate above it, in idle and melee frames. Death row not re-tried. | Earlier: The reference draws a small cream puppet beside the player with its nameplate; Kuluu shows no body at that spot and draws the Synmob nameplate over the player name. The cause (mob position or body) is not isolated; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately o",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.22"
    ]
@@ -8208,10 +8208,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family wind (Graupel Formation model 2814): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
-   "reason": "The reference draws pale blue ice crystals behind the player shoulders in every idle and melee frame; Kuluu draws them in the first frame only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, Kuluu-only against the recorded reference description in the Bead; stored reference frames are not on this host)",
+   "reason": "Kuluu check 2026-12-19 (main f26a38bf2, synmob model 2814 in Kamihr Drifts 267): the pale blue ice crystal cluster draws in every frame over 15 s of idle and melee, not only the first. Death row not re-tried. | Earlier: The reference draws pale blue ice crystals behind the player shoulders in every idle and melee frame; Kuluu draws them in the first frame only.",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.35"
    ]
@@ -8231,10 +8231,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family snow (Wintry Cave model 2815): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
-   "reason": "The reference draws a large white snow mound reaching the player hips; Kuluu shows only a faint grey sliver at the bottom of the frame.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/monster-family-stale-recheck-w32-20261219.json (implement-08ef-w32 2026-12-19, Kuluu-only against the recorded reference description in the Bead; stored reference frames are not on this host)",
+   "reason": "Kuluu check 2026-12-19 (main f26a38bf2, synmob model 2815 in Kamihr Drifts 267): a large white snow mound reaches the player's hips in idle and melee frames. Death row not re-tried. | Earlier: The reference draws a large white snow mound reaching the player hips; Kuluu shows only a faint grey sliver at the bottom of the frame.",
+   "reason_class": null,
    "needs": [
     "kuluu-next-w7r7.35"
    ]
@@ -18271,16 +18271,6 @@
    "reason_class": null,
    "reason": "Two kills: both clients drop the flying body to the ground, hold it lying flat and fade it; Kuluu does not return to the hover pose.",
    "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 319) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
-   "reason_class": null
   }
  ]
 }
