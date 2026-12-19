@@ -1,0 +1,47 @@
+{
+ "beads": ["kuluu-next-fk50.109", "kuluu-next-fk50.131"],
+ "date": "2026-12-19",
+ "actor": "implement-08ef-w13",
+ "host": "Mac mini",
+ "label": "local slot 1 synthetic provider, zones 61 and 102 (not LSB-produced behaviour); Surveythrr and Surveythrn on a fresh local database",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, --timing, FFXI_MOTIONLOG closed-loop camera",
+  "kuluu_after": "worktree implement-08ef-w13 target/debug/kuluu (main plus implement-08ef-w12 plus the sky-sheet change), menu profile baseline, 1280x720, --timing",
+  "kuluu_before": "worktree implement-08ef-w12 target/debug/kuluu (8c0f26259)"
+ },
+ "method": "pair_drive.py capture (skew under 0.66 s). Weather 1 set with !setweather after each zone-in. Server clock stepped with !addtime, then both clients relaunched. Reference focal 723.75 px (386), one capture 678.75 (362); Kuluu view_focal 380. Reference pitch closed loop through the motion log. Kuluu pitch by key-drive. Box means are RGB on the 8-bit frame; ratio is Rec.709 luma Kuluu over reference.",
+ "dat_finding": "Mount Zhayolm (zone 61, DAT 161) weat/suny has no cld1/cld2. Its sky sheets are the subdirectory set1: bkc2 (link sky2, initial colour (4,6,8), alpha 0.50, no colour track), wlt1 (k01 tracks, alpha 0.20), bkc1 (k00 tracks, alpha 0.39) and ring (link sky3, k02 tracks, alpha 0.27). Each is follow-camera, auto-run, life 0, Blend. Kuluu drew none of them before this change; the after build logs 'zone clouds built file_id=161 count=4' (before: count=0).",
+ "zhayolm": {
+  "pos": "682 -24 363, zone 61",
+  "sky_box": "y 0-0.15; dawn x 0.15-0.85, dusk and night full width",
+  "dawn_rot0_pitch0.238": {
+   "04:58 after": {"ref": [63, 65, 51], "kuluu": [71, 73, 57], "sky_ratio": 1.114},
+   "05:05 after": {"sky_ratio": 1.098},
+   "05:01-05:15 before (w12 record)": {"sky_ratio": 1.25, "rgb_ratio": [1.26, 1.26, 1.20]},
+   "05:43 after": {"ref": [72, 75, 61], "kuluu": [77, 81, 66], "sky_ratio": 1.07},
+   "06:10 before": {"ref": [79, 84, 67], "kuluu": [85, 93, 77], "sky_ratio": 1.09},
+   "06:30 after": {"ref": [79, 84, 67], "kuluu": [84, 89, 69], "sky_ratio": 1.083}
+  },
+  "dusk_rot128_pitch0.31": {
+   "17:41 after": {"ref": [51, 44, 35], "kuluu": [51, 47, 45], "sky_ratio": 1.076},
+   "17:20-17:53 before (w12 record)": {"sky_ratio": [1.164, 1.088], "rgb_ratio_first": [1.11, 1.16, 1.45]},
+   "17:59 after": {"ref": [51, 40, 34], "kuluu": [44, 42, 43], "sky_ratio": 1.041}
+  },
+  "night_rot128_pitch0.31": {
+   "00:50 after": {"ref": [24, 31, 38], "kuluu": [28, 36, 43], "sky_ratio": 1.134}
+  },
+  "result": "The set1 sheets lower the dawn excess from 1.25 to 1.10-1.11 and the dusk blue excess from 1.45 to 1.27. Remaining: Kuluu is about 4 levels brighter at night and dawn, and at 17:59 it is neutral grey where the reference is red-brown (red 0.86, blue 1.26).",
+  "smoke_plume": "Kuluu draws a dark curved plume over the ridge (rot 0) and a grey smoke column (rot 128) that the reference does not draw, in both builds; frames zh05b, zh1740."
+ },
+ "la_theine": {
+  "pos": "480 69 235, zone 102, look-rot 128, pitch 0.31 (open sky between flower stalks)",
+  "sky_box": "x 0.3-0.5, y 0-0.15",
+  "18:25": {"ref": [83, 67, 73], "kuluu": [86, 69, 74], "sky_ratio": 1.01},
+  "00:30": {"ref": [28, 28, 38], "kuluu": [30, 30, 40], "sky_ratio": 1.058},
+  "05:19": {"sky_ratio": 1.06},
+  "05:44": {"ref": [76, 72, 72], "kuluu": [78, 74, 71], "sky_ratio": 1.017},
+  "result": "Within the 0.9 tolerance at every hour, hue included. The w12 ratios (1.2-1.7) came from the rot-0 top-left corner, which shows rock and cloud edge, not open sky. La Theine has cld1/cld2 only, which Kuluu drew before; this change does not alter it."
+ },
+ "not_done": ["Selbina horizon band: not measured in this run"],
+ "frames": "build/implement-08ef-w13/frames/ (git-ignored): zh05b zh05before zh06after zh1740 zh18 zh00 zh0500a zh0500b zh0505 lt18 lt00 lt0519 lt0543, each _ref and _kuluu"
+}

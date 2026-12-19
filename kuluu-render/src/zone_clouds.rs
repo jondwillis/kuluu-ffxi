@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::generator::{CloudGeneratorDef, Generator};
 use ffxi_dat::mmb::{self, parse_models};
-use ffxi_dat::particle_gen::{KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{AttachType, KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
 use ffxi_dat::texture::decode_texture;
 use ffxi_dat::weather::{weather_type_id_or_default, WeatSet, WeatherTypeId};
 use ffxi_dat::{ChunkKind, DatRoot};
@@ -25,9 +25,9 @@ use crate::zone_texture::{
 };
 
 // research/xim EnvironmentManager.kt updateWeatherEffects reads weat/<type>/.
-// Only the cld1/cld2 camera-follow canopies are drawn here; the sun (sun1, attach=0xE)
-// is the single additive SunDisc in sun_moon.rs, so it shines through these clouds
-// rather than being a second, opaque blend mesh fighting it.
+// The persistent camera-follow sky sheets are drawn here (see `is_sky_sheet`); the sun
+// (sun1, attach=0xE) is the single additive SunDisc in sun_moon.rs, so it shines through
+// these clouds rather than being a second, opaque blend mesh fighting it.
 
 // The authored 0x0F canopy scale (research/xim ParticleGeneratorParser.kt) varies per
 // zone/weather and often leaves the canopy rim nearer than the terrain, so the blended
@@ -43,12 +43,11 @@ use crate::zone_texture::{
 const CLOUD_RIM_MARGIN: f32 = 100.0;
 pub const CLOUD_MIN_RIM: f32 = crate::skybox::SKYBOX_RADIUS - CLOUD_RIM_MARGIN;
 
-// The weat/<type>/ camera-follow canopy generators this module renders as the
-// primary cloud canopy. dat_mzb's generator-water path rejects ALL camera-follow
-// sky generators structurally (follow_camera config bit), so this list is only
-// this module's own include filter, not a shared exclusion contract. Per-weather
-// cloud variants beyond cld1/cld2 (e.g. ~4cl) are drawn by no module at all
-// (kuluu-zi3t) but are correctly kept out of world geometry by the follow_camera gate.
+// The weat/<type>/ camera-follow canopy generators this module always renders.
+// dat_mzb's generator-water path rejects ALL camera-follow sky generators
+// structurally (follow_camera config bit), so this list is not a shared exclusion
+// contract. Other persistent camera-follow sheets (`~4cl`, Mount Zhayolm's `set1`)
+// are drawn here too when their flags pass `is_sky_sheet`.
 pub(crate) const CLOUD_CANOPY_GENERATOR_NAMES: [[u8; 4]; 2] = [*b"cld1", *b"cld2"];
 
 #[derive(Component)]
@@ -57,21 +56,39 @@ pub struct CloudMesh;
 // research/xim ParticleUpdaters.kt ClockValueUpdater: the cloud/sun mesh RGB
 // (kcr1/kcg1/kcb1, ksr1/ksg1/ksb1) and alpha multiplier are 0x19 keyframe curves
 // sampled at the Vana full-day fraction. White / unit-alpha defaults are no-ops.
-#[derive(Clone, Default)]
+// A channel without a track keeps the generator's initial colour. Mount Zhayolm's `bkc2`
+// sheet has no track and an initial colour of (4, 6, 8); the reference sky under it is dark.
+#[derive(Clone)]
 struct CloudColorTracks {
     r: Option<KeyFrameTrack>,
     g: Option<KeyFrameTrack>,
     b: Option<KeyFrameTrack>,
     alpha: Option<KeyFrameTrack>,
+    init_rgb: Vec3,
+}
+
+impl Default for CloudColorTracks {
+    fn default() -> Self {
+        Self {
+            r: None,
+            g: None,
+            b: None,
+            alpha: None,
+            init_rgb: Vec3::ONE,
+        }
+    }
 }
 
 impl CloudColorTracks {
     fn sample(&self, day_fraction: f32) -> Vec4 {
+        let channel = |track: &Option<KeyFrameTrack>, init: f32| {
+            track.as_ref().map_or(init, |t| t.sample(day_fraction))
+        };
         Vec4::new(
-            self.r.as_ref().map_or(1.0, |t| t.sample(day_fraction)),
-            self.g.as_ref().map_or(1.0, |t| t.sample(day_fraction)),
-            self.b.as_ref().map_or(1.0, |t| t.sample(day_fraction)),
-            self.alpha.as_ref().map_or(1.0, |t| t.sample(day_fraction)),
+            channel(&self.r, self.init_rgb.x),
+            channel(&self.g, self.init_rgb.y),
+            channel(&self.b, self.init_rgb.z),
+            channel(&self.alpha, 1.0),
         )
     }
 }
@@ -161,12 +178,49 @@ fn resolve_keyframe(dir: &ChunkNode, id: Option<[u8; 4]>) -> Option<KeyFrameTrac
         .map(|c| KeyFrameTrack::parse(c.chunk.data))
 }
 
-fn resolve_color_tracks(dir: &ChunkNode, def: &CloudGeneratorDef) -> CloudColorTracks {
+fn resolve_color_tracks(
+    dir: &ChunkNode,
+    def: &CloudGeneratorDef,
+    init_color: [f32; 4],
+) -> CloudColorTracks {
     CloudColorTracks {
         r: resolve_keyframe(dir, def.color_r_track),
         g: resolve_keyframe(dir, def.color_g_track),
         b: resolve_keyframe(dir, def.color_b_track),
         alpha: resolve_keyframe(dir, def.alpha_mult_track),
+        init_rgb: Vec3::new(init_color[0], init_color[1], init_color[2]),
+    }
+}
+
+/// Whether a `weat/<type>` generator is a persistent sky sheet drawn on the camera.
+///
+/// The named canopies always qualify. Other sheets qualify when they follow the
+/// camera, run automatically, never expire and are not sun or moon billboards.
+/// Mount Zhayolm's `weat/suny/set1` (`bkc1`, `bkc2`, `wlt1`, `ring`) is such a set:
+/// the reference sky there shows their texture and their dark, warm tint.
+fn is_sky_sheet(name: [u8; 4], stages: &ParticleGeneratorDef) -> bool {
+    CLOUD_CANOPY_GENERATOR_NAMES.contains(&name)
+        || (stages.follow_camera
+            && stages.auto_run
+            && stages.max_life_frames == 0.0
+            && !matches!(stages.attach_type, AttachType::Sun | AttachType::Moon))
+}
+
+/// Every generator under `dir` with the directory that holds it, in DAT order.
+///
+/// Subdirectories that another module draws (lens flare, stars, moon) are skipped.
+fn sheet_generators<'a>(
+    dir: &'a ChunkNode<'a>,
+    out: &mut Vec<(&'a ChunkNode<'a>, &'a ChunkNode<'a>)>,
+) {
+    for child in &dir.children {
+        if child.chunk.kind == ChunkKind::Rmp as u8 || !child.children.is_empty() {
+            if !crate::weather_particles::owned_elsewhere(child.chunk.name) {
+                sheet_generators(child, out);
+            }
+        } else if child.chunk.kind == ChunkKind::Generator as u8 {
+            out.push((child, dir));
+        }
     }
 }
 
@@ -241,21 +295,17 @@ fn build_cloud_layers(
             .clone()
     };
 
+    let mut generators = Vec::new();
+    sheet_generators(weat_type, &mut generators);
     let mut out = Vec::new();
-    for c in &weat_type.children {
-        if c.chunk.kind != ChunkKind::Generator as u8 {
+    for (c, parent) in generators {
+        let Ok(Some(stages)) = ParticleGeneratorDef::parse(c.chunk.data) else {
             continue;
-        }
-        // Only the cld1/cld2 camera canopies render here (attach 0x0 or 0x5, both
-        // camera-relative). The sun (sun1, attach=0xE) is the additive SunDisc in
-        // sun_moon.rs; moon/star/lens-flare live in their own subdirs.
-        if !CLOUD_CANOPY_GENERATOR_NAMES.contains(&c.chunk.name) {
+        };
+        if !is_sky_sheet(c.chunk.name, &stages) {
             continue;
         }
         let Ok(Some(def)) = Generator::parse_cloud_generator(c.chunk.name, c.chunk.data) else {
-            continue;
-        };
-        let Ok(Some(stages)) = ParticleGeneratorDef::parse(c.chunk.data) else {
             continue;
         };
 
@@ -291,7 +341,7 @@ fn build_cloud_layers(
             scale,
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
-            tracks: resolve_color_tracks(weat_type, &def),
+            tracks: resolve_color_tracks(parent, &def, stages.init_color),
         });
     }
     out
@@ -950,6 +1000,54 @@ mod tests {
         };
         assert_eq!(set(*b"fine"), Some(true));
         assert_eq!(set(*b"clod"), Some(false));
+    }
+
+    fn real_dat_sky_sheets(zone: u16, want: WeatherTypeId) -> Option<Vec<(String, Vec4)>> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let bytes = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None)
+            .and_then(|id| read_zone_dat(&root, id))?;
+        let tree = walk_tree(&bytes);
+        let set = find_weat_type(&tree, want)?;
+        let mut generators = Vec::new();
+        sheet_generators(set, &mut generators);
+        Some(
+            generators
+                .into_iter()
+                .filter_map(|(c, parent)| {
+                    let stages = ParticleGeneratorDef::parse(c.chunk.data).ok()??;
+                    if !is_sky_sheet(c.chunk.name, &stages) {
+                        return None;
+                    }
+                    let def =
+                        Generator::parse_cloud_generator(c.chunk.name, c.chunk.data).ok()??;
+                    let tracks = resolve_color_tracks(parent, &def, stages.init_color);
+                    Some((id_str(c.chunk.name), tracks.sample(0.5)))
+                })
+                .collect(),
+        )
+    }
+
+    // Mount Zhayolm's fine-weather sky is the `set1` sheets nested one level down; La Theine's
+    // is its two named canopies. `bkc2` has no colour track and keeps its initial (4, 6, 8).
+    #[test]
+    fn real_dat_nested_sky_sheets_draw_with_their_own_tracks() {
+        let Some(zhayolm) = real_dat_sky_sheets(61, *b"suny") else {
+            return;
+        };
+        let names: Vec<&str> = zhayolm.iter().map(|(n, _)| n.as_str()).collect();
+        assert_eq!(names, ["bkc2", "wlt1", "bkc1", "ring"]);
+        let bkc2 = zhayolm[0].1;
+        let stored = Vec3::new(4.0, 6.0, 8.0) / 255.0;
+        assert!(bkc2.truncate().distance(stored) < 1e-6, "bkc2 tint {bkc2}");
+        assert!(
+            (zhayolm[2].1.x - 0.074).abs() < 0.002,
+            "bkc1 noon red {}",
+            zhayolm[2].1
+        );
+
+        let la_theine = real_dat_sky_sheets(102, *b"suny").expect("La Theine DAT");
+        let names: Vec<&str> = la_theine.iter().map(|(n, _)| n.as_str()).collect();
+        assert_eq!(names, ["cld1", "cld2"]);
     }
 
     // Selbina's fine canopy mesh names `fine_a01`. The reference binds the 256x128 DXT3 copy
