@@ -2,94 +2,20 @@ use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use bevy::text::Font;
 
-/// Selects owned or client-install artwork for HUD roles with both providers.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum HudCursorArt {
-    #[default]
-    Owned,
-    ClientDat,
-}
-
-/// Selects the source of interface lettering: owned scalable type or client-install glyph art.
-///
-/// A world without this resource keeps installed glyph art, so presenters assembled without
-/// a provider behave as before.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum HudLettering {
-    #[default]
-    Owned,
-    ClientDat,
-}
-
-/// Run condition for systems that read client glyph bitmaps for interface lettering.
-pub fn client_dat_lettering(lettering: Option<Res<HudLettering>>) -> bool {
-    lettering.is_none_or(|lettering| *lettering == HudLettering::ClientDat)
-}
-
-/// Typographic roles the owned provider publishes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum FontRole {
-    Body,
-    Title,
-    Number,
-}
-
-/// Bundled open-licence faces by role. Licences are recorded in `assets/fonts/SOURCES.md`.
-#[derive(Resource, Default, Clone, Debug)]
-pub struct HudFonts {
-    body: Handle<Font>,
-    title: Handle<Font>,
-    number: Handle<Font>,
-}
-
-impl HudFonts {
-    pub fn handle(&self, role: FontRole) -> &Handle<Font> {
-        match role {
-            FontRole::Body => &self.body,
-            FontRole::Title => &self.title,
-            FontRole::Number => &self.number,
-        }
-    }
-}
-
-/// Owned face for a role, or `None` when the world keeps the installed lettering path.
-pub fn owned_font(
-    role: FontRole,
-    lettering: Option<&HudLettering>,
-    fonts: Option<&HudFonts>,
-) -> Option<Handle<Font>> {
-    if lettering != Some(&HudLettering::Owned) {
-        return None;
-    }
-    let handle = fonts?.handle(role);
-    (*handle != Handle::default()).then(|| handle.clone())
-}
-
-/// Builds a `TextFont` for a role: the owned face under `HudLettering::Owned`, the default face otherwise.
-pub fn hud_text_font(
-    role: FontRole,
-    size: f32,
-    lettering: Option<&HudLettering>,
-    fonts: Option<&HudFonts>,
-) -> TextFont {
-    let mut font = TextFont::from_font_size(size);
-    if let Some(handle) = owned_font(role, lettering, fonts) {
-        font.font = bevy::text::FontSource::Handle(handle);
-    }
-    font
-}
+pub use crate::ui_font::{
+    client_dat_lettering, hud_text_font, owned_font, FontRole, HudCursorArt, HudFonts, HudLettering,
+};
 
 fn publish_fonts(mut fonts: Option<ResMut<Assets<Font>>>, mut published: ResMut<HudFonts>) {
     let Some(fonts) = fonts.as_mut() else {
         return;
     };
-    if published.body != Handle::default() {
+    if published.is_published() {
         return;
     }
     let body = fonts.add(Font::from_bytes(crate::ui_font::DEJAVU_SANS_MONO.to_vec()));
-    published.number = body.clone();
-    published.body = body;
-    published.title = fonts.add(Font::from_bytes(super::typography::MENU_FONT.to_vec()));
+    let title = fonts.add(Font::from_bytes(super::typography::MENU_FONT.to_vec()));
+    published.publish(body, title);
 }
 
 /// Selects installed artwork for compact item slots and supported exchange controls.
@@ -265,5 +191,41 @@ mod tests {
     #[should_panic(expected = "select only one HUD art provider")]
     fn baseline_rejects_an_installed_comparison_provider() {
         App::new().add_plugins((ClientDatArtPlugin, OwnedVectorArtPlugin));
+    }
+
+    #[test]
+    fn body_text_follows_the_lettering_profile() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<crate::ui_font::UiFont>()
+            .add_plugins(HudArtPlugins)
+            .add_systems(Startup, crate::ui_font::load_ui_font)
+            .add_systems(
+                Update,
+                (
+                    crate::ui_font::apply_ui_font,
+                    crate::ui_font::reapply_ui_font_on_profile_change
+                        .after(crate::ui_font::apply_ui_font),
+                ),
+            );
+        app.update();
+        let owned = bevy::text::FontSource::Handle(
+            app.world()
+                .resource::<HudFonts>()
+                .handle(FontRole::Body)
+                .clone(),
+        );
+        let text = app.world_mut().spawn(TextFont::from_font_size(9.0)).id();
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
+        let ui = bevy::text::FontSource::Handle(
+            app.world().resource::<crate::ui_font::UiFont>().0.clone(),
+        );
+        app.insert_resource(HudLettering::ClientDat);
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, ui);
+        app.insert_resource(HudLettering::Owned);
+        app.update();
+        assert_eq!(app.world().get::<TextFont>(text).unwrap().font, owned);
     }
 }

@@ -1,5 +1,6 @@
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+pub use crate::hud_hide::CompassClockCluster;
 use bevy::ecs::message::MessageCursor;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -413,10 +414,6 @@ struct ItemDetailContinue;
 
 /// Pale yellow of the augment line on the description's second page.
 const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
-
-/// The compass and clock wrapper above the chat log.
-#[derive(Component)]
-pub struct CompassClockCluster;
 
 /// A surface that takes the place of the compass and clock while its node is
 /// displayed. The surface owner adds this mark; only

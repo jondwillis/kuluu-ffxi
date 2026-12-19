@@ -381,7 +381,7 @@ pub fn sync_title_strokes(
 pub const MONO_ADVANCE_EM: f32 = 0.6;
 
 /// Reference status-bar colours at 1:1 UI pixels (docs/hud-reference-baseline.md).
-/// The gauge art that uses them is in [`super::gauge`]. The HP fill stays
+/// The gauge art that uses them is in [`crate::hud::gauge`]. The HP fill stays
 /// one colour at every HP level; the HP value text carries the level.
 pub mod bar {
     use bevy::prelude::Color;

@@ -15,11 +15,11 @@ use bevy::prelude::*;
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{MountedRider, WorldEntity};
-use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS};
-use crate::hud::style::{theme, Length};
-use crate::hud::HudCursorArt;
+use crate::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
 use crate::scene::{NameplateLocator, Target};
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
+use crate::ui_font::HudCursorArt;
+use crate::ui_style::{theme, Length};
 
 const CURSOR_GROUP: &str = "anc     anc_l   ";
 

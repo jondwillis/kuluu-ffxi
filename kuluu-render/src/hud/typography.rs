@@ -19,9 +19,7 @@ pub enum HudFace {
 #[derive(Component)]
 pub struct CatalogueItalic;
 
-/// The proportional bold oblique face of menu list labels.
-pub const MENU_FONT: &[u8] =
-    include_bytes!("../../assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
+pub use crate::ui_font::MENU_FONT;
 
 /// Menu list labels use [`MENU_FONT`]. The reference menus draw proportional
 /// bold oblique labels, and a narrow face keeps the longest command inside

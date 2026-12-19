@@ -832,7 +832,7 @@ pub struct MenuStack {
     /// Item-list row remembered until Equipment closes.
     pub equipment_cursor: usize,
     /// Logical viewport shared by Equipment input, preview, and filtered lists.
-    pub equipment_viewport: crate::hud::list_view::ListViewport,
+    pub equipment_viewport: crate::list_cursor::ListViewport,
     pub equipment_pending_item: Option<EquipmentItemChoice>,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
@@ -960,7 +960,7 @@ impl MenuStack {
         let before = (self.equipment_cursor, self.equipment_viewport.start, cursor);
         let start = self.equipment_viewport.start;
         self.equipment_viewport.start =
-            start.min(crate::hud::list_view::ListViewport::max_start(total));
+            start.min(crate::list_cursor::ListViewport::max_start(total));
         let cursor = cursor
             .saturating_sub(start - self.equipment_viewport.start)
             .min(total.saturating_sub(1));
@@ -978,7 +978,7 @@ impl MenuStack {
             return;
         }
         self.reconcile_equipment_items(total);
-        let cursor = crate::hud::list_view::step_cursor(self.equipment_item_cursor(), total, down);
+        let cursor = crate::list_cursor::step_cursor(self.equipment_item_cursor(), total, down);
         self.equipment_viewport.follow(cursor, total);
         self.set_equipment_item_cursor(cursor);
     }

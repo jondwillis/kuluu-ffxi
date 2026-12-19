@@ -13,10 +13,9 @@ use bevy::prelude::*;
 
 use super::art::ClientDatCellArt;
 use crate::hud::item_ui::theme;
-
-/// Rows one page of a reference item list draws
-/// (docs/items-window-observations.md).
-pub const LIST_ROWS: usize = 10;
+pub use crate::list_cursor::{
+    page_cursor, step_cursor, ListViewport, LIST_ROWS, POINTER_FRAMES, POINTER_FRAME_SECS,
+};
 
 /// The icon plate on a list row.
 pub const ROW_ICON_PX: f32 = 18.0;
@@ -35,59 +34,6 @@ const ROW_BAR_BODY: Color = Color::srgb_u8(90, 55, 100);
 const ROW_BAR_TAIL: Color = Color::srgb_u8(55, 38, 80);
 
 const SCROLLBAR_WIDTH: Val = pt(4.0);
-
-/// First visible row of a list. Retail scrolls one row when the cursor leaves
-/// the page and shifts the page along with the cursor on Left/Right, so the
-/// offset is state, not a function of the cursor.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ListViewport {
-    pub start: usize,
-}
-
-impl ListViewport {
-    pub fn max_start(total: usize) -> usize {
-        total.saturating_sub(LIST_ROWS)
-    }
-
-    /// Pull the page just far enough to keep `cursor` drawn.
-    pub fn follow(&mut self, cursor: usize, total: usize) {
-        if cursor < self.start {
-            self.start = cursor;
-        } else if cursor >= self.start + LIST_ROWS {
-            self.start = cursor + 1 - LIST_ROWS;
-        }
-        self.start = self.start.min(Self::max_start(total));
-    }
-
-    /// Left/Right: the page shifts by a full page in step with the cursor (see
-    /// [`page_cursor`]), clamped at both ends, no wrap.
-    pub fn page(&mut self, forward: bool, total: usize) {
-        self.start = if forward {
-            (self.start + LIST_ROWS).min(Self::max_start(total))
-        } else {
-            self.start.saturating_sub(LIST_ROWS)
-        };
-    }
-}
-
-/// Up/Down in a list: one row, clamped at both ends (reference: Up on the first
-/// row and Down on the last stay put).
-pub fn step_cursor(cursor: usize, total: usize, down: bool) -> usize {
-    if down {
-        (cursor + 1).min(total.saturating_sub(1))
-    } else {
-        cursor.saturating_sub(1)
-    }
-}
-
-/// Left/Right in a list: the cursor jumps a full page, clamped.
-pub fn page_cursor(cursor: usize, total: usize, forward: bool) -> usize {
-    if forward {
-        (cursor + LIST_ROWS).min(total.saturating_sub(1))
-    } else {
-        cursor.saturating_sub(LIST_ROWS)
-    }
-}
 
 /// A list row's plate.
 pub fn row_node() -> Node {
@@ -123,11 +69,6 @@ const SLOT_FOCUS_ICON_GAIN: LinearRgba = LinearRgba::rgb(4.01, 2.21, 1.95);
 /// The side pointer beside the gil field and the list cursor row: six
 /// animation groups.
 pub(crate) const POINTER_SIDE: &str = "anc     anc_s   ";
-pub(crate) const POINTER_FRAMES: usize = 6;
-/// The reference steps the arrow forward one group every ~68 ms: two ticks
-/// of its 30 fps loop.
-pub(crate) const POINTER_FRAME_SECS: f32 = 1.0 / 15.0;
-
 /// Marks a list row's icon slot.
 #[derive(Component)]
 pub struct ListSlot;

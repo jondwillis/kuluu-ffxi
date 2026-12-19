@@ -428,7 +428,7 @@ fn mean_body_at(
     Some(chrome.mean_body(kind, frac).extend(1.0))
 }
 
-pub(crate) fn sync_alpha_body(
+pub fn sync_alpha_body(
     quads: Query<(Entity, &MaterialNode<UiAlphaMaterial>, &UiGlobalTransform)>,
     ancestors: Query<&ChildOf>,
     panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,

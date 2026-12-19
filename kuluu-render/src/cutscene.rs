@@ -541,7 +541,7 @@ impl Plugin for BaselineEventHudPlugin {
 /// Writes only `Visibility`; `yield_compass_and_clock` owns the cluster's `Display`.
 fn hide_compass_and_clock_during_events(
     mode: Option<Res<CutsceneMode>>,
-    mut clusters: Query<&mut Visibility, With<crate::hud::item_screen::CompassClockCluster>>,
+    mut clusters: Query<&mut Visibility, With<crate::hud_hide::CompassClockCluster>>,
 ) {
     let want = if mode.is_some_and(|mode| mode.active) {
         Visibility::Hidden
@@ -2025,10 +2025,7 @@ mod tests {
         app.add_plugins(BaselineEventHudPlugin);
         let cluster = app
             .world_mut()
-            .spawn((
-                crate::hud::item_screen::CompassClockCluster,
-                Visibility::Inherited,
-            ))
+            .spawn((crate::hud_hide::CompassClockCluster, Visibility::Inherited))
             .id();
         step(&mut app, 0.0);
         assert_eq!(
