@@ -1,0 +1,99 @@
+{
+ "bead": "kuluu-next-ray3",
+ "follow_up": "kuluu-next-fk50.139",
+ "date": "2026-12-18",
+ "actor": "implement-2660-w26",
+ "purpose": "Paired re-trial of the Change Jobs effect row at equal restored focal, after kuluu-next-ray3 landed the per-character view-zoom store (59c996295).",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "zone": 230,
+  "resolution": "1280x720 window (ScreenCaptureKit frame 1280x752)",
+  "fps": "30 fps timing run (--timing)"
+ },
+ "kuluu": {
+  "branch": "implement-2660-w26",
+  "base": "61a04c001",
+  "binary_sha256": "878e29fe6b6f91194748c6fe6abb63d338f4fb8525810d3a3847ce040c553648",
+  "profile": "baseline menu, 30 fps timing run",
+  "resolution": "2560x1440 frame (resized to 1280x720 for comparison)"
+ },
+ "fixture": {
+  "server": "shared trial server (xi-trial)",
+  "pair": "Surveyref charid 9 (reference) and Surveynat charid 10 (Kuluu)",
+  "staging": "Both characters set to own Mog House by UPDATE: moghouse=charid, pos_zone=230, pos 0,0,0, pos_rot 192. Restored after the trial from build/implement-2660-w26/before.sql (chars, char_stats, char_equip, char_equip_saved, char_look, char_flags, char_history, char_effects, char_recast) and verified against the before dump.",
+  "focal": "Reference cnf.dat slot 0x49 for charid 9 read live: focal_px 1061.25 (reference_readback.py --moon), focal_units 566. Kuluu camera.view_focal stepped with PageDown to the 242 clamp and 27 PageUp taps to exactly 566.0."
+ },
+ "scenario": "Own Mog House, Mog House menu, Change Jobs, Main Job grid, cursor on White Mage (row 1), Enter pressed on both clients within 1 ms. Both characters changed main job to White Mage (mjob 3).",
+ "method": {
+  "trigger": "t_trig = time.monotonic() just before Enter on both clients; reference keys sent in a thread, Kuluu key on its own single key-drive connection.",
+  "reference_capture": "scripts/capture_windows.py ScreenCaptureKit on the reference window, 30 fps request (achieved 5.9 fps, max gap 413 ms in this run; earlier runs 19-22 fps).",
+  "kuluu_capture": "Single key-drive connection: screenshot requests at 12 fps plus the Enter key line on the same connection; t_mid = (t_mono + t_file_mono) / 2, latency 0.09-0.26 s.",
+  "stills": "pair_drive.py capture --side both at rest and on the aligned menus (build/implement-2660-w26/caps/rest_pair.png, post_jc_pair.png, align7_zoom.png)."
+ },
+ "frame_size_at_equal_focal": {
+  "player_height_px_1280x720": {
+   "reference": 460,
+   "kuluu": 470
+  },
+  "moogle_height_px_1280x720": {
+   "reference": 137,
+   "kuluu": 132
+  },
+  "moogle_centroid_x_px": {
+   "reference": "627-649 (sway)",
+   "kuluu": "638-641"
+  },
+  "verdict": "Frame size and camera framing now match at equal focal 566 (within about 3%). The 18% difference from focal 290 vs 350 is gone."
+ },
+ "timeline_seconds_from_enter": {
+  "reference": {
+   "first_effect_ring": 1.55,
+   "pillar": 1.96,
+   "bubble_ring": "2.96-3.96",
+   "fade_out_start": "2.0-2.2",
+   "fully_hidden": 3.55,
+   "fade_in_start": 5.26,
+   "fully_visible": 5.46,
+   "total": 4.0
+  },
+  "kuluu": {
+   "dark_smoke_burst": 0.92,
+   "ring": 1.34,
+   "pillar": 1.59,
+   "fade_out_start": "1.7-1.8",
+   "fully_hidden": 3.67,
+   "fade_in_start": 5.09,
+   "fully_visible": 5.17,
+   "total": 4.6
+  },
+  "hidden_interval": {
+   "reference": 1.55,
+   "kuluu": 1.4
+  }
+ },
+ "differences": [
+  "Kuluu plays a black smoke burst around the player at onset and black patches around the torso during the pillar; the reference has none.",
+  "Kuluu pillar and floor glow are a wide saturated white blowout; the reference pillar is narrow translucent vertical streaks with a soft floor glow.",
+  "The reference expands a wide ring of many large translucent bubbles around the player (2.96-3.96 s); Kuluu shows only small localized bubbles and a bright bloom at the head, with no expanding ring.",
+  "Kuluu starts the effect about 0.5 s earlier relative to Enter and runs about 0.6 s longer (4.6 s vs 4.0 s).",
+  "Moogle stays in place on both sides with no scripted motion. Reference idle sway turns the body (mask width 80-108 px); Kuluu faces forward (width about 72 px) and bobs vertically about 25 px over 1 s."
+ ],
+ "matches": [
+  "Frame size and camera seat at equal focal 566.",
+  "Player is hidden during the effect and fades back in; hidden interval within about 0.15 s.",
+  "Ring on the floor and vertical light pillar are present.",
+  "Moogle stays at its position; no scripted Moogle motion.",
+  "Menu and job result: both clients changed main job to White Mage."
+ ],
+ "frames": {
+  "reference": "build/implement-2660-w26/jc5/ref/f000045.jpg (ring), f000046.jpg (pillar), f000051.jpg (bubbles), f000052.jpg (fade), f000057.jpg (hidden), f000060.jpg (fade-in), f000062.jpg (visible)",
+  "kuluu": "build/implement-2660-w26/jc5/kul/f000033.png (ring), f000036.png (pillar), f000052.png (bubbles), f000056.png (fade), f000070.png (hidden), f000081.png (fade-in), f000085.png (visible)",
+  "comparisons": "build/implement-2660-w26/caps/jc5_onset.png, jc5_pillar.png, jc5_bubbles.png, jc5_fade.png, jc5_hidden.png, jc5_fadein.png, jc5_visible.png, jc5_bubble_zoom.png"
+ },
+ "uncertain": [
+  "Reference ScreenCaptureKit achieved 5.9 fps (max gap 413 ms) in this run, so reference event times carry about +/-0.2 s uncertainty.",
+  "Kuluu frame timestamps are request/file midpoints; rendered frame time is between them."
+ ]
+}
