@@ -719,6 +719,7 @@ pub fn capture_current_camera(cam_t: &Transform, proj: &Projection) -> Option<Cu
 #[cfg(not(target_arch = "wasm32"))]
 pub fn advance_cutscene_camera_task(
     time: Res<Time>,
+    routine_clock: Option<Res<crate::scheduler_runtime::RoutineClock>>,
     mode: Res<CutsceneMode>,
     settings: Res<GraphicsSettings>,
     events: Res<EventLog>,
@@ -763,7 +764,8 @@ pub fn advance_cutscene_camera_task(
     // (docs/monarch-linn-cs15-scene-camera-20261215.json). Only the lock freezes a
     // camera that no route moved.
     let live = tasks.live_attach_matrix(&q_attach, &q_children, &q_render);
-    let Some(frame) = tasks.advance(time.delta_secs(), live) else {
+    let dt = crate::scheduler_runtime::routine_delta_secs(&time, routine_clock.as_deref());
+    let Some(frame) = tasks.advance(dt, live) else {
         let held = match tasks.held() {
             Some(held) => Some(held),
             None if mode.camera_locked => q_cam
