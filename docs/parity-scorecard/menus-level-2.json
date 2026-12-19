@@ -173,11 +173,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Macros: book list stays drawn beside Options",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w53c",
-   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Edit Macro > Book01 Enter: reference keeps the Book01..Book20 list drawn right of the Options box (Confirm, Change Name, Copy, Paste, Delete); Kuluu replaces the list with the Options box. Layout Bead kuluu-next-ucg3.21 is open.",
+   "evidence": "docs/config-client-local-paired-observations-20261128.json case macro-books and artifacts/survey-8409-c/ref1/r71-book-options.png (reference pin 4cb22de, game 30261102_0, baseline); Kuluu implement-2660-w55 cdf067a71 build sha256 82bc2d67e8f2 baseline menu profile 15 FPS, shared xi-trial, Shadenative 8, shadow install with only mcr.ttl and mcr_2.ttl, 2026-12-19; frame build/implement-2660-w55/book-options2.png",
+   "reason_class": null,
+   "reason": "Macros > Edit Macro > Book01 Enter: the Options box (Confirm, Change Name, Copy, Paste dim, Delete) sits left of the fully visible Book01..Book20 list, as in the reference r71 frame.",
    "identity": "november"
   },
   {

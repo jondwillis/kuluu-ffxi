@@ -46,12 +46,12 @@
   {
    "family": "macros",
    "scenario": "Macro palette: visible Ctrl labels in Book01 Set1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w53c",
-   "evidence": "docs/macro-palette-paired-observations-20261122.json; artifacts/parity-survey-61fc/g1/notes.md (b1-6), mb1c.png (held bar) and km4c.png (editor)",
+   "evidence": "docs/macro-palette-paired-observations-20261122.json and artifacts/parity-survey-61fc/g1/mb1c.png (reference pin 4cb22de, game 30261102_0, baseline); Kuluu implement-2660-w55 cdf067a71 build sha256 82bc2d67e8f2 baseline menu profile 15 FPS, shared xi-trial, Shadenative 8, shadow install with only mcr.ttl and mcr_2.ttl, 2026-12-19; frames build/implement-2660-w55/palette-ctrl.png and editor-grid.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP; Kuluu shows empty Ctrl slots in this fixture. Execution, editing and other sets were not tested by this pair."
+   "reason_class": null,
+   "reason": "Held Ctrl in Book01 Set1 shows Find, Pos, Help, Link, (blank), NameSW, InviteSW, AnonSW, NoMP, TP with help title 'Find | Macro Set Book01 (#1)'; the editor grid shows the same ten names over the Alt row. The default set now loads at login when mcr.sys and mcr.dat are absent."
   },
   {
    "family": "macros",
