@@ -290,7 +290,7 @@
    "family": "delivery",
    "scenario": "Auction sell list: augmented non-Ex Bronze Cap greyed",
    "status": "different",
-   "bead": "kuluu-next-zdd.116",
+   "bead": "kuluu-next-i0cp",
    "evidence": "Paired 2026-12-03 (survey-5ef9-w46), xi-trial chars 13 (reference) and 14 (Kuluu) on accounts sv3ref1114/sv3nat1114, reference pin 4cb22de baseline port 54546, Kuluu /tmp/w46/kuluu sha 56dab6d0, game 30261102_0; docs/delivery-fixture-paired-observations-survey-5ef9-w46-20261203.json; frames ref-a5, ref-pages, kul-a4 (git-ignored)",
    "identity": "november",
    "reason_class": "needs-fix",
