@@ -379,6 +379,68 @@ class ReferenceProfileTests(unittest.TestCase):
             execed.assert_not_called()
             self.assertFalse([key for key in os.environ if key.startswith('SDL_WINDOW_ACTIVATE') or key == 'SDL_MAC_BACKGROUND_APP'])
 
+    def test_virtual_gamepad_accepts_the_fork_adapter_marker(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            exe.write_bytes(b'prefix XI control virtual gamepad suffix')
+            manifest = self.run_launcher(root, credentials, '--virtual-gamepad')
+            self.assertEqual(os.environ['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'], '1')
+            self.assertEqual(manifest['virtual_gamepad']['marker'], 'XI control virtual gamepad')
+
+    def candidate_fixture(self, root):
+        """A root in the upstream layout: build metadata under recomp/meta."""
+        ref, game, credentials = self.launcher_fixture(root)
+        (ref / 'recomp').mkdir()
+        (ref / 'meta').rename(ref / 'recomp/meta')
+        for mod in ('timers', 'itemrows'):
+            (ref / 'mods' / mod).mkdir(parents=True)
+            (ref / 'mods' / mod / 'mod.json').write_text('{}')
+        return ref, game, credentials
+
+    def test_candidate_root_reads_upstream_metadata_and_adds_classic_settings(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.candidate_fixture(root)
+            manifest = self.run_launcher(root, credentials, '--reference-root', str(ref))
+            self.assertEqual(manifest['settings_profile'], 'candidate-classic')
+            self.assertEqual(os.environ['FFXI_FX_FIX_PS2'], '0')
+            self.assertEqual(os.environ['FFXI_FX_AA'], '0')
+            self.assertEqual(os.environ['FFXI_FX_SCENE_SHADOW_SIZE'], '2048')
+            fx = (Path(manifest['runtime']) / 'fx.txt').read_text()
+            self.assertIn('scene_lamp_shadows=4\n', fx)
+            self.assertIn('fog_volume=0\n', fx)
+            mods = (Path(manifest['runtime']) / 'mods.cfg').read_text()
+            self.assertEqual(mods, '[mods]\nitemrows=off\ntimers=off\n')
+
+    def test_pinned_root_keeps_its_settings_without_the_candidate_keys(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            _, _, credentials = self.launcher_fixture(root)
+            manifest = self.run_launcher(root, credentials)
+            self.assertNotIn('settings_profile', manifest)
+            self.assertNotIn('FFXI_FX_FIX_PS2', os.environ)
+            fx = (Path(manifest['runtime']) / 'fx.txt').read_text()
+            self.assertEqual(fx, ''.join(f'{k}={v}\n' for k, v in REFERENCE['BASELINE_FX'].items()))
+            self.assertFalse((Path(manifest['runtime']) / 'mods.cfg').exists())
+
+    def test_candidate_root_names_the_missing_pol_status_patch(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.candidate_fixture(root)
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--reference-root', str(ref),
+                                       '--pol-status', 'stdio']), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit) as rejected:
+                    REFERENCE['main']()
+            self.assertEqual(rejected.exception.code, 2)
+            self.assertIn('not available on this candidate root', errors.getvalue())
+            execute.assert_not_called()
+
     def test_reference_override_owns_runtime_files(self):
         for explicit in (False, True):
             with self.subTest(explicit=explicit), tempfile.TemporaryDirectory() as temp, \

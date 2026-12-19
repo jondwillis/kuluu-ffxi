@@ -124,6 +124,21 @@ class RunningTree(unittest.TestCase):
         self.assertIn(tree, str(caught.exception))
         self.assertIn("--reference-root", str(caught.exception))
 
+    def test_stamp_game_reads_either_metadata_layout(self):
+        import json
+        import tempfile
+        for layout in ("meta", "recomp/meta"):
+            with self.subTest(layout=layout), tempfile.TemporaryDirectory() as tree:
+                root = Path(tree)
+                self.assertEqual(rb.read_stamp_game(tree), "30261102_0")
+                stamp = root / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+                stamp.parent.mkdir(parents=True)
+                stamp.write_text(json.dumps({"commit": "c" * 40, "build": "2026-12-01"}))
+                (root / layout).mkdir(parents=True)
+                (root / layout / "builds.json").write_text(
+                    json.dumps({"builds": {"2026-12-01": {"version": "30261201_0"}}}))
+                self.assertEqual(rb.read_stamp_game(tree), "30261201_0")
+
 
 class SunScreen(unittest.TestCase):
     def test_template_reads_only_and_names_every_signature_word(self):
