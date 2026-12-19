@@ -11015,7 +11015,7 @@ mod tests {
 
         // The guard as load_pc builds it: a WorldEntity parent running the
         // routine, the render-actor child carrying the skeleton's clips.
-        let actor = crate::ffxi_actor_render::render_actor_with_skeleton_clips(
+        let actor = crate::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
             GUARD_ID,
             actor_assets.animations.clone(),
         );
@@ -11159,9 +11159,11 @@ mod tests {
 
         let child = app
             .world_mut()
-            .spawn(crate::ffxi_actor_render::render_actor_with_skeleton_clips(
-                NPC_ID, clips,
-            ))
+            .spawn(
+                crate::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+                    NPC_ID, clips,
+                ),
+            )
             .id();
         let parent = app
             .world_mut()
@@ -11229,7 +11231,9 @@ mod tests {
             .get_mut::<crate::ffxi_actor_render::FfxiRenderActor>(child)
             .unwrap();
         assert!(!actor.has_action(), "the stop cue clears the held pose");
-        crate::ffxi_actor_render::advance_actor_pose_standalone_locked(&mut actor, 1.0, false);
+        crate::ffxi_actor_render::test_support::advance_actor_pose_standalone_locked(
+            &mut actor, 1.0, false,
+        );
         assert!(actor.is_pose_idle(), "one pose pass after the stop is idle");
     }
 
@@ -11262,7 +11266,7 @@ mod tests {
                 let Ok(mut actor) = q_actors.get_mut(child) else {
                     continue;
                 };
-                crate::ffxi_actor_render::advance_actor_pose_standalone_locked(
+                crate::ffxi_actor_render::test_support::advance_actor_pose_standalone_locked(
                     &mut actor,
                     dt * crate::ffxi_actor_render::FRAME_RATE,
                     locked,

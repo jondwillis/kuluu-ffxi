@@ -62,7 +62,7 @@ fn equipment_table_row(race: u8) -> Option<u8> {
 
 const EQUIP_SLOT_ID_SHIFT: u32 = 12;
 const EQUIP_SLOT_ID_SLOT_MASK: u16 = 0xF;
-pub(crate) const EQUIP_SLOT_ID_MODEL_MASK: u16 = 0x0FFF;
+pub const EQUIP_SLOT_ID_MODEL_MASK: u16 = 0x0FFF;
 
 // FFXiMain.dll horizonxi-2023 RVA 0xC417D / retail-2026-09 RVA 0xC520D (identical
 // bytes; pointed at by research/xi-tools/docs/ffximain/ffximain.md "Monster

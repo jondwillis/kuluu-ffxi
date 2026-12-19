@@ -142,10 +142,11 @@ mod tests {
         app.init_resource::<crate::snapshot::EventLog>()
             .init_resource::<crate::scene::TrackedEntities>()
             .add_systems(Update, close_opened_objects);
-        let mut render = crate::ffxi_actor_render::render_actor_with_routines_for_test(
-            CHEST_ID,
-            model_routines(routines),
-        );
+        let mut render =
+            crate::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                CHEST_ID,
+                model_routines(routines),
+            );
         if holding {
             render.begin_event_motion(
                 DatId::from_name(&OPEN_HOLD),

@@ -12934,7 +12934,10 @@ mod tests {
             // runs.
             Transform::from_rotation(crate::coords::ffxi_to_bevy_basis()),
             GlobalTransform::default(),
-            crate::ffxi_actor_render::render_actor_for_test(skeleton.clone(), pose.to_vec()),
+            crate::ffxi_actor_render::test_support::render_actor_for_test(
+                skeleton.clone(),
+                pose.to_vec(),
+            ),
             ChildOf(wire),
         ));
         wire

@@ -458,7 +458,6 @@ mod doorway_tests {
         ZoneAreaMap, ZoneBlockSlot, ZoneChunkLightMap, ZoneGeomCache, MAX_GROUND_STEP_UP,
         ZONE_SLOT_MAIN,
     };
-    use crate::ffxi_actor_render::LoadActorRequest;
     use crate::graphics_settings::GraphicsSettings;
     use crate::snapshot::ToastEvent;
     use crate::target_state::TrackedEntities;
@@ -509,8 +508,8 @@ mod doorway_tests {
         }
 
         /// The driver plus the rest of the plugin's request-to-task segment, run
-        /// off the one ordering declaration production registers
-        /// ([`crate::dat_mmb::zone_load_dispatch_systems`]), and with the main
+        /// off the ordering production registers ([`crate::dat_mmb::zone_load_dispatch_systems`]
+        /// in the [`crate::schedule_sets::zone_load_sets`] chain), and with the main
         /// block reduced to the shell placeholder the interior stands in for.
         /// The declaration orders the segment, not merely contains it: an
         /// unordered write-then-read of `LoadMzbRequest` is the deferred spawn
@@ -521,10 +520,9 @@ mod doorway_tests {
             let mut d = Self::bare();
             d.app
                 .insert_resource(crate::dat_root::SharedDatRoot(Some(root.clone())))
-                .insert_resource(crate::ffxi_actor_render::ActorDatRoot(Some(root)))
+                .insert_resource(crate::dat_root::ActorDatRoot(Some(root)))
                 .add_message::<ToastEvent>()
                 .add_message::<LoadMmbRequest>()
-                .add_message::<LoadActorRequest>()
                 .init_resource::<DrawDistance>()
                 .init_resource::<ZoneGeomCache>()
                 .init_resource::<TrackedEntities>()
@@ -532,6 +530,7 @@ mod doorway_tests {
                 .add_plugins(bevy::asset::AssetPlugin::default())
                 .init_asset::<Mesh>()
                 .init_asset::<StandardMaterial>()
+                .configure_sets(Update, crate::schedule_sets::zone_load_sets())
                 .add_systems(Update, crate::dat_mmb::zone_load_dispatch_systems());
             d.app.edit_schedule(Update, |schedule| {
                 schedule.set_build_settings(ScheduleBuildSettings {

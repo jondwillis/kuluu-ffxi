@@ -668,6 +668,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
             dat_mmb::DatOverlayPlugin,
+            ffxi_actor_render::ActorLoadPlugin,
             corpse_fade::BaselineCorpseFadePlugin,
             model_slot_visibility::ModelSlotVisibilityPlugin,
             teleport_body::BaselineTeleportBodyPlugin,

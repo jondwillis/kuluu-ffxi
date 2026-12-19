@@ -521,7 +521,7 @@ mod tests {
             .id();
         app.world_mut().spawn((
             ChildOf(wire),
-            crate::ffxi_actor_render::render_actor_with_routines_for_test(
+            crate::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
                 SELF_ID,
                 self_death_routines(voice_frame),
             ),

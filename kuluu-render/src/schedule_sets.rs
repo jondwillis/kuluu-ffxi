@@ -1,6 +1,7 @@
 //! System sets that several render layers order against.
 //! A set lives here so a layer orders on it without naming the system or plugin that fills it.
 
+use bevy::ecs::schedule::{InternedSystemSet, ScheduleConfigs};
 use bevy::prelude::*;
 
 /// Camera placement precedes projecting nameplates and target attachments to prevent first-person jitter.
@@ -50,3 +51,33 @@ pub enum CutsceneSet {
     Control,
     Presentation,
 }
+
+/// Zone DAT load stages, chained by [`zone_load_sets`]. Sub-area activation writes the
+/// collision request before the mesh tasks read it, and actor tasks start after the zone meshes.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ZoneLoadSet {
+    /// Zone geometry auto-load and sub-area activation.
+    Activate,
+    /// Look-driven model dispatch.
+    Looks,
+    /// Zone collision and model mesh tasks.
+    Meshes,
+    /// Actor load tasks.
+    Actors,
+}
+
+/// The one ordering of [`ZoneLoadSet`]. Production and the doorway tests configure it the same way.
+pub fn zone_load_sets() -> ScheduleConfigs<InternedSystemSet> {
+    (
+        ZoneLoadSet::Activate,
+        ZoneLoadSet::Looks,
+        ZoneLoadSet::Meshes,
+        ZoneLoadSet::Actors,
+    )
+        .chain()
+        .into_configs()
+}
+
+/// Cutscene transparency and self-body fade on loaded actors, after the camera picks the fade.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ActorBodyFadeSet;
