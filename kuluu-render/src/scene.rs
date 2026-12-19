@@ -2239,6 +2239,121 @@ mod tests {
         assert_eq!(app.world().resource::<Target>().id, Some(OTHER));
     }
 
+    /// An NPC dialogue hides the target panel, arrow and ring. Leaving the
+    /// dialogue, by its end event or by a zone change, brings the HUD back for
+    /// the next target.
+    #[test]
+    fn dialogue_hides_and_restores_the_target_hud_including_on_zone_change() {
+        use crate::cutscene::{
+            drain_cutscene_events, CutsceneMode, EventNameOverrides, FadePrograms, ScreenAdd,
+            ScreenAddPrograms, ScreenFade,
+        };
+        use crate::hud::target_panel::{TargetPanel, TargetPanelPlugin};
+        const NPC: u32 = 17_739_860;
+        const OTHER: u32 = 17_739_893;
+
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<crate::lock_on::LockOn>()
+            .init_resource::<crate::InputMode>()
+            .init_resource::<CutsceneMode>()
+            .init_resource::<ScreenFade>()
+            .init_resource::<ScreenAdd>()
+            .init_resource::<ScreenAddPrograms>()
+            .init_resource::<FadePrograms>()
+            .init_resource::<EventNameOverrides>()
+            .init_resource::<EntityTable>()
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
+            .init_resource::<crate::ui_element_atlas::UiElementDatRoot>()
+            .init_resource::<Assets<Image>>()
+            .add_plugins((EventTargetPlugin, TargetPanelPlugin::new(Startup)))
+            .add_systems(
+                Update,
+                drain_cutscene_events.before(crate::hud::target_panel::TargetPanelSet),
+            );
+        push_snapshot(&mut app, &[NPC]);
+        app.world_mut().resource_mut::<Target>().id = Some(NPC);
+        app.update();
+        let panel = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<TargetPanel>>();
+            q.single(world).unwrap().display
+        };
+        let hud_shown = |app: &mut App, want: Option<u32>| {
+            let target = Target {
+                id: app.world().resource::<Target>().id,
+            };
+            let mode = *app.world().resource::<CutsceneMode>();
+            let subject = crate::target_cursor::cursor_subject(
+                Some(&crate::InputMode::World),
+                &target,
+                |_| None,
+            );
+            let ring = crate::target_ring::ring_target(&target, Some(&mode), false);
+            let panel_display = panel(app);
+            (
+                panel_display == Display::Flex,
+                subject.map(|(id, _)| id),
+                ring,
+            ) == (want.is_some(), want, want)
+        };
+        assert!(
+            hud_shown(&mut app, Some(NPC)),
+            "a held target draws the HUD"
+        );
+
+        // Talk: the dialogue frame arrives and the event takes over.
+        show_dialog_from(&mut app, NPC);
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 32000 },
+        );
+        app.update();
+        assert!(app.world().resource::<CutsceneMode>().active);
+        assert!(hud_shown(&mut app, None), "dialogue hides the target HUD");
+
+        // Leave by the event's own end. The event releases the NPC target, so
+        // the HUD returns for the next target taken.
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        push_event(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        push_snapshot(&mut app, &[NPC, OTHER]);
+        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
+        app.update();
+        assert!(!app.world().resource::<CutsceneMode>().active);
+        assert!(
+            hud_shown(&mut app, Some(OTHER)),
+            "the target HUD returns after the dialogue ends"
+        );
+
+        // Enter again and leave by a zone change.
+        show_dialog_from(&mut app, NPC);
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 32000 },
+        );
+        app.update();
+        assert!(hud_shown(&mut app, None));
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        push_snapshot(&mut app, &[NPC, OTHER]);
+        push_event(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: Some(146),
+                to: 230,
+            },
+        );
+        app.world_mut().resource_mut::<Target>().id = Some(OTHER);
+        app.update();
+        assert!(!app.world().resource::<CutsceneMode>().active);
+        assert!(
+            hud_shown(&mut app, Some(OTHER)),
+            "the target HUD returns after a zone change"
+        );
+    }
+
     fn retarget_to(id: u32) -> kuluu_snapshot::ViewerEvent {
         kuluu_snapshot::ViewerEvent::TargetChanged {
             target_id: Some(id),

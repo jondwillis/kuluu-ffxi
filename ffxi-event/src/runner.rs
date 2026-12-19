@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ffxi_dat::dmsg::{
     plain_marker, DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX,
-    MARKER_PLAYER_GENDER, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
+    MARKER_PLAYER_GENDER, MESSAGE_CUE_MARKER_PREFIX, PLURAL_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
@@ -857,7 +857,8 @@ fn choice_text(
 }
 
 /// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
-/// terminators, `{SetColor:N}` text-color codes) and resolve `{Choice:N}[a/b/…]`
+/// terminators, `{SetColor:N}` text-color codes, `{MessageCue:N}` sound cues)
+/// and resolve `{Choice:N}[a/b/…]`
 /// and `{Plural:N}[a/b]` alternatives (see [`resolve_choice_brackets`] and
 /// [`resolve_plural_brackets`]). The remaining substitution
 /// placeholders (`{PlayerName}`, `{SpeakerName}`, `{Num:N}`, …) are left for the
@@ -865,6 +866,7 @@ fn choice_text(
 pub fn clean_display(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
     let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
     resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
         .trim()
         .to_string()
@@ -894,6 +896,7 @@ pub struct ColorRun {
 /// that follow.
 fn clean_display_marked(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, MESSAGE_CUE_MARKER_PREFIX);
     let marked = mark_set_color(&stripped);
     resolve_plural_brackets(&resolve_choice_brackets(&marked, params), params)
         .trim()
@@ -1639,6 +1642,11 @@ mod tests {
         assert_eq!(clean_display("a{Auto:1}b{Auto:2}c", &[]), "abc");
         // {SetColor:N} is a text-color code, not visible text.
         assert_eq!(clean_display("red{SetColor:5}text", &[]), "redtext");
+        // {MessageCue:N} is a sound cue, not visible text.
+        assert_eq!(
+            clean_display("You hear{MessageCue:0} a thud", &[]),
+            "You hear a thud"
+        );
         // Name substitutions are the caller's job (runtime names); left intact.
         assert_eq!(
             clean_display("Hello, {PlayerName}.", &[]),

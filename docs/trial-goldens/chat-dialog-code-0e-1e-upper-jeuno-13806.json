@@ -1,0 +1,14 @@
+{
+ "name": "chat-dialog-code-0e-1e-upper-jeuno-13806",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Upper Jeuno (zone 244) entry 13806 via !messagespecial 13806 on the shared server, paired trial implement-2660-w29. Reference frame shows 'Or maybe not!' in the default colour with no stray character; the chat readback appends a trailing 1 for the 7F 31 auto code (same quirk as the Nashmau 11281 golden), so the stored value is the visible reference text.",
+ "recorded_at": 1797666437,
+ "ref": {
+  "chat[-1].text": "Or maybe not!"
+ },
+ "ref_missing": []
+}

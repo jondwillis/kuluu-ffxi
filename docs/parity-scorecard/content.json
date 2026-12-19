@@ -13,7 +13,7 @@
    "scenario": "Battlefield: entry menu after trading an orb or testimony",
    "status": "matched",
    "bead": "kuluu-next-yxn4.3",
-   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1",
+   "evidence": "impl-ev3 2026-12-04 paired capture (local slot 0, ref 4cb22de, game 30261102_0, baseline profile; artifacts/yxn4.3-ev3/b1_ref.png vs b1_kul.png, build/impl-ev3/cap); scored by impl-rt1; fresh-state paired trial implement-2660-w25 2026-12-18 (Balga's Dais, BC_Entrance 17375822, event 32000, Cloudy Orb 1551; reference baseline 4cb22de / game 30261102_0, Kuluu branch implement-2660-w25): 0x034 to full entry menu reference +4.37 s (cap-ref12) vs Kuluu +4.46 s (cap-kuluu), within the 1 s tolerance, so the event participant load gate matches the reference; menu state golden docs/trial-goldens/bc-entry-menu-balga-dais-yxn4-118.json matched Kuluu (menu_stack.open true, title query, length 3, row 0)",
    "identity": "november"
   },
   {
