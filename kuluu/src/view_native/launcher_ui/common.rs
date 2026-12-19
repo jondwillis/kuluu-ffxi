@@ -584,7 +584,19 @@ pub(super) enum LauncherFocusMode {
     #[default]
     Navigate,
     TextEntry(Entity),
+    /// Delete is armed on this saved-account chip; the next Confirm removes it.
+    ConfirmDelete(Entity),
 }
+
+/// On a saved-account chip: the entity of its delete button. Pad Secondary
+/// on the focused chip arms it, and a following Confirm presses it.
+#[derive(Component, Debug, Clone, Copy)]
+pub(super) struct ChipDelete(pub(super) Entity);
+
+/// A widget the pad ring never lands on: the d-pad skips it, and only a
+/// deliberate pad input on its owner reaches it. Pointer and keyboard still can.
+#[derive(Component, Debug, Clone, Copy)]
+pub(super) struct PadDeleteStop;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum NavOutcome {
@@ -594,6 +606,9 @@ enum NavOutcome {
     EnterTextEntry,
     CommitTextEntry,
     ExitTextEntry,
+    ArmDelete,
+    RunDelete,
+    DisarmDelete,
     SendEscape,
     Page(PageDir),
 }
@@ -601,20 +616,35 @@ enum NavOutcome {
 fn resolve_intent(
     mode: &LauncherFocusMode,
     focused_is_text_field: bool,
+    focused_has_delete: bool,
     nav: &LauncherNav,
 ) -> NavOutcome {
     match mode {
+        LauncherFocusMode::ConfirmDelete(_) => match *nav {
+            LauncherNav::Confirm => NavOutcome::RunDelete,
+            LauncherNav::Cancel => NavOutcome::DisarmDelete,
+            _ => resolve_intent(
+                &LauncherFocusMode::Navigate,
+                focused_is_text_field,
+                focused_has_delete,
+                nav,
+            ),
+        },
         LauncherFocusMode::Navigate => match *nav {
             LauncherNav::Move(dir) => NavOutcome::MoveFocus(dir),
             LauncherNav::Confirm if focused_is_text_field => NavOutcome::EnterTextEntry,
             LauncherNav::Confirm => NavOutcome::Activate,
             LauncherNav::Cancel => NavOutcome::SendEscape,
+            LauncherNav::Secondary if focused_has_delete => NavOutcome::ArmDelete,
+            LauncherNav::Secondary => NavOutcome::Nothing,
             LauncherNav::Page(dir) => NavOutcome::Page(dir),
         },
         LauncherFocusMode::TextEntry(_) => match *nav {
             LauncherNav::Confirm => NavOutcome::CommitTextEntry,
             LauncherNav::Cancel => NavOutcome::ExitTextEntry,
-            LauncherNav::Move(_) | LauncherNav::Page(_) => NavOutcome::Nothing,
+            LauncherNav::Move(_) | LauncherNav::Page(_) | LauncherNav::Secondary => {
+                NavOutcome::Nothing
+            }
         },
     }
 }
@@ -677,9 +707,10 @@ pub(super) fn launcher_focus_nav_system(
             &UiGlobalTransform,
             &InheritedVisibility,
         ),
-        With<TabIndex>,
+        (With<TabIndex>, Without<PadDeleteStop>),
     >,
     q_fields: Query<&TextField>,
+    q_chip_delete: Query<&ChipDelete>,
     q_widgets: Query<(
         Has<Button>,
         Has<Checkbox>,
@@ -689,7 +720,7 @@ pub(super) fn launcher_focus_nav_system(
     windows: Query<Entity, With<PrimaryWindow>>,
     mut keys: MessageWriter<KeyboardInput>,
     mut commands: Commands,
-    mut keyboard: Local<super::steam_keyboard::SteamKeyboardRequests>,
+    mut osk: MessageWriter<super::steam_keyboard::OskRequest>,
 ) {
     let Ok(window) = windows.single() else {
         return;
@@ -698,7 +729,12 @@ pub(super) fn launcher_focus_nav_system(
     for msg in nav.read() {
         let focused = focus.get();
         let is_field = focused.is_some_and(|e| q_fields.contains(e));
-        let outcome = resolve_intent(&mode, is_field, msg);
+        let delete_button = focused.and_then(|e| q_chip_delete.get(e).ok().map(|d| d.0));
+        let outcome = resolve_intent(&mode, is_field, delete_button.is_some(), msg);
+        if outcome != NavOutcome::RunDelete && matches!(*mode, LauncherFocusMode::ConfirmDelete(_))
+        {
+            *mode = LauncherFocusMode::Navigate;
+        }
         tracing::info!(
             target: "launcher_input",
             ?msg, ?outcome, ?focused, is_field, mode = ?*mode,
@@ -756,7 +792,7 @@ pub(super) fn launcher_focus_nav_system(
             }
             NavOutcome::EnterTextEntry => {
                 if let Some(e) = focused {
-                    super::steam_keyboard::request(&mut keyboard);
+                    osk.write(super::steam_keyboard::OskRequest);
                     *mode = LauncherFocusMode::TextEntry(e);
                     commands.entity(e).try_insert(TextEntryActive);
                     visible.0 = true;
@@ -777,6 +813,25 @@ pub(super) fn launcher_focus_nav_system(
                 }
                 *mode = LauncherFocusMode::Navigate;
             }
+            NavOutcome::ArmDelete => {
+                if let Some(chip) = focused {
+                    *mode = LauncherFocusMode::ConfirmDelete(chip);
+                }
+            }
+            NavOutcome::RunDelete => {
+                let armed = match *mode {
+                    LauncherFocusMode::ConfirmDelete(chip) => Some(chip),
+                    _ => None,
+                };
+                *mode = LauncherFocusMode::Navigate;
+                if let Some(entity) = armed
+                    .filter(|chip| focused == Some(*chip))
+                    .and_then(|chip| q_chip_delete.get(chip).ok())
+                {
+                    commands.trigger(Activate { entity: entity.0 });
+                }
+            }
+            NavOutcome::DisarmDelete => {}
             NavOutcome::SendEscape => {
                 if let Some(events) = synth_key(window, KeyCode::Escape) {
                     keys.write_batch(events);
@@ -849,6 +904,11 @@ pub(super) fn reconcile_focus_system(
     if focus.get().is_some_and(|e| !q_alive.contains(e)) {
         focus.clear();
     }
+    if let LauncherFocusMode::ConfirmDelete(chip) = *mode {
+        if focus.get() != Some(chip) {
+            *mode = LauncherFocusMode::Navigate;
+        }
+    }
     if let LauncherFocusMode::TextEntry(e) = *mode {
         let still_editing = focus.get() == Some(e) && q_fields.contains(e);
         if !still_editing {
@@ -887,7 +947,7 @@ pub(super) fn launcher_page_scroll_system(
     mut regions: Query<(Entity, &mut ScrollPosition, &ComputedNode), With<ScrollRegion>>,
 ) {
     for msg in nav.read() {
-        let NavOutcome::Page(dir) = resolve_intent(&mode, false, msg) else {
+        let NavOutcome::Page(dir) = resolve_intent(&mode, false, false, msg) else {
             continue;
         };
         let owner = focus
@@ -1256,23 +1316,23 @@ mod tests {
     fn resolve_intent_in_navigate_mode_routes_each_pad_message() {
         let mode = LauncherFocusMode::Navigate;
         assert_eq!(
-            resolve_intent(&mode, false, &LauncherNav::Move(NavDir::Left)),
+            resolve_intent(&mode, false, false, &LauncherNav::Move(NavDir::Left)),
             NavOutcome::MoveFocus(NavDir::Left)
         );
         assert_eq!(
-            resolve_intent(&mode, false, &LauncherNav::Confirm),
+            resolve_intent(&mode, false, false, &LauncherNav::Confirm),
             NavOutcome::Activate
         );
         assert_eq!(
-            resolve_intent(&mode, true, &LauncherNav::Confirm),
+            resolve_intent(&mode, true, false, &LauncherNav::Confirm),
             NavOutcome::EnterTextEntry
         );
         assert_eq!(
-            resolve_intent(&mode, false, &LauncherNav::Cancel),
+            resolve_intent(&mode, false, false, &LauncherNav::Cancel),
             NavOutcome::SendEscape
         );
         assert_eq!(
-            resolve_intent(&mode, false, &LauncherNav::Page(PageDir::Next)),
+            resolve_intent(&mode, false, false, &LauncherNav::Page(PageDir::Next)),
             NavOutcome::Page(PageDir::Next)
         );
     }
@@ -1281,19 +1341,19 @@ mod tests {
     fn resolve_intent_in_text_entry_mode_swallows_movement_and_paging() {
         let mode = LauncherFocusMode::TextEntry(Entity::from_raw_u32(1).unwrap());
         assert_eq!(
-            resolve_intent(&mode, true, &LauncherNav::Move(NavDir::Down)),
+            resolve_intent(&mode, true, false, &LauncherNav::Move(NavDir::Down)),
             NavOutcome::Nothing
         );
         assert_eq!(
-            resolve_intent(&mode, true, &LauncherNav::Page(PageDir::Prev)),
+            resolve_intent(&mode, true, false, &LauncherNav::Page(PageDir::Prev)),
             NavOutcome::Nothing
         );
         assert_eq!(
-            resolve_intent(&mode, true, &LauncherNav::Confirm),
+            resolve_intent(&mode, true, false, &LauncherNav::Confirm),
             NavOutcome::CommitTextEntry
         );
         assert_eq!(
-            resolve_intent(&mode, true, &LauncherNav::Cancel),
+            resolve_intent(&mode, true, false, &LauncherNav::Cancel),
             NavOutcome::ExitTextEntry
         );
     }
@@ -1344,6 +1404,7 @@ mod tests {
         let mut app = App::new();
         app.add_message::<LauncherNav>()
             .add_message::<KeyboardInput>()
+            .add_message::<super::super::steam_keyboard::OskRequest>()
             .init_resource::<InputFocus>()
             .init_resource::<InputFocusVisible>()
             .init_resource::<LauncherFocusMode>()
@@ -1372,6 +1433,165 @@ mod tests {
         assert!(seen.iter().all(|k| k.logical_key == Key::Enter));
         assert_eq!(seen[0].state, ButtonState::Pressed);
         assert_eq!(seen[1].state, ButtonState::Released);
+    }
+
+    fn ring_app() -> App {
+        nav_app()
+    }
+
+    fn osk_requests(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<super::super::steam_keyboard::OskRequest>>()
+            .drain()
+            .count()
+    }
+
+    fn stop(app: &mut App, x: f32, y: f32, extra: impl Bundle) -> Entity {
+        app.world_mut()
+            .spawn((
+                TabIndex(0),
+                ComputedNode {
+                    size: Vec2::new(100.0, 30.0),
+                    ..default()
+                },
+                UiGlobalTransform::from(bevy::math::Affine2::from_translation(Vec2::new(x, y))),
+                InheritedVisibility::VISIBLE,
+                extra,
+            ))
+            .id()
+    }
+
+    /// Username, Password, Log in, then `chips` saved accounts, each a pick
+    /// chip with its delete button beside it.
+    fn login_ring(app: &mut App, chips: usize) -> (Vec<Entity>, Vec<(Entity, Entity)>) {
+        let mut ring = vec![
+            stop(app, 0.0, 0.0, TextField::default()),
+            stop(app, 0.0, 50.0, TextField::default()),
+            stop(app, 0.0, 100.0, Button),
+        ];
+        let mut pairs = Vec::new();
+        for n in 0..chips {
+            let y = 150.0 + 50.0 * n as f32;
+            let delete = stop(app, 150.0, y, PadDeleteStop);
+            let pick = stop(app, 0.0, y, (Button, ChipDelete(delete)));
+            ring.push(pick);
+            pairs.push((pick, delete));
+        }
+        (ring, pairs)
+    }
+
+    fn step(app: &mut App, nav: LauncherNav) -> Option<Entity> {
+        app.world_mut().write_message(nav);
+        app.update();
+        app.world().resource::<InputFocus>().get()
+    }
+
+    #[test]
+    fn dpad_down_walks_fields_login_then_chips_and_never_delete() {
+        for chips in [0, 3] {
+            let mut app = ring_app();
+            let (ring, pairs) = login_ring(&mut app, chips);
+            focus_on(&mut app, ring[0]);
+            app.world_mut().resource_mut::<InputFocusVisible>().0 = true;
+            for expected in &ring[1..] {
+                let got = step(&mut app, LauncherNav::Move(NavDir::Down));
+                assert_eq!(got, Some(*expected));
+            }
+            for (_, delete) in &pairs {
+                assert_ne!(app.world().resource::<InputFocus>().get(), Some(*delete));
+            }
+            // Right from a chip has nowhere to go but wrap; it must not hit delete.
+            if let Some((pick, delete)) = pairs.first() {
+                focus_on(&mut app, *pick);
+                let got = step(&mut app, LauncherNav::Move(NavDir::Right));
+                assert_ne!(got, Some(*delete));
+            }
+        }
+    }
+
+    #[test]
+    fn south_on_a_field_enters_text_entry_and_requests_the_osk_and_east_exits() {
+        let mut app = ring_app();
+        let (ring, _) = login_ring(&mut app, 1);
+        focus_on(&mut app, ring[1]);
+        step(&mut app, LauncherNav::Confirm);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::TextEntry(ring[1])
+        );
+        assert_eq!(osk_requests(&mut app), 1);
+        step(&mut app, LauncherNav::Cancel);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::Navigate
+        );
+        assert_eq!(osk_requests(&mut app), 0);
+        assert!(app.world().resource::<SeenKeys>().0.is_empty());
+    }
+
+    #[derive(Resource, Default)]
+    struct DeletePressed(Vec<Entity>);
+
+    fn delete_app() -> (App, Entity, Entity) {
+        let mut app = ring_app();
+        app.init_resource::<DeletePressed>();
+        let (_, pairs) = login_ring(&mut app, 1);
+        let (pick, delete) = pairs[0];
+        app.world_mut()
+            .entity_mut(delete)
+            .observe(|ev: On<Activate>, mut seen: ResMut<DeletePressed>| seen.0.push(ev.entity));
+        focus_on(&mut app, pick);
+        (app, pick, delete)
+    }
+
+    fn deletes(app: &App) -> usize {
+        app.world().resource::<DeletePressed>().0.len()
+    }
+
+    #[test]
+    fn delete_needs_secondary_on_the_chip_then_confirm() {
+        let (mut app, pick, _) = delete_app();
+        step(&mut app, LauncherNav::Confirm);
+        assert_eq!(deletes(&app), 0, "plain confirm picks the account");
+        step(&mut app, LauncherNav::Secondary);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::ConfirmDelete(pick)
+        );
+        assert_eq!(deletes(&app), 0, "arming alone deletes nothing");
+        step(&mut app, LauncherNav::Confirm);
+        assert_eq!(deletes(&app), 1);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::Navigate
+        );
+    }
+
+    #[test]
+    fn armed_delete_is_dropped_by_cancel_or_movement() {
+        let (mut app, _, _) = delete_app();
+        step(&mut app, LauncherNav::Secondary);
+        step(&mut app, LauncherNav::Cancel);
+        step(&mut app, LauncherNav::Confirm);
+        assert_eq!(deletes(&app), 0);
+        assert!(app.world().resource::<SeenKeys>().0.is_empty());
+
+        step(&mut app, LauncherNav::Secondary);
+        step(&mut app, LauncherNav::Move(NavDir::Up));
+        step(&mut app, LauncherNav::Confirm);
+        assert_eq!(deletes(&app), 0);
+    }
+
+    #[test]
+    fn secondary_on_a_widget_without_delete_does_nothing() {
+        let mut app = ring_app();
+        let (ring, _) = login_ring(&mut app, 1);
+        focus_on(&mut app, ring[2]);
+        step(&mut app, LauncherNav::Secondary);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::Navigate
+        );
     }
 
     #[test]

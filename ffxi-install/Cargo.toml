@@ -11,3 +11,6 @@ flate2.workspace = true
 md-5.workspace = true
 msi = "0.10"
 unrar = "0.5"
+
+[dev-dependencies]
+tempfile = "3"

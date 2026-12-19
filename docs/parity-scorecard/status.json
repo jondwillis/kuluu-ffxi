@@ -160,12 +160,11 @@
   {
    "family": "status",
    "scenario": "Status job and level after a synthetic same-zone job change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xfej",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej)",
-   "reason_class": "needs-fix",
-   "reason": "After GM !changejob 16 99 in the same zone, reference showed BLU99; Kuluu showed Lv 0 None while HP and MP updated. This is not the Mog House Change Jobs route.",
-   "identity": "november"
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfej); artifacts/parity-survey-20261111/pairs/u2.png; docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/status-blu_kuluu.png)",
+   "identity": "november",
+   "reason": "After GM !changejob 16 99 in the same zone, Status shows 'Lv99 Blue Mage' and 'Level 99' matching reference u2.png (u1.png is the Party menu). Support-job line and EXP differ by fixture."
   },
   {
    "family": "status",

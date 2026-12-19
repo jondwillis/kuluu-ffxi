@@ -92,12 +92,11 @@
   {
    "family": "equipment",
    "scenario": "Equipment list names for Judge’s Bow, Judge’s Arrow and Willow Fishing Rod",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ikm2",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png",
+   "evidence": "artifacts/parity-survey-61fc/w2/notes.md and pairs/c-gun-equip.png (reference); docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/cor-equip_kuluu.png, sch-equip_kuluu.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference list retains the apostrophes and displays Willow Fish. Rod. Kuluu omits the apostrophes and displays Willow Fishing Rod."
+   "reason": "Fresh Kuluu Equipment list draws Judge's Bow, Judge's Arrow and Willow Fish. Rod with the reference apostrophes and abbreviation, in the reference row order."
   },
   {
    "family": "equipment",

@@ -179,6 +179,9 @@ pub(super) enum LauncherNav {
     Move(NavDir),
     Confirm,
     Cancel,
+    /// The deliberate second button (North/Y): arms a destructive action on
+    /// the focused widget. Dropped when the player bound it to Confirm or Cancel.
+    Secondary,
     Page(PageDir),
 }
 
@@ -311,6 +314,14 @@ pub(super) fn gamepad_launcher_nav_system(
         if pad_button(&pad_bindings, action).is_some_and(|b| gamepad.just_pressed(b)) {
             nav.write(msg);
         }
+    }
+
+    let secondary = GamepadButton::North;
+    let taken = [PadAction::Confirm, PadAction::Cancel]
+        .into_iter()
+        .any(|action| pad_button(&pad_bindings, action) == Some(secondary));
+    if !taken && gamepad.just_pressed(secondary) {
+        nav.write(LauncherNav::Secondary);
     }
 
     for (button, page) in [

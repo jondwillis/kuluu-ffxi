@@ -25,6 +25,21 @@ fn started_by_steam(var: impl Fn(&str) -> Option<String>) -> bool {
 #[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
 const REQUEST_COOLDOWN: Duration = Duration::from_millis(1500);
 
+/// Sent when pad text entry starts on a field; [`osk_system`] turns it into
+/// the platform keyboard request.
+#[derive(bevy::prelude::Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct OskRequest;
+
+/// Forwards each [`OskRequest`] to the Steam keyboard request.
+pub(super) fn osk_system(
+    mut requests: bevy::prelude::MessageReader<OskRequest>,
+    mut state: bevy::prelude::Local<SteamKeyboardRequests>,
+) {
+    if requests.read().next().is_some() {
+        request(&mut state);
+    }
+}
+
 #[derive(Default)]
 pub(super) struct SteamKeyboardRequests {
     #[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]

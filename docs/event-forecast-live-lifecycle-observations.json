@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.3",
+  "actor": "implement-e595-w6",
+  "date": "2026-12-19",
+  "scope": "Live observation of the event forecast request path (GETWEATHER modes 0 and 1) on the running pinned reference. It extends the controlled original-instruction records in docs/event-forecast-{worker,queue,cleanup-drain,disposal}-observations.json.",
+  "identity": {
+    "reference_commit": "4cb22de",
+    "game_version": "30261102_0",
+    "host64_sha256": "6eecc747a157f90281e099ac8e650f0cdb23ea940a0df792c68cd28deb78ec71",
+    "profile": "baseline (scripts/run-reference.py)",
+    "server": "ephemeral local synthetic slot 2 on MacBookPro.lan (synthetic_provider.py local any lock acquire --why inject)",
+    "character": "Surveyref, private local account copy of svref1111",
+    "scene": "Lower Jeuno (zone 245), Shashan-Mishan, server id 17780853, event 10012, area choice 'Valkurm Dunes.'",
+    "evidence": "artifacts/event-forecast-live-e595w6 (published to the shared index). Guest addresses and layouts stay there."
+  },
+  "method": [
+    "A read-only per-frame Lua listener sampled the shared completion marker, the shared buffer pointer, the heap header at that pointer, and the three forecast output values. It kept one row per change.",
+    "Direct submissions called the original request entry with the original completion callback and private marker bytes.",
+    "One forced failure called the original completion callback with a null buffer and a negative result, at the first frame where a request was pending. This emulates a worker read or close failure completion.",
+    "Frame granularity: one listener sample per presented frame, about 15 samples per second in this run. Ordering inside one frame interval is inferred from the resulting state, not traced."
+  ],
+  "observations": [
+    {
+      "name": "authored_repeated_requests",
+      "observed": "One conversation issues three request/read pairs: today (weather and chance), tomorrow, and the day after. Each pair publishes a fresh buffer and consumes it before the next line prints.",
+      "timing": "The first pair completed, published and was consumed inside one frame interval. The second and third pairs showed the pending marker for exactly one sample, then success, consumption and new output on the next sample.",
+      "ownership": "After each consumption the shared pointer still holds the released buffer address. The heap header there reads empty: the port returns large buffers to its page allocator on release.",
+      "outputs": "Today [sunny, dust storms, none]; tomorrow and the day after [sunny, none, none]. Chat lines matched kuluu-next-yxn4.18."
+    },
+    {
+      "name": "stale_pointer_aliasing",
+      "observed": "Between conversations, the released address held by the shared pointer was mapped again by an unrelated allocation with unrelated contents.",
+      "meaning": "In the port, a read through the retained pointer after consumption reaches either unmapped pages or another owner's live data. It never reaches retained forecast bytes for the 246 KB and 337 KB forecast banks."
+    },
+    {
+      "name": "immediate_rejection_api",
+      "observed": "A request for a file id with no table entry returned failure synchronously. The completion callback never ran: its private marker stayed pending for 90 frames.",
+      "contract": "Immediate rejection has no completion. The opcode's own rejection branch, which sets the failure marker and skips the adjacent read, is static evidence only; no authored event reached it live."
+    },
+    {
+      "name": "overlapping_requests",
+      "observed": "Two requests submitted back to back (both banks, as two tasks in one tick would) both completed within one frame interval. The shared pointer held the second bank's buffer.",
+      "ownership": "The first bank's buffer stayed allocated (live header, requested size plus padding) and no global referred to it. This reproduces the orphaned-allocation outcome live.",
+      "order": "The final pointer belonged to the later submission, consistent with FIFO completion. The order inside the frame was not traced."
+    },
+    {
+      "name": "failure_then_late_success",
+      "observed": "A forced failure completion while the first request was pending set the failure marker and kept the shared pointer, which then aliased unrelated memory. On the next sample the real success completion had replaced pointer and marker, and the read consumed the fresh buffer. The forecast lines were correct.",
+      "meaning": "Within one frame the real completion landed after the injected failure and before the event read. A failure completion followed by a success, as retries produce, is masked by the success. The stale read needs a failure that is the last completion before the read."
+    }
+  ],
+  "contract": {
+    "status": "Address-free safety contract for an independent Kuluu implementation. It preserves the reference's information and timing, not its defects.",
+    "admission": "A request either is rejected at submission, with no completion ever, or is admitted and owns exactly one buffer until it completes with success or failure.",
+    "rejection": "On immediate rejection the event takes the failure branch at once and does not wait. The paired read is skipped. Earlier output values stay unchanged.",
+    "deferred_failure": "A failed completion makes the request readable as failed. It never exposes a buffer from an earlier request. A read of a failed request yields no forecast values.",
+    "success": "Only a successful completion of the current request publishes readable data. A late completion for a superseded or already failed request is discarded and its buffer released.",
+    "consumption": "The read consumes the published buffer once and releases it. A second read without a new request yields no data and releases nothing.",
+    "overlap": "Each task owns its own pending request and result. One task's completion never replaces or consumes another task's result. No buffer is orphaned.",
+    "timing": "A request may complete before the next event tick. The read must not run in the same tick as its request; the reference yields once after the request.",
+    "teardown": "Event teardown releases every owned pending or published buffer exactly once."
+  },
+  "suspected_defects": [
+    {
+      "kind": "original",
+      "reason_class": "intentional",
+      "intent": "reference-defect",
+      "summary": "A deferred failure leaves the previous, already released buffer published with a readable marker. The read then reads and releases it again. Static and controlled evidence only; not reproduced live."
+    },
+    {
+      "kind": "original",
+      "reason_class": "intentional",
+      "intent": "reference-defect",
+      "summary": "Overlapping or rejected-then-completed requests orphan a buffer: the shared pointer keeps only the last completion. Reproduced live for back-to-back submissions."
+    },
+    {
+      "kind": "port",
+      "reason_class": "undecided",
+      "summary": "The port unmaps a released large block and reuses its address. The original Windows heap would keep the freed block mapped. A stale read in the port may fault or read another owner's data, so port failure behaviour on this path cannot stand for the original."
+    }
+  ],
+  "unexecuted": [
+    "A failure completion that is the last completion before the read, so the read uses the retained released pointer. A descriptor search during the pending window found no patchable queued record; the worker had already taken it.",
+    "A deferred open or size failure through the authored event, which leaves the marker pending and stalls the read. Static and controlled evidence only.",
+    "The opcode's immediate-rejection branch through the authored event.",
+    "Two authored event tasks running the forecast opcode at the same time. No authored candidate exists in the November scan (docs/forecast-authored-search-20261125.json)."
+  ],
+  "kuluu_difference": {
+    "reason_class": "intentional",
+    "intent": "reference-defect",
+    "summary": "Kuluu should follow the contract above: keep the reference's visible success-path results and differ only on failure, overlap and stale-buffer paths, where the reference reads released memory or orphans buffers. This record does not check Kuluu's current resident provider against the contract."
+  }
+}

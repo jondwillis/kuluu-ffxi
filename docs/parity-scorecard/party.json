@@ -57,12 +57,11 @@
   {
    "family": "party",
    "scenario": "Level Sync: Equipment detail card name colour and Rare/All/Ex badge order for an equipped item (reference green name, All-Rare-Ex; Kuluu white name, Rare-All-Ex)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.8",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/c-ls10r.png, artifacts/parity-survey-61fc/w11/pairs/c-lk06n.png (reference and old Kuluu); docs/equipment-list-sidebar-status-kuluu-check-implement-e595-w2-20261219.json (Kuluu check 2026-12-19: build/implement-e595-w2/trialA/crown-head-2_kuluu.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Detail card shows the equipped item name in white and the badges in a different order; information order must match the reference."
+   "reason": "Equipment detail card for an equipped Opo-opo crown shows the title green and badges All Races, Rare, Ex in the reference order. The Items-card three-badge reference observation remains unobserved."
   },
   {
    "family": "party",
