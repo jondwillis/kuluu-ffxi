@@ -1,6 +1,7 @@
 pub mod action;
 pub mod anim;
 pub mod archive;
+pub mod augment_text;
 pub mod autotranslate_names;
 pub mod blue_magic_set_costs;
 pub mod bone;

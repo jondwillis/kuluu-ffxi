@@ -250,14 +250,14 @@ impl FlowerpotExtdata {
     }
 }
 
-/// Augment words of a standard augmented item, from its extdata.
+/// Augment words of an item built by the standard augment text path.
 ///
-/// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind
-/// (bit 0x03 standard) and bytes 2..12 hold five little-endian words: the
-/// augment id in the low 11 bits and its value in the high 5 bits.
-/// vendor/server/src/map/items/exdata/augment_standard.h AugmentStandard.
-/// Sub-kinds with other layouts (escutcheon, serialized, mezzotint, trial,
-/// evolith) are not standard and decode to `None`.
+/// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind and
+/// bytes 2..12 hold five little-endian words: the augment id in the low 11
+/// bits and its value in the high 5 bits. The sub-kind selects other builders
+/// on bits 0x80, 0x20, 0x10 and 0x08; those decode to `None`. Bit 0x40 marks
+/// a trial item, where word 5 holds the trial number and only words 1..4
+/// decode (docs/augment-text-client-data-20261202.md sections 2 and 3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AugmentExtdata {
     pub words: [u16; 5],
@@ -270,8 +270,8 @@ mod augment_extdata {
     pub(crate) const KIND_HAS_AUGMENTS: u8 = 0x02;
     /// The second augment kind; its badge rule is the gate alone.
     pub(crate) const KIND_AUGMENTS_3: u8 = 0x03;
-    pub(crate) const SUB_KIND_STANDARD: u8 = 0x03;
-    pub(crate) const SUB_KIND_OTHER_LAYOUT: u8 = 0xF8;
+    /// Sub-kind bits that select a different builder than the standard path.
+    pub(crate) const SUB_KIND_OTHER_BUILDER: u8 = 0xB8;
     /// Sub-kind bit 0x10: kind 2 is not augmented for badges.
     pub(crate) const SUB_KIND_BADGE_HIDDEN: u8 = 0x10;
     /// Sub-kind bit 0x02 adds Ex to the badge row.
@@ -352,10 +352,7 @@ impl AugmentExtdata {
         use augment_extdata::*;
         let header = AugmentHeader::decode(extdata);
         let sub_kind = header.sub_kind;
-        if header.kind != KIND_HAS_AUGMENTS
-            || sub_kind & SUB_KIND_STANDARD == 0
-            || sub_kind & SUB_KIND_OTHER_LAYOUT != 0
-        {
+        if header.kind != KIND_HAS_AUGMENTS || sub_kind & SUB_KIND_OTHER_BUILDER != 0 {
             return None;
         }
         let mut words = [0u16; 5];
@@ -572,22 +569,55 @@ mod item_tests {
     }
 
     #[test]
-    fn augment_extdata_rejects_plain_charged_and_other_layouts() {
+    fn augment_extdata_rejects_plain_charged_and_other_builders() {
         assert_eq!(AugmentExtdata::decode(&[0; 24]), None);
         let mut charged = [0u8; 24];
         charged[0] = 0x01;
         charged[1] = 0x03;
         charged[2] = 1;
         assert_eq!(AugmentExtdata::decode(&charged), None);
-        let mut trial = [0u8; 24];
-        trial[0] = 0x02;
-        trial[1] = 0x43;
-        trial[2] = 1;
-        assert_eq!(AugmentExtdata::decode(&trial), None);
         let mut empty = [0u8; 24];
         empty[0] = 0x02;
         empty[1] = 0x03;
         assert_eq!(AugmentExtdata::decode(&empty), None);
+        // Kind 3 and the other-builder sub-kind bits decode to None.
+        for (kind, sub_kind) in [
+            (0x03, 0x03),
+            (0x02, 0x80),
+            (0x02, 0x20),
+            (0x02, 0x10),
+            (0x02, 0x08),
+        ] {
+            let mut ext = [0u8; 24];
+            ext[0] = kind;
+            ext[1] = sub_kind;
+            ext[2] = 1;
+            assert_eq!(
+                AugmentExtdata::decode(&ext),
+                None,
+                "{kind:#x} {sub_kind:#x}"
+            );
+        }
+    }
+
+    #[test]
+    fn augment_extdata_keeps_trial_word_five() {
+        // Case F: sub-kind 0x43 is standard with the trial bit; word 5 is 1234.
+        let word = |id: u16, value: u16| (value << 11) | id;
+        let mut ext = [0u8; 24];
+        ext[0] = 0x02;
+        ext[1] = 0x43;
+        for (i, w) in [word(1, 10), word(9, 15), word(23, 3), word(25, 1), 1234]
+            .iter()
+            .enumerate()
+        {
+            ext[2 + i * 2..4 + i * 2].copy_from_slice(&w.to_le_bytes());
+        }
+        let decoded = AugmentExtdata::decode(&ext).unwrap();
+        assert_eq!(
+            decoded.words,
+            [word(1, 10), word(9, 15), word(23, 3), word(25, 1), 1234]
+        );
     }
 
     #[test]
