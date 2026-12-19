@@ -191,6 +191,8 @@ pub struct SlashWriters<'w, 's> {
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     /// Absent without the equipment set editor; `/equipset` then refuses.
     pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
+    /// Absent without the macro editor; `/macro book|set` then does nothing.
+    pub macro_library: Option<ResMut<'w, kuluu_render::hud::macro_bar::MacroLibrary>>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
     pub set_sub_area: MessageWriter<'w, kuluu_render::sub_area_activation::SetSubArea>,

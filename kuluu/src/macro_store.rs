@@ -8,8 +8,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Result};
 use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Update};
+use ffxi_dat::DatRoot;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
-use kuluu_render::hud::macro_bar::{Macro, MacroLibrary, BOOKS, MACROS_PER_SET, MACRO_LINES};
+use kuluu_render::hud::macro_bar::{
+    Macro, MacroLibrary, BOOKS, MACROS_PER_SET, MACRO_LINES, SETS_PER_BOOK,
+};
 use kuluu_render::snapshot::SceneState;
 
 const HEADER_LEN: usize = 24;
@@ -92,6 +95,21 @@ pub fn encode_set(macros: &[Macro]) -> Vec<u8> {
     bytes
 }
 
+/// Encode `mcr.ttl` or `mcr_2.ttl`: 20 book names.
+pub fn encode_book_names(names: &[String]) -> Vec<u8> {
+    let mut body = Vec::with_capacity(BOOKS_PER_TITLE_FILE * BOOK_NAME_LEN);
+    for slot in 0..BOOKS_PER_TITLE_FILE {
+        let name = names.get(slot).map(String::as_str).unwrap_or("");
+        body.extend(latin1_bytes(name, BOOK_NAME_LEN));
+    }
+    let mut bytes = Vec::with_capacity(HEADER_LEN + body.len());
+    bytes.extend_from_slice(&1u32.to_le_bytes());
+    bytes.extend_from_slice(&HEADER_TAG);
+    bytes.extend_from_slice(&md5_of(&body));
+    bytes.extend(body);
+    bytes
+}
+
 /// Decode `mcr.ttl` or `mcr_2.ttl`: 20 book names.
 pub fn decode_book_names(bytes: &[u8]) -> Result<Vec<String>> {
     let body = body(bytes, HEADER_LEN + BOOKS_PER_TITLE_FILE * BOOK_NAME_LEN)?;
@@ -156,9 +174,186 @@ pub fn load_library(dir: &Path, char_id: u32) -> MacroLibrary {
     library
 }
 
-/// Load the character's macros on login or character switch.
+/// The reset notice the reference prints when a set file is 0..24 bytes.
+/// Errors table record 200 (file id 55646, ROM/165/70.DAT, d_msg XOR 0xFF;
+/// survey-485f-h23, e1c4-wq). Used when no DAT root is loaded.
+pub const CORRUPTION_NOTICE_FALLBACK: &str =
+    "Macro Book %u Set %u contains invalid data and has been reset.";
+
+/// The reset notice template from the client's errors table.
+pub fn corruption_template(root: Option<&DatRoot>) -> String {
+    root.and_then(|root| {
+        ffxi_dat::MenuTextTable::open_from_root(root, ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID)
+            .get(200)
+            .map(str::to_owned)
+    })
+    .unwrap_or_else(|| CORRUPTION_NOTICE_FALLBACK.to_string())
+}
+
+/// Fill the 1-based book and set into the notice template.
+pub fn corruption_notice(template: &str, book: u8, set: u8) -> String {
+    let book = u16::from(book) + 1;
+    let set = u16::from(set) + 1;
+    template
+        .replacen("%u", &book.to_string(), 1)
+        .replacen("%u", &set.to_string(), 1)
+}
+
+/// The reference prints the notice to the chat log mode 123.
+fn notice_line(text: String) -> kuluu_snapshot::ChatLine {
+    kuluu_snapshot::ChatLine {
+        channel: kuluu_snapshot::ChatChannel::GameMessage {
+            log_mode: Some(123),
+        },
+        text,
+        ..Default::default()
+    }
+}
+
+fn print_corruption_notice(
+    scene_state: &mut SceneState,
+    root: Option<&DatRoot>,
+    book: u8,
+    set: u8,
+) {
+    let template = corruption_template(root);
+    let text = corruption_notice(&template, book, set);
+    scene_state.push_local_toast(notice_line(text));
+}
+
+/// How a set file reads, as f_101b9bc0 classifies it (survey-485f-h23).
+enum SetFile {
+    Missing,
+    /// 0..24 bytes: status 2, the reset notice.
+    Corrupt,
+    /// Bad header version or an unexpected body size: silent reset.
+    Invalid,
+    Valid(Vec<Macro>),
+}
+
+fn read_set_file(path: &Path) -> SetFile {
+    let Ok(bytes) = std::fs::read(path) else {
+        return SetFile::Missing;
+    };
+    if bytes.len() <= HEADER_LEN {
+        return SetFile::Corrupt;
+    }
+    let version = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+    if version != 1 {
+        return SetFile::Invalid;
+    }
+    match decode_set(&bytes) {
+        Ok(set) => SetFile::Valid(set),
+        Err(_) => SetFile::Invalid,
+    }
+}
+
+fn write_set_file(dir: &Path, index: u16, macros: &[Macro]) -> std::io::Result<()> {
+    let path = dir.join(set_file_name(index));
+    crate::atomic_file::write_atomically(&path, &encode_set(macros))
+}
+
+/// Load one book/set from its file into the library. A 0..24 byte file prints
+/// the notice; set index 0 then holds the client default set without a write,
+/// and any other index clears and saves the 7624-byte empty set at once.
+/// Missing and invalid files load silently.
+fn read_into_library(
+    dir: &Path,
+    root: Option<&DatRoot>,
+    library: &mut MacroLibrary,
+    scene_state: &mut SceneState,
+    book: u8,
+    set: u8,
+    at_login: bool,
+) {
+    let index = MacroLibrary::set_index(book, set);
+    match read_set_file(&dir.join(set_file_name(index))) {
+        SetFile::Missing => {
+            if at_login && index == 0 {
+                library.sets.insert(0, MacroLibrary::default_set());
+            } else {
+                library.sets.remove(&index);
+            }
+        }
+        SetFile::Corrupt => {
+            print_corruption_notice(scene_state, root, book, set);
+            if index == 0 {
+                library.sets.insert(0, MacroLibrary::default_set());
+            } else {
+                library.sets.remove(&index);
+                if let Err(e) = write_set_file(dir, index, &[]) {
+                    tracing::warn!(
+                        path = %dir.join(set_file_name(index)).display(),
+                        error = %e,
+                        "macros: reset save failed"
+                    );
+                }
+            }
+        }
+        SetFile::Invalid => {
+            if at_login && index == 0 {
+                library.sets.insert(0, MacroLibrary::default_set());
+            } else {
+                library.sets.remove(&index);
+            }
+        }
+        SetFile::Valid(set) => {
+            library.sets.insert(index, set);
+        }
+    }
+}
+
+/// The active set index from `mcr.sys`: a 24-byte header and a 4-byte
+/// combined index selecting the set loaded at login (survey-485f-h23).
+fn read_active_index(dir: &Path) -> Option<u16> {
+    let bytes = std::fs::read(dir.join("mcr.sys")).ok()?;
+    if bytes.len() < HEADER_LEN + 4 {
+        return None;
+    }
+    let version = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+    if version != 1 {
+        return None;
+    }
+    let index = u32::from_le_bytes([
+        bytes[HEADER_LEN],
+        bytes[HEADER_LEN + 1],
+        bytes[HEADER_LEN + 2],
+        bytes[HEADER_LEN + 3],
+    ]);
+    let max = u32::from(BOOKS) * u32::from(SETS_PER_BOOK);
+    u16::try_from(index).ok().filter(|i| u32::from(*i) < max)
+}
+
+/// Switch the active book and/or set, saving the current set to its file
+/// first, then reading the target file (survey-485f-h23 f_101a2890).
+pub fn switch_macro_set(
+    dir: &Path,
+    root: Option<&DatRoot>,
+    library: &mut MacroLibrary,
+    scene_state: &mut SceneState,
+    book: Option<u8>,
+    set: Option<u8>,
+) {
+    let current = MacroLibrary::set_index(library.book, library.set);
+    let macros = library.sets.get(&current).cloned().unwrap_or_default();
+    if let Err(e) = write_set_file(dir, current, &macros) {
+        tracing::warn!(
+            path = %dir.join(set_file_name(current)).display(),
+            error = %e,
+            "macros: save failed"
+        );
+    }
+    library.book = book.unwrap_or(library.book).min(BOOKS - 1);
+    library.set = set.unwrap_or(library.set).min(SETS_PER_BOOK - 1);
+    let (book, set) = (library.book, library.set);
+    read_into_library(dir, root, library, scene_state, book, set, false);
+}
+
+/// Load the character's macros on login or character switch. The active set
+/// comes from `mcr.sys`, and a 0..24 byte active set file prints the reset
+/// notice (survey-485f-w31 R2).
 pub fn sync_macro_library(
-    scene_state: Res<SceneState>,
+    mut scene_state: ResMut<SceneState>,
     dat_root: Res<ItemDatRoot>,
     mut library: ResMut<MacroLibrary>,
 ) {
@@ -168,18 +363,46 @@ pub fn sync_macro_library(
     if library.char_id == Some(id) {
         return;
     }
-    *library = match dat_root.0.as_deref() {
-        Some(root) => load_library(&user_dir(root.root(), id), id),
-        None => MacroLibrary {
+    let Some(root) = dat_root.0.as_deref() else {
+        *library = MacroLibrary {
             char_id: Some(id),
             ..Default::default()
-        },
+        };
+        return;
     };
+    let dir = user_dir(root.root(), id);
+    let mut loaded = load_library(&dir, id);
+    if let Some(index) = read_active_index(&dir) {
+        loaded.book = (index / u16::from(SETS_PER_BOOK)) as u8;
+        loaded.set = (index % u16::from(SETS_PER_BOOK)) as u8;
+        let (book, set) = (loaded.book, loaded.set);
+        read_into_library(
+            &dir,
+            Some(root),
+            &mut loaded,
+            &mut scene_state,
+            book,
+            set,
+            true,
+        );
+    }
+    *library = loaded;
 }
 
-/// Write the sets the editor changed, atomically, to the character's folder.
+fn save_book_names(dir: &Path, names: &[String]) -> std::io::Result<()> {
+    for (file, offset) in [("mcr.ttl", 0usize), ("mcr_2.ttl", BOOKS_PER_TITLE_FILE)] {
+        let end = (offset + BOOKS_PER_TITLE_FILE).min(names.len());
+        let slice = names.get(offset..end).unwrap_or(&[]);
+        let path = dir.join(file);
+        crate::atomic_file::write_atomically(&path, &encode_book_names(slice))?;
+    }
+    Ok(())
+}
+
+/// Write the sets and book names the editor changed, atomically, to the
+/// character's folder.
 pub fn save_dirty_sets(dat_root: Res<ItemDatRoot>, mut library: ResMut<MacroLibrary>) {
-    if library.dirty.is_empty() {
+    if library.dirty.is_empty() && !library.book_names_dirty {
         return;
     }
     let (Some(root), Some(id)) = (dat_root.0.as_deref(), library.char_id) else {
@@ -187,13 +410,16 @@ pub fn save_dirty_sets(dat_root: Res<ItemDatRoot>, mut library: ResMut<MacroLibr
     };
     let dir = user_dir(root.root(), id);
     for index in std::mem::take(&mut library.dirty) {
-        let Some(set) = library.sets.get(&index) else {
-            continue;
-        };
+        let set = library.sets.get(&index).cloned().unwrap_or_default();
         let path = dir.join(set_file_name(index));
-        let written = crate::atomic_file::write_atomically(&path, &encode_set(set));
+        let written = crate::atomic_file::write_atomically(&path, &encode_set(&set));
         if let Err(e) = written {
             tracing::warn!(path = %path.display(), error = %e, "macros: save failed");
+        }
+    }
+    if std::mem::take(&mut library.book_names_dirty) {
+        if let Err(e) = save_book_names(&dir, &library.book_names) {
+            tracing::warn!(dir = %dir.display(), error = %e, "macros: save names failed");
         }
     }
 }
@@ -303,6 +529,144 @@ mod tests {
         assert_eq!(library.book_name(25), "Book26");
         library.set = 9;
         assert_eq!(library.active_macro(14).unwrap().name, "KT");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("kuluu-macros-{name}-{}", std::process::id()));
+        std::fs::remove_dir_all(&dir).ok();
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// The notice names the 1-based book and set (survey-485f-w31 R1).
+    #[test]
+    fn corruption_notice_names_book_and_set_from_one() {
+        assert_eq!(
+            corruption_notice(CORRUPTION_NOTICE_FALLBACK, 0, 1),
+            "Macro Book 1 Set 2 contains invalid data and has been reset."
+        );
+        assert_eq!(
+            corruption_notice(CORRUPTION_NOTICE_FALLBACK, 39, 9),
+            "Macro Book 40 Set 10 contains invalid data and has been reset."
+        );
+    }
+
+    /// A 0..24 byte mcr.dat (index 0) prints the notice and shows the client
+    /// default set without writing the file (R2).
+    #[test]
+    fn corrupt_index_zero_loads_the_default_set_without_writing() {
+        let dir = temp_dir("corrupt-zero");
+        std::fs::write(dir.join("mcr.dat"), [0u8; 10]).unwrap();
+        let mut library = load_library(&dir, 6);
+        let mut scene = SceneState::default();
+        read_into_library(&dir, None, &mut library, &mut scene, 0, 0, false);
+        let lines: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(
+            lines,
+            ["Macro Book 1 Set 1 contains invalid data and has been reset."]
+        );
+        assert_eq!(library.sets.get(&0), Some(&MacroLibrary::default_set()));
+        assert_eq!(std::fs::read(dir.join("mcr.dat")).unwrap().len(), 10);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A 0..24 byte mcr1.dat (index 1) prints the notice, clears the set and
+    /// rewrites it to the 7624-byte empty set at once (R1).
+    #[test]
+    fn corrupt_set_clears_and_rewrites_the_file() {
+        let dir = temp_dir("corrupt-set");
+        std::fs::write(dir.join("mcr1.dat"), [0u8; 10]).unwrap();
+        let mut library = load_library(&dir, 6);
+        let mut scene = SceneState::default();
+        read_into_library(&dir, None, &mut library, &mut scene, 0, 1, false);
+        let lines: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(
+            lines,
+            ["Macro Book 1 Set 2 contains invalid data and has been reset."]
+        );
+        assert!(!library.sets.contains_key(&1));
+        let bytes = std::fs::read(dir.join("mcr1.dat")).unwrap();
+        assert_eq!(bytes.len(), SET_FILE_LEN);
+        assert!(decode_set(&bytes).unwrap().iter().all(Macro::is_empty));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A missing file or a file longer than 24 bytes with a bad size resets
+    /// silently.
+    #[test]
+    fn missing_and_truncated_files_reset_silently() {
+        let dir = temp_dir("silent");
+        let mut library = load_library(&dir, 6);
+        let mut scene = SceneState::default();
+        read_into_library(&dir, None, &mut library, &mut scene, 0, 1, false);
+        std::fs::write(dir.join("mcr2.dat"), vec![0u8; 3000]).unwrap();
+        read_into_library(&dir, None, &mut library, &mut scene, 0, 2, false);
+        assert!(scene.local_toasts.is_empty());
+        assert!(!library.sets.contains_key(&1));
+        assert!(!library.sets.contains_key(&2));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A set switch saves the current set to its file before reading the
+    /// target (survey-485f-h23 f_101a2890).
+    #[test]
+    fn switch_saves_the_current_set_then_reads_the_target() {
+        let dir = temp_dir("switch");
+        let mut set = vec![Macro::default(); MACROS_PER_SET];
+        set[0].name = "Find".into();
+        set[0].lines[0] = "/party <t> sighted!".into();
+        let mut library = MacroLibrary {
+            char_id: Some(6),
+            ..Default::default()
+        };
+        library.sets.insert(0, set.clone());
+        let mut scene = SceneState::default();
+        switch_macro_set(&dir, None, &mut library, &mut scene, None, Some(1));
+        assert_eq!(library.book, 0);
+        assert_eq!(library.set, 1);
+        assert!(!library.sets.contains_key(&1));
+        let saved = decode_set(&std::fs::read(dir.join("mcr.dat")).unwrap()).unwrap();
+        assert_eq!(saved, set);
+        switch_macro_set(&dir, None, &mut library, &mut scene, None, Some(0));
+        assert_eq!(library.set, 0);
+        std::fs::write(dir.join("mcr1.dat"), [0u8; 0]).unwrap();
+        switch_macro_set(&dir, None, &mut library, &mut scene, None, Some(1));
+        let lines: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
+        assert_eq!(
+            lines,
+            ["Macro Book 1 Set 2 contains invalid data and has been reset."]
+        );
+        assert_eq!(
+            std::fs::read(dir.join("mcr1.dat")).unwrap().len(),
+            SET_FILE_LEN
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// mcr.sys is a 24-byte header and a 4-byte active set index; book names
+    /// round-trip through mcr.ttl and mcr_2.ttl.
+    #[test]
+    fn active_index_and_book_names_round_trip() {
+        let dir = temp_dir("sys-names");
+        let mut sys = vec![0u8; HEADER_LEN + 4];
+        sys[0] = 1;
+        sys[HEADER_LEN] = 12;
+        std::fs::write(dir.join("mcr.sys"), &sys).unwrap();
+        assert_eq!(read_active_index(&dir), Some(12));
+
+        let mut names = vec![String::new(); usize::from(BOOKS)];
+        names[1] = "Melee".into();
+        names[22] = "Craft".into();
+        save_book_names(&dir, &names).unwrap();
+        let first = decode_book_names(&std::fs::read(dir.join("mcr.ttl")).unwrap()).unwrap();
+        let second = decode_book_names(&std::fs::read(dir.join("mcr_2.ttl")).unwrap()).unwrap();
+        assert_eq!(first[1], "Melee");
+        assert_eq!(second[2], "Craft");
+        assert_eq!(
+            encode_book_names(&first).len(),
+            HEADER_LEN + 20 * BOOK_NAME_LEN
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 

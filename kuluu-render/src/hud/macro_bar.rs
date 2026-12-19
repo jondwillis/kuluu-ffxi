@@ -67,6 +67,16 @@ impl MacroRow {
     }
 }
 
+/// The longest book name the text row takes, in bytes (16-byte file field).
+pub const BOOK_NAME_MAX: usize = 15;
+
+/// A copied macro book: its name and its ten sets of twenty macros.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MacroBookCopy {
+    pub name: String,
+    pub sets: Vec<Vec<Macro>>,
+}
+
 /// One character's macro palette: 40 books of 10 sets of 20 macros, the book
 /// names, and the active book and set (0-based).
 #[derive(Resource, Debug, Clone, Default)]
@@ -79,6 +89,12 @@ pub struct MacroLibrary {
     pub set: u8,
     /// Set indices edited since the host last saved them.
     pub dirty: Vec<u16>,
+    /// The book copied from Book Options Copy, pasted by Paste.
+    pub book_clipboard: Option<MacroBookCopy>,
+    /// The book whose row takes typed text, and its text so far.
+    pub naming: Option<(u8, String)>,
+    /// Whether the book names changed since the host last saved them.
+    pub book_names_dirty: bool,
 }
 
 impl MacroLibrary {
@@ -133,6 +149,157 @@ impl MacroLibrary {
         } else {
             (self.set + SETS_PER_BOOK - 1) % SETS_PER_BOOK
         };
+    }
+
+    /// The name the reference gives an unnamed book: "Book01" for book 1.
+    pub fn default_book_name(book: u8) -> String {
+        format!("Book{:02}", book + 1)
+    }
+
+    /// The macros a new or reset set holds. Observed in saved reference
+    /// `mcr.dat` files (artifacts/vxne.17-c7a1/USER-a-backup/mcr.dat).
+    pub fn default_set() -> Vec<Macro> {
+        const DEFAULTS: [(&str, &[&str]); MACROS_PER_SET] = [
+            ("Find", &["/party <t> sighted!"]),
+            ("Pos", &["/party Current position: <pos>!"]),
+            ("Help", &["/say Help! I'm being chased by <t> at: <pos>!"]),
+            (
+                "Link",
+                &["/say Warning! I'm being chased by multiple enemies!"],
+            ),
+            ("", &[]),
+            ("NameSW", &["/names"]),
+            ("InviteSW", &["/invite"]),
+            ("AnonSW", &["/anon"]),
+            ("NoMP", &["/party I'm out of MP!"]),
+            ("TP", &["/party TP ready for use!"]),
+            ("Yes", &["/yes"]),
+            ("No", &["/no"]),
+            ("Wave", &["/wave"]),
+            ("PartyAdd", &["/pcmd add"]),
+            (
+                "JoinPT",
+                &[
+                    "/join",
+                    "/wait 3",
+                    "/cm party",
+                    "Thanks for letting me join your party!",
+                    "/joy motion",
+                ],
+            ),
+            (
+                "SoloPlay",
+                &[
+                    "/say Sorry. I want to play solo.",
+                    "/decline",
+                    "/pcmd leave",
+                    "/bow motion",
+                ],
+            ),
+            (
+                "Nominate",
+                &["/nominate party \"Go which way?\" \"Left?\" \"Right?\""],
+            ),
+            ("LeftAns", &["/vote 1"]),
+            ("RightAns", &["/vote 2"]),
+            (
+                "Entice",
+                &[
+                    "/party Luring <t>!",
+                    "/magic \"Dia\" <t>",
+                    "/wait 4",
+                    "/attack <t>",
+                ],
+            ),
+        ];
+        DEFAULTS
+            .iter()
+            .map(|(name, lines)| {
+                let mut entry = Macro {
+                    name: (*name).to_string(),
+                    ..Default::default()
+                };
+                for (slot, line) in lines.iter().enumerate() {
+                    entry.lines[slot] = (*line).to_string();
+                }
+                entry
+            })
+            .collect()
+    }
+
+    /// The book row text; a book being renamed shows its text and cursor.
+    pub fn row_label(&self, book: u8) -> String {
+        match &self.naming {
+            Some((b, text)) if *b == book => format!("{text}_"),
+            _ => self.book_name(book),
+        }
+    }
+
+    fn set_book_name(&mut self, book: u8, name: String) {
+        let index = usize::from(book);
+        if self.book_names.len() <= index {
+            self.book_names.resize(index + 1, String::new());
+        }
+        self.book_names[index] = if name == Self::default_book_name(book) {
+            String::new()
+        } else {
+            name
+        };
+        self.book_names_dirty = true;
+    }
+
+    /// Name a book; an empty name returns it to "BookNN".
+    pub fn rename_book(&mut self, book: u8, name: String) {
+        let name = if name.is_empty() {
+            Self::default_book_name(book)
+        } else {
+            name
+        };
+        self.set_book_name(book, name);
+    }
+
+    /// Copy a book's name and ten sets for a later Paste.
+    pub fn copy_book(&mut self, book: u8) {
+        let sets = (0..SETS_PER_BOOK)
+            .map(|set| {
+                self.sets
+                    .get(&Self::set_index(book, set))
+                    .cloned()
+                    .unwrap_or_else(|| vec![Macro::default(); MACROS_PER_SET])
+            })
+            .collect();
+        self.book_clipboard = Some(MacroBookCopy {
+            name: self.book_name(book),
+            sets,
+        });
+    }
+
+    /// Replace a book's name and ten sets with the clipboard copy.
+    pub fn paste_book(&mut self, book: u8) {
+        let Some(copy) = self.book_clipboard.clone() else {
+            return;
+        };
+        for (set, macros) in copy.sets.iter().enumerate() {
+            let index = Self::set_index(book, set as u8);
+            self.sets.insert(index, macros.clone());
+            if !self.dirty.contains(&index) {
+                self.dirty.push(index);
+            }
+        }
+        self.set_book_name(book, copy.name);
+    }
+
+    /// Clear a book's ten sets and return its name to "BookNN".
+    pub fn delete_book(&mut self, book: u8) {
+        for set in 0..SETS_PER_BOOK {
+            let index = Self::set_index(book, set);
+            self.sets
+                .insert(index, vec![Macro::default(); MACROS_PER_SET]);
+            if !self.dirty.contains(&index) {
+                self.dirty.push(index);
+            }
+        }
+        self.set_book_name(book, Self::default_book_name(book));
     }
 }
 

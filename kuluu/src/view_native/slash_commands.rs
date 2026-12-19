@@ -1300,14 +1300,32 @@ fn is_trust_id(id: u32) -> bool {
     id >= 0x0100_0000
 }
 
-/// `book N` and `set N` print nothing in the reference for N of 1 or more.
-/// Kuluu has no macro palette to turn, so the accepted forms do nothing.
+/// `book N` (1..40) and `set N` (1..10) switch the active macro palette
+/// without a chat line (survey-485f-h23). Numbers past the range print
+/// nothing and change nothing.
 fn macro_palette(c: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(c.rest);
     match (args.first().map(String::as_str), args.get(1)) {
-        (Some("book" | "set"), Some(number)) if number.parse::<u32>().is_ok_and(|n| n >= 1) => {
-            SILENT
-        }
+        (Some("book"), Some(number)) => match number.parse::<u32>() {
+            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::BOOKS)).contains(&n) => {
+                SlashOutcome::MacroPalette {
+                    book: Some((n - 1) as u8),
+                    set: None,
+                }
+            }
+            Ok(n) if n >= 1 => SILENT,
+            _ => command_error(c),
+        },
+        (Some("set"), Some(number)) => match number.parse::<u32>() {
+            Ok(n) if (1..=u32::from(kuluu_render::hud::macro_bar::SETS_PER_BOOK)).contains(&n) => {
+                SlashOutcome::MacroPalette {
+                    book: None,
+                    set: Some((n - 1) as u8),
+                }
+            }
+            Ok(n) if n >= 1 => SILENT,
+            _ => command_error(c),
+        },
         _ => command_error(c),
     }
 }
@@ -1666,6 +1684,12 @@ pub enum SlashOutcome {
         set: u8,
         echo: bool,
         line: String,
+    },
+    /// `/macro book N` or `/macro set N`: switch the active zero-based book
+    /// and/or set, saving the old set and reading the new file.
+    MacroPalette {
+        book: Option<u8>,
+        set: Option<u8>,
     },
     /// The make words. A held shell makes the pearl; otherwise the command is silent.
     LinkshellMake {
@@ -3867,13 +3891,30 @@ pub(crate) mod tests {
         for line in [
             "/returntrust all",
             "/returnfaith all",
-            "/macro book 1",
             "/macro book 41",
-            "/macro set 2",
             "/macro set 11",
         ] {
             let out = parse_knowing(line, None);
             assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// `/macro book N` and `/macro set N` switch the active zero-based book
+    /// or set; a number past the range prints nothing and switches nothing.
+    #[test]
+    fn macro_book_and_set_switch_the_palette() {
+        for (line, want_book, want_set) in [
+            ("/macro book 1", Some(0), None),
+            ("/macro book 40", Some(39), None),
+            ("/macro set 1", None, Some(0)),
+            ("/macro set 10", None, Some(9)),
+        ] {
+            match parse_knowing(line, None) {
+                SlashOutcome::MacroPalette { book, set } => {
+                    assert_eq!((book, set), (want_book, want_set), "{line}")
+                }
+                other => panic!("{line}: {other:?}"),
+            }
         }
     }
 

@@ -790,7 +790,11 @@ pub fn update_menu_help_bar(
                     }
                     None => match (
                         provider_bar_content(l.kind, l.cursor, &dynamic),
-                        crate::hud::macro_menu::macro_help(l.kind, l.cursor),
+                        crate::hud::macro_menu::macro_help(
+                            l.kind,
+                            l.cursor,
+                            sources.macro_library.as_deref(),
+                        ),
                     ) {
                         (Some(content), _) => content,
                         (None, Some((title, hint))) => BarContent {
@@ -1224,6 +1228,7 @@ pub struct HelpSources<'w> {
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
+    macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,

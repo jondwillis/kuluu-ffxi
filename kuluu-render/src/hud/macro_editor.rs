@@ -15,6 +15,11 @@ use crate::hud::item_ui::{cursor_prefix, framed_box, text_font, theme};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
 };
+use crate::hud::macro_menu::MACRO_BOOK_OPTIONS;
+use crate::hud::menu::MainMenuRow;
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::style;
+use crate::hud::yes_no_prompt::YesNoPrompt;
 use crate::input_mode::{ChatBuffer, InputMode, MenuKind};
 
 pub const EDITOR_EMPTY_TITLE: &str = "Edit Macros";
@@ -36,6 +41,23 @@ pub const LINE_EDIT_HELP: &[&str] = &[
 pub const OPTION_COPY: usize = 0;
 pub const OPTION_PASTE: usize = 1;
 pub const OPTION_DELETE: usize = 2;
+/// The book Options question the reference asks before Paste or Delete.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MacroBookAsk {
+    Paste,
+    Delete,
+}
+
+impl MacroBookAsk {
+    /// The Yes/No question text, from ROM/165/72.DAT (survey-8409-c r77, r87).
+    pub fn question(self) -> &'static str {
+        match self {
+            Self::Paste => "This macro book will be overwritten. Do you still wish to paste?",
+            Self::Delete => "Do you really wish to delete this macro book?",
+        }
+    }
+}
+
 /// Unobserved limits (kuluu-next-zdd.8.3): the reference name and line fields.
 pub const NAME_MAX: usize = 8;
 pub const LINE_MAX: usize = 60;
@@ -234,7 +256,19 @@ impl Plugin for MacroEditorPlugin {
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
-            .add_systems(self.spawn_schedule, (spawn_macro_grid, spawn_edit_window))
+            .init_resource::<YesNoPrompt>()
+            .add_systems(
+                self.spawn_schedule,
+                (
+                    spawn_macro_grid,
+                    spawn_edit_window,
+                    spawn_macro_book_options,
+                ),
+            )
+            .add_systems(
+                Update,
+                (present_book_options, publish_book_question).before(menu_list::MenuListSet),
+            )
             .add_systems(
                 Update,
                 (
@@ -246,6 +280,128 @@ impl Plugin for MacroEditorPlugin {
                     .chain()
                     .in_set(MacroEditorSyncSet),
             );
+    }
+}
+
+/// The book Options level on top, its list row, and its cursor:
+/// (list row, book, cursor).
+pub fn book_options_place(mode: &InputMode) -> Option<(usize, u8, usize)> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let top = stack.current()?;
+    let MenuKind::MacroBookOptions { book } = top.kind else {
+        return None;
+    };
+    let list = stack.levels.get(stack.levels.len().checked_sub(2)?)?;
+    matches!(list.kind, MenuKind::MacroBooks { .. }).then_some((list.cursor, book, top.cursor))
+}
+
+/// The book question level on top: (book, ask, cursor).
+pub fn book_confirm_on_top(mode: &InputMode) -> Option<(u8, MacroBookAsk, usize)> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let level = stack.current()?;
+    match level.kind {
+        MenuKind::MacroBookConfirm { book, ask } => Some((book, ask, level.cursor.min(1))),
+        _ => None,
+    }
+}
+
+#[derive(Component)]
+struct BookOptionsWindow;
+
+/// Spawns the book Options window; it anchors beside the book list row.
+fn spawn_macro_book_options(mut commands: Commands) {
+    let (list, mut node, fill, border) = menu_list::frame();
+    node.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
+    node.position_type = PositionType::Absolute;
+    node.right = Val::Percent(100.0);
+    node.top = Val::ZERO;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            BookOptionsWindow,
+            list,
+            node,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z + 1),
+        ))
+        .with_children(|pane| {
+            crate::hud::chrome::spawn_title_row(pane, |row| {
+                style::spawn_title(row, (), "Options");
+            });
+            menu_list::spawn_slots(pane, MACRO_BOOK_OPTIONS.len(), |_, _| {});
+        });
+}
+
+/// Draws the book Options window beside its list row while it is open.
+fn present_book_options(
+    mut commands: Commands,
+    mode: Res<InputMode>,
+    library: Res<MacroLibrary>,
+    rows: Query<(Entity, &MainMenuRow)>,
+    mut window: Query<
+        (Entity, Option<&ChildOf>, &mut Node, &mut MenuList),
+        With<BookOptionsWindow>,
+    >,
+) {
+    let Ok((entity, parent, mut node, mut list)) = window.single_mut() else {
+        return;
+    };
+    let place = book_options_place(&mode);
+    let anchor = place.and_then(|(row, _, _)| {
+        rows.iter()
+            .find(|(_, r)| r.slot == row)
+            .map(|(entity, _)| entity)
+    });
+    if let Some(anchor) = anchor.filter(|a| parent.is_none_or(|p| p.parent() != *a)) {
+        commands.entity(entity).insert(ChildOf(anchor));
+    }
+    let want = place
+        .filter(|_| anchor.is_some())
+        .map(|(_, _, cursor)| MenuList {
+            rows: MACRO_BOOK_OPTIONS
+                .iter()
+                .map(|label| MenuListRow {
+                    enabled: *label != "Paste" || library.book_clipboard.is_some(),
+                    ..MenuListRow::new(*label)
+                })
+                .collect(),
+            cursor: Some(cursor),
+            focused: true,
+            ..default()
+        });
+    menu_list::present(&mut node, &mut list, want);
+}
+
+fn is_own_book_question(text: &str) -> bool {
+    [MacroBookAsk::Paste, MacroBookAsk::Delete]
+        .iter()
+        .any(|ask| ask.question() == text)
+}
+
+/// Shows the book question in the shared Yes/No window while its level is on
+/// top, and clears it when the level leaves.
+fn publish_book_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
+    match book_confirm_on_top(&mode) {
+        Some((_, ask, cursor)) => {
+            let want = (ask.question().to_owned(), cursor);
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| is_own_book_question(text))
+            {
+                prompt.0 = None;
+            }
+        }
     }
 }
 
@@ -916,5 +1072,61 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(app.world().resource::<MacroEditorHelp>().0, None);
+    }
+
+    /// The book Options window hangs from the book list row, dims Paste until
+    /// a book is copied, and the Paste/Delete questions publish the shared
+    /// Yes/No prompt with the cursor on No (r77, r87).
+    #[test]
+    fn book_options_anchor_and_questions_publish() {
+        let mut app = app();
+        menu_list::probe::add_draw(&mut app);
+        let row = app
+            .world_mut()
+            .spawn((MainMenuRow { slot: 0 }, Node::default()))
+            .id();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Macros);
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroBookOptions { book: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        app.update();
+        let window = app
+            .world_mut()
+            .query_filtered::<Entity, With<BookOptionsWindow>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(
+            app.world().get::<ChildOf>(window).map(ChildOf::parent),
+            Some(row)
+        );
+        let labels: Vec<_> = menu_list::probe::shown(app.world(), window)
+            .into_iter()
+            .map(|shown| shown.label)
+            .collect();
+        assert_eq!(labels, MACRO_BOOK_OPTIONS);
+        assert!(!app.world().get::<MenuList>(window).unwrap().rows[3].enabled);
+        app.world_mut().resource_mut::<MacroLibrary>().copy_book(0);
+        app.update();
+        assert!(app.world().get::<MenuList>(window).unwrap().rows[3].enabled);
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Macros);
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroBookConfirm {
+            book: 0,
+            ask: MacroBookAsk::Paste,
+        });
+        stack.current_mut().unwrap().cursor = 1;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((MacroBookAsk::Paste.question().to_owned(), 1))
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
     }
 }
