@@ -122,6 +122,9 @@ jobs:
         with:
           cache-key: release-appimage
 
+      - name: Install AppImage tool dependencies
+        run: sudo apt-get install -y --no-install-recommends file desktop-file-utils
+
       - name: Unit-test the glibc floor check
         run: python3 -m unittest discover -s scripts -p test_check_glibc_floor.py
 

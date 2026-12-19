@@ -66,7 +66,7 @@ for size in 16 24 32 48 64 128 256 512; do
 done
 cp "$repo/kuluu/assets/branding/png/kuluu-256.png" "$appdir/$app_id.png"
 python3 "$repo/scripts/package-notices.py" "$appdir/THIRD_PARTY_NOTICES" native-window
-cp "$appdir/THIRD_PARTY_NOTICES" "$appdir/usr/share/kuluu/THIRD_PARTY_NOTICES"
+cp -R "$appdir/THIRD_PARTY_NOTICES" "$appdir/usr/share/kuluu/THIRD_PARTY_NOTICES"
 cat > "$appdir/AppRun" <<'RUN'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")

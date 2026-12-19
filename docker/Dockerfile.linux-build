@@ -20,13 +20,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 #   libx11/xcursor/xrandr/xi-dev winit X11 backend (Desktop Mode, Xwayland)
 #   libgl1-mesa-dev              GL headers some transitive deps probe
 #   binutils                     strip
-#   python3                      packaging/linux/appimage.sh and the glibc floor check
+#   python3, file, desktop-file-utils  packaging/linux/appimage.sh, the glibc floor check, appimagetool
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl git pkg-config make cmake clang g++ binutils \
         libasound2-dev libudev-dev libdbus-1-dev \
         libwayland-dev libxkbcommon-dev \
         libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-        libgl1-mesa-dev libc6-dev perl python3 \
+        libgl1-mesa-dev libc6-dev perl python3 file desktop-file-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # build-linux.sh passes the channel from rust-toolchain.toml. RUSTUP_TOOLCHAIN
