@@ -234,7 +234,7 @@ pub struct SlashWriters<'w, 's> {
 
     minimap_widget: Option<MinimapWidgetControls<'w>>,
 
-    topdown_cull: Option<ResMut<'w, kuluu_render::minimap::topdown::TopdownCullPolicy>>,
+    topdown_cull: Option<ResMut<'w, kuluu_render::minimap_bake::TopdownCullPolicy>>,
 
     pub audio_mute: ResMut<'w, kuluu_render::audio::AudioMuteState>,
 
@@ -4326,7 +4326,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::vana_clock::VanaClockVisible::default());
         app.insert_resource(kuluu_render::minimap::MinimapMode::default());
         app.insert_resource(kuluu_render::minimap::MinimapVisible::default());
-        app.insert_resource(kuluu_render::minimap::topdown::TopdownCullPolicy::default());
+        app.insert_resource(kuluu_render::minimap_bake::TopdownCullPolicy::default());
         app.insert_resource(kuluu_render::audio::AudioMuteState::default());
         app.insert_resource(kuluu_render::minimap::MinimapZoom::default());
         app.insert_resource(kuluu_render::minimap::MinimapView::default());

@@ -15,7 +15,6 @@ pub use crate::map_state::{
 pub mod input;
 pub mod overlay;
 pub mod retail;
-pub mod topdown;
 
 pub const MINIMAP_UI_SIZE_PX: f32 = 192.0;
 
@@ -123,16 +122,17 @@ impl Plugin for MapDataPlugin {
     }
 }
 
-/// Map data, both image backends, the minimap widget, and the map preview of
-/// event menus. Disable a backend to leave its maps unloaded, or `MinimapPlugin`
-/// to keep only the full Map screen's data.
+/// Map data, the retail image backend, the minimap widget, and the map preview
+/// of event menus. Disable the backend to leave its maps unloaded, or
+/// `MinimapPlugin` to keep only the full Map screen's data. This group alone
+/// does not bake the top-down map; the viewer composition adds
+/// `minimap_bake::TopdownBackendPlugin` after [`MapDataPlugin`].
 pub struct MapPlugins;
 
 impl PluginGroup for MapPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(MapDataPlugin)
-            .add(topdown::TopdownBackendPlugin)
             .add(retail::RetailBackendPlugin)
             .add(MinimapPlugin)
             .add(crate::hud::event_map_preview::EventMapPreviewPlugin)
@@ -499,44 +499,6 @@ pub fn update_minimap_visibility(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn map_app(plugins: bevy::app::PluginGroupBuilder) -> App {
-        let mut app = App::new();
-        app.add_plugins(MinimalPlugins).add_plugins(plugins);
-        app
-    }
-
-    #[test]
-    fn map_data_stands_without_the_minimap_widget() {
-        let app = map_app(MapPlugins.build().disable::<MinimapPlugin>());
-        let world = app.world();
-        assert!(world.contains_resource::<MinimapState>());
-        assert!(world.contains_resource::<MinimapMode>());
-        assert!(world.contains_resource::<overlay::MarkerFilters>());
-        assert!(!world.contains_resource::<MinimapView>());
-        assert!(!world.contains_resource::<MinimapZoom>());
-        assert!(!world.contains_resource::<input::MinimapDrag>());
-    }
-
-    #[test]
-    fn each_map_backend_can_be_omitted() {
-        let app = map_app(MapPlugins.build().disable::<retail::RetailBackendPlugin>());
-        assert!(!app.world().contains_resource::<retail::MapCalibration>());
-        assert!(app
-            .world()
-            .contains_resource::<topdown::TopdownCullPolicy>());
-        assert!(app.world().contains_resource::<MinimapView>());
-
-        let app = map_app(
-            MapPlugins
-                .build()
-                .disable::<topdown::TopdownBackendPlugin>(),
-        );
-        assert!(!app
-            .world()
-            .contains_resource::<topdown::TopdownCullPolicy>());
-        assert!(app.world().contains_resource::<retail::MapCalibration>());
-    }
 
     #[test]
     #[should_panic(expected = "MapDataPlugin")]

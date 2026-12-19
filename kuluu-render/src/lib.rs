@@ -134,6 +134,8 @@ pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod minimap_bake;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod model_slot_visibility;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_gardening_view;
@@ -461,7 +463,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
-            .add_group(minimap::MapPlugins)
+            .add_group(viewer_map_plugins())
             .add_group(system_sound::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(actor_draw_budget::ActorDrawBudgetPlugin)
@@ -491,6 +493,17 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             omit_graphics_enhancements(group)
         }
     }
+}
+
+/// `minimap::MapPlugins` with the world-layer top-down bake and floor map number
+/// writer, which the map group cannot name from its layer. The bake keeps its
+/// place right after `MapDataPlugin`.
+#[cfg(not(target_arch = "wasm32"))]
+fn viewer_map_plugins() -> bevy::app::PluginGroupBuilder {
+    minimap::MapPlugins
+        .build()
+        .add_after::<minimap::MapDataPlugin>(minimap_bake::TopdownBackendPlugin)
+        .add_after::<minimap_bake::TopdownBackendPlugin>(minimap_bake::SelfFloorMapPlugin)
 }
 
 /// Disables every graphics enhancement plugin in a viewer composition.

@@ -148,3 +148,13 @@ impl MinimapState {
         .unwrap_or(bevy::image::TRANSPARENT_IMAGE_HANDLE)
     }
 }
+
+/// The map number of the zone collision object under the player's feet, 0 when
+/// nothing was hit. The zone collision owner writes it in
+/// [`SelfFloorMapNumberSet`]; the zone-map selection reads it after that set.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SelfFloorMapNumber(pub u8);
+
+/// The systems that write [`SelfFloorMapNumber`].
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SelfFloorMapNumberSet;

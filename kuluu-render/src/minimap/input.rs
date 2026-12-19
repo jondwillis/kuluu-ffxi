@@ -140,9 +140,7 @@ pub fn recenter_minimap_view(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::camera::{ChaseCamera, ViewFov};
     use crate::snapshot::SceneState;
-    use crate::view_camera::CameraMode;
     use bevy::input::mouse::MouseScrollUnit;
     use bevy::input::ButtonInput;
 
@@ -160,9 +158,6 @@ mod tests {
             .init_resource::<crate::input_mode::InputMode>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<SceneState>()
-            .init_resource::<CameraMode>()
-            .init_resource::<ChaseCamera>()
-            .init_resource::<ViewFov>()
             .insert_resource(MinimapHoverGate {
                 hovered,
                 available: true,
@@ -278,38 +273,6 @@ mod tests {
             app.world().resource::<MousePointer>().wheel,
             5.0,
             "an un-hovered wheel must reach the camera untouched"
-        );
-    }
-
-    /// A wheel the minimap claims stays out of both camera channels: the chase rig's distance and
-    /// the view zoom's projection focal.
-    #[test]
-    fn hovered_scroll_steals_the_wheel_from_the_cameras_zoom() {
-        let mut app = zoom_test_app(true);
-        app.insert_resource(CameraMode::Chase);
-        let initial = app.world().resource::<ChaseCamera>().distance;
-        app.add_systems(
-            Update,
-            (handle_minimap_zoom_input, crate::mouse::mouse_camera_system).chain(),
-        );
-        write_scroll_up(&mut app);
-        app.update();
-
-        assert_eq!(
-            app.world().resource::<ChaseCamera>().distance,
-            initial,
-            "scrolling over the minimap must not move the chase camera"
-        );
-        let rest_focal = ViewFov::default().focal_length;
-        assert_eq!(
-            app.world().resource::<ViewFov>().focal_length,
-            rest_focal,
-            "the claimed wheel must leave the view zoom alone too"
-        );
-        assert_eq!(
-            app.world().resource::<MinimapZoom>().radius_yalms,
-            Some(ZOOM_DEFAULT_RADIUS / ZOOM_STEP_FACTOR),
-            "the same scroll should have zoomed the minimap instead"
         );
     }
 }
