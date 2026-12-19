@@ -125,6 +125,8 @@ pub mod logout_flow;
 pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod look_resolver;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod map_state;
 pub mod melee_swing;
 pub mod menu_nav;
 #[cfg(not(target_arch = "wasm32"))]
@@ -139,6 +141,8 @@ pub mod mog_gardening_view;
 pub mod mog_layout;
 pub mod mog_layout_view;
 pub mod moon_material;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod motion_clock;
 pub mod motion_facing;
 pub mod mount_departure;
 pub mod mouse;
@@ -163,9 +167,11 @@ pub mod particle_sim;
 pub mod perf_probe;
 pub mod phase_steps;
 pub mod picking;
+pub mod pointer_state;
 pub mod pose_update_gate;
 pub mod processed_frame_order;
 mod ranged_motion;
+pub mod rest_stance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]

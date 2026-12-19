@@ -23,7 +23,7 @@ pub fn nameplate_render_layers() -> RenderLayers {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::minimap::topdown::MINIMAP_BAKE_LAYER;
+    use crate::map_state::MINIMAP_BAKE_LAYER;
     use crate::view_camera::WORLD_GIZMO_LAYER;
 
     #[test]

@@ -3,72 +3,15 @@
 use bevy::prelude::*;
 use ffxi_actor::motion_admission::MotionAdmission;
 use ffxi_actor::motion_clock::{
-    CappedClockSettings, CappedMotionClock, ClockError, ClockReadings, MotionClockFrame,
-    MotionTimestamp,
+    CappedClockSettings, CappedMotionClock, ClockReadings, MotionTimestamp,
 };
 use ffxi_actor::motion_frame::{InvalidMotionNode, MotionFrame};
 use ffxi_actor::motion_queue::{MotionQueue, QueueError};
 
+pub use crate::motion_clock::{
+    ActorMotionSystems, ClockDriverError, MotionPublication, PublicationError, SharedMotionClock,
+};
 pub use crate::npc_presentation_motion::locomotion_for_motion_speed;
-
-#[derive(Debug, Clone, Copy)]
-pub struct MotionPublication {
-    pub sequence: u64,
-    pub frame: MotionClockFrame,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PublicationError {
-    CappedDriverOwnsPublication,
-    SequenceExhausted,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ClockDriverError {
-    Timing(ClockError),
-    Publication(PublicationError),
-}
-
-#[derive(Resource)]
-pub struct SharedMotionClock {
-    publication: Option<MotionPublication>,
-    sequence: u64,
-    external: bool,
-    error: Option<ClockDriverError>,
-}
-
-impl SharedMotionClock {
-    fn new(external: bool) -> Self {
-        Self {
-            publication: None,
-            sequence: 0,
-            external,
-            error: None,
-        }
-    }
-    pub fn publication(&self) -> Option<MotionPublication> {
-        self.publication
-    }
-    pub fn error(&self) -> Option<ClockDriverError> {
-        self.error
-    }
-    pub fn publish_external(&mut self, frame: MotionClockFrame) -> Result<(), PublicationError> {
-        if !self.external {
-            return Err(PublicationError::CappedDriverOwnsPublication);
-        }
-        self.publish(frame)
-    }
-    fn publish(&mut self, frame: MotionClockFrame) -> Result<(), PublicationError> {
-        let sequence = self
-            .sequence
-            .checked_add(1)
-            .ok_or(PublicationError::SequenceExhausted)?;
-        self.publication = Some(MotionPublication { sequence, frame });
-        self.sequence = sequence;
-        self.error = None;
-        Ok(())
-    }
-}
 
 #[derive(Resource, Default)]
 pub struct MotionClockReadings {
@@ -98,13 +41,6 @@ struct CappedClockDriver {
 pub struct ActorMotionClockPlugin {
     pub capped: Option<CappedClockSettings>,
     pub initial_timestamp: u32,
-}
-
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ActorMotionSystems {
-    PrepareClock,
-    Requests,
-    Pose,
 }
 
 impl Plugin for ActorMotionClockPlugin {
@@ -212,10 +148,10 @@ fn prepare_clock(
     match driver.clock.publish(readings, settings) {
         Ok(frame) => {
             if let Err(error) = shared.publish(frame) {
-                shared.error = Some(ClockDriverError::Publication(error));
+                shared.record_error(ClockDriverError::Publication(error));
             }
         }
-        Err(error) => shared.error = Some(ClockDriverError::Timing(error)),
+        Err(error) => shared.record_error(ClockDriverError::Timing(error)),
     }
 }
 

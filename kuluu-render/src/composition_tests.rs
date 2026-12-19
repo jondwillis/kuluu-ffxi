@@ -846,3 +846,110 @@ mod model_wire_tests {
         assert!(run.body_height > 20.0, "body height {}", run.body_height);
     }
 }
+
+/// The hover card sits in the HUD, the picking chain in the world. Their order is only testable above both.
+#[test]
+fn hover_card_cannot_intercept_its_own_world_hover() {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::picking::{
+        backend::{HitData, PointerHits},
+        hover::{generate_hovermap, HoverMap, PointerCaptureMap, PreviousHoverMap},
+        pointer::{PointerId, PointerInput, PointerMap},
+    };
+
+    use crate::hud::entity_hover_card::{
+        spawn_entity_hover_card, update_entity_hover_card_system, EntityHoverCard,
+    };
+    use crate::hud::style::pt;
+    use crate::pointer_state::{HoveredEntity, MousePointer};
+    use crate::snapshot::SceneState;
+    use crate::target_state::Target;
+    use kuluu_snapshot::EntityKind;
+
+    let mut app = App::new();
+    app.add_plugins(MinimalPlugins)
+        .add_message::<PointerHits>()
+        .add_message::<PointerInput>()
+        .init_resource::<PointerMap>()
+        .init_resource::<PointerCaptureMap>()
+        .init_resource::<HoverMap>()
+        .init_resource::<PreviousHoverMap>()
+        .init_resource::<HoveredEntity>()
+        .init_resource::<crate::pointer_state::PickBridgePointer>()
+        .init_resource::<Target>()
+        .init_resource::<UiScale>()
+        .insert_resource(MousePointer {
+            cursor_pos: Some(Vec2::new(600.0, 300.0)),
+            ..default()
+        })
+        .init_resource::<SceneState>()
+        .add_systems(
+            Update,
+            (
+                generate_hovermap,
+                crate::picking::update_hovered_entity_system,
+                update_entity_hover_card_system,
+            )
+                .chain(),
+        );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .entities
+        .push(
+            serde_json::from_value(serde_json::json!({
+                "id":42, "act_index":1, "kind":"npc", "name":"Guide",
+                "pos":{"x":0.0,"y":0.0,"z":0.0}, "heading":0, "hp_pct":100, "bt_target_id":0
+            }))
+            .unwrap(),
+        );
+    app.world_mut().spawn(PointerId::Mouse);
+    let plate = app
+        .world_mut()
+        .spawn(crate::components::Nameplate {
+            entity_id: 42,
+            kind: EntityKind::Npc,
+        })
+        .id();
+    app.world_mut()
+        .run_system_once(spawn_entity_hover_card)
+        .unwrap();
+    let card = app
+        .world_mut()
+        .query_filtered::<Entity, With<EntityHoverCard>>()
+        .single(app.world())
+        .unwrap();
+    let mut surfaces = vec![card];
+    surfaces.extend(app.world().get::<Children>(card).unwrap().iter());
+    for _ in 0..6 {
+        if app.world().get::<Node>(card).unwrap().display != Display::None {
+            for surface in &surfaces {
+                app.world_mut().write_message(PointerHits::new(
+                    PointerId::Mouse,
+                    vec![(*surface, HitData::new(Entity::PLACEHOLDER, 0.0, None, None))],
+                    0.5,
+                ));
+            }
+        }
+        app.world_mut().write_message(PointerHits::new(
+            PointerId::Mouse,
+            vec![(plate, HitData::new(Entity::PLACEHOLDER, 5.0, None, None))],
+            0.0,
+        ));
+        app.update();
+        assert_eq!(app.world().resource::<HoveredEntity>().id, Some(42));
+        assert_eq!(
+            app.world().get::<Node>(card).unwrap().display,
+            Display::Flex
+        );
+    }
+    for scale in [0.5, 1.0, 1.5] {
+        app.world_mut().resource_mut::<UiScale>().0 = scale;
+        app.world_mut()
+            .run_system_once(update_entity_hover_card_system)
+            .unwrap();
+        let card = app.world().get::<Node>(card).unwrap();
+        assert_eq!(card.left, pt(618.0 / scale));
+        assert_eq!(card.top, pt(318.0 / scale));
+    }
+}

@@ -1,5 +1,5 @@
+use bevy::picking::events::PointerState;
 use bevy::picking::hover::Hovered;
-use bevy::picking::{events::PointerState, pointer::PointerButton};
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::window::{CursorGrabMode, CursorOptions};
@@ -9,6 +9,7 @@ use bevy::window::{CursorIcon, PrimaryWindow, SystemCursorIcon};
 use crate::mouse::CursorLockRequest;
 use crate::mouse::MousePointer;
 use crate::picking::HoveredEntity;
+pub use crate::pointer_state::primary_pointer_is_held;
 
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CursorStyle {
@@ -76,22 +77,6 @@ fn entity_hover_writer_system(hovered: Res<HoveredEntity>, mut req: ResMut<Curso
     if hovered.id.is_some() {
         req.hand = true;
     }
-}
-
-pub fn primary_pointer_is_held(
-    entity: Entity,
-    pointers: &PointerState,
-    parents: &Query<&ChildOf>,
-) -> bool {
-    pointers.pointer_buttons.iter().any(|((_, button), state)| {
-        *button == PointerButton::Primary
-            && state.pressing.keys().any(|pressed| {
-                *pressed == entity
-                    || parents
-                        .iter_ancestors(*pressed)
-                        .any(|parent| parent == entity)
-            })
-    })
 }
 
 fn ui_hover_writer_system(

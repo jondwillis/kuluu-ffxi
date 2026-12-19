@@ -17,7 +17,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, PassiveCursorFocus};
-use crate::mouse::MousePointer;
+use crate::pointer_state::MousePointer;
 use crate::snapshot::{rendered_chat, SceneState};
 
 /// The log's layer: one under the right-column panels.

@@ -9,6 +9,7 @@ use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowEvent};
 
 use crate::camera::{yaw_for_heading, CameraMode, ChaseCamera, ViewFov, WheelZoom};
 use crate::input_mode::InputMode;
+pub use crate::pointer_state::{DragTrack, MousePointer};
 use crate::schedule_sets::PointerSet;
 use crate::snapshot::SceneState;
 
@@ -126,36 +127,6 @@ pub fn mouse_aim_axis(cursor: Vec2, window_size: Vec2) -> Vec2 {
     offset.clamp(Vec2::NEG_ONE, Vec2::ONE)
 }
 
-#[derive(Resource, Debug, Default, Clone)]
-pub struct MousePointer {
-    pub cursor_pos: Option<Vec2>,
-
-    pub left: bool,
-    pub right: bool,
-    pub middle: bool,
-
-    pub delta: Vec2,
-
-    pub wheel: f32,
-
-    pub left_dragged: bool,
-
-    /// Suppresses release clicks in Update after PreUpdate ends the active camera drag.
-    pub left_released_after_drag: bool,
-
-    pub right_dragged: bool,
-
-    /// True for the one frame in which a right press ended without becoming a drag. This is the
-    /// single owner of the right click versus drag classification; menu cancel reads it and
-    /// the camera keeps reading `right_dragged`.
-    pub right_clicked: bool,
-
-    /// Per-button anchor and arm state behind those two flags.
-    pub left_track: DragTrack,
-
-    pub right_track: DragTrack,
-}
-
 /// Retail (`FFXiMain.dll retail-2026-09`) enters aim-drag through one of two arms, both measured per
 /// button slot. The first is
 /// displacement from the press anchor (`[obj + slot*8 + 0x1C/+0x20]`): squared cursor offset must
@@ -183,19 +154,6 @@ pub const DRAG_SATURATION_FRACTION: f32 = 0.2;
 /// retail-2026-09 .rdata` RVA 0x32DF9C
 /// = `3d430c31` = 0.0476185), so it saturates almost three times sooner than the right one does.
 pub const LEFT_DRAG_SATURATION_FRACTION: f32 = 1.0 / 21.0;
-
-/// Where a held button measures from, and how long retail's two engagement arms have been running.
-#[derive(Debug, Default, Clone, Copy)]
-pub struct DragTrack {
-    /// Press anchor (`[obj + slot*8 + 0x1C/+0x20]`). None while no cursor sample has been seen at
-    /// all for this hold; the first sample observed while held becomes the anchor.
-    pub press_pos: Option<Vec2>,
-    /// Sum of `MouseMotion` deltas since the press, used only while there is no anchor to measure
-    /// against — a platform that reports motion but never a cursor position still gets displacement.
-    pub travel_since_press: Vec2,
-    /// Seconds held and not yet engaged (retail's countdown slot `[obj+0x78]` / `[obj+0x74]`).
-    pub held_secs: f32,
-}
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct CursorLockRequest {
@@ -246,7 +204,7 @@ pub fn pointer_walk_system(
     camera_mode: Res<CameraMode>,
     control: Option<Res<MouseControl>>,
     #[cfg(not(target_arch = "wasm32"))] minimap_drag: Option<
-        Res<crate::minimap::input::MinimapDrag>,
+        Res<crate::pointer_state::MinimapDrag>,
     >,
     windows: Query<&Window, With<PrimaryWindow>>,
     mut walk: ResMut<PointerWalk>,

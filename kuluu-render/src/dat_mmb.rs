@@ -901,7 +901,7 @@ pub fn process_load_mmb_requests(
                             // MINIMAP_BAKE_LAYER)); actors/sky/weather stay on the
                             // default layer only, so the bake captures the zone.
                             bevy::camera::visibility::RenderLayers::default()
-                                .with(crate::minimap::topdown::MINIMAP_BAKE_LAYER),
+                                .with(crate::map_state::MINIMAP_BAKE_LAYER),
                         ));
                     }
 
