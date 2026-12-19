@@ -13,6 +13,7 @@ use crate::rotation_drives::{
 #[cfg(not(target_arch = "wasm32"))]
 use crate::scene::BakedActor;
 use bevy::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
 use ffxi_actor::actor_state;
 use ffxi_dat::generator::Generator;
 use ffxi_dat::kind::ChunkKind;
