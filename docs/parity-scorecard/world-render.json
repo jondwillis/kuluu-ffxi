@@ -1377,7 +1377,7 @@
    "family": "world-render",
    "scenario": "Position-track generators: East Ronfaure sakn gyj2 jumping fish",
    "status": "different",
-   "bead": "kuluu-next-dwfc.5.13",
+   "bead": "kuluu-next-dwfc.5.36",
    "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
    "reason_class": "needs-fix",
    "reason": "Reference draws moving fish elements; Kuluu draws none in 20 s.",
@@ -1598,7 +1598,7 @@
    "status": "different",
    "identity": "november",
    "scenario": "East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet",
-   "bead": "kuluu-next-dwfc.5.13",
+   "bead": "kuluu-next-dwfc.5.36",
    "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 101",
    "reason": "Reference shows a pale fish crossing the feet within 8 s and again later; Kuluu draws only ripples over 32 s.",
    "reason_class": "needs-fix"
