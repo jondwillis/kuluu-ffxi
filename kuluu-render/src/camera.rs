@@ -1,17 +1,14 @@
-use bevy::camera::{Camera3dDepthTextureUsage, Hdr};
-use bevy::light::{ShadowFilteringMethod, VolumetricFog};
-use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
-use bevy::render::render_resource::TextureUsages;
-
-#[cfg(not(target_arch = "wasm32"))]
-use bevy::anti_alias::taa::TemporalAntiAliasing;
 
 use crate::components::IsSelf;
-#[cfg(not(target_arch = "wasm32"))]
-use crate::graphics_settings::AaMode;
+pub use crate::coords::{heading_for_yaw, yaw_for_heading};
+pub use crate::graphics::operator_camera::build_operator_camera;
 use crate::graphics_settings::GraphicsSettings;
 use crate::scene::{BakedActor, NameplateLocator, StandingCameraLocator};
+pub use crate::view_camera::{
+    in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
+    SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
+};
 
 /// Vertical offset that the camera systems and the client's collision clamp subtract from the
 /// anchor Y. Nothing sets it, so it stays 0. First-person eye height eases through
@@ -126,31 +123,6 @@ pub enum FirstPersonEntry {
     Done,
 }
 
-/// The share of full opacity the self body fade moves per 30 Hz frame.
-const SELF_BODY_FADE_STEP: f32 = 1.0 / 16.0;
-const SELF_BODY_FADE_FRAMES_PER_SEC: f32 = 30.0;
-
-/// The self body's opacity across camera switches. The body fades out as first person starts and
-/// fades back in as it ends. Each fade holds on the switch frame, then moves
-/// [`SELF_BODY_FADE_STEP`] per 30 Hz frame. The fade out takes one extra step on its first frame,
-/// so it ends 15 frames after the switch and the fade in ends after 16.
-#[derive(Resource, Debug, Clone, Copy, PartialEq)]
-pub struct SelfBodyFade {
-    pub opacity: f32,
-    mode: Option<CameraMode>,
-    extra_step: bool,
-}
-
-impl Default for SelfBodyFade {
-    fn default() -> Self {
-        Self {
-            opacity: 1.0,
-            mode: None,
-            extra_step: false,
-        }
-    }
-}
-
 pub const FALLBACK_ACTOR_HEIGHT: f32 = 2.3;
 
 /// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
@@ -218,30 +190,9 @@ pub fn nameplate_anchor(
     Some(model.translation + offset * model.scale)
 }
 
-#[derive(Component)]
-#[require(crate::weather::ZoneViewCamera)]
-pub struct OperatorCamera;
-
-/// viewer-core owns no phase state machine, and the launcher backdrop drives the same
-/// `SceneState` the in-game path does. The operator camera is spawned `OnEnter(InGame)` and
-/// reaped with the rest of the `InGameEntity` set on exit, so its presence is the in-game
-/// gate for systems that must not fire behind the character-select screen.
-pub fn in_game(cameras: Query<(), With<OperatorCamera>>) -> bool {
-    !cameras.is_empty()
-}
-
-pub const WORLD_GIZMO_LAYER: usize = 2;
-
 pub fn configure_gizmo_render_layer(mut store: ResMut<bevy::gizmos::config::GizmoConfigStore>) {
     let (config, _) = store.config_mut::<bevy::gizmos::config::DefaultGizmoConfigGroup>();
     config.render_layers = bevy::camera::visibility::RenderLayers::layer(WORLD_GIZMO_LAYER);
-}
-
-#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum CameraMode {
-    #[default]
-    Chase,
-    FirstPerson,
 }
 
 #[derive(Resource)]
@@ -326,7 +277,7 @@ impl ChaseCamera {
     /// is authored coarsely — Lower Jeuno has ceiling over x=15.7 and none over
     /// x=17.7 — so a camera allowed 20 yalms out and ~19 up exits the building
     /// through gaps retail's camera never reaches (kuluu-64fh).
-    pub const DIST_MAX: f32 = 6.0;
+    pub const DIST_MAX: f32 = crate::view_camera::CHASE_DIST_MAX;
 
     pub const KEYBOARD_ZOOM_RATE: f32 = 10.0;
 
@@ -796,98 +747,6 @@ pub fn spawn_camera(mut commands: Commands, levers: crate::graphics::enhanced::G
     commands.init_resource::<CameraAxes>();
 }
 
-/// DLSS SR replaces both MSAA and TAA (settings.msaa() reports Off for
-/// AaMode::Dlss, and dlss_active() is not true at the same time as wants_taa()).
-/// The component's #[require] pulls in TemporalJitter, MipBias, DepthPrepass,
-/// MotionVectorPrepass and Hdr automatically. The insert is gated on
-/// dlss_active(), not the raw mode: with the runtime unsupported (or on a
-/// default build, where this block does not compile at all) the camera comes
-/// up plain and the menu shows DLSS (N/A).
-///
-/// `restore_view` is the pose and projection of the camera this one replaces.
-/// A new projection has an aspect ratio of 1 until Bevy sizes it after
-/// `Update`, and systems that read it in that frame draw at the wrong width.
-pub fn build_operator_camera(
-    commands: &mut Commands,
-    settings: &GraphicsSettings,
-    restore_view: Option<(Transform, Projection)>,
-) {
-    let (transform, projection) = restore_view.unwrap_or_else(|| {
-        (
-            Transform::from_xyz(0.0, 12.0, 18.0).looking_at(Vec3::ZERO, Vec3::Y),
-            Projection::Perspective(PerspectiveProjection {
-                far: crate::skybox::CAMERA_FAR,
-                fov: settings.fov_deg.to_radians(),
-                ..default()
-            }),
-        )
-    });
-    // Depth texture is allocated per (target, msaa) with the OR of every view's usage on
-    // that target (bevy core_3d prepare_core_3d_depth_textures), and re-created when MSAA
-    // toggles — so this flag follows the current sample count for free.
-    let camera_3d = Camera3d {
-        depth_texture_usages: Camera3dDepthTextureUsage::from(
-            TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
-        ),
-        ..Default::default()
-    };
-
-    let mut camera = commands.spawn((
-        crate::components::InGameEntity,
-        OperatorCamera,
-        // Required for mesh picking under require_markers=true (kuluu-k929); the
-        // render-scale path re-targets this same camera, so one marker covers
-        // both native and off-screen scale.
-        bevy::picking::mesh_picking::MeshPickingCamera,
-        bevy::camera::visibility::RenderLayers::from_layers(&[0, WORLD_GIZMO_LAYER]),
-        // The nameplate final pass reads this view's depth buffer to occlude plates
-        // against walls. With MSAA on that read is a texture sample of the multi-sample
-        // depth buffer (nameplate_final_pass.rs), which requires TEXTURE_BINDING — Bevy
-        // only adds it for cameras carrying OcclusionCulling, so set it explicitly here.
-        camera_3d,
-        Hdr,
-        settings.tonemapping(),
-        ShadowFilteringMethod::Gaussian,
-        settings.msaa(),
-        Bloom {
-            intensity: settings.bloom_intensity,
-
-            prefilter: bevy::post_process::bloom::BloomPrefilter {
-                threshold: 1.0,
-                threshold_softness: 0.4,
-            },
-            ..Bloom::NATURAL
-        },
-        projection,
-        transform,
-    ));
-
-    if settings.volumetric_fog {
-        camera.insert(VolumetricFog {
-            step_count: settings.fog_step_count,
-
-            ambient_intensity: 0.03,
-            ambient_color: Color::srgb(0.85, 0.88, 1.0),
-            jitter: 0.0,
-        });
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    if matches!(settings.anti_aliasing, AaMode::Taa) {
-        camera.insert(TemporalAntiAliasing::default());
-    }
-
-    #[cfg(all(not(target_arch = "wasm32"), feature = "dlss"))]
-    if settings.dlss_active() {
-        camera.insert(bevy::anti_alias::dlss::Dlss::<
-            bevy::anti_alias::dlss::DlssSuperResolutionFeature,
-        > {
-            perf_quality_mode: crate::graphics::dlss::to_bevy_quality(settings.dlss_quality),
-            ..Default::default()
-        });
-    }
-}
-
 /// Places the viewer camera each frame: the chase view (on native, the
 /// scheduling anchor that camera collision orders against), then the first
 /// person view, after camera transitions and the self actor's visual yaw.
@@ -905,21 +764,6 @@ impl Plugin for CameraPresentationPlugin {
                 .run_if(resource_exists::<crate::scene::EntityMesh>),
         );
     }
-}
-
-/// The reference projection's horizontal aspect over the window aspect.
-///
-/// The reference camera divides its x scale by `(4/3) / window_aspect` and by a constant 0.791.
-/// Its effective aspect is therefore `window_aspect / ((4/3) * 0.791)`, about 0.948 of the window.
-/// Scene geometry is drawn about 5.5% wider than square pixels at every window size.
-/// At 1280x720 and focal 350 the reference matrix reads x 1.08145, y 1.82292.
-/// See docs/reference-camera-focal-research-20261201.md.
-pub const REFERENCE_ASPECT_FACTOR: f32 = 1.0 / (4.0 / 3.0 * 0.791);
-
-/// The aspect the operator camera projects with: the window aspect times
-/// [`REFERENCE_ASPECT_FACTOR`]. Screen-space sizing of world quads uses it to match the drawn scale.
-pub fn reference_projection_aspect(window_aspect: f32) -> f32 {
-    window_aspect * REFERENCE_ASPECT_FACTOR
 }
 
 /// Projects the operator camera with the reference horizontal aspect.
@@ -1105,36 +949,6 @@ pub fn firstperson_camera_system(
     cam_t.rotation = pose.rotation;
 }
 
-pub fn self_body_fade_system(
-    time: Res<Time>,
-    mode: Res<CameraMode>,
-    mut fade: ResMut<SelfBodyFade>,
-) {
-    let target = match *mode {
-        CameraMode::FirstPerson => 0.0,
-        CameraMode::Chase => 1.0,
-    };
-    if fade.mode != Some(*mode) {
-        // The first frame starts settled; later switches hold for their switch frame.
-        if fade.mode.is_none() {
-            fade.opacity = target;
-        }
-        fade.extra_step = fade.mode.is_some() && *mode == CameraMode::FirstPerson;
-        fade.mode = Some(*mode);
-        return;
-    }
-    let mut step = time.delta_secs() * SELF_BODY_FADE_FRAMES_PER_SEC * SELF_BODY_FADE_STEP;
-    if std::mem::take(&mut fade.extra_step) {
-        step += SELF_BODY_FADE_STEP;
-    }
-    let opacity = fade.opacity;
-    fade.opacity = if target > opacity {
-        (opacity + step).min(target)
-    } else {
-        (opacity - step).max(target)
-    };
-}
-
 /// Hides the self body once its fade reaches zero, or while a running event's
 /// ActorHide holds it (docs/monarch-linn-cs15-scene-camera-20261215.json).
 pub fn self_visibility_for_camera_mode_system(
@@ -1172,19 +986,6 @@ pub fn toggle_camera_mode(mode: &mut CameraMode, chase: &mut ChaseCamera) {
             CameraMode::Chase
         }
     };
-}
-
-#[inline]
-pub fn yaw_for_heading(heading: u8) -> f32 {
-    let tau = std::f32::consts::TAU;
-    -(heading as f32) * tau / 256.0 - std::f32::consts::FRAC_PI_2
-}
-
-#[inline]
-pub fn heading_for_yaw(yaw: f32) -> u8 {
-    let tau = std::f32::consts::TAU;
-    let normalized = (-yaw - std::f32::consts::FRAC_PI_2).rem_euclid(tau);
-    (normalized * 256.0 / tau).round() as u32 as u8
 }
 
 #[cfg(test)]

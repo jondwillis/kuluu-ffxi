@@ -633,7 +633,7 @@ fn marker_rotation(facing_xz: Vec2) -> Rot2 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::scene::heading_to_quat;
+    use crate::coords::heading_to_quat;
 
     /// Where the pin's tip sits before any rotation, as a unit vector.
     fn pin_tip_local() -> Vec2 {
@@ -751,7 +751,7 @@ mod tests {
     #[test]
     fn facing_from_a_transform_matches_the_camera_heading_convention() {
         for heading in [0u8, 32, 64, 96, 128, 160, 192, 224] {
-            let yaw = crate::camera::yaw_for_heading(heading);
+            let yaw = crate::coords::yaw_for_heading(heading);
             let from_camera = Vec2::new(-yaw.sin(), -yaw.cos());
             let from_transform = facing_xz(heading_to_quat(heading));
             assert!(

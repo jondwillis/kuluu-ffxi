@@ -32,10 +32,10 @@ use bevy::ui::IsDefaultUiCamera;
 use bevy::window::{PrimaryWindow, WindowRef};
 use uuid::Uuid;
 
-use crate::camera::OperatorCamera;
 use crate::components::InGameEntity;
 use crate::graphics::settings::GraphicsSettings;
 use crate::picking::PickBridgePointer;
+use crate::view_camera::OperatorCamera;
 
 // Fixed so the bridge pointer's id is stable across runs (and matches the value
 // `PickBridgePointer` is set to). The exact value is arbitrary.
@@ -48,7 +48,7 @@ const BRIDGE_POINTER_UUID: u128 = 0x6b756c75_72656e64_72736361_6c655f30;
 /// second Camera3d) would double-draw the frame. The slot values are pinned by
 /// `scaled_mode_composite_is_one_slot_past_the_retired_overlay` below and by
 /// [`crate::nameplate_overlay::NAMEPLATE_OVERLAY_CAMERA_ORDER`] /
-/// [`crate::camera::build_operator_camera`].
+/// [`crate::graphics::operator_camera::build_operator_camera`].
 pub const RENDER_SCALE_COMPOSITE_ORDER: isize =
     crate::nameplate_overlay::NAMEPLATE_OVERLAY_CAMERA_ORDER + 1;
 

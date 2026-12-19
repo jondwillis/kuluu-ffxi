@@ -64,7 +64,7 @@ struct DistortionRingData {
 fn extract_rings(
     mut data: ResMut<DistortionRingData>,
     src: Extract<Option<Res<DistortionRingDraws>>>,
-    operator_cameras: Extract<Query<Entity, With<crate::camera::OperatorCamera>>>,
+    operator_cameras: Extract<Query<Entity, With<crate::view_camera::OperatorCamera>>>,
 ) {
     data.vertices.clear();
     if let Some(src) = src.as_ref() {

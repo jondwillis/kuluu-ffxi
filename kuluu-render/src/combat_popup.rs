@@ -36,7 +36,7 @@ use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent};
 
-use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::camera::nameplate_anchor;
 use crate::chat_filter::ChatFilterPolicy;
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
 use crate::damage_display::{DamageDisplayPolicy, DamageDisplayPolicyPlugin};
@@ -48,6 +48,7 @@ use crate::nameplate_final_pass::FinalPassQuad;
 use crate::scene::NameplateLocator;
 use crate::scheduler_runtime::{tick_active_schedulers, SchedulerStageEvent};
 use crate::snapshot::{EventLog, SceneState};
+use crate::view_camera::OperatorCamera;
 
 /// The reference's animation clock: the popup keyframes are game frames at 30 fps.
 const FRAME_RATE: f32 = 30.0;

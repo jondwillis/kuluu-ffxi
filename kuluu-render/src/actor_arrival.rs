@@ -558,7 +558,7 @@ fn end_whole_actor_fade(
         With<WholeActorFadePart>,
     >,
     depth: Query<(), With<WholeActorFadeDepth>>,
-    self_fade: Option<Res<crate::camera::SelfBodyFade>>,
+    self_fade: Option<Res<crate::view_camera::SelfBodyFade>>,
     mut registry: ResMut<FfxiSkinRegistry>,
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
@@ -1222,9 +1222,9 @@ mod tests {
     #[test]
     fn the_self_body_stays_blended_after_the_fade_while_the_camera_fades_it() {
         let mut app = arrival_app(ActorArrivalPlugins, false);
-        app.init_resource::<crate::camera::SelfBodyFade>();
+        app.init_resource::<crate::view_camera::SelfBodyFade>();
         app.world_mut()
-            .resource_mut::<crate::camera::SelfBodyFade>()
+            .resource_mut::<crate::view_camera::SelfBodyFade>()
             .opacity = 0.5;
         let wire = app.world_mut().spawn(IsSelf).id();
         let (root, parts) = spawn_actor(&mut app);

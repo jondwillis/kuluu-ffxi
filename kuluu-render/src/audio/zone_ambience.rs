@@ -78,7 +78,7 @@ pub fn latch_zone_place_code(
     if !self_present {
         return;
     }
-    let feet = crate::scene::ffxi_to_bevy(snapshot.self_pos.pos);
+    let feet = crate::coords::ffxi_to_bevy(snapshot.self_pos.pos);
     let place_code = collision.is_some_and(|c| c.place_code_at(feet));
     latched.place_code = Some(place_code);
     info!(
@@ -171,7 +171,7 @@ impl Plugin for ZoneAmbiencePlugin {
                     // The launcher backdrop mirrors its flythrough zone into SceneState, so
                     // ZoneWeather is fully loaded at character select; without an in-game
                     // gate the backdrop zone's wind loop plays over the character list.
-                    observe_zone_ambient_bed.run_if(crate::camera::in_game),
+                    observe_zone_ambient_bed.run_if(crate::view_camera::in_game),
                 )
                     .chain()
                     // The bed reads the environment set `sample_zone_weather` selects, so
@@ -271,7 +271,7 @@ mod tests {
             let geom = crate::dat_mzb::MzbCollisionGeometry::from_block(
                 crate::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id)),
             );
-            let feet = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y, z });
+            let feet = crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y, z });
             assert_eq!(geom.place_code_at(feet), want, "{name}");
         }
     }

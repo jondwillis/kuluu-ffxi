@@ -331,7 +331,7 @@ struct DistortionPassData {
 fn extract_distortion(
     mut data: ResMut<DistortionPassData>,
     src: Extract<Res<ActiveDistortion>>,
-    operator_cameras: Extract<Query<Entity, With<crate::camera::OperatorCamera>>>,
+    operator_cameras: Extract<Query<Entity, With<crate::view_camera::OperatorCamera>>>,
 ) {
     data.fields.clone_from(&src.fields);
     data.operator_cam = operator_cameras.iter().next();

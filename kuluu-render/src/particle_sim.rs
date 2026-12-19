@@ -22,8 +22,6 @@ use ffxi_dat::particle_gen::{
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 
-#[cfg(test)]
-use crate::camera::OperatorCamera;
 use crate::components::InGameEntity;
 use crate::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
 use crate::env_flags::env_flag;
@@ -33,7 +31,9 @@ use crate::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
 use crate::scheduler_runtime::{
     assets_holding, ActionAssets, GlobalEffectDir, MmbSpriteMesh, SchedulerStageEvent, ROUTINE_FPS,
 };
-use crate::weather::ZoneViewCamera;
+#[cfg(test)]
+use crate::view_camera::OperatorCamera;
+use crate::view_camera::ZoneViewCamera;
 use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
 
 // The per-particle TEXTUREFACTOR (F) rides the TANGENT slot: Bevy's material pipeline only
@@ -1429,7 +1429,7 @@ impl AttachPose<'_> {
     fn yaw(&self) -> Quat {
         let (_, rotation, _) = self.root.to_scale_rotation_translation();
         rotation
-            * crate::ffxi_actor_render::ffxi_to_bevy_basis().inverse()
+            * crate::coords::ffxi_to_bevy_basis().inverse()
             * Quat::from_rotation_y(-self.facing_dir)
     }
 }
@@ -1518,7 +1518,7 @@ fn reference_point(
             pose.skeleton,
             Vec3::splat(pose.scale),
         )
-        .map(|offset| actor.world + crate::ffxi_actor_render::ffxi_to_bevy_basis() * offset)
+        .map(|offset| actor.world + crate::coords::ffxi_to_bevy_basis() * offset)
         .unwrap_or(actor.world);
     }
     let toward_world = if reference == usize::from(CAMERA_NEAREST_REFERENCE) {
@@ -1716,9 +1716,7 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
         // offset first, so the rotation undoes it before the joint turns the offset.
         Some((
             pose.root.transform_point3(local.origin),
-            root_rotation
-                * local.rotation
-                * crate::ffxi_actor_render::ffxi_to_bevy_basis().inverse(),
+            root_rotation * local.rotation * crate::coords::ffxi_to_bevy_basis().inverse(),
         ))
     });
     frame.unwrap_or((actor.world, actor.yaw))
@@ -1859,9 +1857,7 @@ fn actor_root_frame(world: AttachFrame, root: bevy::math::Affine3A) -> AttachFra
     let (_, root_rotation, _) = root.to_scale_rotation_translation();
     AttachFrame {
         translation: root.inverse().transform_point3(world.translation),
-        rotation: root_rotation.inverse()
-            * world.rotation
-            * crate::ffxi_actor_render::ffxi_to_bevy_basis(),
+        rotation: root_rotation.inverse() * world.rotation * crate::coords::ffxi_to_bevy_basis(),
         ..world
     }
 }
@@ -12881,7 +12877,7 @@ mod tests {
             let yaw = Quat::from_rotation_y(victim_facing);
             let root = Transform {
                 translation: VICTIM_WORLD,
-                rotation: yaw * crate::ffxi_actor_render::ffxi_to_bevy_basis(),
+                rotation: yaw * crate::coords::ffxi_to_bevy_basis(),
                 scale: Vec3::ONE,
             }
             .compute_affine();
@@ -12936,7 +12932,7 @@ mod tests {
             // ffxi_actor_render.rs spawn_live_actor's actor root, verbatim: the FFXI->Bevy basis
             // in the LOCAL transform and a default (identity) GlobalTransform until PostUpdate
             // runs.
-            Transform::from_rotation(crate::ffxi_actor_render::ffxi_to_bevy_basis()),
+            Transform::from_rotation(crate::coords::ffxi_to_bevy_basis()),
             GlobalTransform::default(),
             crate::ffxi_actor_render::render_actor_for_test(skeleton.clone(), pose.to_vec()),
             ChildOf(wire),
@@ -13386,7 +13382,7 @@ mod tests {
         );
         assert_eq!(
             g.vel_basis,
-            crate::scene::mzb_to_bevy(kuluu_snapshot::Vec3 {
+            crate::coords::mzb_to_bevy(kuluu_snapshot::Vec3 {
                 x: Vec3::ONE.x,
                 y: Vec3::ONE.y,
                 z: Vec3::ONE.z
@@ -13491,7 +13487,7 @@ mod tests {
     // Where the record's reference point lands in Bevy space for an actor standing at `world`
     // turned by `yaw`: the FFXI-frame offset through the FFXI->Bevy basis, then the yaw.
     fn placed(world: Vec3, yaw: Quat, offset_ffxi: Vec3) -> Vec3 {
-        world + yaw * (crate::ffxi_actor_render::ffxi_to_bevy_basis() * offset_ffxi)
+        world + yaw * (crate::coords::ffxi_to_bevy_basis() * offset_ffxi)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -14794,9 +14790,8 @@ mod tests {
             let g = &mut sim.generators[0];
             advance_generator(g, 1.0);
             let element = particle_draw(g, &g.particles[0], &clock).world;
-            let expected = waist
-                + caster_yaw
-                    * (crate::ffxi_actor_render::ffxi_to_bevy_basis() * SETUP_POSITION * fit);
+            let expected =
+                waist + caster_yaw * (crate::coords::ffxi_to_bevy_basis() * SETUP_POSITION * fit);
             assert!(
                 element.distance(expected) < FRAME_TOLERANCE,
                 "nibble {nibble}: element {element:?}, expected {expected:?}"

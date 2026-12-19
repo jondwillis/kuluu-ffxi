@@ -4,12 +4,12 @@ use std::collections::HashMap;
 use bevy::color::palettes::css;
 use bevy::prelude::*;
 
-use crate::camera::OperatorCamera;
 use crate::components::{IsSelf, WorldEntity};
 use crate::entity_table::EntityTable;
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot, UiElementQuad};
+use crate::view_camera::OperatorCamera;
 use kuluu_snapshot::{EntityKind, PartyMember};
 
 #[derive(Component)]

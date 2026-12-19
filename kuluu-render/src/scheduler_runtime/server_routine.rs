@@ -385,7 +385,7 @@ mod server_routine_tests {
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<ActionDatCache>()
             .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::view_camera::CameraMode>()
             .insert_resource(ActionDatRoot(Some(Arc::new(root))));
         let npc = app
             .world_mut()

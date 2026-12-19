@@ -8,9 +8,9 @@
 
 use bevy::prelude::*;
 
-use crate::camera::OperatorCamera;
 use crate::components::IsSelf;
 use crate::snapshot::SceneState;
+use crate::view_camera::OperatorCamera;
 
 /// Height of the eye above the floor point it looks at. The reference pose
 /// was not read out; this height and [`LAYOUT_FOV_DEG`] are solved from two

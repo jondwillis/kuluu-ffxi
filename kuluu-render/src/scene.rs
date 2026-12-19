@@ -4,22 +4,14 @@ use bevy::ecs::system::SystemParam;
 use bevy::light::FogVolume;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
-use kuluu_snapshot::{EntityKind, EntityLook, Vec3 as WireVec3};
+use kuluu_snapshot::{EntityKind, EntityLook};
 
 use crate::components::{CurrRenderPos, IsSelf, LookComp, MorphIn, PrevRenderPos, WorldEntity};
 use crate::entity_table::EntityTable;
 use crate::graphics_settings::GraphicsSettings;
 use crate::snapshot::SceneState;
 
-#[inline]
-pub fn ffxi_to_bevy(p: WireVec3) -> Vec3 {
-    Vec3::new(p.x, -p.z, -p.y)
-}
-
-#[inline]
-pub fn mzb_to_bevy(p: WireVec3) -> Vec3 {
-    Vec3::new(p.x, -p.y, -p.z)
-}
+pub use crate::coords::{ffxi_to_bevy, heading_to_quat, mzb_to_bevy};
 
 #[inline]
 pub fn entity_visual_height(kind: EntityKind) -> f32 {
@@ -1116,18 +1108,13 @@ pub fn pick_mob_material(
     }
 }
 
-pub(crate) fn heading_to_quat(heading: u8) -> Quat {
-    let angle = (heading as f32) * std::f32::consts::TAU / 256.0;
-    Quat::from_rotation_y(-angle)
-}
-
 /// Existing response for standing turns and movement modes without a measured facing baseline.
 const SELF_VISUAL_YAW_RATE: f32 = 14.0;
 
 #[derive(SystemParam)]
 pub struct SelfFacingMode<'w> {
     intent: Option<Res<'w, crate::combat_stance::SelfMoveIntent>>,
-    camera: Option<Res<'w, crate::CameraMode>>,
+    camera: Option<Res<'w, crate::view_camera::CameraMode>>,
     lock: Option<Res<'w, crate::lock_on::LockOn>>,
     cutscene: Option<Res<'w, crate::cutscene::CutsceneMode>>,
     cadence: Option<Res<'w, SelfMotionCadence>>,
@@ -1168,7 +1155,7 @@ pub fn self_visual_yaw_system(
         && !mode
             .camera
             .as_ref()
-            .is_some_and(|camera| **camera == crate::CameraMode::FirstPerson)
+            .is_some_and(|camera| **camera == crate::view_camera::CameraMode::FirstPerson)
         && !mode
             .lock
             .as_ref()
@@ -1416,6 +1403,7 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_snapshot::Vec3 as WireVec3;
 
     #[test]
     fn contact_size_is_point_eight_of_locator_44_xz_length() {
@@ -2735,7 +2723,7 @@ mod self_facing_tests {
             ))
             .init_resource::<SceneState>()
             .init_resource::<crate::combat_stance::SelfMoveIntent>()
-            .insert_resource(crate::CameraMode::Chase)
+            .insert_resource(crate::view_camera::CameraMode::Chase)
             .init_resource::<crate::lock_on::LockOn>()
             .add_systems(Update, self_visual_yaw_system);
         let player = app.world_mut().spawn((IsSelf, Transform::default())).id();

@@ -193,7 +193,7 @@ impl Plugin for FootmarkPlugin {
             .add_systems(
                 Update,
                 place_footmarks
-                    .run_if(crate::camera::in_game)
+                    .run_if(crate::view_camera::in_game)
                     .after(crate::audio::footstep::emit_self_footsteps)
                     .before(crate::particle_sim::tick_particle_simulator),
             );

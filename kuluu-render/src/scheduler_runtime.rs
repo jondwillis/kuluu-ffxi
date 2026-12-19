@@ -2732,12 +2732,12 @@ fn start_cutscene_camera_tasks(
     parsed: &ParsedActionDat,
     active: &ActiveScheduler,
     duration_override: u16,
-    q_cam: &Query<(&Transform, &Projection), With<crate::camera::OperatorCamera>>,
+    q_cam: &Query<(&Transform, &Projection), With<crate::view_camera::OperatorCamera>>,
     q_self: &Query<
         (&Transform, Option<&BakedActor>),
-        (With<IsSelf>, Without<crate::camera::OperatorCamera>),
+        (With<IsSelf>, Without<crate::view_camera::OperatorCamera>),
     >,
-    mode: &crate::camera::CameraMode,
+    mode: &crate::view_camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
     target_entity: Option<Entity>,
@@ -2746,7 +2746,7 @@ fn start_cutscene_camera_tasks(
         (&Transform, Option<&BakedActor>),
         (
             With<crate::components::WorldEntity>,
-            Without<crate::camera::OperatorCamera>,
+            Without<crate::view_camera::OperatorCamera>,
         ),
     >,
     q_children: &Query<&Children>,
@@ -2784,7 +2784,7 @@ fn start_cutscene_camera_tasks(
         crate::cutscene_camera::default_chase_endpoint(
             self_t,
             baked,
-            matches!(*mode, crate::camera::CameraMode::FirstPerson),
+            matches!(*mode, crate::view_camera::CameraMode::FirstPerson),
         )
     });
 
@@ -2995,8 +2995,8 @@ fn self_attach_transform(
             ..Default::default()
         },
         None => Transform {
-            translation: crate::scene::ffxi_to_bevy(self_pos.pos),
-            rotation: crate::scene::heading_to_quat(self_pos.heading),
+            translation: crate::coords::ffxi_to_bevy(self_pos.pos),
+            rotation: crate::coords::heading_to_quat(self_pos.heading),
             ..Default::default()
         },
     }
@@ -3013,20 +3013,20 @@ pub fn poll_action_dat_tasks(
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
     mut tasks: ResMut<CutsceneCameraTasks>,
-    q_cam: Query<(&Transform, &Projection), With<crate::camera::OperatorCamera>>,
+    q_cam: Query<(&Transform, &Projection), With<crate::view_camera::OperatorCamera>>,
     q_self: Query<
         (&Transform, Option<&BakedActor>),
-        (With<IsSelf>, Without<crate::camera::OperatorCamera>),
+        (With<IsSelf>, Without<crate::view_camera::OperatorCamera>),
     >,
     q_attach: Query<
         (&Transform, Option<&BakedActor>),
         (
             With<crate::components::WorldEntity>,
-            Without<crate::camera::OperatorCamera>,
+            Without<crate::view_camera::OperatorCamera>,
         ),
     >,
     (mode, placement): (
-        Res<crate::camera::CameraMode>,
+        Res<crate::view_camera::CameraMode>,
         Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
     ),
     state: Res<crate::snapshot::SceneState>,
@@ -4966,7 +4966,7 @@ pub(crate) fn event_heading_to_quat(heading: i32) -> Quat {
 
 /// The rotation that points an actor's +X forward along the Bevy-space
 /// horizontal offset `(dx, dz)` to its target. Same basis as
-/// `crate::scene::heading_to_quat` and `event_heading_to_quat`: a rotation of
+/// `crate::coords::heading_to_quat` and `event_heading_to_quat`: a rotation of
 /// `-theta` about Y sends +X to `(cos theta, 0, sin theta)`
 /// (combat_stance::heading_forward), so the yaw is the negated atan2.
 pub(crate) fn look_at_rotation(dx: f32, dz: f32) -> Quat {
@@ -5456,8 +5456,8 @@ pub fn release_cutscene_actors(
             continue;
         };
         if let Ok(mut t) = q_xform.get_mut(entity) {
-            t.translation = crate::scene::ffxi_to_bevy(wire.pos);
-            t.rotation = crate::scene::heading_to_quat(wire.heading);
+            t.translation = crate::coords::ffxi_to_bevy(wire.pos);
+            t.rotation = crate::coords::heading_to_quat(wire.heading);
         }
     }
     // Release every cutscene-hidden model so it reappears on its last server-authored
@@ -7857,7 +7857,7 @@ mod tests {
             .init_resource::<ActionDatCache>()
             .init_resource::<crate::scene::TrackedEntities>()
             .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::view_camera::CameraMode>()
             .init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, poll_action_dat_tasks);
         let original = app.world_mut().spawn_empty().id();
@@ -7922,7 +7922,7 @@ mod tests {
             .init_resource::<ActionDatCache>()
             .init_resource::<crate::scene::TrackedEntities>()
             .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::view_camera::CameraMode>()
             .init_resource::<crate::snapshot::SceneState>()
             .add_systems(Update, poll_action_dat_tasks);
         let dead_assets = sep_assets(*b"dead", 1);
@@ -13642,8 +13642,8 @@ mod tests {
         app.update();
         for (actor, pos, heading) in expected {
             let transform = app.world().get::<Transform>(actor).unwrap();
-            assert_eq!(transform.translation, crate::scene::ffxi_to_bevy(pos));
-            assert_eq!(transform.rotation, crate::scene::heading_to_quat(heading));
+            assert_eq!(transform.translation, crate::coords::ffxi_to_bevy(pos));
+            assert_eq!(transform.rotation, crate::coords::heading_to_quat(heading));
         }
     }
 
@@ -13917,7 +13917,7 @@ mod tests {
             .init_resource::<crate::scene::TrackedEntities>()
             .init_resource::<ActionDatCache>()
             .init_resource::<CutsceneCameraTasks>()
-            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::view_camera::CameraMode>()
             .init_resource::<crate::graphics_settings::GraphicsSettings>()
             .insert_resource(ActionDatRoot(Some(root)));
 
@@ -13937,7 +13937,7 @@ mod tests {
             Transform::from_translation(Vec3::new(0.0, 0.0, 4.0)).looking_at(Vec3::ZERO, Vec3::Y),
             Camera::default(),
             Projection::Perspective(PerspectiveProjection::default()),
-            crate::camera::OperatorCamera,
+            crate::view_camera::OperatorCamera,
         ));
         app.world_mut()
             .resource_mut::<crate::entity_table::EntityTable>()
@@ -14052,7 +14052,7 @@ mod tests {
         }
         let eye = app
             .world_mut()
-            .query_filtered::<&Transform, With<crate::camera::OperatorCamera>>()
+            .query_filtered::<&Transform, With<crate::view_camera::OperatorCamera>>()
             .single(app.world())
             .expect("one operator camera")
             .translation;
@@ -14081,7 +14081,7 @@ mod tests {
         let held_eye = Vec3::new(0.0, 0.0, 4.0);
         let chase_eye = Vec3::new(300.0, 0.0, 300.0);
         let write_chase =
-            move |mut q: Query<&mut Transform, With<crate::camera::OperatorCamera>>| {
+            move |mut q: Query<&mut Transform, With<crate::view_camera::OperatorCamera>>| {
                 for mut t in &mut q {
                     t.translation = chase_eye;
                 }
@@ -14192,7 +14192,7 @@ mod tests {
             let model_point = crate::cutscene_camera::eid_model_point(21, None, None)
                 .expect("the body-center locator resolves without a model");
             let to_bevy = |p: [f32; 3]| {
-                crate::scene::mzb_to_bevy(kuluu_snapshot::Vec3 {
+                crate::coords::mzb_to_bevy(kuluu_snapshot::Vec3 {
                     x: p[0],
                     y: p[1],
                     z: p[2],
@@ -14227,7 +14227,7 @@ mod tests {
         let camera = |app: &mut App| {
             let mut q = app
                 .world_mut()
-                .query_filtered::<&Transform, With<crate::camera::OperatorCamera>>();
+                .query_filtered::<&Transform, With<crate::view_camera::OperatorCamera>>();
             q.single(app.world())
                 .expect("one operator camera")
                 .translation
@@ -14235,7 +14235,7 @@ mod tests {
         let focal = |app: &mut App| {
             let mut q = app
                 .world_mut()
-                .query_filtered::<&Projection, With<crate::camera::OperatorCamera>>();
+                .query_filtered::<&Projection, With<crate::view_camera::OperatorCamera>>();
             let proj = q.single(app.world()).expect("one operator camera");
             match proj {
                 Projection::Perspective(p) => p.fov,
@@ -14374,7 +14374,7 @@ mod tests {
         }
         let eye = app
             .world_mut()
-            .query_filtered::<&Transform, With<crate::camera::OperatorCamera>>()
+            .query_filtered::<&Transform, With<crate::view_camera::OperatorCamera>>()
             .single(app.world())
             .expect("one operator camera")
             .translation;

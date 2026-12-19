@@ -46,12 +46,12 @@ use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::mzb::TerrainType;
 use ffxi_dat::ChunkKind;
 
-use crate::camera::OperatorCamera;
 use crate::dat_mzb::MzbCollisionGeometry;
 use crate::ffxi_actor_render::FfxiRenderActor;
 use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::particle_sim::{spawn_actor_local_generator, ActorGenerator, ParticleSimulator};
 use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
+use crate::view_camera::OperatorCamera;
 
 /// The terrain nibble that keeps the ring running.
 pub const RIPPLE_TERRAIN: TerrainType = TerrainType::DeepWater;
@@ -263,7 +263,7 @@ impl Plugin for WaterRipplePlugin {
                 Update,
                 (load_zone_ripple_assets, update_water_ripples)
                     .chain()
-                    .run_if(crate::camera::in_game)
+                    .run_if(crate::view_camera::in_game)
                     .after(crate::ffxi_actor_render::tick_live_ffxi_actors)
                     .before(crate::particle_sim::tick_particle_simulator),
             );
@@ -387,14 +387,14 @@ mod tests {
             Some(file_id),
         ));
         let terrain = |x: f32, y: f32, z: f32| {
-            let feet = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y, z });
+            let feet = crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y, z });
             geom.terrain_nearest(feet.xz(), feet.y)
         };
         assert_eq!(terrain(46.0, -47.5, 1.04142), Some(RIPPLE_TERRAIN));
         assert_ne!(terrain(38.0, -33.5, -2.55858), Some(RIPPLE_TERRAIN));
         // The surf floor's collision object authors a water surface above the floor, which
         // is where the ring sits.
-        let feet = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+        let feet = crate::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 {
             x: 46.0,
             y: -47.5,
             z: 1.04142,

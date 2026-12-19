@@ -12,9 +12,9 @@
 
 use bevy::prelude::*;
 
-use crate::camera::OperatorCamera;
 use crate::mog_house::PlacedFurniture;
 use crate::snapshot::SceneState;
+use crate::view_camera::OperatorCamera;
 
 /// Height of the eye and of the look point above the pot. The reference
 /// looked level at the pot.

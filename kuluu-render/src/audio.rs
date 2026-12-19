@@ -1077,7 +1077,7 @@ pub fn play_sfx_system(
     listener_player: Query<&Transform, With<crate::components::IsSelf>>,
     listener_camera: Query<
         (&GlobalTransform, Option<&Projection>),
-        With<crate::camera::OperatorCamera>,
+        With<crate::view_camera::OperatorCamera>,
     >,
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
@@ -2749,7 +2749,7 @@ mod tests {
     #[test]
     fn the_player_outranks_the_camera_for_unauthored_cues_only() {
         let player = Vec3::new(100.0, -8.0, -250.0);
-        let camera = player - Vec3::Z * crate::camera::ChaseCamera::DIST_MAX;
+        let camera = player - Vec3::Z * crate::view_camera::CHASE_DIST_MAX;
         let ear = ear_looking_at(camera, player);
         let both = SfxListeners {
             player: Some(player),
@@ -2936,19 +2936,19 @@ mod tests {
             .add_systems(Update, play_sfx_system);
 
         let player = Vec3::new(12.0, 1.0, -30.0);
-        let camera = player - Vec3::Z * crate::camera::ChaseCamera::DIST_MAX;
+        let camera = player - Vec3::Z * crate::view_camera::CHASE_DIST_MAX;
         app.world_mut().spawn((
             crate::components::IsSelf,
             Transform::from_translation(player),
         ));
         app.world_mut().spawn((
-            crate::camera::OperatorCamera,
+            crate::view_camera::OperatorCamera,
             Transform::from_translation(camera),
             GlobalTransform::from_translation(camera),
         ));
 
         // Dead ahead of the player, inside the streaming radius but past it from the camera.
-        let near = player + Vec3::Z * (SFX_CUTOFF_YALMS - crate::camera::ChaseCamera::DIST_MAX);
+        let near = player + Vec3::Z * (SFX_CUTOFF_YALMS - crate::view_camera::CHASE_DIST_MAX);
         app.world_mut()
             .write_message(SfxEvent::at(REAL_SE_ID, near));
         app.world_mut().write_message(SfxEvent::at(

@@ -14,8 +14,8 @@ use bevy::core_pipeline::prepass::DepthPrepass;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::post_process::dof::{DepthOfField, DepthOfFieldMode};
 
-use crate::camera::OperatorCamera;
 use crate::sun_moon::{IsMoon, IsSun};
+use crate::view_camera::OperatorCamera;
 
 /// The word every surface uses for "matches the original client". Menus, the
 /// launcher and slash-command replies import these instead of retyping them
@@ -2397,7 +2397,7 @@ pub fn apply_anti_aliasing_system(
         }
     };
     settings_for_respawn.anti_aliasing = aa;
-    crate::camera::build_operator_camera(
+    crate::graphics::operator_camera::build_operator_camera(
         &mut commands,
         &settings_for_respawn,
         Some((*transform, projection.clone())),
@@ -2602,7 +2602,7 @@ const DOF_FIRST_PERSON_FOCUS: f32 = 6.0;
 pub fn update_depth_of_field_focus_system(
     settings: Res<GraphicsSettings>,
     target: Res<crate::scene::Target>,
-    mode: Option<Res<crate::camera::CameraMode>>,
+    mode: Option<Res<crate::view_camera::CameraMode>>,
     q_self: Query<&Transform, (With<crate::components::IsSelf>, Without<OperatorCamera>)>,
     q_world: Query<(&Transform, &crate::components::WorldEntity), Without<OperatorCamera>>,
     mut q_cam: Query<(&Transform, &mut DepthOfField), With<OperatorCamera>>,
@@ -2620,7 +2620,7 @@ pub fn update_depth_of_field_focus_system(
 
     let first_person = matches!(
         mode.as_deref(),
-        Some(crate::camera::CameraMode::FirstPerson)
+        Some(crate::view_camera::CameraMode::FirstPerson)
     );
     let focal = match target_dist {
         Some(d) => d.max(2.0),
@@ -2849,7 +2849,11 @@ mod tests {
         // The settings change before the game camera exists.
         app.update();
         let settings = app.world().resource::<GraphicsSettings>().clone();
-        crate::camera::build_operator_camera(&mut app.world_mut().commands(), &settings, None);
+        crate::graphics::operator_camera::build_operator_camera(
+            &mut app.world_mut().commands(),
+            &settings,
+            None,
+        );
         app.world_mut().flush();
         let mut cameras = app.world_mut().query_filtered::<
             Entity,

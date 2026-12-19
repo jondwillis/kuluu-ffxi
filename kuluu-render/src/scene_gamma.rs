@@ -17,8 +17,8 @@ use bevy::prelude::*;
 use bevy::render::{extract_component::ExtractComponent, render_resource::ShaderType, RenderApp};
 use bevy::shader::ShaderRef;
 
-use crate::camera::OperatorCamera;
 use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFramePass};
+use crate::view_camera::OperatorCamera;
 
 /// The slider level that leaves the scene unchanged.
 pub const NEUTRAL_LEVEL: u16 = 50;
