@@ -2,12 +2,19 @@
  "title": "Kuluu-only re-checks of six 2026-12-05 to 12-07 synmob monster Beads",
  "date": "2026-12-19",
  "actor": "implement-08ef-w32",
- "beads": ["kuluu-next-w7r7.5", "kuluu-next-w7r7.10", "kuluu-next-w7r7.8", "kuluu-next-w7r7.22", "kuluu-next-w7r7.43", "kuluu-next-w7r7.35"],
+ "beads": [
+  "kuluu-next-w7r7.5",
+  "kuluu-next-w7r7.10",
+  "kuluu-next-w7r7.8",
+  "kuluu-next-w7r7.22",
+  "kuluu-next-w7r7.43",
+  "kuluu-next-w7r7.35"
+ ],
  "identity": {
   "host": "JonathaMini8044 (Mac mini)",
   "server": "local slot 1 (synthetic provider synmob, lazy stack, --why inject; not LSB-produced behaviour)",
   "kuluu": "target/debug/kuluu built from main f26a38bf2 (worktree implement-08ef-w32), sha256 817d81e0e9df, run-client.py --menu-profile baseline --timing",
-  "reference": "not launched; stored reference halves of the surveys are not on this host (artifact_store has no build-survey-131d-w168, w192, w201; w161 and w265 fetched but empty of frames). Judged against the reference description recorded in each Bead.",
+  "reference": "xi-on-anything pin 4cb22de1, run-reference.py --reference-profile baseline --timing, game 30261102_0, control port 54300, character Shadecheck; Kuluu character Shadenative, same local slot 1 (the pair ran !synmob together, so two Synmobs spawned)",
   "game": "30261102_0"
  },
  "method": "One slot. synmob seeded per zone with --no-restart, one map restart, client relaunched; then !zone, !synmob, 3 to 6 pair_drive.py captures (Kuluu only) over about 15 s of idle and melee. Model 2815 needed a second restart.",
@@ -19,5 +26,14 @@
   "w7r7.43 Atomos 2325 (zone 270)": "STILL DIFFERS, changed. The dark tentacle body is gone, but no purple fog draws either; frames show only the player and chat melee lines. The reference draws a large purple fog.",
   "w7r7.35 Kamihr Drifts 2814 and 2815 (zone 267)": "MATCHES. 2814 ice crystals draw in all 5 frames over 15 s. 2815 draws a large white mound reaching the player's hips."
  },
- "scorecard": "five rows moved to matched: hound model/chase/melee, earth_elemental model/idle, automaton model/idle/melee, wind 2814 model/idle/melee, snow 2815 model/idle/melee. Not re-tried: Poison Breath, death rows."
+ "scorecard": "two rows matched (hound model/chase/melee, automaton model/idle/melee), earth_elemental model/idle set to different, wind 2814 and snow 2815 reverted to different (unpaired).",
+ "paired_second_pass": {
+  "frames": "build/implement-08ef-w32/p/ (git-ignored): hound1-4, earth1-5, auto1-4, atmo1-5, yovra1-5, each _ref.png and _kuluu.png",
+  "hound 364": "MATCHES. Same dark four-legged hound beside the player in melee in both (hound3).",
+  "earth_elemental 439": "DIFFERS. Reference: about 12 small rocks spread around a visible yellow core in every frame. Kuluu: fewer, larger rocks packed in a clump hiding the core (earth2, earth4), spread only in earth5. Row set to different, needs-fix.",
+  "automaton 998": "MATCHES. Same cream puppet 2 yalms east with a Synmob plate (auto3).",
+  "wind 2814, snow 2815": "NOT PAIRED. The pause ended the run before zone 267. Rows reverted to different; they rest on the Kuluu-only pass only.",
+  "atmo 2325 (w7r7.43 reference half)": "Reference draws a large purple fog around the player in melee and no body or plate (atmo3_ref). Kuluu draws nothing (atmo3_kuluu). Confirms the Bead.",
+  "yovra 1148 (w7r7.5 reference half)": "Reference draws NO body in the default chase view at 2 yalms in 5 frames, only a purple hit cloud on the player, and no visible Synmob plate (yovra1_ref, yovra3_ref). Kuluu draws the plate and a red hit burst, also no body (yovra3_kuluu). The 12-05 survey saw a hanging tentacle body in the reference at 4 to 9 yalms; a pitched-up view was not captured this time, so the body may sit above frame."
+ }
 }
