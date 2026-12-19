@@ -130,6 +130,7 @@ pub(super) fn world_input_response(
         "target": target.map(|target| serde_json::json!({"id": target.id})),
         "input_mode": mode.map(input_mode_name),
         "menu": mode.and_then(log_menu_name),
+        "sub_target": mode.and_then(|mode| sub_target_json(mode, snapshot)),
         "selected_entity_status": selected_status,
         "selected_entity": selected.map(|entity| serde_json::json!({
             "id": entity.id, "act_index": entity.act_index, "name": entity.name,
@@ -142,6 +143,25 @@ pub(super) fn world_input_response(
         "player": player_json(snapshot),
         "camera": camera.map(camera_json),
     })
+}
+
+/// The `<st>` cursor's candidate id and name while a sub-target pick is open. Null otherwise.
+fn sub_target_json(
+    mode: &kuluu_render::InputMode,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+) -> Option<serde_json::Value> {
+    let kuluu_render::InputMode::SubTarget(st) = mode else {
+        return None;
+    };
+    let entity = st
+        .candidate
+        .zip(snapshot)
+        .and_then(|(id, snapshot)| snapshot.entities.iter().find(|e| e.id == id));
+    Some(serde_json::json!({
+        "candidate": st.candidate,
+        "candidate_name": entity.and_then(|e| e.name.clone()),
+        "typed_spell": st.typed_spell,
+    }))
 }
 
 /// The local player's status byte. `status` is the last genuine self 0x037 byte (0 idle, 33
