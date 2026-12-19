@@ -1,0 +1,44 @@
+{
+ "identity": {
+  "date": "2026-12-19",
+  "worker": "implement-e595-w7",
+  "host": "MacBookPro.lan",
+  "beads": ["kuluu-next-ucg3.19.2"],
+  "server": "local slot 0 (synthetic provider, not LSB-produced behaviour), ephemeral copy released at the end",
+  "kuluu": "build/implement-e595/bin/kuluu-93604b932, main 93604b932, sha256 540289417789ac598c1e429671f33a147f12de5c65521c43dc5bfb1e8c9da009, --menu-profile baseline, minimal-ui 15 FPS, Standard keyboard, 2560x1440",
+  "character": "Surveythrn (private slot login xssv3nat1114), zone 103 Valkurm Dunes at the zone-in position",
+  "routing": "zone_settings zoneip 127.0.0.1 zoneport 54312 on slot 0; scripts/fault_proxy.py udp:54312 to 127.0.0.1:57430, seed 1, per-profile JSON schedule; lobby ports 57431,57430,57001,57002 direct",
+  "capture": "scripts/capture_keydrive.py 1 FPS; t_mono is request time, content renders between t_mono and t_file_mono (observed latency 0.24 to 2.0 s); proxy log mono and frame t_mono align on the host uptime clock",
+  "evidence_dir": "build/implement-e595-w7/ (git-ignored): cap/A, cap/B, cap/C (frames, timestamps.json, clusters.png, keyframes.png), fp/fp-A.jsonl, fp/fp-B.jsonl, fp/fp-C.jsonl, sched/A.json, sched/B.json, sched/C.json, analyze.py",
+  "reference_half": "stored: docs/lock-bundle-ak76-paired-observations-w103-20261203.json network-loss-delay; docs/lock-bundle-ak76-paired-observations-20261203-w54.json; docs/lock-bundle-ak76-paired-observations-20261204-131d-w5.json; docs/network-indicator-research-20261202.md sections 1.2 and 4. No reference launched."
+ },
+ "scenarios": [
+  {
+   "scenario": "Network indicator: percentage under staged downstream loss (0.2, 0.6, 0.9) and added delay (200 and 1000 ms) through a fault proxy (lock server)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19.2",
+   "schedule": "proxy time from start: s2c loss 0.2 at 90 to 150 s, 0.6 at 165 to 225 s, 0.9 at 240 to 300 s; s2c delay 200 ms at 315 to 375 s, 1000 ms at 375 to 435 s; clear at 435 s. Capture 1 FPS from +58.7 to +465.7 s (408 frames).",
+   "kuluu_frames": "100% on every frame from +58.7 s through +274.7 s, covering loss 0.2, loss 0.6 and the first 34.7 s of loss 0.9. One dip at loss 0.9: 94% at +274.7, 88% at +276.7, 82% at +280.7, 76% at +282.7, 70% at +285.7, 64% at +289.7, 76% at +292.7, 88% at +295.7, 100% at +298.7, then 100% to +465.7 s through both delays and clear. At the 64% trough S 49 R 0; at +418.7 s (1000 ms delay) S 75 R 49; baseline S 175 R 114.",
+   "reference_half": "100% through loss 0.2, loss 0.6 and both delays. Loss 0.9: 100% until 258 s, then 94 (259), 88 (262), 82 (265), 76 (268), 70 (271), 64 (274-276), back up 76 (277), 88 (280), 100 (283); R 0 and S 47-23 during the dip; at 1000 ms delay S drops from about 165 to 94 (w103 row).",
+   "reason": "Both follow the recorded rule (3 s tick, -6 while fresh-packet age is 10 s or more, +12 otherwise, floor 0, cap 100). Both stay 100% under loss 0.2, loss 0.6 and delay 200 and 1000 ms. Both dip once at loss 0.9 to the same 64% floor in -6 steps and recover +12 per tick to 100% in about 24 s. The dip offset inside loss 0.9 (Kuluu 34.7 s, reference 33 s) depends on the seeded loss draw. During the dip and the 1000 ms delay Kuluu S/R fall as the reference's do."
+  },
+  {
+   "scenario": "Network indicator: percentage under delay 300 ms with 250 ms jitter and 50% upstream loss through a fault proxy (lock server, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19.2",
+   "schedule": "proxy time from start: both directions delay 300 ms with jitter 250 ms at 90 to 150 s; c2s loss 0.5 at 170 to 230 s; clear at 230 s. Capture 1 FPS from +7.2 to +258.2 s (252 frames; first 4 frames before HUD paint).",
+   "kuluu_frames": "100% on every visible frame from +11.2 to +258.2 s, through jitter, upstream loss and recovery. S/R within 49 to 196 (for example S 125 R 98 at +107.2 s under jitter; S 196 R 79 and S 177 R 49 at +197.2 and +227.2 s under c2s loss 0.5).",
+   "reference_half": "HUD stays 100% with S/R rates around 50 to 200 through delay 300/jitter 250 and 50% c2s loss (w54, repeated by 131d-w5).",
+   "reason": "Kuluu HUD now reads a steady 100% under jitter and upstream loss, as the reference does, with S/R values in the same 50 to 200 range. Kuluu publishes one percentage equal for send and receive health; the prior 59 to 100 fluctuation and separate health values are gone."
+  },
+  {
+   "scenario": "Network indicator: percentage during a 25 s upstream blackhole and a 25 s downstream blackhole through a fault proxy (lock server, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-ucg3.19.2",
+   "schedule": "proxy time from start: 25 s c2s blackhole at 70 s (ends 95 s); 25 s s2c blackhole at 140 s (ends 165 s). Capture 1 FPS from +6.5 to +200.5 s (195 frames; first 3 frames before HUD paint).",
+   "kuluu_frames": "c2s blackhole: 100% through +82.5 s (+12.5 s after start), then 94% at +82.5, 88% at +86.5, 82% at +89.5, 76% at +92.5, 70% at +95.5, then 82% at +98.5, 94% at +101.5, 100% at +104.5 s, steady to +153.5 s. S 72 R 0 at +86.5 s, S 50 R 0 at +96.5 s; baseline S 202 R 130. s2c blackhole: 100% through +153.5 s (+13.5 s after start), then 94% at +153.5, 88% at +156.5, 82% at +159.5, 76% at +162.5, 70% at +165.5, then 82% at +169.5, 94% at +171.5, 100% at +175.5 s, steady to +200.5 s. S 98 R 0 at +151.5 s, S 49 R 0 at +161.5 s.",
+   "reference_half": "c2s blackhole: 100 to 88, 76, then 82, with S 50 and R 0 (w54 row reason); 131d-w5 reads 100 -> 94 -> 82 -> 70 then back to 100 within 6 s of the end. s2c blackhole: 94, 82, 70, R 0, then recovers to 100 (w54 and 131d-w5).",
+   "reason": "Both follow the recorded rule (3 s tick, -6 while fresh-packet age is 10 s or more, +12 otherwise). Kuluu's 1 FPS series resolves every 3 s tick: -6 steps from about +12.5 s after each blackhole start to a 70% floor, then +12 steps to 100% within 9 s of the first post-blackhole tick. Every reference value (94, 88, 82, 76, 70) appears in the Kuluu series; the reference readings are coarser samples of the same ladder. R falls to 0 and S falls to 50 in both blackholes, as the reference shows. The prior 0% drop and 95/74 recv_health are gone."
+  }
+ ]
+}
