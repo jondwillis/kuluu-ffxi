@@ -10,7 +10,7 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "[on|off|name]",
         summary: "engage, switch targets, or disengage",
-        handler: parse_attack,
+        handler: |c| refuse_with_sub_target(c).unwrap_or_else(|| parse_attack(c)),
     },
     // The install's command table has no such word, so it is Kuluu's.
     Command {
@@ -94,7 +94,7 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "lock the camera on the selected target; again to release",
-        handler: |_| SlashOutcome::ToggleLockOn,
+        handler: |c| refuse_with_sub_target(c).unwrap_or(SlashOutcome::ToggleLockOn),
     },
     Command {
         names: &["focustarget"],
@@ -472,6 +472,18 @@ pub(super) fn parse_weaponskill(ctx: &SlashCtx) -> SlashOutcome {
         target_id,
         target_index,
         kind: ActionKind::Weaponskill { skill_id },
+    })
+}
+
+/// With a sub-target cursor up, `/attack` and `/lockon` print this refusal in
+/// chat mode 123 and change nothing (reference, docs/combat-attack-spell-aura-paired-observations-20261201.json,
+/// cases attack-second-mob-substarget and lockon).
+fn refuse_with_sub_target(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.sub_target_open.then(|| {
+        SlashOutcome::Feedback(CommandFeedback::ModeLine {
+            log_mode: 123,
+            text: "You cannot perform that action on the selected sub-target.".into(),
+        })
     })
 }
 

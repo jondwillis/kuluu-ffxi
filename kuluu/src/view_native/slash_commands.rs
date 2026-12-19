@@ -161,6 +161,8 @@ pub struct SlashFacts<'a> {
     pub abilities: Option<AbilityFacts<'a>>,
     /// The server reports the drawn-weapon stance even when the battle target has disappeared.
     pub attack_stance: bool,
+    /// A sub-target cursor is up (`SceneState::sub_target_open`).
+    pub sub_target_open: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// An event frame is up.
@@ -5916,6 +5918,46 @@ pub(crate) mod tests {
                 SlashOutcome::Command(AgentCommand::Cancel)
             ));
         }
+    }
+
+    #[test]
+    fn attack_and_lockon_refuse_while_a_sub_target_is_open() {
+        let mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
+        let parse = |line, sub_target_open| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                std::slice::from_ref(&mob),
+                origin(),
+                Some(42),
+                None,
+                Some(7),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                Some(42),
+                None,
+                SlashFacts {
+                    attack_stance: true,
+                    sub_target_open,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/attack <t>", "/attack", "/lockon"] {
+            assert!(
+                matches!(
+                    parse(line, true),
+                    SlashOutcome::Feedback(CommandFeedback::ModeLine { log_mode: 123, ref text })
+                        if text == "You cannot perform that action on the selected sub-target."
+                ),
+                "{line}"
+            );
+        }
+        assert!(matches!(
+            parse("/lockon", false),
+            SlashOutcome::ToggleLockOn
+        ));
     }
 
     #[test]

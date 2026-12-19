@@ -656,15 +656,17 @@ pub(crate) fn text_input_system(
                 if typed_cursor_key(state, &scene_state, keys, ev) {
                     continue;
                 }
-                if let Some(next) = handle_sub_target_key(
-                    &ev.logical_key,
-                    &bindings,
-                    state,
-                    &mut scene_state,
-                    &entities,
-                    &cmd_tx.0,
-                    slash_writers.item_submission.as_deref(),
-                ) {
+                if let Some(next) = chat_over_cursor(&bindings, ev.key_code, state).or_else(|| {
+                    handle_sub_target_key(
+                        &ev.logical_key,
+                        &bindings,
+                        state,
+                        &mut scene_state,
+                        &entities,
+                        &cmd_tx.0,
+                        slash_writers.item_submission.as_deref(),
+                    )
+                }) {
                     // The confirm takes the origin. Back on the Items list,
                     // the pick stays the target (docs/items-window-observations.md).
                     if item_use && state.item_origin.is_none() && matches!(next, InputMode::Menu(_))
@@ -915,9 +917,11 @@ fn handle_chat_key(
             ChatAction::Exit
         } else {
             let under_link_menu = buffer.under_link_menu;
+            let under_sub_target = buffer.under_sub_target.take();
             let dialog_return = buffer.dialog_return.take();
             *buffer = ChatBuffer::empty();
             buffer.under_link_menu = under_link_menu;
+            buffer.under_sub_target = under_sub_target;
             buffer.dialog_return = dialog_return;
             ChatAction::Stay
         };
@@ -1209,9 +1213,9 @@ fn apply_chat_action(
 ) {
     // A line opened from the Link menu leaves with the menu still under it,
     // whether the line was sent or given up, as the reference does.
-    let under = match mode {
-        InputMode::Chat(buffer) => buffer.under_link_menu,
-        _ => None,
+    let (under, under_cursor) = match mode {
+        InputMode::Chat(buffer) => (buffer.under_link_menu, buffer.under_sub_target.clone()),
+        _ => (None, None),
     };
     apply_chat_action_in(
         action,
@@ -1233,6 +1237,9 @@ fn apply_chat_action(
     );
     if let (Some(under), InputMode::World) = (under, &*mode) {
         *mode = InputMode::PassiveCursor(under);
+    }
+    if let (Some(cursor), InputMode::World) = (under_cursor, &*mode) {
+        *mode = InputMode::SubTarget(*cursor);
     }
 }
 
@@ -1412,6 +1419,7 @@ fn apply_chat_action_in(
                                 pet: &scene_state.snapshot.pet_abilities_known,
                             },
                         ),
+                        sub_target_open: scene_state.sub_target_open,
                         attack_stance: scene_state.snapshot.self_server_status
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
@@ -2024,8 +2032,8 @@ type TypedCursorInputs<'a, 'w> = (
 );
 
 /// Steps a typed spell cursor for one key. Bound Target Cursor Up/Down keys
-/// walk the party list, bound Left/Right keys walk all nearby entities, and
-/// Tab walks the Tab ring without the caster. Returns whether the key was
+/// walk the party list, and bound Left/Right keys and Tab walk the actors
+/// left to right on screen. Returns whether the key was
 /// consumed.
 fn typed_cursor_key(
     state: &mut kuluu_render::input_mode::SubTargetState,
@@ -2052,6 +2060,38 @@ fn typed_cursor_key(
     true
 }
 
+/// The chat key opens a slash line over the sub-target cursor. The cursor stays
+/// up under the line, and closing the line returns to it.
+fn chat_over_cursor(
+    bindings: &Bindings,
+    key_code: KeyCode,
+    state: &kuluu_render::input_mode::SubTargetState,
+) -> Option<InputMode> {
+    if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
+        return None;
+    }
+    let mut line = ChatBuffer::from_world();
+    line.under_sub_target = Some(Box::new(state.clone()));
+    Some(InputMode::Chat(line))
+}
+
+/// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over
+/// the cursor keeps it set, so `/attack` and `/lockon` typed there refuse.
+pub(crate) fn sub_target_open_system(mode: Res<InputMode>, mut scene_state: ResMut<SceneState>) {
+    sync_sub_target_open(&mode, &mut scene_state);
+}
+
+fn sync_sub_target_open(mode: &InputMode, scene_state: &mut SceneState) {
+    let cursor_up = match mode {
+        InputMode::SubTarget(_) => true,
+        InputMode::Chat(buffer) => buffer.under_sub_target.is_some(),
+        _ => false,
+    };
+    if scene_state.sub_target_open != cursor_up {
+        scene_state.sub_target_open = cursor_up;
+    }
+}
+
 /// One cursor step. `which` is `None` for Tab; `shift` reverses Tab.
 fn step_typed_spell_cursor(
     state: &mut kuluu_render::input_mode::SubTargetState,
@@ -2061,7 +2101,7 @@ fn step_typed_spell_cursor(
 ) {
     use kuluu_render::keybinds::TargetCursorKey as K;
     let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
-    let mut ents = gather_filtered_sub_targets(scene, state.candidate_filter);
+    let ents = gather_filtered_sub_targets(scene, state.candidate_filter);
     state.pending_switch = None;
     state.pending_since = None;
     let next = match which {
@@ -2069,21 +2109,13 @@ fn step_typed_spell_cursor(
             let party = typed_party_ids(scene, &ents);
             party_list_step(&party, self_id, state.candidate, which == Some(K::Up))
         }),
-        Some(K::Left | K::Right) => kuluu_render::sub_target::cycle_candidate(
+        Some(K::Left | K::Right) => kuluu_render::sub_target::step_screen_side(
             flags,
             state.candidate,
             &ents,
             which == Some(K::Left),
         ),
-        None => {
-            ents.retain(|e| !e.is_self);
-            kuluu_render::sub_target::cycle_candidate_players_first(
-                flags,
-                state.candidate,
-                &ents,
-                shift,
-            )
-        }
+        None => kuluu_render::sub_target::cycle_screen_ring(flags, state.candidate, &ents, shift),
     };
     if next.is_some() {
         state.candidate = next;
@@ -3933,6 +3965,36 @@ mod chat_history_tests {
         ));
         assert!(buffer.text.is_empty());
         assert!(buffer.under_link_menu.is_some());
+    }
+
+    #[test]
+    fn a_slash_line_opens_over_the_sub_target_cursor_and_keeps_it_up() {
+        let bindings = Bindings::default();
+        let history = ChatHistory::default();
+        let state = kuluu_render::input_mode::SubTargetState::open(
+            kuluu_render::input_mode::SubTargetAction::TypedAttack,
+            0,
+            InputMode::World,
+        );
+        let Some(InputMode::Chat(mut line)) = chat_over_cursor(&bindings, KeyCode::Slash, &state)
+        else {
+            panic!("the chat key opens a line over the cursor");
+        };
+        assert!(chat_over_cursor(&bindings, KeyCode::Tab, &state).is_none());
+        let mut scene = SceneState::default();
+        sync_sub_target_open(&InputMode::Chat(line.clone()), &mut scene);
+        assert!(scene.sub_target_open);
+        // Clearing a typed line keeps the cursor under it.
+        line.text = "/attack".into();
+        assert!(matches!(
+            handle_chat_key(&Key::Escape, &bindings, &mut line, &history),
+            ChatAction::Stay
+        ));
+        assert!(line.under_sub_target.is_some());
+        sync_sub_target_open(&InputMode::World, &mut scene);
+        assert!(!scene.sub_target_open);
+        sync_sub_target_open(&InputMode::SubTarget(state), &mut scene);
+        assert!(scene.sub_target_open);
     }
 
     #[test]

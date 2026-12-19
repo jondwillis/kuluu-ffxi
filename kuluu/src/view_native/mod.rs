@@ -799,6 +799,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::handle_input_system,
             text_input::text_input_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch),
+            text_input::sub_target_open_system.after(text_input::text_input_system),
             text_input::mouse_nav_dispatch_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch)
                 .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows)
