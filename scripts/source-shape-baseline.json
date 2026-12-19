@@ -280,7 +280,7 @@
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",
    "crates": {
-    "kuluu-render": 228
+    "kuluu-render": 178
    },
    "files": {
     "kuluu-render/src/afterimage.rs": 2,
@@ -291,8 +291,7 @@
     "kuluu-render/src/combat_popup/raster.rs": 4,
     "kuluu-render/src/combat_popup/tests.rs": 5,
     "kuluu-render/src/combat_stance.rs": 1,
-    "kuluu-render/src/damage_display.rs": 2,
-    "kuluu-render/src/dat_mmb.rs": 20,
+    "kuluu-render/src/dat_mmb.rs": 6,
     "kuluu-render/src/dat_mzb.rs": 4,
     "kuluu-render/src/entity_typography.rs": 4,
     "kuluu-render/src/event_other_pcs.rs": 2,
@@ -301,7 +300,6 @@
     "kuluu-render/src/ffxi_actor_render/npc.rs": 11,
     "kuluu-render/src/ffxi_zone_material.rs": 1,
     "kuluu-render/src/fishing_rod.rs": 5,
-    "kuluu-render/src/footmark.rs": 2,
     "kuluu-render/src/graphics/render_scale.rs": 1,
     "kuluu-render/src/hud/chat_panel.rs": 1,
     "kuluu-render/src/hud/entity_hover_card.rs": 4,
@@ -309,7 +307,7 @@
     "kuluu-render/src/hud/preparation_clock.rs": 2,
     "kuluu-render/src/hud/status_ribbon.rs": 2,
     "kuluu-render/src/hud/target_panel.rs": 4,
-    "kuluu-render/src/input_mode.rs": 25,
+    "kuluu-render/src/input_mode.rs": 5,
     "kuluu-render/src/look_resolver.rs": 1,
     "kuluu-render/src/minimap/input.rs": 4,
     "kuluu-render/src/minimap/retail.rs": 6,
@@ -323,20 +321,15 @@
     "kuluu-render/src/nameplate_overlay.rs": 1,
     "kuluu-render/src/npc_presentation_adapter.rs": 1,
     "kuluu-render/src/particle_sim.rs": 7,
-    "kuluu-render/src/picking.rs": 1,
-    "kuluu-render/src/pose_update_gate.rs": 2,
     "kuluu-render/src/rotation_drives.rs": 1,
     "kuluu-render/src/routine_colour.rs": 1,
     "kuluu-render/src/scene.rs": 1,
     "kuluu-render/src/scheduler_runtime.rs": 21,
     "kuluu-render/src/source_receipts.rs": 2,
-    "kuluu-render/src/sub_area_activation.rs": 2,
-    "kuluu-render/src/target_cursor.rs": 2,
+    "kuluu-render/src/target_cursor.rs": 1,
     "kuluu-render/src/target_ring.rs": 1,
-    "kuluu-render/src/water_ripple.rs": 1,
-    "kuluu-render/src/weapon_effect.rs": 2,
     "kuluu-render/src/weapon_routines.rs": 2,
-    "kuluu-render/src/weather_particles.rs": 5
+    "kuluu-render/src/weather_particles.rs": 2
    }
   }
  }
