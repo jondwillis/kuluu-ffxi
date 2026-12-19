@@ -82,7 +82,8 @@
     {"date": "2026-12-19", "change": "flow_report.peer_dirs reads the ssh copies in build/flow/peers/ only while a configured peer folder is unreadable; a stale copy beside the mounted mini folder had counted the mini's friction notes and launch records twice"},
     {"date": "2026-12-19", "change": "hub_push.py --sync and publish merge a hub conflict that touches only scorecard shards row by row through scorecard_store.resolve_merge; a row both sides changed still stops the merge"},
     {"date": "2026-12-19", "change": "synthetic_provider.py local N stage-fixture <id> applies a fixture's registry sql_staging on a held local slot and restarts map (kuluu-next-uxr7)"},
-    {"date": "2026-12-19", "change": "scripts/world_state_guard.py: pair_drive, slash_line, burst_capture and cast_capture refuse !addtime, !setweather and SetTimeOffset or setWeather exec lines on shared xi-trial; override --allow-shared-world-state (kuluu-next-xajx)"}
+    {"date": "2026-12-19", "change": "scripts/world_state_guard.py: pair_drive, slash_line, burst_capture and cast_capture refuse !addtime, !setweather and SetTimeOffset or setWeather exec lines on shared xi-trial; override --allow-shared-world-state (kuluu-next-xajx)"},
+    {"date": "2026-12-19", "change": "the scripts/goal background loop (lease renewal, worker reap, host tidy, flow refresh) no longer ends when sleep cannot start; on 2026-12-18 the MacBook ran out of processes and the loop stopped for the rest of the session (11 h with no flow refresh, worktree prune or reservation reap)"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
