@@ -1669,7 +1669,7 @@ impl DialogSession {
             Some(if dat.has_unmodelled_code(index) {
                 UNMODELLED_SHAPE
             } else {
-                slots
+                zone_param_shape(slots, nums.len())
             })
         };
         let skew = self.skew.entry(zone).or_default();
@@ -2603,6 +2603,23 @@ fn supplied_param_slots(nums: &[i32]) -> u32 {
 /// instead of moving to a neighbour that happens to read the filled slots.
 const UNMODELLED_SHAPE: u32 = u32::MAX;
 
+/// An entry whose markers read slots the packet cannot carry has no
+/// comparable shape: those slots read zero (zone 80 entry 12964 reads slot 8
+/// while 0x02A carries four nums), so it holds every packet instead of moving
+/// to a neighbour that happens to read the filled slots.
+fn zone_param_shape(slots: u32, packet_slots: usize) -> u32 {
+    let packet_mask = if packet_slots >= 32 {
+        u32::MAX
+    } else {
+        (1u32 << packet_slots) - 1
+    };
+    if slots & !packet_mask != 0 {
+        UNMODELLED_SHAPE
+    } else {
+        slots
+    }
+}
+
 fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
     usize::try_from(i64::from(mes_num) + i64::from(delta)).ok()
 }
@@ -3034,15 +3051,14 @@ fn substitute_event_strings(text: String, slots: &[String; 4]) -> String {
 }
 
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
-/// text: `{Num:N}` → `params[N]` (the event's numeric parameters). A marker
-/// whose index is out of range is left as-is so the missing parameter stays
-/// visible in fixtures instead of silently printing a wrong value.
-/// `{PaddedNum:N}` prints the value with at least two digits, and prints
-/// `00` for an index the message does not carry, as the reference does.
+/// text: `{Num:N}` → `params[N]` (the event's numeric parameters). An index
+/// the message does not carry reads 0, as the reference does (Archanne event
+/// 10007). `{PaddedNum:N}` prints the value with at least two digits, and
+/// prints `00` for an index the message does not carry.
 pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_dates(text, params, local_utc_offset_secs());
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
-        params.get(index).map(|v| v.to_string())
+        Some(params.get(index).copied().unwrap_or(0).to_string())
     });
     let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
         Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
@@ -3342,8 +3358,11 @@ impl ItemWording {
     }
 
     /// A key item's name as the install writes it in a line ("job breaker"),
-    /// else the scraped display name.
+    /// else the scraped display name. Id 0 names no key item.
     pub fn key_item_name(&self, key_item_id: u16) -> Option<String> {
+        if key_item_id == 0 {
+            return None;
+        }
         self.key_item_table()
             .get(key_item_id)
             .map(|row| row.name.clone())
@@ -3529,7 +3548,9 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// log name, as the reference does ("a good Orcish armor plate"), else the
 /// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
 /// prints the install's article and in-text name ("a chocobo license").
-/// Unresolvable markers are left as-is, like [`substitute_nums`].
+/// A key-item id with no name (including id 0) prints nothing, as the
+/// reference does (High Wind event 164). Other unresolvable markers are left
+/// as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
@@ -3539,14 +3560,20 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         items.plural_name(u16::try_from(*params.get(i)?).ok()?)
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
-        let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
-        Some(format!("{article} {name}"))
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        Some(
+            items
+                .articled_key_item(id)
+                .map(|(article, name)| format!("{article} {name}"))
+                .unwrap_or_default(),
+        )
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
         items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
-        items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        Some(items.key_item_name(id).unwrap_or_default())
     });
     substitute_param_marker(text, MARKER_ITEM, &|index| {
         items.slot_name(u16::try_from(*params.get(index)?).ok()?)
@@ -3564,10 +3591,14 @@ pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording
 
 /// Resolve `{Title:N}`: `params[N]` is a title id and the text is its name in
 /// the install's title table. The title changer in zone 230 lists earned
-/// titles this way. An unresolved marker is left as it is.
+/// titles this way. The event VM sets bit 31 of a random-row parameter
+/// (Moozo-Koozo event 674 step 3, `0x80000000`), and the reference reads only
+/// the low 16 bits: id 0 prints the table's "N/A". An unresolved marker is
+/// left as it is.
 pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
-        wording.title_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = (*params.get(index)? as u32 & 0xffff) as u16;
+        wording.title_name(id)
     })
 }
 
@@ -3727,20 +3758,21 @@ pub fn spanned_entity_names(
             let index: usize = after_open[..end].parse().ok()?;
             let id = u16::try_from(*params.get(index)?).ok()?;
             // The reference colours only the name; the article stays text.
-            let (article, name) = match kind {
-                _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => {
-                    let (article, name) = items.articled_key_item(id)?;
-                    (Some(article), name)
-                }
+            let name = match kind {
+                _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => items
+                    .articled_key_item(id)
+                    .map(|(article, name)| (Some(article), name)),
                 _ if open.contains(MARKER_KEY_ITEM_PLURAL) => {
-                    (None, items.key_item_plural_name(id)?)
+                    items.key_item_plural_name(id).map(|name| (None, name))
                 }
-                SpanKind::KeyItem => (None, items.key_item_name(id)?),
-                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
-                _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
-                _ => (None, items.slot_name(id)?),
+                SpanKind::KeyItem => items.key_item_name(id).map(|name| (None, name)),
+                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => {
+                    items.plural_name(id).map(|name| (None, name))
+                }
+                _ if open.contains(MARKER_ITEM_LOG) => items.log_name(id).map(|name| (None, name)),
+                _ => items.slot_name(id).map(|name| (None, name)),
             };
-            Some((article, name, end + 1))
+            Some((name, end + 1))
         });
 
         let before = &rest[..at];
@@ -3750,7 +3782,7 @@ pub fn spanned_entity_names(
         };
         push_text(&mut spans, before);
         match resolved {
-            Some((article, name, consumed)) => {
+            Some((Some((article, name)), consumed)) => {
                 let name = match (article, capitalize) {
                     (None, true) => capitalize_first(&name),
                     _ => name,
@@ -3766,10 +3798,15 @@ pub fn spanned_entity_names(
                 spans.push(Span { text: name, kind });
                 rest = &after_open[consumed..];
             }
+            // A key-item id with no name prints nothing, like the plain
+            // substitution (High Wind event 164).
+            Some((None, consumed)) if kind == SpanKind::KeyItem => {
+                rest = &after_open[consumed..];
+            }
             // Unresolvable marker: left verbatim, exactly like the plain
             // substitution, so a missing name stays visible instead of
             // silently vanishing.
-            None => {
+            _ => {
                 push_text(&mut spans, open);
                 rest = after_open;
             }
@@ -4357,6 +4394,28 @@ mod zone_text_skew_tests {
         // Control: a line with a modelled shape still resolves as before.
         assert_eq!(resolve(7593), Some((7593, 0)));
         assert_eq!(resolve(7591), Some((7592, 1)));
+    }
+
+    /// Zone 80 entry 12964 reads slot 8 while 0x02A carries four nums. The
+    /// wire entry must stand even when slot 0 is filled and a neighbour reads
+    /// slot 0 (entry 12970 did capture the line before this guard).
+    #[test]
+    fn an_entry_reading_past_the_packet_slots_keeps_the_wire_index() {
+        let shape = |index: usize| match index {
+            12964 => Some(zone_param_shape(1 << 8, 4)),
+            12970 => Some(ITEM),
+            _ => None,
+        };
+        assert_eq!(zone_param_shape(1 << 8, 4), UNMODELLED_SHAPE);
+        assert_eq!(
+            resolve_shaped_index(
+                &shape,
+                &ZoneTextSkew::default(),
+                12964,
+                supplied_param_slots(&[789012345, 0, 0, 0]),
+            ),
+            Some((12964, 0))
+        );
     }
 
     #[test]
@@ -6976,9 +7035,14 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn leaves_num_marker_when_param_missing() {
-        let text = "Pay {Num:5} gil.".to_string();
-        assert_eq!(substitute_nums(text, &[500]), "Pay {Num:5} gil.");
+    fn num_marker_with_absent_slot_reads_zero() {
+        let text = || "For a mere {Num:6} gil.".to_string();
+        assert_eq!(substitute_nums(text(), &[500]), "For a mere 0 gil.");
+        assert_eq!(
+            substitute_nums(text(), &[0, 0, 0, 0, 0, 0, 10]),
+            "For a mere 10 gil."
+        );
+        assert_eq!(substitute_nums(text(), &[0; 8]), "For a mere 0 gil.");
     }
 
     #[test]
@@ -7564,6 +7628,31 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn key_item_id_zero_and_unknown_expand_to_empty() {
+        let wording = ItemWording::default();
+        let text = "I need to see your {KeyItem:7}. You will need {KeyItemArticled:7} to get in.";
+        let params = [0, 0, 0, 0, 0, 0, 0, 0];
+        let expected = "I need to see your . You will need  to get in.";
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &wording),
+            expected
+        );
+        let spans = spanned_entity_names(text, &params, &wording);
+        assert_eq!(
+            spans,
+            [ffxi_dat::sysmes::Span {
+                text: expected.to_string(),
+                kind: ffxi_dat::sysmes::SpanKind::Text,
+            }]
+        );
+        let unknown = [0, 0, 0, 0, 0, 0, 0, 65535];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &unknown, &wording),
+            expected
+        );
+    }
+
+    #[test]
     fn articled_key_item_prints_the_install_article_and_name() {
         let wording = chocobo_license_wording();
         let text = "you must possess {KeyItemArticled:7} and have";
@@ -8114,6 +8203,30 @@ pub(crate) mod tests {
         assert_eq!(gender(None), None);
     }
 
+    /// Explorer Moogle event 10111 carries `7F 85` then `[Mister/Miss]`; the
+    /// reference prints the first option for a male Hume and the second for a
+    /// female one.
+    #[test]
+    fn gender_choice_code_takes_the_branch_for_the_player_race() {
+        let line = || "{PlayerGender}[Mister/Miss]...Surveysevr!".to_string();
+        let male = DialogPlayer {
+            name: "Surveysevr".to_string(),
+            race: Some(1),
+        };
+        let female = DialogPlayer {
+            name: "Surveysevr".to_string(),
+            race: Some(2),
+        };
+        assert_eq!(
+            substitute_names(line(), &male, None),
+            "Mister...Surveysevr!"
+        );
+        assert_eq!(
+            substitute_names(line(), &female, None),
+            "Miss...Surveysevr!"
+        );
+    }
+
     #[test]
     fn dialog_text_takes_the_branch_for_the_player_race() {
         let mut session = DialogSession::new(None, "Zeid".into());
@@ -8190,6 +8303,31 @@ pub(crate) mod tests {
                 "{Title:0}."
             );
         }
+    }
+
+    #[test]
+    fn title_marker_reads_the_low_sixteen_bits_and_prints_na_for_slot_zero() {
+        let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(vec![
+            "N/A".to_string(),
+            "Fodderchief Flayer".to_string(),
+        ]));
+        assert_eq!(
+            substitute_title_names(
+                "{Title:0}, a hero's story!".to_string(),
+                &[i32::MIN],
+                &wording
+            ),
+            "N/A, a hero's story!",
+            "bit 31 of the parameter leaves title id 0"
+        );
+        assert_eq!(
+            substitute_title_names("{Title:0}, a hero's story!".to_string(), &[0], &wording),
+            "N/A, a hero's story!"
+        );
+        assert_eq!(
+            substitute_title_names("{Title:0}!".to_string(), &[0x8000_0001u32 as i32], &wording),
+            "Fodderchief Flayer!"
+        );
     }
 
     #[test]

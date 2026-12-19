@@ -253,6 +253,12 @@ pub(super) fn decode_battle_message_lines(
     ) {
         return lines;
     }
+    // An entry the install table has but the composer cannot render fails the
+    // reference expander, so the line is dropped rather than replaced by the
+    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
+        return Vec::new();
+    }
 
     let Some(raw) = fallback_template(message_num) else {
         return Vec::new();
@@ -817,6 +823,12 @@ pub(super) fn build_battle2_line(
     ) {
         return lines;
     }
+    // An entry the install table has but the composer cannot render fails the
+    // reference expander, so the line is dropped rather than replaced by the
+    // scraped wording (basic messages 380, 381 and 720 outside their menus).
+    if mes_basic.is_some_and(|t| t.has_entry(message_num as usize)) {
+        return Vec::new();
+    }
 
     let Some(raw) = fallback_template(message_num) else {
         return Vec::new();
@@ -1032,6 +1044,13 @@ pub(crate) struct MesBasicTables {
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+}
+
+impl MesBasicTables {
+    /// Whether the install's basic-message table has an entry at `index`.
+    pub(super) fn has_entry(&self, index: usize) -> bool {
+        self.dat.has_entry(index)
+    }
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
