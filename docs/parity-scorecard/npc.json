@@ -4197,6 +4197,15 @@
    "status": "matched",
    "evidence": "implement-8a5d-w12 2026-12-16 live Kuluu check, build 9ec0f9d79 (baseline menu profile, 1280x720 logical, 2560x1440 capture box-filtered 2x), Bastok Mines event 1 Galka line, region 340x60+44+340. Pixels above 160/200/230: 3135/2640/2117 against recorded reference (pin 4cb22de, e04_ref.png) 3136/2784/2296; mean above 160: 233.2 against 240.3; dark below 40: 7298 against 9522 (background differs). Before the fix: 3049/1960/796, mean 210.5.",
    "reason": "Subtitle now draws in DejaVu Sans Mono Bold (SOURCES.md) with the dark outline; glyph weight within the 0.9 tolerance of the reference. Dark count depends on the scene behind the text."
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point choice menu: key-drive menu_stack query length is the window row-slot count (3)",
+   "status": "matched",
+   "bead": "kuluu-next-vmkd",
+   "evidence": "docs/event-query-window-length-observations-20261218.json; golden docs/trial-goldens/homepoint-choice-chord-nav-e684-w5.json passed with --require-match on Kuluu build implement-2660-w19 (baseline, xi-trial, Surveythrn), 2026-12-18; reference Shadecheck pin 4cb22de1 game 30261102_0",
+   "reason": "Reference query window length reads 3 for the four-row root menu, the region list and the two-row settings menu. Kuluu reports 3 for all three after the fix; menu_stack.top.length matched the golden (was 4).",
+   "identity": "november"
   }
  ]
 }
