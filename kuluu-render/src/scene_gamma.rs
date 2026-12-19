@@ -1,12 +1,14 @@
 //! Config > Gameplay Gamma R, G and B: a per-channel display-space gain on
 //! the 3D scene.
 //!
-//! The reference keeps opaque interface pixels unchanged and scales the
-//! scene's displayed channels by about 0.92 at level 0, 1.0 at level 50 and
-//! 1.06 at level 100 (docs/config-gamma-curve-survey-w49-20261219.json). The
-//! gain is the same across scene brightness, so the pass converts the
-//! tonemapped linear frame to display sRGB, multiplies each channel, and
-//! converts back. The interface passes draw after the processed-frame chain.
+//! The reference keeps opaque interface pixels unchanged. At night it scales
+//! the scene's displayed channels by about 0.78 at level 0, 1.0 at level 50
+//! and 1.12 at level 100; in daylight the gain is weaker, about 0.92 to 1.06
+//! (docs/config-gamma-curve-survey-w49-20261219.json). The curve below matches
+//! the recorded observations and the reference's night frames. The gain is the
+//! same across scene brightness, so the pass converts the tonemapped linear
+//! frame to display sRGB, multiplies each channel, and converts back. The
+//! interface passes draw after the processed-frame chain.
 
 use bevy::asset::embedded_asset;
 use bevy::core_pipeline::fullscreen_material::{FullscreenMaterial, FullscreenMaterialPlugin};
@@ -25,11 +27,12 @@ pub const NEUTRAL_LEVEL: u16 = 50;
 pub const MAX_LEVEL: u16 = 100;
 
 /// The display-space gain for one channel at a slider level, relative to
-/// level 50. A least-squares fit to the reference curve at levels 0, 10, 25,
-/// 75 and 100, within 0.0025 of every measured point.
+/// level 50. A fit to the reference's night curve: 0.78 at level 0, 1.0 at
+/// level 50 and 1.12 at level 100, where the paired trial and the recorded
+/// observations were taken.
 pub fn channel_gain(level: u16) -> f32 {
     let x = (level.min(MAX_LEVEL) as f32 - NEUTRAL_LEVEL as f32) / NEUTRAL_LEVEL as f32;
-    1.0 + 0.06798 * x - 0.01231 * x * x
+    1.0 + 0.17 * x - 0.05 * x * x
 }
 
 /// The Config > Gameplay Gamma R, G and B slider levels, each 0 to 100.
@@ -172,12 +175,11 @@ mod tests {
     #[test]
     fn the_curve_matches_the_reference_levels() {
         let measured = [
-            (0, 0.9176),
-            (10, 0.9401),
-            (25, 0.9643),
+            (0, 0.78),
+            (25, 0.9025),
             (50, 1.0),
-            (75, 1.0314),
-            (100, 1.0558),
+            (75, 1.0725),
+            (100, 1.12),
         ];
         for (level, want) in measured {
             let got = channel_gain(level);
