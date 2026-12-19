@@ -1,0 +1,9 @@
+{
+ "actor": "implement-08ef-w19",
+ "recorded": "2026-12-19",
+ "bead": "kuluu-next-fk50.120",
+ "label": "synthetic provider local slot 0; ref baseline game 30261102_0; Kuluu main debug build, baseline menu profile; frames build/implement-08ef-w19/bat (git-ignored)",
+ "scenario": "Qufim Island (126), Glow Bat 17293340 (model 256) placed 5 yalms ahead, engaged, then setUnkillable(false) and setHP 0, 4 fps for 24 s, 2 kills (b3, b4)",
+ "result": "matched",
+ "observation": "In both kills both clients drop the bat to the ground near the player, hold it lying flat, then fade it out. Kuluu does not return to the hover pose. Wild Clipper and Giant Ascetic walk into frame in both clients and are not scored. The first Glow Bat placement at 9 yalms put the mob out of frame, so it was redone at 5 yalms."
+}
