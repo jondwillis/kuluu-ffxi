@@ -112,15 +112,32 @@ fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
     levels
 }
 
-/// The event choice menu that is on screen, as the reference `query` window level: the row under
-/// the cursor, its drawn label and the row count. Empty for speech frames and when no choice
-/// menu is open.
+/// The event frame that is on screen, as reference-named levels. A waiting message page is the
+/// `rem4line` and `rem4li2` message windows, with `inline` above them while the chat line is
+/// open. A choice menu is the `query` window level: the row under the cursor, its drawn label
+/// and the row count. Empty when no event frame is open.
 fn event_menu_levels(mode: &InputMode, dialog: Option<&DialogState>) -> Vec<serde_json::Value> {
     let (Some(cursor), Some(dialog)) = (mode.dialog_cursor(), dialog) else {
         return Vec::new();
     };
     if dialog.choices.is_empty() {
-        return Vec::new();
+        let mut levels = vec![
+            serde_json::json!({
+                "depth": 0, "kind": "EventMessage", "title": "rem4line", "cursor": null,
+                "label": null, "length": null,
+            }),
+            serde_json::json!({
+                "depth": 1, "kind": "EventMessage", "title": "rem4li2", "cursor": null,
+                "label": null, "length": null,
+            }),
+        ];
+        if matches!(mode, InputMode::Chat(_)) {
+            levels.push(serde_json::json!({
+                "depth": 2, "kind": "Inline", "title": "inline", "cursor": null,
+                "label": null, "length": null,
+            }));
+        }
+        return levels;
     }
     let length = dialog.choices.len();
     let row = (cursor.cursor as usize).min(length - 1);
@@ -343,13 +360,37 @@ mod tests {
     }
 
     #[test]
-    fn event_dialog_speech_frame_has_no_menu() {
+    fn event_message_page_reports_message_windows() {
         let dynamic = DynamicMenu::default();
         let dialog = DialogState::default();
         let mode = InputMode::Dialog(kuluu_render::input_mode::DialogCursor::default());
         let reading = response(Some(&mode), Some(&dynamic), false, None, Some(&dialog));
-        assert_eq!(reading["status"], "no_menu");
-        assert!(reading["levels"].as_array().unwrap().is_empty());
+        assert_eq!(reading["status"], "ok");
+        let levels = reading["levels"].as_array().unwrap();
+        assert_eq!(levels.len(), 2);
+        assert_eq!(levels[0]["title"], "rem4line");
+        assert_eq!(levels[1]["title"], "rem4li2");
+        assert_eq!(reading["top"]["title"], "rem4li2");
+        assert!(reading["top"]["row"].is_null());
+    }
+
+    #[test]
+    fn chat_over_event_message_page_adds_inline_level() {
+        let dynamic = DynamicMenu::default();
+        let dialog = DialogState::default();
+        let mut buffer = kuluu_render::input_mode::ChatBuffer::empty();
+        buffer.dialog_return = Some(Box::new(kuluu_render::input_mode::DialogCursor::default()));
+        let reading = response(
+            Some(&InputMode::Chat(buffer)),
+            Some(&dynamic),
+            false,
+            None,
+            Some(&dialog),
+        );
+        let levels = reading["levels"].as_array().unwrap();
+        assert_eq!(levels.len(), 3);
+        assert_eq!(levels[2]["title"], "inline");
+        assert_eq!(reading["top"]["title"], "inline");
     }
 
     #[test]
