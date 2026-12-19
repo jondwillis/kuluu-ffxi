@@ -200,7 +200,8 @@ pub fn results_help(mode: &InputMode) -> &'static str {
 /// True when the results window stands without the Search rows.
 pub fn hides_search_rows(stack: &crate::input_mode::MenuStack) -> bool {
     stack.current().is_some_and(|l| l.kind == MenuKind::Search)
-        && stack.search_results.is_some_and(|focus| focus.direct)
+        && (stack.search_results.is_some_and(|focus| focus.direct)
+            || stack.search_comment.is_some())
 }
 
 /// The nation rank badge of a shown row.

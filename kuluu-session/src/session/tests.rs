@@ -5830,6 +5830,50 @@ fn search_comment_packets_equal_the_reference_bytes() {
     assert_eq!(packet.len(), 152);
 }
 
+/// The menu-origin packets of the recorded reference trial, sync and session
+/// time included.
+#[test]
+fn menu_search_comment_packets_equal_the_reference_bytes() {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let origin = Origin::Menu {
+        genre: Genre::ExpParty,
+        subtype: Subtype::SeekParty,
+    };
+    let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
+    let lines = [String::new(), String::new(), "three".to_owned()];
+    let packet = codec::build_subpacket_search_comment_for(0x017e, &lines, 0x6ad8_1341, origin)
+        .expect("observed origin");
+    assert_eq!(hex(&packet), after_escape);
+
+    let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
+    let empty =
+        codec::build_subpacket_search_comment_for(0x01c2, &Default::default(), 0x6ad8_1341, origin)
+            .expect("observed origin");
+    assert_eq!(hex(&empty), cleanup);
+}
+
+#[test]
+fn unobserved_menu_origins_have_no_search_comment_packet() {
+    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    for genre in Genre::ALL {
+        for subtype in Subtype::ALL {
+            if genre == Genre::ExpParty && subtype == Subtype::SeekParty {
+                continue;
+            }
+            assert!(
+                codec::build_subpacket_search_comment_for(
+                    1,
+                    &Default::default(),
+                    0,
+                    Origin::Menu { genre, subtype },
+                )
+                .is_none(),
+                "{genre:?} {subtype:?} is unobserved"
+            );
+        }
+    }
+}
+
 /// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for
 /// `/sit on` and 2 for `/sit off`.
 #[test]

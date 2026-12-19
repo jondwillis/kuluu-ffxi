@@ -3141,6 +3141,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Move { .. } => (),
         AgentCommand::PartyInvite { .. } => (),
         AgentCommand::AllianceInvite { .. } => (),
+        AgentCommand::SubmitSearchComment { .. } => (),
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),
@@ -3504,6 +3505,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CheckEquipReceived { .. } => (),
         AgentEvent::ChatFilterWordsReceived { .. } => (),
         AgentEvent::ConfigWordReceived { .. } => (),
+        AgentEvent::SearchCommentUpdated { .. } => (),
         AgentEvent::CheckGeneralReceived { .. } => (),
         AgentEvent::CheckMessageReceived { .. } => (),
         AgentEvent::CheckCleared { .. } => (),
@@ -7308,4 +7310,52 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
             }
         );
     }
+}
+
+#[test]
+fn own_search_comment_survives_zone_and_clears_on_disconnect_and_new_character() {
+    let mut state = SessionState::default();
+    let lines = [String::new(), String::new(), "three".to_owned()];
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 230,
+    });
+    assert!(state.apply_event(&AgentEvent::SearchCommentUpdated {
+        lines: lines.clone(),
+    }));
+    assert_eq!(state.own_search_comment, lines);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).own_search_comment,
+        lines
+    );
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 9,
+        character: "Survey".into(),
+        zone_id: 100,
+    });
+    assert_eq!(state.own_search_comment, lines, "a zone keeps the comment");
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 7,
+        char_id: 10,
+        character: "Other".into(),
+        zone_id: 230,
+    });
+    assert_eq!(
+        state.own_search_comment,
+        [String::new(), String::new(), String::new()]
+    );
+
+    state.apply_event(&AgentEvent::SearchCommentUpdated {
+        lines: lines.clone(),
+    });
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(
+        state.own_search_comment,
+        [String::new(), String::new(), String::new()]
+    );
 }

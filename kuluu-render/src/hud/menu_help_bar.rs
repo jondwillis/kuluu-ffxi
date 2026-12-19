@@ -693,6 +693,22 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        mode if crate::hud::search_comment::open(mode).is_some() => (
+            Some(BarContent {
+                title: crate::hud::search_comment::HELP_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::search_comment::open(mode)
+                    .map(|nav| {
+                        crate::hud::search_comment::help_line(
+                            nav,
+                            sources.search_comment.as_deref(),
+                        )
+                        .to_string()
+                    })
+                    .unwrap_or_default(),
+            }),
+            false,
+        ),
         // The Link menu titles the bar "Link" and helps the row under its cursor.
         mode if crate::hud::link_menu::open_row(mode).is_some() => (
             crate::hud::link_menu::open_row(mode).map(|row| BarContent {
@@ -1224,6 +1240,7 @@ pub struct HelpSources<'w> {
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
     automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
+    search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
 }
 

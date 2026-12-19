@@ -85,6 +85,8 @@ pub(super) struct MenuListRow {
     /// Draws the row as a pill button without an icon, as the reference Map
     /// menus do.
     pub pill: bool,
+    /// Draws a coloured round dot at the left end of the row.
+    pub leading_dot: Option<Color>,
     /// Draws a rule under the row, as Mode Switch marks the active mode.
     pub underlined: bool,
 }
@@ -105,6 +107,7 @@ impl MenuListRow {
             label_width: None,
             slot_pill: None,
             pill: false,
+            leading_dot: None,
             underlined: false,
         }
     }
@@ -277,6 +280,7 @@ pub(super) fn spawn_slots(
                 .with_children(|cell| {
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
+                    slot_pill::spawn_leading_dot(cell);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     style::spawn_outlined(
@@ -435,6 +439,17 @@ fn draw_menu_lists(
             Without<MenuList>,
         ),
     >,
+    mut dots: Query<
+        (&mut Node, &mut BackgroundGradient),
+        (
+            With<slot_pill::LeadingDot>,
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+            Without<MenuList>,
+            Without<slot_pill::SlotPillIcon>,
+        ),
+    >,
 ) {
     for (list, mut list_node, list_children, answer_layout) in &mut lists {
         let (direction, wrap, justify, gap) =
@@ -538,7 +553,7 @@ fn draw_menu_lists(
                     };
                     let inset = if let Some(inset) = row.label_inset {
                         inset.val()
-                    } else if row.slot_pill.is_some() {
+                    } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
                         slot_pill::PILL_LABEL_INSET.val()
                     } else if row.leading_icon {
                         style::space::TOP_ROW.times(1.25).val()
@@ -586,6 +601,20 @@ fn draw_menu_lists(
                         cell_node.border_radius = radius;
                     }
                     for &part in cell_children {
+                        if let Ok((mut dot, mut dot_fill)) = dots.get_mut(part) {
+                            let shown = row.leading_dot.is_some();
+                            set_display(
+                                &mut dot,
+                                if shown { Display::Flex } else { Display::None },
+                            );
+                            if let Some(color) = row.leading_dot {
+                                let want = slot_pill::icon_fill(color);
+                                if *dot_fill != want {
+                                    *dot_fill = want;
+                                }
+                            }
+                            continue;
+                        }
                         if let Ok((mut icon, mut icon_fill)) = icons.get_mut(part) {
                             let shown = row.slot_pill.is_some();
                             set_display(

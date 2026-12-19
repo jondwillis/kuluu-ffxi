@@ -336,6 +336,107 @@ pub mod c2s {
     pub const GROUP_CHECKID: u16 = 0x078;
 }
 
+/// Search comment categories and subtypes shown by the Search > Edit Comment
+/// menu. The row labels come from the recorded reference frames; the strings
+/// are not stored in the game install.
+pub mod search_comment {
+    /// Genres in the order shown by the Options list.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Genre {
+        #[default]
+        ExpParty,
+        BattleContent,
+        MissionsAndQuests,
+        Item,
+        Linkshell,
+        LookingForFriends,
+        Others,
+    }
+
+    impl Genre {
+        pub const ALL: [Genre; 7] = [
+            Genre::ExpParty,
+            Genre::BattleContent,
+            Genre::MissionsAndQuests,
+            Genre::Item,
+            Genre::Linkshell,
+            Genre::LookingForFriends,
+            Genre::Others,
+        ];
+
+        pub fn index(self) -> usize {
+            Genre::ALL
+                .iter()
+                .position(|genre| *genre == self)
+                .unwrap_or(0)
+        }
+
+        pub fn from_index(index: usize) -> Option<Genre> {
+            Genre::ALL.get(index).copied()
+        }
+
+        pub fn label(self) -> &'static str {
+            match self {
+                Genre::ExpParty => "EXP Party",
+                Genre::BattleContent => "Battle Content",
+                Genre::MissionsAndQuests => "Missions & Quests",
+                Genre::Item => "Item",
+                Genre::Linkshell => "Linkshell",
+                Genre::LookingForFriends => "Looking for Friends",
+                Genre::Others => "Others",
+            }
+        }
+    }
+
+    /// Subtypes in the order shown by the Search list for EXP Party.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Subtype {
+        #[default]
+        SeekParty,
+        FindMember,
+        Other,
+    }
+
+    impl Subtype {
+        pub const ALL: [Subtype; 3] = [Subtype::SeekParty, Subtype::FindMember, Subtype::Other];
+
+        pub fn index(self) -> usize {
+            Subtype::ALL
+                .iter()
+                .position(|subtype| *subtype == self)
+                .unwrap_or(0)
+        }
+
+        pub fn from_index(index: usize) -> Option<Subtype> {
+            Subtype::ALL.get(index).copied()
+        }
+
+        pub fn label(self) -> &'static str {
+            match self {
+                Subtype::SeekParty => "Seek Party",
+                Subtype::FindMember => "Find Member",
+                Subtype::Other => "Other",
+            }
+        }
+    }
+
+    /// The menu path or slash command that issued a search comment.
+    #[derive(
+        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    )]
+    pub enum Origin {
+        /// `/seacomup`.
+        #[default]
+        Slash,
+        /// Search > Edit Comment with the chosen genre and subtype.
+        Menu { genre: Genre, subtype: Subtype },
+    }
+}
+
 /// Wide-scan (tracking) State bytes shared by the s2c 0x0F5/0x0F6 decoders and
 /// the c2s 0x0F4 request flag.
 pub mod tracking {
