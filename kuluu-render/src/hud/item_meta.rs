@@ -28,6 +28,10 @@ pub struct ItemStatic {
 
     pub recast_base: Option<u32>,
 
+    /// The full equip/activation delay in seconds from the item DAT's
+    /// preparation scalar; `None` when the item has no such delay.
+    pub equip_delay: Option<u32>,
+
     pub furnishing: Option<ffxi_dat::item_dat::Furnishing>,
 }
 
@@ -40,6 +44,10 @@ pub struct ItemDetail {
     /// `(remaining_secs, base_secs)` recast: live countdown over the static
     /// reuse delay. Both in whole seconds (a 24h enchant is 86400 > u16).
     pub recast: Option<(u32, u32)>,
+
+    /// `(remaining_secs, full_secs)` equip delay: the remaining delay while
+    /// the item is equipped, or the full delay while it is not.
+    pub equip_delay: Option<(u32, u32)>,
 
     pub quantity: u32,
 }
@@ -83,10 +91,27 @@ fn latest_ready_timestamp(item: &InventoryItem) -> Option<u32> {
         .max()
 }
 
-fn recast_remaining(item: &InventoryItem, now_vana: u32) -> u32 {
-    latest_ready_timestamp(item)
+/// Seconds until the item's next use: the server's next-use timestamp, or 0
+/// when the slot carries none.
+fn next_use_remaining(item: &InventoryItem, now_vana: u32) -> u32 {
+    item.next_use_vana_ts
         .map(|ts| ts.saturating_sub(now_vana))
         .unwrap_or(0)
+}
+
+/// Seconds left of the item's equip delay: the server's equip-delay end, or 0
+/// once it has elapsed.
+fn equip_delay_remaining(item: &InventoryItem, now_vana: u32) -> u32 {
+    item.use_delay_end_vana_ts
+        .map(|ts| ts.saturating_sub(now_vana))
+        .unwrap_or(0)
+}
+
+/// Whether an inventory item is worn. The snapshot names worn items by number
+/// only, so a locked copy of a worn item number counts; linkshells are locked
+/// but never in `equipped`.
+pub fn is_equipped(item: &InventoryItem, snapshot: &SceneSnapshot) -> bool {
+    item.locked && snapshot.equipped.contains(&Some(item.item_no))
 }
 
 /// The exact inventory instance at `(container, index)`. Charges/recast are
@@ -138,13 +163,20 @@ pub fn compose_item_detail(
                 .find(|s| s.item_no == item_no)
         });
 
+    let now_vana = now_vana_ts();
     let charges_remaining = slot.and_then(|s| s.charges_remaining);
     let recast = dat.as_ref().and_then(|d| d.recast_base).map(|base| {
-        let now_vana = now_vana_ts();
         let remaining = slot
-            .map(|item| recast_remaining(item, now_vana))
+            .map(|item| next_use_remaining(item, now_vana))
             .unwrap_or(0);
         (remaining, base)
+    });
+    let equip_delay = dat.as_ref().and_then(|d| d.equip_delay).map(|full| {
+        let remaining = match slot {
+            Some(item) if is_equipped(item, snapshot) => equip_delay_remaining(item, now_vana),
+            _ => full,
+        };
+        (remaining, full)
     });
 
     ItemDetail {
@@ -152,7 +184,29 @@ pub fn compose_item_detail(
 
         charges_remaining,
         recast,
+        equip_delay,
         quantity,
+    }
+}
+
+/// Detail for an item shown without an inventory instance, such as an event
+/// preview: full charges, no running recast, and the full equip delay.
+pub fn compose_event_item_detail(dat: Option<ItemStatic>) -> ItemDetail {
+    let charges_remaining = dat.as_ref().and_then(|d| d.max_charges);
+    let recast = dat
+        .as_ref()
+        .and_then(|d| d.recast_base)
+        .map(|base| (0, base));
+    let equip_delay = dat
+        .as_ref()
+        .and_then(|d| d.equip_delay)
+        .map(|full| (full, full));
+    ItemDetail {
+        static_: dat,
+        charges_remaining,
+        recast,
+        equip_delay,
+        quantity: 0,
     }
 }
 
@@ -231,7 +285,7 @@ mod tests {
     fn clear_ready_bit_blocks_use_with_past_recast_timestamp() {
         let item = charged(Some(1), Some(500), Some(2000), Some(false));
         assert!(item_unusable(&item, 1000));
-        assert_eq!(recast_remaining(&item, 1000), 1000);
+        assert_eq!(latest_ready_timestamp(&item), Some(2000));
     }
 
     #[test]
@@ -279,5 +333,74 @@ mod tests {
         // Without a focused slot it falls back to the first copy of the id.
         let fallback = compose_item_detail(4096, None, &snap, dat);
         assert_eq!(fallback.charges_remaining, Some(1));
+    }
+
+    #[test]
+    fn event_detail_shows_full_charges_and_the_full_equip_delay() {
+        let detail = compose_event_item_detail(Some(ItemStatic {
+            max_charges: Some(1),
+            recast_base: Some(3600),
+            equip_delay: Some(30),
+            ..Default::default()
+        }));
+        assert_eq!(detail.charges_remaining, Some(1));
+        assert_eq!(detail.recast, Some((0, 3600)));
+        assert_eq!(detail.equip_delay, Some((30, 30)));
+    }
+
+    #[test]
+    fn compose_uses_the_full_equip_delay_unless_the_item_is_equipped() {
+        let now = now_vana_ts();
+        let worn = InventoryItem {
+            locked: true,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: Some(now + 3600),
+            ..charged(Some(1), None, None, None)
+        };
+        let spare = InventoryItem {
+            index: 1,
+            locked: false,
+            ..worn
+        };
+        let snap = SceneSnapshot {
+            equipped: [
+                Some(4096),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            ],
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![worn, spare],
+            }],
+            ..Default::default()
+        };
+        let dat = Some(ItemStatic {
+            max_charges: Some(1),
+            recast_base: Some(3600),
+            equip_delay: Some(30),
+            ..Default::default()
+        });
+        let equipped = compose_item_detail(4096, Some((0, 0)), &snap, dat.clone());
+        let remaining = equipped.equip_delay.expect("equip delay").0;
+        assert!(
+            (3500..=3600).contains(&remaining),
+            "equipped item counts down its equip delay: {remaining}"
+        );
+        let unequipped = compose_item_detail(4096, Some((0, 1)), &snap, dat);
+        assert_eq!(unequipped.equip_delay, Some((30, 30)));
     }
 }

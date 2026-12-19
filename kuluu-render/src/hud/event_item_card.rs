@@ -64,6 +64,8 @@ pub(super) struct CardParts<'w, 's> {
             &'static EventItemCardRow,
             &'static mut crate::hud::tinted_text::TintedText,
             &'static mut Node,
+            &'static mut TextColor,
+            &'static mut TextLayout,
         ),
         (Without<EventItemCardName>, Without<EventItemCard>),
     >,
@@ -180,42 +182,58 @@ pub(super) fn update_event_item_card(
         return;
     };
 
-    let snap = &state.snapshot;
-    let (name, rows, badge_input, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut())
-    {
-        (Some(root), Some(cache)) => {
-            let (name, card, _) = item_ui::focus_card(Some(item), None, snap, root, cache);
-            let page = card.page(0, CARD_ROWS, Vec::new());
-            let rows = page.rows_with_arrow();
-            let badge_input = item_ui::badge_input(Some(item), root, cache);
-            (
-                name,
-                rows,
-                badge_input,
-                cache.ensure(item, root, &mut art.images),
-            )
-        }
-        _ => (
-            ffxi_vocab::item_names::lookup(item)
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("Item #{item}")),
-            Vec::new(),
-            Default::default(),
-            None,
-        ),
-    };
+    let (name, rows, charge_row, footer_row, badge_input, icon) =
+        match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+            (Some(root), Some(cache)) => {
+                let (name, card, _) = item_ui::focus_event_card(item, root, cache);
+                let page = card.page(0, CARD_ROWS, Vec::new());
+                let rows = page.rows_with_arrow();
+                let badge_input = item_ui::badge_input(Some(item), root, cache);
+                (
+                    name,
+                    rows,
+                    page.charge,
+                    page.right_aligned_with_arrow(),
+                    badge_input,
+                    cache.ensure(item, root, &mut art.images),
+                )
+            }
+            _ => (
+                ffxi_vocab::item_names::lookup(item)
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("Item #{item}")),
+                Vec::new(),
+                None,
+                None,
+                Default::default(),
+                None,
+            ),
+        };
     let name = crate::ui_font::drawable_text(&name).into_owned();
     for mut text in &mut parts.names {
         if text.0 != name {
             text.0.clone_from(&name);
         }
     }
-    for (slot, mut text, mut node) in &mut parts.rows {
+    for (slot, mut text, mut node, mut color, mut layout) in &mut parts.rows {
         let line = rows.get(slot.0).cloned().unwrap_or_default();
         if text.0 != line {
             text.0.clone_from(&line);
         }
         set_display(&mut node, rows.get(slot.0).is_some());
+        let is_charge = charge_row == Some(slot.0);
+        let want_color = if is_charge { theme::TIMER } else { theme::TEXT };
+        if color.0 != want_color {
+            color.0 = want_color;
+        }
+        let want_justify = if is_charge || footer_row == Some(slot.0) {
+            Justify::Right
+        } else {
+            Justify::Left
+        };
+        if layout.justify != want_justify {
+            layout.justify = want_justify;
+        }
     }
     for mut image in &mut parts.icons {
         set_icon(&mut image, icon.clone());
@@ -322,5 +340,55 @@ mod tests {
             rows.iter().any(|row| row.contains("Temenos")),
             "the description rows show: {rows:?}"
         );
+    }
+
+    #[test]
+    fn the_charge_line_is_right_aligned_in_the_timer_colour() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = app_with_card();
+        app.insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))));
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Purchase which? (100 pt.)".into()),
+            item_card: Some(21951),
+            ..default()
+        });
+        app.update();
+        let mut q = app.world_mut().query_filtered::<(
+            &EventItemCardRow,
+            &crate::hud::tinted_text::TintedText,
+            &TextColor,
+            &TextLayout,
+        ), Without<EventItemCardName>>();
+        let rows: Vec<_> = q
+            .iter(app.world())
+            .filter(|(_, text, _, _)| text.0.starts_with("<1/1 "))
+            .collect();
+        assert_eq!(rows.len(), 1, "one usage line row");
+        let (slot, text, color, layout) = rows[0];
+        assert!(
+            text.0.ends_with('>') && slot.0 >= 4,
+            "the usage line follows the stat rows: {:?}",
+            text.0
+        );
+        assert_eq!(color.0, theme::TIMER);
+        assert_eq!(layout.justify, Justify::Right);
+    }
+
+    #[test]
+    fn the_furnishing_storage_line_is_right_aligned() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = ItemDatRoot(Some(std::sync::Arc::new(root)));
+        let mut cache = ItemIconCache::default();
+        let (name, card, furnishing) = item_ui::focus_event_card(3585, &root, &mut cache);
+        assert_eq!(name, "Galley kitchen");
+        assert!(furnishing);
+        let footer = card.footer.expect("furnishing footer");
+        assert!(card.rows[footer].contains("STG:"));
+        let page = card.page(0, CARD_ROWS, Vec::new());
+        assert_eq!(page.right_aligned_with_arrow(), Some(footer));
     }
 }

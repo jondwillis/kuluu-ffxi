@@ -254,6 +254,7 @@ fn lookup_decodes_the_same_armor_block_on_every_layout() {
             layout.name()
         );
         item.preparation_scalar = None;
+        item.use_delay = None;
         decoded.push(format!("{item:?}"));
     }
     assert!(

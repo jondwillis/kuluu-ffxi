@@ -11,28 +11,34 @@ pub(crate) mod flag {
     pub use ffxi_dat::item_dat::{ITEM_FLAG_EX as EX, ITEM_FLAG_RARE as RARE};
 }
 
-/// Retail item-tooltip charge/recast line: `<cur/max HH:MM:SS/[HH:MM:SS]>`,
-/// shown only for charged (usable/enchanted) items. The first HH:MM:SS is the
-/// live countdown to next use; the bracketed value is the static reuse delay.
-/// Retail also carries the activation (cast) time as a second bracket value
-/// (`[24:00:00, 0:30]`); that DAT field is not yet parsed (kuluu-ng3o), so the
-/// bracket shows the reuse delay alone.
+/// Retail item-tooltip charge/recast line:
+/// `<cur/max remaining/[reuse, equip]>`, shown only for charged
+/// (usable/enchanted) items. The remaining value is the larger of the live
+/// countdown to next use and the equip-delay term (zdd.55.1).
 fn format_charge_line(detail: &ItemDetail) -> Option<String> {
     let charges = detail.charges_remaining?;
     let max = detail.static_.as_ref().and_then(|s| s.max_charges)?;
-    let (remaining, base) = detail.recast?;
+    let (remaining, reuse) = detail.recast?;
+    let (equip_remaining, equip) = detail.equip_delay.unwrap_or((0, 0));
     Some(format!(
-        "<{charges}/{max} {}/[{}]>",
-        hhmmss(remaining),
-        hhmmss(base)
+        "<{charges}/{max} {}/[{}, {}]>",
+        duration_text(remaining.max(equip_remaining)),
+        duration_text(reuse),
+        duration_text(equip)
     ))
 }
 
-fn hhmmss(secs: u32) -> String {
+/// The reference duration form: `H:MM:SS` at one hour and above, `M:SS`
+/// below one hour.
+fn duration_text(secs: u32) -> String {
     let h = secs / 3600;
     let m = (secs % 3600) / 60;
     let s = secs % 60;
-    format!("{h}:{m:02}:{s:02}")
+    if secs >= 3600 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m}:{s:02}")
+    }
 }
 
 pub(crate) fn lookup_static(
@@ -55,6 +61,7 @@ pub(crate) fn lookup_static(
         item_type: s.item_type,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
         recast_base: (s.recast_base != 0).then_some(s.recast_base),
+        equip_delay: s.use_delay.map(u32::from),
         furnishing: s.furnishing,
     })
 }
@@ -94,16 +101,23 @@ pub(crate) struct DetailCard {
     pub rows: Vec<String>,
     /// The description lines. Only these move to the second page.
     pub description: std::ops::Range<usize>,
-    /// The `<Item Level:N>` row, which is always last and drawn right-aligned.
-    pub item_level: Option<usize>,
+    /// The right-aligned last row: `<Item Level:N>` or the furnishing
+    /// storage line.
+    pub footer: Option<usize>,
+    /// The usage line `<cur/max remaining/[reuse, equip]>`, drawn
+    /// right-aligned in the timer colour.
+    pub charge: Option<usize>,
 }
 
 /// One page of a [`DetailCard`], as a window draws it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct CardPage {
     pub rows: Vec<String>,
-    /// The row a window draws right-aligned.
+    /// The footer row a window draws right-aligned.
     pub right_aligned: Option<usize>,
+    /// The usage line row on this page, drawn right-aligned in the timer
+    /// colour.
+    pub charge: Option<usize>,
     /// The instance lines (augments, escutcheon objectives) on this page.
     pub extra: std::ops::Range<usize>,
     /// The card has another page, so the window shows the page arrow.
@@ -140,22 +154,26 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
     if equipment && s.skill != FISHING_SKILL {
         rows.extend(jobs_lines(s.level, &format_jobs(s.jobs_mask)));
     }
-    if let Some(line) = format_charge_line(detail) {
+    let charge = format_charge_line(detail).map(|line| {
         rows.push(line);
-    }
-    if let Some(furnishing) = s.furnishing {
-        if let Some(element) = crate::ui_font::ElementIcon::from_index(furnishing.element) {
-            rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
-        }
-    }
-    let item_level = (equipment && s.item_level != 0).then(|| {
-        rows.push(format!("<Item Level:{}>", s.item_level));
         rows.len() - 1
     });
+    let footer = if let Some(furnishing) = s.furnishing {
+        crate::ui_font::ElementIcon::from_index(furnishing.element).map(|element| {
+            rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
+            rows.len() - 1
+        })
+    } else {
+        (equipment && s.item_level != 0).then(|| {
+            rows.push(format!("<Item Level:{}>", s.item_level));
+            rows.len() - 1
+        })
+    };
     DetailCard {
         rows,
         description,
-        item_level,
+        footer,
+        charge,
     }
 }
 
@@ -193,7 +211,7 @@ impl DetailCard {
         let fixed = self.rows.len() - self.description.len();
         // With no right-aligned row the page arrow takes a line of its own
         // (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
-        let arrow = usize::from(self.item_level.is_none());
+        let arrow = usize::from(self.footer.is_none());
         Some(capacity.saturating_sub(fixed + arrow))
     }
 
@@ -208,12 +226,21 @@ impl DetailCard {
         let kept = self.first_page_description(capacity);
         let continues = !extra.is_empty() || kept.is_some();
         let cut = self.description.start + kept.unwrap_or(self.description.len());
-        let tail_end = self.item_level.unwrap_or(self.rows.len());
+        let tail_end = self.footer.unwrap_or(self.rows.len());
         let mut rows: Vec<String>;
         let mut extra_rows = 0..0;
+        let mut charge = None;
         if page == 0 || !continues {
             rows = self.rows[..cut].to_vec();
+            let tail_start = rows.len();
             rows.extend_from_slice(&self.rows[self.description.end..tail_end]);
+            charge = self.charge.and_then(|row| {
+                if row >= self.description.end && row < tail_end {
+                    Some(tail_start + (row - self.description.end))
+                } else {
+                    (row < cut).then_some(row)
+                }
+            });
         } else {
             rows = self.rows[..self.description.start].to_vec();
             rows.extend_from_slice(&self.rows[cut..self.description.end]);
@@ -221,13 +248,14 @@ impl DetailCard {
             rows.extend(extra);
             extra_rows = start..rows.len();
         }
-        let right_aligned = self.item_level.map(|row| {
+        let right_aligned = self.footer.map(|row| {
             rows.push(self.rows[row].clone());
             rows.len() - 1
         });
         CardPage {
             rows,
             right_aligned,
+            charge,
             extra: extra_rows,
             continues,
         }
@@ -1146,12 +1174,15 @@ mod tests {
     }
 
     #[test]
-    fn hhmmss_handles_24h_reuse() {
-        assert_eq!(hhmmss(0), "0:00:00");
-        assert_eq!(hhmmss(30), "0:00:30");
-        assert_eq!(hhmmss(3600), "1:00:00");
-        assert_eq!(hhmmss(86_400), "24:00:00");
-        assert_eq!(hhmmss(82_557), "22:55:57");
+    fn duration_text_uses_minutes_below_one_hour() {
+        assert_eq!(duration_text(0), "0:00");
+        assert_eq!(duration_text(8), "0:08");
+        assert_eq!(duration_text(30), "0:30");
+        assert_eq!(duration_text(1800), "30:00");
+        assert_eq!(duration_text(3599), "59:59");
+        assert_eq!(duration_text(3600), "1:00:00");
+        assert_eq!(duration_text(86_400), "24:00:00");
+        assert_eq!(duration_text(82_557), "22:55:57");
     }
 
     fn charged_detail(
@@ -1183,7 +1214,7 @@ mod tests {
     fn charge_line_ready_item_zero_countdown() {
         assert_eq!(
             format_charge_line(&charged_detail(Some(1), Some(1), Some((0, 86_400)))),
-            Some("<1/1 0:00:00/[24:00:00]>".to_string())
+            Some("<1/1 0:00/[24:00:00, 0:00]>".to_string())
         );
     }
 
@@ -1191,7 +1222,7 @@ mod tests {
     fn charge_line_on_cooldown_shows_live_countdown() {
         assert_eq!(
             format_charge_line(&charged_detail(Some(1), Some(1), Some((82_557, 86_400)))),
-            Some("<1/1 22:55:57/[24:00:00]>".to_string())
+            Some("<1/1 22:55:57/[24:00:00, 0:00]>".to_string())
         );
     }
 
@@ -1199,7 +1230,56 @@ mod tests {
     fn charge_line_multi_charge_partial() {
         assert_eq!(
             format_charge_line(&charged_detail(Some(2), Some(3), Some((0, 1800)))),
-            Some("<2/3 0:00:00/[0:30:00]>".to_string())
+            Some("<2/3 0:00/[30:00, 0:00]>".to_string())
+        );
+    }
+
+    #[test]
+    fn detail_card_marks_the_charge_row_and_the_equipment_footer() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                description: "DMG:2 Delay:280\nEnchantment: Costume".into(),
+                slot_mask: 0x0003,
+                races_mask: 0x01FE,
+                level: 1,
+                max_charges: Some(1),
+                recast_base: Some(3600),
+                equip_delay: Some(30),
+                item_level: 119,
+                ..Default::default()
+            }),
+            charges_remaining: Some(1),
+            recast: Some((0, 3600)),
+            equip_delay: Some((30, 30)),
+            ..Default::default()
+        });
+        let charge = card.charge.expect("charge row");
+        assert_eq!(card.rows[charge], "<1/1 0:30/[1:00:00, 0:30]>");
+        assert_eq!(card.footer, Some(card.rows.len() - 1));
+        assert_eq!(card.rows[card.footer.unwrap()], "<Item Level:119>");
+        let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
+        assert_eq!(page.charge, Some(charge));
+        assert_eq!(page.right_aligned, card.footer);
+    }
+
+    #[test]
+    fn charge_line_shows_the_larger_of_recast_and_equip_delay() {
+        let mut detail = charged_detail(Some(1), Some(1), Some((0, 3600)));
+        detail.equip_delay = Some((30, 30));
+        assert_eq!(
+            format_charge_line(&detail),
+            Some("<1/1 0:30/[1:00:00, 0:30]>".to_string())
+        );
+        detail.recast = Some((120, 3600));
+        assert_eq!(
+            format_charge_line(&detail),
+            Some("<1/1 2:00/[1:00:00, 0:30]>".to_string())
+        );
+        detail.equip_delay = Some((0, 30));
+        detail.recast = Some((0, 3600));
+        assert_eq!(
+            format_charge_line(&detail),
+            Some("<1/1 0:00/[1:00:00, 0:30]>".to_string())
         );
     }
 
@@ -1234,15 +1314,25 @@ mod tests {
 
     #[test]
     fn furnishing_detail_adds_the_observed_storage_footer() {
-        let rows = detail_of(ItemStatic {
-            description: "Furnishing:\nA sturdy wooden box.".into(),
-            furnishing: Some(ffxi_dat::item_dat::Furnishing {
-                element: 5,
-                storage: 5,
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                description: "Furnishing:\nA sturdy wooden box.".into(),
+                furnishing: Some(ffxi_dat::item_dat::Furnishing {
+                    element: 5,
+                    storage: 5,
+                }),
+                ..Default::default()
             }),
             ..Default::default()
         });
-        assert_eq!(rows, ["Furnishing:", "A sturdy wooden box.", "<♒ STG:5>"]);
+        assert_eq!(
+            card.rows,
+            ["Furnishing:", "A sturdy wooden box.", "<♒ STG:5>"]
+        );
+        assert_eq!(card.footer, Some(2));
+        let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
+        assert_eq!(page.right_aligned, Some(2));
+        assert_eq!(page.right_aligned_with_arrow(), Some(2));
     }
 
     #[test]
@@ -1315,7 +1405,7 @@ mod tests {
                 "<Item Level:119>",
             ]
         );
-        assert_eq!(card.item_level, Some(12));
+        assert_eq!(card.footer, Some(12));
         let short = ItemStatic {
             item_level: 0,
             ..long_weapon()

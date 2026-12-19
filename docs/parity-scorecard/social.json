@@ -49,12 +49,10 @@
   {
    "family": "social",
    "scenario": "Unity: item preview before accolade purchase confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.26",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and pairs/um7.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference displays the selected item preview before purchase confirmation. Kuluu omits the card."
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and artifacts/parity-survey-61fc/w13/pairs/um7.png (reference top half); Kuluu bbb729de2 (binary sha256 3f0ce6ceaac879c7; aac33213c only changes the equipment equip-delay lookup), baseline profile, Surveythrn, Mac mini local synthetic slot 0 (unity leader set, 5000 accolades), 2026-12-19: build/implement-2660-w28/unity-card.png_kuluu.png (event 3529 item row 4 Scroll of Instant Warp 4181) shows the lower-left card with icon, name, Rare/Ex, description 'The black magic spell Warp is inscribed on this parchment.' above the accolade confirmation prompt.",
+   "identity": "november"
   },
   {
    "family": "social",

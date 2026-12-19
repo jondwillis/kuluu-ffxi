@@ -52,6 +52,10 @@ pub struct EventItemHelpBody;
 #[derive(Component)]
 pub struct EventItemHelpFooter;
 
+/// The right-aligned pale-blue usage line, shown when the card carries one.
+#[derive(Component)]
+pub struct EventItemHelpCharge;
+
 #[derive(Component)]
 struct EventItemHelpBadges;
 
@@ -81,6 +85,17 @@ pub(super) struct HelpParts<'w, 's> {
         (
             With<EventItemHelpFooter>,
             Without<EventItemHelpName>,
+            Without<EventItemHelp>,
+        ),
+    >,
+    charges: Query<
+        'w,
+        's,
+        (&'static mut Text, &'static mut Node),
+        (
+            With<EventItemHelpCharge>,
+            Without<EventItemHelpName>,
+            Without<EventItemHelpFooter>,
             Without<EventItemHelp>,
         ),
     >,
@@ -179,6 +194,19 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                     TextColor(theme::TEXT),
                 ));
                 text.spawn((
+                    EventItemHelpCharge,
+                    Text::new(String::new()),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TIMER),
+                    TextLayout::no_wrap(),
+                    Node {
+                        align_self: AlignSelf::FlexEnd,
+                        display: Display::None,
+                        ..default()
+                    },
+                ));
+                text.spawn((
                     EventItemHelpFooter,
                     Text::new(String::new()),
                     style::text_font(BODY_PX),
@@ -227,33 +255,46 @@ pub(super) fn update_event_item_help(
         return;
     };
 
-    let snap = &state.snapshot;
-    let (name, rows, badge_input, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut())
-    {
-        (Some(root), Some(cache)) => {
-            let (name, card, _) = item_ui::focus_card(Some(item), None, snap, root, cache);
-            let page = card.page(0, CARD_ROWS, Vec::new());
-            let mut rows = page.rows_with_arrow();
-            let footer = page
-                .right_aligned_with_arrow()
-                .and_then(|row| (row < rows.len()).then(|| rows.remove(row)));
-            let badge_input = item_ui::badge_input(Some(item), root, cache);
-            (
-                name,
-                (rows, footer),
-                badge_input,
-                cache.ensure(item, root, &mut art.images),
-            )
-        }
-        _ => (
-            ffxi_vocab::item_names::lookup(item)
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("Item #{item}")),
-            (Vec::new(), None),
-            Default::default(),
-            None,
-        ),
-    };
+    let (name, rows, charge, badge_input, icon) =
+        match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+            (Some(root), Some(cache)) => {
+                let (name, card, _) = item_ui::focus_event_card(item, root, cache);
+                let page = card.page(0, CARD_ROWS, Vec::new());
+                let mut rows = page.rows_with_arrow();
+                let charge_row = page
+                    .charge
+                    .and_then(|row| (row < rows.len()).then_some(row));
+                let footer_row = page
+                    .right_aligned_with_arrow()
+                    .filter(|row| *row < rows.len() && Some(*row) != charge_row);
+                let charge = charge_row.map(|row| rows[row].clone());
+                let footer = footer_row.map(|row| rows[row].clone());
+                let mut split: Vec<usize> =
+                    [charge_row, footer_row].into_iter().flatten().collect();
+                split.sort_unstable();
+                split.dedup();
+                for row in split.into_iter().rev() {
+                    rows.remove(row);
+                }
+                let badge_input = item_ui::badge_input(Some(item), root, cache);
+                (
+                    name,
+                    (rows, footer),
+                    charge,
+                    badge_input,
+                    cache.ensure(item, root, &mut art.images),
+                )
+            }
+            _ => (
+                ffxi_vocab::item_names::lookup(item)
+                    .map(str::to_string)
+                    .unwrap_or_else(|| format!("Item #{item}")),
+                (Vec::new(), None),
+                None,
+                Default::default(),
+                None,
+            ),
+        };
     let (rows, footer) = rows;
     let body = rows.join("\n");
     let name = crate::ui_font::drawable_text(&name).into_owned();
@@ -265,6 +306,20 @@ pub(super) fn update_event_item_help(
     for mut text in &mut parts.bodies {
         if text.0 != body {
             text.0.clone_from(&body);
+        }
+    }
+    let charge_display = if charge.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    let charge = charge.unwrap_or_default();
+    for (mut text, mut node) in &mut parts.charges {
+        if node.display != charge_display {
+            node.display = charge_display;
+        }
+        if text.0 != charge {
+            text.0.clone_from(&charge);
         }
     }
     let footer_display = if footer.is_some() {
@@ -395,6 +450,63 @@ mod tests {
                 "Guarding skill +10",
                 "Lv.99 All Jobs"
             ]
+        );
+    }
+
+    #[test]
+    fn the_charge_line_sits_in_the_right_aligned_timer_footer() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .add_systems(Startup, spawn)
+            .add_systems(Update, update_event_item_help);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Purchase which? (100 pt.)".into()),
+            choices: vec!["Shaded moogle rod +1: 50 pt.".into(), "Cancel.".into()],
+            item_rows: vec![Some(21951), None],
+            ..default()
+        });
+        set_cursor(&mut app, 0);
+        app.update();
+        let (charge, node) = app
+            .world_mut()
+            .query_filtered::<(&Text, &Node), With<EventItemHelpCharge>>()
+            .single(app.world())
+            .expect("one charge footer");
+        assert_eq!(node.display, Display::Flex);
+        assert!(
+            charge.0.starts_with("<1/1 ") && charge.0.ends_with('>'),
+            "the usage line shows: {:?}",
+            charge.0
+        );
+        let color = app
+            .world_mut()
+            .query_filtered::<&TextColor, With<EventItemHelpCharge>>()
+            .single(app.world())
+            .expect("charge colour");
+        assert_eq!(color.0, theme::TIMER);
+        let body = app
+            .world_mut()
+            .query_filtered::<&crate::hud::tinted_text::TintedText, With<EventItemHelpBody>>()
+            .single(app.world())
+            .expect("one body");
+        assert!(
+            !body.0.contains("<1/1 "),
+            "the usage line leaves the body rows: {:?}",
+            body.0
         );
     }
 

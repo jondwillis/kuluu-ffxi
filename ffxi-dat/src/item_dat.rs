@@ -173,6 +173,10 @@ pub struct ItemStatic {
     /// Zero remains distinct from an unqualified table.
     pub preparation_scalar: Option<u16>,
 
+    /// The equip delay in seconds on retail equipment, printed in the item
+    /// detail charge line. Always `None` on [`ItemBlockLayout::Legacy`].
+    pub use_delay: Option<u16>,
+
     /// How many of the item one inventory slot holds; 1 for an item that
     /// does not stack.
     pub stack_size: u16,
@@ -238,6 +242,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         skill,
         max_charges,
         recast_base,
+        use_delay,
     ) = if is_equipment(stored_id) {
         let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
         let level = read_u16_le(block, off)?;
@@ -275,6 +280,10 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         if layout == ItemBlockLayout::Retail2026 && max_charges > 0 {
             preparation_scalar = Some(u16::from(*block.get(off)?));
         }
+        let use_delay = match layout {
+            ItemBlockLayout::Retail2026 => Some(read_u16_le(block, off + 1)?),
+            ItemBlockLayout::Legacy => None,
+        };
         off += 1 + 2;
         let reuse_delay = read_u32_le(block, off)?;
         off += 4;
@@ -298,9 +307,10 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
             skill,
             max_charges,
             reuse_delay,
+            use_delay,
         )
     } else {
-        (0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (0, 0, 0, 0, 0, 0, 0, 0, 0, None)
     };
 
     let strings = read_item_strings(block).unwrap_or_default();
@@ -324,6 +334,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         item_type: item_type.min(u8::MAX as u16) as u8,
         furnishing,
         preparation_scalar,
+        use_delay,
         stack_size,
         icon,
     })
@@ -874,6 +885,15 @@ mod tests {
         block[0x20] = 1;
         let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
         assert_eq!((item.max_charges, item.preparation_scalar), (1, Some(8)));
+        block[0x22..0x24].copy_from_slice(&30u16.to_le_bytes());
+        let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+        assert_eq!(item.use_delay, Some(30));
+        assert_eq!(
+            decode_item_static(&block[..0xc00], ItemBlockLayout::Legacy)
+                .unwrap()
+                .use_delay,
+            None
+        );
     }
 
     #[test]
@@ -1008,6 +1028,10 @@ mod tests {
         // The same tail gives the shield's one charge and one-day reuse.
         let shield = table.lookup(28652).unwrap();
         assert_eq!((shield.max_charges, shield.recast_base), (1, 86400));
+        // Treat Staff II and Shaded moogle rod +1 show a 0:30 equip delay.
+        for id in [17588, 21951] {
+            assert_eq!(table.lookup(id).unwrap().use_delay, Some(30), "item {id}");
+        }
     }
 
     #[test]
