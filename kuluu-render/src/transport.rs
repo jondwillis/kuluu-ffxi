@@ -1,5 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+pub use crate::zone_spawn_tags::{VoyageBackdrop, VoyageState};
 use crate::{
     components::WorldEntity, dat_mmb::LoadMmbRequest, entity_table::EntityTable,
     vana_time::VanaClock,
@@ -336,24 +337,6 @@ impl Plugin for TransportPlugin {
                 PostUpdate,
                 (pose_transports, pose_voyage).before(bevy::transform::TransformSystems::Propagate),
             );
-    }
-}
-
-#[derive(Component)]
-pub struct VoyageBackdrop(pub Mat4);
-
-#[derive(Resource, Default)]
-pub struct VoyageState {
-    file_id: Option<u32>,
-    routes: Vec<([u8; 4], ffxi_dat::vehicle::VoyageRoute)>,
-}
-
-impl VoyageState {
-    pub fn new(file_id: u32, routes: Vec<([u8; 4], ffxi_dat::vehicle::VoyageRoute)>) -> Self {
-        Self {
-            file_id: Some(file_id),
-            routes,
-        }
     }
 }
 

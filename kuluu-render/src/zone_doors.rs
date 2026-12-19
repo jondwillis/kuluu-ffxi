@@ -19,20 +19,20 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::kind::ChunkKind;
-use ffxi_dat::mzb::{self, MmbPlacement};
+use ffxi_dat::mzb;
 use ffxi_dat::scheduler::{StageKind, MODEL_TRANSFORM_SUBCHUNK_SLOTS};
 use ffxi_dat::zone_interaction::{self, ZoneInteraction};
 use ffxi_dat::DatRoot;
 use ffxi_proto::decode::{animation, DoorId};
 use kuluu_snapshot::EntityLook;
 
-use crate::dat_mzb::placement_bevy_transform;
 use crate::scene::TrackedEntities;
 use crate::scheduler_runtime::{
     flush_active_scheduler_inserts, parse_action_tree, ActionAssets, ActiveScheduler,
     ActiveSchedulers, RoutineTree, SchedulerStageEvent, ROUTINE_FPS,
 };
 use crate::snapshot::{effective_zone_file_id, SceneState};
+pub use crate::zone_spawn_tags::{leaf_slots, DoorLeafKey, DoorPose, ZoneDoorLeaf, ZoneDoorMesh};
 
 // A door actor with a keyed MZB placement group swings it. One without is a prop, such as a
 // street lamp, whose routines light it. FFXiMain.dll 30261102_0 picks the routine set by
@@ -66,98 +66,6 @@ const ARRIVES_OPEN: [u8; 4] = [animation::OPEN_DOOR, 26, 29, 45];
 // Animation bytes whose change runs the open routine; 9 runs the close routine and every
 // other change runs nothing (VA 0x1008C8B0, rule 3). The flag of 45 is not modelled.
 const OPENS_ON_CHANGE: [u8; 2] = [animation::OPEN_DOOR, 45];
-
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct DoorPose {
-    pub rotation: Vec3,
-    pub translation: Vec3,
-}
-
-/// One drawn placement of a `_`/`@` FourCC group, tagged with the slot a
-/// Scheduler stage addresses it by.
-#[derive(Component, Debug, Clone, Copy, PartialEq)]
-pub struct ZoneDoorLeaf {
-    /// The group's `BlockID`, little-endian — the same four bytes as the door
-    /// entity's [`DoorId`] and the zone-DAT directory name.
-    pub four_cc: u32,
-
-    /// `UnderscoreAtStruct::Subchunks` slot, which is what a 0x0C/0x0D stage's
-    /// index operand selects.
-    pub subchunk: u32,
-
-    base_scale: Vec3,
-    base_rot: Vec3,
-    base_trans: Vec3,
-    world_offset: Vec3,
-}
-
-#[derive(Component, Debug, Clone, Copy)]
-pub struct ZoneDoorMesh(pub ZoneDoorLeaf);
-
-impl DoorPose {
-    fn local_transform(self) -> Transform {
-        Transform::from_translation(self.translation).with_rotation(Quat::from_euler(
-            EulerRot::XYZEx,
-            self.rotation.x,
-            self.rotation.y,
-            self.rotation.z,
-        ))
-    }
-}
-
-pub type DoorLeafKey = (u32, u32);
-
-impl ZoneDoorLeaf {
-    pub fn new(subchunk: u32, placement: &MmbPlacement) -> Self {
-        Self {
-            four_cc: placement.block_id,
-            subchunk,
-            base_scale: Vec3::from_array(placement.scale),
-            base_rot: Vec3::from_array(placement.rot),
-            base_trans: Vec3::from_array(placement.trans),
-            world_offset: Vec3::ZERO,
-        }
-    }
-
-    /// The offset `LoadMzbRequest` spawns this zone's geometry at, so a re-posed
-    /// leaf lands where the un-posed one did.
-    pub fn with_world_offset(self, world_offset: Vec3) -> Self {
-        Self {
-            world_offset,
-            ..self
-        }
-    }
-
-    pub fn key(&self) -> DoorLeafKey {
-        (self.four_cc, self.subchunk)
-    }
-
-    /// The placement's authored translation, FFXI axes.
-    pub fn authored_translation(&self) -> Vec3 {
-        self.base_trans
-    }
-
-    /// The leaf's world matrix under `pose`. [`DoorPose::default`] reproduces the
-    /// matrix the placement spawned with, bit for bit.
-    pub fn posed_transform(&self, pose: DoorPose) -> Mat4 {
-        // retail-2026-09 FFXiMain.dll RVA 0xACF90 composes the animated
-        // local matrix with the cached initial leaf matrix through RVA 0x27D10.
-        Mat4::from_translation(self.world_offset)
-            * placement_bevy_transform(self.base_scale, self.base_rot, self.base_trans)
-            * pose.local_transform().to_matrix()
-    }
-}
-
-/// Placement index -> subchunk slot, for every member of a `_`/`@` group.
-pub fn leaf_slots(placements: &[MmbPlacement]) -> HashMap<usize, u32> {
-    let mut out = HashMap::new();
-    for group in mzb::underscore_at_groups(placements) {
-        for (slot, placement_idx) in group.subchunks.iter().enumerate() {
-            out.insert(*placement_idx, slot as u32);
-        }
-    }
-    out
-}
 
 /// A door NPC entity, tagged once its FourCC has been matched to a routine set.
 #[derive(Component, Debug, Clone, Copy)]
@@ -943,6 +851,8 @@ impl Plugin for ZoneDoorsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dat_mzb::placement_bevy_transform;
+    use ffxi_dat::mzb::MmbPlacement;
     use ffxi_dat::scheduler::{ModelTransform, Scheduler, SchedulerStage, TimedStage};
 
     const SSANDY_ZONE_DAT: u32 = 330;

@@ -228,6 +228,7 @@ pub mod zone_arrival;
 pub mod zone_clouds;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_doors;
+pub mod zone_lifts;
 pub mod zone_line_hold;
 pub mod zone_lines;
 #[cfg(not(target_arch = "wasm32"))]
@@ -238,6 +239,8 @@ pub mod zone_particles;
 pub mod zone_point_lights;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_sfx;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod zone_spawn_tags;
 pub mod zone_texture;
 pub mod zone_vegetation_sway;
 
