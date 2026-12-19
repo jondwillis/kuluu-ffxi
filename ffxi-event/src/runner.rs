@@ -1261,6 +1261,44 @@ mod tests {
         ));
     }
 
+    /// A message line whose plural marker has a zero operand still ends on its
+    /// manual prompt. The frame holds for one confirm, and the query behind it
+    /// opens only after that confirm.
+    #[test]
+    fn a_plural_zero_operand_keeps_the_message_holding_before_its_query() {
+        let strings = strings_with(&[
+            b"You have 400 credits\x7f\x92\x00[credit/credits].\x7f\x31\x00",
+            b"Spend them?\x07\x0bNo.\x07Yes.\x7f\x31\x00",
+        ]);
+        let data = vec![
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_QUERY,
+            0x01,
+            0x80,
+            0x00,
+            0x80,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            0x21,
+        ];
+        let mut r = DialogRunner::start(&one_event_block(data, vec![0, 1]), 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(message) = r.advance(None, &strings) else {
+            panic!("the message is the first frame");
+        };
+        assert_eq!(message.prompt, DialogPrompt::Manual);
+        assert!(message.choices.is_empty());
+        assert_eq!(r.tick(1.0, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(query) = r.advance(None, &strings) else {
+            panic!("the query opens after one confirm");
+        };
+        assert_eq!(query.text, "Spend them?");
+        assert_eq!(query.choices, ["No.", "Yes."]);
+    }
+
     /// One input answers one waiting line. An input that arrives while the
     /// script runs a timed wait between two lines answers nothing: the next
     /// line still waits for its own input, as on the pinned reference
@@ -1813,6 +1851,48 @@ mod tests {
             };
         }
         assert_eq!(names, ["Cow [Herd1]", "Bull [Herd1]."]);
+    }
+
+    /// Runic Portal event 101 (zone 50): the destination menu opens, and its
+    /// Azouph answer shows the Imperial Standing cost line with its manual
+    /// prompt. The spend query waits for one confirm after the cost line.
+    #[test]
+    fn installed_runic_portal_cost_line_holds_until_one_confirm() {
+        let Some(root) = install() else { return };
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(50))
+            .unwrap();
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).unwrap()).unwrap();
+        let sloc = root
+            .resolve(ffxi_dat::zone_dat::string_dat_file_id(50))
+            .unwrap();
+        let strings = StringDat::parse(&std::fs::read(sloc.path_under(&root)).unwrap()).unwrap();
+        let Some((block, _)) = edat.block_for_event(16982076, 101) else {
+            return;
+        };
+        let mut runner =
+            DialogRunner::start(block, 101, 60, vec![0, 2, 0, 400, 0, 1, 0, 0]).unwrap();
+        runner.set_current_zone(50);
+        let DialogStep::Frame(menu) = runner.advance(None, &strings) else {
+            panic!("the destination menu is the first frame");
+        };
+        assert_eq!(menu.text, "Choose your destination.");
+        assert_eq!(
+            menu.choices,
+            ["I've changed my mind.", "Azouph Isle (Leujaoam Sanctum)."]
+        );
+        let DialogStep::Frame(cost) = runner.advance(Some(1), &strings) else {
+            panic!("the cost line follows the destination choice");
+        };
+        assert_eq!(cost.prompt, DialogPrompt::Manual);
+        assert!(cost.choices.is_empty());
+        assert!(cost.text.contains("Proceed?"));
+        assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(query) = runner.advance(None, &strings) else {
+            panic!("the spend query opens after one confirm");
+        };
+        assert_eq!(query.text, "Spend Imperial Standing?");
+        assert_eq!(query.choices, ["No, cancel.", "Yes, proceed."]);
     }
 
     /// The zone's dialog entry at `index`, when the install's DAT has one
