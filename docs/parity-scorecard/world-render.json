@@ -3215,8 +3215,8 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7.7",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
-   "identity": "Kuluu 40596c5a (86a42d5c6 + pou2 depth shift) vs live reference pin 4cb22de1, local slot 0, 2026-12-19",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json (Kuluu 40596c5a (86a42d5c6 + pou2 depth shift) vs live reference pin 4cb22de1, local slot 0, 2026-12-19)",
+   "identity": "november",
    "scenario": "Pashhow Marshlands persistent light column near (283,24.2,-50): idle frames",
    "status": "matched",
    "reason": "Paired live frames at the same pose and time: the base glow pou2 (op 0x30 -1.5) now takes the depth shift, so the ground no longer cuts it. Glow, dark disc and swirl rings agree with the reference in shape and proportion.",
@@ -6300,9 +6300,9 @@
    "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json (Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19)",
    "reason": "Kuluu at 86a42d5c6 against the stored p130 reference half: no half-disc in idle, chase, melee or death; corpse lying through the capture as in the reference.",
-   "identity": "Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19"
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -6359,9 +6359,9 @@
    "scenario": "Monster family monoceros (Abyssea - Vunkerl Karkadann 17666502): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json",
+   "evidence": "docs/monster-d3m-quad-retrial-20261219-implement-08ef-w31.json (Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19)",
    "reason": "Kuluu at 86a42d5c6 against the stored p131 reference half: no black rectangle in idle, chase, melee or death; same beast, pose and death fall.",
-   "identity": "Kuluu built from main 86a42d5c6 vs stored reference half, local slot 0, 2026-12-19"
+   "identity": "november"
   },
   {
    "family": "world-render",
