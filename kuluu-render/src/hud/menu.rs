@@ -2025,7 +2025,7 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update_main_menu(
     mode: Res<InputMode>,
-    settings: crate::graphics::enhanced::GraphicsLevers,
+    settings: crate::graphics_settings::GraphicsLevers,
     panels: Res<crate::hud::HudPanels>,
     net_status: Res<crate::hud::network_status::NetStatusVisible>,
     vana_clock: Option<Res<crate::vana_time::VanaClock>>,
@@ -2429,7 +2429,7 @@ fn format_row_body(
     slot: usize,
     label: &str,
     settings: &GraphicsSettings,
-    owners: crate::graphics::enhanced::EnhancedGraphicsOwners,
+    owners: crate::graphics_settings::EnhancedGraphicsOwners,
     panels: &crate::hud::HudPanels,
     net_status_on: bool,
     sound_on: bool,

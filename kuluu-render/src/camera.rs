@@ -1895,7 +1895,8 @@ mod tests {
     /// the two systems unordered, so the zoom has to survive either order.
     #[test]
     fn unrelated_settings_changes_cannot_stomp_a_view_zoom() {
-        use crate::graphics_settings::{apply_projection_system, GraphicsSettings};
+        use crate::graphics::settings::apply_projection_system;
+        use crate::graphics_settings::GraphicsSettings;
         for projection_last in [false, true] {
             let mut app = App::new();
             app.init_resource::<GraphicsSettings>()

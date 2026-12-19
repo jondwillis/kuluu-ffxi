@@ -179,7 +179,7 @@ fn reconcile_render_scale_system(
     >,
     q_composite: Query<Entity, With<RenderScaleCompositeCamera>>,
     mut q_display: Query<(Entity, &mut ImageNode), With<RenderScaleDisplayNode>>,
-    mut dbg_snap: ResMut<crate::hud::graphics_debug::GraphicsDebugState>,
+    mut dbg_snap: ResMut<crate::debug_panels::GraphicsDebugState>,
 ) {
     let Ok((op_entity, op_target)) = q_op.single() else {
         return;

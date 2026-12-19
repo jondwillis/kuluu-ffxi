@@ -253,7 +253,7 @@ pub fn spawn_fishing_hud(mut commands: Commands, mut images: ResMut<Assets<Image
 /// Where the self actor stands on screen, in UI units.
 #[derive(SystemParam)]
 pub struct SelfScreenPlace<'w, 's> {
-    settings: Option<Res<'w, crate::graphics::settings::GraphicsSettings>>,
+    settings: Option<Res<'w, crate::graphics_settings::GraphicsSettings>>,
     ui_scale: Option<Res<'w, UiScale>>,
     cameras: Query<'w, 's, (&'static Camera, &'static Transform), With<OperatorCamera>>,
     actor: Query<

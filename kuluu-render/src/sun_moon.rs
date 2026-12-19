@@ -337,7 +337,7 @@ pub fn spawn_sun_and_moon(
     moon_materials: &mut Assets<crate::moon_material::MoonMaterial>,
     settings: &crate::graphics_settings::GraphicsSettings,
 ) {
-    use crate::graphics_settings::cascade_config_from_settings;
+    use crate::graphics::settings::cascade_config_from_settings;
     commands.spawn((
         crate::components::InGameEntity,
         IsSun,

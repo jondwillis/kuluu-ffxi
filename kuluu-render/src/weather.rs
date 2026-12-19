@@ -701,7 +701,7 @@ pub fn apply_zone_weather(
     vana_clock: Res<crate::vana_time::VanaClock>,
     settings: Res<GraphicsSettings>,
     #[cfg(not(target_arch = "wasm32"))] clipping: Option<Res<crate::dat_mzb::ClippingPlane>>,
-    panels: Res<crate::hud::HudPanels>,
+    panels: Res<crate::debug_panels::HudPanels>,
     mut cam_q: Query<
         (
             Entity,
@@ -1078,7 +1078,7 @@ mod tests {
                 NOON_VANA_HOUR,
             ))
             .init_resource::<GraphicsSettings>()
-            .init_resource::<crate::hud::HudPanels>()
+            .init_resource::<crate::debug_panels::HudPanels>()
             .init_resource::<ClearColor>()
             .init_resource::<DefaultClearColor>()
             .add_systems(Update, apply_zone_weather);

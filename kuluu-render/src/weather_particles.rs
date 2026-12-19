@@ -277,7 +277,7 @@ impl GeneratorSpawner<'_, '_> {
 fn sync_weather_particles(
     scene_state: Res<SceneState>,
     transition: Res<WeatherTransition>,
-    panels: Res<crate::hud::HudPanels>,
+    panels: Res<crate::debug_panels::HudPanels>,
     values: Option<Res<crate::hud::config_page::ConfigFieldValues>>,
     mut store: ResMut<WeatherParticles>,
     mut spawner: GeneratorSpawner,

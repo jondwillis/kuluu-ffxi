@@ -186,61 +186,7 @@ pub struct HudVerbosity {
     pub dev_hud: bool,
 }
 
-#[derive(Resource, Debug, Clone, Copy, Default)]
-pub struct HudPanels {
-    pub perf: bool,
-    pub target_cycle: bool,
-    pub mesh_debug: bool,
-    /// Debug noclip (kuluu-q5sn follow-up): bypass the client-side wall clamp
-    /// in movement. Grounding stays on. Toggled from the Debug menu NoClip row
-    /// or /noclip; both flip this same flag.
-    pub noclip: bool,
-    /// Enhanced build only: forces the reference weapon draw/sheathe movement
-    /// hold back on (the gated build lifts it by default).
-    #[cfg(feature = "enhanced-engage-move-lock-off")]
-    pub engage_anim_lock: bool,
-    /// Debug auto-enter (enternity-style): when on, event-dialog message frames
-    /// advance themselves after their read time instead of waiting for Enter.
-    /// Choice frames, item lines, text-entry frames, server custom menus, and
-    /// the enternity blacklist (Paintbrush of Souls, Geomantic Reservoir) are
-    /// not advanced. Toggled from the Debug menu "Auto-Enter CS" row.
-    pub auto_enter_cs: bool,
-    /// Stair-climber debug: when true, shows the status panel populated by
-    /// the input crate's stair detection state (orbs, slopes, classification
-    /// counts). Independent from `stair_draw` (whether the in-world gizmos
-    /// render); either can be on without the other.
-    pub stair_debug: bool,
-    /// Draws the in-world stair-climber gizmos (ring orbs, purple march,
-    /// head sphere, ramp line). Off = detection still runs (the character
-    /// still climbs), just no visuals.
-    pub stair_draw: bool,
-    /// Graphics-debug panel (win/img/panel metrics). Runtime-only, no persist.
-    pub graphics_debug: bool,
-    /// Nameplate Debug panel: last-two-tick pass state from the final in-view
-    /// nameplate pass (extract/bind/draw counters + far-plate clip position).
-    /// Runtime-only, no persist.
-    pub nameplate_debug: bool,
-    /// Rolling panel-position capture to panelpositions.txt. Runtime-only,
-    /// default off so the game does not spam a log unasked. No persist.
-    pub position_log: bool,
-    /// Debug weather gate (Debug menu Weather row): when true, suppresses the
-    /// active-weather modifier (ambient tint/brightness, sun mul, lightning)
-    /// and precipitation particles so scene-graphic errors can be isolated.
-    /// The zone DAT environment (sky, base ambient, distance fog) is untouched —
-    /// that is what the Fog row controls. Runtime-only, no persist.
-    pub weather_off: bool,
-    /// Debug fog gate (Debug menu Fog row): when true, strips every fog layer
-    /// (DAT DistanceFog, volumetric ground haze + its volume entity) so
-    /// scene-graphic errors can be isolated. Independent of `weather_off`.
-    /// Runtime-only, no persist.
-    pub fog_off: bool,
-    /// Debug Entity List overlay (Debug menu "Entity List" row): when true,
-    /// shows a scrollable dump of every live wire entity from the
-    /// EntityTable — id, name, kind, position, status byte, hp%, invis/name-
-    /// hidden/dead flags. Mouse wheel scrolls; default off.
-    /// Runtime-only, no persist.
-    pub entity_list: bool,
-}
+pub use crate::debug_panels::HudPanels;
 
 #[derive(Component)]
 pub struct DevHud;
