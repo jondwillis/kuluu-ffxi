@@ -90,11 +90,12 @@ pub(crate) fn focus_card(
     let Some(item_no) = item_no else {
         return (NO_ITEM_PROMPT.to_string(), Default::default(), false);
     };
-    let dat = icon_cache
-        .table(dat_root)
-        .and_then(|table| item_detail::lookup_static(&table, item_no));
+    let table = icon_cache.table(dat_root);
+    let dat = table
+        .as_deref()
+        .and_then(|table| item_detail::lookup_static(table, item_no));
     let detail = item_meta::compose_item_detail(item_no, focused_slot, snap, dat.clone());
-    let name = detail_name(item_no, dat.as_ref());
+    let name = item_meta::ItemDisplayName::detail(table.as_deref(), item_no);
     let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
     (name, item_detail::detail_card(&detail), furnishing)
 }
@@ -106,22 +107,14 @@ pub(crate) fn focus_event_card(
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
 ) -> (String, item_detail::DetailCard, bool) {
-    let dat = icon_cache
-        .table(dat_root)
-        .and_then(|table| item_detail::lookup_static(&table, item_no));
+    let table = icon_cache.table(dat_root);
+    let dat = table
+        .as_deref()
+        .and_then(|table| item_detail::lookup_static(table, item_no));
     let detail = item_meta::compose_event_item_detail(dat.clone());
-    let name = detail_name(item_no, dat.as_ref());
+    let name = item_meta::ItemDisplayName::detail(table.as_deref(), item_no);
     let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
     (name, item_detail::detail_card(&detail), furnishing)
-}
-
-/// The detail box titles an item by its log name, which the DAT reader fills
-/// from the menu name when absent.
-fn detail_name(item_no: u16, dat: Option<&item_meta::ItemStatic>) -> String {
-    dat.map(|s| detail_title(&s.log_name))
-        .filter(|n| !n.is_empty())
-        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
-        .unwrap_or_else(|| format!("Item #{item_no}"))
 }
 
 /// The focused item's DAT flags; 0 without an item.
@@ -201,7 +194,22 @@ pub const USABLE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 185.0 /
 /// An inventory-first Equipment candidate awaiting its destination slot.
 pub const PENDING_EQUIPMENT: Color = Color::srgb_u8(255, 157, 117);
 
-pub use crate::hud::item_meta::is_equipped;
+/// The colour of an item name in a list row or detail title: worn items are
+/// green, items the character cannot use are dim, usable items are yellow,
+/// and the rest take `plain`.
+pub fn item_name_color(equipped: bool, usable: bool, unusable: bool, plain: Color) -> Color {
+    if equipped {
+        EQUIPPED
+    } else if unusable {
+        theme::MUTED
+    } else if usable {
+        USABLE
+    } else {
+        plain
+    }
+}
+
+pub use crate::hud::item_meta::{detail_title, is_equipped};
 
 /// Whether an inventory item is the Linkshell, Pearlsack or Linkpearl in
 /// linkshell slot 1 or 2. The reference dims that row in the Items list and
@@ -222,15 +230,6 @@ pub fn is_equipped_linkshell(
             slot.reference.value.container == item.container
                 && slot.reference.value.index == item.index
         })
-}
-
-/// A log name with a capital first letter: "onion sword" reads "Onion sword".
-pub fn detail_title(log_name: &str) -> String {
-    let mut chars = log_name.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => String::new(),
-    }
 }
 
 #[cfg(test)]

@@ -1078,16 +1078,10 @@ pub(crate) fn update_item_screen(
         screen_mode,
         ItemScreenMode::Inventory | ItemScreenMode::Treasure
     ) {
-        if let Some(table) = icon_cache.table(&dat_root) {
-            for row in &mut rows {
-                let dat_name = row
-                    .action
-                    .item_no()
-                    .and_then(|n| table.lookup(n))
-                    .map(|s| s.name);
-                if let Some(name) = dat_name.filter(|n| !n.is_empty()) {
-                    row.label = name;
-                }
+        let table = icon_cache.table(&dat_root);
+        for row in &mut rows {
+            if let Some(item_no) = row.action.item_no() {
+                row.label = crate::hud::item_meta::ItemDisplayName::list(table.as_deref(), item_no);
             }
         }
     }
@@ -1594,18 +1588,18 @@ fn role_value(
                     };
                     // The row bar marks the cursor; text keeps its colour, and
                     // worn rows stay green.
+                    let worn = equipped.get(list_idx) == Some(&true);
                     let color = if picked || lotted.get(list_idx) == Some(&true) {
                         PICKED
-                    } else if equipped.get(list_idx) == Some(&true) {
-                        item_ui::EQUIPPED
-                    } else if menu::is_temporary_row(entry) {
+                    } else if !worn && menu::is_temporary_row(entry) {
                         item_ui::TEMPORARY
-                    } else if dim.get(list_idx) == Some(&true) {
-                        theme::MUTED
-                    } else if usable.get(list_idx) == Some(&true) {
-                        item_ui::USABLE
                     } else {
-                        theme::TEXT
+                        item_ui::item_name_color(
+                            worn,
+                            usable.get(list_idx) == Some(&true),
+                            dim.get(list_idx) == Some(&true),
+                            theme::TEXT,
+                        )
                     };
                     plain(entry.label.clone(), color)
                 }
@@ -1619,10 +1613,15 @@ fn role_value(
                 _ => hidden(),
             }
         }
-        ItemRole::DetailName if equipped.get(cursor) == Some(&true) => {
-            plain(detail_name.to_string(), item_ui::EQUIPPED)
-        }
-        ItemRole::DetailName => plain(detail_name.to_string(), theme::TITLE),
+        ItemRole::DetailName => plain(
+            detail_name.to_string(),
+            item_ui::item_name_color(
+                equipped.get(cursor) == Some(&true),
+                false,
+                false,
+                theme::TITLE,
+            ),
+        ),
         ItemRole::DetailRow(i) => match detail_rows.get(i) {
             Some(line) => plain(line.clone(), theme::TEXT),
             None => hidden(),

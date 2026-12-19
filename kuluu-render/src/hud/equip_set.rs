@@ -314,6 +314,12 @@ pub fn piece_rows(snapshot: &kuluu_snapshot::SceneSnapshot, slot: u8) -> Vec<Pie
             else {
                 continue;
             };
+            let Some(info) = ffxi_vocab::equip_info::lookup(item_no) else {
+                continue;
+            };
+            if !super::menu::equipment_job_fits(snapshot, &info) {
+                continue;
+            }
             let worn = snapshot
                 .equipped_refs
                 .iter()

@@ -230,6 +230,8 @@ struct StorageItem {
     item_no: u16,
     reference: kuluu_snapshot::EquippedRef,
     count: Option<String>,
+    /// Whether the current main job and level can equip the item.
+    equippable: bool,
 }
 
 fn screen_state(mode: &InputMode) -> ScreenState {
@@ -804,6 +806,8 @@ fn prepare_equipment_list(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
     order: Res<EquipmentItemOrder>,
+    dat_root: Res<ItemDatRoot>,
+    mut icon_cache: ResMut<ItemIconCache>,
     mut dynamic: ResMut<super::menu::DynamicMenu>,
     mut header: Query<
         &mut Node,
@@ -870,12 +874,14 @@ fn prepare_equipment_list(
             dynamic.rows = fresh;
         }
     }
+    let table = icon_cache.table(&dat_root);
     let total = equipment_storage_rows(
         &scene.snapshot,
         &dynamic,
         active,
         stack.equipment_container,
         Some(&order),
+        table.as_deref(),
     )
     .len()
         + 1;
@@ -1061,12 +1067,28 @@ fn update_equipment_screen(
         }
     }
 
-    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active, bag, Some(&order));
+    let table = icon_cache.table(&dat_root);
+    let storage_rows = equipment_storage_rows(
+        snap,
+        &dynamic,
+        storage_active,
+        bag,
+        Some(&order),
+        table.as_deref(),
+    );
     let storage_start = match &*mode {
         InputMode::Menu(stack) => stack.equipment_viewport.start.saturating_sub(1),
         _ => 0,
     };
     let item_cursor = storage_cursor.saturating_sub(1);
+    let focused_worn = focused_item.is_some()
+        && focused_item_worn(
+            snap,
+            storage_active,
+            selected_slot,
+            &storage_rows,
+            item_cursor,
+        );
 
     for (focus, mut visibility) in &mut bar_q {
         let active = storage_active
@@ -1096,11 +1118,10 @@ fn update_equipment_screen(
             snap,
             me,
             selected_slot,
-            storage_active && storage_cursor > 0 && !selector_open,
+            focused_worn,
             &detail_name,
             &detail_rows,
             &storage_rows,
-            item_cursor,
             storage_start,
         );
         if let EquipRole::StorageRow(row) = tag.0 {
@@ -1209,11 +1230,10 @@ fn role_value(
     snap: &kuluu_snapshot::SceneSnapshot,
     me: Option<&kuluu_snapshot::PartyMember>,
     selected_slot: EquipmentIndex,
-    storage_active: bool,
+    focused_worn: bool,
     detail_name: &str,
     detail_rows: &[String],
     storage_rows: &[StorageItem],
-    storage_cursor: usize,
     storage_start: usize,
 ) -> (String, Color, bool) {
     let attr = |i: usize| -> Option<u16> {
@@ -1313,7 +1333,11 @@ fn role_value(
                 count.is_some(),
             )
         }
-        EquipRole::DetailName => (detail_name.to_string(), theme::TITLE, true),
+        EquipRole::DetailName => (
+            detail_name.to_string(),
+            item_ui::item_name_color(focused_worn, false, false, theme::TITLE),
+            true,
+        ),
         EquipRole::DetailRow(i) => match detail_rows.get(i) {
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
@@ -1327,14 +1351,12 @@ fn role_value(
             }
             match storage_rows.get(list_idx) {
                 Some(row) => {
-                    let cursor = storage_active && list_idx == storage_cursor;
-                    let color = if cursor {
-                        theme::TEXT
-                    } else if snap.equipped_refs.contains(&Some(row.reference)) {
-                        item_ui::EQUIPPED
-                    } else {
-                        theme::TEXT
-                    };
+                    let color = item_ui::item_name_color(
+                        snap.equipped_refs.contains(&Some(row.reference)),
+                        false,
+                        !row.equippable,
+                        theme::TEXT,
+                    );
                     (row.label.clone(), color, true)
                 }
                 None => (String::new(), theme::TEXT, false),
@@ -1343,7 +1365,28 @@ fn role_value(
     }
 }
 
-/// Stack count of the item in an equipment slot, from the bag slot it came from.
+/// Whether the focused Equipment item is currently worn.
+fn focused_item_worn(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    storage_active: bool,
+    selected_slot: EquipmentIndex,
+    storage_rows: &[StorageItem],
+    item_cursor: usize,
+) -> bool {
+    if storage_active {
+        storage_rows
+            .get(item_cursor)
+            .is_some_and(|row| snap.equipped_refs.contains(&Some(row.reference)))
+    } else {
+        snap.equipped_refs
+            .get(selected_slot as usize)
+            .copied()
+            .flatten()
+            .is_some()
+    }
+}
+
+/// Stack count of the item in an equipment slot, from the bag slot it came from., from the bag slot it came from.
 fn equipped_count(snap: &kuluu_snapshot::SceneSnapshot, slot: EquipmentIndex) -> Option<String> {
     let reference = snap.equipped_refs.get(slot as usize).copied().flatten()?;
     let item = snap
@@ -1360,6 +1403,7 @@ fn equipment_storage_rows(
     storage_active: bool,
     container: u8,
     order: Option<&EquipmentItemOrder>,
+    table: Option<&ffxi_dat::item_dat::ItemTable>,
 ) -> Vec<StorageItem> {
     let preview;
     let rows = if storage_active {
@@ -1376,16 +1420,17 @@ fn equipment_storage_rows(
                 .container(container)
                 .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
                 .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
+            let equippable = ffxi_vocab::equip_info::lookup(item_no)
+                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info));
             Some(StorageItem {
                 count,
-                label: ffxi_vocab::item_names::lookup(item_no)
-                    .unwrap_or(&row.label)
-                    .to_string(),
+                label: super::item_meta::ItemDisplayName::list(table, item_no),
                 item_no,
                 reference: kuluu_snapshot::EquippedRef {
                     container,
                     container_index,
                 },
+                equippable,
             })
         })
         .collect()
@@ -1413,6 +1458,7 @@ mod tests {
                     container: 0,
                     container_index: 5,
                 },
+                equippable: true,
             },
             StorageItem {
                 label: "Onion Sword".into(),
@@ -1422,6 +1468,7 @@ mod tests {
                     container: 8,
                     container_index: 1,
                 },
+                equippable: true,
             },
         ];
         let color = |snapshot: &kuluu_snapshot::SceneSnapshot, index| {
@@ -1437,7 +1484,6 @@ mod tests {
                 "",
                 &[],
                 &rows,
-                0,
                 0,
             )
             .1
@@ -1522,7 +1568,10 @@ mod tests {
             stack.current_mut().unwrap().cursor = 1;
         }
         app.update();
-        assert_eq!(row_colors(app.world_mut()), [theme::TEXT; 3]);
+        assert_eq!(
+            row_colors(app.world_mut()),
+            [item_ui::EQUIPPED, theme::TEXT, theme::TEXT]
+        );
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         let world = app.world_mut();
@@ -1582,7 +1631,6 @@ mod tests {
                 "",
                 &[],
                 &[],
-                0,
                 0,
             )
         };
@@ -1836,7 +1884,7 @@ mod tests {
             Some("96")
         );
         assert_eq!(equipped_count(&snap, EquipmentIndex::Main), None);
-        let rows = equipment_storage_rows(&snap, &DynamicMenu::default(), false, 0, None);
+        let rows = equipment_storage_rows(&snap, &DynamicMenu::default(), false, 0, None, None);
         assert_eq!(rows[0].count.as_deref(), Some("96"));
         snap.containers[0].items[0].quantity = 95;
         assert_eq!(
@@ -1891,7 +1939,7 @@ mod tests {
             ..default()
         };
         let ids = |active| {
-            equipment_storage_rows(&snap, &dynamic, active, 0, None)
+            equipment_storage_rows(&snap, &dynamic, active, 0, None, None)
                 .iter()
                 .map(|item| item.item_no)
                 .collect::<Vec<_>>()
