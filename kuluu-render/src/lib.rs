@@ -41,6 +41,7 @@ pub mod chat_filter;
 pub mod combat_popup;
 pub mod combat_stance;
 pub mod command_text;
+pub mod commands_context;
 pub mod components;
 #[cfg(test)]
 mod composition_tests;
@@ -121,6 +122,7 @@ pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod look_resolver;
 pub mod melee_swing;
+pub mod menu_nav;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mesh_link;
 #[cfg(not(target_arch = "wasm32"))]

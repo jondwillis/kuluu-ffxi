@@ -15,6 +15,7 @@ use bevy::prelude::*;
 pub use view::EquipSetViewPlugin;
 
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::menu_nav::EquipSetAsk;
 
 /// Pages of 20 sets, as the set list turns them.
 pub const SET_COUNT: usize = super::macro_menu::SET_PAGES as usize * super::macro_menu::PAGE_ROWS;
@@ -337,27 +338,6 @@ pub fn piece_rows(snapshot: &kuluu_snapshot::SceneSnapshot, slot: u8) -> Vec<Pie
         }
     }
     rows
-}
-
-/// The questions Options asks before it changes a set.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EquipSetAsk {
-    UseCurrent,
-    Paste,
-    Delete,
-}
-
-impl EquipSetAsk {
-    /// The question text the reference showed for each option.
-    pub fn question(self) -> &'static str {
-        match self {
-            Self::UseCurrent => "Proceed with overwriting this set with your current equipment?",
-            Self::Paste => {
-                "Performing this action will overwrite the current set with a new one. Proceed?"
-            }
-            Self::Delete => "Truly delete this set?",
-        }
-    }
 }
 
 /// The question on top and its cursor (0 Yes, 1 No).

@@ -42,6 +42,7 @@ use ffxi_dat::DatRoot;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+pub use crate::menu_nav::AbilityCategory;
 pub use art::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,39 +93,6 @@ impl MagicCategory {
     }
     pub fn page(self) -> MenuPageId {
         MenuPageId(u64::from(self.discriminator()))
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AbilityCategory {
-    Traits,
-    Job,
-    Weapon,
-    Ranged,
-    Mount,
-    Pet,
-}
-impl AbilityCategory {
-    pub const ALL: [Self; 6] = [
-        Self::Traits,
-        Self::Job,
-        Self::Weapon,
-        Self::Ranged,
-        Self::Mount,
-        Self::Pet,
-    ];
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Traits => "Job Traits",
-            Self::Job => "Job Abil.",
-            Self::Weapon => "Weapon Skl.",
-            Self::Ranged => "Ranged Atk.",
-            Self::Mount => "Mount",
-            Self::Pet => "Pet Command",
-        }
-    }
-    pub fn page(self) -> MenuPageId {
-        MenuPageId(self as u64 + 1)
     }
 }
 

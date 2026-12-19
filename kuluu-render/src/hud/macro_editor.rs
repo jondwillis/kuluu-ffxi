@@ -21,6 +21,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use crate::input_mode::{ChatBuffer, InputMode, MenuKind};
+pub use crate::menu_nav::MacroBookAsk;
 
 pub const EDITOR_EMPTY_TITLE: &str = "Edit Macros";
 pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
@@ -41,22 +42,6 @@ pub const LINE_EDIT_HELP: &[&str] = &[
 pub const OPTION_COPY: usize = 0;
 pub const OPTION_PASTE: usize = 1;
 pub const OPTION_DELETE: usize = 2;
-/// The book Options question the reference asks before Paste or Delete.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MacroBookAsk {
-    Paste,
-    Delete,
-}
-
-impl MacroBookAsk {
-    /// The Yes/No question text, from ROM/165/72.DAT (survey-8409-c r77, r87).
-    pub fn question(self) -> &'static str {
-        match self {
-            Self::Paste => "This macro book will be overwritten. Do you still wish to paste?",
-            Self::Delete => "Do you really wish to delete this macro book?",
-        }
-    }
-}
 
 /// Unobserved limits (kuluu-next-zdd.8.3): the reference name and line fields.
 pub const NAME_MAX: usize = 8;

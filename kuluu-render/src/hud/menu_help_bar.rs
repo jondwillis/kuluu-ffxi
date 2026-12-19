@@ -15,6 +15,7 @@ pub use marquee::MenuHelpScrollSet;
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
+use crate::hud::party_menu::PartyRoleRows;
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
 

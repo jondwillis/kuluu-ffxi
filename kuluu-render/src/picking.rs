@@ -503,7 +503,7 @@ pub fn click_to_target_system(
         ClickResolution::Set(id) => target.id = Some(id),
         ClickResolution::Clear => target.id = None,
         ClickResolution::OpenContextMenu => {
-            use crate::hud::commands_context::CommandsContext;
+            use crate::commands_context::CommandsContext;
             let engaged = matches!(
                 scene.snapshot.current_goal,
                 Some(kuluu_snapshot::ReactorGoal::Engaged { .. })

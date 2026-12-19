@@ -498,7 +498,7 @@ pub const TRADE_PICK_HINT: &str = "Select target to trade with.";
 /// The open and stay-open range for the pane; LSB's 0x036 accepts 6.0 too.
 pub fn within_trade_range(me: kuluu_snapshot::Vec3, other: kuluu_snapshot::Vec3) -> bool {
     let (dx, dy, dz) = (other.x - me.x, other.y - me.y, other.z - me.z);
-    let r = crate::hud::commands_context::NPC_INTERACT_YALMS;
+    let r = crate::commands_context::NPC_INTERACT_YALMS;
     dx * dx + dy * dy + dz * dz <= r * r
 }
 

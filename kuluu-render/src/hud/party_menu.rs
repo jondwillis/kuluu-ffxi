@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::menu_nav::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
 
 /// The config word bits the solo Party rows read: seek party (raised by
 /// Seek Party) and autogroup (raised by Autogroup).
@@ -156,66 +157,20 @@ fn remember_party_row(
     memory.set(role, cursor);
 }
 
-/// The own character's place in its party. It selects the Party row table and
-/// the menu title.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub enum PartyRole {
-    #[default]
-    Solo,
-    Member,
-    Leader,
-    /// The leader of a party that holds only the player, as after Rmv.
-    /// Member removed the last member. The leader rows stay with Change
-    /// Leader and Remove Member dim.
-    LeaderAlone,
+/// The Party row tables of a [`PartyRole`]. The tables are hud data, so the
+/// role itself stays plain data.
+pub trait PartyRoleRows: Sized {
+    fn rows(self) -> &'static [PartyRow];
+    fn labels(self) -> &'static [&'static str];
+    fn row(self, index: usize) -> Option<&'static PartyRow>;
+    /// The label a row draws with the server's seek and autogroup bits. On a
+    /// solo player the Seek Party row reads "Play Solo" while seek is raised,
+    /// and the Autogroup row reads "Play Solo" while autogroup is raised.
+    fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str;
 }
 
-impl PartyRole {
-    /// Reads the role from the published party table. A table that holds only
-    /// the own character is a solo player unless its row carries the leader
-    /// flag.
-    pub fn of(snap: &SceneSnapshot) -> Self {
-        let Some(own) = snap
-            .self_char_id
-            .and_then(|id| snap.party.iter().find(|member| member.id == id))
-        else {
-            return Self::Solo;
-        };
-        let has_company = snap
-            .party
-            .iter()
-            .any(|member| member.id != own.id && member.party_no == own.party_no);
-        match (has_company, own.is_party_leader) {
-            (false, true) => Self::LeaderAlone,
-            (false, false) => Self::Solo,
-            (true, true) => Self::Leader,
-            (true, false) => Self::Member,
-        }
-    }
-
-    pub const fn is_leader(self) -> bool {
-        matches!(self, Self::Leader | Self::LeaderAlone)
-    }
-
-    /// Both leader roles share one remembered row: their rows differ only in
-    /// the dim state and labels of two rows.
-    const fn memory_slot(self) -> usize {
-        match self {
-            Self::Solo => 0,
-            Self::Member => 1,
-            Self::Leader | Self::LeaderAlone => 2,
-        }
-    }
-
-    /// The help bar title. The list frame shows "Party" for every role.
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Solo | Self::Member => "Party",
-            Self::Leader | Self::LeaderAlone => "Party Leader",
-        }
-    }
-
-    pub const fn rows(self) -> &'static [PartyRow] {
+impl PartyRoleRows for PartyRole {
+    fn rows(self) -> &'static [PartyRow] {
         match self {
             Self::Solo => SOLO_ROWS,
             Self::Member => MEMBER_ROWS,
@@ -224,7 +179,7 @@ impl PartyRole {
         }
     }
 
-    pub const fn labels(self) -> &'static [&'static str] {
+    fn labels(self) -> &'static [&'static str] {
         match self {
             Self::Solo => &SOLO_LABELS,
             Self::Member => &MEMBER_LABELS,
@@ -233,18 +188,38 @@ impl PartyRole {
         }
     }
 
-    pub fn row(self, index: usize) -> Option<&'static PartyRow> {
+    fn row(self, index: usize) -> Option<&'static PartyRow> {
         self.rows().get(index)
     }
 
-    /// The label a row draws with the server's seek and autogroup bits. On a
-    /// solo player the Seek Party row reads "Play Solo" while seek is raised,
-    /// and the Autogroup row reads "Play Solo" while autogroup is raised.
-    pub fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str {
+    fn label(self, index: usize, seek: bool, auto_party: bool) -> &'static str {
         match self {
             Self::Solo => solo_label(index, seek, auto_party),
             _ => self.labels().get(index).copied().unwrap_or(""),
         }
+    }
+}
+
+/// Opens and checks a [`PartyMemberPick`] against the party list the hud draws.
+pub trait PartyMemberPickRows: Sized {
+    fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self;
+    fn still_applies(&self, snap: &SceneSnapshot) -> bool;
+}
+
+impl PartyMemberPickRows for PartyMemberPick {
+    fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self {
+        Self::open_with_rows(
+            action,
+            snap,
+            super::party_frame::own_party_rows(&snap.party, snap.self_char_id),
+        )
+    }
+
+    fn still_applies(&self, snap: &SceneSnapshot) -> bool {
+        self.applies_to_rows(
+            snap,
+            &super::party_frame::own_party_rows(&snap.party, snap.self_char_id),
+        )
     }
 }
 
@@ -254,98 +229,6 @@ pub fn solo_label(index: usize, seek: bool, auto_party: bool) -> &'static str {
         SOLO_SEEK_ROW if seek => PLAY_SOLO_LABEL,
         SOLO_AUTOGROUP_ROW if auto_party => PLAY_SOLO_LABEL,
         _ => SOLO_ROWS.get(index).map_or("", |row| row.label),
-    }
-}
-
-/// What Enter does on a Party row.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PartyIntent {
-    /// The row does nothing yet.
-    Unobserved,
-    /// Leave the party at once, without a question.
-    Leave,
-    /// Break the party up at once, without a question.
-    Disband,
-    /// Print the treasure setting. The leader also gets the method list.
-    Distribution,
-    /// A row of the method list. It returns to the Party rows; the reference
-    /// sent nothing for either method while treasure was pooled.
-    DistributionMethod,
-    /// Pick a member on the party list and pass the leadership to them.
-    ChangeLeader,
-    /// Pick a member on the party list and remove them from the party.
-    RemoveMember,
-    /// Open the Alliance rows. The row is lit only with a target.
-    Alliance,
-    /// Ask the targeted party leader to form an alliance.
-    AllianceForm,
-    /// Dissolve the alliance. The request it sends was not observed.
-    AllianceDissolve,
-    /// Ask for the party id and open the Member List window.
-    MemberList,
-    /// Raise or lower the seek-party flag (solo Seek Party row).
-    SeekParty,
-    /// Raise or lower the autogroup flag (solo Autogroup row).
-    AutoGroup,
-}
-
-/// What the member picked on the party list receives.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PartyPickAction {
-    ChangeLeader,
-    RemoveMember,
-}
-
-/// The cursor on the own party's list while Chg. Leader or Rmv. Member waits
-/// for a member. It opens on the player's row and follows the drawn row
-/// order. Enter marks it confirmed; the party command owner then sends the
-/// command and closes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PartyMemberPick {
-    pub action: PartyPickAction,
-    /// The own party's rows when the picker opened, the player first.
-    pub rows: Vec<u32>,
-    pub row: usize,
-    /// The zone the picker opened in. A zone change closes it.
-    pub zone_generation: u64,
-    pub confirmed: bool,
-}
-
-impl PartyMemberPick {
-    pub fn open(action: PartyPickAction, snap: &SceneSnapshot) -> Self {
-        Self {
-            action,
-            rows: crate::hud::party_frame::own_party_rows(&snap.party, snap.self_char_id),
-            row: 0,
-            zone_generation: snap.zone_generation,
-            confirmed: false,
-        }
-    }
-
-    /// Moves the cursor one row down or up. It wraps at either end.
-    pub fn step(&mut self, down: bool) {
-        let count = self.rows.len();
-        if count == 0 {
-            return;
-        }
-        self.row = if down {
-            (self.row + 1) % count
-        } else {
-            (self.row + count - 1) % count
-        };
-    }
-
-    /// The member under the cursor.
-    pub fn member(&self) -> Option<u32> {
-        self.rows.get(self.row).copied()
-    }
-
-    /// False once the own party's rows or the zone differ from those the
-    /// picker opened on. A disconnect clears the party table, so it also ends
-    /// the picker here.
-    pub fn still_applies(&self, snap: &SceneSnapshot) -> bool {
-        snap.zone_generation == self.zone_generation
-            && crate::hud::party_frame::own_party_rows(&snap.party, snap.self_char_id) == self.rows
     }
 }
 

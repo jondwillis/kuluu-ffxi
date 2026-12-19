@@ -30,6 +30,7 @@ use super::menu_list::{
 };
 use super::style::{self, space, theme, Length};
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::menu_nav::{ListFocus, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS};
 use crate::snapshot::SceneState;
 
 /// The help line while the area list is open.
@@ -50,15 +51,6 @@ const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 const HIDDEN_DETAILS: &str = "[      /      ]";
 const MORE_MARK: &str = "\u{25B6}more\u{2026}";
-
-/// The open results window. Row 0 is the title row; player rows follow.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct SearchResultsFocus {
-    pub cursor: usize,
-    /// Opened by a command with no Search rows behind it, so the Search rows
-    /// stay hidden and Escape returns to the world.
-    pub direct: bool,
-}
 
 /// The scope rows that open the Search > Area list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,46 +79,6 @@ impl SearchArea {
             Self::AllAreas => "(World)",
         }
     }
-}
-
-/// Rows the Search > Area list and a region's zone list draw at once.
-pub const AREA_VISIBLE_ROWS: usize = 5;
-
-/// The cursor of a list that scrolls, and the first row it draws. The cursor
-/// stops at the first and last rows. It scrolls the list only when it leaves
-/// the drawn rows, so the cursor row stays at the bottom after a scroll down.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ListFocus {
-    pub cursor: usize,
-    pub top: usize,
-}
-
-impl ListFocus {
-    /// The focus after one Down or Up press in a list of `len` rows.
-    pub fn step(self, down: bool, len: usize) -> Self {
-        let last = len.saturating_sub(1);
-        let cursor = if down {
-            (self.cursor + 1).min(last)
-        } else {
-            self.cursor.saturating_sub(1)
-        };
-        let top = if cursor < self.top {
-            cursor
-        } else if cursor >= self.top + AREA_VISIBLE_ROWS {
-            cursor + 1 - AREA_VISIBLE_ROWS
-        } else {
-            self.top
-        };
-        Self { cursor, top }
-    }
-}
-
-/// A region's zone list, open over the area list.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct ZoneListFocus {
-    /// The region's index in [`SearchAreas::regions`].
-    pub region: usize,
-    pub list: ListFocus,
 }
 
 /// The loaded Search area tables, or `None` without an install. Without
