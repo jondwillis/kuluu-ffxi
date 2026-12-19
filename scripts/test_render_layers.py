@@ -51,6 +51,27 @@ class Forbidden(unittest.TestCase):
             ["crate::camera::Rig", "crate::camera::Yaw", "crate::kit::*"],
         )
 
+    def test_a_name_the_crate_root_re_exports_counts_as_its_source_module(self):
+        found = layers({
+            "lib.rs": "pub use camera::{Rig, Yaw as Turn};\npub use camera::lens as optics;\npub use optics::Zoom;\n",
+            "components.rs": "use crate::{Rig, Turn};\nfn f() { crate::optics::wide(); crate::Zoom; }\n",
+            "camera.rs": "use crate::Rig;\n",
+            "kit.rs": "",
+        })
+        self.assertEqual([c[2:] for c in counted(found)], [
+            ("camera", "crate::Rig"), ("camera", "crate::Turn"),
+            ("camera", "crate::optics::wide"), ("camera", "crate::Zoom"),
+        ])
+
+    def test_a_name_the_crate_root_defines_is_forbidden_below_it(self):
+        found = layers({
+            "lib.rs": "pub enum Stage { A }\nmod tests {\n    struct Hidden;\n    fn f() { crate::Stage::A; }\n}\n",
+            "camera.rs": "fn f() { crate::Stage::A; crate::Hidden; }\n",
+            "components.rs": "",
+            "kit.rs": "",
+        })
+        self.assertEqual(counted(found), [("camera.rs", "camera", None, "crate::Stage::A")])
+
     def test_a_path_in_an_expression_counts(self):
         found = layers({"kit.rs": "fn f() { let _ = crate::camera::yaw(); }\n", "camera.rs": "", "components.rs": ""})
         self.assertEqual(len(counted(found)), 1)

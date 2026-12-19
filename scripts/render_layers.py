@@ -3,7 +3,9 @@
 
 scripts/render-layers.json assigns each top-level module of kuluu-render to a
 layer (a planned crate) and lists the layers each one may use. This check reads
-`crate::<module>` paths and reports three counts per source file:
+`crate::<module>` paths and reports three counts per source file. A name that
+the crate root re-exports counts as its source module. A name that the crate
+root defines counts as layer `top`, which no layer may use.
 
   forbidden   a reference to a module in a layer the file's layer may not use
   restricted  a reference across layers to a `pub(crate)` or `pub(super)` name
@@ -39,6 +41,8 @@ RESTRICTED_RE = re.compile(r"\bpub\s*\(\s*(crate|super|in\s+crate)\s*\)\s+" + IT
 TEST_ITEM_RE = re.compile(
     r"#\[cfg\((?:test|any\([^\]]*\btest\b[^\]]*\))\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\s*\([^)]*\))?\s+)?" + ITEM
 )
+ROOT_USE_RE = re.compile(r"(?m)^(?:pub(?:\s*\([^)]*\))?\s+)?use\s+(?=[\w{])")
+ROOT_ITEM_RE = re.compile(r"(?m)^(?:pub(?:\s*\([^)]*\))?\s+)?(?!mod\b)" + ITEM)
 ROOT_RE = re.compile(r"(?<![\w:])(crate|(?:super\s*::\s*)*super)\s*::\s*(?=[\w{*])")
 TEST_NAME_RE = re.compile(r"(?:^test_|_for_tests?$|^tests?$|^test_support$)")
 
@@ -52,7 +56,7 @@ def load_mask():
 
 
 def expand(text, i, prefix, out):
-    """Parse one use tree at text[i:], add (offset, path) to out, return the end offset."""
+    """Parse one use tree at text[i:], add (offset, path, alias) to out, return the end offset."""
     path = list(prefix)
     start = i
     n = len(text)
@@ -70,12 +74,9 @@ def expand(text, i, prefix, out):
                 i = expand(text, i, path, out)
                 if i == before:
                     return i
-                alias = re.compile(r"\s+as\s+\w+").match(text, i)
-                if alias:
-                    i = alias.end()
             return i
         if i < n and text[i] == "*":
-            out.append((start, path + ["*"]))
+            out.append((start, path + ["*"], None))
             return i + 1
         m = re.compile(r"(?:r#)?\w+").match(text, i)
         if not m:
@@ -87,8 +88,24 @@ def expand(text, i, prefix, out):
             break
         i = m.end()
     if len(path) > len(prefix):
-        out.append((start, path))
+        alias = re.compile(r"\s+as\s+(\w+)").match(text, i)
+        if alias:
+            i = alias.end()
+        out.append((start, path, alias.group(1) if alias else None))
     return i
+
+
+def depth_zero(text):
+    """Blank every brace body in text, so only crate-root items and uses remain."""
+    out = []
+    depth = 0
+    for ch in text:
+        if ch == "}":
+            depth -= 1
+        out.append(ch if depth == 0 or ch == "\n" else " ")
+        if ch == "{":
+            depth += 1
+    return "".join(out)
 
 
 class Layers:
@@ -104,6 +121,8 @@ class Layers:
         self.restricted = {}
         self.test_only = {}
         self.seen = set()
+        self.root_uses = {}
+        self.root_items = set()
 
     @classmethod
     def for_root(cls, root):
@@ -133,6 +152,8 @@ class Layers:
                 if m.group(1) != "super" or len(parts) == 1:
                     names.add(m.group(2))
             self.test_only.setdefault(module, set()).update(m.group(1) for m in TEST_ITEM_RE.finditer(masked))
+        if parts == []:
+            self.feed_root(masked)
         found = []
         for m in ROOT_RE.finditer(masked):
             supers = m.group(1).count("super")
@@ -141,8 +162,30 @@ class Layers:
             paths = []
             expand(masked, m.end(), [], paths)
             line = masked.count("\n", 0, m.start()) + 1
-            found.extend((line, p) for _, p in paths if p)
+            found.extend((line, p) for _, p, _ in paths if p)
         self.refs[path] = (module, found)
+
+    def feed_root(self, masked):
+        """Record the names that the crate root file re-exports or defines."""
+        for m in ROOT_USE_RE.finditer(masked):
+            paths = []
+            expand(masked, m.end(), [], paths)
+            for _, path, alias in paths:
+                if path[0] in ("crate", "self"):
+                    path = path[1:]
+                if path and path[-1] != "*":
+                    self.root_uses[alias or path[-1]] = path
+        flat = depth_zero(masked)
+        self.root_items.update(m.group(1) for m in ROOT_ITEM_RE.finditer(flat))
+
+    def resolve(self, ref):
+        """Follow crate-root re-exports until the path starts at a module or a root item."""
+        for _ in range(4):
+            via = self.root_uses.get(ref[0])
+            if ref[0] in self.modules or via is None or via == ref[:1]:
+                break
+            ref = via + ref[1:]
+        return ref
 
     def layer_of(self, module):
         return TOP if module is None else self.modules.get(module)
@@ -162,12 +205,15 @@ class Layers:
             here = self.layer_of(module)
             if here is None:
                 continue
-            for line, ref in found:
+            for line, written in found:
+                ref = self.resolve(written)
                 target = ref[0]
+                text = "crate::" + "::".join(written)
                 there = self.modules.get(target)
+                if there is None and target in self.root_items and here != TOP:
+                    yield "forbidden", path, line, module, None, text
                 if there is None or there == here or target == module:
                     continue
-                text = "crate::" + "::".join(ref)
                 if here != TOP and there not in self.may_use.get(here, ()):
                     yield "forbidden", path, line, module, target, text
                 tail = ref[1:]
@@ -216,7 +262,7 @@ def print_summary(layers, sites):
         print(f"\n{kind}: {len(chosen)} references")
         pairs = Counter((layers.layer_of(s[3]), layers.layer_of(s[4])) for s in chosen)
         for (here, there), count in pairs.most_common():
-            edges = Counter((s[3] or "lib", s[4]) for s in chosen if (layers.layer_of(s[3]), layers.layer_of(s[4])) == (here, there))
+            edges = Counter((s[3] or "lib", s[4] or "lib") for s in chosen if (layers.layer_of(s[3]), layers.layer_of(s[4])) == (here, there))
             top = ", ".join(f"{a}->{b} {c}" for (a, b), c in edges.most_common(3))
             print(f"  {here:>8} -> {there:<8} {count:>5}   {top}")
 
