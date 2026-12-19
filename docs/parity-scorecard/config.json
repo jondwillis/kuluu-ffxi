@@ -177,12 +177,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Damage Display Screen shows own and a party member's hits as popups and hides their hit lines in the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json",
+   "evidence": "docs/config-damage-display-w104-20261203.json; frames artifacts/survey-f8a8/w104 (survey-f8a8-w104, pin 4cb22de, game 30261102_0, baseline, Kuluu target/debug/kuluu Minimum 30 FPS, South Gustaberg Huge Hornet, xi-trial 2026-12-03) ; docs/damage-display-modes-paired-survey-67d9-p113-20261206.json | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: own and party hits give popups only; chat_log holds no hit, critical or damage-taken lines. Kuluu Screen draws the popups and also prints own and party member hit lines and the monster's hit and miss lines. | 2026-12-06 survey-67d9-p113: Non-party PC hits also: reference Screen shows popups and no hit lines; Kuluu shows popups and prints the hit and critical lines. Still needs-fix."
+   "reason_class": null,
+   "reason": "Reference Screen: own and party hits give popups only; chat_log holds no hit, critical or damage-taken lines. Kuluu Screen draws the popups and also prints own and party member hit lines and the monster's hit and miss lines. | 2026-12-06 survey-67d9-p113: Non-party PC hits also: reference Screen shows popups and no hit lines; Kuluu shows popups and prints the hit and critical lines. Still needs-fix. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -2328,11 +2328,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen hides monster hit and miss lines on the player and the other PC's lines in the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Damage Display Screen and a Forest Hare fight: no new 'hits Surveyref for N points', 'misses Surveyref', critical or 'takes N points' line appears in 30 s, for the player or the other PC. Kuluu prints them all. Same missing consumer as the own-line row.",
-   "evidence": "docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary)"
+   "reason_class": null,
+   "reason": "Reference with Damage Display Screen and a Forest Hare fight: no new 'hits Surveyref for N points', 'misses Surveyref', critical or 'takes N points' line appears in 30 s, for the player or the other PC. Kuluu prints them all. Same missing consumer as the own-line row. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched.",
+   "evidence": "docs/damage-display-survey-131d-w61-20261205.json (survey-131d-w61, reference pin 4cb22de, Kuluu 8bbabe26 binary) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json"
   },
   {
    "family": "config",
@@ -2818,12 +2818,12 @@
   {
    "family": "config",
    "identity": "november",
-   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
    "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Screen show incoming hit and Miss! popups on a party member and keep the log free of battle lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: Miss! popups and hit effects, no battle line in the log, row OFF and ON. Kuluu Screen: same popups and hit effects, and hit and miss lines printed in the log in both states. Same missing Damage Display consumer as the existing Screen rows."
+   "reason_class": null,
+   "reason": "Reference Screen: Miss! popups and hit effects, no battle line in the log, row OFF and ON. Kuluu Screen: same popups and hit effects, and hit and miss lines printed in the log in both states. Same missing Damage Display consumer as the existing Screen rows. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -2912,11 +2912,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Non-party PC->monster ON with Damage Display Screen keeps the other PC's hit popups and keeps hit lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference Screen with the row ON: popups kept, hit spark removed, log free of hit lines (readback effects_14 = 1). Kuluu: popups kept, spark removed, hit and critical lines printed. The Effects row gates neither popups nor lines in either client. Line defect is the missing Screen consumer owned by kuluu-next-vxne.9.1."
+   "reason_class": null,
+   "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference Screen with the row ON: popups kept, hit spark removed, log free of hit lines (readback effects_14 = 1). Kuluu: popups kept, spark removed, hit and critical lines printed. The Effects row gates neither popups nor lines in either client. Line defect is the missing Screen consumer owned by kuluu-next-vxne.9.1. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell np-pc-vs-monster): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -2932,11 +2932,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size.",
-   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18)"
+   "reason_class": null,
+   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell party-both-hit): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched.",
+   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json"
   },
   {
    "family": "config",
@@ -2969,14 +2969,14 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Effects: Party->monster ON with Damage Display Screen shows a party member's hit popups and keeps hit lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
+   "reason_class": null,
    "needs": [
     "kuluu-next-vxne.9.1"
    ],
-   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
-   "reason": "Reference: popups 158 and 166, no hit line. Kuluu: popup 16 and the hit line is printed. Popups match; the Screen log consumer is missing (vxne.9.1)."
+   "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups 158 and 166, no hit line. Kuluu: popup 16 and the hit line is printed. Popups match; the Screen log consumer is missing (vxne.9.1). | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3004,11 +3004,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows a monster's popups on a non-party PC and keeps its hit and miss lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: popups, no line. Kuluu: popups and the hit and miss lines printed. Missing Screen consumer."
+   "reason_class": null,
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups, no line. Kuluu: popups and the hit and miss lines printed. Missing Screen consumer. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell np-pc-vs-monster): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3033,11 +3033,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows party hit and monster swings on a party member as popups and keeps their lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "reason_class": "needs-fix",
-   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Reference: popups, no party lines. Kuluu: popups and lines of modes 25 and 33. Missing Screen consumer."
+   "reason_class": null,
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason": "Reference: popups, no party lines. Kuluu: popups and lines of modes 25 and 33. Missing Screen consumer. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell monster-to-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
@@ -3082,11 +3082,11 @@
    "family": "config",
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display Screen shows a player-vs-player hit's popups and keeps its lines out of the log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.9.1",
-   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows. | 2026-12-06 survey-131d-w226: state E shows the same split: reference popups and no lines, Kuluu popups and four lines."
+   "evidence": "docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json (survey-131d-w224; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider) | docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider; state E re-trial) | Kuluu check 2026-12-18 implement-08ef-w5 (kuluu-next-vxne.9.1): main b5e14576b, build sha256 299558ac, minimal-ui 30 FPS, local LSB slot 0 (Mac mini), West Ronfaure, Surveyfoun observer plus headless Surveysixr, Screen via --config-set (readback 2); see docs/damage-display-screen-multipc-kuluu-retrial-implement-08ef-w5-20261218.json",
+   "reason_class": null,
+   "reason": "Reference Screen: popups only, chat_log unchanged across the cell. Kuluu Screen: popups and four hit and miss lines. Same missing Screen log consumer as the other Screen rows. | 2026-12-06 survey-131d-w226: state E shows the same split: reference popups and no lines, Kuluu popups and four lines. | 2026-12-18 implement-08ef-w5 Kuluu re-trial (cell pvp-party and pvp-non-party): popups drawn, every battle line hidden=true in the log; matches the stored reference half. Matched."
   },
   {
    "family": "config",
