@@ -6,6 +6,8 @@ use kuluu_render::hud::config_submenu::{
 };
 use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
+use kuluu_render::ui_font::drawable_text;
+use kuluu_snapshot::DialogState;
 
 use super::world_input::input_mode_name;
 use super::HostControlRequests;
@@ -110,6 +112,25 @@ fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
     levels
 }
 
+/// The event choice menu that is on screen, as the reference `query` window level: the row under
+/// the cursor, its drawn label and the row count. Empty for speech frames and when no choice
+/// menu is open.
+fn event_menu_levels(mode: &InputMode, dialog: Option<&DialogState>) -> Vec<serde_json::Value> {
+    let (Some(cursor), Some(dialog)) = (mode.dialog_cursor(), dialog) else {
+        return Vec::new();
+    };
+    if dialog.choices.is_empty() {
+        return Vec::new();
+    }
+    let length = dialog.choices.len();
+    let row = (cursor.cursor as usize).min(length - 1);
+    let label = drawable_text(&dialog.choices[row]).into_owned();
+    vec![serde_json::json!({
+        "depth": 0, "kind": "EventQuery", "title": "query", "cursor": row,
+        "label": label, "length": length,
+    })]
+}
+
 /// Levels run bottom to top. `top` repeats the last level; `levels` is empty and `top` is null
 /// when no menu stack owns input. Bespoke screens that keep their own cursor, such as Map, report
 /// the stack level only.
@@ -118,6 +139,7 @@ pub(super) fn response(
     dynamic: Option<&DynamicMenu>,
     dlss_supported: bool,
     cursors: Option<&ConfigListCursors>,
+    dialog: Option<&DialogState>,
 ) -> serde_json::Value {
     let (Some(mode), Some(dynamic)) = (mode, dynamic) else {
         return serde_json::json!({
@@ -130,6 +152,7 @@ pub(super) fn response(
         _ => None,
     };
     let log_levels = full_log_levels(mode);
+    let dialog_levels = event_menu_levels(mode, dialog);
     let levels: Vec<_> = stack
         .into_iter()
         .flat_map(|stack| {
@@ -141,13 +164,15 @@ pub(super) fn response(
                 .map(move |(depth, level)| (depth, level, depth == last))
         })
         .map(|(depth, level, top)| level_json(depth, level, top, dynamic, dlss_supported))
+        .chain(dialog_levels.iter().cloned())
         .chain(log_levels.iter().cloned())
         .collect();
     let editor = editor_json(stack.and_then(|stack| stack.levels.last()), cursors);
+    let open = stack.is_some() || !dialog_levels.is_empty() || !log_levels.is_empty();
     serde_json::json!({
         "query": "menu_stack",
         "editor": editor,
-        "status": if stack.is_some() || !log_levels.is_empty() { "ok" } else { "no_menu" },
+        "status": if open { "ok" } else { "no_menu" },
         "source": "ecs_input_mode",
         "input_mode": input_mode_name(mode),
         "top": levels.last().cloned(),
@@ -160,6 +185,7 @@ pub(super) fn reading(
     mode: Option<&InputMode>,
     controls: &HostControlRequests,
     unity: bool,
+    dialog: Option<&DialogState>,
 ) -> serde_json::Value {
     if unity {
         return super::unity_info::reading(mode, controls);
@@ -173,6 +199,7 @@ pub(super) fn reading(
         controls.menu.as_deref(),
         dlss_supported,
         controls.config_cursors.as_deref(),
+        dialog,
     )
 }
 
@@ -217,11 +244,11 @@ mod tests {
     #[test]
     fn unavailable_and_no_menu() {
         assert_eq!(
-            response(None, None, false, None)["status"],
+            response(None, None, false, None, None)["status"],
             "resources_unavailable"
         );
         let dynamic = DynamicMenu::default();
-        let world = response(Some(&InputMode::World), Some(&dynamic), false, None);
+        let world = response(Some(&InputMode::World), Some(&dynamic), false, None, None);
         assert_eq!(world["status"], "no_menu");
         assert_eq!(world["input_mode"], "world");
         assert!(world["levels"].as_array().unwrap().is_empty());
@@ -234,7 +261,13 @@ mod tests {
         let mut stack = MenuStack::root();
         stack.levels[0].cursor = 2;
         stack.push(MenuKind::Status);
-        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false, None);
+        let reading = response(
+            Some(&InputMode::Menu(stack)),
+            Some(&dynamic),
+            false,
+            None,
+            None,
+        );
         assert_eq!(reading["status"], "ok");
         let levels = reading["levels"].as_array().unwrap();
         assert_eq!(levels.len(), 2);
@@ -259,7 +292,7 @@ mod tests {
         let dynamic = DynamicMenu::default();
         let state = kuluu_render::input_mode::PassiveCursorState::fresh_chat();
         let mode = InputMode::PassiveCursor(state);
-        let reading = response(Some(&mode), Some(&dynamic), false, None);
+        let reading = response(Some(&mode), Some(&dynamic), false, None, None);
         assert_eq!(reading["top"]["title"], "logwindo");
         assert_eq!(reading["status"], "ok");
     }
@@ -270,7 +303,7 @@ mod tests {
         let mut state = kuluu_render::input_mode::PassiveCursorState::fresh_chat();
         state.chat_expanded = true;
         let mode = InputMode::PassiveCursor(state);
-        let reading = response(Some(&mode), Some(&dynamic), false, None);
+        let reading = response(Some(&mode), Some(&dynamic), false, None, None);
         assert_eq!(reading["top"]["title"], "fulllog");
         let mut open = state;
         open.link_menu = Some(5);
@@ -278,6 +311,7 @@ mod tests {
             Some(&InputMode::PassiveCursor(open)),
             Some(&dynamic),
             false,
+            None,
             None,
         );
         assert_eq!(reading["levels"].as_array().unwrap().len(), 2);
@@ -287,12 +321,75 @@ mod tests {
     }
 
     #[test]
+    fn event_dialog_with_options_reports_query_level() {
+        let dynamic = DynamicMenu::default();
+        let dialog = DialogState {
+            choices: vec!["Yes. (Spend 1200 pt.)".into(), "No.".into()],
+            ..Default::default()
+        };
+        let mode = InputMode::Dialog(kuluu_render::input_mode::DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        });
+        let reading = response(Some(&mode), Some(&dynamic), false, None, Some(&dialog));
+        assert_eq!(reading["status"], "ok");
+        let levels = reading["levels"].as_array().unwrap();
+        assert_eq!(levels.len(), 1);
+        assert_eq!(levels[0]["title"], "query");
+        assert_eq!(levels[0]["cursor"], 1);
+        assert_eq!(levels[0]["label"], "No.");
+        assert_eq!(levels[0]["length"], 2);
+        assert_eq!(reading["top"], levels[0]);
+    }
+
+    #[test]
+    fn event_dialog_speech_frame_has_no_menu() {
+        let dynamic = DynamicMenu::default();
+        let dialog = DialogState::default();
+        let mode = InputMode::Dialog(kuluu_render::input_mode::DialogCursor::default());
+        let reading = response(Some(&mode), Some(&dynamic), false, None, Some(&dialog));
+        assert_eq!(reading["status"], "no_menu");
+        assert!(reading["levels"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn chat_over_event_choice_keeps_the_query_level() {
+        let dynamic = DynamicMenu::default();
+        let dialog = DialogState {
+            choices: vec!["Yes.".into(), "No.".into()],
+            ..Default::default()
+        };
+        let mut buffer = kuluu_render::input_mode::ChatBuffer::empty();
+        buffer.dialog_return = Some(Box::new(kuluu_render::input_mode::DialogCursor {
+            cursor: 0,
+            ..Default::default()
+        }));
+        let reading = response(
+            Some(&InputMode::Chat(buffer)),
+            Some(&dynamic),
+            false,
+            None,
+            Some(&dialog),
+        );
+        assert_eq!(reading["status"], "ok");
+        assert_eq!(reading["top"]["title"], "query");
+        assert_eq!(reading["top"]["cursor"], 0);
+        assert_eq!(reading["top"]["label"], "Yes.");
+    }
+
+    #[test]
     fn lower_dynamic_level_has_no_label() {
         let dynamic = DynamicMenu::default();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Magic);
         stack.push(MenuKind::Status);
-        let reading = response(Some(&InputMode::Menu(stack)), Some(&dynamic), false, None);
+        let reading = response(
+            Some(&InputMode::Menu(stack)),
+            Some(&dynamic),
+            false,
+            None,
+            None,
+        );
         assert!(reading["levels"][1]["label"].is_null());
     }
 
@@ -305,7 +402,7 @@ mod tests {
         stack.push(MenuKind::ConfigList(ConfigListId::FontColors(group)));
         let mode = InputMode::Menu(stack);
         let mut cursors = ConfigListCursors::default();
-        let closed = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        let closed = response(Some(&mode), Some(&dynamic), false, Some(&cursors), None);
         assert!(closed["editor"].is_null());
         cursors.colors = ColorListCursor {
             editor: Some(ColorEditor {
@@ -315,18 +412,19 @@ mod tests {
             }),
             ..Default::default()
         };
-        let open = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        let open = response(Some(&mode), Some(&dynamic), false, Some(&cursors), None);
         assert_eq!(open["editor"]["focus"], "B");
         assert_eq!(open["editor"]["grabbed"], true);
         assert_eq!(open["editor"]["rgb"], serde_json::json!([63, 0, 12]));
         cursors.colors.editor.as_mut().unwrap().focus = EditorFocus::Ok;
-        let ok = response(Some(&mode), Some(&dynamic), false, Some(&cursors));
+        let ok = response(Some(&mode), Some(&dynamic), false, Some(&cursors), None);
         assert_eq!(ok["editor"]["focus"], "OK");
         let root = response(
             Some(&InputMode::Menu(MenuStack::root())),
             Some(&dynamic),
             false,
             Some(&cursors),
+            None,
         );
         assert!(root["editor"].is_null());
     }
