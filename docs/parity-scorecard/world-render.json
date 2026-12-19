@@ -5631,11 +5631,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family hpemde (Escha - Ru'Aun Eschan_Hpemde 17961120, hpemde): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.120",
-   "evidence": "docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main e68fdacd), survey-67d9-p125 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Idle, range-keeping hover and damage reactions match. At death the reference holds the body lying flat for about 5 s then dissolves it; Kuluu shows the upright hover pose (brief fall in one run, none in the other) until it vanishes. Two runs.",
+   "evidence": "docs/monster-paired-water-elemental-hpemde-implement-08ef-w19-20261219.json | local slot 1 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu build of main 2fc571848, implement-08ef-w19 2026-12-19",
+   "reason_class": null,
+   "reason": "Three kills: both clients fall and lie flat at the player and hold the pose; Kuluu no longer returns to the hover pose.",
    "identity": "november"
   },
   {
@@ -6973,11 +6973,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family water_elemental (Batallia Downs Lacus 17207722, models 12 and 440): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.129",
-   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same bubble ring and drift. Reference core is a saturated blue sphere with sparkle; Kuluu draws an opaque white-grey pearly sphere. Death matches.",
+   "evidence": "docs/monster-paired-water-elemental-hpemde-implement-08ef-w19-20261219.json | local slot 1 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu build of main 2fc571848, implement-08ef-w19 2026-12-19",
+   "reason_class": null,
+   "reason": "Core is a translucent pale-blue sphere in both clients in idle, chase and damage (b/r 1.45-1.50 ref, 1.37-1.49 Kuluu); the specular-element layer of w7r7.9 fixed it. Death dissolves in both.",
    "identity": "november"
   },
   {
