@@ -297,16 +297,25 @@ mod plugin_tests {
     }
 
     #[test]
-    fn compact2_leaves_camera_arrows_unclaimed() {
-        let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
-        start_cast(&mut app);
-        for key in [KeyCode::ArrowLeft, KeyCode::ArrowRight] {
-            press(&mut app, key);
-            assert!(fishing_inputs(&mut rx).is_empty());
-            assert!(matches!(
-                *app.world().resource::<InputMode>(),
-                InputMode::World
-            ));
+    fn compact_presets_reel_on_keypad_and_leave_camera_arrows_unclaimed() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
+            let (mut app, mut rx) = app_with_preset(true, preset);
+            start_cast(&mut app);
+            press(&mut app, KeyCode::Numpad4);
+            press(&mut app, KeyCode::Numpad6);
+            assert_eq!(
+                fishing_inputs(&mut rx),
+                [FishingInput::Left, FishingInput::Right],
+                "{preset:?}"
+            );
+            for key in [KeyCode::ArrowLeft, KeyCode::ArrowRight] {
+                press(&mut app, key);
+                assert!(fishing_inputs(&mut rx).is_empty(), "{preset:?} {key:?}");
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+            }
         }
     }
 

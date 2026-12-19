@@ -180,9 +180,16 @@ fn compact_alternates(bindings: &mut Bindings) {
     }
 }
 
-/// Compact 1 has no turn keys; Compact 2 adds Q and E for them.
+/// Compact 1 has no turn keys; Compact 2 adds Q and E for them. Both compact
+/// sizes reel on the keypad and keep the arrows for the camera
+/// (docs/fishing-paired-observations-implement-2660-w50-20261219.json).
 pub fn compact1() -> Bindings {
-    let mut bindings = Bindings::from_pairs(compact_base());
+    let mut pairs = compact_base();
+    pairs.extend([
+        (Action::FishingReelLeft, KeyBind::new(KeyCode::Numpad4)),
+        (Action::FishingReelRight, KeyBind::new(KeyCode::Numpad6)),
+    ]);
+    let mut bindings = Bindings::from_pairs(pairs);
     compact_alternates(&mut bindings);
     bindings
 }
@@ -579,19 +586,14 @@ mod tests {
     }
 
     #[test]
-    fn compact2_and_full_separate_fishing_keypad_from_camera_arrows() {
-        for preset in [Preset::Compact2, Preset::Standard] {
+    fn every_preset_separates_fishing_keypad_from_camera_arrows() {
+        for preset in [Preset::Compact1, Preset::Compact2, Preset::Standard] {
             let bindings = preset.bindings();
             assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Num4"));
             assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Num6"));
             assert_eq!(bindings.key_label(Action::CameraYawLeft), Some("Left"));
             assert_eq!(bindings.key_label(Action::CameraYawRight), Some("Right"));
         }
-
-        // Compact 1 reel keys are still unobserved (kuluu-next-f6s0.29.22).
-        let bindings = Preset::Compact1.bindings();
-        assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Left"));
-        assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Right"));
     }
 
     fn chord_keys(mod_key: KeyCode, letter: KeyCode) -> bevy::input::ButtonInput<KeyCode> {
