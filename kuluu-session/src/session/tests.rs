@@ -10636,15 +10636,16 @@ fn wait_longer_and_started_casts_keep_the_gate() {
 /// town. The Mog House line does not depend on login versus zone change.
 #[test]
 fn zone_in_announces_the_mog_house_floor_or_the_town() {
-    fn area_lines(mog: SelfMogState) -> Vec<String> {
+    fn area_lines(mog: SelfMogState, zone: u16, names: crate::area_line::AreaNames) -> Vec<String> {
         let sender = EventSender::new(16);
         let mut rx = sender.subscribe();
-        InZoneAnnouncement {
-            area_names: crate::area_line::AreaNames::default(),
+        let deferred = InZoneAnnouncement {
+            area_names: names,
             welcome: None,
             cert_sha256: None,
         }
-        .publish(&sender, &mog, 235, Diagnostics::default());
+        .publish(&sender, &mog, zone, Diagnostics::default());
+        assert!(deferred.is_none(), "zone {zone} is known at InZone");
         let mut lines = Vec::new();
         while let Ok(ev) = rx.try_recv() {
             if let AgentEvent::ChatLine { line } = ev {
@@ -10652,6 +10653,14 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
             }
         }
         lines
+    }
+    fn names(entries: &[(usize, &str)]) -> crate::area_line::AreaNames {
+        let len = entries.iter().map(|(zone, _)| zone + 1).max().unwrap_or(0);
+        let mut names = vec![String::new(); len];
+        for &(zone, name) in entries {
+            names[zone] = name.to_string();
+        }
+        crate::area_line::AreaNames::from_names(names)
     }
     let house = |sub_map| SelfMogState {
         in_myroom: true,
@@ -10662,15 +10671,124 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
         }),
         ..SelfMogState::default()
     };
-    assert_eq!(area_lines(house(1)), ["=== Area: Mog House 1F ==="]);
     assert_eq!(
-        area_lines(house(decode::ServerLoginMyroom::SUB_MAP_2F)),
+        area_lines(house(1), 235, names(&[(235, "Bastok Markets")])),
+        ["=== Area: Mog House 1F ==="]
+    );
+    assert_eq!(
+        area_lines(
+            house(decode::ServerLoginMyroom::SUB_MAP_2F),
+            235,
+            names(&[(235, "Bastok Markets")])
+        ),
         ["=== Area: Mog House 2F ==="]
     );
     assert_eq!(
-        area_lines(SelfMogState::default()),
+        area_lines(
+            SelfMogState::default(),
+            235,
+            crate::area_line::AreaNames::default()
+        ),
         ["=== Area: Bastok Markets ==="]
     );
+    // A MYROOM login that is not a Mog House (the Feretory alias and the
+    // MYROOM_NONE sentinel both leave `myroom` None) names its zone.
+    let alias = SelfMogState {
+        in_myroom: true,
+        myroom: None,
+        ..SelfMogState::default()
+    };
+    assert_eq!(
+        area_lines(alias, 285, names(&[(285, "Feretory")])),
+        ["=== Area: Feretory ==="]
+    );
+    assert_eq!(
+        area_lines(
+            SelfMogState::default(),
+            132,
+            names(&[(132, "Abyssea - La Theine")])
+        ),
+        ["=== Area: Abyssea - La Theine ==="]
+    );
+}
+
+/// The self 0x00A LOGIN can land after GAMEOK (observed on xi-trial for
+/// Feretory). InZone then holds the entry lines until the LOGIN carries the
+/// zone id, instead of naming zone 0.
+#[test]
+fn a_late_zone_in_login_prints_the_entry_lines_with_its_zone() {
+    let names = crate::area_line::AreaNames::from_names(
+        (0..286)
+            .map(|zone| {
+                if zone == 285 {
+                    "Feretory".to_string()
+                } else {
+                    String::new()
+                }
+            })
+            .collect(),
+    );
+    let alias = SelfMogState {
+        in_myroom: true,
+        myroom: None,
+        ..SelfMogState::default()
+    };
+    let welcome = ChatLine::plain(ChatChannel::ServerMessage, "", "<<< Welcome to Test! >>>");
+    let sender = EventSender::new(16);
+    let mut rx = sender.subscribe();
+    let deferred = InZoneAnnouncement {
+        area_names: names,
+        welcome: Some(welcome.clone()),
+        cert_sha256: None,
+    }
+    .publish(&sender, &alias, 0, Diagnostics::default())
+    .expect("zone 0 defers the entry lines");
+    while let Ok(event) = rx.try_recv() {
+        assert!(
+            !matches!(event, AgentEvent::ChatLine { .. }),
+            "no entry line before the zone id"
+        );
+    }
+
+    // 0x00A field offsets (vendor/server/src/map/packets/s2c/0x00a_login.h).
+    const LOGIN_STATE: usize = 0x7C;
+    const MYROOM_MAP_NUMBER: usize = 0xA6;
+    const MYROOM_FERETORY: u16 = 0x02D9;
+    let mut body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+    body.resize(0xAC, 0);
+    body[44..48].copy_from_slice(&285u32.to_le_bytes());
+    body[LOGIN_STATE..LOGIN_STATE + 4]
+        .copy_from_slice(&decode::ServerLoginMyroom::LOGIN_STATE_MYROOM.to_le_bytes());
+    body[MYROOM_MAP_NUMBER..MYROOM_MAP_NUMBER + 2].copy_from_slice(&MYROOM_FERETORY.to_le_bytes());
+    let (tx, mut out) = EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx, FIXTURE_PLAYER_PINNED);
+    ctx.deferred_zone_lines = Some(deferred);
+    handle_sub_packet(
+        &framing::SubPacket {
+            opcode: ffxi_proto::map::s2c::LOGIN,
+            sequence: 0,
+            data: &body,
+        },
+        &mut ctx,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        &mut ChatReceiptScope::new(false),
+    );
+    let mut lines = Vec::new();
+    while let Ok(event) = out.try_recv() {
+        if let AgentEvent::ChatLine { line } = event {
+            if line.channel != ChatChannel::Debug {
+                lines.push(line.text);
+            }
+        }
+    }
+    assert_eq!(
+        lines,
+        ["=== Area: Feretory ===", "<<< Welcome to Test! >>>"]
+    );
+    assert!(ctx.deferred_zone_lines.is_none());
+    assert_eq!(ctx.current_zone_id, 285);
+    assert!(ctx.mog.in_myroom);
+    assert!(ctx.mog.myroom.is_none());
 }
 
 #[test]

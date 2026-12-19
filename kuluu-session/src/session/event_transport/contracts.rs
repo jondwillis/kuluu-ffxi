@@ -902,11 +902,30 @@ async fn rejected_submap_reply_preserves_result(other_request: bool) {
 
 async fn submap_reply_cancellation_diagnostic_contract() {
     const OP_SUBMAP: u8 = 0xA6;
-    const OP_UNSUPPORTED_RANKING: u8 = 0xB3;
+    const OP_MAP_QUERY: u8 = 0xD4;
+    const UNKNOWN_CASE: u8 = 0x06;
     let mut host = Host::new(
         EventDat {
             blocks: vec![block(
-                vec![OP_SUBMAP, 0, OP_UNSUPPORTED_RANKING, 0, OP_EXECEND],
+                vec![
+                    OP_SUBMAP,
+                    0,
+                    OP_MAP_QUERY,
+                    UNKNOWN_CASE,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    OP_EXECEND,
+                ],
                 vec![],
             )],
         },
@@ -2007,7 +2026,7 @@ fn actor_retention_release_requests_the_current_table_index() {
         &mut seq,
         &mut position,
         &events,
-        &dialog,
+        &mut dialog,
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)
@@ -2035,7 +2054,7 @@ fn pending_outbox_keeps_commands_and_positions_in_execution_order() {
         &mut sequence,
         &mut position,
         &events,
-        &DialogSession::new(None, String::new()),
+        &mut DialogSession::new(None, String::new()),
     );
     let packets = framing::walk_sub_packets(&payload)
         .map(Result::unwrap)

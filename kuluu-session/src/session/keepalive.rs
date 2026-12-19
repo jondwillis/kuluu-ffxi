@@ -858,7 +858,7 @@ impl<'a> Keepalive<'a> {
         if self.ctx.self_pos_seeded {
             if let Some(announcement) = self.pending_in_zone.take() {
                 tracing::info!("self position seed landed after the bootstrap; claiming InZone");
-                announcement.publish(
+                self.ctx.deferred_zone_lines = announcement.publish(
                     &self.event_tx,
                     &self.ctx.mog,
                     self.ctx.current_zone_id,
@@ -1510,16 +1510,27 @@ impl<'a> Keepalive<'a> {
         }
 
         if sub.opcode == ffxi_proto::map::s2c::FRAGMENTS {
-            inbound_services::server_message_fragment(
-                &sub,
-                self.map,
-                &mut self.sub_seq,
-                self.server_last_seq,
-                &mut self.server_message,
-                &self.autotranslate_names,
-                &self.event_tx,
-            )
-            .await;
+            if matches!(sub.data.get(2), Some(2)) {
+                inbound_services::fish_ranking_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.dialog_session,
+                )
+                .await;
+            } else {
+                inbound_services::server_message_fragment(
+                    &sub,
+                    self.map,
+                    &mut self.sub_seq,
+                    self.server_last_seq,
+                    &mut self.server_message,
+                    &self.autotranslate_names,
+                    &self.event_tx,
+                )
+                .await;
+            }
             return true;
         }
 

@@ -490,7 +490,7 @@ fn encode_scene_actions(
     sequence: &mut u16,
     position: &mut Position,
     events: &EventSender,
-    dialog: &DialogSession,
+    dialog: &mut DialogSession,
 ) -> Vec<u8> {
     let mut payload = Vec::new();
     for action in actions {
@@ -513,6 +513,26 @@ fn encode_scene_actions(
             )),
             SceneAction::WorldPassRequest(request) => {
                 Some(super::build_subpacket_world_pass(*sequence, &request))
+            }
+            SceneAction::RankingRequest(request) => {
+                dialog.start_fish_ranking(&request);
+                Some(super::codec::build_subpacket_fish_ranking_request(
+                    *sequence,
+                    super::codec::FishRankingPacket {
+                        command: request.kind,
+                        selector: request.selector,
+                        argument: request.argument,
+                        timestamp: 0,
+                        size_total: 0,
+                        offset: 0,
+                        data_size: crate::fish_ranking::chunk_size(request.selector),
+                    },
+                ))
+            }
+            SceneAction::RankingView(view) => {
+                let view = view.as_ref().map(|view| fish_ranking_view(view.clone()));
+                let _ = events.send(AgentEvent::FishRankingView { view });
+                None
             }
             SceneAction::PlayerSnap(next) => {
                 dialog.set_snap_shown(true);
@@ -567,6 +587,38 @@ fn encode_scene_actions(
         }
     }
     payload
+}
+
+fn fish_ranking_view(view: ffxi_event::RankingView) -> kuluu_snapshot::FishRankingView {
+    let rows = view
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| kuluu_snapshot::FishRankingRow {
+            rank: if entry.contest_rank == 0 {
+                index as u32 + 1
+            } else {
+                u32::from(entry.contest_rank)
+            },
+            name: fish_ranking_name(entry),
+            score: entry.score,
+        })
+        .collect();
+    kuluu_snapshot::FishRankingView {
+        title: view.title,
+        rows,
+    }
+}
+
+fn fish_ranking_name(entry: &ffxi_event::RankingEntry) -> String {
+    let end = entry
+        .name
+        .iter()
+        .position(|&byte| byte == 0)
+        .unwrap_or(entry.name.len());
+    String::from_utf8_lossy(&entry.name[..end])
+        .trim()
+        .to_string()
 }
 
 /// Encode native pending-request payloads for the prepared-action transport owner.

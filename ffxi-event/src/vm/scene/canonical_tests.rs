@@ -1,5 +1,5 @@
 use super::*;
-use crate::vm::{Park, OP_END, OP_RANKING, OP_YIELD, OP_YIELD_FOREVER};
+use crate::vm::{Park, OP_END, OP_MAP_QUERY, OP_YIELD, OP_YIELD_FOREVER};
 
 const FIRST: u32 = 0x0100_0001;
 const SECOND: u32 = FIRST + 1;
@@ -509,9 +509,16 @@ fn inactive_request_publication_preserves_caller_phases_and_allows_later_active_
 
 #[test]
 fn root_refusal_remains_observable_if_the_host_retries() {
-    let mut vm = controller(block(FIRST, vec![OP_RANKING, 0, 0], vec![0]), vec![]);
+    let mut vm = controller(
+        block(
+            FIRST,
+            vec![OP_MAP_QUERY, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            vec![0],
+        ),
+        vec![],
+    );
     for _ in 0..3 {
-        assert_eq!(vm.step(), StepResult::Unimplemented(OP_RANKING));
+        assert_eq!(vm.step(), StepResult::Unimplemented(OP_MAP_QUERY));
         assert_eq!(vm.exec_pointer(), 0);
         assert_eq!(vm.active_requests(FIRST).len(), 1);
     }

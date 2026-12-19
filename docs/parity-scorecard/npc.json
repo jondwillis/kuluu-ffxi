@@ -1126,12 +1126,12 @@
   {
    "family": "npc",
    "scenario": "Chenon Fish Ranking: actor-bound introduction and current rules",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.50",
-   "evidence": "artifacts/chenon94/ref/{chenon,advance0,advance1,advance2,advance3}.png and kuluu/chenon.png, events.jsonl; reference pin 4cb22de, game 30261102_0, live FX 36/36; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.29.11.",
+   "evidence": "artifacts/chenon94/ref/{chenon,advance0,advance1,advance2,advance3}.png; build/implement-2660-w30/chenon/{chenon,adv0,adv1,menu,rules}_kuluu.png (implement-2660-w30 Kuluu-only check against stored reference frames, shared server xi-trial, zone 248, baseline profile, game 30261102_0, commit eb6a636bf)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference opens the actor-bound contest introduction and current rules; Kuluu cancels event 10006 at unsupported opcode 0xB3. The local zero-entry negative points result is not a validated contest contract; submissions and ranking contents remain open."
+   "reason": "Kuluu build eb6a636bf check implement-2660-w30 2026-12-19: Chenon talk opens event 10006; Enter advances through 'This is the information desk for the Fishermen's Guild ranking system, also known as Fish Ranking.', 'We are currently accepting entries.', the remaining-time line and menu (Current rules / Confirm an entry / Withdraw an entry). Current rules prints the fish name (server fishid 4462, 'monke-onke' now; recorded reference frame had giant catfish) and the greatest size/weight winner line. Matches recorded reference frames; opcode 0xB3 no longer cancels the event."
   },
   {
    "family": "npc",

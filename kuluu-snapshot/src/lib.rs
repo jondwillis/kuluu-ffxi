@@ -243,7 +243,8 @@ pub use self_chat::*;
 // v148: SceneSnapshot.item_augment_headers - the augment kind and sub-kind of container items.
 // v149: ChatSpanKind::Highlight - an event speech keyword run set by {SetColor:5}.
 // v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
-pub const PROTOCOL_VERSION: u32 = 150;
+// v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
+pub const PROTOCOL_VERSION: u32 = 151;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1538,6 +1539,11 @@ pub struct SceneSnapshot {
 
     #[serde(default)]
     pub dialog: Option<DialogState>,
+
+    /// The open Fish Ranking list window, cleared when the event ends or the
+    /// character leaves the zone.
+    #[serde(default)]
+    pub fish_ranking: Option<FishRankingView>,
 
     #[serde(default)]
     pub shop: Option<ShopState>,
@@ -3700,6 +3706,24 @@ pub struct DeliveryBoxState {
     pub recipient_checks: u32,
 }
 
+/// One row of the Fish Ranking list window.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FishRankingRow {
+    /// The entry's contest rank, or its row position when the server sends 0.
+    pub rank: u32,
+    pub name: String,
+    pub score: u32,
+}
+
+/// The Fish Ranking list window opened by event opcode 0xB3 case 2.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FishRankingView {
+    /// The descriptor argument when the selector is 2 and the argument is in
+    /// 1..=7; otherwise 0.
+    pub title: u8,
+    pub rows: Vec<FishRankingRow>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ShopState {
     pub offset_index: u16,
@@ -5013,6 +5037,7 @@ mod tests {
                 master_act_index: 0x0400,
             }],
             dialog: None,
+            fish_ranking: None,
             shop: None,
             delivery_box: None,
             status_icons: Vec::new(),
@@ -5351,7 +5376,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 150;
+        const VERSION: u32 = 151;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5817,6 +5842,7 @@ mod tests {
             "event_wind",
             "event_weather",
             "event_actor_flags",
+            "fish_ranking",
             "mh_2f_unlocked",
             "mh_guest",
             "sub_area",
@@ -6014,7 +6040,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -245,6 +245,8 @@ pub struct DialogSession {
     /// Per-zone fishing-era reconciliation state, built lazily on the first
     /// TALKNUM-family message of the zone.
     fishing: std::collections::HashMap<u16, FishingEra>,
+    /// The Fish Ranking fetch in flight, cleared with the event.
+    fish_ranking: crate::fish_ranking::FishRankingFetch,
 
     /// Last known position of every entity since the zone-in, in event
     /// coordinates: server placements, then event places and walk steps. A
@@ -344,6 +346,7 @@ impl DialogSession {
             active: None,
             cues: Vec::new(),
             fishing: std::collections::HashMap::new(),
+            fish_ranking: crate::fish_ranking::FishRankingFetch::default(),
 
             entity_positions: std::collections::HashMap::new(),
             entity_types: std::collections::HashMap::new(),
@@ -973,6 +976,29 @@ impl DialogSession {
         }
     }
 
+    /// Begin the Fish Ranking fetch for a 0xB3 request case.
+    pub fn start_fish_ranking(&mut self, request: &ffxi_event::RankingRequest) {
+        self.fish_ranking.start(request);
+    }
+
+    /// Feed one s2c 0x04D body to the Fish Ranking fetch. A completed list
+    /// lands in the VM descriptor before the next step.
+    pub fn ranking_fragment(&mut self, data: &[u8]) -> crate::fish_ranking::RankingFragmentOutcome {
+        let outcome = self.fish_ranking.on_fragment(data);
+        if let crate::fish_ranking::RankingFragmentOutcome::Complete(reply) = &outcome {
+            self.apply_ranking_reply(reply);
+        }
+        outcome
+    }
+
+    /// s2c 0x04D's Fish Ranking reply into the descriptor and row buffer;
+    /// releases the 0xB3 poll on the next step. No-op when no VM event runs.
+    pub fn apply_ranking_reply(&mut self, reply: &ffxi_event::RankingReply) {
+        if let Some(runner) = self.runner.as_mut() {
+            runner.apply_ranking_reply(reply);
+        }
+    }
+
     /// s2c PENDINGSTR's four strings into the VM's event string table, where
     /// 0xB4 case 1 reads them; lands before the next step even while a tag is
     /// held (research/XiPackets/world/server/0x005D). No-op when no VM event
@@ -1568,6 +1594,7 @@ impl DialogSession {
         self.liveness = None;
         self.registration_result = None;
         self.registration_update_acked = false;
+        self.fish_ranking.clear();
     }
 
     /// The renderer finished (or could not start) the motion routine this wire
@@ -4672,6 +4699,39 @@ pub(crate) mod tests {
                 "{text}"
             );
         }
+    }
+
+    /// A self-only Fish Ranking reply completes the pending fetch, and
+    /// clearing the dialog drops an in-flight fetch and its buffered rows.
+    #[test]
+    fn fish_ranking_fetch_completes_and_clears_with_the_dialog() {
+        let mut session = super::DialogSession::new(None, "Tester".into());
+        let request = ffxi_event::RankingRequest {
+            kind: 12,
+            selector: 2,
+            argument: 1,
+        };
+        session.start_fish_ranking(&request);
+        assert!(session.fish_ranking.active());
+        let mut body = vec![0u8; 60];
+        body[0] = 12;
+        body[1] = 1;
+        body[2] = 2;
+        body[3] = 1;
+        body[8..12].copy_from_slice(&60i32.to_le_bytes());
+        body[16..20].copy_from_slice(&60i32.to_le_bytes());
+        body[20..24].copy_from_slice(&5u32.to_le_bytes());
+        body[32] = 7;
+        let outcome = session.ranking_fragment(&body);
+        assert!(matches!(
+            outcome,
+            crate::fish_ranking::RankingFragmentOutcome::Complete(_)
+        ));
+        assert!(!session.fish_ranking.active());
+        session.start_fish_ranking(&request);
+        assert!(session.fish_ranking.active());
+        session.clear();
+        assert!(!session.fish_ranking.active());
     }
 
     fn accept_completion_for_test(session: &mut super::DialogSession) {

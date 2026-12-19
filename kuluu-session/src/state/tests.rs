@@ -207,6 +207,32 @@ fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
 }
 
 #[test]
+fn disconnect_clears_the_mog_house_floor_state() {
+    let mut s = SessionState {
+        char_id: Some(0xCAFE),
+        ..Default::default()
+    };
+    let room = MyRoomInfo {
+        model: 257,
+        sub_map: 0,
+        exit_bit: 1,
+    };
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: None,
+        to: 230,
+        myroom: Some(room),
+        mog_zone_flag: true,
+    });
+    assert!(s.self_in_mog_house());
+    assert!(s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(s.myroom, None);
+    assert!(!s.mog_zone_flag);
+    assert!(!s.self_in_mog_house());
+}
+
+#[test]
 fn zone_change_sets_and_clears_myroom() {
     let mut s = SessionState {
         char_id: Some(0xCAFE),
@@ -3330,6 +3356,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyInvitation { .. } => (),
         AgentEvent::StageChanged { .. } => (),
         AgentEvent::ZoneChanged { .. } => (),
+        AgentEvent::FishRankingView { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
@@ -3845,6 +3872,46 @@ fn event_end_releases_the_event_scoped_bits() {
     let flags = s.event_actor_flags[&NPC];
     assert!(!flags.blink_held && !flags.extra_a);
     assert_eq!((flags.word_12c() & 0x300, flags.word_148()), (0, 0));
+}
+
+/// The ranking view is event-scoped: event end, cutscene end, a zone change
+/// and a disconnect all drop it.
+#[test]
+fn fish_ranking_view_clears_on_event_end_cutscene_zone_and_disconnect() {
+    let view = || AgentEvent::FishRankingView {
+        view: Some(kuluu_snapshot::FishRankingView {
+            title: 4,
+            rows: vec![kuluu_snapshot::FishRankingRow {
+                rank: 1,
+                name: "Angler".to_string(),
+                score: 1200,
+            }],
+        }),
+    };
+    let clearers = [
+        AgentEvent::EventEnded,
+        AgentEvent::CutsceneEnded,
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "test".to_string(),
+        },
+    ];
+    for clearer in clearers {
+        let mut s = SessionState::default();
+        assert!(s.apply_event(&view()));
+        assert!(s.fish_ranking.is_some());
+        s.apply_event(&clearer);
+        assert!(s.fish_ranking.is_none());
+    }
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&view()));
+    assert!(s.apply_event(&AgentEvent::FishRankingView { view: None }));
+    assert!(s.fish_ranking.is_none());
 }
 
 /// 0x84 after a talk start leaves +0x12C reading only the talk bit, as the
