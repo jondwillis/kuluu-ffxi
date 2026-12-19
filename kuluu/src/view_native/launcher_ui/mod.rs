@@ -1690,7 +1690,9 @@ mod tests {
                 ffxi_proto::login::LOGIN_VIEW_PORT,
             )),
         })
-        .init_resource::<InputFocus>();
+        .init_resource::<InputFocus>()
+        .init_resource::<bevy::input_focus::InputFocusVisible>()
+        .insert_resource(crate::platform::PlatformProfile::default());
         app
     }
 

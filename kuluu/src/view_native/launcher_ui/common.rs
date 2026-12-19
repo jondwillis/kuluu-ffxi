@@ -870,6 +870,7 @@ pub(super) fn on_pointer_press(
     buttons: Query<(), With<Button>>,
     parents: Query<&ChildOf>,
     mut keyboard: Local<super::steam_keyboard::SteamKeyboardRequests>,
+    profile: Res<crate::platform::PlatformProfile>,
 ) {
     if ev.button != PointerButton::Primary {
         return;
@@ -886,7 +887,7 @@ pub(super) fn on_pointer_press(
         "pointer press"
     );
     if in_field {
-        super::steam_keyboard::request(&mut keyboard);
+        super::steam_keyboard::request(&profile, &mut keyboard);
     }
 }
 
@@ -920,9 +921,13 @@ pub(super) fn reconcile_focus_system(
 
 /// Initial focus for any screen carrying a [`DefaultFocusTarget`]: land on it
 /// once per spawned instance, then leave it alone so Tab and the pad can move
-/// away freely until a rebuild or re-entry produces a new instance.
+/// away freely until a rebuild or re-entry produces a new instance. On a
+/// pad-first form factor the ring shows at once, so the first d-pad press
+/// moves focus instead of only revealing it.
 pub(super) fn focus_default_target_system(
     mut input_focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+    profile: Res<crate::platform::PlatformProfile>,
     mut last: Local<Option<Entity>>,
     q: Query<Entity, With<DefaultFocusTarget>>,
 ) {
@@ -934,6 +939,9 @@ pub(super) fn focus_default_target_system(
         return;
     }
     input_focus.set(target, FocusCause::Navigated);
+    if profile.pad_first() {
+        visible.0 = true;
+    }
     *last = Some(target);
 }
 
@@ -1839,11 +1847,40 @@ mod tests {
         );
     }
 
-    #[test]
-    fn default_focus_lands_once_per_spawned_screen_instance() {
+    fn default_focus_app(profile: crate::platform::PlatformProfile) -> App {
         let mut app = App::new();
         app.init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .insert_resource(profile)
             .add_systems(Update, focus_default_target_system);
+        app
+    }
+
+    #[test]
+    fn default_focus_shows_the_ring_only_on_a_pad_first_form_factor() {
+        use crate::platform::{FormFactor, PlatformProfile};
+        for (form_factor, shown) in [
+            (FormFactor::Desktop, false),
+            (FormFactor::SteamDeck, true),
+            (FormFactor::Handheld, true),
+        ] {
+            let mut app = default_focus_app(PlatformProfile {
+                form_factor,
+                ..PlatformProfile::default()
+            });
+            app.world_mut().spawn((TabIndex(0), DefaultFocusTarget));
+            app.update();
+            assert_eq!(
+                app.world().resource::<InputFocusVisible>().0,
+                shown,
+                "{form_factor:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn default_focus_lands_once_per_spawned_screen_instance() {
+        let mut app = default_focus_app(crate::platform::PlatformProfile::default());
         let target = app
             .world_mut()
             .spawn((TabIndex(0), DefaultFocusTarget))

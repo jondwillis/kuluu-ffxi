@@ -317,6 +317,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     } = args;
 
     let mut app = App::new();
+    let platform = crate::platform::PlatformPlugin::default();
+    let profile = platform.profile.clone();
 
     // Load persisted graphics settings up here (rather than after DefaultPlugins)
     // so the initial window mode can honour `GraphicsSettings::fullscreen`. The
@@ -325,6 +327,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // wins — Direct-presentation diagnostics and remote-launch scripts rely on
     // it, and it shouldn't be overridden by whatever the last session saved.
     let (mut loaded_graphics, graphics_store_obj) = crate::graphics_store::load_or_default();
+    crate::platform::defaults::apply_form_factor_defaults(
+        &profile,
+        graphics_store_obj.path().exists(),
+        &mut loaded_graphics,
+    );
     // The baseline profile hides the Chat Layout row, so a layout saved by an
     // Enhanced session must not reach it; the store writes that layout back.
     let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline).then(|| {
@@ -356,15 +363,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     };
     // FFXI_WINDOW_SIZE=WxH overrides the initial window size — lets scripted
     // verification exercise responsive layouts without OS-level window control.
-    // The default matches the reference launcher's forced 1280x720 window, so
-    // paired captures compare like for like.
     let resolution = std::env::var("FFXI_WINDOW_SIZE")
         .ok()
         .and_then(|s| {
             let (w, h) = s.split_once('x')?;
             Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?))
         })
-        .unwrap_or((1280, 720));
+        .unwrap_or_else(|| crate::platform::defaults::default_window_size(&profile));
     // Before DefaultPlugins so these pools win get_or_init and TaskPoolPlugin's
     // create_default_pools no-ops (kuluu-3q8t).
     qos::init_task_pools_with_qos();
@@ -406,7 +411,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             ..default()
         });
     }
-    let mut plugin_group = plugins.build().disable::<LogPlugin>();
+    // The platform profile joins this group so it is present before the
+    // launcher and view plugins build.
+    let mut plugin_group = plugins.build().disable::<LogPlugin>().add(platform);
     // Pipelined rendering (Bevy's macOS default) overlaps the render sub-app with the next
     // frame's main-world update. The render sub-app's rprep+rgraph is ~21ms here (rgraph alone
     // ~16ms of CPU command-encode/submit that is resolution- and vsync-independent — not
