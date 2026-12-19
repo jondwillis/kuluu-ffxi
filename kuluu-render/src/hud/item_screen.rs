@@ -1155,6 +1155,7 @@ pub(crate) fn update_item_screen(
     let page = presentation.page.resolve(focused_instance, has_second_page);
     let card_page = card.page(page, style::DETAIL_ROWS, second_page);
     let extra_rows = card_page.extra.clone();
+    let charge_row = card_page.charge;
     let mut summary_row = card_page.right_aligned;
     let mut detail_rows = card_page.rows;
     if let Some(summary) = summary.filter(|_| page == 0) {
@@ -1235,7 +1236,7 @@ pub(crate) fn update_item_screen(
             write_game_text(&mut text, ti.as_mut(), value.text);
         }
         if let ItemRole::DetailRow(i) = tag.0 {
-            let is_summary = summary_row == Some(i);
+            let is_summary = summary_row == Some(i) || charge_row == Some(i);
             let justify = if is_summary {
                 Justify::Right
             } else {
@@ -1255,6 +1256,7 @@ pub(crate) fn update_item_screen(
         }
         let line_color = match tag.0 {
             ItemRole::DetailRow(i) if extra_rows.contains(&i) => AUGMENT_LINE,
+            ItemRole::DetailRow(i) if charge_row == Some(i) => theme::TIMER,
             _ => value.color,
         };
         if color.0 != line_color {

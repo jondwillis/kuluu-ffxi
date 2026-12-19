@@ -94,16 +94,34 @@ pub(crate) fn focus_card(
         .table(dat_root)
         .and_then(|table| item_detail::lookup_static(&table, item_no));
     let detail = item_meta::compose_item_detail(item_no, focused_slot, snap, dat.clone());
-    // The detail box titles an item by its log name, which the DAT reader fills
-    // from the menu name when absent.
-    let name = dat
-        .as_ref()
-        .map(|s| detail_title(&s.log_name))
-        .filter(|n| !n.is_empty())
-        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
-        .unwrap_or_else(|| format!("Item #{item_no}"));
+    let name = detail_name(item_no, dat.as_ref());
     let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
     (name, item_detail::detail_card(&detail), furnishing)
+}
+
+/// The name and paged card text for an item shown without an inventory
+/// instance, such as an event preview.
+pub(crate) fn focus_event_card(
+    item_no: u16,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> (String, item_detail::DetailCard, bool) {
+    let dat = icon_cache
+        .table(dat_root)
+        .and_then(|table| item_detail::lookup_static(&table, item_no));
+    let detail = item_meta::compose_event_item_detail(dat.clone());
+    let name = detail_name(item_no, dat.as_ref());
+    let furnishing = dat.as_ref().is_some_and(|s| s.furnishing.is_some());
+    (name, item_detail::detail_card(&detail), furnishing)
+}
+
+/// The detail box titles an item by its log name, which the DAT reader fills
+/// from the menu name when absent.
+fn detail_name(item_no: u16, dat: Option<&item_meta::ItemStatic>) -> String {
+    dat.map(|s| detail_title(&s.log_name))
+        .filter(|n| !n.is_empty())
+        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
+        .unwrap_or_else(|| format!("Item #{item_no}"))
 }
 
 /// The focused item's DAT flags; 0 without an item.
@@ -183,15 +201,7 @@ pub const USABLE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 185.0 /
 /// An inventory-first Equipment candidate awaiting its destination slot.
 pub const PENDING_EQUIPMENT: Color = Color::srgb_u8(255, 157, 117);
 
-/// Whether an inventory item is worn. The snapshot names worn items by number
-/// only, so a locked copy of a worn item number counts; linkshells are locked
-/// but never in `equipped`.
-pub fn is_equipped(
-    item: &kuluu_snapshot::InventoryItem,
-    snap: &kuluu_snapshot::SceneSnapshot,
-) -> bool {
-    item.locked && snap.equipped.contains(&Some(item.item_no))
-}
+pub use crate::hud::item_meta::is_equipped;
 
 /// Whether an inventory item is the Linkshell, Pearlsack or Linkpearl in
 /// linkshell slot 1 or 2. The reference dims that row in the Items list and

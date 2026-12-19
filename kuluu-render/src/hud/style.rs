@@ -517,6 +517,9 @@ pub mod theme {
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// The pale-blue item usage line, sampled from the reference Erudite
+    /// reward card frame.
+    pub const TIMER: Color = Color::srgb_u8(166, 255, 255);
     /// The Wide Scan tracking arrow on the compass rim.
     pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);

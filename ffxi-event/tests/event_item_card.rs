@@ -158,3 +158,67 @@ fn pyxis_6003_anhur_robe_row_opens_its_item_card() {
     }
     panic!("event 6003 never showed the Anhur robe card");
 }
+
+#[test]
+fn synergy_4521_opens_the_galley_kitchen_card() {
+    let Some((dat, strings)) = load(235) else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    // Recipe 3 (Galley kitchen 3585, quantity 1): fewellMask 9 (fire, earth),
+    // fire 5 and earth 5, itemInfo = 1 << 16 | 3585, rank 1.
+    let mut runner = start(
+        &dat,
+        235,
+        17_739_944,
+        4521,
+        [9, 0x0500_0005, 0, (1 << 16) | 3585, 1, 0, 0, 0],
+    )
+    .expect("the furnace owns event 4521");
+    let frame = next_frame(&mut runner, None, &strings);
+    assert_eq!(frame.item_card, Some(3585));
+    assert!(
+        frame.text.contains("Synergy rank"),
+        "the card pairs with the objective block: {:?}",
+        frame.text
+    );
+}
+
+#[test]
+fn storage_779_shows_the_stored_furnishing_card_at_the_fee_quote() {
+    let Some((dat, strings)) = load(230) else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    // Furnishings 1 bit 0 (San d'Orian holiday tree 86) is stored, 4889 gil.
+    let mut runner = start(&dat, 230, 17_719_564, 779, [1, 0, 0, 0, 4889, 0, 0, 0])
+        .expect("Poudoruchant owns event 779");
+    let mut frame = next_frame(&mut runner, Some(0), &strings);
+    for choice in [0u32, 2, 1, 1] {
+        frame = next_frame(&mut runner, Some(choice), &strings);
+    }
+    assert_eq!(frame.item_card, Some(86));
+    assert!(
+        frame.text.contains("fee of 250 gil"),
+        "the card pairs with the fee quote: {:?}",
+        frame.text
+    );
+}
+
+#[test]
+fn unity_3529_item_row_opens_its_card_at_the_confirmation() {
+    let Some((dat, strings)) = load(230) else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    let mut runner = start(&dat, 230, 17_719_643, 3529, [0, 1, 5000, 500, 0, 0, 0, 0])
+        .expect("Urbiolaine owns event 3529");
+    let intro = next_frame(&mut runner, Some(0), &strings);
+    assert!(intro.choices.is_empty(), "intro text has no menu");
+    let menu = next_frame(&mut runner, Some(0), &strings);
+    assert!(!menu.choices.is_empty(), "the action menu opens");
+    let frame = next_frame(&mut runner, Some(4), &strings);
+    assert_eq!(frame.item_rows[3], Some(4181));
+    let confirm = next_frame(&mut runner, Some(3), &strings);
+    assert_eq!(confirm.item_card, Some(4181));
+}
