@@ -1,0 +1,23 @@
+{
+ "name": "camera-focal350-selbina-sun-screen-fk50-90",
+ "specs": [
+  "sun_screen.x",
+  "sun_screen.y",
+  "sun_screen.on_screen",
+  "sun_screen.target_size_px"
+ ],
+ "loose": false,
+ "tol": 2.0,
+ "note": "Selbina dock !pos 46 1.04 -47.5 248, eye (48.846,0.685,-48.447) game, pitch up 0.2554, yaw -2.8203 (ref motion log); reference focal set to 350 (vfov 57.50, effective aspect 1.6856) to match Kuluu default; 1280x720. Reference zoom restore is kuluu-next-ray3. Sun position depends on Vana time (recorded about 16:04); check at that time with the clock held (clock_hold).",
+ "recorded_at": 1797646339,
+ "ref": {
+  "sun_screen.x": 432.45,
+  "sun_screen.y": 187.23,
+  "sun_screen.on_screen": true,
+  "sun_screen.target_size_px": [
+   1280,
+   720
+  ]
+ },
+ "ref_missing": []
+}
