@@ -309,11 +309,10 @@
   {
    "family": "npc",
    "scenario": "Treasure coffer without a key: locked line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.9",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the locked line with the Garlaige coffer key name; Kuluu Enter on the targeted coffer prints nothing.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/cf6-crop.png (stored reference half, pin 4cb22de1, game 30261102_0, baseline); fresh Kuluu 2026-12-18 implement-2660-w21 build sha256 b2b60cf91705f36198145f3863c541ad5f67127abbe9dfb532c6269a3e8ee821 (main e779c8d2b), baseline profile, game 30261102_0, Surveynat charid 10 on xi-trial at respawned coffer 17596814 (-20.193 5.144 85.064); build/implement-2660-w21/cf_locked.png and build/implement-2660-w21/client.log (c2s 0x01A at 04:38:33Z, s2c 0x02A at 04:38:35Z)",
+   "reason": "Both print 'This chest is locked. It can be opened with a Garlaige coffer key.' with the key name in item colour and the article in text colour. Kuluu sends c2s 0x01A Talk to 17596814 index 398 and prints the s2c 0x02A zone dialog line. The stored reference half covers the scenario; the coffer had respawned to a new spot since w5, so the background differs.",
    "identity": "november"
   },
   {
