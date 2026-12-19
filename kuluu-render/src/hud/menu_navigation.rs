@@ -7,82 +7,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::menu_nav::{
+    MenuActionId, MenuPageId, MenuProjectionGeneration, MenuProjectionKey, MenuProviderId,
+    MenuRoute, MenuRowId, MenuRowSelection,
+};
 pub use crate::schedule_sets::MenuNavigationSet;
 
 use super::menu::DynamicMenu;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum MenuRoute {
-    WorldCommands,
-    Magic,
-    Abilities,
-    Missions,
-    Quests,
-    ViewHouse,
-    HelpDesk,
-    Linkshell,
-    RegionInfo,
-    Bazaar,
-    Synthesis,
-    /// Status > Unity. No main menu row opens it.
-    Unity,
-    /// Status > Merit Points and Job Points. No main menu row opens it.
-    Progression,
-}
-
-impl MenuRoute {
-    pub const ALL: [Self; 13] = [
-        Self::WorldCommands,
-        Self::Magic,
-        Self::Abilities,
-        Self::Missions,
-        Self::Quests,
-        Self::ViewHouse,
-        Self::HelpDesk,
-        Self::Linkshell,
-        Self::RegionInfo,
-        Self::Bazaar,
-        Self::Synthesis,
-        Self::Unity,
-        Self::Progression,
-    ];
-
-    pub const fn root_label(self) -> &'static str {
-        match self {
-            Self::WorldCommands => "Commands",
-            Self::Magic => "Magic",
-            Self::Abilities => "Abilities",
-            Self::Missions => "Missions",
-            Self::Quests => "Quests",
-            Self::ViewHouse => "View House",
-            Self::HelpDesk => "Help Desk",
-            Self::Linkshell => "Linkshell",
-            Self::RegionInfo => "Region Info",
-            Self::Bazaar => "Bazaar",
-            Self::Synthesis => "Synthesis",
-            Self::Unity => "Unity",
-            Self::Progression => "Progression",
-        }
-    }
-
-    pub fn from_root_label(label: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|route| *route != Self::WorldCommands && route.root_label() == label)
-    }
-}
-
-/// Identifies a feature owner without storing executable provider callbacks.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuProviderId(pub &'static str);
-
-/// Page and row identifiers are local to their owning route.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct MenuPageId(pub u64);
-
-impl MenuPageId {
-    pub const ROOT: Self = Self(0);
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuVerticalPolicy {
@@ -92,12 +23,6 @@ pub enum MenuVerticalPolicy {
     /// Up and Down do nothing.
     SideBySide,
 }
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct MenuRowId(pub u64);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuActionId(pub u64);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuRowAction {
@@ -118,22 +43,6 @@ pub struct MenuProviderRow {
     pub action: MenuRowAction,
     /// A value drawn at the right end of the row.
     pub note: Option<String>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuProjectionGeneration(u64);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuProjectionKey {
-    pub route: MenuRoute,
-    pub page: MenuPageId,
-    pub generation: MenuProjectionGeneration,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuRowSelection {
-    pub projection: MenuProjectionKey,
-    pub row: MenuRowId,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -310,7 +219,7 @@ impl MenuProviders {
         let key = MenuProjectionKey {
             route,
             page,
-            generation: MenuProjectionGeneration(generation),
+            generation: MenuProjectionGeneration::new(generation),
         };
         self.projections.insert(
             (route, page),

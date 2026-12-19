@@ -29,6 +29,7 @@ use super::menu_navigation::{
     root_projection_ready, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId,
     MenuRoute, MenuRowSelection, MenuSurface,
 };
+use super::party_menu::PartyRoleRows;
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 

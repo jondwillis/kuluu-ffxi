@@ -24,7 +24,7 @@ pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;
 pub mod command_menu;
-pub mod commands_context;
+pub use crate::commands_context;
 pub mod compass;
 pub mod config_page;
 pub mod config_submenu;

@@ -1,7 +1,7 @@
 use super::*;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
-use kuluu_render::hud::party_menu::{row_needs_target, PartyIntent, ALLIANCE_ROWS};
+use kuluu_render::hud::party_menu::{row_needs_target, PartyIntent, PartyRoleRows, ALLIANCE_ROWS};
 
 /// Owns the keys and row clicks of the Party submenu: confirm records the
 /// row's intent for `PartyMenuActionsPlugin`, and the member picker and the
@@ -165,7 +165,9 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::hud::party_menu::{PartyMemberPick, PartyPickAction, PartyRole};
+    use kuluu_render::hud::party_menu::{
+        PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole,
+    };
 
     fn member(id: u32, leader: bool) -> kuluu_snapshot::PartyMember {
         kuluu_snapshot::PartyMember {

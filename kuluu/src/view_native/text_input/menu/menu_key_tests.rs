@@ -4,6 +4,7 @@ use bevy::ecs::world::World;
 use kuluu_render::hud::map_screen::{
     ChangeMapCatalog, MapMarkers, MapScreenState, MapSubMode, MapView,
 };
+use kuluu_render::hud::party_menu::PartyRoleRows;
 use kuluu_render::input_mode::Pane;
 use kuluu_render::minimap::MinimapAabb;
 

@@ -98,7 +98,7 @@ fn update_party_pick_label(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::party_menu::{PartyMemberPick, PartyPickAction};
+    use crate::hud::party_menu::{PartyMemberPick, PartyMemberPickRows, PartyPickAction};
     use crate::input_mode::{MenuKind, MenuStack};
     use kuluu_snapshot::{PartyMember, SceneSnapshot};
 

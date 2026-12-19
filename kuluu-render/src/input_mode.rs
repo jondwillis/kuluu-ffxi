@@ -82,7 +82,7 @@ pub enum SubTargetAction {
 /// A provided catalogue suspends its page while the existing target picker owns input.
 #[derive(Debug, Clone)]
 pub struct ProviderTargetOrigin {
-    pub selection: crate::hud::menu_navigation::MenuRowSelection,
+    pub selection: crate::menu_nav::MenuRowSelection,
     pub self_id: u32,
     pub zone_generation: u64,
     /// None preserves the existing action-specific confirmation return.
@@ -185,8 +185,8 @@ impl InputMode {
     /// step draws no menu window, so every other list returns `None`. See
     /// `docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md`.
     pub fn ability_target_parent(&self) -> Option<MenuStack> {
-        use crate::hud::catalogue_menu::AbilityCategory;
-        use crate::hud::menu_navigation::MenuRoute;
+        use crate::menu_nav::AbilityCategory;
+        use crate::menu_nav::MenuRoute;
         let Self::SubTarget(state) = self else {
             return None;
         };
@@ -305,10 +305,10 @@ pub struct DefaultChatMode(pub ChatComposeChannel);
 
 #[derive(Debug, Clone)]
 pub struct CommandsChatReturn {
-    pub source: crate::hud::menu_navigation::MenuProjectionKey,
+    pub source: crate::menu_nav::MenuProjectionKey,
     pub stack: MenuStack,
     pub entry: WorldCommandsEntry,
-    pub selection: crate::hud::menu_navigation::MenuRowSelection,
+    pub selection: crate::menu_nav::MenuRowSelection,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -524,8 +524,8 @@ pub enum MenuKind {
     },
 
     Provided {
-        route: crate::hud::menu_navigation::MenuRoute,
-        page: crate::hud::menu_navigation::MenuPageId,
+        route: crate::menu_nav::MenuRoute,
+        page: crate::menu_nav::MenuPageId,
     },
 
     Config,
@@ -648,13 +648,13 @@ pub enum MenuKind {
     BlacklistOptions,
 
     /// One Friend List view. The Friend List rows stay drawn at its right.
-    FriendView(crate::hud::friend_list::FriendView),
+    FriendView(crate::menu_nav::FriendView),
 
     /// Party submenu (reference prty1): the observed rows and help; actions
     /// stay unavailable until specified (kuluu-next-yxy).
     /// The Party submenu. The role fixes its rows; a role change closes it,
     /// except a change between the two leader roles, which keeps its row.
-    Party(crate::hud::party_menu::PartyRole),
+    Party(crate::menu_nav::PartyRole),
 
     /// The leader's treasure method list, opened from the Party rows.
     PartyDistribution,
@@ -694,7 +694,7 @@ pub enum MenuKind {
     /// 0 Yes, 1 No (survey-8409-c r77, r87).
     MacroBookConfirm {
         book: u8,
-        ask: crate::hud::macro_editor::MacroBookAsk,
+        ask: crate::menu_nav::MacroBookAsk,
     },
 
     /// Macro editor grid (mcr1edlo/mcr2edlo) for a zero-based book and set;
@@ -739,7 +739,7 @@ pub enum MenuKind {
     /// the cursor is 0 Yes, 1 No.
     EquipSetConfirm {
         set: u8,
-        ask: crate::hud::equip_set::EquipSetAsk,
+        ask: crate::menu_nav::EquipSetAsk,
     },
 
     /// Browsable canned-emote list under Communication; rows come from the
@@ -821,7 +821,7 @@ impl MenuKind {
 pub struct MenuStack {
     /// What the quick Commands list was opened on. Only a stack that starts at
     /// the Commands page has it.
-    pub commands: Option<crate::hud::commands_context::CommandsContext>,
+    pub commands: Option<crate::commands_context::CommandsContext>,
     pub world_commands_caller: Option<WorldCommandsCaller>,
     pub levels: Vec<MenuLevel>,
     /// Depth and kind of each level that Right opened beside its parent list.
@@ -841,19 +841,19 @@ pub struct MenuStack {
     pub absorb_open_minus: bool,
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
-    pub party_request: Option<crate::hud::party_menu::PartyIntent>,
+    pub party_request: Option<crate::menu_nav::PartyIntent>,
     /// The party-list member picker of Chg. Leader or Rmv. Member. The Party
     /// level stays on top and drawn while it owns the keys.
-    pub party_pick: Option<crate::hud::party_menu::PartyMemberPick>,
+    pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
-    pub search_area: Option<crate::hud::player_search::ListFocus>,
+    pub search_area: Option<crate::menu_nav::ListFocus>,
     /// A region's zone list while it is open in place of the area list.
-    pub search_zones: Option<crate::hud::player_search::ZoneListFocus>,
+    pub search_zones: Option<crate::menu_nav::ZoneListFocus>,
     /// The Search Results window while it is open on the Search level.
-    pub search_results: Option<crate::hud::player_search::SearchResultsFocus>,
+    pub search_results: Option<crate::menu_nav::SearchResultsFocus>,
     /// The Search > Edit Comment flow while it is open on the Search level.
     pub search_comment: Option<Box<crate::hud::search_comment::SearchCommentNav>>,
     /// The open Search criterion window on the Search level.
@@ -873,12 +873,12 @@ impl MenuStack {
     }
 
     /// Opens the quick Commands list on `context`.
-    pub fn commands(context: crate::hud::commands_context::CommandsContext) -> Self {
+    pub fn commands(context: crate::commands_context::CommandsContext) -> Self {
         Self {
             commands: Some(context),
             ..Self::direct(MenuKind::Provided {
-                route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
-                page: crate::hud::menu_navigation::MenuPageId::ROOT,
+                route: crate::menu_nav::MenuRoute::WorldCommands,
+                page: crate::menu_nav::MenuPageId::ROOT,
             })
         }
     }

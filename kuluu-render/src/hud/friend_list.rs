@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use crate::hud::menu::DynamicMenu;
 use crate::hud::style::{self, space, text_size, theme};
 use crate::input_mode::{InputMode, MenuKind};
+pub use crate::menu_nav::FriendView;
 
 /// Rows of the Friend List menu, in reference order.
 pub const FRIEND_LIST_ENTRIES: &[&str] = &["To List", "Messages", "Online Stat."];
@@ -22,33 +23,6 @@ pub const UNREGISTERED_ID: &str = "FFXI ID:00-0";
 pub const MESSAGE_COLUMNS: [&str; 4] = ["From", "To", "Type", "Date"];
 /// The reference list text colour for the empty notice.
 const EMPTY_TEXT: Color = Color::srgb_u8(255, 160, 200);
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FriendView {
-    ToList,
-    Messages,
-    OnlineStat,
-}
-
-impl FriendView {
-    /// The Friend List row that opens this view.
-    pub const fn row(self) -> usize {
-        match self {
-            Self::ToList => 0,
-            Self::Messages => 1,
-            Self::OnlineStat => 2,
-        }
-    }
-
-    pub const fn from_row(row: usize) -> Option<Self> {
-        match row {
-            0 => Some(Self::ToList),
-            1 => Some(Self::Messages),
-            2 => Some(Self::OnlineStat),
-            _ => None,
-        }
-    }
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OnlineStatus {
