@@ -40,6 +40,11 @@ Waits:
   Use `wait_for.py --sleep N` for a plain pause.
 - Claude Code moves any worker command to the background after 180 s, whatever its Bash timeout. Never pass `--timeout` above 170.
   Run a build or test that can pass 170 s as `(... > build/<actor>/x.log 2>&1; echo FIN >> build/<actor>/x.log) &`, then wait on the log.
+- A build or test can queue for a slot. Its first `build slots:` line gives the usual wait on this host.
+  Start the build or test in the background first. Then do the steps that need no build before you wait on the log:
+  Clippy and `check-source-shape.py` (Clippy uses a separate lane), the comment review, Bead notes, the account lease,
+  the stored reference half lookup, and a new reference capture (`host_capacity.py reserve --actor <your actor> --kind reference`).
+  Wait on the log only when no such step remains. Do not edit a crate while its test builds; the edit makes the result stale.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
@@ -79,6 +84,8 @@ Hand-back:
 - Clean up: end each client with `python3 scripts/stop_client.py --key-drive <port>` (reference: `--reference-port <port>`).
   The port finds your PID. Never take a PID from `ps` or `pgrep`: that search returns other workers' clients. Never use `pkill -f`.
   It asks the client to exit, waits 20 s, then ends that PID. Do not wait on `/shutdown` yourself.
+  This includes headless partner clients. Record each client's port or PID at launch.
+  Then confirm that no client of your binary path remains in `host_capacity.running_clients()`. Leftover clients hold host capacity for every session.
   Release your local lock, then `lease.py release --all`, then `host_capacity.py release --actor <your actor>`.
 - Record friction outside your Bead once: `python3 scripts/friction.py add "<cause>" --kind <kind> --cost "<cost>"`.
 - Before a fix, confirm in one Kuluu launch that the row still differs. If it matches, score it and hand back.

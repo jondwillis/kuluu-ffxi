@@ -42,6 +42,11 @@ Waits:
   Use `wait_for.py --sleep N` for a plain pause.
 - Claude Code moves any worker command to the background after 180 s, whatever its Bash timeout. Never pass `--timeout` above 170.
   Run a build or test that can pass 170 s as `(... > build/<actor>/x.log 2>&1; echo FIN >> build/<actor>/x.log) &`, then wait on the log.
+- A build or test can queue for a slot. Its first `build slots:` line gives the usual wait on this host.
+  Start the build or test in the background first. Then do the steps that need no build before you wait on the log:
+  Clippy and `check-source-shape.py` (Clippy uses a separate lane), the comment review, Bead notes, the account lease,
+  the stored reference half lookup, and a new reference capture (`host_capacity.py reserve --actor <your actor> --kind reference`).
+  Wait on the log only when no such step remains. Do not edit a crate while its test builds; the edit makes the result stale.
 - No `sleep` loops, no `until` loops, no `pgrep -f` loops.
 - Park a wait that can last over an hour, or whose end is unknown.
   Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
