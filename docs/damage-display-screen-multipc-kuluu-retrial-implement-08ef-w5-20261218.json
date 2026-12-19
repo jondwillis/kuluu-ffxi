@@ -1,0 +1,22 @@
+{
+ "bead": "kuluu-next-vxne.9.1",
+ "worker": "implement-08ef-w5",
+ "date": "2026-12-18",
+ "host": "JonathaMini8044.lan",
+ "identity": {
+  "kuluu": "main b5e14576b (contains DamageDisplayPolicyPlugin 1b6196219), build sha256 299558ac4ece69f2, private copy of target/debug/kuluu, run-client.py --timing (30 FPS) minimal-ui, enhanced menu default",
+  "server": "local LSB slot 0 started with --full (the lazy server crashed with SIGSEGV loading zone 100 NPCs on first entry), West Ronfaure (zone 100) at 147 -49.7 116; mobs 17187261 and 17187262 pinned with !synpin (synthetic provider); PC-vs-PC actions with !synpvp (synthetic provider 0x028)",
+  "characters": "K = Surveyfoun (16, windowed Kuluu observer, key-drive 49505), H = Surveysixr (20, headless_partner.py, second PC); Party formed by H party_invite and K party_respond",
+  "config": "K seeded with run-client --config-set damage_display=2 (Screen), effect_non_party_pc_to_monster=1, effect_party_to_monster=1, effect_monster_to_party=1, effect_monster_to_you=0; readback through key-drive config query returned the same five values",
+  "method": "Per cell: mark key-drive chat_log seq, run the stimulus, read chat_log lines (each line carries a hidden flag, the rendered-log admission result) and agent combat_popups events. Frames: build/implement-08ef-w5/shots/s1_kuluu.png and s2_kuluu.png (Miss! popup drawn in view)."
+ },
+ "reference_half": "stored in the scorecard rows (Screen: popups drawn, no hit or miss line in the log)",
+ "cells": [
+  {"id": "np-pc-vs-monster", "state": "H and K not in a party; mob on H; H melee", "popups": "8 combat_popups (H damage 17, monster Miss and damage 2 on H)", "lines": "9 hit and miss lines (modes 40, 41) all hidden=true", "verdict": "matched: Monster->non-party PC popups, Non-party PC->monster ON"},
+  {"id": "party-both-hit", "state": "H leader, K in party; mob on K and H; K and H melee", "popups": "15 (K damage 47-49, H damage 16-27, monster Miss and damage 3 on K)", "lines": "17 lines modes 20, 25, 28, 29, 33 all hidden=true", "verdict": "matched: own+party hits, Monster->you OFF keeps Miss popups, party hits"},
+  {"id": "monster-to-party", "state": "party; mob on H only", "popups": "7 (monster Miss on H x4, H damage 21 and 31, monster damage 2 on H)", "lines": "8 lines modes 25, 32, 33 all hidden=true", "verdict": "matched: Monster->party, party hits and monster swings on party member, Party->monster ON"},
+  {"id": "pvp-party", "state": "party; H and K trade hit 7, miss, hit 8, miss", "popups": "4 (damage 7, Miss, damage 8, Miss)", "lines": "4 lines modes 28, 29, 20, 21 all hidden=true", "verdict": "matched: PC-vs-PC Party->you, you->party"},
+  {"id": "pvp-non-party", "state": "no party; H hits K 7, miss, K hits H 8", "popups": "3", "lines": "3 lines modes 28, 29, 20 all hidden=true", "verdict": "matched: Non-party PC->you"}
+ ],
+ "not_run": ["Effects OFF states of the party and non-party rows (reference shows the Effects rows gate neither popup nor line); Non-party PC to other non-party PC (needs a third PC)."]
+}
