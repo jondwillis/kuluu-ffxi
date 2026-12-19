@@ -10565,6 +10565,15 @@
    "scenario": "Ice Elemental Blizzaga cast: eis3/ge34 distortion-model ring (screen-copy brightening disk) around the caster",
    "status": "matched",
    "reason": "Both clients draw a soft purple disk around the caster, fading to no change by about 0.11 frame widths, starting 3.65 s (reference) and 3.57 s (Kuluu) after send; impact flash at 4.82 s and 4.72 s. Brightening is of the same size (+20 to +35 per channel at mid radius)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Barpoison self-cast gold arc ring plane (op 0x26 velocity rotator, f0-only payload)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.104",
+   "evidence": "docs/particle-velocity-rotator-kuluu-check-20261219.json; paired cast_capture at 28 fps, build/implement-08ef-w21/bp1 (git-ignored)",
+   "reason": "After 7018c5b94 the gold arcs form a tilted ring that expands then contracts, as in the reference, from the behind camera. Before the change Kuluu showed a face-on circle (docs/particle-rotator-reflection-paired-observations-20261202.json A3). Side and front views and swirl sense were not captured.",
+   "identity": "november"
   }
  ]
 }
