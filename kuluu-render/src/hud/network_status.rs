@@ -258,11 +258,11 @@ fn update_owned_arrow_art(
 ) {
     let phase = arrow_phase(time.elapsed_secs_f64());
     for (segment, mut color) in &mut segments {
-        let health = if segment.send {
+        let health = shown_health(if segment.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
-        };
+        });
         let base = health_color(health);
         let shaft_phase = if segment.send { phase } else { 3 - phase };
         let highlighted =
@@ -372,11 +372,11 @@ fn update_network_arrow_art(
         if image.image != layer.phases[phase] {
             image.image = layer.phases[phase].clone();
         }
-        let health = if layer.send {
+        let health = shown_health(if layer.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
-        };
+        });
         let color = if layer.stroke {
             Color::BLACK
         } else {
@@ -537,15 +537,17 @@ fn update_network_status(
     >,
 ) {
     let net = state.snapshot.net_stats;
-    let overall = net.send_health.min(net.recv_health);
+    let send_health = shown_health(net.send_health);
+    let recv_health = shown_health(net.recv_health);
+    let overall = send_health.min(recv_health);
 
     let t = time.elapsed_secs();
 
     if let Ok(mut tc) = send_arrow.single_mut() {
-        tc.0 = animated_arrow_color(net.send_health, t);
+        tc.0 = animated_arrow_color(send_health, t);
     }
     if let Ok(mut tc) = recv_arrow.single_mut() {
-        tc.0 = animated_arrow_color(net.recv_health, t);
+        tc.0 = animated_arrow_color(recv_health, t);
     }
     if let Ok((mut text, _)) = percent.single_mut() {
         let want = format!("{overall}%");
@@ -590,6 +592,16 @@ fn apply_net_status_visibility(
 
 /// The reference draws the percentage in one grey at every health; only the arrows change.
 const PERCENT_TEXT_COLOR: Color = Color::Srgba(Srgba::new(0.8, 0.8, 0.8, 1.0));
+
+/// Health shown before the first sample of a map connection arrives. Each
+/// map connection resets the meter to 100
+/// (`docs/network-indicator-research-20261202.md` 1.2), so the first visible
+/// frame reads 100 rather than a placeholder zero.
+const NO_SAMPLE_HEALTH: u8 = 100;
+
+fn shown_health(health: Option<u8>) -> u8 {
+    health.unwrap_or(NO_SAMPLE_HEALTH)
+}
 
 pub fn health_color(pct: u8) -> Color {
     let good = Color::srgb(0.0, 0.85, 0.0);
@@ -734,6 +746,44 @@ mod tests {
         assert_eq!(panel_visibility(&mut app), [Visibility::Hidden]);
     }
 
+    fn percent_text(app: &mut App) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<NetPercentLabel>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    }
+
+    #[test]
+    fn percentage_shows_reset_health_until_the_first_sample_and_keeps_a_measured_zero() {
+        let mut app = indicator_app();
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(percent_text(&mut app), "100%");
+
+        let stats = &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats;
+        stats.send_health = Some(0);
+        stats.recv_health = Some(0);
+        app.update();
+        assert_eq!(percent_text(&mut app), "0%");
+
+        let stats = &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats;
+        stats.send_health = Some(88);
+        stats.recv_health = Some(88);
+        app.update();
+        assert_eq!(percent_text(&mut app), "88%");
+    }
+
     fn rgb(c: Color) -> (f32, f32, f32) {
         let s = c.to_srgba();
         (s.red, s.green, s.blue)
@@ -790,12 +840,12 @@ mod tests {
             .resource_mut::<SceneState>()
             .snapshot
             .net_stats
-            .send_health = 100;
+            .send_health = Some(100);
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
             .net_stats
-            .recv_health = 50;
+            .recv_health = Some(50);
         for tick in 0..12 {
             let mut time = Time::<()>::default();
             time.advance_by(std::time::Duration::from_secs_f64(

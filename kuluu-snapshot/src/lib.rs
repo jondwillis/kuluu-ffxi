@@ -245,7 +245,8 @@ pub use self_chat::*;
 // v150: SceneSnapshot.config_word - the character's config word from login ConfData and 0x0B4.
 // v151: SceneSnapshot.fish_ranking - the 0xB3 Fish Ranking list window.
 // v152: SceneSnapshot.own_search_comment - the character's own search comment lines.
-pub const PROTOCOL_VERSION: u32 = 152;
+// v153: NetStats.send_health and recv_health are optional; null means no sample yet.
+pub const PROTOCOL_VERSION: u32 = 153;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1420,12 +1421,19 @@ pub struct Diagnostics {
     pub map_server_addr: Option<String>,
 }
 
+/// Published network rates and link health. A `None` health field means the
+/// current map connection has not published a sample yet; a measured zero is
+/// `Some(0)`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NetStats {
+    #[serde(default)]
     pub send_bps: u32,
+    #[serde(default)]
     pub recv_bps: u32,
-    pub send_health: u8,
-    pub recv_health: u8,
+    #[serde(default)]
+    pub send_health: Option<u8>,
+    #[serde(default)]
+    pub recv_health: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -5016,8 +5024,8 @@ mod tests {
             net_stats: NetStats {
                 send_bps: 152,
                 recv_bps: 539,
-                send_health: 100,
-                recv_health: 100,
+                send_health: Some(100),
+                recv_health: Some(100),
             },
             current_goal: Some(ReactorGoal::Engaged {
                 target_id: 0x99,
@@ -5382,7 +5390,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 152;
+        const VERSION: u32 = 153;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

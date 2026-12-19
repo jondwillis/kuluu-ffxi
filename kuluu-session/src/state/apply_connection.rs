@@ -74,6 +74,12 @@ impl SessionState {
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
                         || !matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                // A new map connection resets the link meter; the session
+                // publishes its first sample for that connection later.
+                let net_stats_cleared = clears_status && self.net_stats != NetStats::default();
+                if clears_status {
+                    self.net_stats = NetStats::default();
+                }
                 let changed = self.stage != *stage
                     || self.diagnostics.stage != Some(*stage)
                     || learned_cleared
@@ -82,6 +88,7 @@ impl SessionState {
                     || recasts_cleared
                     || effects_cleared
                     || conquest_cleared
+                    || net_stats_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -178,6 +185,9 @@ impl SessionState {
                 // (research/XiPackets/world/server/0x00D2).
                 self.treasure_pool.clear();
                 self.party_invite = None;
+                // Every zone change opens a new map connection, which resets
+                // the link meter.
+                self.net_stats = NetStats::default();
                 true
             }
             AgentEvent::Disconnected { .. } => {
@@ -216,7 +226,9 @@ impl SessionState {
                     || self.roe != Default::default()
                     || self.unity_info != Default::default()
                     || self.progression != Default::default()
-                    || self.map_marker_masks.is_some();
+                    || self.map_marker_masks.is_some()
+                    || self.net_stats != NetStats::default();
+                self.net_stats = NetStats::default();
                 self.clear_roe();
                 self.unity_info = Default::default();
                 self.progression = Default::default();

@@ -441,12 +441,15 @@ pub struct Diagnostics {
     pub map_server_addr: Option<String>,
 }
 
+/// Published network rates and link health. A `None` health field means the
+/// current map connection has not published a sample yet; a measured zero is
+/// `Some(0)`.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct NetStats {
     pub send_bps: u32,
     pub recv_bps: u32,
-    pub send_health: u8,
-    pub recv_health: u8,
+    pub send_health: Option<u8>,
+    pub recv_health: Option<u8>,
 }
 
 /// Self-character stat block, folded from s2c 0x061 (CLISTATUS). `bonus`/`resist`

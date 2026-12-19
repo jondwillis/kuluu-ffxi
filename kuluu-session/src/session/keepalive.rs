@@ -49,7 +49,7 @@ struct Keepalive<'a> {
     self_char_id: u32,
     character_name: String,
     event_tx: EventSender,
-    last_recv: std::time::Instant,
+    receive: crate::net_health::ReceiveFreshness,
     last_item_stack: std::collections::HashMap<u8, std::time::Instant>,
     net_health: crate::net_health::NetHealth,
     last_net_emit: std::time::Instant,
@@ -59,7 +59,6 @@ struct Keepalive<'a> {
     zone_in_hold_since: Option<std::time::Instant>,
     walk_warning_sent: bool,
     resrdy_sent: bool,
-    server_seq_applied: Option<u16>,
     tick: tokio::time::Interval,
     last_tick_at: Option<std::time::Instant>,
     event_tick: tokio::time::Interval,
@@ -166,7 +165,7 @@ impl<'a> Keepalive<'a> {
         ctx.shop_session = ShopSession::default();
         ctx.was_in_mog_house = false;
         ctx.zoneline_spawn_fallback = None;
-        let last_recv = std::time::Instant::now();
+        let receive = crate::net_health::ReceiveFreshness::new(std::time::Instant::now());
 
         // ITEM_STACK is rate-limited server-side: a second sort of the same container
         // within 1s trips LSB's lightluggage counter and can force-logout the char
@@ -189,8 +188,6 @@ impl<'a> Keepalive<'a> {
         let walk_warning_sent = false;
 
         let resrdy_sent = false;
-
-        let server_seq_applied: Option<u16> = None;
 
         let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
         tick.tick().await;
@@ -337,7 +334,7 @@ impl<'a> Keepalive<'a> {
             self_char_id,
             character_name,
             event_tx,
-            last_recv,
+            receive,
             last_item_stack,
             net_health,
             last_net_emit,
@@ -347,7 +344,6 @@ impl<'a> Keepalive<'a> {
             zone_in_hold_since,
             walk_warning_sent,
             resrdy_sent,
-            server_seq_applied,
             tick,
             last_tick_at,
             event_tick,
@@ -776,7 +772,7 @@ impl<'a> Keepalive<'a> {
             let (total_sent, total_recv) = self.map.traffic_totals();
             self.net_health.tick(
                 std::time::Instant::now(),
-                self.last_recv.elapsed(),
+                self.receive.elapsed(),
                 total_sent,
                 total_recv,
             );
@@ -787,8 +783,8 @@ impl<'a> Keepalive<'a> {
                     stats: crate::state::NetStats {
                         send_bps: sample.send_bps,
                         recv_bps: sample.recv_bps,
-                        send_health: sample.send_health,
-                        recv_health: sample.recv_health,
+                        send_health: Some(sample.send_health),
+                        recv_health: Some(sample.recv_health),
                     },
                 });
             }
@@ -868,7 +864,7 @@ impl<'a> Keepalive<'a> {
                         self.map,
                         self.server_last_seq,
                         self.sub_seq,
-                        self.last_recv.elapsed().as_millis() as u64,
+                        self.receive.elapsed().as_millis() as u64,
                     ),
                 );
             }
@@ -876,7 +872,7 @@ impl<'a> Keepalive<'a> {
 
         // The same requests and order as the bootstrap sends them; one
         // datagram carries all three under one fresh ack.
-        if self.zone_in_requests_deferred && self.server_seq_applied.is_some() {
+        if self.zone_in_requests_deferred && self.receive.has_fresh() {
             self.zone_in_requests_deferred = false;
             payload.extend(build_subpacket_gameok(self.sub_seq));
             self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -1228,7 +1224,7 @@ impl<'a> Keepalive<'a> {
                     }
                 }
                 // A send failure can be transient. Leave disconnect timing
-                // to the silence timeout measured from last_recv.
+                // to the silence timeout measured from the last fresh datagram.
                 // Unverified lead. Does reference network health decay
                 // throughout the same interval after a send failure?
                 Err(e) => {
@@ -1246,15 +1242,16 @@ impl<'a> Keepalive<'a> {
         res: std::result::Result<Result<Vec<u8>>, tokio::time::error::Elapsed>,
     ) -> Result<Flow> {
         if let Ok(Ok(buf)) = res {
-            self.last_recv = std::time::Instant::now();
             let header = framing::Header::read(&buf[..framing::FFXI_HEADER_SIZE]);
 
             self.server_last_seq = header.id_and_size;
 
-            if !is_fresh_bundle(self.server_seq_applied, self.server_last_seq) {
+            if !self
+                .receive
+                .accept(self.server_last_seq, std::time::Instant::now())
+            {
                 return Ok(Flow::Continue);
             }
-            self.server_seq_applied = Some(self.server_last_seq);
             let buf = self.inbound_injection.splice_into(buf);
             let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
             let subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
@@ -1935,7 +1932,7 @@ impl<'a> Keepalive<'a> {
             return true;
         }
 
-        if self.last_recv.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
+        if self.receive.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
             let reason = if self.map.login_answered() {
                 "no server packets for 60s"
             } else {

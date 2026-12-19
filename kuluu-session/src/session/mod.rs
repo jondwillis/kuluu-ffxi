@@ -1439,13 +1439,6 @@ fn record_name_miss(
     let _ = event_tx.send(AgentEvent::NameExtractionMiss { miss });
 }
 
-fn is_fresh_bundle(last_applied: Option<u16>, incoming: u16) -> bool {
-    match last_applied {
-        None => true,
-        Some(prev) => incoming != prev && incoming.wrapping_sub(prev) < 0x8000,
-    }
-}
-
 /// The one local warning the client publishes for each event trigger rejected
 /// because another event is active. Live-observed baseline text (chat mode
 /// 191, empty sender) in docs/event-overlap-live-observations.json.

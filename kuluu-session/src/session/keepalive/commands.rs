@@ -136,20 +136,17 @@ impl Keepalive<'_> {
                 let _ = self.event_tx.send(AgentEvent::PositionChanged {
                     pos: self.ctx.self_pos,
                 });
-                let _ =
-                    self.event_tx.send(AgentEvent::Diagnostics {
-                        diagnostics: Diagnostics {
-                            stage: Some(stage),
-                            blowfish_status: Some(BlowfishStatus::Accepted),
-                            sync_in: Some(self.server_last_seq),
-                            sync_out: Some(datagram_header_id(self.sub_seq)),
-                            last_server_packet_age_ms: Some(
-                                self.last_recv.elapsed().as_millis() as u64
-                            ),
-                            cert_sha256: None,
-                            map_server_addr: Some(self.map.server_addr().to_string()),
-                        },
-                    });
+                let _ = self.event_tx.send(AgentEvent::Diagnostics {
+                    diagnostics: Diagnostics {
+                        stage: Some(stage),
+                        blowfish_status: Some(BlowfishStatus::Accepted),
+                        sync_in: Some(self.server_last_seq),
+                        sync_out: Some(datagram_header_id(self.sub_seq)),
+                        last_server_packet_age_ms: Some(self.receive.elapsed().as_millis() as u64),
+                        cert_sha256: None,
+                        map_server_addr: Some(self.map.server_addr().to_string()),
+                    },
+                });
             }
             _ => unreachable!("on_command routes no other command here"),
         }
