@@ -141,7 +141,7 @@ pub struct LoadMmbRequest {
 
     pub lod: Option<crate::dat_mzb::ZoneMeshLod>,
 
-    pub door: Option<crate::zone_doors::ZoneDoorLeaf>,
+    pub door: Option<crate::zone_spawn_tags::ZoneDoorLeaf>,
 
     /// Zone block this placement belongs to, stamped on the spawned entity as
     /// [`crate::dat_mzb::ZoneBlockSlot`] so retiring an interior finds it.
@@ -751,7 +751,7 @@ pub fn process_load_mmb_requests(
                             }
                         }
                         if req.voyage_backdrop {
-                            e.insert(crate::transport::VoyageBackdrop(
+                            e.insert(crate::zone_spawn_tags::VoyageBackdrop(
                                 req.world_transform.unwrap_or(Mat4::IDENTITY),
                             ));
                         }
@@ -876,7 +876,7 @@ pub fn process_load_mmb_requests(
                     ));
 
                     if let Some(door) = req.door {
-                        child.insert(crate::zone_doors::ZoneDoorMesh(door));
+                        child.insert(crate::zone_spawn_tags::ZoneDoorMesh(door));
                     }
 
                     if sub.blend_deltas.is_some() {

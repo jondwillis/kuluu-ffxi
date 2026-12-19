@@ -26,7 +26,7 @@ use ffxi_dat::weather::{find_weat_set, weather_type_id_or_default, WeatherTypeId
 use ffxi_dat::ChunkKind;
 
 use crate::ffxi_zone_material::{FfxiZoneMaterial, ZoneMaterialTouched};
-use crate::scheduler_runtime::RETAIL_FPS;
+use crate::frame_clock::RETAIL_FPS;
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
 
 /// Per-vertex displacement of a vertex-blend section, read by `zone_ffxi.wesl` at

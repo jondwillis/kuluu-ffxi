@@ -184,13 +184,15 @@
   "zone_arrival": "core",
   "zone_clouds": "effects",
   "zone_doors": "world",
+  "zone_lifts": "gfx",
   "zone_line_hold": "world",
   "zone_lines": "world",
   "zone_lod_readout": "gfx",
   "zone_particles": "effects",
   "zone_point_lights": "gfx",
   "zone_sfx": "world",
+  "zone_spawn_tags": "gfx",
   "zone_texture": "gfx",
-  "zone_vegetation_sway": "world"
+  "zone_vegetation_sway": "gfx"
  }
 }

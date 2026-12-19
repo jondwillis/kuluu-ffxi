@@ -1998,7 +1998,7 @@ pub struct ZoneMmbSpawn {
     // Set only for a member of a `_`/`@` FourCC group — the placements a door's
     // Scheduler routines address by subchunk slot. None for every other
     // placement.
-    pub door: Option<crate::zone_doors::ZoneDoorLeaf>,
+    pub door: Option<crate::zone_spawn_tags::ZoneDoorLeaf>,
 
     /// `MmbPlacement::sub_area_link` — the interior this placement is the
     /// closed-up exterior shell of, or 0 for ordinary geometry.
@@ -2385,7 +2385,7 @@ pub fn build_zone_mmb_spawns(
 
     let drawn_flags = mzb::drawn_placements(&placements, active_sub_area);
 
-    let door_leaf_slots = crate::zone_doors::leaf_slots(&placements);
+    let door_leaf_slots = crate::zone_spawn_tags::leaf_slots(&placements);
 
     let interactions = match ffxi_dat::zone_interaction::from_dat(&bytes) {
         Ok(i) => i,
@@ -2517,7 +2517,7 @@ pub fn build_zone_mmb_spawns(
         }
         let door = door_leaf_slots
             .get(&placement_idx)
-            .map(|slot| crate::zone_doors::ZoneDoorLeaf::new(*slot, p));
+            .map(|slot| crate::zone_spawn_tags::ZoneDoorLeaf::new(*slot, p));
         for local in variants {
             out.push(ZoneMmbSpawn {
                 light_bindings: chunk_lights,
@@ -3089,7 +3089,7 @@ fn spawn_mzb_overlay(
         // Only the main block declares interiors: a sub-area DAT is a block
         // within a zone, not a zone that can hold blocks of its own.
         if req.slot == ZONE_SLOT_MAIN {
-            commands.insert_resource(crate::transport::VoyageState::new(
+            commands.insert_resource(crate::zone_spawn_tags::VoyageState::new(
                 req.file_id,
                 build.voyage_routes.clone(),
             ));

@@ -1682,7 +1682,7 @@ pub fn ground_remote_movers_system(
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<crate::entity_table::EntityTable>>,
     scene: Option<Res<SceneState>>,
-    elevators: Option<Res<crate::elevators::ZoneElevators>>,
+    elevators: Option<Res<crate::zone_lifts::ZoneElevators>>,
 ) {
     let window = crate::dat_mzb::RemoteGroundWindow::for_zone(
         scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
