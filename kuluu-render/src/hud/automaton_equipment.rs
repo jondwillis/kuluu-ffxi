@@ -19,6 +19,7 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{text_font, theme, EQUIPPED};
 use crate::hud::style::Length;
+use crate::hud::yes_no_prompt::YesNoPrompt;
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
 
@@ -36,6 +37,9 @@ pub fn choice_help(cursor: usize) -> &'static str {
         _ => "Customize automaton.",
     }
 }
+
+/// The Remove All question shown in the shared Yes | No window.
+pub const REMOVE_ALL_QUESTION: &str = "Remove all attachments?";
 
 /// Cursor state of the open screen. Reset whenever the screen closes.
 #[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
@@ -71,10 +75,11 @@ impl Plugin for AutomatonEquipmentUiPlugin {
             .init_resource::<AutomatonCatalog>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
+            .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_root)
             .add_systems(
                 Update,
-                (close_on_boundary, load_catalog, draw)
+                (close_on_boundary, load_catalog, draw, publish_prompt)
                     .chain()
                     .after(crate::hud::equipment_screen::EquipmentListSet),
             );
@@ -219,6 +224,43 @@ fn draw(
 
 fn help_text(slot: usize, row: Option<ListRow>) -> &'static str {
     model::help(slot, row)
+}
+
+/// The Remove All question and highlighted choice (0 = Yes, 1 = No) while
+/// the prompt is open on the automaton screen.
+pub fn prompt_for(mode: &InputMode, screen: &AutomatonScreen) -> Option<(String, usize)> {
+    if !automaton_open(mode) {
+        return None;
+    }
+    screen
+        .0
+        .prompt
+        .map(|yes| (REMOVE_ALL_QUESTION.to_owned(), usize::from(!yes)))
+}
+
+/// Publishes the Remove All question to the shared prompt window and clears it
+/// when the screen or the prompt closes.
+fn publish_prompt(
+    mode: Res<InputMode>,
+    screen: Res<AutomatonScreen>,
+    mut prompt: ResMut<YesNoPrompt>,
+) {
+    match prompt_for(&mode, &screen) {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| text == REMOVE_ALL_QUESTION)
+            {
+                prompt.0 = None;
+            }
+        }
+    }
 }
 
 struct Art<'a> {
@@ -427,6 +469,11 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
             Node {
                 column_gap: px(3.0),
                 align_items: AlignItems::Center,
+                justify_content: if matches!(*row, ListRow::Filter) {
+                    JustifyContent::FlexEnd
+                } else {
+                    JustifyContent::Default
+                },
                 width: Val::Percent(100.0),
                 ..default()
             },
@@ -438,7 +485,7 @@ fn list_column(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalo
         ))
         .with_children(|line| match *row {
             ListRow::Filter => {
-                label(line, "Element >", 10.0, theme::MUTED);
+                label(line, "Element ▸", 10.0, theme::TITLE);
             }
             ListRow::RemoveAll => {
                 label(line, "(Remove All)", 11.0, theme::TEXT);
@@ -476,18 +523,8 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
         return;
     };
     let cursor = &view.cursor;
-    if let Some(yes) = cursor.prompt {
-        label(p, "Remove all attachments?", 11.0, theme::TITLE);
-        p.spawn(Node {
-            column_gap: px(12.0),
-            ..default()
-        })
-        .with_children(|answers| {
-            for (text, chosen) in [("Yes", yes), ("No", !yes)] {
-                let color = if chosen { theme::CURSOR } else { theme::TEXT };
-                label(answers, text, 11.0, color);
-            }
-        });
+    // The prompt shows in the shared Yes | No window; the detail box stays empty.
+    if cursor.prompt.is_some() {
         return;
     }
     let focused = if cursor.focus == Focus::List {
@@ -569,4 +606,69 @@ fn cost_icons(p: &mut ChildSpawnerCommands, entry: &PuppetEntry) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    fn automaton_mode() -> InputMode {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Automaton);
+        InputMode::Menu(stack)
+    }
+
+    #[test]
+    fn remove_all_prompt_highlights_no_and_clears_without_touching_foreign_questions() {
+        let mut app = App::new();
+        app.insert_resource(automaton_mode())
+            .init_resource::<AutomatonScreen>()
+            .init_resource::<YesNoPrompt>()
+            .add_systems(Update, publish_prompt);
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+
+        app.world_mut().resource_mut::<AutomatonScreen>().0.prompt = Some(false);
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((REMOVE_ALL_QUESTION.to_owned(), 1))
+        );
+
+        app.world_mut().resource_mut::<AutomatonScreen>().0.prompt = Some(true);
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((REMOVE_ALL_QUESTION.to_owned(), 0))
+        );
+
+        app.world_mut().resource_mut::<AutomatonScreen>().0.prompt = None;
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+
+        app.world_mut().resource_mut::<YesNoPrompt>().0 = Some(("Log out?".into(), 1));
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some(("Log out?".into(), 1))
+        );
+    }
+
+    #[test]
+    fn closed_screen_does_not_publish_the_prompt() {
+        let screen = AutomatonScreen(Cursor {
+            prompt: Some(false),
+            ..default()
+        });
+        assert_eq!(
+            prompt_for(&InputMode::World, &screen),
+            None,
+            "a closed screen leaves no prompt"
+        );
+        assert_eq!(
+            prompt_for(&automaton_mode(), &screen),
+            Some((REMOVE_ALL_QUESTION.to_owned(), 1))
+        );
+    }
 }

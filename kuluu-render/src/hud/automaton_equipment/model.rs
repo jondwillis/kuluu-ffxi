@@ -23,7 +23,7 @@ pub const SLOT_FRAME: usize = 1;
 pub const SLOT_COUNT: usize = 14;
 pub const GRID_COLUMNS: usize = 4;
 /// Rows the list pane shows at once.
-pub const LIST_ROWS: usize = 9;
+pub const LIST_ROWS: usize = 10;
 
 const ID_FIRST: u16 = 0x2000;
 const ID_END: u16 = 0x2200;
@@ -537,7 +537,7 @@ mod tests {
         cursor.open_list(&rows, Some(0x2100));
         assert_eq!((cursor.row, cursor.offset), (2, 2));
         cursor.page(true, rows.len());
-        assert_eq!((cursor.row, cursor.offset), (11, 11));
+        assert_eq!((cursor.row, cursor.offset), (12, 12));
         cursor.page(false, rows.len());
         assert_eq!((cursor.row, cursor.offset), (2, 2));
         cursor.move_row(-1, rows.len());

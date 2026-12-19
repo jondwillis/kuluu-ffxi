@@ -327,6 +327,55 @@ mod tests {
     }
 
     #[test]
+    fn omitting_the_plugin_leaves_puppetmaster_equipment_on_the_master_screen() {
+        use super::super::provider_menu::NativeCommandMenuPlugins;
+        use crate::view_native::AppPhase;
+        use bevy::app::PluginGroup;
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::hud::menu::renders_bespoke_screen;
+
+        for with_plugin in [false, true] {
+            let (tx, _rx) = mpsc::channel(4);
+            let mut app = App::new();
+            app.add_plugins((StatesPlugin, bevy::time::TimePlugin))
+                .init_state::<AppPhase>()
+                .init_resource::<SceneState>()
+                .init_resource::<InputMode>()
+                .init_resource::<Assets<Image>>()
+                .init_resource::<Bindings>()
+                .init_resource::<WorldKeyClaims>()
+                .add_message::<KeyboardInput>()
+                .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+                .insert_resource(CommandTx(tx));
+            let mut group = NativeCommandMenuPlugins.build();
+            if !with_plugin {
+                group = group.disable::<AutomatonEquipmentMenuPlugin>();
+            }
+            app.add_plugins(group);
+            assert_eq!(
+                app.is_plugin_added::<AutomatonEquipmentMenuPlugin>(),
+                with_plugin
+            );
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .main_job = 18;
+            open(&mut app, MenuKind::Equipment);
+            if with_plugin {
+                route(&mut app);
+                assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::EquipmentChoice]);
+            } else {
+                assert_eq!(
+                    kinds(&app),
+                    [MenuKind::Root, MenuKind::Equipment],
+                    "without the plugin PUP keeps the master Equipment screen"
+                );
+                assert!(renders_bespoke_screen(MenuKind::Equipment));
+            }
+        }
+    }
+
+    #[test]
     fn automaton_choice_pushes_the_automaton_screen() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::EquipmentChoice);
