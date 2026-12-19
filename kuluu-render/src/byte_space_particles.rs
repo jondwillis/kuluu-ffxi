@@ -23,7 +23,7 @@
 //!   and restores the pixels it touched into the HDR target. All of this happens inside the
 //!   main pass, so bloom, tone mapping and the interface passes see the composited result.
 //!
-//! Profiles: [`crate::ViewerPlugins`] adds this plugin to both its Reference and Enhanced
+//! Profiles: `ViewerPlugins` adds this plugin to both its Reference and Enhanced
 //! compositions. Omit it (`ViewerPlugins::with_linear_particle_blending`) to keep linear
 //! blending; materials then never request the byte-space target.
 
@@ -54,8 +54,8 @@ use bevy::render::renderer::{RenderContext, RenderDevice, ViewQuery};
 use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 
-use crate::byte_space_ui::{phase_steps, PhaseStep};
 use crate::ffxi_particle_material::FfxiParticleMaterial;
+use crate::phase_steps::{phase_steps, PhaseStep};
 
 /// The colour format a byte-space particle pipeline draws into. UNORM without sRGB: the
 /// blend unit mixes the stored bytes themselves.

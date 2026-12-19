@@ -15,7 +15,7 @@ use ffxi_dat::DatRoot;
 
 use crate::byte_space_ui::{ByteSpaceUiAlphaTest, ByteSpaceUiBlend};
 use crate::hud::item_dat_root::ItemDatRoot;
-use crate::hud::menu_navigation::MenuNavigationSet;
+use crate::schedule_sets::MenuNavigationSet;
 use crate::ui_element_atlas::{
     read_ui_dats, PreparedUiBindingsContext, PreparedUiContext, PreparedUiElement,
     PreparedUiMaterial, PreparedUiQuad, PreparedUiSampling, PreparedUiTextureSource,

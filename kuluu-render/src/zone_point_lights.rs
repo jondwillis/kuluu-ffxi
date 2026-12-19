@@ -543,46 +543,6 @@ impl Plugin for ZonePointLightsPlugin {
 mod tests {
     use super::*;
 
-    #[derive(Resource)]
-    struct EmptySource;
-
-    impl crate::SceneSource for EmptySource {
-        fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
-            None
-        }
-        fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
-            Vec::new()
-        }
-        fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
-            Vec::new()
-        }
-    }
-
-    #[test]
-    fn the_reference_viewer_keeps_lights_and_the_baseline_fade_without_enhancements() {
-        use crate::actor_arrival::{BaselineActorFadePlugin, EnhancedActorArrivalPlugin};
-        let default = crate::ViewerPlugins::<EmptySource>::default().build();
-        assert!(default.enabled::<EnhancedActorArrivalPlugin>());
-        assert!(default.enabled::<BaselineActorFadePlugin>());
-        let reference = crate::ViewerPlugins::<EmptySource>::reference().build();
-        assert!(!reference.enabled::<EnhancedActorArrivalPlugin>());
-        assert!(!reference.enabled::<EnhancedLampFlickerPlugin>());
-        assert!(!reference.enabled::<crate::graphics::enhanced::EnhancedBloomPlugin>());
-        assert!(reference.enabled::<BaselineActorFadePlugin>());
-        assert!(reference.enabled::<ZonePointLightsPlugin>());
-        assert!(reference.enabled::<crate::ViewerCorePlugin<EmptySource>>());
-    }
-
-    #[test]
-    fn viewer_composition_exposes_optional_flicker_without_disabling_lighting() {
-        let plugins = crate::ViewerPlugins::<EmptySource>::default().build();
-        assert!(plugins.enabled::<EnhancedLampFlickerPlugin>());
-        let plugins = plugins.disable::<EnhancedLampFlickerPlugin>();
-        assert!(!plugins.enabled::<EnhancedLampFlickerPlugin>());
-        assert!(plugins.enabled::<ZonePointLightsPlugin>());
-        assert!(plugins.enabled::<crate::ViewerCorePlugin<EmptySource>>());
-    }
-
     #[test]
     fn optional_flicker_preserves_light_feeds_shadows_and_cleanup() {
         use crate::graphics_settings::{DynamicLights, GraphicsSettings};

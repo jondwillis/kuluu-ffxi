@@ -317,7 +317,7 @@ impl Plugin for MinimapPlugin {
                     ),
                 )
                     .chain()
-                    .before(crate::mouse::mouse_camera_system),
+                    .before(crate::schedule_sets::PointerSet::Camera),
             );
     }
 }
