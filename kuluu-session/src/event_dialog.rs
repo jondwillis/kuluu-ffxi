@@ -2634,10 +2634,13 @@ fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
 /// The entry `mes_num` means in this install. `shape` reports an entry's
 /// [`StringDat::param_slots`], `None` for one out of range or carrying a menu.
 /// The expected entry is at the delta the zone has settled on, or at the wire
-/// index. It stands when its shape is exactly what the packet filled, or when
-/// it reads every filled slot. Otherwise the nearest entry with the exact shape
-/// wins — so an era-matched install does not move and a skewed one moves the
-/// same way twice. Pure, so the search is testable without a DAT.
+/// index. A settled zone numbering names its entry: spare packet parameters do
+/// not move it. Zhayolm Remnants fail() sends MISSION_FAILED 7428 with
+/// (10, 10), and the neighbour that reads them is the Rune of Release line.
+/// While the delta is unsettled, the expected entry stands when its shape is
+/// exactly what the packet filled, or when it reads every filled slot.
+/// Otherwise the nearest entry with the exact shape wins. Pure, so the search
+/// is testable without a DAT.
 fn resolve_shaped_index(
     shape: &dyn Fn(usize) -> Option<u32>,
     skew: &ZoneTextSkew,
@@ -2655,6 +2658,13 @@ fn resolve_shaped_index(
         (supplied & !shape(index)? == 0).then_some((index, delta))
     };
     let expected = skew.settled().unwrap_or(0);
+    if skew.settled().is_some() {
+        if let Some(index) = apply_skew(mes_num, expected) {
+            if shape(index).is_some() {
+                return Some((index, expected));
+            }
+        }
+    }
     fits(expected)
         .or_else(|| holds(expected))
         .or_else(|| (0..=MAX_TEXT_SKEW).find_map(|d| fits(-d).or_else(|| fits(d))))
@@ -4345,6 +4355,38 @@ mod zone_text_skew_tests {
         assert_eq!(
             resolve_shaped_index(&shape_of(HORIZONXI_2023_BLOCK), &skew, obtained, ITEM),
             Some((6390, -1))
+        );
+    }
+
+    /// The Zhayolm Remnants Salvage failure block on retail-2026-09, read off
+    /// the 30261102_0 dialog DAT as `(first index, parameter shape per entry)`.
+    /// fail() sends MISSION_FAILED 7428 with two spare parameters (10, 10);
+    /// 7428 reads none and the Rune of Release line 7429 reads both.
+    const SALVAGE_FAILURE_BLOCK: (usize, &[u32]) = (
+        7427,
+        &[
+            ITEM,           // You have {Num:0} minute(s) remaining.
+            NONE,           // The mission has failed. Leaving area.
+            ITEM_AND_COUNT, // Mission objective completed. Unlocking Rune of Release ({Choice:0}...-{Num:1}).
+            NONE,           // Mission objective completed. Unlocking Rune of Release.
+        ],
+    );
+
+    /// A settled zone numbering names the entry even when the packet carries
+    /// spare parameters the line does not read.
+    #[test]
+    fn a_settled_zone_keeps_the_entry_when_the_packet_carries_spare_parameters() {
+        let mut skew = ZoneTextSkew::default();
+        skew.record(0, 7427);
+        skew.record(0, 7232);
+        assert_eq!(
+            resolve_shaped_index(
+                &shape_of(SALVAGE_FAILURE_BLOCK),
+                &skew,
+                7428,
+                supplied_param_slots(&[10, 10, 0, 0]),
+            ),
+            Some((7428, 0))
         );
     }
 
@@ -8676,6 +8718,39 @@ pub(crate) mod tests {
             .zone_chat_text(129, 7259, &[6608, 0])
             .expect("zone table line");
         assert_eq!(back, zone_line);
+    }
+
+    /// Zhayolm Remnants instance 7300 zone-in (zone 73, ZoneSubNo absent or 0)
+    /// reads zone 73's own dialog table. The Salvage failure message 7428
+    /// with spare parameters (10, 10) prints the failure line, not the
+    /// neighbouring Rune of Release line.
+    #[test]
+    fn an_instance_zone_in_reads_the_underlying_zone_table() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !matches!(root.profile().name(), "retail-2026-09" | "retail-2026-11") {
+            eprintln!("skipping: entry numbers observed on retail-2026-09 and retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        session.set_zone_sub_no(73, None);
+        let (minutes, _) = session
+            .zone_chat_text(73, 7427, &[100])
+            .expect("minute line");
+        assert!(minutes.contains("minute"), "{minutes}");
+        let (rune, _) = session
+            .zone_chat_text(73, 7429, &[10, 10])
+            .expect("rune line");
+        assert!(rune.contains("Rune of Release"), "{rune}");
+        let (line, _) = session
+            .zone_chat_text(73, 7428, &[10, 10, 0, 0])
+            .expect("failure line");
+        assert_eq!(
+            ffxi_event::clean_display(&line, &[10, 10, 0, 0]),
+            "The mission has failed. Leaving area."
+        );
     }
 
     /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
