@@ -2,6 +2,7 @@
 #![cfg_attr(not(test), deny(clippy::disallowed_methods))]
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
+pub mod action_assets;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_arrival;
 #[cfg(not(target_arch = "wasm32"))]

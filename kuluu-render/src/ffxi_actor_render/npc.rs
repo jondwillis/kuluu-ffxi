@@ -7,8 +7,8 @@ use super::*;
 /// The reference doubles D3m vertex colours only inside the zone DAT read. Readbacks confirm
 /// this for zone, global and per-action effect meshes. No actor model mesh has been read back
 /// yet; the load-pass gate predicts that the bytes stay raw.
-const MODEL_DAT_LOAD: crate::scheduler_runtime::EffectFileLoad =
-    crate::scheduler_runtime::EffectFileLoad::OutsideZoneLoad;
+const MODEL_DAT_LOAD: crate::action_assets::EffectFileLoad =
+    crate::action_assets::EffectFileLoad::OutsideZoneLoad;
 
 pub fn load_npc(root: &DatRoot, file_id: u32) -> Result<LoadedActor, String> {
     crate::perf_probe::note_model_load();
@@ -31,7 +31,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     collect_textures(&tree, &mut textures);
 
     let (_schedulers, mut action_assets, _cameras) =
-        crate::scheduler_runtime::parse_action_bytes(bytes);
+        crate::action_assets::parse_action_bytes(bytes);
     action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
 
     let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
@@ -299,10 +299,10 @@ fn compose_npc(
         return Err("unsupported NPC texture collision between base and appearance".into());
     }
     textures.extend(appearance_textures);
-    let (_, mut action_assets, _) = crate::scheduler_runtime::parse_action_bytes(base.bytes());
+    let (_, mut action_assets, _) = crate::action_assets::parse_action_bytes(base.bytes());
     action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
     let (_, mut appearance_assets, _) =
-        crate::scheduler_runtime::parse_action_bytes(appearance.bytes());
+        crate::action_assets::parse_action_bytes(appearance.bytes());
     appearance_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
     merge_disjoint_actions(&mut action_assets, &appearance_assets)?;
     Ok(LoadedActor {
@@ -332,8 +332,8 @@ fn compose_npc(
 }
 
 fn merge_disjoint_actions(
-    base: &mut crate::scheduler_runtime::ActionAssets,
-    appearance: &crate::scheduler_runtime::ActionAssets,
+    base: &mut crate::action_assets::ActionAssets,
+    appearance: &crate::action_assets::ActionAssets,
 ) -> Result<(), String> {
     macro_rules! reject_overlap {
         ($($field:ident),+ $(,)?) => {$(
@@ -436,7 +436,7 @@ mod tests {
         };
         let file_id = crate::look_resolver::npc_dat_id(2139);
         let bytes = read_dat(&root, file_id).expect("installed model");
-        let (_, doubled, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let (_, doubled, _) = crate::action_assets::parse_action_bytes(&bytes);
         let loaded = load_npc(&root, file_id).expect("installed model");
         let raw = ffxi_dat::d3m::VERTEX_COLOR_DIVISOR / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
         let mut lit = 0;

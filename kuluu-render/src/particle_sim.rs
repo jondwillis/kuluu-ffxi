@@ -22,6 +22,7 @@ use ffxi_dat::particle_gen::{
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 
+pub use crate::action_assets::ActorAutoRunEffects;
 use crate::components::InGameEntity;
 use crate::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
 use crate::env_flags::env_flag;
@@ -1230,13 +1231,6 @@ impl Default for ZoneGeneratorOptions {
             name: None,
         }
     }
-}
-
-/// The effects resource of an actor DAT. `ffxi_actor_render` attaches it at actor spawn, and
-/// `spawn_actor_auto_run_particles` starts its auto-run generators.
-#[derive(Component)]
-pub struct ActorAutoRunEffects {
-    pub assets: std::sync::Arc<ActionAssets>,
 }
 
 #[derive(Clone)]

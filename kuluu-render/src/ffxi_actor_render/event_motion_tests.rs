@@ -15,7 +15,7 @@ fn waypoint() -> Option<(FfxiRenderActor, Vec<SkeletonAnimation>)> {
     let root = ffxi_dat::archive::open_test_install()?;
     let loaded = load_npc(&root, WAYPOINT_MODEL_DAT).ok()?;
     let bytes = std::fs::read(root.resolve(ACTIVATION_DAT).ok()?.path_under(&root)).ok()?;
-    let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+    let (_, assets, _) = crate::action_assets::parse_action_bytes(&bytes);
     let actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
     Some((actor, assets.animations))
 }
