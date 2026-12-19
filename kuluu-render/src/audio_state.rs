@@ -1,0 +1,191 @@
+//! Sound requests and audio settings that layers below the audio player read or write.
+//! Producers write [`SfxEvent`]; the menus read and change [`AudioMuteState`].
+
+use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct SfxEvent {
+    pub se_id: u32,
+
+    pub volume: f32,
+
+    // World-space emitter. `None` is a 2D cue (UI, system, zone ambient bed) that mixes dry.
+    pub emitter: Option<Vec3>,
+
+    /// The authored AudioRangeSetup `(near, far)` from the routine stage payload; `None`
+    /// keeps the client point-source law in `audio::sfx_falloff`. A shipped 0.0 is not
+    /// "unauthored" — Calc3D substitutes its class defaults for it.
+    pub range: Option<(f32, f32)>,
+
+    /// Calc3D vertical weighting: 3x for attached emitters, 1x for zone-static.
+    pub vertical_weight: f32,
+}
+
+impl SfxEvent {
+    pub fn new(se_id: u32) -> Self {
+        Self {
+            se_id,
+            volume: 1.0,
+            emitter: None,
+            range: None,
+            vertical_weight: UNATTACHED_VERTICAL_WEIGHT,
+        }
+    }
+
+    pub fn at(se_id: u32, emitter: Vec3) -> Self {
+        Self {
+            emitter: Some(emitter),
+            ..Self::new(se_id)
+        }
+    }
+
+    /// A positional cue carrying its authored AudioRangeSetup falloff.
+    pub fn at_ranged(se_id: u32, emitter: Vec3, near: f32, far: f32, vertical_weight: f32) -> Self {
+        Self {
+            emitter: Some(emitter),
+            range: Some((near, far)),
+            vertical_weight,
+            ..Self::new(se_id)
+        }
+    }
+}
+
+// CYySepRes.cpp CYySepRes::Calc3D weights the vertical delta 3x unless the elem is unattached
+// (`a8 == 1`). CYyGenerator.cpp CYyGenerator::ElemGenerate sets that flag exactly when the generator's
+// attachment code is 0, which every zone-static emitter is.
+pub const ATTACHED_VERTICAL_WEIGHT: f32 = 3.0;
+pub const UNATTACHED_VERTICAL_WEIGHT: f32 = 1.0;
+
+#[derive(Resource, Debug, Clone, Default)]
+pub struct SystemSfxTable {
+    pub zone_changed: Option<u32>,
+
+    pub low_hp: Option<u32>,
+
+    pub engaged_by: Option<u32>,
+
+    pub engage_self: Option<u32>,
+
+    pub swing_tick: Option<u32>,
+
+    pub tell_received: Option<u32>,
+
+    /// Played together, in order, on the level-up message.
+    pub level_up: Vec<u32>,
+
+    pub skill_level_up: Option<u32>,
+
+    pub ui_chat_open: Option<u32>,
+
+    pub ui_chat_send: Option<u32>,
+
+    pub ui_chat_cancel: Option<u32>,
+
+    pub ui_menu_open: Option<u32>,
+
+    pub ui_menu_move: Option<u32>,
+
+    pub ui_menu_confirm: Option<u32>,
+
+    pub ui_menu_cancel: Option<u32>,
+
+    pub ui_command_ok: Option<u32>,
+
+    pub ui_command_err: Option<u32>,
+}
+
+impl SystemSfxTable {
+    /// The cues the pinned reference was observed to request, one field at a time.
+    ///
+    /// The menu cues are mapped: the main menu opening plays se000014, each cursor move
+    /// se000001, a confirm se000002 and a cancel se000003 (reference sound log, game
+    /// 30261102_0, baseline profile). Two observed sounds come from routine stages instead, so a table
+    /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
+    /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
+    /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe (`audio::weapon_draw`).
+    /// Other cues stay unmapped until observed.
+    pub fn reference_baseline() -> Self {
+        Self {
+            ui_menu_open: Some(14),
+            ui_menu_move: Some(1),
+            ui_menu_confirm: Some(2),
+            ui_menu_cancel: Some(3),
+            ..Self::default()
+        }
+    }
+}
+
+#[derive(Resource, Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+pub struct AudioMuteState {
+    pub bgm: bool,
+
+    pub sfx: bool,
+
+    /// Master volume, 0.0..=1.0. Multiplied into every BGM and SFX gain at
+    /// playback. Mute still hard-overrides to silence regardless of this.
+    /// `#[serde(default = ...)]` keeps old audio.json (pre-volume) loading at
+    /// full volume instead of silent.
+    #[serde(default = "default_master_volume")]
+    pub master: f32,
+
+    /// Config > Gameplay Music Volume, 0.0..=1.0, applied under `master`.
+    /// The level-to-gain curve is unobserved; the gain is linear in the level.
+    #[serde(default = "default_master_volume")]
+    pub music: f32,
+
+    /// Config > Gameplay Sound Effects Volume, 0.0..=1.0, applied under
+    /// `master` to sound effects and the zone's sounds.
+    #[serde(default = "default_master_volume")]
+    pub effects: f32,
+}
+
+impl Default for AudioMuteState {
+    fn default() -> Self {
+        // Not muted, full volume. The derived default would give master = 0.0
+        // (f32::default), i.e. silent — wrong for a fresh install.
+        Self {
+            bgm: false,
+            sfx: false,
+            master: default_master_volume(),
+            music: default_master_volume(),
+            effects: default_master_volume(),
+        }
+    }
+}
+
+/// Full volume. New installs and pre-volume `audio.json` files both start here.
+fn default_master_volume() -> f32 {
+    1.0
+}
+
+/// Volume menu step: 0..=100 in fives, stored as 0.0..=1.0.
+pub const VOLUME_STEP: i32 = 5;
+
+impl AudioMuteState {
+    /// Master volume as an integer 0..=100 for menu display.
+    pub fn master_pct(&self) -> i32 {
+        (self.master * 100.0).round().clamp(0.0, 100.0) as i32
+    }
+
+    /// Gain of the music: silent while muted.
+    pub fn bgm_gain(&self) -> f32 {
+        if self.bgm {
+            0.0
+        } else {
+            self.master * self.music
+        }
+    }
+
+    /// Gain of sound effects. Callers skip effects while `sfx` mutes them.
+    pub fn sfx_gain(&self) -> f32 {
+        self.master * self.effects
+    }
+
+    /// Nudge master volume by `delta` steps of [`VOLUME_STEP`] percent,
+    /// clamped to 0..=100. `delta` is +1 / -1 from the menu left/right.
+    pub fn cycle_master(&mut self, delta: i32) {
+        let pct = (self.master_pct() + delta * VOLUME_STEP).clamp(0, 100);
+        self.master = pct as f32 / 100.0;
+    }
+}

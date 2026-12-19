@@ -9,13 +9,16 @@ use bevy::prelude::*;
 use bevy::reflect::TypePath;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
-use serde::{Deserialize, Serialize};
 
 pub mod footstep;
 pub mod se_mixer;
 pub mod weapon_draw;
 pub mod zone_ambience;
 
+pub use crate::audio_state::{
+    AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
+    VOLUME_STEP,
+};
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
 #[derive(Asset, Debug, Clone, TypePath)]
@@ -304,80 +307,6 @@ fn resolve_audible_slot(slots: &BgmSlots, state: &BgmPlaybackState) -> Option<(u
     None
 }
 
-#[derive(Resource, Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
-pub struct AudioMuteState {
-    pub bgm: bool,
-
-    pub sfx: bool,
-
-    /// Master volume, 0.0..=1.0. Multiplied into every BGM and SFX gain at
-    /// playback. Mute still hard-overrides to silence regardless of this.
-    /// `#[serde(default = ...)]` keeps old audio.json (pre-volume) loading at
-    /// full volume instead of silent.
-    #[serde(default = "default_master_volume")]
-    pub master: f32,
-
-    /// Config > Gameplay Music Volume, 0.0..=1.0, applied under `master`.
-    /// The level-to-gain curve is unobserved; the gain is linear in the level.
-    #[serde(default = "default_master_volume")]
-    pub music: f32,
-
-    /// Config > Gameplay Sound Effects Volume, 0.0..=1.0, applied under
-    /// `master` to sound effects and the zone's sounds.
-    #[serde(default = "default_master_volume")]
-    pub effects: f32,
-}
-
-impl Default for AudioMuteState {
-    fn default() -> Self {
-        // Not muted, full volume. The derived default would give master = 0.0
-        // (f32::default), i.e. silent — wrong for a fresh install.
-        Self {
-            bgm: false,
-            sfx: false,
-            master: default_master_volume(),
-            music: default_master_volume(),
-            effects: default_master_volume(),
-        }
-    }
-}
-
-/// Full volume. New installs and pre-volume `audio.json` files both start here.
-fn default_master_volume() -> f32 {
-    1.0
-}
-
-/// Volume menu step: 0..=100 in fives, stored as 0.0..=1.0.
-pub const VOLUME_STEP: i32 = 5;
-
-impl AudioMuteState {
-    /// Master volume as an integer 0..=100 for menu display.
-    pub fn master_pct(&self) -> i32 {
-        (self.master * 100.0).round().clamp(0.0, 100.0) as i32
-    }
-
-    /// Gain of the music: silent while muted.
-    pub fn bgm_gain(&self) -> f32 {
-        if self.bgm {
-            0.0
-        } else {
-            self.master * self.music
-        }
-    }
-
-    /// Gain of sound effects. Callers skip effects while `sfx` mutes them.
-    pub fn sfx_gain(&self) -> f32 {
-        self.master * self.effects
-    }
-
-    /// Nudge master volume by `delta` steps of [`VOLUME_STEP`] percent,
-    /// clamped to 0..=100. `delta` is +1 / -1 from the menu left/right.
-    pub fn cycle_master(&mut self, delta: i32) {
-        let pct = (self.master_pct() + delta * VOLUME_STEP).clamp(0, 100);
-        self.master = pct as f32 / 100.0;
-    }
-}
-
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct BgmPlaybackState {
     pub engaged_solo: bool,
@@ -418,7 +347,7 @@ fn party_claim_in_music_range(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
     else {
         return false;
     };
-    let ctx = crate::nameplate_color::SelfContext {
+    let ctx = crate::name_claim::SelfContext {
         self_id: snap.self_char_id,
         party: &snap.party,
     };
@@ -429,7 +358,7 @@ fn party_claim_in_music_range(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
             e.pos.z - self_pos.z,
         );
         (dx * dx + dy * dy + dz * dz).sqrt() < PARTY_CLAIM_MUSIC_RADIUS_YALMS
-            && crate::nameplate_color::is_party_claimed(e, ctx)
+            && crate::name_claim::is_party_claimed(e, ctx)
     })
 }
 
@@ -728,53 +657,6 @@ pub fn report_bgm_loops_system(
     slots.bgm_loops_reported = now;
 }
 
-#[derive(Message, Debug, Clone, Copy)]
-pub struct SfxEvent {
-    pub se_id: u32,
-
-    pub volume: f32,
-
-    // World-space emitter. `None` is a 2D cue (UI, system, zone ambient bed) that mixes dry.
-    pub emitter: Option<Vec3>,
-
-    /// The authored AudioRangeSetup `(near, far)` from the routine stage payload; `None`
-    /// keeps the client point-source law in [`sfx_falloff`]. A shipped 0.0 is not
-    /// "unauthored" — Calc3D substitutes its class defaults for it.
-    pub range: Option<(f32, f32)>,
-
-    /// Calc3D vertical weighting: 3x for attached emitters, 1x for zone-static.
-    pub vertical_weight: f32,
-}
-
-impl SfxEvent {
-    pub fn new(se_id: u32) -> Self {
-        Self {
-            se_id,
-            volume: 1.0,
-            emitter: None,
-            range: None,
-            vertical_weight: UNATTACHED_VERTICAL_WEIGHT,
-        }
-    }
-
-    pub fn at(se_id: u32, emitter: Vec3) -> Self {
-        Self {
-            emitter: Some(emitter),
-            ..Self::new(se_id)
-        }
-    }
-
-    /// A positional cue carrying its authored AudioRangeSetup falloff.
-    pub fn at_ranged(se_id: u32, emitter: Vec3, near: f32, far: f32, vertical_weight: f32) -> Self {
-        Self {
-            emitter: Some(emitter),
-            range: Some((near, far)),
-            vertical_weight,
-            ..Self::new(se_id)
-        }
-    }
-}
-
 // Client tuning: retail SE DATs ship no falloff curve, so the near field is ours. Sized to hold
 // a melee exchange dry — the player and whatever it is trading blows with stand a few yalms
 // apart, and their swing/impact SE must not wobble as the two shuffle.
@@ -949,12 +831,6 @@ pub fn sfx_mix(ev: &SfxEvent, listeners: &SfxListeners, effects: f32) -> SfxMix 
 // 591 of the 5,895 shipped sound generators author (far 0, near 0).
 pub const SOUND_NEAR_DEFAULT: f32 = 3.0;
 pub const SOUND_FAR_DEFAULT: f32 = 30.0;
-
-// CYySepRes.cpp CYySepRes::Calc3D weights the vertical delta 3x unless the elem is unattached
-// (`a8 == 1`). CYyGenerator.cpp CYyGenerator::ElemGenerate sets that flag exactly when the generator's
-// attachment code is 0, which every zone-static emitter is.
-pub const ATTACHED_VERTICAL_WEIGHT: f32 = 3.0;
-pub const UNATTACHED_VERTICAL_WEIGHT: f32 = 1.0;
 
 // research/XIClient/src/XIClient/source/Resource/Derived/CYySepRes.cpp CYySepRes::Calc3D `Calc3D`:
 // full inside `near`, a linear ramp to silence at `far`, and a hard cull past it. The
@@ -1161,65 +1037,6 @@ pub fn play_sfx_system(
     }
 }
 
-#[derive(Resource, Debug, Clone, Default)]
-pub struct SystemSfxTable {
-    pub zone_changed: Option<u32>,
-
-    pub low_hp: Option<u32>,
-
-    pub engaged_by: Option<u32>,
-
-    pub engage_self: Option<u32>,
-
-    pub swing_tick: Option<u32>,
-
-    pub tell_received: Option<u32>,
-
-    /// Played together, in order, on the level-up message.
-    pub level_up: Vec<u32>,
-
-    pub skill_level_up: Option<u32>,
-
-    pub ui_chat_open: Option<u32>,
-
-    pub ui_chat_send: Option<u32>,
-
-    pub ui_chat_cancel: Option<u32>,
-
-    pub ui_menu_open: Option<u32>,
-
-    pub ui_menu_move: Option<u32>,
-
-    pub ui_menu_confirm: Option<u32>,
-
-    pub ui_menu_cancel: Option<u32>,
-
-    pub ui_command_ok: Option<u32>,
-
-    pub ui_command_err: Option<u32>,
-}
-
-impl SystemSfxTable {
-    /// The cues the pinned reference was observed to request, one field at a time.
-    ///
-    /// The menu cues are mapped: the main menu opening plays se000014, each cursor move
-    /// se000001, a confirm se000002 and a cancel se000003 (reference sound log, game
-    /// 30261102_0, baseline profile). Two observed sounds come from routine stages instead, so a table
-    /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
-    /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
-    /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe ([`weapon_draw`]).
-    /// Other cues stay unmapped until observed.
-    pub fn reference_baseline() -> Self {
-        Self {
-            ui_menu_open: Some(14),
-            ui_menu_move: Some(1),
-            ui_menu_confirm: Some(2),
-            ui_menu_cancel: Some(3),
-            ..Self::default()
-        }
-    }
-}
-
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
     /// `EventLog::pushed_total` index of the next unread event.
@@ -1293,126 +1110,6 @@ pub fn fire_system_sfx_events(
         }
     }
     cursor.next = events.pushed_total;
-}
-
-#[derive(Default, PartialEq, Eq, Clone, Copy, Debug)]
-pub enum InputModeKind {
-    #[default]
-    World,
-    Chat,
-    Menu,
-    Overlay,
-    Dialog,
-    PassiveCursor,
-}
-
-impl InputModeKind {
-    fn of(mode: &crate::InputMode) -> Self {
-        match mode {
-            crate::InputMode::World => Self::World,
-            crate::InputMode::Chat(_) => Self::Chat,
-            crate::InputMode::Menu(_) => Self::Menu,
-            crate::InputMode::Trade => Self::Overlay,
-            crate::InputMode::SubTarget(_) => Self::Overlay,
-            crate::InputMode::Dialog(_) => Self::Dialog,
-            crate::InputMode::DeliveryBox => Self::Dialog,
-            crate::InputMode::Check
-            | crate::InputMode::Bazaar
-            | crate::InputMode::Auction
-            | crate::InputMode::Shop => Self::Menu,
-            crate::InputMode::PassiveCursor(_) => Self::PassiveCursor,
-        }
-    }
-}
-
-/// The menu cursor a move sound tracks: the list level that owns the keys.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MenuCursorSpot {
-    depth: usize,
-    kind: crate::MenuKind,
-    cursor: usize,
-}
-
-impl MenuCursorSpot {
-    fn of(mode: &crate::InputMode) -> Option<Self> {
-        let crate::InputMode::Menu(stack) = mode else {
-            return None;
-        };
-        let level = stack.active_level()?;
-        Some(Self {
-            depth: stack.levels.len(),
-            kind: level.kind,
-            cursor: level.cursor,
-        })
-    }
-}
-
-/// The menu sound a mode change requests, from the one place that sees every menu built on
-/// the shared stack. `prev_cursor` is the cursor spot the last frame ended on.
-///
-/// A step down or up the list requests the move sound only when the highlighted row
-/// changed, so a press at the end of a list that does not wrap stays silent. Opening,
-/// pushing a level and popping one each request one sound, and a frame that does one of
-/// those requests no move sound on top of it.
-fn menu_sound(
-    table: &SystemSfxTable,
-    prev: (InputModeKind, usize, Option<MenuCursorSpot>),
-    new: (InputModeKind, usize, Option<MenuCursorSpot>),
-) -> Option<u32> {
-    let (prev_kind, prev_depth, prev_spot) = prev;
-    let (new_kind, new_depth, new_spot) = new;
-    let in_menus = |kind| matches!(kind, InputModeKind::Menu | InputModeKind::Overlay);
-    if new_kind != prev_kind {
-        return match (in_menus(prev_kind), in_menus(new_kind)) {
-            (false, true) => table.ui_menu_open,
-            (true, false) => table.ui_menu_cancel,
-            _ => None,
-        };
-    }
-    if new_kind != InputModeKind::Menu {
-        return None;
-    }
-    if new_depth > prev_depth {
-        return table.ui_menu_confirm;
-    }
-    if new_depth < prev_depth {
-        return table.ui_menu_cancel;
-    }
-    match (prev_spot, new_spot) {
-        (Some(before), Some(after))
-            if before.kind == after.kind && before.cursor != after.cursor =>
-        {
-            table.ui_menu_move
-        }
-        _ => None,
-    }
-}
-
-pub fn observe_ui_mode_transitions(
-    mode: Res<crate::InputMode>,
-    table: Res<SystemSfxTable>,
-    mut writer: MessageWriter<SfxEvent>,
-    mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
-) {
-    let new_kind = InputModeKind::of(&mode);
-    let new_menu_depth = match &*mode {
-        crate::InputMode::Menu(stack) => stack.levels.len(),
-        _ => 0,
-    };
-    let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
-    if let Some(se_id) = menu_sound(&table, *prev, new) {
-        writer.write(SfxEvent::new(se_id));
-    }
-    if new_kind == InputModeKind::Chat && prev.0 != InputModeKind::Chat {
-        if let Some(se_id) = table.ui_chat_open {
-            writer.write(SfxEvent::new(se_id));
-        }
-    } else if prev.0 == InputModeKind::Chat && new_kind != InputModeKind::Chat {
-        if let Some(se_id) = table.ui_chat_cancel {
-            writer.write(SfxEvent::new(se_id));
-        }
-    }
-    *prev = new;
 }
 
 pub const WEATHER_FADE_SECS: f32 = 1.0;
@@ -1586,22 +1283,6 @@ impl Plugin for MusicPlugin {
     }
 }
 
-/// Menu and system sounds, including the UI mode transition cues.
-pub struct SystemSoundPlugin;
-
-impl Plugin for SystemSoundPlugin {
-    fn build(&self, app: &mut App) {
-        app.insert_resource(SystemSfxTable::reference_baseline())
-            .init_resource::<SystemSfxCursor>()
-            .add_systems(
-                Update,
-                (fire_system_sfx_events, observe_ui_mode_transitions)
-                    .chain()
-                    .in_set(AudioSet::Produce),
-            );
-    }
-}
-
 /// Combat sound effects from the battle event stream.
 pub struct CombatSoundPlugin;
 
@@ -1611,25 +1292,8 @@ impl Plugin for CombatSoundPlugin {
             Update,
             fire_combat_sfx_events
                 .after(fire_system_sfx_events)
-                .before(observe_ui_mode_transitions)
                 .in_set(AudioSet::Produce),
         );
-    }
-}
-
-/// Music and sound effects, with each optional sound feature as its own plugin.
-pub struct AudioPlugins;
-
-impl PluginGroup for AudioPlugins {
-    fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>()
-            .add(AudioPlugin)
-            .add(MusicPlugin)
-            .add(SystemSoundPlugin)
-            .add(CombatSoundPlugin)
-            .add(footstep::FootstepSoundPlugin)
-            .add(ZoneAmbiencePlugin)
-            .add(weapon_draw::WeaponDrawSoundPlugin)
     }
 }
 
@@ -1637,43 +1301,6 @@ impl PluginGroup for AudioPlugins {
 mod tests {
     use super::*;
     use kuluu_snapshot::{SceneSnapshot, ViewerEvent};
-
-    fn audio_systems(app: &mut App, name: &str) -> usize {
-        app.world_mut().schedule_scope(Update, |world, schedule| {
-            schedule.initialize(world).unwrap();
-            schedule
-                .systems()
-                .unwrap()
-                .filter(|(_, system)| system.name().as_string().ends_with(name))
-                .count()
-        })
-    }
-
-    fn audio_app(group: bevy::app::PluginGroupBuilder) -> App {
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
-            .init_resource::<crate::snapshot::SceneState>()
-            .add_plugins(group);
-        app
-    }
-
-    /// Each producer can be omitted alone; the playback consumer stays one.
-    #[test]
-    fn music_and_sound_producers_can_be_omitted_alone() {
-        let mut app = audio_app(AudioPlugins.build().disable::<MusicPlugin>());
-        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 0);
-        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
-        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 1);
-
-        let mut app = audio_app(AudioPlugins.build().disable::<CombatSoundPlugin>());
-        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 0);
-        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 1);
-        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 1);
-
-        let mut app = audio_app(AudioPlugins.build().disable::<SystemSoundPlugin>());
-        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 0);
-        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
-    }
 
     #[test]
     fn now_playing_toast_is_devhud_only_and_ascii() {
@@ -1797,93 +1424,6 @@ mod tests {
         assert_eq!(
             resolve_audible_slot(&slots, &alive(true, true)),
             Some((4, 212))
-        );
-    }
-
-    fn menu_run(steps: &[&dyn Fn(&mut crate::InputMode)]) -> Vec<u32> {
-        let mut app = App::new();
-        app.add_message::<SfxEvent>()
-            .insert_resource(SystemSfxTable::reference_baseline())
-            .insert_resource(crate::InputMode::World)
-            .add_systems(Update, observe_ui_mode_transitions);
-        let mut heard = Vec::new();
-        app.update();
-        for step in steps {
-            step(&mut app.world_mut().resource_mut::<crate::InputMode>());
-            app.update();
-            let world = app.world_mut();
-            let mut messages = world.resource_mut::<Messages<SfxEvent>>();
-            heard.extend(messages.drain().map(|ev| ev.se_id));
-        }
-        heard
-    }
-
-    fn cursor_to(mode: &mut crate::InputMode, cursor: usize) {
-        let crate::InputMode::Menu(stack) = mode else {
-            panic!("menu expected")
-        };
-        stack.active_level_mut().unwrap().cursor = cursor;
-    }
-
-    #[test]
-    fn menu_open_move_confirm_and_cancel_play_the_reference_ids_once() {
-        let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
-            &|m| cursor_to(m, 1),
-            &|m| cursor_to(m, 2),
-            &|m| {
-                let crate::InputMode::Menu(s) = m else {
-                    panic!()
-                };
-                s.push(crate::MenuKind::Status);
-            },
-            &|m| {
-                let crate::InputMode::Menu(s) = m else {
-                    panic!()
-                };
-                s.pop();
-            },
-            &|m| *m = crate::InputMode::World,
-        ]);
-        assert_eq!(heard, vec![14, 1, 1, 2, 3, 3]);
-    }
-
-    #[test]
-    fn menu_stays_silent_when_the_cursor_does_not_move() {
-        let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
-            &|m| cursor_to(m, 0),
-            &|m| cursor_to(m, 0),
-        ]);
-        assert_eq!(heard, vec![14]);
-    }
-
-    #[test]
-    fn menu_pushing_a_level_is_one_sound_not_a_move_too() {
-        let heard = menu_run(&[
-            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
-            &|m| {
-                cursor_to(m, 3);
-                let crate::InputMode::Menu(s) = m else {
-                    panic!()
-                };
-                s.push(crate::MenuKind::Status);
-            },
-        ]);
-        assert_eq!(heard, vec![14, 2]);
-    }
-
-    #[test]
-    fn omitting_the_menu_table_leaves_menus_silent() {
-        let table = SystemSfxTable::default();
-        let spot = None;
-        assert_eq!(
-            menu_sound(
-                &table,
-                (InputModeKind::World, 0, spot),
-                (InputModeKind::Menu, 1, spot)
-            ),
-            None
         );
     }
 
@@ -3125,34 +2665,6 @@ mod tests {
             Some((Some(ffxi_dat::file_ids::WEST_RONFAURE_ZONE_DAT), 1007)),
             "a clear code takes the outdoor night bed"
         );
-    }
-
-    #[test]
-    fn omitting_zone_ambience_keeps_music_and_sound_effects() {
-        fn build(omit_ambience: bool) -> App {
-            let mut app = App::new();
-            app.add_plugins(bevy::MinimalPlugins);
-            app.add_plugins(bevy::asset::AssetPlugin::default());
-            let group = AudioPlugins.build();
-            if omit_ambience {
-                app.add_plugins(group.disable::<ZoneAmbiencePlugin>());
-            } else {
-                app.add_plugins(group);
-            }
-            app
-        }
-        let full = build(false);
-        assert!(full.world().contains_resource::<ZoneAmbientBed>());
-        assert!(full.world().contains_resource::<ZonePlaceCode>());
-
-        let without = build(true);
-        assert!(!without.world().contains_resource::<ZoneAmbientBed>());
-        assert!(!without.world().contains_resource::<ZonePlaceCode>());
-        assert!(without.world().contains_resource::<BgmSlots>());
-        assert!(without.world().contains_resource::<SfxCache>());
-        assert!(without.is_plugin_added::<AudioPlugin>());
-        assert!(without.is_plugin_added::<footstep::FootstepSoundPlugin>());
-        assert!(without.is_plugin_added::<weapon_draw::WeaponDrawSoundPlugin>());
     }
 
     fn step_bed(app: &mut App, hour: f32, weather: kuluu_snapshot::Weather) -> Option<Entity> {

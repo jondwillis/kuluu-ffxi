@@ -42,7 +42,7 @@ fn app(with_window: bool) -> App {
         )))
         .insert_resource(InputMode::World);
     #[cfg(not(target_arch = "wasm32"))]
-    app.init_resource::<crate::audio::AudioMuteState>();
+    app.init_resource::<crate::audio_state::AudioMuteState>();
     app.add_systems(Startup, menu::spawn_main_menu)
         .add_systems(Update, menu::update_main_menu.before(MenuListSet));
     if with_window {

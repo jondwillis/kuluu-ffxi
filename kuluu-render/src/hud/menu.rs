@@ -2029,7 +2029,7 @@ pub(super) fn update_main_menu(
     panels: Res<crate::hud::HudPanels>,
     net_status: Res<crate::hud::network_status::NetStatusVisible>,
     vana_clock: Option<Res<crate::vana_time::VanaClock>>,
-    #[cfg(not(target_arch = "wasm32"))] audio_mute: Res<crate::audio::AudioMuteState>,
+    #[cfg(not(target_arch = "wasm32"))] audio_mute: Res<crate::audio_state::AudioMuteState>,
 
     scene: Res<crate::snapshot::SceneState>,
     target: Option<Res<crate::target_state::Target>>,
@@ -2681,7 +2681,7 @@ mod tests {
             .init_resource::<SceneState>()
             .init_resource::<DynamicMenu>();
         #[cfg(not(target_arch = "wasm32"))]
-        app.init_resource::<crate::audio::AudioMuteState>();
+        app.init_resource::<crate::audio_state::AudioMuteState>();
 
         let mut stack = MenuStack::root();
         stack.current_mut().unwrap().cursor = cursor;
