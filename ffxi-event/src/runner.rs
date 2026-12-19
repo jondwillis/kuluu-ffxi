@@ -51,6 +51,9 @@ pub struct DialogFrame {
     /// For an item-aware query, the item of each shown row, `None` for a row
     /// without one. Empty when no shown row has an item.
     pub item_rows: Vec<Option<u16>>,
+    /// The item the event's item-information card shows (opcode 0x93 and
+    /// 0xCC cases 0/1/3), or `None` when the card is closed.
+    pub item_card: Option<u16>,
     /// Counts the selections this event has opened, from 1. A script can
     /// open the same question again; the count tells the two apart. Zero for
     /// a frame with no choices.
@@ -651,6 +654,7 @@ impl DialogRunner {
                     choice_ids: Vec::new(),
                     map_rows: Vec::new(),
                     item_rows: Vec::new(),
+                    item_card: self.vm.item_card(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
                 }
@@ -681,6 +685,7 @@ impl DialogRunner {
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
                         item_rows: Vec::new(),
+                        item_card: self.vm.item_card(),
                         query_serial: 0,
                         string_slots,
                     }));
@@ -743,6 +748,7 @@ impl DialogRunner {
                         choice_ids,
                         map_rows,
                         item_rows,
+                        item_card: self.vm.item_card(),
                         query_serial,
                         string_slots,
                     };

@@ -2867,6 +2867,7 @@ fn frame_to_dialog(
         choice_ids: _,
         map_rows,
         item_rows,
+        item_card,
         query_serial,
         string_slots,
     } = frame;
@@ -2949,6 +2950,7 @@ fn frame_to_dialog(
             })
             .collect(),
         item_rows,
+        item_card,
         choice_item_tags,
         prompt_item_tag,
         choice_colors,
@@ -7405,6 +7407,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -7420,6 +7423,40 @@ pub(crate) mod tests {
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
         assert_eq!(dialog.choices, vec!["Pay 250.", "Decline."]);
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
+    }
+
+    /// The event item-information card's item rides the frame to the viewer.
+    #[test]
+    fn frame_item_card_reaches_the_dialog() {
+        let active = ActiveEvent {
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 9,
+            agent_event_id: (0x0102u32 << 16) | 9,
+            npc_name: Some("Temenos Furnace".to_string()),
+        };
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: Some(4),
+            text: "Able to create {Item:2}.".to_string(),
+            choices: Vec::new(),
+            params: vec![10018, 10019, 10022],
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: Vec::new(),
+            map_rows: Vec::new(),
+            item_rows: Vec::new(),
+            item_card: Some(10022),
+            query_serial: 0,
+            string_slots: Default::default(),
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            true,
+        );
+        assert_eq!(dialog.item_card, Some(10022));
     }
 
     /// An item-aware query keeps the item of each shown row for the viewer's
@@ -7443,6 +7480,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             item_rows: vec![None, Some(4112)],
+            item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -7497,6 +7535,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1, 2],
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -7536,6 +7575,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_card: None,
             query_serial: 1,
             string_slots: [
                 "???".to_string(),
@@ -7712,6 +7752,7 @@ pub(crate) mod tests {
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -7776,6 +7817,7 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            item_card: None,
             query_serial: 1,
             string_slots: Default::default(),
         };

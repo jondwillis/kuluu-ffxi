@@ -27,6 +27,7 @@ use crate::hud::dialog::{
     chat_and_query_frame, mog_house_menu_frame, CentredDialogScope, DialogChoiceButton,
     MogHouseMenuOwned,
 };
+use crate::hud::event_item_card;
 use crate::hud::event_item_help;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -125,6 +126,8 @@ impl Plugin for BaselineEventDialogPlugin {
                     publish_exit_confirm,
                     update_event_query_window,
                     crate::hud::event_item_help::update_event_item_help,
+                    event_item_card::update_event_item_card
+                        .before(crate::hud::item_screen::yield_compass_and_clock),
                     animate_event_query_pointer,
                 )
                     .chain()

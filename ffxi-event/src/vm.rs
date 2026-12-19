@@ -381,6 +381,13 @@ const OP_EVENTHIDE: u8 = 0x4E;
 const OP_EVENT_FLAG_SNAP_HOLD: u8 = 0x33;
 const OP_ACTOR_FLAG_A: u8 = 0x92;
 const OP_ACTOR_FLAG_B: u8 = 0x94;
+/// 0x93: open the event's item-information card for the work operand's item
+/// id, or close it when the id is 0 (docs/limbus-furnace-event-params-20261203.md).
+const OP_ITEM_CARD: u8 = 0x93;
+/// 0x93's single work operand: the item id.
+const ITEM_CARD_WORK_OFS: usize = 1;
+/// 0xCC cases 0, 1 and 3 share the 0x93 card; their item id is at +2.
+const ITEMINFO_ITEM_OFS: usize = 2;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
 const OP_ACTOR_FLAG_7C: u8 = 0x7C;
@@ -1163,6 +1170,10 @@ struct EventSignals {
     /// actor task sees the same song. It starts a load only when the song
     /// changes, and the song playing at event start is not known here.
     music_track: Option<u16>,
+    /// The item the event's item-information card shows, or `None` when it
+    /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
+    /// item-info window for the whole client, so every task shares it.
+    item_card: Option<u16>,
     /// Wait units left on the music load the last song change started.
     /// 0x9A MUSICREADWAIT holds every task that reaches it until zero.
     music_load_units: f32,
@@ -1203,6 +1214,7 @@ impl Default for EventSignals {
             text_server_wait: false,
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
             string_tables: std::array::from_fn(|_| None),
+            item_card: None,
             music_track: None,
             music_load_units: 0.0,
             map_load_passes: 0,
@@ -1548,6 +1560,17 @@ impl EventVm {
         self.event_signals.lock().unwrap().text_input
     }
 
+    /// The item the event's item-information card shows (0x93 and 0xCC cases
+    /// 0, 1 and 3), or `None` when the card is closed.
+    pub fn item_card(&self) -> Option<u16> {
+        self.event_signals.lock().unwrap().item_card
+    }
+
+    /// Open the item-information card for `item`, or close it when `item` is 0.
+    fn set_item_card(&self, item: u16) {
+        self.event_signals.lock().unwrap().item_card = (item != 0).then_some(item);
+    }
+
     /// Answer the open text-input window. `Some` stores the first 16 bytes
     /// of the typed text; `None` is the cancel path, which zeroes the buffer
     /// as the window callback does. Either way the window closes, the player
@@ -1717,6 +1740,7 @@ impl EventVm {
         self.pending_choice = None;
         self.selection_made = false;
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
+        self.event_signals.lock().unwrap().item_card = None;
         let mut cancel = |child: &mut EventVm| child.force_cancel();
         self.for_each_child_vm(&mut cancel);
     }
@@ -2763,6 +2787,13 @@ impl EventVm {
                 StepResult::Done
             };
         }
+        // A child task that finishes leaves the event running and its card
+        // open; only the event's own end closes the card.
+        if matches!(result, StepResult::Done | StepResult::Cancelled)
+            && (self.scene.is_none() || self.completion_result().is_some())
+        {
+            self.event_signals.lock().unwrap().item_card = None;
+        }
         self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
         result
@@ -2854,6 +2885,10 @@ impl EventVm {
                 continue;
             }
             match op {
+                OP_ITEM_CARD => {
+                    self.set_item_card(self.getworkofs(ITEM_CARD_WORK_OFS, 0) as u16);
+                    self.advance(op);
+                }
                 OP_END | 0xCA | 0xCB => {
                     self.finished = true;
                     return self.finish_result();
@@ -4517,6 +4552,15 @@ impl EventVm {
                             self.cues.push(EventCue::SceneSubArea {
                                 sub_area: self.getworkofs(2, 0) as u16,
                             });
+                        }
+                        // 0xCC cases 0, 1 and 3 share the 0x93 item-information
+                        // card: the +2 work operand is the item id, and 0
+                        // closes the card. Cases 0 and 1 pass card mode 0 and
+                        // case 3 mode 2, with the +4/+6/+8 dwords; their
+                        // meaning is open, so only the item id is kept
+                        // (docs/limbus-furnace-event-params-20261203.md).
+                        (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
+                            self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
                         }
                         _ => {}
                     }
@@ -6681,6 +6725,130 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
     }
 
+    /// Event 1037's shape: `0x93` opens the item card for p2 before the
+    /// message wait, and a later `0x93` with reference 1 (0) closes it
+    /// (docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md).
+    #[test]
+    fn item_card_opens_before_the_message_wait_and_closes_on_zero() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x04,
+            0x10,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEM_CARD,
+            0x01,
+            0x80,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900, 0]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.item_card(), None);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10022), "p2 opens the card");
+        assert_eq!(e.take_message_publications().len(), 1);
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None, "reference 1 = 0 closes the card");
+    }
+
+    /// Event 6003's close operand `93 00 80` is reference 0; its value 0
+    /// closes the card (docs/voidwatch-6003-params-20261203.md).
+    #[test]
+    fn item_card_high_byte_0x80_is_a_reference_index() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x02,
+            0x80,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEM_CARD,
+            0x00,
+            0x80,
+            OP_END,
+        ];
+        // Reference 2 is the item; reference 0 is 0.
+        let mut e = EventVm::start_at(&block(data, vec![0, 0, 11856]), 0, 5, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(11856));
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None);
+    }
+
+    /// The event end closes the card when the script leaves it open.
+    #[test]
+    fn item_card_closes_at_event_end() {
+        let data = vec![
+            OP_ITEM_CARD,
+            0x04,
+            0x10,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10022));
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None);
+    }
+
+    /// 0xCC cases 0, 1 and 3 share the 0x93 card: the work operand at +2
+    /// names the item id, and 0 closes the card
+    /// (docs/limbus-furnace-event-params-20261203.md).
+    #[test]
+    fn iteminfo_cases_open_and_close_the_shared_item_card() {
+        let data = vec![
+            OP_ITEMINFO,
+            0x01,
+            0x04,
+            0x10,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            OP_MESSAGE,
+            0x00,
+            0x80,
+            OP_MESWAIT,
+            OP_ITEMINFO,
+            0x03,
+            0x01,
+            0x80,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            OP_END,
+        ];
+        let mut e = EventVm::start_at(&block(data, vec![900, 0]), 0, 5, vec![10018, 10019, 10014]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.item_card(), Some(10014), "0xCC case 1 opens the card");
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.item_card(), None, "0xCC case 3 with item 0 closes it");
+    }
+
+    /// `0x93` is a three-byte instruction: opcode and one work operand.
+    #[test]
+    fn item_card_advances_three_bytes() {
+        let data = vec![OP_ITEM_CARD, 0x04, 0x10, OP_END];
+        let mut e = EventVm::start_at(&block(data, vec![]), 0, 5, vec![10018, 10019, 10022]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 3);
+    }
+
     /// The trigger packet's num[8] rides along on both yield kinds.
     #[test]
     fn params_flow_through_message_and_choice() {
@@ -7363,7 +7531,9 @@ mod tests {
             (OP_LOOKSET, 0x17, 4),
             (OP_EVENTPOSSET, 0x01, 2),
             (OP_LOADROOM, 0x00, 4),
+            (OP_ITEMINFO, 0x01, 10),
             (OP_ITEMINFO, 0x02, 14),
+            (OP_ITEMINFO, 0x03, 10),
             (OP_ENTITYSPEED, 0x05, 7),
             (OP_MOVE, 0x00, 8),
             (OP_WINDOW, 0x14, 12),

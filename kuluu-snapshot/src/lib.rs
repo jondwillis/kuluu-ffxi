@@ -239,7 +239,8 @@ pub use self_chat::*;
 //       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
 // v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
 // v146: DialogState.prompt_item_tag - the item a prompt's text names for its item colour.
-pub const PROTOCOL_VERSION: u32 = 146;
+// v147: DialogState.item_card - the item an event item-information card shows (0x93/0xCC).
+pub const PROTOCOL_VERSION: u32 = 147;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3520,6 +3521,10 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item the event's item-information card shows (opcode 0x93 and 0xCC
+    /// cases 0, 1 and 3), or `None` when the card is closed.
+    #[serde(default)]
+    pub item_card: Option<u16>,
     /// For each choice row whose label carries an item tag, the item it names;
     /// `None` for a row without one. The query window draws that item's name
     /// in the item colour. Empty when no row has an item tag.
@@ -5310,7 +5315,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 146;
+        const VERSION: u32 = 147;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

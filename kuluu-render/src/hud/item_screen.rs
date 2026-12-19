@@ -26,17 +26,17 @@ pub use crate::hud::list_view::{page_cursor, step_cursor, LIST_ROWS as ITEM_LIST
 /// The label colour of the item Manual move picked.
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
-const DETAIL_ICON_PX: f32 = 32.0;
+pub(crate) const DETAIL_ICON_PX: f32 = 32.0;
 
 pub(crate) const LIST_WIDTH_PX: f32 = 182.0;
 /// The gap between the Recycle Bin list and the inventory list beside it.
 const COMPANION_GAP_PX: f32 = 2.0;
 
-const DETAIL_WIDTH_PX: f32 = 366.0;
-const DETAIL_FONT_PX: f32 = 13.0;
-const DETAIL_LINE_PX: f32 = 16.0;
-const DETAIL_INSET_X: f32 = 7.0;
-const DETAIL_ICON_GAP_PX: f32 = 11.0;
+pub(crate) const DETAIL_WIDTH_PX: f32 = 366.0;
+pub(crate) const DETAIL_FONT_PX: f32 = 13.0;
+pub(crate) const DETAIL_LINE_PX: f32 = 16.0;
+pub(crate) const DETAIL_INSET_X: f32 = 7.0;
+pub(crate) const DETAIL_ICON_GAP_PX: f32 = 11.0;
 const DETAIL_TEXT_LEFT_PX: f32 = 1.0 + DETAIL_INSET_X + DETAIL_ICON_PX + DETAIL_ICON_GAP_PX;
 
 pub const OPTIONS_TITLE: &str = "Options";
