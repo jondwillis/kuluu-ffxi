@@ -166,24 +166,37 @@ def merge_rows(base, ours, theirs):
     return rows, conflicts
 
 
-def resolve_merge(root=None):
-    """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts)."""
+def resolve_merge(root=None, take=None):
+    """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts).
+
+    Rows that both sides changed stop the merge unless `take` names the side whose version wins: 'ours' or 'theirs'.
+    """
     base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
-    ours = load_at('HEAD', root)
-    rows, conflicts = merge_rows(load_at(base_rev, root)['rows'], ours['rows'], load_at('MERGE_HEAD', root)['rows'])
-    if conflicts:
+    ours, theirs = load_at('HEAD', root), load_at('MERGE_HEAD', root)
+    rows, conflicts = merge_rows(load_at(base_rev, root)['rows'], ours['rows'], theirs['rows'])
+    if conflicts and take is None:
         return [], conflicts
+    if conflicts and take == 'theirs':
+        their_map = {_key(row): row for row in theirs['rows']}
+        rows = [their_map.get(_key(row)) if _key(row) in conflicts else row for row in rows]
+        rows = [row for row in rows if row is not None]
+        known = {_key(row) for row in rows}
+        rows += [their_map[key] for key in conflicts if key not in known and key in their_map]
     ours['rows'] = rows
-    return save(ours, root=root), []
+    return save(ours, root=root), conflicts
 
 
 if __name__ == '__main__':
     import sys
-    if sys.argv[1:] != ['merge']:
-        sys.exit('usage: scorecard_store.py merge  (resolve an in-progress merge of the scorecard shards by row)')
-    changed, conflicts = resolve_merge()
+    args = sys.argv[1:]
+    if args not in (['merge'], ['merge', '--take', 'ours'], ['merge', '--take', 'theirs']):
+        sys.exit('usage: scorecard_store.py merge [--take ours|theirs]  (resolve an in-progress merge of the shards by row)')
+    take = args[2] if len(args) == 3 else None
+    if subprocess.run(['git', 'rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd=ROOT, capture_output=True).returncode:
+        sys.exit(f'no merge in progress in {ROOT}')
+    changed, conflicts = resolve_merge(take=take)
     for family, scenario in conflicts:
-        print(f'conflict: [{family}] {scenario}')
-    if conflicts:
-        sys.exit('both sides changed these rows; edit them by hand, then save through scorecard_store')
+        print(f'conflict: [{family}] {scenario}' + (f' (took {take})' if take else ''))
+    if conflicts and not take:
+        sys.exit('both sides changed these rows; compare them, then rerun with --take ours or --take theirs')
     print('resolved:', ', '.join(changed) or 'no file changed', '- stage docs/parity-scorecard/ and commit')

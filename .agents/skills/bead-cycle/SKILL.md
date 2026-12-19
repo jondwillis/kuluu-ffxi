@@ -147,6 +147,7 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 6. Keep your build. When the stored reference half covers the scenario, run the Kuluu check and score the rows in the same launch.
    A worker records `Ready to close:` on the Bead; the coordinator, the session that dispatches workers, closes it after merge and push.
    On a shard conflict at merge, keep both sides' rows: `python3 scripts/scorecard_store.py merge` merges them by scenario.
+   For a row that both sides changed, compare the two versions and rerun it with `--take ours` or `--take theirs`.
    Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
    Without the check, record `Build: <path>` and `Next check: <command>`.
    A landed Bead that stays open after its check gets a note `<actor> <YYYY-MM-DD> landed check ...` with the reason.
