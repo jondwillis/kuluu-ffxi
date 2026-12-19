@@ -611,6 +611,19 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
     out
 }
 
+/// The `index`-th `/`-separated branch of a leading `[a/b]` run and the
+/// byte length of the whole bracketed block. An index past the last branch
+/// yields an empty branch, as the reference prints nothing there.
+pub(crate) fn select_alternative(bytes: &[u8], index: usize) -> Option<(&str, usize)> {
+    let close = bytes.iter().position(|&b| b == ALT_CLOSE)?;
+    let branch = bytes[1..close]
+        .split(|&b| b == ALT_SPLIT)
+        .nth(index)
+        .unwrap_or(&[]);
+    let text = std::str::from_utf8(branch).ok()?;
+    Some((text, close + 1))
+}
+
 /// Split a leading `[a/b]` run into its branches; returns the byte length of
 /// the whole bracketed block as the third element.
 pub(crate) fn split_alternative(bytes: &[u8]) -> Option<(&str, &str, usize)> {

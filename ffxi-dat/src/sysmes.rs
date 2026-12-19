@@ -17,8 +17,8 @@
 //! "What the screenshots show").
 
 use crate::dmsg::{
-    self, apply_case_mode, format_binary, format_hex, parse_inline_tag, split_alternative,
-    InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
+    self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
+    split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
     INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL, INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE,
     INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM,
     NAME_QUOTE_CLOSE_TRAIL, NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL, PRINTABLE,
@@ -54,6 +54,8 @@ const CC_LOG_MODE: u8 = 0x1f;
 /// the system-message table it is plainly a generic string slot (player names,
 /// and the lot value in entry 17).
 const CC_TEXT_PARAM: u8 = 0x1c;
+/// `0x0C <p>`: choose the `E[p]`-th branch of the `[a/b]` run that follows.
+const CC_ALT_INDEX: u8 = 0x0c;
 /// `0x12 <n>`: numeric parameter `n`, a second family alongside [`CC_NUM`].
 const CC_NUM2: u8 = 0x12;
 /// `0x14 <n>`: parameter `n` as hours, minutes, and seconds.
@@ -654,6 +656,9 @@ enum Alt {
     /// subject agreement and `[his/her]`. Composition names every entity in the
     /// third person singular, which is the first branch of both.
     Entity,
+    /// The `E[p]`-th branch of `[a/b]`; zero or a negative value picks the
+    /// first branch.
+    Index(usize),
 }
 
 /// What [`compose`] produced, beyond the line itself.
@@ -928,6 +933,14 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
             continue;
         }
 
+        if b == CC_ALT_INDEX {
+            let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
+            let n = params.e_numbers.get(slot).copied().unwrap_or(0);
+            c.alt = Alt::Index(usize::try_from(n).unwrap_or(0));
+            i += 2;
+            continue;
+        }
+
         if matches!(b, CC_NUM | CC_NUM2) {
             let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
             let numbers = if b == CC_NUM {
@@ -963,7 +976,14 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         }
 
         if b == ALT_OPEN && c.alt != Alt::None {
-            if let Some((first, second, after)) = split_alternative(&entry[i..]) {
+            if let Alt::Index(index) = c.alt {
+                if let Some((branch, after)) = select_alternative(&entry[i..], index) {
+                    c.push_text(branch);
+                    c.alt = Alt::None;
+                    i += after;
+                    continue;
+                }
+            } else if let Some((first, second, after)) = split_alternative(&entry[i..]) {
                 let keep_first = match c.alt {
                     Alt::Article => next_name_article(entry, i, params),
                     Alt::Plural(array, slot) => {
@@ -973,7 +993,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         };
                         numbers.get(slot).copied().unwrap_or(0) == 1
                     }
-                    Alt::Entity | Alt::None => true,
+                    Alt::Entity | Alt::None | Alt::Index(_) => true,
                 };
                 let branch = if keep_first { first } else { second }.to_string();
                 c.push_text(&branch);
@@ -1618,6 +1638,27 @@ mod tests {
             compose(&[CC_AUTO, AUTO_HEX_B, 0], &only_e).line.to_plain(),
             "$0"
         );
+    }
+
+    /// First-level code `0x0C` picks the `E[p]`-th branch of `[a/b]`.
+    #[test]
+    fn alternative_index_code_reads_the_event_array() {
+        let entry = b"in \x0a\x00 \x0c\x01[minute/hour]\x7f\x92\x00[/s].";
+        let p = SysMesParams {
+            e_numbers: [5, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "in 5 minutes.");
+        let p = SysMesParams {
+            e_numbers: [1, 1, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "in 1 hour.");
+        let p = SysMesParams {
+            e_numbers: [1, 2, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        };
+        assert_eq!(compose(entry, &p).line.to_plain(), "in 1 .");
     }
 
     /// Basic message 740 reads `B[0]` and `B[1]` as hex around the target
