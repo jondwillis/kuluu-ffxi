@@ -1,0 +1,67 @@
+{
+ "actor": "implement-08ef-w19",
+ "recorded": "2026-12-19",
+ "beads": [
+  "kuluu-next-fk50.129",
+  "kuluu-next-fk50.120"
+ ],
+ "label": "synthetic provider local slot 1; ref baseline game 30261102_0; Kuluu main 2fc571848 debug build, baseline menu profile; frames build/implement-08ef-w19 (git-ignored)",
+ "lacus": {
+  "zone": 105,
+  "mob": 17207722,
+  "setup": "level 1, 7 yalms ahead, 3 to the side, 10 fps",
+  "blue_pixels_B>R+25_mean_RGB_and_b_over_r": {
+   "idle": {
+    "ref": [
+     112,
+     128,
+     162,
+     1.45
+    ],
+    "kuluu": [
+     112,
+     136,
+     166,
+     1.48
+    ]
+   },
+   "chase": {
+    "ref": [
+     115,
+     139,
+     173,
+     1.5
+    ],
+    "kuluu": [
+     96,
+     102,
+     133,
+     1.37
+    ]
+   },
+   "damage": {
+    "ref": [
+     120,
+     144,
+     176,
+     1.47
+    ],
+    "kuluu": [
+     113,
+     137,
+     168,
+     1.49
+    ]
+   }
+  },
+  "result": "matched",
+  "note": "Kuluu camera frames the mob larger than the reference (not scored)."
+ },
+ "hpemde": {
+  "zone": 289,
+  "mob": 17961120,
+  "runs": 3,
+  "result": "matched",
+  "observation": "Reference and Kuluu both fall in about 1 s and lie flat, holding the pose to the end of the 26 s capture. Kuluu does not stand back up. No code change was needed; a later change fixed it. Second flying family not run."
+ }
+}
