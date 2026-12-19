@@ -32,9 +32,7 @@ impl Plugin for BattleLogReleasePlugin {
             Update,
             release_battle_log
                 .after(tick_active_schedulers)
-                .before(crate::hud::chat_panel::update_chat_panel)
-                .before(crate::hud::speaker_panel::update_speaker_panel)
-                .before(crate::hud::chat_panel::chat_auto_switch_and_unread_system),
+                .in_set(crate::schedule_sets::ChatFeedSet::Source),
         );
     }
 }

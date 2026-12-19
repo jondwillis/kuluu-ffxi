@@ -689,7 +689,7 @@ pub fn update_target_panel_system(
     state: Res<SceneState>,
     lock_on: Res<LockOn>,
     name_colors: Res<crate::nameplate_color::NameColorTable>,
-    layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
+    layout: Option<Res<crate::mog_view_state::MogLayoutView>>,
     cutscene: Option<Res<crate::cutscene_mode::CutsceneMode>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<

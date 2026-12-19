@@ -132,14 +132,16 @@ impl Plugin for ChatPanelPlugin {
                     chat_tab_click_system,
                     chat_auto_switch_click_system,
                     chat_auto_switch_and_unread_system
+                        .in_set(crate::schedule_sets::ChatFeedSet::Sink)
                         .after(chat_tab_click_system)
                         .before(update_chat_tab_visuals_system),
                     update_chat_tab_visuals_system,
                     apply_chat_layout.before(update_chat_panel),
-                    update_chat_panel,
+                    update_chat_panel.in_set(crate::schedule_sets::ChatFeedSet::Sink),
                     (
                         super::speaker_panel::follow_speaker_holds,
-                        super::speaker_panel::update_speaker_panel,
+                        super::speaker_panel::update_speaker_panel
+                            .in_set(crate::schedule_sets::ChatFeedSet::Sink),
                         super::speaker_panel::present_speaker_panel,
                     )
                         .chain()

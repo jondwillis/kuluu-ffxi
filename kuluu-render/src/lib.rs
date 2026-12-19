@@ -138,6 +138,7 @@ pub mod mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_layout;
 pub mod mog_layout_view;
+pub mod mog_view_state;
 pub mod moon_material;
 pub mod motion_facing;
 pub mod mount_departure;
@@ -892,10 +893,13 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.configure_sets(
             Update,
             (
-                ActorPresentationSet::Camera,
-                ActorPresentationSet::Attachments,
-            )
-                .chain(),
+                (
+                    ActorPresentationSet::Camera,
+                    ActorPresentationSet::Attachments,
+                )
+                    .chain(),
+                schedule_sets::ChatFeedSet::Source.before(schedule_sets::ChatFeedSet::Sink),
+            ),
         );
 
         app.init_resource::<combat_stance::EntityPrediction>();

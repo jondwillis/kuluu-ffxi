@@ -9,6 +9,8 @@
 use bevy::prelude::*;
 
 use crate::components::IsSelf;
+pub use crate::mog_view_state::MogLayoutView;
+pub use crate::schedule_sets::MogLayoutCameraSet;
 use crate::snapshot::SceneState;
 use crate::view_camera::OperatorCamera;
 
@@ -36,21 +38,6 @@ const ROOM_CENTRE: Vec3 = Vec3::ZERO;
 /// The world direction at the top of the frame. The reference compass showed
 /// north there.
 const FRAME_UP: Vec3 = Vec3::NEG_Z;
-
-/// Whether the Layout view is open this frame, and the floor point it looks
-/// down at.
-#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
-pub struct MogLayoutView {
-    pub active: bool,
-    /// Offset from the room centre. The placement cursor's owner moves it so
-    /// the cursor stays at the frame centre, as the reference camera did.
-    pub centre: Vec3,
-}
-
-/// The system that writes the Layout view's camera pose. Hosts order it after
-/// every other writer of the operator camera's transform.
-#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct MogLayoutCameraSet;
 
 /// Shows the room from above while a Layout level is open.
 pub struct MogLayoutViewPlugin;
