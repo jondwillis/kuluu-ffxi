@@ -8730,8 +8730,8 @@ pub(crate) mod tests {
             eprintln!("skipping: no FFXI install");
             return;
         };
-        if root.profile().name() != "retail-2026-09" {
-            eprintln!("skipping: entry numbers observed on retail-2026-09 only");
+        if !matches!(root.profile().name(), "retail-2026-09" | "retail-2026-11") {
+            eprintln!("skipping: entry numbers observed on retail-2026-09 and retail-2026-11 only");
             return;
         }
         let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
