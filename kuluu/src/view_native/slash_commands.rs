@@ -171,6 +171,8 @@ pub struct SlashFacts<'a> {
     pub focus_target: Option<u32>,
     /// The non-player the F8 rule picks now, which `/targetnpc` selects.
     pub nearest_non_player: Option<u32>,
+    /// The other player the same rule picks now, which `/targetpc` selects.
+    pub nearest_player: Option<u32>,
     /// The session play time in seconds. `None` until the server reports it.
     pub play_time_s: Option<u64>,
     /// The chat editor's default channel as its command prefix, such as
@@ -7272,38 +7274,83 @@ pub(crate) mod tests {
         }
     }
 
-    /// Observed with no other player in view: `/targetpc` and `/targetopp` print
-    /// nothing and keep the selection. An argument or a candidate has no
-    /// observed order, so it stays a logged no-op that never selects.
+    fn parse_with_facts(line: &str, entities: &[WireEntity], facts: SlashFacts) -> SlashOutcome {
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            entities,
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    /// Observed with two players in view (kuluu-next-1yjl.10.1): `/targetpc`
+    /// selects the nearest player ahead and ignores its argument, and prints
+    /// nothing. With no player ahead it keeps the selection.
     #[test]
-    fn targetpc_and_targetopp_are_silent_without_candidates_and_never_select() {
-        for line in ["/targetpc", "/targetopp"] {
-            let out = parse_slash_t(line, &empty_entities(), origin(), Some(9), None);
-            assert!(is_silent(&out), "{line}: {out:?}");
-            let one = vec![ent(5, "Other", EntityKind::Pc, 1.0, 1.0)];
-            let out = parse_slash_t(line, &one, origin(), Some(9), None);
+    fn targetpc_selects_the_nearest_player_ahead_and_ignores_its_argument() {
+        let entities = vec![
+            ent(5, "Near", EntityKind::Pc, 4.0, 0.0),
+            ent(6, "Far", EntityKind::Pc, 18.0, 0.0),
+        ];
+        for line in ["/targetpc", "/targetpc Far", "/targetpc zzz"] {
+            let facts = SlashFacts {
+                nearest_player: Some(5),
+                ..Default::default()
+            };
+            let out = parse_with_facts(line, &entities, facts);
             assert!(
-                matches!(
-                    out,
-                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
-                ),
-                "{line} with a candidate: {out:?}"
+                matches!(out, SlashOutcome::SetTarget(Some(5))),
+                "{line}: {out:?}"
             );
-            let out = parse_slash_t(
-                &format!("{line} zzz"),
-                &empty_entities(),
-                origin(),
-                None,
-                None,
-            );
-            assert!(
-                matches!(
-                    out,
-                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
-                ),
-                "{line} zzz: {out:?}"
-            );
+            let none = parse_with_facts(line, &entities, SlashFacts::default());
+            assert!(is_silent(&none), "{line}: {none:?}");
         }
+    }
+
+    /// With two players in view and no opposition, `/targetopp` printed
+    /// nothing and kept the selection.
+    #[test]
+    fn targetopp_prints_nothing_and_keeps_the_selection() {
+        let entities = vec![
+            ent(5, "Near", EntityKind::Pc, 4.0, 0.0),
+            ent(6, "Far", EntityKind::Pc, 18.0, 0.0),
+        ];
+        let facts = SlashFacts {
+            nearest_player: Some(5),
+            ..Default::default()
+        };
+        for line in ["/targetopp", "/targetopp Far"] {
+            let out = parse_with_facts(line, &entities, facts);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+    }
+
+    /// `/target <name>` names a player only: an NPC or mob name selects
+    /// nothing (kuluu-next-1yjl.49).
+    #[test]
+    fn target_name_selects_only_players() {
+        let entities = vec![
+            ent(1, "Aaveleon", EntityKind::Npc, 1.0, 1.0),
+            ent(2, "Forest Hare", EntityKind::Mob, 2.0, 1.0),
+            ent(3, "Aaveleona", EntityKind::Pc, 9.0, 1.0),
+        ];
+        for line in ["/target Forest Hare", "/ta Signpost"] {
+            let out = parse_slash_t(line, &entities, origin(), Some(9), None);
+            assert!(is_silent(&out), "{line}: {out:?}");
+        }
+        let out = parse_slash_t("/target Aaveleon", &entities, origin(), Some(9), None);
+        assert!(matches!(out, SlashOutcome::SetTarget(Some(3))), "{out:?}");
+        let out = parse_slash_t("/ta aaveleona", &entities, origin(), Some(9), None);
+        assert!(matches!(out, SlashOutcome::SetTarget(Some(3))), "{out:?}");
     }
 
     /// `/automove` parses to the latch request; an argument is unobserved.
@@ -7325,9 +7372,9 @@ pub(crate) mod tests {
     /// to do. A word that is no command prints nothing, as in the reference.
     #[test]
     fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
-        match parse_slash_t("/targetpc zzz", &empty_entities(), origin(), None, None) {
+        match parse_slash_t("/automove zzz", &empty_entities(), origin(), None, None) {
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { feature }) => {
-                assert_eq!(feature, "/targetpc");
+                assert_eq!(feature, "/automove");
                 let feedback = || CommandFeedback::Unimplemented {
                     feature: feature.clone(),
                 };
