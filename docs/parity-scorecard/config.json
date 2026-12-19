@@ -2027,21 +2027,19 @@
   {
    "family": "config",
    "scenario": "Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: modes 122 and 121 go to Window 2 with the flipped rows and back to Window 1 after the flip back; modes 123, 157, 200 and 206 stay in Window 1 either way. Kuluu has the same Config > Log System pages but one log frame: the flipped rows change nothing and the 121 line still draws there.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu branch implement-2660-w48 follow-up commit (MsgBasic 22 -> mode 122), target/debug/kuluu, minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, character Shadecheck 7, 2026-12-19; reference half docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows state B",
+   "reason": "Kuluu Window 2 shows modes 122 and 121 and the tell echo; Window 1 keeps echo, modes 157 and 123, mode 200 and the server notice, as the reference state B.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Log System rows: Battle Messages gates mode 122, Basic system messages gates mode 121, Calls for help gates neither",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows states E and F; reference patched build xi-ref-chatwin commit 813fd32 on pin 4cb22de, exe sha256 e098cdd3512ca14289aa1d33335bff6fb444738467c0955706414c3256cec65d verified, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (not rebuilt), Minimum 15 FPS; chars Surveyref 9 / Surveynat 10, Bastok Mines, xi-trial (survey-5ef9-w55 2026-12-03)",
-   "reason_class": "needs-fix",
-   "reason": "Reference with Window 1 Battle ON only and Window 2 Calls and Basic ON: 122 to Window 1, 121 to Window 2; with Calls ON alone in Window 2 both stay in Window 1. Kuluu has no row-to-mode mapping because it has no second window.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu branch implement-2660-w48 follow-up commit (MsgBasic 22 -> mode 122), target/debug/kuluu, minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, character Shadecheck 7, 2026-12-19; reference half docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows states E and F",
+   "reason": "State F routes 122 to Window 1 and 121 to Window 2; state E keeps both in Window 1. Battle Messages gates 122, Basic system messages gates 121, Calls for help gates neither, as the reference.",
    "identity": "november"
   },
   {
@@ -2139,11 +2137,10 @@
   {
    "family": "config",
    "scenario": "Config > Log Window 1/2 For Self rows: with 'Effects you resist' OFF in Window 1 and ON in Window 2, the 'No effect on' resist line (mode 59) moves to Window 2 and readies, uses and status lines stay in Window 1; Log > Default returns it to Window 1",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.47",
-   "evidence": "docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist; reference xi-ref-chatwin 813fd32 exe e098cdd3 verified, game 30261102_0 (synthetic provider, not LSB-produced behaviour)",
-   "reason_class": "needs-fix",
-   "reason": "Reference routes the For Self resist row by line mode across two windows. Kuluu draws every Spore line in one log frame and has no mode-to-window routing.",
+   "evidence": "docs/log-window-system-resist-live-check-implement-2660-w48-20261219.json; Kuluu 8617a7cc8 target/debug/kuluu (routing code unchanged in the follow-up), minimal-ui 30 FPS, Vertical, enhanced menu profile, xi-trial West Ronfaure, characters Shadecheck 7 / Shadenative 8, 2026-12-19; reference half docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist",
+   "reason": "With 'Effects you resist' OFF in Window 1 and ON in Window 2, the Spore 'uses Spore. / No effect on Shadecheck.' mode 59 lines draw in Window 2 while readies, hits, misses and status lines stay in Window 1; Log > Default returns mode 59 to Window 1.",
    "identity": "november"
   },
   {
