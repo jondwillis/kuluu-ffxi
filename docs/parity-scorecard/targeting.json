@@ -313,22 +313,20 @@
   {
    "family": "targeting",
    "scenario": "/target <name>: PC names select; NPC and mob names select nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.49",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name; docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md",
    "identity": "november",
-   "reason": "Reference ignores Aaveleon, Signpost and Forest Hare names and selects PCs. Kuluu selects the NPC Aaveleon by name.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: /target Surveysevn selects the PC; /target Pavvke, Auction Counter and Echo select nothing and print nothing. Matches the recorded reference."
   },
   {
    "family": "targeting",
    "scenario": "/targetpc <name> selects the named PC",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.10.1",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-b-target-name; docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md",
    "identity": "november",
-   "reason": "Reference /targetpc Surveynat selects Surveynat. Kuluu selects nothing.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: /targetpc selects the nearest other player in front and ignores the argument (named PC selected when ahead, kept when none ahead). Matches the reference rule in docs/targetpc-targetopp-observation-implement-68fb-w7-20261218.md."
   },
   {
    "family": "targeting",
@@ -550,7 +548,7 @@
    "bead": "kuluu-next-f6s0.68.2",
    "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block target_cursor; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
    "identity": "november",
-   "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client.",
+   "reason": "Compact 2 on both, Target Cursor Left bound to U, a second player and an NPC nearby. Reference: the sub-target stays on the other player through U, Left and Right. Kuluu: U does nothing, Left clears the target box, Right moves to A.M.A.N. Liaison (an NPC). So Kuluu's sub-target candidates include NPCs and an empty slot, where the reference kept one player. A bound Target Cursor key had no effect on either client. Kuluu 6d378bec9 (merge c795b474d) check implement-08ef 2026-12-18, local slot 1 on JonathaMini8044.lan, Surveysixn with Surveysevn and Surveysixr, baseline Compact 2: Left and Right now leave the cursor on the caster (no NPC, no empty slot). Not yet scored: the bound U key and the start when a main target is set (Kuluu opens on the caster; the reference start then is unobserved).",
    "reason_class": "needs-fix",
    "decision": "Baseline follows the reference: Cure is a player-only spell, so NPC and empty candidates are a Kuluu defect. Reference cycling order with two valid players still needs a fresh trial, recorded on the Bead."
   },
@@ -633,7 +631,7 @@
    "bead": "kuluu-next-f6s0.68.2",
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
    "identity": "november",
-   "reason": "Reference: M moved the cursor from the caster to a Forest Hare, a second M and B moved it again to the caster and the other player, T and G and the arrows left it. Kuluu: none of the four bound keys moved the cursor (Forest Hare stayed). Binds were saved on both (rows read [T] [G] [B] [M] after the bind).",
+   "reason": "Reference: M moved the cursor from the caster to a Forest Hare, a second M and B moved it again to the caster and the other player, T and G and the arrows left it. Kuluu: none of the four bound keys moved the cursor (Forest Hare stayed). Binds were saved on both (rows read [T] [G] [B] [M] after the bind). Kuluu 6d378bec9 check implement-08ef 2026-12-18 (local slot 1, Bastok Mines, binds seeded with run-client --keybinds, caster and two players, NPC Pavvke 14 yalms): cursor caster, M Surveysevn, M Surveysixr, M caster, B Surveysixr, T Surveysevn, G Surveysixr. Bound keys now move the cursor over players only. Still differs: G moves in Kuluu; the reference G changed nothing (rule for G not isolated).",
    "reason_class": "needs-fix"
   },
   {
