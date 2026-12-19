@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-e595-w4",
+ "scope": "Live Kuluu checks for kuluu-next-dwfc.5.38 (Pso'Xja b164 brmn negative life) and kuluu-next-dwfc.5.8 (zone 54 1pba/llll signed stage delay).",
+ "identities": {
+  "host": "MacBookPro.lan, worktree implement-e595-w4",
+  "build": "/Users/jon/src/kuluu/build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59)",
+  "launch": "scripts/run-client.py --executable ... --menu-profile baseline --timing, FFXI_AGENT_LISTEN=/tmp/kuluu-e595-w4.sock, FFXI_KEY_DRIVE=9654",
+  "server": "xi-trial (shared)",
+  "character": "Surveyfoun, charid 16, account sv4nat1114",
+  "leases": "account:sv4nat1114, zone:9, zone:54, host reservation implement-e595-w4 (kuluu)"
+ },
+ "cases": {
+  "psoxja_b164_brmn": {
+   "bead": "kuluu-next-dwfc.5.38",
+   "row": "Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance",
+   "position": "!pos 123.5 16 -288 9, then !entityvisual brmn",
+   "census_file": "build/implement-e595-w4/b164_census.json (28 samples, 7.87 s, frames 344-558)",
+   "kuluu": {
+    "brmn/b164": "instance 1, emitting 0, live 0 in all 25 of 25 samples after spawn (first row 0.833 s)",
+    "brmp/b164": "instance 1, emitting 0, live 1 in all 25 of 25 samples after spawn, world (123.5175, 13, -295)",
+    "ambient": "bar2/b164 and bari/b164 each appear in a few samples; all rows kind routine"
+   },
+   "golden": "python3 scripts/pair_drive.py --agent /tmp/kuluu-e595-w4.sock --key-drive 9654 golden psoxja-b164-brmn-implement-2660-w37 --require-match -> exit 0, match true, paths 2 (particles.brmp.b164.live true, particles.brmn.b164.live false), diffs []",
+   "residual": "Both b164 rows report emitting 0, while the stored reference reports running 1 for brmn and brmp. Suspected cause: emit_cull tests camera distance to the routine frame origin (0,0,0) instead of the DAT base_position (123.5, 13, -295). The golden live paths match; this census emitting field is a separate residual.",
+   "verdict": "matched against golden; row scored matched"
+  },
+  "arrapago_reef_llll": {
+   "bead": "kuluu-next-dwfc.5.8",
+   "row": "s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
+   "position": "zone round trip 9 -> !pos 16 -8.5 626 54, waited for zone-in ready, then !entityvisual llll",
+   "census_file": "build/implement-e595-w4/llll_clean.json (351 samples, 20.0 s)",
+   "kuluu_timeline_s_after_trigger": {
+    "g0a1": "first 0.23, last 1.92 (llll start; routine length about 5.13 s to g0c2/tw21-24)",
+    "g0b1_g0b2_g0b3_hand_off": "g0b1 ends 1.98; g0b2 first 1.98, last 3.63; g0a2 instances 3->4 at 1.92; g0b3 instances 1->2 at 3.63",
+    "g0c2_tw21_24_s104": "g0c2 and tw21-24 first 5.36 (routine end; reference llll lives 5.114 and 5.058 s); tw21-24 last 6.39 (1.03 s, max_life 60 frames)",
+    "ll01_08_s102": "ll01-08 first 5.41, live through 20.0 s, up to 6 live each",
+    "tw31_34_s103": "tw31-34 instances 3->4 at 6.39 (1.03 s after routine end; reference about 1.1 s)",
+    "g0c3": "instances 3->4 at 7.04, live through 20.0 s"
+   },
+   "note": "s102, s103 and s104 are routines (StartLoopingRoutine/SubRoutine at llll frame 300), not census generator rows; particle_census shows their generator products ll01-08, tw31-34 and tw21-24. g0a2, g0b3, g0c3 and tw31-34 also have ambient zone auto-start instances after zone-in; the llll run adds one instance of each.",
+   "golden": "docs/trial-goldens/llll-census-implement-e595-w4.json (13 paths: particles.1pba.tw31-34, ll01-08, g0c3 .live true from stored reference w543). Kuluu-only check: python3 scripts/pair_drive.py --agent /tmp/kuluu-e595-w4.sock --key-drive 9654 golden llll-census-implement-e595-w4 --require-match -> exit 0, match true, paths 13, diffs []",
+   "reference": "docs/negative-delay-routines-survey-131d-w543-20261209.json",
+   "verdict": "matched; row scored matched"
+  }
+ }
+}

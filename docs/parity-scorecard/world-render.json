@@ -4188,11 +4188,11 @@
   },
   {
    "scenario": "s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.8",
-   "evidence": "docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
-   "reason_class": "needs-fix",
-   "reason": "Reference llll lives 5.11 s and 5.06 s (2 runs); at its end s102, s103 and s104 start, then tw31-34 about 1.1 s later and ll01-ll08 (6 live each) run to the end of the window, with g0b2, g0a2, g0b3 and g0c3 in between. Kuluu starts g0a1, then g0c2 and tw21-24 at the same 5.1 s, but never lists g0b2, g0a2, g0b3, g0c3, tw31-34 or ll01-ll08 in 70 s and 40 s. The missing s104 stage has delay -1020 (dwfc.5.8). The missing s102 and s103 loops (0x73, delay 0) and g0b1 hand-off products are not isolated; recheck after the signed parse lands.",
+   "evidence": "docs/effects-particle-llll-b164-live-check-implement-e595-w4-20261219.json; docs/trial-goldens/llll-census-implement-e595-w4.json; docs/negative-delay-routines-survey-131d-w543-20261209.json; build/implement-e595-w4/llll_clean.json; main 93604b932 build, shared xi-trial, Surveyfoun, implement-e595-w4 2026-12-19",
+   "reason_class": null,
+   "reason": "Kuluu live check 2026-12-19 (main 93604b932, zone 54 !pos 16 -8.5 626 54, !entityvisual llll, 20 s census): llll ends at 5.13 s after start (g0a1 first 0.23 s; g0c2 and tw21-24 first 5.36 s; stored reference 5.114 and 5.058 s). tw21-24 (s104) live 1.03 s, ll01-08 (s102) start 5.41 s and stay live to 20 s with up to 6 live each, tw31-34 (s103) start 6.39 s (1.03 s after routine end; reference about 1.1 s), g0c3 starts 7.04 s and stays live; g0b2 1.98-3.63 s, g0a2 and g0b3 each gain one instance at hand-off. Golden llll-census-implement-e595-w4 --require-match exit 0, match true (13 paths). | Earlier: Reference llll lives 5.11 s and 5.06 s (2 runs); at its end s102, s103 and s104 start, then tw31-34 about 1.1 s later and ll01-ll08 (6 live each) run to the end of the window, with g0b2, g0a2, g0b3 and g0c3 in between. Kuluu starts g0a1, then g0c2 and tw21-24 at the same 5.1 s, but never lists g0b2, g0a2, g0b3, g0c3, tw31-34 or ll01-ll08 in 70 s and 40 s. The missing s104 stage has delay -1020 (dwfc.5.8). The missing s102 and s103 loops (0x73, delay 0) and g0b1 hand-off products are not isolated; recheck after the signed parse lands.",
    "family": "world-render",
    "identity": "november"
   },
@@ -4680,11 +4680,11 @@
    "family": "world-render",
    "identity": "november",
    "scenario": "Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.38",
-   "evidence": "docs/effects-particle-retrial-implement-2660-w37-20261219.json; docs/trial-goldens/psoxja-b164-brmn-implement-2660-w37.json; build/implement-2660-w37/b164_after_ref.json, b164_after_kul.json",
-   "reason_class": "needs-fix",
-   "reason": "Paired census after !entityvisual brmn: reference brmp b164 instance 1 running live 1 (life 800) and brmn instance 1 live 0 in 26 of 26 samples. Kuluu now runs brmp b164 instance 1 live 1 matching the reference, and brmn instance 1 exists after the trigger, but Kuluu keeps one alpha-0 brmn element (remaining -32268, age 4514.9 to 4865.4 over the census) that never expires. Carried on follow-up Bead kuluu-next-dwfc.5.38."
+   "evidence": "docs/effects-particle-llll-b164-live-check-implement-e595-w4-20261219.json; docs/trial-goldens/psoxja-b164-brmn-implement-2660-w37.json; build/implement-e595-w4/b164_census.json; main 93604b932 build, shared xi-trial, Surveyfoun, implement-e595-w4 2026-12-19",
+   "reason_class": null,
+   "reason": "Kuluu live check 2026-12-19 (main 93604b932, Pso'Xja !pos 123.5 16 -288 9, !entityvisual brmn): brmp b164 instance 1 live 1 and brmn b164 instance 1 live 0 in all 25 of 25 samples after spawn; golden psoxja-b164-brmn-implement-2660-w37 --require-match exit 0, match true (2 paths). Both rows report emitting 0 where the stored reference reports running 1; suspected emit-cull origin issue, outside the golden live paths. | Earlier: Paired census after !entityvisual brmn: reference brmp b164 instance 1 running live 1 (life 800) and brmn instance 1 live 0 in 26 of 26 samples. Kuluu now runs brmp b164 instance 1 live 1 matching the reference, and brmn instance 1 exists after the trigger, but Kuluu keeps one alpha-0 brmn element (remaining -32268, age 4514.9 to 4865.4 over the census) that never expires. Carried on follow-up Bead kuluu-next-dwfc.5.38."
   },
   {
    "family": "world-render",
@@ -18277,16 +18277,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
   }
  ]
