@@ -75,31 +75,15 @@ pub const REFINE_HELP_INDICES: [u16; 15] = [
     429, 430, 431, 432, 433, 434, 1055, 435, 968, 890, 436, 437, 913, 603, 438,
 ];
 
-/// The job names as the reference frames show them, used without an install.
-pub const JOB_NAMES: [&str; 22] = [
-    "Warrior",
-    "Monk",
-    "White Mage",
-    "Black Mage",
-    "Red Mage",
-    "Thief",
-    "Paladin",
-    "Dark Knight",
-    "Beastmaster",
-    "Bard",
-    "Ranger",
-    "Samurai",
-    "Ninja",
-    "Dragoon",
-    "Summoner",
-    "Blue Mage",
-    "Corsair",
-    "Puppetmaster",
-    "Dancer",
-    "Scholar",
-    "Geomancer",
-    "Rune Fencer",
-];
+/// The number of job rows: Warrior through Rune Fencer.
+pub const JOB_COUNT: usize = 22;
+
+/// The fallback job name for a zero-based row, from the shared job-name
+/// table, used when the install's table is unavailable.
+fn fallback_job_name(cursor: usize) -> &'static str {
+    ffxi_vocab::job_names::lookup(cursor as u16 + 1).unwrap_or("")
+}
+
 /// The nation names as the reference frames show them, used without an install.
 pub const COUNTRY_NAMES: [&str; 3] = ["San d'Oria", "Bastok", "Windurst"];
 /// The race names as the reference frames show them.
@@ -486,7 +470,7 @@ pub enum CriteriaOutcome {
 /// The number of rows a list criterion draws.
 pub fn list_len(kind: CriteriaKind) -> usize {
     match kind {
-        CriteriaKind::Job => JOB_NAMES.len(),
+        CriteriaKind::Job => JOB_COUNT,
         CriteriaKind::Country => COUNTRY_NAMES.len(),
         CriteriaKind::Race => RACE_NAMES.len(),
         CriteriaKind::Rank => 10,
@@ -543,8 +527,7 @@ impl SearchCriteriaText {
         self.jobs
             .get(cursor as u16 + 1)
             .filter(|name| !name.is_empty())
-            .or_else(|| JOB_NAMES.get(cursor).copied())
-            .unwrap_or("")
+            .unwrap_or_else(|| fallback_job_name(cursor))
     }
 
     pub fn country_name(&self, cursor: usize) -> &str {
@@ -664,10 +647,10 @@ pub fn active_help(mode: &InputMode, text: Option<&SearchCriteriaText>) -> Strin
 /// The rows of a list criterion, in the reference's order.
 pub fn list_rows(kind: CriteriaKind, text: Option<&SearchCriteriaText>) -> Vec<String> {
     match kind {
-        CriteriaKind::Job => (0..JOB_NAMES.len())
+        CriteriaKind::Job => (0..JOB_COUNT)
             .map(|i| match text {
                 Some(t) => t.job_name(i).to_string(),
-                None => JOB_NAMES[i].to_string(),
+                None => fallback_job_name(i).to_string(),
             })
             .collect(),
         CriteriaKind::Country => (0..COUNTRY_NAMES.len())

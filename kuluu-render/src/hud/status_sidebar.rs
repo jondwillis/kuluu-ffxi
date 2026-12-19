@@ -27,6 +27,35 @@ const JOB_TEXT_SIZE: style::Length = style::Length::points(10.0);
 /// where the line matches the blue of the locked panel's "Level" line.
 const MASTER_HIGHLIGHT: Color = theme::PANEL_HIGHLIGHT;
 
+/// The reference emphasis of a sidebar job line. The reference draws the main
+/// job line and the Level readout in highlight blue and the support job line
+/// in body white (reference observation; see
+/// docs/status-lv-line-colour-impl-lv-w36-20261205.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JobLineEmphasis {
+    /// Highlight blue: the main job line.
+    Highlight,
+    /// Body white: the support job line.
+    Normal,
+}
+
+impl JobLineEmphasis {
+    /// The shared menu colour token for this emphasis.
+    pub fn colour(self) -> Color {
+        match self {
+            Self::Highlight => theme::PANEL_HIGHLIGHT,
+            Self::Normal => theme::TEXT,
+        }
+    }
+}
+
+/// The observed job line emphasis: the main job line is highlight blue at
+/// every level and job, and the support job line stays body white. The rule
+/// does not depend on level cap.
+pub fn job_line_emphasis() -> (JobLineEmphasis, JobLineEmphasis) {
+    (JobLineEmphasis::Highlight, JobLineEmphasis::Normal)
+}
+
 /// Shows the sidebar while the Status list is the current menu level.
 pub struct StatusSidebarPlugin {
     spawn_schedule: InternedScheduleLabel,
@@ -55,6 +84,10 @@ pub struct StatusSidebarModel {
     pub job: String,
     /// The support job line, empty when no support job is set.
     pub sub_job: String,
+    /// Emphasis of the main job line.
+    pub job_emphasis: JobLineEmphasis,
+    /// Emphasis of the support job line.
+    pub sub_job_emphasis: JobLineEmphasis,
     /// Label and value of each line under the job line.
     pub lines: [(&'static str, String); VALUE_LINES],
     pub level: String,
@@ -142,6 +175,7 @@ pub fn status_sidebar_model(
     let master_highlight = stats.is_some_and(|stats| {
         stats.mastery_flags & kuluu_snapshot::CharStats::MASTERY_HIGHLIGHT != 0
     });
+    let (job_emphasis, sub_job_emphasis) = job_line_emphasis();
     StatusSidebarModel {
         master,
         master_fill,
@@ -149,6 +183,8 @@ pub fn status_sidebar_model(
         name: summary.name,
         job: summary.job,
         sub_job: summary.sub_job,
+        job_emphasis,
+        sub_job_emphasis,
         lines,
         level: jobs.map_or_else(
             || "Level —".to_string(),
@@ -249,6 +285,7 @@ fn text_colour(role: StatusSidebarText) -> Color {
         | StatusSidebarText::Exp
         | StatusSidebarText::NextLabel
         | StatusSidebarText::Next => theme::NEUTRAL_GREY,
+        StatusSidebarText::Job | StatusSidebarText::Level => JobLineEmphasis::Highlight.colour(),
         _ => theme::TEXT,
     }
 }
@@ -295,15 +332,15 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 text(panel, StatusSidebarText::Name, "");
                 // The reference draws the main job line in the highlight blue
                 // at every level and job; the support job line stays white.
-                for (role, color) in [
-                    (StatusSidebarText::Job, theme::PANEL_HIGHLIGHT),
-                    (StatusSidebarText::SubJob, theme::TEXT),
+                for (role, emphasis) in [
+                    (StatusSidebarText::Job, JobLineEmphasis::Highlight),
+                    (StatusSidebarText::SubJob, JobLineEmphasis::Normal),
                 ] {
                     panel.spawn((
                         role,
                         Text::new(""),
                         style::text_font(JOB_TEXT_SIZE),
-                        TextColor(color),
+                        TextColor(emphasis.colour()),
                         style::text_outline(),
                         super::typography::MenuLabelFace,
                     ));
@@ -338,7 +375,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                             StatusSidebarText::Level,
                             Text::new(""),
                             style::text_font(TEXT_SIZE),
-                            TextColor(theme::PANEL_HIGHLIGHT),
+                            TextColor(JobLineEmphasis::Highlight.colour()),
                             style::text_outline(),
                         ));
                         text(block, StatusSidebarText::ExpLabel, "EXP");
@@ -489,18 +526,27 @@ fn update_status_sidebar(
         }
     }
     for (role, mut text, mut color) in &mut texts {
-        // While highlighted, the reference turns the M.Level line blue and
-        // dims the Exemplar Points and Next M.Level lines.
-        if let StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) = *role
-        {
-            let want = match (model.master_highlight, index) {
-                (true, 0) => MASTER_HIGHLIGHT,
-                (true, _) => theme::MUTED,
-                (false, _) => theme::TEXT,
-            };
-            if color.0 != want {
-                color.0 = want;
+        let want_color = match *role {
+            StatusSidebarText::Job => model.job_emphasis.colour(),
+            StatusSidebarText::SubJob => model.sub_job_emphasis.colour(),
+            StatusSidebarText::Level => JobLineEmphasis::Highlight.colour(),
+            StatusSidebarText::ExpLabel
+            | StatusSidebarText::Exp
+            | StatusSidebarText::NextLabel
+            | StatusSidebarText::Next => theme::NEUTRAL_GREY,
+            // While highlighted, the reference turns the M.Level line blue and
+            // dims the Exemplar Points and Next M.Level lines.
+            StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) => {
+                match (model.master_highlight, index) {
+                    (true, 0) => MASTER_HIGHLIGHT,
+                    (true, _) => theme::MUTED,
+                    (false, _) => theme::TEXT,
+                }
             }
+            _ => theme::TEXT,
+        };
+        if color.0 != want_color {
+            color.0 = want_color;
         }
         let want = match *role {
             StatusSidebarText::MasterLabel(index) => {
@@ -590,6 +636,35 @@ mod tests {
             assert_eq!(text_colour(role), theme::NEUTRAL_GREY);
         }
         assert_eq!(text_colour(SubJob), theme::TEXT);
+        assert_eq!(text_colour(Job), theme::PANEL_HIGHLIGHT);
+        assert_eq!(text_colour(Level), theme::PANEL_HIGHLIGHT);
+    }
+
+    /// The observed rule: WAR 22 / WHM 11 and SCH 99 / WHM 49 both draw the
+    /// main job line and the Level readout in highlight blue and the support
+    /// job line in body white. WAR 99 / WHM 49 and WAR 50 / WHM 25 agree.
+    #[test]
+    fn main_job_and_level_lines_are_highlight_blue_at_both_observed_levels() {
+        let mut snap = snapshot();
+        for (main_job, main_level, sub_job, sub_level, main_text, sub_text) in [
+            (1u8, 22u8, 3u8, 11u8, "Lv22 Warrior", "Lv11 White Mage"),
+            (20, 99, 3, 49, "Lv99 Scholar", "Lv49 White Mage"),
+        ] {
+            snap.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job,
+                main_level,
+                sub_job,
+                sub_level,
+            });
+            let model = status_sidebar_model(&snap, &Default::default());
+            assert_eq!(model.job, main_text);
+            assert_eq!(model.sub_job, sub_text);
+            assert_eq!(model.level, format!("Level {main_level}"));
+            assert_eq!(model.job_emphasis, JobLineEmphasis::Highlight);
+            assert_eq!(model.sub_job_emphasis, JobLineEmphasis::Normal);
+            assert_eq!(model.job_emphasis.colour(), theme::PANEL_HIGHLIGHT);
+            assert_eq!(model.sub_job_emphasis.colour(), theme::TEXT);
+        }
     }
 
     #[test]

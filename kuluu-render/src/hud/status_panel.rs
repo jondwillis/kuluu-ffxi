@@ -222,6 +222,21 @@ pub fn job_level_rows(overlay: &ActiveOverlay, levels: &[(u8, u8)]) -> Vec<JobLe
         .collect()
 }
 
+/// The emphasis of a Job Levels row label: the main job is cursor gold and
+/// the support job is highlight blue, from the snapshot's job identities.
+pub fn job_row_emphasis(jobs: Option<crate::snapshot::SelfJobs>, job_id: u8) -> RowEmphasis {
+    let Some(jobs) = jobs else {
+        return RowEmphasis::Normal;
+    };
+    if job_id == jobs.main {
+        RowEmphasis::Main
+    } else if job_id == jobs.sub {
+        RowEmphasis::Support
+    } else {
+        RowEmphasis::Normal
+    }
+}
+
 /// Most rows a Status page lists: 22 jobs or 19 combat skills two per row.
 const STATUS_PAGE_ROWS: usize = 11;
 /// Cells per row: (name, value) twice, or (name, -, rank, level) for crafts.
@@ -739,12 +754,36 @@ pub fn profile_help(
     text.title_help(title)
 }
 
+/// How a Status page row label is coloured. Job Levels marks the main job
+/// row with the cursor gold and the support job row with the panel highlight
+/// blue (reference observation; docs/parity-scorecard/status.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum RowEmphasis {
+    #[default]
+    Normal,
+    /// The main job row.
+    Main,
+    /// The support job row.
+    Support,
+}
+
+impl RowEmphasis {
+    /// The shared text token for this emphasis.
+    pub fn colour(self) -> Color {
+        match self {
+            Self::Normal => theme::TEXT,
+            Self::Main => theme::CURSOR,
+            Self::Support => theme::PANEL_HIGHLIGHT,
+        }
+    }
+}
+
 /// What the Status page panel draws: a title, slot widths, and rows of four
-/// (text, highlighted) cells. The Profile page fills `profile` instead of rows.
+/// (text, emphasis) cells. The Profile page fills `profile` instead of rows.
 pub struct StatusPageGrid {
     pub title: &'static str,
     pub widths: [f32; STATUS_PAGE_SLOTS],
-    pub rows: Vec<[(String, bool); STATUS_PAGE_SLOTS]>,
+    pub rows: Vec<[(String, RowEmphasis); STATUS_PAGE_SLOTS]>,
     pub panel_width: Option<f32>,
     pub profile: Option<ProfileView>,
 }
@@ -753,14 +792,16 @@ const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [110.0, 24.0, 110.0, 24.0];
 const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 110.0, 40.0];
 const PROFILE_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [70.0, 110.0, 0.0, 0.0];
 
-fn pair_rows(pairs: Vec<(String, String, bool)>) -> Vec<[(String, bool); STATUS_PAGE_SLOTS]> {
+fn pair_rows(
+    pairs: Vec<(String, String, RowEmphasis)>,
+) -> Vec<[(String, RowEmphasis); STATUS_PAGE_SLOTS]> {
     pairs
         .chunks(2)
         .map(|chunk| {
-            let mut row: [(String, bool); STATUS_PAGE_SLOTS] = Default::default();
-            for (col, (name, value, highlight)) in chunk.iter().enumerate() {
-                row[col * 2] = (name.clone(), *highlight);
-                row[col * 2 + 1] = (value.clone(), false);
+            let mut row: [(String, RowEmphasis); STATUS_PAGE_SLOTS] = Default::default();
+            for (col, (name, value, emphasis)) in chunk.iter().enumerate() {
+                row[col * 2] = (name.clone(), *emphasis);
+                row[col * 2 + 1] = (value.clone(), RowEmphasis::Normal);
             }
             row
         })
@@ -792,11 +833,8 @@ pub fn status_page_grid(
                     .into_iter()
                     .map(|r| {
                         let name = text.job_name(r.job_id).unwrap_or(r.name);
-                        (
-                            name.to_string(),
-                            r.level.to_string(),
-                            r.job_id == snap.main_job,
-                        )
+                        let emphasis = job_row_emphasis(crate::snapshot::self_jobs(snap), r.job_id);
+                        (name.to_string(), r.level.to_string(), emphasis)
                     })
                     .collect(),
             ),
@@ -818,7 +856,7 @@ pub fn status_page_grid(
             rows: pair_rows(
                 combat_skill_entries(snap)
                     .into_iter()
-                    .map(|(name, level)| (name.to_string(), level.to_string(), false))
+                    .map(|(name, level)| (name.to_string(), level.to_string(), RowEmphasis::Normal))
                     .collect(),
             ),
         }),
@@ -831,10 +869,10 @@ pub fn status_page_grid(
                 .into_iter()
                 .map(|(name, rank, level)| {
                     [
-                        (name.to_string(), false),
-                        (String::new(), false),
-                        (rank.to_string(), false),
-                        (format!("({level})"), false),
+                        (name.to_string(), RowEmphasis::Normal),
+                        (String::new(), RowEmphasis::Normal),
+                        (rank.to_string(), RowEmphasis::Normal),
+                        (format!("({level})"), RowEmphasis::Normal),
                     ]
                 })
                 .collect(),
@@ -987,7 +1025,7 @@ pub fn update_status_page_panel(
         if node.width != pt(width) {
             node.width = pt(width);
         }
-        let (want_text, highlight) = grid
+        let (want_text, emphasis) = grid
             .rows
             .get(cell.row)
             .map(|r| r[cell.slot].clone())
@@ -995,11 +1033,7 @@ pub fn update_status_page_panel(
         if **text != want_text {
             **text = want_text;
         }
-        let want_color = if highlight {
-            theme::CURSOR
-        } else {
-            theme::TEXT
-        };
+        let want_color = emphasis.colour();
         if color.0 != want_color {
             color.0 = want_color;
         }
@@ -1080,6 +1114,52 @@ mod tests {
         );
         snap.job_levels.clear();
         assert!(job_level_entries(&snap, &ActiveOverlay::default()).is_empty());
+    }
+
+    /// The installed job-name table gives the corrected Puppetmaster label,
+    /// the main job row is cursor gold and the support job row is highlight
+    /// blue while its level stays white.
+    #[test]
+    fn job_levels_colours_the_main_and_support_job_rows() {
+        let text = super::super::status_text::StatusText {
+            jobs: crate::hud::status_text::test_table(&[(18, "Puppetmaster")]),
+            ..Default::default()
+        };
+        let mut job_levels = vec![0u8; 23];
+        job_levels[3] = 99;
+        job_levels[15] = 99;
+        job_levels[18] = 75;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            job_levels,
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 15,
+                main_level: 99,
+                sub_job: 3,
+                sub_level: 49,
+            }),
+            ..Default::default()
+        };
+        let grid = status_page_grid(
+            StatusPageOpen::JobLevels,
+            &snap,
+            &ActiveOverlay::default(),
+            &text,
+        )
+        .unwrap();
+        assert_eq!(grid.title, "Job Levels");
+        assert_eq!(
+            grid.rows[0][0],
+            ("White Mage".to_string(), RowEmphasis::Support)
+        );
+        assert_eq!(grid.rows[0][1], ("99".to_string(), RowEmphasis::Normal));
+        assert_eq!(grid.rows[0][2], ("Summoner".to_string(), RowEmphasis::Main));
+        assert_eq!(grid.rows[0][3], ("99".to_string(), RowEmphasis::Normal));
+        assert_eq!(
+            grid.rows[1][0],
+            ("Puppetmaster".to_string(), RowEmphasis::Normal)
+        );
+        assert_eq!(RowEmphasis::Main.colour(), theme::CURSOR);
+        assert_eq!(RowEmphasis::Support.colour(), theme::PANEL_HIGHLIGHT);
     }
 
     /// A level-1 WAR skill table as LSB builds it: unusable skills and all
