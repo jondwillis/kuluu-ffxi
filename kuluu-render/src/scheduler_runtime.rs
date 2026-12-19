@@ -44,6 +44,8 @@ mod event_routine_tests;
 mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
+mod paced_clock;
+pub use paced_clock::PacedRoutineClock;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod caster_link_tests;
 #[cfg(test)]

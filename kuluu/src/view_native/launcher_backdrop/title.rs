@@ -5,7 +5,7 @@ use crate::view_native::collision_bvh::ZoneCollisionBvh;
 use crate::view_native::launcher_ui::OpenedLobby;
 use crate::view_native::DatRootRes;
 use bevy::prelude::*;
-use kuluu_render::scheduler_runtime::ROUTINE_FPS;
+use kuluu_render::scheduler_runtime::PacedRoutineClock;
 use std::collections::hash_map::RandomState;
 use std::hash::BuildHasher;
 
@@ -37,6 +37,9 @@ pub(super) struct TitleFlight {
     scene_index: usize,
     tick: f32,
     playback: TitlePlayback,
+    /// Title clips run on the original paced update cadence, so a clip lasts as long as the
+    /// reference's at any host frame rate.
+    clock: PacedRoutineClock,
 }
 
 pub(super) fn end_title(flight: Option<ResMut<TitleFlight>>) {
@@ -97,7 +100,7 @@ pub(super) fn drive_title(
         geometry.is_some() && collision.0.as_ref().and_then(|b| b.source_file_id()) == geometry;
     let mut alpha = 1.0;
     if ready {
-        let next_tick = flight.tick + time.delta_secs() * ROUTINE_FPS;
+        let next_tick = flight.tick + flight.clock.advance(time.delta_secs());
         if let Some(frame) = flight.playback.sample(routes, scene, flight.tick) {
             if flight.tick == 0. || (flight.tick as u32 / 60 != next_tick as u32 / 60) {
                 tracing::trace!(
