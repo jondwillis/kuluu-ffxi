@@ -17,17 +17,30 @@
 #    stays untouched. The crate cache and the Linux target dir are named volumes.
 #  * CXXFLAGS is forced empty so a dev-machine -isysroot cannot reach the
 #    container's clang. Cargo's [env] never overrides a variable already set.
+#  * KULUU_LINUX_FLAVOR=floor builds on ubuntu:22.04 (glibc 2.35, the SteamOS
+#    floor) with its own image and volumes, and writes build/deck-floor/kuluu.
+#    Add KULUU_LINUX_APPIMAGE=1 to wrap that binary as build/deck-floor/Kuluu-x86_64.AppImage
+#    with packaging/linux/appimage.sh, which also runs scripts/check_glibc_floor.py.
 #  * Host build slots and kache (scripts/cargo.py) do not apply. The container
 #    uses the OrbStack VM's CPUs. Raise them with `orbctl config set cpu N`.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="kuluu-linux-build"
+FLAVOR="${KULUU_LINUX_FLAVOR:-default}"
+BASE_IMAGE="debian:bookworm-slim"
+SUFFIX=""
+OUT_NAME="deck"
+case "$FLAVOR" in
+    default) ;;
+    floor) BASE_IMAGE="ubuntu:22.04"; SUFFIX="-floor"; OUT_NAME="deck-floor" ;;
+    *) echo "!! unknown KULUU_LINUX_FLAVOR $FLAVOR (default or floor)" >&2; exit 1 ;;
+esac
+IMAGE="kuluu-linux-build$SUFFIX"
 PLATFORM="linux/amd64"
-STAGE="${KULUU_LINUX_STAGE:-$HOME/.cache/kuluu-linux-src}"
-CARGO_VOL="kuluu-linux-cargo"
-TARGET_VOL="kuluu-linux-target"
-OUT="$REPO/build/deck"
+STAGE="${KULUU_LINUX_STAGE:-$HOME/.cache/kuluu-linux-src$SUFFIX}"
+CARGO_VOL="kuluu-linux-cargo$SUFFIX"
+TARGET_VOL="kuluu-linux-target$SUFFIX"
+OUT="$REPO/build/$OUT_NAME"
 # The trial server shares this docker CLI, so pin the context explicitly.
 export DOCKER_CONTEXT="${KULUU_DOCKER_CONTEXT:-orbstack}"
 
@@ -58,7 +71,7 @@ rsync -a --delete \
     "$REPO/" "$STAGE/"
 
 echo ">> [2/4] building amd64 toolchain image ($IMAGE, rust $RUST_TOOLCHAIN)..."
-docker build --platform "$PLATFORM" --build-arg "RUST_TOOLCHAIN=$RUST_TOOLCHAIN" \
+docker build --platform "$PLATFORM" --build-arg "RUST_TOOLCHAIN=$RUST_TOOLCHAIN" --build-arg "BASE_IMAGE=$BASE_IMAGE" \
     -f "$REPO/docker/Dockerfile.linux-build" -t "$IMAGE" "$REPO/docker"
 
 echo ">> [3/4] cargo ${CARGO_ARGS[*]}  (x86_64 under Rosetta)"
@@ -73,9 +86,20 @@ docker run --rm -t --platform "$PLATFORM" \
     "$IMAGE" \
     bash -euo pipefail -c 'cargo "$@"; strip -s /target/release/kuluu -o /target/kuluu.stripped; ls -lh /target/release/kuluu /target/kuluu.stripped' _ "${CARGO_ARGS[@]}"
 
-echo ">> [4/4] extracting binary to build/deck/kuluu..."
+echo ">> [4/4] extracting binary to ${OUT#"$REPO"/}/kuluu..."
 mkdir -p "$OUT"
 docker run --rm --platform "$PLATFORM" -v "$TARGET_VOL":/target "$IMAGE" \
     cat /target/kuluu.stripped > "$OUT/kuluu"
 chmod +x "$OUT/kuluu"
 echo ">> done. $(ls -lh "$OUT/kuluu" | awk '{print $5}')  $OUT/kuluu"
+
+if [ "${KULUU_LINUX_APPIMAGE:-0}" = "1" ]; then
+    [ "$FLAVOR" = "floor" ] || { echo "!! KULUU_LINUX_APPIMAGE=1 needs KULUU_LINUX_FLAVOR=floor" >&2; exit 1; }
+    echo ">> wrapping the AppImage and checking the glibc floor..."
+    docker run --rm -t --platform "$PLATFORM" \
+        -v "$REPO":/repo:ro -v "$OUT":/out \
+        -v "kuluu-appimage-tools":/tools \
+        -e KULUU_APPIMAGE_TOOLS=/tools \
+        "$IMAGE" /repo/packaging/linux/appimage.sh /out/kuluu /out/Kuluu-x86_64.AppImage
+    echo ">> AppImage: $OUT/Kuluu-x86_64.AppImage"
+fi

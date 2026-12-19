@@ -4,7 +4,9 @@
 # Debian bookworm (glibc 2.36) on purpose: a binary linked against an older
 # glibc runs on the Deck's newer glibc, not the reverse. The image holds only
 # the toolchain; docker/build-linux.sh mounts the source.
-FROM debian:bookworm-slim
+# KULUU_LINUX_FLAVOR=floor builds on ubuntu:22.04 (glibc 2.35, the SteamOS floor).
+ARG BASE_IMAGE=debian:bookworm-slim
+FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -18,12 +20,13 @@ ENV DEBIAN_FRONTEND=noninteractive
 #   libx11/xcursor/xrandr/xi-dev winit X11 backend (Desktop Mode, Xwayland)
 #   libgl1-mesa-dev              GL headers some transitive deps probe
 #   binutils                     strip
+#   python3                      packaging/linux/appimage.sh and the glibc floor check
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl git pkg-config make cmake clang g++ binutils \
         libasound2-dev libudev-dev libdbus-1-dev \
         libwayland-dev libxkbcommon-dev \
         libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
-        libgl1-mesa-dev libc6-dev perl \
+        libgl1-mesa-dev libc6-dev perl python3 \
     && rm -rf /var/lib/apt/lists/*
 
 # build-linux.sh passes the channel from rust-toolchain.toml. RUSTUP_TOOLCHAIN
