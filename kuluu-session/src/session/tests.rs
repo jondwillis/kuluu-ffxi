@@ -581,6 +581,42 @@ fn login_emits_zone_in_weather_after_the_zone_change() {
     );
 }
 
+/// A 0x00A with ZoneNo 286, MapNumber 104 and ZoneSubNo 1000 draws zone 104's
+/// terrain, keeps zone 286 for the zone id, and keys the dialog overlay on the
+/// sub number. An ordinary login (MapNumber equal to ZoneNo, or 0) sends no area.
+#[test]
+fn login_map_number_selects_the_area_and_zone_no_keeps_the_zone() {
+    let login = |map: u16| {
+        let mut body = vec![0u8; 0x100];
+        body[44..48].copy_from_slice(&286u32.to_le_bytes());
+        body[0x3E..0x3E + 2].copy_from_slice(&map.to_le_bytes());
+        body[0x9A..0x9A + 2].copy_from_slice(&1000u16.to_le_bytes());
+        sub_packet_events(ffxi_proto::map::s2c::LOGIN, &body)
+    };
+    let events = login(104);
+    let zone_at = events
+        .iter()
+        .position(|e| matches!(e, AgentEvent::ZoneChanged { to: 286, .. }))
+        .expect("the zone stays ZoneNo");
+    let area_at = events
+        .iter()
+        .position(|e| matches!(e, AgentEvent::ZoneAreaSynced { area_zone: 104 }))
+        .expect("MapNumber names the area");
+    assert!(
+        area_at > zone_at,
+        "the area follows the clearing ZoneChanged"
+    );
+
+    for map in [286, 0] {
+        assert!(
+            !login(map)
+                .iter()
+                .any(|e| matches!(e, AgentEvent::ZoneAreaSynced { .. })),
+            "MapNumber {map} is the zone's own area"
+        );
+    }
+}
+
 /// `ZoneChanged` clears `SessionState::death_homepoint_secs`, and 0x037
 /// CHAR_STATUS only arrives on a status *change*, so a character who zoned in
 /// still KO'd depends on the LOGIN arm re-publishing the timer afterwards.

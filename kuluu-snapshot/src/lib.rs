@@ -237,7 +237,8 @@ pub use self_chat::*;
 // v143: DialogState.choice_item_tags - the item each tagged choice row names for its item colour.
 // v144: ChatLine.battle and CombatPopupResult.battle - the decoded result metadata
 //       (packet kind, message id, actors and slot) that Damage Display and Chat Filters read.
-pub const PROTOCOL_VERSION: u32 = 144;
+// v145: SceneSnapshot.area_zone - the 0x00A MapNumber area, when it differs from ZoneNo.
+pub const PROTOCOL_VERSION: u32 = 145;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1704,6 +1705,12 @@ pub struct SceneSnapshot {
     /// It is a zone id, or 744 for the roster map.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+
+    /// `Some(zone)` when s2c 0x00A `MapNumber` names another zone's area than
+    /// `zone_id`: the zone whose model DAT draws the terrain. `zone_id` still keys
+    /// the dialog and NPC tables.
+    #[serde(default)]
+    pub area_zone: Option<u16>,
 
     /// `Some(id)` while a running event shows sub-area interior `id` (opcode
     /// 0x75 case 0) in place of its shell. It belongs to the scene map when
@@ -5011,6 +5018,7 @@ mod tests {
                 sub_map: 0,
             }),
             event_scene_zone: None,
+            area_zone: None,
             event_scene_sub_area: None,
             event_actor_scales: vec![EventActorScale {
                 id: 0x0100_1234,
@@ -5296,7 +5304,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 144;
+        const VERSION: u32 = 145;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -5755,6 +5763,7 @@ mod tests {
             "self_casting",
             "myroom",
             "event_scene_zone",
+            "area_zone",
             "event_scene_sub_area",
             "event_actor_scales",
             "event_wind",
@@ -5956,7 +5965,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -146,6 +146,14 @@ pub(super) fn handle(
                     sub_area: login.sub_area,
                 });
 
+                // After ZoneChanged, which clears it. LSB sends the zone itself in
+                // MapNumber, so only another area needs the override.
+                if login.area_zone() != login.zone_no {
+                    let _ = event_tx.send(AgentEvent::ZoneAreaSynced {
+                        area_zone: login.area_zone(),
+                    });
+                }
+
                 if let Some(room) = mog.myroom {
                     let _ = event_tx.send(AgentEvent::EntityUpserted {
                         entity: mh_door_entity(room.model),

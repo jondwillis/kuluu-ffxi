@@ -21,7 +21,10 @@ pub fn effective_zone_file_id(snap: &SceneSnapshot) -> Option<u32> {
     if let Some(map) = snap.event_scene_zone {
         return Some(ffxi_dat::zone_dat::scene_map_dat_file_id(map));
     }
-    ffxi_dat::zone_dat::effective_zone_dat_file_id(snap.zone_id, snap.myroom.map(|m| m.model))
+    ffxi_dat::zone_dat::effective_zone_dat_file_id(
+        snap.area_zone.or(snap.zone_id),
+        snap.myroom.map(|m| m.model),
+    )
 }
 
 /// The player's own jobs and levels. A job of 0 means none is set.
@@ -1265,6 +1268,20 @@ mod tests {
         assert_eq!(effective_zone_file_id(&snap), Some(640));
         snap.event_scene_zone = None;
         assert_eq!(effective_zone_file_id(&snap), town);
+    }
+
+    #[test]
+    fn area_zone_draws_its_terrain_in_place_of_the_zone() {
+        let mut snap = SceneSnapshot {
+            zone_id: Some(286),
+            ..Default::default()
+        };
+        snap.area_zone = Some(104);
+        let area = effective_zone_file_id(&snap);
+        snap.zone_id = Some(104);
+        snap.area_zone = None;
+        assert_eq!(area, effective_zone_file_id(&snap));
+        assert!(area.is_some());
     }
 
     #[test]
