@@ -369,6 +369,9 @@ fn apply_core_outcome(
         SlashOutcome::OpenStorage(request) => {
             slash_writers.storage_commands.write(request);
         }
+        SlashOutcome::OpenDeliveryBox(request) => {
+            slash_writers.delivery_commands.write(request);
+        }
         SlashOutcome::PlayerSearch(submit) => {
             if let Some(searches) = slash_writers.player_searches.as_deref_mut() {
                 searches.write(submit);

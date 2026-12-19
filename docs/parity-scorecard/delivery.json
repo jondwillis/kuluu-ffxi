@@ -65,11 +65,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box: /deliverybox in the own Mog House",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.21",
-   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-1yjl.21)",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "reason_class": "needs-fix",
-   "reason": "In the owner's Mog House, /deliverybox opens the reference receive window. Kuluu echoed the command and reported a command error.",
+   "reason": "In the own Mog House, /mailbox and /deliverybox open the Delivery Box (input mode delivery_box, help 'Select an item from the delivery box.'). Outdoors both print the command error, as the reference does.",
    "identity": "november"
   },
   {

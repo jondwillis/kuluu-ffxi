@@ -621,6 +621,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::StorageCommandsPlugin)
         .add_plugins((
             slash_commands::EmoteCommandsPlugin,
+            slash_commands::ConflictCommandsPlugin,
+            slash_commands::DeliveryBoxCommandsPlugin,
             slash_commands::ChatCommandsPlugin,
             slash_commands::MovementCommandsPlugin,
             slash_commands::CombatCommandsPlugin,

@@ -39,6 +39,7 @@ use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes, CameraView};
 use kuluu_render::effect_filter::EffectFilter;
 use kuluu_render::graphics_settings::GraphicsSettings;
+use kuluu_render::hud::config_page::system_level_follow;
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors, ConfigPageId,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
@@ -208,6 +209,10 @@ impl PageInput<'_> {
                 self.values.set(edit.key, edit.value);
                 edits.write(edit);
                 if let Some(pushed) = line_limit_follow(edit.key, &self.values) {
+                    self.values.set(pushed.key, pushed.value);
+                    edits.write(pushed);
+                }
+                for pushed in system_level_follow(edit.key, &self.values) {
                     self.values.set(pushed.key, pushed.value);
                     edits.write(pushed);
                 }

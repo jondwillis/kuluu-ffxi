@@ -245,22 +245,22 @@
   {
    "family": "instances",
    "scenario": "Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+   "reason": "Kuluu prints mode 123 'You can only perform that action when participating in Conflict.' for /scout, equal to the recorded reference line. Kuluu has no Conflict state, so it always refuses (in-Conflict behaviour: kuluu-next-1yjl.14)."
   },
   {
    "family": "instances",
    "scenario": "Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.24",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json (survey-5ef9-w54, synthetic provider (not LSB-produced behaviour), lock hold ak76; reference pin 4cb22de1 baseline profile, game 30261102_0; Kuluu target/debug/kuluu sha256 2a6aab7e..., repo HEAD 5e2401e9; chars Shadecheck 7 / Shadenative 8); artifacts/ak76-w54/kul-events.jsonl; reference chat_log in docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "evidence": "Kuluu worker implement-08ef-w15 2026-12-19, shared server, Surveynat (zone 146 and own Mog House zone 230), build of branch implement-08ef-w15; chat log + delivery_box input mode",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prints message 123. Kuluu prints no line (no refusal at allegiance 0)."
+   "reason": "Kuluu prints mode 123 'You can only perform that action when participating in Conflict.' for /sprint, equal to the recorded reference line. Always refuses; in-Conflict behaviour: kuluu-next-1yjl.14."
   },
   {
    "family": "instances",
