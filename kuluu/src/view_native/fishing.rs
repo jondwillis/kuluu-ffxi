@@ -311,6 +311,28 @@ mod plugin_tests {
     }
 
     #[test]
+    fn standard_keypad_reels_and_leaves_camera_arrows_unclaimed() {
+        let (mut app, mut rx) = app_with_preset(true, Preset::Standard);
+        start_cast(&mut app);
+        press(&mut app, KeyCode::Numpad4);
+        press(&mut app, KeyCode::Numpad6);
+        assert_eq!(
+            fishing_inputs(&mut rx),
+            [FishingInput::Left, FishingInput::Right]
+        );
+        for key in [
+            KeyCode::ArrowLeft,
+            KeyCode::ArrowRight,
+            KeyCode::ArrowUp,
+            KeyCode::ArrowDown,
+        ] {
+            press(&mut app, key);
+            assert!(fishing_inputs(&mut rx).is_empty(), "{key:?}");
+        }
+        assert_eq!(app.world().resource::<Target>().id, Some(TARGET_ID));
+    }
+
+    #[test]
     fn custom_fishing_override_replaces_the_compact2_default() {
         let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
         app.world_mut().resource_mut::<Bindings>().insert(

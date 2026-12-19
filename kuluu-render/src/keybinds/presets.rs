@@ -207,6 +207,11 @@ pub fn standard() -> Bindings {
         (Action::MoveBackward, KeyBind::new(KeyCode::Numpad2)),
         (Action::TurnLeft, KeyBind::new(KeyCode::Numpad4)),
         (Action::TurnRight, KeyBind::new(KeyCode::Numpad6)),
+        // The reference Full layout reels on the keypad: Numpad4/6 score the fight with
+        // the camera still, while the arrows turn the camera and score nothing
+        // (docs/fishing-paired-observations-implement-2660-w50-20261219.json).
+        (Action::FishingReelLeft, KeyBind::new(KeyCode::Numpad4)),
+        (Action::FishingReelRight, KeyBind::new(KeyCode::Numpad6)),
         (Action::CameraPitchUp, KeyBind::new(KeyCode::ArrowUp)),
         (Action::CameraPitchDown, KeyBind::new(KeyCode::ArrowDown)),
         (Action::CameraYawLeft, KeyBind::new(KeyCode::ArrowLeft)),
@@ -574,18 +579,19 @@ mod tests {
     }
 
     #[test]
-    fn compact2_separates_fishing_keypad_from_camera_arrows() {
-        let bindings = Preset::Compact2.bindings();
-        assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Num4"));
-        assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Num6"));
-        assert_eq!(bindings.key_label(Action::CameraYawLeft), Some("Left"));
-        assert_eq!(bindings.key_label(Action::CameraYawRight), Some("Right"));
-
-        for preset in [Preset::Compact1, Preset::Standard] {
+    fn compact2_and_full_separate_fishing_keypad_from_camera_arrows() {
+        for preset in [Preset::Compact2, Preset::Standard] {
             let bindings = preset.bindings();
-            assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Left"));
-            assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Right"));
+            assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Num4"));
+            assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Num6"));
+            assert_eq!(bindings.key_label(Action::CameraYawLeft), Some("Left"));
+            assert_eq!(bindings.key_label(Action::CameraYawRight), Some("Right"));
         }
+
+        // Compact 1 reel keys are still unobserved (kuluu-next-f6s0.29.22).
+        let bindings = Preset::Compact1.bindings();
+        assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Left"));
+        assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Right"));
     }
 
     fn chord_keys(mod_key: KeyCode, letter: KeyCode) -> bevy::input::ButtonInput<KeyCode> {
