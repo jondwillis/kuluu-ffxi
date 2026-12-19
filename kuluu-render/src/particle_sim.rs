@@ -1284,9 +1284,9 @@ struct Particle {
     // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
     // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
     rel_vel: Vec3,
-    // Euler radians of the particle transform's velocityRotation: accumulated by the sec3
-    // 0x26 VelocityRotator and replaced wholesale by the sec3 0x2F VelocityRotationUpdater.
-    // Zero while neither block is present, so the integration path stays a plain add.
+    // Euler radians of the particle transform's velocityRotation, set by the sec3 0x2F
+    // VelocityRotationUpdater. Zero while that block is absent, so the integration path stays
+    // a plain add.
     vel_rot: Vec3,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // channel), drifted by the sec3 0x0C modifier and applied to rgb by the sec3 0x0B
@@ -1381,6 +1381,17 @@ const COLOR_TRANSFORM_BYTE_SCALE: f32 = u8::MAX as f32;
 fn velocity_rotation(vel_rot: Vec3, negate_y: bool) -> Quat {
     let y = if negate_y { -vel_rot.y } else { vel_rot.y };
     Quat::from_euler(EulerRot::XYZ, -vel_rot.x, -y, -vel_rot.z)
+}
+
+// The sec3 0x26 per-update turn Rx(f2)·Ry(f1)·Rz(f0) in the DAT frame, conjugated into the
+// integration frame by `vel_basis` (a diagonal sign flip).
+fn velocity_rotator_matrix(amount: [f32; 3], frames: f32, vel_basis: Vec3) -> Mat3 {
+    let k = VELOCITY_ROTATOR_RATE_HALF * frames;
+    let dat = Mat3::from_rotation_x(amount[2] * k)
+        * Mat3::from_rotation_y(amount[1] * k)
+        * Mat3::from_rotation_z(amount[0] * k);
+    let flip = Mat3::from_diagonal(vel_basis);
+    flip * dat * flip
 }
 
 /// Everything the attach frame reads from the world: the attach actors' transforms and posed
@@ -4095,18 +4106,6 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         if let (Some(a), true) = (accel, p.cloud.is_empty()) {
             p.vel += a;
         }
-        // sec3 0x26 VelocityRotator: rotateAmount × (0.5 × dt) into the velocity rotation; an
-        // actor-attached generator authors it in actor space, where z is forward — xim swaps
-        // the axes to (-z, y, x) for those (research/xim ParticleUpdaters.kt VelocityRotator,
-        // flagged for retail verification).
-        if let Some(amount) = g.def.velocity_rotator {
-            let hacked = if g.actor_local {
-                Vec3::new(-amount[2], amount[1], amount[0])
-            } else {
-                Vec3::from_array(amount)
-            };
-            p.vel_rot += hacked * (VELOCITY_ROTATOR_RATE_HALF * frames);
-        }
         // sec3 0x2F VelocityRotationUpdater: collapse all velocity into +x and copy the
         // particle rotation into the velocity rotation (research/xim ParticleUpdaters.kt
         // VelocityRotationUpdater).
@@ -4123,6 +4122,15 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
                 velocity_rotation(p.vel_rot, p.negate_rotation_y) * p.vel
             };
             p.pos += step * frames;
+        }
+        // sec3 0x26 VelocityRotator turns the stored velocity in place by one fixed matrix per
+        // update, after the 0x02 position step and the 0x03 accel step (docs/particle-
+        // rotator-reflection-static-research-20261202.md section A). The payload scales to the
+        // 30 FPS baseline as amount x (frames / 2).
+        if let Some(amount) = g.def.velocity_rotator {
+            let turn = velocity_rotator_matrix(amount, frames, g.vel_basis);
+            p.vel = turn * p.vel;
+            p.rel_vel = turn * p.rel_vel;
         }
         // .agents/skills/retail-observe/references/2026-10-01-level-up-keyframe-computation.md Verified computation.
         if let Some([dampen, _]) = g.def.velocity_dampener {
@@ -8833,44 +8841,88 @@ mod tests {
         assert!((g.particles[0].pos.x - 3.0).abs() < 1e-6);
     }
 
-    // sec3 0x26 VelocityRotator: the rotateAmount accumulates into the velocity rotation at
-    // half rate per frame and turns the trajectory; an actor-local generator authors it in
-    // actor space, where z is forward — xim swaps the axes to (-z, y, x) for those
-    // (research/xim ParticleUpdaters.kt VelocityRotator).
-    #[test]
-    fn velocity_rotator_turns_the_trajectory() {
-        let make = |actor_local: bool| -> LiveGenerator {
-            let mut d = def(100.0, 1.0, 1);
-            d.continuous = true;
-            if actor_local {
-                d.init_velocity = [0.0, 1.0, 0.0];
-            } else {
-                d.init_velocity = [1.0, 0.0, 0.0];
-            }
-            d.velocity_rotator = Some([0.0, 0.0, std::f32::consts::FRAC_PI_2]);
-            let mut g = live(d, 1000.0);
-            g.actor_local = actor_local;
-            advance(&mut g, 1.0);
-            assert_eq!(g.particles.len(), 1);
-            g.stopped = true;
-            for _ in 0..4 {
-                advance(&mut g, 1.0);
-            }
-            g
+    // sec3 0x26 VelocityRotator (docs/particle-rotator-reflection-static-research-20261202.md
+    // section A): one fixed matrix Rx(f2)·Ry(f1)·Rz(f0) in the DAT frame per update. The
+    // helper runs `frames` updates of 2 sixtieths (30 FPS) and returns the final velocity.
+    fn rotated(amount: [f32; 3], vel: Vec3, actor_local: bool, updates: usize) -> Vec3 {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = vel.to_array();
+        d.velocity_rotator = Some(amount);
+        let mut g = live(d, 1000.0);
+        g.actor_local = actor_local;
+        g.vel_basis = if actor_local {
+            Vec3::ONE
+        } else {
+            WORLD_PARTICLE_VEL_BASIS
         };
-        // World-space: the authored z amount rotates about z — four half-rate quarter-turns
-        // land the +x velocity on −x.
-        let world = make(false);
-        assert!((world.particles[0].pos.x - (-1.0)).abs() < 1e-5);
-        // Actor-local: the same authored z amount becomes a negative x rotation — the y
-        // velocity swings through +z and ends on −y.
-        let local = make(true);
-        assert!((local.particles[0].pos.y - (-1.0)).abs() < 1e-5);
-        assert!(
-            (local.particles[0].pos.z - (std::f32::consts::SQRT_2 + 1.0)).abs() < 1e-5,
-            "actor-local z sweep: {}",
-            local.particles[0].pos.z
-        );
+        advance(&mut g, 2.0);
+        g.stopped = true;
+        for _ in 0..updates {
+            advance(&mut g, 2.0);
+        }
+        // Report in the DAT frame.
+        g.particles[0].vel * g.vel_basis
+    }
+
+    #[test]
+    fn velocity_rotator_turns_about_each_dat_axis() {
+        let q = std::f32::consts::FRAC_PI_2;
+        for actor_local in [false, true] {
+            // f0 about DAT Z: +x to +y.
+            let v = rotated([q, 0.0, 0.0], Vec3::X, actor_local, 1);
+            assert!((v - Vec3::Y).length() < 1e-5, "z {actor_local} {v}");
+            // f1 about DAT Y: +z to +x.
+            let v = rotated([0.0, q, 0.0], Vec3::Z, actor_local, 1);
+            assert!((v - Vec3::X).length() < 1e-5, "y {actor_local} {v}");
+            // f2 about DAT X: +y to +z.
+            let v = rotated([0.0, 0.0, q], Vec3::Y, actor_local, 1);
+            assert!((v - Vec3::Z).length() < 1e-5, "x {actor_local} {v}");
+        }
+    }
+
+    #[test]
+    fn velocity_rotator_repeats_the_fixed_matrix() {
+        let amount = [0.3, 0.2, 0.1];
+        let one =
+            Mat3::from_rotation_x(0.1) * Mat3::from_rotation_y(0.2) * Mat3::from_rotation_z(0.3);
+        let expected = one * one * one * Vec3::new(1.0, 2.0, 3.0);
+        let v = rotated(amount, Vec3::new(1.0, 2.0, 3.0), true, 3);
+        assert!((v - expected).length() < 1e-4, "{v} vs {expected}");
+        // One Euler rotation of 3x the angles is a different turn.
+        let euler = Mat3::from_rotation_x(0.3)
+            * Mat3::from_rotation_y(0.6)
+            * Mat3::from_rotation_z(0.9)
+            * Vec3::new(1.0, 2.0, 3.0);
+        assert!((v - euler).length() > 1e-2);
+    }
+
+    #[test]
+    fn velocity_rotator_runs_after_the_position_step_and_accel() {
+        let mut d = def(100.0, 1.0, 1);
+        d.continuous = true;
+        d.init_velocity = [1.0, 0.0, 0.0];
+        d.position_updater = true;
+        d.velocity_rotator = Some([std::f32::consts::FRAC_PI_2, 0.0, 0.0]);
+        let mut g = live(d, 1000.0);
+        g.actor_local = true;
+        g.vel_basis = Vec3::ONE;
+        advance(&mut g, 2.0);
+        g.stopped = true;
+        let before = g.particles[0].pos;
+        advance(&mut g, 2.0);
+        let p = &g.particles[0];
+        // The step used the pre-turn +x velocity; the velocity is +y afterwards.
+        assert!(((p.pos - before) - Vec3::new(2.0, 0.0, 0.0)).length() < 1e-5);
+        assert!((p.vel - Vec3::Y).length() < 1e-5);
+    }
+
+    #[test]
+    fn velocity_rotator_ice_spikes_turns_eight_degrees_per_30fps_frame() {
+        let eight = 8.0_f32.to_radians();
+        let v = rotated([0.0, eight, 0.0], Vec3::Z, true, 1);
+        let angle = v.angle_between(Vec3::Z).to_degrees();
+        assert!((angle - 8.0).abs() < 1e-3, "{angle}");
     }
 
     // sec3 0x2F VelocityRotationUpdater: all velocity collapses into +x and the particle's

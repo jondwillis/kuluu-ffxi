@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-19",
+ "worker": "implement-08ef-w21",
+ "beads": ["kuluu-next-fk50.104", "kuluu-next-fk50.42"],
+ "change": "commit 7018c5b94: sec3 0x26 turns the stored velocity in place by Rx(f2)*Ry(f1)*Rz(f0) x frames/2 after the 0x02 position step",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, run-reference.py --reference-profile baseline --timing, control port 54300",
+  "kuluu": "target/debug/kuluu of the implement-08ef-w21 worktree at 7018c5b94, run-client.py --timing (30 FPS cap)",
+  "pair": "svref1111 Surveyref and svnat1111 Surveynat, shared server, La Theine Plateau (383,41,272), both RDM75, same spot"
+ },
+ "capture": "scripts/cast_capture.py, 9 s window at 30 fps requested. Measured reference 28.4 fps, Kuluu 28.6 fps, send skew 44 ms, cast start stamps both from the chat line. 255 and 258 frames after the send. Both windows at the default chase camera from behind, slight pitch.",
+ "cases": {
+  "barpoison_self_cast_from_behind": {
+   "observation": "The gold 0x26 arcs (generator tm00, f0 only) form a tilted ring about the torso that expands then contracts in both clients. Ring plane, tilt, expansion order and the purple swirl, white flash order match by eye. In the 2026-12-02 trial before the change Kuluu showed a larger face-on circle.",
+   "result": "ring plane matches within the 0.9 tolerance from behind"
+  },
+  "barpoison_side_and_front": "not captured: the camera yaw and pitch were not driven to a calibrated side or front view",
+  "ice_spikes_from_above": "not captured: the pair spent its time on the Barpoison run; the unit test pins the 8 degree per 30 FPS frame rate and the sense is unchanged for world y-only payloads (static research)",
+  "swirl_sense_and_rate": "not unwrapped: gold arcs are symmetric at 28 fps capture, about 9 degrees per captured frame"
+ }
+}
