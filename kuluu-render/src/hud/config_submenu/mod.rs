@@ -245,22 +245,20 @@ pub enum ListOutcome {
     EditsThenClose(Vec<ConfigFieldEdited>),
 }
 
-impl ResetTarget {
-    /// The edits that return each of the target's fields that differs to
-    /// its initial value.
-    fn edits(self, values: &ConfigFieldValues) -> Vec<ConfigFieldEdited> {
-        all_rows()
-            .flat_map(|row| match self {
-                Self::FontColors => row.color.to_vec(),
-                Self::Log => row.log.to_vec(),
-            })
-            .filter(|key| values.get(*key) != key.initial())
-            .map(|key| ConfigFieldEdited {
-                key,
-                value: key.initial(),
-            })
-            .collect()
-    }
+/// The edits that return each of the target's fields that differs to
+/// its initial value.
+fn reset_edits(target: ResetTarget, values: &ConfigFieldValues) -> Vec<ConfigFieldEdited> {
+    all_rows()
+        .flat_map(|row| match target {
+            ResetTarget::FontColors => row.color.to_vec(),
+            ResetTarget::Log => row.log.to_vec(),
+        })
+        .filter(|key| values.get(*key) != key.initial())
+        .map(|key| ConfigFieldEdited {
+            key,
+            value: key.initial(),
+        })
+        .collect()
 }
 
 impl ConfigListCursors {
@@ -336,7 +334,7 @@ impl ConfigListCursors {
                 }
                 PageKey::Left | PageKey::Right => ListOutcome::Stay,
                 PageKey::Confirm if self.reset_yes => {
-                    ListOutcome::EditsThenClose(target.edits(values))
+                    ListOutcome::EditsThenClose(reset_edits(target, values))
                 }
                 PageKey::Confirm | PageKey::Cancel => ListOutcome::Close,
             },

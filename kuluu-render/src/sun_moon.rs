@@ -688,7 +688,7 @@ pub(crate) fn area_toward_light(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn actor_area_lighting(
+pub fn actor_area_lighting(
     record: &ffxi_dat::weather::WeatherRecord,
     scene_light: &SceneLight,
 ) -> (Vec4, Vec4, Vec4) {

@@ -77,7 +77,7 @@ pub const fn pt(points: f32) -> Val {
 }
 
 /// The points of a length built by [`pt`]; tests read placed nodes with it.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub fn points_of(val: Val) -> Option<f32> {
     match val {
         Val::Rem(rem) => Some(rem * ROOT_SIZE),
@@ -140,7 +140,7 @@ pub mod space {
 /// (kuluu-next-q7y.2).
 pub const OUTLINE_STROKE: Color = Color::srgb(0.04, 0.04, 0.10);
 /// Stroke copies: a solid 1 px ring in eight directions.
-pub(super) const OUTLINE_OFFSETS: [(f32, f32); 8] = [
+pub const OUTLINE_OFFSETS: [(f32, f32); 8] = [
     (-1.0, 0.0),
     (1.0, 0.0),
     (0.0, -1.0),
