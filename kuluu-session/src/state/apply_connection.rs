@@ -98,6 +98,7 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
+                self.area_zone = None;
                 self.event_scene_sub_area = None;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
@@ -275,6 +276,11 @@ impl SessionState {
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);
                 true
+            }
+            AgentEvent::ZoneAreaSynced { area_zone } => {
+                let changed = self.area_zone != Some(*area_zone);
+                self.area_zone = Some(*area_zone);
+                changed
             }
             AgentEvent::SubAreaSynced { sub_area } => {
                 let changed = self.sub_area != *sub_area;

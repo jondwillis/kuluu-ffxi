@@ -104,6 +104,12 @@ pub struct ServerLogin {
     /// sub-area id (sub-areas run 293..640).
     pub sub_area: Option<u16>,
 
+    /// `MapNumber`: the area model the client draws terrain from. LSB writes the
+    /// zone id here (0x00a_login.cpp), so it equals `zone_no` except under a
+    /// server that sends another area for the zone. `None` when the body stops
+    /// short of the field.
+    pub map_number: Option<u16>,
+
     /// `ZoneSubNo`: instance overlay selector. Values 1000..=1299 pick the
     /// overlay text, NPC-name and event tables in place of the zone's own.
     /// `None` when the body stops short of the field.
@@ -272,6 +278,8 @@ impl ServerLogin {
 
     pub(crate) const SUB_AREA_OFFSET: usize = 0x5C;
 
+    pub(crate) const MAP_NUMBER_OFFSET: usize = 0x3E;
+
     pub(crate) const ZONE_SUB_NO_OFFSET: usize = 0x9A;
 
     /// Overlay selector range of `ZoneSubNo`.
@@ -364,6 +372,13 @@ impl ServerLogin {
                     .unwrap(),
             )
         });
+        let map_number = (body.len() >= Self::MAP_NUMBER_OFFSET + 2).then(|| {
+            u16::from_le_bytes(
+                body[Self::MAP_NUMBER_OFFSET..Self::MAP_NUMBER_OFFSET + 2]
+                    .try_into()
+                    .unwrap(),
+            )
+        });
         let zone_sub_no = (body.len() >= Self::ZONE_SUB_NO_OFFSET + 2).then(|| {
             u16::from_le_bytes(
                 body[Self::ZONE_SUB_NO_OFFSET..Self::ZONE_SUB_NO_OFFSET + 2]
@@ -428,6 +443,7 @@ impl ServerLogin {
             music_num,
             myroom: ServerLoginMyroom::decode(body),
             sub_area,
+            map_number,
             zone_sub_no,
             zone_in_event,
             look: LookData::decode_grap_id_tbl(body, Self::GRAP_ID_TBL_OFFSET),
@@ -435,6 +451,12 @@ impl ServerLogin {
             play_time,
             weather,
         })
+    }
+
+    /// The zone whose model DAT supplies the terrain. `MapNumber` names it; a
+    /// zero or absent value leaves the zone itself, as a normal LSB login does.
+    pub fn area_zone(&self) -> u16 {
+        self.map_number.filter(|n| *n != 0).unwrap_or(self.zone_no)
     }
 
     /// Seconds until the forced home-point warp, or `None` when the character is
@@ -471,6 +493,11 @@ pin_s2c_offset!(
     ServerLogin::MUSIC_NUM_SIZE,
     lsb::MUSIC_NUM_LEN,
     "GP_SERV_COMMAND_LOGIN.MusicNum length"
+);
+pin_s2c_offset!(
+    ServerLogin::MAP_NUMBER_OFFSET,
+    lsb::MAP_NUMBER,
+    "GP_SERV_COMMAND_LOGIN.MapNumber"
 );
 pin_s2c_offset!(
     ServerLogin::SUB_AREA_OFFSET,
@@ -781,6 +808,30 @@ mod server_login_tests {
         assert_eq!(l.overlay_sub_no(), Some(1025));
         buf[ServerLogin::ZONE_SUB_NO_OFFSET..].copy_from_slice(&7u16.to_le_bytes());
         assert_eq!(ServerLogin::decode(&buf).unwrap().overlay_sub_no(), None);
+    }
+
+    #[test]
+    fn server_login_area_follows_map_number() {
+        let mut buf = vec![0u8; 0x100];
+        buf[44..48].copy_from_slice(&286u32.to_le_bytes());
+        let put = |b: &mut Vec<u8>, v: u16| {
+            b[ServerLogin::MAP_NUMBER_OFFSET..ServerLogin::MAP_NUMBER_OFFSET + 2]
+                .copy_from_slice(&v.to_le_bytes());
+        };
+        buf[ServerLogin::ZONE_SUB_NO_OFFSET..ServerLogin::ZONE_SUB_NO_OFFSET + 2]
+            .copy_from_slice(&1000u16.to_le_bytes());
+        put(&mut buf, 104);
+        let l = ServerLogin::decode(&buf).unwrap();
+        assert_eq!(
+            (l.zone_no, l.map_number, l.area_zone()),
+            (286, Some(104), 104)
+        );
+        assert_eq!(l.overlay_sub_no(), Some(1000));
+        // Ordinary LSB: MapNumber is the zone itself; a zero falls back to it.
+        put(&mut buf, 286);
+        assert_eq!(ServerLogin::decode(&buf).unwrap().area_zone(), 286);
+        put(&mut buf, 0);
+        assert_eq!(ServerLogin::decode(&buf).unwrap().area_zone(), 286);
     }
 
     #[test]

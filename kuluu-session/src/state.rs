@@ -866,6 +866,11 @@ pub struct SessionState {
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
 
+    /// The zone whose model DAT the terrain comes from, when the 0x00A `MapNumber`
+    /// names another zone than `zone_id`. Cleared on zone change.
+    #[serde(default)]
+    pub area_zone: Option<u16>,
+
     /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
     /// place of its shell. Cleared with the scene map: by any 0x34 or 0x35
     /// scene start, event end and zone change.
@@ -2520,6 +2525,7 @@ impl SessionState {
             | AgentEvent::ReactorGoalChanged { .. }
             | AgentEvent::VoyageSynced { .. }
             | AgentEvent::SubAreaSynced { .. }
+            | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
             | AgentEvent::LowHp { .. }
             | AgentEvent::PartyMemberLowHp { .. }
@@ -2797,6 +2803,12 @@ pub enum AgentEvent {
     /// [`AgentEvent::ZoneChanged`] that clears it.
     SubAreaSynced {
         sub_area: Option<u16>,
+    },
+    /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
+    /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears
+    /// it. The terrain follows this; the dialog and NPC tables follow `ZoneNo`.
+    ZoneAreaSynced {
+        area_zone: u16,
     },
     PositionChanged {
         pos: Position,

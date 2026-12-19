@@ -179,6 +179,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         }),
 
         event_scene_zone: s.event_scene_zone,
+        area_zone: s.area_zone,
         event_scene_sub_area: s.event_scene_sub_area,
         event_wind: s.event_wind,
         event_weather: s.event_weather,
