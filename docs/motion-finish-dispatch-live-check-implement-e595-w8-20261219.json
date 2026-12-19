@@ -1,0 +1,541 @@
+{
+  "identity": "implement-e595-w8 2026-12-19, kuluu-next-nxel live check (Kuluu half only; reference half is the stored w33 record)",
+  "build": "/Users/jon/src/kuluu/.claude/worktrees/implement-e595-w8/target/debug/kuluu at commit 7cc493b20 (branch of main 10c47290a)",
+  "servers": "synthetic provider local slot 0 (--zones 234; not LSB-produced behaviour); Lobbyktwo charid 29, race 3 Elvaan male, zone 234; baseline profile, --timing 30 fps, motion producer native",
+  "reference": "docs/motion-trace-paired-observations-20261204-w33.json stage_loop_gt1",
+  "cmd_no_14_animation_20": {
+    "fixture": "breakga-0x028-mob-cast --field 40:32=29 --field 150:32=29 --field 82:4=14 --field 191:12=20 (rendered as art20w8-Lobbyktwo)",
+    "debug_log": "action effect DAT file_id=58829 action_kind=14 animation=Some(20)",
+    "kuluu_transitions": [
+      {
+        "frame": 904,
+        "t_mono": 612675.0335029579,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 15
+      },
+      {
+        "frame": 904,
+        "t_mono": 612675.0335029579,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 15
+      },
+      {
+        "frame": 904,
+        "t_mono": 612675.0335029579,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 15
+      },
+      {
+        "frame": 959,
+        "t_mono": 612677.1478375,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 16
+      },
+      {
+        "frame": 959,
+        "t_mono": 612677.1478375,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 16
+      },
+      {
+        "frame": 959,
+        "t_mono": 612677.1478375,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 16
+      },
+      {
+        "frame": 1018,
+        "t_mono": 612679.2922958749,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 17
+      },
+      {
+        "frame": 1018,
+        "t_mono": 612679.2922958749,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 17
+      },
+      {
+        "frame": 1018,
+        "t_mono": 612679.2922958749,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 17
+      },
+      {
+        "frame": 1021,
+        "t_mono": 612679.384998958,
+        "slot": 0,
+        "clip": "e200",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 1,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1021,
+        "t_mono": 612679.384998958,
+        "slot": 1,
+        "clip": "e201",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 1,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1021,
+        "t_mono": 612679.384998958,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 17
+      },
+      {
+        "frame": 1021,
+        "t_mono": 612679.384998958,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 17
+      },
+      {
+        "frame": 1034,
+        "t_mono": 612679.874614917,
+        "slot": 0,
+        "clip": "e200",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1034,
+        "t_mono": 612679.874614917,
+        "slot": 0,
+        "clip": "e200",
+        "event": "finish",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1034,
+        "t_mono": 612679.874614917,
+        "slot": 1,
+        "clip": "e201",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1034,
+        "t_mono": 612679.874614917,
+        "slot": 1,
+        "clip": "e201",
+        "event": "finish",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1049,
+        "t_mono": 612680.426470917,
+        "slot": 0,
+        "clip": "e220",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 1,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1049,
+        "t_mono": 612680.426470917,
+        "slot": 1,
+        "clip": "e221",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 1,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1049,
+        "t_mono": 612680.426470917,
+        "slot": 0,
+        "clip": "e200",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1049,
+        "t_mono": 612680.426470917,
+        "slot": 1,
+        "clip": "e201",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1074,
+        "t_mono": 612681.41219925,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 18
+      },
+      {
+        "frame": 1077,
+        "t_mono": 612681.5287469169,
+        "slot": 0,
+        "clip": "e220",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1077,
+        "t_mono": 612681.5287469169,
+        "slot": 0,
+        "clip": "e220",
+        "event": "finish",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1077,
+        "t_mono": 612681.5287469169,
+        "slot": 1,
+        "clip": "e221",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1077,
+        "t_mono": 612681.5287469169,
+        "slot": 1,
+        "clip": "e221",
+        "event": "finish",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1081,
+        "t_mono": 612681.676848167,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": null,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1081,
+        "t_mono": 612681.676848167,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": null,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1081,
+        "t_mono": 612681.676848167,
+        "slot": 0,
+        "clip": "e220",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1081,
+        "t_mono": 612681.676848167,
+        "slot": 1,
+        "clip": "e221",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1132,
+        "t_mono": 612683.5479344169,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 19
+      },
+      {
+        "frame": 1138,
+        "t_mono": 612683.798552,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1138,
+        "t_mono": 612683.798552,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      }
+    ],
+    "result": "Same clips, order, clip mode, loop limit and completed loops as the reference: e200/e201 whole limit 1 loops 1, then e220/e221 whole limit 1 loops 1, then idl0/idl1. Residual timing: Kuluu e200 loop at +0.49 s (reference +1.03 s), e220 start to loop 1.10 s (reference 1.30 s)."
+  },
+  "cmd_no_3_animation_271": {
+    "fixture": "same with --field 82:4=3 --field 191:12=271 (art271w8-Lobbyktwo)",
+    "debug_log": "action effect DAT file_id=61562 action_kind=3 animation=Some(271)",
+    "kuluu_transitions": [
+      {
+        "frame": 1658,
+        "t_mono": 612702.7710643545,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 28
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 0,
+        "clip": "ma00",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 2,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 1,
+        "clip": "ma01",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 2,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 2,
+        "clip": "ma02",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": 2,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 9
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 9
+      },
+      {
+        "frame": 1659,
+        "t_mono": 612702.8006283125,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 28
+      },
+      {
+        "frame": 1686,
+        "t_mono": 612704.1167529795,
+        "slot": 0,
+        "clip": "ma00",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1686,
+        "t_mono": 612704.1167529795,
+        "slot": 1,
+        "clip": "ma01",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1686,
+        "t_mono": 612704.1167529795,
+        "slot": 2,
+        "clip": "ma02",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": null,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": null,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "start",
+        "clip_mode": "whole",
+        "loop_limit": null,
+        "loops_completed": 0
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 0,
+        "clip": "ma00",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 1,
+        "clip": "ma01",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1721,
+        "t_mono": 612705.4699723955,
+        "slot": 2,
+        "clip": "ma02",
+        "event": "end",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1779,
+        "t_mono": 612707.5836434795,
+        "slot": 0,
+        "clip": "idl0",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1779,
+        "t_mono": 612707.5836434795,
+        "slot": 1,
+        "clip": "idl1",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      },
+      {
+        "frame": 1779,
+        "t_mono": 612707.5836434795,
+        "slot": 2,
+        "clip": "idl2",
+        "event": "loop",
+        "clip_mode": null,
+        "loop_limit": null,
+        "loops_completed": 1
+      }
+    ],
+    "result": "Dispatch now reaches file 61562 and starts ma00/ma01 (and ma02) whole with loop limit 2, but only 1 loop completes before idle: no loop 2 or finish event. Reference: ma00/ma01 loops at +0.44 s and +0.86 s, finish with loops_completed 2, end at +0.99 s. Kuluu first loop at +1.32 s, idle at +2.67 s."
+  },
+  "cause_found": "1) The reference fits each loop of these finish stages to the stage duration: e20? 60 units -> 1.03 s, e22? 75 units -> 1.30 s, ma0? 24 units -> 0.41 s per loop. Kuluu plays the Flatten completion at natural clip length. 2) kuluu-render/src/ffxi_actor_render/motion_selection.rs counts the action's remaining time down before the layer advance; the action ends on the frame the final loop would wrap, so a stage whose loops exactly fill its time never reports its last loop (unit test a_two_loop_finish_stage_completes_two_loops_then_idles sees loops 1 and release at 2x clip length)."
+}

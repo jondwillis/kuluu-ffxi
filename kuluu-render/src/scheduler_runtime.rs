@@ -4143,8 +4143,9 @@ pub fn action_dat_file_id(
     // ffxi_actor_render::action_routine). vendor/server enums/action/category.h:
     // 3 = weaponskill finish, 4 = magic finish, 5 = item finish, 6 = job-ability finish.
     use ffxi_proto::melee::{
-        CATEGORY_ABILITY_FINISH, CATEGORY_ITEM_FINISH, CATEGORY_MAGIC_FINISH,
-        CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH, CATEGORY_SKILL_FINISH,
+        CATEGORY_ABILITY_FINISH, CATEGORY_DANCE_FINISH, CATEGORY_ITEM_FINISH,
+        CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH,
+        CATEGORY_SKILL_FINISH,
     };
     match action_kind {
         // `race` is the skeleton actor's race byte (see `skeleton_race_byte`); `None` is an
@@ -4155,6 +4156,18 @@ pub fn action_dat_file_id(
             }
             Some(_) => None,
             None => Some(non_race_weapon_skill_file_id(animation?)),
+        },
+        // A category 14 finish keys its own per-race table by the result animation. The
+        // reference loads file 58829 for an Elvaan male with animation 20; that DAT's `main`
+        // plays the caster's e20? then e22? clips once each
+        // (docs/motion-trace-paired-observations-20261204-w33.json). No actor without a
+        // skeleton has been observed with this category, so it loads nothing.
+        CATEGORY_DANCE_FINISH => match race {
+            Some(race) if race < WEAPON_SKILL_RACE_ROWS => {
+                let base = main_dll?.base_dance_skill_index(race)?;
+                Some(u32::from(base) + u32::from(animation?))
+            }
+            _ => None,
         },
         CATEGORY_ITEM_FINISH => item_file_id(animation?),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
@@ -4221,13 +4234,23 @@ fn non_race_weapon_skill_file_id(animation: u16) -> u32 {
 
 // research/xim AbilityTable.kt getAnimationId — WS file id = race base (FFXiMain.dll) + per-skill index.
 // `race` is the FFXI look race byte (HumeM=1..Galka=8), which is XIM's RaceGenderConfig.index.
+// Animations from 0x100 up key a second per-race table at the animation minus 0x100. The
+// reference loads file 61562 for an Elvaan male category 3 finish with animation 271, not the
+// low-table file 35034 (docs/motion-loop-live-check-implement-e595-w4-20261219.json). That
+// DAT's `main` plays the caster's ma0? clips with loop limit 2
+// (docs/motion-trace-paired-observations-20261204-w33.json).
 fn weapon_skill_file_id(
     animation: u16,
     race: u8,
     main_dll: &ffxi_dat::main_dll::MainDll,
 ) -> Option<u32> {
+    const HIGH_TABLE_FIRST_ANIMATION: u16 = 0x100;
+    if let Some(high) = animation.checked_sub(HIGH_TABLE_FIRST_ANIMATION) {
+        let base = main_dll.base_high_weapon_skill_index(race)?;
+        return Some(u32::from(base) + u32::from(high));
+    }
     let base = main_dll.base_weapon_skill_index(race)?;
-    Some(base as u32 + animation as u32)
+    Some(u32::from(base) + u32::from(animation))
 }
 
 // FFXiMain.dll is ~2.8 MB read whole and then scanned for several table markers
@@ -7437,6 +7460,72 @@ mod tests {
                 door_id: None
             }),
             None
+        );
+    }
+
+    /// The clip, loop limit and clip range of each Motion stage in a DAT's `main`, in order.
+    fn main_motion_stages(
+        file_id: u32,
+    ) -> Vec<([u8; 4], u16, ffxi_dat::scheduler::MotionClipRange)> {
+        let bytes = read_dat(file_id).expect("finish DAT is installed");
+        let (schedulers, _, _) = parse_action_bytes(&bytes);
+        let main = schedulers
+            .iter()
+            .find(|s| &s.name == b"main")
+            .expect("finish DAT has a main routine");
+        main.stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Motion)
+            .map(|t| (t.stage.id, t.stage.max_loops, t.stage.motion_clip_range))
+            .collect()
+    }
+
+    // The reference plays e200/e201 then e220/e221, one whole loop each, for an Elvaan male
+    // category 14 finish with animation 20 (docs/motion-trace-paired-observations-20261204-w33.json).
+    #[test]
+    fn installed_elvaan_male_dance_finish_queues_e20_then_e22_once_each() {
+        use ffxi_dat::scheduler::MotionClipRange::Whole;
+        const DANCE: u8 = ffxi_proto::melee::CATEGORY_DANCE_FINISH;
+        const ELVAAN_M: u8 = 3;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        let file_id = action_dat_file_id(0, Some(20), DANCE, Some(ELVAAN_M), Some(&dll));
+        assert_eq!(file_id, Some(58829));
+        assert_eq!(
+            main_motion_stages(58829),
+            [(*b"e20?", 1, Whole), (*b"e22?", 1, Whole)]
+        );
+        assert_eq!(
+            action_dat_file_id(0, Some(20), DANCE, None, Some(&dll)),
+            None,
+            "no actor without a skeleton is observed with this category"
+        );
+    }
+
+    // The reference plays ma00/ma01 with loop limit 2 for an Elvaan male category 3 finish with
+    // animation 271, from the high weapon-skill table rather than the low-table file 35034.
+    #[test]
+    fn installed_elvaan_male_high_weapon_skill_queues_ma0_twice() {
+        use ffxi_dat::scheduler::MotionClipRange::Whole;
+        const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        const ELVAAN_M: u8 = 3;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        let file_id = action_dat_file_id(0, Some(271), SKILL, Some(ELVAAN_M), Some(&dll));
+        assert_eq!(file_id, Some(61562));
+        assert_eq!(main_motion_stages(61562), [(*b"ma0?", 2, Whole)]);
+        assert_eq!(
+            action_dat_file_id(0, Some(255), SKILL, Some(ELVAAN_M), Some(&dll)),
+            Some(35018),
+            "animation 255 stays on the low table"
         );
     }
 

@@ -16637,6 +16637,56 @@ mod pose_resolution_tests {
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 
+    /// The reference plays the Elvaan male `ma0?` finish stage (file 61562 `main`: 24 routine
+    /// units, transitions 12 and 12, loop limit 2) through two loops, then returns to `idl0`
+    /// (docs/motion-trace-paired-observations-20261204-w33.json `stage_loop_gt1`).
+    #[test]
+    fn a_two_loop_finish_stage_completes_two_loops_then_idles() {
+        const ELVAAN_M: u8 = 3;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_pc(&root, ELVAAN_M, false, &[], None, None, None).expect("Elvaan M");
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        let clip_id = DatId::from_str("ma0?");
+        let natural = rest_clip_len_frames(&actor.animations, clip_id)
+            .max(rest_clip_len_frames(&actor.battle_clips, clip_id));
+        assert!(natural > 1.0, "the caster holds ma00 ({natural})");
+        actor.begin_completion_motion(
+            clip_id,
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 24.0,
+                max_loops: 2,
+                transition_in: HalfFrames::from_dat(12),
+                transition_out: HalfFrames::from_dat(12),
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        let mut most_loops = 0;
+        let mut released_after = None;
+        for frame in 1..=300u32 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            if let Some((clip, loops, _)) = body_layer(&actor) {
+                if clip == "ma00" {
+                    most_loops = most_loops.max(loops);
+                }
+            }
+            if !actor.has_action() {
+                released_after = Some(frame);
+                break;
+            }
+        }
+        assert!(most_loops >= 1, "ma00 loops before it ends");
+        let released_after = released_after.expect("the finish stage ends") as f32;
+        assert!(
+            (released_after - 2.0 * natural).abs() <= 1.0,
+            "the stage holds for two loops: {released_after} frames, clip {natural}"
+        );
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
     /// A cast queues the `fsh0` routine before the pose pass, but its first Motion stage
     /// `fh0?` starts after it. Until then the fishing tier must not start the wait clip `fh1?`
     /// itself. The same re-trial saw `fh10` before `fh00` in 13 of 19 Kuluu casts and in no
