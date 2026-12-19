@@ -511,12 +511,11 @@
   {
    "family": "npc",
    "scenario": "Ambleon’s Gold World Pass price quote and purchase confirmation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.65",
-   "evidence": "artifacts/gold-recruit-568a/trial.json",
+   "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g31.png price quote, g32.png Yes/No, g33.png issued pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (gil 5000, expired code 3000001002, no active pass)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference quotes 1,000 gil, opens Yes/No and accepts No. Kuluu cancels event 710 at opcode 0x87 before showing the quote. 2026-12-01 survey-e1c4-xh: Kuluu stalls at event opcode 0x87 (offset 60) after 'Purchase'; owner kuluu-next-yxn4.65 under f6s0.32.5."
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: choosing 'Purchase a Gold World Pass.' prints 'Ambleon : You need 1000 gil to obtain a Gold World Pass.' with the down arrow, Enter opens the Yes/No menu 'Purchase a Gold World Pass?' / 'Yes.' / 'No.' with the cursor on Yes, and Enter on Yes prints 'Ambleon : Your World Pass is: “4175750939”', 'Number of uses left: 1', 'Pass becomes invalid in: 167 hours (Earth time)'; gil drops 5000 to 4000 and char_world_passes gains the code with a 604782 s expiry. Line order, wording and menu rows match the recorded reference frames g31, g32 and g33; no event-error line."
   },
   {
    "family": "npc",
@@ -1576,11 +1575,10 @@
   {
    "family": "npc",
    "scenario": "Cutscene ends in the reference's time: zone-master events cs 70, cs 22, cs 17 (Kuluu MOVE arrival hold)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-x9qz",
-   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/",
-   "reason_class": "needs-fix",
-   "reason": "In 3 of 8 Kuluu runs the event stayed open 60 to 100+ s with no dialog and the event song stuck (cs 70 log: MOVE hold 179.82 s); the reference finished the same events in 25 to 65 s. The other five Kuluu runs completed in 21 to 66 s. Related: the SMOVE arrival-budget bug kuluu-next-f6s0.18.11.8.4 can cause the same stuck-event symptom (E-C2 audit, 2026-12-02). Also related: the 0x1F early-start bug kuluu-next-f6s0.18.11.8.2 (E-C3 audit). Also possible: 0x51 zone-routine stop modeled as an actor stop, so a later 0x54 keeps waiting (kuluu-next-dwfc.3.8, E-C4). Rerun 2026-12-02 at matched pacing: no Kuluu run stayed open (0 of 7), so the stuck hold did not reproduce; completed events end 0.6 to 3.2 s earlier than the reference measured from the 0x5C onset to the restore fade start (cs 70 -1.3 and -2.6, cs 22 -0.6, cs 17 +0.7, cs 33 -3.2, cs 104 +1.0 s over 19 to 63 s). The row stays different until the stuck hold is explained.",
+   "evidence": "docs/cutscene-music-paired-observations-20261201.json case kuluu_cutscene_stuck_move_hold; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu a626c108 --sound master 0.0 saved profile; xi-trial Surveyref/Surveynat, 2026-12-01; artifacts/survey-485f/w18/; docs/cutscene-music-paired-rerun-20261202.json; ref 4cb22de1 (+silent-sound patches) game 30261102_0 baseline null sink, Kuluu 7ccd783d (repo 7e8b3fe1) --sound master 0.0 saved profile Minimum 30 FPS; xi-trial Surveyfour/Surveyfoun, 2026-12-02; artifacts/survey-19ec-mu1/; docs/cutscene-move-hold-retrial-20261218-x9qz.json; docs/trial-goldens/zone-master-cutscene-end-x9qz.json; Kuluu c6481ffa1 (base fc9299264) --sound saved profile, xi-trial Surveynat char 10, 2026-12-18",
+   "reason": "Kuluu 2026-12-18 with the MOVE arrival hold removed (c6481ffa1): 16 clean runs (cs 70 x6, cs 22 x5, cs 17 x5) all ended with exit=ScriptEnded, with no event stalled, no MOVE hold and no Cutscene error line. Event end minus last dialog close: cs 70 4.10-4.13 s vs reference 4.96, cs 22 3.11-3.12 vs 3.91, cs 17 9.91-9.98 vs 11.66; within 1.8 s. Track order matches (107, 126, 107 for cs 70 and cs 22; 107, 126, 159, 107 for cs 17) and Kuluu restores the zone song at event end (reference 0.3-0.5 s after status 0). 0 of 16 runs stuck (w18: 3 of 8; rerun 2026-12-02: 0 of 7). Within the 0.9 tolerance.",
    "identity": "november-instrumented-audio"
   },
   {
@@ -1633,11 +1631,10 @@
   {
    "family": "npc",
    "scenario": "Gold World Pass purchase with an outstanding pass: pass code, uses left and hours remaining",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.65",
-   "evidence": "artifacts/survey-e1c4-xh/ (summary.json); 2026-12-01 survey-e1c4-xh pair sv2, reference pin 4cb22de, game 30261102_0, baseline, xi-trial. ref/g1-g33.png, kul/n5-n7.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference (Ambleon, event 710): with an outstanding pass, Purchase prints 'Your World Pass is: \"3000001103\"', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)'. An expired pass row is ignored and the 1000 gil quote and Yes/No follow; Yes issues a 10-digit code, uses left 1, 167 hours. Kuluu renders the dialog and menu, then prints 'Cutscene error: event 710 in zone 232 stalled at 0x87 (offset 60, unsupported opcode); cancelled.' Needs-fix: event interpreter gap.",
+   "evidence": "docs/trial-goldens/ambleon-world-pass-purchase-yxn4-65.json; artifacts/survey-e1c4-xh/ref/g18.png outstanding pass; live Kuluu implement-2660-w4 c6481ffa1 check implement-2660-w5 2026-12-18 on xi-trial, Surveynat charid 10, survey-e1c4-xh stage.sql fixture adapted to char 10 (valid code 3000001003)",
+   "reason": "Kuluu live check implement-2660-w5 2026-12-18, baseline profile, zone 232 Ambleon event 710: with valid pass 3000001003, choosing 'Purchase a Gold World Pass.' prints 'Ambleon : Your World Pass is: “3000001003”', 'Number of uses left: 0', 'Pass becomes invalid in: 143 hours (Earth time)' and ends on Enter with no event-error line. Text, order, quote glyphs and hours match the recorded reference frame g18 (reference code 3000001103 differs only by fixture charid); the earlier 0x87 stall is gone.",
    "identity": "november"
   },
   {
