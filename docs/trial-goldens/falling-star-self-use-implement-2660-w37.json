@@ -1,0 +1,20 @@
+{
+ "name": "falling-star-self-use-implement-2660-w37",
+ "specs": [
+  "particles.shoo.iwa0.live",
+  "particles.shoo.sh00.live",
+  "particles.shoo.kir2.live",
+  "particles.shoo.hos1.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Falling Star (item 5883) use census: shoo iwa0 (crystal/rock, life 48, track), sh00 (landing flash) and kir2/hos1 carry live elements.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.shoo.iwa0.live": true,
+  "particles.shoo.sh00.live": true,
+  "particles.shoo.kir2.live": true,
+  "particles.shoo.hos1.live": true
+ },
+ "ref_missing": []
+}

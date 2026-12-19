@@ -1,0 +1,22 @@
+{
+ "name": "shell-self-cast-hexagram-scale-implement-2660-w37",
+ "specs": [
+  "particles.shel.mah3.live",
+  "particles.shel.tam2.live",
+  "particles.shel.yur1.live",
+  "particles.shel.bar0.live",
+  "particles.shel.mah2.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Shell self-cast census: shel mah2/mah3/tam2/yur1/bar0 carry live elements. The 3-4 hexagram copy split stays open under kuluu-next-dwfc.5.21; this golden checks element presence and the mah2 scale track sampled in the evidence file.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.shel.mah3.live": true,
+  "particles.shel.tam2.live": true,
+  "particles.shel.yur1.live": true,
+  "particles.shel.bar0.live": true,
+  "particles.shel.mah2.live": true
+ },
+ "ref_missing": []
+}

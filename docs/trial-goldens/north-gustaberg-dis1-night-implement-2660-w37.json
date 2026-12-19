@@ -1,0 +1,14 @@
+{
+ "name": "north-gustaberg-dis1-night-implement-2660-w37",
+ "specs": [
+  "particles.taki.dis1.running"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference North Gustaberg dis1 at night: taki dis1 instance 1 running with one element born and ended at age 0 (live seen in 15 of 79 samples). The stable deciding path is running; element age and remaining -32748 are in the evidence file.",
+ "recorded_at": 1797675245,
+ "ref": {
+  "particles.taki.dis1.running": true
+ },
+ "ref_missing": []
+}
