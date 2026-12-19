@@ -280,43 +280,12 @@
   "render_layer_forbidden_refs": {
    "description": "kuluu-render references to a module in a layer that scripts/render-layers.json forbids",
    "crates": {
-    "kuluu-render": 107
+    "kuluu-render": 14
    },
    "files": {
-    "kuluu-render/src/combat_popup.rs": 11,
-    "kuluu-render/src/combat_popup/battle_log.rs": 4,
-    "kuluu-render/src/combat_popup/battle_log/tests.rs": 2,
-    "kuluu-render/src/combat_popup/raster.rs": 4,
-    "kuluu-render/src/combat_popup/tests.rs": 5,
-    "kuluu-render/src/combat_stance.rs": 1,
-    "kuluu-render/src/dat_mmb.rs": 6,
-    "kuluu-render/src/dat_mzb.rs": 4,
-    "kuluu-render/src/ffxi_actor_render.rs": 8,
-    "kuluu-render/src/ffxi_actor_render/npc.rs": 3,
-    "kuluu-render/src/ffxi_zone_material.rs": 1,
-    "kuluu-render/src/fishing_rod.rs": 5,
-    "kuluu-render/src/graphics/render_scale.rs": 1,
-    "kuluu-render/src/hud/chat_panel.rs": 1,
-    "kuluu-render/src/hud/entity_hover_card.rs": 4,
-    "kuluu-render/src/hud/logout_countdown.rs": 2,
-    "kuluu-render/src/hud/preparation_clock.rs": 2,
-    "kuluu-render/src/hud/status_ribbon.rs": 2,
-    "kuluu-render/src/hud/target_panel.rs": 4,
-    "kuluu-render/src/minimap/input.rs": 4,
+    "kuluu-render/src/minimap/input.rs": 3,
     "kuluu-render/src/minimap/retail.rs": 6,
-    "kuluu-render/src/minimap/topdown.rs": 5,
-    "kuluu-render/src/model_slot_visibility.rs": 1,
-    "kuluu-render/src/mog_house.rs": 7,
-    "kuluu-render/src/mog_layout.rs": 1,
-    "kuluu-render/src/mog_layout_view.rs": 2,
-    "kuluu-render/src/mount_departure.rs": 4,
-    "kuluu-render/src/mouse.rs": 1,
-    "kuluu-render/src/nameplate_overlay.rs": 1,
-    "kuluu-render/src/npc_presentation_adapter.rs": 1,
-    "kuluu-render/src/rotation_drives.rs": 1,
-    "kuluu-render/src/routine_colour.rs": 1,
-    "kuluu-render/src/target_cursor.rs": 1,
-    "kuluu-render/src/target_ring.rs": 1
+    "kuluu-render/src/minimap/topdown.rs": 5
    }
   }
  }

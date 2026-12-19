@@ -1,4 +1,6 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
+use std::collections::HashSet;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Arc;
 
@@ -19,7 +21,9 @@ use ffxi_actor::actor_state;
 use ffxi_dat::kind::ChunkKind;
 #[cfg(test)]
 use ffxi_dat::scheduler::ModelVisibility;
-use ffxi_dat::scheduler::{Scheduler, StageKind, TimedStage};
+use ffxi_dat::scheduler::StageKind;
+#[cfg(not(target_arch = "wasm32"))]
+use ffxi_dat::scheduler::{Scheduler, TimedStage};
 #[cfg(test)]
 use ffxi_dat::scheduler::{
     CF_COMPARE_VALUE_OP, CF_FIELD_SELECTOR_OP, CF_MASK_TEST_OP, CONTROL_FLOW_BLOCK_CLOSE,
