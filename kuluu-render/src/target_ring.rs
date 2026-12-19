@@ -75,7 +75,7 @@ fn ring_pulse(seconds: f32) -> (f32, f32) {
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct RingGate<'w> {
     cutscene: Option<Res<'w, CutsceneMode>>,
-    layout: Option<Res<'w, crate::mog_layout_view::MogLayoutView>>,
+    layout: Option<Res<'w, crate::mog_view_state::MogLayoutView>>,
 }
 
 impl RingGate<'_> {

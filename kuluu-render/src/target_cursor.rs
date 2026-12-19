@@ -356,7 +356,7 @@ fn place_target_cursor(
     settings: Option<Res<crate::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
     lettering: Option<Res<crate::nameplate_billboard::NameplateLettering>>,
-    layout: Option<Res<crate::mog_layout_view::MogLayoutView>>,
+    layout: Option<Res<crate::mog_view_state::MogLayoutView>>,
     cameras: Query<(&Camera, &Transform), With<OperatorCamera>>,
     actors: Query<(
         &Transform,

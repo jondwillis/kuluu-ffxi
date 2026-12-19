@@ -81,3 +81,16 @@ pub fn zone_load_sets() -> ScheduleConfigs<InternedSystemSet> {
 /// Cutscene transparency and self-body fade on loaded actors, after the camera picks the fade.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ActorBodyFadeSet;
+
+/// The system that writes the Mog House Layout view's camera pose. Hosts order it after
+/// every other writer of the operator camera's transform.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MogLayoutCameraSet;
+
+/// Battle-log lines reach the chat panels in one frame: the release system is in `Source` and the
+/// chat, speaker and unread systems that read the log are in `Sink`.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ChatFeedSet {
+    Source,
+    Sink,
+}

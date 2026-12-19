@@ -28,7 +28,8 @@ use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::mog_house::{
     furniture_transform, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
 };
-use crate::mog_layout_view::{MogLayoutCameraSet, MogLayoutView};
+use crate::mog_view_state::MogLayoutView;
+use crate::schedule_sets::MogLayoutCameraSet;
 use crate::snapshot::SceneState;
 
 /// Floor cells along the column axis, west to east.

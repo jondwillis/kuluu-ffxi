@@ -38,7 +38,7 @@ impl Plugin for MogGardeningViewPlugin {
             Update,
             (
                 track_gardening_view,
-                place_gardening_camera.in_set(crate::mog_layout_view::MogLayoutCameraSet),
+                place_gardening_camera.in_set(crate::schedule_sets::MogLayoutCameraSet),
             )
                 .chain(),
         );
