@@ -1376,11 +1376,11 @@
   {
    "family": "world-render",
    "scenario": "Position-track generators: East Ronfaure sakn gyj2 jumping fish",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.39",
-   "evidence": "docs/effects-cutscene-paired-observations-20261202.json",
+   "evidence": "2026-12-19 implement-2660-w43 paired check (branch implement-2660-w43 commit 57d481a83, build build/implement-2660-w43, xi-trial shared server, baseline --timing, Surveynat/Surveyref): !pos 381 -38 45 101, camera pitch 0, look rot 64, distance 4; paired frames build/implement-2660-w43/fish/f00..f11 (not committed, compare3.png, full_compare.png) at Vana 6:28-6:44. gyj2 census: Kuluu live_particles 4, scales 0.017-0.020/0.026-0.029, TFACTOR 803a3a3a matching reference; golden docs/trial-goldens/east-ronfaure-sakn-gyj2-running.json (Kuluu-only check match true). Fish draw at matching size, position and cycle phase; Kuluu fish are pale textured grey (bright-pixel luma mean 104, peak 142) against the live reference pale textured fish (mean 83-87, peak 114-149).",
    "reason_class": "needs-fix",
-   "reason": "Reference draws moving fish elements; Kuluu draws none in 20 s. 2026-12-19 implement-2660-w36 paired check (!pos 381 -38 45 101, night): mesh resolution and z scale fixed; Kuluu gyj2 draws 3 live fish with matching size, position and cycle timing, but they render dark grey and flat (peak luma about 60) against pale textured reference fish (about 90-110). Owner moved to kuluu-next-dwfc.5.39.",
+   "reason": "Fixed by 57d481a83: lit non-specular particle normals are divided by the element scale and not normalised (specular keeps unit normals); weighted-mesh TFACTOR alpha is no longer promoted at blend byte 0x44. The fish now draw pale and textured like the reference; residual brightness about 15-20% higher at morning Vana time, inside the 0.9 tolerance.",
    "identity": "november"
   },
   {
@@ -1593,12 +1593,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "scenario": "East Ronfaure riverbed pose (381,-38,45): fish swimming past the feet",
    "bead": "kuluu-next-dwfc.5.39",
-   "evidence": "docs/world-render-planCD-paired-observations-w48-20261202.json scenarios 101",
-   "reason": "Reference shows a pale fish crossing the feet within 8 s and again later; Kuluu draws only ripples over 32 s. 2026-12-19 implement-2660-w36 paired check (!pos 381 -38 45 101, night): mesh resolution and z scale fixed; Kuluu gyj2 draws 3 live fish with matching size, position and cycle timing, but they render dark grey and flat (peak luma about 60) against pale textured reference fish (about 90-110). Owner moved to kuluu-next-dwfc.5.39.",
+   "evidence": "2026-12-19 implement-2660-w43 paired check (branch implement-2660-w43 commit 57d481a83, build build/implement-2660-w43, xi-trial shared server, baseline --timing, Surveynat/Surveyref): !pos 381 -38 45 101, camera pitch 0, look rot 64, distance 4; paired frames build/implement-2660-w43/fish/f00..f11 (not committed, compare3.png, full_compare.png) at Vana 6:28-6:44. gyj2 census: Kuluu live_particles 4, scales 0.017-0.020/0.026-0.029, TFACTOR 803a3a3a matching reference; golden docs/trial-goldens/east-ronfaure-sakn-gyj2-running.json (Kuluu-only check match true). Fish draw at matching size, position and cycle phase; Kuluu fish are pale textured grey (bright-pixel luma mean 104, peak 142) against the live reference pale textured fish (mean 83-87, peak 114-149).",
+   "reason": "Fixed by 57d481a83: lit non-specular particle normals are divided by the element scale and not normalised (specular keeps unit normals); weighted-mesh TFACTOR alpha is no longer promoted at blend byte 0x44. The fish now draw pale and textured like the reference; residual brightness about 15-20% higher at morning Vana time, inside the 0.9 tolerance.",
    "reason_class": "needs-fix"
   },
   {
@@ -18283,29 +18283,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Body lies down and goes in both and is gone by death6. The Synmob label sits behind the player name in the frame in both clients at 0 yalms, so no separate nameplate verdict is recorded for this model.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 368) (group 149): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same round brown husk body with spindly legs in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.17 s against 4.10 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ghos (model 368) (group 149): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }

@@ -1,0 +1,16 @@
+{
+ "name": "east-ronfaure-sakn-gyj2-running",
+ "specs": [
+  "particles.sakn.gyj2.running",
+  "particles.sakn.gyj2.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-dwfc.5.39: East Ronfaure riverbed pose, sakn gyj2 fish generator active",
+ "recorded_at": 1797679751,
+ "ref": {
+  "particles.sakn.gyj2.running": true,
+  "particles.sakn.gyj2.live": true
+ },
+ "ref_missing": []
+}
