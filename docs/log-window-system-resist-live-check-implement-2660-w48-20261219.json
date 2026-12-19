@@ -1,0 +1,55 @@
+{
+ "check": "Config > Log System rows and For Self 'Effects you resist' routing under Multi-window Vertical",
+ "actor": "implement-2660-w48",
+ "date": "2026-12-19",
+ "branch": "implement-2660-w48",
+ "kuluu": {
+  "binary": "target/debug/kuluu, branch implement-2660-w48 follow-up commit on 8617a7cc8 (adds MsgBasic 22 -> log mode 122); sha256 prefix 22230fd6e30d91b3; row 228 frames use 8617a7cc8 sha256 prefix 4efe98d63188b701, whose routing code is unchanged by the follow-up",
+  "launch": "scripts/run-client.py --timing --chat-layout Vertical, enhanced menu profile (see profile_deviation), xi-trial West Ronfaure zone 100, character Shadecheck 7 (jw-ref-login), Minimal UI 30 FPS, 2560x1440 capture",
+  "profile_deviation": "run-client.py --chat-layout Vertical is ignored under --menu-profile baseline because view_native resets the loaded layout to Unified for the baseline menu profile; enhanced menu profile used and filed as kuluu-next-uj74",
+  "frames": "build/implement-2660-w48/live3/stateB_kuluu.png, stateF_kuluu.png, stateE_kuluu.png (scratch, untracked); row 228: build/implement-2660-w48/live2/self-resist_kuluu.png and self-resist-reset_kuluu.png (scratch, untracked)"
+ },
+ "reference_halves": {
+  "system_rows": "docs/two-client-social-paired-observations-survey-5ef9-w55-20261203.json gap1_log_window_system_rows",
+  "self_resist": "docs/lock-bundle-obdg2-paired-observations-20261204-survey-0a90-w10.json gap_vxne47_for_self_resist",
+  "help_refusal_mode_122": "docs/help-call-for-help-observations-20261214.md"
+ },
+ "self_resist": {
+  "config": "--config-set log_window1_self_resist=0 --config-set log_window2_self_resist=1, then !mobskill 309 from the other client on a Forest Funguar holding Shadecheck",
+  "chat_log": "mode 59: 'The Forest Funguar uses Spore.' and 'No effect on Shadecheck.'; readies, hits, misses and evasion skill lines have no mode",
+  "frame": "mode 59 lines in Window 2 (upper); readies, hits, misses and evasion lines in Window 1 (lower)",
+  "reset": "Config > Log > Default > Yes set log_window1_self_resist=1 and log_window2_self_resist=0; next Spore resist drew mode 59 in Window 1 (lower) with readies, uses and 'Shadecheck is paralyzed.' in Window 1"
+ },
+ "system_state_B": {
+  "config": "Window 1 System Battle Messages, Calls for help and Basic system messages OFF; Window 2 all three ON (log_window1_system_battle/help/basic=0, log_window2_system_battle/help/basic=1)",
+  "lines": [
+   {"mode": 122, "text": "You cannot call for help at this time.", "source": "/help"},
+   {"mode": 121, "text": "Dice roll! Shadecheck rolls 150!", "source": "/random"},
+   {"mode": 121, "channel": "Echo", "text": "echo-test", "source": "/echo echo-test"},
+   {"mode": 12, "text": ">>NoSuchName123 : hello", "source": "/tell NoSuchName123 hello"},
+   {"mode": 123, "text": "Your tell was not received. The recipient is either offline or changing areas.", "source": "/tell NoSuchName123 hello"},
+   {"mode": 157, "text": ">> /item Zzzqq <me> / ...A command error occurred. / Spelling of name is incorrect.", "source": "/item Zzzqq <me>"},
+   {"mode": 157, "text": ">> /pcmd kick / ...A command error occurred.", "source": "/pcmd kick"},
+   {"mode": 200, "text": "----== SystemMessage ==---- / Must select a target using in game cursor first.", "source": "!getid"}
+  ],
+  "frame": "Window 2 (upper): 122, 121 and the tell echo (mode 12). Window 1 (lower): echo-test, mode 123, modes 157, mode 200 and the server notice 'Thank you, and we hope you enjoy sailing the sands!'"
+ },
+ "system_state_F": {
+  "config": "Window 1 Battle Messages ON, Calls for help OFF, Basic system messages OFF; Window 2 Battle OFF, Calls ON, Basic ON",
+  "lines": [
+   {"mode": 122, "text": "You cannot call for help at this time.", "source": "/help"},
+   {"mode": 121, "text": "Dice roll! Shadecheck rolls 637!", "source": "/random"}
+  ],
+  "frame": "122 in Window 1 (lower), 121 in Window 2 (upper)"
+ },
+ "system_state_E": {
+  "config": "Window 1 Battle Messages ON, Calls for help OFF, Basic system messages ON; Window 2 Battle OFF, Calls ON, Basic OFF",
+  "lines": [
+   {"mode": 122, "text": "You cannot call for help at this time.", "source": "/help"},
+   {"mode": 121, "text": "Dice roll! Shadecheck rolls 173!", "source": "/random"}
+  ],
+  "frame": "both 122 and 121 in Window 1 (lower); Window 2 holds only chat"
+ },
+ "code_change": "kuluu-session/src/session/battle_log_mode.rs maps MsgBasic 22 (CannotCallForHelp, 'You cannot call for help at this time.') to log mode 122; before this the /help refusal had mode None and could not route by Battle Messages",
+ "result": "Rows 1054, 1055 and 1066 match the stored reference halves. Modes 122 and 121 follow the System rows (Battle gates 122, Basic gates 121, Calls gates neither); 157, 123, 200 and echo stay in Window 1; mode 59 follows For Self 'Effects you resist' and Log > Default returns it to Window 1."
+}

@@ -167,6 +167,9 @@ const MSG_LIMIT_POINTS: u16 = 371;
 const MSG_LEVEL_RESTRICTION: [u16; 3] = [314, 107, 477];
 /// "<target> is too far away." from the server, reference mode 122.
 const MSG_TOO_FAR_AWAY: u16 = 78;
+/// "You cannot call for help at this time.", the refusal to `/help`
+/// (docs/help-call-for-help-observations-20261214.md, reference mode 122).
+const MSG_CANNOT_CALL_FOR_HELP: u16 = 22;
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
 const TOO_FAR_AWAY_MODE: u8 = 122;
@@ -333,7 +336,7 @@ pub(super) fn battle_log_mode(
     }
     match message_num {
         MSG_LIMIT_POINTS => return Some(LIMIT_POINTS_MODE),
-        MSG_TOO_FAR_AWAY => return Some(TOO_FAR_AWAY_MODE),
+        MSG_TOO_FAR_AWAY | MSG_CANNOT_CALL_FOR_HELP => return Some(TOO_FAR_AWAY_MODE),
         n if MSG_LEVEL_RESTRICTION.contains(&n) => return Some(RESTRICTION_MODE),
         _ => {}
     }
@@ -570,6 +573,7 @@ mod tests {
         let mode = |m| battle_log_mode(m, 0, ME, ME, &party, None);
         assert_eq!(mode(371), Some(131));
         assert_eq!(mode(78), Some(122));
+        assert_eq!(mode(22), Some(122));
         for m in [314, 107, 477] {
             assert_eq!(mode(m), Some(123));
         }
