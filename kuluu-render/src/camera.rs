@@ -8,6 +8,7 @@ pub use crate::nameplate_locator::{
     anchor_bias_y, nameplate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE, FALLBACK_ACTOR_HEIGHT,
     MOUNTED_ANCHOR_RISE,
 };
+pub use crate::scene::third_person_anchor_y;
 use crate::scene::{BakedActor, StandingCameraLocator};
 pub use crate::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
@@ -112,17 +113,6 @@ pub enum FirstPersonEntry {
     Easing { eye: Vec3, look: Vec3, gap: f32 },
     /// The camera sits on the first-person view.
     Done,
-}
-
-/// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
-/// extent when it was built without one.
-#[inline]
-pub fn third_person_anchor_y(baked: Option<&BakedActor>) -> f32 {
-    anchor_bias_y(
-        baked
-            .map(|b| b.skeleton_span.unwrap_or(b.actor_height))
-            .unwrap_or(FALLBACK_ACTOR_HEIGHT),
-    )
 }
 
 #[inline]

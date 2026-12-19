@@ -8,10 +8,12 @@ use bevy::prelude::*;
 
 use ffxi_dat::camera::{CameraControlPoint, CameraPathMode, CameraResource, CameraSmoothType};
 
-use crate::cutscene::CutsceneMode;
+use crate::cutscene_mode::CutsceneMode;
 use crate::graphics_settings::{GraphicsSettings, RETAIL_PROJECTION_HALF_HEIGHT};
+use crate::nameplate_locator::FALLBACK_ACTOR_HEIGHT;
 use crate::scene::BakedActor;
 use crate::snapshot::EventLog;
+use crate::view_camera::OperatorCamera;
 
 /// research/XIClient source/World/Camera/Spline.cpp MIN_SPINE_SEGMENT_LENGTH - the floor a zero
 /// chord takes so chordal parameterization stays finite on stacked points.
@@ -541,7 +543,7 @@ pub fn eid_model_point(
             return point;
         }
     }
-    let height = baked.map_or(crate::camera::FALLBACK_ACTOR_HEIGHT, |b| b.actor_height);
+    let height = baked.map_or(FALLBACK_ACTOR_HEIGHT, |b| b.actor_height);
     locator_height_fraction(locator).map(|frac| Vec3::new(0.0, height * frac, 0.0))
 }
 
@@ -629,7 +631,7 @@ impl CutsceneCameraTasks {
             (&Transform, Option<&BakedActor>),
             (
                 With<crate::components::WorldEntity>,
-                Without<crate::camera::OperatorCamera>,
+                Without<OperatorCamera>,
             ),
         >,
         q_children: &Query<&Children>,
@@ -677,7 +679,7 @@ pub fn default_chase_endpoint(
     baked: Option<&BakedActor>,
     first_person: bool,
 ) -> Endpoint {
-    let anchor = self_t.translation + Vec3::Y * crate::camera::third_person_anchor_y(baked);
+    let anchor = self_t.translation + Vec3::Y * crate::scene::third_person_anchor_y(baked);
     let forward = self_t.rotation * Vec3::X;
     let behind = Vec3::new(forward.x, 0.0, forward.z).normalize_or(Vec3::NEG_Z);
     Endpoint {
@@ -726,12 +728,12 @@ pub fn advance_cutscene_camera_task(
     mut tasks: ResMut<CutsceneCameraTasks>,
     mut cursor: Local<u64>,
     mut logged_start: Local<bool>,
-    mut q_cam: Query<(&mut Transform, &mut Projection), With<crate::camera::OperatorCamera>>,
+    mut q_cam: Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
     q_attach: Query<
         (&Transform, Option<&BakedActor>),
         (
             With<crate::components::WorldEntity>,
-            Without<crate::camera::OperatorCamera>,
+            Without<OperatorCamera>,
         ),
     >,
     q_children: Query<&Children>,
@@ -808,7 +810,7 @@ pub fn advance_cutscene_camera_task(
 /// than a roll angle.
 fn apply_frame(
     frame: &CameraFrame,
-    q_cam: &mut Query<(&mut Transform, &mut Projection), With<crate::camera::OperatorCamera>>,
+    q_cam: &mut Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
 ) {
     for (mut cam_t, mut proj) in q_cam.iter_mut() {
         frame.apply(&mut cam_t, &mut proj);
@@ -829,7 +831,7 @@ impl CameraFrame {
 
 fn restore_projection(
     settings: &GraphicsSettings,
-    q_cam: &mut Query<(&mut Transform, &mut Projection), With<crate::camera::OperatorCamera>>,
+    q_cam: &mut Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
 ) {
     for (_cam_t, mut proj) in q_cam.iter_mut() {
         if let Projection::Perspective(p) = proj.as_mut() {
@@ -1270,7 +1272,7 @@ mod tests {
         assert!(eid_model_point(44, Some(&baked), None).is_none());
         assert!(
             (eid_model_point(2, None, None).unwrap()
-                - Vec3::new(0.0, 1.05 * crate::camera::FALLBACK_ACTOR_HEIGHT, 0.0))
+                - Vec3::new(0.0, 1.05 * FALLBACK_ACTOR_HEIGHT, 0.0))
             .length()
                 < 1e-5
         );
@@ -1477,7 +1479,7 @@ mod tests {
 
     /// Simulates resolve_camera, which rewrites the operator eye every frame in Chase mode:
     /// whatever the hold does not overwrite this frame is lost.
-    fn chase_steal(mut q_cam: Query<&mut Transform, With<crate::camera::OperatorCamera>>) {
+    fn chase_steal(mut q_cam: Query<&mut Transform, With<OperatorCamera>>) {
         for mut cam_t in q_cam.iter_mut() {
             cam_t.translation = Vec3::new(99.0, 50.0, -99.0);
             cam_t.look_at(Vec3::ZERO, Vec3::Y);
@@ -1495,7 +1497,7 @@ mod tests {
             .insert_resource(GraphicsSettings::default())
             .init_resource::<CutsceneCameraTasks>();
         app.world_mut().spawn((
-            crate::camera::OperatorCamera,
+            OperatorCamera,
             Transform::from_xyz(0.0, 1.0, -3.0).looking_at(Vec3::new(0.0, 1.0, 0.0), Vec3::Y),
             Projection::Perspective(crate::PerspectiveProjection {
                 fov: crate::graphics_settings::retail_default_fov_deg().to_radians(),
@@ -1520,7 +1522,7 @@ mod tests {
     fn hold_cam(app: &mut App) -> (Vec3, f32) {
         let mut q = app
             .world_mut()
-            .query_filtered::<(&Transform, &Projection), With<crate::camera::OperatorCamera>>();
+            .query_filtered::<(&Transform, &Projection), With<OperatorCamera>>();
         let (t, p) = q.single(app.world()).expect("one operator camera");
         let Projection::Perspective(p) = p else {
             panic!("perspective projection")

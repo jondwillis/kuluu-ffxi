@@ -2687,7 +2687,8 @@ fn scale_shot_dissolves(
     let Some(named) = schedulers.iter().find(|s| s.name == routine) else {
         return;
     };
-    let ratio = crate::cutscene::scheduler_speed_ratio(duration_override, named.end_frame());
+    let ratio =
+        crate::cutscene_control::scheduler_speed_ratio(duration_override, named.end_frame());
     if ratio == 1.0 {
         return;
     }
@@ -2738,7 +2739,8 @@ fn start_cutscene_camera_tasks(
     let Some(named) = parsed.schedulers.iter().find(|s| s.name == active.name()) else {
         return;
     };
-    let ratio = crate::cutscene::scheduler_speed_ratio(duration_override, named.end_frame());
+    let ratio =
+        crate::cutscene_control::scheduler_speed_ratio(duration_override, named.end_frame());
 
     let Some((cam_t, cam_proj)) = q_cam.single().ok() else {
         tracing::debug!(
@@ -13182,11 +13184,11 @@ mod tests {
             .init_resource::<crate::snapshot::EventLog>()
             .init_resource::<crate::snapshot::SceneState>()
             .init_resource::<crate::cutscene_mode::CutsceneMode>()
-            .init_resource::<crate::cutscene::FadePrograms>()
-            .init_resource::<crate::cutscene::ScreenFade>()
-            .init_resource::<crate::cutscene::ScreenAdd>()
-            .init_resource::<crate::cutscene::ScreenAddPrograms>()
-            .init_resource::<crate::cutscene::EventNameOverrides>()
+            .init_resource::<crate::cutscene_control::FadePrograms>()
+            .init_resource::<crate::cutscene_control::ScreenFade>()
+            .init_resource::<crate::cutscene_control::ScreenAdd>()
+            .init_resource::<crate::cutscene_control::ScreenAddPrograms>()
+            .init_resource::<crate::cutscene_control::EventNameOverrides>()
             .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<crate::scene::TrackedEntities>()
             .init_resource::<ActionDatCache>()
@@ -13241,7 +13243,7 @@ mod tests {
             Update,
             (
                 adopt_action_dat_root.run_if(resource_exists_and_changed::<ActionDatRoot>),
-                crate::cutscene::drain_cutscene_events,
+                crate::cutscene_control::drain_cutscene_events,
                 (dispatch_cutscene_motion, poll_action_dat_tasks).chain(),
                 crate::cutscene_camera::advance_cutscene_camera_task,
             )

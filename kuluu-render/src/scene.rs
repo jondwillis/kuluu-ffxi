@@ -37,6 +37,17 @@ pub struct BakedActor {
     pub skeleton_span: Option<f32>,
 }
 
+/// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
+/// extent when it was built without one.
+#[inline]
+pub fn third_person_anchor_y(baked: Option<&BakedActor>) -> f32 {
+    crate::nameplate_locator::anchor_bias_y(
+        baked
+            .map(|b| b.skeleton_span.unwrap_or(b.actor_height))
+            .unwrap_or(crate::nameplate_locator::FALLBACK_ACTOR_HEIGHT),
+    )
+}
+
 /// Authored standing-camera input. Camera policy applies eye scaling and stance rules.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub struct StandingCameraLocator {
