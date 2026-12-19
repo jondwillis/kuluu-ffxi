@@ -1175,8 +1175,8 @@ mod position_derived_sub_area_composition_tests {
     }
 }
 
-#[cfg(test)]
-mod test_support;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_support;
 
 #[cfg(test)]
 mod world_presentation_tests {

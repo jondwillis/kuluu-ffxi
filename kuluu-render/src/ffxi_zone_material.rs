@@ -879,14 +879,21 @@ fn update_zone_material_time(
     };
 }
 
+/// Registers the sky backdrop and stored fog shader libraries that zone and
+/// particle shaders import. Each library is embedded from this module, so its
+/// import path names the crate that owns this file.
+pub fn load_sky_and_fog_libraries(app: &mut App) {
+    bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
+    bevy::shader::load_shader_library!(app, "stored_fog.wesl");
+}
+
 pub struct FfxiZoneMaterialPlugin;
 
 impl Plugin for FfxiZoneMaterialPlugin {
     fn build(&self, app: &mut App) {
         bevy::shader::load_shader_library!(app, "directional_shadow.wesl");
         bevy::shader::load_shader_library!(app, "point_shadow.wesl");
-        bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
-        bevy::shader::load_shader_library!(app, "stored_fog.wesl");
+        load_sky_and_fog_libraries(app);
         embedded_asset!(app, "zone_ffxi.wesl");
         embedded_asset!(app, "zone_ffxi_prepass.wesl");
         app.add_plugins(MaterialPlugin::<FfxiZoneMaterial>::default())

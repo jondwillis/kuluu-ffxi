@@ -5895,8 +5895,8 @@ fn resolve_routine_mesh(
 
 /// What [`resolve_routine_mesh`] gives a routine generator, for tests outside this module:
 /// the draw path, whether a texture was bound, and the template's vertex count.
-#[cfg(test)]
-pub(crate) fn routine_mesh_summary(
+#[cfg(any(test, feature = "test-support"))]
+pub fn routine_mesh_summary(
     assets: &ActionAssets,
     local_dir: [u8; 4],
     def: &ParticleGeneratorDef,

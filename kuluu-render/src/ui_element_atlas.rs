@@ -83,14 +83,14 @@ pub struct UiElementAtlas {
     prepared_bindings_textures:
         HashMap<(PreparedUiBindingsContext, String, usize, String), Option<Handle<Image>>>,
     /// Every lookup the atlas received, kept so tests can audit which HUD roles read client art.
-    #[cfg(test)]
-    pub(crate) accesses: Vec<AtlasAccess>,
+    #[cfg(any(test, feature = "test-support"))]
+    pub accesses: Vec<AtlasAccess>,
 }
 
 /// One atlas lookup: the element group or texture name, with the texture filter when given.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct AtlasAccess {
+pub struct AtlasAccess {
     pub name: String,
     pub texture: Option<String>,
 }
@@ -204,8 +204,8 @@ fn specialize_additive(descriptor: &mut RenderPipelineDescriptor) {
 }
 
 impl UiElementAtlas {
-    #[cfg(test)]
-    pub(crate) fn record_access(&mut self, name: &str, texture: Option<&str>) {
+    #[cfg(any(test, feature = "test-support"))]
+    fn record_access(&mut self, name: &str, texture: Option<&str>) {
         self.accesses.push(AtlasAccess {
             name: name.to_string(),
             texture: texture.map(str::to_string),
@@ -288,7 +288,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         self.record_access(group, texture);
         self.sync_source(dat_root);
         let mut key = match texture {
@@ -384,7 +384,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         self.record_access(texture, None);
         if let Some(slot) = self.cached_texture_region(texture, region, vertex_alpha, dat_root) {
             return slot;
@@ -414,7 +414,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         self.record_access(group, None);
         self.sync_source(dat_root);
         let key = (group.to_string(), index);
