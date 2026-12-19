@@ -8817,6 +8817,64 @@ pub(crate) mod tests {
         );
     }
 
+    /// Nashmau zone 53 entry 11281 through the zone-message path: the quest
+    /// id 101 of area 6 prints its title without the leading '+' that the
+    /// table row carries (kuluu-next-yxn4.52). Self-skips on another install.
+    #[test]
+    fn installed_mercenary_line_names_the_quest_without_one_plus() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let params = [1173, 1, 101];
+        let (text, _) = session
+            .zone_chat_text(53, 11281, &params)
+            .expect("nashmau mercenary line");
+        let shown = substitute_nums(
+            substitute_entity_names(
+                ffxi_event::clean_display(&text, &params),
+                &params,
+                session.item_wording(),
+            ),
+            &params,
+        );
+        assert_eq!(
+            shown,
+            "Right, so I'm takin' yer 1 hiraishin in exchange fer lettin' you take on \u{201c}Scouting the Ashu Talif.\u{201d}"
+        );
+    }
+
+    /// East Ronfaure [S] zone 81 entry 7659: the objective menu names its
+    /// two missions and six Crystal War quests from the installed tables
+    /// (kuluu-next-yxn4.52). Self-skips on another install.
+    #[test]
+    fn installed_objective_menu_resolves_its_quests() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let dat = load_strings(Some(&root), 81).expect("zone 81 dialog strings");
+        let wording = ItemWording::new(Some(Arc::new(root)));
+        let params = [1, 1, 0, 1, 2, 3, 4, 5];
+        let shown =
+            substitute_mission_names(dat.text(7659).expect("entry 7659"), &params, &wording);
+        assert!(
+            shown.starts_with(
+                "Attempt which objective?\n{Selection}None.\nSmokescreen I (S).\nBack to the Beginning.\nLost in Translocation.\nMessage on the Wind.\nThe Weekly Adventurer.\nHealing Herbs.\nRedeeming Rocks.\nThe Dawn of Delectability."
+            ),
+            "{shown:?}"
+        );
+    }
+
     /// The installed Synergy furnace claim line, zone 230 entry 63 of the
     /// November build. The reference prints "within 1 minute." where Kuluu
     /// printed "1 minute[/s]." (kuluu-next-yxn4.4). Self-skips on another

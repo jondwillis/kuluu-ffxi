@@ -366,6 +366,112 @@ mod tests {
             assert_eq!(table.rows().len(), rows, "{}", asset.file_id);
             assert_eq!(table.quest_text_title(id), Some(title), "{}", asset.file_id);
         }
+        let aht_urhgan = MissionMetadataTable::open(&root, quest_area_file_id(6).unwrap()).unwrap();
+        assert_eq!(
+            aht_urhgan
+                .rows()
+                .iter()
+                .find(|row| row.progress_id == 101)
+                .map(|row| row.title.as_str()),
+            Some("+Scouting the Ashu Talif")
+        );
+        assert_eq!(
+            aht_urhgan.quest_text_title(101),
+            Some("Scouting the Ashu Talif")
+        );
+        let crystal_war =
+            MissionMetadataTable::open(&root, quest_area_file_id(7).unwrap()).unwrap();
+        assert_eq!(crystal_war.quest_text_title(7), Some("The Fighting Fourth"));
+    }
+
+    /// Quest title resources are hash-checked in the mission-table shape,
+    /// like the mission resources above. The hash covers each row's title in
+    /// order. Rows observed on retail-2026-11 (kuluu-next-yxn4.52).
+    #[test]
+    fn canonical_installed_quest_resources_match_observed_rows_and_title_hashes() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: quest table rows observed on retail-2026-11 only");
+            return;
+        }
+        let observed = [
+            (
+                55706,
+                112,
+                "a3f2ebec1651578b8a709297069ad74c07f88b51c8da3b540b369ff27a3423a0",
+            ),
+            (
+                55707,
+                100,
+                "b8dd697df80b843bca988a8ba5c524602629b4430ea0703d299d8c2a413d3176",
+            ),
+            (
+                55708,
+                100,
+                "7a3b6b8c4e028eb6930ac4c997b7562e77387cc115ee7ee8cc7b7d4a560914fc",
+            ),
+            (
+                55709,
+                159,
+                "c8f2abdf6ecb752874c19e034088ede358ad49c1cc6d4774931d5a5eb96c407d",
+            ),
+            (
+                55710,
+                131,
+                "a6fa6d76db7a314fdd0b18b670653b828cbb09f256a5866a73f24dbc939f0cac",
+            ),
+            (
+                55711,
+                219,
+                "57ce8867afc452dc32a47dd04fc7a48eba841b0efb2f8b5683f141dcf538a099",
+            ),
+            (
+                55712,
+                128,
+                "2ce47d8d222ea0c41a4af7a672fcad5f88d69636ecf8895170b5b64eafc55633",
+            ),
+            (
+                55722,
+                128,
+                "3741de2d0c6cde8f5bd31859b7a4c074a4bdddb40f31aab3db31be517fb1b5cd",
+            ),
+            (
+                55713,
+                192,
+                "f0187979ef3d394af995c724b2a0a561234de5d05094e6c0f81b13409ad5c21d",
+            ),
+            (
+                55739,
+                99,
+                "431b9d07a1e1d544dc54e3da167a1c7276fea2dcf8175949c777d5c07c251e4b",
+            ),
+            (
+                55740,
+                96,
+                "fc761f90b9c181914631ce7aebf08c2d090732e6dc36ed2e54819243544be472",
+            ),
+        ];
+        for (asset, (file_id, rows, title_hash)) in QUEST_METADATA_ASSETS.iter().zip(observed) {
+            assert_eq!(asset.file_id, file_id);
+            let table = MissionMetadataTable::open(&root, file_id).unwrap();
+            assert_eq!(table.rows().len(), rows, "{file_id}");
+            let mut hasher = Sha256::new();
+            for row in table.rows() {
+                hasher.update((row.title.len() as u32).to_le_bytes());
+                hasher.update(row.title.as_bytes());
+            }
+            assert_eq!(
+                hasher
+                    .finalize()
+                    .iter()
+                    .map(|byte| format!("{byte:02x}"))
+                    .collect::<String>(),
+                title_hash,
+                "{file_id}"
+            );
+        }
     }
 
     #[test]
