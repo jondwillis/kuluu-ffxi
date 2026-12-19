@@ -185,11 +185,11 @@
   {
    "family": "items",
    "scenario": "Augment line text on the description page 2",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.100",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
-   "reason_class": "needs-fix",
-   "reason": "Numpad - opens page 2 with 'HP+11 MP+16 Accuracy+4' under the name and slot lines, and the next press returns, as in the reference. Kuluu draws the augment line white; the reference draws it pale yellow (kuluu-next-zdd.100).",
+   "evidence": "docs/augment-text-live-check-implement-2660-w38-20261219.json; November reference 4cb22de1 and Kuluu 907a1faa5, shared xi-trial pair jwref1102/jwnat1102, Items detail page 2 cases A-H; build/implement-2660-w38/A..H-p1/p2.png and refcaps/A..H-p1/p2_ref.png (git-ignored); earlier stored reference artifacts/parity-survey-61fc/w5/pairs/aug-pages.png.",
+   "reason_class": null,
+   "reason": "Paired trial 2026-12-19 (implement-2660-w38, Kuluu 907a1faa5): Numpad - opens page 2 with the derived augment lines in pale yellow under the name and slot lines, and the next press returns. Cases A-H (HP/MP/Accuracy, sum, crit/enmity, Rng Acc/Atk, Attack/Evasion, Trial 1234, 50-id exclusion, Alt armour) agree with the reference in text, line breaks, colour and badges.",
    "identity": "november"
   },
   {

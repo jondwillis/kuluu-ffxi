@@ -1,0 +1,295 @@
+{
+ "bead": "kuluu-next-zdd.100",
+ "actor": "implement-2660-w38",
+ "date": "2026-12-19",
+ "kind": "paired Kuluu vs reference trial (Items window, item detail page 2)",
+ "commit": "907a1faa58688d9fc02d89d0bc3b2a804cbcba1d",
+ "binary": {
+  "path": "target/debug/kuluu",
+  "sha256": "a7c5ee9ba0b4a9ef31bbe0e7eff36859957b43c2d72e454b8c1ec1cd0dc092c4"
+ },
+ "reference": {
+  "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "root": "/Users/jon/src/kuluu/build/reference-november",
+  "control_port": 54300,
+  "profile": "baseline, 15 FPS"
+ },
+ "profile": {
+  "menu": "baseline",
+  "graphics": "minimal-ui",
+  "fps_cap": 15
+ },
+ "server": "shared xi-trial server",
+ "fixture": {
+  "accounts": "jwref1102 (char 7 Shadecheck, reference) and jwnat1102 (char 8 Shadenative, Kuluu), pair lease",
+  "before_dump": "build/implement-2660-w38/fixture-before.sql (git-ignored)",
+  "restore": "build/implement-2660-w38/restore.sql applied; char_inventory row counts back to 17 (char 7) and 20 (char 8), chars positions restored",
+  "staging": "char_inventory slots 20..27 inserted on both chars: A,B,C,D,E,F Bronze Cap 12448; G Chaosbringer 16607; H Condemners 20505. extras in build/implement-2660-w38/stage.sql and stage-char7.sql (git-ignored).",
+  "published_packets": "Kuluu log build/implement-2660-w38/client.log carries RUST_LOG=map_packet=trace KULUU_TRACE_IN_IDS=0x020; all 28 login 0x020 ItemAttr packets recorded, extdata bytes 0..11 listed below."
+ },
+ "cases": [
+  {
+   "case": "A",
+   "item": 12448,
+   "staged_extdata": "02 03 (23,3) (9,15) (1,10)",
+   "published_extdata_0_11": "02 03 17 18 09 78 01 50 00 00 00 00",
+   "expected_lines": [
+    "HP+11 MP+16 Accuracy+4"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/A-p1.png",
+     "build/implement-2660-w38/A-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/A-p1_ref.png",
+     "build/implement-2660-w38/refcaps/A-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/A-detail-crop.png",
+     "build/implement-2660-w38/refcaps/A-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / HP+11 MP+16 Accuracy+4"
+  },
+  {
+   "case": "B",
+   "item": 12448,
+   "staged_extdata": "02 03 (1,10) (1,5)",
+   "published_extdata_0_11": "02 03 01 50 01 28 00 00 00 00 00 00",
+   "expected_lines": [
+    "HP+17"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/B-p1.png",
+     "build/implement-2660-w38/B-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/B-p1_ref.png",
+     "build/implement-2660-w38/refcaps/B-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/B-detail-crop.png",
+     "build/implement-2660-w38/refcaps/B-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / HP+17"
+  },
+  {
+   "case": "C",
+   "item": 12448,
+   "staged_extdata": "02 03 (41,2) (39,3)",
+   "published_extdata_0_11": "02 03 29 10 27 18 00 00 00 00 00 00",
+   "expected_lines": [
+    "Critical hit rate +3%",
+    "Enmity+4"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/C-p1.png",
+     "build/implement-2660-w38/C-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/C-p1_ref.png",
+     "build/implement-2660-w38/refcaps/C-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/C-detail-crop.png",
+     "build/implement-2660-w38/refcaps/C-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / Critical hit rate +3% / Enmity+4"
+  },
+  {
+   "case": "D",
+   "item": 12448,
+   "staged_extdata": "02 03 (27,4) (29,4)",
+   "published_extdata_0_11": "02 03 1B 20 1D 20 00 00 00 00 00 00",
+   "expected_lines": [
+    "Rng. Acc.+5",
+    "Rng. Atk.+5"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/D-p1.png",
+     "build/implement-2660-w38/D-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/D-p1_ref.png",
+     "build/implement-2660-w38/refcaps/D-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/D-detail-crop.png",
+     "build/implement-2660-w38/refcaps/D-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / Rng. Acc.+5 / Rng. Atk.+5"
+  },
+  {
+   "case": "E",
+   "item": 12448,
+   "staged_extdata": "02 01 (25,4) (31,4)",
+   "published_extdata_0_11": "02 03 19 20 1F 20 00 00 00 00 00 00",
+   "expected_lines": [
+    "Attack+5 Evasion+5"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/E-p1.png",
+     "build/implement-2660-w38/E-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/E-p1_ref.png",
+     "build/implement-2660-w38/refcaps/E-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/E-detail-crop.png",
+     "build/implement-2660-w38/refcaps/E-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / Attack+5 Evasion+5"
+  },
+  {
+   "case": "F",
+   "item": 12448,
+   "staged_extdata": "02 43 (1,10) (9,15) (23,3) (25,1) word5 1234",
+   "published_extdata_0_11": "02 43 01 50 09 78 17 18 19 08 D2 04",
+   "expected_lines": [
+    "HP+11 MP+16 Accuracy+4 Attack+2",
+    "[Trial 1234]"
+   ],
+   "badges": [
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/F-p1.png",
+     "build/implement-2660-w38/F-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/F-p1_ref.png",
+     "build/implement-2660-w38/refcaps/F-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/F-detail-crop.png",
+     "build/implement-2660-w38/refcaps/F-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Bronze cap / [Head]All Races / HP+11 MP+16 Accuracy+4 Attack+2 / [Trial 1234]"
+  },
+  {
+   "case": "G",
+   "item": 16607,
+   "staged_extdata": "02 03 (1,10)",
+   "published_extdata_0_11": "02 03 01 50 00 00 00 00 00 00 00 00",
+   "expected_lines": [
+    "HP+11"
+   ],
+   "badges": [
+    "Rare",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/G-p1.png",
+     "build/implement-2660-w38/G-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/G-p1_ref.png",
+     "build/implement-2660-w38/refcaps/G-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/G-detail-crop.png",
+     "build/implement-2660-w38/refcaps/G-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Chaosbringer / (Great Sword)All Races / HP+11"
+  },
+  {
+   "case": "H",
+   "item": 20505,
+   "staged_extdata": "02 03 (1,10)",
+   "published_extdata_0_11": "02 03 01 50 00 00 00 00 00 00 00 00",
+   "expected_lines": [
+    "HP+11"
+   ],
+   "badges": [
+    "Alt",
+    "Aug",
+    "Ex"
+   ],
+   "result": "matched",
+   "frames": {
+    "kuluu": [
+     "build/implement-2660-w38/H-p1.png",
+     "build/implement-2660-w38/H-p2.png"
+    ],
+    "reference": [
+     "build/implement-2660-w38/refcaps/H-p1_ref.png",
+     "build/implement-2660-w38/refcaps/H-p2_ref.png"
+    ],
+    "crops": [
+     "build/implement-2660-w38/H-detail-crop.png",
+     "build/implement-2660-w38/refcaps/H-p2-crop.png"
+    ]
+   },
+   "page2_text_both_sides": "Condemners / (Hand-to-Hand)All Races / HP+11 / <Item Level:119>"
+  }
+ ],
+ "page2_colour": {
+  "kuluu_text_core_rgb": [
+   255,
+   255,
+   235
+  ],
+  "reference_text_core_rgb": [
+   255,
+   255,
+   223
+  ],
+  "note": "Augment line is pale yellow on both sides; sampled from the brightest text pixels of A-p2.png and A-p2_ref.png. Page 1 name/slot lines stay white (Kuluu core 232,235,242; reference 255,255,255)."
+ },
+ "stored_reference_check": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png (survey 61fc w5, Bronze Cap page 2 HP+11 MP+16 Accuracy+4, pale yellow, Aug Ex) matches Kuluu A-p2.png.",
+ "gaps": [
+  "Case E sub-kind 0x01: the DB row held 02 01, but the server published 0x020 extdata 02 03 on login (LSB rewrites the sub-kind byte). Both clients showed Aug, Ex for the published bytes. The Aug-only reserved-slot rule for true 0x01 stays unit-tested (ffxi-proto augment_badges_follow_the_kind_and_sub_kind_rule, kuluu-render sub_kind_bits_control_ex_and_the_reserved_slot).",
+  "Equipment window item detail page 2 was not captured; both sides were checked from Items only (spec section 11 also lists Equipment).",
+  "Sub-kind 0x80/0x10/0x20 builders and kind 3 remain kuluu-next-zdd.117.",
+  "No state-path golden: pair_drive golden reads state paths; the item detail card text is not exposed through state. Frames are the evidence.",
+  "accounts_sessions row (8,1005) left to the server's idle timeout after client stop; no manual delete."
+ ],
+ "spec_deviations": [
+  "Spec section 4 calls 0x080..0x0FF a list entry; the client sums same ids in a byte field at rec+0x38+(id-0x80) and emits one token. Implemented as a byte field; verified by Appendix A and unit tests.",
+  "Spec section 5 says the main list sorts ascending by string id; section 7 examples and the client append entries in decode/word order. Only the pet list sorts ascending by code (stable). Implemented as append order; unit tests cover both.",
+  "Spec section 5's trial line break is the generic budget rule: append pushes a break when budget < 5 (trial costs 5, so it breaks unless a fresh line just started)."
+ ]
+}
