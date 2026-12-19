@@ -22,6 +22,8 @@ use super::style::{self, space, text_size, theme, Length};
 use crate::dat_root::SharedDatRoot;
 use crate::input_mode::{InputMode, MenuKind};
 
+pub use crate::search_nav::{SearchCommentNav, SearchCommentStage};
+
 /// The help bar title while the edit-comment flow is open.
 pub const HELP_TITLE: &str = "Search";
 /// The title of the genre list.
@@ -59,124 +61,6 @@ const EDITOR_LINE_PITCH: f32 = 15.0;
 const TITLE_ROW_HEIGHT: Length = Length::points(14.0);
 /// Rows the shared list frame reserves for both lists.
 const LIST_SLOTS: usize = 7;
-
-/// One stage of the edit-comment flow.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum SearchCommentStage {
-    /// The Options genre list.
-    #[default]
-    Genres,
-    /// The Search subtype list.
-    Subtypes,
-    /// The three-line comment editor.
-    Editor,
-}
-
-/// The open edit-comment flow, carried on the Search level of the menu stack.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SearchCommentNav {
-    pub stage: SearchCommentStage,
-    pub genre: Genre,
-    pub genre_cursor: usize,
-    pub subtype_cursor: usize,
-    pub draft: super::own_bazaar::CommentDraft,
-}
-
-impl Default for SearchCommentNav {
-    fn default() -> Self {
-        Self {
-            stage: SearchCommentStage::Genres,
-            genre: Genre::ExpParty,
-            genre_cursor: 0,
-            subtype_cursor: 0,
-            draft: super::own_bazaar::CommentDraft::default(),
-        }
-    }
-}
-
-impl SearchCommentNav {
-    pub fn selected_genre(&self) -> Genre {
-        Genre::from_index(self.genre_cursor).unwrap_or(Genre::ExpParty)
-    }
-
-    pub fn selected_subtype(&self) -> Subtype {
-        Subtype::from_index(self.subtype_cursor).unwrap_or(Subtype::SeekParty)
-    }
-
-    /// Moves the cursor in the list that takes input. The editor ignores it.
-    pub fn step(&mut self, down: bool) {
-        let (cursor, len) = match self.stage {
-            SearchCommentStage::Genres => (&mut self.genre_cursor, Genre::ALL.len()),
-            SearchCommentStage::Subtypes => (&mut self.subtype_cursor, Subtype::ALL.len()),
-            SearchCommentStage::Editor => return,
-        };
-        *cursor = if down {
-            (*cursor + 1).min(len - 1)
-        } else {
-            cursor.saturating_sub(1)
-        };
-    }
-
-    /// Enter on the current stage. A genre with observed subtype rows opens
-    /// the subtype list; Seek Party opens the editor on `stored`. Other rows
-    /// have no observed result and stay inert.
-    pub fn confirm(&mut self, stored: [String; 3]) -> bool {
-        match self.stage {
-            SearchCommentStage::Genres => {
-                if self.selected_genre() != Genre::ExpParty {
-                    return false;
-                }
-                self.genre = Genre::ExpParty;
-                self.stage = SearchCommentStage::Subtypes;
-                self.subtype_cursor = 0;
-                true
-            }
-            SearchCommentStage::Subtypes => {
-                if self.genre != Genre::ExpParty || self.selected_subtype() != Subtype::SeekParty {
-                    return false;
-                }
-                self.draft = super::own_bazaar::CommentDraft {
-                    lines: stored,
-                    caret_line: 0,
-                };
-                self.stage = SearchCommentStage::Editor;
-                true
-            }
-            SearchCommentStage::Editor => false,
-        }
-    }
-
-    /// Escape outside the editor steps back one stage. It returns true when
-    /// the flow closes.
-    pub fn back(&mut self) -> bool {
-        match self.stage {
-            SearchCommentStage::Genres => true,
-            SearchCommentStage::Subtypes => {
-                self.stage = SearchCommentStage::Genres;
-                self.genre_cursor = self.genre.index();
-                false
-            }
-            SearchCommentStage::Editor => false,
-        }
-    }
-
-    /// Returns from the editor to the subtype list after a submission.
-    pub fn close_editor(&mut self) {
-        self.stage = SearchCommentStage::Subtypes;
-    }
-
-    pub fn in_editor(&self) -> bool {
-        self.stage == SearchCommentStage::Editor
-    }
-
-    /// The wire origin of a submission from the editor.
-    pub fn origin(&self) -> ffxi_proto::map::search_comment::Origin {
-        ffxi_proto::map::search_comment::Origin::Menu {
-            genre: self.genre,
-            subtype: self.selected_subtype(),
-        }
-    }
-}
 
 /// The open edit-comment flow on the Search level.
 pub fn open(mode: &InputMode) -> Option<&SearchCommentNav> {

@@ -26,37 +26,7 @@ use kuluu_snapshot::ChatChannel;
 use super::chat_panel::ChatKind;
 use crate::graphics_settings::ChatLayout;
 
-/// One of the two log windows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum LogWindow {
-    One,
-    Two,
-}
-
-impl LogWindow {
-    pub const ALL: [Self; 2] = [Self::One, Self::Two];
-
-    pub const fn index(self) -> usize {
-        match self {
-            Self::One => 0,
-            Self::Two => 1,
-        }
-    }
-
-    pub const fn other(self) -> Self {
-        match self {
-            Self::One => Self::Two,
-            Self::Two => Self::One,
-        }
-    }
-
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::One => "Window 1",
-            Self::Two => "Window 2",
-        }
-    }
-}
+pub use crate::config_ids::LogWindow;
 
 /// The highest Window Width level: the full width.
 pub const WIDTH_LEVELS: u16 = 10;

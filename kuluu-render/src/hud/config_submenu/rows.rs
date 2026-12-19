@@ -12,20 +12,15 @@ use crate::hud::config_page::{
     ChoiceOption, ConfigControl, ConfigField, ConfigKey, HelpEntry, LabelPlacement, SliderSpec,
 };
 
-/// A group of categories: one row of the Font Colors submenu and of each
-/// Log window submenu.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum RowGroup {
-    Chat,
-    ForSelf,
-    ForOthers,
-    System,
+pub use crate::config_ids::RowGroup;
+
+/// The category table side of [`RowGroup`].
+pub trait RowGroupExt {
+    fn rows(self) -> &'static [LogRow];
 }
 
-impl RowGroup {
-    pub const ALL: [Self; 4] = [Self::Chat, Self::ForSelf, Self::ForOthers, Self::System];
-
-    pub fn rows(self) -> &'static [LogRow] {
+impl RowGroupExt for RowGroup {
+    fn rows(self) -> &'static [LogRow] {
         match self {
             Self::Chat => CHAT_ROWS,
             Self::ForSelf => SELF_ROWS,

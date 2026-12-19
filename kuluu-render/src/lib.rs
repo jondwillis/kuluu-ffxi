@@ -45,6 +45,7 @@ pub mod commands_context;
 pub mod components;
 #[cfg(test)]
 mod composition_tests;
+pub mod config_ids;
 pub mod config_values;
 pub mod coords;
 #[cfg(not(target_arch = "wasm32"))]
@@ -176,6 +177,7 @@ pub mod scene_map_camera;
 pub mod schedule_sets;
 pub mod scheduler_runtime;
 pub mod screen_add_view;
+pub mod search_nav;
 pub mod shot_dissolve;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;

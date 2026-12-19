@@ -30,12 +30,13 @@ mod windows;
 use bevy::prelude::*;
 
 pub use presenter::{rgb as level_color, ConfigSubmenuHelp, ConfigSubmenuPresenterPlugin};
-pub use rows::{all_rows, LogRow, RowGroup, CHAT_ROWS};
+pub use rows::{all_rows, LogRow, RowGroup, RowGroupExt, CHAT_ROWS};
 pub use windows::{
     line_limit_follow, LogWindowKeys, CHAT_TIMESTAMP, LOG_WINDOW_KEYS, MULTI_WINDOW, WINDOWS_ONE,
     WINDOWS_SHARED, WINDOWS_TWO,
 };
 
+pub use crate::config_ids::{ConfigListId, ConfigSubmenuId, ResetTarget};
 pub use crate::hud::chat_log_settings::LogWindow;
 
 use crate::hud::config_page::{
@@ -44,16 +45,6 @@ use crate::hud::config_page::{
 };
 use crate::hud::config_page::{ConfigFieldValuesExt, ConfigKeyExt};
 use crate::input_mode::{InputMode, MenuKind};
-
-/// A submenu that replaces the Config category list.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ConfigSubmenuId {
-    Windows,
-    Log,
-    /// The categories of one log window, under Log.
-    LogWindow(LogWindow),
-    FontColors,
-}
 
 /// A submenu row: its help entry and the level Enter opens.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -88,7 +79,6 @@ const WINDOWS_ROWS: &[SubmenuRow] = &[
         Some(MenuKind::ConfigPage(ConfigPageId::WindowsTwo)),
     ),
 ];
-const WINDOWS_LABELS: &[&str] = &["Shared", "Window 1", "Window 2"];
 
 const LOG_ROWS: &[SubmenuRow] = &[
     row(
@@ -111,7 +101,6 @@ const LOG_ROWS: &[SubmenuRow] = &[
         Some(MenuKind::ConfigList(ConfigListId::Reset(ResetTarget::Log))),
     ),
 ];
-const LOG_LABELS: &[&str] = &["Window 1", "Window 2", "Default"];
 
 const fn log_list(window: LogWindow, group: RowGroup) -> Option<MenuKind> {
     Some(MenuKind::ConfigList(ConfigListId::Log(window, group)))
@@ -129,7 +118,6 @@ const fn log_window_rows(window: LogWindow) -> [SubmenuRow; 4] {
 }
 const LOG_WINDOW_ONE_ROWS: &[SubmenuRow] = &log_window_rows(LogWindow::One);
 const LOG_WINDOW_TWO_ROWS: &[SubmenuRow] = &log_window_rows(LogWindow::Two);
-const LOG_WINDOW_LABELS: &[&str] = &["Chat", "For Self", "For Others", "System"];
 
 const fn color_list(group: RowGroup) -> Option<MenuKind> {
     Some(MenuKind::ConfigList(ConfigListId::FontColors(group)))
@@ -148,45 +136,20 @@ const FONT_COLORS_ROWS: &[SubmenuRow] = &[
         ))),
     ),
 ];
-const FONT_COLORS_LABELS: &[&str] = &["Chat", "For Self", "For Others", "System", "Default"];
 
-impl ConfigSubmenuId {
-    /// The submenu a Config category row opens, if it has one.
-    pub fn for_category(label: &str) -> Option<Self> {
-        match label {
-            "Windows" => Some(Self::Windows),
-            "Log" => Some(Self::Log),
-            "Font Colors" => Some(Self::FontColors),
-            _ => None,
-        }
-    }
+/// The row table side of [`ConfigSubmenuId`].
+pub trait ConfigSubmenuIdExt {
+    fn rows(self) -> &'static [SubmenuRow];
+}
 
-    pub fn rows(self) -> &'static [SubmenuRow] {
+impl ConfigSubmenuIdExt for ConfigSubmenuId {
+    fn rows(self) -> &'static [SubmenuRow] {
         match self {
             Self::Windows => WINDOWS_ROWS,
             Self::Log => LOG_ROWS,
             Self::LogWindow(LogWindow::One) => LOG_WINDOW_ONE_ROWS,
             Self::LogWindow(LogWindow::Two) => LOG_WINDOW_TWO_ROWS,
             Self::FontColors => FONT_COLORS_ROWS,
-        }
-    }
-
-    /// Row labels, as the generic menu lists them.
-    pub fn labels(self) -> &'static [&'static str] {
-        match self {
-            Self::Windows => WINDOWS_LABELS,
-            Self::Log => LOG_LABELS,
-            Self::LogWindow(_) => LOG_WINDOW_LABELS,
-            Self::FontColors => FONT_COLORS_LABELS,
-        }
-    }
-
-    /// The help bar's title cell.
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::Windows => "Windows",
-            Self::Log | Self::LogWindow(_) => "Log Settings",
-            Self::FontColors => "Font Colors",
         }
     }
 }
@@ -200,39 +163,6 @@ pub fn row_opens(kind: MenuKind, label: &str) -> Option<MenuKind> {
         }
         MenuKind::ConfigSubmenu(id) => id.rows().iter().find(|row| row.label == label)?.opens,
         _ => None,
-    }
-}
-
-/// What a Default row restores.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ResetTarget {
-    /// Every Font Colors level.
-    FontColors,
-    /// Every Log switch of both windows. Multi-window keeps its value.
-    Log,
-}
-
-/// A list page opened from a submenu row.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ConfigListId {
-    /// One group's categories as shown in one log window.
-    Log(LogWindow, RowGroup),
-    /// One group's font colours.
-    FontColors(RowGroup),
-    /// The Yes/No box of a Default row.
-    Reset(ResetTarget),
-}
-
-impl ConfigListId {
-    /// The help bar's title cell. The reference cell cuts the Log reset
-    /// title to "Default Log S..."; the full wording is assumed.
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::Log(..) => "Log Settings",
-            Self::FontColors(_) => "Font Colors",
-            Self::Reset(ResetTarget::FontColors) => "Default",
-            Self::Reset(ResetTarget::Log) => "Default Log Settings",
-        }
     }
 }
 

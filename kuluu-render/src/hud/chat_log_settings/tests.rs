@@ -1,5 +1,6 @@
 use super::*;
 use crate::hud::chat_panel::{panel_width_percent, ChatPanelDecay, ROW_HIDE_SECS};
+use crate::hud::config_submenu::RowGroupExt;
 
 fn settings(reactive: bool, min_lines: u16, max_lines: u16) -> LogWindowSettings {
     LogWindowSettings {

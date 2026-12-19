@@ -532,15 +532,15 @@ pub enum MenuKind {
 
     /// A Config page opened from its category row. The categories stay drawn
     /// beside it as a read-only backdrop.
-    ConfigPage(crate::hud::config_page::ConfigPageId),
+    ConfigPage(crate::config_ids::ConfigPageId),
 
     /// A submenu that replaces the Config category list (Windows, Log,
     /// Font Colors), drawn as a list under the "Config" title.
-    ConfigSubmenu(crate::hud::config_submenu::ConfigSubmenuId),
+    ConfigSubmenu(crate::config_ids::ConfigSubmenuId),
 
     /// A list page opened from a Config submenu row; its window keeps the
     /// submenu drawn beside it.
-    ConfigList(crate::hud::config_submenu::ConfigListId),
+    ConfigList(crate::config_ids::ConfigListId),
 
     Controls,
 
@@ -855,9 +855,9 @@ pub struct MenuStack {
     /// The Search Results window while it is open on the Search level.
     pub search_results: Option<crate::menu_nav::SearchResultsFocus>,
     /// The Search > Edit Comment flow while it is open on the Search level.
-    pub search_comment: Option<Box<crate::hud::search_comment::SearchCommentNav>>,
+    pub search_comment: Option<Box<crate::search_nav::SearchCommentNav>>,
     /// The open Search criterion window on the Search level.
-    pub search_criteria: Option<Box<crate::hud::search_criteria::SearchCriteriaNav>>,
+    pub search_criteria: Option<Box<crate::search_nav::SearchCriteriaNav>>,
     /// The refine menu cursor while the results window has refined the Search rows.
     pub search_refine: Option<usize>,
 }

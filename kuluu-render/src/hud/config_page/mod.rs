@@ -45,44 +45,22 @@ pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPag
 
 pub use crate::config_values::{ConfigFieldValues, ConfigKey};
 
-/// A Config page that opens from a category row.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum ConfigPageId {
-    Gameplay,
-    Misc,
-    Misc2,
-    Misc3,
-    Misc4,
-    MouseCam,
-    Global,
-    ChatFilters,
-    Effects,
-    /// Windows > Shared, Window 1 and Window 2, opened from the Windows
-    /// submenu (`hud::config_submenu`).
-    WindowsShared,
-    WindowsOne,
-    WindowsTwo,
-}
+pub use crate::config_ids::ConfigPageId;
 
-impl ConfigPageId {
-    pub const ALL: [Self; 12] = [
-        Self::Gameplay,
-        Self::Misc,
-        Self::Misc2,
-        Self::Misc3,
-        Self::Misc4,
-        Self::MouseCam,
-        Self::Global,
-        Self::ChatFilters,
-        Self::Effects,
-        Self::WindowsShared,
-        Self::WindowsOne,
-        Self::WindowsTwo,
-    ];
-
+/// The page-table side of [`ConfigPageId`]: the page and list each id opens.
+pub trait ConfigPageIdExt: Sized {
     /// The page a Config category row opens, if it has one. A category with
     /// a submenu opens the submenu instead.
-    pub fn for_category(label: &str) -> Option<Self> {
+    fn for_category(label: &str) -> Option<Self>;
+
+    fn page(self) -> &'static ConfigPage;
+
+    /// The row list, for the pages that are lists rather than fields.
+    fn list(self) -> Option<&'static ListPage>;
+}
+
+impl ConfigPageIdExt for ConfigPageId {
+    fn for_category(label: &str) -> Option<Self> {
         if crate::hud::config_submenu::ConfigSubmenuId::for_category(label).is_some() {
             return None;
         }
@@ -91,7 +69,7 @@ impl ConfigPageId {
             .find(|page| page.page().category == label)
     }
 
-    pub fn page(self) -> &'static ConfigPage {
+    fn page(self) -> &'static ConfigPage {
         match self {
             Self::Gameplay => &pages::GAMEPLAY,
             Self::Misc => &pages::MISC,
@@ -108,8 +86,7 @@ impl ConfigPageId {
         }
     }
 
-    /// The row list, for the pages that are lists rather than fields.
-    pub fn list(self) -> Option<&'static ListPage> {
+    fn list(self) -> Option<&'static ListPage> {
         match self {
             Self::ChatFilters => Some(&list_pages::CHAT_FILTERS),
             Self::Effects => Some(&list_pages::EFFECTS),

@@ -18,6 +18,7 @@ use bevy::prelude::*;
 
 use super::list_pages::CHAT_FILTERS;
 use super::ConfigFieldValuesExt;
+use super::ConfigPageIdExt;
 use super::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, HelpEntry, PageKey, PageOutcome,
 };

@@ -1,5 +1,6 @@
 use super::presenter::{rgb, LogChipText, LogLabelText, ResetBox, ResetOption};
 use super::*;
+use crate::hud::config_page::ConfigPageIdExt;
 use crate::hud::menu_cell_art::MenuCellCursor;
 use crate::input_mode::MenuStack;
 

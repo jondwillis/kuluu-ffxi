@@ -14,7 +14,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::area_effect_indicator::AreaEffectDisplay;
 use kuluu_render::audio::AudioMuteState;
-use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId};
+use kuluu_render::hud::config_page::{ConfigKey, ConfigPageId, ConfigPageIdExt};
 use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;

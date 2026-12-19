@@ -24,6 +24,7 @@ pub use super::command_menu::{
     root_entries, root_entry_disabled, root_other_page_cursor, root_page_bounds,
 };
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
+use super::config_page::ConfigPageIdExt;
 use super::menu_list::{self, MenuList, MenuListRow};
 use super::menu_navigation::{
     root_projection_ready, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId,
