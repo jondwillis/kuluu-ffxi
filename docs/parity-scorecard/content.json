@@ -490,7 +490,7 @@
    "scenario": "Synergy furnace: Commence steam and fire-fewell aura",
    "status": "matched",
    "bead": "kuluu-next-fk50.7",
-   "evidence": "build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: s2c 0x038 names efa0 (steam), ef91 (fire fewell) and ef81 (leak); the furnace DAT holds routines of those names and Kuluu plays steam, flame aura and red leak aura as the reference."
   },
@@ -499,7 +499,7 @@
    "scenario": "Synergy furnace: lid reopens after End synergy",
    "status": "matched",
    "bead": "kuluu-next-fk50.5",
-   "evidence": "build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: sub 6 closed lid then sub 5 reopens the lid in both clients."
   },
@@ -3259,7 +3259,7 @@
    "scenario": "Synergy furnace: fire-fewell flame aura (0x038 ef91)",
    "status": "matched",
    "bead": "kuluu-next-fk50.7",
-   "evidence": "build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef91\") on both furnaces shows the same aura in both clients."
   },
@@ -3268,7 +3268,7 @@
    "scenario": "Synergy furnace: fire leak red aura (0x038 ef81)",
    "status": "matched",
    "bead": "kuluu-next-fk50.7",
-   "evidence": "build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
+   "evidence": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json; build/implement-08ef-w25/f/ (paired frames p5, e6, e5, fx_ef91, fx_ef81, fx_efa0, 2026-12-19, GM setAnimationSub / entityAnimationPacket on Bastok Markets furnaces)",
    "identity": "november",
    "reason": "Paired 2026-12-19: entityAnimationPacket(\"ef81\") on both furnaces shows the same aura in both clients."
   }
