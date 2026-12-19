@@ -2625,16 +2625,19 @@ impl ServerVanaClock {
 // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.cpp:
 // timestamp = (remaining_seconds + vanadiel_timestamp()) * 60, u32-wrapping;
 // 0x7FFFFFFF marks a no-timer (permanent) effect. Recover absolute Unix expiry,
-// returning 0 for permanent / already-expired / implausible values.
+// returning 0 for permanent and already-expired values. A timestamp that
+// resolves past MAX_STATUS_TIMER_SECS (a server packet overflow writes icon ids
+// into the first timestamp) clamps to the cap, as the reference's "99h" shows.
 fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 {
     const NO_TIMER: u32 = 0x7FFF_FFFF;
     if timestamp == 0 || timestamp == NO_TIMER {
         return 0;
     }
     let remaining = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) / 60;
-    if remaining == 0 || remaining > kuluu_snapshot::MAX_STATUS_TIMER_SECS {
+    if remaining == 0 {
         return 0;
     }
+    let remaining = remaining.min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
     (now_unix + remaining as u64) as u32
 }
 

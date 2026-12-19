@@ -109,6 +109,12 @@ pub mod space {
     /// anchors under the row with it.
     pub const BELOW_TOP_ROW: Length = MARGIN.plus(TOP_ROW).plus(GUTTER);
 
+    /// Start inset of the status icon row inside the left HUD column, as a
+    /// percentage of that column's width. The reference starts the row at
+    /// 11.25 % of a 1280-wide window (x = 144). That is 11.2 % of the
+    /// 1134-wide left column inside the grid margin.
+    pub const STATUS_ROW_START_PERCENT: f32 = 11.2;
+
     /// Retail stacks the self, target, and party panels in one right-hand
     /// column, so their width, inset, and gap are a shared contract, not
     /// independent tunings. The right-column regions of `hud::layout` stack
