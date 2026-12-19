@@ -7,6 +7,64 @@ const RATE_REFRESH: Duration = Duration::from_secs(3);
 const STALL_AGE: Duration = Duration::from_secs(10);
 const STALL_STEP: u8 = 6;
 const RECOVER_STEP: u8 = 12;
+/// Percentage a new map connection starts at, before any tick.
+pub const RESET_PERCENT: u8 = 100;
+
+/// Whether a server datagram sequence is newer than the last accepted one.
+/// A duplicate or reordered-old sequence is stale. Half the sequence space
+/// resolves the u16 wrap.
+pub fn is_fresh_server_seq(last_accepted: Option<u16>, incoming: u16) -> bool {
+    match last_accepted {
+        None => true,
+        Some(prev) => incoming != prev && incoming.wrapping_sub(prev) < 0x8000,
+    }
+}
+
+/// Receive stamp of the newest fresh map datagram for one map connection.
+///
+/// The stamp starts at connection time and moves only when a fresh datagram
+/// arrives. A stale datagram leaves it unchanged, so silence age keeps growing
+/// through duplicates and reordering.
+#[derive(Debug, Clone, Copy)]
+pub struct ReceiveFreshness {
+    last_accepted: Option<u16>,
+    fresh_at: Instant,
+}
+
+impl ReceiveFreshness {
+    pub fn new(now: Instant) -> Self {
+        Self {
+            last_accepted: None,
+            fresh_at: now,
+        }
+    }
+
+    /// Record a datagram's server sequence. Returns whether it is fresh; only
+    /// a fresh datagram advances the stamp.
+    pub fn accept(&mut self, seq: u16, now: Instant) -> bool {
+        if !is_fresh_server_seq(self.last_accepted, seq) {
+            return false;
+        }
+        self.last_accepted = Some(seq);
+        self.fresh_at = now;
+        true
+    }
+
+    /// Whether a fresh datagram has arrived since connection start.
+    pub fn has_fresh(&self) -> bool {
+        self.last_accepted.is_some()
+    }
+
+    /// Time since the newest fresh datagram, or since connection start before one.
+    pub fn elapsed(&self) -> Duration {
+        self.fresh_at.elapsed()
+    }
+
+    /// Time since the newest fresh datagram at `now`.
+    pub fn age_at(&self, now: Instant) -> Duration {
+        now.saturating_duration_since(self.fresh_at)
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct NetStatsSample {
@@ -16,9 +74,12 @@ pub struct NetStatsSample {
     pub recv_health: u8,
 }
 
-/// Link meter driven by one 3 s tick: the percentage falls while the newest
-/// fresh packet is 10 s old or more and recovers otherwise. Loss, delay and
-/// ack lag do not move it. Rates are bytes per second over the same tick.
+/// Link meter for one map connection, from `docs/network-indicator-research-20261202.md` 1.2.
+///
+/// A new connection starts at 100. One 3 s tick advances the meter: the
+/// percentage falls 6 while the newest fresh packet is 10 s old or more and
+/// recovers 12 otherwise. Loss, delay and ack lag do not move it. Rates are
+/// bytes per second over the same tick.
 #[derive(Debug)]
 pub struct NetHealth {
     last_tick_at: Option<Instant>,
@@ -37,7 +98,7 @@ impl Default for NetHealth {
             last_total_recv: 0,
             send_bps: 0,
             recv_bps: 0,
-            percent: 100,
+            percent: RESET_PERCENT,
         }
     }
 }
@@ -48,6 +109,7 @@ impl NetHealth {
     }
 
     /// Advance the 3 s tick. `since_last_recv` is the age of the newest fresh packet.
+    /// The first call only starts the cadence.
     pub fn tick(
         &mut self,
         now: Instant,
@@ -61,7 +123,7 @@ impl NetHealth {
             self.last_total_recv = total_recv;
             return;
         };
-        let elapsed = now.duration_since(prev);
+        let elapsed = now.saturating_duration_since(prev);
         if elapsed < RATE_REFRESH {
             return;
         }
@@ -112,6 +174,33 @@ mod tests {
     }
 
     #[test]
+    fn initial_state_is_full_before_any_tick() {
+        let h = NetHealth::new();
+        assert_eq!(h.snapshot().recv_health, RESET_PERCENT);
+        assert_eq!(h.snapshot().send_health, RESET_PERCENT);
+        assert_eq!(h.snapshot().send_bps, 0);
+        assert_eq!(h.snapshot().recv_bps, 0);
+    }
+
+    #[test]
+    fn first_tick_seeds_the_cadence_and_later_ticks_wait_three_seconds() {
+        let mut h = NetHealth::new();
+        let t0 = Instant::now();
+        // A long silence at the seed call does not move the meter.
+        h.tick(t0, Duration::from_secs(60), 0, 0);
+        assert_eq!(h.snapshot().recv_health, 100);
+        h.tick(
+            t0 + Duration::from_millis(2999),
+            Duration::from_secs(60),
+            0,
+            0,
+        );
+        assert_eq!(h.snapshot().recv_health, 100);
+        h.tick(t0 + RATE_REFRESH, Duration::from_secs(10), 0, 0);
+        assert_eq!(h.snapshot().recv_health, 94);
+    }
+
+    #[test]
     fn silence_steps_down_six_per_tick_after_ten_seconds() {
         let mut h = NetHealth::new();
         let t0 = Instant::now();
@@ -134,12 +223,52 @@ mod tests {
     }
 
     #[test]
-    fn floors_at_zero() {
+    fn floors_at_zero_and_recovers_from_a_measured_zero() {
         let mut h = NetHealth::new();
         let t0 = Instant::now();
         h.tick(t0, Duration::ZERO, 0, 0);
         run(&mut h, t0, 1, 30, Duration::from_secs(60));
         assert_eq!(h.snapshot().recv_health, 0);
+        // The zero is measured, not a placeholder: it holds under more silence
+        // and recovers only on a tick with a fresh packet.
+        run(&mut h, t0, 31, 32, Duration::from_secs(60));
+        assert_eq!(h.snapshot().recv_health, 0);
+        run(&mut h, t0, 33, 33, Duration::from_millis(200));
+        assert_eq!(h.snapshot().recv_health, 12);
+    }
+
+    #[test]
+    fn clock_jump_applies_one_tick_and_backward_time_does_not_move_the_meter() {
+        let mut h = NetHealth::new();
+        let t0 = Instant::now();
+        h.tick(t0, Duration::ZERO, 0, 0);
+        h.tick(
+            t0 + Duration::from_secs(3600),
+            Duration::from_secs(60),
+            400,
+            800,
+        );
+        assert_eq!(h.snapshot().recv_health, 94);
+        assert_eq!(h.snapshot().send_bps, 0);
+        assert_eq!(h.snapshot().recv_bps, 0);
+        let before = h.snapshot();
+        // A clock that reads earlier than the last tick is ignored.
+        h.tick(t0, Duration::from_secs(60), 0, 0);
+        assert_eq!(h.snapshot(), before);
+    }
+
+    #[test]
+    fn a_new_connection_resets_to_full() {
+        let mut old = NetHealth::new();
+        let t0 = Instant::now();
+        old.tick(t0, Duration::ZERO, 0, 0);
+        run(&mut old, t0, 1, 5, Duration::from_secs(12));
+        assert_eq!(old.snapshot().recv_health, 70);
+
+        let mut fresh = NetHealth::new();
+        assert_eq!(fresh.snapshot().recv_health, 100);
+        fresh.tick(t0 + Duration::from_secs(60), Duration::ZERO, 0, 0);
+        assert_eq!(fresh.snapshot().recv_health, 100);
     }
 
     #[test]
@@ -163,5 +292,58 @@ mod tests {
         assert_eq!(h.snapshot().recv_bps, 0);
         h.tick(t0 + RATE_REFRESH, Duration::ZERO, 9000, 9000);
         assert_eq!(h.snapshot().recv_bps, 3000);
+    }
+
+    #[test]
+    fn freshness_starts_at_connection_time_and_moves_only_on_a_fresh_sequence() {
+        let t0 = Instant::now();
+        let mut fresh = ReceiveFreshness::new(t0);
+        assert!(!fresh.has_fresh());
+        assert_eq!(
+            fresh.age_at(t0 + Duration::from_secs(10)),
+            Duration::from_secs(10)
+        );
+
+        assert!(fresh.accept(42, t0 + Duration::from_secs(1)));
+        assert!(fresh.has_fresh());
+        assert_eq!(
+            fresh.age_at(t0 + Duration::from_secs(10)),
+            Duration::from_secs(9)
+        );
+
+        // Duplicate and reordered-old datagrams are stale and keep the stamp.
+        assert!(!fresh.accept(42, t0 + Duration::from_secs(2)));
+        assert!(!fresh.accept(41, t0 + Duration::from_secs(3)));
+        assert_eq!(
+            fresh.age_at(t0 + Duration::from_secs(10)),
+            Duration::from_secs(9)
+        );
+
+        assert!(fresh.accept(43, t0 + Duration::from_secs(4)));
+        assert_eq!(
+            fresh.age_at(t0 + Duration::from_secs(10)),
+            Duration::from_secs(6)
+        );
+    }
+
+    #[test]
+    fn freshness_survives_sequence_wrap() {
+        assert!(is_fresh_server_seq(None, 0));
+        assert!(is_fresh_server_seq(None, 5000));
+        assert!(!is_fresh_server_seq(Some(42), 42));
+        assert!(is_fresh_server_seq(Some(42), 43));
+        assert!(!is_fresh_server_seq(Some(43), 42));
+        assert!(is_fresh_server_seq(Some(0xFFFF), 0x0001));
+        assert!(!is_fresh_server_seq(Some(0x0001), 0xFFFF));
+
+        let t0 = Instant::now();
+        let mut fresh = ReceiveFreshness::new(t0);
+        assert!(fresh.accept(0xFFFF, t0 + Duration::from_secs(1)));
+        assert!(fresh.accept(0x0000, t0 + Duration::from_secs(2)));
+        assert!(!fresh.accept(0xFFFE, t0 + Duration::from_secs(3)));
+        assert_eq!(
+            fresh.age_at(t0 + Duration::from_secs(12)),
+            Duration::from_secs(10)
+        );
     }
 }

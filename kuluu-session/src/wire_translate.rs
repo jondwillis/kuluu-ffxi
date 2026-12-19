@@ -1380,6 +1380,31 @@ pub fn net_stats_to_wire(n: &crate::state::NetStats) -> wire::NetStats {
     }
 }
 
+#[cfg(test)]
+mod net_stats_tests {
+    use super::*;
+
+    #[test]
+    fn no_sample_and_measured_zero_stay_distinct_in_the_snapshot() {
+        let state = crate::state::SessionState::default();
+        let snap = state_to_snapshot(&state);
+        let value = serde_json::to_value(snap.net_stats).unwrap();
+        assert!(value["send_health"].is_null());
+        assert!(value["recv_health"].is_null());
+
+        let mut state = crate::state::SessionState::default();
+        state.net_stats = crate::state::NetStats {
+            send_bps: 0,
+            recv_bps: 0,
+            send_health: Some(0),
+            recv_health: Some(0),
+        };
+        let value = serde_json::to_value(state_to_snapshot(&state).net_stats).unwrap();
+        assert_eq!(value["send_health"], 0);
+        assert_eq!(value["recv_health"], 0);
+    }
+}
+
 pub fn diagnostics_to_wire(d: &Diagnostics) -> wire::Diagnostics {
     wire::Diagnostics {
         stage: d.stage.map(stage_to_wire),

@@ -818,12 +818,12 @@
   {
    "family": "status",
    "scenario": "Network percentage at first visible zone-loading frame",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.19.1",
    "identity": "november",
-   "evidence": "artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
-   "reason_class": "needs-fix",
-   "reason": "One paired November startup trial at the same staged location: first sampled in-zone loading frame shows 94% in reference and 0% in Kuluu; the next sample shows 100% in both. Zone-entry wall times differ by about 13.4 seconds and samples are 1.2–2.2 seconds apart, so exact first-paint timing and transport cause remain unqualified. Repeat the startup trial before choosing an initialization policy. Survey-aabd-w2 found net_stats 100/100 at first event; startup repeat blocked by host load, so the row stays different. survey-67d9-p14 2026-12-05: no new trial. The reference 94% is predicted by the static rule in docs/network-indicator-research-20261202.md (reset to 100 per map connection, first 3 s tick before a fresh packet reads 94, so first frame 94 or 100). Kuluu 0% fits the NetStats Default of 0/0 before the first 500 ms publication, so the HUD paints before health exists. Reason class needs-fix; handoff-ready in kuluu-next-ucg3.19.1; paired re-trial after it lands."
+   "evidence": "docs/network-percentage-startup-kuluu-check-w56-20261219.json (implement-2660-w56, Kuluu-only against stored reference half); artifacts/survey-network60/ref-000.png; artifacts/survey-network60/kuluu-000.png; kuluu-next-ucg3.19; docs/survey-aabd-w2-paired-observations-20261201.json",
+   "reason_class": null,
+   "reason": "Kuluu check 2026-12-19 (implement-2660-w56, Kuluu ce4c8e962 sha256 a279e36d, baseline menu profile, shared xi-trial, Surveythrn): first visible in-zone zone-loading frame reads 100% (S 0 R 0), and the next frames read 100% (S 195 R 1973 at +3.6 s). The stored reference first frame reads 94% and the next 100%; the startup spec accepts 94 or 100, so the HUD no longer paints 0% before health exists. The logged-in location differs from the stored reference frame; the measured percentage is the row value."
   },
   {
    "family": "status",

@@ -30,6 +30,53 @@ fn voyage_disconnect_clears_snapshot_and_legacy_state_deserializes() {
 }
 
 #[test]
+fn net_stats_clear_on_a_new_map_connection_zone_change_and_disconnect() {
+    let sample = NetStats {
+        send_bps: 10,
+        recv_bps: 20,
+        send_health: Some(0),
+        recv_health: Some(0),
+    };
+    let mut state = SessionState::default();
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // In-zone keeps the sample for the live map connection.
+    state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert_eq!(state.net_stats, sample);
+    state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    assert_eq!(state.net_stats, sample);
+
+    // A zone hop starts a new map connection and clears the old sample.
+    assert!(state.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::Zoning,
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // A zone change clears it too.
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert!(state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+
+    // Disconnect clears it, so reentry shows the reset value until the new
+    // connection publishes.
+    assert!(state.apply_event(&AgentEvent::NetStats { stats: sample }));
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    }));
+    assert_eq!(state.net_stats, NetStats::default());
+}
+
+#[test]
 fn weather_fold_sets_and_zone_change_clears() {
     let mut s = SessionState::default();
     assert_eq!(s.current_weather, None);
