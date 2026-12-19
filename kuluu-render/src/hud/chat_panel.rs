@@ -1459,6 +1459,7 @@ pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
         ChatSpanKind::Text => base,
         ChatSpanKind::Item => ITEM_NAME_COLOR,
         ChatSpanKind::KeyItem => KEY_ITEM_NAME_COLOR,
+        ChatSpanKind::Highlight => theme::TEXT_HIGHLIGHT,
     }
 }
 
@@ -3373,6 +3374,14 @@ mod tests {
         assert_eq!(span_color(ChatSpanKind::KeyItem, base), KEY_ITEM_NAME_COLOR);
         assert_ne!(KEY_ITEM_NAME_COLOR, ITEM_NAME_COLOR);
         assert_eq!(span_color(ChatSpanKind::Text, base), base);
+    }
+
+    #[test]
+    fn highlight_spans_use_the_theme_highlight_colour() {
+        assert_eq!(
+            span_color(ChatSpanKind::Highlight, Color::WHITE),
+            theme::TEXT_HIGHLIGHT
+        );
     }
 
     #[test]

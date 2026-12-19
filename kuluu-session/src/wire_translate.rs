@@ -1192,6 +1192,7 @@ fn span_kind_to_wire(k: crate::state::ChatSpanKind) -> wire::ChatSpanKind {
         K::Text => wire::ChatSpanKind::Text,
         K::Item => wire::ChatSpanKind::Item,
         K::KeyItem => wire::ChatSpanKind::KeyItem,
+        K::Highlight => wire::ChatSpanKind::Highlight,
     }
 }
 

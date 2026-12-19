@@ -256,6 +256,9 @@ pub enum ChatSpanKind {
     Text,
     Item,
     KeyItem,
+    /// A keyword run an event string set with `{SetColor:5}`, drawn in the
+    /// reference highlight colour.
+    Highlight,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -1519,6 +1522,11 @@ pub struct DialogState {
     /// row has a coloured run; otherwise one entry per choice.
     #[serde(default)]
     pub choice_colors: Vec<Vec<kuluu_snapshot::ChoiceColorRun>>,
+    /// The prompt runs drawn in a text colour other than the default, as
+    /// `{SetColor:n}` set them in the event string. Empty when the prompt
+    /// carries no coloured run.
+    #[serde(default)]
+    pub prompt_colors: Vec<kuluu_snapshot::ChoiceColorRun>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.

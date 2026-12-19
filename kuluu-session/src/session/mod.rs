@@ -2204,6 +2204,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2265,6 +2266,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2315,6 +2317,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         choice_item_tags: Vec::new(),
         prompt_item_tag: None,
         choice_colors: Vec::new(),
+        prompt_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -2794,11 +2797,7 @@ fn emit_event_speech_to_chat(
     let Some(text) = dialog.prompt.as_ref() else {
         return;
     };
-    let spans = if dialog.contains_item {
-        event_speech_item_spans(text, &dialog.nums, items)
-    } else {
-        Vec::new()
-    };
+    let spans = event_speech_spans(text, &dialog.nums, items, &dialog.prompt_colors);
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
@@ -2813,17 +2812,62 @@ fn emit_event_speech_to_chat(
     });
 }
 
+/// Split event speech around every coloured run it carries: an item or key
+/// item it names, and each keyword the event string marked with
+/// `{SetColor:5}`. The frame's text is already substituted, so each item
+/// name is found again by its wording: the install's log name, else the
+/// built-in display name. Item names keep their colour over a highlight.
+fn event_speech_spans(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+    colors: &[kuluu_snapshot::ChoiceColorRun],
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::ChatSpanKind;
+    let mut found = event_speech_item_ranges(text, nums, items);
+    for run in colors {
+        let kind = match run.code {
+            5 => ChatSpanKind::Highlight,
+            _ => continue,
+        };
+        let (start, end) = (run.start as usize, run.end as usize);
+        if start >= end
+            || end > text.len()
+            || !text.is_char_boundary(start)
+            || !text.is_char_boundary(end)
+        {
+            continue;
+        }
+        if found
+            .iter()
+            .any(|&(item_start, item_end, _)| start < item_end && item_start < end)
+        {
+            continue;
+        }
+        found.push((start, end, kind));
+    }
+    speech_spans(text, found)
+}
+
 /// Split event speech around every item or key item it names, so the log
 /// colours each name as the reference does
-/// (docs/event-mines-opening-live-observations.json). The frame's text is
-/// already substituted, so each name is found again by its wording: the
-/// install's log name, else the built-in display name.
+/// (docs/event-mines-opening-live-observations.json).
+#[cfg(test)]
 fn event_speech_item_spans(
     text: &str,
     nums: &[i32],
     items: &crate::event_dialog::ItemWording,
 ) -> Vec<crate::state::ChatSpan> {
-    use crate::state::{ChatSpan, ChatSpanKind};
+    speech_spans(text, event_speech_item_ranges(text, nums, items))
+}
+
+/// Byte ranges of the item and key-item names in event speech.
+fn event_speech_item_ranges(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+) -> Vec<(usize, usize, crate::state::ChatSpanKind)> {
+    use crate::state::ChatSpanKind;
     let folded = text.to_ascii_lowercase();
     let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
     // Id 0 names no item. Without this filter, a zero parameter matched the
@@ -2848,7 +2892,7 @@ fn event_speech_item_spans(
             let at = folded.match_indices(&lower).map(|(at, _)| at).find(|&at| {
                 !found
                     .iter()
-                    .any(|&(start, len, _)| at < start + len && start < at + lower.len())
+                    .any(|&(start, end, _)| at < end && start < at + lower.len())
             })?;
             // A plural suffix belongs to the same word ("voucher" + "s").
             let mut end = at + lower.len();
@@ -2858,17 +2902,26 @@ fn event_speech_item_spans(
                 }
                 end += ch.len_utf8();
             }
-            Some((at, end - at, kind))
+            Some((at, end, kind))
         });
         found.extend(hit);
     }
+    found
+}
+
+/// Turn sorted, non-overlapping byte ranges into spans that cover `text`.
+fn speech_spans(
+    text: &str,
+    mut found: Vec<(usize, usize, crate::state::ChatSpanKind)>,
+) -> Vec<crate::state::ChatSpan> {
+    use crate::state::{ChatSpan, ChatSpanKind};
     if found.is_empty() {
         return Vec::new();
     }
     found.sort_by_key(|&(at, _, _)| at);
     let mut spans = Vec::new();
     let mut cursor = 0;
-    for (at, len, kind) in found {
+    for (at, end, kind) in found {
         if at > cursor {
             spans.push(ChatSpan {
                 text: text[cursor..at].to_string(),
@@ -2876,10 +2929,10 @@ fn event_speech_item_spans(
             });
         }
         spans.push(ChatSpan {
-            text: text[at..at + len].to_string(),
+            text: text[at..end].to_string(),
             kind,
         });
-        cursor = at + len;
+        cursor = end;
     }
     if cursor < text.len() {
         spans.push(ChatSpan {
