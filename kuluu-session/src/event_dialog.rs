@@ -1669,7 +1669,7 @@ impl DialogSession {
             Some(if dat.has_unmodelled_code(index) {
                 UNMODELLED_SHAPE
             } else {
-                slots
+                zone_param_shape(slots, nums.len())
             })
         };
         let skew = self.skew.entry(zone).or_default();
@@ -2602,6 +2602,23 @@ fn supplied_param_slots(nums: &[i32]) -> u32 {
 /// any slot, so it holds every packet and fits none: the wire index stands
 /// instead of moving to a neighbour that happens to read the filled slots.
 const UNMODELLED_SHAPE: u32 = u32::MAX;
+
+/// An entry whose markers read slots the packet cannot carry has no
+/// comparable shape: those slots read zero (zone 80 entry 12964 reads slot 8
+/// while 0x02A carries four nums), so it holds every packet instead of moving
+/// to a neighbour that happens to read the filled slots.
+fn zone_param_shape(slots: u32, packet_slots: usize) -> u32 {
+    let packet_mask = if packet_slots >= 32 {
+        u32::MAX
+    } else {
+        (1u32 << packet_slots) - 1
+    };
+    if slots & !packet_mask != 0 {
+        UNMODELLED_SHAPE
+    } else {
+        slots
+    }
+}
 
 fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
     usize::try_from(i64::from(mes_num) + i64::from(delta)).ok()
@@ -4377,6 +4394,28 @@ mod zone_text_skew_tests {
         // Control: a line with a modelled shape still resolves as before.
         assert_eq!(resolve(7593), Some((7593, 0)));
         assert_eq!(resolve(7591), Some((7592, 1)));
+    }
+
+    /// Zone 80 entry 12964 reads slot 8 while 0x02A carries four nums. The
+    /// wire entry must stand even when slot 0 is filled and a neighbour reads
+    /// slot 0 (entry 12970 did capture the line before this guard).
+    #[test]
+    fn an_entry_reading_past_the_packet_slots_keeps_the_wire_index() {
+        let shape = |index: usize| match index {
+            12964 => Some(zone_param_shape(1 << 8, 4)),
+            12970 => Some(ITEM),
+            _ => None,
+        };
+        assert_eq!(zone_param_shape(1 << 8, 4), UNMODELLED_SHAPE);
+        assert_eq!(
+            resolve_shaped_index(
+                &shape,
+                &ZoneTextSkew::default(),
+                12964,
+                supplied_param_slots(&[789012345, 0, 0, 0]),
+            ),
+            Some((12964, 0))
+        );
     }
 
     #[test]
