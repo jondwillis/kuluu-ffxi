@@ -130,11 +130,10 @@
   {
    "family": "content",
    "scenario": "NPC talk refusal lines ('Target out of range.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing when talk is refused by range.",
+   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/am1.png",
+   "reason": "Within tolerance: from the Mhaura upper terrace both print pink 'Target out of range.' after Enter on Ambuscade Tome (Kuluu mode 123; reference rendered line), keep the Target box on Ambuscade Tome, and open no menu or event; golden matches. In-range talk still opens the Ambuscade query menu on both.",
    "identity": "november"
   },
   {

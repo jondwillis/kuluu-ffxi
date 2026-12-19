@@ -1,0 +1,36 @@
+{
+ "name": "event-command-enter-advances-page2-yxn4-64",
+ "specs": [
+  {
+   "name": "refusal line present",
+   "path": "chat",
+   "contains": "You cannot use that command at this time."
+  },
+  {
+   "name": "page2 line present",
+   "path": "chat",
+   "contains": "Chusarlaud used to paint my portrait a lot."
+  },
+  "menu_stack.open",
+  "menu_stack.depth",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.levels[0].title",
+  "menu_stack.levels[1].title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference state after /logout, /attack and Enter during open event 17 (Southern San d'Oria): refusals printed, Enter advances to page 2 (Chusarlaud portrait line) with event still open, menu_stack rem4line/rem4li2 depth 2 top rem4li2. Recorded 2026-12-19 implement-2660-w40 (docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json).",
+ "recorded_at": 1797676257,
+ "ref": {
+  "refusal line present": true,
+  "page2 line present": true,
+  "menu_stack.open": true,
+  "menu_stack.depth": 2,
+  "menu_stack.top.title": "rem4li2",
+  "menu_stack.top.row": null,
+  "menu_stack.levels[0].title": "rem4line",
+  "menu_stack.levels[1].title": "rem4li2"
+ },
+ "ref_missing": []
+}
