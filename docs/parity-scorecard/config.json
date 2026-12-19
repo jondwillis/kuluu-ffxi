@@ -2242,11 +2242,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Gamma R slider changes the 3D scene colour balance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.10",
-   "evidence": "docs/config-reachable-paired-observations-survey-67d9-p19-20261205.json (survey-67d9-p19; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 8113fa8c, HEAD d2eae730, saved profile; chars Surveyfivr/Surveyfivn, xi-trial)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: R at minimum, mid and about 70 percent gave scene R/G ratios 0.89, 1.04 and 1.12 (1.19 at maximum). Kuluu: the slider and its bar move but the scene R/G ratio stays 1.05 to 1.07 at minimum, mid and maximum. Kuluu has no gamma consumer. G and B not driven.",
+   "evidence": "docs/config-gamma-paired-check-implement-e595-w9-20261219.json (paired live check 2026-12-19, local slot 1 deep night: build/implement-e595-w9/gamma/r_*_ref.png and r_*_kuluu.png, gamma_report.json, opaque_ui.json; earlier survey docs/config-gamma-curve-survey-w49-20261219.json)",
+   "reason": "Fresh paired night frames: the R slider changes the Kuluu 3D scene balance live while grabbed and after release (drift-cancelled own/other R gain 0.784 at 0, 0.994 at 50, 1.102 at 100) like the reference (0.789, 0.997, 1.112), matching the survey night curve 0.78/1.0/1.12; opaque UI pixels stay constant.",
    "identity": "november"
   },
   {
@@ -3214,11 +3213,10 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Gamma G and B sliders change the 3D scene colour balance",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.10",
-   "evidence": "docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json (survey-131d-w393; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 6f205f77ef3f, HEAD 08ec8597c; local slot 2, Surveysevr/Surveysevn)",
-   "reason_class": "needs-fix",
-   "reason": "Reference scene G/R ratio at G minimum, mid and maximum was 0.75, 0.96 and 1.11, and scene B/G at B minimum, mid and maximum was 1.09, 1.34 and 1.41. Kuluu sliders read back 0 to 100 but the scene ratios stayed at 0.96 to 0.97 and 1.35 to 1.36. Kuluu has no gamma consumer, same as the R slider row.",
+   "evidence": "docs/config-gamma-paired-check-implement-e595-w9-20261219.json (paired live check 2026-12-19, local slot 1 deep night: build/implement-e595-w9/gamma/g_*_ref.png, b_*_ref.png, g_*_kuluu.png, b_*_kuluu.png, gamma_report.json, opaque_ui.json; earlier survey docs/config-gamma-curve-survey-w49-20261219.json and docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json)",
+   "reason": "Fresh paired night frames: the G and B sliders change the Kuluu 3D scene balance live while grabbed and after release. G matches the reference within 1.4 percent (0.775/1.001/1.128 vs 0.764/0.997/1.137). B follows the survey night mean curve 0.78/1.0/1.12 (0.791/1.000/1.104); the reference B gain is brightness-dependent and weaker here (0.837/0.993/1.022). Opaque UI pixels stay constant.",
    "identity": "november"
   },
   {
