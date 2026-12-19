@@ -75,6 +75,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
             assets.keyframes.insert(
                 id,
                 KeyFrameTrack {
+                    curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
                     points: vec![(0.0, 0.0), (ONE_FRAME, value)],
                 },
             );
@@ -84,6 +85,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
         assets.keyframes.insert(
             id,
             KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
                 points: vec![(0.0, value), (ONE_FRAME, value)],
             },
         );

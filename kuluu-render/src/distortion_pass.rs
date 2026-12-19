@@ -1064,6 +1064,7 @@ mod tests {
         // floats, so rounding a knot here would move the plateau the test is measuring.
         #[allow(clippy::excessive_precision)]
         let track = ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![
                 (0.0, 0.0),
                 (0.26666688919067383, 0.479_999_661_445_617_7),
@@ -1127,6 +1128,7 @@ mod tests {
         let world = eye_ahead_of_origin();
         let mut f = field(Vec2::ONE, 0.02);
         f.envelope = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (1.0, 0.0)],
         });
         assert!(build_fan(world, clip, &f, f.started_at, Vec2::splat(1280.0)).is_none());
