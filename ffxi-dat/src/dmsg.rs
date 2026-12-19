@@ -38,6 +38,13 @@ const CC_SPEAKER_NAME: u8 = 0x09;
 pub(crate) const CC_NUM: u8 = 0x0a;
 const CC_SELECTION: u8 = 0x0b;
 const CC_CHOICE: u8 = 0x0c;
+/// `0x0E <n>`: a non-printing message cue. The pinned reference's dialog text
+/// processor (recomp `f_100c1650`, jump target `0x100c288c`) consumes the code
+/// and one parameter byte. It passes the value of message parameter slot `n`
+/// to a sound request and writes no text. The parameter byte can equal
+/// a double-byte lead or a control code (Upper Jeuno 244 #13806 has `0E 1E`),
+/// so the code consumes it. See [`MARKER_MESSAGE_CUE`].
+const CC_MESSAGE_CUE: u8 = 0x0e;
 const CC_ITEM: u8 = 0x19;
 const CC_KEY_ITEM: u8 = 0x1a;
 const CC_CHOCOBO_NAME: u8 = 0x1c;
@@ -257,6 +264,9 @@ pub const MARKER_EARTH_TIME: &str = "EarthTime";
 pub const MARKER_VANA_TIME: &str = "VanaTime";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
+/// `{MessageCue:N}` for `0x0E <n>`: a sound cue carried in the text. The
+/// render layer strips it. No consumer plays the sound yet.
+pub const MARKER_MESSAGE_CUE: &str = "MessageCue";
 pub const MARKER_AUTO: &str = "Auto";
 /// `7F 80 <n>`: the next substituted name starts with a capital letter. The
 /// code opens "Obtained key item: <name>." and the item lines that start with
@@ -276,6 +286,9 @@ pub const AUTO_MARKER_PREFIX: &str = "{Auto";
 /// `{SetColor` — prefix the render layer strips (a text-color code, not visible
 /// text); derived from [`MARKER_SET_COLOR`].
 pub const SET_COLOR_MARKER_PREFIX: &str = "{SetColor";
+/// `{MessageCue:` — prefix the render layer strips (a sound cue, not visible
+/// text); derived from [`MARKER_MESSAGE_CUE`].
+pub const MESSAGE_CUE_MARKER_PREFIX: &str = "{MessageCue:";
 /// `{Choice:` — prefix the render layer resolves (`{Choice:N}[a/b]`); derived from
 /// [`MARKER_CHOICE`].
 pub const CHOICE_MARKER_PREFIX: &str = "{Choice:";
@@ -730,6 +743,7 @@ impl StringDat {
                 0x00 => break, // end of the displayed sub-string
                 CC_SET_X | CC_SET_Y => i += 3,
                 CC_NEWLINE | CC_SELECTION => i += 1, // layout, not visible text
+                CC_MESSAGE_CUE => i += 2,            // sound cue, not visible text
                 CC_PLAYER_NAME | CC_SPEAKER_NAME => {
                     text_since_prompt = true;
                     i += 1;
@@ -906,6 +920,7 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
             CC_SELECTION => push_plain(&mut out, MARKER_SELECTION),
             CC_NUM => push_param(&mut out, bytes, &mut i, MARKER_NUM),
             CC_CHOICE => push_param(&mut out, bytes, &mut i, MARKER_CHOICE),
+            CC_MESSAGE_CUE => push_param(&mut out, bytes, &mut i, MARKER_MESSAGE_CUE),
             CC_ITEM => push_param(&mut out, bytes, &mut i, MARKER_ITEM),
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
@@ -1456,6 +1471,87 @@ mod tests {
         assert_eq!(dat.param_slots(0), Some(0));
     }
 
+    /// Upper Jeuno 244 #13806 is `Or maybe not!` then `0E 1E 7F 31 00 07`.
+    /// The cue consumes the 0x1E byte, so 0x1E does not read as `SetColor`
+    /// and swallow the 0x7F; the `7F 31` stays a manual prompt and adds no
+    /// stray `1` to the text.
+    #[test]
+    fn message_cue_consumes_its_parameter_byte() {
+        let mut entry = b"Or maybe not!".to_vec();
+        entry.extend([
+            CC_MESSAGE_CUE,
+            CC_SET_COLOR,
+            CC_AUTO,
+            0x31,
+            0x00,
+            CC_NEWLINE,
+        ]);
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let text = dat.text(0).expect("entry");
+        assert_eq!(
+            text,
+            format!("Or maybe not!{{{MARKER_MESSAGE_CUE}:{CC_SET_COLOR}}}{{{MARKER_AUTO}:49}}\n")
+        );
+        assert!(!text.contains(SET_COLOR_MARKER_PREFIX));
+        assert_eq!(dat.param_slots(0), Some(0));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+
+        let mut entry = vec![CC_MESSAGE_CUE, CC_SET_COLOR];
+        entry.extend(b"text");
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some(format!("{{{MARKER_MESSAGE_CUE}:{CC_SET_COLOR}}}text").as_str())
+        );
+    }
+
+    /// The Trove tier lines (Horlais 7989-7999) carry `1F 79 0E 00`: the cue's
+    /// parameter is 0. Without the cue marker the text is what the decoder
+    /// gave when it dropped `0E` and the non-printing `00`.
+    #[test]
+    fn message_cue_zero_keeps_the_visible_text() {
+        let entry = [
+            CC_LOG_MODE,
+            0x79,
+            CC_MESSAGE_CUE,
+            0x00,
+            b'Y',
+            b'o',
+            b'u',
+            b' ',
+            b'h',
+            b'e',
+            b'a',
+            b'r',
+            CC_AUTO,
+            0x31,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let text = dat.text(0).expect("entry");
+        let cue = format!("{{{MARKER_MESSAGE_CUE}:0}}");
+        assert_eq!(text, format!("{cue}You hear{{{MARKER_AUTO}:49}}"));
+        assert_eq!(text.replace(&cue, ""), "You hear{Auto:49}");
+        assert_eq!(dat.log_mode(0), Some(0x79));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+    }
+
+    /// The cue is not visible text: its parameter is not a newline in a menu
+    /// row, and a cue before the prompt does not count as displayed text.
+    #[test]
+    fn message_cue_is_not_layout_or_displayed_text() {
+        let entry = [b'A', CC_SELECTION, b'B', CC_MESSAGE_CUE, CC_NEWLINE, b'C'];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        let (_, options) = dat.menu(0).expect("is a menu");
+        assert_eq!(
+            options,
+            vec![format!("B{{{MARKER_MESSAGE_CUE}:{CC_NEWLINE}}}C")]
+        );
+
+        let entry = [CC_MESSAGE_CUE, 0x00, CC_AUTO, 0x31];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+    }
+
     #[test]
     fn render_markers_match_emitted_output() {
         // The render layer strips {Auto…}/{SetColor…}, resolves {Choice:…}, and
@@ -1488,6 +1584,10 @@ mod tests {
 
         assert!(AUTO_MARKER_PREFIX.ends_with(MARKER_AUTO));
         assert!(SET_COLOR_MARKER_PREFIX.ends_with(MARKER_SET_COLOR));
+        assert_eq!(
+            MESSAGE_CUE_MARKER_PREFIX,
+            format!("{{{MARKER_MESSAGE_CUE}:")
+        );
         assert_eq!(CHOICE_MARKER_PREFIX, format!("{{{MARKER_CHOICE}:"));
         assert_eq!(PLURAL_MARKER_PREFIX, format!("{{{MARKER_PLURAL}:"));
     }

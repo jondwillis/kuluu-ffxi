@@ -1378,6 +1378,15 @@
    "evidence": "docs/trial-goldens/chat-quest-name-inline-0x81-nashmau-11281.json; build/implement-2660-w24/caps/line11281/pair_ref.png and pair_kuluu.png (implement-2660-w24 paired trial, shared server, pin 4cb22de1, game 30261102_0, baseline profile)",
    "reason": "Kuluu build a573ec7ceaa5 check implement-2660-w24 2026-12-18: Nashmau zone 53, !messagespecial 11281 1173 1 101 prints mode 142 'Right, so I'm takin' yer 1 hiraishin in exchange fer lettin' you take on “Scouting the Ashu Talif.”', matching the reference frame and golden. Quest area 6 file 55712 row 101 title '+Scouting the Ashu Talif' drops one leading +.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog code 0E 1E: the cue consumes the 0x1E parameter byte and the following line keeps its default colour and prompt (Upper Jeuno 13806)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.68",
+   "evidence": "docs/trial-goldens/chat-dialog-code-0e-1e-upper-jeuno-13806.json; build/implement-2660-w29/caps/line13806_ref.png and line13806_kuluu.png (implement-2660-w29 paired trial, shared server, game 30261102_0, baseline profile)",
+   "reason": "Kuluu build 1130cf434 check implement-2660-w29 2026-12-19: Upper Jeuno zone 244, !messagespecial 13806 prints mode 142 'Or maybe not!' in the default colour with no stray character, matching the reference frame and golden. Before the fix 0x1E read as SetColor and swallowed 7F 31, printing 'Or maybe not!1'.",
+   "identity": "november"
   }
  ]
 }
