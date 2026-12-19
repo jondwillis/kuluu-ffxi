@@ -10583,6 +10583,24 @@
    "evidence": "docs/particle-velocity-rotator-kuluu-check-20261219.json; paired cast_capture at 28 fps, build/implement-08ef-w21/bp1 (git-ignored)",
    "reason": "After 7018c5b94 the gold arcs form a tilted ring that expands then contracts, as in the reference, from the behind camera. Before the change Kuluu showed a face-on circle (docs/particle-rotator-reflection-paired-observations-20261202.json A3). Side and front views and swirl sense were not captured.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection alpha coverage: Banded Mail body 12 (custom selector, actor evev texture) draws opaque plates, Hume male",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.105",
+   "evidence": "docs/character-reflection-alpha-paired-implement-08ef-w22-20261219.json; frames build/implement-08ef-w22/cap (git-ignored)",
+   "reason": "After 2f1fe8455 Kuluu covers alpha on flag2 blocks of an actor with an evev texture, as the reference does; shoulder and chest plates draw opaque in both clients, with no cut-out texels. RGB not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection alpha coverage: Star Rod main 240 (spec_enabled 4.0, default cube path) draws an opaque head and shaft, Hume male",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.105",
+   "evidence": "docs/character-reflection-alpha-paired-implement-08ef-w22-20261219.json; frames build/implement-08ef-w22/cap (git-ignored)",
+   "reason": "After 2f1fe8455 Kuluu treats any non-zero spec_enabled as the default reflection path and covers alpha; the star head and shaft draw opaque in both clients. RGB not compared.",
+   "identity": "november"
   }
  ]
 }
