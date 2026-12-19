@@ -6,6 +6,8 @@ layer (a planned crate) and lists the layers each one may use. This check reads
 `crate::<module>` paths and reports three counts per source file. A name that
 the crate root re-exports counts as its source module. A name that the crate
 root defines counts as layer `top`, which no layer may use.
+A module may also have layer `top`: it stays in the thin kuluu-render crate, for
+example a test module that composes plugins from several layers.
 
   forbidden   a reference to a module in a layer the file's layer may not use
   restricted  a reference across layers to a `pub(crate)` or `pub(super)` name
@@ -194,7 +196,7 @@ class Layers:
         """Return map errors: modules with no layer, layers that do not exist, entries with no module."""
         out = [f"module {m} has no layer in {LAYER_MAP}" for m in sorted(self.seen - set(self.modules))]
         out += [f"{LAYER_MAP} names module {m}, which has no source file" for m in sorted(set(self.modules) - self.seen)]
-        out += [f"module {m} names unknown layer {layer}" for m, layer in sorted(self.modules.items()) if layer not in self.may_use]
+        out += [f"module {m} names unknown layer {layer}" for m, layer in sorted(self.modules.items()) if layer not in self.may_use and layer != TOP]
         for layer, uses in sorted(self.may_use.items()):
             out += [f"layer {layer} may use unknown layer {u}" for u in sorted(uses - set(self.may_use))]
         return out

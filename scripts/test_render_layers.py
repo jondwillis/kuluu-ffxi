@@ -72,6 +72,17 @@ class Forbidden(unittest.TestCase):
         })
         self.assertEqual(counted(found), [("camera.rs", "camera", None, "crate::Stage::A")])
 
+    def test_a_module_in_layer_top_may_use_every_layer_and_serves_none(self):
+        config = dict(CONFIG, modules=dict(CONFIG["modules"], composition_tests="top"))
+        found = layers({
+            "composition_tests.rs": "use crate::camera::Rig;\nuse crate::kit::Atlas;\n",
+            "camera.rs": "use crate::composition_tests::app;\n",
+            "components.rs": "",
+            "kit.rs": "",
+        }, config)
+        self.assertEqual(found.problems(), [])
+        self.assertEqual(counted(found), [("camera.rs", "camera", "composition_tests", "crate::composition_tests::app")])
+
     def test_a_path_in_an_expression_counts(self):
         found = layers({"kit.rs": "fn f() { let _ = crate::camera::yaw(); }\n", "camera.rs": "", "components.rs": ""})
         self.assertEqual(len(counted(found)), 1)
