@@ -24,6 +24,7 @@
 //! routine (`shbk`), which blocks on `wash`, so the spell's own sounds and sparks wait for it.
 //! Weapon skill, ability and melee routines keep the flatten.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use super::*;

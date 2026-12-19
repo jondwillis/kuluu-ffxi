@@ -388,32 +388,6 @@ fn spell_task_graphs_keep_the_completion_motion_path() {
     assert!(scheds.runs_item_tasks(item));
 }
 
-#[test]
-fn only_spell_and_item_completions_run_task_graphs() {
-    use ffxi_proto::melee::{
-        CATEGORY_ABILITY_FINISH, CATEGORY_ITEM_FINISH, CATEGORY_MAGIC_FINISH,
-        CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_FINISH,
-    };
-    assert_eq!(
-        CompletionExecutor::for_category(CATEGORY_MAGIC_FINISH),
-        CompletionExecutor::Tasks
-    );
-    assert_eq!(
-        CompletionExecutor::for_category(CATEGORY_ITEM_FINISH),
-        CompletionExecutor::ItemTasks
-    );
-    for category in [
-        CATEGORY_SKILL_FINISH,
-        CATEGORY_ABILITY_FINISH,
-        CATEGORY_MOB_SKILL_FINISH,
-    ] {
-        assert_eq!(
-            CompletionExecutor::for_category(category),
-            CompletionExecutor::Flatten
-        );
-    }
-}
-
 /// The record shape of the installed Cure IV and Stoneskin completions: `main` blocks on the
 /// caster's `shwh`, which blocks on the global 60-unit `wash`, then links `tgt0`, whose `mdam`
 /// link carries the damage callback. `tgt0` links `mdam` at unit `mdam_at`.

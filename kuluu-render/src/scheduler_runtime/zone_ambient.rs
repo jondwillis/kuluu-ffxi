@@ -71,7 +71,7 @@ pub(super) fn zone_auto_start_routines(
     let weather_dirs = weather_dirs(root);
     tree.auto_starts()
         .filter(|(dir, _)| !dir.contains(&crate::weather_particles::WEAT_DIR))
-        .filter_map(|(dir, name)| tree.active(dir, &name))
+        .filter_map(|(dir, name)| ActiveScheduler::from_tree(&tree, dir, &name))
         .map(|mut routine| {
             skip_zone_static_generators(&mut routine, assets, &weather_dirs);
             routine

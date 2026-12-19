@@ -138,6 +138,7 @@
   "ranged_motion": "actors",
   "rotation_drives": "actors",
   "routine_colour": "actors",
+  "routine_timeline": "actors",
   "rumble": "world",
   "scene": "actors",
   "scene_gamma": "gfx",

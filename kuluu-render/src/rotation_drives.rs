@@ -4,7 +4,7 @@
 //! an absolute target rather than adding a delta (`FFXiMain.dll retail-2026-09` RVA 0x5FA64..0x5FA8B
 //! captures the live triple through the orientation accessor at vtable slot byte `0x1C0`, RVA 0x820F0).
 
-use crate::scheduler_runtime::RoutineStageIdentity;
+use crate::routine_timeline::RoutineStageIdentity;
 use bevy::prelude::{Component, Resource, Vec3};
 use ffxi_dat::scheduler::ActorRotation;
 

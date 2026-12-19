@@ -170,6 +170,7 @@ mod ranged_motion;
 pub mod rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod routine_colour;
+pub mod routine_timeline;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rumble;
 pub mod scene;

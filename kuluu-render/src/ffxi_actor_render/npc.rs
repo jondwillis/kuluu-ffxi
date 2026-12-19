@@ -64,7 +64,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
 /// `init` is read statically, before the actor's first draw, with its sub-routine calls inlined. A call the model
 /// DAT does not define resolves in `global`, the file-0 routines: every such model calls the file-0 `hwpc`, which
 /// permanently hides model slot 2. That slot already starts hidden on every actor
-/// ([`crate::scheduler_runtime::ActiveSchedulers::hidden_model_slots_now`]), so the look needs nothing more from it.
+/// ([`crate::routine_timeline::ActiveSchedulers::hidden_model_slots_now`]), so the look needs nothing more from it.
 fn npc_init_look(
     dir: &ResourceDir,
     global: &[Scheduler],
@@ -90,11 +90,11 @@ pub fn load_npc_init_look(
 fn init_timeline(
     model: &[Scheduler],
     global: &[Scheduler],
-) -> Option<crate::scheduler_runtime::ActiveScheduler> {
-    let lookup = crate::scheduler_runtime::RoutineLookup::new()
+) -> Option<crate::routine_timeline::ActiveScheduler> {
+    let lookup = crate::routine_timeline::RoutineLookup::new()
         .with_dat(model)
         .with_dat(global);
-    crate::scheduler_runtime::ActiveScheduler::from_routine(&lookup, b"init")
+    crate::routine_timeline::ActiveScheduler::from_routine(&lookup, b"init")
 }
 
 /// Unsupported initialization stays unresolved instead of guessing another resource.

@@ -9,7 +9,7 @@
 use bevy::prelude::*;
 
 use crate::components::WorldEntity;
-use crate::scheduler_runtime::ActiveSchedulers;
+use crate::routine_timeline::ActiveSchedulers;
 
 /// The slot a skeletal mesh named `wep<digit>` belongs to. Slot 2 is excluded: its default
 /// hidden state is not observed for models with weapon meshes.

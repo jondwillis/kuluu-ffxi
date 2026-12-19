@@ -2,6 +2,7 @@
 //! (docs/model-routine-condition-observations.json).
 
 use super::*;
+use crate::action_assets::parse_action_bytes_reporting;
 
 const NO_HISTORY: ModelRoutineContext = ModelRoutineContext {
     displayed_mode: 0,

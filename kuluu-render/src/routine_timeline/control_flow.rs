@@ -5,13 +5,13 @@ use ffxi_dat::scheduler::{
 };
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Guard {
+pub struct Guard {
     condition: usize,
     expected: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Test {
+pub struct Test {
     pub field: u32,
     pub value: Option<u32>,
     pub mask: bool,
@@ -54,7 +54,7 @@ struct Frame {
 
 /// Branch decisions belong to one running routine, including its delayed child stages.
 #[derive(Clone, Debug, Default)]
-pub(super) struct Branches {
+pub struct Branches {
     conditions: Vec<Condition>,
     pub stage_guards: Vec<Vec<Guard>>,
 }
