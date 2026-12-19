@@ -53,7 +53,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|k| String::from_utf8_lossy(k).into_owned())
         .collect();
     types.sort();
-    println!("zone {zone} file {file_id} types {types:?}");
+    println!(
+        "zone {zone} file {file_id} types {types:?} path {:?}",
+        root.resolve(file_id)?.path_under(&root)
+    );
     let key: [u8; 4] = want.try_into()?;
     let set = sets.by_type.get(&key).ok_or("type not shipped")?;
     for r in &set.outdoor {
@@ -93,6 +96,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             def.fog_enabled
                         );
                     }
+                    if std::env::var("OPS").is_ok() {
+                        let mut ops = Vec::new();
+                        let _ = ParticleGeneratorDef::parse_detailed(
+                            c.chunk.data,
+                            &mut |section, opcode, _words, args, _| {
+                                let ids: Vec<String> = args
+                                    .as_chunks::<4>()
+                                    .0
+                                    .iter()
+                                    .filter(|w| w.iter().all(|b| b.is_ascii_alphanumeric()))
+                                    .map(|w| String::from_utf8_lossy(w).into_owned())
+                                    .collect();
+                                ops.push(format!("{section:?}:{opcode:02x}{ids:?}"));
+                            },
+                        );
+                        extra.push_str(&format!(" ops {}", ops.join(" ")));
+                    }
                     if let Ok(Some(st)) = ParticleGeneratorDef::parse(c.chunk.data) {
                         extra.push_str(&format!(
                             " init {:?} blend {:?} life {} auto {} follow {} attach {:?}",
@@ -106,12 +126,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
                 if c.chunk.kind == ChunkKind::KeyFrame as u8 && std::env::var("TRACKS").is_ok() {
+                    // TRACKS=HH:MM,HH:MM picks the sample times.
                     let t = KeyFrameTrack::parse(c.chunk.data);
-                    let pts: Vec<String> = [5.0f32, 5.72, 12.0, 17.5, 18.05, 0.5]
-                        .iter()
-                        .map(|h| format!("{:.3}", t.sample(h / 24.0)))
+                    let hours = std::env::var("TRACKS").unwrap_or_default();
+                    let hours = if hours.contains(':') {
+                        hours
+                    } else {
+                        "05:00,05:43,12:00,17:30,18:03,00:30".into()
+                    };
+                    let pts: Vec<String> = hours
+                        .split(',')
+                        .filter_map(|hm| hm.split_once(':'))
+                        .map(|(h, m)| {
+                            let minutes = h.parse::<f32>().unwrap_or(0.0) * 60.0
+                                + m.parse::<f32>().unwrap_or(0.0);
+                            format!("{:.3}", t.sample(minutes / 1440.0))
+                        })
                         .collect();
-                    extra = format!(" at 05,05:43,12,17:30,18:03,00:30 = {}", pts.join(" "));
+                    extra = format!(" at {hours} = {}", pts.join(" "));
+                    if std::env::var("KEYS").is_ok() {
+                        let keys: Vec<String> = t
+                            .points
+                            .iter()
+                            .map(|(k, v)| {
+                                let m = k * 1440.0;
+                                format!("{:02}:{:02}={v:.3}", (m / 60.0) as u32, (m % 60.0) as u32)
+                            })
+                            .collect();
+                        extra.push_str(&format!(" keys {}", keys.join(" ")));
+                    }
                 }
                 println!(
                     "  {}{}:{:02x} len {}{extra}",
