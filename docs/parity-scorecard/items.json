@@ -322,12 +322,12 @@
   {
    "family": "items",
    "scenario": "Outdoor Items action menu: container transfer shortcuts",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ziwc",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (reference pin 4cb22de, game 30261102_0, baseline) and docs/item-action-menu-live-check-implement-2660-w54-20261219.json; Kuluu implement-2660-w54 97b7c5007 build sha256 3af11d927453 baseline menu profile 15 FPS, shared xi-trial, Shadenative 8, West Ronfaure zone 100, 2026-12-19; frames build/implement-2660-w54/frames/itemslist_kuluu.png and itemmenu_drop_kuluu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Selecting an item outdoors opened Use and Drop in the reference. Kuluu added Put in Mog Satchel, Case and Wardrobe actions. The separate tab-strip comparison belongs to zdd.59."
+   "reason_class": null,
+   "reason": "Selecting Hume M Boots outdoors opens a styled Item pane titled 'Item' with rows Use and Drop only and no container transfer rows, as the g5 observation records."
   },
   {
    "family": "items",

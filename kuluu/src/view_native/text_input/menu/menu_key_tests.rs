@@ -724,6 +724,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
     let mut after_zone = picker.clone();
 
     let entities = harness.scene_state.snapshot.entities.clone();
+    let mut target = Target::default();
     let next = handle_sub_target_key(
         &Key::Enter,
         &harness.bindings,
@@ -732,10 +733,16 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &entities,
         &harness.cmd_tx,
         Some(&crate::view_native::slash_commands::ItemSubmissionBoundary::default()),
+        &mut target,
     );
     let Some(InputMode::Menu(list)) = next else {
         panic!("the confirm returns to the Items list: {next:?}");
     };
+    assert_eq!(
+        target.id,
+        Some(SELF),
+        "the pick stays the target on the Items list"
+    );
     assert_eq!(
         list.current().map(|level| (level.kind, level.cursor)),
         Some((MenuKind::Items, 3))
@@ -761,6 +768,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &entities,
         &harness.cmd_tx,
         None,
+        &mut Target::default(),
     );
     assert!(matches!(next, Some(InputMode::World)), "{next:?}");
 }

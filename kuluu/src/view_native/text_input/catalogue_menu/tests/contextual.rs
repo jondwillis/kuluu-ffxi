@@ -482,6 +482,7 @@ pub(super) fn drive(
     mut mode: ResMut<InputMode>,
     dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
     mut scene: ResMut<SceneState>,
+    mut target: ResMut<Target>,
     cmd: Res<CommandTx>,
 ) {
     probe.consumed = false;
@@ -508,6 +509,7 @@ pub(super) fn drive(
                 &entities,
                 &cmd.0,
                 None,
+                &mut target,
             ) {
                 *mode = next;
             }
