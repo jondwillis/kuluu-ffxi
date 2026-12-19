@@ -204,7 +204,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 82,
-    "kuluu-render": 171
+    "kuluu-render": 170
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -236,7 +236,6 @@
     "kuluu-render/src/nameplate.rs": 1,
     "kuluu-render/src/nameplate_color.rs": 21,
     "kuluu-render/src/scene.rs": 14,
-    "kuluu-render/src/skybox.rs": 1,
     "kuluu-render/src/sun_moon.rs": 2,
     "kuluu-render/src/ui_element_atlas/layered.rs": 3,
     "kuluu-render/src/weather.rs": 13,
