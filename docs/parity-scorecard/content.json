@@ -1892,12 +1892,11 @@
   {
    "family": "content",
    "scenario": "Salvage: instance failure line 7428 'The mission has failed. Leaving area.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.96",
-   "evidence": "docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json; artifacts/survey-5ef9-w17/ (git-ignored)",
+   "evidence": "docs/salvage-instance-fail-live-check-implement-2660-w20-20261218.json; Kuluu implement-2660-w20 at commit b03c0dc44 on main a1c84803e (target/debug/kuluu sha256 4888315030bf), baseline menu profile, shared trial server, leased Surveynat; recorded reference observation docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints a Nyzul objective line; its instance zone id reads 0 (survey-5ef9-w17)."
+   "reason": "Baseline Kuluu check 2026-12-18 after fix b03c0dc44: the recorded sequence (Incus Cell 7232, device 7448, fail) prints 'The mission has failed. Leaving area.' (7428), not the Rune of Release line."
   },
   {
    "family": "content",
