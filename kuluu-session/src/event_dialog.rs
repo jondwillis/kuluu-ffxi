@@ -3387,12 +3387,12 @@ impl ItemWording {
     }
 
     /// The install's plural log name for an item ("pickaxes"), else its
-    /// singular slot name.
+    /// singular slot name. Item 0's lone "." plural is not a name.
     fn plural_name(&self, item_id: u16) -> Option<String> {
         self.table()?
             .lookup(item_id)
             .map(|item| item.log_name_plural)
-            .filter(|name| !name.is_empty())
+            .filter(|name| name.chars().any(char::is_alphanumeric))
             .or_else(|| self.slot_name(item_id))
     }
 
@@ -3481,6 +3481,12 @@ fn resolve_item_number(text: String, params: &[i32]) -> String {
     out
 }
 
+/// True when `before` ends at a line start or after sentence punctuation.
+fn at_sentence_start(before: &str) -> bool {
+    let trimmed = before.trim_end_matches([' ', '\t']);
+    trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
+}
+
 /// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
 /// known, the slot prints the article and the item marker behind it becomes a
 /// log-name marker ("an adventurer coupon"). Otherwise the slot prints nothing.
@@ -3509,12 +3515,19 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
             // A capitalise flag before the slot applies to the article
             // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
-            let article = match out.strip_suffix(CAPITALIZE_OPEN) {
-                Some(before) => {
-                    out.truncate(before.len());
-                    capitalize_first(article)
-                }
-                None => article.to_string(),
+            // An article at a line or sentence start is capitalised too.
+            let (prefix_len, flagged) = match out.strip_suffix(CAPITALIZE_OPEN) {
+                Some(before) => (before.len(), true),
+                None => (out.len(), false),
+            };
+            let capitalise = flagged || at_sentence_start(&out[..prefix_len]);
+            if flagged {
+                out.truncate(prefix_len);
+            }
+            let article = if capitalise {
+                capitalize_first(article)
+            } else {
+                article.to_string()
             };
             out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
             rest = tail;
@@ -3529,14 +3542,18 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// log name, as the reference does ("a good Orcish armor plate"), else the
 /// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
 /// prints the install's article and in-text name ("a chocobo license").
-/// Unresolvable markers are left as-is, like [`substitute_nums`].
+/// An item marker whose parameter is a valid id with no name (id 0 or
+/// unknown) expands to the empty string. Markers with a missing or negative
+/// parameter are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
-        items.log_name(u16::try_from(*params.get(i)?).ok()?)
+        let id = u16::try_from(*params.get(i)?).ok()?;
+        Some(items.log_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_ITEM_PLURAL_LOG, &|i| {
-        items.plural_name(u16::try_from(*params.get(i)?).ok()?)
+        let id = u16::try_from(*params.get(i)?).ok()?;
+        Some(items.plural_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
         let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
@@ -3549,7 +3566,8 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
     });
     substitute_param_marker(text, MARKER_ITEM, &|index| {
-        items.slot_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = u16::try_from(*params.get(index)?).ok()?;
+        Some(items.slot_name(id).unwrap_or_default())
     })
     .replace(CAPITALIZE_OPEN, "")
 }
@@ -3736,9 +3754,13 @@ pub fn spanned_entity_names(
                     (None, items.key_item_plural_name(id)?)
                 }
                 SpanKind::KeyItem => (None, items.key_item_name(id)?),
-                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
-                _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
-                _ => (None, items.slot_name(id)?),
+                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => {
+                    (None, items.plural_name(id).unwrap_or_default())
+                }
+                _ if open.contains(MARKER_ITEM_LOG) => {
+                    (None, items.log_name(id).unwrap_or_default())
+                }
+                _ => (None, items.slot_name(id).unwrap_or_default()),
             };
             Some((article, name, end + 1))
         });
@@ -3755,7 +3777,7 @@ pub fn spanned_entity_names(
                     (None, true) => capitalize_first(&name),
                     _ => name,
                 };
-                if let Some(article) = article {
+                if let Some(article) = article.filter(|article| !article.is_empty()) {
                     let article = if capitalize {
                         capitalize_first(article)
                     } else {
@@ -3763,7 +3785,9 @@ pub fn spanned_entity_names(
                     };
                     push_text(&mut spans, &format!("{article} "));
                 }
-                spans.push(Span { text: name, kind });
+                if !name.is_empty() {
+                    spans.push(Span { text: name, kind });
+                }
                 rest = &after_open[consumed..];
             }
             // Unresolvable marker: left verbatim, exactly like the plain
@@ -7022,7 +7046,7 @@ pub(crate) mod tests {
     }
 
     /// Item 0 is unused and its DAT log name is a lone period. It must not
-    /// print an article in front of that placeholder.
+    /// print an article or a placeholder in front of that period.
     #[test]
     fn article_slot_prints_nothing_for_a_placeholder_item_name() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -7031,7 +7055,56 @@ pub(crate) mod tests {
         };
         let items = ItemWording::new(Some(Arc::new(root)));
         let text = "{ItemArticle:0} {Item:0}.".to_string();
-        assert_eq!(substitute_entity_names(text, &[0], &items), " {Item:0}.");
+        assert_eq!(substitute_entity_names(text, &[0], &items), " .");
+        assert_eq!(
+            substitute_entity_names("Able to create {Item:0}.".to_string(), &[0], &items),
+            "Able to create ."
+        );
+        assert_eq!(
+            substitute_entity_names("Purchase 0 {ItemPlural}{Item:0}?".to_string(), &[0], &items),
+            "Purchase 0 ?"
+        );
+        assert_eq!(
+            substitute_entity_names("Got {Item:0}.".to_string(), &[60000], &items),
+            "Got ."
+        );
+        let spans =
+            spanned_entity_names("You cannot obtain the {Item:0}.\nCome back.", &[0], &items);
+        assert_eq!(
+            spans,
+            [ffxi_dat::sysmes::Span {
+                text: "You cannot obtain the .\nCome back.".to_string(),
+                kind: ffxi_dat::sysmes::SpanKind::Text,
+            }]
+        );
+    }
+
+    /// An article at the start of a line or sentence is capitalised; one in
+    /// the middle of a sentence stays lower case.
+    #[test]
+    fn item_article_at_a_sentence_start_is_capitalised() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let line = |text: &str| substitute_entity_names(text.to_string(), &[536], &items);
+        assert_eq!(
+            line("{ItemArticle:0} {Item:0} will cost you."),
+            "An adventurer coupon will cost you."
+        );
+        assert_eq!(
+            line("Hello. {ItemArticle:0} {Item:0} is yours."),
+            "Hello. An adventurer coupon is yours."
+        );
+        assert_eq!(
+            line("First line.\n{ItemArticle:0} {Item:0} follows."),
+            "First line.\nAn adventurer coupon follows."
+        );
+        assert_eq!(
+            line("It's {ItemArticle:0} {Item:0}."),
+            "It's an adventurer coupon."
+        );
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference

@@ -2375,6 +2375,45 @@ mod tests {
     }
 
     #[test]
+    fn a_mode_142_message_indents_the_row_after_an_embedded_newline() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(ZONE_MESSAGE_LOG_MODE),
+            },
+            text: "You cannot obtain the .\nCome back after sorting your inventory.".into(),
+            ..default()
+        }];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let info = bodies
+            .iter(world)
+            .find(|info| !info.glyphs.is_empty())
+            .expect("row text");
+        let mut bounds: Vec<bevy::math::Rect> =
+            info.run_geometry.iter().map(|run| run.bounds).collect();
+        bounds.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+        let first = bounds.first().expect("first line bounds");
+        let second = bounds
+            .iter()
+            .find(|rect| rect.min.y > first.min.y + 0.5)
+            .expect("second line bounds");
+        let indent = second.min.x - first.min.x;
+        let expected = CONTINUATION_INDENT_PX * info.scale_factor;
+        assert!(
+            (indent - expected).abs() < 0.5,
+            "second row starts {indent} px after the first, expected {expected}"
+        );
+    }
+
+    #[test]
     fn the_full_log_cursor_pulls_the_view_only_when_it_leaves_it() {
         assert_eq!(follow_full_log_cursor(0, 0), 0);
         assert_eq!(follow_full_log_cursor(39, 0), 0);
@@ -2465,6 +2504,11 @@ mod tests {
             .add_systems(
                 PostUpdate,
                 crate::ui_font::apply_ui_font.before(bevy::ui::UiSystems::Prepare),
+            )
+            .add_systems(
+                PostUpdate,
+                crate::entity_typography::indent_continuation_lines
+                    .after(bevy::ui::widget::text_system),
             );
         let line = |text: &str| ChatLine {
             channel: ChatChannel::System,

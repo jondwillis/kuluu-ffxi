@@ -72,7 +72,7 @@ fn apply_entity_font(
     }
 }
 
-fn indent_continuation_lines(
+pub(crate) fn indent_continuation_lines(
     mut texts: Query<(&ContinuationLineIndent, &mut TextLayoutInfo), Changed<TextLayoutInfo>>,
 ) {
     for (indent, mut info) in &mut texts {
