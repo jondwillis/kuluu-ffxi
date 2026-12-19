@@ -678,8 +678,8 @@ pub struct ParticleGeneratorDef {
     pub mesh_kind: ParticleMeshKind,
     pub base_position: [f32; 3],
     pub max_life_frames: f32,
-    /// The exclusive bound of the random frames added to each particle's life. Read only for a
-    /// positive signed base life; zero otherwise.
+    /// The exclusive bound of the random frames added to each particle's life. Read as a signed
+    /// value whenever the bound word is nonzero, whatever the base life sign.
     pub life_variance_frames: i16,
     /// Set by the action-DAT loader from the selected resource ancestry.
     pub resource_scope: ParticleResourceScope,
@@ -866,6 +866,8 @@ pub struct ParticleGeneratorDef {
     // rotation vector; the updaters (0x1004ba98/0x1004bac0/0x1004bae8) overwrite that
     // rotation axis each frame with the plain track sample at life progress, with no seed.
     pub rotation_tracks: [Option<[u8; 4]>; 3],
+    /// Interpolation for each rotation track, from its setup record's flags word.
+    pub rotation_track_curves: [KeyFrameCurve; 3],
     pub scale_x_track: Option<[u8; 4]>,
     pub scale_y_track: Option<[u8; 4]>,
     // sec2 0x29 KeyFrameValueSetup (scale.z): retail captures field_EC.z, the element's
@@ -873,7 +875,11 @@ pub struct ParticleGeneratorDef {
     // case 0x29 — same shape as 0x27/0x28). The render path applies it to the depth axis of
     // 3-D meshes and YZ-plane sprites; flat camera sprites have no z axis to scale.
     pub scale_z_track: Option<[u8; 4]>,
+    /// Interpolation for the x, y and z scale tracks.
+    pub scale_track_curves: [KeyFrameCurve; 3],
     pub alpha_track: Option<[u8; 4]>,
+    /// Interpolation for the alpha track.
+    pub alpha_track_curve: KeyFrameCurve,
     // sec2 0x2A KeyFrameValueSetup (color.r): a keyframe track on the element's red channel
     // (research/xim ParticleGeneratorParser.kt — 0x2A/0x2B/0x2C are the Color.r/g/b
     // KeyFrameValueSetup; retail's keyframe pre-load pass references the same blocks as
@@ -886,6 +892,8 @@ pub struct ParticleGeneratorDef {
     // sec2 0x2C KeyFrameValueSetup (color.b): the blue-channel twin of 0x2A, driven by
     // the sec3 0x1A updater.
     pub color_b_track: Option<[u8; 4]>,
+    /// Interpolation for the red, green and blue tracks.
+    pub color_track_curves: [KeyFrameCurve; 3],
 
     // research/xim ParticleUpdaters.kt DayOfWeekColorUpdater (0x4E, 8xRGBA) and
     // MoonPhaseColorUpdater (0x4F, 12xRGBA): indexed by day-of-week / moon-phase frame and
@@ -901,6 +909,8 @@ pub struct ParticleGeneratorDef {
     // research/xim ParticleGeneratorParser.kt sec2Handler
     pub tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS],
     pub tod_color_driven: [bool; TOD_COLOR_CHANNELS],
+    /// Interpolation for each time-of-day colour channel track.
+    pub tod_color_track_curves: [KeyFrameCurve; TOD_COLOR_CHANNELS],
 
     // The time-of-day scale curves: initializer 0x64..0x66 name a keyframe track per scale
     // axis (the 0x60..0x63 payload shape), and section-3 0x40..0x42 arm it. Each frame the
@@ -910,6 +920,8 @@ pub struct ParticleGeneratorDef {
     // analogy; no shipped generator has been observed using it.
     pub tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES],
     pub tod_scale_driven: [bool; TOD_SCALE_AXES],
+    /// Interpolation for each time-of-day scale axis track.
+    pub tod_scale_track_curves: [KeyFrameCurve; TOD_SCALE_AXES],
 
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + section-3 ClockValueUpdater 0x43: a
     // keyframe track sampled at the full-day interpolation that multiplies the element's
@@ -1136,6 +1148,8 @@ pub struct ParticleGeneratorDef {
     // ParticleGeneratorParser.kt sec2Handler 0x69; retail's keyframe pre-load pass
     // references the same blocks as Keyframe resources).
     pub velocity_dampener_track: Option<[u8; 4]>,
+    /// Interpolation for the velocity dampener track.
+    pub velocity_dampener_curve: KeyFrameCurve,
     // sec3 0x44 ProgressValueUpdater (dampening factor): no payload — arms the per-frame
     // sampling of the sec2 0x69 track into VelocityDampener's factor (research/xim
     // ParticleGeneratorParser.kt sec3Handler).
@@ -1559,19 +1573,25 @@ pub(crate) struct GeneratorSections {
     pub(crate) weight_updaters: [bool; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
     pub(crate) rotation_tracks: [Option<[u8; 4]>; 3],
+    pub(crate) rotation_track_curves: [KeyFrameCurve; 3],
     pub(crate) scale_x_track: Option<[u8; 4]>,
     pub(crate) scale_y_track: Option<[u8; 4]>,
     pub(crate) scale_z_track: Option<[u8; 4]>,
+    pub(crate) scale_track_curves: [KeyFrameCurve; 3],
     pub(crate) alpha_track: Option<[u8; 4]>,
+    pub(crate) alpha_track_curve: KeyFrameCurve,
     pub(crate) color_r_track: Option<[u8; 4]>,
     pub(crate) color_g_track: Option<[u8; 4]>,
     pub(crate) color_b_track: Option<[u8; 4]>,
+    pub(crate) color_track_curves: [KeyFrameCurve; 3],
     pub(crate) day_of_week_color: Option<[[f32; 4]; DAYS_OF_WEEK]>,
     pub(crate) moon_phase_color: Option<[[f32; 4]; MOON_PHASES]>,
     pub(crate) tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS],
     pub(crate) tod_color_driven: [bool; TOD_COLOR_CHANNELS],
+    pub(crate) tod_color_track_curves: [KeyFrameCurve; TOD_COLOR_CHANNELS],
     pub(crate) tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES],
     pub(crate) tod_scale_driven: [bool; TOD_SCALE_AXES],
+    pub(crate) tod_scale_track_curves: [KeyFrameCurve; TOD_SCALE_AXES],
     pub(crate) tod_volume_track: Option<[u8; 4]>,
     pub(crate) moon_phase_sprite: bool,
     pub(crate) uv_scroll: [f32; 2],
@@ -1623,6 +1643,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) parent_color: bool,
     pub(crate) parent_scale: bool,
     pub(crate) velocity_dampener_track: Option<[u8; 4]>,
+    pub(crate) velocity_dampener_curve: KeyFrameCurve,
     pub(crate) dampening_factor_applier: bool,
     pub(crate) velocity_dampener: Option<[f32; 2]>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
@@ -1763,19 +1784,25 @@ impl ParticleGeneratorDef {
             weight_updaters: s.weight_updaters,
             weighted_mesh_weight_tracks: s.weighted_mesh_weight_tracks,
             rotation_tracks: s.rotation_tracks,
+            rotation_track_curves: s.rotation_track_curves,
             scale_x_track: s.scale_x_track,
             scale_y_track: s.scale_y_track,
             scale_z_track: s.scale_z_track,
+            scale_track_curves: s.scale_track_curves,
             alpha_track: s.alpha_track,
+            alpha_track_curve: s.alpha_track_curve,
             color_r_track: s.color_r_track,
             color_g_track: s.color_g_track,
             color_b_track: s.color_b_track,
+            color_track_curves: s.color_track_curves,
             day_of_week_color: s.day_of_week_color,
             moon_phase_color: s.moon_phase_color,
             tod_color_tracks: s.tod_color_tracks,
             tod_color_driven: s.tod_color_driven,
+            tod_color_track_curves: s.tod_color_track_curves,
             tod_scale_tracks: s.tod_scale_tracks,
             tod_scale_driven: s.tod_scale_driven,
+            tod_scale_track_curves: s.tod_scale_track_curves,
             tod_volume_track: s.tod_volume_track,
             moon_phase_sprite: s.moon_phase_sprite,
             uv_scroll: s.uv_scroll,
@@ -1828,6 +1855,7 @@ impl ParticleGeneratorDef {
             parent_color: s.parent_color,
             parent_scale: s.parent_scale,
             velocity_dampener_track: s.velocity_dampener_track,
+            velocity_dampener_curve: s.velocity_dampener_curve,
             dampening_factor_applier: s.dampening_factor_applier,
             velocity_dampener: s.velocity_dampener,
             velocity_rotator: s.velocity_rotator,
@@ -1963,13 +1991,17 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         [None; WEIGHTED_MESH_WEIGHTS];
     let mut tod_volume_track = None;
     let mut rotation_track_ids: [Option<[u8; 4]>; 3] = [None; 3];
+    let mut rotation_track_curves = [KeyFrameCurve::Linear; 3];
     let mut scale_x_track = None;
     let mut scale_y_track = None;
     let mut scale_z_track = None;
+    let mut scale_track_curves = [KeyFrameCurve::Linear; 3];
     let mut alpha_track = None;
+    let mut alpha_track_curve = KeyFrameCurve::Linear;
     let mut color_r_track = None;
     let mut color_g_track = None;
     let mut color_b_track = None;
+    let mut color_track_curves = [KeyFrameCurve::Linear; 3];
     let mut blend = ParticleBlend::Additive;
     let mut blend_byte = 0u8;
     let mut ignore_texture_alpha = false;
@@ -1980,7 +2012,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut projection_bias = None;
     let mut depth_write = false;
     let mut tod_color_tracks: [Option<[u8; 4]>; TOD_COLOR_CHANNELS] = [None; TOD_COLOR_CHANNELS];
+    let mut tod_color_track_curves = [KeyFrameCurve::Linear; TOD_COLOR_CHANNELS];
     let mut tod_scale_tracks: [Option<[u8; 4]>; TOD_SCALE_AXES] = [None; TOD_SCALE_AXES];
+    let mut tod_scale_track_curves = [KeyFrameCurve::Linear; TOD_SCALE_AXES];
     let mut rotation_velocity = None;
     let mut rotation_velocity_variance = None;
     let mut scale_velocity = None;
@@ -2009,6 +2043,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut parent_color = false;
     let mut parent_scale = false;
     let mut velocity_dampener_track = None;
+    let mut velocity_dampener_curve = KeyFrameCurve::Linear;
     let mut random_velocity_block = None;
     let mut fixed_point_position_variance = None;
     let mut fixed_point_position_variance_2 = None;
@@ -2083,11 +2118,13 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     Some(LinkedDataKind::Null) => ParticleMeshKind::Null,
                     _ => ParticleMeshKind::StaticMesh,
                 };
-                max_life_frames = u16_le(body, payload + 30) as f32;
-                // docs/item-use-particle-lifetime-observations.json lifetime_contract: a signed
-                // bound at record+0x24 adds a random draw to a positive signed base life.
-                if (u16_le(body, payload + 30) as i16) > 0 && payload + 34 <= cursor + block_len {
-                    life_variance_frames = u16_le(body, payload + 32) as i16;
+                // record+0x22 is a signed base life; record+0x24 is a signed variance bound that
+                // adds unsigned rand % bound to the base whenever the bound is nonzero.
+                max_life_frames =
+                    i16::from_le_bytes([body[payload + 30], body[payload + 31]]) as f32;
+                if payload + 34 <= cursor + block_len {
+                    life_variance_frames =
+                        i16::from_le_bytes([body[payload + 32], body[payload + 33]]);
                 }
             }
             0x02 if payload + 12 <= body.len() => {
@@ -2371,15 +2408,37 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_ROTATION_X_TRACK..=SEC2_OPCODE_ROTATION_Z_TRACK
                 if payload + 8 <= body.len() =>
             {
-                rotation_track_ids[usize::from(opcode - SEC2_OPCODE_ROTATION_X_TRACK)] =
-                    track_id(body, payload + 4);
+                let axis = usize::from(opcode - SEC2_OPCODE_ROTATION_X_TRACK);
+                rotation_track_ids[axis] = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    rotation_track_curves[axis] =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
-            0x27 if payload + 8 <= body.len() => scale_x_track = track_id(body, payload + 4),
-            0x28 if payload + 8 <= body.len() => scale_y_track = track_id(body, payload + 4),
+            0x27 if payload + 8 <= body.len() => {
+                scale_x_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    scale_track_curves[0] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
+            }
+            0x28 if payload + 8 <= body.len() => {
+                scale_y_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    scale_track_curves[1] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
+            }
             SEC2_OPCODE_SCALE_Z_TRACK if payload + 8 <= body.len() => {
-                scale_z_track = track_id(body, payload + 4)
+                scale_z_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    scale_track_curves[2] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
-            0x2D if payload + 8 <= body.len() => alpha_track = track_id(body, payload + 4),
+            0x2D if payload + 8 <= body.len() => {
+                alpha_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    alpha_track_curve = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
+            }
             // The same KeyFrameValueSetup shape bound to the texture U/V offset; the curve flags
             // word is at payload+8 as for the position tracks.
             SEC2_OPCODE_UV_U_TRACK | SEC2_OPCODE_UV_V_TRACK if payload + 8 <= body.len() => {
@@ -2392,31 +2451,49 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
             SEC2_OPCODE_COLOR_R_TRACK if payload + 8 <= body.len() => {
-                color_r_track = track_id(body, payload + 4)
+                color_r_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    color_track_curves[0] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's green channel.
             SEC2_OPCODE_COLOR_G_TRACK if payload + 8 <= body.len() => {
-                color_g_track = track_id(body, payload + 4)
+                color_g_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    color_track_curves[1] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's blue channel.
             SEC2_OPCODE_COLOR_B_TRACK if payload + 8 <= body.len() => {
-                color_b_track = track_id(body, payload + 4)
+                color_b_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    color_track_curves[2] = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler — 0x60..0x63 are the same
             // KeyFrameValueSetup shape bound to the time-of-day color channels, read back by
             // the section-3 ClockValueUpdater 0x3C..0x3F.
             0x60..=0x63 if payload + 8 <= body.len() => {
-                tod_color_tracks[(opcode - 0x60) as usize] = track_id(body, payload + 4);
+                let channel = (opcode - 0x60) as usize;
+                tod_color_tracks[channel] = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    tod_color_track_curves[channel] =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // The same KeyFrameValueSetup shape bound to the time-of-day scale axes, armed
             // by section-3 0x40..0x42 (see `tod_scale_tracks`).
             SEC2_OPCODE_TOD_SCALE_X_TRACK..=SEC2_OPCODE_TOD_SCALE_Z_TRACK
                 if payload + 8 <= body.len() =>
             {
-                tod_scale_tracks[(opcode - SEC2_OPCODE_TOD_SCALE_X_TRACK) as usize] =
-                    track_id(body, payload + 4);
+                let axis = (opcode - SEC2_OPCODE_TOD_SCALE_X_TRACK) as usize;
+                tod_scale_tracks[axis] = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    tod_scale_track_curves[axis] =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler — "ToD Volume".
             SEC2_OPCODE_TOD_VOLUME_TRACK if payload + 8 <= body.len() => {
@@ -2508,6 +2585,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // bound to the element's velocity dampener.
             SEC2_OPCODE_VELOCITY_DAMPENER_TRACK if payload + 8 <= body.len() => {
                 velocity_dampener_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    velocity_dampener_curve = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // The target transform is resolved after the walk, once every allocating block
             // has been seen.
@@ -3084,19 +3164,25 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             weighted_mesh_weight_tracks,
             tod_volume_track,
             rotation_tracks,
+            rotation_track_curves,
             scale_x_track,
             scale_y_track,
             scale_z_track,
+            scale_track_curves,
             alpha_track,
+            alpha_track_curve,
             color_r_track,
             color_g_track,
             color_b_track,
+            color_track_curves,
             day_of_week_color,
             moon_phase_color,
             tod_color_tracks,
             tod_color_driven,
+            tod_color_track_curves,
             tod_scale_tracks,
             tod_scale_driven,
+            tod_scale_track_curves,
             moon_phase_sprite,
             uv_scroll,
             uv_tracks,
@@ -3156,6 +3242,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             parent_color,
             parent_scale,
             velocity_dampener_track,
+            velocity_dampener_curve,
             dampening_factor_applier,
             velocity_dampener,
             velocity_rotator,
@@ -3532,6 +3619,8 @@ pub fn ps2_float_rescale(v: f32) -> f32 {
 #[derive(Debug, Clone, PartialEq)]
 pub struct KeyFrameTrack {
     pub points: Vec<(f32, f32)>,
+    /// How the binding samples the keys; from the sec2 setup record's flags word.
+    pub curve: KeyFrameCurve,
 }
 
 impl KeyFrameTrack {
@@ -3549,7 +3638,10 @@ impl KeyFrameTrack {
                 break;
             }
         }
-        Self { points }
+        Self {
+            points,
+            curve: KeyFrameCurve::Linear,
+        }
     }
 
     pub fn sample(&self, progress: f32) -> f32 {
@@ -3560,7 +3652,7 @@ impl KeyFrameTrack {
     // first keyframe when interpolating the opening segment (a ProgressValueUpdater seeds the curve
     // with the particle's initial channel value, e.g. its starting scale).
     pub fn sample_from(&self, progress: f32, initial: Option<f32>) -> f32 {
-        self.sample_curve(KeyFrameCurve::Linear, progress, initial)
+        self.sample_curve(self.curve, progress, initial)
     }
 
     /// Samples the track at `progress` with the interpolation `curve` selects between the
@@ -3571,6 +3663,8 @@ impl KeyFrameTrack {
     /// `f = (progress - t0) / (t1 - t0)`, the key-1 weight is `2f^2` while `f < 0.5` and
     /// `1 - 2(1 - f)^2` after: a quadratic ease-in-out inside each segment.
     pub fn sample_curve(&self, curve: KeyFrameCurve, progress: f32, initial: Option<f32>) -> f32 {
+        // FM-C3 samplers: the reference clamps progress to [0, 1] before sampling.
+        let progress = progress.clamp(0.0, 1.0);
         match self.points.as_slice() {
             [] => 0.0,
             [single] => single.1,
@@ -3591,7 +3685,11 @@ impl KeyFrameTrack {
                 };
                 let span = nt - pt;
                 if span.abs() < 1e-9 {
-                    return pv;
+                    // FM-C3 samplers.linear: a zero-length segment returns the next key's value.
+                    return match curve {
+                        KeyFrameCurve::Linear => nv,
+                        KeyFrameCurve::Eased => pv,
+                    };
                 }
                 let f = (progress - pt) / span;
                 let w = match curve {
@@ -7294,20 +7392,21 @@ mod tests {
     // docs/item-use-particle-lifetime-observations.json lifetime_contract: the bound at
     // record+0x24 applies only to a positive signed base life.
     #[test]
-    fn life_variance_needs_a_positive_signed_base_life() {
+    fn life_reads_a_signed_base_and_the_bound_for_every_base_sign() {
         let parse = |base: i16, bound: i16| {
             let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
             setup[4 + 30..4 + 32].copy_from_slice(&base.to_le_bytes());
             setup[4 + 32..4 + 34].copy_from_slice(&bound.to_le_bytes());
-            ParticleGeneratorDef::parse(&build(&setup, 12, 0))
+            let def = ParticleGeneratorDef::parse(&build(&setup, 12, 0))
                 .unwrap()
-                .unwrap()
-                .life_variance_frames
+                .unwrap();
+            (def.max_life_frames, def.life_variance_frames)
         };
-        assert_eq!(parse(36, 6), 6);
-        assert_eq!(parse(36, -4), -4);
-        assert_eq!(parse(0, 6), 0);
-        assert_eq!(parse(-1, 6), 0);
+        assert_eq!(parse(36, 6), (36.0, 6));
+        assert_eq!(parse(36, -4), (36.0, -4));
+        assert_eq!(parse(0, 6), (0.0, 6));
+        assert_eq!(parse(-1, 6), (-1.0, 6));
+        assert_eq!(parse(-5, 0), (-5.0, 0));
     }
 
     #[test]
@@ -7532,10 +7631,193 @@ mod tests {
 
     // The eased curve weights key 1 by 2f^2 in the first half of a segment and by
     // 1 - 2(1 - f)^2 in the second, so it passes through each key and the segment midpoint.
+    fn find_particle_generator(rel: &str, id: &[u8; 4]) -> Option<ParticleGeneratorDef> {
+        let root = crate::archive::open_test_install()?;
+        let path = root.root().join(rel);
+        let Ok(bytes) = std::fs::read(&path) else {
+            eprintln!("skipping: {} unreadable", path.display());
+            return None;
+        };
+        let tree = crate::chunk::walk_tree(&bytes);
+        let mut stack = vec![&tree];
+        while let Some(node) = stack.pop() {
+            for child in &node.children {
+                stack.push(child);
+                let chunk = &child.chunk;
+                if &chunk.name != id
+                    || crate::kind::ChunkKind::from_u8(chunk.kind)
+                        != Some(crate::kind::ChunkKind::Generator)
+                {
+                    continue;
+                }
+                if let Some(def) = ParticleGeneratorDef::parse(chunk.data).unwrap() {
+                    return Some(def);
+                }
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn real_dat_rom9_0_8_1nma_scale_x_track_is_eased() {
+        let Some(def) = find_particle_generator("ROM9/0/8.DAT", b"1nma") else {
+            return;
+        };
+        assert!(def.scale_x_track.is_some());
+        assert_eq!(def.scale_track_curves[0], KeyFrameCurve::Eased);
+    }
+
+    #[test]
+    fn real_dat_rom_0_123_dis1_life_is_negative() {
+        let Some(def) = find_particle_generator("ROM/0/123.DAT", b"dis1") else {
+            return;
+        };
+        assert_eq!(def.max_life_frames, -32748.0);
+        assert_eq!(def.life_variance_frames, 0);
+    }
+
+    #[test]
+    fn eased_sampler_gives_the_quadratic_midpoints() {
+        let track = KeyFrameTrack {
+            points: vec![(0.0, 0.0), (1.0, 8.0)],
+            curve: KeyFrameCurve::Eased,
+        };
+        for (progress, want) in [(0.0, 0.0), (0.25, 1.0), (0.5, 4.0), (0.75, 7.0), (1.0, 8.0)] {
+            assert!(
+                (track.sample_from(progress, None) - want).abs() < 1e-6,
+                "p {progress}: want {want}"
+            );
+        }
+        let linear = KeyFrameTrack {
+            points: vec![(0.0, 0.0), (1.0, 8.0)],
+            curve: KeyFrameCurve::Linear,
+        };
+        for (progress, want) in [(0.25, 2.0), (0.5, 4.0), (0.75, 6.0)] {
+            assert!(
+                (linear.sample_from(progress, None) - want).abs() < 1e-6,
+                "linear p {progress}: want {want}"
+            );
+        }
+        assert!((track.sample_from(0.25, Some(2.0)) - 2.75).abs() < 1e-6);
+        assert!((linear.sample_from(0.25, Some(2.0)) - 3.5).abs() < 1e-6);
+
+        let flat = KeyFrameTrack {
+            points: vec![(0.0, 1.0), (0.0, 4.0)],
+            curve: KeyFrameCurve::Linear,
+        };
+        assert!(
+            (flat.sample_from(0.0, None) - 4.0).abs() < 1e-6,
+            "a zero-length segment returns the next key's value"
+        );
+        assert!((track.sample_from(-0.5, None) - 0.0).abs() < 1e-6);
+        assert!((track.sample_from(2.0, None) - 8.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn every_track_binding_reads_its_curve_flags() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        for (opcode, id, flags) in [
+            (0x24u8, *b"rotx", 1u32),
+            (0x25, *b"roty", 0),
+            (0x26, *b"rotz", 0xF),
+            (0x27, *b"scax", 1),
+            (0x28, *b"scay", 0),
+            (0x29, *b"scaz", 2),
+            (0x2D, *b"alph", 1),
+            (0x2A, *b"colr", 1),
+            (0x2B, *b"colg", 0),
+            (0x2C, *b"colb", 1),
+            (0x60, *b"tr00", 1),
+            (0x61, *b"tg00", 0),
+            (0x62, *b"tb00", 1),
+            (0x63, *b"ta00", 1),
+            (0x64, *b"tsx0", 1),
+            (0x65, *b"tsy0", 0),
+            (0x66, *b"tsz0", 1),
+            (0x69, *b"damp", 1),
+        ] {
+            let mut payload = [0u8; 12];
+            payload[4..8].copy_from_slice(&id);
+            payload[8..12].copy_from_slice(&flags.to_le_bytes());
+            sec2.extend(op(opcode, 4, &payload));
+        }
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        for opcode in [0x0Fu8, 0x10, 0x11] {
+            body.extend_from_slice(&op(opcode, 1, &[]));
+        }
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            def.rotation_track_curves,
+            [
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(
+            def.scale_track_curves,
+            [
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(def.alpha_track_curve, KeyFrameCurve::Eased);
+        assert_eq!(
+            def.color_track_curves,
+            [
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(
+            def.tod_color_track_curves,
+            [
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(
+            def.tod_scale_track_curves,
+            [
+                KeyFrameCurve::Eased,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(def.velocity_dampener_curve, KeyFrameCurve::Eased);
+
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(plain.rotation_track_curves, [KeyFrameCurve::Linear; 3]);
+        assert_eq!(plain.scale_track_curves, [KeyFrameCurve::Linear; 3]);
+        assert_eq!(plain.alpha_track_curve, KeyFrameCurve::Linear);
+        assert_eq!(plain.color_track_curves, [KeyFrameCurve::Linear; 3]);
+        assert_eq!(
+            plain.tod_color_track_curves,
+            [KeyFrameCurve::Linear; TOD_COLOR_CHANNELS]
+        );
+        assert_eq!(
+            plain.tod_scale_track_curves,
+            [KeyFrameCurve::Linear; TOD_SCALE_AXES]
+        );
+        assert_eq!(plain.velocity_dampener_curve, KeyFrameCurve::Linear);
+    }
+
     #[test]
     fn eased_keyframe_track_eases_in_and_out_of_each_segment() {
         let kf = KeyFrameTrack {
             points: vec![(0.0, 0.0), (0.5, 8.0), (1.0, 0.0)],
+            curve: KeyFrameCurve::Eased,
         };
         let eased =
             |p: f32, initial: Option<f32>| kf.sample_curve(KeyFrameCurve::Eased, p, initial);
@@ -7552,6 +7834,26 @@ mod tests {
         assert!(
             (eased(0.125, Some(4.0)) - 4.5).abs() < 1e-6,
             "the key-0 override joins the eased opening segment"
+        );
+        assert!(
+            (kf.sample_from(0.25, None) - 4.0).abs() < 1e-6,
+            "sample_from follows the track curve"
+        );
+        let linear = KeyFrameTrack {
+            curve: KeyFrameCurve::Linear,
+            ..kf.clone()
+        };
+        assert!(
+            (linear.sample_from(0.25, None) - 4.0).abs() < 1e-6,
+            "linear midpoint"
+        );
+        assert!(
+            (linear.sample_from(0.125, None) - 2.0).abs() < 1e-6,
+            "nibble 0 stays linear at f 0.25"
+        );
+        assert!(
+            (linear.sample_from(0.375, None) - 6.0).abs() < 1e-6,
+            "nibble 0 stays linear at f 0.75"
         );
     }
 

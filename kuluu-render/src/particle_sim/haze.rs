@@ -22,15 +22,6 @@ use crate::components::InGameEntity;
 use crate::distortion_pass::{ActiveDistortion, EffectHandle, LiveField, FOOTPRINT_LOCAL};
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 
-/// The parsed life of a negative s16 life word (sign bit set).
-///
-/// The reference ends such an element on its first update, so its generator runs and holds no
-/// element. North Gustaberg's bonfire 1 haze (`f_gu/mode/taki/dis1`, life -32748) is the only
-/// 0x22 record in the game with such a life (`docs/negative-life-generator-triggers-20261203.md`).
-/// The parser reads the word unsigned, so this generator would keep each element about 32788
-/// frames. Until it reads it signed (kuluu-next-dwfc.5.3), such a haze generator emits nothing.
-const NEGATIVE_S16_LIFE: f32 = 32768.0;
-
 /// Starts one auto-run 0x22 generator of the zone DAT at `origin` (Bevy world space).
 ///
 /// The returned entity carries no material and stays hidden: it only gives the generator the
@@ -70,7 +61,7 @@ fn haze_generator(
     opts: &ZoneGeneratorOptions,
 ) -> LiveGenerator {
     let def = dist.generator_view;
-    let mut g = LiveGenerator {
+    LiveGenerator {
         auto_run: true,
         camera_relative: opts.camera_relative,
         emit_culled: def.emit_cull.is_some(),
@@ -90,12 +81,7 @@ fn haze_generator(
             entity,
             origin,
         )
-    };
-    if def.max_life_frames >= NEGATIVE_S16_LIFE {
-        // The emission countdown never comes due, so the generator runs with no element.
-        g.emit_accum = f32::NEG_INFINITY;
     }
-    g
 }
 
 fn empty_template() -> SpriteTemplate {
@@ -144,6 +130,7 @@ fn element_field(
         duration_secs: p.life_frames / ROUTINE_FPS,
         // A flat track holds this frame's element alpha; the next frame writes a new field.
         envelope: Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, alpha), (1.0, alpha)],
         }),
         follow: None,
@@ -223,6 +210,7 @@ mod tests {
     /// West Ronfaure's `kota` alpha track (DAT 200): full from 21:18 to 04:22, zero by day.
     fn kota() -> KeyFrameTrack {
         KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![
                 (0.0, 1.0),
                 (0.1823, 1.0),
@@ -380,17 +368,25 @@ mod tests {
     }
 
     #[test]
-    fn negative_life_haze_runs_but_holds_no_element() {
+    fn negative_life_haze_ends_each_element_on_its_first_update() {
+        // North Gustaberg bonfire 1 haze (`f_gu/mode/taki/dis1`, life -32748) ends each element
+        // on its first update: an element is live for one tick and never accumulates.
         let mut dist = haze_def();
-        dist.max_life_frames = 32788.0;
-        dist.generator_view.max_life_frames = 32788.0;
+        dist.max_life_frames = -32748.0;
+        dist.generator_view.max_life_frames = -32748.0;
         let mut sim = haze_sim_of(dist, Entity::from_raw_u32(7).unwrap(), Vec3::ZERO, NIGHT);
+        let mut live_samples = 0;
         for _ in 0..200 {
             step(&mut sim, 1.0);
+            let row = &sim.generator_census(Some(*b"taki"))[0];
+            assert_eq!((row.instances, row.emitting), (1, 1));
+            assert!(row.live_particles <= 1, "elements never accumulate");
+            live_samples += row.live_particles;
         }
-        let row = &sim.generator_census(Some(*b"taki"))[0];
-        assert_eq!((row.instances, row.emitting, row.live_particles), (1, 1, 0));
-        assert!(sim.haze_fields(Instant::now()).is_empty());
+        assert_eq!(
+            live_samples, 11,
+            "the primed first burst at tick 1 and one element per 20-frame emission period"
+        );
     }
 
     /// Starts West Ronfaure's bonfire 1 haze (`taki/dis1`) from DAT 200 as the zone does, with the

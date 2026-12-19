@@ -675,10 +675,21 @@ impl GeneratorTracks {
         global: Option<&ActionAssets>,
     ) -> Self {
         let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, def_dir, id);
+        let resolve_curve = |id: Option<[u8; 4]>, curve: ffxi_dat::particle_gen::KeyFrameCurve| {
+            resolve(id).map(|mut track| {
+                track.curve = curve;
+                track
+            })
+        };
         GeneratorTracks {
             weights: std::array::from_fn(|i| {
                 def.weight_updaters[i]
-                    .then(|| resolve(def.weighted_mesh_weight_tracks[i]))
+                    .then(|| {
+                        resolve_curve(
+                            def.weighted_mesh_weight_tracks[i],
+                            ffxi_dat::particle_gen::KeyFrameCurve::from_flags(def.weight_flags[i]),
+                        )
+                    })
                     .flatten()
             }),
             point_path: def.point_list_position.and_then(|(track, path)| {
@@ -689,24 +700,33 @@ impl GeneratorTracks {
                     .or_else(|| global.and_then(|tier| tier.point_lists.get(&key)))?;
                 Some((spline.clone(), resolve(Some(track))))
             }),
-            rotation: def.rotation_tracks.map(resolve),
-            scale_x: resolve(def.scale_x_track),
-            scale_y: resolve(def.scale_y_track),
-            scale_z: resolve(def.scale_z_track),
-            position_x: resolve(def.position_x_track),
-            position_y: resolve(def.position_y_track),
-            position_z: resolve(def.position_z_track),
+            rotation: std::array::from_fn(|i| {
+                resolve_curve(def.rotation_tracks[i], def.rotation_track_curves[i])
+            }),
+            scale_x: resolve_curve(def.scale_x_track, def.scale_track_curves[0]),
+            scale_y: resolve_curve(def.scale_y_track, def.scale_track_curves[1]),
+            scale_z: resolve_curve(def.scale_z_track, def.scale_track_curves[2]),
+            position_x: resolve_curve(def.position_x_track, def.position_track_curves[0]),
+            position_y: resolve_curve(def.position_y_track, def.position_track_curves[1]),
+            position_z: resolve_curve(def.position_z_track, def.position_track_curves[2]),
             dampening_factor: def
                 .dampening_factor_applier
-                .then(|| resolve(def.velocity_dampener_track))
+                .then(|| resolve_curve(def.velocity_dampener_track, def.velocity_dampener_curve))
                 .flatten(),
-            alpha: resolve(def.alpha_track),
-            uv: def.uv_tracks.map(resolve),
-            color: [def.color_r_track, def.color_g_track, def.color_b_track].map(resolve),
-            tod_color: def.tod_color_tracks.map(resolve),
+            alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
+            uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
+            color: std::array::from_fn(|i| {
+                let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
+                resolve_curve(id, def.color_track_curves[i])
+            }),
+            tod_color: std::array::from_fn(|i| {
+                resolve_curve(def.tod_color_tracks[i], def.tod_color_track_curves[i])
+            }),
             tod_scale: std::array::from_fn(|axis| {
                 def.tod_scale_driven[axis]
-                    .then(|| resolve(def.tod_scale_tracks[axis]))
+                    .then(|| {
+                        resolve_curve(def.tod_scale_tracks[axis], def.tod_scale_track_curves[axis])
+                    })
                     .flatten()
             }),
             emission_rate: resolve(def.emission_rate_track),
@@ -1048,8 +1068,14 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
 // docs/item-use-particle-lifetime-observations.json lifetime_contract: one draw below the bound
 // is added to the base life and sets both remaining and total life.
 fn emit_ordinary(g: &mut LiveGenerator) {
-    let bound = f32::from(g.def.life_variance_frames.max(0));
-    let extra = if bound > 0.0 {
+    let bound = g.def.life_variance_frames;
+    let extra = if bound > 0 {
+        let bound = f32::from(bound);
+        (next_unit(&mut g.emit_rng) * bound)
+            .floor()
+            .min(bound - 1.0)
+    } else if bound < 0 {
+        let bound = f32::from(bound as u16);
         (next_unit(&mut g.emit_rng) * bound)
             .floor()
             .min(bound - 1.0)
@@ -1911,6 +1937,7 @@ fn rescale_track(
             .iter()
             .map(|&(time, v)| (time, ffxi_dat::particle_gen::ps2_float_rescale(v)))
             .collect(),
+        curve: t.curve,
     }
 }
 
@@ -2222,6 +2249,7 @@ pub fn spawn_particle_generators(
                         dist.envelope_track,
                         gen_id,
                         local_dir,
+                        dist.generator_view.alpha_track_curve,
                     ) else {
                         continue;
                     };
@@ -3777,9 +3805,14 @@ fn resolve_child_bindings(
                 .get(&id)
                 .or_else(|| global.and_then(|g| g.distortion_defs.get(&id)))
             {
-                if let Ok(envelope) =
-                    authored_envelope(assets, global, dist.envelope_track, id, def_dir)
-                {
+                if let Ok(envelope) = authored_envelope(
+                    assets,
+                    global,
+                    dist.envelope_track,
+                    id,
+                    def_dir,
+                    dist.generator_view.alpha_track_curve,
+                ) {
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
@@ -3981,7 +4014,9 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
             // docs/routine-auto-run-generator-observations-20261129.json.
             let bounded = g.emit_window_frames.max(g.def.max_life_frames);
-            let life = if bounded <= 0.0 {
+            let life = if g.def.max_life_frames < 0.0 {
+                g.def.max_life_frames
+            } else if bounded <= 0.0 {
                 f32::INFINITY
             } else {
                 bounded.max(1.0)
@@ -4151,14 +4186,21 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             }
         }
     }
-    reap_expired(g);
+    // Elements born this tick wait for their first update: a negative-life element stays
+    // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
+    reap_expired_within(g, pre_emit_len);
 
     // A continuous generator re-emits "the moment its particle expires"
     // (research/xim ParticleGenerator.kt emit). The aging above can push the lone
     // particle past its life within this same tick, after the pre-emit sweep
     // already ran — replace it now so the mesh is never empty at render and the
     // body does not blink out for a frame.
-    if g.def.continuous && g.particles.is_empty() && !g.emit_culled && continuous_active(g) {
+    if g.def.continuous
+        && g.def.max_life_frames >= 0.0
+        && g.particles.is_empty()
+        && !g.emit_culled
+        && continuous_active(g)
+    {
         emit(g, g.def.max_life_frames);
     }
 }
@@ -4172,7 +4214,7 @@ fn emit_hand_off(g: &mut LiveGenerator) {
     if g.stopped {
         return;
     }
-    let life = if g.def.max_life_frames <= 0.0 {
+    let life = if g.def.max_life_frames == 0.0 {
         f32::INFINITY
     } else {
         g.def.max_life_frames
@@ -4657,7 +4699,12 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         spawn_origin: g.origin,
         vel: vel_world,
         age_frames: 0.0,
-        life_frames: life_frames.max(1.0),
+        // A negative life (s16 sign bit) ends the element on its first aging step.
+        life_frames: if life_frames < 0.0 {
+            life_frames
+        } else {
+            life_frames.max(1.0)
+        },
         rgb,
         color_transform,
         scale,
@@ -4684,8 +4731,12 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
 // reaped particle takes its child generators with it; sec4 0x01 (research/xim
 // ParticleExpirationHandlers.kt EmitChildHandler) queues one burst at the death position.
 fn reap_expired(g: &mut LiveGenerator) {
+    reap_expired_within(g, usize::MAX);
+}
+
+fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     if g.def.relife_on_expiry {
-        for p in &mut g.particles {
+        for p in g.particles.iter_mut().take(limit) {
             if p.age_frames >= p.life_frames {
                 p.age_frames = p.age_frames.rem_euclid(p.life_frames);
             }
@@ -4702,7 +4753,7 @@ fn reap_expired(g: &mut LiveGenerator) {
     };
     let mut dead_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
-    for p in g.particles.iter().filter(|p| expired(p)) {
+    for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
         dead_child_gens.extend_from_slice(&p.child_gens);
         for (fidx, f) in g.child_factories.iter().enumerate() {
             if f.on_expiry {
@@ -4712,7 +4763,12 @@ fn reap_expired(g: &mut LiveGenerator) {
     }
     g.dead_child_gens.extend(dead_child_gens);
     g.pending_expiry_spawns.extend(expiry_spawns);
-    g.particles.retain(|p| !expired(p));
+    let mut index = 0;
+    g.particles.retain(|p| {
+        let dead = index < limit && expired(p);
+        index += 1;
+        !dead
+    });
 }
 
 fn trace_celestial() -> bool {
@@ -5816,8 +5872,15 @@ fn authored_envelope(
     track: Option<[u8; 4]>,
     generator: [u8; 4],
     dir: [u8; 4],
+    curve: ffxi_dat::particle_gen::KeyFrameCurve,
 ) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
-    authored_track(assets, global, track, generator, dir).map(|t| t.as_ref().map(rescale_track))
+    authored_track(assets, global, track, generator, dir).map(|t| {
+        t.as_ref().map(|track| {
+            let mut track = rescale_track(track);
+            track.curve = curve;
+            track
+        })
+    })
 }
 
 // The named track as authored, without the PS2 rescale. The sec3 0x5F element samples it raw.
@@ -6131,8 +6194,12 @@ mod tests {
             attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
             tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
+            tod_color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+                ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_scale_tracks: [None; ffxi_dat::particle_gen::TOD_SCALE_AXES],
             tod_scale_driven: [false; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+            tod_scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+                ffxi_dat::particle_gen::TOD_SCALE_AXES],
             moon_phase_sprite: false,
             attach_mode: ffxi_dat::particle_gen::attach_mode::SOURCE,
             attach_eid: 0,
@@ -6169,13 +6236,17 @@ mod tests {
             projection_bias: None,
             depth_write: false,
             rotation_tracks: [None; 3],
+            rotation_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             scale_x_track: None,
             scale_y_track: None,
             scale_z_track: None,
+            scale_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             alpha_track: None,
+            alpha_track_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             color_r_track: None,
             color_g_track: None,
             color_b_track: None,
+            color_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             day_of_week_color: None,
             moon_phase_color: None,
             uv_scroll: [0.0, 0.0],
@@ -6232,6 +6303,7 @@ mod tests {
             parent_color: false,
             parent_scale: false,
             velocity_dampener_track: None,
+            velocity_dampener_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             dampening_factor_applier: false,
             velocity_dampener: None,
             velocity_rotator: None,
@@ -6455,6 +6527,7 @@ mod tests {
         let mut g = live(d, 0.0);
         g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
         g.tracks.position_y = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (1.0, TRACK_END_DAT_Y)],
         });
         emit(&mut g, d.max_life_frames);
@@ -8542,9 +8615,40 @@ mod tests {
 
         // Track (99 -> 5): key 0 reads as 0, so at half life the offset is 2.5.
         let g = make(Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 99.0), (1.0, 5.0)],
         }));
         assert!((x_at(&g) - (SPAWN_X + 2.5)).abs() < 1e-3);
+    }
+
+    // dwfc.5.13 acceptance: spawn 1.0 with keys (0, 0), (1, 2) gives 1.0 at p = 0 and 3.0 at
+    // p = 1; a nonzero key-0 value is ignored; no track keeps the spawn value.
+    #[test]
+    fn position_track_adds_to_spawn_and_ignores_key_zero() {
+        let make = |track: Option<KeyFrameTrack>| -> LiveGenerator {
+            let mut d = def(120.0, 1.0, 1);
+            d.camera_billboard = false;
+            d.continuous = true;
+            let mut g = live(d, 1000.0);
+            g.setup_position = Vec3::new(1.0, 0.0, 0.0);
+            g.tracks.position_x = track;
+            advance(&mut g, 1.0);
+            assert_eq!(g.particles.len(), 1);
+            g
+        };
+        let cam = view(Quat::IDENTITY);
+        let x_at = |g: &mut LiveGenerator, progress: f32| {
+            g.particles[0].age_frames = g.particles[0].life_frames * progress;
+            rebuilt(g, cam).0[0].x
+        };
+        let mut g = make(Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 99.0), (1.0, 2.0)],
+        }));
+        assert!((x_at(&mut g, 0.0) - 1.0).abs() < 1e-4);
+        assert!((x_at(&mut g, 1.0) - 3.0).abs() < 1e-4);
+        let mut plain = make(None);
+        assert!((x_at(&mut plain, 0.5) - 1.0).abs() < 1e-4);
     }
 
     #[test]
@@ -8585,6 +8689,7 @@ mod tests {
         d.dampening_factor_applier = true;
         let mut g = live(d, 1000.0);
         g.tracks.dampening_factor = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 1.0), (1.0, 1.0)],
         });
         advance(&mut g, 1.0);
@@ -8749,6 +8854,7 @@ mod tests {
         let mut g = live(d, 1000.0);
         g.emit_accum = d.frames_per_emission;
         g.tracks.rotation[2] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (1.0, 1.0)],
         });
         advance(&mut g, 1.0);
@@ -9071,6 +9177,7 @@ mod tests {
         fn alpha_stage_change_rebuilds() {
             let mut g = one_particle_gen();
             g.tracks.alpha = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
                 points: vec![(0.0, 1.0), (1.0, 0.25)],
             });
             let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
@@ -9946,6 +10053,7 @@ mod tests {
     fn emission_rate_track_drives_period_and_count() {
         let mut g = live(def(100.0, 2.0, 0), 120.0);
         g.tracks.emission_rate = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (0.5, 0.0), (0.5001, 25.0), (1.0, 25.0)],
         });
         for _ in 0..60 {
@@ -10903,6 +11011,7 @@ mod tests {
 
     fn ramp(from: f32, to: f32) -> KeyFrameTrack {
         KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, from), (1.0, to)],
         }
     }
@@ -11004,6 +11113,7 @@ mod tests {
         g.orientation = particle_orientation(&g.def);
         assert!(g.orientation.is_some(), "a fixed-orientation mesh");
         g.tracks.scale_z = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (0.5, 2.0), (1.0, 4.0)],
         });
         g.particles[0].life_frames = LIFE;
@@ -11033,6 +11143,7 @@ mod tests {
         let mut g = celestial(d);
         g.particles[0].life_frames = LIFE;
         g.tracks.color[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (0.5, -0.2), (1.0, 0.4)],
         });
         let clock = CelestialClock::default();
@@ -14918,6 +15029,7 @@ mod tests {
         assets.keyframes.insert(
             TRACK,
             KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
                 points: vec![(0.0, HELD), (1.0, HELD)],
             },
         );
@@ -14935,6 +15047,46 @@ mod tests {
             assets.keyframes.get(&TRACK).unwrap().points,
             "the rumble track stays raw"
         );
+    }
+
+    // dwfc.5.3: a negative s16 base life ends the element on its first update, after its sec4
+    // expiry handler runs; base 0 with bound 1 stays a zero-life singleton.
+    #[test]
+    fn negative_life_element_expires_on_its_first_update_after_sec4() {
+        let mut sim = ParticleSimulator::default();
+        // fpe=30 keeps the primed burst to one element, so no second element masks its expiry.
+        let mut parent = live(def(-5.0, 30.0, 0), f32::MAX);
+        prime(&mut parent);
+        parent.child_factories.push(child_factory(true));
+        sim.generators.push(parent);
+
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // emission: the element is born
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators.len(), 1);
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        assert_eq!(sim.generators[0].particles[0].life_frames, -5.0);
+        tick_world(&mut world, ONE_FRAME_SECS); // first update: sec4 runs, element dies
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "the negative-life element is removed on its first update"
+        );
+        assert_eq!(sim.generators.len(), 2, "the sec4 expiry child spawned");
+    }
+
+    #[test]
+    fn zero_base_life_with_bound_one_stays_a_singleton() {
+        let mut d = def(0.0, 1.0, 1);
+        d.life_variance_frames = 1;
+        let mut g = live(d, 0.0);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), 1);
+        assert!(g.particles[0].life_frames.is_infinite());
+        for _ in 0..10 {
+            advance(&mut g, 1.0);
+        }
+        assert_eq!(g.particles.len(), 1);
     }
 
     // research/xim ParticleExpirationHandlers.kt EmitChildHandler — one burst at the parent's
@@ -15231,6 +15383,79 @@ mod tests {
         assert_eq!(scales, [0.25, 0.25, 1.0]);
     }
 
+    // dwfc.5.12: the sec2 track flags word selects the sampler for every binding, and the
+    // key-0 override applies in the opening segment in both modes.
+    #[test]
+    fn eased_track_flags_select_the_sampler_and_keep_the_key_zero_override() {
+        const TRACK: [u8; 4] = *b"alpe";
+        let mut assets = ActionAssets::default();
+        assets.keyframes.insert(
+            TRACK,
+            KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points: vec![(0.0, 0.0), (1.0, 1.0)],
+            },
+        );
+        let mut d = def(100.0, 1.0, 1);
+        d.alpha_track = Some(TRACK);
+        d.rotation_tracks = [Some(TRACK); 3];
+        d.scale_x_track = Some(TRACK);
+        d.color_r_track = Some(TRACK);
+        d.tod_color_tracks[0] = Some(TRACK);
+        d.tod_scale_tracks[0] = Some(TRACK);
+        d.tod_scale_driven[0] = true;
+        d.velocity_dampener_track = Some(TRACK);
+        d.dampening_factor_applier = true;
+        d.rotation_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.scale_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.alpha_track_curve = ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+        d.color_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased; 3];
+        d.tod_color_track_curves = [ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+            ffxi_dat::particle_gen::TOD_COLOR_CHANNELS];
+        d.tod_scale_track_curves =
+            [ffxi_dat::particle_gen::KeyFrameCurve::Eased; ffxi_dat::particle_gen::TOD_SCALE_AXES];
+        d.velocity_dampener_curve = ffxi_dat::particle_gen::KeyFrameCurve::Eased;
+        let tracks = GeneratorTracks::resolve(&d, *b"tdir", &assets, None);
+        for curve in tracks.rotation.iter().flatten().map(|t| t.curve) {
+            assert_eq!(curve, ffxi_dat::particle_gen::KeyFrameCurve::Eased);
+        }
+        for curve in [
+            tracks.scale_x.as_ref().unwrap().curve,
+            tracks.alpha.as_ref().unwrap().curve,
+            tracks.color[0].as_ref().unwrap().curve,
+            tracks.tod_color[0].as_ref().unwrap().curve,
+            tracks.tod_scale[0].as_ref().unwrap().curve,
+            tracks.dampening_factor.as_ref().unwrap().curve,
+        ] {
+            assert_eq!(curve, ffxi_dat::particle_gen::KeyFrameCurve::Eased);
+        }
+
+        let alpha = tracks.alpha.as_ref().unwrap();
+        let seed = Some(0.4);
+        for (progress, want) in [
+            (0.0, 0.4),
+            (0.25, 0.475),
+            (0.5, 0.7),
+            (0.75, 0.925),
+            (1.0, 1.0),
+        ] {
+            assert!(
+                (alpha.sample_from(progress, seed) - want).abs() < 1e-6,
+                "eased p {progress}: want {want}"
+            );
+        }
+        let mut linear_def = d;
+        linear_def.alpha_track_curve = ffxi_dat::particle_gen::KeyFrameCurve::Linear;
+        let linear = GeneratorTracks::resolve(&linear_def, *b"tdir", &assets, None);
+        let alpha = linear.alpha.as_ref().unwrap();
+        for (progress, want) in [(0.25, 0.55), (0.5, 0.7), (0.75, 0.85)] {
+            assert!(
+                (alpha.sample_from(progress, seed) - want).abs() < 1e-6,
+                "linear p {progress}: want {want}"
+            );
+        }
+    }
+
     // FFXiMain.dll (reference-november): sec2 0x2D stores the element's spawn alpha / 255 as
     // the slot base, and the sampler substitutes it for key 0 while sec3 0x1B writes
     // sample * 255 to the alpha byte. ROM/0/0 eisy `ke19` is (0, 0) -> (1, 0), so the ei31
@@ -15262,6 +15487,7 @@ mod tests {
         d.uv_scroll = [0.5, 0.5];
         let mut g = live(d, 0.0);
         g.tracks.uv[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             points: vec![(0.0, 0.0), (1.0, 3.0)],
         });
         emit(&mut g, 100.0);

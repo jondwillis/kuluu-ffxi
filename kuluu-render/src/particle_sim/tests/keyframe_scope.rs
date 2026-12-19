@@ -79,8 +79,8 @@ fn installed_global_generators_bind_their_own_directory_tracks() {
                 continue;
             };
             assert_eq!(
-                resolved,
-                own,
+                resolved.points,
+                own.points,
                 "{}/{} binds {} from another directory",
                 String::from_utf8_lossy(&dir),
                 String::from_utf8_lossy(&generator),
@@ -114,9 +114,11 @@ fn installed_global_generators_bind_their_own_directory_tracks() {
 fn generator_tracks_resolve_in_the_def_directory_first() {
     const NAME: [u8; 4] = *b"k000";
     let early = KeyFrameTrack {
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
         points: vec![(0.0, 0.25), (1.0, 0.25)],
     };
     let late = KeyFrameTrack {
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
         points: vec![(0.0, 0.75), (1.0, 0.75)],
     };
     let mut assets = ActionAssets::default();
