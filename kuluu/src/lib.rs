@@ -4,6 +4,7 @@ pub mod atomic_file;
 pub mod ffxi_client;
 pub mod launcher;
 pub mod launcher_store;
+pub mod platform;
 pub mod secret_store;
 pub mod steam_shortcut;
 
