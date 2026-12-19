@@ -355,7 +355,8 @@ struct PartyArtProvider(HudCursorArt);
 
 /// Shows the row marker on the main target's row and steps it through the
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
-/// shows the picker's row instead. The owned marker needs no installed art.
+/// shows the picker's row instead, and a typed `<st>` cursor shows its
+/// candidate's row. The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
 fn update_party_row_pointer_system(
     mut commands: Commands,
@@ -400,6 +401,7 @@ fn update_party_row_pointer_system(
         Some(crate::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())
         }
+        Some(crate::InputMode::SubTarget(st)) if st.typed_spell => st.candidate,
         _ => target.id,
     };
     for (entity, pointer, provider, image, mut visibility) in &mut pointers {

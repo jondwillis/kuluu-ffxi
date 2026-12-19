@@ -8,7 +8,7 @@ pub mod assignment;
 pub mod pad;
 pub mod presets;
 
-pub use assignment::{AssignList, AssignRow, KeyAssignments};
+pub use assignment::{AssignList, AssignRow, KeyAssignments, TargetCursorKey};
 pub use pad::{PadAction, PadBindings};
 pub use presets::Preset;
 
