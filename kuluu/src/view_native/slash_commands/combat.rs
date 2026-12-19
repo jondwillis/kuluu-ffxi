@@ -338,15 +338,19 @@ fn target_opponent(_: &SlashCtx) -> SlashOutcome {
 }
 
 /// `/focustarget`. The reference focuses a party member and refuses the
-/// player and anyone outside the party (kuluu-next-f6s0.57). A bare command
-/// with focus enabled clears it; a bare command with nothing to focus is a
-/// command error.
+/// player and anyone outside the party (kuluu-next-f6s0.57). With focus on,
+/// the command clears it, named or with a current target; a bare command with
+/// nothing to focus is a command error whatever the focus state
+/// (docs/focustarget-search-paired-observations-20261201.json).
 pub(super) fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
     use crate::view_native::focus_target::{
         disabled_feedback, enabled_feedback, refused_feedback, FocusChange,
     };
     let arg = c.rest.trim();
-    if arg.is_empty() && c.facts.focus_target.is_some() {
+    if c.facts.focus_target.is_some() {
+        if arg.is_empty() && c.current_target.is_none() {
+            return command_error(c);
+        }
         return SlashOutcome::FocusTarget {
             change: Some(FocusChange::Clear),
             feedback: disabled_feedback(),

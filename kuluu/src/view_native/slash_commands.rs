@@ -118,7 +118,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
-const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ft>", "<ht>", "<r>", "<scan>", "<lastst>"];
+const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ht>", "<r>", "<scan>", "<lastst>"];
 
 struct SlashCtx<'a> {
     /// The submitted line, which a command error echoes as typed.
@@ -2314,7 +2314,7 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: pet not in view"))
         }
-        "<focust>" => {
+        "<ft>" | "<focust>" => {
             let id = ctx
                 .facts
                 .focus_target
@@ -6258,6 +6258,45 @@ pub(crate) mod tests {
         ));
     }
 
+    /// With focus on, the reference disables it on a named command and keeps
+    /// it on when a bare command has no target to use
+    /// (docs/focustarget-search-paired-observations-20261201.json).
+    #[test]
+    fn focustarget_while_on_disables_and_bare_without_target_errors() {
+        use crate::view_native::focus_target::disabled_feedback;
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        assert_eq!(
+            focus_parts(focus_line("/focustarget Friend", &party, None, Some(2))),
+            (
+                Some(crate::view_native::focus_target::FocusChange::Clear),
+                disabled_feedback()
+            )
+        );
+        let bare = focus_line("/focustarget", &party, None, Some(2));
+        assert!(is_command_error(&bare, "/focustarget"), "{bare:?}");
+    }
+
+    /// `<ft>` is the focus target as a command target token. With focus off it
+    /// is a command error; with focus on `/check <ft>` checks that member.
+    #[test]
+    fn check_resolves_the_focus_target_token() {
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        let on = focus_line("/check <ft>", &party, None, Some(2));
+        match on {
+            SlashOutcome::Command(AgentCommand::CheckTarget {
+                target_id,
+                target_index,
+                kind,
+            }) => {
+                assert_eq!((target_id, target_index), (2, 2));
+                assert_eq!(kind, CheckKind::Check);
+            }
+            other => panic!("expected CheckTarget, got {other:?}"),
+        }
+        let off = focus_line("/check <ft>", &party, None, None);
+        assert!(is_command_error(&off, "/check <ft>"), "{off:?}");
+    }
+
     fn ability_action(out: SlashOutcome) -> (u32, u32, u16) {
         match out {
             SlashOutcome::Command(AgentCommand::Action {
@@ -6566,7 +6605,7 @@ pub(crate) mod tests {
     #[test]
     fn unresolved_and_unknown_target_tokens_are_command_errors() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        for line in ["/ws \"Fast Blade\" <ft>", "/ws \"Fast Blade\" <nope>"] {
+        for line in ["/ws \"Fast Blade\" <ht>", "/ws \"Fast Blade\" <nope>"] {
             let out = parse_slash_as(line, &entities, Some(7), None, &[], Some(7), None);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }

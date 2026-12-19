@@ -2,16 +2,20 @@
 //!
 //! The reference prints `Focus targeting is enabled. (<name>)` in chat mode 121
 //! when a party member is focused, `Focus targeting is disabled.` in mode 121
-//! when a bare `/focustarget` clears it, and `Focus targeting can only be
-//! applied to other party members.` in mode 123 for the player or a target
-//! outside the party. While enabled it draws `<name>` in angle brackets at the
-//! lower left beside the clock, without a window, and `<focust>` expands to the name in text
-//! (kuluu-next-f6s0.57). With focus off the same slot shows the plain name of
-//! the current target while that target is another party member, whatever the
-//! focus history; an NPC, the player or no target leaves it empty
-//! (docs/focustarget-label-paired-observations-20261201.json).
+//! when `/focustarget` clears it, and `Focus targeting can only be applied to
+//! other party members.` in mode 123 for the player or a target outside the
+//! party. While enabled it draws `<name>` in angle brackets at the lower left
+//! beside the clock, without a window; `<focust>` expands to the name in text,
+//! and `<ft>` resolves as a command target token. With focus on, a named
+//! command disables it and a bare command without a current target is a
+//! command error that keeps focus. With focus off the same slot shows the plain
+//! name of the current target while that target is another party member,
+//! whatever the focus history; an NPC, the player or no target leaves it empty
+//! (docs/focustarget-label-paired-observations-20261201.json and
+//! docs/focustarget-search-paired-observations-20261201.json).
 //! Unobserved: focus across zoning, a focus outside range, a non-party player
-//! as the target, and `<focust>` as an action target.
+//! as the target, `<focust>` as an action target, and `/focustarget <name>`
+//! naming someone other than the focused member while focus is on.
 
 use bevy::prelude::*;
 use kuluu_render::hud::style::{self, space, theme};
