@@ -2030,9 +2030,9 @@
    "scenario": "Selbina sky band near the horizon is brighter in Kuluu at most Vana hours",
    "status": "different",
    "bead": "kuluu-next-fk50.109",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g7-sky-hours; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/selbina-exposure-capture-calibration-implement-08ef-w7-20261218.json | local slot 0 (synthetic provider, not LSB-produced behaviour), reference pin 4cb22de1 game 30261102_0 control capture, Kuluu worktree implement-08ef-w7 build key-drive capture, implement-08ef-w7 2026-12-18",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Horizon band (0.1-0.4 frame height above the sea line) Kuluu/reference 1.11-1.27 at night, dawn and afternoon; 1.01-1.07 near noon where both saturate. Upper sky matches, so the gradient toward the horizon differs.",
+   "reason": "implement-08ef-w7 2026-12-18 paired check after the gamma dome blend: band x 0.66-0.88 y 0.55-0.70 Kuluu/reference 1.06 to 1.09 at 22, 03 and 13 (1.07 to 1.10 before); single 5 percent rows reach 1.15 just above the sea line. At 13:00 Kuluu red there (165) exceeds the horizon ring stored red (154), so a near-horizon additive layer carries the rest. Earlier: survey-f8a8-w90 1.11-1.27.",
    "reason_class": "needs-fix"
   },
   {

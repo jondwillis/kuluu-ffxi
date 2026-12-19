@@ -82,14 +82,15 @@ pub struct SkyboxGradientMaterial {
 
 impl Default for SkyboxGradientMaterial {
     fn default() -> Self {
-        let horizon = Vec4::new(0.15, 0.20, 0.35, 1.0);
-        let mid = Vec4::new(0.35, 0.55, 0.85, 1.0);
-        let zenith = Vec4::new(0.55, 0.75, 0.95, 1.0);
+        // Gamma-encoded, like a record's ring colours (`dome_ring_colors`).
+        let horizon = Vec4::new(0.42, 0.48, 0.63, 1.0);
+        let mid = Vec4::new(0.63, 0.77, 0.93, 1.0);
+        let zenith = Vec4::new(0.77, 0.88, 0.98, 1.0);
         Self {
             data: SkyboxUniform {
                 colors: [horizon, horizon, mid, mid, mid, zenith, zenith, zenith],
 
-                // Coupled to skybox.wesl's lookup parameter: the shader brackets
+                // Coupled to sky_backdrop.wesl's lookup parameter: the shader brackets
                 // against a polar-angle fraction in [0, 1] (horizon -> zenith),
                 // which is the domain every shipped 0x2F record uses. This
                 // placeholder ramp only shows before a record loads, but it has to
@@ -167,6 +168,15 @@ fn spawn_skybox_sphere(
     ));
 }
 
+/// The dome's ring colours as the 0x2F record stores them, gamma-encoded and unconverted.
+///
+/// The reference Gouraud-shades its lathe rings into a non-sRGB target, so the blend between
+/// two rings runs on the stored bytes. skybox.wesl blends these and decodes the result; a blend
+/// of linear colours lifts every pixel between two rings above the reference.
+fn dome_ring_colors(rec: &ffxi_dat::weather::WeatherRecord) -> [Vec4; 8] {
+    rec.skybox_colors.map(Vec4::from_array)
+}
+
 #[allow(clippy::type_complexity)]
 fn update_skybox(
     zone_weather: Res<ZoneWeather>,
@@ -216,22 +226,14 @@ fn update_skybox(
             *prev_keyframe_time = active_keyframe_time;
         }
 
-        let to_linear = |srgb: [f32; 4]| -> [f32; 4] {
-            let lin = Color::srgb(srgb[0], srgb[1], srgb[2]).to_linear();
-            [lin.red, lin.green, lin.blue, srgb[3]]
-        };
-        let mut colors = [Vec4::ZERO; 8];
-        for (i, color) in colors.iter_mut().enumerate() {
-            let c = to_linear(rec.skybox_colors[i]);
-            *color = Vec4::new(c[0], c[1], c[2], c[3]);
-        }
+        let colors = dome_ring_colors(&rec);
         let a = rec.skybox_altitudes;
         let altitudes = [
             Vec4::new(a[0], a[1], a[2], a[3]),
             Vec4::new(a[4], a[5], a[6], a[7]),
         ];
         let gamma = SkyBackdrop {
-            colors: rec.skybox_colors.map(Vec4::from_array),
+            colors,
             altitudes_packed: altitudes,
         };
         if *backdrop != gamma {
@@ -258,6 +260,7 @@ pub struct SkyboxPlugin;
 
 impl Plugin for SkyboxPlugin {
     fn build(&self, app: &mut App) {
+        bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
         embedded_asset!(app, "skybox.wesl");
         app.add_plugins(MaterialPlugin::<SkyboxGradientMaterial>::default())
             .init_resource::<SkyBackdrop>()
@@ -266,5 +269,49 @@ impl Plugin for SkyboxPlugin {
                 Update,
                 update_skybox.after(crate::weather::WeatherSampleSet),
             );
+    }
+}
+
+#[cfg(test)]
+mod dome_colour_tests {
+    use super::*;
+
+    const SELBINA: u16 = 248;
+    const NOON_MINUTES: u32 = 12 * 60;
+
+    // Selbina's fine-weather noon record as shipped: the horizon ring's stored bytes.
+    #[test]
+    fn selbina_noon_horizon_ring_uploads_the_stored_record_colour() {
+        let Ok(root) = ffxi_dat::DatRoot::from_env_or_default() else {
+            eprintln!("skipping: no retail DAT root (set FFXI_DAT_PATH)");
+            return;
+        };
+        let Some(file_id) = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SELBINA) else {
+            panic!("zone {SELBINA} has no MZB file id");
+        };
+        let Ok(location) = root.resolve(file_id) else {
+            eprintln!("skipping: zone {SELBINA} DAT not installed");
+            return;
+        };
+        let bytes = std::fs::read(location.path_under(&root)).expect("read Selbina MZB");
+        let records = ffxi_dat::weather::collect_weather_records(&bytes);
+        let rec = ffxi_dat::weather::sample_weather(&records, NOON_MINUTES).expect("noon record");
+
+        let horizon = dome_ring_colors(&rec)[0];
+        let stored = Vec4::new(154.0 / 255.0, 185.0 / 255.0, 218.0 / 255.0, 1.0);
+        assert!(
+            horizon.distance(stored) < 1e-6,
+            "horizon ring {horizon} is not the stored record colour {stored}"
+        );
+    }
+
+    #[test]
+    fn ring_colours_upload_unconverted() {
+        let mut rec = ffxi_dat::weather::WeatherRecord::default();
+        rec.skybox_colors[0] = [0.5, 0.25, 0.75, 1.0];
+        rec.skybox_colors[7] = [0.1, 0.2, 0.3, 1.0];
+        let colors = dome_ring_colors(&rec);
+        assert_eq!(colors[0], Vec4::new(0.5, 0.25, 0.75, 1.0));
+        assert_eq!(colors[7], Vec4::new(0.1, 0.2, 0.3, 1.0));
     }
 }

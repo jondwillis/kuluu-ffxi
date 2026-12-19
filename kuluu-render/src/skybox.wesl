@@ -1,13 +1,12 @@
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::forward_io::VertexOutput;
+import kuluu_render::sky_backdrop::{SkyBackdrop, decode, sky_backdrop};
 
 // Screen-space sky gradient.
 //
-// 8 colors paired with 8 altitudes ([-1, 1] dot of ray direction
-// with +Y). For each fragment, find the two altitude bands bracketing
-// the ray, lerp between their colors. Matches lotus-ffxi's miss
-// shader algorithm (cite-only reference) but the math here is our
-// own.
+// 8 colors paired with 8 altitudes (polar-angle fractions, horizon to
+// zenith). For each fragment, sky_backdrop.wesl finds the two rings
+// bracketing the ray and blends their colors.
 //
 // The mesh is an inverted UVSphere centered on the camera; that
 // turns interior fragments into "sky pixels" whose world-space ray
@@ -39,16 +38,6 @@ struct SkyboxUniform {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> data: SkyboxUniform;
 
-fn get_altitude(i: u32) -> f32 {
-    let outer = i / 4u;
-    let inner = i % 4u;
-    let v = data.altitudes_packed[outer];
-    if (inner == 0u) { return v.x; }
-    if (inner == 1u) { return v.y; }
-    if (inner == 2u) { return v.z; }
-    return v.w;
-}
-
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // World-space ray direction from camera to this fragment. The
@@ -56,40 +45,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // direction is just (world_pos - cam_pos).
     let cam_pos = view.world_position;
     let ray = normalize(in.world_position.xyz - cam_pos);
-    // The DAT ring elevations are polar-angle FRACTIONS, not sines. Retail builds
-    // the dome as a lathe: `angle = elevation * (PI/2)`, ring placed at
-    // cos(angle)*radius horizontally and sin(angle)*radius vertically (XIClient
-    // World/Zone/XiZone.cpp:90-92, constant at Constants/Floats.cpp:7). A view
-    // ray's y component therefore *is* sin(angle), so the lookup parameter is the
-    // angle recovered from it, not y itself. Bracketing against raw y puts the
-    // e=0.5 ring at 30 degrees of elevation instead of 45.
-    //
-    // Retail's own ANGLE_PI_OVER_2 literal, so the inversion is exact against the
-    // geometry it is inverting rather than off by that constant's truncation.
-    const ANGLE_PI_OVER_2: f32 = 1.57075;
-    // Rays below the horizon clamp to the first ring: retail's domain starts at
-    // the horizon and the dome has no geometry beneath it.
-    let altitude = asin(clamp(ray.y, 0.0, 1.0)) / ANGLE_PI_OVER_2;
-
-    // Walk altitudes to find the bracketing pair. Linear scan over
-    // 8 entries; trivial on GPU.
-    var lo_idx = 0u;
-    for (var i = 1u; i < 8u; i = i + 1u) {
-        if (get_altitude(i) <= altitude) {
-            lo_idx = i;
-        }
-    }
-    var hi_idx = lo_idx + 1u;
-    if (hi_idx > 7u) { hi_idx = 7u; }
-
-    let lo_alt = get_altitude(lo_idx);
-    let hi_alt = get_altitude(hi_idx);
-    let span = max(hi_alt - lo_alt, 0.0001);
-    let t = clamp((altitude - lo_alt) / span, 0.0, 1.0);
-
-    let lo_col = data.colors[lo_idx];
-    let hi_col = data.colors[hi_idx];
-    let col = mix(lo_col, hi_col, t).rgb;
+    // The rings are gamma-encoded (skybox.rs dome_ring_colors). The reference Gouraud-shades
+    // them into a non-sRGB target, so the blend runs on stored bytes and only the result is
+    // decoded for the linear frame. sky_backdrop.wesl owns the ring lookup, which the additive
+    // sky layers share.
+    let col = decode(sky_backdrop(SkyBackdrop(data.colors, data.altitudes_packed), ray));
 
     // Clouds are mesh-rendered from the weat/<type>/ DAT (zone_clouds.rs); the
     // dome is pure gradient. cloud_params is retained in the uniform for layout
