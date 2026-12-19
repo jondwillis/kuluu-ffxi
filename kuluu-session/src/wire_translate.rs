@@ -487,6 +487,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         default_choice: d.default_choice,
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
+        item_card: d.item_card,
         choice_item_tags: d.choice_item_tags.clone(),
         prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),

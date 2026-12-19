@@ -40,6 +40,7 @@ pub mod downloading_indicator;
 pub mod entity_hover_card;
 pub mod equipment_screen;
 pub mod event_input_bar;
+pub mod event_item_card;
 pub mod event_item_help;
 pub mod event_query;
 pub mod event_subtitle;
@@ -304,7 +305,8 @@ pub fn spawn_bottom_left_stack(
                     crate::minimap::spawn_minimap_as_child(col, &mut images);
                 }
 
-                item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
+                item_screen::spawn_item_detail_card_as_child(col, icon_placeholder.clone());
+                event_item_card::spawn_event_item_card_as_child(col, icon_placeholder);
 
                 // NavigationHudPlugin fills this slot with the compass,
                 // clock and weather icon.
