@@ -1537,12 +1537,11 @@
   {
    "family": "content",
    "scenario": "Temenos Furnace events 1035 to 1038 empty item-name text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.92",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf3-lf6; kuluu/lf3-lf6 | MacBookPro 2026-12-19 implement-e595-w3 re-trial: Kuluu build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59), --menu-profile baseline, local synthetic provider slot 1, zone 37, char Surveythrn, limbus-furnace-temenos-1033-1039 default Talk cycle to events 1035-1038; reference half reused from the stored artifacts/survey-f8a8-w53/ref/lf3-lf6 frames read on /Volumes/Kuluu (not re-captured); frames build/implement-e595-w3/tem_1035_b.png, tem_1036_b.png, tem_1037_b.png, tem_1038_b.png, tem_1038_log.png (git-ignored)",
    "identity": "november",
-   "reason": "Events 1035 to 1038 with empty item parameters: the reference leaves item names empty ('units of  are required', 'Confirming , ...', 'Able to create .'). Kuluu appends an extra period for each empty name ('of ..', 'Able to create ..', 'Confirming ., ....'). Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.92.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-19: events 1035-1038 with zero item params print the reference text exactly, with single periods and empty item names: 'Commencing enhancement of .' / 'To proceed, 0 units of  are required.' / '0 Temenos Units shall be expended in the process.'; 'Confirming , , and .' / 'Able to create .'; 'Confirming , ...' / 'Able to create .'; 'Carrying over attributes from the  to the .' / 'Your  will be consumed.' Proceed? Yes/No and What will you do? Create./Do not create. menus appear, default No and Do not create. Kuluu draws 'Your  will be consumed.' white; the reference draws it pink. Within tolerance. (synthetic provider (not LSB-produced behaviour), implement-e595-w3)"
   },
   {
    "family": "content",

@@ -20,6 +20,7 @@ A build on the MacBook requires macOS 27, because the final link sets no deploym
 A build on the mini targets macOS 15 and runs there.
 Mac mini reference build with the term filter folder: `/Volumes/Kuluu/src/xi-ref-userdir`, exe sha256 `0ef1d23f...a49efa`.
 Launch with `python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-userdir --ffxiuser-dir <folder>`. Launch verified 2026-12-07 (`kuluu-next-vufv`): the log shows `[recomp] ffxiuser -> <folder>`.
+The fork's mirror remote on the mini is `Jonathans-Mac-mini-8044.local:/Volumes/Kuluu/git/xi-on-anything.git`. See the [pin update procedure](reference-pin-update.md).
 
 ## Shared services
 

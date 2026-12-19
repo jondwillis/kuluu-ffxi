@@ -1,5 +1,7 @@
 # November 2026 reference baseline
 
+For a later update, follow the general [reference pin update procedure](reference-pin-update.md).
+
 `reference/baseline.json` selects the official `30261102_0` game build (2026-11-02) and records its DLL hashes.
 The reference pin is `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`.
 That commit is upstream `1c14ce7` plus one local commit, "Add bounded named character launch automation".

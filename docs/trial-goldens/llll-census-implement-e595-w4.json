@@ -1,0 +1,38 @@
+{
+ "name": "llll-census-implement-e595-w4",
+ "specs": [
+  "particles.1pba.tw31.live",
+  "particles.1pba.tw32.live",
+  "particles.1pba.tw33.live",
+  "particles.1pba.tw34.live",
+  "particles.1pba.ll01.live",
+  "particles.1pba.ll02.live",
+  "particles.1pba.ll03.live",
+  "particles.1pba.ll04.live",
+  "particles.1pba.ll05.live",
+  "particles.1pba.ll06.live",
+  "particles.1pba.ll07.live",
+  "particles.1pba.ll08.live",
+  "particles.1pba.g0c3.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu live check of zone 54 1pba/llll after !entityvisual llll (shared xi-trial, build 93604b932, implement-e595-w4). Reference half is the stored observation docs/negative-delay-routines-survey-131d-w543-20261209.json: at routine end s102/s103/s104 start, tw31-34 about 1.1 s later, ll01-08 (6 live each) and g0c3 run to the end of the window. Live Kuluu clean zone round trip: g0c2/tw21-24 at 5.36 s, ll01-08 at 5.41 s, tw31-34 at 6.39 s (1.03 s after routine end), g0c3 at 7.04 s; all paths live through 20 s. Transient s104 generators tw21-24 live 1.03 s (max_life 60 frames) and are not a stable golden path.",
+ "recorded_at": 1797704205,
+ "ref": {
+  "particles.1pba.tw31.live": true,
+  "particles.1pba.tw32.live": true,
+  "particles.1pba.tw33.live": true,
+  "particles.1pba.tw34.live": true,
+  "particles.1pba.ll01.live": true,
+  "particles.1pba.ll02.live": true,
+  "particles.1pba.ll03.live": true,
+  "particles.1pba.ll04.live": true,
+  "particles.1pba.ll05.live": true,
+  "particles.1pba.ll06.live": true,
+  "particles.1pba.ll07.live": true,
+  "particles.1pba.ll08.live": true,
+  "particles.1pba.g0c3.live": true
+ },
+ "ref_missing": []
+}

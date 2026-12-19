@@ -2944,12 +2944,11 @@
   {
    "family": "npc",
    "scenario": "Greyson synS 2 (p0 7, p1 1): Venus orb refusal 'you do not have enough silver A.M.A.N. vouchers'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ytaq",
-   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored)",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu built 2026-12-04 02:31, --menu-profile baseline; local server slot 0 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Shadecheck and Shadenative; survey-a0a0-w67; frames build/w67 (git-ignored) | MacBookPro 2026-12-19 implement-e595-w3 re-trial: Kuluu build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59), --menu-profile baseline, local synthetic provider slot 1, zone 245, char Surveythrn, greyson-talk-20082-20085 synS 2, orb list Venus orb (10 vouchers) -> Yes; reference half reused from the stored build/w67 frame S2_ref_ref.png (not re-captured); frame build/implement-e595-w3/gr_venus_1280.png (git-ignored)",
    "identity": "november",
-   "reason": "Same refusal sentence and order. The reference colours the whole word 'vouchers' as an item name; Kuluu colours only 'voucher' and leaves the 's' white. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w67)",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-19: both print 'Greyson : I'm sorry, but you do not have enough silver A.M.A.N. vouchers to make the exchange.' and colour the whole 'silver A.M.A.N. vouchers' (including the trailing 's') green as an item name. Same sentence and order. Within tolerance. (synthetic provider (not LSB-produced behaviour), implement-e595-w3)"
   },
   {
    "family": "npc",
@@ -2990,22 +2989,20 @@
   {
    "family": "npc",
    "scenario": "Greyson synS 6 (event 20085 p0 12): total-vouchers line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ytaq",
-   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored) | MacBookPro 2026-12-19 implement-e595-w3 re-trial: Kuluu build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59), --menu-profile baseline, local synthetic provider slot 1, zone 245, char Surveythrn, greyson-talk-20082-20085 synS 6 Talk (event 20085 p0 12); reference half reused from the stored build/w72 frame s6b_0_ref.png (not re-captured); frame build/implement-e595-w3/gr_s6_1280.png (git-ignored)",
    "identity": "november",
-   "reason": "Same sentence 'I have received a total of 12 silver A.M.A.N. vouchers from you so far. Let me know ...'. The reference colours the whole word 'vouchers'; Kuluu colours 'voucher' only, same defect as the synS 2 row. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-19: both print 'Greyson : I have received a total of 12 silver A.M.A.N. vouchers from you so far. Let me know if you wish to trade some of them for an orb.' and colour the whole 'silver A.M.A.N. vouchers' (including the trailing 's') green. Kuluu fits the line on one row; the reference wraps 'orb.' to a second row (log width difference; same text and order). Within tolerance. (synthetic provider (not LSB-produced behaviour), implement-e595-w3)"
   },
   {
    "family": "npc",
    "scenario": "Gobbie Mystrix talk preset 7 (event 4002): inventory-full second line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0kt5",
-   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored)",
+   "evidence": "docs/lock-bundle-9mxi-legM-paired-observations-20261204.json; reference pin 4cb22de1 baseline game 30261102_0, build/reference-november; Kuluu target/debug/kuluu --menu-profile baseline; local server slot 2 MacBookPro (synthetic provider (not LSB-produced behaviour)); chars Surveythrr and Surveythrn; survey-a0a0-w72; frames build/w72 (git-ignored) | MacBookPro 2026-12-19 implement-e595-w3 re-trial: Kuluu build/implement-e595/bin/kuluu-93604b932 (main 93604b932, sha256 prefix 540289417789ac59), --menu-profile baseline, local synthetic provider slot 1, zone 230, char Surveythrn, gobbie-mystrix-presets-4000-4014 synS 7 Talk (event 4002); reference half reused from the stored build/w72 frames (not re-captured); frames build/implement-e595-w3/gob_p2.png and gob_pair_cmp.png (git-ignored)",
    "identity": "november",
-   "reason": "First line matches. Reference prints 'You cannot obtain the .' then 'Come back after sorting your inventory.' indented two cells. Kuluu prints 'You cannot obtain the ..' (an extra period from a '.' item span) and does not indent the second line. (synthetic provider (not LSB-produced behaviour), survey-a0a0-w72)",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-19: both print 'Mystrix : Ya's thought I threw yer prize away?! Prepostamarous! I's just tucked it away for safekeepin' is all.' then 'You cannot obtain the .' (one period, empty item text) and 'Come back after sorting your inventory.' indented (reference about 13 px, Kuluu about 16.5 logical px). Kuluu emits one plain text span for the second message. Within tolerance. (synthetic provider (not LSB-produced behaviour), implement-e595-w3)"
   },
   {
    "family": "npc",
